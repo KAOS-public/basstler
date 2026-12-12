@@ -48,6 +48,22 @@ class PlanTrackingPost(GitHubPost):
     """
 
 
+class PlanChangePost(GitHubPost):
+    """
+    The comment announcing a change to a plan on its tracking issue.
+    """
+
+    changes: Annotated[str, PostSection("Changes")]
+    """
+    What changed in the plan.
+    """
+
+    reason: Annotated[str, PostSection("Why")]
+    """
+    Why the plan changed, and who agreed to it.
+    """
+
+
 # %% opening the issue
 
 

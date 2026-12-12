@@ -19,6 +19,7 @@ from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.model import ManifestKey
 from basstler.plan.tracking_issue import (
     NewPlanTrackingIssue,
+    PlanChangePost,
     PlanTrackingPost,
 )
 from basstler.text_file import TextFile
@@ -56,6 +57,19 @@ def test_the_post_reads_back_from_its_markdown():
     post = TRACKING_ISSUE.body
 
     assert PlanTrackingPost.from_markdown(post.markdown) == post
+
+
+def test_a_change_post_reads_back_from_its_markdown():
+    """
+    A post announcing a change to the plan renders to Markdown and parses back to the
+    same post.
+    """
+    post = PlanChangePost(
+        changes="Item **an-item** now depends on **another-item**.",
+        reason="The owner agreed to it in the review of #1.",
+    )
+
+    assert PlanChangePost.from_markdown(post.markdown) == post
 
 
 def test_the_post_links_the_plan_address():
