@@ -16,29 +16,6 @@ tracks:
   name: Classify, rank and show
   wave: recommender
 items:
-- id: hub-recommendation-panel
-  title: Show the ranked list on the hub page as a sidebar and a full tab
-  branch: feature/hub-recommendation-panel
-  pull_request_number: 422
-  track: recommender
-  difficulty: intricate
-  session: local Claude Code session 6796128b-f040-4df3-85b9-5a9039be44e4
-  blockers:
-    - >-
-      2 review threads stay open until krrood-basstler-codevelopment/pydantic-role lands:
-      RecommendedTask then becomes a role of RankedTask, dropping the fields it copies. Everything
-      else from the 2026-12-10 review is done or recorded in the plans.
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  kind: feature
-  notes: 'A plain part of the hub page, rendered when the registry''s notes hold a policy;
-    no playbook component. Leads with Today: a ''Do this now'' card, then the daily queue;
-    a Recommended tab holds the ranked list by kind. Each card shows reason chips and at most
-    three actions: Do, Decide (finish, close, postpone), Why. A strip shows work in progress
-    against the limit and added against closed this week; at the limit Start now reads ''finish
-    or park one first''. Phone width. Reads recommendations.json uncached, shows its build
-    time; Refresh waits for a newer one.'
 - id: external-review-candidates
   size: L
   title: Recommend other people's open PRs to review, related and small first
@@ -86,14 +63,15 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
-  notes: >
-    Weekly meters in points: PhD share, review share, writing sessions, points finished against
-    recent weeks. An item counts fully toward every focus area it serves (plan-model-unification).
-    Done stages and reviews come from GitHub, reading and writing progress from
-    reading-writing/progress-from-git. Thesis meter, read from the thesis deliverable: compiled
-    pages against 150, words / 250, trend, finish. A weekly 'closed N, backlog down M' line rewards
-    finishing; no daily streaks. The reading slot picks related .bib entries. The writing slot names
-    the chapter, by its topic, of finished PRs.
+  notes: 'Weekly meters in points: PhD share, review share, writing sessions, points finished
+    against recent weeks. An item counts fully toward every focus area it serves (plan-model-unification).
+    Done stages and reviews come from GitHub, reading and writing progress from reading-writing/progress-from-git.
+    Thesis meter, read from the thesis deliverable: compiled pages against 150, words / 250,
+    trend, finish. A weekly ''closed N, backlog down M'' line rewards finishing; no daily
+    streaks. The reading slot picks related .bib entries. The writing slot names the chapter,
+    by its topic, of finished PRs.
+
+    '
 - id: item-end-states
   size: M
   title: Every item ends done, not needed, merged into another or postponed with a wake condition
@@ -129,8 +107,8 @@ items:
     comes from the problems items address (problems/item-addresses) where they name any.
 
 
-    From #422''s review: a day that finishes more started work than it starts, two per new start
-    (light: by the day''s end); the ratio in _priorities.yaml.'
+    From #422''s review: a day that finishes more started work than it starts, two per new
+    start (light: by the day''s end); the ratio in _priorities.yaml.'
 - id: local-site-actions
   size: L
   title: The locally served site carries out decisions and feedback with one click
@@ -139,15 +117,14 @@ items:
   track: recommender
   difficulty: intricate
   depends_on:
-  - hub-recommendation-panel
   - item-end-states
   status: not started
   recommended_model: opus
   kind: feature
   notes: 'On the local site (local_server.py), run as the user with their gh: Decide (finish,
     close as not needed, postpone with its condition), move a problem''s stage, ''not now''
-    and ''wrong rank'' on a recommendation (recorded for habit-statistics), and accepting a
-    proposed priority change. The Pages site keeps links and copied commands; hosted editing
+    and ''wrong rank'' on a recommendation (recorded for habit-statistics), and accepting
+    a proposed priority change. The Pages site keeps links and copied commands; hosted editing
     from any device is BasstlerHub''s.
 
 
@@ -182,13 +159,12 @@ items:
   status: not started
   recommended_model: opus
   kind: feature
-  notes: A focus area of the priority policy (basstler-recommender's FocusArea) declares the
-    repositories and packages its work lives in (cram, krrood and eql for phd) as an optional
-    work_matcher, the WorkMatcher topics use; nothing moves to basstler-plan. The recommender
-    infers an item's focus from what it changes and reports a declared focus that disagrees.
-    Needs plans to record the repositories and paths an item targets first. Then re-tag every
-    plan with its focus (the owner's policy declares phd, tooling, startup, side) and run
-    recommender check-focus.
+  notes: A focus area of the policy declares the repositories and packages its work lives
+    in (cram, krrood and eql for phd) as an optional work_matcher, the WorkMatcher topics
+    use. The recommender infers an item's focus and its topic (a finer subject within a focus
+    area, such as krrood EQL or the plan engine) from what it changes, and reports a declared
+    one that disagrees. Needs plans to record the repositories and paths an item targets.
+    Then declare the owner's topics, re-tag every plan and run recommender check-focus.
 - id: model-routed-queues
   size: M
   title: Keep opus items in the owner's queue and offer sonnet and haiku items to teammates
@@ -266,33 +242,36 @@ items:
   pull_request_number: null
   track: recommender
   difficulty: design
-  depends_on: []
+  depends_on:
+  - plan-graph/cross-repository-dependencies
   status: not started
   recommended_model: opus
   kind: feature
-  notes: 'From the owner''s review of #419. Two additions to leverage, which today counts
-    committed items waiting through depends_on. A policy weight for an item that work in another
-    repository waits on. And an item names what it provides (a pattern, a tool) so later items
-    name what they use; the count is marked an estimate until something uses it. Nobody types
-    a leverage number. Cross-repository edges come from plan-graph/cross-repository-dependencies.'
-
+  notes: 'From the owner''s reviews of #419 and #422. Leverage counts everything that waits
+    on an item down the whole chain, across plans and repositories, each waiting item weighted
+    by the focus area it serves (the weekly targets first). Items name what they provide (a
+    pattern, a tool) so later items name what they use; such a count is marked an estimate
+    until used. Nobody types a leverage number. Benefit (leverage, then the topic order) ranks
+    above kind, below finishing started work.'
 - id: handed-over-plans
   size: M
-  title: "A plan handed over to someone else leaves the ranking and says so on its page"
+  title: A plan handed over to someone else leaves the ranking and says so on its page
   branch: null
   track: recommender
   difficulty: routine
-  notes: >
-    Agreed in #422: mark the plan, the ranker skips it. A plan records to whom it was handed over
-    and the handover pull request; plan-handover offer and export set it. The ranker's task sources
-    skip every item of a marked plan, stages included; the policy is unchanged. Its page stays and
-    shows 'handed over to <login>' with the pull request. Then backfill krrollywood (Narenvasant,
-    offered), ontomatic-port and ontomatic-reasoning (Sorin Arion, no pull request) and
-    knowledge-directed-requests (davidprueser#31).
+  notes: 'Agreed in #422: mark the plan, the ranker skips it. A plan records to whom it was
+    handed over and the handover pull request; plan-handover offer and export set it. The
+    ranker''s task sources skip every item of a marked plan, stages included; the policy is
+    unchanged. Its page stays and shows ''handed over to <login>'' with the pull request.
+    Then backfill krrollywood (Narenvasant, offered), ontomatic-port and ontomatic-reasoning
+    (Sorin Arion, no pull request) and knowledge-directed-requests (davidprueser#31).
+
+    '
   depends_on: []
   status: not started
   recommended_model: sonnet
   kind: feature
-landed_item_count: 4
-
-focus: [tooling, startup]
+landed_item_count: 5
+focus:
+- tooling
+- startup
