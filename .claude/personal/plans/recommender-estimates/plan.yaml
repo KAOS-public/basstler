@@ -151,6 +151,20 @@ items:
     plans, focus areas or paths the owner wants first, each with an end date so it lapses instead
     of going stale. Preferences only break ties the ranking rules leave, and a preferred task
     shows it as a reason chip. Editing them in one click from the local site comes with work-recommender/local-site-actions.'
+
+- id: topic-priorities
+  title: Rank by the topics the owner judges to have the most potential
+  track: estimates
+  status: not started
+  difficulty: design
+  kind: feature
+  size: M
+  depends_on: [work-recommender/focus-inference]
+  notes: 'From the owner''s question in #422''s session. The policy orders its topics, most
+    potential first, as kind_order orders kinds; ranking uses that order after leverage, and a
+    task shows its topic as a reason chip. The hub lists plans by topic and benefit, so which
+    plan has more potential reads at a glance, with each topic''s share of the week. Unlike
+    ranking-preferences, the order is a standing judgement and never lapses.'
 tracking_issue: 421
 
 focus: [tooling, startup]
