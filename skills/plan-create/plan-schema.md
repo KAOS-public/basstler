@@ -52,6 +52,9 @@ tracking_issue: <int, optional> # see "Proposing structural changes" below
 landed_item_count: <int, optional> # written by the save: items that landed and were dropped
 focus: [<area>, ...]  # optional: the areas of work the plan serves, which its items inherit
                       # (see "Kind and focus")
+handed_over:          # optional, written by `basstler plan-handover offer` and `export`:
+  receiver_login: <login>         # who continues the plan; the ranking leaves it out
+  pull_request_url: <url, optional> # the handover pull request
 
 waves:                         # ordered phases, purely organizational
   - id: <wave-id>
