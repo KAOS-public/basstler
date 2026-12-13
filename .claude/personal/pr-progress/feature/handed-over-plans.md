@@ -1,11 +1,11 @@
-PR #438 (feature): a plan handed over to someone else leaves the ranking and the site's counts, and is set aside like deferred work.
+PR #438 (work-recommender/handed-over-plans): a handed-over plan is marked, skipped by the ranker and set aside on the site like deferred work.
 
 Plan:
-- SetAside (Deferral, HandoverRecord) is the one reason work is not done for now; ranking, leverage, plan page and index read Plan.set_aside_of / set_aside.
+- Answer review and keep the branch mergeable with main.
 
 Done:
-- Pushed: 164cbdc8, review fixes c98e1aaa, page actions 861a78d4, index checkbox 7bf5fe1a, shared SetAside base a796cb4f, counts without set-aside items a269ef6f; plan, recommender and hub site tests pass locally.
-- Backfilled krrollywood, ontomatic-port, ontomatic-reasoning, knowledge-directed-requests (davidprueser#31) on the CRAM fork's notes branch.
+- Merged main (e18b8f0c); review answered in f55501d5: SetAside is a krrood Interface; items depending on handed-over work are listed as waiting.
+- Plan 628, recommender 128/1 skipped, targeted hub 242 passed locally; replies posted on both threads.
 
 Next:
-- CI (hub browser tests left to it); review.
+- CI on f55501d5; owner's review.
