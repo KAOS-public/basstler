@@ -489,6 +489,33 @@ class InvalidFocus(ValidationProblem):
 
 
 @dataclass
+class MalformedHandoverRecord(ValidationProblem):
+    """
+    A plan's ``handed_over`` is not a receiver's login with, at most, the address of the
+    pull request the plan was offered in.
+    """
+
+    value: Any
+    """
+    Whatever ``handed_over`` actually held.
+    """
+
+    def error_message(self) -> str:
+        return f"the plan's handed_over cannot be read: {self.value!r}"
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`ValidationProblem.suggest_correction`, says how to write the
+        record.
+        """
+        return (
+            "write handed_over as a mapping of receiver_login, the receiver's GitHub "
+            "login, and pull_request_url, the address of the handover pull request, if "
+            "there is one"
+        )
+
+
+@dataclass
 class ItemServesSeveralAreas(ValidationProblem):
     """
     An item's ``focus`` lists several areas, where an item serves one.

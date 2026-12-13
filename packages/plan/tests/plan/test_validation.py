@@ -27,6 +27,7 @@ from basstler.plan.exceptions import (
     ItemDependsOnOwnPlan,
     MalformedDependencyReference,
     MalformedExperiment,
+    MalformedHandoverRecord,
     MissingPlanDirectory,
     MissingDifficulty,
     PlanInAnotherRepository,
@@ -50,6 +51,7 @@ from basstler.plan.dependencies import (
 )
 from basstler.plan.model import (
     ExternalDependency,
+    HandoverRecord,
     ItemStatus,
     ManifestKey,
     PlanDocument,
@@ -824,6 +826,48 @@ def test_a_sibling_plan_that_is_no_mapping_does_not_stop_the_branch_check(tmp_pa
     sibling.write_text("- not a plan\n", encoding="utf-8")
 
     PlanValidator(minimal_plan(), PlanDirectory(tmp_path)).validate()
+
+
+# %% a plan handed over to someone else
+
+
+@pytest.mark.parametrize(
+    "handed_over",
+    [
+        pytest.param("receiver", id="a bare login"),
+        pytest.param({}, id="no receiver"),
+        pytest.param(
+            {"receiver_login": "receiver", "pull_request_url": "not a url"},
+            id="a pull request that is no address",
+        ),
+        pytest.param(
+            {"receiver_login": "receiver", "receiver": "receiver"},
+            id="a key it does not read",
+        ),
+    ],
+)
+def test_validation_rejects_a_handover_record_it_cannot_read(handed_over: Any):
+    """
+    Each shape the record does not have is one problem naming what was written.
+    """
+    with pytest.raises(PlanValidationError) as error:
+        PlanValidator(
+            minimal_plan(**{ManifestKey.HANDED_OVER.key: handed_over})
+        ).validate()
+    assert error.value.problems == [MalformedHandoverRecord(handed_over)]
+
+
+def test_validation_accepts_a_handover_record():
+    """
+    A receiver's login with the handover pull request's address passes.
+    """
+    record = HandoverRecord(
+        receiver_login="receiver",
+        pull_request_url="https://github.com/receiver/repo/pull/31",
+    )
+    PlanValidator(
+        minimal_plan(**{ManifestKey.HANDED_OVER.key: record.manifest_entry})
+    ).validate()  # must not raise
 
 
 # %% references into another repository's notes - validation

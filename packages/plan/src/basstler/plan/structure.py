@@ -20,11 +20,14 @@ from basstler.github.repository import (
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.exceptions import MalformedExperiment
 from basstler.plan.model import (
+    Deferral,
     ExternalDependency,
+    HandoverRecord,
     ItemStatus,
     ManifestKey,
     PlanItem,
     ReferenceSource,
+    SetAside,
 )
 from basstler.plan.work_classification import WorkKind
 from basstler.render_common import sanitize_http_url
@@ -529,12 +532,42 @@ class Plan(PlannedWork):
     The areas of work the plan serves, which an item naming none serves too.
     """
 
+    handover_record: HandoverRecord | None = None
+    """
+    To whom the plan was handed over, ``None`` while its owner keeps it.
+    """
+
     @cached_property
     def items_by_identifier(self) -> dict[str, Item]:
         """
         Each of :attr:`items`, by its effective id.
         """
         return {item.identifier: item for item in self.items}
+
+    @property
+    def set_aside(self) -> SetAside | None:
+        """
+        Why the whole plan is not worked on for now, ``None`` while it is.
+        """
+        if self.handover_record is not None:
+            return self.handover_record
+        return Deferral() if self.is_deferred else None
+
+    @property
+    def items_worked_on(self) -> list[Item]:
+        """
+        The items not set aside.
+        """
+        return [item for item in self.items if self.set_aside_of(item) is None]
+
+    def set_aside_of(self, item: Item) -> SetAside | None:
+        """
+        :param item: An item of this plan.
+        :return: Why the item is not worked on for now, ``None`` while it is.
+        """
+        if self.handover_record is not None:
+            return self.handover_record
+        return Deferral() if item.is_deferred else None
 
     @property
     def has_held_items(self) -> bool:
@@ -633,6 +666,13 @@ class Plan(PlannedWork):
             tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),
             landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),
             focus=focus,
+            handover_record=(
+                HandoverRecord.from_json(handed_over)
+                if HandoverRecord.is_readable(
+                    handed_over := data.get(ManifestKey.HANDED_OVER.key)
+                )
+                else None
+            ),
             experiment_questions=MalformedExperiment.questions_in(
                 data.get(ManifestKey.EXPERIMENT.key)
             ),

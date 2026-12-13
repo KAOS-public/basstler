@@ -21,6 +21,7 @@ from typing import Annotated, Any
 
 import pydantic
 import yaml
+from krrood.patterns.interface import Interface
 from krrood.patterns.mixin import Mixin
 from pydantic import TypeAdapter
 
@@ -498,6 +499,11 @@ class ManifestKey(KeySpecification, Enum):
     The issue structural changes to the plan are recorded on.
     """
 
+    HANDED_OVER = ("handed_over",)
+    """
+    To whom the plan was handed over - see :class:`HandoverRecord`.
+    """
+
     LANDED_ITEM_COUNT = ("landed_item_count",)
     """
     How many items landed and were dropped from the plan.
@@ -798,8 +804,23 @@ class ExternalDependency(HasGuidance):
         return {**fields, ManifestKey.STATUS.key: self.status.value}
 
 
+class ManifestEntry(ValidatedJSONModel):
+    """
+    A value of a manifest key that is written as a mapping.
+    """
+
+    @property
+    def manifest_entry(self) -> dict[str, Any]:
+        """
+        The value as the manifest writes it, without the fields that are empty.
+        """
+        return {
+            key: value for key, value in self.to_json().items() if value is not None
+        }
+
+
 class ReferenceSource(
-    ValidatedJSONModel, HasGuidance, config=pydantic.ConfigDict(extra="forbid")
+    ManifestEntry, HasGuidance, config=pydantic.ConfigDict(extra="forbid")
 ):
     """
     A page discussed while planning an item, to read while implementing it and compare
@@ -863,15 +884,72 @@ class ReferenceSource(
             yaml.safe_load(TextFile(path).read()), by_name=False
         )
 
+
+class SetAside(Interface):
+    """
+    Why planned work is not worked on for now, which leaves it out of the ranking and
+    offers no action on it.
+    """
+
+    label: str
+    """
+    Why the work is set aside, as its page shows it.
+    """
+
+    url: str | None
+    """
+    Where setting the work aside was decided, ``None`` where nothing records it.
+    """
+
+
+@dataclass(frozen=True)
+class Deferral(SetAside):
+    """
+    Work its owner put off.
+    """
+
     @property
-    def manifest_entry(self) -> dict[str, Any]:
+    def label(self) -> str:
+        return "Deferred"
+
+    @property
+    def url(self) -> str | None:
+        return None
+
+
+class HandoverRecord(
+    ManifestEntry, SetAside, config=pydantic.ConfigDict(extra="forbid")
+):
+    """
+    To whom a plan was handed over, who works on it instead of its owner.
+    """
+
+    receiver_login: str
+    """
+    The GitHub login of the person who continues the plan.
+    """
+
+    pull_request_url: pydantic.HttpUrl | None = None
+    """
+    The pull request the plan was offered in, ``None`` when it was handed over without
+    one.
+    """
+
+    @classmethod
+    def is_readable(cls, content: Any) -> bool:
         """
-        The source as an item's ``sources`` writes it, a CSL item without the fields
-        that are empty.
+        :param content: A plan's ``handed_over``, as parsed.
+        :return: Whether :meth:`from_json` can read it.
         """
-        return {
-            key: value for key, value in self.to_json().items() if value is not None
-        }
+        return TypeAdapter(cls).validator.isinstance_python(content)
+
+    @property
+    def label(self) -> str:
+        return f"Handed over to @{self.receiver_login}"
+
+    @property
+    def url(self) -> str | None:
+        return None if self.pull_request_url is None else str(self.pull_request_url)
 
 
 @dataclass(frozen=True)

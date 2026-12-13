@@ -5,6 +5,8 @@ cards, links and counts.
 
 from __future__ import annotations
 
+import pytest
+
 from basstler.github.pull_request_description import UpstreamPullRequestLink
 from basstler.github.pull_request_state import (
     LivePullRequests,
@@ -12,9 +14,9 @@ from basstler.github.pull_request_state import (
 )
 from basstler.github.repository import Repository
 from basstler.github.states import RestPullRequestState
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import Deferral, HandoverRecord, ItemStatus
 from basstler.plan.structure import Item, Plan, Track, Wave
-from basstler.plan_site.cards import TrackSection
+from basstler.plan_site.cards import ItemCard, TrackSection
 from basstler.plan_site.plan_page import PlanPage
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
@@ -183,6 +185,60 @@ def test_render_hides_done_items_by_default_with_a_sidebar_toggle():
     assert 'id="show-done-toggle"' in output
 
 
+# %% a plan handed over to someone else
+
+
+def test_a_handed_over_plans_masthead_names_the_receiver_and_links_the_pull_request():
+    """
+    The page stays, saying who continues the plan and where it was offered.
+    """
+    renderer = make_renderer([item("a", ItemStatus.NOT_STARTED)])
+    record = HandoverRecord(
+        receiver_login="receiver",
+        pull_request_url="https://github.com/receiver/repo/pull/31",
+    )
+    renderer.plan.handover_record = record
+
+    output = renderer.render().html
+
+    assert (
+        f'<p class="meta-line"><a href="{record.url}">{record.label}</a></p>' in output
+    )
+
+
+def test_a_plan_handed_over_without_a_pull_request_names_only_the_receiver():
+    """
+    A plan exported, or handed over by hand, has no pull request to link.
+    """
+    renderer = make_renderer([item("a", ItemStatus.NOT_STARTED)])
+    record = HandoverRecord(receiver_login="receiver")
+    renderer.plan.handover_record = record
+
+    output = renderer.render().html
+
+    assert f'<p class="meta-line">{record.label}</p>' in output
+
+
+def test_a_deferred_plans_masthead_says_it_is_deferred():
+    """
+    A plan whose every item is deferred is set aside as a whole.
+    """
+    output = make_renderer([item("a", ItemStatus.DEFERRED)]).render().html
+    assert f'<p class="meta-line">{Deferral().label}</p>' in output
+
+
+def test_a_plan_worked_on_says_nothing_of_being_set_aside():
+    """
+    Its masthead names no reason the plan is set aside.
+    """
+    renderer = make_renderer([item("a", ItemStatus.NOT_STARTED)])
+    output = renderer.render().html
+    assert [
+        f'<p class="meta-line">{set_aside.label}' in output
+        for set_aside in [HandoverRecord(receiver_login="receiver"), Deferral()]
+    ] == [False, False]
+
+
 # %% sources on the item card
 
 
@@ -210,6 +266,23 @@ def page_carding(card_item: Item) -> str:
         .render()
         .html
     )
+
+
+@pytest.mark.parametrize(
+    ("status", "set_aside"),
+    [(ItemStatus.DEFERRED, True), (ItemStatus.NOT_STARTED, False)],
+)
+def test_only_the_card_of_an_item_set_aside_carries_the_set_aside_class(
+    status: ItemStatus, set_aside: bool
+):
+    """
+    A deferred item's card is dimmed; a not-started one's is not.
+    """
+    output = page_carding(item("a", status))
+    assert (
+        f'class="item {Item.status_css_class(status)} {ItemCard.set_aside_css_class}"'
+        in output
+    ) is set_aside
 
 
 def test_the_item_card_links_each_source_with_its_title_and_relevance():

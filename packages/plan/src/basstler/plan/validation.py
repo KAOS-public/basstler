@@ -29,6 +29,7 @@ from basstler.plan.exceptions import (
     ItemDependsOnOwnPlan,
     MalformedDependencyReference,
     MalformedExperiment,
+    MalformedHandoverRecord,
     MissingPlanDirectory,
     PlanInAnotherRepository,
     PlanValidationError,
@@ -58,7 +59,7 @@ from basstler.plan.item_checks import (
     VerdictCheck,
     VerdictMarkCheck,
 )
-from basstler.plan.model import ManifestKey
+from basstler.plan.model import HandoverRecord, ManifestKey
 from basstler.plan.validation_configuration import ValidationConfiguration
 
 # %% the validator
@@ -157,6 +158,7 @@ class PlanValidator:
             *self.removed_item_problems(),
             *self.plan_focus_problems(),
             *self.plan_experiment_problems(),
+            *self.handover_record_problems(),
             *(problem for item in self.items for problem in self.item_problems(item)),
             *self.cycle_problems(),
             *self.wave_problems(),
@@ -335,6 +337,15 @@ class PlanValidator:
             return []
         problem = MalformedExperiment.from_experiment(experiment, None)
         return [] if problem is None else [problem]
+
+    def handover_record_problems(self) -> list[ValidationProblem]:
+        """
+        :return: A problem for a ``handed_over`` that is no :class:`HandoverRecord`.
+        """
+        handed_over = self.manifest.get(ManifestKey.HANDED_OVER.key)
+        if handed_over is None or HandoverRecord.is_readable(handed_over):
+            return []
+        return [MalformedHandoverRecord(handed_over)]
 
     def names_experiment(self, entry: str) -> bool:
         """

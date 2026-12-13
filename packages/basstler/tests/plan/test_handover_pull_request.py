@@ -17,7 +17,7 @@ from basstler.github.client import GitHubClient, GitHubResponse, GitHubWrite
 from basstler.github.issue import IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
 from basstler.git.branch import Branch
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import ListingParameter
 from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan.exceptions import HandoverPullRequestNotChosenError
@@ -34,7 +34,13 @@ from basstler.plan.handover_pull_request import (
     HandoverPullRequestDescription,
     HandoverPullRequests,
 )
-from basstler.plan.model import ManifestKey, PlanDocument, PlanItem, PlanManifest
+from basstler.plan.model import (
+    HandoverRecord,
+    ManifestKey,
+    PlanDocument,
+    PlanItem,
+    PlanManifest,
+)
 from basstler.plan.repository_rules import RepositoryRules
 
 from basstler_testing.scratch_repository import ScratchRepository
@@ -402,6 +408,36 @@ def test_the_offered_commit_stands_on_the_receivers_branch(
     ).split()[0]
     receivers_fork.run_git("fetch", "--quiet", "origin", "refs/pull/1/head")
     assert receivers_fork.git.parents_of(head) == (base,)
+
+
+@pytest.mark.parametrize(
+    ("receiver_login", "recorded_login"),
+    [
+        pytest.param("named-receiver", "named-receiver", id="a named receiver"),
+        pytest.param(None, RECEIVERS_FORK.owner, id="the repository's owner"),
+    ],
+)
+def test_an_offer_records_its_receiver_and_its_pull_request(
+    dataset_handover: PlanHandover,
+    tmp_path: Path,
+    receiver_login: str | None,
+    recorded_login: str,
+):
+    """
+    An offer naming no receiver is taken to be for the owner of the repository it is
+    opened on.
+    """
+    offered = PullRequestReference(repository=RECEIVERS_FORK, number=31)
+    offer = HandoverOffer(
+        handover=dataset_handover,
+        base=Branch(RECEIVERS_FORK, "main"),
+        receiver_login=receiver_login,
+        git=GitCommandRunner(tmp_path),
+    )
+
+    assert offer.handover_record(offered) == HandoverRecord(
+        receiver_login=recorded_login, pull_request_url=offered.url
+    )
 
 
 # %% taking it over

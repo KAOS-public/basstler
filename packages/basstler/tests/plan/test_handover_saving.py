@@ -18,7 +18,12 @@ from basstler.plan.exceptions import (
     PlanStillNamedError,
 )
 from basstler.plan.handover import HandoverGuide, PlanHandover
-from basstler.plan.model import PlanDocument, PlanManifest
+from basstler.plan.model import (
+    HandoverRecord,
+    ManifestKey,
+    PlanDocument,
+    PlanManifest,
+)
 from basstler.plan.repository_rules import RepositoryRules
 
 from basstler_testing.scratch_repository import ScratchRepository
@@ -73,6 +78,96 @@ def test_the_export_command_writes_the_handover_with_its_guide(
         TextFile(output / PlanHandoverLocation.GUIDE).read()
         == HandoverGuide(handover=PlanHandover.from_directory(output)).render()
     )
+
+
+def saved_handover_records(
+    repository: ScratchRepository, checkout_directory: Path
+) -> dict[str, object]:
+    """
+    :param repository: A clone whose notes branch holds the dataset's plans.
+    :param checkout_directory: Where to check its notes branch out.
+    :return: What each of the dataset's plans holds as ``handed_over`` on the branch.
+    """
+    checkout = repository.clone_notes_branch(checkout_directory)
+    return {
+        identifier: PlanManifest.from_file(
+            checkout / PlanDocument.MANIFEST.path_within_notes_branch(identifier)
+        ).content.get(ManifestKey.HANDED_OVER.key)
+        for identifier in HandedOverPlan
+    }
+
+
+def test_a_handover_recorded_marks_every_plan_and_keeps_the_rest_of_it(
+    exporting_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    Each plan handed over records the receiver and the pull request on the sender's
+    notes branch, and reads back as it was handed over.
+    """
+    handover = PlanHandover.from_notes_branch(
+        project_root=exporting_repository.project_root,
+        plan_identifiers=list(HandedOverPlan),
+    )
+    record = HandoverRecord(
+        receiver_login="receiver",
+        pull_request_url="https://github.com/receiver/repo/pull/31",
+    )
+
+    handover.record_on_notes_branch(
+        project_root=exporting_repository.project_root, record=record
+    )
+
+    assert saved_handover_records(exporting_repository, tmp_path / "notes") == {
+        identifier: record.manifest_entry for identifier in HandedOverPlan
+    }
+    assert (
+        PlanHandover.from_notes_branch(
+            project_root=exporting_repository.project_root,
+            plan_identifiers=list(HandedOverPlan),
+        )
+        == handover
+    )
+
+
+def test_the_export_command_records_the_receiver_it_is_given(
+    exporting_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    An export is handed over without a pull request.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+    receiver_login = "receiver"
+
+    handover_command.export_plans(
+        list(HandedOverPlan),
+        output=tmp_path / "handover",
+        receiver_login=receiver_login,
+    )
+
+    assert saved_handover_records(exporting_repository, tmp_path / "notes") == {
+        identifier: HandoverRecord(receiver_login=receiver_login).manifest_entry
+        for identifier in HandedOverPlan
+    }
+
+
+def test_the_export_command_records_nothing_without_a_receiver(
+    exporting_repository: ScratchRepository,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    An export may be no handover, so it leaves the plans in the ranking unless told whom
+    it is for.
+    """
+    monkeypatch.chdir(exporting_repository.project_root)
+
+    handover_command.export_plans(list(HandedOverPlan), output=tmp_path / "handover")
+
+    assert saved_handover_records(exporting_repository, tmp_path / "notes") == {
+        identifier: None for identifier in HandedOverPlan
+    }
 
 
 def test_an_import_saves_every_plan_progress_note_and_rule_onto_the_notes_branch(

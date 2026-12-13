@@ -214,7 +214,8 @@ a.chip:hover { border-color: currentColor; }
 .item.status-done { border-left-color: var(--good); }
 .item.status-in_progress { border-left-color: var(--info); }
 .item.status-blocked { border-left-color: var(--bad); }
-.item.status-deferred { border-left-color: var(--border); opacity: 0.75; }
+.item.status-deferred { border-left-color: var(--border); }
+.item.set-aside { opacity: 0.75; }
 .item.has-drift { box-shadow: inset 0 0 0 1px var(--warn); }
 .item.item-highlighted { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hide-done .item.status-done { display: none; }

@@ -12,9 +12,17 @@
 
   {{ health_banner(repository.skipped_pages) }}
 
+  {% if repository.set_aside_plans %}
+  <p class="meta-line"><label><input type="checkbox" {{ vocabulary.set_aside_plan_attribute.TOGGLE }} onchange="siteShowSetAsidePlans(this.checked)"> Show the {{ repository.set_aside_plans | length }} plans set aside: deferred, or handed over to someone else</label></p>
+  {% endif %}
+
   <div class="card-list">
   {% for plan in repository.plans %}
+    {% if plan.set_aside %}
+    <div {{ vocabulary.set_aside_plan_attribute.PLAN }} hidden>{{ progress_card(plan, plan.title, url=plan.page_url, description=plan.set_aside.label ~ ". " ~ plan.description) }}</div>
+    {% else %}
     {{ progress_card(plan, plan.title, url=plan.page_url, description=plan.description) }}
+    {% endif %}
   {% else %}
     <p class="empty">No plans published for this repository.</p>
   {% endfor %}
@@ -23,4 +31,11 @@
 
 {% block scripts %}
 {{ live_progress_scripts() }}
+<script>
+function siteShowSetAsidePlans(shown) {
+  document.querySelectorAll("[{{ vocabulary.set_aside_plan_attribute.PLAN }}]").forEach(function (card) {
+    card.hidden = !shown;
+  });
+}
+</script>
 {% endblock %}

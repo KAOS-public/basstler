@@ -13,7 +13,7 @@ from basstler.github.pull_request_state import (
 )
 from basstler.github.states import RestPullRequestState
 from basstler.plan.difficulty import ItemDifficulty
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.plan.model_scale import ModelScale, ModelScaleSetting
 from basstler.plan.structure import Plan, Track, Wave
 from basstler.plan_site.plan_page import PlanPage
@@ -167,6 +167,66 @@ def test_action_is_reconsider_for_a_deferred_item():
     action = page.cards_by_identifier["a"].action
     assert action.label == "Reconsider"
     assert action.command == "/plan-item-resolve test-plan a"
+
+
+# %% a plan handed over to someone else
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        ItemStatus.NOT_STARTED,
+        ItemStatus.IN_PROGRESS,
+        ItemStatus.BLOCKED,
+        ItemStatus.DEFERRED,
+    ],
+)
+def test_no_action_for_an_item_of_a_handed_over_plan(status: ItemStatus):
+    """
+    The receiver works the plan's items, so its sender's page offers none of them.
+    """
+    renderer = make_renderer([item("a", status)])
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    card = renderer.render().cards_by_identifier["a"]
+    assert (card.action, card.pending_start_action) == (None, None)
+
+
+def test_no_pending_start_for_an_item_of_a_handed_over_plan():
+    """
+    Nor does the page offer to start an item once its draft dependency moves on.
+    """
+    pull_requests_by_repository = {
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
+    }
+    renderer = make_renderer(
+        [
+            item("a", ItemStatus.IN_PROGRESS, pull_request_number=1),
+            item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
+        ],
+        pull_requests_by_repository=pull_requests_by_repository,
+    )
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    assert renderer.render().cards_by_identifier["b"].pending_start_action is None
+
+
+@pytest.mark.parametrize("handed_over", [False, True])
+def test_a_card_says_why_its_item_is_set_aside(handed_over: bool):
+    """
+    A deferred item, and every item of a plan handed over, is set aside; the rest are
+    not.
+    """
+    renderer = make_renderer(
+        [item("a", ItemStatus.DEFERRED), item("b", ItemStatus.NOT_STARTED)]
+    )
+    if handed_over:
+        renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    cards = renderer.render().cards_by_identifier
+    assert [cards[identifier].set_aside for identifier in "ab"] == [
+        renderer.plan.set_aside_of(renderer.plan.items_by_identifier[identifier])
+        for identifier in "ab"
+    ]
 
 
 # %% rendered action buttons

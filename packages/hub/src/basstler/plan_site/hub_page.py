@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Any
 from urllib.parse import urlencode
@@ -23,7 +23,7 @@ from basstler.github.repository_access import (
 from basstler.plan_site.cards import PlanTimeAttribute
 from basstler.plan_site.local_site import LocalBuildAttribute
 from basstler.plan_site.locations import SiteTemplate
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import ItemStatus, SetAside
 from basstler.plan.structure import Item, Plan, ProgressStage
 from basstler.plan_site.recommendations import (
     HubTab,
@@ -78,6 +78,23 @@ class ProgressCardAttribute(StrEnum):
     FINISHED = "data-live-progress-finished"
     """
     Set on the page once every card is recounted.
+    """
+
+
+class SetAsidePlanAttribute(StrEnum):
+    """
+    The attributes that mark a repository index's plans set aside, which the index
+    hides until its checkbox shows them.
+    """
+
+    PLAN = "data-set-aside-plan"
+    """
+    The hidden card of a plan set aside.
+    """
+
+    TOGGLE = "data-show-set-aside-plans"
+    """
+    The checkbox showing the plans set aside.
     """
 
 
@@ -157,9 +174,11 @@ class CountedItem:
     def from_plan(cls, plan: Plan) -> list[CountedItem]:
         """
         :param plan: A plan whose items are classified.
-        :return: What a card counts of the plan: every item it lists, and every item
-            that landed and was dropped from it, which reached every stage.
+        :return: What a card counts of the plan: every item it lists, those set aside
+            left out unless the whole plan is, and every item that landed and was
+            dropped from it, which reached every stage.
         """
+        counted = plan.items if plan.set_aside is not None else plan.items_worked_on
         landed = cls(
             status=ItemStatus.DONE,
             reached_stages=list(ProgressStage),
@@ -167,7 +186,7 @@ class CountedItem:
             number=None,
         )
         return [
-            *(cls.from_item(item) for item in plan.items),
+            *(cls.from_item(item) for item in counted),
             *[landed] * plan.landed_item_count,
         ]
 
@@ -426,6 +445,11 @@ class PlanSummary(ProgressCard):
     The address of the plan's page on the site, or ``None`` when it has none.
     """
 
+    set_aside: SetAside | None = None
+    """
+    Why the whole plan is not worked on for now, ``None`` while it is.
+    """
+
     @property
     def progress_label_format(self) -> str:
         if not self.total:
@@ -498,14 +522,14 @@ class RepositorySummary(ProgressCard):
         :param index_url: The repository's own index page.
         :param plans: The repository's published plans.
         :param skipped_plans: The repository's plans the build left out.
-        :return: The repository's card, counting every published plan's items.
+        :return: The repository's card, counting the items of every published plan
+            not set aside.
         """
-        return cls(
-            name=name,
-            index_url=index_url,
-            plans=plans,
+        repository = cls(name=name, index_url=index_url, plans=plans)
+        return replace(
+            repository,
             skipped_plans=skipped_plans,
-            counted_items=cls.items_over(plans),
+            counted_items=cls.items_over(repository.plans_worked_on),
         )
 
     @classmethod
@@ -518,8 +542,22 @@ class RepositorySummary(ProgressCard):
         return cls(name=name, index_url=None, left_out_reason=reason)
 
     @property
+    def plans_worked_on(self) -> list[PlanSummary]:
+        """
+        The repository's plans not set aside.
+        """
+        return [plan for plan in self.plans if plan.set_aside is None]
+
+    @property
+    def set_aside_plans(self) -> list[PlanSummary]:
+        """
+        The repository's plans not worked on for now.
+        """
+        return [plan for plan in self.plans if plan.set_aside is not None]
+
+    @property
     def progress_label_format(self) -> str:
-        return f"{len(self.plans)} plans · {LabelPlaceholder.DONE} / {self.total} items done"
+        return f"{len(self.plans_worked_on)} plans · {LabelPlaceholder.DONE} / {self.total} items done"
 
     @property
     def skipped_pages(self) -> list[SkippedPage]:
@@ -637,6 +675,13 @@ class HubPageVocabulary(LiveStateVocabulary):
     page_parameter: type[PageParameter] = field(default=PageParameter, init=False)
     """
     The query parameter a listing's page is asked for by.
+    """
+
+    set_aside_plan_attribute: type[SetAsidePlanAttribute] = field(
+        default=SetAsidePlanAttribute, init=False
+    )
+    """
+    The attributes that mark the plans set aside and the checkbox showing them.
     """
 
     pull_requests_per_page: int = field(
