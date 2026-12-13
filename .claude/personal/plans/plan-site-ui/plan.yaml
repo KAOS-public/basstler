@@ -205,6 +205,13 @@ items:
   title: "A local plan site page reloads itself once the rebuild its view started finishes"
   branch: null
   track: lifecycle
+  notes: >
+    The local site rebuilds in the background when a page is viewed more than 5 minutes after the
+    last build (LocalSite.refresh_if_stale in plan_site/local_site.py), and that view gets the old
+    build. A page served while a rebuild runs asks the local server whether a newer build is being
+    served, and reloads once the rebuild finishes; a failed rebuild leaves the page as it is and
+    says so. Only the locally served site does this: a Pages build is not rebuilt by a view. Found
+    when PR #439's item still showed as not started on the local site.
   depends_on: []
   status: not started
   difficulty: routine
