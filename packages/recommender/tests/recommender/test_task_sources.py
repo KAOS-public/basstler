@@ -6,6 +6,7 @@ repository's plans and issues, and what it reports as waiting on someone else.
 from __future__ import annotations
 
 import pytest
+import yaml
 
 from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
@@ -13,12 +14,14 @@ from basstler.github.pull_request_state import (
     LiveState,
 )
 from basstler.github.states import CombinedCheckState
-from basstler.plan.model import HandoverRecord, ItemStatus, ManifestKey
+from basstler.plan.dependencies import PlanDirectory
+from basstler.plan.model import HandoverRecord, ItemStatus, ManifestKey, PlanDocument
 from basstler.recommender.task_source import (
     IssueSource,
     PullRequestStageSource,
     StartableItemSource,
 )
+from basstler.text_file import TextFile
 from basstler.recommender.work_task import (
     ChecksFailed,
     ConflictsWithBase,
@@ -33,7 +36,8 @@ from basstler.recommender.work_task import (
 )
 
 from basstler_testing.fixture_plans import experiment_plan_questions
-from basstler_testing.manifest_builders import manifest_item
+from basstler_testing.manifest_builders import manifest_item, minimal_plan
+from basstler.plan.dependencies import ItemReference
 
 from .ranked_work_builders import (
     PULL_REQUEST_NUMBER,
@@ -358,6 +362,118 @@ def test_a_kept_plan_still_yields_tasks_beside_a_handed_over_one():
     assert StartableItemSource().tasks_in(work) == [
         StartableItemTask(REPOSITORY, kept.plan, kept.plan.items[0])
     ]
+
+
+# %% work waiting on a plan handed over to someone else
+
+HANDED_OVER_PLAN_ID = "handed-over"
+"""
+The id of the plan :func:`directory_holding_a_handed_over_plan` writes.
+"""
+
+RECEIVER_PULL_REQUEST = HandoverRecord(
+    receiver_login="receiver",
+    pull_request_url="https://github.com/receiver/repo/pull/31",
+)
+"""
+A plan handed over in a pull request of the receiver's.
+"""
+
+
+def directory_holding_a_handed_over_plan(
+    tmp_path, record: HandoverRecord, status: ItemStatus = ItemStatus.NOT_STARTED
+) -> PlanDirectory:
+    """
+    :param record: Whom the plan was handed over to.
+    :param status: The status of its one item, ``a``, as its owner last recorded it.
+    :return: A directory holding the plan.
+    """
+    manifest = minimal_plan(
+        **{
+            ManifestKey.IDENTIFIER.key: HANDED_OVER_PLAN_ID,
+            ManifestKey.HANDED_OVER.key: record.manifest_entry,
+            ManifestKey.ITEMS.key: [manifest_item("a", status=status.value)],
+        }
+    )
+    manifest_path = tmp_path / HANDED_OVER_PLAN_ID / PlanDocument.MANIFEST
+    manifest_path.parent.mkdir()
+    TextFile(manifest_path).write(yaml.safe_dump(manifest))
+    return PlanDirectory(tmp_path)
+
+
+def plan_depending_on_handed_over_work(plan_directory: PlanDirectory):
+    """
+    :return: A plan whose one item depends on the handed-over plan's item ``a``.
+    """
+    return resolved_plan(
+        manifest_item(
+            "b",
+            depends_on=[
+                ItemReference(item_identifier="a", plan_id=HANDED_OVER_PLAN_ID).text
+            ],
+        ),
+        plan_directory=plan_directory,
+    )
+
+
+@pytest.mark.parametrize(
+    ("record", "page_url"),
+    [
+        pytest.param(
+            RECEIVER_PULL_REQUEST,
+            RECEIVER_PULL_REQUEST.url,
+            id="the handover pull request",
+        ),
+        pytest.param(
+            HandoverRecord(receiver_login="receiver"),
+            REPOSITORY.url,
+            id="no pull request",
+        ),
+    ],
+)
+def test_an_item_depending_on_handed_over_work_waits_on_it(
+    tmp_path, record: HandoverRecord, page_url: str
+):
+    """
+    The receiver finishes the work it depends on, so it is reported, never queued.
+    """
+    plan = plan_depending_on_handed_over_work(
+        directory_holding_a_handed_over_plan(tmp_path, record)
+    )
+    work = repository_work(plan)
+    assert StartableItemSource().tasks_in(work) == []
+    assert StartableItemSource().waiting_work_in(work) == [
+        WaitingWork(
+            REPOSITORY, plan.plan.items[0].title, page_url, WaitingReason.HANDED_OVER
+        )
+    ]
+
+
+def test_an_item_depending_on_handed_over_work_known_done_is_a_task(tmp_path):
+    """
+    Once the work handed over is recorded done, its dependent is the owner's to start.
+    """
+    plan = plan_depending_on_handed_over_work(
+        directory_holding_a_handed_over_plan(
+            tmp_path, RECEIVER_PULL_REQUEST, ItemStatus.DONE
+        )
+    )
+    work = repository_work(plan)
+    assert StartableItemSource().tasks_in(work) == [
+        StartableItemTask(REPOSITORY, plan.plan, plan.plan.items[0])
+    ]
+    assert StartableItemSource().waiting_work_in(work) == []
+
+
+def test_an_item_depending_on_deferred_work_waits_on_nobody_else():
+    """
+    The owner deferred the work it depends on, so nobody else is waited on.
+    """
+    plan = resolved_plan(
+        manifest_item("a", status=ItemStatus.DEFERRED.value),
+        manifest_item("b", depends_on=["a"]),
+    )
+    assert StartableItemSource().waiting_work_in(repository_work(plan)) == []
 
 
 # %% open issues

@@ -37,7 +37,9 @@ experiment (its `experiment` in `plan.yaml` lists questions) is never merged: it
 its verdict and is never ranked. An issue waits when it is
 assigned only to other accounts. An item set aside is neither a task nor waiting, nor
 counted as waiting on another: a deferred item, and every item of a plan handed over to
-someone else (its `handed_over` in `plan.yaml` names the receiver).
+someone else (its `handed_over` in `plan.yaml` names the receiver). An item not started
+that depends on handed-over work not done yet waits on its receiver, linking the handover
+pull request where there is one.
 
 Six rules order the tasks, and each rule decides only what the rules before it leave equal:
 

@@ -12,7 +12,7 @@ import dataclasses
 import re
 import sys
 import textwrap
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum, StrEnum
@@ -21,6 +21,7 @@ from typing import Annotated, Any
 
 import pydantic
 import yaml
+from krrood.patterns.interface import Interface
 from krrood.patterns.mixin import Mixin
 from pydantic import TypeAdapter
 
@@ -884,25 +885,21 @@ class ReferenceSource(
         )
 
 
-class SetAside(ABC):
+class SetAside(Interface):
     """
     Why planned work is not worked on for now, which leaves it out of the ranking and
     offers no action on it.
     """
 
-    @property
-    @abstractmethod
-    def label(self) -> str:
-        """
-        Why the work is set aside, as its page shows it.
-        """
+    label: str
+    """
+    Why the work is set aside, as its page shows it.
+    """
 
-    @property
-    @abstractmethod
-    def url(self) -> str | None:
-        """
-        Where setting the work aside was decided, ``None`` where nothing records it.
-        """
+    url: str | None
+    """
+    Where setting the work aside was decided, ``None`` where nothing records it.
+    """
 
 
 @dataclass(frozen=True)

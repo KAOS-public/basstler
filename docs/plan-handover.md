@@ -59,6 +59,9 @@ repository, with the handover pull request if there is one. The ranking of what 
 next leaves those plans out, and so do the counts of the plan site. Each plan's page says
 to whom it was handed over and offers none of its items, and the repository's index hides
 the plan, as it does a deferred one, until its **Show the plans set aside** box is ticked.
+An item of yours depending on a handed-over item is listed as waiting on the receiver
+until your copy records that item done. To follow the receiver's own record instead, name
+the item through the receiver's notes: `<owner>/<name>:<plan-id>/<item-id>`.
 
 Either way the handover holds:
 

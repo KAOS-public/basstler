@@ -513,6 +513,11 @@ class WaitingReason(StrEnum):
     An issue assigned to accounts other than the owner's.
     """
 
+    HANDED_OVER = "waits on work handed over to someone else"
+    """
+    An item not started whose dependency someone else continues and has not finished.
+    """
+
     @classmethod
     def of_item(cls, item: Item) -> WaitingReason:
         """

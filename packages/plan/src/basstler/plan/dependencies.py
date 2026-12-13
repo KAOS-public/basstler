@@ -18,9 +18,11 @@ from basstler.github.pull_request_state import LivePullRequests, LiveState
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.model import (
     DependencyReferenceSyntax,
+    HandoverRecord,
     PlanDocument,
     PlanItem,
     PlanManifest,
+    SetAside,
 )
 from basstler.plan.structure import Item, Plan, PlannedWork
 from basstler.text_file import TextFile
@@ -380,6 +382,13 @@ class Dependency(ABC):
         """
         return self.target is not None and self.target.is_deferred
 
+    @property
+    @abstractmethod
+    def set_aside(self) -> SetAside | None:
+        """
+        Why what the entry names is not worked on for now, ``None`` while it is.
+        """
+
     def is_ready_to_unblock_dependents(self) -> bool:
         """
         Whether a dependent item can safely start stacking its own branch on this
@@ -426,6 +435,10 @@ class ItemDependency(Dependency):
     @property
     def target(self) -> Item:
         return self.item
+
+    @property
+    def set_aside(self) -> SetAside | None:
+        return self.plan.set_aside_of(self.item)
 
     @property
     def repository(self) -> Repository:
@@ -497,6 +510,10 @@ class PlanDependency(Dependency):
         return self.plan
 
     @property
+    def set_aside(self) -> SetAside | None:
+        return self.plan.set_aside
+
+    @property
     def item_dependencies(self) -> list[ItemDependency]:
         return [
             ItemDependency(
@@ -544,6 +561,10 @@ class DependencyWithoutTarget(Dependency, ABC):
 
     @property
     def target(self) -> None:
+        return None
+
+    @property
+    def set_aside(self) -> None:
         return None
 
     @property
@@ -883,6 +904,22 @@ class DependencyResolver:
         return all(
             dependency.is_ready_to_unblock_dependents()
             for dependency in self.dependencies_of(item)
+        )
+
+    def handover_waited_on(self, item: Item) -> HandoverRecord | None:
+        """
+        :param item: The depending item.
+        :return: The handover of the first dependency of the item that is not ready and
+            was handed over to someone else, ``None`` when no such dependency holds it.
+        """
+        return next(
+            (
+                dependency.set_aside
+                for dependency in self.dependencies_of(item)
+                if isinstance(dependency.set_aside, HandoverRecord)
+                and not dependency.is_ready_to_unblock_dependents()
+            ),
+            None,
         )
 
     def classify_live_states(

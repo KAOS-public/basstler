@@ -105,7 +105,7 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
 class StartableItemSource(TaskSource[StartableItemTask]):
     """
     The items not started yet and not set aside, without an open pull request, whose
-    dependencies are ready to build on.
+    dependencies are ready to build on; waiting, those whose dependency was handed over.
     """
 
     def tasks_in(self, work: RepositoryWork) -> list[StartableItemTask]:
@@ -126,7 +126,19 @@ class StartableItemSource(TaskSource[StartableItemTask]):
         ]
 
     def waiting_work_in(self, work: RepositoryWork) -> list[WaitingWork]:
-        return []
+        return [
+            WaitingWork(
+                work.repository,
+                item.title,
+                handover.url or work.repository.url,
+                WaitingReason.HANDED_OVER,
+            )
+            for resolver in work.plans
+            for item in resolver.plan.items_worked_on
+            if item.status is ItemStatus.NOT_STARTED
+            and not item.has_open_pull_request
+            and (handover := resolver.handover_waited_on(item)) is not None
+        ]
 
 
 class PullRequestStageSource(TaskSource[PullRequestStageTask]):
