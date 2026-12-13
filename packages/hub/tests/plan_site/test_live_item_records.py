@@ -128,7 +128,7 @@ def test_the_build_writes_each_plan_s_records_as_its_manifest_states_them(
 # %% what the local server answers
 
 
-@dataclass
+@dataclass(frozen=True)
 class BuiltItemRecords(SiteBuild):
     """
     Writes the first plan's page and an empty list as its item records.
@@ -202,7 +202,7 @@ def test_the_server_answers_a_page_s_records_from_the_notes_branch_now(
     assert (status, json.loads(body), notes_github.paths) == (
         HTTPStatus.OK,
         json.loads(PlanItemRecords.from_manifest(manifest_text).to_json_text()),
-        [read.manifest_path(records_server.notes_branch)],
+        [read.manifest_path(records_server.notes_branch_name)],
     )
 
 
@@ -219,7 +219,7 @@ def test_a_manifest_github_does_not_show_is_answered_with_the_build_s_records(
             "Not Found",
             HttpMethod.GET,
             PlanItemRecordsRead.from_request(RECORDS_PATH).manifest_path(
-                records_server.notes_branch
+                records_server.notes_branch_name
             ),
             GitHubCredentialVariable.GH_TOKEN,
         ),
@@ -250,8 +250,10 @@ def test_a_read_names_the_plan_s_manifest_on_the_notes_branch():
         f"/{NOTES_REPOSITORY}/{SitePlan.FIRST}/",
         f"/{NOTES_REPOSITORY}/{SitePlan.FIRST}/other.json",
         f"/{NOTES_REPOSITORY}/{SiteFile.ITEM_RECORDS.as_posix()}",
+        f"/{NOTES_REPOSITORY}/%2E%2E/{SiteFile.ITEM_RECORDS.as_posix()}",
+        f"/{NOTES_REPOSITORY}/../{SiteFile.ITEM_RECORDS.as_posix()}",
     ],
-    ids=["page", "other-file", "no-plan"],
+    ids=["page", "other-file", "no-plan", "encoded-parent", "parent"],
 )
 def test_no_other_path_is_a_read_of_item_records(path: str):
     """

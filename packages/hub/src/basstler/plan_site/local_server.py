@@ -14,7 +14,7 @@ from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import override
-from urllib.parse import parse_qsl, urlencode, urlsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
 from basstler.class_property import classproperty
 from basstler.github.client import (
@@ -128,7 +128,7 @@ class LocalSiteServer(ThreadingHTTPServer):
     itself.
     """
 
-    notes_branch: str = PersonalNotesSetting.BRANCH.default
+    notes_branch_name: str = PersonalNotesSetting.BRANCH.default
     """
     The branch the served repositories keep their plans on, which a page's item records
     are read from.
@@ -211,8 +211,9 @@ class LocalSiteServer(ThreadingHTTPServer):
 @dataclass(frozen=True)
 class PagePullRequestRead:
     """
-    A page's read of a pull request or a repository's pull requests: the only reads of
-    GitHub the server makes for a page, so no page reads anything else with the login.
+    A page's read of a pull request or a repository's pull requests: with
+    :class:`PlanItemRecordsRead`, the only reads of GitHub the server makes for a page,
+    so no page reads anything else with the login.
     """
 
     path: str
@@ -273,23 +274,25 @@ class PlanItemRecordsRead(HasRepository):
         :param request_path: The path a page asked the server for.
         :return: The read it asks for, ``None`` when it asks for no plan's item records.
         """
-        words = urlsplit(request_path).path.strip("/").split("/")
+        words = unquote(urlsplit(request_path).path).strip("/").split("/")
         if len(words) != 4 or words[3] != SiteFile.ITEM_RECORDS.as_posix():
             return None
         owner, name, plan_directory_name, _ = words
-        if not Repository.is_full_name(f"{owner}/{name}"):
+        if plan_directory_name.startswith(".") or not Repository.is_full_name(
+            f"{owner}/{name}"
+        ):
             return None
         return cls(Repository(owner, name), plan_directory_name)
 
-    def manifest_path(self, notes_branch: str) -> str:
+    def manifest_path(self, notes_branch_name: str) -> str:
         """
-        :param notes_branch: The branch the repository keeps its plans on.
+        :param notes_branch_name: The branch the repository keeps its plans on.
         :return: The REST path of the plan's manifest on that branch.
         """
         manifest = (
             ProjectLocation.PLANS / self.plan_directory_name / PlanDocument.MANIFEST
         )
-        return self.repository.contents_path(manifest.as_posix(), notes_branch)
+        return self.repository.contents_path(manifest.as_posix(), notes_branch_name)
 
 
 # %% answering a request
@@ -471,7 +474,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if read is None:
             return None
         response = self.server.github.attempt_get(
-            read.manifest_path(self.server.notes_branch)
+            read.manifest_path(self.server.notes_branch_name)
         )
         if response.failure is not None:
             return None
