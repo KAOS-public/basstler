@@ -11,6 +11,7 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
     PullRequestsByRepository,
 )
+from basstler.github.repository import Repository
 from basstler.github.states import RestPullRequestState
 from basstler.plan.dependencies import (
     PlanDirectory,
@@ -51,6 +52,7 @@ def make_renderer(
     pull_requests_by_repository: PullRequestsByRepository | None = None,
     plan_directory: PlanDirectory | None = None,
     locate_plan_page: Callable[[str], str] | None = None,
+    locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None,
 ) -> PlanPage:
     """
     Build one :class:`PlanPage` over an otherwise-empty test plan holding *items*.
@@ -61,6 +63,8 @@ def make_renderer(
         ``None`` for a plan whose dependencies are all its own.
     :param locate_plan_page: Where another plan's page is published, or ``None`` when
         plan pages have no known address.
+    :param locate_plan_page_in_repository: Where a plan of another repository's notes
+        is published, or ``None`` when its pages have no known address.
     """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
@@ -78,6 +82,7 @@ def make_renderer(
         live_pull_requests=LivePullRequests(pull_requests_by_repository or {}),
         plan_directory=plan_directory,
         locate_plan_page=locate_plan_page,
+        locate_plan_page_in_repository=locate_plan_page_in_repository,
     )
 
 
@@ -173,6 +178,16 @@ def site_plan_url(plan_id: str) -> str:
     :param plan_id: The plan's own id.
     """
     return f"https://plans.example/owner/repo/{plan_id}/"
+
+
+def site_plan_url_in_repository(repository: Repository, plan_id: str) -> str:
+    """
+    Where a test's site publishes one plan's page of any repository's notes.
+
+    :param repository: The repository whose notes hold the plan.
+    :param plan_id: The plan's own id.
+    """
+    return f"https://plans.example/{repository.full_name}/{plan_id}/"
 
 
 def renderer_with_cards(

@@ -72,6 +72,12 @@ class ItemClassifier:
     have no known address.
     """
 
+    locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None
+    """
+    Where a plan of another repository's notes is published, given that repository and
+    the plan's id, or ``None`` when its pages have no known address.
+    """
+
     needs_resolution_label: str = field(
         default_factory=lambda: CommittedStackConfiguration().values()[
             StackSetting.NEEDS_RESOLUTION_LABEL
@@ -95,7 +101,11 @@ class ItemClassifier:
             card = ItemCard(
                 item=item,
                 dependency_chips=[
-                    DependencyChip.of(dependency, self.locate_plan_page)
+                    DependencyChip.of(
+                        dependency,
+                        self.locate_plan_page,
+                        self.locate_plan_page_in_repository,
+                    )
                     for dependency in self.dependencies.dependencies_of(item)
                 ],
                 action=self._action_for(item),

@@ -10,8 +10,10 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.states import RestPullRequestState
+from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.model import ItemStatus
-from basstler.plan_site.cards import ExperimentLabel
+from basstler.plan_site.cards import DependencyChip, ExperimentLabel
+from basstler.plan_site.listed_repository_plans import ListedRepositoryPlans
 
 from basstler_testing.fixture_plans import (
     FixturePlanId,
@@ -21,7 +23,12 @@ from basstler_testing.fixture_plans import (
     whole_plan_reference,
 )
 
-from basstler_testing.plan.other_repository_notes import item_in_other_repository
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.plan.other_repository_notes import (
+    NotesRepository,
+    item_in_other_repository,
+    plan_in_other_repository,
+)
 
 from .plan_page_builders import (
     FOREIGN_PULL_REQUESTS,
@@ -30,6 +37,7 @@ from .plan_page_builders import (
     make_renderer_over_plan_directory,
     renderer_with_cards,
     site_plan_url,
+    site_plan_url_in_repository,
 )
 
 # %% resolving a dependency in another plan
@@ -388,3 +396,88 @@ def test_render_labels_a_plan_marked_as_an_experiment():
         f'<p class="eyebrow">Plan · <span title="{question}">'
         f"{ExperimentLabel.EXPERIMENT}</span></p>"
     ) in output
+
+
+# %% dependencies in another published repository's notes
+
+
+def plans_with_other_repository_published() -> PlanDirectory:
+    """
+    :return: The fixture plans as :attr:`NotesRepository.THIS` holds them, beside the
+        same plans published as :attr:`NotesRepository.OTHER`'s.
+    """
+    listed = ListedRepositoryPlans()
+    listed.add(
+        NotesRepository.OTHER.repository,
+        PlanDirectory(
+            DatasetLocation.PLANS, repository=NotesRepository.OTHER.repository
+        ),
+    )
+    return PlanDirectory(
+        DatasetLocation.PLANS,
+        repository=NotesRepository.THIS.repository,
+        other_repositories=listed,
+    )
+
+
+def test_chip_for_an_item_in_a_published_repository_links_its_card_there():
+    """
+    The chip links the item's card on the other repository's plan page and names that
+    repository beside the item and its plan.
+    """
+    reference = item_in_other_repository(ForeignItemId.READY)
+    renderer = make_renderer(
+        [item("a", ItemStatus.NOT_STARTED, depends_on=[reference.text])],
+        plan_directory=plans_with_other_repository_published(),
+        locate_plan_page=site_plan_url,
+        locate_plan_page_in_repository=site_plan_url_in_repository,
+    )
+    dependency = renderer.dependencies.dependencies_of(
+        renderer.plan.items_by_identifier["a"]
+    )[0]
+
+    chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
+
+    assert chip.card_url == (
+        site_plan_url_in_repository(reference.notes_repository, reference.plan_id)
+        + f"#{dependency.item.anchor}"
+    )
+    assert NotesRepository.OTHER.repository.full_name in chip.tooltip.split(
+        DependencyChip.tooltip_separator
+    )
+
+
+def test_chip_for_a_plan_in_a_published_repository_links_its_page():
+    """
+    A whole plan of another repository's notes links that plan's page there.
+    """
+    reference = plan_in_other_repository()
+    renderer = make_renderer(
+        [item("a", ItemStatus.NOT_STARTED, depends_on=[reference.text])],
+        plan_directory=plans_with_other_repository_published(),
+        locate_plan_page=site_plan_url,
+        locate_plan_page_in_repository=site_plan_url_in_repository,
+    )
+
+    chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
+
+    assert chip.card_url == site_plan_url_in_repository(
+        reference.notes_repository, reference.plan_id
+    )
+
+
+def test_chip_for_an_item_in_another_repository_has_no_link_without_its_address():
+    """
+    Without the other repository's page address, the chip is not linked to this
+    repository's page of the same plan id.
+    """
+    reference = item_in_other_repository(ForeignItemId.READY)
+    renderer = make_renderer(
+        [item("a", ItemStatus.NOT_STARTED, depends_on=[reference.text])],
+        plan_directory=plans_with_other_repository_published(),
+        locate_plan_page=site_plan_url,
+    )
+
+    chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
+
+    assert chip.card_url is None

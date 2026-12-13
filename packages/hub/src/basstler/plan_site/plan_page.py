@@ -120,6 +120,12 @@ class PlanPage(TemplatePage):
     have no known address.
     """
 
+    locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None
+    """
+    Where a plan of another repository's notes is published, given that repository and
+    the plan's id, or ``None`` when its pages have no known address.
+    """
+
     dependencies: DependencyResolver = field(init=False)
     """
     The resolver every reader of the plan's ``depends_on`` entries goes through.
@@ -143,6 +149,7 @@ class PlanPage(TemplatePage):
             live_pull_requests=self.live_pull_requests,
             dependencies=self.dependencies,
             locate_plan_page=self.locate_plan_page,
+            locate_plan_page_in_repository=self.locate_plan_page_in_repository,
         ).classify()
         next_steps = NextSteps.of_plan(self.plan, self.dependencies)
         overview = PlanOverview.of_plan(self.plan, next_steps)

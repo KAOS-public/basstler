@@ -9,6 +9,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import partial
 from typing import TYPE_CHECKING
 
 from basstler.class_property import classproperty
@@ -206,19 +207,33 @@ class DependencyChip:
 
     @classmethod
     def of(
-        cls, dependency: Dependency, locate_plan_page: Callable[[str], str] | None
+        cls,
+        dependency: Dependency,
+        locate_plan_page: Callable[[str], str] | None,
+        locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None,
     ) -> DependencyChip:
         """Build the chip for a dependency, resolved or not.
 
         :param dependency: The dependency this chip stands for.
         :param locate_plan_page: Where another plan's page is published, given its id,
             or ``None`` when plan pages have no known address.
+        :param locate_plan_page_in_repository: Where a plan of another repository's
+            notes is published, given that repository and the plan's id, or ``None``
+            when its pages have no known address.
         """
         if isinstance(dependency, DependencyWithoutTarget):
             return cls.unresolved(dependency)
+        notes_repository = dependency.reference.notes_repository
+        locate_page = locate_plan_page
+        if notes_repository is not None:
+            locate_page = (
+                partial(locate_plan_page_in_repository, notes_repository)
+                if locate_plan_page_in_repository is not None
+                else None
+            )
         if isinstance(dependency, PlanDependency):
-            return cls.of_plan_dependency(dependency, locate_plan_page)
-        return cls.of_dependency(dependency, locate_plan_page)
+            return cls.of_plan_dependency(dependency, locate_page)
+        return cls.of_dependency(dependency, locate_page)
 
     @classmethod
     def unresolved(cls, dependency: DependencyWithoutTarget) -> DependencyChip:
@@ -281,6 +296,11 @@ class DependencyChip:
                 [
                     dependency.item.title,
                     dependency.plan.title,
+                    *(
+                        [notes_repository.full_name]
+                        if (notes_repository := dependency.reference.notes_repository)
+                        else []
+                    ),
                     dependency.item.live_state.display_label,
                 ]
             ),

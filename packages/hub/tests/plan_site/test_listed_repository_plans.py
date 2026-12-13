@@ -1,0 +1,45 @@
+"""
+Tests for :mod:`basstler.plan_site.listed_repository_plans`: the plans of the
+repositories the site publishes.
+"""
+
+from __future__ import annotations
+
+from basstler.github.repository import Repository
+from basstler.plan.dependencies import PlanDirectory
+from basstler.plan_site.listed_repository_plans import ListedRepositoryPlans
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.plan.other_repository_notes import NotesRepository
+
+# %% reading a listed repository's plans
+
+
+def listed_other_repository() -> tuple[ListedRepositoryPlans, PlanDirectory]:
+    """
+    :return: A listing of :attr:`NotesRepository.OTHER`'s plans, and those plans.
+    """
+    plans = PlanDirectory(
+        DatasetLocation.PLANS, repository=NotesRepository.OTHER.repository
+    )
+    listed = ListedRepositoryPlans()
+    listed.add(NotesRepository.OTHER.repository, plans)
+    return listed, plans
+
+
+def test_a_listed_repository_s_plans_are_read_from_the_listing():
+    listed, plans = listed_other_repository()
+    assert listed.read(NotesRepository.OTHER.repository) is plans
+
+
+def test_a_listed_repository_named_in_another_case_is_read_too():
+    """
+    GitHub names a repository regardless of case.
+    """
+    listed, plans = listed_other_repository()
+    other = NotesRepository.OTHER.repository
+    assert listed.read(Repository.parse(other.full_name.upper())) is plans
+
+
+def test_a_repository_not_listed_cannot_be_read():
+    listed, _ = listed_other_repository()
+    assert listed.read(NotesRepository.UNREADABLE.repository) is None
