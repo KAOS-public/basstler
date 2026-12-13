@@ -17,6 +17,8 @@ from basstler.plan_site.cards import (
 )
 from basstler.plan.handover_options import PlanHandoverOption
 from basstler.plan_site.chip_tone import ChipTone
+from basstler.plan_site.item_records import ItemRecordField
+from basstler.plan.model import ItemStatus
 from basstler.plan_site.site_vocabulary import LiveStateVocabulary
 from basstler.stack.promotability import PromotionBlocker
 
@@ -41,6 +43,18 @@ class PlanPageVocabulary(LiveStateVocabulary):
     """
     The attributes that mark a dependency chip whose draft pull request the script re-
     checks.
+    """
+
+    item_record_field: type[ItemRecordField] = field(
+        default=ItemRecordField, init=False
+    )
+    """
+    The keys of the item records the page re-reads.
+    """
+
+    item_status: type[ItemStatus] = field(default=ItemStatus, init=False)
+    """
+    The statuses an item card shows.
     """
 
     experiment_label: type[ExperimentLabel] = field(default=ExperimentLabel, init=False)

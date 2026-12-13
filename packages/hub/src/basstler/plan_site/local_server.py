@@ -15,7 +15,7 @@ from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import override
-from urllib.parse import parse_qsl, urlencode, urlsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
 from basstler.class_property import classproperty
 from basstler.github.client import (
@@ -24,9 +24,13 @@ from basstler.github.client import (
     PageParameter,
 )
 from basstler.github.exceptions import GitHubRequestFailed
-from basstler.github.repository import Repository
+from basstler.github.git_objects import EncodedContent
+from basstler.github.repository import HasRepository, Repository
 from basstler.github.repository_access import ListingParameter
+from basstler.locations import ProjectLocation
+from basstler.plan.model import PlanDocument
 from basstler.plan_site.__main__ import SiteFile
+from basstler.plan_site.item_records import PlanItemRecords
 from basstler.plan_site.local_site import (
     LocalBuildAttribute,
     LocalBuildState,
@@ -42,6 +46,7 @@ from basstler.plan_site.release_update import (
     UpdateState,
 )
 from basstler.render_common import TemplatePage
+from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
 # %% the server
@@ -127,6 +132,12 @@ class LocalSiteServer(ThreadingHTTPServer):
     """
     What updates the site to the newer release, ``None`` where the site cannot update
     itself.
+    """
+
+    notes_branch_name: str = PersonalNotesSetting.BRANCH.default
+    """
+    The branch the served repositories keep their plans on, which a page's item records
+    are read from.
     """
 
     form_token: str = field(default_factory=partial(secrets.token_urlsafe, 32))
@@ -219,8 +230,9 @@ class LocalSiteServer(ThreadingHTTPServer):
 @dataclass(frozen=True)
 class PagePullRequestRead:
     """
-    A page's read of a pull request or a repository's pull requests: the only reads of
-    GitHub the server makes for a page, so no page reads anything else with the login.
+    A page's read of a pull request or a repository's pull requests: with
+    :class:`PlanItemRecordsRead`, the only reads of GitHub the server makes for a page,
+    so no page reads anything else with the login.
     """
 
     path: str
@@ -261,6 +273,45 @@ class PagePullRequestRead:
         if number.isdigit() and path == repository.pull_request_path(int(number)):
             return cls(path)
         return None
+
+
+@dataclass(frozen=True)
+class PlanItemRecordsRead(HasRepository):
+    """
+    A page's read of its plan's item records, answered from the plan's manifest as the
+    notes branch holds it now.
+    """
+
+    plan_directory_name: str
+    """
+    The plan's directory on the notes branch, which its page is served under.
+    """
+
+    @classmethod
+    def from_request(cls, request_path: str) -> PlanItemRecordsRead | None:
+        """
+        :param request_path: The path a page asked the server for.
+        :return: The read it asks for, ``None`` when it asks for no plan's item records.
+        """
+        words = unquote(urlsplit(request_path).path).strip("/").split("/")
+        if len(words) != 4 or words[3] != SiteFile.ITEM_RECORDS.as_posix():
+            return None
+        owner, name, plan_directory_name, _ = words
+        if plan_directory_name.startswith(".") or not Repository.is_full_name(
+            f"{owner}/{name}"
+        ):
+            return None
+        return cls(Repository(owner, name), plan_directory_name)
+
+    def manifest_path(self, notes_branch_name: str) -> str:
+        """
+        :param notes_branch_name: The branch the repository keeps its plans on.
+        :return: The REST path of the plan's manifest on that branch.
+        """
+        manifest = (
+            ProjectLocation.PLANS / self.plan_directory_name / PlanDocument.MANIFEST
+        )
+        return self.repository.contents_path(manifest.as_posix(), notes_branch_name)
 
 
 # %% answering a request
@@ -324,6 +375,12 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             return
         if path == LocalSiteServer.build_state_path:
             self.send_json(self.server.site.state.to_json())
+            return
+        item_records = self.live_item_records(
+            PlanItemRecordsRead.from_request(self.path)
+        )
+        if item_records is not None:
+            self.send_json(item_records.to_json())
             return
         is_page = path.endswith(("/", f"/{SiteFile.PAGE}"))
         if is_page:
@@ -428,6 +485,25 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             self.send_error(HTTPStatus.BAD_GATEWAY)
             return
         self.send_json(response.body)
+
+    def live_item_records(
+        self, read: PlanItemRecordsRead | None
+    ) -> PlanItemRecords | None:
+        """
+        :param read: The page's read of its item records, ``None`` when it asked for
+            anything else.
+        :return: The records the notes branch states now, ``None`` when GitHub does not
+            answer, so the page is answered with the build's.
+        """
+        if read is None:
+            return None
+        response = self.server.github.attempt_get(
+            read.manifest_path(self.server.notes_branch_name)
+        )
+        if response.failure is not None:
+            return None
+        manifest = EncodedContent.from_json(response.body)
+        return PlanItemRecords.from_manifest(manifest.text)
 
     def send_json(self, body: object) -> None:
         """
