@@ -21,7 +21,8 @@ class NextSteps:
 
     ready_to_start: list[Item]
     """
-    Not-started items whose dependencies are all ready to build on.
+    Not-started items whose dependencies are all ready to build on, none of a plan
+    handed over.
     """
 
     blocker_maybe_cleared: list[Item]
@@ -46,7 +47,8 @@ class NextSteps:
             ready_to_start=[
                 item
                 for item in plan.items
-                if item.status is ItemStatus.NOT_STARTED
+                if not plan.is_handed_over
+                and item.status is ItemStatus.NOT_STARTED
                 and dependencies.dependencies_are_ready(item)
             ],
             blocker_maybe_cleared=[

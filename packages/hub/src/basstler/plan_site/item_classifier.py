@@ -209,9 +209,11 @@ class ItemClassifier:
 
     def _action_for(self, item: Item) -> PlanItemAction | None:
         """
-        One item's action button: none for a done item, or for a not-started item until
-        its dependencies are ready to build on.
+        One item's action button: none for an item of a plan handed over, for a done
+        item, or for a not-started item until its dependencies are ready to build on.
         """
+        if self.plan.is_handed_over:
+            return None
         match item.status:
             case ItemStatus.DONE:
                 return None
@@ -246,10 +248,13 @@ class ItemClassifier:
     def _pending_start_action_for(self, card: ItemCard) -> StartNowAction | None:
         """
         Build the start action of a not-started item that only open draft dependencies
-        hold back, or ``None`` for any other item.
+        hold back, or ``None`` for any other item and for every item of a plan handed
+        over.
 
         Reads :attr:`ItemCard.action` and :attr:`ItemCard.dependency_chips`.
         """
+        if self.plan.is_handed_over:
+            return None
         if card.item.status is not ItemStatus.NOT_STARTED or card.action is not None:
             return None
         if not all(

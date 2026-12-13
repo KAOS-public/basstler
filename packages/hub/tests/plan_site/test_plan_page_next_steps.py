@@ -11,7 +11,7 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.states import RestPullRequestState
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import HandoverRecord, ItemStatus
 
 from .plan_page_builders import (
     item,
@@ -112,6 +112,15 @@ def test_dependency_free_not_started_item_is_ready_to_start():
     renderer = make_renderer(items)
     summary = renderer.render().overview
     assert summary.ready_to_start == ["a"]
+
+
+def test_no_item_of_a_handed_over_plan_is_ready_to_start():
+    """
+    The receiver starts the plan's items, so its sender's page lists none.
+    """
+    renderer = make_renderer([item("a", ItemStatus.NOT_STARTED)])
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    assert renderer.render().overview.ready_to_start == []
 
 
 def test_dependency_free_blocked_item_is_neither_list():

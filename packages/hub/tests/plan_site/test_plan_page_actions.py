@@ -13,7 +13,7 @@ from basstler.github.pull_request_state import (
 )
 from basstler.github.states import RestPullRequestState
 from basstler.plan.difficulty import ItemDifficulty
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.plan.model_scale import ModelScale, ModelScaleSetting
 from basstler.plan.structure import Plan, Track, Wave
 from basstler.plan_site.plan_page import PlanPage
@@ -167,6 +167,48 @@ def test_action_is_reconsider_for_a_deferred_item():
     action = page.cards_by_identifier["a"].action
     assert action.label == "Reconsider"
     assert action.command == "/plan-item-resolve test-plan a"
+
+
+# %% a plan handed over to someone else
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        ItemStatus.NOT_STARTED,
+        ItemStatus.IN_PROGRESS,
+        ItemStatus.BLOCKED,
+        ItemStatus.DEFERRED,
+    ],
+)
+def test_no_action_for_an_item_of_a_handed_over_plan(status: ItemStatus):
+    """
+    The receiver works the plan's items, so its sender's page offers none of them.
+    """
+    renderer = make_renderer([item("a", status)])
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    card = renderer.render().cards_by_identifier["a"]
+    assert (card.action, card.pending_start_action) == (None, None)
+
+
+def test_no_pending_start_for_an_item_of_a_handed_over_plan():
+    """
+    Nor does the page offer to start an item once its draft dependency moves on.
+    """
+    pull_requests_by_repository = {
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
+    }
+    renderer = make_renderer(
+        [
+            item("a", ItemStatus.IN_PROGRESS, pull_request_number=1),
+            item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
+        ],
+        pull_requests_by_repository=pull_requests_by_repository,
+    )
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    assert renderer.render().cards_by_identifier["b"].pending_start_action is None
 
 
 # %% rendered action buttons
