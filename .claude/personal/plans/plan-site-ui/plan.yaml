@@ -221,8 +221,10 @@ items:
 
 - id: live-item-records
   title: "Plan pages pick up an item's new status, branch and pull request while open, without a rebuild"
-  branch: null
+  branch: feature/live-item-records
   track: display
+  pull_request_number: 442
+  session: local session local_59e11afd side session
   notes: >
     Pull request states are read live (site_live_state.js), but an item's status, branch and
     pull_request_number are fixed at build. While open, the page re-reads plan.yaml from the notes
@@ -230,7 +232,7 @@ items:
     then reads the state of a pull request the build did not know. Decide whether the browser
     renders the cards or the server refreshes only the records.
   depends_on: []
-  status: not started
+  status: in progress
   difficulty: design
   kind: feature
 landed_item_count: 3
