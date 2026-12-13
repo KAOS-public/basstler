@@ -159,8 +159,10 @@ esac
 
 # Whether Claude Code updates the plugin by itself, and a newer release when one is
 # out: a plugin that does not update itself falls behind every release unnoticed.
+# --record keeps its release and source for the local site, which has no session.
 if PLUGIN_UPDATES_ROW="$("${BASSTLER_PYTHON}" -m "${PLUGIN_UPDATES_MODULE}" \
-    --plugin-root "${PLUGIN_ROOT}" --latest-release "$(latest_basstler_release || true)" 2>&1)"; then
+    --plugin-root "${PLUGIN_ROOT}" --latest-release "$(latest_basstler_release || true)" \
+    --record 2>&1)"; then
   SUMMARY_PLUGIN_UPDATES="$(printf '%s\n' "${PLUGIN_UPDATES_ROW}" | cut -f 2-)"
 else
   SUMMARY_PLUGIN_UPDATES="$(plugin_updates_line_failed \
