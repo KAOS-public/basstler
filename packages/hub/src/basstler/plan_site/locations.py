@@ -107,6 +107,14 @@ class SiteTemplate(PathEnumeration):
     browser, and shows when the page was last refreshed.
     """
 
+    PLAN_ITEM_RECORDS_SCRIPT = INSTALLED_PACKAGE.shipped(
+        ShippedPath.TEMPLATES / "site_plan_item_records.js"
+    )
+    """
+    The plan page's script that re-reads its items' records and shows each changed
+    status and pull request.
+    """
+
     LOCAL_BUILD_STATUS = INSTALLED_PACKAGE.shipped(
         ShippedPath.TEMPLATES / "local_build_status.html"
     )

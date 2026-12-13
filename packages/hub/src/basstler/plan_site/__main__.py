@@ -132,6 +132,12 @@ class SiteFile(PathEnumeration):
     The ranking of what to work on next, as the hub reads it.
     """
 
+    ITEM_RECORDS = Path("item-records.json")
+    """
+    A plan's :class:`~basstler.plan_site.item_records.PlanItemRecords`, beside its page,
+    which the open page re-reads.
+    """
+
 
 @dataclass(frozen=True)
 class SiteDigest:
@@ -412,6 +418,9 @@ class RepositorySite(SiteSection[RepositorySummary]):
         repository_directory = output / str(self.notes.repository)
         for directory_name, plan in published.items():
             self.write_page(repository_directory / directory_name, plan.page.html)
+            TextFile(
+                repository_directory / directory_name / SiteFile.ITEM_RECORDS
+            ).write(plan.page.item_records.to_json_text())
         repository = RepositorySummary.over_plans(
             str(self.notes.repository),
             self.address.repository_url(self.notes.repository),
@@ -487,6 +496,9 @@ class RepositorySite(SiteSection[RepositorySummary]):
             ),
             plan_directory=self.plan_directory,
             locate_plan_page=self.plan_url,
+            item_records_url=self.address.plan_file_url(
+                self.notes.repository, source.directory_name, SiteFile.ITEM_RECORDS
+            ),
         )
         page = renderer.render()
         summary = PlanSummary(

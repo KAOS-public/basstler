@@ -20,6 +20,7 @@ from basstler.plan.structure import Item, Plan
 from basstler.plan_site.cards import ItemCard, TrackSection, WaveSection
 from basstler.plan_site.handover_button import HandoverButton
 from basstler.plan_site.item_classifier import ItemClassifier
+from basstler.plan_site.item_records import PlanItemRecords
 from basstler.plan_site.plan_overview import NextSteps, PlanOverview
 from basstler.plan_site.plan_page_header import PlanPageHeader
 from basstler.plan_site.plan_page_vocabulary import PlanPageVocabulary
@@ -47,6 +48,12 @@ class RenderedPlanPage:
     cards_by_identifier: Mapping[str, ItemCard]
     """
     The card the page shows for each item, by item id.
+    """
+
+    item_records: PlanItemRecords
+    """
+    The item records the page was built from, which the open page compares re-read ones
+    with.
     """
 
     handover_button: HandoverButton
@@ -120,6 +127,12 @@ class PlanPage(TemplatePage):
     have no known address.
     """
 
+    item_records_url: str | None = None
+    """
+    Where the open page re-reads its plan's item records, ``None`` to never re-read
+    them.
+    """
+
     dependencies: DependencyResolver = field(init=False)
     """
     The resolver every reader of the plan's ``depends_on`` entries goes through.
@@ -138,6 +151,7 @@ class PlanPage(TemplatePage):
         """
         :return: The rendered page, and the plan's state it shows.
         """
+        item_records = PlanItemRecords.from_plan(self.plan)
         cards_by_identifier = ItemClassifier(
             plan=self.plan,
             live_pull_requests=self.live_pull_requests,
@@ -175,12 +189,16 @@ class PlanPage(TemplatePage):
             model_scales=list(ModelScale),
             owner_model_scale=self.model_scale,
             handover_button=handover_button,
+            item_records=item_records,
+            item_records_url=self.item_records_url,
+            item_records_script_template=SiteTemplate.PLAN_ITEM_RECORDS_SCRIPT.name,
         )
         return RenderedPlanPage(
             html=html,
             overview=overview,
             cards_by_identifier=cards_by_identifier,
             handover_button=handover_button,
+            item_records=item_records,
         )
 
     def _wave_sections(self) -> list[WaveSection]:

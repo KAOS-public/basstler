@@ -145,15 +145,22 @@ def test_from_directory_without_a_roadmap_reads_it_as_empty(tmp_path: Path):
 # %% building the site
 
 
-def test_build_writes_the_index_and_a_page_per_valid_plan(
+def test_build_writes_the_index_and_a_page_and_item_records_per_valid_plan(
     site: RepositorySite, tmp_path: Path
 ):
+    """
+    Each published plan gets its page and the item records its open page re-reads.
+    """
     site.build(tmp_path)
     written = sorted(path for path in tmp_path.rglob("*") if path.is_file())
     repository_directory = tmp_path / str(NOTES_REPOSITORY)
     assert written == sorted(
         [repository_directory / SiteFile.PAGE]
-        + [repository_directory / plan / SiteFile.PAGE for plan in PUBLISHED_PLANS]
+        + [
+            repository_directory / plan / file
+            for plan in PUBLISHED_PLANS
+            for file in (SiteFile.PAGE, SiteFile.ITEM_RECORDS)
+        ]
     )
 
 
