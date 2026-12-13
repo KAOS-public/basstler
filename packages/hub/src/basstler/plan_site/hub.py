@@ -138,6 +138,17 @@ class SiteAddress:
         """
         return f"{self.repository_url(repository)}{plan_identifier}/"
 
+    def plan_file_url(
+        self, repository: Repository | str, plan_identifier: str, file: Path
+    ) -> str:
+        """
+        :param repository: The repository whose notes hold the plan.
+        :param plan_identifier: The plan's directory name.
+        :param file: A file the build writes beside the plan's page.
+        :return: The address that file is served from.
+        """
+        return f"{self.plan_url(repository, plan_identifier)}{file.as_posix()}"
+
     def item_url(
         self,
         repository: Repository | str,

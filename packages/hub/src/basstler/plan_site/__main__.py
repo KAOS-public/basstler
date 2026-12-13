@@ -42,7 +42,11 @@ from basstler.github.pull_request_source import (
 )
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.locations import PathEnumeration, ProjectLocation
-from basstler.plan.dependencies import DependencyResolver, PlanDirectory
+from basstler.plan.dependencies import (
+    DependencyResolver,
+    PlanDirectory,
+    RepositoryPlansReader,
+)
 from basstler.plan.exceptions import PlanValidationError
 from basstler.plan.model import PlanDocument
 from basstler.plan.model_scale import ModelScale, ModelScaleSetting
@@ -66,8 +70,10 @@ from basstler.plan_site.hub_page import (
     SkippedPage,
 )
 from basstler.plan_site.item_classifier import ItemClassifier
+from basstler.plan_site.listed_repository_plans import ListedRepositoryPlans
 from basstler.plan_site.plan_page import PlanPage, RenderedPlanPage
 from basstler.plan_site.plan_page_header import PlanPageHeader
+from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.plan_site.publication_scope import (
     PublicationScope,
     PublicRepositoriesOnly,
@@ -130,6 +136,12 @@ class SiteFile(PathEnumeration):
     RECOMMENDATIONS = Path("recommendations.json")
     """
     The ranking of what to work on next, as the hub reads it.
+    """
+
+    ITEM_RECORDS = Path("item-records.json")
+    """
+    A plan's :class:`~basstler.plan_site.item_records.PlanItemRecords`, beside its page,
+    which the open page re-reads.
     """
 
 
@@ -341,6 +353,12 @@ class RepositorySite(SiteSection[RepositorySummary]):
     The repository's notes branch, which holds and dates its plans.
     """
 
+    other_repositories: RepositoryPlansReader | None = field(default=None, kw_only=True)
+    """
+    The plans of the other repositories an entry may name, or ``None`` when no other
+    repository's plans can be read.
+    """
+
     plans_directory: Path = field(init=False)
     """
     The notes branch's ``plans`` directory, checked out with one subdirectory per plan.
@@ -373,7 +391,11 @@ class RepositorySite(SiteSection[RepositorySummary]):
         and the owner's model scale.
         """
         self.plans_directory = self.notes.check_out_plans()
-        self.plan_directory = PlanDirectory(self.plans_directory)
+        self.plan_directory = PlanDirectory(
+            self.plans_directory,
+            repository=self.notes.repository,
+            other_repositories=self.other_repositories,
+        )
         self.repository_rules = RepositoryRules.from_file(
             self.plans_directory / ProjectLocation.PLAN_RULES.name
         )
@@ -412,6 +434,9 @@ class RepositorySite(SiteSection[RepositorySummary]):
         repository_directory = output / str(self.notes.repository)
         for directory_name, plan in published.items():
             self.write_page(repository_directory / directory_name, plan.page.html)
+            TextFile(
+                repository_directory / directory_name / SiteFile.ITEM_RECORDS
+            ).write(json.dumps(plan.page.item_records.to_json()))
         repository = RepositorySummary.over_plans(
             str(self.notes.repository),
             self.address.repository_url(self.notes.repository),
@@ -486,7 +511,12 @@ class RepositorySite(SiteSection[RepositorySummary]):
                 built_at=self.built_at,
             ),
             plan_directory=self.plan_directory,
-            locate_plan_page=self.plan_url,
+            published_plan_pages=PublishedPlanPages(
+                self.address, self.notes.repository
+            ),
+            item_records_url=self.address.plan_file_url(
+                self.notes.repository, source.directory_name, SiteFile.ITEM_RECORDS
+            ),
         )
         page = renderer.render()
         summary = PlanSummary(
@@ -588,11 +618,18 @@ class HubSite(SiteSection[SiteSummary]):
             order.
         """
         with tempfile.TemporaryDirectory() as scratch:
-            repositories = [
-                self.build_repository(
-                    Repository.parse(repository), Path(scratch) / str(position), output
+            listed = ListedRepositoryPlans()
+            prepared = [
+                self.prepare_repository(
+                    Repository.parse(repository), Path(scratch) / str(position), listed
                 )
                 for position, repository in enumerate(self.hub.repositories)
+            ]
+            repositories = [
+                self.build_repository(site, output)
+                if isinstance(site, RepositorySite)
+                else site
+                for site in prepared
             ]
         summary = SiteSummary.over_repositories(repositories)
         ranking_panel = (
@@ -617,15 +654,18 @@ class HubSite(SiteSection[SiteSummary]):
         SiteDigest(output).write()
         return summary
 
-    def build_repository(
-        self, repository: Repository, scratch: Path, output: Path
-    ) -> RepositorySummary:
+    def prepare_repository(
+        self, repository: Repository, scratch: Path, listed: ListedRepositoryPlans
+    ) -> RepositorySite | RepositorySummary:
         """
+        Fetch one repository's notes and check its plans out, listing them in *listed*.
+
         :param repository: The repository to publish.
         :param scratch: A directory of its own to fetch the notes into.
-        :param output: The site's root directory.
-        :return: The repository's card, left out when the site may not publish it or its
-            notes cannot be read.
+        :param listed: The plans of every repository prepared, which its plans'
+            entries resolve against.
+        :return: The repository's site, or its card when the site may not publish it or
+            its notes cannot be read.
         """
         if (exclusion := self.publication_scope.exclusion_of(repository)) is not None:
             logger.warning(f"{repository} is not published: {exclusion}")
@@ -643,14 +683,24 @@ class HubSite(SiteSection[SiteSummary]):
                 pull_request_source=self.pull_request_source,
                 notes=notes,
                 built_at=self.built_at,
+                other_repositories=listed,
             )
         except PlansCheckoutFailedError as failure:
             logger.warning(failure.error_message())
             return RepositorySummary.left_out(
                 str(repository), f"cannot check out its plans: {failure.error_output}"
             )
+        listed.add(repository, site.plan_directory)
+        return site
+
+    def build_repository(self, site: RepositorySite, output: Path) -> RepositorySummary:
+        """
+        :param site: A prepared repository.
+        :param output: The site's root directory.
+        :return: The repository's card.
+        """
         summary = site.build(output)
-        self.built_repositories[repository] = site
+        self.built_repositories[site.notes.repository] = site
         return summary
 
     @staticmethod

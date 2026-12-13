@@ -5,14 +5,17 @@ Serving the locally built plan site on the loopback address.
 from __future__ import annotations
 
 import json
+import secrets
 import socket
 from dataclasses import dataclass, field
+from datetime import timedelta
+from functools import partial
 from enum import StrEnum
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import override
-from urllib.parse import parse_qsl, urlencode, urlsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit
 
 from basstler.class_property import classproperty
 from basstler.github.client import (
@@ -21,16 +24,48 @@ from basstler.github.client import (
     PageParameter,
 )
 from basstler.github.exceptions import GitHubRequestFailed
-from basstler.github.repository import Repository
+from basstler.github.git_objects import EncodedContent
+from basstler.github.repository import HasRepository, Repository
 from basstler.github.repository_access import ListingParameter
+from basstler.locations import ProjectLocation
+from basstler.plan.model import PlanDocument
 from basstler.plan_site.__main__ import SiteFile
-from basstler.plan_site.local_site import LocalBuildAttribute, LocalSite
+from basstler.plan_site.item_records import PlanItemRecords
+from basstler.plan_site.local_site import (
+    LocalBuildAttribute,
+    LocalBuildState,
+    LocalBuildStateField,
+    LocalSite,
+)
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.release_notice import ReleaseNotice
+from basstler.setup.plugin_updates import PluginSource
+from basstler.plan_site.release_update import (
+    PluginUpdateCommand,
+    ReleaseUpdate,
+    UpdateState,
+)
 from basstler.render_common import TemplatePage
+from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
 # %% the server
+
+
+class ReleaseUpdateField(StrEnum):
+    """
+    The fields the page's Update button posts.
+    """
+
+    TOKEN = "token"
+    """
+    The server's :attr:`LocalSiteServer.form_token`, proving the post came from its page.
+    """
+
+    PAGE = "page"
+    """
+    The page posted from, which the browser is sent back to.
+    """
 
 
 class PageMarkup(StrEnum):
@@ -93,6 +128,29 @@ class LocalSiteServer(ThreadingHTTPServer):
     What tells the pages of a newer release, ``None`` to tell them nothing.
     """
 
+    release_update: ReleaseUpdate | None = None
+    """
+    What updates the site to the newer release, ``None`` where the site cannot update
+    itself.
+    """
+
+    notes_branch_name: str = PersonalNotesSetting.BRANCH.default
+    """
+    The branch the served repositories keep their plans on, which a page's item records
+    are read from.
+    """
+
+    form_token: str = field(default_factory=partial(secrets.token_urlsafe, 32))
+    """
+    The secret the pages this server sends post back, so no other site can post to it.
+    """
+
+    rebuild_poll_interval: timedelta = timedelta(seconds=3)
+    """
+    How long a page served while the site rebuilds waits between two reads of the
+    build's state.
+    """
+
     def __post_init__(self) -> None:
         super().__init__((self.loopback_address, self.port), LocalSiteRequestHandler)
 
@@ -109,6 +167,20 @@ class LocalSiteServer(ThreadingHTTPServer):
         The path under which the server answers the pages' reads of GitHub's API.
         """
         return "github-api"
+
+    @classproperty
+    def build_state_path(cls) -> str:
+        """
+        The path a page reads the :class:`LocalBuildState` from.
+        """
+        return "/local-build"
+
+    @classproperty
+    def release_update_path(cls) -> str:
+        """
+        The path the page's Update button posts to.
+        """
+        return "/release-update"
 
     @classmethod
     def api_root_under(cls, site_url: str) -> str:
@@ -158,8 +230,9 @@ class LocalSiteServer(ThreadingHTTPServer):
 @dataclass(frozen=True)
 class PagePullRequestRead:
     """
-    A page's read of a pull request or a repository's pull requests: the only reads of
-    GitHub the server makes for a page, so no page reads anything else with the login.
+    A page's read of a pull request or a repository's pull requests: with
+    :class:`PlanItemRecordsRead`, the only reads of GitHub the server makes for a page,
+    so no page reads anything else with the login.
     """
 
     path: str
@@ -200,6 +273,45 @@ class PagePullRequestRead:
         if number.isdigit() and path == repository.pull_request_path(int(number)):
             return cls(path)
         return None
+
+
+@dataclass(frozen=True)
+class PlanItemRecordsRead(HasRepository):
+    """
+    A page's read of its plan's item records, answered from the plan's manifest as the
+    notes branch holds it now.
+    """
+
+    plan_directory_name: str
+    """
+    The plan's directory on the notes branch, which its page is served under.
+    """
+
+    @classmethod
+    def from_request(cls, request_path: str) -> PlanItemRecordsRead | None:
+        """
+        :param request_path: The path a page asked the server for.
+        :return: The read it asks for, ``None`` when it asks for no plan's item records.
+        """
+        words = unquote(urlsplit(request_path).path).strip("/").split("/")
+        if len(words) != 4 or words[3] != SiteFile.ITEM_RECORDS.as_posix():
+            return None
+        owner, name, plan_directory_name, _ = words
+        if plan_directory_name.startswith(".") or not Repository.is_full_name(
+            f"{owner}/{name}"
+        ):
+            return None
+        return cls(Repository(owner, name), plan_directory_name)
+
+    def manifest_path(self, notes_branch_name: str) -> str:
+        """
+        :param notes_branch_name: The branch the repository keeps its plans on.
+        :return: The REST path of the plan's manifest on that branch.
+        """
+        manifest = (
+            ProjectLocation.PLANS / self.plan_directory_name / PlanDocument.MANIFEST
+        )
+        return self.repository.contents_path(manifest.as_posix(), notes_branch_name)
 
 
 # %% answering a request
@@ -261,18 +373,29 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if path.startswith(f"/{LocalSiteServer.github_api_path}/"):
             self.send_github_read(PagePullRequestRead.from_request(self.path))
             return
+        if path == LocalSiteServer.build_state_path:
+            self.send_json(self.server.site.state.to_json())
+            return
+        item_records = self.live_item_records(
+            PlanItemRecordsRead.from_request(self.path)
+        )
+        if item_records is not None:
+            self.send_json(item_records.to_json())
+            return
         is_page = path.endswith(("/", f"/{SiteFile.PAGE}"))
         if is_page:
             self.server.site.refresh_if_stale()
+        # Taken before the build is chosen, so the page is never older than it says.
+        state = self.server.site.state
         if self.server.site.current is None:
-            self.send_page(HTTPStatus.SERVICE_UNAVAILABLE, "")
+            self.send_page(HTTPStatus.SERVICE_UNAVAILABLE, "", state)
             return
         self.directory = str(self.server.site.current)
         file = Path(self.translate_path(self.path))
         if is_page and path.endswith("/"):
             file /= SiteFile.PAGE
         if is_page and file.is_file():
-            self.send_page(HTTPStatus.OK, TextFile(file).read())
+            self.send_page(HTTPStatus.OK, TextFile(file).read(), state)
             return
         super().do_GET()
 
@@ -289,17 +412,51 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:
         """
-        Start building the site anew, and send the browser back to the page it posted
-        from without waiting for the build.
+        Start updating to a newer release when the page's Update button asks, else
+        start building the site anew, and send the browser back to the page it posted
+        from without waiting for either.
         """
         origin = self.headers.get("Origin")
         if origin is not None and urlsplit(origin).netloc not in self.server.hosts:
             self.send_error(HTTPStatus.FORBIDDEN)
             return
+        if urlsplit(self.path).path == LocalSiteServer.release_update_path:
+            self.start_release_update(origin)
+            return
         self.server.site.refresh_in_background()
+        self.send_back_to(self.path)
+
+    def start_release_update(self, origin: str | None) -> None:
+        """
+        Start updating to the newer release, if the post carries the server's token.
+
+        :param origin: The page the post names as its origin, ``None`` when it names
+            none, which a browser's post always does.
+        """
+        update = self.server.release_update
+        notice = self.server.release_notice
+        newer = None if notice is None else notice.newer_release
+        if update is None or newer is None:
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return
+        length = int(self.headers.get("Content-Length") or 0)
+        posted = dict(parse_qsl(self.rfile.read(length).decode()))
+        token = posted.get(ReleaseUpdateField.TOKEN, "").encode()
+        if origin is None or not secrets.compare_digest(
+            token, self.server.form_token.encode()
+        ):
+            self.send_error(HTTPStatus.FORBIDDEN)
+            return
+        update.start(newer)
+        self.send_back_to(posted.get(ReleaseUpdateField.PAGE, "/"))
+
+    def send_back_to(self, page: str) -> None:
+        """
+        :param page: The path of a page of the site to send the browser to.
+        """
         self.send_response(HTTPStatus.SEE_OTHER)
-        # One leading slash only: two would send the browser to another host.
-        self.send_header("Location", f"/{self.path.lstrip('/')}")
+        # One leading slash only: two, or a backslash, would send the browser elsewhere.
+        self.send_header("Location", f"/{page.lstrip('/\\')}")
         self.send_header("Content-Length", "0")
         self.end_headers()
 
@@ -327,17 +484,43 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if response.failure is not None:
             self.send_error(HTTPStatus.BAD_GATEWAY)
             return
-        encoded = json.dumps(response.body).encode()
+        self.send_json(response.body)
+
+    def live_item_records(
+        self, read: PlanItemRecordsRead | None
+    ) -> PlanItemRecords | None:
+        """
+        :param read: The page's read of its item records, ``None`` when it asked for
+            anything else.
+        :return: The records the notes branch states now, ``None`` when GitHub does not
+            answer, so the page is answered with the build's.
+        """
+        if read is None:
+            return None
+        response = self.server.github.attempt_get(
+            read.manifest_path(self.server.notes_branch_name)
+        )
+        if response.failure is not None:
+            return None
+        manifest = EncodedContent.from_json(response.body)
+        return PlanItemRecords.from_manifest(manifest.text)
+
+    def send_json(self, body: object) -> None:
+        """
+        :param body: What to answer with, written as JSON.
+        """
+        encoded = json.dumps(body).encode()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(encoded)))
         self.end_headers()
         self.wfile.write(encoded)
 
-    def send_page(self, status: HTTPStatus, page: str) -> None:
+    def send_page(self, status: HTTPStatus, page: str, state: LocalBuildState) -> None:
         """
         :param status: The answer's status.
         :param page: The built page, which the build's status is added to.
+        :param state: The site's build state, taken before the page's build was chosen.
         """
         site = self.server.site
         build_status = TemplatePage.render_named_template(
@@ -347,9 +530,24 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
                 if site.built_at is not None
                 else None
             ),
-            failure=site.failure,
-            rebuilding=site.rebuilding,
+            served_build=state.served_build,
+            failure=state.failure,
+            rebuilding=state.rebuilding,
+            build_state_path=LocalSiteServer.build_state_path,
+            poll_milliseconds=round(
+                self.server.rebuild_poll_interval / timedelta(milliseconds=1)
+            ),
+            reload_script_template=SiteTemplate.LOCAL_BUILD_RELOAD_SCRIPT.name,
+            build_state_field=LocalBuildStateField,
             release_notice=self.server.release_notice,
+            release_update=self.server.release_update,
+            update_state=UpdateState,
+            update_field=ReleaseUpdateField,
+            update_path=LocalSiteServer.release_update_path,
+            form_token=self.server.form_token,
+            page_path=self.path,
+            plugin_update_command=PluginUpdateCommand,
+            plugin_source=PluginSource,
             local_build_attribute=LocalBuildAttribute,
         )
         encoded = BuiltPage(page).with_build_status(build_status).encode()

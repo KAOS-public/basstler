@@ -7,14 +7,23 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import yaml
+
 from basstler.plan.deferred_dependencies import (
     DeferredDependency,
     DeferredDependencyReport,
 )
 from basstler.plan.dependencies import ItemReference, PlanDirectory, PlanReference
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
+from basstler.plan.structure import Plan
+from basstler.text_file import TextFile
 
-from basstler_testing.manifest_builders import manifest_item
+from basstler_testing.manifest_builders import manifest_item, minimal_plan
+from basstler_testing.plan.other_repository_notes import (
+    item_in_other_repository,
+    plans_reading_other_repositories,
+    publish_fixture_plans,
+)
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
     DeferringPlanItem,
@@ -275,3 +284,42 @@ def test_a_bare_reference_is_placed_in_the_plan_that_wrote_it():
     assert reference.qualified_in(DEFERRING) == DEFERRING.reference(
         DeferringPlanItem.PARKED
     )
+
+
+# %% deferred items of another repository's notes
+
+
+def test_a_report_names_a_deferred_item_of_another_repository_with_its_repository(
+    tmp_path: Path,
+):
+    """
+    The deferred item and what it depends on are named in the other repository's
+    notes, where its manifest writes them.
+    """
+    publish_fixture_plans(
+        tmp_path / "remotes",
+        {
+            plan.value: yaml.safe_load(TextFile(plan.manifest).read())
+            for plan in DeferredDependencyPlan
+        },
+    )
+    deferred = item_in_other_repository(DeferringPlanItem.PARKED, DEFERRING)
+    plan = Plan.from_mapping(
+        minimal_plan(items=[manifest_item("a", depends_on=[deferred.text])])
+    )
+
+    report = DeferredDependencyReport(
+        plan,
+        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+    )
+
+    assert report.deferred_dependencies == [
+        DeferredDependency(
+            dependent=ItemReference(item_identifier="a", plan_id=plan.id),
+            deferred=deferred,
+            deferred_dependencies=tuple(
+                reference.in_notes_of(deferred.notes_repository)
+                for reference in PARKED_DEPENDENCIES
+            ),
+        )
+    ]

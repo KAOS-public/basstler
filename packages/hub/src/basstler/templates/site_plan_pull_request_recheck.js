@@ -1,5 +1,5 @@
 var planPageLiveStates = {{ vocabulary.live_state_display.state_chips | tojson }};
-var planPageDoneStatus = {{ vocabulary.live_state_display.done_status | tojson }};
+var planPageStatusChips = {{ vocabulary.live_state_display.status_chips | tojson }};
 var planPageChipTones = {{ vocabulary.live_state_display.chip_tones | tojson }};
 var planPageRelativeTimeMilliseconds = 30000;
 
@@ -67,23 +67,24 @@ function planPageChangeCount(status, change) {
   }
 }
 
-function planPageMarkItemDone(card) {
-  var status = card.getAttribute("{{ vocabulary.live_state_attribute.ITEM_STATUS }}");
-  if (status === planPageDoneStatus.status) {
+function planPageShowStatus(card, status) {
+  var previous = card.getAttribute("{{ vocabulary.live_state_attribute.ITEM_STATUS }}");
+  if (status === previous) {
     return;
   }
+  var shown = planPageStatusChips[status];
   Array.prototype.slice.call(card.classList).forEach(function (className) {
     if (className.indexOf("status-") === 0) {
       card.classList.remove(className);
     }
   });
-  card.classList.add(planPageDoneStatus.css_class);
-  card.setAttribute("{{ vocabulary.live_state_attribute.ITEM_STATUS }}", planPageDoneStatus.status);
+  card.classList.add(shown.css_class);
+  card.setAttribute("{{ vocabulary.live_state_attribute.ITEM_STATUS }}", shown.status);
   var statusChip = card.querySelector("[{{ vocabulary.live_state_attribute.STATUS_CHIP }}]");
-  statusChip.className = "chip " + planPageDoneStatus.tone;
-  statusChip.textContent = planPageDoneStatus.label;
-  planPageChangeCount(status, -1);
-  planPageChangeCount(planPageDoneStatus.status, 1);
+  statusChip.className = "chip " + shown.tone;
+  statusChip.textContent = shown.label;
+  planPageChangeCount(previous, -1);
+  planPageChangeCount(shown.status, 1);
 }
 
 function planPageShowLiveState(chip, stateName) {
@@ -94,7 +95,7 @@ function planPageShowLiveState(chip, stateName) {
   chip.classList.add(shown.tone);
   chip.textContent = chip.textContent.split(" · ")[0] + " · " + shown.label;
   if (stateName === "{{ vocabulary.live_state.MERGED.value }}") {
-    planPageMarkItemDone(chip.closest(".item"));
+    planPageShowStatus(chip.closest(".item"), "{{ vocabulary.item_status.DONE.value }}");
   }
 }
 
@@ -190,6 +191,8 @@ function planPageRecheckPullRequests() {
 
 function planPageStartRechecks() {
   planPageShowRelativeTimes();
-  siteRecheckWhenShown(planPageRecheckPullRequests);
+  siteRecheckWhenShown(function () {
+    planPageRereadItemRecords().then(planPageRecheckPullRequests);
+  });
   setInterval(planPageShowRelativeTimes, planPageRelativeTimeMilliseconds);
 }

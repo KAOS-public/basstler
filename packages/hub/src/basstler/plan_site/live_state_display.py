@@ -32,9 +32,9 @@ class ChipDisplay:
 
 
 @dataclass(frozen=True)
-class DoneStatusDisplay(ChipDisplay):
+class ItemStatusDisplay(ChipDisplay):
     """
-    How an item card shows it is done: its status chip, and what the card carries.
+    How an item card shows its status: its status chip, and what the card carries.
     """
 
     status: ItemStatus
@@ -71,16 +71,19 @@ class LiveStateDisplay:
         }
 
     @property
-    def done_status(self) -> DoneStatusDisplay:
+    def status_chips(self) -> dict[ItemStatus, ItemStatusDisplay]:
         """
-        :return: How a card shows it is done.
+        :return: How a card shows each status.
         """
-        return DoneStatusDisplay(
-            label=ItemStatus.DONE.value.capitalize(),
-            tone=ChipTone.of_status(ItemStatus.DONE),
-            status=ItemStatus.DONE,
-            css_class=Item.status_css_class(ItemStatus.DONE),
-        )
+        return {
+            status: ItemStatusDisplay(
+                label=status.value.capitalize(),
+                tone=ChipTone.of_status(status),
+                status=status,
+                css_class=Item.status_css_class(status),
+            )
+            for status in ItemStatus
+        }
 
     @property
     def reached_stages(self) -> dict[ItemStatus, dict[LiveState, list[ProgressStage]]]:

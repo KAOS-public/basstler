@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
 
@@ -31,12 +31,19 @@ from basstler.text_file import TextFile
 @dataclass(frozen=True, kw_only=True)
 class DependencyReference(ABC):
     """
-    One parsed ``depends_on`` entry: an item, or every item of another plan.
+    One parsed ``depends_on`` entry: an item, or every item of another plan, in the
+    notes it is written in or, as ``<owner>/<name>:<plan-id>``, in another repository's.
     """
 
     plan_id: str | None = None
     """
     The plan the entry names, or ``None`` when it named none.
+    """
+
+    notes_repository: Repository | None = None
+    """
+    The repository whose notes hold :attr:`plan_id`, or ``None`` for the notes the entry
+    is written in.
     """
 
     @classproperty
@@ -45,6 +52,13 @@ class DependencyReference(ABC):
         Separates the plan id from what the entry names within that plan.
         """
         return DependencyReferenceSyntax.SEPARATOR
+
+    @classproperty
+    def repository_separator(cls) -> str:
+        """
+        Separates the repository whose notes hold the plan from the plan.
+        """
+        return DependencyReferenceSyntax.REPOSITORY_SEPARATOR
 
     @classmethod
     def from_text(cls, text: str) -> DependencyReference:
@@ -55,12 +69,22 @@ class DependencyReference(ABC):
         :return: The parsed reference, whose :attr:`is_well_formed` says whether the
             text was a reference at all.
         """
-        plan_id, separator, named = text.partition(cls.separator)
-        if not separator:
+        repository_text, repository_separator, within_notes = text.rpartition(
+            cls.repository_separator
+        )
+        notes_repository = None
+        if repository_separator and Repository.is_full_name(repository_text):
+            notes_repository = Repository.parse(repository_text)
+        else:
+            within_notes = text
+        plan_id, separator, named = within_notes.partition(cls.separator)
+        if not separator and notes_repository is None:
             return ItemReference(item_identifier=plan_id)
-        if named == PlanReference.every_item:
-            return PlanReference(plan_id=plan_id)
-        return ItemReference(item_identifier=named, plan_id=plan_id)
+        if not separator or named == PlanReference.every_item:
+            return PlanReference(plan_id=plan_id, notes_repository=notes_repository)
+        return ItemReference(
+            item_identifier=named, plan_id=plan_id, notes_repository=notes_repository
+        )
 
     @classmethod
     def read_other_plans(
@@ -69,20 +93,35 @@ class DependencyReference(ABC):
         """
         :param plan_identifier: The plan the entries are written in.
         :param entries: Raw ``depends_on`` entries.
-        :return: The ids of the plans other than *plan_identifier* the entries name.
+        :return: The ids of the plans other than *plan_identifier* the entries name in
+            the notes they are written in.
         """
         references = (cls.from_text(entry) for entry in entries)
         return {
             reference.plan_id
             for reference in references
-            if reference.plan_id is not None and reference.plan_id != plan_identifier
+            if reference.plan_id is not None
+            and reference.plan_id != plan_identifier
+            and not reference.names_another_repository
         }
 
     @property
-    @abstractmethod
     def text(self) -> str:
         """
         The entry as a manifest writes it.
+        """
+        if self.notes_repository is None:
+            return self.text_within_notes
+        return (
+            f"{self.notes_repository.full_name}{self.repository_separator}"
+            f"{self.text_within_notes}"
+        )
+
+    @property
+    @abstractmethod
+    def text_within_notes(self) -> str:
+        """
+        The entry as a manifest of the notes holding its plan writes it.
         """
 
     @abstractmethod
@@ -101,12 +140,48 @@ class DependencyReference(ABC):
         return self.plan_id is not None
 
     @property
+    def names_another_repository(self) -> bool:
+        """
+        Whether this reference reaches into the notes of another repository.
+        """
+        return self.notes_repository is not None
+
+    def in_notes_of(self, notes_repository: Repository | None) -> DependencyReference:
+        """
+        :param notes_repository: The repository whose notes this reference was read
+            from, or ``None`` for the notes everything else is read from.
+        :return: This reference naming that repository, unless it names one already.
+        """
+        if self.notes_repository is not None:
+            return self
+        return replace(self, notes_repository=notes_repository)
+
+    def relative_to(self, notes_repository: Repository | None) -> DependencyReference:
+        """
+        :param notes_repository: The repository whose notes are to write this reference.
+        :return: This reference as those notes write it: naming no repository when it
+            names theirs.
+        """
+        if self.notes_repository is None or notes_repository is None:
+            return self
+        if self.notes_repository.full_name.casefold() != (
+            notes_repository.full_name.casefold()
+        ):
+            return self
+        return replace(self, notes_repository=None)
+
+    @property
     def is_well_formed(self) -> bool:
         """
         Whether every part is present and none carries a further separator - a third
         segment would have to name a plan inside a plan, which means nothing.
         """
-        return all(part and self.separator not in part for part in self.named_parts)
+        return all(
+            part
+            and self.separator not in part
+            and self.repository_separator not in part
+            for part in self.named_parts
+        )
 
     @property
     @abstractmethod
@@ -140,8 +215,9 @@ class DependencyReference(ABC):
 @dataclass(frozen=True, kw_only=True)
 class ItemReference(DependencyReference):
     """
-    A ``depends_on`` entry naming one item: of the plan it is written in, or ``<plan-
-    id>/<item-id>`` of another.
+    A ``depends_on`` entry naming one item: of the plan it is written in, ``<plan-id>/
+    <item-id>`` of another, or ``<owner>/<name>:<plan-id>/<item-id>`` of a plan in
+    another repository's notes.
     """
 
     item_identifier: str
@@ -150,13 +226,13 @@ class ItemReference(DependencyReference):
     """
 
     @property
-    def text(self) -> str:
+    def text_within_notes(self) -> str:
         if self.plan_id is None:
             return self.item_identifier
         return f"{self.plan_id}{self.separator}{self.item_identifier}"
 
     def written_in(self, plan_id: str | None) -> ItemReference:
-        if self.plan_id != plan_id:
+        if self.plan_id != plan_id or self.notes_repository is not None:
             return self
         return ItemReference(item_identifier=self.item_identifier)
 
@@ -184,7 +260,8 @@ class ItemReference(DependencyReference):
 @dataclass(frozen=True, kw_only=True)
 class PlanReference(DependencyReference):
     """
-    A ``depends_on`` entry naming every item of another plan, as ``<plan-id>/*``.
+    A ``depends_on`` entry naming every item of another plan, as ``<plan-id>/*``, or as
+    ``<owner>/<name>:<plan-id>`` of a plan in another repository's notes.
     """
 
     plan_id: str
@@ -200,7 +277,9 @@ class PlanReference(DependencyReference):
         return DependencyReferenceSyntax.EVERY_ITEM
 
     @property
-    def text(self) -> str:
+    def text_within_notes(self) -> str:
+        if self.notes_repository is not None:
+            return self.plan_id
         return DependencyReferenceSyntax.every_item_of(self.plan_id)
 
     def written_in(self, plan_id: str | None) -> PlanReference:
@@ -366,7 +445,9 @@ class ItemDependency(Dependency):
     @property
     def onward_references(self) -> list[DependencyReference]:
         return [
-            DependencyReference.from_text(entry).qualified_in(self.plan.id)
+            DependencyReference.from_text(entry)
+            .qualified_in(self.plan.id)
+            .in_notes_of(self.reference.notes_repository)
             for entry in self.item.depends_on
         ]
 
@@ -420,7 +501,9 @@ class PlanDependency(Dependency):
         return [
             ItemDependency(
                 reference=ItemReference(
-                    item_identifier=item.identifier, plan_id=self.plan.id
+                    item_identifier=item.identifier,
+                    plan_id=self.plan.id,
+                    notes_repository=self.reference.notes_repository,
                 ),
                 item=item,
                 plan=self.plan,
@@ -453,15 +536,10 @@ class PlanDependency(Dependency):
 
 
 @dataclass(frozen=True)
-class UnresolvedDependency(Dependency):
-    """A ``depends_on`` entry that named nothing - a plan, or an item, that
-    doesn't exist.
-
-    Never ready, in either sense: an entry nobody can resolve used to be
-    skipped and so counted as satisfied, which handed a mistyped dependency's
-    dependent a "Start now" button. :meth:`PlanValidator.validate` rejects such an
-    entry outright, so one only reaches a reader that renders without
-    validating first.
+class DependencyWithoutTarget(Dependency, ABC):
+    """
+    A ``depends_on`` entry that resolves to no planned work, and so is never ready, in
+    either sense.
     """
 
     @property
@@ -492,6 +570,48 @@ class UnresolvedDependency(Dependency):
         since this entry named no item."""
 
 
+@dataclass(frozen=True)
+class UnresolvedDependency(DependencyWithoutTarget):
+    """A ``depends_on`` entry that named nothing - a plan, or an item, that
+    doesn't exist.
+
+    :meth:`PlanValidator.validate` rejects such an entry outright, so one only reaches
+    a reader that renders without validating first.
+    """
+
+
+@dataclass(frozen=True)
+class UnverifiedDependency(DependencyWithoutTarget):
+    """
+    A ``depends_on`` entry naming a plan in another repository's notes that could not be
+    read, so whether it names anything is not known.
+    """
+
+    @property
+    def live_state(self) -> LiveState:
+        """
+        :meth:`DependencyWithoutTarget.live_state`, except that the notes it names are
+        reported unreadable.
+        """
+        return LiveState.REPOSITORY_UNREADABLE
+
+
+# %% reading another repository's plans
+
+
+class RepositoryPlansReader(ABC):
+    """
+    Reads the plans another repository's notes hold.
+    """
+
+    @abstractmethod
+    def read(self, repository: Repository) -> PlanDirectory | None:
+        """
+        :param repository: The repository whose notes hold the plans.
+        :return: Its plans, or ``None`` when its notes cannot be read.
+        """
+
+
 # %% resolution
 
 
@@ -515,6 +635,26 @@ class PlanDirectory:
     plans_by_id: dict[str, Plan] = field(default_factory=dict)
     """The manifests read so far, keyed by plan id - filled in on demand by
     :meth:`plan`, so a plan appears here only once something named it."""
+
+    repository: Repository | None = None
+    """
+    The repository whose notes these plans are, where known: a reference naming it is
+    resolved here, never read again from that repository.
+    """
+
+    other_repositories: RepositoryPlansReader | None = None
+    """
+    Reads the plans of another repository's notes the first time a reference names it,
+    or ``None`` when no other repository's notes can be read.
+    """
+
+    plans_by_repository: dict[Repository, PlanDirectory | None] = field(
+        default_factory=dict
+    )
+    """
+    The plans of each other repository's notes read so far, ``None`` for notes that
+    could not be read.
+    """
 
     def plan(self, plan_id: str | None) -> Plan | None:
         """
@@ -575,18 +715,52 @@ class PlanDirectory:
             )
         return naming
 
+    def plans_of(self, repository: Repository) -> PlanDirectory | None:
+        """
+        :param repository: Another repository whose notes hold plans.
+        :return: Its plans, read the first time they are asked for, or ``None`` when its
+            notes cannot be read.
+        """
+        if repository not in self.plans_by_repository:
+            self.plans_by_repository[repository] = (
+                self.other_repositories.read(repository)
+                if self.other_repositories is not None
+                else None
+            )
+        return self.plans_by_repository[repository]
+
+    def plan_named(self, reference: DependencyReference) -> Plan | None:
+        """
+        :param reference: A reference naming another plan, here or in another
+            repository's notes.
+        :return: That plan, or ``None`` when its notes do not hold it or cannot be read.
+        """
+        local = reference.relative_to(self.repository)
+        if local.notes_repository is None:
+            return self.plan(local.plan_id)
+        plans = self.plans_of(local.notes_repository)
+        return plans.plan(local.plan_id) if plans is not None else None
+
     def resolve(self, reference: DependencyReference) -> Dependency:
         """
         Resolve one cross-plan reference to what it names.
 
-        :param reference: A reference naming another plan.
-        :return: The resolved dependency, or an :class:`UnresolvedDependency` if the
+        :param reference: A reference naming another plan, here or in another
+            repository's notes.
+        :return: The resolved dependency; an :class:`UnverifiedDependency` when the
+            notes it names cannot be read, an :class:`UnresolvedDependency` when the
             plan, or the item it names within, doesn't exist.
         """
-        plan = self.plan(reference.plan_id)
+        local = reference.relative_to(self.repository)
+        if (
+            local.notes_repository is not None
+            and self.plans_of(local.notes_repository) is None
+        ):
+            return UnverifiedDependency(reference=local)
+        plan = self.plan_named(local)
         if plan is None:
-            return UnresolvedDependency(reference=reference)
-        return reference.resolve_in(plan)
+            return UnresolvedDependency(reference=local)
+        return local.resolve_in(plan)
 
 
 @dataclass

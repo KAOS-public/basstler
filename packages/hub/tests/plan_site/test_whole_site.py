@@ -70,17 +70,25 @@ def built_site(remotes: Path, tmp_path: Path) -> Path:
 
 
 def test_the_site_publishes_the_hub_every_index_and_every_valid_plan(built_site: Path):
+    """
+    The site holds the hub, each index, each valid plan's page and item records, and the
+    files beside them.
+    """
     repository = Path(str(SiteRepository.NOTES.value))
     pages = {
         Path(SiteFile.PAGE),
         repository / SiteFile.PAGE,
         *(repository / plan / SiteFile.PAGE for plan in PUBLISHED_PLANS),
     }
+    item_records = {
+        repository / plan / SiteFile.ITEM_RECORDS for plan in PUBLISHED_PLANS
+    }
     written = {
         path.relative_to(built_site) for path in built_site.rglob("*") if path.is_file()
     }
     assert written == {
         *pages,
+        *item_records,
         Path(SiteFile.STYLESHEET),
         Path(SiteFile.NO_JEKYLL),
         Path(SiteFile.DIGEST),

@@ -40,9 +40,11 @@ from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.local_site import LocalSite
 from basstler.plan_site.locations import LocalBuildLocation, SiteProjectLocation
 from basstler.plan_site.release_notice import ReleaseNotice
+from basstler.plan_site.release_update import ReleaseInstaller, ReleaseUpdate
 from basstler.plan_site.logon_task import LogonTaskService
 from basstler.plan_site.user_service import SystemdUserService, UserService
 from basstler.program_call import ProgramCall
+from basstler.setup.plugin_updates import SessionPluginRecord
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 
@@ -285,7 +287,8 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
     Serve the plan site on 127.0.0.1 until stopped, from the last build kept on disk
     while a new one is built.
 
-    A page view rebuilds a stale site; the page's Refresh button rebuilds at once.
+    A page view rebuilds a stale site; the page's Refresh button rebuilds at once. Run
+    as the installed service, its page's Update button updates it to a newer release.
 
     :param settings: How to serve it; :class:`ServeSettings`' defaults when none is
         given.
@@ -314,9 +317,21 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
         PublishedReleases(
             GitCommandRunner(Path.cwd()), BasstlerProject.repository.clone_url
         ),
+        plugin_record=SessionPluginRecord.path_for_current_user(),
     )
     threading.Thread(target=notice.keep_checking, daemon=True).start()
-    with LocalSiteServer(site, settings.port, release_notice=notice) as server:
+    installer = ReleaseInstaller.for_running_service(
+        Desktop.of_this_computer().service_kind.installed_for_current_user(),
+        (*ServeSettings.module_options(), LocalSiteCommand.UPDATE_SERVICE),
+    )
+    update = (
+        None
+        if installer is None or notice.served_release is None
+        else ReleaseUpdate(installer)
+    )
+    with LocalSiteServer(
+        site, settings.port, release_notice=notice, release_update=update
+    ) as server:
         site.start()
         logger.info(f"The plan site is served at {server.url}")
         server.serve_forever()

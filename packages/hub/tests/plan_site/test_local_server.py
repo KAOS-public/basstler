@@ -6,14 +6,18 @@ from __future__ import annotations
 
 import http.client
 import json
+import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import timedelta
 from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import urlencode
 
 import pytest
+from playwright.sync_api import Page, expect
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.github.client import (
@@ -25,10 +29,29 @@ from basstler.github.client import (
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import ListingParameter, PullRequestListState
-from basstler.plan_site.local_server import BuiltPage, LocalSiteServer
+from basstler.plan_site.local_server import (
+    BuiltPage,
+    LocalSiteServer,
+    ReleaseUpdateField,
+)
 from basstler.github.release_version import ReleaseVersion
-from basstler.plan_site.local_site import LocalSite
+from basstler.plan_site.local_site import (
+    LocalBuildAttribute,
+    LocalBuildStateField,
+    LocalSite,
+)
 from basstler.plan_site.release_notice import ReleaseNotice
+from basstler.plan_site.release_update import (
+    PluginUpdateCommand,
+    ReleaseInstaller,
+    ReleaseUpdate,
+    ServiceEnvironment,
+    UpdateState,
+)
+from basstler.plan_site.user_service import SystemdUserService
+from basstler.program_call import ProgramCall
+from basstler.setup.locations import BasstlerHomeFile
+from basstler.setup.plugin_updates import PluginSource, SessionPluginRecord
 from basstler.text_file import TextFile
 
 from .test_local_site import HeldRebuilds, NumberedBuild, SettableClock, run_at_once
@@ -415,3 +438,474 @@ def test_the_build_status_opens_a_page_without_a_body_tag():
     assert BuiltPage("plans").with_build_status("<form>status</form>") == (
         "<form>status</form>plans"
     )
+
+
+# %% updating to a newer release from the page
+
+
+@dataclass
+class UpdatingSite:
+    """
+    A server telling of a newer release, whose page may update the site to it.
+    """
+
+    server: LocalSiteServer
+    """
+    The server, answering on a thread of its own.
+    """
+
+    started: list[Callable[[], None]]
+    """
+    The updates the server started, held instead of run.
+    """
+
+
+def serve_with_newer_release(
+    numbered_build: NumberedBuild,
+    tmp_path: Path,
+    update: ReleaseUpdate | None,
+    session_plugin: SessionPluginRecord | None = None,
+) -> LocalSiteServer:
+    """
+    :param session_plugin: The plugin the last session recorded, ``None`` for none.
+    :return: A server on a free port that knows of a newer release than its own.
+    """
+    plugin_record = tmp_path / BasstlerHomeFile.SESSION_PLUGIN
+    if session_plugin is not None:
+        session_plugin.write(plugin_record)
+    notice = ReleaseNotice(
+        ReleaseVersion(4, 7, 0),
+        FixedReleases(None, "", ReleaseVersion(4, 8, 0)),
+        plugin_record=plugin_record,
+    )
+    notice.check()
+    return LocalSiteServer(
+        LocalSite(
+            numbered_build, tmp_path, clock=SettableClock(), start_rebuild=run_at_once
+        ),
+        port=0,
+        release_notice=notice,
+        release_update=update,
+    )
+
+
+@contextmanager
+def answering(server: LocalSiteServer) -> Iterator[LocalSiteServer]:
+    """
+    :return: *server*, answering on a thread of its own until the block ends.
+    """
+    thread = threading.Thread(target=server.serve_forever)
+    thread.start()
+    yield server
+    server.shutdown()
+    thread.join()
+    server.server_close()
+
+
+@pytest.fixture
+def updating_site(
+    numbered_build: NumberedBuild, tmp_path: Path
+) -> Iterator[UpdatingSite]:
+    """
+    A server that may update itself, holding the updates it starts.
+    """
+    started: list[Callable[[], None]] = []
+    update = ReleaseUpdate(
+        ReleaseInstaller(
+            SystemdUserService(
+                ProgramCall(sys.executable), tmp_path / "units", search_path=""
+            ),
+            tmp_path / "uv",
+            ServiceEnvironment(tmp_path / "plan-site"),
+            (),
+        ),
+        start_installing=started.append,
+    )
+    server = serve_with_newer_release(numbered_build, tmp_path, update)
+    with answering(server):
+        yield UpdatingSite(server, started)
+
+
+def post_update(
+    server: LocalSiteServer, token: str, origin: str | None
+) -> tuple[HTTPStatus, http.client.HTTPMessage]:
+    """
+    :param origin: The page the post says it came from, ``None`` for none.
+    :return: The status and headers of a post of the Update button from the page
+        ``/repo/``.
+    """
+    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+    if origin is not None:
+        headers["Origin"] = origin
+    connection = http.client.HTTPConnection(*server.server_address)
+    connection.request(
+        "POST",
+        LocalSiteServer.release_update_path,
+        body=urlencode(
+            {ReleaseUpdateField.TOKEN: token, ReleaseUpdateField.PAGE: "/repo/"}
+        ),
+        headers=headers,
+    )
+    response = connection.getresponse()
+    response.read()
+    connection.close()
+    return HTTPStatus(response.status), response.headers
+
+
+def test_the_page_offers_to_update_with_the_server_token(updating_site: UpdatingSite):
+    """
+    The Update button posts the token only this server's pages carry.
+    """
+    _, body, _ = request(updating_site.server)
+
+    assert f'formaction="{LocalSiteServer.release_update_path}"' in body
+    assert f'value="{updating_site.server.form_token}"' in body
+
+
+def test_the_page_says_how_to_update_the_plugin(updating_site: UpdatingSite):
+    """
+    The plugin, which the site cannot update, is updated by the commands the page shows.
+    """
+    _, body, _ = request(updating_site.server)
+
+    assert all(f"<code>{command}</code>" in body for command in PluginUpdateCommand)
+
+
+def test_posting_the_update_with_the_token_starts_it_and_returns_to_the_page(
+    updating_site: UpdatingSite,
+):
+    """
+    The update starts in the background, and the browser goes back to its page.
+    """
+    server = updating_site.server
+    origin = LocalSiteServer.url_on_port(server.server_port)
+
+    status, headers = post_update(server, server.form_token, origin)
+
+    assert (status, headers["Location"]) == (HTTPStatus.SEE_OTHER, "/repo/")
+    assert (len(updating_site.started), server.release_update.release) == (
+        1,
+        server.release_notice.newer_release,
+    )
+
+
+def test_the_page_says_the_update_is_installing(updating_site: UpdatingSite):
+    """
+    While the release installs, the page says so instead of offering the button again.
+    """
+    server = updating_site.server
+    post_update(
+        server, server.form_token, LocalSiteServer.url_on_port(server.server_port)
+    )
+
+    _, body, _ = request(server)
+
+    assert f"Installing basstler {server.release_notice.newer_release}" in body
+    assert LocalSiteServer.release_update_path not in body
+
+
+@pytest.mark.parametrize(
+    ("token", "origin"),
+    [
+        ("forged", "own"),
+        ("own", None),
+        ("own", "http://elsewhere.example"),
+    ],
+)
+def test_an_update_post_not_from_the_page_is_refused(
+    updating_site: UpdatingSite, token: str, origin: str | None
+):
+    """
+    A post without the server's token, without an origin or from another site starts
+    nothing.
+    """
+    server = updating_site.server
+    own_origin = LocalSiteServer.url_on_port(server.server_port).rstrip("/")
+
+    status, _ = post_update(
+        server,
+        server.form_token if token == "own" else token,
+        own_origin if origin == "own" else origin,
+    )
+
+    assert (status, updating_site.started) == (HTTPStatus.FORBIDDEN, [])
+
+
+def test_a_site_that_cannot_update_itself_refuses_the_update_and_offers_none(
+    numbered_build: NumberedBuild, tmp_path: Path
+):
+    """
+    A site run by hand, not as the installed service, tells how to update instead.
+    """
+    with answering(serve_with_newer_release(numbered_build, tmp_path, None)) as server:
+        _, body, _ = request(server)
+        status, _ = post_update(
+            server, server.form_token, LocalSiteServer.url_on_port(server.server_port)
+        )
+
+    assert LocalSiteServer.release_update_path not in body
+    assert status == HTTPStatus.NOT_FOUND
+
+
+def test_the_page_shows_why_an_update_failed(
+    numbered_build: NumberedBuild, tmp_path: Path
+):
+    """
+    A failed step's output is shown, and the button offered again.
+    """
+    update = ReleaseUpdate(
+        ReleaseInstaller(
+            SystemdUserService(
+                ProgramCall(sys.executable), tmp_path / "units", search_path=""
+            ),
+            tmp_path / "missing-uv",
+            ServiceEnvironment(tmp_path / "plan-site"),
+            (),
+        ),
+        start_installing=run_at_once,
+    )
+    update.state = UpdateState.FAILED
+    update.failure = "no matching distribution"
+    with answering(
+        serve_with_newer_release(numbered_build, tmp_path, update)
+    ) as server:
+        _, body, _ = request(server)
+
+    assert "no matching distribution" in body
+    assert LocalSiteServer.release_update_path in body
+
+
+# %% a plugin behind the site
+
+
+def updatable_release_update(tmp_path: Path) -> ReleaseUpdate:
+    """
+    :return: An update that is offered, holding what it starts.
+    """
+    return ReleaseUpdate(
+        ReleaseInstaller(
+            SystemdUserService(
+                ProgramCall(sys.executable), tmp_path / "units", search_path=""
+            ),
+            tmp_path / "uv",
+            ServiceEnvironment(tmp_path / "plan-site"),
+            (),
+        ),
+        start_installing=lambda update: None,
+    )
+
+
+@pytest.mark.parametrize(
+    ("plugin_release", "says_behind"),
+    [(ReleaseVersion(4, 6, 0), True), (ReleaseVersion(4, 7, 0), False), (None, False)],
+    ids=["older", "same", "no release"],
+)
+def test_a_page_says_when_the_sessions_plugin_runs_an_older_release_than_the_site(
+    numbered_build: NumberedBuild,
+    tmp_path: Path,
+    plugin_release: ReleaseVersion | None,
+    says_behind: bool,
+):
+    """
+    The site names both releases when the plugin sessions run is behind it.
+    """
+    plugin = SessionPluginRecord(PluginSource.MARKETPLACE, plugin_release)
+    server = serve_with_newer_release(numbered_build, tmp_path, None, plugin)
+    with answering(server):
+        _, body, _ = request(server)
+
+    behind = (
+        f"This site runs basstler {server.release_notice.served_release}, but your "
+        f"sessions' plugin runs {plugin_release}"
+    )
+    assert (behind in body) is says_behind
+
+
+@pytest.mark.parametrize(
+    ("source", "step"),
+    [
+        (PluginSource.ACCOUNT_COPY, "catalog is republished"),
+        (PluginSource.CLOUD, "catalog is republished"),
+        (PluginSource.CHECKOUT, "It runs from a basstler checkout: pull it."),
+        (PluginSource.MARKETPLACE, f"<code>{PluginUpdateCommand.PLUGIN}</code>"),
+        (PluginSource.DIRECTORY, "install it from the basstler marketplace"),
+    ],
+)
+def test_the_plugin_is_told_to_update_the_way_its_source_updates(
+    numbered_build: NumberedBuild, tmp_path: Path, source: PluginSource, step: str
+):
+    """
+    Each kind of plugin installation gets the step that updates it.
+    """
+    plugin = SessionPluginRecord(source, ReleaseVersion(4, 6, 0))
+    server = serve_with_newer_release(numbered_build, tmp_path, None, plugin)
+    with answering(server):
+        _, body, _ = request(server)
+
+    assert step in body
+
+
+def test_an_account_copy_is_not_told_to_run_marketplace_commands(
+    numbered_build: NumberedBuild, tmp_path: Path
+):
+    """
+    Commands of a marketplace would not reach the copy the account syncs.
+    """
+    plugin = SessionPluginRecord(PluginSource.ACCOUNT_COPY, ReleaseVersion(4, 7, 0))
+    server = serve_with_newer_release(numbered_build, tmp_path, None, plugin)
+    with answering(server):
+        _, body, _ = request(server)
+
+    assert PluginUpdateCommand.PLUGIN not in body
+
+
+def test_the_update_button_warns_before_moving_the_site_past_the_plugin(
+    numbered_build: NumberedBuild, tmp_path: Path
+):
+    """
+    Updating to a release newer than the sessions' plugin asks to confirm first.
+    """
+    plugin = SessionPluginRecord(PluginSource.MARKETPLACE, ReleaseVersion(4, 7, 0))
+    server = serve_with_newer_release(
+        numbered_build, tmp_path, updatable_release_update(tmp_path), plugin
+    )
+    with answering(server):
+        _, body, _ = request(server)
+
+    assert f"Your sessions' plugin runs {plugin.release}: updating moves" in body
+    assert f'data-plugin-release="{plugin.release}"' in body
+
+
+def test_the_update_button_asks_nothing_when_the_plugin_has_the_release(
+    numbered_build: NumberedBuild, tmp_path: Path
+):
+    """
+    A plugin already on the newer release is not left behind by the update.
+    """
+    plugin = SessionPluginRecord(PluginSource.MARKETPLACE, ReleaseVersion(4, 8, 0))
+    server = serve_with_newer_release(
+        numbered_build, tmp_path, updatable_release_update(tmp_path), plugin
+    )
+    with answering(server):
+        _, body, _ = request(server)
+
+    assert "data-plugin-release" not in body
+
+
+# %% reloading a page once the rebuild its view started finishes
+
+
+def start_held_rebuild(server: LocalSiteServer) -> HeldRebuilds:
+    """
+    Serve the first build, then start a rebuild that waits for the test to run it.
+
+    :return: The held rebuild.
+    """
+    request(server)
+    held = HeldRebuilds()
+    server.site.start_rebuild = held
+    request(server, "POST", "/")
+    return held
+
+
+def test_the_build_state_names_the_served_build_and_a_running_rebuild(
+    server: LocalSiteServer,
+):
+    """
+    A page reads which build is served and that a newer one is being made.
+    """
+    start_held_rebuild(server)
+
+    status, body, headers = request(server, path=LocalSiteServer.build_state_path)
+
+    assert (status, headers["Content-Type"]) == (HTTPStatus.OK, "application/json")
+    assert json.loads(body) == {
+        LocalBuildStateField.SERVED_BUILD: server.site.current.name,
+        LocalBuildStateField.REBUILDING: True,
+        LocalBuildStateField.FAILURE: None,
+    }
+
+
+def test_a_page_served_with_no_rebuild_running_waits_for_none(server: LocalSiteServer):
+    """
+    Only a page served while a rebuild runs reads the build's state.
+    """
+    _, body, _ = request(server)
+
+    assert LocalBuildAttribute.STATE_PATH not in body
+
+
+@pytest.fixture
+def polling_page(server: LocalSiteServer, browser_page: Page) -> Page:
+    """
+    :return: A browser page reaching :func:`server`, which tells its pages to read the
+        build's state often.
+    """
+    server.rebuild_poll_interval = timedelta(milliseconds=50)
+    browser_page.route(f"{server.url}**", lambda route: route.continue_())
+    return browser_page
+
+
+def test_a_page_served_while_rebuilding_reloads_once_the_rebuild_finishes(
+    server: LocalSiteServer, polling_page: Page, numbered_build: NumberedBuild
+):
+    """
+    The view that started a rebuild ends up showing what it built.
+    """
+    held = start_held_rebuild(server)
+    polling_page.goto(server.url)
+    expect(polling_page.locator("body")).to_contain_text(f"build {numbered_build.runs}")
+
+    held.run()
+
+    expect(polling_page.locator("body")).to_contain_text(f"build {numbered_build.runs}")
+    expect(
+        polling_page.locator(f"[{LocalBuildAttribute.REBUILDING_NOTE}]")
+    ).to_have_count(0)
+
+
+def test_a_page_whose_rebuild_failed_stays_and_says_why(
+    server: LocalSiteServer, polling_page: Page, numbered_build: NumberedBuild
+):
+    """
+    A failed rebuild leaves the page as it is and shows the failure on it.
+    """
+    held = start_held_rebuild(server)
+    polling_page.goto(server.url)
+    polling_page.evaluate("window.loadedBeforeTheRebuild = true")
+    numbered_build.failure = "<GitHub> is unreachable"
+
+    held.run()
+
+    expect(
+        polling_page.locator(f"[{LocalBuildAttribute.REBUILD_FAILURE}]")
+    ).to_contain_text(numbered_build.failure)
+    expect(
+        polling_page.locator(f"[{LocalBuildAttribute.REBUILDING_NOTE}]")
+    ).to_be_hidden()
+    assert polling_page.evaluate("window.loadedBeforeTheRebuild") is True
+
+
+def test_a_failed_rebuild_hides_the_failure_before_it(
+    server: LocalSiteServer, polling_page: Page, numbered_build: NumberedBuild
+):
+    """
+    Only the failure of the rebuild the page waited for is shown, not an older one.
+    """
+    request(server)
+    numbered_build.failure = "an earlier failure"
+    request(server, "POST", "/")
+    held = HeldRebuilds()
+    server.site.start_rebuild = held
+    request(server, "POST", "/")
+    polling_page.goto(server.url)
+    numbered_build.failure = "the rebuild's failure"
+
+    held.run()
+
+    expect(
+        polling_page.locator(f"[{LocalBuildAttribute.REBUILD_FAILURE}]")
+    ).to_contain_text(numbered_build.failure)
+    expect(
+        polling_page.locator(f"[{LocalBuildAttribute.EARLIER_FAILURE}]")
+    ).to_be_hidden()

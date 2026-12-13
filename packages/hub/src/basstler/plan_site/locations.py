@@ -107,12 +107,28 @@ class SiteTemplate(PathEnumeration):
     browser, and shows when the page was last refreshed.
     """
 
+    PLAN_ITEM_RECORDS_SCRIPT = INSTALLED_PACKAGE.shipped(
+        ShippedPath.TEMPLATES / "site_plan_item_records.js"
+    )
+    """
+    The plan page's script that re-reads its items' records and shows each changed
+    status and pull request.
+    """
+
     LOCAL_BUILD_STATUS = INSTALLED_PACKAGE.shipped(
         ShippedPath.TEMPLATES / "local_build_status.html"
     )
     """
     The build's status every locally served page shows in its top right corner: when
     the site was built, and the Refresh button that builds it anew.
+    """
+
+    LOCAL_BUILD_RELOAD_SCRIPT = INSTALLED_PACKAGE.shipped(
+        ShippedPath.TEMPLATES / "local_build_reload.js"
+    )
+    """
+    The script of a locally served page served while the site rebuilds, which reloads
+    the page once the rebuild finishes and shows why when it failed.
     """
 
     USER_SERVICE = INSTALLED_PACKAGE.shipped(
@@ -208,6 +224,38 @@ class LogonTaskLocation(PathEnumeration):
     RECORD = Path("installed-service.json")
     """
     The command and release the registered task was installed with.
+    """
+
+
+class BasstlerHomeLocation(PathEnumeration):
+    """
+    What basstler installs for the user, relative to its home directory.
+    """
+
+    SERVICE_ENVIRONMENT = Path("environments") / "plan-site"
+    """
+    The environment the local site's service runs, kept apart from every project's.
+    """
+
+    INSTALLED_UV = Path("uv") / "bin"
+    """
+    The directory holding the ``uv`` installed where none was on ``PATH``.
+    """
+
+
+class EnvironmentInterpreterLocation(PathEnumeration):
+    """
+    Where a virtual environment keeps its interpreter, relative to its directory.
+    """
+
+    WINDOWS = Path("Scripts") / "python.exe"
+    """
+    On Windows.
+    """
+
+    POSIX = Path("bin") / "python"
+    """
+    Everywhere else.
     """
 
 

@@ -23,6 +23,7 @@ from basstler.plan.check_dependency_readiness import DependencyReadiness
 from basstler.plan.dependencies import DependencyResolver
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
 from basstler.plan.item_live_state import ItemLiveState, LiveStateSources
+from basstler.plan.other_repository_plans import NotesBranchPlansReader
 from basstler.plan.model import (
     HasGuidance,
     PlanItem,
@@ -176,9 +177,16 @@ class ItemBrief:
         documents = PlanDocuments.load(plan_identifier, project_root)
         manifest = PlanManifest(documents.manifest)
         item = selection.select(manifest)
-        with tempfile.TemporaryDirectory() as scratch:
-            plan_directory = ProjectCheckout(project_root).check_out_manifests(
-                Path(scratch)
+        with (
+            tempfile.TemporaryDirectory() as scratch,
+            tempfile.TemporaryDirectory() as other_notes,
+        ):
+            plan_directory = NotesBranchPlansReader.plan_directory(
+                ProjectCheckout(project_root)
+                .check_out_manifests(Path(scratch))
+                .directory,
+                project_root,
+                Path(other_notes),
             )
             PlanValidator(manifest.content, plan_directory).validate()
             plan = Plan.from_mapping(manifest.content)

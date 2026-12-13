@@ -167,6 +167,16 @@ class SystemctlWord(StrEnum):
     IS_ACTIVE = "is-active"
 
 
+class SystemdRunWord(StrEnum):
+    """
+    The words that start a command as a unit of its own, outside the service's.
+    """
+
+    PROGRAM = "systemd-run"
+    COLLECT = "--collect"
+    QUIET = "--quiet"
+
+
 class UnitSetting(StrEnum):
     """
     The settings of the unit's service section that are read back.
@@ -351,5 +361,16 @@ class SystemdUserService(UserService):
             ),
             self.controller_call(
                 SystemctlWord.USER, SystemctlWord.RESTART, self.unit_name
+            ),
+        )
+
+    def call_outliving_service(self, command: ProgramCall) -> ProgramCall:
+        return ProgramCall(
+            SystemdRunWord.PROGRAM,
+            (
+                SystemctlWord.USER,
+                SystemdRunWord.COLLECT,
+                SystemdRunWord.QUIET,
+                *command.words,
             ),
         )

@@ -4,7 +4,6 @@ Fill in what each item of a plan shows on its page, from live pull request data.
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from basstler.git.branch import Branch
@@ -27,6 +26,7 @@ from basstler.maintenance.promotion import PromotionSummary
 from basstler.plan.dependencies import DependencyResolver
 from basstler.plan.model import ItemStatus
 from basstler.plan.structure import Item, Plan
+from basstler.plan_site.published_plan_pages import HasPublishedPlanPages
 from basstler.plan_site.cards import (
     DependencyChip,
     PlanItemAction,
@@ -45,7 +45,7 @@ from basstler.stack.promotion_link import PromotionLink, PromotionTarget
 
 
 @dataclass
-class ItemClassifier:
+class ItemClassifier(HasPublishedPlanPages):
     """
     Fills in every item's live state, pull request and drift, shows an item whose pull
     request merged as done, and builds each item's card.
@@ -64,12 +64,6 @@ class ItemClassifier:
     dependencies: DependencyResolver
     """
     The resolver of the plan's dependencies.
-    """
-
-    locate_plan_page: Callable[[str], str] | None = None
-    """
-    Where another plan's page is published, given its id, or ``None`` when plan pages
-    have no known address.
     """
 
     needs_resolution_label: str = field(
@@ -95,7 +89,7 @@ class ItemClassifier:
             card = ItemCard(
                 item=item,
                 dependency_chips=[
-                    DependencyChip.of(dependency, self.locate_plan_page)
+                    DependencyChip.of(dependency, self.published_plan_pages)
                     for dependency in self.dependencies.dependencies_of(item)
                 ],
                 action=self._action_for(item),
