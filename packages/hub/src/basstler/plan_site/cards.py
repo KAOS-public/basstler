@@ -6,16 +6,15 @@ action button and model dropdown, and the track and wave sections it sits in.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from functools import partial
 from typing import TYPE_CHECKING
 
 from basstler.class_property import classproperty
 from basstler.github.repository import Repository
 from basstler.plan.dependencies import DependencyWithoutTarget, PlanDependency
 from basstler.plan.difficulty import HasDifficulty
+from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.stack.promotability import PromotionBlocker
 
 if TYPE_CHECKING:
@@ -207,33 +206,19 @@ class DependencyChip:
 
     @classmethod
     def of(
-        cls,
-        dependency: Dependency,
-        locate_plan_page: Callable[[str], str] | None,
-        locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None,
+        cls, dependency: Dependency, published_plan_pages: PublishedPlanPages | None
     ) -> DependencyChip:
         """Build the chip for a dependency, resolved or not.
 
         :param dependency: The dependency this chip stands for.
-        :param locate_plan_page: Where another plan's page is published, given its id,
-            or ``None`` when plan pages have no known address.
-        :param locate_plan_page_in_repository: Where a plan of another repository's
-            notes is published, given that repository and the plan's id, or ``None``
-            when its pages have no known address.
+        :param published_plan_pages: Where other plans' pages are published, or
+            ``None`` when plan pages have no known address.
         """
         if isinstance(dependency, DependencyWithoutTarget):
             return cls.unresolved(dependency)
-        notes_repository = dependency.reference.notes_repository
-        locate_page = locate_plan_page
-        if notes_repository is not None:
-            locate_page = (
-                partial(locate_plan_page_in_repository, notes_repository)
-                if locate_plan_page_in_repository is not None
-                else None
-            )
         if isinstance(dependency, PlanDependency):
-            return cls.of_plan_dependency(dependency, locate_page)
-        return cls.of_dependency(dependency, locate_page)
+            return cls.of_plan_dependency(dependency, published_plan_pages)
+        return cls.of_dependency(dependency, published_plan_pages)
 
     @classmethod
     def unresolved(cls, dependency: DependencyWithoutTarget) -> DependencyChip:
@@ -248,20 +233,22 @@ class DependencyChip:
     def of_plan_dependency(
         cls,
         dependency: PlanDependency,
-        locate_plan_page: Callable[[str], str] | None,
+        published_plan_pages: PublishedPlanPages | None,
     ) -> DependencyChip:
         """Build the chip for a dependency on every item of another plan.
 
         :param dependency: The dependency this chip stands for.
-        :param locate_plan_page: Where another plan's page is published,
-            given its id, or ``None`` when plan pages have no known address.
+        :param published_plan_pages: Where other plans' pages are published, or
+            ``None`` when plan pages have no known address.
         """
         return cls(
             dependency=dependency,
             tooltip=dependency.plan.title,
             card_url=(
-                locate_plan_page(dependency.plan.id)
-                if locate_plan_page is not None
+                published_plan_pages.plan_page_url(
+                    dependency.plan.id, dependency.reference.notes_repository
+                )
+                if published_plan_pages is not None
                 else None
             ),
         )
@@ -270,13 +257,13 @@ class DependencyChip:
     def of_dependency(
         cls,
         dependency: ItemDependency,
-        locate_plan_page: Callable[[str], str] | None,
+        published_plan_pages: PublishedPlanPages | None,
     ) -> DependencyChip:
         """Build the chip for a dependency on one item.
 
         :param dependency: The dependency this chip stands for.
-        :param locate_plan_page: Where another plan's page is published,
-            given its id, or ``None`` when plan pages have no known address.
+        :param published_plan_pages: Where other plans' pages are published, or
+            ``None`` when plan pages have no known address.
         """
         if not dependency.is_in_another_plan:
             return cls(
@@ -286,8 +273,11 @@ class DependencyChip:
                 draft_pull_request=dependency.draft_pull_request,
             )
         card_url = (
-            f"{locate_plan_page(dependency.plan.id)}#{dependency.item.anchor}"
-            if locate_plan_page is not None
+            published_plan_pages.plan_page_url(
+                dependency.plan.id, dependency.reference.notes_repository
+            )
+            + f"#{dependency.item.anchor}"
+            if published_plan_pages is not None
             else None
         )
         return cls(

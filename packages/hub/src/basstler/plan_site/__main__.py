@@ -73,6 +73,7 @@ from basstler.plan_site.item_classifier import ItemClassifier
 from basstler.plan_site.listed_repository_plans import ListedRepositoryPlans
 from basstler.plan_site.plan_page import PlanPage, RenderedPlanPage
 from basstler.plan_site.plan_page_header import PlanPageHeader
+from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler.plan_site.publication_scope import (
     PublicationScope,
     PublicRepositoriesOnly,
@@ -501,8 +502,9 @@ class RepositorySite(SiteSection[RepositorySummary]):
                 built_at=self.built_at,
             ),
             plan_directory=self.plan_directory,
-            locate_plan_page=self.plan_url,
-            locate_plan_page_in_repository=self.address.plan_url,
+            published_plan_pages=PublishedPlanPages(
+                self.address, self.notes.repository
+            ),
         )
         page = renderer.render()
         summary = PlanSummary(

@@ -4,8 +4,6 @@ Build the plan pages the plan page suites render.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-
 from basstler.github.pull_request_state import (
     LivePullRequests,
     PullRequestRecord,
@@ -19,7 +17,9 @@ from basstler.plan.dependencies import (
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import ItemStatus, ReferenceSource
 from basstler.plan.structure import Item, Plan, Track, Wave
+from basstler.plan_site.hub import SiteAddress
 from basstler.plan_site.plan_page import PlanPage
+from basstler.plan_site.published_plan_pages import PublishedPlanPages
 from basstler_testing.constants.paths import (
     DatasetLocation,
     RepositoryLocation,
@@ -41,6 +41,14 @@ STYLESHEET_URL = "https://example.org/site.css"
 The stylesheet address every page under test links.
 """
 
+SITE_PLAN_PAGES = PublishedPlanPages(
+    SiteAddress("https://plans.example/"), Repository.parse("owner/repo")
+)
+"""
+Where a test's site publishes plan pages, the rendered plan's notes being
+``owner/repo``'s.
+"""
+
 EXAMPLE_DIRECTORY = RepositoryLocation.PLUGIN / SkillDirectory.PLAN_CREATE / "example"
 """
 The committed sample plan example-walkthrough.md describes.
@@ -51,8 +59,7 @@ def make_renderer(
     items: list[Item],
     pull_requests_by_repository: PullRequestsByRepository | None = None,
     plan_directory: PlanDirectory | None = None,
-    locate_plan_page: Callable[[str], str] | None = None,
-    locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None,
+    published_plan_pages: PublishedPlanPages | None = None,
 ) -> PlanPage:
     """
     Build one :class:`PlanPage` over an otherwise-empty test plan holding *items*.
@@ -61,10 +68,8 @@ def make_renderer(
     :param pull_requests_by_repository: Live pull request state, or ``{}`` if omitted.
     :param plan_directory: The plans a cross-plan reference resolves against, or
         ``None`` for a plan whose dependencies are all its own.
-    :param locate_plan_page: Where another plan's page is published, or ``None`` when
-        plan pages have no known address.
-    :param locate_plan_page_in_repository: Where a plan of another repository's notes
-        is published, or ``None`` when its pages have no known address.
+    :param published_plan_pages: Where other plans' pages are published, or ``None``
+        when plan pages have no known address.
     """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
@@ -81,8 +86,7 @@ def make_renderer(
         roadmap_text="",
         live_pull_requests=LivePullRequests(pull_requests_by_repository or {}),
         plan_directory=plan_directory,
-        locate_plan_page=locate_plan_page,
-        locate_plan_page_in_repository=locate_plan_page_in_repository,
+        published_plan_pages=published_plan_pages,
     )
 
 
@@ -152,7 +156,7 @@ Live state for the fixture plan's own pull requests, keyed by that plan's
 def make_renderer_over_plan_directory(
     items: list[Item],
     pull_requests_by_repository: PullRequestsByRepository | None = None,
-    locate_plan_page: Callable[[str], str] | None = None,
+    published_plan_pages: PublishedPlanPages | None = None,
 ) -> PlanPage:
     """
     Build a renderer whose cross-plan references resolve against the fixture plans
@@ -160,45 +164,26 @@ def make_renderer_over_plan_directory(
 
     :param items: The rendered plan's items.
     :param pull_requests_by_repository: Live pull request state, or ``{}`` if omitted.
-    :param locate_plan_page: Where another plan's page is published, or ``None`` when
-        plan pages have no known address.
+    :param published_plan_pages: Where other plans' pages are published, or ``None``
+        when plan pages have no known address.
     """
     return make_renderer(
         items,
         pull_requests_by_repository,
         plan_directory=PlanDirectory(DatasetLocation.PLANS),
-        locate_plan_page=locate_plan_page,
+        published_plan_pages=published_plan_pages,
     )
 
 
-def site_plan_url(plan_id: str) -> str:
-    """
-    Where a test's site publishes one plan's page.
-
-    :param plan_id: The plan's own id.
-    """
-    return f"https://plans.example/owner/repo/{plan_id}/"
-
-
-def site_plan_url_in_repository(repository: Repository, plan_id: str) -> str:
-    """
-    Where a test's site publishes one plan's page of any repository's notes.
-
-    :param repository: The repository whose notes hold the plan.
-    :param plan_id: The plan's own id.
-    """
-    return f"https://plans.example/{repository.full_name}/{plan_id}/"
-
-
 def renderer_with_cards(
-    items: list[Item], locate_plan_page: Callable[[str], str] | None = None
+    items: list[Item], published_plan_pages: PublishedPlanPages | None = None
 ) -> PlanPage:
     """
     Build a renderer over the fixture plans directory whose plan has the one track
     :func:`item` places every item on, so each item renders as a card.
 
     :param items: The rendered plan's items.
-    :param locate_plan_page: Where another plan's page is published, or ``None``
+    :param published_plan_pages: Where other plans' pages are published, or ``None``
         when plan pages have no known address.
     """
     plan = Plan(
@@ -216,5 +201,5 @@ def renderer_with_cards(
         roadmap_text="",
         live_pull_requests=LivePullRequests(),
         plan_directory=PlanDirectory(DatasetLocation.PLANS),
-        locate_plan_page=locate_plan_page,
+        published_plan_pages=published_plan_pages,
     )

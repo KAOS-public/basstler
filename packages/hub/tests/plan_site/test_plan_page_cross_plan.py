@@ -36,8 +36,7 @@ from .plan_page_builders import (
     make_renderer,
     make_renderer_over_plan_directory,
     renderer_with_cards,
-    site_plan_url,
-    site_plan_url_in_repository,
+    SITE_PLAN_PAGES,
 )
 
 # %% resolving a dependency in another plan
@@ -213,13 +212,14 @@ def test_chip_links_to_the_foreign_items_card_on_its_plans_page():
     reference = foreign_reference(ForeignItemId.DONE)
     renderer = make_renderer_over_plan_directory(
         [item("a", ItemStatus.NOT_STARTED, depends_on=[reference])],
-        locate_plan_page=site_plan_url,
+        published_plan_pages=SITE_PLAN_PAGES,
     )
     page = renderer.render()
     chip = page.cards_by_identifier["a"].dependency_chips[0]
     foreign = renderer.dependencies.resolve(reference)
     assert (
-        chip.card_url == f"{site_plan_url(FixturePlanId.OTHER)}#{foreign.item.anchor}"
+        chip.card_url
+        == f"{SITE_PLAN_PAGES.plan_page_url(FixturePlanId.OTHER)}#{foreign.item.anchor}"
     )
     assert chip.dependency.is_in_another_plan is True
 
@@ -295,7 +295,7 @@ def test_render_opens_a_foreign_dependency_chip_in_a_new_tab():
     reference = foreign_reference(ForeignItemId.DONE)
     renderer = renderer_with_cards(
         [item("a", ItemStatus.NOT_STARTED, depends_on=[reference])],
-        locate_plan_page=site_plan_url,
+        published_plan_pages=SITE_PLAN_PAGES,
     )
     page = renderer.render()
     output = page.html
@@ -341,11 +341,11 @@ def test_chip_for_a_whole_plan_reads_its_reference_and_links_to_its_page():
     reference = whole_plan_reference()
     renderer = make_renderer_over_plan_directory(
         [item("a", ItemStatus.NOT_STARTED, depends_on=[reference])],
-        locate_plan_page=site_plan_url,
+        published_plan_pages=SITE_PLAN_PAGES,
     )
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
     assert chip.dependency.reference.text == reference
-    assert chip.card_url == site_plan_url(FixturePlanId.EXPERIMENT)
+    assert chip.card_url == SITE_PLAN_PAGES.plan_page_url(FixturePlanId.EXPERIMENT)
 
 
 def test_chip_tooltip_of_a_whole_plan_carries_its_title():
@@ -429,8 +429,7 @@ def test_chip_for_an_item_in_a_published_repository_links_its_card_there():
     renderer = make_renderer(
         [item("a", ItemStatus.NOT_STARTED, depends_on=[reference.text])],
         plan_directory=plans_with_other_repository_published(),
-        locate_plan_page=site_plan_url,
-        locate_plan_page_in_repository=site_plan_url_in_repository,
+        published_plan_pages=SITE_PLAN_PAGES,
     )
     dependency = renderer.dependencies.dependencies_of(
         renderer.plan.items_by_identifier["a"]
@@ -439,7 +438,7 @@ def test_chip_for_an_item_in_a_published_repository_links_its_card_there():
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
 
     assert chip.card_url == (
-        site_plan_url_in_repository(reference.notes_repository, reference.plan_id)
+        SITE_PLAN_PAGES.plan_page_url(reference.plan_id, reference.notes_repository)
         + f"#{dependency.item.anchor}"
     )
     assert NotesRepository.OTHER.repository.full_name in chip.tooltip.split(
@@ -455,29 +454,11 @@ def test_chip_for_a_plan_in_a_published_repository_links_its_page():
     renderer = make_renderer(
         [item("a", ItemStatus.NOT_STARTED, depends_on=[reference.text])],
         plan_directory=plans_with_other_repository_published(),
-        locate_plan_page=site_plan_url,
-        locate_plan_page_in_repository=site_plan_url_in_repository,
+        published_plan_pages=SITE_PLAN_PAGES,
     )
 
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
 
-    assert chip.card_url == site_plan_url_in_repository(
-        reference.notes_repository, reference.plan_id
+    assert chip.card_url == SITE_PLAN_PAGES.plan_page_url(
+        reference.plan_id, reference.notes_repository
     )
-
-
-def test_chip_for_an_item_in_another_repository_has_no_link_without_its_address():
-    """
-    Without the other repository's page address, the chip is not linked to this
-    repository's page of the same plan id.
-    """
-    reference = item_in_other_repository(ForeignItemId.READY)
-    renderer = make_renderer(
-        [item("a", ItemStatus.NOT_STARTED, depends_on=[reference.text])],
-        plan_directory=plans_with_other_repository_published(),
-        locate_plan_page=site_plan_url,
-    )
-
-    chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
-
-    assert chip.card_url is None

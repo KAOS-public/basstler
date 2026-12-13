@@ -5,7 +5,7 @@ next steps its live pull-request state calls for.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from basstler.class_property import classproperty
@@ -17,6 +17,7 @@ from basstler.plan.model import ItemStatus
 from basstler.plan.model_scale import ModelScale
 from basstler.plan.repository_rules import RepositoryRules
 from basstler.plan.structure import Item, Plan
+from basstler.plan_site.published_plan_pages import HasPublishedPlanPages
 from basstler.plan_site.cards import ItemCard, TrackSection, WaveSection
 from basstler.plan_site.handover_button import HandoverButton
 from basstler.plan_site.item_classifier import ItemClassifier
@@ -59,7 +60,7 @@ class RenderedPlanPage:
 
 
 @dataclass(kw_only=True)
-class PlanPage(TemplatePage):
+class PlanPage(HasPublishedPlanPages, TemplatePage):
     """
     A plan's page on the site: one column per wave, each item a card with its status,
     pull request, CI, assignee and dependency chips, plus the plan's next steps.
@@ -114,18 +115,6 @@ class PlanPage(TemplatePage):
     The other plans this plan's ``depends_on`` entries may name, if any were loaded.
     """
 
-    locate_plan_page: Callable[[str], str] | None = None
-    """
-    Where another plan's page is published, given its id, or ``None`` when plan pages
-    have no known address.
-    """
-
-    locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None
-    """
-    Where a plan of another repository's notes is published, given that repository and
-    the plan's id, or ``None`` when its pages have no known address.
-    """
-
     dependencies: DependencyResolver = field(init=False)
     """
     The resolver every reader of the plan's ``depends_on`` entries goes through.
@@ -148,8 +137,7 @@ class PlanPage(TemplatePage):
             plan=self.plan,
             live_pull_requests=self.live_pull_requests,
             dependencies=self.dependencies,
-            locate_plan_page=self.locate_plan_page,
-            locate_plan_page_in_repository=self.locate_plan_page_in_repository,
+            published_plan_pages=self.published_plan_pages,
         ).classify()
         next_steps = NextSteps.of_plan(self.plan, self.dependencies)
         overview = PlanOverview.of_plan(self.plan, next_steps)

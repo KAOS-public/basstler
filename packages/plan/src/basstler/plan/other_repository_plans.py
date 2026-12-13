@@ -8,6 +8,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from basstler.git.branch import Branch
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.plan.dependencies import PlanDirectory, RepositoryPlansReader
@@ -38,9 +39,9 @@ class NotesBranchPlansReader(RepositoryPlansReader):
     A directory of its own to fetch into, one subdirectory a repository.
     """
 
-    notes_branch: str
+    notes_branch_name: str
     """
-    The branch every repository the hub lists keeps its notes on.
+    The name of the branch every repository keeps its notes on.
     """
 
     remote_root: str = GitHubAddress.WEB
@@ -73,6 +74,7 @@ class NotesBranchPlansReader(RepositoryPlansReader):
         plans = notes / OtherRepositoryNotesLocation.PLANS
         if plans.is_dir():
             return PlanDirectory(plans, repository=repository)
+        notes_branch = Branch(repository, self.notes_branch_name)
         checkout = notes / OtherRepositoryNotesLocation.CLONE
         checkout.mkdir(parents=True, exist_ok=True)
         git = GitHubLoginLendingRunner(checkout)
@@ -83,11 +85,11 @@ class NotesBranchPlansReader(RepositoryPlansReader):
             "--no-tags",
             "--depth=1",
             repository.clone_url_under(self.remote_root),
-            f"+refs/heads/{self.notes_branch}:{FetchedBranchReference.PERSONAL_NOTES}",
+            f"+{notes_branch.reference}:{FetchedBranchReference.PERSONAL_NOTES}",
         )
         if not fetched.succeeded:
             logger.warning(
-                f"{repository.full_name}: cannot read {self.notes_branch}: "
+                f"{repository.full_name}: cannot read {notes_branch.name}: "
                 f"{fetched.error_output}; its plans are unverified"
             )
             return None
