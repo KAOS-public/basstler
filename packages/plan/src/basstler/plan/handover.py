@@ -39,6 +39,7 @@ from basstler.plan.item_bootstrap.documents import (
 from basstler.plan.merge import PlanVersion
 from basstler.plan.model import (
     ExternalDependency,
+    HandoverRecord,
     ItemStatus,
     ManifestKey,
     PlanDocument,
@@ -153,6 +154,22 @@ class HandoverPlan:
         return HandoverPlan(
             manifest=PlanManifest(
                 {**self.manifest.content, ManifestKey.ITEMS.key: items}
+            ),
+            roadmap_text=self.roadmap_text,
+        )
+
+    def without_handover_record(self) -> HandoverPlan:
+        """
+        :return: This plan without its :class:`HandoverRecord`, which marks only the
+            sender's copy.
+        """
+        return HandoverPlan(
+            manifest=PlanManifest(
+                {
+                    key: value
+                    for key, value in self.manifest.content.items()
+                    if key != ManifestKey.HANDED_OVER.key
+                }
             ),
             roadmap_text=self.roadmap_text,
         )
@@ -351,7 +368,9 @@ class PlanHandover:
             HandoverPlan(
                 manifest=PlanManifest.from_yaml(documents.manifest_text),
                 roadmap_text=documents.roadmap_text,
-            ).without_sessions()
+            )
+            .without_sessions()
+            .without_handover_record()
             for documents in (
                 PlanDocuments.load(identifier, project_root)
                 for identifier in plan_identifiers
@@ -532,6 +551,31 @@ class PlanHandover:
             "Import the progress notes and rules of handed-over plans "
             f"{', '.join(plan.identifier for plan in self.plans)}",
         )
+
+    def record_on_notes_branch(
+        self, *, project_root: Path, record: HandoverRecord
+    ) -> None:
+        """
+        Record on the notes branch that every plan was handed over as *record* says.
+
+        :param project_root: The repository whose notes branch holds the plans.
+        :param record: To whom the plans were handed over.
+        :raises PlanSaveRefusedError: If a plan's save is refused; the plans before it
+            stay recorded.
+        """
+        for plan in self.plans:
+            documents = PlanDocuments.load(plan.identifier, project_root)
+            manifest = PlanManifest.from_yaml(documents.manifest_text)
+            documents.save(
+                PlanManifest(
+                    {
+                        **manifest.content,
+                        ManifestKey.HANDED_OVER.key: record.manifest_entry,
+                    }
+                ).text,
+                documents.roadmap_text,
+                project_root,
+            )
 
     def remove_from_notes_branch(self, *, project_root: Path) -> None:
         """

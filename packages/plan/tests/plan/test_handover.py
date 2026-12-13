@@ -17,6 +17,7 @@ from basstler.plan.exceptions import (
 from basstler.plan.handover import HandoverGuide, HandoverPlan, PlanHandover
 from basstler.plan.model import (
     ExternalDependency,
+    HandoverRecord,
     ManifestKey,
     PlanManifest,
 )
@@ -282,6 +283,29 @@ def test_a_handed_over_plan_names_no_session_and_keeps_everything_else(
         }
         for item in upstream.manifest.items
     ]
+
+
+def test_a_handed_over_plan_carries_no_handover_record_and_keeps_everything_else(
+    dataset_handover: PlanHandover,
+):
+    """
+    The record marks the sender's copy alone, so the receiver's copy stays theirs to
+    rank.
+    """
+    upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
+    recorded = HandoverPlan(
+        manifest=PlanManifest(
+            {
+                **upstream.manifest.content,
+                ManifestKey.HANDED_OVER.key: HandoverRecord(
+                    receiver_login="receiver"
+                ).manifest_entry,
+            }
+        ),
+        roadmap_text=upstream.roadmap_text,
+    )
+
+    assert recorded.without_handover_record() == upstream
 
 
 def test_a_dependency_on_another_plans_item_links_that_items_section(

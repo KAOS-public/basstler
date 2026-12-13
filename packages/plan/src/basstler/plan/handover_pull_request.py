@@ -33,7 +33,7 @@ from basstler.plan.handover_continuation import (
     HandoverImport,
     TakenOverPost,
 )
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.render_common import TemplatePage
 
 # %% the description
@@ -180,6 +180,17 @@ class HandoverOffer:
             + ", ".join(
                 plan.identifier for plan in self.handover.plans_in_saving_order
             ),
+        )
+
+    def handover_record(self, offered: PullRequestReference) -> HandoverRecord:
+        """
+        :param offered: The pull request the plans were offered in.
+        :return: The plans handed over in *offered* to :attr:`receiver_login`, or else
+            to the owner of the repository *offered* is opened on.
+        """
+        return HandoverRecord(
+            receiver_login=self.receiver_login or offered.repository.owner,
+            pull_request_url=offered.url,
         )
 
     def push_and_open_pull_request(

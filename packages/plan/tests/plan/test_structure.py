@@ -12,7 +12,7 @@ from basstler.github.pull_request_state import (
     LiveState,
 )
 from basstler.plan.exceptions import MalformedExperiment
-from basstler.plan.model import ItemStatus, ManifestKey
+from basstler.plan.model import HandoverRecord, ItemStatus, ManifestKey
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.structure import Item, Plan
@@ -542,3 +542,39 @@ def test_a_plan_waits_on_its_items_that_are_not_deferred():
 def test_a_plan_holding_no_deferred_item_is_not_deferred():
     plan = plan_holding([item_in_live_state("a", LiveState.OPEN_DRAFT)])
     assert not plan.is_deferred
+
+
+# %% a plan handed over to someone else
+
+
+def test_plan_from_mapping_reads_to_whom_the_plan_was_handed_over():
+    """
+    The record is read as written, and marks the plan handed over.
+    """
+    record = HandoverRecord(
+        receiver_login="receiver",
+        pull_request_url="https://github.com/receiver/repo/pull/31",
+    )
+    plan = Plan.from_mapping(
+        minimal_plan(**{ManifestKey.HANDED_OVER.key: record.manifest_entry})
+    )
+    assert (plan.handover_record, plan.is_handed_over) == (record, True)
+
+
+def test_plan_from_mapping_reads_a_handover_without_a_pull_request():
+    """
+    A plan exported, or handed over by hand, records no pull request.
+    """
+    record = HandoverRecord(receiver_login="receiver")
+    plan = Plan.from_mapping(
+        minimal_plan(**{ManifestKey.HANDED_OVER.key: record.manifest_entry})
+    )
+    assert plan.handover_record == record
+
+
+def test_a_plan_is_not_handed_over_unless_the_manifest_says_so():
+    """
+    A plan without ``handed_over`` is its owner's.
+    """
+    plan = Plan.from_mapping(minimal_plan())
+    assert (plan.handover_record, plan.is_handed_over) == (None, False)

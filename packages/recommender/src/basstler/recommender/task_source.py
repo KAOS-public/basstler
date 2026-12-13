@@ -54,6 +54,16 @@ class RepositoryWork(HasRepository):
     """
 
     @cached_property
+    def kept_plans(self) -> tuple[DependencyResolver, ...]:
+        """
+        Each of :attr:`plans` its owner keeps, those handed over to someone else left
+        out.
+        """
+        return tuple(
+            resolver for resolver in self.plans if not resolver.plan.is_handed_over
+        )
+
+    @cached_property
     def dependent_items(self) -> DependentItems:
         """
         Which items of :attr:`plans` wait on which.
@@ -104,8 +114,8 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
 
 class StartableItemSource(TaskSource[StartableItemTask]):
     """
-    The plan items not started yet, without an open pull request, whose dependencies are
-    ready to build on.
+    The items not started yet, without an open pull request, whose dependencies are
+    ready to build on, of the plans not handed over.
     """
 
     def tasks_in(self, work: RepositoryWork) -> list[StartableItemTask]:
@@ -118,7 +128,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
                     resolver.plan, item
                 ),
             )
-            for resolver in work.plans
+            for resolver in work.kept_plans
             for item in resolver.plan.items
             if item.status is ItemStatus.NOT_STARTED
             and not item.has_open_pull_request
@@ -131,8 +141,8 @@ class StartableItemSource(TaskSource[StartableItemTask]):
 
 class PullRequestStageSource(TaskSource[PullRequestStageTask]):
     """
-    The open pull requests of plan items not set aside: a task for each at the stage it
-    needs its owner at, the others waiting.
+    The open pull requests of items not set aside, of the plans not handed over: a task
+    for each at the stage it needs its owner at, the others waiting.
     """
 
     def tasks_in(self, work: RepositoryWork) -> list[PullRequestStageTask]:
@@ -146,7 +156,7 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
                     resolver.plan, item
                 ),
             )
-            for resolver in work.plans
+            for resolver in work.kept_plans
             for item in resolver.plan.items
             if (stage := self.stage_due_on(item)) is not None
         ]
@@ -159,7 +169,7 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
                 item.pull_request_reference.url,
                 WaitingReason.of_item(item),
             )
-            for resolver in work.plans
+            for resolver in work.kept_plans
             for item in resolver.plan.items
             if self.has_pursued_pull_request(item) and self.stage_due_on(item) is None
         ]

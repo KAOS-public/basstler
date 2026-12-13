@@ -21,6 +21,7 @@ from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.exceptions import MalformedExperiment
 from basstler.plan.model import (
     ExternalDependency,
+    HandoverRecord,
     ItemStatus,
     ManifestKey,
     PlanItem,
@@ -529,12 +530,24 @@ class Plan(PlannedWork):
     The areas of work the plan serves, which an item naming none serves too.
     """
 
+    handover_record: HandoverRecord | None = None
+    """
+    To whom the plan was handed over, ``None`` while its owner keeps it.
+    """
+
     @cached_property
     def items_by_identifier(self) -> dict[str, Item]:
         """
         Each of :attr:`items`, by its effective id.
         """
         return {item.identifier: item for item in self.items}
+
+    @property
+    def is_handed_over(self) -> bool:
+        """
+        Whether the plan was handed over to someone else, who continues it.
+        """
+        return self.handover_record is not None
 
     @property
     def has_held_items(self) -> bool:
@@ -633,6 +646,11 @@ class Plan(PlannedWork):
             tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),
             landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),
             focus=focus,
+            handover_record=(
+                None
+                if (handed_over := data.get(ManifestKey.HANDED_OVER.key)) is None
+                else HandoverRecord.from_json(handed_over)
+            ),
             experiment_questions=MalformedExperiment.questions_in(
                 data.get(ManifestKey.EXPERIMENT.key)
             ),

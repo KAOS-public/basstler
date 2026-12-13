@@ -12,7 +12,7 @@ from basstler.github.pull_request_state import (
 )
 from basstler.github.repository import Repository
 from basstler.github.states import RestPullRequestState
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.plan.structure import Item, Plan, Track, Wave
 from basstler.plan_site.cards import TrackSection
 from basstler.plan_site.plan_page import PlanPage
@@ -181,6 +181,49 @@ def test_render_hides_done_items_by_default_with_a_sidebar_toggle():
     assert 'id="plan-page"' in output
     assert 'class="page hide-done"' in output
     assert 'id="show-done-toggle"' in output
+
+
+# %% a plan handed over to someone else
+
+
+def test_a_handed_over_plans_masthead_names_the_receiver_and_links_the_pull_request():
+    """
+    The page stays, saying who continues the plan and where it was offered.
+    """
+    renderer = make_renderer([item("a", ItemStatus.NOT_STARTED)])
+    record = HandoverRecord(
+        receiver_login="receiver",
+        pull_request_url="https://github.com/receiver/repo/pull/31",
+    )
+    renderer.plan.handover_record = record
+
+    output = renderer.render().html
+
+    assert (
+        f'<p class="meta-line">Handed over to @{record.receiver_login} in '
+        f'<a href="{record.pull_request_url}">the handover pull request</a></p>'
+    ) in output
+
+
+def test_a_plan_handed_over_without_a_pull_request_names_only_the_receiver():
+    """
+    A plan exported, or handed over by hand, has no pull request to link.
+    """
+    renderer = make_renderer([item("a", ItemStatus.NOT_STARTED)])
+    record = HandoverRecord(receiver_login="receiver")
+    renderer.plan.handover_record = record
+
+    output = renderer.render().html
+
+    assert f'<p class="meta-line">Handed over to @{record.receiver_login}</p>' in output
+
+
+def test_a_kept_plans_masthead_names_no_receiver():
+    """
+    A plan its owner keeps says nothing of a handover.
+    """
+    output = make_renderer([item("a", ItemStatus.NOT_STARTED)]).render().html
+    assert "Handed over to" not in output
 
 
 # %% sources on the item card

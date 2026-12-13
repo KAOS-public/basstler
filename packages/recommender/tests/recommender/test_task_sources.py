@@ -13,7 +13,7 @@ from basstler.github.pull_request_state import (
     LiveState,
 )
 from basstler.github.states import CombinedCheckState
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import HandoverRecord, ItemStatus, ManifestKey
 from basstler.recommender.task_source import (
     IssueSource,
     PullRequestStageSource,
@@ -289,6 +289,75 @@ def test_a_deferred_items_open_pull_request_is_neither_a_task_nor_waiting():
     work = repository_work(plan)
     assert stage_source().tasks_in(work) == []
     assert stage_source().waiting_work_in(work) == []
+
+
+# %% a plan handed over to someone else
+
+
+def handed_over_plan(*items):
+    """
+    :param items: The plan's items, as a manifest writes them.
+    :return: The plan, recorded as handed over to someone else.
+    """
+    return resolved_plan(
+        *items,
+        **{
+            ManifestKey.HANDED_OVER.key: HandoverRecord(
+                receiver_login="receiver"
+            ).manifest_entry
+        },
+    )
+
+
+def test_a_handed_over_plans_startable_item_is_no_task():
+    """
+    Someone else continues the plan, so none of its items is the owner's to start.
+    """
+    work = repository_work(handed_over_plan(manifest_item("a")))
+    assert StartableItemSource().tasks_in(work) == []
+
+
+@pytest.mark.parametrize(
+    "record_fields",
+    [
+        pytest.param(ONLY_MERGING_LEFT, id="at a stage"),
+        pytest.param(
+            {
+                **ONLY_MERGING_LEFT,
+                "requested_reviewers": [GitHubAccount("a-reviewer")],
+            },
+            id="waiting",
+        ),
+    ],
+)
+def test_a_handed_over_plans_pull_request_is_neither_a_task_nor_waiting(
+    record_fields,
+):
+    """
+    Its pull requests are the receiver's, at whatever stage.
+    """
+    plan = handed_over_plan(
+        manifest_item(
+            "a",
+            status=ItemStatus.IN_PROGRESS.value,
+            pull_request_number=PULL_REQUEST_NUMBER,
+        )
+    )
+    open_pull_request_on(plan.plan.items[0], **record_fields)
+    work = repository_work(plan)
+    assert stage_source().tasks_in(work) == []
+    assert stage_source().waiting_work_in(work) == []
+
+
+def test_a_kept_plan_still_yields_tasks_beside_a_handed_over_one():
+    """
+    Only the handed-over plan is left out of the repository's work.
+    """
+    kept = resolved_plan(manifest_item("a"))
+    work = repository_work(kept, handed_over_plan(manifest_item("b")))
+    assert StartableItemSource().tasks_in(work) == [
+        StartableItemTask(REPOSITORY, kept.plan, kept.plan.items[0])
+    ]
 
 
 # %% open issues
