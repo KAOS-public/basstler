@@ -13,9 +13,12 @@
 {% endfor %}
 {% endif %}
 {% endmacro %}
-<form method="post" class="local-build-status" {{ local_build_attribute.REBUILD_FORM }} title="Refresh builds the site anew from the notes branches, for plan edits made since it was built">
+<form method="post" class="local-build-status" {{ local_build_attribute.REBUILD_FORM }}{% if rebuilding %} {{ local_build_attribute.STATE_PATH }}="{{ build_state_path }}" {{ local_build_attribute.SERVED_BUILD }}="{{ served_build or '' }}" {{ local_build_attribute.POLL_MILLISECONDS }}="{{ poll_milliseconds }}"{% endif %} title="Refresh builds the site anew from the notes branches, for plan edits made since it was built">
   <button type="submit">Refresh</button>
-  <span>{% if built_at %}Built {{ built_at }}{% else %}Not built yet{% endif %}{% if rebuilding %} · Rebuilding; reload in a few minutes{% endif %}</span>
+  <span>{% if built_at %}Built {{ built_at }}{% else %}Not built yet{% endif %}</span>
+{% if rebuilding %}
+  <span {{ local_build_attribute.REBUILDING_NOTE }}>Rebuilding; this page reloads once it is done</span>
+{% endif %}
 {% set session_plugin = release_notice.session_plugin if release_notice else None %}
 {% set plugin_behind_site = release_notice.plugin_behind(release_notice.served_release) if release_notice else None %}
 {% if plugin_behind_site %}
@@ -46,7 +49,14 @@
 {{ release_update.failure }}</pre>
 {% endif %}
 {% if failure %}
-  <pre role="alert" class="local-build-failure">The last build failed:
+  <pre role="alert" class="local-build-failure" {{ local_build_attribute.EARLIER_FAILURE }}>The last build failed:
 {{ failure }}</pre>
+{% endif %}
+{% if rebuilding %}
+  <pre role="alert" class="local-build-failure" {{ local_build_attribute.REBUILD_FAILURE }} hidden>The rebuild failed; this page shows the build before it:
+</pre>
+<script>
+{% include reload_script_template %}
+</script>
 {% endif %}
 </form>

@@ -8,6 +8,7 @@ import json
 import secrets
 import socket
 from dataclasses import dataclass, field
+from datetime import timedelta
 from functools import partial
 from enum import StrEnum
 from http import HTTPStatus
@@ -30,7 +31,12 @@ from basstler.locations import ProjectLocation
 from basstler.plan.model import PlanDocument
 from basstler.plan_site.__main__ import SiteFile
 from basstler.plan_site.item_records import PlanItemRecords
-from basstler.plan_site.local_site import LocalBuildAttribute, LocalSite
+from basstler.plan_site.local_site import (
+    LocalBuildAttribute,
+    LocalBuildState,
+    LocalBuildStateField,
+    LocalSite,
+)
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.release_notice import ReleaseNotice
 from basstler.setup.plugin_updates import PluginSource
@@ -139,6 +145,12 @@ class LocalSiteServer(ThreadingHTTPServer):
     The secret the pages this server sends post back, so no other site can post to it.
     """
 
+    rebuild_poll_interval: timedelta = timedelta(seconds=3)
+    """
+    How long a page served while the site rebuilds waits between two reads of the
+    build's state.
+    """
+
     def __post_init__(self) -> None:
         super().__init__((self.loopback_address, self.port), LocalSiteRequestHandler)
 
@@ -155,6 +167,13 @@ class LocalSiteServer(ThreadingHTTPServer):
         The path under which the server answers the pages' reads of GitHub's API.
         """
         return "github-api"
+
+    @classproperty
+    def build_state_path(cls) -> str:
+        """
+        The path a page reads the :class:`LocalBuildState` from.
+        """
+        return "/local-build"
 
     @classproperty
     def release_update_path(cls) -> str:
@@ -354,24 +373,29 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if path.startswith(f"/{LocalSiteServer.github_api_path}/"):
             self.send_github_read(PagePullRequestRead.from_request(self.path))
             return
+        if path == LocalSiteServer.build_state_path:
+            self.send_json(self.server.site.state.to_json())
+            return
         item_records = self.live_item_records(
             PlanItemRecordsRead.from_request(self.path)
         )
         if item_records is not None:
-            self.send_json(item_records.to_json_text())
+            self.send_json(item_records.to_json())
             return
         is_page = path.endswith(("/", f"/{SiteFile.PAGE}"))
         if is_page:
             self.server.site.refresh_if_stale()
+        # Taken before the build is chosen, so the page is never older than it says.
+        state = self.server.site.state
         if self.server.site.current is None:
-            self.send_page(HTTPStatus.SERVICE_UNAVAILABLE, "")
+            self.send_page(HTTPStatus.SERVICE_UNAVAILABLE, "", state)
             return
         self.directory = str(self.server.site.current)
         file = Path(self.translate_path(self.path))
         if is_page and path.endswith("/"):
             file /= SiteFile.PAGE
         if is_page and file.is_file():
-            self.send_page(HTTPStatus.OK, TextFile(file).read())
+            self.send_page(HTTPStatus.OK, TextFile(file).read(), state)
             return
         super().do_GET()
 
@@ -460,7 +484,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         if response.failure is not None:
             self.send_error(HTTPStatus.BAD_GATEWAY)
             return
-        self.send_json(json.dumps(response.body))
+        self.send_json(response.body)
 
     def live_item_records(
         self, read: PlanItemRecordsRead | None
@@ -481,21 +505,22 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         manifest = EncodedContent.from_json(response.body)
         return PlanItemRecords.from_manifest(manifest.text)
 
-    def send_json(self, text: str) -> None:
+    def send_json(self, body: object) -> None:
         """
-        :param text: The JSON to answer with.
+        :param body: What to answer with, written as JSON.
         """
-        encoded = text.encode()
+        encoded = json.dumps(body).encode()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(encoded)))
         self.end_headers()
         self.wfile.write(encoded)
 
-    def send_page(self, status: HTTPStatus, page: str) -> None:
+    def send_page(self, status: HTTPStatus, page: str, state: LocalBuildState) -> None:
         """
         :param status: The answer's status.
         :param page: The built page, which the build's status is added to.
+        :param state: The site's build state, taken before the page's build was chosen.
         """
         site = self.server.site
         build_status = TemplatePage.render_named_template(
@@ -505,8 +530,15 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
                 if site.built_at is not None
                 else None
             ),
-            failure=site.failure,
-            rebuilding=site.rebuilding,
+            served_build=state.served_build,
+            failure=state.failure,
+            rebuilding=state.rebuilding,
+            build_state_path=LocalSiteServer.build_state_path,
+            poll_milliseconds=round(
+                self.server.rebuild_poll_interval / timedelta(milliseconds=1)
+            ),
+            reload_script_template=SiteTemplate.LOCAL_BUILD_RELOAD_SCRIPT.name,
+            build_state_field=LocalBuildStateField,
             release_notice=self.server.release_notice,
             release_update=self.server.release_update,
             update_state=UpdateState,
