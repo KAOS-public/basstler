@@ -1,0 +1,101 @@
+"""
+Tests for what changed in a plan between two of its versions.
+"""
+
+from __future__ import annotations
+
+from basstler.plan.change import PartChange, PartChangeKind, PlanChange
+from basstler.plan.merge import ItemPart, RoadmapPart
+from basstler.plan.model import ItemStatus, ManifestKey
+
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.plan.concurrent_edits import (
+    FIRST_ITEM,
+    read_version,
+    with_added_item,
+    with_item_fields,
+    with_roadmap,
+    without_item,
+)
+
+# %% which parts changed, and how
+
+
+def test_an_unchanged_plan_has_no_part_changes():
+    assert PlanChange.between(read_version(), read_version()).parts == ()
+
+
+def test_an_edited_item_names_the_fields_that_changed():
+    edited = with_item_fields(
+        read_version(),
+        FIRST_ITEM,
+        {ManifestKey.STATUS: ItemStatus.BLOCKED, ManifestKey.NOTES: "New notes."},
+    )
+
+    change = PlanChange.between(read_version(), edited)
+
+    assert change.parts == (
+        PartChange(
+            part=ItemPart(FIRST_ITEM),
+            kind=PartChangeKind.CHANGED,
+            changed_fields=(ManifestKey.STATUS.key, ManifestKey.NOTES.key),
+        ),
+    )
+
+
+def test_an_added_item_is_added_without_fields():
+    added = with_added_item(read_version())
+    (new_item,) = set(added.items_by_identifier) - set(
+        read_version().items_by_identifier
+    )
+
+    change = PlanChange.between(read_version(), added)
+
+    assert change.parts == (
+        PartChange(part=ItemPart(new_item), kind=PartChangeKind.ADDED),
+    )
+
+
+def test_a_removed_item_is_removed():
+    change = PlanChange.between(
+        read_version(), without_item(read_version(), FIRST_ITEM)
+    )
+
+    assert change.parts == (
+        PartChange(part=ItemPart(FIRST_ITEM), kind=PartChangeKind.REMOVED),
+    )
+
+
+def test_a_rewritten_roadmap_is_changed():
+    rewritten = with_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
+
+    change = PlanChange.between(read_version(), rewritten)
+
+    assert change.parts == (
+        PartChange(part=RoadmapPart(), kind=PartChangeKind.CHANGED),
+    )
+
+
+# %% the change as a post lists it
+
+
+def test_each_part_change_is_one_line_naming_its_kind_part_and_fields():
+    part_change = PartChange(
+        part=ItemPart(FIRST_ITEM),
+        kind=PartChangeKind.CHANGED,
+        changed_fields=(ManifestKey.STATUS.key, ManifestKey.NOTES.key),
+    )
+
+    assert part_change.markdown == (
+        f"- {PartChangeKind.CHANGED} {ItemPart(FIRST_ITEM).description}: "
+        f"`{ManifestKey.STATUS.key}`, `{ManifestKey.NOTES.key}`"
+    )
+
+
+def test_a_plan_change_lists_one_line_per_part():
+    removed = PartChange(part=ItemPart(FIRST_ITEM), kind=PartChangeKind.REMOVED)
+    roadmap = PartChange(part=RoadmapPart(), kind=PartChangeKind.CHANGED)
+
+    assert PlanChange(parts=(removed, roadmap)).markdown == (
+        f"{removed.markdown}\n{roadmap.markdown}"
+    )

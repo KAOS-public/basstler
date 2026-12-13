@@ -18,6 +18,7 @@ from basstler.github.issue import (
 from basstler.github.post import GitHubPost, PostSection
 from basstler.github.repository import Repository
 from basstler.github.tooling_labels import GitHubLabel
+from basstler.plan.change import PlanChange
 from basstler.plan.exceptions import TrackingIssueAlreadyRecordedError
 from basstler.plan.item_bootstrap.documents import PlanDocuments, ProjectCheckout
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
@@ -46,6 +47,31 @@ class PlanTrackingPost(GitHubPost):
     """
     How a structural change to the plan is made and announced.
     """
+
+
+class PlanChangePost(GitHubPost):
+    """
+    The comment announcing a change to a plan on its tracking issue.
+    """
+
+    changes: Annotated[str, PostSection("Changes")]
+    """
+    The parts of the plan that changed, as :attr:`PlanChange.markdown` lists them.
+    """
+
+    reason: Annotated[str, PostSection("Why")]
+    """
+    Why the plan changed, and who agreed to it.
+    """
+
+    @classmethod
+    def for_change(cls, change: PlanChange, reason: str) -> PlanChangePost:
+        """
+        :param change: The parts of the plan that changed.
+        :param reason: Why the plan changed, and who agreed to it.
+        :return: The post announcing the change.
+        """
+        return cls(changes=change.markdown, reason=reason)
 
 
 # %% opening the issue
