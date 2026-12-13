@@ -115,6 +115,14 @@ class SiteTemplate(PathEnumeration):
     the site was built, and the Refresh button that builds it anew.
     """
 
+    LOCAL_BUILD_RELOAD_SCRIPT = INSTALLED_PACKAGE.shipped(
+        ShippedPath.TEMPLATES / "local_build_reload.js"
+    )
+    """
+    The script of a locally served page served while the site rebuilds, which reloads
+    the page once the rebuild finishes and shows why when it failed.
+    """
+
     USER_SERVICE = INSTALLED_PACKAGE.shipped(
         ShippedPath.TEMPLATES / "plan_site_user_service.service"
     )
