@@ -6,8 +6,8 @@ Plan:
 Done:
 - Parser, live reader, unverified dependency, validation, cross-repository cycles (44027826).
 - Review fixes: site chip crash, case-insensitive repository match (4f0f92d4).
-- Plan package tests, ruff and code-rules pass locally.
+- Local: plan package, basstler plan + save hook, recommender and hub plan_site suites pass; ruff and code-rules clean.
 
 Next:
-- Finish the local brief/save/hub suites; CI; review.
+- CI; review.
 - Follow-up: deferred-dependency warning for other repositories.
