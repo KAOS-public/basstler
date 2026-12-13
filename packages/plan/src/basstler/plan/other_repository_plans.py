@@ -29,7 +29,8 @@ This module's logger, which says why a repository's plans could not be read.
 class NotesBranchPlansReader(RepositoryPlansReader):
     """
     Fetches another repository's notes branch, with ``gh``'s login lent to git, and
-    writes its plans' manifests out where a :class:`PlanDirectory` reads them.
+    writes its plans' manifests out where a :class:`PlanDirectory` reads them; notes
+    already written to :attr:`scratch` are read again without a fetch.
     """
 
     scratch: Path
@@ -69,8 +70,11 @@ class NotesBranchPlansReader(RepositoryPlansReader):
 
     def read(self, repository: Repository) -> PlanDirectory | None:
         notes = self.scratch / repository.owner / repository.name
+        plans = notes / OtherRepositoryNotesLocation.PLANS
+        if plans.is_dir():
+            return PlanDirectory(plans, repository=repository)
         checkout = notes / OtherRepositoryNotesLocation.CLONE
-        checkout.mkdir(parents=True)
+        checkout.mkdir(parents=True, exist_ok=True)
         git = GitHubLoginLendingRunner(checkout)
         git.run("init", "--quiet")
         fetched = git.attempt(
@@ -87,7 +91,6 @@ class NotesBranchPlansReader(RepositoryPlansReader):
                 f"{fetched.error_output}; its plans are unverified"
             )
             return None
-        plans = notes / OtherRepositoryNotesLocation.PLANS
         plans.mkdir()
         ProjectCheckout(checkout).check_out_manifests(plans)
         return PlanDirectory(plans, repository=repository)

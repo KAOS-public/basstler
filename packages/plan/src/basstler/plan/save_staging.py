@@ -9,7 +9,7 @@ Usage:
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -78,6 +78,14 @@ class PlanSave:
     pull_request_source: PullRequestSource
     """
     Where the plan's pull requests are read from, to record the merged ones done.
+    """
+
+    other_notes: TemporaryDirectory[str] = field(
+        init=False, default_factory=TemporaryDirectory
+    )
+    """
+    Where other repositories' notes are fetched to, once for the whole save; removed
+    with the save.
     """
 
     @property
@@ -158,14 +166,11 @@ class PlanSave:
         :raises PlanValidationError: If it breaks a rule a plan page is built under.
         """
         checked = PlanManifest(manifest)
-        with TemporaryDirectory() as other_notes:
-            checked.validate(
-                NotesBranchPlansReader.plan_directory(
-                    self.plans_directory, self.notes_checkout, Path(other_notes)
-                ),
-                PlanManifest.checkout_repository(self.origin_url),
-                checked.saved_item_identifiers(self.plans_directory),
-            )
+        checked.validate(
+            self.plans_reading_other_repositories(),
+            PlanManifest.checkout_repository(self.origin_url),
+            checked.saved_item_identifiers(self.plans_directory),
+        )
 
     @property
     def deferred_dependency_report(self) -> DeferredDependencyReport:
@@ -175,7 +180,16 @@ class PlanSave:
         """
         return DeferredDependencyReport(
             Plan.from_mapping(PlanManifest(self.destination.manifest).content),
-            PlanDirectory(self.plans_directory),
+            self.plans_reading_other_repositories(),
+        )
+
+    def plans_reading_other_repositories(self) -> PlanDirectory:
+        """
+        :return: The plans of :attr:`notes_checkout` as they stand now, reading another
+            repository's live into :attr:`other_notes` the first time a save names it.
+        """
+        return NotesBranchPlansReader.plan_directory(
+            self.plans_directory, self.notes_checkout, Path(self.other_notes.name)
         )
 
     def rewrite_branch_index(self) -> None:
