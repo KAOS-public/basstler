@@ -1,5 +1,44 @@
 {
   "number": 438,
-  "read_at": "2026-12-13T13:55:16.507025Z",
-  "threads": {}
+  "read_at": "2026-12-13T22:10:31.256738Z",
+  "threads": {
+    "4906471487": {
+      "id": "PRRT_kwDOVMbtZs7DjWj6",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/plan/src/basstler/plan/model.py",
+      "line": 881,
+      "comments": [
+        {
+          "databaseId": 4906471487,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "HasWebURL as abase? is HasWebURL an Interface subclass? because Interfaces allow their subclasses to define the attributes as either fields or properties.",
+          "diffHunk": "@@ -857,15 +877,76 @@ def read_list(cls, path: Path) -> list[ReferenceSource]:\n             yaml.safe_load(TextFile(path).read()), by_name=False\n         )\n \n+\n+class SetAside(ABC):",
+          "createdAt": "2026-12-13T22:02:10Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/438#discussion_r4906471487"
+        }
+      ]
+    },
+    "4906488654": {
+      "id": "PRRT_kwDOVMbtZs7DjZKY",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/recommender/tests/recommender/test_task_sources.py",
+      "line": 1,
+      "comments": [
+        {
+          "databaseId": 4906488654,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "how about tasks or plan items that depend on handed over plans or plan item? I think they should be reported but should not be part of the recommendation tasks unless it is known already that the handed over plan items are done already, we already allow cross repository dependencies so maybe it will work out?",
+          "diffHunk": "",
+          "createdAt": "2026-12-13T22:06:13Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/438#discussion_r4906488654"
+        }
+      ]
+    }
+  }
 }
