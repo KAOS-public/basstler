@@ -1,10 +1,10 @@
-PR #438 (feature): a plan handed over to someone else leaves the ranking and says so on its page.
+PR #438 (feature): a plan handed over to someone else leaves the ranking and the site's counts, and is set aside like deferred work.
 
 Plan:
-- handed_over (receiver_login, pull_request_url) read into HandoverRecord; offer/export record it; task sources skip the plan; its page names the receiver and offers no action; its repository index hides it behind a checkbox and counts none of its items.
+- SetAside (Deferral, HandoverRecord) is the one reason work is not done for now; ranking, leverage, plan page and index read Plan.set_aside_of / set_aside.
 
 Done:
-- Implemented and pushed (164cbdc8, review fixes c98e1aaa, page actions hidden 861a78d4, index checkbox 7bf5fe1a); plan, recommender, plan page and handover tests pass locally.
+- Pushed: 164cbdc8, review fixes c98e1aaa, page actions 861a78d4, index checkbox 7bf5fe1a, shared SetAside base a796cb4f; plan, recommender and hub site tests pass locally.
 - Backfilled krrollywood, ontomatic-port, ontomatic-reasoning, knowledge-directed-requests (davidprueser#31) on the CRAM fork's notes branch.
 
 Next:
