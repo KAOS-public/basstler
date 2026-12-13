@@ -168,6 +168,23 @@ items:
     start recording merged items rewrite the issue body from the post; the issue closes once
     every item is done. Not GitHub closing keywords: which item merges last is not known in
     advance. Tests on mocked GitHub.'
+
+- id: save-announces-change
+  size: M
+  title: A plan save announces what it changed on the plan's tracking issue
+  branch: null
+  pull_request_number: null
+  track: templates
+  difficulty: design
+  depends_on: [proposal-template]
+  status: not started
+  kind: feature
+  notes: 'After pushing, save-plan.sh posts a PlanChangePost on the plan''s tracking issue:
+    PlanChange.between the plan as read and as saved (#437), with the session''s reason as Why.
+    First unify PlanChange with proposal-template''s PlanEdit, one model of a plan edit proposed
+    or made, so feedback-intake reads proposals and announcements alike and a posted change
+    parses back. A save that only records merged items done posts nothing. Tests on mocked
+    GitHub.'
 landed_item_count: 2
 
 focus: [tooling, startup]
