@@ -23,13 +23,10 @@ function planPageShowPullRequest(card, record) {
 }
 
 function planPageApplyItemRecords(records) {
-  var shownByAnchor = {};
-  planPageShownItemRecords.forEach(function (record) {
-    shownByAnchor[record["{{ vocabulary.item_record_field.ANCHOR }}"]] = record;
-  });
-  records.forEach(function (record) {
-    var card = document.getElementById(record["{{ vocabulary.item_record_field.ANCHOR }}"]);
-    var shown = shownByAnchor[record["{{ vocabulary.item_record_field.ANCHOR }}"]];
+  Object.keys(records).forEach(function (anchor) {
+    var record = records[anchor];
+    var card = document.getElementById(anchor);
+    var shown = planPageShownItemRecords[anchor];
     // An item the build did not know has no card: only a rebuild adds one.
     if (!card || !shown) {
       return;

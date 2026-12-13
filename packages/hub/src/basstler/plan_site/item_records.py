@@ -5,7 +5,6 @@ pull request, as ``plan.yaml`` on the notes branch states them.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
@@ -13,6 +12,7 @@ from typing import Any
 import yaml
 
 from basstler.github.repository import PullRequestReference
+from basstler.json_model import JSONSerializable
 from basstler.plan.model import ItemStatus
 from basstler.plan.structure import Item, Plan
 
@@ -22,11 +22,6 @@ from basstler.plan.structure import Item, Plan
 class ItemRecordField(StrEnum):
     """
     The keys of an item record, which the plan page's script reads.
-    """
-
-    ANCHOR = "anchor"
-    """
-    The ``id`` of the item's card.
     """
 
     STATUS = "status"
@@ -51,7 +46,7 @@ class ItemRecordField(StrEnum):
 
 
 @dataclass(frozen=True)
-class ItemRecord:
+class ItemRecord(JSONSerializable):
     """
     What the manifest states of one item that its card shows.
     """
@@ -87,13 +82,9 @@ class ItemRecord:
         )
         return cls(anchor=item.anchor, status=item.status, pull_request=pull_request)
 
-    def to_json(self) -> dict[ItemRecordField, Any]:
-        """
-        :return: The record as the page's script reads it.
-        """
+    def to_json(self) -> dict[str, Any]:
         pull_request = self.pull_request
         return {
-            ItemRecordField.ANCHOR: self.anchor,
             ItemRecordField.STATUS: self.status.value,
             ItemRecordField.PULL_REQUEST_NUMBER: pull_request and pull_request.number,
             ItemRecordField.PULL_REQUEST_URL: pull_request and pull_request.url,
@@ -105,7 +96,7 @@ class ItemRecord:
 
 
 @dataclass(frozen=True)
-class PlanItemRecords:
+class PlanItemRecords(JSONSerializable):
     """
     The records of every item of one plan, in manifest order.
     """
@@ -131,14 +122,8 @@ class PlanItemRecords:
         """
         return cls.from_plan(Plan.from_mapping(yaml.safe_load(manifest_text)))
 
-    def to_json(self) -> list[dict[ItemRecordField, Any]]:
+    def to_json(self) -> dict[str, Any]:
         """
-        :return: The records as the page's script reads them.
+        :return: Each record, keyed by the ``id`` of its item's card.
         """
-        return [record.to_json() for record in self.records]
-
-    def to_json_text(self) -> str:
-        """
-        :return: :meth:`to_json`, written as the records file holds it.
-        """
-        return json.dumps(self.to_json())
+        return {record.anchor: record.to_json() for record in self.records}

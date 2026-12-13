@@ -118,10 +118,10 @@ def test_the_build_writes_each_plan_s_records_as_its_manifest_states_them(
     ).read()
     first_plan_source = PlanSource.from_directory(SitePlan.FIRST.directory)
 
-    assert json.loads(written) == json.loads(
+    assert json.loads(written) == (
         PlanItemRecords.from_plan(
             Plan.from_mapping(first_plan_source.manifest)
-        ).to_json_text()
+        ).to_json()
     )
 
 
@@ -131,14 +131,16 @@ def test_the_build_writes_each_plan_s_records_as_its_manifest_states_them(
 @dataclass(frozen=True)
 class BuiltItemRecords(SiteBuild):
     """
-    Writes the first plan's page and an empty list as its item records.
+    Writes the first plan's page and no item records.
     """
 
     def build(self, output: Path) -> str | None:
         plan_directory = output / str(NOTES_REPOSITORY) / SitePlan.FIRST
         plan_directory.mkdir(parents=True)
         TextFile(plan_directory / SiteFile.PAGE).write("the first plan")
-        TextFile(plan_directory / SiteFile.ITEM_RECORDS).write("[]")
+        TextFile(plan_directory / SiteFile.ITEM_RECORDS).write(
+            json.dumps(PlanItemRecords(()).to_json())
+        )
         return None
 
 
@@ -201,7 +203,7 @@ def test_the_server_answers_a_page_s_records_from_the_notes_branch_now(
     read = PlanItemRecordsRead.from_request(RECORDS_PATH)
     assert (status, json.loads(body), notes_github.paths) == (
         HTTPStatus.OK,
-        json.loads(PlanItemRecords.from_manifest(manifest_text).to_json_text()),
+        PlanItemRecords.from_manifest(manifest_text).to_json(),
         [read.manifest_path(records_server.notes_branch_name)],
     )
 
@@ -227,7 +229,10 @@ def test_a_manifest_github_does_not_show_is_answered_with_the_build_s_records(
 
     status, body, _ = request(records_server, path=RECORDS_PATH)
 
-    assert (status, json.loads(body)) == (HTTPStatus.OK, [])
+    assert (status, json.loads(body)) == (
+        HTTPStatus.OK,
+        PlanItemRecords(()).to_json(),
+    )
 
 
 def test_a_read_names_the_plan_s_manifest_on_the_notes_branch():
@@ -288,7 +293,9 @@ def open_second_plan_page(page: Page, output: Path, records: PlanItemRecords) ->
         NOTES_REPOSITORY, SitePlan.SECOND, SiteFile.ITEM_RECORDS
     )
     page.route(SiteSampleText.SITE_URL + "**", lambda route: route.abort())
-    page.route(records_url, partial(fulfil_with_json, text=records.to_json_text()))
+    page.route(
+        records_url, partial(fulfil_with_json, text=json.dumps(records.to_json()))
+    )
     draft = api_pull_request(STARTED_PULL_REQUEST, {PullRequestField.DRAFT: True})
     page.route(
         STARTED_PULL_REQUEST.api_url, partial(fulfil_with_json, text=json.dumps(draft))

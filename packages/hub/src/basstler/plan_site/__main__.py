@@ -420,7 +420,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
             self.write_page(repository_directory / directory_name, plan.page.html)
             TextFile(
                 repository_directory / directory_name / SiteFile.ITEM_RECORDS
-            ).write(plan.page.item_records.to_json_text())
+            ).write(json.dumps(plan.page.item_records.to_json()))
         repository = RepositorySummary.over_plans(
             str(self.notes.repository),
             self.address.repository_url(self.notes.repository),
