@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import sys
 
+import pytest
+
 from basstler.program_call import ProgramCall
 
 # %% the words of a call
@@ -26,6 +28,32 @@ def test_a_program_alone_is_a_call_without_arguments():
     One word names the program and nothing it is started with.
     """
     assert ProgramCall.from_words(["git"]) == ProgramCall("git")
+
+
+def test_a_command_line_names_the_program_and_its_own_options():
+    """
+    Options after the program are the program's, not the command line's.
+    """
+    arguments = ["python", "-m", "module", "--help"]
+
+    call = ProgramCall.from_command_line(arguments, "runs a program")
+
+    assert call == ProgramCall("python", ("-m", "module", "--help"))
+
+
+def test_a_command_line_answers_help_without_naming_a_program(
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    ``--help`` alone is the command line's own, and says what it does.
+    """
+    with pytest.raises(SystemExit) as exit_info:
+        ProgramCall.from_command_line(["--help"], "runs a program")
+
+    assert (exit_info.value.code, "runs a program" in capsys.readouterr().out) == (
+        0,
+        True,
+    )
 
 
 # %% running a call

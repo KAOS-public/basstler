@@ -4,8 +4,9 @@ A program started with arguments, and the mixin of what holds one.
 
 from __future__ import annotations
 
+import argparse
 import subprocess
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 
@@ -33,6 +34,24 @@ class ProgramCall:
         """
         program, *arguments = words
         return cls(program, tuple(arguments))
+
+    @classmethod
+    def from_command_line(
+        cls, arguments: Sequence[str], description: str
+    ) -> ProgramCall:
+        """
+        :param arguments: A command line's arguments: the program to run, then its own
+            arguments.
+        :param description: What the command line does, as ``--help`` says it.
+        :return: The call those arguments name.
+        """
+        parser = argparse.ArgumentParser(description=description)
+        parser.add_argument(
+            "words",
+            nargs=argparse.REMAINDER,
+            help="the program to run, then its arguments",
+        )
+        return cls.from_words(parser.parse_args(arguments).words)
 
     @property
     def words(self) -> tuple[str, ...]:

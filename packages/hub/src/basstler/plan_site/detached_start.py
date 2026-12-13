@@ -34,4 +34,4 @@ class DetachedStart(HasCommand):
 
 
 if __name__ == "__main__":
-    DetachedStart(ProgramCall.from_words(sys.argv[1:])).start()
+    DetachedStart(ProgramCall.from_command_line(sys.argv[1:], __doc__)).start()
