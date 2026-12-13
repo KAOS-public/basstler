@@ -29,6 +29,7 @@ from basstler.plan.manifest_tools import BranchIndex, PlanManifest
 from basstler.plan.merge import PlanMerge, PlanVersion
 from basstler.plan.merged_items.plan_items import MergedItems
 from basstler.plan.model import PlanDocument
+from basstler.plan.other_repository_plans import NotesBranchPlansReader
 from basstler.plan.size_limits import PlanFiles, StagedPlan
 from basstler.plan.structure import Plan
 from basstler.standard_streams import StandardStreamHandler
@@ -157,11 +158,14 @@ class PlanSave:
         :raises PlanValidationError: If it breaks a rule a plan page is built under.
         """
         checked = PlanManifest(manifest)
-        checked.validate(
-            PlanDirectory(self.plans_directory),
-            PlanManifest.checkout_repository(self.origin_url),
-            checked.saved_item_identifiers(self.plans_directory),
-        )
+        with TemporaryDirectory() as other_notes:
+            checked.validate(
+                NotesBranchPlansReader.plan_directory(
+                    self.plans_directory, self.notes_checkout, Path(other_notes)
+                ),
+                PlanManifest.checkout_repository(self.origin_url),
+                checked.saved_item_identifiers(self.plans_directory),
+            )
 
     @property
     def deferred_dependency_report(self) -> DeferredDependencyReport:

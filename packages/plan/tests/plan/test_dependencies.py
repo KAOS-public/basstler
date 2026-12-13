@@ -5,22 +5,28 @@ resolving it through a plans directory.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
+from basstler.github.pull_request_state import LiveState
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.dependencies import (
     DependencyReference,
     DependencyResolver,
+    ItemDependency,
     ItemReference,
     PlanDependency,
     PlanDirectory,
     PlanReference,
     UnresolvedDependency,
+    UnverifiedDependency,
 )
 from basstler.plan.model import ManifestKey, PlanManifest
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
+    PLAN_UNDER_TEST_ID,
     FixturePlanId,
     ForeignItemId,
     fixture_manifest,
@@ -31,6 +37,13 @@ from basstler_testing.fixture_plans import (
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
     DeferringPlanItem,
+)
+from basstler_testing.plan.other_repository_notes import (
+    NotesRepository,
+    item_in_other_repository,
+    plan_in_other_repository,
+    plans_reading_other_repositories,
+    publish_fixture_plans,
 )
 from basstler_testing.plan.first_plan import (
     ELSEWHERE_PULL_REQUEST,
@@ -262,3 +275,174 @@ def test_an_unresolved_dependency_is_not_deferred():
         ).is_deferred
         is False
     )
+
+
+# %% references into another repository's notes - parsing
+
+
+def test_dependency_reference_reads_an_item_of_another_repositorys_plan():
+    """
+    ``<owner>/<name>:<plan-id>/<item-id>`` names one item of another repository's notes.
+    """
+    reference = item_in_other_repository(ForeignItemId.READY)
+    assert DependencyReference.from_text(reference.text) == reference
+    assert reference.names_another_repository is True
+
+
+def test_dependency_reference_reads_every_item_of_another_repositorys_plan():
+    """
+    ``<owner>/<name>:<plan-id>`` names every item of a plan there.
+    """
+    reference = plan_in_other_repository()
+    assert DependencyReference.from_text(reference.text) == reference
+
+
+def test_a_whole_plan_of_another_repository_is_written_without_every_item():
+    """
+    A whole plan of another repository is written by its id alone, as goals write it.
+    """
+    reference = plan_in_other_repository()
+    assert reference.text == (
+        f"{NotesRepository.OTHER}{DependencyReference.repository_separator}"
+        f"{FixturePlanId.EXPERIMENT}"
+    )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"not-a-repository{DependencyReference.repository_separator}"
+        f"{foreign_reference(ForeignItemId.READY)}",
+        f"{NotesRepository.OTHER}{DependencyReference.repository_separator}",
+        f"{NotesRepository.OTHER}{DependencyReference.repository_separator}"
+        f"{FixturePlanId.OTHER}{DependencyReference.separator}",
+    ],
+)
+def test_dependency_reference_into_another_repository_is_malformed(text: str):
+    """
+    A missing plan or item, or a repository that is no ``owner/name``, is malformed.
+    """
+    assert DependencyReference.from_text(text).is_well_formed is False
+
+
+def test_a_reference_into_another_repository_keeps_its_plan_in_any_manifest():
+    """
+    A plan of the same id in another repository is never written as a bare id.
+    """
+    reference = item_in_other_repository(ForeignItemId.READY)
+    assert reference.written_in(FixturePlanId.OTHER) == reference
+
+
+# %% references into another repository's notes - resolving
+
+
+def test_plan_directory_resolves_an_item_in_another_repositorys_notes(
+    tmp_path: Path,
+):
+    """
+    An item of another repository's notes is read live off its notes branch.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    directory = plans_reading_other_repositories(
+        tmp_path / "remotes", tmp_path / "scratch"
+    )
+    reference = item_in_other_repository(ForeignItemId.READY)
+    resolved = directory.resolve(reference)
+    assert resolved == ItemDependency(
+        reference=reference,
+        item=resolved.plan.items_by_identifier[ForeignItemId.READY],
+        plan=resolved.plan,
+    )
+    assert resolved.plan.id == FixturePlanId.OTHER
+
+
+def test_a_whole_plan_of_another_repository_leads_on_to_its_items_there(
+    tmp_path: Path,
+):
+    """
+    Each item of the plan depended on is named with its plan and its repository.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    directory = plans_reading_other_repositories(
+        tmp_path / "remotes", tmp_path / "scratch"
+    )
+    resolved = directory.resolve(plan_in_other_repository())
+    assert resolved.onward_references == [
+        item_in_other_repository(
+            item[ManifestKey.IDENTIFIER.key], FixturePlanId.EXPERIMENT
+        )
+        for item in fixture_manifest(FixturePlanId.EXPERIMENT)[ManifestKey.ITEMS.key]
+    ]
+
+
+def test_an_item_in_another_repository_depends_on_onward_within_its_notes(
+    tmp_path: Path,
+):
+    """
+    Foreign-depending-back's bare ``test-plan/a`` names a plan of the notes it is
+    written in, which are the other repository's.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    directory = plans_reading_other_repositories(
+        tmp_path / "remotes", tmp_path / "scratch"
+    )
+    resolved = directory.resolve(item_in_other_repository(ForeignItemId.DEPENDING_BACK))
+    assert resolved.onward_references == [
+        item_in_other_repository("a", PLAN_UNDER_TEST_ID)
+    ]
+
+
+def test_notes_that_cannot_be_read_leave_a_dependency_unverified(tmp_path: Path):
+    """
+    Notes the fetch cannot read leave the dependency unverified, and never ready.
+    """
+    directory = plans_reading_other_repositories(
+        tmp_path / "remotes", tmp_path / "scratch"
+    )
+    reference = item_in_other_repository(
+        ForeignItemId.DONE, notes_repository=NotesRepository.UNREADABLE
+    )
+    resolved = directory.resolve(reference)
+    assert resolved == UnverifiedDependency(reference=reference)
+    assert resolved.is_ready_to_unblock_dependents() is False
+    assert resolved.live_state is LiveState.REPOSITORY_UNREADABLE
+
+
+def test_another_repository_is_unverified_where_none_can_be_read():
+    """
+    Plans that read no other repository leave every reference into one unverified.
+    """
+    reference = item_in_other_repository(ForeignItemId.DONE)
+    assert PlanDirectory(DatasetLocation.PLANS).resolve(
+        reference
+    ) == UnverifiedDependency(reference=reference)
+
+
+def test_an_unknown_item_in_readable_notes_is_unresolved(tmp_path: Path):
+    """
+    An item that readable notes do not hold resolves to nothing.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    directory = plans_reading_other_repositories(
+        tmp_path / "remotes", tmp_path / "scratch"
+    )
+    reference = item_in_other_repository(ForeignItemId.ABSENT)
+    assert directory.resolve(reference) == UnresolvedDependency(reference=reference)
+
+
+def test_a_reference_naming_these_notes_resolves_here(tmp_path: Path):
+    """
+    A reference naming the directory's own repository is resolved without a fetch.
+    """
+    directory = plans_reading_other_repositories(
+        tmp_path / "remotes", tmp_path / "scratch"
+    )
+    resolved = directory.resolve(
+        item_in_other_repository(
+            ForeignItemId.READY, notes_repository=NotesRepository.THIS
+        )
+    )
+    assert resolved.reference == ItemReference(
+        item_identifier=ForeignItemId.READY, plan_id=FixturePlanId.OTHER
+    )
+    assert directory.plans_by_repository == {}

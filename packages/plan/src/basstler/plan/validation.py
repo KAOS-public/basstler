@@ -374,17 +374,20 @@ class PlanValidator:
             if entry in self.item_identifiers:
                 return None
             return UnknownDependency(item_identifier, entry)
-        if reference.plan_id == self.plan_id and isinstance(reference, PlanReference):
-            return ItemDependsOnOwnPlan(item_identifier, entry)
-        if reference.plan_id == self.plan_id:
+        if self.plan_directory is not None:
+            reference = reference.relative_to(self.plan_directory.repository)
+        if reference.plan_id == self.plan_id and not reference.names_another_repository:
+            if isinstance(reference, PlanReference):
+                return ItemDependsOnOwnPlan(item_identifier, entry)
             return SelfPlanReference(item_identifier, entry)
         if self.plan_directory is None:
             return MissingPlanDirectory(item_identifier, entry)
-        if self.plan_directory.plan(reference.plan_id) is None:
+        resolved = self.plan_directory.resolve(reference)
+        if not isinstance(resolved, UnresolvedDependency):
+            return None
+        if self.plan_directory.plan_named(reference) is None:
             return UnknownDependencyPlan(item_identifier, entry)
-        if isinstance(self.plan_directory.resolve(reference), UnresolvedDependency):
-            return UnknownDependency(item_identifier, entry)
-        return None
+        return UnknownDependency(item_identifier, entry)
 
     def cycle_problems(self) -> list[ValidationProblem]:
         """

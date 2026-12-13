@@ -339,6 +339,12 @@ class DependencyReferenceSyntax(StrEnum):
     Stands after :attr:`SEPARATOR` for every item of the plan.
     """
 
+    REPOSITORY_SEPARATOR = ":"
+    """
+    Separates the repository whose notes hold the plan, as ``owner/name``, from the
+    plan; neither a kebab-case id nor ``owner/name`` contains it.
+    """
+
     @staticmethod
     def every_item_of(plan_id: str) -> str:
         """
