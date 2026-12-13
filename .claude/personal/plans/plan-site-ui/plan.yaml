@@ -216,6 +216,15 @@ items:
   status: not started
   difficulty: routine
   kind: feature
+
+- id: live-item-records
+  title: "Plan pages pick up an item's new status, branch and pull request while open, without a rebuild"
+  branch: null
+  track: display
+  depends_on: []
+  status: not started
+  difficulty: design
+  kind: feature
 landed_item_count: 3
 
 focus: [tooling, startup]
