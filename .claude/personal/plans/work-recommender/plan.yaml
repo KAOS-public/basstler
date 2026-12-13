@@ -256,9 +256,11 @@ items:
 - id: handed-over-plans
   size: M
   title: A plan handed over to someone else leaves the ranking and says so on its page
-  branch: null
+  branch: feature/handed-over-plans
   track: recommender
   difficulty: routine
+  pull_request_number: 438
+  session: local_4fae84d1-692f-4fce-a706-3d00d5cbaae7
   notes: 'Agreed in #422: mark the plan, the ranker skips it. A plan records to whom it was
     handed over and the handover pull request; plan-handover offer and export set it. The
     ranker''s task sources skip every item of a marked plan, stages included; the policy is
@@ -268,7 +270,7 @@ items:
 
     '
   depends_on: []
-  status: not started
+  status: in progress
   recommended_model: sonnet
   kind: feature
 landed_item_count: 5
