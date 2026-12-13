@@ -578,3 +578,11 @@ def test_a_plan_is_not_handed_over_unless_the_manifest_says_so():
     """
     plan = Plan.from_mapping(minimal_plan())
     assert (plan.handover_record, plan.is_handed_over) == (None, False)
+
+
+def test_plan_from_mapping_reads_a_malformed_handover_record_as_none():
+    """
+    The validator reports it; a reader that skips validation reads the plan as kept.
+    """
+    plan = Plan.from_mapping(minimal_plan(**{ManifestKey.HANDED_OVER.key: "receiver"}))
+    assert plan.handover_record is None

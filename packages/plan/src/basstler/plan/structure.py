@@ -647,9 +647,11 @@ class Plan(PlannedWork):
             landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),
             focus=focus,
             handover_record=(
-                None
-                if (handed_over := data.get(ManifestKey.HANDED_OVER.key)) is None
-                else HandoverRecord.from_json(handed_over)
+                HandoverRecord.from_json(handed_over)
+                if HandoverRecord.is_readable(
+                    handed_over := data.get(ManifestKey.HANDED_OVER.key)
+                )
+                else None
             ),
             experiment_questions=MalformedExperiment.questions_in(
                 data.get(ManifestKey.EXPERIMENT.key)

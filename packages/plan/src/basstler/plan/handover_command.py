@@ -152,19 +152,18 @@ def offer_plans(
     )
     offered = offer.push_and_open_pull_request(client=client)
     logger.info(f"Offered the plans in {offered.url}.")
+    if close_pull_requests:
+        closed = SenderOriginalPullRequests(
+            handover=handover,
+            receiver_repository=receiver_repository,
+            git=git,
+            client=client,
+        ).close_open_originals(handover_pull_request=offered)
+        for original in closed:
+            logger.info(f"Closed {original.url}.")
     handover.record_on_notes_branch(
         project_root=project_root, record=offer.handover_record(offered)
     )
-    if not close_pull_requests:
-        return PlanHandoverExitCode.SUCCESS
-    closed = SenderOriginalPullRequests(
-        handover=handover,
-        receiver_repository=receiver_repository,
-        git=git,
-        client=client,
-    ).close_open_originals(handover_pull_request=offered)
-    for original in closed:
-        logger.info(f"Closed {original.url}.")
     return PlanHandoverExitCode.SUCCESS
 
 

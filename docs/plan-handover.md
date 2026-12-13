@@ -95,8 +95,8 @@ pull request, progress note and the plan's standing rules.
 ## 4. Afterwards
 
 Handing over leaves your notes branch as it was, apart from that record. Once the
-receiver has imported the
-plans into their fork, delete your copies of the underway items' branches:
+receiver has imported the plans into their fork, delete your copies of the underway
+items' branches:
 
 ```bash
 basstler plan-handover delete-branches <plan-id> [<plan-id>...] --receiver-repository <owner>/<repository>
