@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from enum import StrEnum, auto
 from pathlib import Path
 from typing import Annotated
 
@@ -19,8 +21,11 @@ from basstler.locations import (
     ClaudeCodeStateLocation,
     ClaudeCodeVariable,
     ProjectLocation,
+    WorkspaceLocation,
 )
 from basstler.package_map import Distribution
+from basstler.setup.basstler_home import BasstlerHome
+from basstler.setup.locations import BasstlerHomeFile
 from basstler.setup.report import CheckResult, CheckStatus
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
@@ -55,6 +60,86 @@ class MarketplaceSettings(ValidatedJSONModel):
     """
     Each marketplace, by the name plugins are installed from it under.
     """
+
+
+# %% where the plugin comes from
+
+
+class PluginSource(StrEnum):
+    """
+    Where the plugin sessions run comes from, which decides how it is updated.
+    """
+
+    MARKETPLACE = auto()
+    """
+    Installed from a marketplace, which ``/plugin`` updates.
+    """
+
+    ACCOUNT_COPY = auto()
+    """
+    The copy synced from the claude.ai account, which changes when the account's or its
+    organization's catalog is republished.
+    """
+
+    CLOUD = auto()
+    """
+    A cloud session's, which the claude.ai account or its organization installs.
+    """
+
+    CHECKOUT = auto()
+    """
+    Run from a basstler source checkout, which a pull updates.
+    """
+
+    DIRECTORY = auto()
+    """
+    Run from a directory nothing updates.
+    """
+
+
+class SessionPluginRecord(ValidatedJSONModel):
+    """
+    The release and source of the plugin the last session started with, kept for what
+    runs without a session, such as the local site.
+    """
+
+    source: PluginSource
+    """
+    Where the plugin comes from.
+    """
+
+    release: ReleaseVersion | None = None
+    """
+    The plugin's release, ``None`` for a plugin that is no release.
+    """
+
+    @staticmethod
+    def path_for_current_user(environment: Mapping[str, str] = os.environ) -> Path:
+        """
+        :param environment: The environment that may name basstler's home directory.
+        :return: Where the record is kept.
+        """
+        return (
+            BasstlerHome.for_current_user(environment).directory
+            / BasstlerHomeFile.SESSION_PLUGIN
+        )
+
+    @classmethod
+    def read(cls, path: Path) -> SessionPluginRecord | None:
+        """
+        :param path: Where a record is kept.
+        :return: The record, ``None`` when no session wrote one.
+        """
+        if not path.is_file():
+            return None
+        return cls.from_json(json.loads(TextFile(path).read()))
+
+    def write(self, path: Path) -> None:
+        """
+        :param path: Where to keep the record, replacing the one there.
+        """
+        path.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path).write(json.dumps(self.to_json()))
 
 
 # %% the running plugin
@@ -104,6 +189,24 @@ class PluginInstallation:
         """
         synced = self.state_directory / ClaudeCodeStateLocation.SYNCED_PLUGINS
         return self.plugin_root.resolve().is_relative_to(synced.resolve())
+
+    @property
+    def source(self) -> PluginSource:
+        """
+        Where the plugin comes from.
+        """
+        checkout = self.plugin_root.parent
+        if self.in_cloud_session:
+            return PluginSource.CLOUD
+        if self.marketplace is not None:
+            return PluginSource.MARKETPLACE
+        if self.is_account_copy:
+            return PluginSource.ACCOUNT_COPY
+        if (checkout / WorkspaceLocation.LOCK).is_file() and (
+            checkout / WorkspaceLocation.PACKAGES
+        ).is_dir():
+            return PluginSource.CHECKOUT
+        return PluginSource.DIRECTORY
 
     def updates_itself(self, marketplace: str) -> bool:
         """
@@ -191,12 +294,16 @@ The command printing the update status as a ``check-setup.sh`` row's status and 
 
 
 @plugin_updates_app.default
-def print_update_status(*, plugin_root: Path, latest_release: str = "") -> None:
+def print_update_status(
+    *, plugin_root: Path, latest_release: str = "", record: bool = False
+) -> None:
     """
     Print whether the running plugin updates itself, as a status and a detail.
 
     :param plugin_root: The running plugin's directory.
     :param latest_release: basstler's latest release tag, empty when not read.
+    :param record: Whether to keep the plugin's release and source as the
+        :class:`SessionPluginRecord` of the user.
     """
     installation = PluginInstallation(
         plugin_root,
@@ -204,9 +311,13 @@ def print_update_status(*, plugin_root: Path, latest_release: str = "") -> None:
         Path(os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())),
         ClaudeCodeVariable.REMOTE.is_true(),
     )
+    running = ReleaseVersion.installed(Distribution.NOTES)
+    if record:
+        SessionPluginRecord(installation.source, running).write(
+            SessionPluginRecord.path_for_current_user()
+        )
     status = installation.update_status(
-        ReleaseVersion.installed(Distribution.NOTES),
-        ReleaseVersion.from_tag(latest_release),
+        running, ReleaseVersion.from_tag(latest_release)
     )
     logger.info(status.fields)
 

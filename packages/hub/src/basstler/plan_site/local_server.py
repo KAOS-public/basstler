@@ -5,8 +5,10 @@ Serving the locally built plan site on the loopback address.
 from __future__ import annotations
 
 import json
+import secrets
 import socket
 from dataclasses import dataclass, field
+from functools import partial
 from enum import StrEnum
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -27,10 +29,32 @@ from basstler.plan_site.__main__ import SiteFile
 from basstler.plan_site.local_site import LocalBuildAttribute, LocalSite
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.release_notice import ReleaseNotice
+from basstler.setup.plugin_updates import PluginSource
+from basstler.plan_site.release_update import (
+    PluginUpdateCommand,
+    ReleaseUpdate,
+    UpdateState,
+)
 from basstler.render_common import TemplatePage
 from basstler.text_file import TextFile
 
 # %% the server
+
+
+class ReleaseUpdateField(StrEnum):
+    """
+    The fields the page's Update button posts.
+    """
+
+    TOKEN = "token"
+    """
+    The server's :attr:`LocalSiteServer.form_token`, proving the post came from its page.
+    """
+
+    PAGE = "page"
+    """
+    The page posted from, which the browser is sent back to.
+    """
 
 
 class PageMarkup(StrEnum):
@@ -93,6 +117,17 @@ class LocalSiteServer(ThreadingHTTPServer):
     What tells the pages of a newer release, ``None`` to tell them nothing.
     """
 
+    release_update: ReleaseUpdate | None = None
+    """
+    What updates the site to the newer release, ``None`` where the site cannot update
+    itself.
+    """
+
+    form_token: str = field(default_factory=partial(secrets.token_urlsafe, 32))
+    """
+    The secret the pages this server sends post back, so no other site can post to it.
+    """
+
     def __post_init__(self) -> None:
         super().__init__((self.loopback_address, self.port), LocalSiteRequestHandler)
 
@@ -109,6 +144,13 @@ class LocalSiteServer(ThreadingHTTPServer):
         The path under which the server answers the pages' reads of GitHub's API.
         """
         return "github-api"
+
+    @classproperty
+    def release_update_path(cls) -> str:
+        """
+        The path the page's Update button posts to.
+        """
+        return "/release-update"
 
     @classmethod
     def api_root_under(cls, site_url: str) -> str:
@@ -289,17 +331,51 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:
         """
-        Start building the site anew, and send the browser back to the page it posted
-        from without waiting for the build.
+        Start updating to a newer release when the page's Update button asks, else
+        start building the site anew, and send the browser back to the page it posted
+        from without waiting for either.
         """
         origin = self.headers.get("Origin")
         if origin is not None and urlsplit(origin).netloc not in self.server.hosts:
             self.send_error(HTTPStatus.FORBIDDEN)
             return
+        if urlsplit(self.path).path == LocalSiteServer.release_update_path:
+            self.start_release_update(origin)
+            return
         self.server.site.refresh_in_background()
+        self.send_back_to(self.path)
+
+    def start_release_update(self, origin: str | None) -> None:
+        """
+        Start updating to the newer release, if the post carries the server's token.
+
+        :param origin: The page the post names as its origin, ``None`` when it names
+            none, which a browser's post always does.
+        """
+        update = self.server.release_update
+        notice = self.server.release_notice
+        newer = None if notice is None else notice.newer_release
+        if update is None or newer is None:
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return
+        length = int(self.headers.get("Content-Length") or 0)
+        posted = dict(parse_qsl(self.rfile.read(length).decode()))
+        token = posted.get(ReleaseUpdateField.TOKEN, "").encode()
+        if origin is None or not secrets.compare_digest(
+            token, self.server.form_token.encode()
+        ):
+            self.send_error(HTTPStatus.FORBIDDEN)
+            return
+        update.start(newer)
+        self.send_back_to(posted.get(ReleaseUpdateField.PAGE, "/"))
+
+    def send_back_to(self, page: str) -> None:
+        """
+        :param page: The path of a page of the site to send the browser to.
+        """
         self.send_response(HTTPStatus.SEE_OTHER)
-        # One leading slash only: two would send the browser to another host.
-        self.send_header("Location", f"/{self.path.lstrip('/')}")
+        # One leading slash only: two, or a backslash, would send the browser elsewhere.
+        self.send_header("Location", f"/{page.lstrip('/\\')}")
         self.send_header("Content-Length", "0")
         self.end_headers()
 
@@ -350,6 +426,14 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             failure=site.failure,
             rebuilding=site.rebuilding,
             release_notice=self.server.release_notice,
+            release_update=self.server.release_update,
+            update_state=UpdateState,
+            update_field=ReleaseUpdateField,
+            update_path=LocalSiteServer.release_update_path,
+            form_token=self.server.form_token,
+            page_path=self.path,
+            plugin_update_command=PluginUpdateCommand,
+            plugin_source=PluginSource,
             local_build_attribute=LocalBuildAttribute,
         )
         encoded = BuiltPage(page).with_build_status(build_status).encode()

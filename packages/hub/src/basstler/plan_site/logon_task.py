@@ -19,7 +19,7 @@ from basstler.class_property import classproperty
 from basstler.environment import OperatingSystemVariable, UserDirectoryVariable
 from basstler.github.release_version import ReleaseVersion
 from basstler.json_model import ValidatedJSONModel
-from basstler.plan_site import hidden_console
+from basstler.plan_site import detached_start, hidden_console
 from basstler.plan_site.locations import LogonTaskLocation, SiteTemplate
 from basstler.plan_site.user_service import ServedCommand, UserService
 from basstler.program_call import ProgramCall
@@ -316,4 +316,10 @@ class LogonTaskService(UserService):
                 ScheduledTaskWord.REPLACE_EXISTING,
             ),
             self.controller_call(ScheduledTaskWord.RUN, *named),
+        )
+
+    def call_outliving_service(self, command: ProgramCall) -> ProgramCall:
+        return ProgramCall(
+            command.program,
+            (WindowlessInterpreterWord.MODULE, detached_start.__name__, *command.words),
         )

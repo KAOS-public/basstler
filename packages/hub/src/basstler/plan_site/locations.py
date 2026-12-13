@@ -211,6 +211,38 @@ class LogonTaskLocation(PathEnumeration):
     """
 
 
+class BasstlerHomeLocation(PathEnumeration):
+    """
+    What basstler installs for the user, relative to its home directory.
+    """
+
+    SERVICE_ENVIRONMENT = Path("environments") / "plan-site"
+    """
+    The environment the local site's service runs, kept apart from every project's.
+    """
+
+    INSTALLED_UV = Path("uv") / "bin"
+    """
+    The directory holding the ``uv`` installed where none was on ``PATH``.
+    """
+
+
+class EnvironmentInterpreterLocation(PathEnumeration):
+    """
+    Where a virtual environment keeps its interpreter, relative to its directory.
+    """
+
+    WINDOWS = Path("Scripts") / "python.exe"
+    """
+    On Windows.
+    """
+
+    POSIX = Path("bin") / "python"
+    """
+    Everywhere else.
+    """
+
+
 class LauncherLocation(PathEnumeration):
     """
     Where the desktop reads a user's launchers from, relative to their data directory,
