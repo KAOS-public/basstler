@@ -204,8 +204,11 @@ items:
   title: "An item depends on an item or a whole plan in another repository's plans, read live"
   track: cross-repository
   difficulty: intricate
+  branch: claude/plan-item-kickoff-cross-repo-5f984f
+  pull_request_number: 439
+  session: claude://claude.ai/epitaxy/local_59e11afd-122a-4b97-b78e-d67c8eba4ace
   depends_on: []
-  status: not started
+  status: in progress
   recommended_model: opus
   kind: feature
   notes: "depends_on accepts <owner>/<repo>:<plan-id>/<item-id>, the spelling goals already use, and <owner>/<repo>:<plan-id> for a whole plan, ready once every item of it is done. Both resolve against that repository's notes branch as the hub lists it, read live; one the token cannot read is unverified, never ready. The cycle check spans repositories. external_dependencies stays a handover snapshot. Needed by basstlerhub-review and flows-as-code/verdict, whose hand-written flow_review blocker it replaces. Share the parser with goal-paths/cross-repository-goal-targets."
