@@ -174,9 +174,11 @@ class CountedItem:
     def from_plan(cls, plan: Plan) -> list[CountedItem]:
         """
         :param plan: A plan whose items are classified.
-        :return: What a card counts of the plan: every item it lists, and every item
-            that landed and was dropped from it, which reached every stage.
+        :return: What a card counts of the plan: every item it lists, those set aside
+            left out unless the whole plan is, and every item that landed and was
+            dropped from it, which reached every stage.
         """
+        counted = plan.items if plan.set_aside is not None else plan.items_worked_on
         landed = cls(
             status=ItemStatus.DONE,
             reached_stages=list(ProgressStage),
@@ -184,7 +186,7 @@ class CountedItem:
             number=None,
         )
         return [
-            *(cls.from_item(item) for item in plan.items),
+            *(cls.from_item(item) for item in counted),
             *[landed] * plan.landed_item_count,
         ]
 

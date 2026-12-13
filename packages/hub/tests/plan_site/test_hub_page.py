@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 
-from basstler.plan.model import Deferral, HandoverRecord, ItemStatus
+from basstler.plan.model import Deferral, HandoverRecord, ItemStatus, ManifestKey
 from basstler.plan_site.hub_page import (
     CountedItem,
     PlanSummary,
@@ -17,7 +17,7 @@ from basstler.plan_site.hub_page import (
 )
 from basstler.plan.structure import Plan, ProgressStage
 
-from basstler_testing.manifest_builders import minimal_plan
+from basstler_testing.manifest_builders import manifest_item, minimal_plan
 
 
 def summary(
@@ -135,6 +135,43 @@ def test_a_plan_s_card_counts_its_items_and_those_that_landed():
         plan.landed_item_count,
         len(plan.items) + plan.landed_item_count,
     )
+
+
+def plan_with_a_deferred_item() -> Plan:
+    """
+    :return: A plan holding a not-started item ``a`` and a deferred item ``b``.
+    """
+    return Plan.from_mapping(
+        minimal_plan(
+            **{
+                ManifestKey.ITEMS.key: [
+                    manifest_item("a"),
+                    manifest_item("b", status=ItemStatus.DEFERRED.value),
+                ]
+            }
+        )
+    )
+
+
+def test_a_plan_worked_on_does_not_count_its_items_set_aside():
+    """
+    A deferred item is not done for now, so it is neither done nor still to do.
+    """
+    plan = plan_with_a_deferred_item()
+    assert CountedItem.from_plan(plan) == [
+        CountedItem.from_item(item) for item in plan.items_worked_on
+    ]
+
+
+def test_a_plan_set_aside_as_a_whole_counts_every_item():
+    """
+    Its card, shown only on asking, still says how far it got.
+    """
+    plan = plan_with_a_deferred_item()
+    plan.handover_record = HandoverRecord(receiver_login="receiver")
+    assert CountedItem.from_plan(plan) == [
+        CountedItem.from_item(item) for item in plan.items
+    ]
 
 
 # %% plans handed over to someone else
