@@ -12,7 +12,7 @@ from basstler.github.pull_request_state import (
     LiveState,
 )
 from basstler.plan.exceptions import MalformedExperiment
-from basstler.plan.model import HandoverRecord, ItemStatus, ManifestKey
+from basstler.plan.model import Deferral, HandoverRecord, ItemStatus, ManifestKey
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.structure import Item, Plan
@@ -558,7 +558,7 @@ def test_plan_from_mapping_reads_to_whom_the_plan_was_handed_over():
     plan = Plan.from_mapping(
         minimal_plan(**{ManifestKey.HANDED_OVER.key: record.manifest_entry})
     )
-    assert (plan.handover_record, plan.is_handed_over) == (record, True)
+    assert (plan.handover_record, plan.set_aside) == (record, record)
 
 
 def test_plan_from_mapping_reads_a_handover_without_a_pull_request():
@@ -577,7 +577,7 @@ def test_a_plan_is_not_handed_over_unless_the_manifest_says_so():
     A plan without ``handed_over`` is its owner's.
     """
     plan = Plan.from_mapping(minimal_plan())
-    assert (plan.handover_record, plan.is_handed_over) == (None, False)
+    assert (plan.handover_record, plan.set_aside) == (None, None)
 
 
 def test_plan_from_mapping_reads_a_malformed_handover_record_as_none():
@@ -586,3 +586,60 @@ def test_plan_from_mapping_reads_a_malformed_handover_record_as_none():
     """
     plan = Plan.from_mapping(minimal_plan(**{ManifestKey.HANDED_OVER.key: "receiver"}))
     assert plan.handover_record is None
+
+
+# %% work set aside
+
+
+def test_a_deferred_plan_is_set_aside_as_deferred():
+    """
+    A plan whose every item is deferred is set aside as a whole.
+    """
+    plan = plan_holding([deferred_item("a")])
+    assert plan.set_aside == Deferral()
+
+
+def test_every_item_of_a_handed_over_plan_is_set_aside_by_its_handover():
+    """
+    A deferred item of a plan handed over is the receiver's too.
+    """
+    plan = plan_holding(
+        [item_in_live_state("a", LiveState.OPEN_DRAFT), deferred_item("b")]
+    )
+    plan.handover_record = HandoverRecord(receiver_login="receiver")
+    assert [plan.set_aside_of(item) for item in plan.items] == [
+        plan.handover_record,
+        plan.handover_record,
+    ]
+
+
+def test_only_the_deferred_items_of_a_kept_plan_are_set_aside():
+    """
+    A plan worked on sets aside only what its owner put off.
+    """
+    plan = plan_holding(
+        [item_in_live_state("a", LiveState.OPEN_DRAFT), deferred_item("b")]
+    )
+    assert [plan.set_aside_of(item) for item in plan.items] == [None, Deferral()]
+
+
+@pytest.mark.parametrize(
+    ("set_aside", "label", "url"),
+    [
+        (Deferral(), "Deferred", None),
+        (HandoverRecord(receiver_login="receiver"), "Handed over to @receiver", None),
+        (
+            HandoverRecord(
+                receiver_login="receiver",
+                pull_request_url="https://github.com/receiver/repo/pull/31",
+            ),
+            "Handed over to @receiver",
+            "https://github.com/receiver/repo/pull/31",
+        ),
+    ],
+)
+def test_work_set_aside_says_why_and_where_that_was_decided(set_aside, label, url):
+    """
+    Each kind of set-aside names itself, and links the decision where one is recorded.
+    """
+    assert (set_aside.label, set_aside.url) == (label, url)

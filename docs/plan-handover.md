@@ -58,7 +58,7 @@ each plan was handed over: `--receiver-login`, or else the owner of the receiver
 repository, with the handover pull request if there is one. The ranking of what to work on
 next leaves those plans out, and so do the counts of the plan site. Each plan's page says
 to whom it was handed over and offers none of its items, and the repository's index hides
-the plan until **Show the plans handed over to someone else** is ticked.
+the plan, as it does a deferred one, until its **Show the plans set aside** box is ticked.
 
 Either way the handover holds:
 

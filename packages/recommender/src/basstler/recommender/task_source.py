@@ -54,16 +54,6 @@ class RepositoryWork(HasRepository):
     """
 
     @cached_property
-    def kept_plans(self) -> tuple[DependencyResolver, ...]:
-        """
-        Each of :attr:`plans` its owner keeps, those handed over to someone else left
-        out.
-        """
-        return tuple(
-            resolver for resolver in self.plans if not resolver.plan.is_handed_over
-        )
-
-    @cached_property
     def dependent_items(self) -> DependentItems:
         """
         Which items of :attr:`plans` wait on which.
@@ -114,8 +104,8 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
 
 class StartableItemSource(TaskSource[StartableItemTask]):
     """
-    The items not started yet, without an open pull request, whose dependencies are
-    ready to build on, of the plans not handed over.
+    The items not started yet and not set aside, without an open pull request, whose
+    dependencies are ready to build on.
     """
 
     def tasks_in(self, work: RepositoryWork) -> list[StartableItemTask]:
@@ -128,8 +118,8 @@ class StartableItemSource(TaskSource[StartableItemTask]):
                     resolver.plan, item
                 ),
             )
-            for resolver in work.kept_plans
-            for item in resolver.plan.items
+            for resolver in work.plans
+            for item in resolver.plan.items_worked_on
             if item.status is ItemStatus.NOT_STARTED
             and not item.has_open_pull_request
             and resolver.dependencies_are_ready(item)
@@ -141,8 +131,8 @@ class StartableItemSource(TaskSource[StartableItemTask]):
 
 class PullRequestStageSource(TaskSource[PullRequestStageTask]):
     """
-    The open pull requests of items not set aside, of the plans not handed over: a task
-    for each at the stage it needs its owner at, the others waiting.
+    The open pull requests of items not set aside: a task for each at the stage it needs
+    its owner at, the others waiting.
     """
 
     def tasks_in(self, work: RepositoryWork) -> list[PullRequestStageTask]:
@@ -156,8 +146,8 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
                     resolver.plan, item
                 ),
             )
-            for resolver in work.kept_plans
-            for item in resolver.plan.items
+            for resolver in work.plans
+            for item in resolver.plan.items_worked_on
             if (stage := self.stage_due_on(item)) is not None
         ]
 
@@ -169,25 +159,18 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
                 item.pull_request_reference.url,
                 WaitingReason.of_item(item),
             )
-            for resolver in work.kept_plans
-            for item in resolver.plan.items
-            if self.has_pursued_pull_request(item) and self.stage_due_on(item) is None
+            for resolver in work.plans
+            for item in resolver.plan.items_worked_on
+            if item.has_open_pull_request and self.stage_due_on(item) is None
         ]
-
-    def has_pursued_pull_request(self, item: Item) -> bool:
-        """
-        :param item: A plan item holding its live state.
-        :return: Whether the item has an open pull request and is not set aside.
-        """
-        return item.has_open_pull_request and item.status is not ItemStatus.DEFERRED
 
     def stage_due_on(self, item: Item) -> type[PullRequestStage] | None:
         """
         :param item: A plan item holding its live state.
         :return: The stage the item's open pull request is at, ``None`` when it is at
-            none, the item has no pursued pull request or is an experiment.
+            none, the item has no open pull request or is an experiment.
         """
-        if not self.has_pursued_pull_request(item) or item.is_experiment:
+        if not item.has_open_pull_request or item.is_experiment:
             return None
         return PullRequestStage.most_applicable(record=item.pull_request_record)
 

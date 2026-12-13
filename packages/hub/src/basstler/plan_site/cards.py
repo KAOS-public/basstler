@@ -15,6 +15,7 @@ from basstler.class_property import classproperty
 from basstler.github.repository import Repository
 from basstler.plan.dependencies import PlanDependency, UnresolvedDependency
 from basstler.plan.difficulty import HasDifficulty
+from basstler.plan.model import SetAside
 from basstler.stack.promotability import PromotionBlocker
 
 if TYPE_CHECKING:
@@ -495,6 +496,18 @@ class ItemCard:
     The button opening the item's pull request on the upstream; ``None`` unless the pull
     request is open in a fork.
     """
+
+    set_aside: SetAside | None = None
+    """
+    Why the item is not worked on for now, ``None`` while it is.
+    """
+
+    @classproperty
+    def set_aside_css_class(cls) -> str:
+        """
+        The CSS class the card of an item set aside carries.
+        """
+        return "set-aside"
 
     @property
     def deferred_dependency_chips(self) -> list[DependencyChip]:

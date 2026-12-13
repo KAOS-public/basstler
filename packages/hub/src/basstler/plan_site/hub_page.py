@@ -23,7 +23,7 @@ from basstler.github.repository_access import (
 from basstler.plan_site.cards import PlanTimeAttribute
 from basstler.plan_site.local_site import LocalBuildAttribute
 from basstler.plan_site.locations import SiteTemplate
-from basstler.plan.model import HandoverRecord, ItemStatus
+from basstler.plan.model import ItemStatus, SetAside
 from basstler.plan.structure import Item, Plan, ProgressStage
 from basstler.plan_site.recommendations import (
     HubTab,
@@ -81,20 +81,20 @@ class ProgressCardAttribute(StrEnum):
     """
 
 
-class HandedOverPlanAttribute(StrEnum):
+class SetAsidePlanAttribute(StrEnum):
     """
-    The attributes that mark a repository index's plans handed over to someone else,
-    which the index hides until its checkbox shows them.
-    """
-
-    PLAN = "data-handed-over-plan"
-    """
-    The hidden card of a plan handed over.
+    The attributes that mark a repository index's plans set aside, which the index
+    hides until its checkbox shows them.
     """
 
-    TOGGLE = "data-show-handed-over-plans"
+    PLAN = "data-set-aside-plan"
     """
-    The checkbox showing the plans handed over.
+    The hidden card of a plan set aside.
+    """
+
+    TOGGLE = "data-show-set-aside-plans"
+    """
+    The checkbox showing the plans set aside.
     """
 
 
@@ -443,9 +443,9 @@ class PlanSummary(ProgressCard):
     The address of the plan's page on the site, or ``None`` when it has none.
     """
 
-    handover_record: HandoverRecord | None = None
+    set_aside: SetAside | None = None
     """
-    To whom the plan was handed over, ``None`` while its owner keeps it.
+    Why the whole plan is not worked on for now, ``None`` while it is.
     """
 
     @property
@@ -521,13 +521,13 @@ class RepositorySummary(ProgressCard):
         :param plans: The repository's published plans.
         :param skipped_plans: The repository's plans the build left out.
         :return: The repository's card, counting the items of every published plan
-            not handed over.
+            not set aside.
         """
         repository = cls(name=name, index_url=index_url, plans=plans)
         return replace(
             repository,
             skipped_plans=skipped_plans,
-            counted_items=cls.items_over(repository.kept_plans),
+            counted_items=cls.items_over(repository.plans_worked_on),
         )
 
     @classmethod
@@ -540,22 +540,22 @@ class RepositorySummary(ProgressCard):
         return cls(name=name, index_url=None, left_out_reason=reason)
 
     @property
-    def kept_plans(self) -> list[PlanSummary]:
+    def plans_worked_on(self) -> list[PlanSummary]:
         """
-        The repository's plans its owner keeps, those handed over left out.
+        The repository's plans not set aside.
         """
-        return [plan for plan in self.plans if plan.handover_record is None]
+        return [plan for plan in self.plans if plan.set_aside is None]
 
     @property
-    def handed_over_plans(self) -> list[PlanSummary]:
+    def set_aside_plans(self) -> list[PlanSummary]:
         """
-        The repository's plans handed over to someone else.
+        The repository's plans not worked on for now.
         """
-        return [plan for plan in self.plans if plan.handover_record is not None]
+        return [plan for plan in self.plans if plan.set_aside is not None]
 
     @property
     def progress_label_format(self) -> str:
-        return f"{len(self.kept_plans)} plans · {LabelPlaceholder.DONE} / {self.total} items done"
+        return f"{len(self.plans_worked_on)} plans · {LabelPlaceholder.DONE} / {self.total} items done"
 
     @property
     def skipped_pages(self) -> list[SkippedPage]:
@@ -675,11 +675,11 @@ class HubPageVocabulary(LiveStateVocabulary):
     The query parameter a listing's page is asked for by.
     """
 
-    handed_over_plan_attribute: type[HandedOverPlanAttribute] = field(
-        default=HandedOverPlanAttribute, init=False
+    set_aside_plan_attribute: type[SetAsidePlanAttribute] = field(
+        default=SetAsidePlanAttribute, init=False
     )
     """
-    The attributes that mark the plans handed over and the checkbox showing them.
+    The attributes that mark the plans set aside and the checkbox showing them.
     """
 
     pull_requests_per_page: int = field(

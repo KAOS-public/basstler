@@ -9,7 +9,7 @@ import pytest
 
 from basstler.github.pull_request_state import LiveState
 from basstler.plan.dependencies import DependencyResolver, PlanDirectory
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.recommender.dependent_items import DependentItems
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -105,6 +105,27 @@ def test_an_item_of_another_plan_counts_as_waiting():
     depended_on = other_plan.plan.items_by_identifier[ForeignItemId.NOT_STARTED]
     assert (
         dependents.count_committed_items_waiting_on(other_plan.plan, depended_on) == 1
+    )
+
+
+def test_an_item_of_a_handed_over_plan_does_not_count_as_waiting():
+    """
+    The plan depending on the fixture's other plan was handed over, so its receiver
+    waits, not its owner.
+    """
+    plan_directory = PlanDirectory(DatasetLocation.PLANS.value)
+    other_plan = DependencyResolver(
+        plan_directory.plan(FixturePlanId.OTHER), plan_directory
+    )
+    depending_plan = resolved_plan(
+        manifest_item("a", depends_on=[foreign_reference(ForeignItemId.NOT_STARTED)]),
+        plan_directory=plan_directory,
+    )
+    depending_plan.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    dependents = DependentItems.from_plans([other_plan, depending_plan])
+    depended_on = other_plan.plan.items_by_identifier[ForeignItemId.NOT_STARTED]
+    assert (
+        dependents.count_committed_items_waiting_on(other_plan.plan, depended_on) == 0
     )
 
 

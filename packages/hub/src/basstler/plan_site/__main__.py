@@ -495,7 +495,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
             description=plan.description,
             page_url=self.plan_url(source.directory_name),
             counted_items=CountedItem.from_plan(plan),
-            handover_record=plan.handover_record,
+            set_aside=plan.set_aside,
         )
         return PublishedPlan(
             page=page,

@@ -12,7 +12,7 @@ import dataclasses
 import re
 import sys
 import textwrap
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum, StrEnum
@@ -878,9 +878,47 @@ class ReferenceSource(
         )
 
 
-class HandoverRecord(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
+class SetAside(ABC):
     """
-    To whom a plan was handed over, which leaves the plan out of its owner's ranking.
+    Why planned work is not worked on for now, which leaves it out of the ranking and
+    offers no action on it.
+    """
+
+    @property
+    @abstractmethod
+    def label(self) -> str:
+        """
+        Why the work is set aside, as its page shows it.
+        """
+
+    @property
+    @abstractmethod
+    def url(self) -> str | None:
+        """
+        Where setting the work aside was decided, ``None`` where nothing records it.
+        """
+
+
+@dataclass(frozen=True)
+class Deferral(SetAside):
+    """
+    Work its owner put off.
+    """
+
+    @property
+    def label(self) -> str:
+        return "Deferred"
+
+    @property
+    def url(self) -> str | None:
+        return None
+
+
+class HandoverRecord(
+    ManifestEntry, SetAside, config=pydantic.ConfigDict(extra="forbid")
+):
+    """
+    To whom a plan was handed over, who works on it instead of its owner.
     """
 
     receiver_login: str
@@ -901,6 +939,14 @@ class HandoverRecord(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
         :return: Whether :meth:`from_json` can read it.
         """
         return TypeAdapter(cls).validator.isinstance_python(content)
+
+    @property
+    def label(self) -> str:
+        return f"Handed over to @{self.receiver_login}"
+
+    @property
+    def url(self) -> str | None:
+        return None if self.pull_request_url is None else str(self.pull_request_url)
 
 
 @dataclass(frozen=True)

@@ -11,7 +11,6 @@ from dataclasses import dataclass, field
 import rustworkx
 
 from basstler.plan.dependencies import DependencyResolver, ItemReference
-from basstler.plan.model import ItemStatus
 from basstler.plan.structure import Item, Plan
 
 # %% the dependents of an item
@@ -35,6 +34,11 @@ class DependentItems:
     Each node's index in :attr:`graph`, by the reference naming its item and plan.
     """
 
+    set_aside_node_indices: set[int] = field(default_factory=set)
+    """
+    The indices of the nodes whose item is set aside.
+    """
+
     @classmethod
     def from_plans(cls, plans: Iterable[DependencyResolver]) -> DependentItems:
         """
@@ -46,7 +50,9 @@ class DependentItems:
         plans = tuple(plans)
         for resolver in plans:
             for item in resolver.plan.items:
-                dependents._node_index_of(resolver.plan, item)
+                index = dependents._node_index_of(resolver.plan, item)
+                if resolver.plan.set_aside_of(item) is not None:
+                    dependents.set_aside_node_indices.add(index)
         for resolver in plans:
             for item in resolver.plan.items:
                 dependents._add_dependencies_of(item, resolver)
@@ -62,7 +68,7 @@ class DependentItems:
         waiting = rustworkx.ancestors(self.graph, self._node_index_of(plan, item))
         return sum(
             not self.graph[index].is_effectively_done()
-            and self.graph[index].status is not ItemStatus.DEFERRED
+            and index not in self.set_aside_node_indices
             for index in waiting
         )
 

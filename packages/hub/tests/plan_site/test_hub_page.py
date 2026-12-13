@@ -6,13 +6,13 @@ from __future__ import annotations
 
 import dataclasses
 
-from basstler.plan.model import HandoverRecord, ItemStatus
+from basstler.plan.model import Deferral, HandoverRecord, ItemStatus
 from basstler.plan_site.hub_page import (
     CountedItem,
-    HandedOverPlanAttribute,
     PlanSummary,
     RepositoryIndexPage,
     RepositorySummary,
+    SetAsidePlanAttribute,
     StageShare,
 )
 from basstler.plan.structure import Plan, ProgressStage
@@ -152,7 +152,7 @@ def repository_with_a_handed_over_plan() -> tuple[
         summary(done=0, total=3),
         id="plan-b",
         title="Plan B",
-        handover_record=HandoverRecord(receiver_login="receiver"),
+        set_aside=HandoverRecord(receiver_login="receiver"),
     )
     repository = RepositorySummary.over_plans(
         "owner/repo", "https://example.org/owner/repo/", [kept, handed_over], []
@@ -162,10 +162,10 @@ def repository_with_a_handed_over_plan() -> tuple[
 
 def test_a_repository_counts_only_the_items_of_the_plans_it_keeps():
     """
-    The items of a plan handed over are someone else's to finish.
+    The items of a plan set aside are not worked on for now.
     """
     repository, kept, _ = repository_with_a_handed_over_plan()
-    assert (repository.kept_plans, repository.done, repository.total) == (
+    assert (repository.plans_worked_on, repository.done, repository.total) == (
         [kept],
         kept.done,
         kept.total,
@@ -182,9 +182,9 @@ def test_an_index_hides_a_handed_over_plan_behind_a_checkbox():
         repository, "https://example.org/", "https://example.org/site.css"
     ).render()
 
-    hidden_card = html.split(f"<div {HandedOverPlanAttribute.PLAN} hidden>")[1]
+    hidden_card = html.split(f"<div {SetAsidePlanAttribute.PLAN} hidden>")[1]
     assert hidden_card.split("</div>")[0].count(handed_over.title) == 1
-    assert f'type="checkbox" {HandedOverPlanAttribute.TOGGLE}' in html
+    assert f'type="checkbox" {SetAsidePlanAttribute.TOGGLE}' in html
 
 
 def test_an_index_without_a_handed_over_plan_has_no_checkbox():
@@ -199,4 +199,17 @@ def test_an_index_without_a_handed_over_plan_has_no_checkbox():
         repository, "https://example.org/", "https://example.org/site.css"
     ).render()
 
-    assert HandedOverPlanAttribute.TOGGLE not in html
+    assert SetAsidePlanAttribute.TOGGLE not in html
+
+
+def test_a_deferred_plan_is_hidden_like_a_handed_over_one():
+    """
+    Both are set aside, so the index counts neither and hides both.
+    """
+    repository = RepositorySummary.over_plans(
+        "owner/repo",
+        "https://example.org/owner/repo/",
+        [summary(), dataclasses.replace(summary(), set_aside=Deferral())],
+        [],
+    )
+    assert (len(repository.plans_worked_on), len(repository.set_aside_plans)) == (1, 1)

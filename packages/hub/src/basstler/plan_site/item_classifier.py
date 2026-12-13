@@ -100,6 +100,7 @@ class ItemClassifier:
                 ],
                 action=self._action_for(item),
                 promotion=self._promotion_for(item),
+                set_aside=self.plan.set_aside_of(item),
             )
             card.pending_start_action = self._pending_start_action_for(card)
             cards[item.identifier] = card
@@ -126,7 +127,7 @@ class ItemClassifier:
             )
         item.needs_review = (
             item.live_state is LiveState.OPEN_DRAFT
-            and item.status is not ItemStatus.DEFERRED
+            and self.plan.set_aside_of(item) is None
         )
 
     def _promotion_for(self, item: Item) -> PromotionButton | None:
@@ -209,10 +210,11 @@ class ItemClassifier:
 
     def _action_for(self, item: Item) -> PlanItemAction | None:
         """
-        One item's action button: none for an item of a plan handed over, for a done
-        item, or for a not-started item until its dependencies are ready to build on.
+        One item's action button: none for an item of a plan handed over, whose receiver
+        acts on it, for a done item, or for a not-started item until its dependencies
+        are ready to build on.
         """
-        if self.plan.is_handed_over:
+        if self.plan.handover_record is not None:
             return None
         match item.status:
             case ItemStatus.DONE:
@@ -248,12 +250,11 @@ class ItemClassifier:
     def _pending_start_action_for(self, card: ItemCard) -> StartNowAction | None:
         """
         Build the start action of a not-started item that only open draft dependencies
-        hold back, or ``None`` for any other item and for every item of a plan handed
-        over.
+        hold back, or ``None`` for any other item and for every item set aside.
 
         Reads :attr:`ItemCard.action` and :attr:`ItemCard.dependency_chips`.
         """
-        if self.plan.is_handed_over:
+        if card.set_aside is not None:
             return None
         if card.item.status is not ItemStatus.NOT_STARTED or card.action is not None:
             return None

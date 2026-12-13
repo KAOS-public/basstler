@@ -12,14 +12,14 @@
 
   {{ health_banner(repository.skipped_pages) }}
 
-  {% if repository.handed_over_plans %}
-  <p class="meta-line"><label><input type="checkbox" {{ vocabulary.handed_over_plan_attribute.TOGGLE }} onchange="siteShowHandedOverPlans(this.checked)"> Show the {{ repository.handed_over_plans | length }} plans handed over to someone else</label></p>
+  {% if repository.set_aside_plans %}
+  <p class="meta-line"><label><input type="checkbox" {{ vocabulary.set_aside_plan_attribute.TOGGLE }} onchange="siteShowSetAsidePlans(this.checked)"> Show the {{ repository.set_aside_plans | length }} plans set aside: deferred, or handed over to someone else</label></p>
   {% endif %}
 
   <div class="card-list">
   {% for plan in repository.plans %}
-    {% if plan.handover_record %}
-    <div {{ vocabulary.handed_over_plan_attribute.PLAN }} hidden>{{ progress_card(plan, plan.title, url=plan.page_url, description="Handed over to @" ~ plan.handover_record.receiver_login ~ ". " ~ plan.description) }}</div>
+    {% if plan.set_aside %}
+    <div {{ vocabulary.set_aside_plan_attribute.PLAN }} hidden>{{ progress_card(plan, plan.title, url=plan.page_url, description=plan.set_aside.label ~ ". " ~ plan.description) }}</div>
     {% else %}
     {{ progress_card(plan, plan.title, url=plan.page_url, description=plan.description) }}
     {% endif %}
@@ -32,8 +32,8 @@
 {% block scripts %}
 {{ live_progress_scripts() }}
 <script>
-function siteShowHandedOverPlans(shown) {
-  document.querySelectorAll("[{{ vocabulary.handed_over_plan_attribute.PLAN }}]").forEach(function (card) {
+function siteShowSetAsidePlans(shown) {
+  document.querySelectorAll("[{{ vocabulary.set_aside_plan_attribute.PLAN }}]").forEach(function (card) {
     card.hidden = !shown;
   });
 }

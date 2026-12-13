@@ -7,7 +7,7 @@
 {% macro item_card(card) %}
 {% set item = card.item %}
 {% set record = item.pull_request_record %}
-      <article id="{{ item.anchor }}" class="item {{ item.status_and_drift_css_class }}" {{ vocabulary.live_state_attribute.ITEM_STATUS }}="{{ item.status.value }}">
+      <article id="{{ item.anchor }}" class="item {{ item.status_and_drift_css_class }}{% if card.set_aside %} {{ card.set_aside_css_class }}{% endif %}" {{ vocabulary.live_state_attribute.ITEM_STATUS }}="{{ item.status.value }}">
         <h3>{{ item.title }}</h3>
         <div class="chips">
           <span class="chip {{ vocabulary.chip_tone.of_status(item.status) }}" {{ vocabulary.live_state_attribute.STATUS_CHIP }}>{{ item.status.value | capitalize }}</span>
@@ -104,8 +104,8 @@
       <a href="{{ plan.repository_url }}">{{ plan.default_repository }}</a>
       {% if header.tracking_url %}<a href="{{ header.tracking_url }}">Propose a structural change →</a>{% endif %}
     </p>
-    {% if plan.handover_record %}
-    <p class="meta-line">Handed over to @{{ plan.handover_record.receiver_login }}{% if plan.handover_record.pull_request_url %} in <a href="{{ plan.handover_record.pull_request_url }}">the handover pull request</a>{% endif %}</p>
+    {% if plan.set_aside %}
+    <p class="meta-line">{% if plan.set_aside.url %}<a href="{{ plan.set_aside.url }}">{{ plan.set_aside.label }}</a>{% else %}{{ plan.set_aside.label }}{% endif %}</p>
     {% endif %}
     <p class="handover-group">
       <label>Hand over to <input type="text" class="handover-receiver" placeholder="login or owner/repository" spellcheck="false" autocomplete="off" aria-label="The receiver's GitHub login, or their repository as owner/repository"></label>
