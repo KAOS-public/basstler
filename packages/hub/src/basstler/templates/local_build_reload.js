@@ -10,7 +10,11 @@
   function showFailure(failure) {
     var note = form.querySelector("[{{ local_build_attribute.REBUILDING_NOTE }}]");
     var alert = form.querySelector("[{{ local_build_attribute.REBUILD_FAILURE }}]");
+    var earlier = form.querySelector("[{{ local_build_attribute.EARLIER_FAILURE }}]");
     note.hidden = true;
+    if (earlier) {
+      earlier.hidden = true;
+    }
     alert.textContent += failure;
     alert.hidden = false;
   }

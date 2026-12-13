@@ -49,7 +49,7 @@
 {{ release_update.failure }}</pre>
 {% endif %}
 {% if failure %}
-  <pre role="alert" class="local-build-failure">The last build failed:
+  <pre role="alert" class="local-build-failure" {{ local_build_attribute.EARLIER_FAILURE }}>The last build failed:
 {{ failure }}</pre>
 {% endif %}
 {% if rebuilding %}

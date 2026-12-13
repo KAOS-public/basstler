@@ -55,6 +55,11 @@ class LocalBuildAttribute(StrEnum):
     On the note saying the site is rebuilding.
     """
 
+    EARLIER_FAILURE = "data-earlier-failure"
+    """
+    On the alert saying why the build before the one a page waits for failed.
+    """
+
     REBUILD_FAILURE = "data-rebuild-failure"
     """
     On the hidden alert a page fills with why the rebuild it waited for failed.

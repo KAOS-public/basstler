@@ -29,6 +29,7 @@ from basstler.github.repository_access import ListingParameter
 from basstler.plan_site.__main__ import SiteFile
 from basstler.plan_site.local_site import (
     LocalBuildAttribute,
+    LocalBuildState,
     LocalBuildStateField,
     LocalSite,
 )
@@ -327,15 +328,17 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         is_page = path.endswith(("/", f"/{SiteFile.PAGE}"))
         if is_page:
             self.server.site.refresh_if_stale()
+        # Taken before the build is chosen, so the page is never older than it says.
+        state = self.server.site.state
         if self.server.site.current is None:
-            self.send_page(HTTPStatus.SERVICE_UNAVAILABLE, "")
+            self.send_page(HTTPStatus.SERVICE_UNAVAILABLE, "", state)
             return
         self.directory = str(self.server.site.current)
         file = Path(self.translate_path(self.path))
         if is_page and path.endswith("/"):
             file /= SiteFile.PAGE
         if is_page and file.is_file():
-            self.send_page(HTTPStatus.OK, TextFile(file).read())
+            self.send_page(HTTPStatus.OK, TextFile(file).read(), state)
             return
         super().do_GET()
 
@@ -437,13 +440,13 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(encoded)
 
-    def send_page(self, status: HTTPStatus, page: str) -> None:
+    def send_page(self, status: HTTPStatus, page: str, state: LocalBuildState) -> None:
         """
         :param status: The answer's status.
         :param page: The built page, which the build's status is added to.
+        :param state: The site's build state, taken before the page's build was chosen.
         """
         site = self.server.site
-        state = site.state
         build_status = TemplatePage.render_named_template(
             SiteTemplate.LOCAL_BUILD_STATUS.name,
             built_at=(

@@ -884,3 +884,28 @@ def test_a_page_whose_rebuild_failed_stays_and_says_why(
         polling_page.locator(f"[{LocalBuildAttribute.REBUILDING_NOTE}]")
     ).to_be_hidden()
     assert polling_page.evaluate("window.loadedBeforeTheRebuild") is True
+
+
+def test_a_failed_rebuild_hides_the_failure_before_it(
+    server: LocalSiteServer, polling_page: Page, numbered_build: NumberedBuild
+):
+    """
+    Only the failure of the rebuild the page waited for is shown, not an older one.
+    """
+    request(server)
+    numbered_build.failure = "an earlier failure"
+    request(server, "POST", "/")
+    held = HeldRebuilds()
+    server.site.start_rebuild = held
+    request(server, "POST", "/")
+    polling_page.goto(server.url)
+    numbered_build.failure = "the rebuild's failure"
+
+    held.run()
+
+    expect(
+        polling_page.locator(f"[{LocalBuildAttribute.REBUILD_FAILURE}]")
+    ).to_contain_text(numbered_build.failure)
+    expect(
+        polling_page.locator(f"[{LocalBuildAttribute.EARLIER_FAILURE}]")
+    ).to_be_hidden()
