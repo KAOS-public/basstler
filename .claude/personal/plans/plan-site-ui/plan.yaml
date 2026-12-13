@@ -200,6 +200,15 @@ items:
     Owner, 2026-11-30: at every Stop (SessionEnd output is never shown), the session writes,
     from a template of its own, the plan site page if the site exists, the tracking issue and
     each pull request worked on in this session. Its own pull request.
+
+- id: local-site-reload
+  title: "A local plan site page reloads itself once the rebuild its view started finishes"
+  branch: null
+  track: lifecycle
+  depends_on: []
+  status: not started
+  difficulty: routine
+  kind: feature
 landed_item_count: 3
 
 focus: [tooling, startup]
