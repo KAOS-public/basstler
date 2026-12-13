@@ -165,6 +165,13 @@ offers all of this when it sets up a private repository.
 The service follows the plugin: once the plugin updates, the next session start serves
 the site from the new release, keeping the service's port and repositories.
 
+When a newer release is out before the plugin has it, the service's own page offers
+**Update the site**: it installs that release into the service's own environment,
+`~/.local/share/basstler/environments/plan-site`, with `uv` and restarts the service on
+it. The plugin belongs to Claude Code, so the page gives the commands that update it
+(`claude plugin marketplace update basstler`, then `claude plugin update basstler@basstler`)
+and points to `/plugin`, where the marketplace's auto-update is switched on.
+
 ## 6. Check it worked
 
 ```bash

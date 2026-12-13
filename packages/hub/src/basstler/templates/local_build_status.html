@@ -2,7 +2,26 @@
   <button type="submit">Refresh</button>
   <span>{% if built_at %}Built {{ built_at }}{% else %}Not built yet{% endif %}{% if rebuilding %} · Rebuilding; reload in a few minutes{% endif %}</span>
 {% if release_notice and release_notice.newer_release %}
-  <span class="local-build-release">basstler {{ release_notice.newer_release }} is out; this site runs {{ release_notice.served_release }}. Update the plugin, then start a session to serve it.</span>
+  <span class="local-build-release">basstler {{ release_notice.newer_release }} is out; this site runs {{ release_notice.served_release }}.</span>
+{% if not release_update %}
+  <span>Update the plugin, then start a session to move the site onto it.</span>
+{% elif release_update.state == update_state.INSTALLING %}
+  <span>Installing basstler {{ release_update.release }}; reload in a minute.</span>
+{% elif release_update.state == update_state.RESTARTING %}
+  <span>basstler {{ release_update.release }} is installed and the site restarts on it; reload in a moment.</span>
+{% else %}
+  <input type="hidden" name="{{ update_field.PAGE }}" value="{{ page_path }}">
+  <button type="submit" formaction="{{ update_path }}" name="{{ update_field.TOKEN }}" value="{{ form_token }}" title="Installs basstler {{ release_notice.newer_release }} into the site's own environment and restarts the site on it">Update the site</button>
+{% endif %}
+  <span class="local-build-plugin">The plugin updates itself only where its marketplace's auto-update is on: in Claude Code, open /plugin, then Marketplaces, choose basstler and select Update, or Enable auto-update. Or run in a terminal where <code>claude</code> is on PATH:
+{% for command in plugin_update_command %}
+    <code>{{ command }}</code> <button type="button" data-command="{{ command }}" onclick="navigator.clipboard.writeText(this.getAttribute('data-command')).then(() => { this.textContent = 'Copied!'; })">Copy</button>
+{% endfor %}
+  </span>
+{% endif %}
+{% if release_update and release_update.state == update_state.FAILED %}
+  <pre role="alert" class="local-build-failure">The update to basstler {{ release_update.release }} failed:
+{{ release_update.failure }}</pre>
 {% endif %}
 {% if failure %}
   <pre role="alert" class="local-build-failure">The last build failed:
