@@ -11,11 +11,13 @@ import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import timedelta
 from http import HTTPStatus
 from pathlib import Path
 from urllib.parse import urlencode
 
 import pytest
+from playwright.sync_api import Page, expect
 
 from basstler.environment import GitHubCredentialVariable
 from basstler.github.client import (
@@ -33,7 +35,11 @@ from basstler.plan_site.local_server import (
     ReleaseUpdateField,
 )
 from basstler.github.release_version import ReleaseVersion
-from basstler.plan_site.local_site import LocalSite
+from basstler.plan_site.local_site import (
+    LocalBuildAttribute,
+    LocalBuildStateField,
+    LocalSite,
+)
 from basstler.plan_site.release_notice import ReleaseNotice
 from basstler.plan_site.release_update import (
     PluginUpdateCommand,
@@ -784,3 +790,97 @@ def test_the_update_button_asks_nothing_when_the_plugin_has_the_release(
         _, body, _ = request(server)
 
     assert "data-plugin-release" not in body
+
+
+# %% reloading a page once the rebuild its view started finishes
+
+
+def start_held_rebuild(server: LocalSiteServer) -> HeldRebuilds:
+    """
+    Serve the first build, then start a rebuild that waits for the test to run it.
+
+    :return: The held rebuild.
+    """
+    request(server)
+    held = HeldRebuilds()
+    server.site.start_rebuild = held
+    request(server, "POST", "/")
+    return held
+
+
+def test_the_build_state_names_the_served_build_and_a_running_rebuild(
+    server: LocalSiteServer,
+):
+    """
+    A page reads which build is served and that a newer one is being made.
+    """
+    start_held_rebuild(server)
+
+    status, body, headers = request(server, path=LocalSiteServer.build_state_path)
+
+    assert (status, headers["Content-Type"]) == (HTTPStatus.OK, "application/json")
+    assert json.loads(body) == {
+        LocalBuildStateField.SERVED_BUILD: server.site.current.name,
+        LocalBuildStateField.REBUILDING: True,
+        LocalBuildStateField.FAILURE: None,
+    }
+
+
+def test_a_page_served_with_no_rebuild_running_waits_for_none(server: LocalSiteServer):
+    """
+    Only a page served while a rebuild runs reads the build's state.
+    """
+    _, body, _ = request(server)
+
+    assert LocalBuildAttribute.STATE_PATH not in body
+
+
+@pytest.fixture
+def polling_page(server: LocalSiteServer, browser_page: Page) -> Page:
+    """
+    :return: A browser page reaching :func:`server`, which tells its pages to read the
+        build's state often.
+    """
+    server.rebuild_poll_interval = timedelta(milliseconds=50)
+    browser_page.route(f"{server.url}**", lambda route: route.continue_())
+    return browser_page
+
+
+def test_a_page_served_while_rebuilding_reloads_once_the_rebuild_finishes(
+    server: LocalSiteServer, polling_page: Page, numbered_build: NumberedBuild
+):
+    """
+    The view that started a rebuild ends up showing what it built.
+    """
+    held = start_held_rebuild(server)
+    polling_page.goto(server.url)
+    expect(polling_page.locator("body")).to_contain_text(f"build {numbered_build.runs}")
+
+    held.run()
+
+    expect(polling_page.locator("body")).to_contain_text(f"build {numbered_build.runs}")
+    expect(
+        polling_page.locator(f"[{LocalBuildAttribute.REBUILDING_NOTE}]")
+    ).to_have_count(0)
+
+
+def test_a_page_whose_rebuild_failed_stays_and_says_why(
+    server: LocalSiteServer, polling_page: Page, numbered_build: NumberedBuild
+):
+    """
+    A failed rebuild leaves the page as it is and shows the failure on it.
+    """
+    held = start_held_rebuild(server)
+    polling_page.goto(server.url)
+    polling_page.evaluate("window.loadedBeforeTheRebuild = true")
+    numbered_build.failure = "<GitHub> is unreachable"
+
+    held.run()
+
+    expect(
+        polling_page.locator(f"[{LocalBuildAttribute.REBUILD_FAILURE}]")
+    ).to_contain_text(numbered_build.failure)
+    expect(
+        polling_page.locator(f"[{LocalBuildAttribute.REBUILDING_NOTE}]")
+    ).to_be_hidden()
+    assert polling_page.evaluate("window.loadedBeforeTheRebuild") is True

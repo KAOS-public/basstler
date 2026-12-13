@@ -14,9 +14,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 from basstler.directory_tree import DirectoryTree
-from basstler.json_model import ValidatedJSONModel
+from basstler.json_model import JSONSerializable, ValidatedJSONModel
 from basstler.plan_site.locations import LocalBuildLocation
 from basstler.text_file import TextFile
 
@@ -32,6 +33,83 @@ class LocalBuildAttribute(StrEnum):
     """
     On the form that asks the server to build the site anew.
     """
+
+    SERVED_BUILD = "data-served-build"
+    """
+    On the form of a page served while rebuilding: the build it was served from, as
+    :attr:`LocalBuildStateField.SERVED_BUILD` names it.
+    """
+
+    STATE_PATH = "data-build-state-path"
+    """
+    On the same form: where the page reads the :class:`LocalBuildState`.
+    """
+
+    POLL_MILLISECONDS = "data-poll-milliseconds"
+    """
+    On the same form: how long the page waits between two reads of the build's state.
+    """
+
+    REBUILDING_NOTE = "data-rebuilding-note"
+    """
+    On the note saying the site is rebuilding.
+    """
+
+    REBUILD_FAILURE = "data-rebuild-failure"
+    """
+    On the hidden alert a page fills with why the rebuild it waited for failed.
+    """
+
+
+class LocalBuildStateField(StrEnum):
+    """
+    The keys of a :class:`LocalBuildState` as the server sends it to a page.
+    """
+
+    SERVED_BUILD = "served_build"
+    """
+    The served build, ``null`` before one succeeded.
+    """
+
+    REBUILDING = "rebuilding"
+    """
+    Whether a rebuild is running.
+    """
+
+    FAILURE = "failure"
+    """
+    Why the last build failed, ``null`` when it succeeded.
+    """
+
+
+@dataclass(frozen=True)
+class LocalBuildState(JSONSerializable):
+    """
+    Which build a site serves and whether a newer one is being made, as a page waiting
+    for a rebuild reads it.
+    """
+
+    served_build: str | None
+    """
+    The name of the served build's directory, ``None`` before one succeeded.
+    """
+
+    rebuilding: bool
+    """
+    Whether a rebuild is running.
+    """
+
+    failure: str | None
+    """
+    Why the last build failed, ``None`` when it succeeded.
+    """
+
+    def to_json(self) -> dict[str, Any]:
+        return {
+            LocalBuildStateField.SERVED_BUILD: self.served_build,
+            LocalBuildStateField.REBUILDING: self.rebuilding,
+            LocalBuildStateField.FAILURE: self.failure,
+        }
 
 
 # %% building
@@ -184,6 +262,15 @@ class LocalSite:
 
     def __post_init__(self) -> None:
         self.idle.set()
+
+    @property
+    def state(self) -> LocalBuildState:
+        """
+        The build served now, and whether a newer one is being made.
+        """
+        with self.state_lock:
+            served_build = None if self.current is None else self.current.name
+            return LocalBuildState(served_build, self.rebuilding, self.failure)
 
     @staticmethod
     def start_in_a_thread(rebuild: Callable[[], None]) -> None:
