@@ -221,6 +221,12 @@ items:
   title: "Plan pages pick up an item's new status, branch and pull request while open, without a rebuild"
   branch: null
   track: display
+  notes: >
+    Pull request states are read live (site_live_state.js), but an item's status, branch and
+    pull_request_number are fixed at build. While open, the page re-reads plan.yaml from the notes
+    branch (GitHub API on Pages, the local server's proxy locally) and updates each changed card,
+    then reads the state of a pull request the build did not know. Decide whether the browser
+    renders the cards or the server refreshes only the records.
   depends_on: []
   status: not started
   difficulty: design
