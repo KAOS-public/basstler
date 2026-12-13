@@ -4,6 +4,7 @@ Tests for :mod:`basstler.plan.validation`: every schema rule a plan.yaml must sa
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -70,6 +71,14 @@ from basstler_testing.fixture_plans import (
     whole_plan_reference,
 )
 from basstler_testing.manifest_builders import ITEM_SOURCE, manifest_item, minimal_plan
+from basstler_testing.plan.other_repository_notes import (
+    NotesRepository,
+    item_in_other_repository,
+    manifest_depending_on,
+    plan_in_other_repository,
+    plans_reading_other_repositories,
+    publish_fixture_plans,
+)
 
 # %% plan validation
 
@@ -815,3 +824,145 @@ def test_a_sibling_plan_that_is_no_mapping_does_not_stop_the_branch_check(tmp_pa
     sibling.write_text("- not a plan\n", encoding="utf-8")
 
     PlanValidator(minimal_plan(), PlanDirectory(tmp_path)).validate()
+
+
+# %% references into another repository's notes - validation
+
+
+def test_validation_accepts_an_item_in_another_repositorys_notes(tmp_path: Path):
+    """
+    An item that another repository's notes hold is a valid dependency.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    PlanValidator(
+        plan_depending_on(item_in_other_repository(ForeignItemId.READY).text),
+        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+    ).validate()
+
+
+def test_validation_accepts_a_whole_plan_in_another_repositorys_notes(
+    tmp_path: Path,
+):
+    """
+    A plan that another repository's notes hold is a valid dependency.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    PlanValidator(
+        plan_depending_on(plan_in_other_repository().text),
+        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+    ).validate()
+
+
+def test_validation_accepts_a_reference_into_notes_that_cannot_be_read(
+    tmp_path: Path,
+):
+    """
+    A save never fails because another repository's notes cannot be fetched.
+    """
+    reference = item_in_other_repository(
+        ForeignItemId.READY, notes_repository=NotesRepository.UNREADABLE
+    )
+    PlanValidator(
+        plan_depending_on(reference.text),
+        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+    ).validate()
+
+
+def test_validation_rejects_an_unknown_item_in_another_repositorys_notes(
+    tmp_path: Path,
+):
+    """
+    An item that readable notes lack is refused, as one of a local plan is.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    reference = item_in_other_repository(ForeignItemId.ABSENT).text
+    with pytest.raises(PlanValidationError) as error:
+        PlanValidator(
+            plan_depending_on(reference),
+            plans_reading_other_repositories(
+                tmp_path / "remotes", tmp_path / "scratch"
+            ),
+        ).validate()
+    assert error.value.problems == [UnknownDependency("a", reference)]
+
+
+def test_validation_rejects_an_unknown_plan_in_another_repositorys_notes(
+    tmp_path: Path,
+):
+    """
+    A plan that readable notes lack is refused, as a local one is.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    reference = plan_in_other_repository(FixturePlanId.ABSENT).text
+    with pytest.raises(PlanValidationError) as error:
+        PlanValidator(
+            plan_depending_on(reference),
+            plans_reading_other_repositories(
+                tmp_path / "remotes", tmp_path / "scratch"
+            ),
+        ).validate()
+    assert error.value.problems == [UnknownDependencyPlan("a", reference)]
+
+
+def test_validation_rejects_this_plan_named_through_its_own_repository(
+    tmp_path: Path,
+):
+    """
+    This plan's own item named through its repository is still a self reference.
+    """
+    reference = item_in_other_repository(
+        "a", PLAN_UNDER_TEST_ID, NotesRepository.THIS
+    ).text
+    plan = minimal_plan(
+        items=[manifest_item("a"), manifest_item("b", depends_on=[reference])]
+    )
+    with pytest.raises(PlanValidationError) as error:
+        PlanValidator(
+            plan,
+            plans_reading_other_repositories(
+                tmp_path / "remotes", tmp_path / "scratch"
+            ),
+        ).validate()
+    assert error.value.problems == [SelfPlanReference("b", reference)]
+
+
+def test_validation_rejects_a_cycle_that_runs_through_another_repository(
+    tmp_path: Path,
+):
+    """
+    The other repository's foreign-depending-back is changed to depend back on this
+    repository's test-plan/a, closing a loop no single repository's notes hold.
+    """
+    publish_fixture_plans(
+        tmp_path / "remotes",
+        {
+            FixturePlanId.OTHER: manifest_depending_on(
+                FixturePlanId.OTHER,
+                ForeignItemId.DEPENDING_BACK,
+                item_in_other_repository("a", PLAN_UNDER_TEST_ID, NotesRepository.THIS),
+            )
+        },
+    )
+    reference = item_in_other_repository(ForeignItemId.DEPENDING_BACK).text
+    with pytest.raises(PlanValidationError) as error:
+        PlanValidator(
+            plan_depending_on(reference),
+            plans_reading_other_repositories(
+                tmp_path / "remotes", tmp_path / "scratch"
+            ),
+        ).validate()
+    assert error.value.problems == [DependencyCycle(["a", reference, "a"])]
+
+
+def test_validation_tells_a_plan_of_another_repository_from_one_of_its_own(
+    tmp_path: Path,
+):
+    """
+    The other repository's foreign-depending-back names ``test-plan/a`` of its own
+    notes, which is not this repository's test-plan, so no loop closes.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    PlanValidator(
+        plan_depending_on(item_in_other_repository(ForeignItemId.DEPENDING_BACK).text),
+        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+    ).validate()
