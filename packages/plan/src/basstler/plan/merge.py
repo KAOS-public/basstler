@@ -134,6 +134,30 @@ class PlanPart(ABC):
         :return: Every part of this kind the version holds, in the order it holds them.
         """
 
+    @staticmethod
+    def every_part_of(*versions: PlanVersion) -> list[PlanPart]:
+        """
+        :param versions: The plans to look through.
+        :return: Every part any of the versions holds, in the first version's order,
+            then the next one's.
+        """
+        parts: dict[PlanPart, None] = {}
+        for version in versions:
+            for kind in PlanPart.__subclasses__():
+                parts.update(dict.fromkeys(kind.parts_of(version)))
+        return list(parts)
+
+    def changed_fields(
+        self, before: PlanVersion, after: PlanVersion
+    ) -> tuple[str, ...]:
+        """
+        :param before: The plan before the change.
+        :param after: The plan after it.
+        :return: The fields of the part whose values differ between the versions, empty
+            where the part has no fields or either version lacks it.
+        """
+        return ()
+
     @property
     @abstractmethod
     def description(self) -> str:
@@ -239,6 +263,18 @@ class ItemPart(PlanPart):
 
     def value_in(self, version: PlanVersion) -> Any:
         return version.items_by_identifier.get(self.item_identifier, Absence.ABSENT)
+
+    def changed_fields(
+        self, before: PlanVersion, after: PlanVersion
+    ) -> tuple[str, ...]:
+        old, new = self.value_in(before), self.value_in(after)
+        if old is Absence.ABSENT or new is Absence.ABSENT:
+            return ()
+        return tuple(
+            key
+            for key in dict.fromkeys([*old, *new])
+            if old.get(key, Absence.ABSENT) != new.get(key, Absence.ABSENT)
+        )
 
     def copied_from(self, session: PlanVersion, onto: PlanVersion) -> PlanVersion:
         session_text = ManifestText.from_text(session.manifest_text)
@@ -402,7 +438,8 @@ class PlanMerge:
     @cached_property
     def resolutions(self) -> dict[PlanPart, PartResolution]:
         """
-        Which writer's value each part of the plan takes, in :attr:`parts` order.
+        Which writer's value each part of the plan takes, in the latest version's order,
+        then the session's, then the read version's.
         """
         return {
             part: PartResolution.between(
@@ -410,20 +447,8 @@ class PlanMerge:
                 part.value_in(self.session),
                 part.value_in(self.latest),
             )
-            for part in self.parts
+            for part in PlanPart.every_part_of(self.latest, self.session, self.read)
         }
-
-    @property
-    def parts(self) -> list[PlanPart]:
-        """
-        Every part any of the three versions holds, in the latest version's order, then
-        the session's, then the read version's.
-        """
-        parts: dict[PlanPart, None] = {}
-        for version in (self.latest, self.session, self.read):
-            for kind in PlanPart.__subclasses__():
-                parts.update(dict.fromkeys(kind.parts_of(version)))
-        return list(parts)
 
     def confirm_reads_back(self, merged: PlanVersion) -> None:
         """

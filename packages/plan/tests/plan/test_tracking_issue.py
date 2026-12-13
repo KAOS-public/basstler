@@ -14,6 +14,7 @@ import yaml
 from basstler.github.issue import Issue
 from basstler.github.repository import Repository
 from basstler.github.tooling_labels import GitHubLabel
+from basstler.plan.change import PlanChange
 from basstler.plan.item_bootstrap.exceptions import TopLevelKeyMissingError
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.model import ManifestKey
@@ -26,6 +27,7 @@ from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.issue_opening_client import IssueOpeningClient
+from basstler_testing.plan.concurrent_edits import FIRST_ITEM, blocked, read_version
 
 # %% the issue to open
 
@@ -59,17 +61,32 @@ def test_the_post_reads_back_from_its_markdown():
     assert PlanTrackingPost.from_markdown(post.markdown) == post
 
 
+PLAN_CHANGE = PlanChange.between(read_version(), blocked(read_version(), FIRST_ITEM))
+"""
+A change to the fixture plan: one item blocked.
+"""
+
+CHANGE_POST = PlanChangePost.for_change(
+    PLAN_CHANGE, "The owner agreed to it in the review of #1."
+)
+"""
+The post announcing :data:`PLAN_CHANGE`.
+"""
+
+
 def test_a_change_post_reads_back_from_its_markdown():
     """
     A post announcing a change to the plan renders to Markdown and parses back to the
     same post.
     """
-    post = PlanChangePost(
-        changes="Item **an-item** now depends on **another-item**.",
-        reason="The owner agreed to it in the review of #1.",
-    )
+    assert PlanChangePost.from_markdown(CHANGE_POST.markdown) == CHANGE_POST
 
-    assert PlanChangePost.from_markdown(post.markdown) == post
+
+def test_a_change_post_lists_the_change():
+    """
+    The post's changes are the change's own list of the parts that differ.
+    """
+    assert CHANGE_POST.changes == PLAN_CHANGE.markdown
 
 
 def test_the_post_links_the_plan_address():
