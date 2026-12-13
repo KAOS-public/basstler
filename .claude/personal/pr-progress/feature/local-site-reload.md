@@ -1,11 +1,10 @@
 PR #441 (feature): a local plan site page served while a rebuild runs reloads itself once that rebuild finishes; a failed rebuild leaves the page and says so.
 
 Plan:
-- Server answers GET /local-build with the served build's time, rebuilding and failure (tests first).
-- Build status on a page served while rebuilding carries a script polling it: reload on a newer build, show the failure otherwise (playwright tests).
+- GET /local-build answers the served build, rebuilding and failure; a page served while rebuilding polls it.
 
 Done:
-- Branch, draft PR and plan record.
+- Endpoint, reload script and playwright tests in 3c6026ae; kickoff review fixes (state taken before the build is chosen, older failure hidden) in the next commit. Local site tests, ruff and code-rules pass locally.
 
 Next:
-- Tests, then implementation; ruff, code-rules, push; kickoff review.
+- CI; mark ready and review.
