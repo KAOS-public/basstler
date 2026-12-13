@@ -13,16 +13,15 @@ from dataclasses import dataclass, field
 from enum import StrEnum, auto
 from pathlib import Path
 
-from basstler.environment import UserDirectoryVariable
 from basstler.github.release_version import ReleaseVersion
 from basstler.package_map import Distribution
-from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan_site.locations import (
     BasstlerHomeLocation,
     EnvironmentInterpreterLocation,
 )
 from basstler.plan_site.user_service import UserService
 from basstler.program_call import ProgramCall
+from basstler.setup.basstler_home import BasstlerHome
 
 # %% the words of the calls
 
@@ -73,20 +72,6 @@ class ServiceEnvironment:
     The environment's directory.
     """
 
-    @staticmethod
-    def basstler_home(environment: Mapping[str, str]) -> Path:
-        """
-        :param environment: The environment that may name basstler's home directory.
-        :return: Where basstler keeps what it installs for the user.
-        """
-        named = environment.get(SiteBasstlerVariable.HOME)
-        if named:
-            return Path(named)
-        return (
-            UserDirectoryVariable.DATA_HOME.directory(environment)
-            / BasstlerHomeLocation.HOME_UNDER_DATA
-        )
-
     @classmethod
     def for_current_user(
         cls, environment: Mapping[str, str] = os.environ
@@ -96,7 +81,8 @@ class ServiceEnvironment:
         :return: The service's environment of the user running this.
         """
         return cls(
-            cls.basstler_home(environment) / BasstlerHomeLocation.SERVICE_ENVIRONMENT
+            BasstlerHome.for_current_user(environment).directory
+            / BasstlerHomeLocation.SERVICE_ENVIRONMENT
         )
 
     @property
@@ -148,7 +134,7 @@ class ReleaseInstaller:
             there is neither.
         """
         installed = (
-            ServiceEnvironment.basstler_home(environment)
+            BasstlerHome.for_current_user(environment).directory
             / BasstlerHomeLocation.INSTALLED_UV
         )
         found = shutil.which(UvWord.PROGRAM) or shutil.which(

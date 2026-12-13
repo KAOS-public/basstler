@@ -61,3 +61,20 @@ class SetupUserDataLocation(PathEnumeration):
         :return: The file's path in that directory.
         """
         return UserDirectoryVariable.DATA_HOME.directory(environment) / self
+
+
+class BasstlerHomeFile(PathEnumeration):
+    """
+    basstler's home directory, and what the setup records in it.
+    """
+
+    HOME_UNDER_DATA = Path("basstler")
+    """
+    The home directory, relative to the user's data directory, where no variable names
+    it.
+    """
+
+    SESSION_PLUGIN = Path("session-plugin.json")
+    """
+    The release and source of the plugin the last session started with.
+    """

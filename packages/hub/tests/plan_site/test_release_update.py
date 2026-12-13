@@ -11,11 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from basstler.environment import UserDirectoryVariable
 from basstler.github.release_version import ReleaseVersion
 from basstler.package_map import Distribution
 from basstler.plan_site import detached_start
-from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan_site.locations import BasstlerHomeLocation
 from basstler.plan_site.logon_task import LogonTaskService, WindowsAccount
 from basstler.plan_site.release_update import (
@@ -27,6 +25,7 @@ from basstler.plan_site.release_update import (
 )
 from basstler.plan_site.user_service import SystemdRunWord, SystemdUserService
 from basstler.program_call import ProgramCall
+from basstler.setup.environment import SetupBasstlerVariable
 
 # %% the installer
 
@@ -178,7 +177,7 @@ def test_the_service_cannot_update_itself_without_a_uv(
     Where no ``uv`` is on ``PATH`` or in basstler's home, nothing can install a release.
     """
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
-    environment = {SiteBasstlerVariable.HOME: str(tmp_path / "home")}
+    environment = {SetupBasstlerVariable.HOME: str(tmp_path / "home")}
 
     installer = ReleaseInstaller.for_running_service(
         running_service(tmp_path), MOVE_ARGUMENTS, environment
@@ -200,7 +199,7 @@ def test_the_service_installs_with_the_uv_basstler_installed(
     programs.mkdir(parents=True)
     uv = programs / ("uv.exe" if sys.platform == "win32" else "uv")
     uv.touch(mode=0o755)
-    environment = {SiteBasstlerVariable.HOME: str(home)}
+    environment = {SetupBasstlerVariable.HOME: str(home)}
 
     installer = ReleaseInstaller.for_running_service(
         running_service(tmp_path), MOVE_ARGUMENTS, environment
@@ -211,19 +210,6 @@ def test_the_service_installs_with_the_uv_basstler_installed(
         uv,
         ServiceEnvironment(home / BasstlerHomeLocation.SERVICE_ENVIRONMENT),
         MOVE_ARGUMENTS,
-    )
-
-
-def test_basstler_home_is_in_the_user_data_directory_where_no_variable_names_it(
-    tmp_path: Path,
-):
-    """
-    Unnamed, basstler's home is where its shell configuration puts it.
-    """
-    environment = {UserDirectoryVariable.DATA_HOME.variable: str(tmp_path)}
-
-    assert ServiceEnvironment.basstler_home(environment) == (
-        tmp_path / BasstlerHomeLocation.HOME_UNDER_DATA
     )
 
 

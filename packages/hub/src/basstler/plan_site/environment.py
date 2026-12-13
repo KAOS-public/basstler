@@ -16,8 +16,3 @@ class SiteBasstlerVariable(BasstlerShellVariable):
     """
     The interpreter whose environment holds this package, for running its modules.
     """
-
-    HOME = "BASSTLER_HOME"
-    """
-    Where basstler keeps the environments and programs it installs for the user.
-    """

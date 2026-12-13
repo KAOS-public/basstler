@@ -172,6 +172,12 @@ it. The plugin belongs to Claude Code, so the page gives the commands that updat
 (`claude plugin marketplace update basstler`, then `claude plugin update basstler@basstler`)
 and points to `/plugin`, where the marketplace's auto-update is switched on.
 
+Each session start records the release of the plugin it runs and where that plugin comes
+from (a marketplace, the copy your claude.ai account syncs, a checkout) in
+`~/.local/share/basstler/session-plugin.json`. When the site runs a newer release than
+that plugin, its page says so and how that kind of plugin is updated, and the Update
+button asks before moving the site past it.
+
 ## 6. Check it worked
 
 ```bash

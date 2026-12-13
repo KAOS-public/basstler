@@ -44,6 +44,8 @@ from basstler.plan_site.release_update import (
 )
 from basstler.plan_site.user_service import SystemdUserService
 from basstler.program_call import ProgramCall
+from basstler.setup.locations import BasstlerHomeFile
+from basstler.setup.plugin_updates import PluginSource, SessionPluginRecord
 from basstler.text_file import TextFile
 
 from .test_local_site import HeldRebuilds, NumberedBuild, SettableClock, run_at_once
@@ -453,13 +455,22 @@ class UpdatingSite:
 
 
 def serve_with_newer_release(
-    numbered_build: NumberedBuild, tmp_path: Path, update: ReleaseUpdate | None
+    numbered_build: NumberedBuild,
+    tmp_path: Path,
+    update: ReleaseUpdate | None,
+    session_plugin: SessionPluginRecord | None = None,
 ) -> LocalSiteServer:
     """
+    :param session_plugin: The plugin the last session recorded, ``None`` for none.
     :return: A server on a free port that knows of a newer release than its own.
     """
+    plugin_record = tmp_path / BasstlerHomeFile.SESSION_PLUGIN
+    if session_plugin is not None:
+        session_plugin.write(plugin_record)
     notice = ReleaseNotice(
-        ReleaseVersion(4, 7, 0), FixedReleases(None, "", ReleaseVersion(4, 8, 0))
+        ReleaseVersion(4, 7, 0),
+        FixedReleases(None, "", ReleaseVersion(4, 8, 0)),
+        plugin_record=plugin_record,
     )
     notice.check()
     return LocalSiteServer(
@@ -656,3 +667,120 @@ def test_the_page_shows_why_an_update_failed(
 
     assert "no matching distribution" in body
     assert LocalSiteServer.release_update_path in body
+
+
+# %% a plugin behind the site
+
+
+def updatable_release_update(tmp_path: Path) -> ReleaseUpdate:
+    """
+    :return: An update that is offered, holding what it starts.
+    """
+    return ReleaseUpdate(
+        ReleaseInstaller(
+            SystemdUserService(
+                ProgramCall(sys.executable), tmp_path / "units", search_path=""
+            ),
+            tmp_path / "uv",
+            ServiceEnvironment(tmp_path / "plan-site"),
+            (),
+        ),
+        start_installing=lambda update: None,
+    )
+
+
+@pytest.mark.parametrize(
+    ("plugin_release", "says_behind"),
+    [(ReleaseVersion(4, 6, 0), True), (ReleaseVersion(4, 7, 0), False), (None, False)],
+    ids=["older", "same", "no release"],
+)
+def test_a_page_says_when_the_sessions_plugin_runs_an_older_release_than_the_site(
+    numbered_build: NumberedBuild,
+    tmp_path: Path,
+    plugin_release: ReleaseVersion | None,
+    says_behind: bool,
+):
+    """
+    The site names both releases when the plugin sessions run is behind it.
+    """
+    plugin = SessionPluginRecord(PluginSource.MARKETPLACE, plugin_release)
+    server = serve_with_newer_release(numbered_build, tmp_path, None, plugin)
+    with answering(server):
+        _, body, _ = request(server)
+
+    behind = (
+        f"This site runs basstler {server.release_notice.served_release}, but your "
+        f"sessions' plugin runs {plugin_release}"
+    )
+    assert (behind in body) is says_behind
+
+
+@pytest.mark.parametrize(
+    ("source", "step"),
+    [
+        (PluginSource.ACCOUNT_COPY, "catalog is republished"),
+        (PluginSource.CLOUD, "catalog is republished"),
+        (PluginSource.CHECKOUT, "It runs from a basstler checkout: pull it."),
+        (PluginSource.MARKETPLACE, f"<code>{PluginUpdateCommand.PLUGIN}</code>"),
+        (PluginSource.DIRECTORY, "install it from the basstler marketplace"),
+    ],
+)
+def test_the_plugin_is_told_to_update_the_way_its_source_updates(
+    numbered_build: NumberedBuild, tmp_path: Path, source: PluginSource, step: str
+):
+    """
+    Each kind of plugin installation gets the step that updates it.
+    """
+    plugin = SessionPluginRecord(source, ReleaseVersion(4, 6, 0))
+    server = serve_with_newer_release(numbered_build, tmp_path, None, plugin)
+    with answering(server):
+        _, body, _ = request(server)
+
+    assert step in body
+
+
+def test_an_account_copy_is_not_told_to_run_marketplace_commands(
+    numbered_build: NumberedBuild, tmp_path: Path
+):
+    """
+    Commands of a marketplace would not reach the copy the account syncs.
+    """
+    plugin = SessionPluginRecord(PluginSource.ACCOUNT_COPY, ReleaseVersion(4, 7, 0))
+    server = serve_with_newer_release(numbered_build, tmp_path, None, plugin)
+    with answering(server):
+        _, body, _ = request(server)
+
+    assert PluginUpdateCommand.PLUGIN not in body
+
+
+def test_the_update_button_warns_before_moving_the_site_past_the_plugin(
+    numbered_build: NumberedBuild, tmp_path: Path
+):
+    """
+    Updating to a release newer than the sessions' plugin asks to confirm first.
+    """
+    plugin = SessionPluginRecord(PluginSource.MARKETPLACE, ReleaseVersion(4, 7, 0))
+    server = serve_with_newer_release(
+        numbered_build, tmp_path, updatable_release_update(tmp_path), plugin
+    )
+    with answering(server):
+        _, body, _ = request(server)
+
+    assert f"Your sessions' plugin runs {plugin.release}: updating moves" in body
+    assert f'data-plugin-release="{plugin.release}"' in body
+
+
+def test_the_update_button_asks_nothing_when_the_plugin_has_the_release(
+    numbered_build: NumberedBuild, tmp_path: Path
+):
+    """
+    A plugin already on the newer release is not left behind by the update.
+    """
+    plugin = SessionPluginRecord(PluginSource.MARKETPLACE, ReleaseVersion(4, 8, 0))
+    server = serve_with_newer_release(
+        numbered_build, tmp_path, updatable_release_update(tmp_path), plugin
+    )
+    with answering(server):
+        _, body, _ = request(server)
+
+    assert "data-plugin-release" not in body

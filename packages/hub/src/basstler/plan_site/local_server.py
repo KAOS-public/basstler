@@ -29,6 +29,7 @@ from basstler.plan_site.__main__ import SiteFile
 from basstler.plan_site.local_site import LocalBuildAttribute, LocalSite
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan_site.release_notice import ReleaseNotice
+from basstler.setup.plugin_updates import PluginSource
 from basstler.plan_site.release_update import (
     PluginUpdateCommand,
     ReleaseUpdate,
@@ -432,6 +433,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             form_token=self.server.form_token,
             page_path=self.path,
             plugin_update_command=PluginUpdateCommand,
+            plugin_source=PluginSource,
             local_build_attribute=LocalBuildAttribute,
         )
         encoded = BuiltPage(page).with_build_status(build_status).encode()

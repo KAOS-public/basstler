@@ -44,6 +44,7 @@ from basstler.plan_site.release_update import ReleaseInstaller, ReleaseUpdate
 from basstler.plan_site.logon_task import LogonTaskService
 from basstler.plan_site.user_service import SystemdUserService, UserService
 from basstler.program_call import ProgramCall
+from basstler.setup.plugin_updates import SessionPluginRecord
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 
@@ -316,6 +317,7 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
         PublishedReleases(
             GitCommandRunner(Path.cwd()), BasstlerProject.repository.clone_url
         ),
+        plugin_record=SessionPluginRecord.path_for_current_user(),
     )
     threading.Thread(target=notice.keep_checking, daemon=True).start()
     installer = ReleaseInstaller.for_running_service(

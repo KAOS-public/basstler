@@ -10,9 +10,23 @@ from typing import Any
 
 import pytest
 
+from basstler.environment import UserDirectoryVariable
 from basstler.github.release_version import ReleaseVersion
-from basstler.locations import ClaudeCodeStateLocation, ProjectLocation
-from basstler.setup.plugin_updates import PluginInstallation
+from basstler.locations import (
+    ClaudeCodeStateLocation,
+    ProjectLocation,
+    WorkspaceLocation,
+)
+from basstler.package_map import Distribution
+from basstler.setup.basstler_home import BasstlerHome
+from basstler.setup.environment import SetupBasstlerVariable
+from basstler.setup.locations import BasstlerHomeFile
+from basstler.setup.plugin_updates import (
+    PluginInstallation,
+    PluginSource,
+    SessionPluginRecord,
+    print_update_status,
+)
 from basstler.setup.report import CheckStatus
 from basstler.text_file import TextFile
 
@@ -233,4 +247,101 @@ def test_a_cloud_session_is_never_asked_to_turn_updates_on(
 
     assert cloud.update_status(ReleaseVersion(4, 9, 1), None).status == (
         CheckStatus.INFORMATIONAL
+    )
+
+
+# %% where the plugin comes from, as the local site is told
+
+
+def test_each_installation_names_where_its_plugin_comes_from(
+    state_directory: Path, tmp_path: Path
+):
+    """
+    The cloud, a marketplace, the account copy, a checkout and any other directory are
+    told apart, since each is updated its own way.
+    """
+    checkout = tmp_path / "checkout"
+    (checkout / WorkspaceLocation.PACKAGES).mkdir(parents=True)
+    (checkout / WorkspaceLocation.LOCK).touch()
+    synced = state_directory / ClaudeCodeStateLocation.SYNCED_PLUGINS / "b" / "basstler"
+    installations = {
+        PluginSource.MARKETPLACE: installed_from_marketplace(state_directory, tmp_path),
+        PluginSource.ACCOUNT_COPY: PluginInstallation(
+            synced, state_directory, tmp_path
+        ),
+        PluginSource.CLOUD: PluginInstallation(
+            synced, state_directory, tmp_path, in_cloud_session=True
+        ),
+        PluginSource.CHECKOUT: PluginInstallation(
+            checkout / "plugin", state_directory, tmp_path
+        ),
+        PluginSource.DIRECTORY: PluginInstallation(
+            tmp_path / "elsewhere" / "plugin", state_directory, tmp_path
+        ),
+    }
+
+    assert {
+        source: installation.source for source, installation in installations.items()
+    } == {source: source for source in installations}
+
+
+def test_a_session_plugin_record_reads_back_as_it_was_written(tmp_path: Path):
+    """
+    The record a session writes is what the local site reads.
+    """
+    record = SessionPluginRecord(PluginSource.ACCOUNT_COPY, ReleaseVersion(6, 4, 2))
+    path = tmp_path / "home" / BasstlerHomeFile.SESSION_PLUGIN
+
+    record.write(path)
+
+    assert SessionPluginRecord.read(path) == record
+
+
+def test_without_a_session_there_is_no_record(tmp_path: Path):
+    """
+    Before any session started, nothing is known of the plugin.
+    """
+    assert SessionPluginRecord.read(tmp_path / BasstlerHomeFile.SESSION_PLUGIN) is None
+
+
+def test_the_record_is_kept_in_basstler_home(tmp_path: Path):
+    """
+    The record is kept where :data:`BASSTLER_HOME` points, as the session's
+    environments are.
+    """
+    environment = {SetupBasstlerVariable.HOME: str(tmp_path)}
+
+    assert SessionPluginRecord.path_for_current_user(environment) == (
+        tmp_path / BasstlerHomeFile.SESSION_PLUGIN
+    )
+
+
+def test_basstler_home_is_in_the_user_data_directory_where_no_variable_names_it(
+    tmp_path: Path,
+):
+    """
+    Unnamed, basstler's home is where its shell configuration puts it.
+    """
+    environment = {UserDirectoryVariable.DATA_HOME.variable: str(tmp_path)}
+
+    assert BasstlerHome.for_current_user(environment).directory == (
+        tmp_path / BasstlerHomeFile.HOME_UNDER_DATA
+    )
+
+
+def test_printing_the_status_with_record_keeps_the_plugin_for_the_site(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The session start's call records the running plugin's release and source.
+    """
+    monkeypatch.setenv(SetupBasstlerVariable.HOME, str(tmp_path / "home"))
+    plugin_root = tmp_path / "elsewhere" / "plugin"
+
+    print_update_status(plugin_root=plugin_root, record=True)
+
+    assert SessionPluginRecord.read(
+        SessionPluginRecord.path_for_current_user()
+    ) == SessionPluginRecord(
+        PluginSource.DIRECTORY, ReleaseVersion.installed(Distribution.NOTES)
     )

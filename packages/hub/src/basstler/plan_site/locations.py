@@ -216,12 +216,6 @@ class BasstlerHomeLocation(PathEnumeration):
     What basstler installs for the user, relative to its home directory.
     """
 
-    HOME_UNDER_DATA = Path("basstler")
-    """
-    The home directory, relative to the user's data directory, where no variable names
-    it.
-    """
-
     SERVICE_ENVIRONMENT = Path("environments") / "plan-site"
     """
     The environment the local site's service runs, kept apart from every project's.
