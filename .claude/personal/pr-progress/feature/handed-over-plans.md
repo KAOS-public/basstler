@@ -8,4 +8,4 @@ Done:
 - Backfilled krrollywood, ontomatic-port, ontomatic-reasoning, knowledge-directed-requests on the CRAM fork's notes branch.
 
 Next:
-- CI (hub browser tests left to it); owner's calls: hide start actions on a handed-over page? backfill davidprueser#30's three plans?
+- CI (hub browser tests left to it); owner's calls: hide start actions on a handed-over page?
