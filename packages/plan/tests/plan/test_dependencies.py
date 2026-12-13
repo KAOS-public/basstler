@@ -299,7 +299,7 @@ def test_dependency_reference_reads_every_item_of_another_repositorys_plan():
 
 def test_a_whole_plan_of_another_repository_is_written_without_every_item():
     """
-    A whole plan of another repository is written by its id alone, as goals write it.
+    A whole plan of another repository is written by its id alone.
     """
     reference = plan_in_other_repository()
     assert reference.text == (
@@ -445,4 +445,22 @@ def test_a_reference_naming_these_notes_resolves_here(tmp_path: Path):
     assert resolved.reference == ItemReference(
         item_identifier=ForeignItemId.READY, plan_id=FixturePlanId.OTHER
     )
+    assert directory.plans_by_repository == {}
+
+
+def test_a_reference_naming_these_notes_in_other_case_resolves_here(tmp_path: Path):
+    """
+    GitHub names a repository regardless of case, so neither does a reference.
+    """
+    directory = plans_reading_other_repositories(
+        tmp_path / "remotes", tmp_path / "scratch"
+    )
+    resolved = directory.resolve(
+        DependencyReference.from_text(
+            f"{NotesRepository.THIS.upper()}"
+            f"{DependencyReference.repository_separator}"
+            f"{foreign_reference(ForeignItemId.READY)}"
+        )
+    )
+    assert resolved.plan.id == FixturePlanId.OTHER
     assert directory.plans_by_repository == {}

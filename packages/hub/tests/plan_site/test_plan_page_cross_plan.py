@@ -21,6 +21,8 @@ from basstler_testing.fixture_plans import (
     whole_plan_reference,
 )
 
+from basstler_testing.plan.other_repository_notes import item_in_other_repository
+
 from .plan_page_builders import (
     FOREIGN_PULL_REQUESTS,
     item,
@@ -256,6 +258,20 @@ def test_chip_for_an_unresolved_dependency_has_no_link():
     )
     page = renderer.render()
     assert page.cards_by_identifier["a"].dependency_chips[0].card_url is None
+
+
+def test_chip_for_a_dependency_in_notes_not_read_shows_its_entry():
+    """
+    A dependency in another repository's notes, which the site does not read, gets the
+    chip of an entry nothing resolves.
+    """
+    reference = item_in_other_repository(ForeignItemId.READY).text
+    renderer = make_renderer_over_plan_directory(
+        [item("a", ItemStatus.NOT_STARTED, depends_on=[reference])]
+    )
+    chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
+    assert chip.tooltip == reference
+    assert chip.card_url is None
 
 
 def test_render_gives_each_item_card_its_anchor():

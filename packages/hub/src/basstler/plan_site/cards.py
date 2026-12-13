@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from basstler.class_property import classproperty
 from basstler.github.repository import Repository
-from basstler.plan.dependencies import PlanDependency, UnresolvedDependency
+from basstler.plan.dependencies import DependencyWithoutTarget, PlanDependency
 from basstler.plan.difficulty import HasDifficulty
 from basstler.stack.promotability import PromotionBlocker
 
@@ -214,15 +214,16 @@ class DependencyChip:
         :param locate_plan_page: Where another plan's page is published, given its id,
             or ``None`` when plan pages have no known address.
         """
-        if isinstance(dependency, UnresolvedDependency):
+        if isinstance(dependency, DependencyWithoutTarget):
             return cls.unresolved(dependency)
         if isinstance(dependency, PlanDependency):
             return cls.of_plan_dependency(dependency, locate_plan_page)
         return cls.of_dependency(dependency, locate_plan_page)
 
     @classmethod
-    def unresolved(cls, dependency: UnresolvedDependency) -> DependencyChip:
-        """Build the chip for a ``depends_on`` entry nothing resolves.
+    def unresolved(cls, dependency: DependencyWithoutTarget) -> DependencyChip:
+        """Build the chip for a ``depends_on`` entry nothing resolves, or whose notes
+        were not read.
 
         :param dependency: The dependency this chip stands for.
         """
