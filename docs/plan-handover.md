@@ -56,7 +56,9 @@ basstler plan-handover export <plan-id> [<plan-id>...] --output <directory> [--r
 An offer, and an export given `--receiver-login`, records on your notes branch to whom
 each plan was handed over: `--receiver-login`, or else the owner of the receiver's
 repository, with the handover pull request if there is one. The ranking of what to work on
-next leaves those plans out, and each plan's page says to whom it was handed over.
+next leaves those plans out, and so do the counts of the plan site. Each plan's page says
+to whom it was handed over and offers none of its items, and the repository's index hides
+the plan until **Show the plans handed over to someone else** is ticked.
 
 Either way the handover holds:
 

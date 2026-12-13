@@ -4,8 +4,17 @@ Tests for plan_site/hub_page.py's cards: a plan's progress on its repository's i
 
 from __future__ import annotations
 
-from basstler.plan.model import ItemStatus
-from basstler.plan_site.hub_page import CountedItem, PlanSummary, StageShare
+import dataclasses
+
+from basstler.plan.model import HandoverRecord, ItemStatus
+from basstler.plan_site.hub_page import (
+    CountedItem,
+    HandedOverPlanAttribute,
+    PlanSummary,
+    RepositoryIndexPage,
+    RepositorySummary,
+    StageShare,
+)
 from basstler.plan.structure import Plan, ProgressStage
 
 from basstler_testing.manifest_builders import minimal_plan
@@ -126,3 +135,68 @@ def test_a_plan_s_card_counts_its_items_and_those_that_landed():
         plan.landed_item_count,
         len(plan.items) + plan.landed_item_count,
     )
+
+
+# %% plans handed over to someone else
+
+
+def repository_with_a_handed_over_plan() -> tuple[
+    RepositorySummary, PlanSummary, PlanSummary
+]:
+    """
+    :return: A repository holding one plan its owner keeps and one handed over, then
+        those two plans.
+    """
+    kept = summary(done=1, total=4)
+    handed_over = dataclasses.replace(
+        summary(done=0, total=3),
+        id="plan-b",
+        title="Plan B",
+        handover_record=HandoverRecord(receiver_login="receiver"),
+    )
+    repository = RepositorySummary.over_plans(
+        "owner/repo", "https://example.org/owner/repo/", [kept, handed_over], []
+    )
+    return repository, kept, handed_over
+
+
+def test_a_repository_counts_only_the_items_of_the_plans_it_keeps():
+    """
+    The items of a plan handed over are someone else's to finish.
+    """
+    repository, kept, _ = repository_with_a_handed_over_plan()
+    assert (repository.kept_plans, repository.done, repository.total) == (
+        [kept],
+        kept.done,
+        kept.total,
+    )
+
+
+def test_an_index_hides_a_handed_over_plan_behind_a_checkbox():
+    """
+    The plan's card is rendered hidden, and a checkbox shows it again.
+    """
+    repository, _, handed_over = repository_with_a_handed_over_plan()
+
+    html = RepositoryIndexPage(
+        repository, "https://example.org/", "https://example.org/site.css"
+    ).render()
+
+    hidden_card = html.split(f"<div {HandedOverPlanAttribute.PLAN} hidden>")[1]
+    assert hidden_card.split("</div>")[0].count(handed_over.title) == 1
+    assert f'type="checkbox" {HandedOverPlanAttribute.TOGGLE}' in html
+
+
+def test_an_index_without_a_handed_over_plan_has_no_checkbox():
+    """
+    There is nothing to show, so nothing offers to.
+    """
+    repository = RepositorySummary.over_plans(
+        "owner/repo", "https://example.org/owner/repo/", [summary()], []
+    )
+
+    html = RepositoryIndexPage(
+        repository, "https://example.org/", "https://example.org/site.css"
+    ).render()
+
+    assert HandedOverPlanAttribute.TOGGLE not in html
