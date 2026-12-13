@@ -19,10 +19,9 @@ class DependencyGraph:
     """
     The ``depends_on`` graph reachable from one plan's own items.
 
-    Each node holds its key, written the way that plan's manifest names it: a bare id
-    for an item of that plan, ``<plan-id>/<item-id>`` for an item of another plan, and
-    ``<plan-id>/*`` for every item of a plan. Only what the plan can reach is walked, so
-    a cycle wholly inside some other plan is that plan's own to report.
+    Each node's key is written as that plan's manifest names it, prefixed
+    ``<owner>/<name>:`` in another repository's notes. Only what the plan reaches is
+    walked, so a cycle wholly inside some other plan is that plan's own to report.
     """
 
     plan_id: Any
@@ -102,8 +101,7 @@ class DependencyGraph:
         self.walked_keys.add(node_key)
         node_index = self.index_of(node_key)
         for reference in references:
-            target_key = reference.written_in(self.plan_id).text
-            self.graph.add_edge(node_index, self.index_of(target_key), None)
+            self.graph.add_edge(node_index, self.index_of(self.key_of(reference)), None)
 
     def walk_onward(self, references: list[DependencyReference]) -> None:
         """
@@ -114,12 +112,23 @@ class DependencyGraph:
         if self.plan_directory is None:
             return
         for reference in references:
-            node_key = reference.written_in(self.plan_id).text
+            node_key = self.key_of(reference)
             if node_key in self.walked_keys:
                 continue
             onward = self.plan_directory.resolve(reference).onward_references
             self.record_node(node_key, onward)
             self.walk_onward(onward)
+
+    def key_of(self, reference: DependencyReference) -> str:
+        """
+        :param reference: A reference naming its plan, and its repository when not the
+            validated plan's.
+        :return: The key of the node it names, as the validated plan's manifest writes it.
+        """
+        notes_repository = (
+            self.plan_directory.repository if self.plan_directory is not None else None
+        )
+        return reference.relative_to(notes_repository).written_in(self.plan_id).text
 
     def index_of(self, node_key: str) -> int:
         """

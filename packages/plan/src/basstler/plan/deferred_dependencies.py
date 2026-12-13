@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import cached_property
 
+from basstler.github.repository import Repository
 from basstler.plan.dependencies import (
     DependencyReference,
     DependencyResolver,
@@ -43,21 +44,31 @@ class DeferredDependency:
 
     @classmethod
     def from_deferred_item(
-        cls, dependent: DependencyReference, deferred_item: Item, plan: Plan
+        cls,
+        dependent: DependencyReference,
+        deferred_item: Item,
+        plan: Plan,
+        notes_repository: Repository | None = None,
     ) -> DeferredDependency:
         """
         :param dependent: The depending item, as ``<plan-id>/<item-id>``.
         :param deferred_item: The deferred item it depends on.
         :param plan: The plan holding the deferred item.
+        :param notes_repository: The repository whose notes hold *plan*, ``None`` for
+            the dependent's.
         :return: The pair.
         """
         return cls(
             dependent=dependent,
             deferred=ItemReference(
-                item_identifier=deferred_item.identifier, plan_id=plan.id
+                item_identifier=deferred_item.identifier,
+                plan_id=plan.id,
+                notes_repository=notes_repository,
             ),
             deferred_dependencies=tuple(
-                DependencyReference.from_text(entry).qualified_in(plan.id)
+                DependencyReference.from_text(entry)
+                .qualified_in(plan.id)
+                .in_notes_of(notes_repository)
                 for entry in deferred_item.depends_on
             ),
         )
@@ -119,6 +130,7 @@ class DeferredDependencyReport:
                 ItemReference(item_identifier=item.identifier, plan_id=self.plan.id),
                 item_dependency.item,
                 item_dependency.plan,
+                item_dependency.reference.notes_repository,
             )
             for item in self.plan.items
             for dependency in resolver.dependencies_of(item)

@@ -72,6 +72,23 @@ class PlanHandoverLocation(PathEnumeration):
     """
 
 
+class OtherRepositoryNotesLocation(PathEnumeration):
+    """
+    What reading one other repository's notes writes, relative to its own scratch
+    directory.
+    """
+
+    CLONE = Path("clone")
+    """
+    The empty repository its notes branch is fetched into.
+    """
+
+    PLANS = Path("plans")
+    """
+    One directory per plan its notes hold, with the plan's manifest.
+    """
+
+
 class PlanPackageLocation(PackageFile):
     """
     The files the plan distribution ships.
