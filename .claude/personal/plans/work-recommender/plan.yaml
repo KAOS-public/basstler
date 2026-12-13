@@ -242,8 +242,7 @@ items:
   pull_request_number: null
   track: recommender
   difficulty: design
-  depends_on:
-  - plan-graph/cross-repository-dependencies
+  depends_on: []
   status: not started
   recommended_model: opus
   kind: feature

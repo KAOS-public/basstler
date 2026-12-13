@@ -86,11 +86,12 @@ items:
   status: not started
   recommended_model: opus
   kind: feature
-  notes: 'Build on review-model/shared-definition-catalogue, the triage''s DefinitionIndex grown into
-    one catalogue, rather than a second definitions.py. Per branch against its merge base with main, and
-    on main for every symbol a plan names: packages, modules, classes, functions and methods with dotted
-    path, kind, file, bases, signature, docstring, added or modified. Non-Python files by path and first
-    heading: the #110/#106 collision was two sessions building the same markdown under two names.'
+  notes: 'Build on review-model/shared-definition-catalogue, the triage''s DefinitionIndex
+    grown into one catalogue, rather than a second definitions.py. Per branch against its
+    merge base with main, and on main for every symbol a plan names: packages, modules, classes,
+    functions and methods with dotted path, kind, file, bases, signature, docstring, added
+    or modified. Non-Python files by path and first heading: the #110/#106 collision was two
+    sessions building the same markdown under two names.'
 - id: overlap-detector
   size: L
   title: Report the items that define the same thing, declared or derived, under any name
@@ -156,11 +157,12 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
-  notes: 'The skill only judges: it reads a finding''s evidence, picks one of its enumerated resolutions
-    and runs `plan_graph resolve`; the script does the work. A PostToolUse hook on save-plan, kickoff
-    and add-plan-item, and session start for open findings, add "run /resolve-finding <id>" to the session''s
-    context. Absorbs design-overlap/skill-wiring: kickoff''s early query. work-recommender/ranking-finding-fixes
-    does the same for ranking findings.'
+  notes: 'The skill only judges: it reads a finding''s evidence, picks one of its enumerated
+    resolutions and runs `plan_graph resolve`; the script does the work. A PostToolUse hook
+    on save-plan, kickoff and add-plan-item, and session start for open findings, add "run
+    /resolve-finding <id>" to the session''s context. Absorbs design-overlap/skill-wiring:
+    kickoff''s early query. work-recommender/ranking-finding-fixes does the same for ranking
+    findings.'
 - id: common-parent
   size: L
   title: Give a set of branches a new common parent, after costing the move
@@ -198,18 +200,7 @@ items:
     Low clutter by default: the focused item''s neighbourhood, other plans as one node each,
     done hidden; click to expand. Marks where depends_on and the PR base disagree; overlaps
     dashed;'
-
-- id: cross-repository-dependencies
-  size: M
-  title: "An item depends on an item or a whole plan in another repository's plans, read live"
-  track: cross-repository
-  difficulty: intricate
-  branch: claude/plan-item-kickoff-cross-repo-5f984f
-  pull_request_number: 439
-  session: claude://claude.ai/epitaxy/local_59e11afd-122a-4b97-b78e-d67c8eba4ace
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: "depends_on accepts <owner>/<repo>:<plan-id>/<item-id>, the spelling goals already use, and <owner>/<repo>:<plan-id> for a whole plan, ready once every item of it is done. Both resolve against that repository's notes branch as the hub lists it, read live; one the token cannot read is unverified, never ready. The cycle check spans repositories. external_dependencies stays a handover snapshot. Needed by basstlerhub-review and flows-as-code/verdict, whose hand-written flow_review blocker it replaces. Share the parser with goal-paths/cross-repository-goal-targets."
-focus: [tooling, startup]
+focus:
+- tooling
+- startup
+landed_item_count: 1
