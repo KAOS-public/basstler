@@ -203,8 +203,10 @@ items:
 
 - id: local-site-reload
   title: "A local plan site page reloads itself once the rebuild its view started finishes"
-  branch: null
+  branch: feature/local-site-reload
   track: lifecycle
+  pull_request_number: 441
+  session: local session in worktree focused-swirles-cc95bb
   notes: >
     The local site rebuilds in the background when a page is viewed more than 5 minutes after the
     last build (LocalSite.refresh_if_stale in plan_site/local_site.py), and that view gets the old
@@ -213,7 +215,7 @@ items:
     says so. Only the locally served site does this: a Pages build is not rebuilt by a view. Found
     when PR #439's item still showed as not started on the local site.
   depends_on: []
-  status: not started
+  status: in progress
   difficulty: routine
   kind: feature
 
