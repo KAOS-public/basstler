@@ -1,13 +1,13 @@
 PR #439 (plan-graph/cross-repository-dependencies): depends_on names an item or a whole plan in another repository's plans, read live; unreadable is unverified, never ready.
 
 Plan:
-- Parse <owner>/<repo>:<plan-id>/<item-id> and <owner>/<repo>:<plan-id> on DependencyReference (tests first).
-- PlanDirectory reads another repository's notes branch live through RemoteBranch; unreadable gives UnverifiedDependency.
-- Validation: cross-repository entries checked when readable, never fail a save when not.
-- Cycle check walks across repositories; item brief reports is_verified.
+- Engine in basstler.plan; the save and the item brief read other repositories live.
 
 Done:
-- Branch, draft PR #439, item recorded in progress.
+- Parser, live reader, unverified dependency, validation, cross-repository cycles (44027826).
+- Review fixes: site chip crash, case-insensitive repository match (4f0f92d4).
+- Plan package tests, ruff and code-rules pass locally.
 
 Next:
-- Failing tests for the parser.
+- Finish the local brief/save/hub suites; CI; review.
+- Follow-up: deferred-dependency warning for other repositories.
