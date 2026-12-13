@@ -1,13 +1,12 @@
 PR #439 (plan-graph/cross-repository-dependencies): depends_on names an item or a whole plan in another repository's plans, read live; unreadable is unverified, never ready.
 
 Plan:
-- Engine in basstler.plan; the save and the item brief read other repositories live.
+- Engine in basstler.plan; the save, item brief and plan site read other repositories.
 
 Done:
-- Parser, live reader, unverified dependency, validation, cross-repository cycles (44027826).
-- Review fixes: site chip crash, case-insensitive repository match (4f0f92d4).
-- Local: plan package, basstler plan + save hook, recommender and hub plan_site suites pass; ruff and code-rules clean.
+- Parser, live reader, unverified dependency, validation, cross-repository cycles (44027826); review fixes (4f0f92d4).
+- Deferred warning across repositories (f9aab77f); site chips link into other listed repositories (6104cc95).
+- Local at 6104cc95: plan 612, hub 727 (23 skipped), save hook 32 pass; ruff and code-rules clean.
 
 Next:
 - CI; review.
-- Follow-up: deferred-dependency warning for other repositories.
