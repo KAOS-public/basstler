@@ -7,9 +7,17 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import time
 from dataclasses import dataclass
+from datetime import timedelta
 
 from basstler.program_call import HasCommand, ProgramCall
+
+STOPPED_BY_CONSOLE = 0xC000013A
+"""
+The exit code of a Windows program its console stopped, by a console control event such
+as Ctrl+C or the console closing (``STATUS_CONTROL_C_EXIT``).
+"""
 
 # %% the call
 
@@ -21,13 +29,25 @@ class HiddenConsoleCall(HasCommand):
     console programs it starts show one, and whose exit code is reported as it is.
     """
 
+    restart_delay: timedelta = timedelta(minutes=1)
+    """
+    How long to wait before running the command again once its console stopped it.
+    """
+
     def run_to_exit_code(self) -> int:
         """
-        :return: The command's exit code, once it has ended.
+        Run the command, and run it again in a new console, after :attr:`restart_delay`,
+        whenever its console stopped it rather than it failing by itself.
+
+        :return: The exit code of the command's last run.
         """
-        return subprocess.run(
-            self.command.words, creationflags=subprocess.CREATE_NO_WINDOW
-        ).returncode
+        while True:
+            exit_code = subprocess.run(
+                self.command.words, creationflags=subprocess.CREATE_NO_WINDOW
+            ).returncode
+            if exit_code != STOPPED_BY_CONSOLE:
+                return exit_code
+            time.sleep(self.restart_delay.total_seconds())
 
 
 if __name__ == "__main__":
