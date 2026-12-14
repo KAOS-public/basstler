@@ -190,12 +190,10 @@ class DatasetLocation(PathEnumeration):
     its first argument names.
     """
 
-    CONSOLE_PROGRAM_STOPPED_ONCE = (
-        DIRECTORY / "local-site" / "console_program_stopped_once.py"
-    )
+    CONSOLE_PROGRAM_STOPPED = DIRECTORY / "local-site" / "console_program_stopped.py"
     """
-    A console program exiting as one its console stopped on its first run, and
-    succeeding on every later run, which the file its first argument names records.
+    A console program exiting as one its console stopped on as many runs as its second
+    argument names, then succeeding, recording each run in the directory its first names.
     """
 
     BOOTSTRAP_PLAN = DIRECTORY / "bootstrap-plan.yaml"

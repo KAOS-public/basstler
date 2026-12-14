@@ -34,20 +34,28 @@ class HiddenConsoleCall(HasCommand):
     How long to wait before running the command again once its console stopped it.
     """
 
+    restart_limit: int = 3
+    """
+    How many times the command is run again, at most, after its console stopped it.
+    """
+
     def run_to_exit_code(self) -> int:
         """
-        Run the command, and run it again in a new console, after :attr:`restart_delay`,
-        whenever its console stopped it rather than it failing by itself.
+        Run the command, and run it again in a new console, after :attr:`restart_delay`
+        and up to :attr:`restart_limit` times, whenever its console stopped it rather
+        than it failing by itself.
 
         :return: The exit code of the command's last run.
         """
-        while True:
+        for restarts in range(self.restart_limit + 1):
+            if restarts > 0:
+                time.sleep(self.restart_delay.total_seconds())
             exit_code = subprocess.run(
                 self.command.words, creationflags=subprocess.CREATE_NO_WINDOW
             ).returncode
             if exit_code != STOPPED_BY_CONSOLE:
                 return exit_code
-            time.sleep(self.restart_delay.total_seconds())
+        return exit_code
 
 
 if __name__ == "__main__":
