@@ -252,27 +252,7 @@ items:
     pattern, a tool) so later items name what they use; such a count is marked an estimate
     until used. Nobody types a leverage number. Benefit (leverage, then the topic order) ranks
     above kind, below finishing started work.'
-- id: handed-over-plans
-  size: M
-  title: A plan handed over to someone else leaves the ranking and says so on its page
-  branch: feature/handed-over-plans
-  track: recommender
-  difficulty: routine
-  pull_request_number: 438
-  session: local_4fae84d1-692f-4fce-a706-3d00d5cbaae7
-  notes: 'Agreed in #422: mark the plan, the ranker skips it. A plan records to whom it was
-    handed over and the handover pull request; plan-handover offer and export set it. The
-    ranker''s task sources skip every item of a marked plan, stages included; the policy is
-    unchanged. Its page stays and shows ''handed over to <login>'' with the pull request.
-    Then backfill krrollywood (Narenvasant, offered), ontomatic-port and ontomatic-reasoning
-    (Sorin Arion, no pull request) and knowledge-directed-requests (davidprueser#31).
-
-    '
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  kind: feature
-landed_item_count: 5
+landed_item_count: 6
 focus:
 - tooling
 - startup
