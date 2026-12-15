@@ -34,28 +34,39 @@ class HiddenConsoleCall(HasCommand):
     How long to wait before running the command again once its console stopped it.
     """
 
-    restart_limit: int = 3
+    settled_after: timedelta = timedelta(minutes=1)
     """
-    How many times the command is run again, at most, after its console stopped it.
+    How long a run lasts before its console stopping it no longer counts as a quick
+    stop.
+    """
+
+    quick_stop_limit: int = 3
+    """
+    How many quick stops in a row end the call instead of running the command again.
     """
 
     def run_to_exit_code(self) -> int:
         """
-        Run the command, and run it again in a new console, after :attr:`restart_delay`
-        and up to :attr:`restart_limit` times, whenever its console stopped it rather
-        than it failing by itself.
+        Run the command, and run it again in a new console, after :attr:`restart_delay`,
+        whenever its console stopped it rather than it failing by itself, unless that
+        was the :attr:`quick_stop_limit`-th quick stop in a row.
 
         :return: The exit code of the command's last run.
         """
-        for restarts in range(self.restart_limit + 1):
-            if restarts > 0:
-                time.sleep(self.restart_delay.total_seconds())
+        quick_stops_in_a_row = 0
+        while True:
+            started = time.monotonic()
             exit_code = subprocess.run(
                 self.command.words, creationflags=subprocess.CREATE_NO_WINDOW
             ).returncode
+            ran_for = timedelta(seconds=time.monotonic() - started)
             if exit_code != STOPPED_BY_CONSOLE:
                 return exit_code
-        return exit_code
+            stopped_quickly = ran_for < self.settled_after
+            quick_stops_in_a_row = quick_stops_in_a_row + 1 if stopped_quickly else 0
+            if quick_stops_in_a_row >= self.quick_stop_limit:
+                return exit_code
+            time.sleep(self.restart_delay.total_seconds())
 
 
 if __name__ == "__main__":
