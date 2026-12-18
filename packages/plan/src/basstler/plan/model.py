@@ -1029,6 +1029,24 @@ class ClaimHolder(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
         """
         return f"@{self.login} ({self.session_or_machine})"
 
+    def is_same_person(self, other: ClaimHolder) -> bool:
+        """
+        :param other: Another holder.
+        :return: Whether both have one login, compared without regard to case as GitHub
+            compares logins.
+        """
+        return self.login.casefold() == other.login.casefold()
+
+    def is_same_holder(self, other: ClaimHolder) -> bool:
+        """
+        :param other: Another holder.
+        :return: Whether both are the same person in the same session or machine.
+        """
+        return (
+            self.is_same_person(other)
+            and self.session_or_machine == other.session_or_machine
+        )
+
     @pydantic.field_validator("login")
     @classmethod
     def refuse_malformed_login(cls, text: str) -> str:
@@ -1578,6 +1596,33 @@ class PlanManifest:
                             ).manifest_entry,
                         }
                         if item.identifier in taken
+                        else item.content
+                    )
+                    for item in self.items
+                ],
+            }
+        )
+
+    def with_claims_held_by(
+        self, holder: ClaimHolder, identifiers: set[str]
+    ) -> PlanManifest:
+        """
+        :param holder: Who is to hold the claims.
+        :param identifiers: The ids of the claimed items whose claims *holder* holds.
+        :return: This manifest with each of those items' claim naming *holder*.
+        """
+        return PlanManifest(
+            {
+                **self.content,
+                ManifestKey.ITEMS.key: [
+                    (
+                        {
+                            **item.content,
+                            ManifestKey.CLAIM.key: dataclasses.replace(
+                                item.claim, holder=holder
+                            ).manifest_entry,
+                        }
+                        if item.identifier in identifiers
                         else item.content
                     )
                     for item in self.items
