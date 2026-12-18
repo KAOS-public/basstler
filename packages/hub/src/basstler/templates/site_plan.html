@@ -23,6 +23,9 @@
           {% if item.is_verdict %}
           <span class="chip {{ vocabulary.chip_tone.READY }}">{{ vocabulary.experiment_label.VERDICT }}</span>
           {% endif %}
+          {% if item.claim %}
+          <span class="chip {{ vocabulary.chip_tone.IDLE }}" title="{{ item.claim.holder.session_or_machine }}">{{ item.claim.label }}</span>
+          {% endif %}
           {% if record %}
           {% for login in record.assignees %}
           <span class="chip chip-idle">@{{ login }}</span>

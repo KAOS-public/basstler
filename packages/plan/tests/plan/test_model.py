@@ -4,6 +4,7 @@ Tests for plan/model.py: the statuses a plan's items carry.
 
 from __future__ import annotations
 
+from datetime import UTC
 from pathlib import Path, PureWindowsPath
 from types import SimpleNamespace
 from typing import Any
@@ -182,6 +183,13 @@ def test_a_claim_whose_times_yaml_parsed_reads_as_the_same_claim():
     parsed = TypeAdapter(ItemClaim).dump_python(ITEM_CLAIM, exclude_none=True)
 
     assert PlanItem(manifest_item("a", claim=parsed)).claim == ITEM_CLAIM
+
+
+def test_a_claim_reads_as_its_holder_and_when_it_was_claimed_in_utc():
+    assert ITEM_CLAIM.label == (
+        f"Claimed by @{ITEM_CLAIM.holder.login} since "
+        f"{ITEM_CLAIM.claimed_at.astimezone(UTC):%Y-%m-%d %H:%M} UTC"
+    )
 
 
 # %% landed items

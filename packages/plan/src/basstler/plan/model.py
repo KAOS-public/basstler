@@ -15,7 +15,7 @@ import textwrap
 from abc import abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, timedelta
 from enum import Enum, StrEnum
 from pathlib import Path
 from typing import Annotated, Any, Self
@@ -1102,6 +1102,14 @@ class Claim(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
         if self.renewed_at < self.claimed_at:
             raise ValueError("a claim cannot be renewed before it was made")
         return self
+
+    @property
+    def label(self) -> str:
+        """
+        Who holds the item and since when, as its card shows it.
+        """
+        claimed_at = self.claimed_at.astimezone(UTC)
+        return f"Claimed by @{self.holder.login} since {claimed_at:%Y-%m-%d %H:%M} UTC"
 
     @classmethod
     def is_readable(cls, content: Any) -> bool:

@@ -23,6 +23,7 @@ from basstler.plan.model import (
     Deferral,
     ExternalDependency,
     HandoverRecord,
+    ItemClaim,
     ItemStatus,
     ManifestKey,
     PlanItem,
@@ -216,6 +217,11 @@ class Item(PlannedWork):
     session: str | None = None
     """
     A link to the session that produced this item, if any.
+    """
+
+    claim: ItemClaim | None = None
+    """
+    Who holds the item, or ``None`` when no one does.
     """
 
     difficulty: ItemDifficulty | None = None
@@ -418,6 +424,7 @@ class Item(PlannedWork):
             pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),
             repository=data.get(ManifestKey.REPOSITORY.key),
             session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),
+            claim=PlanItem(data).claim,
             difficulty=PlanItem(data).difficulty,
             kind=WorkKind(kind) if kind else None,
             focus=[own_focus] if own_focus else list(plan_focus or []),
