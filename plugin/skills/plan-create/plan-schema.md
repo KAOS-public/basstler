@@ -153,8 +153,8 @@ ever dropped; remove one by editing `plan.yaml`.
 
 ### Claims
 
-[`claims.md`](./claims.md) says how an item is claimed, renewed and released,
-and what a save refuses.
+[`claims.md`](./claims.md) says how an item is claimed, renewed, released and
+taken over, and what a save refuses.
 
 ### Why `status` is deliberately thin
 

@@ -7,11 +7,14 @@ from __future__ import annotations
 
 import socket
 from dataclasses import dataclass
+from datetime import datetime
 
-from basstler.github.client import GitHubAttemptReader, GitHubPath, GitHubRestClient
+from basstler.github.client import GitHubAttemptReader, GitHubPath
 from basstler.github.pull_request_record import AccountField
 from basstler.locations import ClaudeCodeVariable
+from basstler.plan.claim_staleness import ClaimLife, ClaimStaleness
 from basstler.plan.exceptions import (
+    ClaimDatedAfterSave,
     ClaimHeldError,
     ClaimInAnotherName,
     ClaimNotCheckedError,
@@ -39,16 +42,13 @@ class SavingSession:
     The Claude Code session saving, or the machine's name where no session is known.
     """
 
-    @classmethod
-    def from_environment(cls) -> SavingSession:
+    @staticmethod
+    def session_or_machine_from_environment() -> str:
         """
-        :return: This process's session, reading GitHub with the credential it finds.
+        :return: This process's Claude Code session, or the machine's name where it
+            runs in none.
         """
-        return cls(
-            client=GitHubRestClient(),
-            session_or_machine=ClaudeCodeVariable.SESSION_IDENTIFIER.read()
-            or socket.gethostname(),
-        )
+        return ClaudeCodeVariable.SESSION_IDENTIFIER.read() or socket.gethostname()
 
     def holder(self, item_identifiers: tuple[str, ...]) -> ClaimHolder:
         """
@@ -142,46 +142,113 @@ class SavedClaims:
             and saved_claims.get(item.identifier) != item.claim
         )
 
-    def as_saved_by(self, saver: SavingSession) -> PlanManifest:
+    def as_saved_by(
+        self, saver: SavingSession, staleness: ClaimStaleness
+    ) -> PlanManifest:
         """
         :param saver: The session saving; asked who it is only when a claim changes or
             is written.
-        :raises ClaimHeldError: If the save changes a claim another holder holds.
+        :param staleness: Checks another holder's claim the save changes.
+        :raises ClaimHeldError: If the save changes a live claim another holder holds.
         :raises PlanValidationError: If the save writes a claim in another person's
-            name.
-        :raises ClaimNotCheckedError: If a claim changes or is written and who saves
-            cannot be told.
-        :return: The saved plan, each claim it writes held by the saving session.
+            name, or one dated after the save.
+        :raises ClaimNotCheckedError: If a claim changes or is written and who saves, or
+            whether another holder's claim is stale, cannot be told.
+        :return: The saved plan, each claim it writes held by the saving session and
+            each stale claim it takes recorded as taken.
         """
-        changes = self.changes
         written = self.written
-        if not changes and not written:
+        if not self.changes and not written:
             return self.saved
-        holder = saver.holder(
-            tuple(
-                dict.fromkeys(
-                    [change.item_identifier for change in changes]
-                    + [item.identifier for item in written]
-                )
-            )
-        )
-        changed_by_another = tuple(
-            change
-            for change in changes
-            if not change.held.holder.is_same_holder(holder)
-        )
-        if changed_by_another:
-            raise ClaimHeldError(holder, changed_by_another)
-        in_another_name = [
-            ClaimInAnotherName(item.identifier, item.claim.holder, holder)
-            for item in written
-            if not item.claim.holder.is_same_person(holder)
-        ]
-        if in_another_name:
-            raise PlanValidationError(in_another_name)
+        holder = saver.holder(self.changed_or_written_identifiers)
+        taken = self.stale_claims_taken(holder, staleness)
+        self.refuse_claims_in_another_name(holder)
+        self.refuse_claims_dated_after(staleness.checked_at)
         return self.saved.with_claims_held_by(
             holder, {item.identifier for item in written}
+        ).with_claims_taken(taken)
+
+    @property
+    def changed_or_written_identifiers(self) -> tuple[str, ...]:
+        """
+        The ids of the items whose claim the save changes or writes, each once.
+        """
+        return tuple(
+            dict.fromkeys(
+                [change.item_identifier for change in self.changes]
+                + [item.identifier for item in self.written]
+            )
         )
+
+    def stale_claims_taken(
+        self, holder: ClaimHolder, staleness: ClaimStaleness
+    ) -> dict[str, ItemClaim]:
+        """
+        :param holder: Who saves.
+        :param staleness: Checks another holder's claim the save changes.
+        :raises ClaimHeldError: If the save changes a live claim another holder holds.
+        :raises ClaimNotCheckedError: If whether another holder's claim is stale cannot
+            be told.
+        :return: Each stale claim of another holder the save puts a claim in place of,
+            by the id of its item.
+        """
+        states = {
+            change: staleness.state_of(
+                self.held, self.held.item_named(change.item_identifier)
+            )
+            for change in self.changes
+            if not change.held.holder.is_same_holder(holder)
+        }
+        live = tuple(
+            change for change, state in states.items() if state.life is ClaimLife.LIVE
+        )
+        if live:
+            raise ClaimHeldError(holder, live)
+        unread = {
+            change: state
+            for change, state in states.items()
+            if state.life is ClaimLife.NOT_CHECKED
+        }
+        if unread:
+            raise ClaimNotCheckedError(
+                tuple(change.item_identifier for change in unread),
+                "; ".join(
+                    f"{change.item_identifier!r}: {state.unread}"
+                    for change, state in unread.items()
+                ),
+            )
+        return {
+            change.item_identifier: change.held
+            for change in states
+            if change.saved is not None
+        }
+
+    def refuse_claims_in_another_name(self, holder: ClaimHolder) -> None:
+        """
+        :param holder: Who saves.
+        :raises PlanValidationError: If a claim the save writes names another person.
+        """
+        problems = [
+            ClaimInAnotherName(item.identifier, item.claim.holder, holder)
+            for item in self.written
+            if not item.claim.holder.is_same_person(holder)
+        ]
+        if problems:
+            raise PlanValidationError(problems)
+
+    def refuse_claims_dated_after(self, saved_at: datetime) -> None:
+        """
+        :param saved_at: When the save runs.
+        :raises PlanValidationError: If a claim the save writes was claimed or renewed
+            after *saved_at*.
+        """
+        problems = [
+            ClaimDatedAfterSave(item.identifier, item.claim, saved_at)
+            for item in self.written
+            if item.claim.renewed_at > saved_at
+        ]
+        if problems:
+            raise PlanValidationError(problems)
 
     @property
     def written(self) -> tuple[PlanItem, ...]:

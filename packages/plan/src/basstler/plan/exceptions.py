@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
@@ -20,6 +21,7 @@ from basstler.plan.handover_options import PlanHandoverOption
 from basstler.plan.model import (
     ClaimHolder,
     DependencyReferenceSyntax,
+    ItemClaim,
     ItemStatus,
     ManifestKey,
 )
@@ -97,7 +99,7 @@ class PlanRemovedSinceReadError(CommandFailure, DataclassException, RuntimeError
 @dataclass
 class ClaimHeldError(CommandFailure, DataclassException, RuntimeError):
     """
-    Raised when a save changes or removes a claim another holder holds.
+    Raised when a save changes or removes a live claim another holder holds.
     """
 
     @classproperty
@@ -112,7 +114,8 @@ class ClaimHeldError(CommandFailure, DataclassException, RuntimeError):
 
     changes: tuple[ClaimChange, ...]
     """
-    Every claim of another holder the save changes, in the order the plan holds them.
+    Every live claim of another holder the save changes, in the order the plan holds
+    them.
     """
 
     def error_message(self) -> str:
@@ -124,14 +127,16 @@ class ClaimHeldError(CommandFailure, DataclassException, RuntimeError):
     def suggest_correction(self) -> str:
         return (
             "Leave these items' claims as the notes branch holds them, or ask their "
-            "holder to release them, then save again."
+            "holder to release them, then save again; a claim its holder shows no sign "
+            "of life on goes stale and may be taken."
         )
 
 
 @dataclass
 class ClaimNotCheckedError(CommandFailure, DataclassException, RuntimeError):
     """
-    Raised when a save changes or writes a claim and who is saving cannot be told.
+    Raised when a save changes or writes a claim and who is saving, or whether another
+    holder's claim is stale, cannot be told.
     """
 
     @classproperty
@@ -146,7 +151,7 @@ class ClaimNotCheckedError(CommandFailure, DataclassException, RuntimeError):
 
     reason: str
     """
-    Why who is saving cannot be told.
+    Why it cannot be told.
     """
 
     def error_message(self) -> str:
@@ -156,7 +161,10 @@ class ClaimNotCheckedError(CommandFailure, DataclassException, RuntimeError):
         )
 
     def suggest_correction(self) -> str:
-        return "Save again once GitHub says which account this session works as."
+        return (
+            "Save again once GitHub can be read: it says which account this session "
+            "works as, and whether a claim's holder still shows signs of life."
+        )
 
 
 @dataclass
@@ -759,6 +767,36 @@ class MalformedClaim(ValidationProblem):
             "session_or_machine, a session id or address or a machine name), "
             "claimed_at and renewed_at, times with a time zone, renewed no earlier "
             "than claimed, and optionally taken_from, the claim it took over"
+        )
+
+
+@dataclass
+class ClaimDatedAfterSave(ValidationProblem):
+    """
+    A claim a save writes says it was claimed or renewed after the save, which would
+    keep it live long after its holder stopped.
+    """
+
+    item_identifier: str
+    """
+    The claimed item's effective id.
+    """
+
+    claim: ItemClaim
+    """
+    The claim as the save writes it.
+    """
+
+    saved_at: datetime
+    """
+    When the save ran.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} claim was renewed at "
+            f"{self.claim.renewed_at.isoformat()}, after the save at "
+            f"{self.saved_at.isoformat()}"
         )
 
 

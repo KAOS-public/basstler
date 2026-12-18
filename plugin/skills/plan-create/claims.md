@@ -1,6 +1,6 @@
 # Plan item claims
 
-How an item of `plan.yaml` is claimed, renewed and released; [`plan-schema.md`](./plan-schema.md)
+How an item of `plan.yaml` is claimed, renewed, released and taken over; [`plan-schema.md`](./plan-schema.md)
 has the rest of the schema.
 
 ```yaml
@@ -21,14 +21,17 @@ time you claim the item, and that time again as `renewed_at`; renew it by saving
 
 `save-plan.sh` writes every claim it adds or changes in the saving session's name: your
 login as GitHub reports it and your session's id. It refuses a claim written in another
-person's name, and (exit 5) a save that changes or removes a claim someone else holds -
+person's name, and (exit 5) a save that changes or removes a live claim someone else holds -
 another login, or the same login in another session - naming each one. When the save writes
 or changes a claim and GitHub does not say which account the session works as, it refuses
 (exit 6) instead of guessing.
 
 A claim goes stale when its holder shows no sign of life for `claim_stale_after_hours` (24
 by default): no renewal, no commit on the item's branch and no comment on its pull request.
-When GitHub cannot be read, the claim is not checked: it counts as neither live nor stale.
+A stale claim may be taken: write your own claim in its place, and the save records the
+claim it took as `taken_from`, whatever the session wrote there. When GitHub cannot be read,
+the claim is not checked: it counts as neither live nor stale, and is not taken. A claim
+dated after the save is refused.
 
 A claim is released by removing it from the item (only its holder may, while it is live), or
 by the item being done: a done item holds no claim, so the save drops it. A save that adds

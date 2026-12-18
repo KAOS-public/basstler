@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -18,12 +19,14 @@ from typing import Annotated
 from cyclopts import App, Parameter
 
 from basstler.exit_codes import CommandFailure, ExitCode, ManifestToolsExitCode
+from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
     PullRequestSource,
 )
 from basstler.locations import ProjectLocation
 from basstler.plan import model
+from basstler.plan.claim_staleness import ClaimStaleness
 from basstler.plan.claims import SavedClaims, SavingSession
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.dependencies import PlanDirectory
@@ -84,7 +87,12 @@ class PlanSave:
 
     saver: SavingSession
     """
-    The session saving, which may change only the claims it holds.
+    The session saving, which may change only the claims it holds and stale ones.
+    """
+
+    claim_staleness: ClaimStaleness
+    """
+    Checks whether another holder's claim the save changes is stale.
     """
 
     other_notes: TemporaryDirectory[str] = field(
@@ -157,15 +165,15 @@ class PlanSave:
     def check_claims(self, manifest: Path) -> None:
         """
         Drop the claims of the items *manifest* leaves done, refuse a save that changes
-        a claim another holder holds, and write every claim the save adds or changes in
-        the saving session's name.
+        a live claim another holder holds, record each stale claim the save takes, and
+        write every claim it adds or changes in the saving session's name.
 
         :param manifest: The merged ``plan.yaml``, rewritten when a claim changes.
         :raises PlanValidationError: If the save adds or changes a claim on a done item,
-            or writes one in another person's name.
-        :raises ClaimHeldError: If the save changes a claim another holder holds.
-        :raises ClaimNotCheckedError: If it changes or writes a claim and who saves
-            cannot be told.
+            writes one in another person's name, or writes one dated after the save.
+        :raises ClaimHeldError: If the save changes a live claim another holder holds.
+        :raises ClaimNotCheckedError: If it changes or writes a claim and who saves, or
+            whether another holder's claim is stale, cannot be told.
         """
         saved = model.PlanManifest.from_file(manifest)
         held_version = PlanVersion.from_directory(
@@ -175,7 +183,7 @@ class PlanSave:
         SavedClaims(held=held, saved=saved).refuse_claims_on_released_items()
         recorded = SavedClaims(
             held=held, saved=saved.with_claims_released()
-        ).as_saved_by(self.saver)
+        ).as_saved_by(self.saver, self.claim_staleness)
         if recorded != saved:
             recorded.write(manifest)
 
@@ -294,6 +302,8 @@ def stage_plan_save(
     :param notes_checkout: The checkout of the notes branch to save into.
     :param origin_url: The URL of the saving checkout's ``origin``.
     """
+    client = GitHubRestClient()
+    session_or_machine = SavingSession.session_or_machine_from_environment()
     save = PlanSave(
         plan_identifier=plan_identifier,
         read=read,
@@ -303,7 +313,8 @@ def stage_plan_save(
         pull_request_source=GitHubPullRequestSource.from_environment(
             reads_check_states=False
         ),
-        saver=SavingSession.from_environment(),
+        saver=SavingSession(client=client, session_or_machine=session_or_machine),
+        claim_staleness=ClaimStaleness(client=client, checked_at=datetime.now(UTC)),
     )
     if save.stage() is StagedPlan.REMOVED:
         return ManifestToolsExitCode.SUCCESS

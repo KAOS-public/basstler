@@ -13,10 +13,11 @@ set -euo pipefail
 # same part since. A push the branch rejects because it moved meanwhile is
 # repeated from the fetch, up to --attempts times.
 #
-# A save that changes or removes a claim another holder holds is refused (exit 5),
-# and so is one writing a claim when GitHub does not say who saves (exit 6). A claim
-# the save writes is held by the saving session; one naming another person is refused.
-# An item set to done is saved without its claim.
+# A save that changes or removes a live claim another holder holds is refused
+# (exit 5), and so is one writing a claim when GitHub does not say who saves or
+# whether the claim is stale (exit 6). A claim the save writes is held by the saving
+# session; one naming another person is refused. A stale claim taken is recorded as
+# taken_from. An item set to done is saved without its claim.
 #
 # Usage: save-plan.sh <plan-id> --manifest <plan.yaml> --roadmap <roadmap.md>
 #                     [--read-at <commit>] [--attempts <count>]

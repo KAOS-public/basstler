@@ -1117,6 +1117,18 @@ class TakenClaim(Claim):
     A claim another holder took over, as it stood when it was taken.
     """
 
+    @classmethod
+    def from_claim(cls, claim: Claim) -> TakenClaim:
+        """
+        :param claim: The claim taken over.
+        :return: Its holder and times, without the claim it took over in turn.
+        """
+        return cls(
+            holder=claim.holder,
+            claimed_at=claim.claimed_at,
+            renewed_at=claim.renewed_at,
+        )
+
 
 class ItemClaim(Claim):
     """
@@ -1556,6 +1568,34 @@ class PlanManifest:
                             if key != ManifestKey.CLAIM.key
                         }
                         if item.status.releases_claim
+                        else item.content
+                    )
+                    for item in self.items
+                ],
+            }
+        )
+
+    def with_claims_taken(self, taken: Mapping[str, Claim]) -> PlanManifest:
+        """
+        :param taken: The claims taken over, by the id of the item they were on.
+        :return: This manifest with each of those items' claim recording the claim it
+            took.
+        """
+        return PlanManifest(
+            {
+                **self.content,
+                ManifestKey.ITEMS.key: [
+                    (
+                        {
+                            **item.content,
+                            ManifestKey.CLAIM.key: dataclasses.replace(
+                                item.claim,
+                                taken_from=TakenClaim.from_claim(
+                                    taken[item.identifier]
+                                ),
+                            ).manifest_entry,
+                        }
+                        if item.identifier in taken
                         else item.content
                     )
                     for item in self.items
