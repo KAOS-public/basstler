@@ -270,7 +270,7 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLANS_DIR}" 2>/dev/null; then
   fi
 fi
 
-# Every plan's claims: the items this person holds, others hold, and stale claims.
+# Every plan's claims: this session's, this person's other sessions', others', stale.
 SUMMARY_CLAIMS="$(claims_line_no_plans)"
 if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLANS_DIR}" 2>/dev/null; then
   if CLAIMS_REPORT="$("${BASSTLER_PYTHON}" -m "${PLAN_CLAIM_REPORT_MODULE}" \

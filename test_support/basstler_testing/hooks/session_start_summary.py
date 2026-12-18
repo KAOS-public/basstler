@@ -66,7 +66,8 @@ class SummaryLine(StrEnum):
 
     CLAIMS = "claims"
     """
-    Which items of every plan this person holds, others hold, and whose claim is stale.
+    Which items of every plan this session, this person's other sessions and others
+    hold, and whose claim is stale.
     """
 
     RECOMMENDED_MODELS = "recommended models"
