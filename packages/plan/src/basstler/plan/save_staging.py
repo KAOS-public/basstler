@@ -27,7 +27,7 @@ from basstler.github.pull_request_source import (
 from basstler.locations import ProjectLocation
 from basstler.plan import model
 from basstler.plan.claim_staleness import ClaimStaleness
-from basstler.plan.claims import SavedClaims, SavingSession
+from basstler.plan.claims import SavedClaims, RunningSession
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.manifest_tools import BranchIndex, PlanManifest
@@ -85,7 +85,7 @@ class PlanSave:
     Where the plan's pull requests are read from, to record the merged ones done.
     """
 
-    saver: SavingSession
+    saver: RunningSession
     """
     The session saving, which may change only the claims it holds and stale ones.
     """
@@ -303,7 +303,7 @@ def stage_plan_save(
     :param origin_url: The URL of the saving checkout's ``origin``.
     """
     client = GitHubRestClient()
-    session_or_machine = SavingSession.session_or_machine_from_environment()
+    session_or_machine = RunningSession.session_or_machine_from_environment()
     save = PlanSave(
         plan_identifier=plan_identifier,
         read=read,
@@ -313,7 +313,7 @@ def stage_plan_save(
         pull_request_source=GitHubPullRequestSource.from_environment(
             reads_check_states=False
         ),
-        saver=SavingSession(client=client, session_or_machine=session_or_machine),
+        saver=RunningSession(client=client, session_or_machine=session_or_machine),
         claim_staleness=ClaimStaleness(client=client, checked_at=datetime.now(UTC)),
     )
     if save.stage() is StagedPlan.REMOVED:

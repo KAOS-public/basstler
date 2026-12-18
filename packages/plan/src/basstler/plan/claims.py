@@ -1,6 +1,7 @@
 """
-The claims a plan's save changes or writes, and who is saving, so a save writes claims
-only in the saving session's name and changes no claim another holder holds.
+The claims a plan's save changes or writes, and who the running session is, so a save
+writes claims only in the saving session's name and changes no live claim another holder
+holds.
 """
 
 from __future__ import annotations
@@ -23,13 +24,30 @@ from basstler.plan.exceptions import (
 )
 from basstler.plan.model import ClaimHolder, ItemClaim, PlanItem, PlanManifest
 
-# %% who is saving
+# %% who the running session is
+
+
+@dataclass(frozen=True)
+class HolderReading:
+    """
+    Who the running session is as the holder of a claim, as far as it could be told.
+    """
+
+    holder: ClaimHolder | None
+    """
+    The session as a holder, ``None`` when it could not be told.
+    """
+
+    unread: str | None = None
+    """
+    Why it could not be told, ``None`` when it could.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
-class SavingSession:
+class RunningSession:
     """
-    The session saving a plan: the GitHub account it works as, and where it runs.
+    The session this process runs in: the GitHub account it works as, and where it runs.
     """
 
     client: GitHubAttemptReader
@@ -39,7 +57,7 @@ class SavingSession:
 
     session_or_machine: str
     """
-    The Claude Code session saving, or the machine's name where no session is known.
+    The Claude Code session, or the machine's name where no session is known.
     """
 
     @staticmethod
@@ -50,31 +68,42 @@ class SavingSession:
         """
         return ClaudeCodeVariable.SESSION_IDENTIFIER.read() or socket.gethostname()
 
-    def holder(self, item_identifiers: tuple[str, ...]) -> ClaimHolder:
+    def holder_reading(self) -> HolderReading:
         """
-        :param item_identifiers: The items whose claims the save changes or writes,
-            which the refusal names.
-        :raises ClaimNotCheckedError: If GitHub does not say which account the session
-            works as, or no claim can name where it runs.
-        :return: The session as the holder of a claim.
+        :return: The session as the holder of a claim; none when GitHub does not say
+            which account it works as, or no claim can name where it runs.
         """
         if not ClaimHolder.session_or_machine_pattern.fullmatch(
             self.session_or_machine
         ):
-            raise ClaimNotCheckedError(
-                item_identifiers,
+            return HolderReading(
+                None,
                 f"{self.session_or_machine!r} is no session id, address or machine "
                 "name a claim can hold",
             )
         account = self.client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))
         if account.failure is not None:
-            raise ClaimNotCheckedError(
-                item_identifiers, f"GitHub did not say who is saving: {account.failure}"
+            return HolderReading(
+                None, f"GitHub did not say who this session is: {account.failure}"
             )
-        return ClaimHolder(
-            login=account.body[AccountField.LOGIN],
-            session_or_machine=self.session_or_machine,
+        return HolderReading(
+            ClaimHolder(
+                login=account.body[AccountField.LOGIN],
+                session_or_machine=self.session_or_machine,
+            )
         )
+
+    def holder(self, item_identifiers: tuple[str, ...]) -> ClaimHolder:
+        """
+        :param item_identifiers: The items whose claims a save changes or writes, which
+            the refusal names.
+        :raises ClaimNotCheckedError: If who the session is cannot be told.
+        :return: The session as the holder of a claim.
+        """
+        reading = self.holder_reading()
+        if reading.holder is None:
+            raise ClaimNotCheckedError(item_identifiers, reading.unread)
+        return reading.holder
 
 
 # %% the claims a save changes
@@ -143,7 +172,7 @@ class SavedClaims:
         )
 
     def as_saved_by(
-        self, saver: SavingSession, staleness: ClaimStaleness
+        self, saver: RunningSession, staleness: ClaimStaleness
     ) -> PlanManifest:
         """
         :param saver: The session saving; asked who it is only when a claim changes or
