@@ -13,7 +13,7 @@ from krrood.exceptions import DataclassException
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
-from basstler.exit_codes import CommandFailure, ManifestToolsExitCode
+from basstler.exit_codes import CommandFailure, ManifestToolsExitCode, StackExitCode
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.handover_options import PlanHandoverOption
@@ -21,6 +21,30 @@ from basstler.plan.model import DependencyReferenceSyntax, ManifestKey
 
 if TYPE_CHECKING:
     from basstler.plan.merge import PlanPart
+
+# %% a scale with no person to belong to
+
+
+@dataclass
+class ModelScaleLoginUnknownError(CommandFailure, DataclassException, LookupError):
+    """
+    Raised when a person's own model scale is needed but GitHub does not say who they
+    are.
+    """
+
+    @classproperty
+    def exit_code(cls) -> StackExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return StackExitCode.CREDENTIAL_UNAVAILABLE
+
+    def error_message(self) -> str:
+        return "GitHub does not say whose model scale this is"
+
+    def suggest_correction(self) -> str:
+        return (
+            "sign in to GitHub with a credential that can read your account, and retry"
+        )
+
 
 # %% the plan changed since it was read
 

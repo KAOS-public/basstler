@@ -377,7 +377,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
 
     model_scale: ModelScale = field(init=False)
     """
-    The scale the notes' owner picked for the models their plan items are recommended on.
+    The notes branch's default scale for the models their plan items are recommended on.
     """
 
     published_plans: dict[str, PublishedPlan] = field(init=False, default_factory=dict)
@@ -388,7 +388,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
     def __post_init__(self) -> None:
         """
         Check the plans out of the notes branch and load them, the repository's rules
-        and the owner's model scale.
+        and the branch's default model scale.
         """
         self.plans_directory = self.notes.check_out_plans()
         self.plan_directory = PlanDirectory(

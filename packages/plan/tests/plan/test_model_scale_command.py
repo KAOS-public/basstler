@@ -9,12 +9,18 @@ from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.github.client import GitHubPath
+from basstler.github.pull_request_record import AccountField
+from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
+from basstler.plan import model_scale_command
+from basstler.plan.exceptions import ModelScaleLoginUnknownError
 from basstler.plan.model_scale import ModelScale, ModelScaleSetting
 from basstler.plan.model_scale_command import ModelScaleExitCode, set_scale, show_scale
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.scratch_repository import ScratchRepository
 
 # %% the notes branch
@@ -28,6 +34,48 @@ RULES_FILE = PurePosixPath(ProjectLocation.PLAN_RULES)
 """
 A file the notes branch holds beside the scale setting.
 """
+
+SHARED_NOTES = Repository.parse("an-owner/a-team-project")
+"""
+A notes repository shared by the people below.
+"""
+
+MAX_SUBSCRIBER = "a-max-subscriber"
+"""
+The login of a person on Claude Max.
+"""
+
+PRO_SUBSCRIBER = "a-pro-subscriber"
+"""
+The login of a person on Claude Pro, who picked no scale.
+"""
+
+
+def personal_file(login: str) -> PurePosixPath:
+    """
+    :param login: A GitHub login.
+    :return: Where the notes branch holds that person's own scale setting.
+    """
+    return PurePosixPath(ProjectLocation.PERSONAL_MODEL_SCALES) / login
+
+
+def work_as(monkeypatch: pytest.MonkeyPatch, login: str | None) -> None:
+    """
+    Make the commands run as the GitHub account *login*, or as one GitHub does not name.
+
+    :param monkeypatch: Replaces the client the commands ask GitHub with.
+    :param login: The account's login, ``None`` when GitHub refuses to say.
+    """
+    answers = (
+        {}
+        if login is None
+        else {str(GitHubPath.AUTHENTICATED_USER): {AccountField.LOGIN.value: login}}
+    )
+    monkeypatch.setattr(
+        model_scale_command,
+        "GitHubRestClient",
+        lambda: PathAnsweringClient(answers=answers),
+    )
 
 
 @pytest.fixture
@@ -43,31 +91,79 @@ def notes_repository(
         {RULES_FILE: TextFile(DatasetLocation.REPOSITORY_RULES).read()}
     )
     scratch_repository.resolve_notes_remote_to()
+    scratch_repository.serve_notes_remote_as(SHARED_NOTES.clone_url)
     monkeypatch.chdir(scratch_repository.project_root)
+    work_as(monkeypatch, MAX_SUBSCRIBER)
     return scratch_repository
 
 
-def published_setting(repository: ScratchRepository) -> ModelScaleSetting:
+def published_setting(
+    repository: ScratchRepository, file: PurePosixPath
+) -> ModelScaleSetting:
     """
-    :return: The scale setting the notes remote carries now.
+    :param file: A scale setting's path on the notes branch.
+    :return: The scale setting the notes remote carries there now.
     """
-    return ModelScaleSetting.from_yaml(repository.published_file(SETTING_FILE) or "")
+    return ModelScaleSetting.from_yaml(repository.published_file(file) or "")
 
 
 # %% picking a scale
 
 
 @pytest.mark.parametrize("scale", list(ModelScale))
-def test_a_picked_scale_is_pushed(notes_repository: ScratchRepository, scale):
+def test_a_picked_scale_is_pushed_as_the_person_s_own(
+    notes_repository: ScratchRepository, scale
+):
     """
-    ``set`` writes the scale to the notes remote, whichever scale it is.
+    ``set`` writes the scale to the file of the person who picked it, whichever scale it
+    is.
     """
     status = set_scale(scale)
 
-    assert (status, published_setting(notes_repository)) == (
-        ModelScaleExitCode.SUCCESS,
-        ModelScaleSetting(scale),
-    )
+    assert (
+        status,
+        published_setting(notes_repository, personal_file(MAX_SUBSCRIBER)),
+    ) == (ModelScaleExitCode.SUCCESS, ModelScaleSetting(scale))
+
+
+def test_picking_a_scale_leaves_the_branch_default_alone(
+    notes_repository: ScratchRepository,
+):
+    """
+    The branch's own setting file, the default for people who picked none, is not written.
+    """
+    set_scale(ModelScale.MAX)
+
+    assert notes_repository.published_file(SETTING_FILE) is None
+
+
+def test_picking_a_scale_leaves_a_colleague_s_as_it_was(
+    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Two people on one notes branch each keep the scale they picked.
+    """
+    set_scale(ModelScale.MAX)
+    work_as(monkeypatch, PRO_SUBSCRIBER)
+
+    set_scale(ModelScale.STANDARD)
+
+    assert published_setting(
+        notes_repository, personal_file(MAX_SUBSCRIBER)
+    ) == ModelScaleSetting(ModelScale.MAX)
+
+
+def test_a_scale_cannot_be_picked_without_knowing_who_picks_it(
+    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    With no login to name the file after, ``set`` refuses rather than write the branch
+    default for everyone.
+    """
+    work_as(monkeypatch, None)
+
+    with pytest.raises(ModelScaleLoginUnknownError):
+        set_scale(ModelScale.MAX)
 
 
 def test_picking_a_scale_leaves_the_other_notes_as_they_are(
@@ -93,6 +189,41 @@ def test_the_standard_scale_is_shown_until_one_is_picked(
     """
     ``show`` works on a notes branch that holds no setting file.
     """
+    show_scale()
+
+    assert capsys.readouterr().out.strip() == ModelScale.STANDARD.describe()
+
+
+def test_the_branch_default_is_shown_to_a_person_who_picked_none(
+    notes_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The branch's setting file applies to everyone who has no file of their own.
+    """
+    notes_repository.update_notes_branch_file(
+        SETTING_FILE, ModelScaleSetting(ModelScale.MAX).render()
+    )
+    work_as(monkeypatch, PRO_SUBSCRIBER)
+
+    show_scale()
+
+    assert capsys.readouterr().out.strip() == ModelScale.MAX.describe()
+
+
+def test_a_person_s_own_scale_wins_over_the_branch_default(
+    notes_repository: ScratchRepository, capsys: pytest.CaptureFixture[str]
+):
+    """
+    A person who picked a scale reads it, whatever the branch default says.
+    """
+    notes_repository.update_notes_branch_file(
+        SETTING_FILE, ModelScaleSetting(ModelScale.MAX).render()
+    )
+    set_scale(ModelScale.STANDARD)
+    capsys.readouterr()
+
     show_scale()
 
     assert capsys.readouterr().out.strip() == ModelScale.STANDARD.describe()
