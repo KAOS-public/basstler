@@ -31,3 +31,8 @@ class HookEvent(StrEnum):
     """
     A tool has run; the hook may record what it did.
     """
+
+    USER_PROMPT_SUBMIT = "UserPromptSubmit"
+    """
+    The user submitted a prompt; the hook may record it.
+    """

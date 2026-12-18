@@ -444,6 +444,11 @@ class DatasetLocation(PathEnumeration):
     The input of a ``PostToolUse`` hook for a file read.
     """
 
+    PROMPT_SUBMITTED = DIRECTORY / "user-prompt-submit-input" / "answer.json"
+    """
+    The input of a ``UserPromptSubmit`` hook for a two-line answer quoting a branch.
+    """
+
     MERGE_WORKFLOW_PULL_REQUEST = DIRECTORY / "merge-workflow-pull-request.json"
     """
     The REST response for the pull request proposing to remove the plan site's merge
@@ -1415,6 +1420,12 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares record steps that write down each shell
     command run and fail on a file read.
+    """
+
+    PROMPT_STEPS = DIRECTORY / "prompt-steps"
+    """
+    A project whose playbook module declares prompt steps that write down each prompt
+    and fail to write down whom it came from.
     """
 
     PLUGIN = DIRECTORY / "plugin"
