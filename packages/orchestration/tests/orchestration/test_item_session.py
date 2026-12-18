@@ -17,6 +17,7 @@ from basstler.orchestration.delegation import (
     CloudSession,
     Delegation,
     ForbiddenRequest,
+    OrchestrationMode,
     ReservedDecision,
 )
 from basstler.orchestration.item_session import (
@@ -71,14 +72,23 @@ def test_the_system_prompt_lists_that_nothing_reserved_to_the_user_may_be_asked(
     )
 
 
+@pytest.mark.parametrize("mode", list(OrchestrationMode), ids=str)
 @pytest.mark.parametrize("decision", list(ReservedDecision), ids=str)
-def test_the_system_prompt_lists_each_built_in_reserved_decision(
-    decision: ReservedDecision,
+def test_the_system_prompt_reserves_each_built_in_decision_in_its_modes(
+    mode: OrchestrationMode, decision: ReservedDecision
 ):
     """
-    The child's system prompt carries every decision reserved to the user.
+    A built-in decision is listed as the user's in the modes that reserve it, and as the
+    orchestrator's in the others.
     """
-    assert f"- {decision}\n" in START.to_json()["append_system_prompt"]
+    prompt = ChildSessionStart(KICKOFF, Delegation(ORCHESTRATOR, mode=mode)).to_json()[
+        "append_system_prompt"
+    ]
+
+    assert (
+        f"\n  - {decision}\n" in prompt,
+        f"\n- {decision}\n" in prompt,
+    ) == (mode in decision.reserved_in_modes, mode not in decision.reserved_in_modes)
 
 
 def test_the_first_message_runs_the_item_s_kickoff():
@@ -128,4 +138,23 @@ def test_the_command_passes_a_project_reserved_decision_to_the_call(
     assert (
         f"- {PROJECT_RESERVED_DECISION}\n"
         in json.loads(capsys.readouterr().out)["append_system_prompt"]
+    )
+
+
+def test_the_command_passes_the_mode_to_the_call(capsys: pytest.CaptureFixture[str]):
+    """
+    The mode given to the command decides the delegation the call carries.
+    """
+    print_item_session(
+        ORCHESTRATOR.identifier,
+        KICKOFF.plan_id,
+        KICKOFF.item_identifier,
+        mode=OrchestrationMode.EXPERIMENT,
+    )
+
+    assert (
+        json.loads(capsys.readouterr().out)
+        == ChildSessionStart(
+            KICKOFF, Delegation(ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT)
+        ).to_json()
     )

@@ -83,6 +83,7 @@ def print_item_session(
     item_identifier: str,
     *,
     reserved_decision: tuple[str, ...] = (),
+    mode: OrchestrationMode = OrchestrationMode.PRODUCTION,
 ) -> OrchestrationExitCode:
     """
     Print, as JSON, the ``create_session`` arguments that start a plan item's kickoff
@@ -93,11 +94,12 @@ def print_item_session(
     :param item_identifier: The item to start.
     :param reserved_decision: A decision the project reserves to the user beyond the
         built-in ones; repeatable.
+    :param mode: The orchestration's mode.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
     start = ChildSessionStart(
         PlanItemKickoffInvocation(plan_id, item_identifier),
-        Delegation(CloudSession(orchestrator_session), reserved_decision),
+        Delegation(CloudSession(orchestrator_session), reserved_decision, mode=mode),
     )
     logger.info(json.dumps(start.to_json(), indent=2))
     return OrchestrationExitCode.SUCCESS
