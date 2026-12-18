@@ -1,20 +1,26 @@
 """
-Tests for :mod:`basstler.plan.claims`: the claims a save changes.
+Tests for :mod:`basstler.plan.claims`: the claims a save changes, and that a save
+changes no claim another holder holds.
 """
 
 from __future__ import annotations
 
+import dataclasses
+from datetime import timedelta
+
 import pytest
 
 from basstler.plan.claims import ClaimChange, SavedClaims
-from basstler.plan.model import ItemStatus, PlanManifest
+from basstler.plan.exceptions import ClaimHeldError, ClaimNotCheckedError
+from basstler.plan.model import ClaimHolder, ItemStatus, PlanManifest
 
 from basstler_testing.manifest_builders import (
+    CLAIM_HOLDER,
     ITEM_CLAIM,
     TAKEN_OVER_CLAIM,
     minimal_plan,
 )
-from basstler_testing.plan.claims import plan_claiming
+from basstler_testing.plan.claims import plan_claiming, saving_as, saving_unknown
 
 # %% the claims a save changes
 
@@ -46,6 +52,85 @@ def test_a_change_names_the_item_its_claim_and_the_claim_saved(
     claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=saved)
 
     assert claims.changes == (ClaimChange("a", ITEM_CLAIM, saved_claim),)
+
+
+# %% who may change a claim
+
+
+def test_a_save_leaving_every_claim_as_it_was_asks_no_one_who_saves():
+    held = plan_claiming(ITEM_CLAIM)
+
+    SavedClaims(held=held, saved=held).refuse_changes_by_another(
+        saving_unknown(CLAIM_HOLDER.session_or_machine)
+    )  # must not raise
+
+
+def test_the_holder_may_renew_its_own_claim():
+    renewed = dataclasses.replace(
+        ITEM_CLAIM, renewed_at=ITEM_CLAIM.renewed_at + timedelta(hours=1)
+    )
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(renewed))
+
+    claims.refuse_changes_by_another(saving_as(CLAIM_HOLDER))  # must not raise
+
+
+def test_the_holder_may_release_its_own_claim():
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
+
+    claims.refuse_changes_by_another(saving_as(CLAIM_HOLDER))  # must not raise
+
+
+# %% another holder's claim
+
+
+@pytest.mark.parametrize(
+    "saved",
+    [
+        plan_claiming(TAKEN_OVER_CLAIM),
+        plan_claiming(None),
+        PlanManifest(minimal_plan(items=[])),
+    ],
+    ids=["claim taken", "claim removed", "item removed"],
+)
+def test_a_save_changing_another_holders_claim_is_refused(saved: PlanManifest):
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=saved)
+
+    with pytest.raises(ClaimHeldError) as error:
+        claims.refuse_changes_by_another(saving_as(TAKEN_OVER_CLAIM.holder))
+
+    assert error.value.changes == claims.changes
+
+
+def test_the_holders_login_in_another_session_is_another_holder():
+    another_session = ClaimHolder(
+        login=CLAIM_HOLDER.login, session_or_machine="session_99"
+    )
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
+
+    with pytest.raises(ClaimHeldError):
+        claims.refuse_changes_by_another(saving_as(another_session))
+
+
+# %% who saves, when it cannot be told
+
+
+def test_a_claim_change_is_not_checked_when_github_does_not_say_who_saves():
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
+
+    with pytest.raises(ClaimNotCheckedError):
+        claims.refuse_changes_by_another(
+            saving_unknown(CLAIM_HOLDER.session_or_machine)
+        )
+
+
+def test_a_claim_change_is_not_checked_from_a_machine_whose_name_no_claim_holds():
+    saver = dataclasses.replace(
+        saving_as(CLAIM_HOLDER), session_or_machine="a machine\nnamed oddly"
+    )
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
+
+    with pytest.raises(ClaimNotCheckedError):
+        claims.refuse_changes_by_another(saver)
 
 
 # %% releasing a claim by the item's status

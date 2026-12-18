@@ -256,6 +256,16 @@ class ManifestToolsExitCode(ExitCode):
     The merged manifest does not read back as the merge decided.
     """
 
+    CLAIM_HELD = 5
+    """
+    The save changes or removes a claim another holder holds.
+    """
+
+    CLAIM_NOT_CHECKED = 6
+    """
+    The save changes a claim, and who is saving could not be told.
+    """
+
 
 class SizeLimitExitCode(ExitCode):
     """

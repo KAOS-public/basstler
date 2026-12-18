@@ -17,9 +17,10 @@ from basstler.exit_codes import CommandFailure, ManifestToolsExitCode
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.handover_options import PlanHandoverOption
-from basstler.plan.model import DependencyReferenceSyntax, ManifestKey
+from basstler.plan.model import ClaimHolder, DependencyReferenceSyntax, ManifestKey
 
 if TYPE_CHECKING:
+    from basstler.plan.claims import ClaimChange
     from basstler.plan.merge import PlanPart
 
 # %% the plan changed since it was read
@@ -86,6 +87,71 @@ class PlanRemovedSinceReadError(CommandFailure, DataclassException, RuntimeError
             "A plan is removed once every item has landed; check the notes branch "
             "before saving it again."
         )
+
+
+@dataclass
+class ClaimHeldError(CommandFailure, DataclassException, RuntimeError):
+    """
+    Raised when a save changes or removes a claim another holder holds.
+    """
+
+    @classproperty
+    def exit_code(cls) -> ManifestToolsExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return ManifestToolsExitCode.CLAIM_HELD
+
+    saver: ClaimHolder
+    """
+    Who saves.
+    """
+
+    changes: tuple[ClaimChange, ...]
+    """
+    Every claim of another holder the save changes, in the order the plan holds them.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.saver.description} cannot change a claim another holder holds: "
+            f"{'; '.join(change.description for change in self.changes)}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Leave these items' claims as the notes branch holds them, or ask their "
+            "holder to release them, then save again."
+        )
+
+
+@dataclass
+class ClaimNotCheckedError(CommandFailure, DataclassException, RuntimeError):
+    """
+    Raised when a save changes a claim and who is saving cannot be told.
+    """
+
+    @classproperty
+    def exit_code(cls) -> ManifestToolsExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return ManifestToolsExitCode.CLAIM_NOT_CHECKED
+
+    changes: tuple[ClaimChange, ...]
+    """
+    Every claim the save changes, in the order the plan holds them.
+    """
+
+    reason: str
+    """
+    Why who is saving cannot be told.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the save changes claims ({'; '.join(c.description for c in self.changes)}) "
+            f"and was not checked: {self.reason}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "Save again once GitHub says which account this session works as."
 
 
 @dataclass

@@ -164,7 +164,10 @@ machine's name where there is no session), the time you claim the item, and that
 again as `renewed_at`; renew it by saving `renewed_at` later. Save with `--read-at`, so
 two claims made at once cannot both succeed.
 
-An item whose status is `not started` or `done` holds no claim: the save drops it, which is
+`save-plan.sh` refuses (exit 5) a save that changes or removes a claim someone else holds -
+another login, or the same login in another session - and names each one. When the save
+changes a claim and GitHub does not say which account the session works as, it refuses
+(exit 6) instead of guessing. An item whose status is `not started` or `done` holds no claim: the save drops it, which is
 how a holder releases an item.
 
 ### Why `status` is deliberately thin

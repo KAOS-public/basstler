@@ -5,6 +5,7 @@ the notes branch.
 
 from __future__ import annotations
 
+import dataclasses
 import shutil
 from pathlib import Path
 
@@ -16,9 +17,10 @@ from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
-from basstler.plan.exceptions import PlanValidationError
+from basstler.plan.exceptions import ClaimHeldError, PlanValidationError
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.model import (
+    ClaimHolder,
     ItemStatus,
     ManifestKey,
     PlanDocument,
@@ -30,9 +32,11 @@ from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.manifest_builders import (
+    CLAIM_HOLDER,
     ITEM_CLAIM,
+    TAKEN_OVER_CLAIM,
 )
-from basstler_testing.plan.claims import plan_claiming
+from basstler_testing.plan.claims import plan_claiming, saving_as
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
     deferred_dependency_plan_directory,
@@ -86,6 +90,7 @@ def save_of(
         notes_checkout=notes_checkout,
         origin_url=origin_url or plan_manifest.default_repository.clone_url,
         pull_request_source=pull_request_source,
+        saver=saving_as(CLAIM_HOLDER),
     )
 
 
@@ -251,11 +256,14 @@ def test_a_save_reports_the_items_left_depending_on_a_deferred_item(tmp_path: Pa
 # %% claims
 
 
-def save_over(held: PlanManifest, edited: PlanManifest, directory: Path) -> PlanSave:
+def save_over(
+    held: PlanManifest, edited: PlanManifest, directory: Path, saver_holder: ClaimHolder
+) -> PlanSave:
     """
     :param held: The plan as the notes branch holds it, and as the session read it.
     :param edited: The plan as the session wrote it.
     :param directory: An empty directory to hold the save's plan versions and checkout.
+    :param saver_holder: Who saves.
     :return: The save of *edited* over *held*.
     """
     save = save_of(edited, directory, RecordedPullRequestSource())
@@ -266,7 +274,18 @@ def save_over(held: PlanManifest, edited: PlanManifest, directory: Path) -> Plan
             DatasetLocation.ROADMAP_OF_STANDING_RULES,
             plan_directory / PlanDocument.ROADMAP,
         )
-    return save
+    return dataclasses.replace(save, saver=saving_as(saver_holder))
+
+
+def test_a_save_changing_another_holders_claim_writes_nothing(tmp_path: Path):
+    held = plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value)
+    edited = plan_claiming(TAKEN_OVER_CLAIM, status=ItemStatus.IN_PROGRESS.value)
+    save = save_over(held, edited, tmp_path, TAKEN_OVER_CLAIM.holder)
+
+    with pytest.raises(ClaimHeldError):
+        save.stage()
+
+    assert PlanManifest.from_file(saved_manifest(save)) == held
 
 
 def test_a_save_setting_an_item_back_to_not_started_saves_it_unclaimed(
@@ -274,7 +293,7 @@ def test_a_save_setting_an_item_back_to_not_started_saves_it_unclaimed(
 ):
     held = plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value)
     edited = plan_claiming(ITEM_CLAIM, status=ItemStatus.NOT_STARTED.value)
-    save = save_over(held, edited, tmp_path)
+    save = save_over(held, edited, tmp_path, CLAIM_HOLDER)
 
     save.stage()
 

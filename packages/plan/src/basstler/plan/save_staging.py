@@ -24,6 +24,7 @@ from basstler.github.pull_request_source import (
 )
 from basstler.locations import ProjectLocation
 from basstler.plan import model
+from basstler.plan.claims import SavedClaims, SavingSession
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.manifest_tools import BranchIndex, PlanManifest
@@ -81,6 +82,11 @@ class PlanSave:
     Where the plan's pull requests are read from, to record the merged ones done.
     """
 
+    saver: SavingSession
+    """
+    The session saving, which may change only the claims it holds.
+    """
+
     other_notes: TemporaryDirectory[str] = field(
         init=False, default_factory=TemporaryDirectory
     )
@@ -110,12 +116,13 @@ class PlanSave:
 
     def stage(self) -> StagedPlan:
         """
-        Merge the session's edit onto the plan in :attr:`notes_checkout`, release the
-        claims its status releases, record its merged items done, check it and write it
-        there without its landed items, then rewrite the branch index.
+        Merge the session's edit onto the plan in :attr:`notes_checkout`, check its
+        claims, record its merged items done, check it and write it there without its
+        landed items, then rewrite the branch index.
 
-        :raises CommandFailure: If the edit cannot be merged, or the merged plan breaks
-            a rule or a size limit; :attr:`notes_checkout` is then left unchanged.
+        :raises CommandFailure: If the edit cannot be merged, changes another holder's
+            claim, or the merged plan breaks a rule or a size limit;
+            :attr:`notes_checkout` is then left unchanged.
         :return: Whether the plan was written or, every item having landed, removed.
         """
         with TemporaryDirectory() as merged_directory:
@@ -124,7 +131,7 @@ class PlanSave:
                 Path(merged_directory) / PlanDocument.ROADMAP,
             )
             self.merge_into(Path(merged_directory))
-            self.release_claims(merged.manifest)
+            self.check_claims(merged.manifest)
             self.record_merged_items(merged.manifest)
             self.validate(merged.manifest)
             staged = merged.stage(self.destination)
@@ -147,14 +154,22 @@ class PlanSave:
             ),
         ).merged().write(directory)
 
-    def release_claims(self, manifest: Path) -> None:
+    def check_claims(self, manifest: Path) -> None:
         """
-        Drop the claims of the items *manifest* leaves not started or done.
+        Drop the claims of the items *manifest* leaves not started or done, then refuse
+        a save that changes a claim another holder holds.
 
         :param manifest: The merged ``plan.yaml``, rewritten when a claim is dropped.
+        :raises ClaimHeldError: If the save changes a claim another holder holds.
+        :raises ClaimNotCheckedError: If it changes a claim and who saves cannot be
+            told.
         """
         saved = model.PlanManifest.from_file(manifest)
         released = saved.with_claims_released()
+        held = PlanVersion.from_directory(self.plans_directory / self.plan_identifier)
+        SavedClaims(
+            held=model.PlanManifest(held.manifest_content), saved=released
+        ).refuse_changes_by_another(self.saver)
         if released != saved:
             released.write(manifest)
 
@@ -282,6 +297,7 @@ def stage_plan_save(
         pull_request_source=GitHubPullRequestSource.from_environment(
             reads_check_states=False
         ),
+        saver=SavingSession.from_environment(),
     )
     if save.stage() is StagedPlan.REMOVED:
         return ManifestToolsExitCode.SUCCESS
