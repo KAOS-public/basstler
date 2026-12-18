@@ -7,39 +7,14 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, get_args, get_origin
+from typing import Any
 
 from basstler.class_property import classproperty
 from basstler.github.client import GitHubAttemptReader, GitHubResponse, RepositoryWrite
 from basstler.github.repository import HasRepository
 from basstler.github.user_steps import UserStep
 from basstler.json_model import ValidatedJSONModel
-
-# %% the type a read or a write is bound to
-
-
-class TypeBinding:
-    """
-    A class whose subclasses each bind a generic base's parameter to the type they
-    handle.
-    """
-
-    @classmethod
-    def bound_type_argument(cls, generic_base: type) -> type[Any]:
-        """
-        :param generic_base: The generic class whose parameter is bound.
-        :return: The type this class binds it to, directly or through a base.
-        :raises TypeError: If this class leaves the parameter unbound.
-        """
-        for klass in cls.__mro__:
-            for base in klass.__dict__.get("__orig_bases__", ()):
-                origin = get_origin(base)
-                if isinstance(origin, type) and issubclass(origin, generic_base):
-                    (argument,) = get_args(base)
-                    if isinstance(argument, type):
-                        return argument
-        raise TypeError(f"{cls.__name__} binds no type to {generic_base.__name__}")
-
+from basstler.type_binding import TypeBinding
 
 # %% reading a resource
 
