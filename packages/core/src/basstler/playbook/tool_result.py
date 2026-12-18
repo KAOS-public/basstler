@@ -12,7 +12,7 @@ import importlib
 import json
 import os
 import sys
-from abc import ABC, abstractmethod
+from abc import ABC
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -22,7 +22,8 @@ from cyclopts import App
 from basstler.exit_codes import StackExitCode
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ClaudeCodeVariable
-from basstler.playbook.playbook import Playbook, PlaybookFile
+from basstler.playbook.playbook import PlaybookFile
+from basstler.playbook.record_step import RecordHook, RecordStep
 from basstler.playbook.step_failure import HookWarning, StepFailure
 from basstler.playbook.tool_step import ToolStep, ToolSteps
 
@@ -54,32 +55,16 @@ class ToolResult(ValidatedJSONModel):
 
 
 @dataclass(frozen=True)
-class ToolResultStep(ToolStep, ABC):
+class ToolResultStep(ToolStep, RecordStep[ToolResult], ABC):
     """
     One record a playbook writes after a call of the tools it names.
     """
 
-    @abstractmethod
-    def run(self, project_root: Path, result: ToolResult) -> None:
-        """
-        Write down what the call did.
-
-        :param project_root: The checkout the session works in.
-        :param result: The tool call that has run.
-        :raises Exception: Any error, which the user is warned of; the other steps still
-            run.
-        """
-
 
 @dataclass(frozen=True)
-class ToolResultRecord:
+class ToolResultRecord(RecordHook[ToolResult]):
     """
-    The record steps of a playbook.
-    """
-
-    playbook: Playbook
-    """
-    The playbook whose steps run.
+    The record steps a playbook runs after a tool call.
     """
 
     @classmethod
@@ -111,6 +96,9 @@ class ToolResultRecord:
         The playbook's record steps for tool calls.
         """
         return ToolSteps(self.playbook.components_of(ToolResultStep))
+
+    def steps_for(self, event_input: ToolResult) -> tuple[ToolResultStep, ...]:
+        return self.steps.for_tool(event_input.tool_name)
 
     def record(self, project_root: Path, result: ToolResult) -> HookWarning | None:
         """
