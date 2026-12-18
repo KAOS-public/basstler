@@ -296,8 +296,8 @@ class PlanContribution(PackageContribution):
             FeatureHint(
                 "model-scale",
                 "On a Claude Max subscription? Run `basstler model-scale set "
-                f"{ModelScale.MAX}` to have your plan items recommended on Opus and "
-                "Fable.",
+                f"{ModelScale.MAX}` to have your plan items recommended on Sonnet, "
+                "Opus and Fable.",
             ),
             AddPlanItemSkill(),
             PlanCreateSkill(),

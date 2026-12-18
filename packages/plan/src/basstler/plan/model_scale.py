@@ -116,17 +116,20 @@ class ModelScale(StrEnum):
     MAX = (
         "max",
         {
-            ItemDifficulty.MECHANICAL: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
-            ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
-            ItemDifficulty.INTRICATE: ModelChoice(
-                ModelAlias.OPUS, EffortLevel.EXTRA_HIGH
+            ItemDifficulty.MECHANICAL: ModelChoice(
+                ModelAlias.SONNET, EffortLevel.MEDIUM
             ),
-            ItemDifficulty.DESIGN: ModelChoice(ModelAlias.FABLE, EffortLevel.MEDIUM),
-            ItemDifficulty.OPEN_ENDED: ModelChoice(ModelAlias.FABLE, EffortLevel.HIGH),
+            ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
+            ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
+            ItemDifficulty.DESIGN: ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH),
+            ItemDifficulty.OPEN_ENDED: ModelChoice(
+                ModelAlias.FABLE, EffortLevel.MEDIUM
+            ),
         },
     )
     """
-    From Opus to Fable, for a Claude Max subscription.
+    From Sonnet to Fable, for a Claude Max subscription: only open-ended items run on
+    Fable, at medium effort.
     """
 
     @property

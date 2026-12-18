@@ -30,25 +30,31 @@ def test_a_scale_chooses_for_every_difficulty(scale: ModelScale):
     assert list(scale.choices) == list(ItemDifficulty)
 
 
-def test_the_max_scale_starts_at_opus_and_ends_at_fable():
+def test_the_max_scale_chooses_level_by_level():
     """
     The scale for a Claude Max subscription, level by level.
     """
-    choices = ModelScale.MAX.choices
+    assert ModelScale.MAX.choices == {
+        ItemDifficulty.MECHANICAL: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
+        ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
+        ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
+        ItemDifficulty.DESIGN: ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH),
+        ItemDifficulty.OPEN_ENDED: ModelChoice(ModelAlias.FABLE, EffortLevel.MEDIUM),
+    }
 
-    assert (
-        choices[ItemDifficulty.MECHANICAL],
-        choices[ItemDifficulty.ROUTINE],
-        choices[ItemDifficulty.INTRICATE],
-        choices[ItemDifficulty.DESIGN],
-        choices[ItemDifficulty.OPEN_ENDED],
-    ) == (
-        ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
-        ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
-        ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH),
-        ModelChoice(ModelAlias.FABLE, EffortLevel.MEDIUM),
-        ModelChoice(ModelAlias.FABLE, EffortLevel.HIGH),
-    )
+
+@pytest.mark.parametrize("scale", list(ModelScale))
+def test_no_scale_chooses_fable_above_medium_effort(scale: ModelScale):
+    """
+    Fable is capped at medium effort, whatever scale is added.
+    """
+    fable_efforts = {
+        choice.effort
+        for choice in scale.choices.values()
+        if choice.model is ModelAlias.FABLE
+    }
+
+    assert fable_efforts <= {EffortLevel.LOW, EffortLevel.MEDIUM}
 
 
 def test_a_choice_is_labelled_by_its_model_and_its_effort():
