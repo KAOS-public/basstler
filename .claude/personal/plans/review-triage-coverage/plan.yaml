@@ -10,7 +10,7 @@ waves:
   name: Coverage
 tracks:
 - id: coverage
-  name: One chain on the reexported-imports item
+  name: 'Proofs lane, continued: on the reexported-imports item'
   wave: coverage
 items:
 - id: identity-decorator-imports
@@ -25,7 +25,7 @@ items:
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: 'Draft #317 at 2b783e24 on #311. A name only the head imports is mechanical when its code uses
+  notes: 'Draft #317 at cf05bf3e on #311. A name only the head imports is mechanical when its code uses
     it only as whole decorators whose source member the base commit defines as an identity function.
     Turns 7 of CRAM 1062''s files mechanical.'
 - id: rejection-reasons
@@ -41,7 +41,7 @@ items:
   recommended_model: opus
   kind: feature
   notes: >
-    Draft #318 at e4e56931 on #317, merged into claude/practical-hawking-nf0g3o at 5cf4ecef.
+    Draft #318 at f65350a5 on #317, merged into claude/practical-hawking-nf0g3o at 5cf4ecef.
     ImportDifference and UnprovenDifference from the import, docstring, comment and code
     comparisons; the first changed line as the fallback; an emptied docstring keeps its line.
     Markdown code-block reasons still count lines from the block.
@@ -53,12 +53,12 @@ items:
   session: https://claude.ai/code/session_01JxHGiN7cZrpnejRYWSnZZz
   difficulty: routine
   depends_on:
-  - rejection-reasons
+  - identity-decorator-imports
   status: in progress
   recommended_model: opus
   kind: feature
   notes: >
-    Draft #319 at edc0f1f8 on #318, merged into claude/practical-hawking-nf0g3o at 4df961c3.
+    Draft #319 at 2841a9c3 on #317, merged into claude/practical-hawking-nf0g3o at 4df961c3.
     CallForwarder lists pytest.raises and pytest.warns; keywords are proven against the callable
     they pass on to. Turns CRAM 1062's 3 pytest.raises test files mechanical.
 - id: docstring-examples
@@ -74,7 +74,7 @@ items:
   recommended_model: opus
   kind: feature
   notes: >
-    Draft #320 at 7b6d2546 on #318, merged into claude/practical-hawking-nf0g3o at 4df961c3.
+    Draft #320 at 37d83a71 on #318, merged into claude/practical-hawking-nf0g3o at 4df961c3.
     code-block python examples in docstrings are judged as code; doctest >>> and bare :: blocks are
     not. Turns CRAM 1062's utils/file_loader.py mechanical.
 
@@ -86,12 +86,12 @@ items:
   session: https://claude.ai/code/session_01JxHGiN7cZrpnejRYWSnZZz
   difficulty: routine
   depends_on:
-  - rejection-reasons
+  - identity-decorator-imports
   status: in progress
   recommended_model: sonnet
   kind: feature
   notes: >
-    Draft #322 at 5d7cd033 on #318, merged into claude/practical-hawking-nf0g3o at 5cf4ecef.
+    Draft #322 at 09a7c45c on #317, merged into claude/practical-hawking-nf0g3o at 5cf4ecef.
     DecoratorPolicy.reads passes a decorator the commit defines as an identity function. Turns the 33
     CRAM 1062 files calling create_descriptor, under krrood's called_positionally, mechanical again.
 
@@ -108,7 +108,7 @@ items:
   recommended_model: opus
   kind: feature
   notes: >
-    Draft #323 at c5073226 on #318, merged into claude/practical-hawking-nf0g3o at 5cf4ecef.
+    Draft #323 at 1b0712ee on #318, merged into claude/practical-hawking-nf0g3o at 5cf4ecef.
     docstrings-added-or-removed (opt-in) and test-docstrings-added-or-removed (default, opt-out) rules;
     docstrings paired by DocumentationPlace. CRAM 1062 at 2cb220f1: 37 of 218 by default, 21 with
     the opt-in rule.
@@ -126,7 +126,7 @@ items:
   recommended_model: sonnet
   kind: feature
   notes: >
-    Draft #324 at b92c710e on #322, merged into claude/practical-hawking-nf0g3o at 11bdfc8e
+    Draft #324 at 3accf180 on #322, merged into claude/practical-hawking-nf0g3o at 11bdfc8e
     (review-triage 459 passed there). DecoratorPolicy.reads passes a
     decorator returning a wrapper that forwards *args and **kwargs unchanged under the decorated
     function's leading names. Turns the 92 CRAM 1072 add(part=...) calls under

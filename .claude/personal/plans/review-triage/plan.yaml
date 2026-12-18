@@ -116,20 +116,6 @@ items:
     a Python file. CRAM 527: 58 of 335 need review; run there with --mark-viewed. CI not read.
     Prose alone never proves a rename (no false positives). Next: indented code blocks in
     list items, the domain_models READMEs.'
-- id: per-reviewer-viewed-marking
-  title: Mark files viewed since each reviewer's last review
-  branch: claude/magical-euler-j4joud
-  track: triage
-  pull_request_number: 262
-  session: https://claude.ai/code/session_018wfiv8NqR6npX5nceRLddu
-  difficulty: routine
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Draft #262 on #226. mark-viewed-in-reviews starts from LastReviewStart, which viewed-state-start
-    removes; when restacked onto that item, it moves onto the viewed-state start. The engine and this
-    CLI stay public; marking every team reviewer''s files on each push is BasstlerHub''s (basstlerhub-review/team-viewed-state).'
 - id: repository-field-once
   size: M
   title: Declare the repository field once in every GitHub model
@@ -145,21 +131,6 @@ items:
     onto HasRepository.
 
     '
-- id: pyrefly-receiver-fallback
-  title: Answer receivers the triage's inference leaves open with Pyrefly
-  track: triage
-  branch: review-triage-pyrefly-fallback
-  pull_request_number: 240
-  difficulty: intricate
-  depends_on:
-  - experiments/receiver-inference-experiment
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: 'Draft #240 at 1b6fb9f6, stacked on #238 (experiments/receiver-inference-experiment)
-    on #214. Pins pyrefly==1.4.1; reveals receivers once per pull request; --no-type-checker.
-    Conflicts with its base (needs-resolution), CI not read. Next: restack onto #238.'
-
 - id: module-name-kept
   title: Keep a module name a file of the head still has from counting as renamed
   track: triage
@@ -171,7 +142,7 @@ items:
   status: in progress
   recommended_model: sonnet
   kind: bug
-  notes: 'Draft #310 at 4201c9eb, off main.'
+  notes: 'Draft #310 at 079b3e3d, rebased on main 2026-12-18; merges cleanly.'
 
 - id: install-docs
   title: Install review-triage from PyPI in one command
@@ -184,8 +155,7 @@ items:
   status: in progress
   recommended_model: haiku
   kind: feature
-  notes: 'Draft bug #314 at 0b81fef4, off main: the docs install is one uvx basstler@latest command; the
-    git-URL pip install failed. CI not read.'
+  notes: 'Draft #314 at 4e76d509, rebased on main 2026-12-18 keeping the uvx install over main''s git-URL lines; merges cleanly. The git-URL pip install failed.'
 
 - id: untokenizable-modules
   title: Treat a Python module that does not parse as needing review
@@ -233,8 +203,7 @@ items:
   branch: null
   track: triage
   difficulty: routine
-  depends_on:
-  - review-triage-stack/reviewer-workflow
+  depends_on: []
   notes: 'mark-viewed takes one pull request. Lists the open pull requests the logged-in account authored in the repositories given (the fork and basstler by default), marks each one''s mechanical files viewed, and reports per pull request how many were marked and how many are left to read.'
   status: not started
   recommended_model: sonnet

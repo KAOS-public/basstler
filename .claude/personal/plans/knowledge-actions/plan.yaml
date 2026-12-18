@@ -36,7 +36,6 @@ items:
   depends_on:
   - review-model/shared-definition-catalogue
   - code-rule-fixes/symbol-rename-actions
-  - design-review/class-change-facts
   status: not started
   recommended_model: opus
   kind: feature

@@ -36,7 +36,7 @@ items:
   track: entities
   difficulty: intricate
   depends_on:
-  - review-triage-stack/triage-integration
+  - review-triage/move-triage
   status: not started
   recommended_model: opus
   kind: feature
@@ -51,8 +51,7 @@ items:
   title: "Close the import soundness edges before entity verdicts inherit them"
   track: soundness
   difficulty: intricate
-  depends_on:
-  - review-triage-stack/triage-integration
+  depends_on: []
   status: not started
   recommended_model: opus
   kind: bug

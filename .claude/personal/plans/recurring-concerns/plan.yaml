@@ -55,8 +55,7 @@ items:
     user accepts
   track: record
   difficulty: open-ended
-  depends_on:
-  - concern-labels
+  depends_on: []
   status: not started
   recommended_model: opus
   kind: feature
@@ -88,7 +87,7 @@ items:
   track: proposals
   difficulty: design
   depends_on:
-  - recurrence-report
+  - concern-labels
   status: not started
   recommended_model: opus
   kind: feature
