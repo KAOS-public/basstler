@@ -48,7 +48,7 @@ def test_the_steps_for_the_called_tool_run_in_order(
             LabelledShellRecord("second", runs),
         )
     )
-    warning = ToolResultRecord(playbook).record(tmp_path, shell_result)
+    warning = ToolResultRecord(playbook).answer(tmp_path, shell_result)
     assert (warning, runs) == (None, ["first", "second"])
 
 
@@ -63,7 +63,7 @@ def test_a_failing_step_warns_the_user_and_the_later_steps_still_run(
     playbook = Playbook(
         (FailingShellRecord("failing", runs), LabelledShellRecord("later", runs))
     )
-    warning = ToolResultRecord(playbook).record(tmp_path, shell_result)
+    warning = ToolResultRecord(playbook).answer(tmp_path, shell_result)
     assert (warning, runs) == (
         HookWarning(
             "not recorded: FailingShellRecord raised PermissionError: "
