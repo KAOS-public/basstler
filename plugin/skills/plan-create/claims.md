@@ -13,12 +13,12 @@ claim:                       # optional: who holds the item, so no one else star
   taken_from:                # optional: the claim this one took over, same keys
 ```
 
-A `claim` says who works an item, so two orchestrators sharing a plan do not both start
-it. Set the item in progress and write your own claim on it with your GitHub login and your
-Claude Code session's id (the machine's name where there is no session), the time you claim
-the item, and that time again as `renewed_at`; renew it by saving `renewed_at` later. Save
-with `--read-at`, so two claims made at once cannot both succeed.
+A `claim` says who works an item, so two orchestrators sharing a plan do not both start it,
+and an item may be claimed ahead of its work. Write your own claim on it with your GitHub
+login and your Claude Code session's id (the machine's name where there is no session), the
+time you claim the item, and that time again as `renewed_at`; renew it by saving
+`renewed_at` later. Save with `--read-at`, so two claims made at once cannot both succeed.
 
-An item whose status is `not started` or `done` holds no claim. Setting a claimed item to one
-of them releases the claim: the save drops it. A save that adds or changes a claim on such an
-item is refused, so a claim is never dropped unseen.
+A claim is released by removing it from the item, or by the item being done: a done item
+holds no claim, so the save drops it. A save that adds or changes a claim on a done item is
+refused, so a claim is never dropped unseen.

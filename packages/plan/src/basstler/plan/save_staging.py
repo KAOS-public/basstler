@@ -150,10 +150,10 @@ class PlanSave:
 
     def release_claims(self, manifest: Path) -> None:
         """
-        Drop the claims of the items *manifest* leaves in a status that releases them.
+        Drop the claims of the items *manifest* leaves done.
 
         :param manifest: The merged ``plan.yaml``, rewritten when a claim is dropped.
-        :raises PlanValidationError: If the save adds or changes a claim on such an
+        :raises PlanValidationError: If the save adds or changes a claim on a done
             item.
         """
         saved = model.PlanManifest.from_file(manifest)
