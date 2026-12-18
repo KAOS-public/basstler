@@ -26,3 +26,8 @@ class HookEvent(StrEnum):
     """
     A tool is about to run; the hook may allow, ask about or deny the call.
     """
+
+    POST_TOOL_USE = "PostToolUse"
+    """
+    A tool has run; the hook may record what it did.
+    """

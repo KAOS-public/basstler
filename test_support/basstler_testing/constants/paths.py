@@ -434,6 +434,16 @@ class DatasetLocation(PathEnumeration):
     The input of a ``PreToolUse`` hook for reading a file.
     """
 
+    TOOL_RESULT_COMMAND = DIRECTORY / "post-tool-use-input" / "command-run.json"
+    """
+    The input of a ``PostToolUse`` hook for a push the shell ran.
+    """
+
+    TOOL_RESULT_FILE_READ = DIRECTORY / "post-tool-use-input" / "file-read.json"
+    """
+    The input of a ``PostToolUse`` hook for a file read.
+    """
+
     MERGE_WORKFLOW_PULL_REQUEST = DIRECTORY / "merge-workflow-pull-request.json"
     """
     The REST response for the pull request proposing to remove the plan site's merge
@@ -1399,6 +1409,12 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares tool-call steps that refuse a commit
     skipping the hooks, allow a status query and fail on a file read.
+    """
+
+    RECORD_STEPS = DIRECTORY / "record-steps"
+    """
+    A project whose playbook module declares record steps that write down each shell
+    command run and fail on a file read.
     """
 
     PLUGIN = DIRECTORY / "plugin"

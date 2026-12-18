@@ -16,6 +16,7 @@ from typing import Annotated, Any, Literal
 from pydantic import Field, TypeAdapter
 
 import basstler.playbook.tool_call
+import basstler.playbook.tool_result
 from basstler.class_property import classproperty
 from basstler.generated_file import GeneratedFile
 from basstler.json_model import ValidatedJSONModel
@@ -31,6 +32,7 @@ from basstler.playbook.hook_event import HookEvent
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.skill import Skill, SkillInstructions, SkillPart
 from basstler.playbook.tool_call import ToolCallCheck
+from basstler.playbook.tool_result import ToolResultRecord
 from basstler.plugin_root import PluginRoot
 
 # %% hooks
@@ -155,9 +157,9 @@ class StopHook(HookDefinition):
 
 
 @dataclass(frozen=True)
-class PreToolUseHook(HookDefinition):
+class ToolHookDefinition(HookDefinition, ABC):
     """
-    A hook that runs before a tool call, and may allow, ask about or deny it.
+    A hook that runs around tool calls, for the tools and calls it selects.
     """
 
     matcher: str | None = None
@@ -171,10 +173,6 @@ class PreToolUseHook(HookDefinition):
     call the matcher lets through.
     """
 
-    @classproperty
-    def event(cls) -> HookEvent:
-        return HookEvent.PRE_TOOL_USE
-
     @property
     def matcher_group(self) -> HookMatcherGroup:
         """
@@ -183,6 +181,28 @@ class PreToolUseHook(HookDefinition):
         """
         handler = HookHandler(self.command.command_line, self.condition)
         return HookMatcherGroup((handler,), self.matcher)
+
+
+@dataclass(frozen=True)
+class PreToolUseHook(ToolHookDefinition):
+    """
+    A hook that runs before a tool call, and may allow, ask about or deny it.
+    """
+
+    @classproperty
+    def event(cls) -> HookEvent:
+        return HookEvent.PRE_TOOL_USE
+
+
+@dataclass(frozen=True)
+class PostToolUseHook(ToolHookDefinition):
+    """
+    A hook that runs after a tool call, and may record what it did.
+    """
+
+    @classproperty
+    def event(cls) -> HookEvent:
+        return HookEvent.POST_TOOL_USE
 
 
 # %% the hook registrations file
@@ -301,25 +321,34 @@ class PluginFiles:
         """
         :param plugin_root: The plugin.
         :param playbook: The playbook whose skills and hooks the plugin follows.
-        :return: The plugin's files for that playbook, registering the playbook's hooks
-            and, when it has tool-call steps, the check running them.
+        :return: The plugin's files for that playbook, registering its hooks and the
+            commands running its steps.
         """
-        tool_call_matcher = ToolCallCheck(playbook).steps.matcher
-        tool_call_hooks = (
-            ()
-            if tool_call_matcher is None
-            else (
-                PreToolUseHook(
-                    PackageModuleCommand(basstler.playbook.tool_call),
-                    matcher=tool_call_matcher,
-                ),
-            )
-        )
         return cls(
             plugin_root,
             playbook.components_of(Skill),
-            (*playbook.components_of(HookDefinition), *tool_call_hooks),
+            (*playbook.components_of(HookDefinition), *cls.step_hooks(playbook)),
         )
+
+    @staticmethod
+    def step_hooks(playbook: Playbook) -> tuple[HookDefinition, ...]:
+        """
+        :param playbook: The playbook whose steps run.
+        :return: A hook for each kind of step the playbook holds, running its steps
+            for the tools they name.
+        """
+        tool_hooks = (
+            PreToolUseHook(
+                PackageModuleCommand(basstler.playbook.tool_call),
+                matcher=ToolCallCheck(playbook).steps.matcher,
+            ),
+            PostToolUseHook(
+                PackageModuleCommand(basstler.playbook.tool_result),
+                matcher=ToolResultRecord(playbook).steps.matcher,
+            ),
+        )
+        # Steps naming no tool leave no matcher: there is nothing to run.
+        return tuple(hook for hook in tool_hooks if hook.matcher is not None)
 
     @property
     def hook_registrations(self) -> HookRegistrations:

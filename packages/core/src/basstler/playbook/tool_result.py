@@ -1,6 +1,9 @@
 """
-What records a tool call that has run: the playbook's record steps for the called tool,
-each writing down what the call did, so later steps decide from records.
+What runs after a tool call: the playbook's record steps for the called tool, each
+writing down what the call did, so later steps decide from records.
+
+Usage:
+    "${BASSTLER_PYTHON}" -m basstler.playbook.tool_result < <hook input>
 """
 
 from __future__ import annotations
@@ -9,8 +12,11 @@ from abc import ABC
 from dataclasses import dataclass
 from typing import Any
 
+from cyclopts import App
+
 from basstler.json_model import ValidatedJSONModel
 from basstler.playbook.record_step import RecordHook, RecordStep
+from basstler.playbook.step_hook import StepHook
 from basstler.playbook.tool_step import ToolStep, ToolSteps
 
 # %% what Claude Code sends
@@ -62,3 +68,16 @@ class ToolResultRecord(RecordHook[ToolResult]):
 
     def steps_for(self, event_input: ToolResult) -> tuple[ToolResultStep, ...]:
         return self.steps.for_tool(event_input.tool_name)
+
+
+# %% the command line
+
+app = App(help=__doc__)
+"""
+The command, which reads the hook input from standard input.
+"""
+
+app.default(ToolResultRecord.print_answer)
+
+if __name__ == "__main__":
+    StepHook.run_module(__spec__.name)
