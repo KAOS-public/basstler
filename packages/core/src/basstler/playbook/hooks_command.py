@@ -20,6 +20,7 @@ from basstler.playbook.hook_event import HookEvent
 from basstler.playbook.hook_stamp import HookStamp, HookStampFile
 from basstler.playbook.plugin import HookRegistrations, PackageModuleCommand
 from basstler.playbook.session_state import SessionState
+from basstler.playbook.step_failure import StepFailure
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(__name__)
@@ -52,7 +53,8 @@ class HooksExitCode(ExitCode):
 
     NOT_IN_SESSION = 3
     """
-    The command runs in no Claude Code session it can name.
+    The command runs in no Claude Code session it can name: the session's identifier
+    is unset, or not of a session identifier's shape.
     """
 
     STAMP_MISSING = 4
@@ -68,6 +70,11 @@ class HooksExitCode(ExitCode):
     REGISTRATION_MISSING = 6
     """
     A registration the caller named is not among those in force.
+    """
+
+    STAMP_UNREADABLE = 7
+    """
+    The session's stamp exists but cannot be read as a stamp.
     """
 
 
@@ -152,10 +159,17 @@ class LiveHooksCheck:
     def verdict(self, requirements: tuple[HookRequirement, ...]) -> HooksVerdict:
         """
         :param requirements: The registrations the caller relies on.
-        :return: Success only when the session's stamp is of this session and version
-            and holds every requirement.
+        :return: Success only when the session's stamp can be read, is of this session
+            and version, and holds every requirement.
         """
-        stamp = HookStampFile(self.session).read()
+        stamp_file = HookStampFile(self.session)
+        stamp = StepFailure.caught("reading the hook stamp", stamp_file.read)
+        if isinstance(stamp, StepFailure):
+            return HooksVerdict(
+                HooksExitCode.STAMP_UNREADABLE,
+                f"The hook stamp {stamp_file.path} cannot be read ({stamp.cause}). "
+                "Resume or restart the session so its start writes it again.",
+            )
         if stamp is None:
             return HooksVerdict(
                 HooksExitCode.STAMP_MISSING,
@@ -235,9 +249,16 @@ def check(*requirements: str) -> HooksExitCode:
             f"{REQUIREMENT_SEPARATOR!r}, the event one of: {', '.join(HookEvent)}."
         )
         return HooksExitCode.USAGE
-    session = SessionState(
-        UUID(session_identifier), SessionState.user_sessions_directory()
+    session_id = StepFailure.caught(
+        "reading the session identifier", UUID, session_identifier
     )
+    if isinstance(session_id, StepFailure):
+        logger.error(
+            f"Not in a Claude Code session: {ClaudeCodeVariable.SESSION_IDENTIFIER} is "
+            f"{session_identifier!r}, which is no session identifier."
+        )
+        return HooksExitCode.NOT_IN_SESSION
+    session = SessionState(session_id, SessionState.user_sessions_directory())
     verdict = LiveHooksCheck(session, version(Distribution.CORE)).verdict(parsed)
     if verdict.exit_code is HooksExitCode.SUCCESS:
         logger.info(verdict.explanation)
