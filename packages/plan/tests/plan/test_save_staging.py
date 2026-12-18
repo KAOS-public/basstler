@@ -16,7 +16,7 @@ from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
-from basstler.plan.exceptions import PlanValidationError
+from basstler.plan.exceptions import ClaimOnReleasedItem, PlanValidationError
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.model import (
     ItemStatus,
@@ -281,3 +281,15 @@ def test_a_save_setting_an_item_back_to_not_started_saves_it_unclaimed(
     assert PlanManifest.from_file(saved_manifest(save)) == (
         edited.with_claims_released()
     )
+
+
+def test_a_save_claiming_an_item_not_started_writes_nothing(tmp_path: Path):
+    held = plan_claiming(None, status=ItemStatus.NOT_STARTED.value)
+    edited = plan_claiming(ITEM_CLAIM, status=ItemStatus.NOT_STARTED.value)
+    save = save_over(held, edited, tmp_path)
+
+    with pytest.raises(PlanValidationError) as error:
+        save.stage()
+
+    assert error.value.problems == [ClaimOnReleasedItem("a", ItemStatus.NOT_STARTED)]
+    assert PlanManifest.from_file(saved_manifest(save)) == held

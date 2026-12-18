@@ -24,6 +24,7 @@ from basstler.github.pull_request_source import (
 )
 from basstler.locations import ProjectLocation
 from basstler.plan import model
+from basstler.plan.claims import SavedClaims
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.manifest_tools import BranchIndex, PlanManifest
@@ -149,11 +150,17 @@ class PlanSave:
 
     def release_claims(self, manifest: Path) -> None:
         """
-        Drop the claims of the items *manifest* leaves not started or done.
+        Drop the claims of the items *manifest* leaves in a status that releases them.
 
         :param manifest: The merged ``plan.yaml``, rewritten when a claim is dropped.
+        :raises PlanValidationError: If the save adds or changes a claim on such an
+            item.
         """
         saved = model.PlanManifest.from_file(manifest)
+        held = PlanVersion.from_directory(self.plans_directory / self.plan_identifier)
+        SavedClaims(
+            held=model.PlanManifest(held.manifest_content), saved=saved
+        ).refuse_claims_on_released_items()
         released = saved.with_claims_released()
         if released != saved:
             released.write(manifest)

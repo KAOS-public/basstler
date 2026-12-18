@@ -159,13 +159,14 @@ ever dropped; remove one by editing `plan.yaml`.
 ### Claims
 
 A `claim` says who works an item, so two orchestrators sharing a plan do not both start
-it. Write your own claim with your GitHub login and your Claude Code session's id (the
+it. Set the item in progress and write your own claim on it with your GitHub login and your Claude Code session's id (the
 machine's name where there is no session), the time you claim the item, and that time
 again as `renewed_at`; renew it by saving `renewed_at` later. Save with `--read-at`, so
 two claims made at once cannot both succeed.
 
-An item whose status is `not started` or `done` holds no claim: the save drops it, which is
-how a holder releases an item.
+An item whose status is `not started` or `done` holds no claim. Setting a claimed item to one
+of them releases the claim: the save drops it. A save that adds or changes a claim on such an
+item is refused, so a claim is never dropped unseen.
 
 ### Why `status` is deliberately thin
 

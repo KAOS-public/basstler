@@ -7,6 +7,7 @@ from __future__ import annotations
 import pytest
 
 from basstler.plan.claims import ClaimChange, SavedClaims
+from basstler.plan.exceptions import ClaimOnReleasedItem, PlanValidationError
 from basstler.plan.model import ItemStatus, PlanManifest
 
 from basstler_testing.manifest_builders import (
@@ -46,6 +47,56 @@ def test_a_change_names_the_item_its_claim_and_the_claim_saved(
     claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=saved)
 
     assert claims.changes == (ClaimChange("a", ITEM_CLAIM, saved_claim),)
+
+
+# %% the claims a save writes
+
+
+def test_the_claims_a_save_writes_are_those_it_adds_or_changes():
+    claims = SavedClaims(
+        held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(TAKEN_OVER_CLAIM)
+    )
+
+    assert claims.written == tuple(plan_claiming(TAKEN_OVER_CLAIM).items)
+
+
+def test_a_claim_the_save_leaves_as_it_was_is_not_written():
+    held = plan_claiming(ITEM_CLAIM)
+
+    assert SavedClaims(held=held, saved=held).written == ()
+
+
+RELEASING_STATUSES = [status for status in ItemStatus if status.releases_claim]
+"""
+The statuses whose item holds no claim.
+"""
+
+
+@pytest.mark.parametrize("status", RELEASING_STATUSES)
+def test_a_claim_added_to_an_item_whose_status_releases_it_is_refused(
+    status: ItemStatus,
+):
+    claims = SavedClaims(
+        held=plan_claiming(None, status=status.value),
+        saved=plan_claiming(ITEM_CLAIM, status=status.value),
+    )
+
+    with pytest.raises(PlanValidationError) as error:
+        claims.refuse_claims_on_released_items()
+
+    assert error.value.problems == [ClaimOnReleasedItem("a", status)]
+
+
+@pytest.mark.parametrize("status", RELEASING_STATUSES)
+def test_a_held_claim_left_on_an_item_set_to_a_releasing_status_is_released(
+    status: ItemStatus,
+):
+    claims = SavedClaims(
+        held=plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value),
+        saved=plan_claiming(ITEM_CLAIM, status=status.value),
+    )
+
+    claims.refuse_claims_on_released_items()  # must not raise
 
 
 # %% releasing a claim by the item's status

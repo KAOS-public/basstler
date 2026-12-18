@@ -1,12 +1,13 @@
 """
-The claims a plan's save changes.
+The claims a plan's save changes or writes.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from basstler.plan.model import ItemClaim, PlanManifest
+from basstler.plan.exceptions import ClaimOnReleasedItem, PlanValidationError
+from basstler.plan.model import ItemClaim, PlanItem, PlanManifest
 
 # %% the claims a save changes
 
@@ -72,3 +73,29 @@ class SavedClaims:
             if item.claim is not None
             and saved_claims.get(item.identifier) != item.claim
         )
+
+    @property
+    def written(self) -> tuple[PlanItem, ...]:
+        """
+        Every item of the saved plan whose claim the save adds or changes, in the order
+        the plan holds them.
+        """
+        held_claims = {item.identifier: item.claim for item in self.held.items}
+        return tuple(
+            item
+            for item in self.saved.items
+            if item.claim is not None and item.claim != held_claims.get(item.identifier)
+        )
+
+    def refuse_claims_on_released_items(self) -> None:
+        """
+        :raises PlanValidationError: If the save adds or changes a claim on an item
+            whose status releases it, which the save would otherwise drop unseen.
+        """
+        problems = [
+            ClaimOnReleasedItem(item.identifier, item.status)
+            for item in self.written
+            if item.status.releases_claim
+        ]
+        if problems:
+            raise PlanValidationError(problems)
