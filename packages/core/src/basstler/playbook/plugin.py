@@ -304,7 +304,7 @@ class PluginFiles:
         :return: The plugin's files for that playbook, registering the playbook's hooks
             and, when it has tool-call steps, the check running them.
         """
-        tool_call_matcher = ToolCallCheck(playbook).matcher
+        tool_call_matcher = ToolCallCheck(playbook).steps.matcher
         tool_call_hooks = (
             ()
             if tool_call_matcher is None

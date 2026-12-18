@@ -7,15 +7,26 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
+from types import ModuleType
 
-from basstler.locations import BasstlerVariable, PluginLocation
+from basstler.locations import (
+    BasstlerVariable,
+    ClaudeCodeVariable,
+    PackageLocation,
+    PluginLocation,
+    ProjectLocation,
+    WorkspaceLocation,
+)
 from basstler.playbook.hook_event import HookEvent
 from basstler.playbook.plugin import HookRegistrations
 from basstler.playbook.turn_end import EndingTurn
 from basstler.text_file import TextFile
 
-from .constants.paths import DatasetLocation
+from .constants.environment import SearchPathVariable
+from .constants.paths import DatasetLocation, PlaybookSnippet
 
 # %% the registered commands
 
@@ -45,3 +56,42 @@ def ending_turn(hook_input: DatasetLocation) -> EndingTurn:
     :return: The turn it describes.
     """
     return EndingTurn.from_json(json.loads(TextFile(hook_input).read()))
+
+
+# %% a hook module run as Claude Code runs it
+
+
+def project_with_playbook(project_root: Path, snippet: PlaybookSnippet) -> Path:
+    """
+    :param project_root: An empty directory.
+    :param snippet: The project whose playbook module to copy.
+    :return: *project_root*, holding *snippet*'s playbook module.
+    """
+    source = TextFile(snippet / ProjectLocation.PLAYBOOK).read()
+    TextFile(project_root / ProjectLocation.PLAYBOOK).write(source)
+    return project_root
+
+
+def run_hook_module(
+    module: ModuleType, project_root: Path, hook_input: str
+) -> subprocess.CompletedProcess:
+    """
+    :param module: The hook's module.
+    :param project_root: The project the session works in.
+    :param hook_input: What Claude Code writes on the hook's standard input.
+    :return: The module, run as ``python -m`` where a playbook module can import the
+        test helpers' steps, which has succeeded.
+    """
+    test_support = PackageLocation.SOURCE_TREE / WorkspaceLocation.TEST_SUPPORT
+    return subprocess.run(
+        [sys.executable, "-m", module.__spec__.name],
+        input=hook_input,
+        capture_output=True,
+        encoding="utf-8",
+        env={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: str(project_root),
+            SearchPathVariable.IMPORT_PATH: str(test_support),
+        },
+        check=True,
+    )
