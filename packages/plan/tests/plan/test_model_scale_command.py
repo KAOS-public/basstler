@@ -56,7 +56,7 @@ def personal_file(login: str) -> PurePosixPath:
     :param login: A GitHub login.
     :return: Where the notes branch holds that person's own scale setting.
     """
-    return PurePosixPath(ProjectLocation.PERSONAL_MODEL_SCALES) / login
+    return PurePosixPath(ProjectLocation.PERSONAL_MODEL_SCALES) / f"{login}.yaml"
 
 
 def work_as(monkeypatch: pytest.MonkeyPatch, login: str | None) -> None:

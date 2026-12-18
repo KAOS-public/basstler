@@ -45,7 +45,9 @@ class PersonalModelScaleStore(NotesDocumentStore[ModelScaleSetting]):
 
     @property
     def document_path(self) -> PurePosixPath:
-        return PurePosixPath(ProjectLocation.PERSONAL_MODEL_SCALES) / self.login
+        return (
+            PurePosixPath(ProjectLocation.PERSONAL_MODEL_SCALES) / f"{self.login}.yaml"
+        )
 
     @classmethod
     def from_session(cls, project_root: Path, client: GitHubAttemptClient) -> Self:
