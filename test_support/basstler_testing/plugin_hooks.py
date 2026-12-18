@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
+from basstler.environment import UserDirectoryVariable
 from basstler.locations import (
     BasstlerVariable,
     ClaudeCodeVariable,
@@ -80,7 +81,8 @@ def run_hook_module(
     :param project_root: The project the session works in.
     :param hook_input: What Claude Code writes on the hook's standard input.
     :return: The module, run as ``python -m`` where a playbook module can import the
-        test helpers' steps, which has succeeded.
+        test helpers' steps and the user's cache is in *project_root*, which has
+        succeeded.
     """
     test_support = PackageLocation.SOURCE_TREE / WorkspaceLocation.TEST_SUPPORT
     return subprocess.run(
@@ -92,6 +94,7 @@ def run_hook_module(
             **os.environ,
             ClaudeCodeVariable.PROJECT_DIRECTORY: str(project_root),
             SearchPathVariable.IMPORT_PATH: str(test_support),
+            UserDirectoryVariable.CACHE_HOME.variable: str(project_root / ".cache"),
         },
         check=True,
     )

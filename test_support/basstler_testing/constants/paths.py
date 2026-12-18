@@ -1428,6 +1428,12 @@ class PlaybookSnippet(PathEnumeration):
     and fail to write down whom it came from.
     """
 
+    FAILING_TURN_END_STEP = DIRECTORY / "failing-turn-end-step"
+    """
+    A project whose playbook module declares one turn-end step, which fails and keeps
+    the turn going once.
+    """
+
     PLUGIN = DIRECTORY / "plugin"
     """
     A plugin shipping a declared skill's instructions, a skill nothing
