@@ -107,6 +107,13 @@ def test_this_persons_items_include_those_held_from_another_session():
     assert identifiers(report.lists[ClaimReportLine.YOURS]) == ["mine"]
 
 
+def test_this_persons_items_include_those_held_under_the_login_in_another_case():
+    recased = dataclasses.replace(CLAIM_HOLDER, login=CLAIM_HOLDER.login.upper())
+    report = ClaimReport.of_plans([HELD_PLAN], saving_as(recased), staleness())
+
+    assert identifiers(report.lists[ClaimReportLine.YOURS]) == ["mine"]
+
+
 def test_session_start_lists_stale_claims_and_claims_it_could_not_check():
     report = ClaimReport.of_plans([HELD_PLAN], saving_as(CLAIM_HOLDER), staleness())
 
