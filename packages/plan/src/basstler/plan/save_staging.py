@@ -156,13 +156,13 @@ class PlanSave:
 
     def check_claims(self, manifest: Path) -> None:
         """
-        Drop the claims of the items *manifest* leaves in a status that releases them,
+        Drop the claims of the items *manifest* leaves done,
         refuse a save that changes a claim another holder holds, and write every claim
         the save adds or changes in the saving session's name.
 
         :param manifest: The merged ``plan.yaml``, rewritten when a claim changes.
-        :raises PlanValidationError: If the save adds or changes a claim on an item
-            whose status releases it, or writes one in another person's name.
+        :raises PlanValidationError: If the save adds or changes a claim on a done
+            item, or writes one in another person's name.
         :raises ClaimHeldError: If the save changes a claim another holder holds.
         :raises ClaimNotCheckedError: If it changes or writes a claim and who saves
             cannot be told.
