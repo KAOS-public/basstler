@@ -167,6 +167,11 @@ class Distribution(StrEnum):
     The plan site.
     """
 
+    ORCHESTRATION = "basstler-orchestration", Layer.USER_FACING
+    """
+    Starting and steering the sessions an orchestrator session hands a plan's items to.
+    """
+
     META_PACKAGE = "basstler", Layer.META_PACKAGE
     """
     The command tree every command is mounted on, installing every default

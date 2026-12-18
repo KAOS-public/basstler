@@ -1,0 +1,172 @@
+"""
+The user's delegation to an orchestrator session, which a child session it starts
+carries in its system prompt.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+from basstler.class_property import classproperty
+from basstler.orchestration.locations import OrchestrationLocation
+from basstler.render_common import TemplatePage
+
+# %% sessions
+
+
+@dataclass(frozen=True)
+class CloudSession:
+    """
+    A claude.ai cloud session.
+    """
+
+    identifier: str
+    """
+    The session's id, such as ``session_01...``.
+    """
+
+
+# %% what a message may and may not ask
+
+
+class DelegatedRequest(StrEnum):
+    """
+    A request the orchestrator session may make of a child session without the user,
+    within the child's item.
+    """
+
+    PAUSE = "pause: push and wait"
+    """
+    The child stops where it is, once its work is pushed.
+    """
+
+    RESUME = "resume"
+    """
+    The child goes on with a paused item.
+    """
+
+    MERGE_BASE_BRANCH = "merge the base branch"
+    """
+    The item's base moved on.
+    """
+
+    FIX_OPEN_POINTS = "fix a judge's open points"
+    """
+    A judge session reviewed the child's work and left points to fix.
+    """
+
+    RERUN_CHECKS = "rerun checks"
+    """
+    A check failed for a reason outside the child's change.
+    """
+
+    PUSH_TO_ITEM_BRANCH = "push to the item's branch"
+    """
+    The child's work is to be pushed to the branch of its own item.
+    """
+
+    POST_OPEN_POINTS = "post open points"
+    """
+    The child is to post what it leaves open on its pull request.
+    """
+
+
+class ForbiddenRequest(StrEnum):
+    """
+    A request no message may make of a child session, whichever session sends it.
+    """
+
+    WIDER_ACCESS = "wider access or permissions"
+    """
+    The child would reach more than it was started with.
+    """
+
+    OTHER_BRANCHES = "other branches"
+    """
+    The child would change a branch that is not its item's.
+    """
+
+    APPROVE_OR_MERGE = "approving or merging a pull request"
+    """
+    The child would accept work on the user's behalf.
+    """
+
+
+class ReservedDecision(StrEnum):
+    """
+    A decision every project reserves to the user, which no message may ask a child
+    session to take.
+    """
+
+    MERGE_OR_MARK_READY = "merging a pull request or marking it ready for review"
+    """
+    The work would be accepted, or put before reviewers.
+    """
+
+    SCOPE_CHANGE = "a change to the scope, to the plan's items or to its standing rules"
+    """
+    What is to be built would change.
+    """
+
+    IRREVERSIBLE_ACTION = "anything not easily reverted"
+    """
+    A mistake would not be undone by a later push.
+    """
+
+    NEW_DEPENDENCY = "a new dependency"
+    """
+    The project would require a library it does not yet require.
+    """
+
+    RULE_EXCEPTION = "an exception to a project rule"
+    """
+    The work would depart from a rule the project set.
+    """
+
+    PAST_USER_LIMITS = "going past the user's limits"
+    """
+    The work would spend more than the user allowed.
+    """
+
+
+# %% the delegation
+
+
+@dataclass(frozen=True)
+class Delegation(TemplatePage):
+    """
+    The authority the user gave one orchestrator session over the sessions it starts.
+    """
+
+    orchestrator: CloudSession
+    """
+    The session whose messages act for the user.
+    """
+
+    project_reserved_decisions: tuple[str, ...] = ()
+    """
+    The decisions the project reserves to the user beyond :class:`ReservedDecision`.
+    """
+
+    @classproperty
+    def template(cls) -> str:
+        return OrchestrationLocation.DELEGATION_TEMPLATE.name
+
+    @property
+    def reserved_decisions(self) -> tuple[str, ...]:
+        """
+        Every decision reserved to the user: the built-in ones, then the project's.
+        """
+        return (*ReservedDecision, *self.project_reserved_decisions)
+
+    @property
+    def system_prompt_text(self) -> str:
+        """
+        The delegation as the text appended to a child session's system prompt.
+        """
+        return self.render_template(
+            delegation=self,
+            delegated_requests=DelegatedRequest,
+            forbidden_requests=ForbiddenRequest,
+        )
