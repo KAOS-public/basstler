@@ -56,7 +56,8 @@ def show_scale() -> ModelScaleExitCode:
 def set_scale(scale: ModelScale) -> ModelScaleExitCode:
     """
     Pick your own scale, which people sharing the notes branch do not share, and push the
-    notes branch. Without a GitHub login, the notes branch's default is picked instead.
+    notes branch. The notes branch's default is picked too when you own the notes
+    repository, or when GitHub does not name you.
 
     :param scale: The scale to pick: ``max`` on a Claude Max subscription.
     """

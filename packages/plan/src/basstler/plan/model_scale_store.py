@@ -14,6 +14,11 @@ from basstler.class_property import classproperty
 from basstler.github.client import GitHubAttemptClient
 from basstler.locations import ProjectLocation
 from basstler.personal_notes.git_identity import GitIdentityRecord
+from basstler.personal_notes.branch import (
+    NotesBranchWriter,
+    NotesFileChanges,
+    NotesWriteOutcome,
+)
 from basstler.plan.model_scale import ModelScaleSetting
 from basstler.plan.notes_document import NotesDocumentStore
 
@@ -37,13 +42,15 @@ class ModelScaleStore(NotesDocumentStore[ModelScaleSetting]):
         :return: The store of the account the session works as; the branch's default
             store when GitHub does not say who that is.
         """
-        login = GitIdentityRecord.of_session(
+        record = GitIdentityRecord.of_session(
             project_root=project_root, environment=os.environ, client=client
-        ).login
+        )
         branch = cls.from_project_root(project_root).branch
-        if login is None:
+        if record.login is None:
             return cls(branch)
-        return PersonalModelScaleStore(branch, login)
+        return PersonalModelScaleStore(
+            branch, record.login, owns_notes_branch=record.is_owner
+        )
 
     def read_in_force(self) -> ModelScaleSetting:
         """
@@ -70,8 +77,25 @@ class PersonalModelScaleStore(ModelScaleStore):
     The GitHub login of the person the setting belongs to.
     """
 
+    owns_notes_branch: bool
+    """
+    Whether the person owns the notes branch's repository, so their pick is also the
+    branch's default.
+    """
+
     @property
     def document_path(self) -> PurePosixPath:
         return PurePosixPath(
             ProjectLocation.PERSONAL_MODEL_SCALES
         ) / ModelScaleSetting.personal_file_name(self.login)
+
+    def write(self, document: ModelScaleSetting, message: str) -> NotesWriteOutcome:
+        """
+        See :meth:`NotesDocumentStore.write`.
+
+        The setting of the notes branch's owner is also written as the branch's default.
+        """
+        changes = {self.document_path: document.render()}
+        if self.owns_notes_branch:
+            changes[ModelScaleStore.document_path] = document.render()
+        return NotesBranchWriter(self.branch).write(NotesFileChanges(changes), message)

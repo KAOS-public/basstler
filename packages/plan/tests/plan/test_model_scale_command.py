@@ -39,6 +39,11 @@ SHARED_NOTES = Repository.parse("an-owner/a-team-project")
 A notes repository shared by the people below.
 """
 
+NOTES_OWNER = SHARED_NOTES.owner
+"""
+The login of the person who owns :data:`SHARED_NOTES`.
+"""
+
 MAX_SUBSCRIBER = "a-max-subscriber"
 """
 The login of a person on Claude Max.
@@ -134,6 +139,23 @@ def test_picking_a_scale_leaves_the_branch_default_alone(
     set_scale(ModelScale.MAX)
 
     assert notes_repository.published_file(SETTING_FILE) is None
+
+
+@pytest.mark.parametrize("file_of", [personal_file, lambda login: SETTING_FILE])
+def test_the_owner_s_pick_is_also_the_branch_default(
+    notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch, file_of
+):
+    """
+    The owner of the notes branch picks for the plan site too, so ``set`` writes their own
+    file and the branch default.
+    """
+    work_as(monkeypatch, NOTES_OWNER)
+
+    set_scale(ModelScale.MAX)
+
+    assert published_setting(notes_repository, file_of(NOTES_OWNER)) == (
+        ModelScaleSetting(ModelScale.MAX)
+    )
 
 
 def test_picking_a_scale_leaves_a_colleague_s_as_it_was(
