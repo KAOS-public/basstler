@@ -15,7 +15,7 @@ the plan site shows it on the item's action buttons:
 | difficulty | `standard` | `max` |
 | --- | --- | --- |
 | `mechanical` | Haiku, medium effort | Sonnet, medium effort |
-| `routine` | Sonnet, medium effort | Sonnet, medium effort |
+| `routine` | Sonnet, medium effort | Opus, medium effort |
 | `intricate` | Sonnet, high effort | Opus, high effort |
 | `design` | Opus, medium effort | Opus, xhigh effort |
 | `open-ended` | Opus, high effort | Fable, medium effort |

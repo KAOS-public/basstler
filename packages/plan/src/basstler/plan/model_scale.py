@@ -119,7 +119,7 @@ class ModelScale(StrEnum):
             ItemDifficulty.MECHANICAL: ModelChoice(
                 ModelAlias.SONNET, EffortLevel.MEDIUM
             ),
-            ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
+            ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
             ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
             ItemDifficulty.DESIGN: ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH),
             ItemDifficulty.OPEN_ENDED: ModelChoice(
