@@ -1,21 +1,32 @@
 """
-Tests for :mod:`basstler.plan.claims`: the claims a save changes.
+Tests for :mod:`basstler.plan.claims`: the claims a save changes, and that a save
+changes no claim another holder holds.
 """
 
 from __future__ import annotations
 
+import dataclasses
+from datetime import timedelta
+
 import pytest
 
 from basstler.plan.claims import ClaimChange, SavedClaims
-from basstler.plan.exceptions import ClaimOnReleasedItem, PlanValidationError
-from basstler.plan.model import ItemStatus, PlanManifest
+from basstler.plan.exceptions import (
+    ClaimHeldError,
+    ClaimInAnotherName,
+    ClaimNotCheckedError,
+    ClaimOnReleasedItem,
+    PlanValidationError,
+)
+from basstler.plan.model import ClaimHolder, ItemStatus, PlanManifest
 
 from basstler_testing.manifest_builders import (
+    CLAIM_HOLDER,
     ITEM_CLAIM,
     TAKEN_OVER_CLAIM,
     minimal_plan,
 )
-from basstler_testing.plan.claims import plan_claiming
+from basstler_testing.plan.claims import plan_claiming, saving_as, saving_unknown
 
 # %% the claims a save changes
 
@@ -47,6 +58,139 @@ def test_a_change_names_the_item_its_claim_and_the_claim_saved(
     claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=saved)
 
     assert claims.changes == (ClaimChange("a", ITEM_CLAIM, saved_claim),)
+
+
+# %% who may change a claim
+
+
+def test_a_save_leaving_every_claim_as_it_was_asks_no_one_who_saves():
+    held = plan_claiming(ITEM_CLAIM)
+
+    recorded = SavedClaims(held=held, saved=held).as_saved_by(
+        saving_unknown(CLAIM_HOLDER.session_or_machine)
+    )
+
+    assert recorded == held
+
+
+def test_the_holder_may_renew_its_own_claim():
+    renewed = dataclasses.replace(
+        ITEM_CLAIM, renewed_at=ITEM_CLAIM.renewed_at + timedelta(hours=1)
+    )
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(renewed))
+
+    assert claims.as_saved_by(saving_as(CLAIM_HOLDER)) == plan_claiming(renewed)
+
+
+def test_the_holder_may_release_its_own_claim():
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
+
+    assert claims.as_saved_by(saving_as(CLAIM_HOLDER)) == plan_claiming(None)
+
+
+# %% another holder's claim
+
+
+@pytest.mark.parametrize(
+    "saved",
+    [
+        plan_claiming(TAKEN_OVER_CLAIM),
+        plan_claiming(None),
+        PlanManifest(minimal_plan(items=[])),
+    ],
+    ids=["claim taken", "claim removed", "item removed"],
+)
+def test_a_save_changing_another_holders_claim_is_refused(saved: PlanManifest):
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=saved)
+
+    with pytest.raises(ClaimHeldError) as error:
+        claims.as_saved_by(saving_as(TAKEN_OVER_CLAIM.holder))
+
+    assert error.value.changes == claims.changes
+
+
+def test_the_holders_login_in_another_session_is_another_holder():
+    another_session = ClaimHolder(
+        login=CLAIM_HOLDER.login, session_or_machine="session_99"
+    )
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
+
+    with pytest.raises(ClaimHeldError):
+        claims.as_saved_by(saving_as(another_session))
+
+
+def test_the_holders_login_in_another_case_is_the_same_holder():
+    """
+    GitHub compares logins without regard to case.
+    """
+    recased = dataclasses.replace(CLAIM_HOLDER, login=CLAIM_HOLDER.login.upper())
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
+
+    assert claims.as_saved_by(saving_as(recased)) == plan_claiming(None)
+
+
+# %% the holder of a claim a save writes
+
+
+@pytest.mark.parametrize(
+    "written_holder",
+    [
+        ClaimHolder(
+            login=CLAIM_HOLDER.login,
+            session_or_machine=f"https://claude.ai/code/{CLAIM_HOLDER.session_or_machine}",
+        ),
+        dataclasses.replace(CLAIM_HOLDER, login=CLAIM_HOLDER.login.upper()),
+    ],
+    ids=["the session's address", "the login in another case"],
+)
+def test_a_claim_the_save_writes_is_held_by_the_saving_session(
+    written_holder: ClaimHolder,
+):
+    written = dataclasses.replace(ITEM_CLAIM, holder=written_holder)
+    claims = SavedClaims(held=plan_claiming(None), saved=plan_claiming(written))
+
+    assert claims.as_saved_by(saving_as(CLAIM_HOLDER)) == plan_claiming(ITEM_CLAIM)
+
+
+def test_a_claim_written_in_another_persons_name_is_refused():
+    in_another_name = dataclasses.replace(ITEM_CLAIM, holder=TAKEN_OVER_CLAIM.holder)
+    claims = SavedClaims(held=plan_claiming(None), saved=plan_claiming(in_another_name))
+
+    with pytest.raises(PlanValidationError) as error:
+        claims.as_saved_by(saving_as(CLAIM_HOLDER))
+
+    assert error.value.problems == [
+        ClaimInAnotherName("a", TAKEN_OVER_CLAIM.holder, CLAIM_HOLDER)
+    ]
+
+
+def test_a_claim_written_when_github_does_not_say_who_saves_is_not_checked():
+    claims = SavedClaims(held=plan_claiming(None), saved=plan_claiming(ITEM_CLAIM))
+
+    with pytest.raises(ClaimNotCheckedError) as error:
+        claims.as_saved_by(saving_unknown(CLAIM_HOLDER.session_or_machine))
+
+    assert error.value.item_identifiers == ("a",)
+
+
+# %% who saves, when it cannot be told
+
+
+def test_a_claim_change_is_not_checked_when_github_does_not_say_who_saves():
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
+
+    with pytest.raises(ClaimNotCheckedError):
+        claims.as_saved_by(saving_unknown(CLAIM_HOLDER.session_or_machine))
+
+
+def test_a_claim_change_is_not_checked_from_a_machine_whose_name_no_claim_holds():
+    saver = dataclasses.replace(
+        saving_as(CLAIM_HOLDER), session_or_machine="a machine\nnamed oddly"
+    )
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
+
+    with pytest.raises(ClaimNotCheckedError):
+        claims.as_saved_by(saver)
 
 
 # %% the claims a save writes

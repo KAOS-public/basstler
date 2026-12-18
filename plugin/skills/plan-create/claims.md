@@ -19,6 +19,13 @@ login and your Claude Code session's id (the machine's name where there is no se
 time you claim the item, and that time again as `renewed_at`; renew it by saving
 `renewed_at` later. Save with `--read-at`, so two claims made at once cannot both succeed.
 
-A claim is released by removing it from the item, or by the item being done: a done item
-holds no claim, so the save drops it. A save that adds or changes a claim on a done item is
-refused, so a claim is never dropped unseen.
+`save-plan.sh` writes every claim it adds or changes in the saving session's name: your
+login as GitHub reports it and your session's id. It refuses a claim written in another
+person's name, and (exit 5) a save that changes or removes a claim someone else holds -
+another login, or the same login in another session - naming each one. When the save writes
+or changes a claim and GitHub does not say which account the session works as, it refuses
+(exit 6) instead of guessing.
+
+A claim is released by removing it from the item (only its holder may, while it is live), or
+by the item being done: a done item holds no claim, so the save drops it. A save that adds
+or changes a claim on a done item is refused, so a claim is never dropped unseen.
