@@ -14,15 +14,16 @@ the plan site shows it on the item's action buttons:
 
 | difficulty | `standard` | `max` |
 | --- | --- | --- |
-| `mechanical` | Haiku, medium effort | Opus, medium effort |
-| `routine` | Sonnet, medium effort | Opus, high effort |
-| `intricate` | Sonnet, high effort | Opus, xhigh effort |
-| `design` | Opus, medium effort | Fable, medium effort |
-| `open-ended` | Opus, high effort | Fable, high effort |
+| `mechanical` | Haiku, medium effort | Sonnet, medium effort |
+| `routine` | Sonnet, medium effort | Opus, medium effort |
+| `intricate` | Sonnet, high effort | Opus, high effort |
+| `design` | Opus, medium effort | Opus, xhigh effort |
+| `open-ended` | Opus, high effort | Fable, medium effort |
 
 The scale is each person's own, and `standard` is in force until they pick another:
 `basstler model-scale show` prints yours with what it chooses, and `basstler model-scale set
-max` picks the scale meant for a Claude Max subscription. Your pick is the file
+max` picks the scale meant for a Claude Max subscription, which runs only `open-ended`
+items on Fable, at medium effort. Your pick is the file
 `_model-scale/<your GitHub login>.yaml` beside the plans on your notes branch, so people
 sharing the branch on different subscriptions do not overwrite each other. A branch's
 `_model-scale.yaml` is the default for people who picked none; `set` also writes it when
