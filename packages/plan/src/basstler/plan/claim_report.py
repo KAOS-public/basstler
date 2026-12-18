@@ -73,13 +73,6 @@ class ClaimedItem:
     """
 
     @property
-    def holder_login(self) -> str:
-        """
-        The login of the claim's holder, case folded as GitHub compares logins.
-        """
-        return self.item.claim.holder.login.casefold()
-
-    @property
     def description(self) -> str:
         """
         The item, its holder and since when, as the line names it.
@@ -138,23 +131,25 @@ class ClaimReport:
         """
         The claimed items of each list session start shows, by the list's line.
 
-        A live claim is this person's when its holder has the running session's login,
+        A live claim is this person's when its holder is the running session's person,
         from any session; when who the session is could not be told, every live claim
         is held by anyone.
         """
         live = self.claimed_items_with(ClaimLife.LIVE)
-        holder = None if self.reader is None else self.reader.holder
-        login = None if holder is None else holder.login.casefold()
-        return {
-            ClaimReportLine.YOURS: tuple(
-                claimed for claimed in live if claimed.holder_login == login
-            ),
-            ClaimReportLine.HELD_BY_OTHERS: tuple(
+        reader = None if self.reader is None else self.reader.holder
+        if reader is None:
+            yours, others = (), ()
+        else:
+            yours = tuple(
                 claimed
                 for claimed in live
-                if login is not None and claimed.holder_login != login
-            ),
-            ClaimReportLine.HELD_BY_ANYONE: live if login is None else (),
+                if claimed.item.claim.holder.is_same_person(reader)
+            )
+            others = tuple(claimed for claimed in live if claimed not in yours)
+        return {
+            ClaimReportLine.YOURS: yours,
+            ClaimReportLine.HELD_BY_OTHERS: others,
+            ClaimReportLine.HELD_BY_ANYONE: live if reader is None else (),
             ClaimReportLine.STALE: self.claimed_items_with(ClaimLife.STALE),
             ClaimReportLine.NOT_CHECKED: self.claimed_items_with(ClaimLife.NOT_CHECKED),
         }

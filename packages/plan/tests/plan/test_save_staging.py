@@ -17,7 +17,11 @@ from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
-from basstler.plan.exceptions import ClaimHeldError, PlanValidationError
+from basstler.plan.exceptions import (
+    ClaimHeldError,
+    ClaimOnReleasedItem,
+    PlanValidationError,
+)
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.model import (
     ClaimHolder,
@@ -263,13 +267,16 @@ def test_a_save_reports_the_items_left_depending_on_a_deferred_item(tmp_path: Pa
 
 
 def save_over(
-    held: PlanManifest, edited: PlanManifest, directory: Path, saver_holder: ClaimHolder
+    held: PlanManifest,
+    edited: PlanManifest,
+    directory: Path,
+    saver_holder: ClaimHolder = CLAIM_HOLDER,
 ) -> PlanSave:
     """
     :param held: The plan as the notes branch holds it, and as the session read it.
     :param edited: The plan as the session wrote it.
     :param directory: An empty directory to hold the save's plan versions and checkout.
-    :param saver_holder: Who saves.
+    :param saver_holder: Who saves, :data:`CLAIM_HOLDER` unless given.
     :return: The save of *edited* over *held*.
     """
     save = save_of(edited, directory, RecordedPullRequestSource())
@@ -321,4 +328,32 @@ def test_a_save_taking_a_stale_claim_writes_the_claim_it_took(tmp_path: Path):
 
     assert PlanManifest.from_file(saved_manifest(save)) == plan_claiming(
         TAKEN_OVER_CLAIM, status=ItemStatus.IN_PROGRESS.value
+    )
+
+
+def test_a_save_claiming_an_item_not_started_writes_nothing(tmp_path: Path):
+    held = plan_claiming(None, status=ItemStatus.NOT_STARTED.value)
+    edited = plan_claiming(ITEM_CLAIM, status=ItemStatus.NOT_STARTED.value)
+    save = save_over(held, edited, tmp_path)
+
+    with pytest.raises(PlanValidationError) as error:
+        save.stage()
+
+    assert error.value.problems == [ClaimOnReleasedItem("a", ItemStatus.NOT_STARTED)]
+    assert PlanManifest.from_file(saved_manifest(save)) == held
+
+
+def test_a_save_writes_the_claim_it_adds_in_the_saving_sessions_name(tmp_path: Path):
+    held = plan_claiming(None, status=ItemStatus.IN_PROGRESS.value)
+    written = dataclasses.replace(
+        ITEM_CLAIM,
+        holder=dataclasses.replace(CLAIM_HOLDER, login=CLAIM_HOLDER.login.upper()),
+    )
+    edited = plan_claiming(written, status=ItemStatus.IN_PROGRESS.value)
+    save = save_over(held, edited, tmp_path, CLAIM_HOLDER)
+
+    save.stage()
+
+    assert PlanManifest.from_file(saved_manifest(save)) == plan_claiming(
+        ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value
     )
