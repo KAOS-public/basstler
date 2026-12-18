@@ -50,6 +50,8 @@ default_repository: <owner>/<repo>   # used by every item unless it sets its own
                                        # (roadmap.md is a fixed sibling filename, not configurable)
 tracking_issue: <int, optional> # see "Proposing structural changes" below
 landed_item_count: <int, optional> # written by the save: items that landed and were dropped
+claim_stale_after_hours: <int, optional> # how long a claim lives without a sign of life
+                                         # from its holder; 24 when omitted (see "Claims")
 focus: [<area>, ...]  # optional: the areas of work the plan serves, which its items inherit
                       # (see "Kind and focus")
 handed_over:          # optional, written by `basstler plan-handover offer` and `export`:
@@ -167,7 +169,14 @@ two claims made at once cannot both succeed.
 `save-plan.sh` refuses (exit 5) a save that changes or removes a claim someone else holds -
 another login, or the same login in another session - and names each one. When the save
 changes a claim and GitHub does not say which account the session works as, it refuses
-(exit 6) instead of guessing. An item whose status is `not started` or `done` holds no claim: the save drops it, which is
+(exit 6) instead of guessing.
+
+A claim goes stale when its holder shows no sign of life for `claim_stale_after_hours`
+(24 by default): no renewal, no commit on the item's branch and no comment on its pull
+request. When GitHub cannot be read, the claim is not checked: it counts as neither live
+nor stale.
+
+An item whose status is `not started` or `done` holds no claim: the save drops it, which is
 how a holder releases an item.
 
 ### Why `status` is deliberately thin

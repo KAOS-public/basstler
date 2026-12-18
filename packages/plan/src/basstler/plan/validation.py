@@ -22,6 +22,7 @@ from basstler.plan.dependency_graph import DependencyGraph
 from basstler.plan.exceptions import (
     DependencyCycle,
     DuplicateItemId,
+    InvalidClaimStaleAfter,
     InvalidFocus,
     InvalidLandedItemCount,
     InvalidManifestRoot,
@@ -155,6 +156,7 @@ class PlanValidator:
         return [
             *self.schema_version_problems(),
             *self.landed_item_count_problems(),
+            *self.claim_stale_after_problems(),
             *self.duplicate_identifier_problems(),
             *self.shared_branch_problems(),
             *self.removed_item_problems(),
@@ -237,6 +239,15 @@ class PlanValidator:
         ):
             return []
         return [InvalidLandedItemCount(landed_item_count)]
+
+    def claim_stale_after_problems(self) -> list[ValidationProblem]:
+        """
+        The problem with the manifest's ``claim_stale_after_hours``, if any.
+        """
+        hours = self.manifest.get(ManifestKey.CLAIM_STALE_AFTER_HOURS.key, 1)
+        if isinstance(hours, int) and not isinstance(hours, bool) and hours >= 1:
+            return []
+        return [InvalidClaimStaleAfter(hours)]
 
     def duplicate_identifier_problems(self) -> list[ValidationProblem]:
         """

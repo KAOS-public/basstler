@@ -14,6 +14,7 @@ from basstler.plan.exceptions import (
     DependencyCycle,
     DuplicateItemId,
     InvalidBlockers,
+    InvalidClaimStaleAfter,
     InvalidDependsOn,
     InvalidExternalDependencies,
     InvalidLandedItemCount,
@@ -115,6 +116,21 @@ def test_validation_rejects_a_landed_item_count_that_is_not_a_whole_number(
 
 def test_validation_accepts_a_landed_item_count():
     PlanValidator(minimal_plan(landed_item_count=2)).validate()  # must not raise
+
+
+@pytest.mark.parametrize("hours", [0, -1, "a day", True, 1.5])
+def test_validation_rejects_a_claim_stale_after_that_is_no_positive_whole_number(
+    hours: Any,
+):
+    manifest = minimal_plan(**{ManifestKey.CLAIM_STALE_AFTER_HOURS.key: hours})
+
+    assert PlanValidator(manifest).problems == [InvalidClaimStaleAfter(hours)]
+
+
+def test_validation_accepts_a_claim_stale_after_in_hours():
+    manifest = minimal_plan(**{ManifestKey.CLAIM_STALE_AFTER_HOURS.key: 48})
+
+    assert PlanValidator(manifest).problems == []
 
 
 def test_validation_rejects_duplicate_item_ids():

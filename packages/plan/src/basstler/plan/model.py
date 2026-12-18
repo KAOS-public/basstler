@@ -15,6 +15,7 @@ import textwrap
 from abc import abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import timedelta
 from enum import Enum, StrEnum
 from pathlib import Path
 from typing import Annotated, Any, Self
@@ -526,6 +527,11 @@ class ManifestKey(KeySpecification, Enum):
     LANDED_ITEM_COUNT = ("landed_item_count",)
     """
     How many items landed and were dropped from the plan.
+    """
+
+    CLAIM_STALE_AFTER_HOURS = ("claim_stale_after_hours",)
+    """
+    How many hours a claim lives without a sign of life from its holder.
     """
 
     SCHEMA_VERSION = ("schema_version",)
@@ -1390,6 +1396,14 @@ class PlanManifest:
         return [
             PlanItem(item) for item in self.content.get(ManifestKey.ITEMS.key) or []
         ]
+
+    def claim_stale_after(self, default: timedelta = timedelta(hours=24)) -> timedelta:
+        """
+        :param default: How long a claim lives where the plan does not say.
+        :return: How long a claim lives without a sign of life from its holder.
+        """
+        hours = self.content.get(ManifestKey.CLAIM_STALE_AFTER_HOURS.key)
+        return default if hours is None else timedelta(hours=hours)
 
     @property
     def items_without_difficulty(self) -> list[PlanItem]:

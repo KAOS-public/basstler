@@ -654,6 +654,17 @@ class DatasetLocation(PathEnumeration):
     Values of an item's ``claim`` that are no claim, each under what is wrong with it.
     """
 
+    BRANCH_COMMITTED_TO = DIRECTORY / "item-claims" / "branch-committed-to.json"
+    """
+    GitHub's description of a claimed item's branch, last committed to on 2 December
+    2026 at 10:00 UTC.
+    """
+
+    ONE_COMMENT = DIRECTORY / "item-claims" / "one-comment.json"
+    """
+    A listing of comments holding one comment, updated on 2 December 2026 at 10:00 UTC.
+    """
+
     PLAN_CITING_SOURCES = DIRECTORY / "item-sources" / "plan-citing-sources.yaml"
     """
     A plan whose first item lists CSL items as its sources, each opening with ``- id:``

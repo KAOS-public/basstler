@@ -331,6 +331,24 @@ class InvalidLandedItemCount(ValidationProblem):
 
 
 @dataclass
+class InvalidClaimStaleAfter(ValidationProblem):
+    """
+    The manifest's ``claim_stale_after_hours`` is not a whole number of at least one.
+    """
+
+    actual_value: Any
+    """
+    Whatever ``claim_stale_after_hours`` actually held.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"claim_stale_after_hours must be a whole number of at least 1, "
+            f"got {self.actual_value!r}"
+        )
+
+
+@dataclass
 class DuplicateItemId(ValidationProblem):
     """
     Two or more items resolve to the same effective id.

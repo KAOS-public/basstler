@@ -5,6 +5,7 @@ remote URL.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -244,6 +245,38 @@ def test_the_git_references_path_creates_references():
 def test_a_branch_s_reference_path_is_below_the_git_reference_api():
     assert REPOSITORY.branch_reference_path(BRANCH) == (
         f"repos/{REPOSITORY.full_name}/git/ref/heads/{BRANCH.name}"
+    )
+
+
+def test_a_branch_s_path_is_below_the_repository_s_branches():
+    assert REPOSITORY.branch_path(BRANCH) == (
+        f"repos/{REPOSITORY.full_name}/branches/{BRANCH.name}"
+    )
+
+
+def test_a_branch_s_path_escapes_what_its_name_would_otherwise_end_the_path_with():
+    branch = Branch(REPOSITORY, "claude/work?per_page=100#top")
+
+    assert REPOSITORY.branch_path(branch) == (
+        f"repos/{REPOSITORY.full_name}/branches/claude/work%3Fper_page%3D100%23top"
+    )
+
+
+def test_the_comments_since_a_time_are_listed_below_the_issue_s_comments():
+    since = datetime(2026, 12, 1, 9, tzinfo=UTC)
+
+    assert REPOSITORY.issue_comments_since_path(7, since) == (
+        f"{REPOSITORY.issue_comments_path(7)}?since=2026-12-01T09%3A00%3A00%2B00%3A00"
+        "&per_page=1"
+    )
+
+
+def test_the_review_comments_since_a_time_are_listed_below_the_pull_request():
+    since = datetime(2026, 12, 1, 9, tzinfo=UTC)
+
+    assert REPOSITORY.review_comments_since_path(7, since) == (
+        f"{REPOSITORY.pull_request_path(7)}/comments"
+        "?since=2026-12-01T09%3A00%3A00%2B00%3A00&per_page=1"
     )
 
 
