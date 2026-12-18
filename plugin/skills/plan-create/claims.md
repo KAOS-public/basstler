@@ -36,3 +36,8 @@ dated after the save is refused.
 A claim is released by removing it from the item (only its holder may, while it is live), or
 by the item being done: a done item holds no claim, so the save drops it. A save that adds
 or changes a claim on a done item is refused, so a claim is never dropped unseen.
+
+The plan page shows each item's holder and since when. Session start lists the items this
+session holds, the items you hold from another session (only that session may renew or
+release them until they go stale), the items others hold, stale claims for their holder to
+renew or let go, and claims it could not check.

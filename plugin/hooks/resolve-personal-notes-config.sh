@@ -530,6 +530,9 @@ PLAN_SAVE_STAGING_MODULE="basstler.plan.save_staging"
 PLAN_MERGED_ITEMS_MODULE="basstler.plan.merged_items"
 # Its subcommand recording every plan on the notes branch and pushing the result.
 PLAN_MERGED_ITEMS_EVERY_PLAN_COMMAND="every-plan"
+# basstler.plan.claim_report: lists the items of every plan this session, this person's
+# other sessions and others hold, and whose claim is stale - session-start.sh's claims line.
+PLAN_CLAIM_REPORT_MODULE="basstler.plan.claim_report"
 # basstler.document_references: names every module and skill a document cites
 # that this release no longer ships, and what replaced it.
 DOCUMENT_REFERENCES_MODULE="basstler.document_references"

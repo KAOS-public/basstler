@@ -1,16 +1,35 @@
 """
-The claims on a set of plans: the items this person holds, the items others hold, stale
-claims and claims that could not be checked.
+List the claims on every plan of the fetched notes branch: the items this session holds,
+the items this person holds from another session, the items others hold, stale claims and
+claims that could not be checked.
+
+Usage:
+    "${BASSTLER_PYTHON}" -m basstler.plan.claim_report --project-root DIRECTORY
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from enum import StrEnum
+from pathlib import Path, PurePosixPath
 
+from cyclopts import App
+from cyclopts.types import ExistingDirectory
+
+from basstler.git.commands import GitCommandRunner
+from basstler.github.client import GitHubRestClient
+from basstler.locations import ProjectLocation
 from basstler.plan.claim_staleness import ClaimLife, ClaimStaleness, ClaimState
 from basstler.plan.claims import HolderReading, RunningSession
-from basstler.plan.model import PlanItem, PlanManifest
+from basstler.plan.model import PlanDocument, PlanItem, PlanManifest
+from basstler.shell_configuration import FetchedBranchReference
+from basstler.standard_streams import StandardStreamHandler
+
+logger = StandardStreamHandler.logger_for(__name__)
+"""
+This module's logger, which is also what its command prints through.
+"""
 
 # %% the report
 
@@ -204,3 +223,52 @@ class ClaimReport:
             for line, claimed_items in self.lists.items()
             if claimed_items
         )
+
+
+# %% the command line
+
+
+def plans_on_fetched_notes(project_root: Path) -> list[PlanManifest]:
+    """
+    :param project_root: A clone that fetched its notes branch.
+    :return: Every plan the notes branch held when last fetched, by path.
+    """
+    git = GitCommandRunner(project_root)
+    notes = FetchedBranchReference.PERSONAL_NOTES
+    listed = git.run(
+        "ls-tree", "-r", "--name-only", notes, "--", ProjectLocation.PLANS.as_posix()
+    )
+    return [
+        PlanManifest.from_yaml(git.file_at(notes, path))
+        for path in sorted(listed.splitlines())
+        if PurePosixPath(path).name == PlanDocument.MANIFEST
+    ]
+
+
+app = App(help=__doc__)
+"""
+The command, which prints the claims line.
+"""
+
+
+@app.default
+def print_claims(*, project_root: ExistingDirectory = Path()) -> None:
+    """
+    Print the claims on every plan of the fetched notes branch in one line.
+
+    :param project_root: The clone whose notes branch was fetched.
+    """
+    client = GitHubRestClient()
+    report = ClaimReport.of_plans(
+        plans_on_fetched_notes(project_root),
+        RunningSession(
+            client=client,
+            session_or_machine=RunningSession.session_or_machine_from_environment(),
+        ),
+        ClaimStaleness(client=client, checked_at=datetime.now(UTC)),
+    )
+    logger.info(report.line)
+
+
+if __name__ == "__main__":
+    app()

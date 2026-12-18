@@ -41,6 +41,7 @@ from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.personal_notes import access
 import basstler.github
+from basstler.plan.claim_report import ClaimReportLine
 from basstler.plan.merged_items.every_plan import (
     MergedItemsCommand,
     MergedItemsSummary,
@@ -1157,6 +1158,33 @@ def test_reports_merged_items_as_not_applicable_when_the_notes_hold_no_plans(
     assert summary_value(result.stdout, SummaryLine.MERGED_ITEMS) == summary_message(
         SummaryMessage.MERGED_ITEMS_NO_PLANS
     )
+
+
+# %% every plan's claims
+
+
+def test_reports_claims_as_not_applicable_when_the_notes_hold_no_plans(
+    session_start_repository: ScratchRepository,
+):
+    result = publish_and_run(session_start_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.CLAIMS) == summary_message(
+        SummaryMessage.CLAIMS_NO_PLANS
+    )
+
+
+def test_reports_that_no_item_is_claimed_when_none_is(
+    session_start_repository: ScratchRepository,
+    tracked_plan: LandedItemsPlan,
+    tmp_path: Path,
+):
+    result = publish_tracked_plan_and_run(
+        session_start_repository, tracked_plan.manifest, tmp_path
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.CLAIMS) == ClaimReportLine.NONE
 
 
 def test_reports_plan_as_not_applicable_on_the_default_branch(

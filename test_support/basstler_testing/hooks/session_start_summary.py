@@ -64,6 +64,12 @@ class SummaryLine(StrEnum):
     and dropped.
     """
 
+    CLAIMS = "claims"
+    """
+    Which items of every plan this session, this person's other sessions and others
+    hold, and whose claim is stale.
+    """
+
     RECOMMENDED_MODELS = "recommended models"
     """
     Which items of the branch's plan carry no recommended model.
@@ -189,6 +195,16 @@ class SummaryMessage(StrEnum):
     MERGED_ITEMS_NOT_CHECKED = "merged_items_line_not_checked"
     """
     Recording every plan's merged items failed, and nothing was changed.
+    """
+
+    CLAIMS_NO_PLANS = "claims_line_no_plans"
+    """
+    The notes branch holds no plans whose items could be claimed.
+    """
+
+    CLAIMS_NOT_CHECKED = "claims_line_not_checked"
+    """
+    Listing the plans' claims failed.
     """
 
     RECOMMENDED_MODELS_NOT_APPLICABLE = "recommended_models_line_not_applicable"
