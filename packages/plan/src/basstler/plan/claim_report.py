@@ -140,9 +140,10 @@ class ClaimReport:
         """
         The claimed items of each list session start shows, by the list's line.
 
-        A live claim is this session's when the save compares its holder as the running
-        session, and another session's when only the person matches; when who the
-        session is could not be told, every live claim is held by anyone.
+        A live claim is this session's when its holder is the running session, and
+        another session's when its holder is the same person elsewhere, as a save tells
+        them apart; when who the session is could not be told, every live claim is held
+        by anyone.
         """
         live = self.claimed_items_with(ClaimLife.LIVE)
         reader = None if self.reader is None else self.reader.holder
