@@ -8,10 +8,6 @@ Usage:
 
 from __future__ import annotations
 
-import importlib
-import json
-import os
-import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
@@ -22,13 +18,10 @@ from cyclopts import App
 from pydantic import Field
 
 from basstler.class_property import classproperty
-from basstler.exit_codes import StackExitCode
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.hook_event import HookEvent
-from basstler.playbook.hook_input import HookInput
-from basstler.playbook.playbook import Playbook
 from basstler.playbook.step_failure import StepFailure
+from basstler.playbook.step_hook import StepHook
 from basstler.playbook.tool_step import ToolStep, ToolSteps
 
 # %% what Claude Code sends
@@ -248,30 +241,17 @@ class ToolCallStep(ToolStep, ABC):
 
 
 @dataclass(frozen=True)
-class ToolCallCheck:
+class ToolCallCheck(StepHook[ToolCall]):
     """
     The tool-call steps of a playbook.
     """
 
-    playbook: Playbook
-    """
-    The playbook whose steps run.
-    """
-
     @classmethod
-    def answer_hook_input(
-        cls, project_root: Path, hook_input: str
-    ) -> ToolCallAnswer | None:
+    def failure_answer(cls, failure: StepFailure) -> ToolCallAnswer:
         """
-        :param project_root: The checkout the session works in.
-        :param hook_input: What Claude Code wrote on the hook's standard input.
-        :return: The answer of the project playbook's steps; the user asked when the
-            input or the playbook cannot be read.
+        :return: The user asked, told what was not checked.
         """
-        read = HookInput.read(ToolCall, project_root, hook_input)
-        if isinstance(read, StepFailure):
-            return NotChecked(read).answer
-        return cls(read.playbook).answer(project_root, read.event_input)
+        return NotChecked(failure).answer
 
     @property
     def steps(self) -> ToolSteps[ToolCallStep]:
@@ -282,12 +262,8 @@ class ToolCallCheck:
 
     def answer(self, project_root: Path, call: ToolCall) -> ToolCallAnswer | None:
         """
-        Run the steps for the called tool up to the first refusal.
-
-        :param project_root: The checkout the session works in.
-        :param call: The tool call about to run.
-        :return: The first refusal, else the first step's failure to check, else the
-            first allowance; ``None`` when no step answers.
+        :return: The first refusal, after which no step runs; else the first step's
+            failure to check; else the first allowance; ``None`` when no step answers.
         """
         answers: list[ToolCallAnswer] = []
         for step in self.steps.for_tool(call.tool_name):
@@ -327,25 +303,7 @@ app = App(help=__doc__)
 The command, which reads the hook input from standard input.
 """
 
-
-@app.default
-def check_tool_call() -> StackExitCode:
-    """
-    Run the project's tool-call steps for the call about to run, and print the answer
-    deciding it when one does.
-
-    :return: :attr:`StackExitCode.SUCCESS`, also when nothing is printed.
-    """
-    project_root = Path(
-        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
-    )
-    answer = ToolCallCheck.answer_hook_input(project_root, sys.stdin.read())
-    if answer is not None:
-        sys.stdout.write(json.dumps(answer.to_json()))
-    return StackExitCode.SUCCESS
-
+app.default(ToolCallCheck.print_answer)
 
 if __name__ == "__main__":
-    # Under ``python -m`` this file runs as ``__main__``, a second copy of the module;
-    # the playbook's steps subclass the classes of the module itself, so run its app.
-    importlib.import_module(__spec__.name).app()
+    StepHook.run_module(__spec__.name)
