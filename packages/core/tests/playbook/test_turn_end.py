@@ -34,6 +34,7 @@ from basstler_testing.plugin_hooks import (
     run_hook_module,
 )
 from .turn_end_steps import (
+    AttemptCountingReviewStep,
     ChangingStep,
     PushedWorkStep,
     SilentlyFailingStep,
@@ -155,6 +156,35 @@ def test_the_same_failure_lets_the_turn_end_the_second_time(
     assert (turn_end.run(tmp_path, turn), runs) == (None, ["review", "review"])
 
 
+def test_a_failure_whose_message_changes_keeps_the_turn_going_only_once(
+    tmp_path: Path, turn: EndingTurn, turn_end_in
+):
+    """
+    The same step failing with the same error type is the same failure, whatever its
+    message says, so three turn ends keep the turn going once.
+    """
+    turn_end = turn_end_in(AttemptCountingReviewStep("review"))
+    answers = [turn_end.run(tmp_path, turn) for _ in range(3)]
+    assert [isinstance(answer, ContinuedTurn) for answer in answers] == [
+        True,
+        False,
+        False,
+    ]
+
+
+def test_a_turn_a_stop_hook_kept_going_is_not_kept_going_by_a_failure(
+    tmp_path: Path, turn: EndingTurn, turn_end_in
+):
+    """
+    Once a stop hook kept the turn going, a failure lets it end and is not recorded as
+    asked, so the next turn that ends on its own is asked about it.
+    """
+    turn_end = turn_end_in(UnreachableReviewStep("review"))
+    continued = replace(turn, stop_hook_active=True)
+    answers = (turn_end.run(tmp_path, continued), turn_end.run(tmp_path, turn))
+    assert (answers[0], isinstance(answers[1], ContinuedTurn)) == (None, True)
+
+
 def test_another_failure_keeps_the_turn_going_again(
     tmp_path: Path, turn: EndingTurn, turn_end_in
 ):
@@ -232,8 +262,8 @@ def test_the_plugin_runs_the_turn_end_when_a_turn_ends():
 
 def test_the_turn_end_run_as_its_module_asks_about_a_failure_once(tmp_path: Path):
     """
-    Run twice as Claude Code runs it, the failing step keeps the first turn going with
-    its error, and lets the second end.
+    Run three times as Claude Code runs it, the failing step, whose message changes on
+    every run, keeps the first turn going with its error and lets the later ones end.
     """
     project_root = project_with_playbook(
         tmp_path, PlaybookSnippet.FAILING_TURN_END_STEP
@@ -241,9 +271,10 @@ def test_the_turn_end_run_as_its_module_asks_about_a_failure_once(tmp_path: Path
     hook_input = TextFile(DatasetLocation.TURN_AWAITING_NO_SUBAGENT).read()
     printed = [
         run_hook_module(basstler.playbook.turn_end, project_root, hook_input).stdout
-        for _ in range(2)
+        for _ in range(3)
     ]
-    assert [json.loads(printed[0])["decision"], printed[1]] == [
+    assert [json.loads(printed[0])["decision"], *printed[1:]] == [
         TurnEndDecision.BLOCK,
+        "",
         "",
     ]

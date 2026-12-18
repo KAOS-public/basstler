@@ -257,7 +257,7 @@ class SessionStateLocation(PathEnumeration):
     SESSIONS = Path("basstler") / "sessions"
     """
     The directory holding one directory per session, named by its identifier, relative
-    to the user's cache directory.
+    to the user's cache directory. Nothing removes a session's directory once it ends.
     """
 
     TURN_END_FAILURES = Path("turn-end-failures.json")

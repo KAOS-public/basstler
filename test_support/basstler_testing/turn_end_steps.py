@@ -5,6 +5,7 @@ on.
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,7 +24,8 @@ from basstler.playbook.turn_end import (
 @dataclass(frozen=True)
 class UnreachablePullRequestReview(TurnEndStep):
     """
-    Reviews a pull request it cannot reach, and keeps the turn going once when it fails.
+    Reviews a pull request it cannot reach, saying when in its error, and keeps the turn
+    going once when it fails.
     """
 
     @classproperty
@@ -37,4 +39,4 @@ class UnreachablePullRequestReview(TurnEndStep):
     def run(
         self, project_root: Path, turn: EndingTurn
     ) -> ContinuedTurn | LaterStepsHeld | None:
-        raise ConnectionError("the pull request cannot be reached")
+        raise ConnectionError(f"no pull request at {time.time_ns()} ns")
