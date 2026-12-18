@@ -10,6 +10,7 @@ from pathlib import Path
 import pydantic
 import pytest
 
+from basstler.locations import ProjectLocation
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.model_scale import (
@@ -18,6 +19,7 @@ from basstler.plan.model_scale import (
     ModelScale,
     ModelScaleSetting,
 )
+from basstler.text_file import TextFile
 
 # %% scales
 
@@ -30,25 +32,31 @@ def test_a_scale_chooses_for_every_difficulty(scale: ModelScale):
     assert list(scale.choices) == list(ItemDifficulty)
 
 
-def test_the_max_scale_starts_at_opus_and_ends_at_fable():
+def test_the_max_scale_chooses_level_by_level():
     """
     The scale for a Claude Max subscription, level by level.
     """
-    choices = ModelScale.MAX.choices
+    assert ModelScale.MAX.choices == {
+        ItemDifficulty.MECHANICAL: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
+        ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
+        ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
+        ItemDifficulty.DESIGN: ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH),
+        ItemDifficulty.OPEN_ENDED: ModelChoice(ModelAlias.FABLE, EffortLevel.MEDIUM),
+    }
 
-    assert (
-        choices[ItemDifficulty.MECHANICAL],
-        choices[ItemDifficulty.ROUTINE],
-        choices[ItemDifficulty.INTRICATE],
-        choices[ItemDifficulty.DESIGN],
-        choices[ItemDifficulty.OPEN_ENDED],
-    ) == (
-        ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
-        ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
-        ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH),
-        ModelChoice(ModelAlias.FABLE, EffortLevel.MEDIUM),
-        ModelChoice(ModelAlias.FABLE, EffortLevel.HIGH),
-    )
+
+@pytest.mark.parametrize("scale", list(ModelScale))
+def test_no_scale_chooses_fable_above_medium_effort(scale: ModelScale):
+    """
+    Fable is capped at medium effort, whatever scale is added.
+    """
+    fable_efforts = {
+        choice.effort
+        for choice in scale.choices.values()
+        if choice.model is ModelAlias.FABLE
+    }
+
+    assert fable_efforts <= {EffortLevel.LOW, EffortLevel.MEDIUM}
 
 
 def test_a_choice_is_labelled_by_its_model_and_its_effort():
@@ -111,3 +119,82 @@ def test_a_missing_setting_file_is_the_default_setting(tmp_path: Path):
     The plan site builds for an owner who never picked a scale.
     """
     assert ModelScaleSetting.from_file(tmp_path / "absent.yaml") == ModelScaleSetting()
+
+
+# %% a person's own setting in a checked-out plans directory
+
+BUILDER_LOGIN = "a-builder"
+"""
+The login of a person whose own scale file a plans directory may hold.
+"""
+
+BRANCH_DEFAULT = ModelScale.MAX
+"""
+The scale the branch's ``_model-scale.yaml`` holds in :func:`plans_directory`, which is
+not :attr:`ModelScale.STANDARD`, so a result that is it can only come from that file.
+"""
+
+OWN_PICK = ModelScale.STANDARD
+"""
+The scale :data:`BUILDER_LOGIN` picked for themselves in :func:`plans_directory`.
+"""
+
+
+@pytest.fixture
+def plans_directory(tmp_path: Path) -> Path:
+    """
+    :return: A plans directory whose branch default is :data:`BRANCH_DEFAULT` and whose
+        builder picked :data:`OWN_PICK`.
+    """
+    TextFile(tmp_path / ProjectLocation.MODEL_SCALE.name).write(
+        ModelScaleSetting(BRANCH_DEFAULT).render()
+    )
+    personal = tmp_path / ProjectLocation.PERSONAL_MODEL_SCALES.name
+    personal.mkdir()
+    TextFile(personal / ModelScaleSetting.personal_file_name(BUILDER_LOGIN)).write(
+        ModelScaleSetting(OWN_PICK).render()
+    )
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    ("login", "expected"),
+    [
+        pytest.param(BUILDER_LOGIN, OWN_PICK, id="own file"),
+        pytest.param(
+            "someone-who-picked-none",
+            BRANCH_DEFAULT,
+            id="none picked: the branch default",
+        ),
+        pytest.param(None, BRANCH_DEFAULT, id="no login: the branch default"),
+    ],
+)
+def test_a_plans_directory_gives_a_person_their_own_scale_else_the_default(
+    plans_directory: Path, login: str | None, expected: ModelScale
+):
+    """
+    The person's own file wins; with none, or with no login, the branch default applies.
+    """
+    assert (
+        ModelScaleSetting.from_plans_directory(plans_directory, login).scale == expected
+    )
+
+
+@pytest.mark.parametrize(
+    "login",
+    [
+        pytest.param(BUILDER_LOGIN, id="a login"),
+        pytest.param(None, id="no login"),
+    ],
+)
+def test_the_scale_is_standard_when_neither_the_person_nor_the_branch_picked_one(
+    tmp_path: Path, login: str | None
+):
+    """
+    A plans directory with no personal file and no branch default file is on the safe
+    side, the standard scale.
+    """
+    assert (
+        ModelScaleSetting.from_plans_directory(tmp_path, login).scale
+        == ModelScale.STANDARD
+    )

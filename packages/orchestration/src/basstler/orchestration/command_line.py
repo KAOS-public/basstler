@@ -10,7 +10,11 @@ from cyclopts import App
 
 from basstler.exit_codes import ExitCode
 from basstler.orchestration.command_names import OrchestrationCommand
-from basstler.orchestration.delegation import CloudSession, Delegation
+from basstler.orchestration.delegation import (
+    CloudSession,
+    Delegation,
+    OrchestrationMode,
+)
 from basstler.orchestration.item_session import (
     ChildSessionStart,
     PlanItemKickoffInvocation,
@@ -49,7 +53,10 @@ The ``orchestration`` command group.
 
 @orchestration_app.command(name=OrchestrationCommand.DELEGATION)
 def print_delegation(
-    orchestrator_session: str, *, reserved_decision: tuple[str, ...] = ()
+    orchestrator_session: str,
+    *,
+    reserved_decision: tuple[str, ...] = (),
+    mode: OrchestrationMode = OrchestrationMode.PRODUCTION,
 ) -> OrchestrationExitCode:
     """
     Print the delegation to append to the system prompt of a session the orchestrator
@@ -58,11 +65,12 @@ def print_delegation(
     :param orchestrator_session: The orchestrator session's id.
     :param reserved_decision: A decision the project reserves to the user beyond the
         built-in ones; repeatable.
+    :param mode: The orchestration's mode.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
     logger.info(
         Delegation(
-            CloudSession(orchestrator_session), reserved_decision
+            CloudSession(orchestrator_session), reserved_decision, mode=mode
         ).system_prompt_text
     )
     return OrchestrationExitCode.SUCCESS
