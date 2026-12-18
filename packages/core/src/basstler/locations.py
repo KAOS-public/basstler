@@ -504,7 +504,13 @@ class ProjectLocation(ProjectFile):
 
     MODEL_SCALE = PLANS / "_model-scale.yaml"
     """
-    The scale the notes' owner picked for the models their plan items are recommended on.
+    The scale the people sharing the notes branch read until they pick their own, for the
+    models their plan items are recommended on.
+    """
+
+    PERSONAL_MODEL_SCALES = PLANS / "_model-scale"
+    """
+    The scales each person picked for themselves, one file per GitHub login.
     """
 
     PERSONAL_STACK_CONFIGURATION = PERSONAL_NOTES / "stack.toml"
