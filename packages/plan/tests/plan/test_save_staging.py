@@ -36,7 +36,12 @@ from basstler_testing.manifest_builders import (
     ITEM_CLAIM,
     TAKEN_OVER_CLAIM,
 )
-from basstler_testing.plan.claims import plan_claiming, saving_as
+from basstler_testing.plan.claims import (
+    checked_once_stale,
+    checked_while_live,
+    plan_claiming,
+    saving_as,
+)
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
     deferred_dependency_plan_directory,
@@ -91,6 +96,7 @@ def save_of(
         origin_url=origin_url or plan_manifest.default_repository.clone_url,
         pull_request_source=pull_request_source,
         saver=saving_as(CLAIM_HOLDER),
+        claim_staleness=checked_while_live(),
     )
 
 
@@ -299,4 +305,20 @@ def test_a_save_setting_an_item_back_to_not_started_saves_it_unclaimed(
 
     assert PlanManifest.from_file(saved_manifest(save)) == (
         edited.with_claims_released()
+    )
+
+
+def test_a_save_taking_a_stale_claim_writes_the_claim_it_took(tmp_path: Path):
+    held = plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value)
+    taking = dataclasses.replace(TAKEN_OVER_CLAIM, taken_from=None)
+    edited = plan_claiming(taking, status=ItemStatus.IN_PROGRESS.value)
+    save = dataclasses.replace(
+        save_over(held, edited, tmp_path, TAKEN_OVER_CLAIM.holder),
+        claim_staleness=checked_once_stale(),
+    )
+
+    save.stage()
+
+    assert PlanManifest.from_file(saved_manifest(save)) == plan_claiming(
+        TAKEN_OVER_CLAIM, status=ItemStatus.IN_PROGRESS.value
     )

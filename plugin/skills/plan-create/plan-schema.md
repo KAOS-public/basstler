@@ -166,15 +166,17 @@ machine's name where there is no session), the time you claim the item, and that
 again as `renewed_at`; renew it by saving `renewed_at` later. Save with `--read-at`, so
 two claims made at once cannot both succeed.
 
-`save-plan.sh` refuses (exit 5) a save that changes or removes a claim someone else holds -
+`save-plan.sh` refuses (exit 5) a save that changes or removes a live claim someone else holds -
 another login, or the same login in another session - and names each one. When the save
 changes a claim and GitHub does not say which account the session works as, it refuses
 (exit 6) instead of guessing.
 
 A claim goes stale when its holder shows no sign of life for `claim_stale_after_hours`
 (24 by default): no renewal, no commit on the item's branch and no comment on its pull
-request. When GitHub cannot be read, the claim is not checked: it counts as neither live
-nor stale.
+request. A stale claim may be taken: write your own claim in its place, and the save records
+the claim it took as `taken_from`, whatever the session wrote there. When GitHub cannot be
+read, the claim is not checked: it counts as neither live nor stale, and is not taken. A
+claim dated after the save is refused.
 
 An item whose status is `not started` or `done` holds no claim: the save drops it, which is
 how a holder releases an item.

@@ -7,11 +7,18 @@ from __future__ import annotations
 
 import socket
 from dataclasses import dataclass
+from datetime import datetime
 
-from basstler.github.client import GitHubAttemptReader, GitHubPath, GitHubRestClient
+from basstler.github.client import GitHubAttemptReader, GitHubPath
 from basstler.github.pull_request_record import AccountField
 from basstler.locations import ClaudeCodeVariable
-from basstler.plan.exceptions import ClaimHeldError, ClaimNotCheckedError
+from basstler.plan.claim_staleness import ClaimLife, ClaimStaleness
+from basstler.plan.exceptions import (
+    ClaimDatedAfterSave,
+    ClaimHeldError,
+    ClaimNotCheckedError,
+    PlanValidationError,
+)
 from basstler.plan.model import ClaimHolder, ItemClaim, PlanManifest
 
 # %% who is saving
@@ -33,16 +40,13 @@ class SavingSession:
     The Claude Code session saving, or the machine's name where no session is known.
     """
 
-    @classmethod
-    def from_environment(cls) -> SavingSession:
+    @staticmethod
+    def session_or_machine_from_environment() -> str:
         """
-        :return: This process's session, reading GitHub with the credential it finds.
+        :return: This process's Claude Code session, or the machine's name where it
+            runs in none.
         """
-        return cls(
-            client=GitHubRestClient(),
-            session_or_machine=ClaudeCodeVariable.SESSION_IDENTIFIER.read()
-            or socket.gethostname(),
-        )
+        return ClaudeCodeVariable.SESSION_IDENTIFIER.read() or socket.gethostname()
 
     def holder(self, changes: tuple[ClaimChange, ...]) -> ClaimHolder:
         """
@@ -135,18 +139,82 @@ class SavedClaims:
             and saved_claims.get(item.identifier) != item.claim
         )
 
-    def refuse_changes_by_another(self, saver: SavingSession) -> None:
+    def with_takeovers_recorded(
+        self, saver: SavingSession, staleness: ClaimStaleness
+    ) -> PlanManifest:
         """
         :param saver: The session saving; asked who it is only when a claim changes.
-        :raises ClaimHeldError: If the save changes a claim another holder holds.
-        :raises ClaimNotCheckedError: If a claim changes and who saves cannot be told.
+        :param staleness: Checks another holder's claim the save changes.
+        :raises ClaimHeldError: If the save changes a live claim another holder holds.
+        :raises ClaimNotCheckedError: If a claim changes and who saves, or whether
+            another holder's claim is stale, cannot be told.
+        :raises PlanValidationError: If a claim the save writes is dated after the save.
+        :return: The saved plan, each stale claim it takes recorded as taken.
+        """
+        taken = self.stale_claims_taken(saver, staleness)
+        self.refuse_claims_dated_after(staleness.checked_at)
+        return self.saved.with_claims_taken(taken)
+
+    def stale_claims_taken(
+        self, saver: SavingSession, staleness: ClaimStaleness
+    ) -> dict[str, ItemClaim]:
+        """
+        :param saver: The session saving; asked who it is only when a claim changes.
+        :param staleness: Checks another holder's claim the save changes.
+        :raises ClaimHeldError: If the save changes a live claim another holder holds.
+        :raises ClaimNotCheckedError: If a claim changes and who saves, or whether
+            another holder's claim is stale, cannot be told.
+        :return: Each stale claim of another holder the save puts a claim of its own in
+            place of, by the id of its item.
         """
         changes = self.changes
         if not changes:
-            return
+            return {}
         holder = saver.holder(changes)
-        changed_by_another = tuple(
-            change for change in changes if change.held.holder != holder
+        states = {
+            change: staleness.state_of(
+                self.held, self.held.item_named(change.item_identifier)
+            )
+            for change in changes
+            if change.held.holder != holder
+        }
+        live = tuple(
+            change for change, state in states.items() if state.life is ClaimLife.LIVE
         )
-        if changed_by_another:
-            raise ClaimHeldError(holder, changed_by_another)
+        if live:
+            raise ClaimHeldError(holder, live)
+        unread = {
+            change: state
+            for change, state in states.items()
+            if state.life is ClaimLife.NOT_CHECKED
+        }
+        if unread:
+            raise ClaimNotCheckedError(
+                tuple(unread),
+                "; ".join(
+                    f"{change.item_identifier!r}: {state.unread}"
+                    for change, state in unread.items()
+                ),
+            )
+        return {
+            change.item_identifier: change.held
+            for change in states
+            if change.saved is not None
+        }
+
+    def refuse_claims_dated_after(self, saved_at: datetime) -> None:
+        """
+        :param saved_at: When the save runs.
+        :raises PlanValidationError: If a claim the save writes, and the notes branch
+            does not hold, was claimed or renewed after *saved_at*.
+        """
+        held_claims = {item.identifier: item.claim for item in self.held.items}
+        problems = [
+            ClaimDatedAfterSave(item.identifier, item.claim, saved_at)
+            for item in self.saved.items
+            if item.claim is not None
+            and item.claim != held_claims.get(item.identifier)
+            and item.claim.renewed_at > saved_at
+        ]
+        if problems:
+            raise PlanValidationError(problems)
