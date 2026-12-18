@@ -169,7 +169,8 @@ class Distribution(StrEnum):
 
     ORCHESTRATION = "basstler-orchestration", Layer.USER_FACING
     """
-    Starting and steering the sessions an orchestrator session hands a plan's items to.
+    The user's delegation to an orchestrator session, which the sessions it starts
+    carry in their system prompt.
     """
 
     META_PACKAGE = "basstler", Layer.META_PACKAGE

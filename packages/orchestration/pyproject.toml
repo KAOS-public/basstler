@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "basstler-orchestration"
-description = "Starting and steering the sessions an orchestrator session hands a plan's items to."
+description = "The user's delegation to an orchestrator session, which the sessions it starts carry in their system prompt."
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]

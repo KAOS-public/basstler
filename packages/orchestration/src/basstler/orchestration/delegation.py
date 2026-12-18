@@ -9,10 +9,25 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from basstler.class_property import classproperty
+from basstler.orchestration.exceptions import (
+    DelegationTextShape,
+    MalformedDelegationText,
+)
 from basstler.orchestration.locations import OrchestrationLocation
+from basstler.regular_expression import CharacterRange, RegularExpression
 from basstler.render_common import TemplatePage
 
 # %% sessions
+
+SESSION_IDENTIFIER = RegularExpression.sequence(
+    "session_", CharacterRange.ASCII_ALPHANUMERIC.one_or_more()
+).compiled()
+"""
+The shape of a cloud session's id.
+
+>>> bool(SESSION_IDENTIFIER.fullmatch("session_018wfiv5KgpiDbAg2aDFn9sj"))
+True
+"""
 
 
 @dataclass(frozen=True)
@@ -25,6 +40,16 @@ class CloudSession:
     """
     The session's id, such as ``session_01...``.
     """
+
+    def __post_init__(self) -> None:
+        """
+        :raise MalformedDelegationText: When :attr:`identifier` is not of the shape
+            :data:`SESSION_IDENTIFIER` matches.
+        """
+        if SESSION_IDENTIFIER.fullmatch(self.identifier) is None:
+            raise MalformedDelegationText(
+                self.identifier, DelegationTextShape.SESSION_IDENTIFIER
+            )
 
 
 # %% what a message may and may not ask
@@ -148,6 +173,15 @@ class Delegation(TemplatePage):
     """
     The decisions the project reserves to the user beyond :class:`ReservedDecision`.
     """
+
+    def __post_init__(self) -> None:
+        """
+        :raise MalformedDelegationText: When a project reserved decision is not one
+            line.
+        """
+        for decision in self.project_reserved_decisions:
+            if decision.splitlines() != [decision]:
+                raise MalformedDelegationText(decision, DelegationTextShape.SINGLE_LINE)
 
     @classproperty
     def template(cls) -> str:
