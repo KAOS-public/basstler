@@ -1,6 +1,6 @@
 """
-The claims a plan's save changes, and who is saving, so a save changes no claim another
-holder holds.
+The claims a plan's save changes or writes, and who is saving, so a save writes claims
+only in the saving session's name and changes no claim another holder holds.
 """
 
 from __future__ import annotations
@@ -11,8 +11,14 @@ from dataclasses import dataclass
 from basstler.github.client import GitHubAttemptReader, GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
 from basstler.locations import ClaudeCodeVariable
-from basstler.plan.exceptions import ClaimHeldError, ClaimNotCheckedError
-from basstler.plan.model import ClaimHolder, ItemClaim, PlanManifest
+from basstler.plan.exceptions import (
+    ClaimHeldError,
+    ClaimInAnotherName,
+    ClaimNotCheckedError,
+    ClaimOnReleasedItem,
+    PlanValidationError,
+)
+from basstler.plan.model import ClaimHolder, ItemClaim, PlanItem, PlanManifest
 
 # %% who is saving
 
@@ -44,9 +50,10 @@ class SavingSession:
             or socket.gethostname(),
         )
 
-    def holder(self, changes: tuple[ClaimChange, ...]) -> ClaimHolder:
+    def holder(self, item_identifiers: tuple[str, ...]) -> ClaimHolder:
         """
-        :param changes: The claims the save changes, which the refusal names.
+        :param item_identifiers: The items whose claims the save changes or writes,
+            which the refusal names.
         :raises ClaimNotCheckedError: If GitHub does not say which account the session
             works as, or no claim can name where it runs.
         :return: The session as the holder of a claim.
@@ -55,14 +62,14 @@ class SavingSession:
             self.session_or_machine
         ):
             raise ClaimNotCheckedError(
-                changes,
+                item_identifiers,
                 f"{self.session_or_machine!r} is no session id, address or machine "
                 "name a claim can hold",
             )
         account = self.client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))
         if account.failure is not None:
             raise ClaimNotCheckedError(
-                changes, f"GitHub did not say who is saving: {account.failure}"
+                item_identifiers, f"GitHub did not say who is saving: {account.failure}"
             )
         return ClaimHolder(
             login=account.body[AccountField.LOGIN],
@@ -135,18 +142,69 @@ class SavedClaims:
             and saved_claims.get(item.identifier) != item.claim
         )
 
-    def refuse_changes_by_another(self, saver: SavingSession) -> None:
+    def as_saved_by(self, saver: SavingSession) -> PlanManifest:
         """
-        :param saver: The session saving; asked who it is only when a claim changes.
+        :param saver: The session saving; asked who it is only when a claim changes or
+            is written.
         :raises ClaimHeldError: If the save changes a claim another holder holds.
-        :raises ClaimNotCheckedError: If a claim changes and who saves cannot be told.
+        :raises PlanValidationError: If the save writes a claim in another person's
+            name.
+        :raises ClaimNotCheckedError: If a claim changes or is written and who saves
+            cannot be told.
+        :return: The saved plan, each claim it writes held by the saving session.
         """
         changes = self.changes
-        if not changes:
-            return
-        holder = saver.holder(changes)
+        written = self.written
+        if not changes and not written:
+            return self.saved
+        holder = saver.holder(
+            tuple(
+                dict.fromkeys(
+                    [change.item_identifier for change in changes]
+                    + [item.identifier for item in written]
+                )
+            )
+        )
         changed_by_another = tuple(
-            change for change in changes if change.held.holder != holder
+            change
+            for change in changes
+            if not change.held.holder.is_same_holder(holder)
         )
         if changed_by_another:
             raise ClaimHeldError(holder, changed_by_another)
+        in_another_name = [
+            ClaimInAnotherName(item.identifier, item.claim.holder, holder)
+            for item in written
+            if not item.claim.holder.is_same_person(holder)
+        ]
+        if in_another_name:
+            raise PlanValidationError(in_another_name)
+        return self.saved.with_claims_held_by(
+            holder, {item.identifier for item in written}
+        )
+
+    @property
+    def written(self) -> tuple[PlanItem, ...]:
+        """
+        Every item of the saved plan whose claim the save adds or changes, in the order
+        the plan holds them.
+        """
+        held_claims = {item.identifier: item.claim for item in self.held.items}
+        return tuple(
+            item
+            for item in self.saved.items
+            if item.claim is not None and item.claim != held_claims.get(item.identifier)
+        )
+
+    def refuse_claims_on_released_items(self) -> None:
+        """
+        :raises PlanValidationError: If the save adds or changes a claim on an item
+            whose status releases it, which the save would otherwise drop unseen.
+        """
+        problems = [
+            ClaimOnReleasedItem(item.identifier, item.status)
+            for item in self.written
+            if item.status.releases_claim
+        ]
+        if problems:
+            raise PlanValidationError(problems)

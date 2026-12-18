@@ -11,7 +11,13 @@ from datetime import timedelta
 import pytest
 
 from basstler.plan.claims import ClaimChange, SavedClaims
-from basstler.plan.exceptions import ClaimHeldError, ClaimNotCheckedError
+from basstler.plan.exceptions import (
+    ClaimHeldError,
+    ClaimInAnotherName,
+    ClaimNotCheckedError,
+    ClaimOnReleasedItem,
+    PlanValidationError,
+)
 from basstler.plan.model import ClaimHolder, ItemStatus, PlanManifest
 
 from basstler_testing.manifest_builders import (
@@ -60,9 +66,11 @@ def test_a_change_names_the_item_its_claim_and_the_claim_saved(
 def test_a_save_leaving_every_claim_as_it_was_asks_no_one_who_saves():
     held = plan_claiming(ITEM_CLAIM)
 
-    SavedClaims(held=held, saved=held).refuse_changes_by_another(
+    recorded = SavedClaims(held=held, saved=held).as_saved_by(
         saving_unknown(CLAIM_HOLDER.session_or_machine)
-    )  # must not raise
+    )
+
+    assert recorded == held
 
 
 def test_the_holder_may_renew_its_own_claim():
@@ -71,13 +79,13 @@ def test_the_holder_may_renew_its_own_claim():
     )
     claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(renewed))
 
-    claims.refuse_changes_by_another(saving_as(CLAIM_HOLDER))  # must not raise
+    assert claims.as_saved_by(saving_as(CLAIM_HOLDER)) == plan_claiming(renewed)
 
 
 def test_the_holder_may_release_its_own_claim():
     claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
 
-    claims.refuse_changes_by_another(saving_as(CLAIM_HOLDER))  # must not raise
+    assert claims.as_saved_by(saving_as(CLAIM_HOLDER)) == plan_claiming(None)
 
 
 # %% another holder's claim
@@ -96,7 +104,7 @@ def test_a_save_changing_another_holders_claim_is_refused(saved: PlanManifest):
     claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=saved)
 
     with pytest.raises(ClaimHeldError) as error:
-        claims.refuse_changes_by_another(saving_as(TAKEN_OVER_CLAIM.holder))
+        claims.as_saved_by(saving_as(TAKEN_OVER_CLAIM.holder))
 
     assert error.value.changes == claims.changes
 
@@ -108,7 +116,61 @@ def test_the_holders_login_in_another_session_is_another_holder():
     claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
 
     with pytest.raises(ClaimHeldError):
-        claims.refuse_changes_by_another(saving_as(another_session))
+        claims.as_saved_by(saving_as(another_session))
+
+
+def test_the_holders_login_in_another_case_is_the_same_holder():
+    """
+    GitHub compares logins without regard to case.
+    """
+    recased = dataclasses.replace(CLAIM_HOLDER, login=CLAIM_HOLDER.login.upper())
+    claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
+
+    assert claims.as_saved_by(saving_as(recased)) == plan_claiming(None)
+
+
+# %% the holder of a claim a save writes
+
+
+@pytest.mark.parametrize(
+    "written_holder",
+    [
+        ClaimHolder(
+            login=CLAIM_HOLDER.login,
+            session_or_machine=f"https://claude.ai/code/{CLAIM_HOLDER.session_or_machine}",
+        ),
+        dataclasses.replace(CLAIM_HOLDER, login=CLAIM_HOLDER.login.upper()),
+    ],
+    ids=["the session's address", "the login in another case"],
+)
+def test_a_claim_the_save_writes_is_held_by_the_saving_session(
+    written_holder: ClaimHolder,
+):
+    written = dataclasses.replace(ITEM_CLAIM, holder=written_holder)
+    claims = SavedClaims(held=plan_claiming(None), saved=plan_claiming(written))
+
+    assert claims.as_saved_by(saving_as(CLAIM_HOLDER)) == plan_claiming(ITEM_CLAIM)
+
+
+def test_a_claim_written_in_another_persons_name_is_refused():
+    in_another_name = dataclasses.replace(ITEM_CLAIM, holder=TAKEN_OVER_CLAIM.holder)
+    claims = SavedClaims(held=plan_claiming(None), saved=plan_claiming(in_another_name))
+
+    with pytest.raises(PlanValidationError) as error:
+        claims.as_saved_by(saving_as(CLAIM_HOLDER))
+
+    assert error.value.problems == [
+        ClaimInAnotherName("a", TAKEN_OVER_CLAIM.holder, CLAIM_HOLDER)
+    ]
+
+
+def test_a_claim_written_when_github_does_not_say_who_saves_is_not_checked():
+    claims = SavedClaims(held=plan_claiming(None), saved=plan_claiming(ITEM_CLAIM))
+
+    with pytest.raises(ClaimNotCheckedError) as error:
+        claims.as_saved_by(saving_unknown(CLAIM_HOLDER.session_or_machine))
+
+    assert error.value.item_identifiers == ("a",)
 
 
 # %% who saves, when it cannot be told
@@ -118,9 +180,7 @@ def test_a_claim_change_is_not_checked_when_github_does_not_say_who_saves():
     claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
 
     with pytest.raises(ClaimNotCheckedError):
-        claims.refuse_changes_by_another(
-            saving_unknown(CLAIM_HOLDER.session_or_machine)
-        )
+        claims.as_saved_by(saving_unknown(CLAIM_HOLDER.session_or_machine))
 
 
 def test_a_claim_change_is_not_checked_from_a_machine_whose_name_no_claim_holds():
@@ -130,7 +190,57 @@ def test_a_claim_change_is_not_checked_from_a_machine_whose_name_no_claim_holds(
     claims = SavedClaims(held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(None))
 
     with pytest.raises(ClaimNotCheckedError):
-        claims.refuse_changes_by_another(saver)
+        claims.as_saved_by(saver)
+
+
+# %% the claims a save writes
+
+
+def test_the_claims_a_save_writes_are_those_it_adds_or_changes():
+    claims = SavedClaims(
+        held=plan_claiming(ITEM_CLAIM), saved=plan_claiming(TAKEN_OVER_CLAIM)
+    )
+
+    assert claims.written == tuple(plan_claiming(TAKEN_OVER_CLAIM).items)
+
+
+def test_a_claim_the_save_leaves_as_it_was_is_not_written():
+    held = plan_claiming(ITEM_CLAIM)
+
+    assert SavedClaims(held=held, saved=held).written == ()
+
+
+RELEASING_STATUSES = [status for status in ItemStatus if status.releases_claim]
+"""
+The statuses whose item holds no claim.
+"""
+
+
+@pytest.mark.parametrize("status", RELEASING_STATUSES)
+def test_a_claim_added_to_an_item_whose_status_releases_it_is_refused(
+    status: ItemStatus,
+):
+    claims = SavedClaims(
+        held=plan_claiming(None, status=status.value),
+        saved=plan_claiming(ITEM_CLAIM, status=status.value),
+    )
+
+    with pytest.raises(PlanValidationError) as error:
+        claims.refuse_claims_on_released_items()
+
+    assert error.value.problems == [ClaimOnReleasedItem("a", status)]
+
+
+@pytest.mark.parametrize("status", RELEASING_STATUSES)
+def test_a_held_claim_left_on_an_item_set_to_a_releasing_status_is_released(
+    status: ItemStatus,
+):
+    claims = SavedClaims(
+        held=plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value),
+        saved=plan_claiming(ITEM_CLAIM, status=status.value),
+    )
+
+    claims.refuse_claims_on_released_items()  # must not raise
 
 
 # %% releasing a claim by the item's status

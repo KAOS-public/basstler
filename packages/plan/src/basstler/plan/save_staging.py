@@ -156,22 +156,28 @@ class PlanSave:
 
     def check_claims(self, manifest: Path) -> None:
         """
-        Drop the claims of the items *manifest* leaves not started or done, then refuse
-        a save that changes a claim another holder holds.
+        Drop the claims of the items *manifest* leaves in a status that releases them,
+        refuse a save that changes a claim another holder holds, and write every claim
+        the save adds or changes in the saving session's name.
 
-        :param manifest: The merged ``plan.yaml``, rewritten when a claim is dropped.
+        :param manifest: The merged ``plan.yaml``, rewritten when a claim changes.
+        :raises PlanValidationError: If the save adds or changes a claim on an item
+            whose status releases it, or writes one in another person's name.
         :raises ClaimHeldError: If the save changes a claim another holder holds.
-        :raises ClaimNotCheckedError: If it changes a claim and who saves cannot be
-            told.
+        :raises ClaimNotCheckedError: If it changes or writes a claim and who saves
+            cannot be told.
         """
         saved = model.PlanManifest.from_file(manifest)
-        released = saved.with_claims_released()
-        held = PlanVersion.from_directory(self.plans_directory / self.plan_identifier)
-        SavedClaims(
-            held=model.PlanManifest(held.manifest_content), saved=released
-        ).refuse_changes_by_another(self.saver)
-        if released != saved:
-            released.write(manifest)
+        held_version = PlanVersion.from_directory(
+            self.plans_directory / self.plan_identifier
+        )
+        held = model.PlanManifest(held_version.manifest_content)
+        SavedClaims(held=held, saved=saved).refuse_claims_on_released_items()
+        recorded = SavedClaims(
+            held=held, saved=saved.with_claims_released()
+        ).as_saved_by(self.saver)
+        if recorded != saved:
+            recorded.write(manifest)
 
     def record_merged_items(self, manifest: Path) -> None:
         """
