@@ -348,19 +348,27 @@ def test_a_held_claim_left_on_an_item_set_to_a_releasing_status_is_released(
 # %% releasing a claim by the item's status
 
 
-@pytest.mark.parametrize("status", [ItemStatus.NOT_STARTED, ItemStatus.DONE])
-def test_an_item_set_back_to_not_started_or_done_releases_its_claim(
-    status: ItemStatus,
-):
-    claimed = plan_claiming(ITEM_CLAIM, status=status.value)
+def test_only_a_done_item_releases_its_claim():
+    """
+    A claim on an item not started is kept, so an item can be claimed ahead of its work.
+    """
+    assert [status for status in ItemStatus if status.releases_claim] == [
+        ItemStatus.DONE
+    ]
 
-    assert claimed.with_claims_released() == plan_claiming(None, status=status.value)
+
+def test_an_item_set_done_releases_its_claim():
+    claimed = plan_claiming(ITEM_CLAIM, status=ItemStatus.DONE.value)
+
+    assert claimed.with_claims_released() == plan_claiming(
+        None, status=ItemStatus.DONE.value
+    )
 
 
 @pytest.mark.parametrize(
-    "status", [ItemStatus.IN_PROGRESS, ItemStatus.BLOCKED, ItemStatus.DEFERRED]
+    "status", [status for status in ItemStatus if not status.releases_claim]
 )
-def test_an_item_being_worked_on_keeps_its_claim(status: ItemStatus):
+def test_an_item_not_done_keeps_its_claim(status: ItemStatus):
     claimed = plan_claiming(ITEM_CLAIM, status=status.value)
 
     assert claimed.with_claims_released() == claimed
