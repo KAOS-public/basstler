@@ -22,9 +22,12 @@ the plan site shows it on the item's action buttons:
 
 The scale is each person's own, and `standard` is in force until they pick another:
 `basstler model-scale show` prints yours with what it chooses, and `basstler model-scale set
-max` picks the scale meant for a Claude Max subscription. The setting is `_model-scale.yaml`
-beside the plans on your notes branch. A plan page preselects the choice of its owner's
-scale and lists every other scale's, so a reader on another subscription picks theirs.
+max` picks the scale meant for a Claude Max subscription. Your pick is the file
+`_model-scale/<your GitHub login>.yaml` beside the plans on your notes branch, so people
+sharing the branch on different subscriptions do not overwrite each other. A branch's
+`_model-scale.yaml` is only the default for people who picked none. A plan page preselects
+the choice of the branch's default scale and lists every other scale's, so a reader on
+another subscription picks theirs.
 
 Every new item carries a difficulty: `save-plan.sh` refuses an item the saved plan does not
 hold yet unless it has one, `item_bootstrap record` refuses a new item without
