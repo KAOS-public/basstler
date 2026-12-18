@@ -106,14 +106,21 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
             )
         )
 
+    def has_fetched_document(self) -> bool:
+        """
+        :return: Whether the notes branch, as last fetched, holds the document's file.
+        """
+        file = FetchedBranchReference.PERSONAL_NOTES.file_at(self.document_path)
+        return self.branch.git.attempt("cat-file", "-e", file).succeeded
+
     def read_fetched(self) -> DocumentType:
         """
         :return: The document on the notes branch as last fetched; its defaults if the
             branch holds no such file.
         """
-        file = FetchedBranchReference.PERSONAL_NOTES.file_at(self.document_path)
-        if not self.branch.git.attempt("cat-file", "-e", file).succeeded:
+        if not self.has_fetched_document():
             return self.document_type()
+        file = FetchedBranchReference.PERSONAL_NOTES.file_at(self.document_path)
         return self.document_type.from_yaml(self.branch.git.run("show", file))
 
     def read(self) -> DocumentType:
