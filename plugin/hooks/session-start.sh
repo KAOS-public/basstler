@@ -270,6 +270,17 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLANS_DIR}" 2>/dev/null; then
   fi
 fi
 
+# Every plan's claims: the items this person holds, others hold, and stale claims.
+SUMMARY_CLAIMS="$(claims_line_no_plans)"
+if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLANS_DIR}" 2>/dev/null; then
+  if CLAIMS_REPORT="$("${BASSTLER_PYTHON}" -m "${PLAN_CLAIM_REPORT_MODULE}" \
+      --project-root "${PROJECT_ROOT}")"; then
+    SUMMARY_CLAIMS="${CLAIMS_REPORT}"
+  else
+    SUMMARY_CLAIMS="$(claims_line_not_checked)"
+  fi
+fi
+
 SUMMARY_RECOMMENDED_MODELS="$(recommended_models_line_not_applicable)"
 PLAN_ID="$(plan_id_for_branch "${CURRENT_BRANCH}" || true)"
 
@@ -534,6 +545,7 @@ session-start.sh summary:
   PR progress:     ${SUMMARY_PROGRESS}
   plan:            ${SUMMARY_PLAN}
   merged items:    ${SUMMARY_MERGED_ITEMS}
+  claims:          ${SUMMARY_CLAIMS}
   recommended models: ${SUMMARY_RECOMMENDED_MODELS}
   plan site:       ${SUMMARY_HUB}
   default branch:  ${SUMMARY_DEFAULT_BRANCH}

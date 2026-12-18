@@ -103,6 +103,18 @@ merged_items_line_not_checked() {
   printf 'not checked - recording the plans'"'"' merged items failed; the error is above'
 }
 
+# %% the claims line
+
+# claims_line_no_plans: the notes branch holds no plans whose items could be claimed.
+claims_line_no_plans() {
+  printf 'not applicable (the notes branch holds no plans)'
+}
+
+# claims_line_not_checked: listing the plans' claims failed.
+claims_line_not_checked() {
+  printf 'not checked - listing the plans'"'"' claims failed; the error is above'
+}
+
 # %% the recommended models line
 
 # recommended_models_line_not_applicable: no plan resolved for this branch, so no items

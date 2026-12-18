@@ -181,6 +181,10 @@ claim dated after the save is refused.
 An item whose status is `not started` or `done` holds no claim: the save drops it, which is
 how a holder releases an item.
 
+The plan page shows each item's holder and since when. Session start lists the items you
+hold, the items others hold, stale claims for their holder to renew or let go, and claims it
+could not check.
+
 ### Why `status` is deliberately thin
 
 `status` is only ever the session's own manual planning assessment. It
