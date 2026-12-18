@@ -50,6 +50,7 @@ default_repository: <owner>/<repo>   # used by every item unless it sets its own
                                        # (roadmap.md is a fixed sibling filename, not configurable)
 tracking_issue: <int, optional> # see "Proposing structural changes" below
 landed_item_count: <int, optional> # written by the save: items that landed and were dropped
+claim_stale_after_hours: <int, optional> # 24 when omitted, see claims.md
 focus: [<area>, ...]  # optional: the areas of work the plan serves, which its items inherit
                       # (see "Kind and focus")
 handed_over:          # optional, written by `basstler plan-handover offer` and `export`:

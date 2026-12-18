@@ -26,6 +26,10 @@ another login, or the same login in another session - naming each one. When the 
 or changes a claim and GitHub does not say which account the session works as, it refuses
 (exit 6) instead of guessing.
 
+A claim goes stale when its holder shows no sign of life for `claim_stale_after_hours` (24
+by default): no renewal, no commit on the item's branch and no comment on its pull request.
+When GitHub cannot be read, the claim is not checked: it counts as neither live nor stale.
+
 A claim is released by removing it from the item (only its holder may, while it is live), or
 by the item being done: a done item holds no claim, so the save drops it. A save that adds
 or changes a claim on a done item is refused, so a claim is never dropped unseen.
