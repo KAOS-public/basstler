@@ -15,6 +15,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, TypeAdapter
 
+import basstler.playbook.tool_call
 from basstler.class_property import classproperty
 from basstler.generated_file import GeneratedFile
 from basstler.json_model import ValidatedJSONModel
@@ -29,6 +30,7 @@ from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.hook_event import HookEvent
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.skill import Skill, SkillInstructions, SkillPart
+from basstler.playbook.tool_call import ToolCallCheck
 from basstler.plugin_root import PluginRoot
 
 # %% hooks
@@ -299,12 +301,24 @@ class PluginFiles:
         """
         :param plugin_root: The plugin.
         :param playbook: The playbook whose skills and hooks the plugin follows.
-        :return: The plugin's files for that playbook.
+        :return: The plugin's files for that playbook, registering the playbook's hooks
+            and, when it has tool-call steps, the check running them.
         """
+        tool_call_matcher = ToolCallCheck(playbook).matcher
+        tool_call_hooks = (
+            ()
+            if tool_call_matcher is None
+            else (
+                PreToolUseHook(
+                    PackageModuleCommand(basstler.playbook.tool_call),
+                    matcher=tool_call_matcher,
+                ),
+            )
+        )
         return cls(
             plugin_root,
             playbook.components_of(Skill),
-            playbook.components_of(HookDefinition),
+            (*playbook.components_of(HookDefinition), *tool_call_hooks),
         )
 
     @property
@@ -404,8 +418,8 @@ class PluginFiles:
     @property
     def non_additive_headings(self) -> dict[Skill, tuple[str, ...]]:
         """
-        For each extending skill whose body has a section that does not add to a step
-        of its root skill, the headings of those sections.
+        For each extending skill whose body has a section that does not add to a step of
+        its root skill, the headings of those sections.
         """
         found = {
             skill: SkillInstructions(self.plugin_root, skill).non_additive_headings
