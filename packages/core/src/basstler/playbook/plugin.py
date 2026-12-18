@@ -15,6 +15,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, TypeAdapter
 
+import basstler.playbook.prompt
 import basstler.playbook.tool_call
 import basstler.playbook.tool_result
 from basstler.class_property import classproperty
@@ -30,6 +31,7 @@ from basstler.locations import (
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.hook_event import HookEvent
 from basstler.playbook.playbook import Playbook
+from basstler.playbook.prompt import PromptStep
 from basstler.playbook.skill import Skill, SkillInstructions, SkillPart
 from basstler.playbook.tool_call import ToolCallCheck
 from basstler.playbook.tool_result import ToolResultRecord
@@ -143,6 +145,17 @@ class SessionStartHook(HookDefinition):
     @classproperty
     def event(cls) -> HookEvent:
         return HookEvent.SESSION_START
+
+
+@dataclass(frozen=True)
+class UserPromptSubmitHook(HookDefinition):
+    """
+    A hook that runs when the user submits a prompt.
+    """
+
+    @classproperty
+    def event(cls) -> HookEvent:
+        return HookEvent.USER_PROMPT_SUBMIT
 
 
 @dataclass(frozen=True)
@@ -334,8 +347,8 @@ class PluginFiles:
     def step_hooks(playbook: Playbook) -> tuple[HookDefinition, ...]:
         """
         :param playbook: The playbook whose steps run.
-        :return: A hook for each kind of step the playbook holds, running its steps
-            for the tools they name.
+        :return: A hook for each kind of step the playbook holds, running its steps,
+            for the tools they name where they name any.
         """
         tool_hooks = (
             PreToolUseHook(
@@ -347,8 +360,16 @@ class PluginFiles:
                 matcher=ToolResultRecord(playbook).steps.matcher,
             ),
         )
+        prompt_hooks = (
+            (UserPromptSubmitHook(PackageModuleCommand(basstler.playbook.prompt)),)
+            if playbook.components_of(PromptStep)
+            else ()
+        )
         # Steps naming no tool leave no matcher: there is nothing to run.
-        return tuple(hook for hook in tool_hooks if hook.matcher is not None)
+        return (
+            *(hook for hook in tool_hooks if hook.matcher is not None),
+            *prompt_hooks,
+        )
 
     @property
     def hook_registrations(self) -> HookRegistrations:

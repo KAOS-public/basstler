@@ -26,7 +26,8 @@ from basstler.exit_codes import StackExitCode
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.hook_event import HookEvent
-from basstler.playbook.playbook import Playbook, PlaybookFile
+from basstler.playbook.hook_input import HookInput
+from basstler.playbook.playbook import Playbook
 from basstler.playbook.step_failure import StepFailure
 from basstler.playbook.tool_step import ToolStep, ToolSteps
 
@@ -267,17 +268,10 @@ class ToolCallCheck:
         :return: The answer of the project playbook's steps; the user asked when the
             input or the playbook cannot be read.
         """
-        call = StepFailure.caught(
-            "reading the tool call", lambda: ToolCall.from_json(json.loads(hook_input))
-        )
-        if isinstance(call, StepFailure):
-            return NotChecked(call).answer
-        playbook = StepFailure.caught(
-            "reading the playbook", PlaybookFile(project_root).read
-        )
-        if isinstance(playbook, StepFailure):
-            return NotChecked(playbook).answer
-        return cls(playbook).answer(project_root, call)
+        read = HookInput.read(ToolCall, project_root, hook_input)
+        if isinstance(read, StepFailure):
+            return NotChecked(read).answer
+        return cls(read.playbook).answer(project_root, read.event_input)
 
     @property
     def steps(self) -> ToolSteps[ToolCallStep]:

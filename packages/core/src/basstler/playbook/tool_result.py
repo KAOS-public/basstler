@@ -22,7 +22,8 @@ from cyclopts import App
 from basstler.exit_codes import StackExitCode
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ClaudeCodeVariable
-from basstler.playbook.playbook import Playbook, PlaybookFile
+from basstler.playbook.hook_input import HookInput
+from basstler.playbook.playbook import Playbook
 from basstler.playbook.step_failure import HookWarning, StepFailure
 from basstler.playbook.tool_step import ToolStep, ToolSteps
 
@@ -92,18 +93,10 @@ class ToolResultRecord:
         :return: The warning that nothing was recorded, when the input or the playbook
             cannot be read; otherwise what :meth:`record` returns.
         """
-        result = StepFailure.caught(
-            "reading the tool result",
-            lambda: ToolResult.from_json(json.loads(hook_input)),
-        )
-        if isinstance(result, StepFailure):
-            return HookWarning.unrecorded((result,))
-        playbook = StepFailure.caught(
-            "reading the playbook", PlaybookFile(project_root).read
-        )
-        if isinstance(playbook, StepFailure):
-            return HookWarning.unrecorded((playbook,))
-        return cls(playbook).record(project_root, result)
+        read = HookInput.read(ToolResult, project_root, hook_input)
+        if isinstance(read, StepFailure):
+            return HookWarning.unrecorded((read,))
+        return cls(read.playbook).record(project_root, read.event_input)
 
     @property
     def steps(self) -> ToolSteps[ToolResultStep]:
