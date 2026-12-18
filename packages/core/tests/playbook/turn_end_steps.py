@@ -67,3 +67,41 @@ class PushedWorkStep(RecordingStep):
     @classproperty
     def phase(cls) -> TurnEndPhase:
         return TurnEndPhase.ACT_ON_PUSHED_WORK
+
+
+# %% steps whose failure keeps the turn going
+
+
+@dataclass(frozen=True)
+class UnreachableReviewStep(ChangingStep):
+    """
+    A step that cannot reach the pull request it reviews, and keeps the turn going once
+    when it fails.
+    """
+
+    error: Exception = ConnectionError("the pull request cannot be reached")
+    """
+    What it raises.
+    """
+
+    @classproperty
+    def failure_keeps_turn_going(cls) -> bool:
+        return True
+
+    def run(
+        self, project_root: Path, turn: EndingTurn
+    ) -> ContinuedTurn | LaterStepsHeld | None:
+        self.runs.append(self.label)
+        raise self.error
+
+
+@dataclass(frozen=True)
+class SilentlyFailingStep(ChangingStep):
+    """
+    A step that fails without declaring that its failure keeps the turn going.
+    """
+
+    def run(
+        self, project_root: Path, turn: EndingTurn
+    ) -> ContinuedTurn | LaterStepsHeld | None:
+        raise ConnectionError("the pull request cannot be reached")

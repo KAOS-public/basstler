@@ -13,10 +13,11 @@ import json
 import os
 import sys
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import IntEnum, StrEnum
 from pathlib import Path
 from typing import Annotated, Literal
+from uuid import UUID
 
 from cyclopts import App
 from pydantic import Field
@@ -24,9 +25,12 @@ from pydantic import Field
 from basstler.class_property import classproperty
 from basstler.exit_codes import StackExitCode
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import ClaudeCodeVariable
+from basstler.locations import ClaudeCodeVariable, SessionStateLocation
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.playbook import Playbook, PlaybookFile
+from basstler.playbook.session_state import SessionState
+from basstler.playbook.step_failure import StepFailure
+from basstler.text_file import TextFile
 
 # %% what Claude Code sends
 
@@ -56,6 +60,11 @@ class BackgroundTask(ValidatedJSONModel):
 class EndingTurn(ValidatedJSONModel):
     """
     The input Claude Code gives a ``Stop`` hook.
+    """
+
+    session_id: UUID
+    """
+    The session whose turn ends.
     """
 
     transcript_path: Path
@@ -148,6 +157,14 @@ class TurnEndStep(PlaybookComponent, ABC):
         When in the turn's end the step runs.
         """
 
+    @classproperty
+    def failure_keeps_turn_going(cls) -> bool:
+        """
+        Whether the step's own error keeps the turn going once, as Claude's next
+        instruction, instead of ending the turn's end.
+        """
+        return False
+
     @abstractmethod
     def run(
         self, project_root: Path, turn: EndingTurn
@@ -160,6 +177,61 @@ class TurnEndStep(PlaybookComponent, ABC):
         """
 
 
+class AskedFailures(ValidatedJSONModel):
+    """
+    The failures of turn-end steps a session was already asked to fix.
+    """
+
+    descriptions: tuple[str, ...] = ()
+    """
+    Each failure as :attr:`StepFailure.description` says it, in the order asked.
+    """
+
+
+@dataclass(frozen=True)
+class TurnEndFailures:
+    """
+    The turn-end failures one session was asked to fix, each asked once.
+    """
+
+    session: SessionState
+    """
+    The session whose failures they are.
+    """
+
+    @property
+    def path(self) -> Path:
+        """
+        The file recording them.
+        """
+        return self.session.path_of(SessionStateLocation.TURN_END_FAILURES)
+
+    def asked(self) -> AskedFailures:
+        """
+        :return: The failures asked so far.
+        """
+        if not self.path.is_file():
+            return AskedFailures()
+        return AskedFailures.from_json(json.loads(TextFile(self.path).read()))
+
+    def ask_once(self, failure: StepFailure) -> ContinuedTurn | LaterStepsHeld:
+        """
+        :param failure: What a step whose failure keeps the turn going raised.
+        :return: The turn kept going with the error, recorded as asked; once it was
+            asked, the turn's end without the later steps.
+        """
+        asked = self.asked()
+        if failure.description in asked.descriptions:
+            return LaterStepsHeld()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        recorded = AskedFailures((*asked.descriptions, failure.description))
+        TextFile(self.path).write(json.dumps(recorded.to_json()))
+        return ContinuedTurn(
+            f"A turn-end step could not run: {failure.description}. Fix what it needs "
+            "before the turn ends; the same error does not keep the turn going again."
+        )
+
+
 @dataclass(frozen=True)
 class TurnEnd:
     """
@@ -169,6 +241,13 @@ class TurnEnd:
     playbook: Playbook
     """
     The playbook whose steps run.
+    """
+
+    sessions_directory: Path = field(
+        default_factory=SessionState.user_sessions_directory
+    )
+    """
+    The directory holding every session's state, where failures asked are recorded.
     """
 
     @property
@@ -190,12 +269,27 @@ class TurnEnd:
         :return: What keeps the turn going, ``None`` when the turn ends.
         """
         for step in self.ordered_steps:
-            answer = step.run(project_root, turn)
+            answer = self.step_answer(step, project_root, turn)
             if isinstance(answer, LaterStepsHeld):
                 return None
             if answer is not None:
                 return answer
         return None
+
+    def step_answer(
+        self, step: TurnEndStep, project_root: Path, turn: EndingTurn
+    ) -> ContinuedTurn | LaterStepsHeld | None:
+        """
+        :return: What *step* answers; for a step whose failure keeps the turn going,
+            its error asked once.
+        """
+        if not step.failure_keeps_turn_going:
+            return step.run(project_root, turn)
+        answer = StepFailure.caught(type(step).__name__, step.run, project_root, turn)
+        if not isinstance(answer, StepFailure):
+            return answer
+        session = SessionState(turn.session_id, self.sessions_directory)
+        return TurnEndFailures(session).ask_once(answer)
 
 
 # %% the command line

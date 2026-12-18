@@ -249,6 +249,24 @@ class RepositoryStateLocation(RepositoryStateFile):
     """
 
 
+class SessionStateLocation(PathEnumeration):
+    """
+    What basstler keeps about each Claude Code session, which no other session reads.
+    """
+
+    SESSIONS = Path("basstler") / "sessions"
+    """
+    The directory holding one directory per session, named by its identifier, relative
+    to the user's cache directory.
+    """
+
+    TURN_END_FAILURES = Path("turn-end-failures.json")
+    """
+    The failures of turn-end steps the session was already asked to fix, relative to
+    the session's directory.
+    """
+
+
 class BasstlerShellVariable(EnvironmentVariable):
     """
     An environment variable this package's own shell configuration sets.
