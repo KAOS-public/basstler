@@ -25,9 +25,18 @@ class ClaimReportLine(StrEnum):
     No item of any plan is claimed.
     """
 
-    YOURS = "yours: {items}"
+    YOURS_THIS_SESSION = "yours, this session: {items}"
     """
-    The live claims this person holds, from any session.
+    The live claims the running session holds, which its saves may renew or release.
+    """
+
+    YOURS_ANOTHER_SESSION = (
+        "yours, another session (only it may renew or release them until stale): "
+        "{items}"
+    )
+    """
+    The live claims this person holds from another session, which a save from the
+    running session may not change while they are live.
     """
 
     HELD_BY_OTHERS = "held by others: {items}"
@@ -131,25 +140,41 @@ class ClaimReport:
         """
         The claimed items of each list session start shows, by the list's line.
 
-        A live claim is this person's when its holder is the running session's person,
-        from any session; when who the session is could not be told, every live claim
-        is held by anyone.
+        A live claim is this session's when the save compares its holder as the running
+        session, and another session's when only the person matches; when who the
+        session is could not be told, every live claim is held by anyone.
         """
         live = self.claimed_items_with(ClaimLife.LIVE)
         reader = None if self.reader is None else self.reader.holder
-        if reader is None:
-            yours, others = (), ()
-        else:
-            yours = tuple(
-                claimed
-                for claimed in live
-                if claimed.item.claim.holder.is_same_person(reader)
-            )
-            others = tuple(claimed for claimed in live if claimed not in yours)
+        holders = (
+            []
+            if reader is None
+            else [(claimed, claimed.item.claim.holder) for claimed in live]
+        )
         return {
-            ClaimReportLine.YOURS: yours,
-            ClaimReportLine.HELD_BY_OTHERS: others,
+            ClaimReportLine.YOURS_THIS_SESSION: tuple(
+                claimed for claimed, holder in holders if holder.is_same_holder(reader)
+            ),
+            ClaimReportLine.YOURS_ANOTHER_SESSION: tuple(
+                claimed
+                for claimed, holder in holders
+                if holder.is_same_person(reader) and not holder.is_same_holder(reader)
+            ),
+            ClaimReportLine.HELD_BY_OTHERS: tuple(
+                claimed
+                for claimed, holder in holders
+                if not holder.is_same_person(reader)
+            ),
             ClaimReportLine.HELD_BY_ANYONE: live if reader is None else (),
+            **self.lists_not_live,
+        }
+
+    @property
+    def lists_not_live(self) -> dict[ClaimReportLine, tuple[ClaimedItem, ...]]:
+        """
+        The claims that are not live, stale or not checked, by their list's line.
+        """
+        return {
             ClaimReportLine.STALE: self.claimed_items_with(ClaimLife.STALE),
             ClaimReportLine.NOT_CHECKED: self.claimed_items_with(ClaimLife.NOT_CHECKED),
         }
