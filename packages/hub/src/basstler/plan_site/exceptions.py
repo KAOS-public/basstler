@@ -6,10 +6,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 from typing import TYPE_CHECKING
 
+from krrood.exceptions import DataclassException
+
 from basstler.class_property import classproperty
-from basstler.exceptions import DataclassException
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandResult
 from basstler.github.credential import GitHubCommand
@@ -208,6 +210,47 @@ class RegistryUnreadableError(DataclassException):
 
 
 @dataclass
+class NoRegistryNamed(DataclassException, LookupError):
+    """
+    Raised when a command is given no registry and the checkout it runs in names none.
+    """
+
+    working_directory: Path
+    """
+    The directory the command ran in.
+    """
+
+    def error_message(self) -> str:
+        return f"the notes of the checkout at {self.working_directory} name no registry"
+
+    def suggest_correction(self) -> str:
+        return "name the registry with --registry <owner>/<repository>"
+
+
+@dataclass
+class RegistryFileMissing(DataclassException, LookupError):
+    """
+    Raised when the registry's notes lack a file a command needs.
+    """
+
+    registry: Repository
+    """
+    The repository whose notes were read.
+    """
+
+    path: Path
+    """
+    The missing file, relative to the notes branch's root.
+    """
+
+    def error_message(self) -> str:
+        return f"the notes of {self.registry} hold no {self.path.as_posix()}"
+
+    def suggest_correction(self) -> str:
+        return f"save {self.path.name} to the notes branch of {self.registry}"
+
+
+@dataclass
 class PlansCheckoutFailedError(DataclassException):
     """
     Raised when a fetched notes branch's plans cannot be written out, so publishing the
@@ -280,4 +323,50 @@ class PlanSiteTokenNotEnteredError(DataclassException, ValueError):
         return (
             "run the command in your own terminal and paste the token at its hidden "
             "prompt; never paste it into a chat, a command line or a file"
+        )
+
+
+# %% serving the site on this computer
+
+
+@dataclass
+class UserServiceInstallError(DataclassException):
+    """
+    Raised when the plan site's user service cannot be installed.
+    """
+
+    reason: str
+    """
+    What the program controlling the service answered, or that there is none.
+    """
+
+    def error_message(self) -> str:
+        return f"the plan site's user service was not installed: {self.reason}"
+
+    def suggest_correction(self) -> str:
+        return (
+            "The service needs systemd, or on Windows the Task Scheduler; without it, "
+            "run `basstler plan-site serve` yourself."
+        )
+
+
+@dataclass
+class LocalSitePortTaken(DataclassException):
+    """
+    Raised when the port the local plan site is to be served on is already taken.
+    """
+
+    port: int
+    """
+    The port another server listens on.
+    """
+
+    def error_message(self) -> str:
+        return f"another server already listens on 127.0.0.1:{self.port}"
+
+    def suggest_correction(self) -> str:
+        return (
+            f"Stop that server, or choose a free port with --port; `ss -ltnp | grep "
+            f":{self.port}` names it, and on Windows `netstat -ano | findstr "
+            f":{self.port}` its process id."
         )

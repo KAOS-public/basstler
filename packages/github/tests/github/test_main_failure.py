@@ -5,14 +5,12 @@ The one issue that stays open while the tests on the default branch fail.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
 from typing import Any
 
 import pytest
 import yaml
 
 from basstler.github import main_failure
-from basstler.github.client import GitHubResponse, GitHubWrite
 from basstler.github.issue import (
     ClosingReason,
     Issue,
@@ -20,13 +18,18 @@ from basstler.github.issue import (
     IssueComment,
     NewIssue,
 )
-from basstler.github.main_failure import FinishedRun, MainFailureTracker
+from basstler.github.main_failure import (
+    FinishedRun,
+    MainFailureTracker,
+    MainTestsRunPost,
+)
 from basstler.github.repository import Repository
 from basstler.github.states import CheckOutcome
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.github.workflow_run import RunJobPage, WorkflowRun
 
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
+from basstler_testing.github.issue_opening_client import IssueOpeningClient
 from basstler_testing.github.recorded_client import RecordedGitHubClient
 
 # %% a repository whose issues are recorded
@@ -45,19 +48,6 @@ def recorded(location: DatasetLocation) -> Any:
     return json.loads(location.read_text(encoding="utf-8"))
 
 
-@dataclass
-class IssueOpeningClient(RecordedGitHubClient):
-    """
-    Records every write, and answers the opening of an issue as GitHub does.
-    """
-
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
-        super().attempt_send(write)
-        if isinstance(write, NewIssue):
-            return GitHubResponse(recorded(DatasetLocation.MAIN_FAILURE_OPENED_ISSUE))
-        return GitHubResponse(write.to_json())
-
-
 def client_listing(*issues: DatasetLocation) -> IssueOpeningClient:
     """
     :param issues: The open issues the listing answers with.
@@ -65,12 +55,13 @@ def client_listing(*issues: DatasetLocation) -> IssueOpeningClient:
         lists the recorded failed run's jobs.
     """
     return IssueOpeningClient(
+        opened_issue=recorded(DatasetLocation.MAIN_FAILURE_OPENED_ISSUE),
         responses={
             MainFailureTracker(REPOSITORY).open_issues_path: [
                 recorded(issue) for issue in issues
             ],
             RUN_JOBS_PATH: recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS),
-        }
+        },
     )
 
 
@@ -239,3 +230,29 @@ def test_the_issue_follows_the_same_runs_of_the_tests_as_the_release():
     )
 
     assert recording == release
+
+
+# %% what the issue and its comments say
+
+
+def test_a_failed_run_is_described_with_its_failed_jobs():
+    """
+    A failed run's post names the run, its commit and the jobs that failed.
+    """
+    run = finished_run(CheckOutcome.FAILURE)
+
+    assert run.describe() == MainTestsRunPost(
+        run=f"[This run]({run.url}) on {run.workflow_run.commit} failed.",
+        failed_jobs="\n".join(f"- `{job}`" for job in run.failed_jobs),
+    )
+
+
+def test_a_passed_run_is_described_without_failed_jobs():
+    """
+    A passed run's post leaves the failed jobs out.
+    """
+    run = finished_run(CheckOutcome.SUCCESS)
+
+    assert run.describe() == MainTestsRunPost(
+        run=f"[This run]({run.url}) on {run.workflow_run.commit} passed."
+    )

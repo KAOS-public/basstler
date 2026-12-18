@@ -6,7 +6,8 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Sequence
-from dataclasses import dataclass, field as dataclasses_field
+from dataclasses import dataclass
+from dataclasses import field as dataclasses_field
 
 import pytest
 
@@ -14,11 +15,9 @@ import basstler.maintenance.__main__
 from basstler.environment import GitHubCredentialVariable
 from basstler.exit_codes import StackExitCode
 from basstler.github.constants import MaintenanceNotice
-from basstler.github.pull_request_state import PullRequestState
 from basstler.github.repository_access import ForkPullRequests, PullRequestListState
-from basstler.locations import RepositoryStateLocation
+from basstler.github.states import RestPullRequestState
 from basstler.maintenance.board import BoardExport
-from basstler.upstream_reviews.action.open_pull_requests import UpstreamPullRequests
 from basstler.maintenance.commands import (
     BoardCommand,
     MaintenanceCommand,
@@ -29,8 +28,9 @@ from basstler.maintenance.commands import (
 )
 from basstler.maintenance.restack_steps import RestackStep
 from basstler.maintenance.upstream_read_route import UpstreamReadRoute
+from basstler.stack.locations import StackStateLocation
 from basstler.stack.model import PullRequest
-
+from basstler.upstream_reviews.action.open_pull_requests import UpstreamPullRequests
 from basstler_testing.constants.stack import RemoteName, StackBranch
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.maintenance.fork import (
@@ -39,6 +39,7 @@ from basstler_testing.maintenance.fork import (
     make_own_remote_configuration,
     the_board,
 )
+
 from .recorded_fork import (
     maintenance_runner,
     run_maintenance,
@@ -203,7 +204,7 @@ def test_each_stack_is_derived_from_an_export_made_for_it_never_from_the_board_f
     a_parent_and_child(fork_checkout)
     fork_checkout.name_the_upstream()
     monkeypatch.chdir(fork_checkout.project_root)
-    board = fork_checkout.project_root / RepositoryStateLocation.BOARD.name
+    board = fork_checkout.project_root / StackStateLocation.BOARD.name
     board.write_text("not a board", encoding="utf-8")
     maintenance = PassCountingItsExports(
         configuration=make_configuration(),
@@ -222,13 +223,13 @@ def test_each_stack_is_derived_from_an_export_made_for_it_never_from_the_board_f
 @pytest.mark.parametrize(
     ("list_state", "states"),
     [
-        (PullRequestListState.OPEN, (PullRequestState.OPEN,)),
-        (PullRequestListState.CLOSED, (PullRequestState.CLOSED,)),
-        (PullRequestListState.ALL, tuple(PullRequestState)),
+        (PullRequestListState.OPEN, (RestPullRequestState.OPEN,)),
+        (PullRequestListState.CLOSED, (RestPullRequestState.CLOSED,)),
+        (PullRequestListState.ALL, tuple(RestPullRequestState)),
     ],
 )
 def test_each_list_filter_names_the_pull_request_states_it_covers(
-    list_state: PullRequestListState, states: tuple[PullRequestState, ...]
+    list_state: PullRequestListState, states: tuple[RestPullRequestState, ...]
 ) -> None:
     assert list_state.states == states
 
@@ -241,7 +242,7 @@ def test_a_single_state_list_filter_asks_for_that_state(
     list_state: PullRequestListState,
 ) -> None:
     (state,) = list_state.states
-    assert list_state.query == state.value
+    assert list_state.state_parameter_value == state.value
 
 
 def test_a_board_whose_upstream_the_fork_s_action_cannot_read_is_its_own_exit_status(
@@ -309,7 +310,7 @@ def test_a_board_in_a_repository_naming_no_upstream_reads_no_upstream(
     maintenance = MaintenancePass(
         configuration=configuration,
         git=fork_checkout.git,
-        board=fork_checkout.project_root / RepositoryStateLocation.BOARD.name,
+        board=fork_checkout.project_root / StackStateLocation.BOARD.name,
         upstream_read=UpstreamReadRoute.ACTION,
     )
 

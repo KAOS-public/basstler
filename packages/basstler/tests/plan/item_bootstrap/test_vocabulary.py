@@ -13,6 +13,7 @@ import yaml
 
 from basstler.bash import Bash
 from basstler.locations import PluginLocation, ProjectLocation
+from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.item_bootstrap.exceptions import (
     BranchAlreadyPublishedError,
     IncompleteNewItemError,
@@ -26,7 +27,7 @@ from basstler.plan.item_bootstrap.exceptions import (
 from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.item_bootstrap.record import ItemRecordRequest
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
-from basstler.plan.model_alias import ModelAlias
+from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import (
     ItemStatus,
     KeySpecification,
@@ -102,7 +103,7 @@ def test_a_new_item_matches_the_existing_items_indentation_rather_than_a_fixed_o
         status=ItemStatus.NOT_STARTED,
         title="A brand new item",
         track="a-track",
-        recommended_model=ModelAlias.SONNET,
+        difficulty=ItemDifficulty.ROUTINE,
     )
     manifest = ManifestText.from_text(NARROWLY_INDENTED_MANIFEST)
 
@@ -165,7 +166,7 @@ def test_the_plans_directory_matches_the_shell_configuration_that_owns_it(
 ):
     """
     ``ProjectLocation.PLANS`` mirrors ``PLANS_DIR`` in the shell configuration, and
-    ``ProjectLocation.PLAN_HUB`` mirrors ``PLAN_HUB_PATH``; this is what stops the
+    ``SiteProjectLocation.PLAN_HUB`` mirrors ``PLAN_HUB_PATH``; this is what stops the
     mirrors drifting, since each pair is edited in different files.
     """
     resolved = subprocess.run(
@@ -184,7 +185,7 @@ def test_the_plans_directory_matches_the_shell_configuration_that_owns_it(
     )
     plans_directory, manifest_path, hub_path = resolved.stdout.strip().split("\n")
     assert plans_directory == (ProjectLocation.PLANS).as_posix()
-    assert hub_path == (ProjectLocation.PLAN_HUB).as_posix()
+    assert hub_path == (SiteProjectLocation.PLAN_HUB).as_posix()
     assert manifest_path == PlanDocument.MANIFEST.path_within_notes_branch(
         PLAN_IDENTIFIER
     )
@@ -268,7 +269,10 @@ def test_only_the_keys_whose_values_run_over_lines_are_block_styled():
         ManifestKey.NOTES,
         ManifestKey.BLOCKERS,
         ManifestKey.DEPENDS_ON,
+        ManifestKey.EXPERIMENT,
         ManifestKey.EXTERNAL_DEPENDENCIES,
+        ManifestKey.FOCUS,
+        ManifestKey.SOURCES,
     }
 
 

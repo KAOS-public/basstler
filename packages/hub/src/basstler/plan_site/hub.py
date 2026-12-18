@@ -38,8 +38,10 @@ import yaml
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
+from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, HasRepository, Repository
 from basstler.locations import ProjectLocation
+from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
 from basstler.plan_site.exceptions import (
     PlansCheckoutFailedError,
@@ -109,6 +111,11 @@ class SiteAddress:
     The address the whole site is served from, with or without a trailing slash.
     """
 
+    api_root: str = GitHubAddress.API
+    """
+    Where the site's pages read pull requests' live states from GitHub's REST API.
+    """
+
     @property
     def hub_url(self) -> str:
         """
@@ -130,6 +137,17 @@ class SiteAddress:
         :return: The address the plan's page is served from.
         """
         return f"{self.repository_url(repository)}{plan_identifier}/"
+
+    def plan_file_url(
+        self, repository: Repository | str, plan_identifier: str, file: Path
+    ) -> str:
+        """
+        :param repository: The repository whose notes hold the plan.
+        :param plan_identifier: The plan's directory name.
+        :param file: A file the build writes beside the plan's page.
+        :return: The address that file is served from.
+        """
+        return f"{self.plan_url(repository, plan_identifier)}{file.as_posix()}"
 
     def item_url(
         self,
@@ -155,9 +173,10 @@ class PlanHub:
     The hub file's content.
     """
 
-    registry: str
+    registry: str | None
     """
-    The ``owner/repo`` whose notes hold the complete list.
+    The ``owner/repo`` whose notes hold the complete list, ``None`` for a hub no
+    repository records.
     """
 
     repositories: list[str] = field(default_factory=list)
@@ -233,19 +252,11 @@ class PlanHub:
         :raises RegistryUnreadableError: If the registry's notes branch cannot be
             fetched.
         """
-        notes_branch = PersonalNotesSetting.BRANCH.default
-        with tempfile.TemporaryDirectory() as scratch:
-            notes = NotesBranch.fetch(
-                registry, notes_branch, remote_root, Path(scratch)
+        return cls.from_yaml(
+            NotesBranch.read_registry_file(
+                registry, SiteProjectLocation.PLAN_HUB, remote_root
             )
-            if notes is None:
-                raise RegistryUnreadableError(
-                    registry,
-                    notes_branch,
-                    PlanSiteSecret.private_repository_correction,
-                )
-            text = notes.read(ProjectLocation.PLAN_HUB)
-        return cls.from_yaml(text)
+        )
 
     def to_text(self) -> str:
         """
@@ -275,7 +286,7 @@ class PlanHub:
             file lists.
         """
         # Only the registry's copy lists every repository; this one names the registry.
-        own_copy = cls.from_yaml(notes_branch.read_latest(ProjectLocation.PLAN_HUB))
+        own_copy = cls.from_yaml(notes_branch.read_latest(SiteProjectLocation.PLAN_HUB))
         if own_copy is None:
             return [notes_repository]
         hub = (
@@ -321,7 +332,8 @@ class NotesBranch(HasRepository):
 
     git: GitCommandRunner
     """
-    Runs git in the scratch repository the branch was fetched into.
+    Runs git in the scratch repository the branch was fetched into, with the viewer's
+    ``gh`` login lent for GitHub, so a private repository's notes can be read.
     """
 
     @classproperty
@@ -363,7 +375,7 @@ class NotesBranch(HasRepository):
         :return: The fetched branch, or ``None`` when it cannot be fetched.
         """
         scratch.mkdir(parents=True, exist_ok=True)
-        git = GitCommandRunner(scratch)
+        git = GitHubLoginLendingRunner(scratch)
         git.run("init", "--quiet")
         git.run("remote", "add", cls.remote, repository.clone_url_under(remote_root))
         # The whole history without old file contents dates each plan; checking a file
@@ -385,6 +397,31 @@ class NotesBranch(HasRepository):
         :return: The file's content, or ``None`` when the branch has no such file.
         """
         return self.git.file_at(self.tip, path)
+
+    @classmethod
+    def read_registry_file(
+        cls, registry: Repository, path: Path, remote_root: str = GitHubAddress.WEB
+    ) -> str | None:
+        """
+        :param registry: The repository whose notes hold the file.
+        :param path: A file's path relative to the notes branch's root.
+        :param remote_root: Where repositories are fetched from, as
+            :meth:`Repository.clone_url_under` takes it.
+        :return: The file's content, or ``None`` when the registry's notes have no such
+            file.
+        :raises RegistryUnreadableError: If the registry's notes branch cannot be
+            fetched.
+        """
+        notes_branch = PersonalNotesSetting.BRANCH.default
+        with tempfile.TemporaryDirectory() as scratch:
+            notes = cls.fetch(registry, notes_branch, remote_root, Path(scratch))
+            if notes is None:
+                raise RegistryUnreadableError(
+                    registry,
+                    notes_branch,
+                    PlanSiteSecret.private_repository_correction,
+                )
+            return notes.read(path)
 
     def history_of(self, plan_directory_name: str) -> PlanHistory | None:
         """

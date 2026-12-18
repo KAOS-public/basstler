@@ -12,7 +12,7 @@ from pathlib import Path
 from pydantic import Field
 
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import ProjectLocation
+from basstler.locations import WorkspaceLocation
 
 # %% the rules
 
@@ -101,7 +101,7 @@ class ReviewTriageSettings(ValidatedJSONModel):
             ``pyproject.toml`` or no such table.
         :raises pydantic.ValidationError: If the table names a rule that does not exist.
         """
-        pyproject = root / ProjectLocation.PYPROJECT
+        pyproject = root / WorkspaceLocation.METADATA
         if not pyproject.is_file():
             return cls()
         return ProjectMetadata.from_json(

@@ -25,11 +25,11 @@ A plan save starts the plan site's build itself, with this session's credential 
 - When a save prints that the build did not start, attach it the same way, then run the command the save names, `"${BASSTLER_PYTHON}" -m basstler.plan_site.build_start`. Saving again does not retry it: a save with no changes starts no build.
 - If the attach is refused, ask the user with `AskUserQuestion` to allow it, with "Attach it (Recommended)" first, saying why: every plan save then updates the plan site within a minute, without a stored token.
 
-## The plan site's merge workflow is kept current
+## The plan site's merge workflow is removed
 
-A pull request changing state starts the plan site's build only through the merge workflow on the notes repository's default branch. Session start proposes the current one in a pull request when that branch holds an older one (`basstler.plan_site.merge_workflow_refresh`):
+The merge workflow an earlier release put on the notes repository's default branch is no longer needed and fails to start on every pull request. Session start proposes removing it in a pull request (`basstler.plan_site.merge_workflow_removal`):
 
-- When the session-start summary's `plan site` line says the merge workflow is out of date and names a pull request to merge, say so in your first reply: the pull request, the command it gives, and why - until it merges, marking a pull request ready or back to draft leaves the site showing the old state. Merging it is the user's; never merge it yourself.
+- When the session-start summary's `plan site` line names a pull request removing the merge workflow, say so in your first reply: the pull request, the command it gives, and why - until it merges, every pull request in the repository shows a failed workflow run. Merging it is the user's; never merge it yourself.
 - When the line says the check could not run, run the command it names once; if it fails again, tell the user the error.
 
 ## A separate notes repository is attached in a cloud session
@@ -45,11 +45,13 @@ When the notes live in another repository than the checkout's, a cloud session r
 - Run `"${BASSTLER_PLUGIN_ROOT}/hooks/save-pr-progress.sh"` whenever it changes.
 - Never write it into a file tracked on the pull request's branch: it lives on the personal-notes branch and is never merged.
 
-## An approved plan that spans several pull requests becomes a persistent plan
+## An approved plan that spans several pull requests becomes a persistent plan, and the session stops there
 
 The moment a plan-mode plan is approved, before implementing, judge whether the work spans several pull requests, branches or sessions. If one pull request in this session contains it, implement it and go no further.
 
 - If no plan covers it, run `/plan-create <plan-id>` with the approved plan as its source: the skill accepts a freeform plan that lives only in this conversation.
 - If a plan covers or extends it, ask what the change should be rather than deciding alone, then edit `plan.yaml` and run `"${BASSTLER_PLUGIN_ROOT}/hooks/save-plan.sh"` - see `skills/plan-create/plan-schema.md`, "Proposing structural changes".
+- Approving the plan is not approval to implement its items. Once it is saved, report each item with its `/plan-item-kickoff <plan-id> <item-id>` command and ask with `AskUserQuestion` whether to start one in this session, with "Leave them for me (Recommended)" first.
+- Work only the item the user chose, and stop again once its pull request is open: every further item is asked for anew.
 
 This moment decides whether the plan is kept or lost when the session ends.

@@ -7,20 +7,21 @@ from __future__ import annotations
 
 import time
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import PurePosixPath
-from typing import Annotated, Any
+from typing import Annotated
 
 from pydantic import Field
 
 from basstler.class_property import classproperty
-from basstler.github.client import GitHubResponse, GitHubWriter, RetryPolicy
+from basstler.github.client import GitHubWriter, RetryPolicy
 from basstler.github.exceptions import GraphQLErrorsReturned
-from basstler.github.graphql import GraphQLRequest, GraphQLResponse
+from basstler.github.graphql import GraphQLRequest
+from basstler.github.graphql_listing import AttemptedGraphQLRequest, GraphQLListing
 from basstler.github.review_models import PageInfo
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import ReviewTriageLocation
+from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.progress import ProgressStep, ProgressUnit
 from basstler.render_common import TemplatePage
 from basstler.review_triage.declaration import TriageDeclaration
@@ -118,12 +119,23 @@ class PullRequestVariables(ValidatedJSONModel):
     """
 
 
+class FilesPageVariable(StrEnum):
+    """
+    The paging variables of the query reading one page of a pull request's files.
+    """
+
+    CURSOR = "after"
+    """
+    The cursor of the page before, ``None`` for the first page.
+    """
+
+
 class FilesPageRequest(PullRequestVariables):
     """
     The variables of the query reading one page of a pull request's files.
     """
 
-    cursor: Annotated[str | None, Field(alias="after")] = None
+    cursor: Annotated[str | None, Field(alias=FilesPageVariable.CURSOR)] = None
     """
     The cursor of the page before, ``None`` for the first page.
     """
@@ -180,23 +192,6 @@ class ListedFilesAnswer(ValidatedJSONModel):
     pull_request: Annotated[ListedPullRequest, Field(alias="node")]
     """
     The pull request the query names.
-    """
-
-
-@dataclass(frozen=True)
-class AttemptedRequest:
-    """
-    GitHub's answer to a GraphQL request, or what it refused the request with.
-    """
-
-    result: Any = None
-    """
-    What the request returned, ``None`` when it was refused.
-    """
-
-    refusals: tuple[str, ...] = ()
-    """
-    What GitHub refused the request with, empty when it answered.
     """
 
 
@@ -299,51 +294,44 @@ class ViewedMarking(TriageOutput):
                 progress.update(len(batch))
         return ()
 
-    def listed_paths(self, outcome: TriageOutcome) -> AttemptedRequest:
+    def listed_paths(self, outcome: TriageOutcome) -> AttemptedGraphQLRequest:
         """
         :param outcome: A triaged pull request.
         :return: The paths of every file GitHub lists in it, as a frozen set.
         :raises PullRequestHeadMoved: If its head commit is no longer the triaged one.
         """
-        document = TextFile(ReviewTriageLocation.PULL_REQUEST_FILES).read()
-        request = FilesPageRequest(outcome.pull_request.node_identifier)
-        paths: set[PurePosixPath] = set()
-        while True:
-            page = self.attempt(GraphQLRequest(document, request.to_json()))
-            if page.refusals:
-                return page
-            answer = ListedFilesAnswer.from_json(page.result).pull_request
-            if answer.head_commit != outcome.pull_request.head.commit:
-                raise PullRequestHeadMoved(
-                    outcome.pull_request.number,
-                    outcome.pull_request.head.commit,
-                    answer.head_commit,
-                )
-            paths.update(file.path for file in answer.files.files)
-            if not answer.files.page_info.has_next_page:
-                return AttemptedRequest(frozenset(paths))
-            request = replace(request, cursor=answer.files.page_info.end_cursor)
-
-    def attempt(self, request: GraphQLRequest) -> AttemptedRequest:
-        """
-        :param request: The request to send.
-        :return: Its result, or what GitHub refused it with.
-        """
-        response = self.send_retrying(request)
-        if response.failure is not None:
-            return AttemptedRequest(refusals=(response.failure.error_message(),))
-        answer = GraphQLResponse.from_json(response.body)
-        if answer.errors:
-            return AttemptedRequest(
-                refusals=tuple(error.message for error in answer.errors)
+        listing = GraphQLListing(
+            TextFile(ReviewTriageLocation.PULL_REQUEST_FILES).read(),
+            lambda result: ListedFilesAnswer.from_json(result).pull_request,
+            {FilesPageVariable.CURSOR: lambda page: page.files.page_info},
+            FilesPageRequest(outcome.pull_request.node_identifier).to_json(),
+        )
+        attempt = listing.attempt_pages(self.attempt)
+        if attempt.refusals:
+            return AttemptedGraphQLRequest(refusals=attempt.refusals)
+        moved = next(
+            (
+                page
+                for page in attempt.pages
+                if page.head_commit != outcome.pull_request.head.commit
+            ),
+            None,
+        )
+        if moved is not None:
+            raise PullRequestHeadMoved(
+                outcome.pull_request.number,
+                outcome.pull_request.head.commit,
+                moved.head_commit,
             )
-        return AttemptedRequest(answer.data or {})
+        return AttemptedGraphQLRequest(
+            frozenset(file.path for page in attempt.pages for file in page.files.files)
+        )
 
-    def send_retrying(self, request: GraphQLRequest) -> GitHubResponse:
+    def attempt(self, request: GraphQLRequest) -> AttemptedGraphQLRequest:
         """
         :param request: The request to send.
-        :return: GitHub's last answer, the request sent again as :attr:`retry_policy`
-            says while GitHub answers with a server error.
+        :return: Its result, or what GitHub refused it with, after sending it again as
+            :attr:`retry_policy` says while GitHub answers with a server error.
         """
         response = self.github.attempt_send(request)
         for delay in self.retry_policy.delays():
@@ -351,4 +339,4 @@ class ViewedMarking(TriageOutput):
                 break
             time.sleep(delay.total_seconds())
             response = self.github.attempt_send(request)
-        return response
+        return AttemptedGraphQLRequest.from_response(response)

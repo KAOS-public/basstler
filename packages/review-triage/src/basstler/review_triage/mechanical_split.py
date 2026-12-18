@@ -14,7 +14,7 @@ from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.constants import MaintenanceText
 from basstler.github.pull_request_changes import PullRequestChanges, RestPullRequest
 from basstler.github.pull_request_description import PullRequestDescription
-from basstler.locations import ReviewTriageLocation
+from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.render_common import TemplatePage
 from basstler.review_triage.comparison import (
     FileTriager,

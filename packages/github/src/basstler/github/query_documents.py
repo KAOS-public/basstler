@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from basstler.locations import PackageLocation
+from basstler.github.locations import GitHubPackageLocation
 from basstler.text_file import TextFile
 
 # %% the query documents
@@ -22,6 +22,8 @@ class QueryVariable(StrEnum):
     HEAD_REF_NAME = "headRefName"
     NUMBER = "number"
     THREAD_CURSOR = "threadCursor"
+    REVIEW_CURSOR = "reviewCursor"
+    PULL_REQUEST_CURSOR = "pullRequestCursor"
 
 
 class GraphQLDocument(StrEnum):
@@ -31,7 +33,8 @@ class GraphQLDocument(StrEnum):
 
     PULL_REQUEST_FOR_BRANCH = "pull_request_for_branch"
     REVIEW_THREADS_PAGE = "review_threads_page"
+    OPEN_PULL_REQUEST_THREADS = "open_pull_request_threads"
 
     def read(self) -> str:
         """:return: The document's text."""
-        return TextFile(PackageLocation.QUERIES / f"{self}.graphql").read()
+        return TextFile(GitHubPackageLocation.QUERIES / f"{self}.graphql").read()

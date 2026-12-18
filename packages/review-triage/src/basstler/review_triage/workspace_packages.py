@@ -19,7 +19,8 @@ from basstler.code_modification.file_actions import (
 )
 from basstler.code_modification.module_relocation import ImportRoots, ModuleRelocation
 from basstler.code_modification.source_tree import SourceTree
-from basstler.locations import SinglePackageLocation, WorkspaceLocation
+from basstler.locations import WorkspaceLocation
+from basstler.review_triage.locations import SinglePackageLocation
 from basstler.review_triage.commit_tree import MODULE_SUFFIX, PACKAGE_INITIALIZER
 
 NAMESPACE = "basstler"
@@ -463,7 +464,7 @@ class PackageSplit:
         return (
             WorkspaceLocation.PACKAGES
             / directory_name(home)
-            / WorkspaceLocation.PACKAGE_TESTS
+            / WorkspaceLocation.TESTS
             / relative
         )
 
@@ -549,7 +550,7 @@ class WorkspacePackagesPlan(PlanBuilder[SourceTree]):
             for path in paths
             if path.is_relative_to(WorkspaceLocation.PACKAGES)
             and len(path.parts) > 3
-            and path.parts[2] == WorkspaceLocation.PACKAGE_TESTS.name
+            and path.parts[2] == WorkspaceLocation.TESTS.name
         } | {Path(WorkspaceLocation.TEST_SUPPORT_PACKAGE)}
         dataset = (
             WorkspaceLocation.TEST_SUPPORT_PACKAGE / SinglePackageLocation.DATASET.name

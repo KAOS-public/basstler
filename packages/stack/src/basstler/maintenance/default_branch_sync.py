@@ -12,17 +12,26 @@ from pathlib import Path
 
 from basstler.exit_codes import CommandFailure
 from basstler.git.commands import GitCommandRunner
-from basstler.github.repository import MalformedRepositoryError
+from basstler.github.client import GitHubAttemptReader
+from basstler.github.repository import MalformedRepositoryError, Repository
 from basstler.maintenance.fast_forward import (
     FastForwardOutcome,
     ForkBaseFastForward,
     RefusedPushHandling,
 )
+from basstler.github.repository_visibility import ReaderWithoutCredential
+from basstler.maintenance.push_visibility import PushVisibilityGuard
 from basstler.stack.settings import Configuration
 
 FOLLOW_UP_ROW_INDENT = "    "
 """
 What each row under the outcome is indented by, matching the setup line's rows.
+"""
+
+NO_MATCHING_REFERENCES_STATUS = 2
+"""
+The status ``git ls-remote --exit-code`` exits with when the remote has none of the refs
+asked for.
 """
 
 
@@ -127,6 +136,12 @@ class DefaultBranchReport:
     How many commits the checked-out branch is still behind the base.
     """
 
+    dropped_tracking_reference: str = ""
+    """
+    The tracking ref of the fast-forwarded branch that was deleted because the fork has
+    no such branch, empty when none was.
+    """
+
     @property
     def outcome_line(self) -> str:
         """
@@ -169,6 +184,12 @@ class DefaultBranchReport:
                     f"pushing it to '{self.fork_remote}' was refused - the fork is "
                     f"still behind, so the next clone starts stale"
                 )
+            case FastForwardOutcome.REFUSED_WIDER_VISIBILITY:
+                rows.append(
+                    f"'{self.fork_remote}' is not known to be as private as "
+                    f"{self.upstream}, so the base was not pushed there - push it by "
+                    f"hand once that is confirmed"
+                )
             case FastForwardOutcome.REFUSED_NOT_FAST_FORWARD:
                 rows.append(
                     f"'{self.fork_remote}' has commits {self.upstream} does not - left "
@@ -183,6 +204,11 @@ class DefaultBranchReport:
                 f"fast-forwarded '{self.checked_out_branch}' "
                 f"{self.checked_out_branch_fast_forwarded} commit(s) onto "
                 f"'{self.base_branch}' - it had no commits of its own"
+            )
+        if self.dropped_tracking_reference:
+            rows.append(
+                f"deleted '{self.dropped_tracking_reference}', which named no branch on "
+                f"'{self.fork_remote}' - it would count the fast-forward as unpushed work"
             )
         if self.checked_out_branch_behind:
             rows.append(
@@ -234,10 +260,23 @@ class BaseSource:
     The fork's remote, or the clone's own remote when no upstream is named.
     """
 
-    publishes_to_fork: bool
+    fork_repository: Repository
     """
-    Whether the fork's copy is a separate copy that needs bringing level too.
+    The repository :attr:`fork_remote` points at.
     """
+
+    upstream_repository: Repository | None
+    """
+    The upstream, absent when the project names none.
+    """
+
+    @property
+    def publishes_to_fork(self) -> bool:
+        """
+        :return: Whether the fork's copy is a separate copy that needs bringing
+            level too.
+        """
+        return self.upstream_repository is not None
 
     @classmethod
     def from_configuration(cls, configuration: Configuration) -> BaseSource:
@@ -254,7 +293,8 @@ class BaseSource:
                 configuration.upstream_repository or configuration.fork_repository
             ).full_name,
             fork_remote=configuration.fork_remote,
-            publishes_to_fork=configuration.has_upstream,
+            fork_repository=configuration.fork_repository,
+            upstream_repository=configuration.upstream_repository,
         )
 
 
@@ -274,19 +314,27 @@ class DefaultBranchSync:
     The runner every git command against the clone goes through.
     """
 
+    github: GitHubAttemptReader
+    """
+    How the visibility of the repositories the base is published between is read.
+    """
+
     @classmethod
-    def catch_up_checkout(cls, project_root: Path) -> DefaultBranchReport:
+    def catch_up_checkout(
+        cls, project_root: Path, github: GitHubAttemptReader
+    ) -> DefaultBranchReport:
         """
         Resolve this checkout's upstream - or, when it names none, its own remote - and
         catch its base up, reporting rather than raising whatever stops it.
 
         :param project_root: The clone to catch up, which must be the current directory,
             since the configuration resolves the project from it.
+        :param github: How repository visibility is read.
         :return: What was done.
         """
         try:
             source = BaseSource.from_configuration(Configuration.load())
-            return cls(source, GitCommandRunner(project_root)).run()
+            return cls(source, GitCommandRunner(project_root), github).run()
         except (CommandFailure, MalformedRepositoryError) as refusal:
             return DefaultBranchReport(BaseOutcome.NOT_SYNCED, reason=str(refusal))
 
@@ -382,8 +430,41 @@ class DefaultBranchSync:
             return {
                 "checked_out_branch": branch,
                 "checked_out_branch_fast_forwarded": behind,
+                "dropped_tracking_reference": self.drop_stale_tracking_reference(
+                    branch, head, base_tip
+                ),
             }
         return {"checked_out_branch": branch, "checked_out_branch_behind": behind}
+
+    def drop_stale_tracking_reference(
+        self, branch: str, previous_tip: str, base_tip: str
+    ) -> str:
+        """
+        Delete the fork's tracking ref of a fast-forwarded branch when it still points
+        at the branch's previous tip, that tip has no commit the base lacks, and the
+        fork has no such branch.
+
+        :param branch: The branch that was fast-forwarded.
+        :param previous_tip: The commit the branch pointed at before.
+        :param base_tip: The commit the base points at.
+        :return: The deleted ref, empty when it was kept.
+        """
+        tracking_reference = f"refs/remotes/{self.source.fork_remote}/{branch}"
+        if self.git.commit_or_none(tracking_reference) != previous_tip:
+            return ""
+        if not self.git.contains(previous_tip, base_tip):
+            return ""
+        listed = self.git.attempt(
+            "ls-remote",
+            "--exit-code",
+            "--heads",
+            self.source.fork_remote,
+            f"refs/heads/{branch}",
+        )
+        if listed.exit_status != NO_MATCHING_REFERENCES_STATUS:
+            return ""
+        deleted = self.git.attempt("update-ref", "-d", tracking_reference, previous_tip)
+        return tracking_reference if deleted.succeeded else ""
 
     def move_local_base(self, local_tip: str | None, upstream_tip: str) -> bool:
         """
@@ -423,6 +504,11 @@ class DefaultBranchSync:
                 self.git,
                 self.source.fork_remote,
                 self.base_branch,
+                PushVisibilityGuard(
+                    self.github,
+                    self.source.upstream_repository or self.source.fork_repository,
+                    self.source.fork_repository,
+                ),
                 RefusedPushHandling.REPORTED,
             )
             .onto(self.upstream_tracking_reference)
@@ -436,7 +522,11 @@ def main() -> int:
 
     :return: The process exit code, 0 whatever the outcome.
     """
-    print(DefaultBranchSync.catch_up_checkout(Path.cwd()).render())
+    print(
+        DefaultBranchSync.catch_up_checkout(
+            Path.cwd(), ReaderWithoutCredential.client_from_environment_or_this()
+        ).render()
+    )
     return 0
 
 

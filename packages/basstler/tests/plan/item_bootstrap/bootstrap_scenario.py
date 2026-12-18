@@ -21,7 +21,7 @@ from basstler.plan.item_bootstrap.opening import (
 )
 from basstler.plan.item_bootstrap.record import ItemRecordRequest
 from basstler.plan.item_bootstrap.update import ItemUpdateRequest
-from basstler.plan.model_alias import ModelAlias
+from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import (
     ItemLayout,
     ItemStatus,
@@ -30,7 +30,7 @@ from basstler.plan.model import (
     Prose,
 )
 from basstler.plan.size_limits import (
-    Measure,
+    DocumentMeasure,
     Roadmap,
     RoadmapEntryLocation,
     SizeViolation,
@@ -252,7 +252,7 @@ def record_request(repository: ScratchRepository, **overrides: object):
         plan_identifier=PLAN_IDENTIFIER,
         item_identifier=EXISTING_ITEM,
         status=ItemStatus.IN_PROGRESS,
-        recommended_model=ModelAlias.SONNET,
+        difficulty=ItemDifficulty.ROUTINE,
     )
     defaults.update(overrides)
     return ItemRecordRequest(**defaults)
@@ -381,7 +381,7 @@ def an_entry_over_the_length_limit() -> str:
     """
     :return: A roadmap entry one character longer than the plan's limits allow.
     """
-    return "x" * (Measure.ROADMAP_ENTRY_LENGTH.maximum + 1)
+    return "x" * (DocumentMeasure.ROADMAP_ENTRY_LENGTH.maximum + 1)
 
 
 def the_length_violation_of(entry: str) -> SizeViolation:
@@ -390,7 +390,7 @@ def the_length_violation_of(entry: str) -> SizeViolation:
     :return: The violation the plan save names for it.
     """
     return SizeViolation(
-        measure=Measure.ROADMAP_ENTRY_LENGTH,
+        measure=DocumentMeasure.ROADMAP_ENTRY_LENGTH,
         location=RoadmapEntryLocation(len(Roadmap.from_text(PLAN_ROADMAP).entries) + 1),
         measured=len(entry),
     )

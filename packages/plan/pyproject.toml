@@ -12,8 +12,8 @@ authors = [{name = "Abdelrhman Bassiouny", email = "bido.bassuny@gmail.com"}]
 dynamic = ["version", "dependencies"]
 
 [project.urls]
-"Source" = "https://github.com/KAOS-repositories/basstler"
-"Bug Tracker" = "https://github.com/KAOS-repositories/basstler/issues"
+"Source" = "https://github.com/KAOS-public/basstler"
+"Bug Tracker" = "https://github.com/KAOS-public/basstler/issues"
 
 # What this distribution adds to the default playbook: `basstler.playbook.contribution`
 # loads this group.
@@ -30,13 +30,15 @@ raw-options = {root = "../.."}
 family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
-    "pydantic>=2.11",
-    "pyyaml>=6",
+    "pydantic>=2.12",
+    "pyyaml>=6.0.1",
     "rustworkx>=0.15",
     "basstler-core",
     "basstler-git",
     "basstler-github",
     "basstler-notes",
+    "basstler-reviews",
+    "basstler-stack",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -51,8 +53,8 @@ packages = ["src/basstler"]
 # What this distribution's tests need besides itself.
 [dependency-groups]
 dev = [
-    "pytest",
-    "pytest-xdist",
+    "pytest>=9.1",
+    "pytest-xdist>=3.5",
     "basstler-core",
     "basstler-git",
     "basstler-github",

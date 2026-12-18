@@ -17,20 +17,30 @@ from basstler.github.client import GitHubClient, GitHubResponse, GitHubWrite
 from basstler.github.issue import IssueClosing, IssueComment
 from basstler.github.pull_request import NewPullRequest, PullRequestDescription
 from basstler.git.branch import Branch
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import ListingParameter
-from basstler.locations import PlanHandoverLocation
+from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan.exceptions import HandoverPullRequestNotChosenError
-from basstler.plan.dependencies import DependencyReference
+from basstler.plan.dependencies import DependencyReference, ItemReference
 from basstler.plan.handover import HandoverPlan, PlanHandover
-from basstler.plan.handover_continuation import ContinuedHandover, HandoverImport
+from basstler.plan.handover_continuation import (
+    ContinuedHandover,
+    HandoverImport,
+    TakenOverPost,
+)
 from basstler.plan.handover_originals import SenderOriginalPullRequests
 from basstler.plan.handover_pull_request import (
     HandoverOffer,
     HandoverPullRequestDescription,
     HandoverPullRequests,
 )
-from basstler.plan.model import ManifestKey, PlanDocument, PlanItem, PlanManifest
+from basstler.plan.model import (
+    HandoverRecord,
+    ManifestKey,
+    PlanDocument,
+    PlanItem,
+    PlanManifest,
+)
 from basstler.plan.repository_rules import RepositoryRules
 
 from basstler_testing.scratch_repository import ScratchRepository
@@ -139,6 +149,7 @@ class PullRequestHostingClient(GitHubClient):
             "number": number,
             "node_id": f"PR_{number}",
             "html_url": opening.base.repository.pull_request_url(number),
+            "title": opening.title,
             "state": "open",
             "body": opening.body,
             "base": {
@@ -399,6 +410,36 @@ def test_the_offered_commit_stands_on_the_receivers_branch(
     assert receivers_fork.git.parents_of(head) == (base,)
 
 
+@pytest.mark.parametrize(
+    ("receiver_login", "recorded_login"),
+    [
+        pytest.param("named-receiver", "named-receiver", id="a named receiver"),
+        pytest.param(None, RECEIVERS_FORK.owner, id="the repository's owner"),
+    ],
+)
+def test_an_offer_records_its_receiver_and_its_pull_request(
+    dataset_handover: PlanHandover,
+    tmp_path: Path,
+    receiver_login: str | None,
+    recorded_login: str,
+):
+    """
+    An offer naming no receiver is taken to be for the owner of the repository it is
+    opened on.
+    """
+    offered = PullRequestReference(repository=RECEIVERS_FORK, number=31)
+    offer = HandoverOffer(
+        handover=dataset_handover,
+        base=Branch(RECEIVERS_FORK, "main"),
+        receiver_login=receiver_login,
+        git=GitCommandRunner(tmp_path),
+    )
+
+    assert offer.handover_record(offered) == HandoverRecord(
+        receiver_login=recorded_login, pull_request_url=offered.url
+    )
+
+
 # %% taking it over
 
 
@@ -553,6 +594,49 @@ def test_a_continued_item_names_its_new_pull_request_on_the_receivers_fork(
     ]
 
 
+def test_the_taken_over_comment_lists_where_each_underway_item_continues(
+    sender_reaching_the_receiver: ScratchRepository,
+    receivers_fork: ScratchRepository,
+    hosting_client: PullRequestHostingClient,
+):
+    """
+    The handover pull request is closed with a comment naming each underway item's
+    original and the pull request it continues in.
+    """
+    offer_to_receiver(sender_reaching_the_receiver, hosting_client)
+
+    continued = take_over(receivers_fork, hosting_client)
+
+    (comment,) = [
+        write for write in hosting_client.sent if isinstance(write, IssueComment)
+    ]
+    post = TakenOverPost.from_markdown(comment.body.markdown)
+    assert continued.continuations
+    assert all(
+        continuation.original.url in post.continued_items
+        and continuation.continued.url in post.continued_items
+        for continuation in continued.continuations
+    )
+
+
+def test_a_handover_taken_over_without_continuing_lists_no_items(
+    sender_reaching_the_receiver: ScratchRepository,
+    receivers_fork: ScratchRepository,
+    hosting_client: PullRequestHostingClient,
+):
+    """
+    With no underway item continued, the comment has no section of continued items.
+    """
+    offer_to_receiver(sender_reaching_the_receiver, hosting_client)
+
+    take_over(receivers_fork, hosting_client, continues_underway_work=False)
+
+    (comment,) = [
+        write for write in hosting_client.sent if isinstance(write, IssueComment)
+    ]
+    assert TakenOverPost.from_markdown(comment.body.markdown).continued_items is None
+
+
 def test_an_import_with_no_handover_pull_request_open_names_none(
     receivers_fork: ScratchRepository,
     hosting_client: PullRequestHostingClient,
@@ -667,7 +751,7 @@ def underway_items(handover: PlanHandover) -> set[DependencyReference]:
     :return: Every item naming a branch and a pull request.
     """
     return {
-        DependencyReference(item_identifier=item.identifier, plan_id=plan.identifier)
+        ItemReference(item_identifier=item.identifier, plan_id=plan.identifier)
         for plan in handover.plans
         for item in plan.manifest.items
         if item.branch and item.pull_request_number is not None
@@ -708,7 +792,8 @@ def test_an_offer_closing_pull_requests_closes_every_underway_original(
         for pull_request in hosting_client.sender_pull_requests.values()
     }
     assert all(
-        handover_pull_request["html_url"] in comment.body for comment in comments
+        handover_pull_request["html_url"] in comment.body.markdown
+        for comment in comments
     )
     assert {
         pull_request["state"]

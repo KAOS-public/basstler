@@ -13,17 +13,18 @@ from pathlib import Path
 
 import pytest
 
-from basstler.plan.exceptions import PlanValidationError
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_record import (
     PullRequestField,
 )
 from basstler.github.pull_request_source import GitHubPullRequestSource
-from basstler.github.pull_request_state import PullRequestRecord, PullRequestState
-from basstler.github.states import CombinedCheckState
+from basstler.github.pull_request_state import PullRequestRecord
+from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.plan.dependencies import DependencyReference, DependencyResolver
+from basstler.plan.exceptions import PlanValidationError
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
 from basstler.plan.repository_rules import RepositoryRules
+from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan_site.__main__ import (
     HubSite,
@@ -34,12 +35,15 @@ from basstler.plan_site.__main__ import (
 )
 from basstler.plan_site.cards import LiveStateAttribute, PlanTimeAttribute
 from basstler.plan_site.chip_tone import ChipTone
+from basstler.plan.model_scale import ModelScale
 from basstler.plan_site.hub import NotesBranch, PlanHub, SiteAddress
 from basstler.plan_site.hub_page import PlanSummary, SiteStylesheet, SkippedPage
 from basstler.plan_site.item_classifier import ItemClassifier
-from basstler.plan.structure import Plan
-
+from basstler.plan_site.publication_scope import EveryRepository
+from basstler.locations import ProjectLocation
+from basstler.shell_configuration import PersonalNotesSetting
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
 from basstler_testing.github.pull_request_api import (
     api_pull_request,
@@ -47,7 +51,6 @@ from basstler_testing.github.pull_request_api import (
     listing_path,
 )
 from basstler_testing.github.recorded_client import RecordedGitHubClient
-from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 from basstler_testing.plan.first_plan import (
     ELSEWHERE_PULL_REQUEST,
     FIRST_PLAN,
@@ -55,6 +58,7 @@ from basstler_testing.plan.first_plan import (
     OPEN_PULL_REQUEST,
     PLAN_REPOSITORY,
 )
+from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 
 NOTES_REPOSITORY = SiteRepository.NOTES.value
 """
@@ -107,9 +111,12 @@ def test_from_directory_reads_the_roadmap():
     )
 
 
-def test_from_directory_leaves_an_item_without_a_recommended_model_without_one(
+def test_from_directory_leaves_an_item_without_a_difficulty_without_one(
     tmp_path: Path,
 ):
+    """
+    Reading a plan fills in no difficulty for an item that was never judged.
+    """
     manifest = PlanManifest.from_file(SitePlan.SECOND.directory / PlanDocument.MANIFEST)
     stripped = PlanManifest(
         {
@@ -118,7 +125,7 @@ def test_from_directory_leaves_an_item_without_a_recommended_model_without_one(
                 {
                     key: value
                     for key, value in item.content.items()
-                    if key != ManifestKey.RECOMMENDED_MODEL.key
+                    if key != ManifestKey.DIFFICULTY.key
                 }
                 for item in manifest.items
             ],
@@ -142,15 +149,22 @@ def test_from_directory_without_a_roadmap_reads_it_as_empty(tmp_path: Path):
 # %% building the site
 
 
-def test_build_writes_the_index_and_a_page_per_valid_plan(
+def test_build_writes_the_index_and_a_page_and_item_records_per_valid_plan(
     site: RepositorySite, tmp_path: Path
 ):
+    """
+    Each published plan gets its page and the item records its open page re-reads.
+    """
     site.build(tmp_path)
     written = sorted(path for path in tmp_path.rglob("*") if path.is_file())
     repository_directory = tmp_path / str(NOTES_REPOSITORY)
     assert written == sorted(
         [repository_directory / SiteFile.PAGE]
-        + [repository_directory / plan / SiteFile.PAGE for plan in PUBLISHED_PLANS]
+        + [
+            repository_directory / plan / file
+            for plan in PUBLISHED_PLANS
+            for file in (SiteFile.PAGE, SiteFile.ITEM_RECORDS)
+        ]
     )
 
 
@@ -250,7 +264,7 @@ def test_a_plan_card_counts_a_pull_request_out_of_draft_as_reviewed(
 ):
     in_draft = first_plan_card(site, tmp_path / "draft")
     pull_request_source.records[OPEN_PULL_REQUEST] = PullRequestRecord(
-        state=PullRequestState.OPEN, draft=False
+        state=RestPullRequestState.OPEN, draft=False
     )
     out_of_draft = first_plan_card(site, tmp_path / "ready")
     assert out_of_draft.reviewed == in_draft.reviewed + 1
@@ -334,7 +348,7 @@ def test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request(
 ):
     check_state = CombinedCheckState.FAILURE
     open_pull_request = PullRequestRecord(
-        state=PullRequestState.OPEN,
+        state=RestPullRequestState.OPEN,
         check_state=check_state,
         assignees=[SiteSampleText.ASSIGNEE.value],
     )
@@ -379,6 +393,7 @@ def hub_site(
         address=SiteAddress(SiteSampleText.SITE_URL),
         pull_request_source=pull_request_source,
         hub=hub,
+        publication_scope=EveryRepository(),
         remote_root=str(dataset_remotes),
     )
 
@@ -395,7 +410,7 @@ def test_the_hub_links_every_repository_and_reports_one_it_cannot_fetch(
         len(PUBLISHED_PLANS),
         0,
     ]
-    assert repositories[1].error
+    assert repositories[1].left_out_reason
     assert summary.done == sum(repository.done for repository in repositories)
     assert summary.total == sum(repository.total for repository in repositories)
     assert summary.started == sum(repository.started for repository in repositories)
@@ -411,7 +426,7 @@ def test_the_site_reports_every_plan_and_repository_it_left_out(
     readable, unreadable = summary.repositories
     assert summary.skipped_pages == [
         *readable.skipped_plans,
-        SkippedPage(site_path=unreadable.name, reason=unreadable.error),
+        SkippedPage(site_path=unreadable.name, reason=unreadable.left_out_reason),
     ]
 
 
@@ -621,4 +636,104 @@ def test_an_item_s_pull_request_chip_names_its_api_address(
     assert (
         f'{LiveStateAttribute.PULL_REQUEST}="{OPEN_PULL_REQUEST.api_url}"'
         in page_of(tmp_path, SitePlan.FIRST)
+    )
+
+
+# %% the scale a site is built with
+
+BRANCH_DEFAULT = ModelScale.MAX
+"""
+The scale the dataset's branch default file holds, which is not
+:attr:`ModelScale.STANDARD`, so a result that is it can only come from that file.
+"""
+
+OWN_PICK = ModelScale.STANDARD
+"""
+The scale the dataset's builder ``a-standard-builder`` picked for themselves.
+"""
+
+
+def site_built_as(
+    pull_request_source, notes: NotesBranch, builder_login: str | None
+) -> RepositorySite:
+    """
+    :param pull_request_source: Where the live pull request state comes from.
+    :param notes: The notes branch the site is built over.
+    :param builder_login: The login of the person building the site.
+    :return: The site over *notes*, built by that person.
+    """
+    return RepositorySite(
+        address=SiteAddress(SiteSampleText.SITE_URL),
+        pull_request_source=pull_request_source,
+        notes=notes,
+        builder_login=builder_login,
+    )
+
+
+@pytest.mark.parametrize(
+    ("builder_login", "expected"),
+    [
+        pytest.param("a-standard-builder", OWN_PICK, id="own file"),
+        pytest.param(
+            "a-builder-who-picked-none",
+            BRANCH_DEFAULT,
+            id="none picked: the branch default",
+        ),
+        pytest.param(None, BRANCH_DEFAULT, id="no login: the branch default"),
+    ],
+)
+def test_a_site_is_built_with_the_scale_of_the_person_building_it(
+    pull_request_source, dataset_notes, builder_login: str | None, expected: ModelScale
+):
+    """
+    The builder's own scale applies; with none picked, or no login, the branch default.
+    """
+    site = site_built_as(pull_request_source, dataset_notes, builder_login)
+
+    assert site.model_scale == expected
+
+
+@pytest.mark.parametrize(
+    "builder_login",
+    [
+        pytest.param("a-standard-builder", id="a login"),
+        pytest.param(None, id="no login"),
+    ],
+)
+def test_a_site_is_built_with_the_standard_scale_when_nobody_picked_one(
+    pull_request_source,
+    tmp_path_factory: pytest.TempPathFactory,
+    builder_login: str | None,
+):
+    """
+    A notes branch with no branch default file and no personal file for the builder is
+    on the safe side, the standard scale.
+    """
+    remotes = tmp_path_factory.mktemp("remotes")
+    publish_notes(
+        remotes,
+        NOTES_REPOSITORY,
+        {
+            path.relative_to(DatasetLocation.SITE_PLANS.value): path.read_text(
+                encoding="utf-8"
+            )
+            for path in DatasetLocation.SITE_PLANS.value.rglob("*")
+            if path.is_file()
+            and path.relative_to(DatasetLocation.SITE_PLANS.value).parts[0]
+            not in {
+                ProjectLocation.MODEL_SCALE.name,
+                ProjectLocation.PERSONAL_MODEL_SCALES.name,
+            }
+        },
+    )
+    notes = NotesBranch.fetch(
+        NOTES_REPOSITORY,
+        PersonalNotesSetting.BRANCH.default,
+        str(remotes),
+        tmp_path_factory.mktemp("scratch"),
+    )
+
+    assert (
+        site_built_as(pull_request_source, notes, builder_login).model_scale
+        == ModelScale.STANDARD
     )

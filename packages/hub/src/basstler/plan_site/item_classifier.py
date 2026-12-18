@@ -4,11 +4,9 @@ Fill in what each item of a plan shows on its page, from live pull request data.
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from basstler.git.branch import Branch
-from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_state import (
     ForkLineage,
@@ -28,12 +26,14 @@ from basstler.maintenance.promotion import PromotionSummary
 from basstler.plan.dependencies import DependencyResolver
 from basstler.plan.model import ItemStatus
 from basstler.plan.structure import Item, Plan
+from basstler.plan_site.published_plan_pages import HasPublishedPlanPages
 from basstler.plan_site.cards import (
     DependencyChip,
-    ItemAction,
+    PlanItemAction,
     ItemCard,
     PromotionButton,
     ResolveAction,
+    ResolveLabel,
     StartNowAction,
 )
 from basstler.plan_site.workflows import PlanSiteSecret
@@ -45,7 +45,7 @@ from basstler.stack.promotion_link import PromotionLink, PromotionTarget
 
 
 @dataclass
-class ItemClassifier:
+class ItemClassifier(HasPublishedPlanPages):
     """
     Fills in every item's live state, pull request and drift, shows an item whose pull
     request merged as done, and builds each item's card.
@@ -64,12 +64,6 @@ class ItemClassifier:
     dependencies: DependencyResolver
     """
     The resolver of the plan's dependencies.
-    """
-
-    locate_plan_page: Callable[[str], str] | None = None
-    """
-    Where another plan's page is published, given its id, or ``None`` when plan pages
-    have no known address.
     """
 
     needs_resolution_label: str = field(
@@ -95,11 +89,12 @@ class ItemClassifier:
             card = ItemCard(
                 item=item,
                 dependency_chips=[
-                    DependencyChip.of(dependency, self.locate_plan_page)
+                    DependencyChip.of(dependency, self.published_plan_pages)
                     for dependency in self.dependencies.dependencies_of(item)
                 ],
                 action=self._action_for(item),
                 promotion=self._promotion_for(item),
+                set_aside=self.plan.set_aside_of(item),
             )
             card.pending_start_action = self._pending_start_action_for(card)
             cards[item.identifier] = card
@@ -114,19 +109,19 @@ class ItemClassifier:
         item.pull_request_record = self._pull_request_record_of(item)
         if item.pull_request_number is not None:
             item.pull_request_reference = PullRequestReference(
-                Repository.parse(self._repository_of(item)), item.pull_request_number
+                self.plan.repository_of(item), item.pull_request_number
             )
         if item.pull_request_record is not None:
             item.upstream_pull_request_url = item.pull_request_record.upstream_link
         item.drift_description = self._drift_description_of(item)
         if item.live_state is LiveState.REPOSITORY_UNREADABLE:
-            repository = Repository.parse(self._repository_of(item))
+            repository = self.plan.repository_of(item)
             item.access_warning = self.access_warning_of(
                 repository, self.live_pull_requests.read_failures[repository]
             )
         item.needs_review = (
             item.live_state is LiveState.OPEN_DRAFT
-            and item.status is not ItemStatus.DEFERRED
+            and self.plan.set_aside_of(item) is None
         )
 
     def _promotion_for(self, item: Item) -> PromotionButton | None:
@@ -134,12 +129,14 @@ class ItemClassifier:
         :return: The button promoting the item's open pull request to the upstream of
             the fork it is in, ``None`` when it is not open in a fork.
         """
-        lineage = self.live_pull_requests.fork_lineages.get(self._repository_of(item))
+        lineage = self.live_pull_requests.fork_lineages.get(
+            self.plan.repository_of(item).full_name
+        )
         record = item.pull_request_record
         if lineage is None or record is None or not item.has_open_pull_request:
             return None
         blockers = self._readiness_of(item, record, lineage).blockers
-        fork = Repository.parse(self._repository_of(item))
+        fork = self.plan.repository_of(item)
         link = PromotionLink.for_target(
             PromotionTarget(
                 upstream_base=Branch(
@@ -161,13 +158,11 @@ class ItemClassifier:
         """
         :return: What decides whether the item's pull request may be promoted; an open
             upstream pull request is found from its description's link or from the
-            upstream's own listing, and a conflict from GitHub's mergeable state, the
-            withholding label deciding only while that is unread.
+            upstream's own listing.
         """
         upstream_pull_requests = self.live_pull_requests.upstream_pull_requests.get(
-            self._repository_of(item), {}
+            self.plan.repository_of(item).full_name, {}
         )
-        conflict_unread = record.mergeable_state in (None, MergeableState.UNKNOWN)
         return PromotionReadiness(
             status=BranchStatus.derive(
                 draft=record.draft,
@@ -176,8 +171,7 @@ class ItemClassifier:
                 or item.branch in upstream_pull_requests,
             ),
             parent_landed=self._base_has_landed(record, lineage),
-            withheld=record.mergeable_state is MergeableState.DIRTY
-            or (conflict_unread and self.needs_resolution_label in record.labels),
+            withheld=record.conflicts_with_base(self.needs_resolution_label),
             checks_failed=record.check_state is not None and record.check_state.failed,
         )
 
@@ -194,12 +188,6 @@ class ItemClassifier:
             for candidate in self.plan.items
         )
 
-    def _repository_of(self, item: Item) -> str:
-        """
-        The repository one item's pull request is in.
-        """
-        return item.repository or self.plan.default_repository
-
     def _pull_request_record_of(self, item: Item) -> PullRequestRecord | None:
         """
         One item's live pull request, or ``None`` if it has none or GitHub returned
@@ -209,16 +197,19 @@ class ItemClassifier:
             return None
         repository_pull_requests = (
             self.live_pull_requests.pull_requests_by_repository.get(
-                self._repository_of(item), {}
+                self.plan.repository_of(item).full_name, {}
             )
         )
         return repository_pull_requests.get(str(item.pull_request_number))
 
-    def _action_for(self, item: Item) -> ItemAction | None:
+    def _action_for(self, item: Item) -> PlanItemAction | None:
         """
-        One item's action button: none for a done item, or for a not-started item until
-        its dependencies are ready to build on.
+        One item's action button: none for an item of a plan handed over, whose receiver
+        acts on it, for a done item, or for a not-started item until its dependencies
+        are ready to build on.
         """
+        if self.plan.handover_record is not None:
+            return None
         match item.status:
             case ItemStatus.DONE:
                 return None
@@ -227,16 +218,16 @@ class ItemClassifier:
                     return None
                 return self._start_action_for(item)
             case ItemStatus.BLOCKED:
-                label = "Resolve"
+                label = ResolveLabel.RESOLVE
             case ItemStatus.IN_PROGRESS:
-                label = "Resume"
+                label = ResolveLabel.RESUME
             case ItemStatus.DEFERRED:
-                label = "Reconsider"
+                label = ResolveLabel.RECONSIDER
         return ResolveAction(
             label=label,
             plan_id=self.plan.id,
             item_identifier=item.identifier,
-            recommended_model=item.recommended_model,
+            difficulty=item.difficulty,
         )
 
     def _start_action_for(self, item: Item) -> StartNowAction:
@@ -247,16 +238,18 @@ class ItemClassifier:
             label="Start now",
             plan_id=self.plan.id,
             item_identifier=item.identifier,
-            recommended_model=item.recommended_model,
+            difficulty=item.difficulty,
         )
 
     def _pending_start_action_for(self, card: ItemCard) -> StartNowAction | None:
         """
         Build the start action of a not-started item that only open draft dependencies
-        hold back, or ``None`` for any other item.
+        hold back, or ``None`` for any other item and for every item set aside.
 
         Reads :attr:`ItemCard.action` and :attr:`ItemCard.dependency_chips`.
         """
+        if card.set_aside is not None:
+            return None
         if card.item.status is not ItemStatus.NOT_STARTED or card.action is not None:
             return None
         if not all(

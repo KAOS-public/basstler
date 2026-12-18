@@ -21,11 +21,11 @@ from cyclopts import App, Parameter
 
 from basstler.git.remote_branch import RemoteBranch
 from basstler.git.branch import Branch
-from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure
 from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.remote import GitHubRemote
+from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.client import (
     GitHubFullClient,
     GitHubRestClient,
@@ -35,11 +35,11 @@ from basstler.github.repository import GitHubAddress, Repository
 from basstler.github.repository_details import RepositoryDetails, RepositoryDetailsRead
 from basstler.github.run_listing import RunListing
 from basstler.locations import (
-    BasstlerVariable,
     ClaudeCodeVariable,
     ProjectLocation,
-    WorkflowLocation,
 )
+from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
+from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan.model import PlanDocument, PlanManifest
 from basstler.plan_site.build_start import SiteAccess
 from basstler.plan_site.exceptions import (
@@ -51,7 +51,8 @@ from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.site_read import SiteReadFix
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_steps import (
-    MergeWorkflowProposal,
+    LocalSiteRecommendation,
+    MergeWorkflowRemoval,
     PendingStep,
     PrivateRepositoryAccess,
     UserStep,
@@ -59,12 +60,17 @@ from basstler.plan_site.user_steps import (
 )
 from basstler.plan_site.workflows import (
     DispatchWorkflow,
-    MergeWorkflow,
     PlanSiteSecret,
     PlanSiteWorkflow,
     SiteWorkflow,
 )
 from basstler.review_triage.viewed_setup import MarkViewedSetup
+from basstler.regular_expression import (
+    Anchor,
+    CharacterClass,
+    RegularExpression,
+    Separator,
+)
 from basstler.setup.steps import resolve_repository
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
@@ -75,7 +81,7 @@ logger = StandardStreamHandler.logger_for(__name__)
 This module's logger, which is also what its command prints through.
 """
 
-PUBLICATION_COMMAND = f'"${{{BasstlerVariable.PYTHON}}}" -m {__spec__.name}'
+PUBLICATION_COMMAND = f'"${{{SiteBasstlerVariable.PYTHON}}}" -m {__spec__.name}'
 """
 The command line that publishes again, once this session reaches the site repository.
 """
@@ -84,6 +90,60 @@ The command line that publishes again, once this session reaches the site reposi
 
 
 # %% publishing
+
+
+class SymbolicReferenceListing(StrEnum):
+    """
+    The text of the line ``git ls-remote --symref`` lists a symbolic reference on.
+    """
+
+    HEAD = "HEAD"
+    """
+    The reference naming a repository's default branch.
+    """
+
+    BRANCH_GROUP = "branch"
+    """
+    The name the default branch is read back under.
+    """
+
+    @staticmethod
+    def default_branch_line() -> re.Pattern[str]:
+        r"""
+        >>> pattern = SymbolicReferenceListing.default_branch_line()
+        >>> line = pattern.search("ref: refs/heads/main\tHEAD")
+        >>> line[SymbolicReferenceListing.BRANCH_GROUP]
+        'main'
+
+        :return: The line naming the branch a remote's ``HEAD`` points at.
+        """
+        return RegularExpression.sequence(
+            Anchor.LINE_START,
+            f"ref: {Branch.namespace}/",
+            CharacterClass.NON_WHITESPACE.one_or_more().captured_as(
+                SymbolicReferenceListing.BRANCH_GROUP
+            ),
+            Separator.WHITESPACE.one_or_more(),
+            SymbolicReferenceListing.HEAD,
+            Anchor.LINE_END,
+        ).compiled()
+
+
+@dataclass(frozen=True)
+class RepositoryVisibilities:
+    """
+    The repositories the site's build reads that are not known to be public.
+    """
+
+    private_repositories: tuple[Repository, ...]
+    """
+    Those GitHub says are private.
+    """
+
+    unreadable_repositories: dict[Repository, GitHubCallFailed]
+    """
+    Those whose visibility could not be read, with why.
+    """
 
 
 @dataclass
@@ -112,6 +172,11 @@ class PublicationReport:
     What was left out on purpose, one line each, with why.
     """
 
+    recommendations: list[str] = field(default_factory=list)
+    """
+    What is worth doing but not needed to publish, one line each.
+    """
+
     mark_viewed: MarkViewedSetup | None = None
     """
     Setting the notes repository's Actions up to mark files viewed, once run; ``None``
@@ -135,6 +200,7 @@ class PublicationReport:
         lines = [f"Plan site: {self.site_url}"]
         lines.extend(f"- {line}" for line in self.written or ["nothing to write"])
         lines.extend(f"- skipped: {line}" for line in self.skipped)
+        lines.extend(f"Recommended: {line}" for line in self.recommendations)
         if self.pending:
             lines.append("Left to you - run this command again once they are done:")
             lines.extend(step.render() for step in self.pending)
@@ -174,7 +240,7 @@ class PlanSitePublication:
     github: GitHubFullClient
     """
     What reads repositories, their workflow runs and the site's secrets from GitHub, and
-    opens the pull request proposing the merge workflow.
+    opens the pull request removing the merge workflow.
     """
 
     remote_root: str = GitHubAddress.WEB
@@ -190,7 +256,7 @@ class PlanSitePublication:
 
     merge_workflow_branch: str = "basstler/plan-site-merge"
     """
-    The branch the merge workflow waits on until its pull request merges.
+    The branch the merge workflow's removal waits on until its pull request merges.
     """
 
     in_cloud_session: bool = False
@@ -221,17 +287,6 @@ class PlanSitePublication:
     asking them to allow it.
     """
 
-    @classproperty
-    def fork_skip_reason(cls) -> str:
-        """
-        Why a fork gets no merge workflow.
-        """
-        return (
-            f"{WorkflowLocation.PLAN_SITE_MERGE.as_posix()}, because the repository is a fork and "
-            "its default branch has to stay as its upstream's; merges show at the next "
-            "push to the notes branch"
-        )
-
     def notes_branch_of(self, repository: Repository) -> RemoteBranch[GitHubRemote]:
         """
         :param repository: A repository the site publishes.
@@ -252,13 +307,15 @@ class PlanSitePublication:
         :return: Its default branch, :attr:`initial_branch` when it has none yet.
         :raises GitCommandFailed: If git cannot reach it.
         """
-        listed = self.git.run("ls-remote", "--symref", remote, "HEAD")
-        match = re.search(
-            r"^ref: refs/heads/(?P<branch>\S+)\s+HEAD$", listed, re.MULTILINE
+        listed = self.git.run(
+            "ls-remote", "--symref", remote, SymbolicReferenceListing.HEAD
         )
+        match = SymbolicReferenceListing.default_branch_line().search(listed)
         return RemoteBranch(
             GitHubRemote(self.git, remote),
-            match["branch"] if match else self.initial_branch,
+            match[SymbolicReferenceListing.BRANCH_GROUP]
+            if match
+            else self.initial_branch,
         )
 
     def site_branch(self) -> RemoteBranch[GitHubRemote] | None:
@@ -305,10 +362,13 @@ class PlanSitePublication:
             else self.site_workflow
         )
         registered = self.repositories_with_plans_of([notes_repository])
-        access = self.private_repository_access(
+        visibility = self.visibility_of(
             self.repositories_read_by_build(site_workflow.registry, registered),
             notes_details,
         )
+        if visibility.private_repositories:
+            report.recommendations.append(LocalSiteRecommendation.text)
+        access = self.private_repository_access(visibility)
         if site_branch is None:
             report.pending.extend(self.site_repository_creation(access))
             return report
@@ -332,7 +392,7 @@ class PlanSitePublication:
             f"Start the plan site build in {site.repository.full_name} on every push",
             report,
         )
-        proposal = self.write_merge_workflow(notes_details, report)
+        removal = self.remove_merge_workflow(notes_details)
         viewed = self.set_up_mark_viewed(notes_details, hub, report)
         user_steps = UserSteps(
             notes_repository,
@@ -367,8 +427,8 @@ class PlanSitePublication:
                 user_steps.pending(step, latest_dispatch)
                 for step in (UserStep.CREATE_TOKEN, UserStep.STORE_TOKEN)
             )
-        if proposal is not None:
-            report.pending.append(proposal.pending(self.github))
+        if removal is not None:
+            report.pending.append(removal)
         return report
 
     def set_up_mark_viewed(
@@ -464,33 +524,6 @@ class PlanSitePublication:
         """
         self.raise_if_refused(branch.attempt_write({path: text}, message).push)
 
-    def rebuild(
-        self,
-        branch: RemoteBranch[GitHubRemote],
-        parent: str,
-        workflow: PlanSiteWorkflow,
-        message: str,
-        report: PublicationReport,
-    ) -> None:
-        """
-        Replace a branch with one commit adding a workflow on top of *parent*.
-
-        :param branch: The branch to replace, created when it does not exist.
-        :param parent: The commit the branch starts from.
-        :param workflow: The workflow.
-        :param message: The commit message.
-        :param report: Where to record the write.
-        :raises PublicationPushRefusedError: If the remote refuses a push.
-        """
-        if branch.exists():
-            self.raise_if_refused(branch.delete())
-        self.raise_if_refused(
-            branch.attempt_create(
-                parent, {workflow.location.as_posix(): workflow.text}, message
-            ).push
-        )
-        report.written.append(f"{workflow.location} on {branch.repository.description}")
-
     def raise_if_refused(self, push: GitCommandResult) -> None:
         """
         :param push: A push publishing the plan site.
@@ -513,7 +546,7 @@ class PlanSitePublication:
             each once.
         """
         hub = PlanHub.from_yaml(
-            self.notes_branch_of(registry).read_latest(ProjectLocation.PLAN_HUB)
+            self.notes_branch_of(registry).read_latest(SiteProjectLocation.PLAN_HUB)
         )
         already_on_site = [
             repository
@@ -556,14 +589,13 @@ class PlanSitePublication:
             )
         )
 
-    def private_repository_access(
+    def visibility_of(
         self, repositories: list[Repository], notes_details: RepositoryDetails
-    ) -> PrivateRepositoryAccess | None:
+    ) -> RepositoryVisibilities:
         """
         :param repositories: The repositories the build reads.
         :param notes_details: The notes repository's details.
-        :return: Those that are private or whose visibility cannot be read, unless
-            there are none or the site repository stores the token that reads them.
+        :return: Those that are private, and those whose visibility cannot be read.
         """
         notes_repository = self.dispatch_workflow.notes_repository
         private = [notes_repository] if notes_details.is_private else []
@@ -576,6 +608,19 @@ class PlanSitePublication:
                 unreadable[repository] = answer.failure
             elif RepositoryDetailsRead(repository).parse(answer.body).is_private:
                 private.append(repository)
+        return RepositoryVisibilities(tuple(private), unreadable)
+
+    def private_repository_access(
+        self, visibility: RepositoryVisibilities
+    ) -> PrivateRepositoryAccess | None:
+        """
+        :param visibility: Which repositories the build reads are not known to be
+            public.
+        :return: Those, unless there are none or the site repository stores the token
+            that reads them.
+        """
+        private = visibility.private_repositories
+        unreadable = visibility.unreadable_repositories
         if not private and not unreadable:
             return None
         site = self.dispatch_workflow.site
@@ -586,76 +631,84 @@ class PlanSitePublication:
             return None
         if secret.is_not_found:
             return PrivateRepositoryAccess(
-                site, tuple(private), unreadable_repositories=unreadable
+                site, private, unreadable_repositories=unreadable
             )
-        return PrivateRepositoryAccess(site, tuple(private), secret.failure, unreadable)
+        return PrivateRepositoryAccess(site, private, secret.failure, unreadable)
 
-    def write_merge_workflow(
-        self, notes_details: RepositoryDetails, report: PublicationReport
-    ) -> MergeWorkflowProposal | None:
+    def remove_merge_workflow(
+        self, notes_details: RepositoryDetails | None = None
+    ) -> PendingStep | None:
         """
-        Write the merge workflow onto :attr:`merge_workflow_branch` for a pull request
-        into the notes repository's default branch, so it reaches that branch through
-        the repository's own checks. The branch is rebuilt on the default branch's tip
-        when it shares no history with it.
+        Propose removing the merge workflow an earlier release put on the notes
+        repository's default branch, in a pull request from :attr:`merge_workflow_branch`
+        so the removal passes the repository's checks like any other change.
 
-        :param notes_details: The notes repository's details.
-        :param report: Where to record the writes.
-        :return: The workflow left for the user to merge, or ``None`` when the default
-            branch holds it or, for a fork, is left without it.
+        :param notes_details: The notes repository's details, read when not given.
+        :return: The step merging the proposal, ``None`` when the default branch holds no
+            merge workflow or belongs to a fork, whose default branch stays as its
+            upstream's.
         """
         notes_repository = self.dispatch_workflow.notes_repository
-        if notes_details.is_fork:
-            report.skipped.append(self.fork_skip_reason)
-            return None
-        workflow = MergeWorkflow(self.dispatch_workflow)
-        message = (
-            "Start the plan site build in "
-            f"{self.dispatch_workflow.site.repository.full_name} on every merge"
-        )
+        location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()
         default_branch = self.default_branch_of(self.notes_remote)
         default_tip = default_branch.fetch()
-        if default_tip and self.git.file_at(default_tip, workflow.location) == (
-            workflow.text
-        ):
+        if not default_tip or self.git.file_at(default_tip, location) is None:
+            return None
+        if notes_details is None:
+            notes_details = RepositoryDetailsRead(notes_repository).parse(
+                self.github.get(notes_repository.api_path)
+            )
+        if notes_details.is_fork:
             return None
         head = RemoteBranch(
             GitHubRemote(self.git, self.notes_remote), self.merge_workflow_branch
         )
         head_tip = head.fetch()
-        if default_tip and not (
-            head_tip and self.git.share_history(head_tip, default_tip)
-        ):
-            self.rebuild(head, default_tip, workflow, message, report)
-        else:
-            self.write(head, workflow, message, report)
-        return MergeWorkflowProposal(
+        removed_on_head = (
+            head_tip is not None
+            and self.git.share_history(head_tip, default_tip)
+            and self.git.file_at(head_tip, location) is None
+        )
+        if not removed_on_head:
+            if head_tip is not None:
+                self.raise_if_refused(head.delete())
+            self.raise_if_refused(
+                head.attempt_create(
+                    default_tip,
+                    {},
+                    "Stop starting the plan site build on every merge",
+                    removed_paths=(location,),
+                ).push
+            )
+        return MergeWorkflowRemoval(
             Branch(notes_repository, default_branch.name),
             Branch(notes_repository, head.name),
-        )
+        ).pending(self.github)
 
-    def refresh_merge_workflow(self) -> PendingStep | None:
+    def refresh_site_workflow(self) -> bool:
         """
-        Propose the current merge workflow in place of an older one the notes
-        repository's default branch holds, as :meth:`write_merge_workflow` does.
+        Write the site workflow as this release writes it in place of an older one the
+        site repository holds, keeping the branch or tag it runs and its registry.
 
-        :return: The step merging the proposal, ``None`` when the default branch holds
-            no merge workflow (writing the first one is publishing's), already holds the
-            current one, or belongs to a fork.
+        :return: Whether it was written: not when the site repository is missing or holds
+            no site workflow (writing the first one is publishing's), or the current one.
         """
-        notes_repository = self.dispatch_workflow.notes_repository
-        default_tip = self.default_branch_of(self.notes_remote).fetch()
-        workflow = MergeWorkflow(self.dispatch_workflow)
-        installed = default_tip and self.git.file_at(default_tip, workflow.location)
+        site_branch = self.site_branch()
+        if site_branch is None:
+            return False
+        installed = site_branch.read_latest(SiteWorkflow.location)
         if not installed:
-            return None
-        notes_details = RepositoryDetailsRead(notes_repository).parse(
-            self.github.get(notes_repository.api_path)
+            return False
+        workflow = SiteWorkflow.from_yaml(installed)
+        report = PublicationReport(self.dispatch_workflow.site.site_url)
+        self.write(
+            site_branch,
+            workflow,
+            f"Build the plan site with basstler {workflow.branch_or_tag} as this "
+            "release calls it",
+            report,
         )
-        proposal = self.write_merge_workflow(
-            notes_details, PublicationReport(self.dispatch_workflow.site.site_url)
-        )
-        return proposal.pending(self.github) if proposal else None
+        return bool(report.written)
 
     def register(self, registry: Repository, report: PublicationReport) -> PlanHub:
         """
@@ -667,7 +720,7 @@ class PlanSitePublication:
         :return: The hub file as written.
         """
         notes_repository = self.dispatch_workflow.notes_repository
-        path = ProjectLocation.PLAN_HUB.as_posix()
+        path = SiteProjectLocation.PLAN_HUB.as_posix()
         hub = PlanHub.from_yaml(self.notes_branch_of(registry).read_latest(path))
         if hub is None:
             hub = PlanHub(registry=registry.full_name)

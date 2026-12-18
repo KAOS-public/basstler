@@ -5,15 +5,25 @@ refusals and where its credential comes from.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import timedelta
 from enum import StrEnum
 from http import HTTPStatus
+from typing import Any
 
 import pytest
 
 from basstler.credential_origin import CredentialOrigin
 from basstler.environment import GitHubCredentialVariable
-from basstler.github.client import GitHubRestClient, HttpMethod, RetryPolicy
+from basstler.github.client import (
+    GitHubResponse,
+    GitHubRestClient,
+    HttpMethod,
+    ResponseStore,
+    RetryPolicy,
+    UnauthenticatedGitHubRestClient,
+)
 from basstler.github.constants import GitHubExecutable
 from basstler.github.credential import CredentialProvider, GitHubCredential
 from basstler.github.exceptions import (
@@ -28,6 +38,7 @@ from basstler.github.label import LabelReplacement
 from basstler.github.repository import Repository
 
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.github.posts import SummaryAndDetailsPost
 from basstler_testing.constants.environment import SearchPathVariable
 from .api_stand_in import (
     CannedResponse,
@@ -41,7 +52,7 @@ REPOSITORY = Repository("example-owner", "example-repo")
 LISTING = RequestLine.get(f"/{REPOSITORY.api_path}/pulls?state=open&per_page=2")
 USER = RequestLine.get("/user")
 MISSING_PULL_REQUEST_PATH = f"/{REPOSITORY.pull_request_path(404)}"
-COMMENT = IssueComment(REPOSITORY, 1, "a comment")
+COMMENT = IssueComment(REPOSITORY, 1, SummaryAndDetailsPost(summary="a comment"))
 COMMENTS = RequestLine(COMMENT.method, f"/{COMMENT.path}")
 MOVED = CannedResponse(
     {
@@ -124,6 +135,141 @@ def test_paging_a_path_with_no_query_adds_the_page_as_the_only_parameter(
     )
 
     assert client.get_pages("/repos/o/r/commits/abc/check-runs") == [page]
+
+
+# %% reads asked only if changed
+
+
+ENTITY_TAG = 'W/"example-entity-tag"'
+"""
+The ``ETag`` the stand-in tags a stored answer with.
+"""
+
+
+@pytest.fixture
+def storing_client(api_server):
+    """
+    :return: A client that keeps every tagged answer in a response store.
+    """
+    return GitHubRestClient(
+        TOKEN, api_root=api_server.root, response_store=ResponseStore()
+    )
+
+
+def test_a_read_resends_the_entity_tag_of_its_stored_answer(api_server, storing_client):
+    """
+    A second read of a path asks GitHub to answer only if it changed since the first.
+    """
+    api_server.responses[str(USER)] = CannedResponse(
+        {"login": "example-login"}, entity_tag=ENTITY_TAG
+    )
+
+    storing_client.get(USER.target)
+    storing_client.get(USER.target)
+
+    assert [request.entity_tag for request in api_server.requests] == [
+        None,
+        ENTITY_TAG,
+    ]
+
+
+def test_a_read_answered_not_modified_returns_the_stored_body(
+    api_server, storing_client
+):
+    """
+    A 304 is answered with the body stored from the earlier read.
+    """
+    body = {"login": "example-login"}
+    api_server.queued_responses[str(USER)] = [
+        CannedResponse(body, entity_tag=ENTITY_TAG)
+    ]
+    api_server.responses[str(USER)] = CannedResponse(None, HTTPStatus.NOT_MODIFIED)
+
+    storing_client.get(USER.target)
+
+    assert storing_client.get(USER.target) == body
+
+
+def test_a_page_answered_not_modified_still_links_its_next_page(
+    api_server, storing_client
+):
+    """
+    An unchanged page of a listing is still followed by the page after it.
+    """
+    first, second = [{"number": 1}], [{"number": 2}]
+    api_server.queued_responses[str(LISTING.page(1))] = [
+        CannedResponse(first, next_page_link=True, entity_tag=ENTITY_TAG)
+    ]
+    api_server.responses[str(LISTING.page(1))] = CannedResponse(
+        None, HTTPStatus.NOT_MODIFIED
+    )
+    api_server.responses[str(LISTING.page(2))] = CannedResponse(second)
+
+    storing_client.get_pages(LISTING.target)
+
+    assert storing_client.get_pages(LISTING.target) == [first, second]
+
+
+def test_the_store_records_the_reads_answered_as_unchanged(api_server, storing_client):
+    """
+    Only the reads GitHub answered with 304 are recorded.
+    """
+    api_server.queued_responses[str(USER)] = [
+        CannedResponse({"login": "example-login"}, entity_tag=ENTITY_TAG)
+    ]
+    api_server.responses[str(USER)] = CannedResponse(None, HTTPStatus.NOT_MODIFIED)
+
+    for _ in range(3):
+        storing_client.get(USER.target)
+
+    assert storing_client.response_store.unchanged_reads == [USER.target, USER.target]
+
+
+def test_a_client_without_a_response_store_never_reads_conditionally(
+    api_server, client
+):
+    """
+    Without a store, every read is unconditional, as before.
+    """
+    api_server.responses[str(USER)] = CannedResponse(
+        {"login": "example-login"}, entity_tag=ENTITY_TAG
+    )
+
+    client.get(USER.target)
+    client.get(USER.target)
+
+    assert [request.entity_tag for request in api_server.requests] == [None, None]
+
+
+def test_a_response_store_read_back_from_its_file_answers_an_unchanged_read(
+    api_server, storing_client, tmp_path
+):
+    """
+    A store written by one run answers the next run's unchanged read.
+    """
+    body = {"login": "example-login"}
+    api_server.queued_responses[str(USER)] = [
+        CannedResponse(body, entity_tag=ENTITY_TAG)
+    ]
+    api_server.responses[str(USER)] = CannedResponse(None, HTTPStatus.NOT_MODIFIED)
+    store_file = tmp_path / "responses.json"
+    storing_client.get(USER.target)
+    storing_client.response_store.write_to(store_file)
+
+    next_run_client = GitHubRestClient(
+        TOKEN,
+        api_root=api_server.root,
+        response_store=ResponseStore.from_file(store_file),
+    )
+
+    assert next_run_client.get(USER.target) == body
+
+
+def test_a_response_store_whose_file_is_missing_starts_empty(tmp_path):
+    """
+    The first build, with no stored answers, starts from an empty store.
+    """
+    assert ResponseStore.from_file(tmp_path / "missing.json") == ResponseStore()
 
 
 # %% writing
@@ -241,6 +387,98 @@ def test_a_write_answered_with_a_server_error_is_not_sent_again(
 
     assert response.failure.status == HTTPStatus.BAD_GATEWAY
     assert len(api_server.requests) == 1
+
+
+# %% asking again after no answer
+
+
+@dataclass(frozen=True)
+class ConnectionDroppingClient(GitHubRestClient):
+    """
+    A client whose first calls get no answer, as when the connection drops, and whose
+    later ones reach the server.
+    """
+
+    unanswered_call_count: int = 1
+    """
+    How many calls, counted from the first, get no answer.
+    """
+
+    calls: list[str] = field(default_factory=list)
+    """
+    The path of every call made, oldest first.
+    """
+
+    def _exchange(
+        self,
+        method: HttpMethod,
+        path: str,
+        payload: Mapping[str, Any] | None,
+        conditional_headers: Mapping[str, str],
+    ) -> GitHubResponse:
+        self.calls.append(path)
+        if len(self.calls) <= self.unanswered_call_count:
+            return GitHubResponse(
+                None,
+                failure=GitHubUnreachableError(
+                    method, path, "the connection was dropped"
+                ),
+            )
+        return super()._exchange(method, path, payload, conditional_headers)
+
+
+def dropping_client(
+    api_server: RecordingApiServer, unanswered_call_count: int
+) -> ConnectionDroppingClient:
+    """
+    :param api_server: The server the calls reach once answered.
+    :param unanswered_call_count: How many calls get no answer first.
+    :return: A client that asks again without waiting between the attempts.
+    """
+    return ConnectionDroppingClient(
+        TOKEN,
+        api_root=api_server.root,
+        retry_policy=RetryPolicy(first_delay=timedelta(0)),
+        unanswered_call_count=unanswered_call_count,
+    )
+
+
+def test_a_read_that_gets_no_answer_is_asked_again(api_server):
+    body = {"login": "someone"}
+    api_server.responses[str(USER)] = CannedResponse(body)
+    client = dropping_client(api_server, unanswered_call_count=1)
+
+    assert client.get(USER.target) == body
+    assert len(client.calls) == 2
+
+
+def test_a_page_that_gets_no_answer_is_asked_again(api_server):
+    page = [{"number": 1}]
+    api_server.responses[str(LISTING.page(1))] = CannedResponse(page)
+
+    assert dropping_client(api_server, unanswered_call_count=1).get_pages(
+        LISTING.target
+    ) == [page]
+
+
+def test_a_read_that_never_gets_an_answer_is_asked_again_only_as_often_as_allowed(
+    api_server,
+):
+    client = dropping_client(api_server, unanswered_call_count=100)
+
+    with pytest.raises(GitHubUnreachableError):
+        client.get(USER.target)
+
+    assert len(client.calls) == 1 + client.retry_policy.retries
+
+
+def test_a_write_that_gets_no_answer_is_not_sent_again(api_server):
+    client = dropping_client(api_server, unanswered_call_count=1)
+
+    response = client.attempt_send(COMMENT)
+
+    assert type(response.failure) is GitHubUnreachableError
+    assert len(client.calls) == 1
 
 
 def test_the_wait_between_attempts_grows_by_the_policys_factor():
@@ -455,3 +693,33 @@ def test_a_client_is_built_with_no_credential_and_asks_for_one_at_its_first_requ
     with pytest.raises(GitHubCredentialUnavailableError):
         client.get("/user")
     assert api_server.requests == []
+
+
+# %% calls that need no token
+
+
+def test_an_unauthenticated_call_sends_no_token_even_with_one_in_the_environment(
+    monkeypatch, no_token_variables, api_server
+):
+    """
+    A token in the environment is never read into an unauthenticated call.
+    """
+    monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, TOKEN)
+    api_server.responses[str(COMMENTS)] = CannedResponse({}, HTTPStatus.CREATED)
+
+    UnauthenticatedGitHubRestClient(api_root=api_server.root).send(COMMENT)
+
+    assert api_server.requests == [
+        ReceivedRequest(COMMENTS.method, COMMENTS.target, None, COMMENT.to_json())
+    ]
+
+
+def test_a_refusal_of_an_unauthenticated_call_says_it_sent_no_token(api_server):
+    """
+    A refusal of an unauthenticated call names no token as what it used.
+    """
+    response = UnauthenticatedGitHubRestClient(api_root=api_server.root).attempt_get(
+        MISSING_PULL_REQUEST_PATH
+    )
+
+    assert response.failure.credential_origin is CredentialProvider.NO_TOKEN

@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 import sys
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from http import HTTPStatus
@@ -31,6 +31,7 @@ from basstler.github.exceptions import (
     GitHubRequestFailed,
 )
 from basstler.github.repository import HasRepository, Repository
+from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.run_listing import ListedRun, RunListing
 from basstler.github.states import CheckOutcome
 from basstler.json_model import JSONModel
@@ -39,7 +40,10 @@ from basstler.personal_notes.branch import PersonalNotesLocation
 from basstler.plan_site import publication
 from basstler.plan_site.exceptions import NotesRepositoryUnresolvedError
 from basstler.plan_site.hub import PlanHub
+from basstler.plan_site.local_commands import Desktop
 from basstler.plan_site.site_repository import SiteRepository
+from basstler.plan_site.user_service import UserService
+from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.plan_site.workflows import DispatchWorkflow, PlanSiteSecret
 from basstler.setup.report import CheckResult, CheckStatus
 from basstler.setup.steps import resolve_repository
@@ -401,7 +405,7 @@ class RepositoryDispatch(DispatchReading):
         return (
             f"{self.runs.count(CheckOutcome.FAILURE)} of its {len(self.runs.workflow_runs)} "
             f"latest dispatch runs failed, the latest is {self.latest_run.outcome} "
-            f"({self.latest_run.page_url})"
+            f"({self.latest_run.web_url})"
         )
 
     def describe(self) -> str:
@@ -421,14 +425,14 @@ class RepositoryDispatch(DispatchReading):
             case DispatchState.TOKEN_STORED_AFTER_FAILURE:
                 return (
                     f"{name}'s {PlanSiteSecret.TOKEN} was set after its latest "
-                    f"dispatch run ({self.latest_run.page_url}), and takes effect at the "
+                    f"dispatch run ({self.latest_run.web_url}), and takes effect at the "
                     f"next push to '{self.notes_branch}'; {self.run_history}"
                 )
             case DispatchState.STOPPED_STARTING_BUILD:
                 causes = "; or ".join(FailureAfterSuccessCause)
                 return (
                     f"{name}'s latest dispatch run is {self.latest_run.outcome} "
-                    f"({self.latest_run.page_url}), though {self.latest_success.page_url} "
+                    f"({self.latest_run.web_url}), though {self.latest_success.web_url} "
                     f"succeeded on {self.latest_success.created_at:%Y-%m-%d}; "
                     f"{self.run_history}; {self.token.describe(self.repository)}. "
                     f"Open the failed run's log to see which happened: {causes}"
@@ -436,7 +440,7 @@ class RepositoryDispatch(DispatchReading):
             case DispatchState.RUN_FAILED:
                 return (
                     f"{name}'s latest dispatch run is {self.latest_run.outcome} "
-                    f"({self.latest_run.page_url}); {self.run_history}; "
+                    f"({self.latest_run.web_url}); {self.run_history}; "
                     f"{self.token.describe(self.repository)}"
                 )
             case DispatchState.STARTS_BUILD:
@@ -474,6 +478,42 @@ class DispatchCheck:
     The site repository the notes branch records, ``None`` when it records none.
     """
 
+    own_repository_visibility: RepositoryVisibility = RepositoryVisibility.UNREADABLE
+    """
+    Who can read the clone's own repository, as far as this run could tell.
+    """
+
+    private_other_repositories: list[Repository] = field(default_factory=list)
+    """
+    The other published repositories known to be private, whose plans the published
+    site leaves out.
+    """
+
+    installed_local_site: UserService | None = None
+    """
+    The local site's service installed for the user running the check, ``None`` when
+    none is.
+    """
+
+    @property
+    def local_site_recommendation(self) -> str | None:
+        """
+        :return: The advice to serve the private other repositories' plans on this
+            computer, ``None`` when none is private, the local site is installed, or
+            this runs in a cloud session, whose computer is not the user's.
+        """
+        if (
+            not self.private_other_repositories
+            or self.installed_local_site is not None
+            or ClaudeCodeVariable.REMOTE.is_true()
+        ):
+            return None
+        names = ", ".join(
+            repository.full_name for repository in self.private_other_repositories
+        )
+        verb = "is" if len(self.private_other_repositories) == 1 else "are"
+        return f"{names} {verb} private, so {LocalSiteRecommendation.text}"
+
     @property
     def publication_command(self) -> str:
         """
@@ -491,15 +531,22 @@ class DispatchCheck:
         """
         :return: The own repository's status and what was found of it, with the command
             for what is left unless it starts its build; unverified when its runs could
-            not be read.
+            not be read; informational, pointing at the local site, when it is private;
+            followed by :attr:`local_site_recommendation` when there is one.
         """
-        if self.own_repository_dispatch_reading.status is CheckStatus.OK:
+        if self.own_repository_visibility is RepositoryVisibility.PRIVATE:
             return CheckResult(
-                CheckStatus.OK, self.own_repository_dispatch_reading.describe()
+                CheckStatus.INFORMATIONAL,
+                f"{self.own_repository_dispatch_reading.repository.full_name} is "
+                f"private, so {LocalSiteRecommendation.text}",
             )
-        detail = f"{self.own_repository_dispatch_reading.describe()} - for what is left, run: {self.publication_command}"
+        detail = self.own_repository_dispatch_reading.describe()
+        if self.own_repository_dispatch_reading.status is not CheckStatus.OK:
+            detail = f"{detail} - for what is left, run: {self.publication_command}"
         if self.own_repository_dispatch_reading.status is CheckStatus.UNVERIFIED:
             detail = f"{UNVERIFIED_PREFIX} - {detail}"
+        if self.local_site_recommendation is not None:
+            detail = f"{detail}; {self.local_site_recommendation}"
         return CheckResult(self.own_repository_dispatch_reading.status, detail)
 
     def other_results(self) -> list[CheckResult]:
@@ -549,16 +596,26 @@ def report_dispatch() -> int:
     notes_branch = RemoteBranch(
         Remote(GitCommandRunner(project_root), location.remote), location.branch
     )
+    other_repositories = [
+        repository
+        for repository in PlanHub.published_repositories(notes_branch, notes_repository)
+        if repository != notes_repository
+    ]
     check = DispatchCheck(
         DispatchReading.read(client, client, notes_repository, location.branch),
         [
             DispatchReading.read(client, client, repository, location.branch)
-            for repository in PlanHub.published_repositories(
-                notes_branch, notes_repository
-            )
-            if repository != notes_repository
+            for repository in other_repositories
         ],
         SiteRepository.recorded_on(notes_branch),
+        RepositoryVisibility.read_from(client, notes_repository),
+        [
+            repository
+            for repository in other_repositories
+            if RepositoryVisibility.read_from(client, repository)
+            is RepositoryVisibility.PRIVATE
+        ],
+        Desktop.of_this_computer().service_kind.installed_for_current_user(),
     )
     for row in check.rows():
         logger.info(row.fields)

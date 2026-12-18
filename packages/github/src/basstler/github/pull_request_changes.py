@@ -20,7 +20,7 @@ from basstler.github.repository_access import GitHubPath
 from basstler.github.rest_models import RestReview
 from basstler.github.review_models import Author
 from basstler.github.states import ReviewState
-from basstler.github.web_page import AbsentAsEmpty
+from basstler.github.web_url import AbsentAsEmpty
 from basstler.json_model import ValidatedJSONModel
 
 # %% the pull request

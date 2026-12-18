@@ -4,22 +4,28 @@ Tests for plan/model.py: the statuses a plan's items carry.
 
 from __future__ import annotations
 
-from pathlib import PureWindowsPath
+from pathlib import Path, PureWindowsPath
 from types import SimpleNamespace
 from typing import Any
 
+import pydantic
 import pytest
+import yaml
 
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan import model
+from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
     PlanDocument,
     PlanItem,
     PlanManifest,
+    ReferenceSource,
 )
+from basstler.plan.model_alias import ModelAlias
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
@@ -28,7 +34,12 @@ from basstler_testing.fixture_plans import (
     fixture_item,
     fixture_manifest,
 )
-from basstler_testing.manifest_builders import manifest_item, minimal_plan
+from basstler_testing.manifest_builders import (
+    ANOTHER_SOURCE,
+    ITEM_SOURCE,
+    manifest_item,
+    minimal_plan,
+)
 from basstler_testing.plan.concurrent_edits import PLAN_IDENTIFIER
 
 # %% stored spelling
@@ -198,19 +209,67 @@ def test_a_plan_document_path_is_slash_separated_on_windows(document, monkeypatc
     )
 
 
-# %% items without a recommended model
+# %% items without a difficulty
 
 
-def test_a_manifest_lists_the_items_that_carry_no_recommended_model():
+def test_a_manifest_lists_the_items_whose_difficulty_was_never_judged():
+    """
+    An item holding only a recorded model counts as judged.
+    """
     manifest = PlanManifest(
         minimal_plan(
             items=[
-                manifest_item("a", recommended_model=None),
-                manifest_item("b", recommended_model="opus"),
+                manifest_item("unjudged", difficulty=None),
+                manifest_item("judged", difficulty=ItemDifficulty.DESIGN.value),
+                manifest_item(
+                    "judged-as-a-model",
+                    difficulty=None,
+                    recommended_model=ModelAlias.OPUS.value,
+                ),
             ]
         )
     )
 
-    assert [item.identifier for item in manifest.items_without_recommended_model] == [
-        "a"
+    assert [item.identifier for item in manifest.items_without_difficulty] == [
+        "unjudged"
     ]
+
+
+def test_a_plan_item_reads_a_recorded_model_as_its_difficulty():
+    """
+    An item saved before items had a difficulty still has one.
+    """
+    item = PlanItem(
+        manifest_item("a", difficulty=None, recommended_model=ModelAlias.SONNET.value)
+    )
+
+    assert item.difficulty is ItemDifficulty.from_recommended_model(ModelAlias.SONNET)
+
+
+# %% a file of sources
+
+
+def test_a_sources_file_reads_as_the_sources_it_lists(tmp_path: Path):
+    path = tmp_path / "sources.yaml"
+    TextFile(path).write(
+        yaml.safe_dump([ITEM_SOURCE.manifest_entry, ANOTHER_SOURCE.manifest_entry])
+    )
+
+    assert ReferenceSource.read_list(path) == [ITEM_SOURCE, ANOTHER_SOURCE]
+
+
+def test_a_sources_file_spelling_a_key_otherwise_than_csl_is_refused(tmp_path: Path):
+    unreadable = yaml.safe_load(
+        TextFile(DatasetLocation.UNREADABLE_ITEM_SOURCES).read()
+    )
+    path = tmp_path / "sources.yaml"
+    TextFile(path).write(yaml.safe_dump([unreadable["the address in lower case"]]))
+
+    with pytest.raises(pydantic.ValidationError) as refusal:
+        ReferenceSource.read_list(path)
+
+    address_key = ReferenceSource.__pydantic_fields__["web_url"].alias
+    assert {(error["type"], error["loc"][-1]) for error in refusal.value.errors()} == {
+        ("missing", address_key),
+        ("unexpected_keyword_argument", address_key.lower()),
+    }

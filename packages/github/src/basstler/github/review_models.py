@@ -8,12 +8,12 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Annotated, Any
 
-from pydantic import Field, model_validator
+from pydantic import ConfigDict, Field, model_validator
 
 from basstler.class_property import classproperty
 from basstler.github.graphql import GraphQLConnection
 from basstler.github.states import PullRequestState, ReviewState
-from basstler.json_model import ValidatedJSONModel
+from basstler.json_model import RenamedKeys, ValidatedJSONModel
 
 # %% the report's thread markers
 
@@ -60,12 +60,15 @@ class Author(ValidatedJSONModel):
         return data
 
 
-class ThreadComment(ValidatedJSONModel):
+class ReviewComment(ValidatedJSONModel):
     """
-    One comment inside a review thread.
+    One comment inside a review thread, read under its field names.
+
+    Each shape GitHub reports a comment in is a subclass renaming the keys it spells
+    its own way.
     """
 
-    database_identifier: Annotated[int, Field(alias="databaseId")]
+    database_identifier: int
     """
     GitHub's numeric identifier, the one that appears in comment permalinks.
     """
@@ -80,20 +83,43 @@ class ThreadComment(ValidatedJSONModel):
     The comment text, exactly as written.
     """
 
-    created_at: Annotated[str, Field(alias="createdAt")]
+    quoted_code: str
+    """
+    The diff hunk the comment was written on, empty for a comment on a whole file.
+    """
+
+    created_at: str
     """
     When the comment was posted, as an ISO 8601 timestamp.
     """
 
-    page_url: Annotated[str, Field(alias="url")]
+    page_url: str
     """
     The permalink to this comment.
     """
 
 
-class ReviewThread(ValidatedJSONModel):
+class ThreadComment(
+    ReviewComment,
+    config=ConfigDict(
+        alias_generator=RenamedKeys(
+            {
+                "database_identifier": "databaseId",
+                "quoted_code": "diffHunk",
+                "created_at": "createdAt",
+                "page_url": "url",
+            }
+        )
+    ),
+):
     """
-    A conversation anchored to one location in the pull request's diff.
+    A review comment, as GraphQL lists it in its thread.
+    """
+
+
+class ReviewThreadState(ValidatedJSONModel):
+    """
+    One review thread of a pull request, and whether it still asks for an answer.
     """
 
     identifier: Annotated[str, Field(alias="id")]
@@ -104,6 +130,12 @@ class ReviewThread(ValidatedJSONModel):
     is_resolved: Annotated[bool, Field(alias="isResolved")]
     """
     Whether a reviewer has marked the thread resolved.
+    """
+
+
+class ReviewThread(ReviewThreadState):
+    """
+    A conversation anchored to one location in the pull request's diff.
     """
 
     is_outdated: Annotated[bool, Field(alias="isOutdated")]
@@ -169,6 +201,14 @@ class Review(ValidatedJSONModel):
     When the review was submitted, as an ISO 8601 timestamp.
     """
 
+    @property
+    def says_something(self) -> bool:
+        """
+        Whether the review carries a body or a verdict, unlike the empty comment GitHub
+        files for each reply in a thread.
+        """
+        return bool(self.body.strip()) or self.state is not ReviewState.COMMENTED
+
 
 class BranchPullRequest(ValidatedJSONModel):
     """
@@ -204,6 +244,22 @@ class PageInfo(ValidatedJSONModel):
     end_cursor: Annotated[str | None, Field(alias="endCursor")]
     """
     The cursor to request that next page with.
+    """
+
+
+class ReviewPage(ValidatedJSONModel):
+    """
+    One page of submitted reviews, with where it stands in the whole list.
+    """
+
+    reviews: Annotated[list[Review], Field(alias="nodes")]
+    """
+    The reviews on this page, oldest first.
+    """
+
+    page_info: Annotated[PageInfo, Field(alias="pageInfo")]
+    """
+    Whether another page follows, and the cursor to request it with.
     """
 
 

@@ -6,6 +6,7 @@ print through.
 from __future__ import annotations
 
 import ast
+import io
 import logging
 import sys
 from enum import StrEnum
@@ -72,6 +73,39 @@ def test_an_error_record_is_printed_bare_on_standard_error(capsys):
         NOTHING_WRITTEN,
         LoggedMessage.FAILURE.written_line,
     )
+
+
+class FlushRecordingStream(io.StringIO):
+    """
+    A stream that holds what was written to it before its last flush.
+    """
+
+    def __init__(self) -> None:
+        """
+        Start empty, with nothing flushed.
+        """
+        super().__init__()
+        self.flushed = ""
+
+    def flush(self) -> None:
+        """
+        Record everything written so far as flushed.
+        """
+        super().flush()
+        self.flushed = self.getvalue()
+
+
+def test_a_record_is_flushed_as_soon_as_it_is_written(monkeypatch):
+    """
+    A long-running command's output reaches a file or pipe while it runs, not only when
+    it exits.
+    """
+    stream = FlushRecordingStream()
+    monkeypatch.setattr(sys, "stdout", stream)
+
+    StandardStreamHandler.logger_for(MODULE_NAME).info(LoggedMessage.OUTPUT)
+
+    assert stream.flushed == LoggedMessage.OUTPUT.written_line
 
 
 # %% configuring the package logger once

@@ -9,28 +9,45 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from enum import StrEnum
 from pathlib import Path
 
 import pytest
 import yaml
 
-from basstler.plan.exceptions import PlanInAnotherRepository
+from basstler.plan.exceptions import PlanInAnotherRepository, UnknownManifestValue
 from basstler.exit_codes import ManifestToolsExitCode
 from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
+from basstler.plan.locations import PlanPluginLocation
+from basstler.plan_site.locations import SiteProjectLocation
 from basstler.personal_notes import access
 from basstler.plan.item_bootstrap.vocabulary import PlanSavingOption
+from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.merge import PlanVersion
-from basstler.plan.merged_items import __main__ as merged_items_command
+import basstler.github
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
 from basstler.plan_site import build_start
 from basstler.plan_site.hub import HubFileKey, PlanHub, SiteAddress
+from basstler.recommender.locations import RecommenderProjectLocation
+from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import PullRequestStubVariable
+from basstler_testing.constants.environment import (
+    FileMode,
+    InterpreterName,
+    InterpreterStubVariable,
+    PullRequestStubVariable,
+    SearchPathVariable,
+)
 from basstler_testing.constants.notes import ScratchBranch
-from basstler_testing.constants.paths import DatasetLocation, PersonalNotesPath
+from basstler_testing.constants.paths import (
+    DatasetLocation,
+    PersonalNotesPath,
+    PriorityPolicyFile,
+)
 from basstler_testing.constants.site import SiteRepository, SiteSampleText
+from basstler_testing.executable_stubs import ExecutableStubDirectory
 from basstler_testing.fixture_plans import (
     FixturePlanId,
     ForeignItemId,
@@ -45,6 +62,10 @@ from basstler_testing.plan.concurrent_edits import (
     blocked,
     deferred,
     read_version,
+)
+from basstler_testing.plan.deferred_plans import (
+    DeferredDependencyPlan,
+    deferred_dependency_plan_directory,
 )
 from basstler_testing.plan_dataset import LandedItemsPlan
 from basstler_testing.project_declaration import ProjectDeclaration
@@ -87,14 +108,14 @@ def save_plan_repository(scratch_repository: ScratchRepository) -> ScratchReposi
     """
     scratch_repository.install_hook_scripts(
         PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
-        PluginLocation.PLAN_SAVING_SCRIPT.name,
+        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )
     scratch_repository.install_package()
     scratch_repository.replace_package_module(
         build_start, DatasetLocation.BUILD_START_STUB
     )
     scratch_repository.replace_package_module(
-        merged_items_command, DatasetLocation.MERGED_ITEMS_STUB
+        basstler.github, DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
     )
     scratch_repository.write("README.md", "scratch repo\n")
     scratch_repository.commit_everything("initial commit")
@@ -117,7 +138,7 @@ def run_save_plan(
     :return: The finished subprocess.
     """
     return repository.run_hook_script(
-        PluginLocation.PLAN_SAVING_SCRIPT.name, *arguments
+        PlanPluginLocation.PLAN_SAVING_SCRIPT.name, *arguments
     )
 
 
@@ -531,7 +552,7 @@ def test_a_save_drops_an_item_github_reports_merged(
     in_progress = plan.item_with_status(ItemStatus.IN_PROGRESS)
 
     result = save_plan_repository.run_hook_script(
-        PluginLocation.PLAN_SAVING_SCRIPT.name,
+        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_from_files_arguments(
             DatasetLocation.PLAN_WITH_LANDED_ITEMS,
             DatasetLocation.ROADMAP_OF_STANDING_RULES,
@@ -565,7 +586,7 @@ def test_a_save_whose_pull_requests_could_not_be_read_saves_the_plan_unchanged(
     plan = LandedItemsPlan.read()
 
     result = save_plan_repository.run_hook_script(
-        PluginLocation.PLAN_SAVING_SCRIPT.name,
+        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_from_files_arguments(
             DatasetLocation.PLAN_WITH_LANDED_ITEMS,
             DatasetLocation.ROADMAP_OF_STANDING_RULES,
@@ -589,7 +610,7 @@ def test_a_save_prints_the_plan_s_page_on_the_plan_site(
     """
     save_plan_repository.serve_notes_remote_as(SiteRepository.NOTES.value.clone_url)
     save_plan_repository.update_notes_branch_file(
-        ProjectLocation.PLAN_HUB,
+        SiteProjectLocation.PLAN_HUB,
         PlanHub(
             registry=str(SiteRepository.NOTES.value),
             site_url=SiteSampleText.SITE_URL.value,
@@ -609,12 +630,42 @@ def test_a_save_prints_the_plan_s_page_on_the_plan_site(
     assert result.stdout.splitlines()[-1].endswith(page_url)
 
 
+# %% naming the items a deferred item never unblocks
+
+
+def test_a_save_names_the_items_depending_on_a_deferred_item(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    A save names the plan's own items and other plans' items that depend on a deferred
+    item, as the plans stand on the notes branch once saved.
+    """
+    waiting = DeferredDependencyPlan.WAITING
+    save_plan_repository.update_notes_branch_file(
+        ProjectLocation.PLANS / waiting / PlanDocument.MANIFEST,
+        TextFile(waiting.manifest).read(),
+    )
+    deferring = DeferredDependencyPlan.DEFERRING
+
+    result = save_from_files(
+        save_plan_repository,
+        deferring.manifest,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+
+    assert result.returncode == 0, result.stderr
+    report = DeferredDependencyReport(
+        deferring.plan, deferred_dependency_plan_directory()
+    )
+    assert report.text in result.stdout
+
+
 def test_a_save_starts_the_plan_site_build(save_plan_repository: ScratchRepository):
     """
     A save to a repository the plan site lists starts the site's build itself.
     """
     save_plan_repository.update_notes_branch_file(
-        ProjectLocation.PLAN_HUB,
+        SiteProjectLocation.PLAN_HUB,
         PlanHub(
             registry=str(SiteRepository.NOTES.value),
             site_url=SiteSampleText.SITE_URL.value,
@@ -640,7 +691,7 @@ def test_a_save_reports_a_failed_page_lookup_as_a_failure_not_as_no_site(
     error on, rather than saying no site lists the repository.
     """
     save_plan_repository.update_notes_branch_file(
-        ProjectLocation.PLAN_HUB,
+        SiteProjectLocation.PLAN_HUB,
         yaml.safe_dump({HubFileKey.SITE_URL.value: SiteSampleText.SITE_URL.value}),
     )
 
@@ -653,6 +704,60 @@ def test_a_save_reports_a_failed_page_lookup_as_a_failure_not_as_no_site(
     assert result.returncode == 0, result.stderr
     assert SiteSampleText.SITE_URL.value in result.stdout.splitlines()[-1]
     assert KeyError.__name__ in result.stderr
+
+
+def test_a_save_warns_of_a_focus_the_notes_policy_does_not_declare(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    The notes branch holds a priority policy; the plan serves an area it does not
+    declare, which the save names and saves all the same.
+    """
+    save_plan_repository.update_notes_branch_file(
+        RecommenderProjectLocation.PRIORITY_POLICY,
+        TextFile(PriorityPolicyFile.EVERY_SECTION.value).read(),
+    )
+    plan = PlanManifest.from_file(DatasetLocation.PLAN_WITH_UNDECLARED_FOCUS.value)
+    undeclared = UnknownManifestValue(
+        ManifestKey.FOCUS, plan.content[ManifestKey.FOCUS.key][0], None
+    )
+
+    result = save_from_files(
+        save_plan_repository,
+        DatasetLocation.PLAN_WITH_UNDECLARED_FOCUS,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert (
+        f"{plan.identifier}: {undeclared.error_message()}" in result.stderr.splitlines()
+    )
+    saved = PlanManifest.from_file(
+        saved_plan_directory(save_plan_repository, plan.identifier)
+        / PlanDocument.MANIFEST
+    )
+    assert saved.content[ManifestKey.FOCUS.key] == plan.content[ManifestKey.FOCUS.key]
+
+
+def test_a_save_to_notes_without_a_policy_checks_no_focus(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    With no policy on the notes branch nothing declares focus areas, so none is named.
+    """
+    plan = PlanManifest.from_file(DatasetLocation.PLAN_WITH_UNDECLARED_FOCUS.value)
+    undeclared = UnknownManifestValue(
+        ManifestKey.FOCUS, plan.content[ManifestKey.FOCUS.key][0], None
+    )
+
+    result = save_from_files(
+        save_plan_repository,
+        DatasetLocation.PLAN_WITH_UNDECLARED_FOCUS,
+        DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert undeclared.error_message() not in result.stderr
 
 
 def test_a_plan_with_every_item_landed_is_removed(
@@ -856,7 +961,7 @@ def test_a_rejected_push_is_retried_onto_the_other_writer_s_save(
     writer = prepare_concurrent_writer(save_plan_repository, writes=1, version=latest)
 
     result = save_plan_repository.run_hook_script(
-        PluginLocation.PLAN_SAVING_SCRIPT.name,
+        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_arguments(
             save_plan_repository,
             blocked(read_version(), FIRST_ITEM),
@@ -877,7 +982,7 @@ def test_a_save_without_its_read_point_still_retries_a_rejected_push(
     session = blocked(read_version(), FIRST_ITEM)
 
     result = save_plan_repository.run_hook_script(
-        PluginLocation.PLAN_SAVING_SCRIPT.name,
+        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_arguments(save_plan_repository, session),
         **{ConcurrentWriterVariable.CHECKOUT: writer},
     )
@@ -893,7 +998,7 @@ def test_a_save_stops_after_its_attempts(
     writer = prepare_concurrent_writer(save_plan_repository, writes=attempts)
 
     result = save_plan_repository.run_hook_script(
-        PluginLocation.PLAN_SAVING_SCRIPT.name,
+        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
         *save_arguments(
             save_plan_repository,
             blocked(read_version(), FIRST_ITEM),
@@ -907,3 +1012,63 @@ def test_a_save_stops_after_its_attempts(
 
     assert result.returncode == 1
     assert published_version(save_plan_repository) == read_version()
+
+
+# %% the project's commit hooks
+
+
+def test_the_projects_commit_hooks_do_not_stop_the_save(
+    save_plan_repository: ScratchRepository,
+):
+    """
+    The project's pre-commit checks do not run on the notes branch, which carries none of
+    the files they check.
+    """
+    save_plan_repository.reject_every_commit()
+
+    result = save_dataset_plan(save_plan_repository)
+
+    assert result.returncode == 0, result.stderr
+    assert (
+        saved_plan_directory(save_plan_repository, DatasetPlan.IDENTIFIER)
+        / PlanDocument.MANIFEST
+    ).exists()
+
+
+# %% how often a save starts Python
+
+SAVE_PLAN_PYTHON_STARTS = 5
+"""
+How many times one save of a plan, taken on its first attempt, runs Python.
+"""
+
+
+def test_a_save_starts_python_exactly_as_often_as_budgeted(
+    save_plan_repository: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    tmp_path: Path,
+):
+    """
+    Each start-up costs every save and every test that saves a few tenths of a second,
+    so a new one fails here rather than slowing them unnoticed.
+    """
+    interpreter = stub_bin.path / InterpreterName.PYTHON3
+    shutil.copy(DatasetLocation.INTERPRETER_LOGGING_ITS_RUNS_STUB, interpreter)
+    interpreter.chmod(FileMode.EXECUTABLE)
+    run_log = tmp_path / "interpreter-runs"
+
+    result = save_plan_repository.run_hook_script(
+        PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
+        *save_from_files_arguments(
+            DatasetLocation.PLAN.value, DatasetLocation.ROADMAP.value
+        ),
+        **{
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            InterpreterStubVariable.RUN_LOG: str(run_log),
+            InterpreterStubVariable.INTERPRETER: sys.executable,
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    runs = TextFile(run_log).read().splitlines()
+    assert len(runs) == SAVE_PLAN_PYTHON_STARTS, runs

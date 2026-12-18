@@ -7,12 +7,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
+from krrood.exceptions import DataclassException
+
 from basstler.class_property import classproperty
-from basstler.exceptions import DataclassException
-from basstler.locations import BasstlerRepositoryLocation
 from basstler.github.basstler_project import BasstlerProject
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.review_triage.command_names import ReviewTriageCommand
+from basstler.review_triage.locations import ReviewTriageRepositoryLocation
 
 # %% the routes a correction offers
 
@@ -29,7 +30,7 @@ class MarkingRoutes:
         """
         return BasstlerProject.repository.file_url(
             BasstlerProject.default_branch,
-            BasstlerRepositoryLocation.REVIEW_TRIAGE_README.as_posix(),
+            ReviewTriageRepositoryLocation.README.as_posix(),
         )
 
     @classproperty

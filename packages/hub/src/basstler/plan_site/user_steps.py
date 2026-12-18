@@ -10,8 +10,11 @@ from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.class_property import classproperty
 from basstler.environment import GitHubCredentialVariable
+from basstler.locations import ClaudeCodeVariable
+from basstler.personal_notes.contribution import SetupPersonalNotesSkill
 from basstler.github.client import (
     GitHubClient,
 )
@@ -29,8 +32,8 @@ from basstler.github.token_form import (
     StoreToken,
     TokenUse,
 )
-from basstler.plan_site import token_storage
-from basstler.plan_site.build_start import CodeFence
+from basstler.plan_site import local_commands, token_storage
+from basstler.plan_site.desktop_launcher import SiteLauncher
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.workflows import (
     GitHubCommandLineOption,
@@ -83,10 +86,10 @@ class UserStep(StrEnum):
     are on - is private, and the build's own credential cannot read it.
     """
 
-    ADD_MERGE_WORKFLOW = "merge the workflow that starts the build on every merge"
+    REMOVE_MERGE_WORKFLOW = "merge the pull request removing the workflow that starts the build on every merge"
     """
-    The merge workflow waits on a branch of its own until its pull request merges into the
-    notes repository's default branch.
+    An earlier release put the merge workflow on the notes repository's default branch;
+    its removal waits on a branch of its own until its pull request merges.
     """
 
 
@@ -144,12 +147,12 @@ class PendingStep:
             )
         if self.latest_run is not None:
             lines.append(
-                f"  Latest run, {self.latest_run.outcome}: {self.latest_run.page_url}"
+                f"  Latest run, {self.latest_run.outcome}: {self.latest_run.web_url}"
             )
         if self.line is None:
             lines.append("  GitHub offers no command for this; in the browser:")
         else:
-            command = "\n".join([CodeFence.BASH, self.line, CodeFence.CLOSE])
+            command = CodeBlockLanguage.BASH.fenced(self.line)
             lines.extend([textwrap.indent(command, "    "), "  Or in the browser:"])
         lines.append(numbered)
         return "\n".join(lines)
@@ -303,6 +306,41 @@ class UserSteps:
         )
 
 
+class LocalSiteRecommendation:
+    """
+    The advice to serve private repositories' plans on the user's own computer.
+    """
+
+    @classproperty
+    def text(cls) -> str:
+        """
+        What publishing says when the site covers a private repository; in a cloud
+        session, whose computer is not the user's, to set it up from their own.
+        """
+        left_out = "the published site leaves private repositories' plans out; "
+        if ClaudeCodeVariable.REMOTE.is_true():
+            return (
+                f"{left_out}a cloud session cannot serve them on your computer, so run "
+                f"`/{SetupPersonalNotesSkill.skill_name}` in Claude Code on your own "
+                "computer, which offers to serve the site there."
+            )
+        return (
+            f"{left_out}to see them, serve the site on your own computer and keep it "
+            f"running with `{cls.install_command}`, then open it from your apps as "
+            f"'{SiteLauncher.listed_name}'."
+        )
+
+    @classproperty
+    def install_command(cls) -> str:
+        """
+        The command that keeps the site served on this computer, with its launcher.
+        """
+        return (
+            f"{sys.executable} -m {local_commands.__name__} "
+            f"{local_commands.LocalSiteCommand.INSTALL_SERVICE}"
+        )
+
+
 @dataclass(frozen=True)
 class PrivateRepositoryAccess:
     """
@@ -415,20 +453,30 @@ class PrivateRepositoryAccess:
 
 
 @dataclass(frozen=True)
-class MergeWorkflowProposal(PullRequestOpening):
+class MergeWorkflowRemoval(PullRequestOpening):
     """
-    The merge workflow waiting on a branch of its own, for the user to merge into the
-    notes repository's default branch, which refused it.
+    The merge workflow's removal waiting on a branch of its own, for the user to merge
+    into the notes repository's default branch.
     """
 
-    title: str = "Start the plan site build on every merge"
+    title: str = "Stop starting the plan site build on every merge"
     """
     The title of the pull request proposing it.
     """
 
+    body: str = (
+        "Plan pages read every pull request's state live, and every push to the notes "
+        "branch rebuilds the plan site, so this workflow is no longer needed. GitHub "
+        "also blocks its `pull_request_target` trigger on public repositories, so it "
+        "fails to start on every pull request."
+    )
+    """
+    Why the workflow goes.
+    """
+
     @property
     def opening(self) -> NewPullRequest:
-        """:return: The pull request proposing the workflow, opened ready to merge."""
+        """:return: The pull request proposing the removal, opened ready to merge."""
         return NewPullRequest(self.base, self.head, self.title, self.body, draft=False)
 
     @property
@@ -442,7 +490,7 @@ class MergeWorkflowProposal(PullRequestOpening):
     def pending(self, github: GitHubClient) -> PendingStep:
         """
         :param github: What reads and opens pull requests.
-        :return: The step merging the pull request proposing the workflow, opened unless
+        :return: The step merging the pull request proposing the removal, opened unless
             one already is, or, when it cannot be opened, the step opening and
             merging it, with why it could not be opened.
         """
@@ -452,7 +500,7 @@ class MergeWorkflowProposal(PullRequestOpening):
         opened = github.attempt_send(self.opening)
         if opened.failure is not None:
             return PendingStep(
-                UserStep.ADD_MERGE_WORKFLOW,
+                UserStep.REMOVE_MERGE_WORKFLOW,
                 f"gh pr create --repo {self.base.repository.full_name} "
                 f"--base {self.base.name} --head {self.head.name} --fill, then merge it",
                 (
@@ -467,11 +515,11 @@ class MergeWorkflowProposal(PullRequestOpening):
     @staticmethod
     def merging(pull_request: RestPullRequestSummary) -> PendingStep:
         """
-        :param pull_request: The pull request proposing the workflow.
+        :param pull_request: The pull request proposing the removal.
         :return: The step that merges it.
         """
         return PendingStep(
-            UserStep.ADD_MERGE_WORKFLOW,
-            f"gh pr merge {pull_request.page_url} --merge",
-            (f"Open {pull_request.page_url}.", "Click Merge pull request."),
+            UserStep.REMOVE_MERGE_WORKFLOW,
+            f"gh pr merge {pull_request.web_url} --merge",
+            (f"Open {pull_request.web_url}.", "Click Merge pull request."),
         )

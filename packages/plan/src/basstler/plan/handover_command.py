@@ -18,12 +18,13 @@ from basstler.github.client import GitHubRestClient
 from basstler.git.branch import Branch
 from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.repository_option import RepositoryArgument
-from basstler.locations import PlanHandoverLocation
+from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan.handover import PlanHandover
 from basstler.plan.handover_continuation import HandoverImport
 from basstler.plan.handover_options import PlanHandoverCommand, PlanHandoverOption
 from basstler.plan.handover_originals import SenderOriginalPullRequests
 from basstler.plan.handover_pull_request import HandoverOffer, HandoverPullRequests
+from basstler.plan.model import HandoverRecord
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(__name__)
@@ -60,6 +61,9 @@ def export_plans(
     without_dependencies: Annotated[
         bool, Parameter(name=PlanHandoverOption.WITHOUT_DEPENDENCIES)
     ] = False,
+    receiver_login: Annotated[
+        str | None, Parameter(name=PlanHandoverOption.RECEIVER_LOGIN)
+    ] = None,
 ) -> PlanHandoverExitCode:
     """
     Write plans of this repository's notes branch, their items' progress notes and the
@@ -69,6 +73,8 @@ def export_plans(
     :param output: The directory to write, created if missing.
     :param without_dependencies: Hand the plans over without the plans they depend on,
         recording those dependencies as external ones.
+    :param receiver_login: The receiver's GitHub login, recorded on the plans, which
+        leaves them out of the ranking; nothing is recorded when not given.
     :raises PlanOutsideHandoverError: If a plan depends on a plan not named and
         *without_dependencies* is not given.
     """
@@ -78,6 +84,11 @@ def export_plans(
         leaves_out_dependencies=without_dependencies,
     )
     handover.write(output)
+    if receiver_login is not None:
+        handover.record_on_notes_branch(
+            project_root=Path.cwd(),
+            record=HandoverRecord(receiver_login=receiver_login),
+        )
     logger.info(
         f"Handed over {len(handover.plans)} plans with "
         f"{sum(len(plan.manifest.items) for plan in handover.plans)} items and "
@@ -112,7 +123,9 @@ def offer_plans(
         fork, or this one if they push to it.
     :param base: The branch the pull request is opened against; the repository's
         default branch when not given.
-    :param receiver_login: The receiver's GitHub login, mentioned in the pull request.
+    :param receiver_login: The receiver's GitHub login, mentioned in the pull request
+        and recorded on the plans as their receiver; the receiver repository's owner is
+        recorded when not given.
     :param close_pull_requests: Close the open pull requests of the plans' underway
         items on this repository, which the receiver continues on theirs.
     :param without_dependencies: Hand the plans over without the plans they depend on,
@@ -131,23 +144,26 @@ def offer_plans(
         plan_identifiers=plans,
         leaves_out_dependencies=without_dependencies,
     )
-    offered = HandoverOffer(
+    offer = HandoverOffer(
         handover=handover,
         base=Branch(receiver_repository, base),
         receiver_login=receiver_login,
         git=git,
-    ).push_and_open_pull_request(client=client)
+    )
+    offered = offer.push_and_open_pull_request(client=client)
     logger.info(f"Offered the plans in {offered.url}.")
-    if not close_pull_requests:
-        return PlanHandoverExitCode.SUCCESS
-    closed = SenderOriginalPullRequests(
-        handover=handover,
-        receiver_repository=receiver_repository,
-        git=git,
-        client=client,
-    ).close_open_originals(handover_pull_request=offered)
-    for original in closed:
-        logger.info(f"Closed {original.url}.")
+    if close_pull_requests:
+        closed = SenderOriginalPullRequests(
+            handover=handover,
+            receiver_repository=receiver_repository,
+            git=git,
+            client=client,
+        ).close_open_originals(handover_pull_request=offered)
+        for original in closed:
+            logger.info(f"Closed {original.url}.")
+    handover.record_on_notes_branch(
+        project_root=project_root, record=offer.handover_record(offered)
+    )
     return PlanHandoverExitCode.SUCCESS
 
 

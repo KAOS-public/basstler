@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 
 from basstler.class_property import classproperty
 from basstler.github.client import GitHubReader, GitHubRestClient
+from basstler.github.graphql_listing import GraphQLListing
 from basstler.github.pull_request_models import (
     CheckStatus,
     PullRequestForBranchResult,
@@ -63,13 +64,11 @@ class PullRequestSource(ABC):
     """
 
     @abstractmethod
-    def resolve_pull_request_number(self, branch: str) -> int:
+    def pull_requests_from_branch(self, branch: str) -> list[BranchPullRequest]:
         """
-        Find the upstream pull request opened from *branch*.
-
         :param branch: The fork branch name.
-        :return: The upstream pull request number.
-        :raises UpstreamPullRequestNotFound: If the fork has no such pull request.
+        :return: Every upstream pull request whose head branch has that name, whoever
+            owns it, newest first.
         """
 
     @abstractmethod
@@ -83,33 +82,50 @@ class PullRequestSource(ABC):
         :return: The assembled snapshot.
         """
 
-    def choose(self, branch: str, pull_requests: list[BranchPullRequest]) -> int:
+    @abstractmethod
+    def read_review_threads(self, pull_request_number: int) -> list[ReviewThread]:
         """
-        Pick the fork's own pull request out of those a branch search matched.
+        Read the review threads on one upstream pull request, and nothing else of it.
 
-        Prefers an open pull request, falling back to the most recent closed one so a
-        branch under post-merge discussion still resolves.
+        :param pull_request_number: The upstream pull request's number.
+        :return: Every review thread, in the order GitHub lists them.
+        """
 
-        :param branch: The fork branch searched for.
-        :param pull_requests: Every match, newest first.
-        :return: The chosen pull request's number.
-        :raises UpstreamPullRequestNotFound: If none of them is the fork's.
+    def find_pull_request_number(self, branch: str) -> int | None:
+        """
+        Find the fork's own upstream pull request opened from *branch*, preferring an
+        open one and falling back to the most recent closed one, so a branch under post-
+        merge discussion still resolves.
+
+        :param branch: The fork branch name.
+        :return: The upstream pull request's number, ``None`` when the fork has none.
         """
         candidates = [
             pull_request
-            for pull_request in pull_requests
+            for pull_request in self.pull_requests_from_branch(branch)
             if pull_request.head_owner.login == self.fork_owner
         ]
-        if not candidates:
-            raise UpstreamPullRequestNotFound(
-                branch, self.upstream_repository, self.fork_owner
-            )
         open_candidates = [
             pull_request
             for pull_request in candidates
             if pull_request.state is PullRequestState.OPEN
         ]
-        return (open_candidates or candidates)[0].number
+        chosen = open_candidates or candidates
+        return chosen[0].number if chosen else None
+
+    def resolve_pull_request_number(self, branch: str) -> int:
+        """
+        Like :meth:`find_pull_request_number`, but a branch with no upstream pull
+        request is an error.
+
+        :raises UpstreamPullRequestNotFound: If the fork has no such pull request.
+        """
+        number = self.find_pull_request_number(branch)
+        if number is None:
+            raise UpstreamPullRequestNotFound(
+                branch, self.upstream_repository, self.fork_owner
+            )
+        return number
 
 
 @dataclass
@@ -142,17 +158,12 @@ class UpstreamPullRequestReader(PullRequestSource):
             QueryVariable.NAME: self.upstream_repository.name,
         }
 
-    def resolve_pull_request_number(self, branch: str) -> int:
-        """
-        See :meth:`PullRequestSource.resolve_pull_request_number`.
-        """
+    def pull_requests_from_branch(self, branch: str) -> list[BranchPullRequest]:
         data = self.client.execute(
             GraphQLDocument.PULL_REQUEST_FOR_BRANCH.read(),
             {**self._repository_variables, QueryVariable.HEAD_REF_NAME: branch},
         )
-        return self.choose(
-            branch, PullRequestForBranchResult.from_json(data).pull_requests
-        )
+        return PullRequestForBranchResult.from_json(data).pull_requests
 
     def read_current_state(
         self, pull_request_number: int
@@ -160,26 +171,29 @@ class UpstreamPullRequestReader(PullRequestSource):
         """
         See :meth:`PullRequestSource.read_current_state`.
         """
-        threads: list[ReviewThread] = []
-        cursor: str | None = None
-        while True:
-            pull_request = ReviewThreadsPageResult.from_json(
-                self.client.execute(
-                    GraphQLDocument.REVIEW_THREADS_PAGE.read(),
-                    {
-                        **self._repository_variables,
-                        QueryVariable.NUMBER: pull_request_number,
-                        QueryVariable.THREAD_CURSOR: cursor,
-                    },
-                ),
-                HasRepository(self.upstream_repository),
-            ).pull_request
-            page = pull_request.review_threads
-            threads.extend(page.threads)
-            if not page.page_info.has_next_page:
-                break
-            cursor = page.page_info.end_cursor
-        return UpstreamPullRequestSnapshot.assemble(pull_request, threads)
+        listing = GraphQLListing(
+            GraphQLDocument.REVIEW_THREADS_PAGE.read(),
+            lambda result: (
+                ReviewThreadsPageResult.from_json(
+                    result, HasRepository(self.upstream_repository)
+                ).pull_request
+            ),
+            {
+                QueryVariable.THREAD_CURSOR: lambda page: page.review_threads.page_info,
+                QueryVariable.REVIEW_CURSOR: lambda page: page.reviews.page_info,
+            },
+            {**self._repository_variables, QueryVariable.NUMBER: pull_request_number},
+        )
+        pages = listing.pages(
+            lambda request: self.client.execute(request.query, request.variables)
+        )
+        threads = [thread for page in pages for thread in page.review_threads.threads]
+        reviews = [review for page in pages for review in page.reviews.reviews]
+        pull_request = pages[-1]
+        return UpstreamPullRequestSnapshot.assemble(pull_request, threads, reviews)
+
+    def read_review_threads(self, pull_request_number: int) -> list[ReviewThread]:
+        return self.read_current_state(pull_request_number).threads
 
 
 @dataclass(frozen=True)
@@ -290,21 +304,13 @@ class RestPullRequestReader(PullRequestSource):
         """:return: The paths under the upstream."""
         return UpstreamRestRoute(self.upstream_repository)
 
-    def resolve_pull_request_number(self, branch: str) -> int:
-        """
-        See :meth:`PullRequestSource.resolve_pull_request_number`.
-        """
-        pages = self.client.get_pages(
-            self.route.pull_requests_for_head(self.fork_owner, branch)
-        )
-        return self.choose(
-            branch,
-            [
-                RestPullRequestSummary.from_json(entry).branch_pull_request
-                for page in pages
-                for entry in page
-            ],
-        )
+    def pull_requests_from_branch(self, branch: str) -> list[BranchPullRequest]:
+        return [
+            RestPullRequestSummary.from_json(entry).branch_pull_request
+            for entry in self.client.get_entries(
+                self.route.pull_requests_for_head(self.fork_owner, branch)
+            )
+        ]
 
     def read_current_state(
         self, pull_request_number: int
@@ -319,7 +325,7 @@ class RestPullRequestReader(PullRequestSource):
             reference=PullRequestReference(self.route.repository, pull_request.number),
             title=pull_request.title,
             reviews=self._reviews(pull_request_number),
-            threads=self._threads(pull_request_number),
+            threads=self.read_review_threads(pull_request_number),
             checks=self._checks(pull_request.head.commit),
         )
 
@@ -334,13 +340,7 @@ class RestPullRequestReader(PullRequestSource):
             for entry in page
         ]
 
-    def _threads(self, pull_request_number: int) -> list[ReviewThread]:
-        """
-        Read the threads, then fill each in from the comments listed separately.
-
-        :param pull_request_number: The pull request's number.
-        :return: Every review thread, in the order the route returned them.
-        """
+    def read_review_threads(self, pull_request_number: int) -> list[ReviewThread]:
         comments = {
             comment.database_identifier: comment
             for comment in (

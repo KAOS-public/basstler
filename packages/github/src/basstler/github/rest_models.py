@@ -5,11 +5,13 @@ read builds.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import datetime
 from enum import StrEnum
+from pathlib import Path
 from typing import Annotated, Any
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from basstler.github.pull_request_models import (
     CheckResult,
@@ -18,16 +20,22 @@ from basstler.github.review_models import (
     Author,
     BranchPullRequest,
     Review,
+    ReviewComment,
     ReviewThread,
     ThreadComment,
 )
-from basstler.github.states import ConclusionOutcome, PullRequestState, ReviewState
+from basstler.github.states import (
+    ConclusionOutcome,
+    PullRequestState,
+    RestPullRequestState,
+    ReviewState,
+)
 from basstler.git.branch import Branch
 from basstler.github.wire_form import WireForm
 from basstler.github.exceptions import RepositoryUnknown
 from basstler.github.repository import HasRepository, Repository
-from basstler.github.web_page import AbsentAsEmpty, WebPage
-from basstler.json_model import ObjectReader, ValidatedJSONModel
+from basstler.github.web_url import AbsentAsEmpty, HasWebUrl
+from basstler.json_model import ObjectReader, RenamedKeys, ValidatedJSONModel
 
 # %% models mirroring the REST data
 
@@ -36,15 +44,6 @@ class RestResponse:
     """
     A model of one whole response a REST read parses, not of an object nested in one.
     """
-
-
-class RestPullRequestState(StrEnum):
-    """
-    The two states REST reports a pull request in; a merged one reads as closed.
-    """
-
-    OPEN = "open"
-    CLOSED = "closed"
 
 
 @dataclass(frozen=True)
@@ -58,6 +57,13 @@ class PullRequestEnd(Branch[Repository]):
     """
     The hash of the commit the branch pointed at.
     """
+
+    @property
+    def branch(self) -> Branch[Repository]:
+        """
+        :return: The branch itself, apart from the commit it was read at.
+        """
+        return Branch(self.repository, self.name)
 
 
 class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
@@ -96,7 +102,7 @@ class PullRequestNumber(ValidatedJSONModel):
     """
 
 
-class PullRequestPage(PullRequestNumber, WebPage):
+class PullRequestPage(PullRequestNumber, HasWebUrl):
     """
     A pull request named by its number and its page.
     """
@@ -166,6 +172,29 @@ class RestPullRequestSummary(RestResponse, PullRequestAtHead, PullRequestPage):
         )
 
 
+class IssueUpdate(RestResponse, ValidatedJSONModel):
+    """
+    One issue or pull request as the issue listing names it, with its last update.
+    """
+
+    number: int
+    """
+    Its number on the repository.
+    """
+
+    updated_at: datetime
+    """
+    When anything about it last changed.
+    """
+
+    pull_request_web_url: Annotated[HasWebUrl | None, Field(alias="pull_request")] = (
+        None
+    )
+    """
+    The web address of the pull request it is, ``None`` for a plain issue.
+    """
+
+
 class RestReview(RestResponse, ValidatedJSONModel):
     """
     One review, as REST lists it, whose body and submission time are null until it is
@@ -209,41 +238,28 @@ class RestReview(RestResponse, ValidatedJSONModel):
         )
 
 
-class RestReviewComment(RestResponse, WebPage):
+class RestReviewComment(
+    RestResponse,
+    ReviewComment,
+    config=ConfigDict(
+        alias_generator=RenamedKeys(
+            {
+                "database_identifier": "id",
+                "author": "user",
+                "quoted_code": "diff_hunk",
+                "page_url": "html_url",
+            }
+        )
+    ),
+):
     """
     One review comment, as REST lists every comment on a pull request.
     """
 
-    identifier: Annotated[int, Field(alias="id")]
-    """
-    GitHub's numeric identifier, the one that appears in comment permalinks.
-    """
-
-    author: Annotated[Author, Field(alias="user")]
-    """
-    Whoever wrote the comment.
-    """
-
-    body: str
-    """
-    The comment text, exactly as written.
-    """
-
-    created_at: str
-    """
-    When the comment was posted, as an ISO 8601 timestamp.
-    """
-
     @property
     def comment(self) -> ThreadComment:
-        """:return: The comment, as the report reads it."""
-        return ThreadComment(
-            database_identifier=self.identifier,
-            author=self.author,
-            body=self.body,
-            created_at=self.created_at,
-            page_url=self.page_url,
-        )
+        """:return: The comment, as its thread holds it."""
+        return ThreadComment(**asdict(self))
 
 
 class RestReviewThread(RestResponse, ValidatedJSONModel):
@@ -316,6 +332,50 @@ class RestCheckRun(CheckResult):
     """
     The run's page, empty when it has none.
     """
+
+
+class AnnotationLevel(StrEnum):
+    """
+    How severe a check run's annotation is.
+    """
+
+    NOTICE = "notice"
+    WARNING = "warning"
+    FAILURE = "failure"
+
+
+class CheckRunAnnotation(ValidatedJSONModel):
+    """
+    One line a check run flagged, as the REST annotations listing returns it.
+    """
+
+    path: Path
+    """
+    The file it flags, relative to the repository's root.
+    """
+
+    start_line: int
+    """
+    The first line of the file it flags.
+    """
+
+    annotation_level: AnnotationLevel
+    """
+    How severe it is.
+    """
+
+    message: str
+    """
+    What it says.
+    """
+
+    @property
+    def quoted_line(self) -> str:
+        """:return: The annotation as one line of a quoted excerpt."""
+        return (
+            f"{self.annotation_level}: {self.path.as_posix()}:{self.start_line}: "
+            f"{self.message}"
+        )
 
 
 class RestCommitStatus(CheckResult):

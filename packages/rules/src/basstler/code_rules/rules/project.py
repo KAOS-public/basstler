@@ -14,21 +14,33 @@ from basstler.code_rules.bash_by_name import BashByNameChecker
 from basstler.code_rules.checker import CodeRuleChecker
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.file_uri import FileUriChecker
+from basstler.code_rules.downstream_requirements import (
+    DownstreamDistribution,
+    DownstreamRequirementChecker,
+)
 from basstler.code_rules.fixes import CodeFix, FixableChecker
+from basstler.code_rules.github_command_line_post import GitHubCommandLinePostChecker
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
+from basstler.code_rules.home_variable import HomeVariableChecker
 from basstler.code_rules.package_boundaries import PackageBoundaryChecker
 from basstler.code_rules.posix_path_text import PosixPathTextChecker
 from basstler.code_rules.rule import CodeReference, Section
 from basstler.code_rules.text_file_usage import TextFileChecker
 from basstler.code_rules.tree_removal import TreeRemovalChecker
 from basstler.directory_tree import DirectoryTree
-from basstler.locations import BasstlerRepositoryLocation, PluginLocation, SkillLocation
+from basstler.locations import PluginLocation, SkillLocation, BasstlerRepositoryLocation
 from basstler.playbook.contribution import (
     ContributionEntryPointGroup,
     PackageContribution,
 )
 from basstler.playbook.commands import SkillsCommand
-from basstler.playbook.skill import Skill
+from basstler.playbook.skill import (
+    MarkdownMarkup,
+    ProcedureStep,
+    Skill,
+    SkillPart,
+    StepHeading,
+)
 from basstler.text_file import TextFile
 
 
@@ -71,18 +83,54 @@ class PackageAndPluginRules(Section):
         "hand"
     )
 
+    EXTEND_A_SKILL_BY_SUBCLASSING_IT = (
+        "A skill that follows another skill's steps, adding to them, is declared as a "
+        f"subclass of that skill's {CodeReference(Skill).path} class, whose generated "
+        "part links the base, and declares only the tools it adds; extensions may "
+        f"chain. Its `{SkillLocation.INSTRUCTIONS.as_posix()}` only adds, never "
+        "replacing a step: every section is headed "
+        f"`{MarkdownMarkup.SECTION_MARKER}{StepHeading.ADDITION}<n>:`, naming a "
+        f"`{MarkdownMarkup.SECTION_MARKER}<n>. ` step of its root skill (checked by "
+        f"`{SkillsCommand.BUILD.invocation}`)"
+    )
+
+    MIX_IN_A_SKILL_PART = (
+        "Instructions only some skills need are a "
+        f"{CodeReference(SkillPart).path} mixin: a document beside the skills' "
+        "directories with one section per "
+        f"{CodeReference(ProcedureStep).path} it adds to, at least one, which the "
+        "generated part of "
+        "each skill mixing it in links at that step's number in its root skill, "
+        "which declares each step once "
+        f"(checked by `{SkillsCommand.BUILD.invocation}`)"
+    )
+
     NAME_FILES_AND_VARIABLES_ONCE = (
-        f"Name every file and directory once, in {CodeReference(locations).path}; "
-        f"every environment variable once, in {CodeReference(environment).path}"
+        "Name every file and directory once, in the `locations` module of the "
+        "distribution whose code alone names it, or in "
+        f"{CodeReference(locations).path} when several distributions name it or only "
+        "the plugin's shell scripts and the tests that check them do; every environment "
+        "variable once, in that distribution's `environment` module, or in "
+        f"{CodeReference(environment).path} on the same terms"
     )
 
     ONLY_DECLARED_DEPENDENCIES = (
         "Each distribution depends only on the libraries its `pyproject.toml` lists, "
         "and `uv.lock` pins what the workspace installs; change a requirement there "
-        "and run `uv lock`. Code "
-        "that comes from `krrood` is copied, never imported; until krrood's light "
-        "core is released, a copied module says so and cites krrood with "
-        "`` :cite:`krrood` ``, whose entry is in `docs/references.bib`"
+        "and run `uv lock`. Code that comes from `krrood` is imported from the "
+        "released krrood distribution that ships it, listed in `pyproject.toml`; code "
+        "no release ships in a form basstler can use is copied, and the copied module "
+        "says so and cites krrood with `` :cite:`krrood` ``, whose entry is in "
+        "`docs/references.bib`"
+    )
+
+    NEVER_REQUIRE_A_DOWNSTREAM_DISTRIBUTION = (
+        "No basstler distribution requires "
+        f"`{DownstreamDistribution.KRROOD_DEVELOPMENT_TOOLS}`, which requires "
+        "basstler: dependencies run from `krrood-core` to basstler to "
+        f"`{DownstreamDistribution.KRROOD_DEVELOPMENT_TOOLS}`",
+        (),
+        DownstreamRequirementChecker(),
     )
 
     IMPORT_ONLY_LISTED_PACKAGES = (
@@ -152,6 +200,45 @@ class PortabilityRules(Section):
         "leaves in a clone",
         (),
         TreeRemovalChecker(),
+    )
+
+    MOVE_THE_HOME_DIRECTORY_BY_PATCHING_PATH_HOME = (
+        "Move the home directory in a test by patching `Path.home`, never by setting "
+        "`HOME`: Windows reads `USERPROFILE`, so a test that sets `HOME` reads the "
+        "real home there",
+        (),
+        HomeVariableChecker(),
+    )
+
+
+class TemplatedPostsRules(Section):
+    """
+    The rules on what basstler posts on GitHub.
+    """
+
+    @classproperty
+    @override
+    def parent(cls) -> type[Section]:
+        """
+        The project's rules, which these belong to.
+        """
+        return ProjectRules
+
+    POST_FROM_A_TEMPLATE = (
+        "Every issue and comment basstler posts is a `basstler.github.post.GitHubPost`: "
+        "a class whose fields are its sections' texts, each annotated with its "
+        "`PostSection`, which renders the body and reads it back. Declare a post class "
+        "for every new kind of post; its marker names it by its class name, so a class "
+        "renamed once posts of it exist keeps its old name as its `kind`. Never post "
+        "free text"
+    )
+
+    NEVER_POST_THROUGH_THE_COMMAND_LINE = (
+        "Post an issue or a comment by sending a `NewIssue` or `IssueComment` built "
+        "from a post, never through GitHub's command line (`gh issue comment`, "
+        "`gh issue create`, `gh pr comment`, `gh pr review`)",
+        (),
+        GitHubCommandLinePostChecker(),
     )
 
 

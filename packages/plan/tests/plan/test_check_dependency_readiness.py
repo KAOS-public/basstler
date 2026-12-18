@@ -6,6 +6,7 @@ ready or not-ready to build on, via the plan site's own live-state rule.
 from __future__ import annotations
 
 from http import HTTPStatus
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -14,9 +15,9 @@ from basstler.github.pull_request_state import (
     LivePullRequests,
     LiveState,
     PullRequestRecord,
-    PullRequestState,
 )
 from basstler.github.repository import Repository
+from basstler.github.states import RestPullRequestState
 from basstler.plan.check_dependency_readiness import (
     DependencyReadiness,
     ReadinessField,
@@ -25,7 +26,6 @@ from basstler.plan.check_dependency_readiness import (
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.model import ItemStatus, ManifestKey
 from basstler.plan.structure import Item, Plan, Track, Wave
-
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
@@ -37,6 +37,12 @@ from basstler_testing.fixture_plans import (
     foreign_reference,
 )
 from basstler_testing.github.pull_request_api import refusal
+from basstler_testing.plan.other_repository_notes import (
+    NotesRepository,
+    item_in_other_repository,
+    plans_reading_other_repositories,
+    publish_fixture_plans,
+)
 
 
 def make_plan(items: list[Item]) -> Plan:
@@ -127,7 +133,9 @@ def test_done_dependency_is_ready():
 
 def test_open_ready_dependency_is_ready():
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=False)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
+        }
     }
     plan = make_plan(
         [
@@ -175,7 +183,9 @@ def test_dependency_on_a_repository_not_read_is_reported_unreadable_and_not_read
 
 def test_open_draft_dependency_is_not_ready():
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=True)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
     }
     plan = make_plan(
         [
@@ -236,7 +246,7 @@ def test_foreign_dependency_is_read_against_its_own_plans_repository():
                 fixture_repository(FixturePlanId.OTHER): {
                     fixture_pull_request_number(
                         FixturePlanId.OTHER, ForeignItemId.READY
-                    ): PullRequestRecord(state=PullRequestState.OPEN, draft=False)
+                    ): PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
                 }
             }
         ),
@@ -261,4 +271,51 @@ def test_foreign_dependency_is_not_ready_without_a_plans_directory():
     results = DependencyReadiness.of_item(plan, "b", LivePullRequests())
     assert [readiness.to_json() for readiness in results] == [
         reported(identifier=reference, title=None, live_state=None, is_ready=False)
+    ]
+
+
+# %% dependencies in another repository's notes
+
+
+def test_a_dependency_in_notes_that_cannot_be_read_is_not_ready(tmp_path: Path):
+    """
+    An unverified dependency is reported unreadable and not ready.
+    """
+    reference = item_in_other_repository(
+        ForeignItemId.DONE, notes_repository=NotesRepository.UNREADABLE
+    )
+    plan = make_plan([item("a", ItemStatus.NOT_STARTED, depends_on=[reference.text])])
+    readiness = DependencyReadiness.of_item(
+        plan,
+        "a",
+        LivePullRequests(),
+        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+    )
+    assert [entry.to_json() for entry in readiness] == [
+        reported(reference.text, None, LiveState.REPOSITORY_UNREADABLE, False)
+    ]
+
+
+def test_a_landed_dependency_in_another_repositorys_notes_is_ready(tmp_path: Path):
+    """
+    A done item of another repository's notes is ready to build on.
+    """
+    publish_fixture_plans(tmp_path / "remotes")
+    reference = item_in_other_repository(ForeignItemId.DONE)
+    plan = make_plan([item("a", ItemStatus.NOT_STARTED, depends_on=[reference.text])])
+    readiness = DependencyReadiness.of_item(
+        plan,
+        "a",
+        LivePullRequests(),
+        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+    )
+    assert [entry.to_json() for entry in readiness] == [
+        reported(
+            reference.text,
+            fixture_item(FixturePlanId.OTHER, ForeignItemId.DONE)[
+                ManifestKey.TITLE.key
+            ],
+            LiveState.NO_PULL_REQUEST,
+            True,
+        )
     ]

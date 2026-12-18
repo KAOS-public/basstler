@@ -11,6 +11,7 @@ from pathlib import PurePosixPath
 
 from basstler.github.client import (
     GitHubAttemptClient,
+    GitHubPath,
     GitHubResponse,
     GitHubWrite,
     HttpMethod,
@@ -19,9 +20,9 @@ from basstler.github.credential import CredentialProvider
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
-from basstler.github.repository_access import GitHubPath
-from basstler.locations import ProjectLocation
+from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.personal_notes.git_identity import GitIdentityRecord
+from basstler.locations import ProjectLocation
 
 from basstler_testing.scratch_repository import ScratchRepository
 
@@ -95,7 +96,8 @@ def test_a_colleague_gets_a_file_named_after_their_login():
     record = GitIdentityRecord(notes_repository=SHARED_NOTES, login=COLLEAGUE)
 
     assert record.path == (
-        PurePosixPath(ProjectLocation.CONTRIBUTOR_GIT_IDENTITIES) / COLLEAGUE
+        PurePosixPath(PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES)
+        / COLLEAGUE
     )
 
 
@@ -129,6 +131,23 @@ def test_the_session_s_login_and_notes_repository_are_read(
 
     assert record == GitIdentityRecord(notes_repository=SHARED_NOTES, login=COLLEAGUE)
     assert client.reads == [str(GitHubPath.AUTHENTICATED_USER)]
+
+
+def test_github_is_not_asked_whose_session_it_is_for_notes_off_github(
+    scratch_repository: ScratchRepository,
+):
+    """
+    A notes remote naming no GitHub repository leaves no owner to compare a login with,
+    so GitHub is never asked for one.
+    """
+    client = AccountReadingClient(login=COLLEAGUE)
+
+    record = GitIdentityRecord.of_session(
+        project_root=scratch_repository.project_root, environment={}, client=client
+    )
+
+    assert record == GitIdentityRecord(notes_repository=None, login=None)
+    assert client.reads == []
 
 
 def test_a_refused_account_read_leaves_the_login_unknown(

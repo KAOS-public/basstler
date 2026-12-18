@@ -9,9 +9,9 @@ from datetime import datetime
 from basstler.github.pull_request_state import (
     LiveState,
     PullRequestRecord,
-    PullRequestState,
 )
-from basstler.plan.model import ItemStatus
+from basstler.github.states import RestPullRequestState
+from basstler.plan.model import HandoverRecord, ItemStatus
 
 from .plan_page_builders import (
     item,
@@ -63,7 +63,9 @@ def test_item_becomes_ready_to_start_once_dependency_is_open_and_ready_for_revie
     # out of draft is this repo's normal workflow - waiting for a full merge
     # first would be stricter than how the stack is actually built.
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=False)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
+        }
     }
     items = [
         item("a", ItemStatus.IN_PROGRESS, pull_request_number=1),
@@ -78,7 +80,9 @@ def test_item_becomes_ready_to_start_once_dependency_is_open_and_ready_for_revie
 
 def test_item_not_ready_to_start_while_dependency_is_still_a_draft():
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=True)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
     }
     items = [
         item("a", ItemStatus.IN_PROGRESS, pull_request_number=1),
@@ -110,6 +114,15 @@ def test_dependency_free_not_started_item_is_ready_to_start():
     assert summary.ready_to_start == ["a"]
 
 
+def test_no_item_of_a_handed_over_plan_is_ready_to_start():
+    """
+    The receiver starts the plan's items, so its sender's page lists none.
+    """
+    renderer = make_renderer([item("a", ItemStatus.NOT_STARTED)])
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    assert renderer.render().overview.ready_to_start == []
+
+
 def test_dependency_free_blocked_item_is_neither_list():
     items = [item("a", ItemStatus.BLOCKED)]
     renderer = make_renderer(items)
@@ -123,7 +136,9 @@ def test_dependency_free_blocked_item_is_neither_list():
 
 def test_needs_review_true_for_an_open_draft_pull_request():
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=True)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
     }
     renderer = make_renderer(
         [item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)],
@@ -135,7 +150,9 @@ def test_needs_review_true_for_an_open_draft_pull_request():
 
 def test_needs_review_false_once_marked_ready_for_review():
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=False)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
+        }
     }
     renderer = make_renderer(
         [item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)],
@@ -153,7 +170,9 @@ def test_needs_review_false_with_no_pull_request():
 
 def test_needs_review_false_for_a_deferred_item_with_an_open_draft_pull_request():
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=True)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
     }
     renderer = make_renderer(
         [item("a", ItemStatus.DEFERRED, pull_request_number=1)],
@@ -182,7 +201,9 @@ def test_has_open_pull_request_false_when_merged_or_absent():
 
 def test_item_with_no_dependency_and_draft_pull_request_is_ready_to_review():
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=True)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
     }
     renderer = make_renderer(
         [item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)],
@@ -194,7 +215,9 @@ def test_item_with_no_dependency_and_draft_pull_request_is_ready_to_review():
 
 def test_blocked_item_with_draft_pull_request_is_not_ready_to_review():
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=True)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
     }
     renderer = make_renderer(
         [item("a", ItemStatus.BLOCKED, pull_request_number=1)],
@@ -206,7 +229,9 @@ def test_blocked_item_with_draft_pull_request_is_not_ready_to_review():
 
 def test_deferred_item_with_draft_pull_request_is_not_ready_to_review():
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=True)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
     }
     renderer = make_renderer(
         [item("a", ItemStatus.DEFERRED, pull_request_number=1)],
@@ -218,7 +243,9 @@ def test_deferred_item_with_draft_pull_request_is_not_ready_to_review():
 
 def test_item_not_ready_to_review_while_dependency_has_no_pull_request():
     pull_requests_by_repository = {
-        "owner/repo": {"2": PullRequestRecord(state=PullRequestState.OPEN, draft=True)}
+        "owner/repo": {
+            "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
     }
     items = [
         item("a", ItemStatus.NOT_STARTED),
@@ -236,8 +263,8 @@ def test_item_ready_to_review_once_dependency_has_an_open_pull_request():
     # request open, so a whole reviewable stack can surface before its base merges.
     pull_requests_by_repository = {
         "owner/repo": {
-            "1": PullRequestRecord(state=PullRequestState.OPEN, draft=True),
-            "2": PullRequestRecord(state=PullRequestState.OPEN, draft=True),
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True),
+            "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True),
         }
     }
     items = [
@@ -255,9 +282,9 @@ def test_item_ready_to_review_once_its_dependency_has_merged():
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(
-                state=PullRequestState.CLOSED, merged_at=datetime(2026, 1, 1)
+                state=RestPullRequestState.CLOSED, merged_at=datetime(2026, 1, 1)
             ),
-            "2": PullRequestRecord(state=PullRequestState.OPEN, draft=True),
+            "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True),
         }
     }
     items = [
@@ -273,7 +300,9 @@ def test_item_ready_to_review_once_its_dependency_has_merged():
 
 def test_item_ready_to_review_when_its_dependency_is_done_without_a_pull_request():
     pull_requests_by_repository = {
-        "owner/repo": {"2": PullRequestRecord(state=PullRequestState.OPEN, draft=True)}
+        "owner/repo": {
+            "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
     }
     items = [
         item("a", ItemStatus.DONE),
@@ -289,8 +318,8 @@ def test_item_ready_to_review_when_its_dependency_is_done_without_a_pull_request
 def test_item_not_ready_to_review_while_its_dependency_is_closed_unmerged():
     pull_requests_by_repository = {
         "owner/repo": {
-            "1": PullRequestRecord(state=PullRequestState.CLOSED),
-            "2": PullRequestRecord(state=PullRequestState.OPEN, draft=True),
+            "1": PullRequestRecord(state=RestPullRequestState.CLOSED),
+            "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True),
         }
     }
     items = [

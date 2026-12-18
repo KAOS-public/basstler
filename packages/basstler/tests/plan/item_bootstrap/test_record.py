@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.item_bootstrap.exceptions import (
     IncompleteNewItemError,
     PlanSaveRefusedError,
@@ -16,19 +17,23 @@ from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
     PlanDocument,
+    PlanItem,
 )
-from basstler.plan.model_alias import ModelAlias
+from basstler.plan.work_classification import WorkKind
 from basstler.plan.size_limits import (
     Roadmap,
 )
 
+from basstler_testing.manifest_builders import ITEM_SOURCE
 from basstler_testing.scratch_repository import ScratchRepository
 from .bootstrap_scenario import (
+    EXISTING_ITEM,
     NEW_ITEM,
     PLAN_MANIFEST,
     PLAN_ROADMAP,
     an_entry_over_the_length_limit,
     manifest_line,
+    published_items,
     published_plan,
     record_request,
     the_length_violation_of,
@@ -124,13 +129,17 @@ def test_a_refused_save_leaves_the_published_plan_untouched(
 def test_recording_a_new_item_appends_it_to_the_manifest(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    A new item's block is added after the last item, in the schema's field order.
+    """
     record_request(
         bootstrap_repository,
         item_identifier=NEW_ITEM,
         title="A brand new item",
         track="a-track",
         status=ItemStatus.NOT_STARTED,
-        recommended_model=ModelAlias.SONNET,
+        kind=WorkKind.FEATURE,
+        difficulty=ItemDifficulty.ROUTINE,
     ).record(project_root=bootstrap_repository.project_root)
 
     manifest = published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
@@ -142,11 +151,52 @@ def test_recording_a_new_item_appends_it_to_the_manifest(
         + manifest_line(ManifestKey.TRACK, "a-track")
         + manifest_line(ManifestKey.DEPENDS_ON, ())
         + manifest_line(ManifestKey.STATUS, ItemStatus.NOT_STARTED.value)
-        + manifest_line(ManifestKey.RECOMMENDED_MODEL, ModelAlias.SONNET.value)
+        + manifest_line(ManifestKey.DIFFICULTY, ItemDifficulty.ROUTINE.value)
+        + manifest_line(ManifestKey.KIND, WorkKind.FEATURE.value)
     )
 
 
-def test_recording_a_new_item_writes_its_recommended_model(
+def test_recording_a_new_item_writes_its_difficulty(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    The difficulty a new item is recorded with is the one its entry holds.
+    """
+    record_request(
+        bootstrap_repository,
+        item_identifier=NEW_ITEM,
+        title="A brand new item",
+        track="a-track",
+        status=ItemStatus.NOT_STARTED,
+        kind=WorkKind.FEATURE,
+        difficulty=ItemDifficulty.DESIGN,
+    ).record(project_root=bootstrap_repository.project_root)
+
+    manifest = published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
+    assert manifest.endswith(
+        manifest_line(ManifestKey.STATUS, ItemStatus.NOT_STARTED.value)
+        + manifest_line(ManifestKey.DIFFICULTY, ItemDifficulty.DESIGN.value)
+        + manifest_line(ManifestKey.KIND, WorkKind.FEATURE.value)
+    )
+
+
+def test_recording_an_existing_item_sets_its_difficulty(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    Recording an item the plan holds replaces the difficulty it had.
+    """
+    record_request(bootstrap_repository, difficulty=ItemDifficulty.MECHANICAL).record(
+        project_root=bootstrap_repository.project_root
+    )
+
+    assert (
+        manifest_line(ManifestKey.DIFFICULTY, ItemDifficulty.MECHANICAL.value)
+        in published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
+    )
+
+
+def test_recording_a_new_item_writes_its_sources(
     bootstrap_repository: ScratchRepository,
 ):
     record_request(
@@ -155,32 +205,46 @@ def test_recording_a_new_item_writes_its_recommended_model(
         title="A brand new item",
         track="a-track",
         status=ItemStatus.NOT_STARTED,
-        recommended_model=ModelAlias.OPUS,
+        kind=WorkKind.FEATURE,
+        sources_to_add=[ITEM_SOURCE],
     ).record(project_root=bootstrap_repository.project_root)
 
-    manifest = published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
-    assert manifest.endswith(
-        manifest_line(ManifestKey.STATUS, ItemStatus.NOT_STARTED.value)
-        + manifest_line(ManifestKey.RECOMMENDED_MODEL, ModelAlias.OPUS.value)
-    )
+    item = PlanItem(published_items(bootstrap_repository)[NEW_ITEM])
+    assert item.sources == [ITEM_SOURCE]
 
 
-def test_recording_an_existing_item_sets_its_recommended_model(
+def test_recording_an_existing_item_sets_its_sources(
     bootstrap_repository: ScratchRepository,
 ):
-    record_request(bootstrap_repository, recommended_model=ModelAlias.HAIKU).record(
+    record_request(bootstrap_repository, sources_to_add=[ITEM_SOURCE]).record(
         project_root=bootstrap_repository.project_root
     )
 
-    assert (
-        manifest_line(ManifestKey.RECOMMENDED_MODEL, ModelAlias.HAIKU.value)
-        in published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
-    )
+    item = PlanItem(published_items(bootstrap_repository)[EXISTING_ITEM])
+    assert item.sources == [ITEM_SOURCE]
 
 
-def test_recording_a_new_item_without_a_recommended_model_names_the_key_it_needs(
+def test_recording_without_sources_leaves_the_items_sources(
     bootstrap_repository: ScratchRepository,
 ):
+    record_request(bootstrap_repository, sources_to_add=[ITEM_SOURCE]).record(
+        project_root=bootstrap_repository.project_root
+    )
+
+    record_request(bootstrap_repository).record(
+        project_root=bootstrap_repository.project_root
+    )
+
+    item = PlanItem(published_items(bootstrap_repository)[EXISTING_ITEM])
+    assert item.sources == [ITEM_SOURCE]
+
+
+def test_recording_a_new_item_without_a_difficulty_names_the_key_it_needs(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A new item cannot be recorded before its difficulty is judged.
+    """
     with pytest.raises(IncompleteNewItemError) as refusal:
         record_request(
             bootstrap_repository,
@@ -188,22 +252,25 @@ def test_recording_a_new_item_without_a_recommended_model_names_the_key_it_needs
             title="A brand new item",
             track="a-track",
             status=ItemStatus.NOT_STARTED,
-            recommended_model=None,
+            difficulty=None,
         ).record(project_root=bootstrap_repository.project_root)
 
-    assert refusal.value.missing_keys == (ManifestKey.RECOMMENDED_MODEL,)
+    assert refusal.value.missing_keys == (ManifestKey.DIFFICULTY,)
 
 
 def test_recording_a_new_item_without_a_title_names_the_key_it_needs(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    A new item cannot be recorded without a title.
+    """
     with pytest.raises(IncompleteNewItemError) as refusal:
         record_request(
             bootstrap_repository,
             item_identifier=NEW_ITEM,
             track="a-track",
             status=ItemStatus.NOT_STARTED,
-            recommended_model=ModelAlias.SONNET,
+            difficulty=ItemDifficulty.ROUTINE,
         ).record(project_root=bootstrap_repository.project_root)
 
     assert refusal.value.missing_keys == (ManifestKey.TITLE,)

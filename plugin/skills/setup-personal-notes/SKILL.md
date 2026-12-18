@@ -11,7 +11,7 @@ Run commands as [`running-commands.md`](../running-commands.md) says, with
 
 Gets a clone from "I have a fork of this repo and nothing else" to "personal
 notes, PR progress and plans all work," asking one question per
-decision that is genuinely the user's, with a default they can accept as-is.
+decision that is genuinely the user's, with a default.
 
 **Fast path first.** Every step below is conditional on
 [`check-setup.sh`](../../hooks/check-setup.sh) reporting that specific thing
@@ -22,8 +22,7 @@ must be a near-no-op, not an interrogation.
 **A denied command is a question, not a dead end.** If the permission system
 denies a command this skill runs (the dependency install, for one), follow
 [`session-rules.md`](../../hooks/session-rules.md): ask the user to accept it at
-once, and run it when they do. That file is loaded into every session, so the
-rule binds every skill, not only this one.
+once, and run it when they do. Every session loads it: it binds every skill.
 
 **Never guess a value that is the user's to choose.** Where their notes live
 and what goes in them are personal; ask, with a default. Everything else
@@ -55,8 +54,9 @@ below says, and run the check once more before reading either row as a fault.
 `mismatched`.
 List what was found (the remote, branch and path in play, that dependencies
 and `CLAUDE.local.md` are in place, and the `basstler_version` row), then check
-the labels as step 5 describes. If the `plan_site` row is `ok`, tell the user
-everything is set up and stop. Otherwise the plan site is not publishing: say
+the labels as step 5 describes. Offer the local site if the `plan_site` row
+recommends it (step 8). If the row is `ok`, tell the user everything is set up
+and stop. Otherwise the plan site is not publishing: say
 so, run step 8, and never call the clone fully set up. Do not ask anything
 else. Do not re-verify by hand what the script just verified.
 
@@ -228,15 +228,15 @@ source "${CLAUDE_PLUGIN_ROOT}/hooks/resolve-personal-notes-config.sh"
 
 It creates a new branch named `basstler/upstream-reviews` on the user's fork,
 with no history in common with the project's branches. The branch holds only a
-README and a short workflow file that calls basstler's reusable workflow by
+README and two short workflow files that call basstler's reusable workflows by
 reference, so it works on a fork of any repository. Run again, it updates that
 workflow to the basstler branch or tag this session's package was installed at,
 which every session start also does once the branch exists.
 Then tell
 the user the one step left to them, which `"${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh" setup.steps` also
 prints: a fork starts with Actions off, so they enable them once at
-`https://github.com/<fork>/actions`. Until they do, `/upstream-reviews` reads
-the upstream from the session instead.
+`https://github.com/<fork>/actions`. Until they do, `/upstream-reviews` has no
+mirrored review to read and says so.
 
 ## 8. `plan_site` — publish this repository's plans on the user's plan site
 
@@ -245,6 +245,8 @@ Unless the row is `ok`, which it is only once this clone's own repository stores
 credential may not read secrets, the row says so and judges by the runs alone.
 Pass on what the row says: whether the repository stores the token, how many of its
 dispatch runs failed, and the command it gives to store the token.
+
+A private repository: [`local-site.md`](./local-site.md).
 
 Every other repository on the site has a `plan_site_repository` row of its own,
 always informational: mention one that stores no token, failed its latest run or
@@ -268,30 +270,20 @@ writes nothing until it can. It authenticates with `GH_TOKEN` or
 repository is refused (403) until it is attached: attach it with `add_repo`
 (access `push`) and run the command again.
 
-The build reads the registry, every repository it lists, and every repository
-their plans' pull requests are on. If any of them is private, the build needs a
-read-only token, stored on the site repository as `PLAN_SITE_READ_TOKEN`. Without
-that secret, publication writes nothing and prints one step: store such a token,
-or make those repositories public. The step warns that the site is public, so with
-the token it shows what the build reads from them. Relay that warning and ask the
-user which they want. When GitHub does
-not say whether a repository is private or whether the secret is stored,
-publication writes the files anyway and prints the same step, so the user can
-check. A site published before basstler knew this secret passes no token: re-run
-publication once the token is stored.
+When the build reads a private repository, follow
+[`plan-site-publication.md`](./plan-site-publication.md).
 
 It then writes the site repository's workflow onto its default branch, lists
 this repository in the hub file of the registry that workflow names (this
-repository itself, the first time), and commits two workflows that start the
-build: the notes branch's dispatch workflow, on every push to the notes branch,
-and the default branch's merge workflow, on every pull request in this
-repository opened, reopened, marked ready, turned back into a draft, merged or
-closed. Plan pages also read every pull request's state live in the browser. A fork gets no merge workflow, so its default branch stays as its
-upstream's. The merge workflow never goes onto the default branch directly, so it
-passes the repository's checks like any other change: it goes on
+repository itself, the first time), and commits the notes branch's dispatch
+workflow, which starts the build on every push to the notes branch. Plan pages
+read every pull request's state live in the browser, so no workflow starts the
+build when a pull request changes state. Where an earlier release put such a
+merge workflow on the default branch, its removal goes on
 `basstler/plan-site-merge`, with a pull request opened for it and a step to
-merge that pull request; when GitHub refuses to open it, the step says why and
-gives the line that opens it.
+merge that pull request, so it passes the repository's checks like any other
+change; when GitHub refuses to open it, the step says why and gives the line
+that opens it. A fork's default branch is left as its upstream's.
 
 It then prints the steps only the user can take, each with its copyable command
 (where GitHub offers one) and the same steps numbered for github.com: creating
@@ -318,23 +310,36 @@ the lines and the browser steps on exactly as printed, never shortened to one of
 the two; once the user has done them, run the command again: it counts a step
 done when a run that needs it succeeded.
 
-## 9. Optional: marking mechanical files viewed
+## 9. `plugin_updates` — keep the plugin current
+
+Only when this row is `needs-setup`: Claude Code does not update the plugin by
+itself. Turning that on is the user's, in Claude Code's own menu; never edit its
+settings or plugin records for them. Tell them the steps the row names - in
+`/plugin`, open **Marketplaces**, choose the marketplace it names and select
+**Enable auto-update** - after which each session start picks up a new release.
+
+An `info` row is context: a cloud session, the account's synced copy or a
+checkout, which that setting does not reach.
+
+## 10. Optional: marking mechanical files viewed, and feature tips
 
 Ask once, with `AskUserQuestion` ("Not now (Recommended)", "Set it up"), whether
 `basstler review-triage` should mark the mechanical files of pull requests they review
 *Viewed*. On "Set it up", follow
 [`setup-review-triage`](../setup-review-triage/SKILL.md) from its step 1.
 
-## 10. Confirm, by re-running the check
+On Claude Max (ask), run `basstler model-scale set max`.
+
+Offer the `feature_tips` row's settings as [`feature-tips.md`](feature-tips.md) says.
+
+## 11. Confirm, by re-running the check
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/hooks/check-setup.sh" $ARGUMENTS || true
 ```
 
 Report what the second run says, not what you expect it to say. If a row is
-still `needs-setup` or `unverified`, say which and why — a setup that
-half-worked and was reported as finished is worse than one that reported the
-truth. Call the clone set up only when the run exits 0 and `plan_site` is `ok`;
+still `needs-setup` or `unverified`, say which and why. Call the clone set up only when the run exits 0 and `plan_site` is `ok`;
 with `plan_site` `unverified`, say the plan site is *not verified*.
 
 Then tell them what they can now do, briefly: ask for notes edits in any

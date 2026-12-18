@@ -19,6 +19,7 @@ import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+from importlib.metadata import distributions
 from pathlib import Path, PurePosixPath
 from types import ModuleType
 
@@ -26,8 +27,10 @@ from basstler.directory_tree import DirectoryTree
 from basstler.bash import Bash
 from basstler.git.commands import GitCommandRunner
 from basstler.locations import PackageLocation, PluginLocation
+from basstler.package_map import Distribution
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.shell_configuration import ShellConfigurationFunction
+from basstler.text_file import TextFile
 
 from .constants.environment import (
     ConfigurationVariable,
@@ -36,6 +39,7 @@ from .constants.environment import (
 )
 from .constants.notes import ScratchBranch
 from .constants.paths import DatasetLocation, RepositoryLocation, SkillDirectory
+from .exceptions import IncompleteSuiteEnvironmentError
 from .plugin_manifest import PluginManifest, PluginManifestKey
 from .script_runner import BashScriptRunner
 
@@ -130,6 +134,17 @@ def write_interpreter_wrapper(destination: Path) -> Path:
     )
     destination.chmod(FileMode.EXECUTABLE)
     return destination
+
+
+class GitHook(StrEnum):
+    """
+    The git hooks a test gives the scratch project, each named as git looks it up.
+    """
+
+    PRE_COMMIT = "pre-commit"
+    """
+    Runs before every commit, and aborts it when it fails.
+    """
 
 
 class SetupPrerequisiteFile(StrEnum):
@@ -397,6 +412,20 @@ class ScratchRepository:
         """
         install_hook_scripts_into(self.plugin_root, *script_names)
 
+    def reject_every_commit(self) -> None:
+        """
+        Give the project a pre-commit hook that rejects every commit, as the project's own
+        checks do on the notes branch, which carries none of the files they check.
+        """
+        hooks = (
+            self.project_root
+            / self.run_git("rev-parse", "--git-path", "hooks").stdout.strip()
+        )
+        hooks.mkdir(parents=True, exist_ok=True)
+        shutil.copy(
+            DatasetLocation.REJECTING_PRE_COMMIT_HOOK, hooks / GitHook.PRE_COMMIT
+        )
+
     def install_stack_configuration(self, content: str) -> Path:
         """
         Write the package's shipped ``stack.toml`` defaults into the scratch checkout,
@@ -491,7 +520,12 @@ class ScratchRepository:
         its own environment no longer finds that environment's installed packages.
 
         :return: The interpreter written.
+        :raises IncompleteSuiteEnvironmentError: When the suite's interpreter lacks the
+            full package, which a session start would install into the suite's own
+            environment.
         """
+        if not any(distributions(name=Distribution.META_PACKAGE)):
+            raise IncompleteSuiteEnvironmentError(Path(sys.executable))
         interpreter = write_interpreter_wrapper(
             Path(
                 self.configuration_value(ConfigurationVariable.ENVIRONMENT_INTERPRETER)
@@ -544,16 +578,26 @@ class ScratchRepository:
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
+    @property
+    def layout_variables(self) -> dict[str, str]:
+        """
+        :return: The variables that keep a run inside the scratch layout: the package's
+            home in it, and the project itself as the repository releases are read from.
+        """
+        return {
+            ConfigurationVariable.HOME: str(self.basstler_home),
+            ConfigurationVariable.REPOSITORY_URL: str(self.project_root),
+        }
+
     def runner_environment(self, **overrides: str) -> dict[str, str]:
         """
         :param overrides: Variables a run sets.
         :return: The environment a hook runs with here: this process's own, scrubbed of
             everything that could change what a test asserts (see
-            :class:`ScrubbedEnvironmentPrefix`), with the package's home in the scratch
-            layout.
+            :class:`ScrubbedEnvironmentPrefix`), with :attr:`layout_variables` set.
         """
         return self.hook_runner(Path()).environment(
-            {ConfigurationVariable.HOME: str(self.basstler_home), **overrides}
+            {**self.layout_variables, **overrides}
         )
 
     def hook_runner(self, script_path: Path) -> BashScriptRunner:
@@ -577,8 +621,7 @@ class ScratchRepository:
         """
         Run one of the installed hook scripts from the project root, against an
         environment scrubbed of everything that could change what a test asserts (see
-        :class:`ScrubbedEnvironmentPrefix`), reading the package's releases from the
-        project itself rather than basstler's own repository.
+        :class:`ScrubbedEnvironmentPrefix`), with :attr:`layout_variables` set.
 
         Returns the finished process rather than asserting on it, since a hook's exit
         code and stderr are often what a test is about.
@@ -591,14 +634,7 @@ class ScratchRepository:
         """
         return self.hook_runner(
             self.plugin_root / PluginLocation.HOOKS.value.name / script_name
-        ).run(
-            *arguments,
-            **{
-                ConfigurationVariable.HOME: str(self.basstler_home),
-                ConfigurationVariable.REPOSITORY_URL: str(self.project_root),
-                **environment_overrides,
-            },
-        )
+        ).run(*arguments, **{**self.layout_variables, **environment_overrides})
 
     def write(self, relative_path: str | os.PathLike[str], content: str) -> Path:
         """
@@ -713,6 +749,67 @@ class ScratchRepository:
             "push", "--quiet", "origin", ScratchBranch.PERSONAL_NOTES, cwd=checkout
         )
         DirectoryTree(checkout).remove()
+
+    def publish_origin_notes_branch(
+        self, files: Mapping[str | os.PathLike[str], str]
+    ) -> None:
+        """
+        Push *files*, and nothing else, as the notes branch of ``origin``, adding
+        ``origin`` as a bare repository when the clone has none.
+
+        :param files: File contents, keyed by path relative to the branch's root.
+        """
+        if self.work_remote_path is None:
+            self.work_remote_path = initialize_bare_repository(
+                self.project_root.parent / "work-remote.git"
+            )
+            self.add_remote("origin", str(self.work_remote_path))
+        checkout = self.project_root.parent / "origin-notes-checkout"
+        DirectoryTree(checkout).remove()
+        self.run_git(
+            "init",
+            "--quiet",
+            f"--initial-branch={ScratchBranch.PERSONAL_NOTES}",
+            str(checkout),
+        )
+        self.run_git("config", "user.name", SCRATCH_IDENTITY.name, cwd=checkout)
+        self.run_git("config", "user.email", SCRATCH_IDENTITY.email, cwd=checkout)
+        self.run_git("config", "commit.gpgsign", "false", cwd=checkout)
+        for relative_path, content in files.items():
+            destination = checkout / relative_path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            TextFile(destination).write(content)
+        self.run_git("add", "--all", cwd=checkout)
+        self.run_git("commit", "--quiet", "-m", "Publish origin's notes", cwd=checkout)
+        self.run_git(
+            "push",
+            "--quiet",
+            "--force",
+            str(self.work_remote_path),
+            ScratchBranch.PERSONAL_NOTES,
+            cwd=checkout,
+        )
+        DirectoryTree(checkout).remove()
+
+    def notes_repository_pointer(self, repository: str) -> str:
+        """
+        :param repository: The notes repository the pointer is to name.
+        :return: The content of a pointer naming it, as the shell configuration reads it.
+        """
+        pointer = self.project_root.parent / "notes-repository-pointer"
+        pointer.unlink(missing_ok=True)
+        self.run_git(
+            "config",
+            "--file",
+            str(pointer),
+            self.configuration_value(
+                ConfigurationVariable.NOTES_REPOSITORY_POINTER_KEY
+            ),
+            repository,
+        )
+        content = TextFile(pointer).read()
+        pointer.unlink()
+        return content
 
     def serve_origin_as(self, clone_url: str) -> None:
         """

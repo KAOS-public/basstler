@@ -16,10 +16,15 @@ import rustworkx
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
-from basstler.locations import PlanHandoverLocation, ProjectLocation
+from basstler.locations import ProjectLocation
+from basstler.plan.locations import PlanProjectLocation, PlanHandoverLocation
 from basstler.personal_notes.branch import NotesBranchWriter, NotesFileChanges
-from basstler.personal_notes.progress_notes import ProgressNotesFile
-from basstler.plan.dependencies import DependencyReference
+from basstler.locations import FileSuffix
+from basstler.plan.dependencies import (
+    DependencyReference,
+    ItemReference,
+    PlanReference,
+)
 from basstler.plan.exceptions import (
     HandoverPlanCycleError,
     PlanAlreadyTrackedError,
@@ -34,6 +39,7 @@ from basstler.plan.item_bootstrap.documents import (
 from basstler.plan.merge import PlanVersion
 from basstler.plan.model import (
     ExternalDependency,
+    HandoverRecord,
     ItemStatus,
     ManifestKey,
     PlanDocument,
@@ -113,15 +119,14 @@ class HandoverPlan:
         items = [
             item.with_dependencies_made_external(
                 {
-                    dependency: ExternalDependency.from_item(
-                        plan=left_out_plans[reference.plan_id],
-                        item=left_out_plans[reference.plan_id].item_named(
-                            reference.item_identifier
-                        ),
-                    )
+                    dependency: [
+                        ExternalDependency.from_item(plan=plan, item=named_item)
+                        for named_item in reference.named_items(plan)
+                    ]
                     for dependency in item.dependencies
                     for reference in [DependencyReference.from_text(dependency)]
                     if reference.plan_id in left_out_plans
+                    for plan in [left_out_plans[reference.plan_id]]
                 }
             ).content
             for item in self.manifest.items
@@ -149,6 +154,22 @@ class HandoverPlan:
         return HandoverPlan(
             manifest=PlanManifest(
                 {**self.manifest.content, ManifestKey.ITEMS.key: items}
+            ),
+            roadmap_text=self.roadmap_text,
+        )
+
+    def without_handover_record(self) -> HandoverPlan:
+        """
+        :return: This plan without its :class:`HandoverRecord`, which marks only the
+            sender's copy.
+        """
+        return HandoverPlan(
+            manifest=PlanManifest(
+                {
+                    key: value
+                    for key, value in self.manifest.content.items()
+                    if key != ManifestKey.HANDED_OVER.key
+                }
             ),
             roadmap_text=self.roadmap_text,
         )
@@ -213,6 +234,31 @@ class HandoverPlan:
             ),
             roadmap_text=self.roadmap_text,
         )
+
+    @property
+    def anchor(self) -> str:
+        """
+        The anchor of this plan's section in the guide.
+        """
+        return self.anchor_of(self.identifier)
+
+    @staticmethod
+    def anchor_of(plan_identifier: str) -> str:
+        """
+        :param plan_identifier: A plan's id.
+        :return: The :attr:`anchor` of that plan's section.
+        """
+        return f"plan-{plan_identifier}"
+
+    def dependency_anchor(self, *, reference_text: str) -> str:
+        """
+        :param reference_text: A ``depends_on`` entry of this plan.
+        :return: The anchor of the section in the guide of what the entry names.
+        """
+        reference = DependencyReference.from_text(reference_text)
+        if isinstance(reference, PlanReference):
+            return self.anchor_of(reference.plan_id)
+        return self.item_anchor(reference_text=reference_text)
 
     def item_anchor(self, *, reference_text: str) -> str:
         """
@@ -297,7 +343,7 @@ class PlanHandover:
         :param branch: A branch.
         :return: Where its progress note is, relative to a progress-notes directory.
         """
-        return PurePosixPath(f"{branch}{ProgressNotesFile.SUFFIX}")
+        return PurePosixPath(f"{branch}{FileSuffix.MARKDOWN}")
 
     @classmethod
     def from_notes_branch(
@@ -322,7 +368,9 @@ class PlanHandover:
             HandoverPlan(
                 manifest=PlanManifest.from_yaml(documents.manifest_text),
                 roadmap_text=documents.roadmap_text,
-            ).without_sessions()
+            )
+            .without_sessions()
+            .without_handover_record()
             for documents in (
                 PlanDocuments.load(identifier, project_root)
                 for identifier in plan_identifiers
@@ -341,7 +389,7 @@ class PlanHandover:
             plans = tuple(plan.detached_from_plans(left_out_plans) for plan in plans)
         checkout = ProjectCheckout(project_root)
         held_paths = set(
-            checkout.notes_branch_paths(ProjectLocation.PULL_REQUEST_PROGRESS)
+            checkout.notes_branch_paths(PlanProjectLocation.PULL_REQUEST_PROGRESS)
         )
         branches = [
             item.branch for plan in plans for item in plan.manifest.items if item.branch
@@ -349,7 +397,7 @@ class PlanHandover:
         progress_notes = {}
         for branch in branches:
             path = PurePosixPath(
-                ProjectLocation.PULL_REQUEST_PROGRESS
+                PlanProjectLocation.PULL_REQUEST_PROGRESS
             ) / cls.progress_note_path(branch)
             if path not in held_paths:
                 continue
@@ -490,12 +538,12 @@ class PlanHandover:
             )
         store = RepositoryRulesStore.from_project_root(project_root)
         changes = {
-            PurePosixPath(ProjectLocation.PULL_REQUEST_PROGRESS)
+            PurePosixPath(PlanProjectLocation.PULL_REQUEST_PROGRESS)
             / self.progress_note_path(branch): note
             for branch, note in self.progress_notes.items()
         }
         if self.repository_rules.rules:
-            changes[store.rules_path] = (
+            changes[store.document_path] = (
                 store.read().with_rules(self.repository_rules).render()
             )
         NotesBranchWriter(store.branch).write(
@@ -503,6 +551,31 @@ class PlanHandover:
             "Import the progress notes and rules of handed-over plans "
             f"{', '.join(plan.identifier for plan in self.plans)}",
         )
+
+    def record_on_notes_branch(
+        self, *, project_root: Path, record: HandoverRecord
+    ) -> None:
+        """
+        Record on the notes branch that every plan was handed over as *record* says.
+
+        :param project_root: The repository whose notes branch holds the plans.
+        :param record: To whom the plans were handed over.
+        :raises PlanSaveRefusedError: If a plan's save is refused; the plans before it
+            stay recorded.
+        """
+        for plan in self.plans:
+            documents = PlanDocuments.load(plan.identifier, project_root)
+            manifest = PlanManifest.from_yaml(documents.manifest_text)
+            documents.save(
+                PlanManifest(
+                    {
+                        **manifest.content,
+                        ManifestKey.HANDED_OVER.key: record.manifest_entry,
+                    }
+                ).text,
+                documents.roadmap_text,
+                project_root,
+            )
 
     def remove_from_notes_branch(self, *, project_root: Path) -> None:
         """
@@ -527,7 +600,9 @@ class PlanHandover:
         ]
         for plan in self.plans:
             named_by = tuple(
-                DependencyReference(item.identifier, manifest.identifier).text
+                ItemReference(
+                    item_identifier=item.identifier, plan_id=manifest.identifier
+                ).text
                 for manifest in staying
                 for item in manifest.items
                 if any(
@@ -547,7 +622,7 @@ class PlanHandover:
         }
         changes.update(
             {
-                PurePosixPath(ProjectLocation.PULL_REQUEST_PROGRESS)
+                PurePosixPath(PlanProjectLocation.PULL_REQUEST_PROGRESS)
                 / self.progress_note_path(branch): None
                 for branch in self.progress_notes
             }

@@ -8,13 +8,29 @@
             "type": "command"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh --hook setup.feature_tips",
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh --hook review_comments",
+            "type": "command"
+          }
+        ]
       }
     ],
     "Stop": [
       {
         "hooks": [
           {
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh review_triage.stop_hook",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh --hook playbook.turn_end",
             "type": "command"
           }
         ]
@@ -24,7 +40,7 @@
       {
         "hooks": [
           {
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh plan_site.attach_approval",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh --hook plan_site.attach_approval",
             "type": "command"
           }
         ],
@@ -33,7 +49,7 @@
       {
         "hooks": [
           {
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh plan_site.entry_point_approval",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh --hook plan_site.entry_point_approval",
             "if": "Bash(*basstler.sh*)",
             "type": "command"
           }

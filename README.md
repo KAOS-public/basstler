@@ -7,7 +7,7 @@ maintenance and an upstream review reader.
 The name is the German word for someone who builds things themselves, and shares its
 first letters with the surname of the person who wrote it, Bassiouny.
 
-basstler is maintained in the [KAOS-repositories](https://github.com/KAOS-repositories)
+basstler is maintained in the [KAOS-public](https://github.com/KAOS-public)
 organization on GitHub. Setting it up: [`docs/SETUP.md`](docs/SETUP.md).
 Handing a line of work to someone else: [`docs/plan-handover.md`](docs/plan-handover.md).
 
@@ -152,14 +152,59 @@ run `.venv/bin/python`, so they need the environment set up above. To try a
 change in a real session, start Claude Code with `--plugin-dir plugin`: the plugin then
 sits in this clone, and syncs the clone editable.
 
+### Trying it on Windows
+
+On a Windows computer basstler needs no Docker: it installs and runs there as on Linux,
+the local plan site included. The image is only a clean Windows to try a change on.
+
+`docker/windows/Dockerfile` builds a Windows computer with Python, Git for Windows, the
+GitHub CLI and this checkout installed with what its tests need. Windows containers run
+only on a Windows host, with Docker switched to Windows containers:
+
+```powershell
+docker build --file docker/windows/Dockerfile --tag basstler-windows .
+docker run --rm basstler-windows
+docker run --rm -it basstler-windows powershell
+```
+
+The second command installs the local plan site's service and checks the Task Scheduler
+task and Start Menu shortcut it leaves. No user is logged on in a container, so the task
+never runs there; on a Windows desktop, `docker/windows/check-local-site.ps1` also waits
+for the site to answer.
+
+### Developing against krrood
+
+basstler-core requires krrood-core from PyPI. For a change spanning both repositories, clone
+[cognitive_robot_abstract_machine](https://github.com/cram2/cognitive_robot_abstract_machine)
+next to `basstler`, add this line under `[tool.uv.sources]` in the root `pyproject.toml`,
+and sync without `--frozen`:
+
+```toml
+krrood-core = { path = "../cognitive_robot_abstract_machine/krrood/krrood-core", editable = true }
+```
+
+```bash
+uv sync --all-packages
+```
+
+krrood-core is then installed editable from the checkout. Never commit that line or the
+`uv.lock` the sync rewrites: CI has no krrood checkout, so its `uv lock --check` and every
+`uv sync --frozen` fail on them. A change needing unreleased krrood lands only once a krrood
+release carries it, with the requirement's lower bound raised to that release: CI also runs
+every distribution's tests at the lowest version each requirement allows.
+
 ## Licence
 
 basstler was written by Abdelrhman Bassiouny (<bido.bassuny@gmail.com>), independently of any
 employer or institution, and is maintained in the
-[KAOS-repositories](https://github.com/KAOS-repositories) organization, which Abdelrhman
+[KAOS-public](https://github.com/KAOS-public) organization, which Abdelrhman
 Bassiouny co-founded. It is licensed under
 the [Apache License 2.0](LICENSE). The few modules adapted from
 [krrood](https://github.com/cram2/cognitive_robot_abstract_machine/tree/main/krrood) keep
-krrood's licence, the LGPL-3.0; [NOTICE](NOTICE) names them.
+krrood's licence, the LGPL-3.0; [NOTICE](NOTICE) names them. basstler-core also
+depends on krrood-core, a package of its own under that licence.
+
+What stays in basstler, and how it relates to the paid BasstlerHub service built on it,
+is in [STEWARDSHIP.md](STEWARDSHIP.md).
 
 Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).

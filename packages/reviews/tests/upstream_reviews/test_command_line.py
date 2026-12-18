@@ -15,10 +15,11 @@ from enum import StrEnum
 from pathlib import Path
 
 import pytest
+from krrood.exceptions import DataclassException
 from pydantic import ValidationError
 
+from basstler.github.exceptions import GraphQLErrorsReturned, UpstreamReadError
 from basstler.github.graphql import GraphQLRequest
-from basstler.exceptions import DataclassException
 from basstler.github.pull_request_models import (
     CheckResult,
     CheckStatus,
@@ -27,15 +28,16 @@ from basstler.github.pull_request_models import (
 )
 from basstler.github.query_documents import QueryVariable
 from basstler.github.repository import Repository
+from basstler.github.rest_models import AnnotationLevel, CheckRunAnnotation
 from basstler.github.review_models import (
     PageInfo,
     ReviewThread,
     ThreadMarker,
 )
+from basstler.github.stack_configuration import CommittedStackConfiguration
 from basstler.github.states import CheckOutcome, CombinedCheckState, ReviewState
 from basstler.json_model import JSONModel
 from basstler.locations import ProjectLocation
-from basstler.github.stack_configuration import CommittedStackConfiguration
 from basstler.upstream_reviews.__main__ import (
     main,
     resolve_upstream_repository,
@@ -47,11 +49,11 @@ from basstler.upstream_reviews.exceptions import (
     GitHubCommandFailed,
     UpstreamPullRequestNotFound,
 )
-from basstler.github.exceptions import GraphQLErrorsReturned, UpstreamReadError
 from basstler.upstream_reviews.failure_logs import (
     FailedJob,
     FailureLog,
     FailureLogReader,
+    FailureLogSource,
     LogFormatting,
     LogMarker,
 )
@@ -63,15 +65,14 @@ from basstler.upstream_reviews.report import (
     ReportText,
     UpstreamPullRequestReport,
 )
-
-from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.upstream_reviews.replay import (
     RecordedCall,
     RecordedJobLog,
     RecordedResponse,
     ReplayingClient,
-    ReplayingJobLogReader,
+    ReplayingJobOutputReader,
 )
 
 
@@ -125,6 +126,23 @@ class ThreadCursor(StrEnum):
     PAGE_ONE = "CURSOR_PAGE_ONE"
 
 
+class ReviewCursor(StrEnum):
+    """
+    The cursors the recorded pages hand back for their reviews.
+    """
+
+    PAGE_ONE = "REVIEWS_CURSOR_PAGE_ONE"
+
+
+class Reviewer(StrEnum):
+    """
+    Who submitted the recorded reviews, one review on each page.
+    """
+
+    ON_PAGE_ONE = "first-reviewer"
+    ON_PAGE_TWO = "second-reviewer"
+
+
 class StubEnvironmentVariable(StrEnum):
     """
     The knobs the ``gh`` stub reads.
@@ -134,6 +152,8 @@ class StubEnvironmentVariable(StrEnum):
     JOB_LOG = "STUB_GH_JOB_LOG"
     EXIT_CODE = "STUB_GH_EXIT_CODE"
     CALL_LOG = "STUB_GH_CALL_LOG"
+    REST_JSON = "STUB_GH_REST_JSON"
+    TOKEN_LOG = "STUB_GH_TOKEN_LOG"
 
 
 UPSTREAM = Repository(Example.UPSTREAM_OWNER, Example.UPSTREAM_NAME)
@@ -311,11 +331,13 @@ def test_the_snapshot_is_assembled_from_the_parsed_pull_request():
     ).pull_request
 
     snapshot = UpstreamPullRequestSnapshot.assemble(
-        pull_request, pull_request.review_threads.threads
+        pull_request,
+        pull_request.review_threads.threads,
+        pull_request.reviews.reviews,
     )
 
     assert snapshot.reference == pull_request.reference
-    assert snapshot.reviews == pull_request.reviews
+    assert snapshot.reviews == pull_request.reviews.reviews
     assert snapshot.threads == pull_request.review_threads.threads
     assert snapshot.checks == pull_request.checks
 
@@ -464,6 +486,100 @@ def test_paging_stops_once_a_page_reports_no_successor(paginated_client):
     make_reader(paginated_client).read_current_state(RECORDED_PULL_REQUEST_NUMBER)
 
     assert paginated_client.responses == []
+
+
+# %% review pagination
+
+
+def test_reviews_are_read_from_every_page(paginated_client):
+    """
+    A pull request with more reviews than one page holds keeps its newest ones.
+    """
+    snapshot = make_reader(paginated_client).read_current_state(
+        RECORDED_PULL_REQUEST_NUMBER
+    )
+
+    assert [review.author.login for review in snapshot.reviews] == [
+        Reviewer.ON_PAGE_ONE,
+        Reviewer.ON_PAGE_TWO,
+    ]
+
+
+def test_the_second_request_carries_the_first_pages_review_cursor(paginated_client):
+    make_reader(paginated_client).read_current_state(RECORDED_PULL_REQUEST_NUMBER)
+
+    assert paginated_client.calls[0].variables[QueryVariable.REVIEW_CURSOR] is None
+    assert (
+        paginated_client.calls[1].variables[QueryVariable.REVIEW_CURSOR]
+        == ReviewCursor.PAGE_ONE
+    )
+
+
+def test_paging_goes_on_while_only_the_reviews_have_a_next_page():
+    """
+    The threads may fit on one page while the reviews do not.
+    """
+    first_page = RecordedResponse.PULL_REQUEST_PAGE_ONE.load()
+    first_page["repository"]["pullRequest"]["reviewThreads"]["pageInfo"][
+        "hasNextPage"
+    ] = False
+    client = ReplayingClient(
+        [first_page, RecordedResponse.PULL_REQUEST_PAGE_TWO.load()]
+    )
+
+    snapshot = make_reader(client).read_current_state(RECORDED_PULL_REQUEST_NUMBER)
+
+    assert client.responses == []
+    assert [review.author.login for review in snapshot.reviews] == [
+        Reviewer.ON_PAGE_ONE,
+        Reviewer.ON_PAGE_TWO,
+    ]
+
+
+# %% the reviews section
+
+
+def test_the_report_lists_a_review_that_says_something(paginated_client):
+    snapshot = make_reader(paginated_client).read_current_state(
+        RECORDED_PULL_REQUEST_NUMBER
+    )
+
+    rendered = UpstreamPullRequestReport(snapshot).render()
+
+    assert f"- **{Reviewer.ON_PAGE_ONE}** — " in rendered
+
+
+def test_the_report_counts_a_review_without_a_body_instead_of_listing_it(
+    paginated_client,
+):
+    """
+    Every inline reply files a review with no body; listing them buries the one that
+    says something.
+    """
+    snapshot = make_reader(paginated_client).read_current_state(
+        RECORDED_PULL_REQUEST_NUMBER
+    )
+
+    report = UpstreamPullRequestReport(snapshot)
+
+    assert f"- **{Reviewer.ON_PAGE_TWO}** — " not in report.render()
+    assert report.silent_review_count == 1
+
+
+def test_every_line_of_a_review_body_is_quoted(paginated_client):
+    snapshot = make_reader(paginated_client).read_current_state(
+        RECORDED_PULL_REQUEST_NUMBER
+    )
+    review = snapshot.reviews[0]
+    lines_of_the_body = ("What about the rotation?", "And the vector?")
+    multi_line_review = dataclasses.replace(review, body="\n".join(lines_of_the_body))
+
+    rendered = UpstreamPullRequestReport(
+        dataclasses.replace(snapshot, reviews=[multi_line_review])
+    ).render()
+
+    for line in lines_of_the_body:
+        assert f"  > {line}" in rendered.splitlines()
 
 
 # %% resolved filtering
@@ -746,12 +862,12 @@ def test_a_pull_request_without_checks_says_so(current_state):
     assert ReportText.NO_CHECKS in rendered
 
 
-def test_every_reviewer_and_verdict_is_listed(current_state):
+def test_every_review_that_says_something_is_listed_with_its_verdict(current_state):
     rendered = UpstreamPullRequestReport(current_state).render()
 
     for review in current_state.reviews:
-        assert review.author.login in rendered
-        assert review.state in rendered
+        if review.says_something:
+            assert f"- **{review.author.login}** — {review.state}" in rendered
 
 
 def test_a_verdict_reads_as_words_rather_than_as_github_spells_it(current_state):
@@ -867,14 +983,18 @@ def test_graphql_errors_are_raised_rather_than_returned(stubbed_gh, monkeypatch)
 def test_a_job_log_is_asked_for_by_the_job_s_own_endpoint(
     stubbed_gh, monkeypatch, tmp_path
 ):
+    """
+    The call carries no flag beside the path: ``gh`` refuses one it does not know,
+    such as ``--allow-escape-sequences``, as an unknown flag.
+    """
     call_log = tmp_path / "calls.txt"
     monkeypatch.setenv(StubEnvironmentVariable.CALL_LOG, str(call_log))
     monkeypatch.setenv(StubEnvironmentVariable.JOB_LOG, "")
 
     GitHubCommandLineClient().read_job_log(UPSTREAM, RECORDED_JOB_IDENTIFIER)
 
-    assert call_log.read_text(encoding="utf-8").strip() == UPSTREAM.job_log_path(
-        RECORDED_JOB_IDENTIFIER
+    assert call_log.read_text(encoding="utf-8").strip() == (
+        f"api {UPSTREAM.job_log_path(RECORDED_JOB_IDENTIFIER)}"
     )
 
 
@@ -889,13 +1009,87 @@ def test_a_job_log_comes_back_as_the_runner_recorded_it(stubbed_gh, monkeypatch)
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
-def test_a_failing_job_log_read_is_raised(stubbed_gh, monkeypatch):
+def test_a_job_log_this_credential_may_not_read_is_none(stubbed_gh, monkeypatch):
+    """
+    A runner's own token is refused another repository's job logs.
+    """
     monkeypatch.setenv(StubEnvironmentVariable.EXIT_CODE, "1")
 
-    with pytest.raises(GitHubCommandFailed) as raised:
-        GitHubCommandLineClient().read_job_log(UPSTREAM, RECORDED_JOB_IDENTIFIER)
+    read = GitHubCommandLineClient().read_job_log(UPSTREAM, RECORDED_JOB_IDENTIFIER)
 
-    assert raised.value.exit_code == 1
+    assert read is None
+
+
+ANNOTATION = {
+    "path": "src/module.py",
+    "start_line": 12,
+    "annotation_level": "failure",
+    "message": "AssertionError: 1 != 2",
+}
+"""
+One annotation as the check run annotations endpoint lists it.
+"""
+
+
+def test_an_annotation_reads_its_file_as_a_path_and_its_level_as_a_member():
+    annotation = CheckRunAnnotation.from_json(ANNOTATION)
+
+    assert (annotation.path, annotation.annotation_level) == (
+        Path(ANNOTATION["path"]),
+        AnnotationLevel(ANNOTATION["annotation_level"]),
+    )
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_annotations_are_asked_for_by_the_check_run_s_own_endpoint(
+    stubbed_gh, monkeypatch, tmp_path
+):
+    call_log = tmp_path / "calls.txt"
+    monkeypatch.setenv(StubEnvironmentVariable.CALL_LOG, str(call_log))
+    monkeypatch.setenv(StubEnvironmentVariable.REST_JSON, "[]")
+
+    GitHubCommandLineClient().read_check_annotations(UPSTREAM, RECORDED_JOB_IDENTIFIER)
+
+    assert call_log.read_text(encoding="utf-8").strip() == (
+        f"api {UPSTREAM.check_run_annotations_path(RECORDED_JOB_IDENTIFIER)}"
+    )
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_annotations_come_back_parsed(stubbed_gh, monkeypatch):
+    monkeypatch.setenv(StubEnvironmentVariable.REST_JSON, json.dumps([ANNOTATION]))
+
+    read = GitHubCommandLineClient().read_check_annotations(
+        UPSTREAM, RECORDED_JOB_IDENTIFIER
+    )
+
+    assert read == [CheckRunAnnotation.from_json(ANNOTATION)]
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_annotations_this_credential_may_not_read_are_none(stubbed_gh, monkeypatch):
+    monkeypatch.setenv(StubEnvironmentVariable.EXIT_CODE, "1")
+
+    read = GitHubCommandLineClient().read_check_annotations(
+        UPSTREAM, RECORDED_JOB_IDENTIFIER
+    )
+
+    assert read is None
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_token_given_to_the_client_is_the_one_gh_runs_with(
+    stubbed_gh, monkeypatch, tmp_path
+):
+    token_log = tmp_path / "tokens.txt"
+    monkeypatch.setenv(StubEnvironmentVariable.TOKEN_LOG, str(token_log))
+    monkeypatch.setenv(StubEnvironmentVariable.JOB_LOG, "")
+
+    GitHubCommandLineClient(token="a-user-token").read_job_log(
+        UPSTREAM, RECORDED_JOB_IDENTIFIER
+    )
+
+    assert token_log.read_text(encoding="utf-8").strip() == "a-user-token"
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
@@ -1038,7 +1232,7 @@ def make_failure_log_reader(logs: dict[int, str]) -> FailureLogReader:
     :param logs: The log each job identifier answers with.
     :return: A reader answering from those logs.
     """
-    return FailureLogReader(ReplayingJobLogReader(logs), UPSTREAM)
+    return FailureLogReader(ReplayingJobOutputReader(logs), UPSTREAM)
 
 
 def failing_job_identifier() -> int:
@@ -1063,7 +1257,7 @@ def test_a_check_still_running_has_no_log_read_for_it(current_checks):
 
     reader.read(current_checks)
 
-    assert [call.job_identifier for call in reader.job_logs.calls] == [
+    assert [call.job_identifier for call in reader.failed_jobs.calls] == [
         failing_job_identifier()
     ]
 
@@ -1075,7 +1269,52 @@ def test_a_job_log_is_read_from_the_upstream_repository(current_checks):
 
     reader.read(current_checks)
 
-    assert [call.repository for call in reader.job_logs.calls] == [UPSTREAM]
+    assert [call.repository for call in reader.failed_jobs.calls] == [UPSTREAM]
+
+
+def test_a_job_whose_log_is_refused_is_quoted_from_its_annotations(current_checks):
+    annotations = [CheckRunAnnotation.from_json(ANNOTATION)]
+    reader = FailureLogReader(
+        ReplayingJobOutputReader(annotations={failing_job_identifier(): annotations}),
+        UPSTREAM,
+    )
+
+    (excerpt,) = reader.read(current_checks)
+
+    assert excerpt == FailureLog.from_annotations(
+        str(RecordedCheck.FAILING), annotations
+    )
+    assert excerpt.source is FailureLogSource.CHECK_ANNOTATIONS
+    assert excerpt.lines == [annotation.quoted_line for annotation in annotations]
+
+
+def test_a_job_whose_log_and_annotations_are_refused_says_nothing_was_readable(
+    current_checks,
+):
+    reader = make_failure_log_reader({})
+
+    (excerpt,) = reader.read(current_checks)
+
+    assert excerpt.source is FailureLogSource.NOTHING_READABLE
+    assert excerpt.lines == []
+
+
+def test_a_readable_log_is_quoted_without_reading_annotations(current_checks):
+    reader = FailureLogReader(
+        ReplayingJobOutputReader(
+            logs={failing_job_identifier(): RecordedJobLog.FAILED_JOB.load()},
+            annotations={
+                failing_job_identifier(): [CheckRunAnnotation.from_json(ANNOTATION)]
+            },
+        ),
+        UPSTREAM,
+    )
+
+    (excerpt,) = reader.read(current_checks)
+
+    assert excerpt == FailureLog.excerpt(
+        str(RecordedCheck.FAILING), RecordedJobLog.FAILED_JOB.load()
+    )
 
 
 def test_a_commit_with_no_checks_has_no_logs_to_read():
@@ -1099,6 +1338,40 @@ def test_the_report_quotes_each_log_it_was_given(paginated_client):
 
     assert ReportText.FAILURE_LOGS_HEADING in rendered
     assert excerpt.lines[0] in rendered
+
+
+@pytest.mark.parametrize(
+    "source",
+    [FailureLogSource.CHECK_ANNOTATIONS, FailureLogSource.NOTHING_READABLE],
+)
+def test_the_report_says_where_a_failure_not_read_from_its_log_was_read_from(
+    paginated_client, source
+):
+    snapshot = make_reader(paginated_client).read_current_state(
+        RECORDED_PULL_REQUEST_NUMBER
+    )
+    failure = FailureLog(str(RecordedCheck.FAILING), [], source)
+
+    rendered = UpstreamPullRequestReport(snapshot, failure_logs=[failure]).render()
+
+    assert source.note in rendered
+
+
+def test_the_report_names_no_source_for_a_failure_read_from_its_log(paginated_client):
+    snapshot = make_reader(paginated_client).read_current_state(
+        RECORDED_PULL_REQUEST_NUMBER
+    )
+    excerpt = FailureLog.excerpt(
+        str(RecordedCheck.FAILING), RecordedJobLog.FAILED_JOB.load()
+    )
+
+    rendered = UpstreamPullRequestReport(snapshot, failure_logs=[excerpt]).render()
+
+    assert all(
+        source.note not in rendered
+        for source in FailureLogSource
+        if source is not FailureLogSource.JOB_LOG
+    )
 
 
 def test_a_report_given_no_logs_leaves_the_section_out(paginated_client):

@@ -11,17 +11,18 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path, PurePath, PurePosixPath
 
 from basstler.class_property import classproperty
-from basstler.environment import GitVariable
+from basstler.git.environment import GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, StackExitCode
-from basstler.locations import CommitScratchFile, RepositoryStateLocation
+from basstler.git.locations import CommitScratchFile
+from basstler.locations import RepositoryStateFile
 
 # %% running git
 
@@ -364,7 +365,7 @@ class GitCommandRunner:
         ).raise_if_failed()
         return completed.stdout
 
-    def repository_state_path(self, location: RepositoryStateLocation) -> Path:
+    def repository_state_path(self, location: RepositoryStateFile) -> Path:
         """
         :param location: Scratch state kept per repository.
         :return: Where it lives for this checkout's repository, the same from every
@@ -499,10 +500,11 @@ class GitCommandRunner:
         merged_parents: tuple[str, ...] = (),
         date: str | None = None,
         copied: Mapping[str, str] | None = None,
+        removed_paths: Collection[str] = (),
     ) -> str:
         """
         Commit files on top of a commit without touching the working tree or the index,
-        keeping every file of the parent not given.
+        keeping every file of the parent not given or removed.
 
         :param parent: The commit to build on, ``None`` for a commit with no parent.
         :param files: What to write, by path, each without its final newline;
@@ -513,6 +515,7 @@ class GitCommandRunner:
         :param date: The commit's author and committer date, the clock's when ``None``.
         :param copied: Files to take byte for byte, mode included, from another
             commit: that commit by each file's path there and here.
+        :param removed_paths: The parent's files the commit leaves out, by path.
         :return: The new commit.
         """
         with tempfile.TemporaryDirectory() as scratch:
@@ -545,6 +548,8 @@ class GitCommandRunner:
                     f"100644,{blob},{path}",
                     environment=index,
                 )
+            for path in removed_paths:
+                self.run("update-index", "--force-remove", path, environment=index)
             tree = self.run("write-tree", environment=index)
         parents = tuple(commit for commit in (parent, *merged_parents) if commit)
         return self.commit_tree(tree, parents, message, date)
@@ -736,6 +741,18 @@ class GitCommandRunner:
         :return: The best common ancestor of the two commits.
         """
         return self.run("merge-base", first, second)
+
+
+@dataclass(frozen=True)
+class HasGitCommandRunner:
+    """
+    Something that runs git in one checkout.
+    """
+
+    git: GitCommandRunner
+    """
+    The checkout it runs git in.
+    """
 
 
 @dataclass(frozen=True)

@@ -40,17 +40,41 @@ fi
 RECOVER_PLUGIN_ROOT
 fi
 
+# Before anything reads the notes: origin's pointer may name where they live.
+follow_notes_repository_pointer
+case "${NOTES_REPOSITORY_POINTER_STATE}" in
+  followed)
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${NOTES_REPOSITORY_POINTED}")" ;;
+  names-origin)
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_names_origin "${NOTES_REPOSITORY_POINTED}")" ;;
+  unreadable)
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_unreadable "${NOTES_REPOSITORY_POINTER_PATH}")" ;;
+  *)
+    SUMMARY_NOTES_REPOSITORY="" ;;
+esac
+
 # In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
 NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
   --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh\"" 2>/dev/null || true)"
 
 if ! fetch_personal_notes_branch; then
   # Said, so a session never starts without its notes and no word why.
-  if [ -n "${NOTES_ACCESS}" ]; then
-    printf 'session-start.sh summary:\n  personal notes:  %s\n    %s\n' \
-      "$(notes_line_not_reached)" "${NOTES_ACCESS}"
+  if [ -n "${NOTES_ACCESS}" ] || [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
+    printf 'session-start.sh summary:\n'
+    if [ -n "${NOTES_ACCESS}" ]; then
+      printf '  personal notes:  %s\n    %s\n' "$(notes_line_not_reached)" "${NOTES_ACCESS}"
+    fi
+    if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
+      printf '  notes repository: %s\n' "${SUMMARY_NOTES_REPOSITORY}"
+    fi
   fi
   exit 0
+fi
+
+# One hop only: a notes repository pointing on again is reported, never followed.
+if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] \
+    && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
+  SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${NOTES_REPOSITORY_POINTED}")"
 fi
 
 # Reads below use PERSONAL_NOTES_REFERENCE, which later fetches leave alone.
@@ -132,6 +156,18 @@ case "${BASSTLER_RELEASE_STATE}" in
   *)
     SUMMARY_RELEASE="$(release_line_package_not_read)" ;;
 esac
+
+# Whether Claude Code updates the plugin by itself, and a newer release when one is
+# out: a plugin that does not update itself falls behind every release unnoticed.
+# --record keeps its release and source for the local site, which has no session.
+if PLUGIN_UPDATES_ROW="$("${BASSTLER_PYTHON}" -m "${PLUGIN_UPDATES_MODULE}" \
+    --plugin-root "${PLUGIN_ROOT}" --latest-release "$(latest_basstler_release || true)" \
+    --record 2>&1)"; then
+  SUMMARY_PLUGIN_UPDATES="$(printf '%s\n' "${PLUGIN_UPDATES_ROW}" | cut -f 2-)"
+else
+  SUMMARY_PLUGIN_UPDATES="$(plugin_updates_line_failed \
+    "$(printf '%s\n' "${PLUGIN_UPDATES_ROW}" | tail -n 1)")"
+fi
 
 # After the install, so it names the environment's interpreter once one exists.
 # The environment's directory too, so a command run in another repository the
@@ -329,19 +365,45 @@ if SITE_URL="$(recorded_site_url)"; then
       check-access 2>/dev/null)" && [ -n "${SITE_ACCESS}" ]; then
     SUMMARY_HUB="$(printf '%s\n    %s' "${SUMMARY_HUB}" "${SITE_ACCESS}")"
   fi
-  # A merge workflow older than this release's starts no build for some pull request
-  # changes, so it is proposed again now and the pull request to merge is said here.
-  if MERGE_WORKFLOW_REFRESH="$("${BASSTLER_PYTHON}" \
-      -m "${PLAN_SITE_MERGE_WORKFLOW_REFRESH_MODULE}" 2>&1)"; then
-    MERGE_WORKFLOW_REFRESH_LINE="${MERGE_WORKFLOW_REFRESH}"
+  # A site workflow older than this release's may call basstler's build where it no
+  # longer lives, which fails every build, so it is rewritten now.
+  if SITE_WORKFLOW_REFRESH="$("${BASSTLER_PYTHON}" \
+      -m "${PLAN_SITE_SITE_WORKFLOW_REFRESH_MODULE}" 2>&1)"; then
+    SITE_WORKFLOW_REFRESH_LINE="${SITE_WORKFLOW_REFRESH}"
   else
-    MERGE_WORKFLOW_REFRESH_LINE="$(merge_workflow_refresh_line_failed \
-      "$(printf '%s\n' "${MERGE_WORKFLOW_REFRESH}" | tail -n 1)" \
-      "\"\${BASSTLER_PYTHON}\" -m ${PLAN_SITE_MERGE_WORKFLOW_REFRESH_MODULE}")"
+    SITE_WORKFLOW_REFRESH_LINE="$(site_workflow_refresh_line_failed \
+      "$(printf '%s\n' "${SITE_WORKFLOW_REFRESH}" | tail -n 1)" \
+      "\"\${BASSTLER_PYTHON}\" -m ${PLAN_SITE_SITE_WORKFLOW_REFRESH_MODULE}")"
   fi
-  if [ -n "${MERGE_WORKFLOW_REFRESH_LINE}" ]; then
-    SUMMARY_HUB="$(printf '%s\n    %s' "${SUMMARY_HUB}" "${MERGE_WORKFLOW_REFRESH_LINE}")"
+  if [ -n "${SITE_WORKFLOW_REFRESH_LINE}" ]; then
+    SUMMARY_HUB="$(printf '%s\n    %s' "${SUMMARY_HUB}" "${SITE_WORKFLOW_REFRESH_LINE}")"
   fi
+  # A merge workflow an earlier release installed fails to start on every pull request,
+  # so its removal is proposed and the pull request to merge is said here.
+  if MERGE_WORKFLOW_REMOVAL="$("${BASSTLER_PYTHON}" \
+      -m "${PLAN_SITE_MERGE_WORKFLOW_REMOVAL_MODULE}" 2>&1)"; then
+    MERGE_WORKFLOW_REMOVAL_LINE="${MERGE_WORKFLOW_REMOVAL}"
+  else
+    MERGE_WORKFLOW_REMOVAL_LINE="$(merge_workflow_removal_line_failed \
+      "$(printf '%s\n' "${MERGE_WORKFLOW_REMOVAL}" | tail -n 1)" \
+      "\"\${BASSTLER_PYTHON}\" -m ${PLAN_SITE_MERGE_WORKFLOW_REMOVAL_MODULE}")"
+  fi
+  if [ -n "${MERGE_WORKFLOW_REMOVAL_LINE}" ]; then
+    SUMMARY_HUB="$(printf '%s\n    %s' "${SUMMARY_HUB}" "${MERGE_WORKFLOW_REMOVAL_LINE}")"
+  fi
+fi
+# A plan site served on this computer from an older release than this session's is
+# moved onto it, so the site follows the plugin.
+SERVICE_UPDATE_COMMAND="\"\${BASSTLER_PYTHON}\" -m ${PLAN_SITE_LOCAL_COMMANDS_MODULE} update-service"
+if SERVICE_UPDATE="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_LOCAL_COMMANDS_MODULE}" \
+    update-service 2>&1)"; then
+  SERVICE_UPDATE_LINE="${SERVICE_UPDATE}"
+else
+  SERVICE_UPDATE_LINE="$(service_update_line_failed \
+    "$(printf '%s\n' "${SERVICE_UPDATE}" | tail -n 1)" "${SERVICE_UPDATE_COMMAND}")"
+fi
+if [ -n "${SERVICE_UPDATE_LINE}" ]; then
+  SUMMARY_HUB="$(printf '%s\n    %s' "${SUMMARY_HUB}" "${SERVICE_UPDATE_LINE}")"
 fi
 
 if [ "${WROTE_ANYTHING}" = "1" ]; then
@@ -465,7 +527,8 @@ fi
 
 cat <<SUMMARY
 session-start.sh summary:
-  personal notes:  ${SUMMARY_NOTES}
+  personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
+  notes repository: ${SUMMARY_NOTES_REPOSITORY}}
   cited names:     ${SUMMARY_CITED_NAMES}
   local settings:  ${SUMMARY_SETTINGS}
   PR progress:     ${SUMMARY_PROGRESS}
@@ -477,6 +540,7 @@ session-start.sh summary:
   git identity:    ${SUMMARY_GIT_IDENTITY}
   dependencies:    ${SUMMARY_DEPENDENCIES}
   release:         ${SUMMARY_RELEASE}
+  plugin updates:  ${SUMMARY_PLUGIN_UPDATES}
   environments:    ${SUMMARY_ENVIRONMENTS}
   reviews Action:  ${SUMMARY_UPSTREAM_REVIEWS_ACTION}
   Actions usage:   ${SUMMARY_ACTIONS_USAGE}

@@ -10,16 +10,17 @@ import pytest
 from basstler.github.pull_request_state import (
     LivePullRequests,
     PullRequestRecord,
-    PullRequestState,
 )
-from basstler.plan.model import ItemStatus
-from basstler.plan.model_alias import ModelAlias
+from basstler.github.states import RestPullRequestState
+from basstler.plan.difficulty import ItemDifficulty
+from basstler.plan.model import HandoverRecord, ItemStatus
+from basstler.plan.model_scale import ModelScale, ModelScaleSetting
 from basstler.plan.structure import Plan, Track, Wave
 from basstler.plan_site.plan_page import PlanPage
-
 from basstler_testing.fixture_plans import (
     PLAN_UNDER_TEST_ID,
 )
+
 from .plan_page_builders import (
     STYLESHEET_URL,
     item,
@@ -73,7 +74,9 @@ def test_action_set_when_dependency_is_open_and_ready_for_review():
     A dependency whose pull request is ready for review lets its dependent start.
     """
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=False)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
+        }
     }
     items = [
         item("a", ItemStatus.IN_PROGRESS, pull_request_number=1),
@@ -91,7 +94,9 @@ def test_action_none_for_a_not_started_item_when_dependency_is_still_a_draft():
     A dependency whose pull request is a draft holds its dependent's button back.
     """
     pull_requests_by_repository = {
-        "owner/repo": {"1": PullRequestRecord(state=PullRequestState.OPEN, draft=True)}
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
     }
     items = [
         item("a", ItemStatus.IN_PROGRESS, pull_request_number=1),
@@ -162,6 +167,66 @@ def test_action_is_reconsider_for_a_deferred_item():
     action = page.cards_by_identifier["a"].action
     assert action.label == "Reconsider"
     assert action.command == "/plan-item-resolve test-plan a"
+
+
+# %% a plan handed over to someone else
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        ItemStatus.NOT_STARTED,
+        ItemStatus.IN_PROGRESS,
+        ItemStatus.BLOCKED,
+        ItemStatus.DEFERRED,
+    ],
+)
+def test_no_action_for_an_item_of_a_handed_over_plan(status: ItemStatus):
+    """
+    The receiver works the plan's items, so its sender's page offers none of them.
+    """
+    renderer = make_renderer([item("a", status)])
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    card = renderer.render().cards_by_identifier["a"]
+    assert (card.action, card.pending_start_action) == (None, None)
+
+
+def test_no_pending_start_for_an_item_of_a_handed_over_plan():
+    """
+    Nor does the page offer to start an item once its draft dependency moves on.
+    """
+    pull_requests_by_repository = {
+        "owner/repo": {
+            "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
+        }
+    }
+    renderer = make_renderer(
+        [
+            item("a", ItemStatus.IN_PROGRESS, pull_request_number=1),
+            item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
+        ],
+        pull_requests_by_repository=pull_requests_by_repository,
+    )
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    assert renderer.render().cards_by_identifier["b"].pending_start_action is None
+
+
+@pytest.mark.parametrize("handed_over", [False, True])
+def test_a_card_says_why_its_item_is_set_aside(handed_over: bool):
+    """
+    A deferred item, and every item of a plan handed over, is set aside; the rest are
+    not.
+    """
+    renderer = make_renderer(
+        [item("a", ItemStatus.DEFERRED), item("b", ItemStatus.NOT_STARTED)]
+    )
+    if handed_over:
+        renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    cards = renderer.render().cards_by_identifier
+    assert [cards[identifier].set_aside for identifier in "ab"] == [
+        renderer.plan.set_aside_of(renderer.plan.items_by_identifier[identifier])
+        for identifier in "ab"
+    ]
 
 
 # %% rendered action buttons
@@ -237,7 +302,20 @@ def test_render_omits_action_button_for_a_done_item():
     assert 'data-action-command="' not in output
 
 
-def render_item_page(*items) -> str:
+SCALE_UNTIL_ONE_IS_PICKED = ModelScaleSetting().scale
+"""
+The scale a page is rendered on for an owner who picked none.
+"""
+
+
+def render_item_page(
+    *items, model_scale: ModelScale = SCALE_UNTIL_ONE_IS_PICKED
+) -> str:
+    """
+    :param items: The plan's items.
+    :param model_scale: The scale the plan's owner picked.
+    :return: The plan's page.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",
@@ -253,35 +331,59 @@ def render_item_page(*items) -> str:
             plan=plan,
             roadmap_text="",
             live_pull_requests=LivePullRequests(),
+            model_scale=model_scale,
         )
         .render()
         .html
     )
 
 
-def test_render_offers_every_model_alias_and_no_session_default_in_the_dropdown():
-    output = render_item_page(item("a", ItemStatus.NOT_STARTED))
-    for alias in ModelAlias:
-        assert f'data-value="{alias.value}"' in output
-        assert f">{alias.label}</li>" in output
-    assert 'data-value=""' not in output
-    assert 'class="model-picker-toggle"' in output
-    assert 'class="model-select"' not in output
+@pytest.mark.parametrize("difficulty", list(ItemDifficulty))
+def test_render_lists_every_scales_choice_for_the_items_difficulty(difficulty):
+    """
+    The picker offers one option per scale, each with that scale's model and effort.
+    """
+    output = render_item_page(item("a", ItemStatus.NOT_STARTED, difficulty=difficulty))
+    for scale in ModelScale:
+        choice = scale.choices[difficulty]
+        assert (
+            f'<li role="option" data-model="{choice.model}" '
+            f'data-effort="{choice.effort}"'
+        ) in output
+        assert (
+            f'{scale.label}: <span class="model-picker-choice">{choice.label}</span>'
+        ) in output
 
 
 @pytest.mark.parametrize("status", [ItemStatus.NOT_STARTED, ItemStatus.IN_PROGRESS])
-def test_render_preselects_the_items_recommended_model_on_its_action_button(status):
-    alias = ModelAlias.OPUS
-    output = render_item_page(item("a", status, recommended_model=alias))
-    assert f'<span class="model-picker" data-model="{alias.value}"' in output
-    assert f"{alias.label} ▾</button>" in output
+@pytest.mark.parametrize("scale", list(ModelScale))
+def test_render_preselects_the_choice_of_the_owners_scale_on_the_action_button(
+    status, scale
+):
+    """
+    Only the owner's scale is selected, and its choice is what the picker holds.
+    """
+    choice = scale.choices[ItemDifficulty.INTRICATE]
+    output = render_item_page(
+        item("a", status, difficulty=ItemDifficulty.INTRICATE), model_scale=scale
+    )
     assert (
-        f'data-value="{alias.value}" onclick="planPageSelectModel(event, this)"'
-        ' class="model-picker-option-selected"'
+        f'<span class="model-picker" data-model="{choice.model}" '
+        f'data-effort="{choice.effort}"'
     ) in output
+    assert f"{choice.label} ▾</button>" in output
+    assert (
+        f'data-model="{choice.model}" data-effort="{choice.effort}" '
+        'onclick="planPageSelectModel(event, this)" '
+        'class="model-picker-option-selected"'
+    ) in output
+    assert output.count(' class="model-picker-option-selected"') == 1
 
 
-def test_render_preselects_no_model_for_an_item_with_no_recommendation():
+def test_render_offers_no_model_picker_for_an_item_whose_difficulty_was_never_judged():
+    """
+    Without a difficulty no scale has a choice to offer, so only the button is shown.
+    """
     output = render_item_page(item("a", ItemStatus.NOT_STARTED))
-    assert '<span class="model-picker" data-model=""' in output
-    assert ' class="model-picker-option-selected"' not in output
+    assert 'class="model-picker"' not in output
+    assert 'class="action-button"' in output

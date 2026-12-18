@@ -49,10 +49,14 @@ from basstler.github.user_steps import (
     UserStep,
 )
 from basstler.github.workflows import Workflow
-from basstler.locations import ReviewTriageLocation, WorkflowLocation
+from basstler.review_triage.locations import (
+    ReviewTriageWorkflowLocation,
+    ReviewTriageLocation,
+)
 from basstler.render_common import TemplatePage
 from basstler.review_triage.exceptions import MarkViewedWorkflowRefused
 from basstler.review_triage.viewed_request import ReviewTriageSecret
+from basstler.locations import WorkflowLocation
 
 # %% what each step came to
 
@@ -171,11 +175,11 @@ class MarkViewedSetup(TemplatePage):
         if self.workflow_repository == BasstlerProject.repository:
             return (
                 f"{Workflow.local_reference_prefix}"
-                f"{WorkflowLocation.REVIEW_TRIAGE_MARK_VIEWED.name}"
+                f"{ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED.name}"
             )
         return (
             f"{BasstlerProject.repository.full_name}/"
-            f"{WorkflowLocation.REVIEW_TRIAGE_MARK_VIEWED.as_posix()}@{self.branch_or_tag}"
+            f"{ReviewTriageWorkflowLocation.REUSABLE_MARK_VIEWED.as_posix()}@{self.branch_or_tag}"
         )
 
     def run(self, client: GitHubAttemptClient) -> str:
@@ -199,7 +203,8 @@ class MarkViewedSetup(TemplatePage):
             self.enable_workflow(client, details)
         self.check_secret(client, details)
         return self.render_template(
-            setup=self, workflow_location=WorkflowLocation.MARK_VIEWED.as_posix()
+            setup=self,
+            workflow_location=WorkflowLocation.MARK_VIEWED.as_posix(),
         )
 
     # %% the workflow file
@@ -229,11 +234,11 @@ class MarkViewedSetup(TemplatePage):
         if installed is not None and installed.text == self.caller_workflow:
             self.steps.append(SetupStep(description, SetupState.ALREADY_DONE))
             return True
-        if details.parent_default_branch is not None and self.holds_workflow(
-            client, details.parent_default_branch
+        if details.parent is not None and self.holds_workflow(
+            client, details.parent.default_branch
         ):
             return self.fast_forward_fork(
-                client, details.parent_default_branch, details, description
+                client, details.parent.default_branch, details, description
             )
         outcome = self.workflow_proposal(details).propose(client)
         self.report_proposal(description, details, outcome)
@@ -324,9 +329,9 @@ class MarkViewedSetup(TemplatePage):
         :return: The repository the workflow is proposed to: a fork's parent, whose
             default branch the fork follows, else the workflow repository itself.
         """
-        if details.parent_default_branch is None:
+        if details.parent is None:
             return self.workflow_repository
-        return details.parent_default_branch.repository
+        return details.parent.default_branch.repository
 
     def workflow_proposal(self, details: RepositoryDetails) -> FileProposal:
         """
@@ -396,7 +401,7 @@ class MarkViewedSetup(TemplatePage):
         :param outcome: The proposal, with its pull request.
         :param change: What the pull request does, as a phrase.
         """
-        url = outcome.pull_request.page_url
+        url = outcome.pull_request.web_url
         found = "opened" if outcome.opened_now else "already open"
         stacked = (
             f", merging into {outcome.merges_into.name}: it reaches "
@@ -611,6 +616,6 @@ class MarkViewedSetup(TemplatePage):
         """
         if self.pull_request_repository is not None:
             return self.pull_request_repository
-        if details.parent_default_branch is not None:
-            return details.parent_default_branch.repository
+        if details.parent is not None:
+            return details.parent.default_branch.repository
         return self.workflow_repository

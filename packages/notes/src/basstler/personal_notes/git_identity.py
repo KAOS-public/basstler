@@ -3,7 +3,7 @@ Print where on the personal-notes branch this session's git identity is recorded
 
 The notes repository's owner keeps the identity at :attr:`ProjectLocation.GIT_IDENTITY`.
 Everyone else who shares the notes branch, a collaborator of a team repository, keeps
-one of their own below :attr:`ProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named after
+one of their own below :attr:`PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named after
 their GitHub login, so each authors their commits as themselves.
 
 Usage:
@@ -21,11 +21,11 @@ from cyclopts import App
 
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
-from basstler.github.client import GitHubAttemptClient, GitHubRestClient
+from basstler.github.client import GitHubAttemptClient, GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
-from basstler.github.repository_access import GitHubPath
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
+from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.personal_notes.branch import PersonalNotesLocation
 from basstler.standard_streams import StandardStreamHandler
 
@@ -51,7 +51,8 @@ class GitIdentityRecord:
 
     login: str | None
     """
-    The GitHub login the session's credential belongs to, ``None`` when it is unknown.
+    The GitHub login the session's credential belongs to, ``None`` when it is unknown or
+    there is no notes repository to compare it with.
     """
 
     @classmethod
@@ -66,16 +67,16 @@ class GitIdentityRecord:
         :param project_root: The clone whose notes settings are read.
         :param environment: The environment the notes settings are read from.
         :param client: Asks GitHub whose credential the session holds.
-        :return: The record for the account the session works as.
+        :return: The record for the account the session works as; GitHub is asked only
+            when the notes are on a GitHub repository, whose owner a login is compared
+            with.
         """
         git = GitCommandRunner(project_root)
         notes_remote = PersonalNotesLocation.resolve(project_root, environment).remote
         notes_url = git.configured_remote_url(notes_remote) or notes_remote
-        notes_repository = (
-            Repository.from_remote_url(notes_url)
-            if Repository.names_a_repository(notes_url)
-            else None
-        )
+        if not Repository.names_a_repository(notes_url):
+            return cls(notes_repository=None, login=None)
+        notes_repository = Repository.from_remote_url(notes_url)
         account = client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))
         login = (
             None if account.failure is not None else account.body[AccountField.LOGIN]
@@ -101,7 +102,10 @@ class GitIdentityRecord:
         """
         if self.is_owner:
             return PurePosixPath(ProjectLocation.GIT_IDENTITY)
-        return PurePosixPath(ProjectLocation.CONTRIBUTOR_GIT_IDENTITIES) / self.login
+        return (
+            PurePosixPath(PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES)
+            / self.login
+        )
 
 
 # %% the command line

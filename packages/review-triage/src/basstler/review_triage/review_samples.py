@@ -6,10 +6,10 @@ pull request gives throughout.
 from __future__ import annotations
 
 import ast
-import re
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
+from basstler.regular_expression import Anchor, RegularExpression
 from basstler.review_triage.comparison import FileSuffix, FileVerdict, MechanicalFile
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import Rename, RenameMap
@@ -100,8 +100,10 @@ class ReviewSampling:
         :return: Whether its base version uses the old name and its head version the
             new one.
         """
-        old = re.compile(RenameMap.whole_word_pattern(rename))
-        new = re.compile(rf"\b{re.escape(rename.new)}\b")
+        old = RenameMap.whole_word_pattern(rename).compiled()
+        new = RegularExpression.sequence(
+            Anchor.WORD_BOUNDARY, rename.new, Anchor.WORD_BOUNDARY
+        ).compiled()
         return bool(
             old.search(file.change.base_text or "")
             and new.search(file.change.head_text or "")
@@ -114,7 +116,10 @@ class ReviewSampling:
         :param rename: A rename.
         :return: How often its head version uses the new name.
         """
-        return len(re.findall(rf"\b{re.escape(rename.new)}\b", file.change.head_text))
+        new = RegularExpression.sequence(
+            Anchor.WORD_BOUNDARY, rename.new, Anchor.WORD_BOUNDARY
+        ).compiled()
+        return len(new.findall(file.change.head_text))
 
     @staticmethod
     def defined_names(file: FileVerdict) -> frozenset[str]:

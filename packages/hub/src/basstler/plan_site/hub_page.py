@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Any
 from urllib.parse import urlencode
@@ -20,9 +20,19 @@ from basstler.github.repository_access import (
     ListingParameter,
     PullRequestListState,
 )
-from basstler.locations import SiteTemplate
-from basstler.plan.model import ItemStatus
+from basstler.plan_site.cards import PlanTimeAttribute
+from basstler.plan_site.local_site import LocalBuildAttribute
+from basstler.plan_site.locations import SiteTemplate
+from basstler.plan.model import ItemStatus, SetAside
 from basstler.plan.structure import Item, Plan, ProgressStage
+from basstler.plan_site.recommendations import (
+    HubTab,
+    RankingAddressParameter,
+    RankingPanel,
+    RankingPanelAttribute,
+    RankingStorageKey,
+)
+from basstler.recommender.work_ranker import DayQueueBasis
 from basstler.plan_site.site_vocabulary import LiveStateVocabulary
 from basstler.render_common import TemplatePage
 
@@ -68,6 +78,23 @@ class ProgressCardAttribute(StrEnum):
     FINISHED = "data-live-progress-finished"
     """
     Set on the page once every card is recounted.
+    """
+
+
+class SetAsidePlanAttribute(StrEnum):
+    """
+    The attributes that mark a repository index's plans set aside, which the index
+    hides until its checkbox shows them.
+    """
+
+    PLAN = "data-set-aside-plan"
+    """
+    The hidden card of a plan set aside.
+    """
+
+    TOGGLE = "data-show-set-aside-plans"
+    """
+    The checkbox showing the plans set aside.
     """
 
 
@@ -130,7 +157,7 @@ class CountedItem:
             )
         query = urlencode(
             {
-                ListingParameter.STATE: PullRequestListState.ALL.query,
+                ListingParameter.STATE: PullRequestListState.ALL.state_parameter_value,
                 ListingParameter.PAGE_SIZE: MAXIMUM_PULL_REQUESTS_PER_PAGE,
             }
         )
@@ -147,9 +174,11 @@ class CountedItem:
     def from_plan(cls, plan: Plan) -> list[CountedItem]:
         """
         :param plan: A plan whose items are classified.
-        :return: What a card counts of the plan: every item it lists, and every item
-            that landed and was dropped from it, which reached every stage.
+        :return: What a card counts of the plan: every item it lists, those set aside
+            left out unless the whole plan is, and every item that landed and was
+            dropped from it, which reached every stage.
         """
+        counted = plan.items if plan.set_aside is not None else plan.items_worked_on
         landed = cls(
             status=ItemStatus.DONE,
             reached_stages=list(ProgressStage),
@@ -157,7 +186,7 @@ class CountedItem:
             number=None,
         )
         return [
-            *(cls.from_item(item) for item in plan.items),
+            *(cls.from_item(item) for item in counted),
             *[landed] * plan.landed_item_count,
         ]
 
@@ -416,6 +445,11 @@ class PlanSummary(ProgressCard):
     The address of the plan's page on the site, or ``None`` when it has none.
     """
 
+    set_aside: SetAside | None = None
+    """
+    Why the whole plan is not worked on for now, ``None`` while it is.
+    """
+
     @property
     def progress_label_format(self) -> str:
         if not self.total:
@@ -470,9 +504,9 @@ class RepositorySummary(ProgressCard):
     The repository's plans the build left out.
     """
 
-    error: str | None = None
+    left_out_reason: str | None = None
     """
-    Why the repository's notes could not be read, if they could not.
+    Why the build left the whole repository out, ``None`` when it published it.
     """
 
     @classmethod
@@ -488,38 +522,52 @@ class RepositorySummary(ProgressCard):
         :param index_url: The repository's own index page.
         :param plans: The repository's published plans.
         :param skipped_plans: The repository's plans the build left out.
-        :return: The repository's card, counting every published plan's items.
+        :return: The repository's card, counting the items of every published plan
+            not set aside.
         """
-        return cls(
-            name=name,
-            index_url=index_url,
-            plans=plans,
+        repository = cls(name=name, index_url=index_url, plans=plans)
+        return replace(
+            repository,
             skipped_plans=skipped_plans,
-            counted_items=cls.items_over(plans),
+            counted_items=cls.items_over(repository.plans_worked_on),
         )
 
     @classmethod
-    def unreadable(cls, name: str, error: str) -> RepositorySummary:
+    def left_out(cls, name: str, reason: str) -> RepositorySummary:
         """
         :param name: The repository, as ``owner/repo``.
-        :param error: Why its notes could not be read.
+        :param reason: Why the build left it out.
         :return: The repository's card, with no plans and no index to open.
         """
-        return cls(name=name, index_url=None, error=error)
+        return cls(name=name, index_url=None, left_out_reason=reason)
+
+    @property
+    def plans_worked_on(self) -> list[PlanSummary]:
+        """
+        The repository's plans not set aside.
+        """
+        return [plan for plan in self.plans if plan.set_aside is None]
+
+    @property
+    def set_aside_plans(self) -> list[PlanSummary]:
+        """
+        The repository's plans not worked on for now.
+        """
+        return [plan for plan in self.plans if plan.set_aside is not None]
 
     @property
     def progress_label_format(self) -> str:
-        return f"{len(self.plans)} plans · {LabelPlaceholder.DONE} / {self.total} items done"
+        return f"{len(self.plans_worked_on)} plans · {LabelPlaceholder.DONE} / {self.total} items done"
 
     @property
     def skipped_pages(self) -> list[SkippedPage]:
         """
         Every part of this repository the build left out: its plans that failed
-        validation, or the whole repository when its notes could not be read.
+        validation, or the whole repository when the build left it out.
         """
-        if self.error is None:
+        if self.left_out_reason is None:
             return self.skipped_plans
-        return [SkippedPage(site_path=self.name, reason=self.error)]
+        return [SkippedPage(site_path=self.name, reason=self.left_out_reason)]
 
 
 @dataclass(kw_only=True)
@@ -629,11 +677,69 @@ class HubPageVocabulary(LiveStateVocabulary):
     The query parameter a listing's page is asked for by.
     """
 
+    set_aside_plan_attribute: type[SetAsidePlanAttribute] = field(
+        default=SetAsidePlanAttribute, init=False
+    )
+    """
+    The attributes that mark the plans set aside and the checkbox showing them.
+    """
+
     pull_requests_per_page: int = field(
         default=MAXIMUM_PULL_REQUESTS_PER_PAGE, init=False
     )
     """
     How many pull requests a full page of a listing holds.
+    """
+
+    ranking_panel_attribute: type[RankingPanelAttribute] = field(
+        default=RankingPanelAttribute, init=False
+    )
+    """
+    The attributes that mark what the hub's ranking script reads and rewrites.
+    """
+
+    hub_tab: type[HubTab] = field(default=HubTab, init=False)
+    """
+    The hub's tabs.
+    """
+
+    ranking_address_parameter: type[RankingAddressParameter] = field(
+        default=RankingAddressParameter, init=False
+    )
+    """
+    The query parameters of the hub's address its ranking script sets.
+    """
+
+    ranking_storage_key: type[RankingStorageKey] = field(
+        default=RankingStorageKey, init=False
+    )
+    """
+    What the hub's ranking script keeps in the browser between visits.
+    """
+
+    day_queue_basis: type[DayQueueBasis] = field(default=DayQueueBasis, init=False)
+    """
+    What a day's queue picks its tasks by.
+    """
+
+    plan_time_attribute: type[PlanTimeAttribute] = field(
+        default=PlanTimeAttribute, init=False
+    )
+    """
+    The attribute marking the time the ranking was built, which the site's digest
+    leaves out.
+    """
+
+    ranking_build_time_key: str = field(default="built_at", init=False)
+    """
+    The key the ranking's file holds :attr:`Recommendations.built_at` under.
+    """
+
+    local_build_attribute: type[LocalBuildAttribute] = field(
+        default=LocalBuildAttribute, init=False
+    )
+    """
+    The attributes of the build status the local server puts on every page.
     """
 
 
@@ -644,13 +750,18 @@ class LiveProgressPage(TemplatePage, ABC):
     request states.
     """
 
+    api_root: str = field(default=GitHubAddress.API, kw_only=True)
+    """
+    Where the page's script reads GitHub's REST API.
+    """
+
     def render_template(self, **context: Any) -> str:
         """
         :meth:`TemplatePage.render_template`, also passing the recounting scripts and
         the :class:`HubPageVocabulary` they are written with.
         """
         return super().render_template(
-            vocabulary=HubPageVocabulary(),
+            vocabulary=HubPageVocabulary(self.api_root),
             live_state_script_template=SiteTemplate.LIVE_STATE_SCRIPT.name,
             live_progress_script_template=SiteTemplate.LIVE_PROGRESS_SCRIPT.name,
             **context,
@@ -660,7 +771,8 @@ class LiveProgressPage(TemplatePage, ABC):
 @dataclass
 class HubPage(LiveProgressPage):
     """
-    The hub page: a card per registered repository.
+    The hub page: a card per registered repository, and the ranking of what to work on
+    next when the site publishes one.
     """
 
     site: SiteSummary
@@ -671,6 +783,11 @@ class HubPage(LiveProgressPage):
     stylesheet_url: str
     """
     The address of the site's :class:`SiteStylesheet`.
+    """
+
+    ranking_panel: RankingPanel | None = field(default=None, kw_only=True)
+    """
+    The ranking of what to work on next, ``None`` when the site publishes none.
     """
 
     @classproperty
@@ -685,6 +802,9 @@ class HubPage(LiveProgressPage):
             site=self.site,
             repositories=self.site.repositories,
             stylesheet_url=self.stylesheet_url,
+            ranking_panel=self.ranking_panel,
+            ranking_script_template=SiteTemplate.RANKING_SCRIPT.name,
+            copy_command_script_template=SiteTemplate.COPY_COMMAND_SCRIPT.name,
         )
 
 

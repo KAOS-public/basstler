@@ -5,15 +5,31 @@ pull request is classified into.
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
 from typing import Any
 
 from basstler.github.pull_request_state import LiveState, PullRequestRecord
-from basstler.github.repository import GitHubAddress, PullRequestReference
-from basstler.plan.model import ExternalDependency, ItemStatus, ManifestKey
-from basstler.plan.model_alias import ModelAlias
+from basstler.github.repository import (
+    GitHubAddress,
+    PullRequestReference,
+    Repository,
+)
+from basstler.plan.difficulty import ItemDifficulty
+from basstler.plan.exceptions import MalformedExperiment
+from basstler.plan.model import (
+    Deferral,
+    ExternalDependency,
+    HandoverRecord,
+    ItemStatus,
+    ManifestKey,
+    PlanItem,
+    ReferenceSource,
+    SetAside,
+)
+from basstler.plan.work_classification import WorkKind
 from basstler.render_common import sanitize_http_url
 
 # %% waves and tracks
@@ -87,6 +103,55 @@ class Track:
         )
 
 
+# %% planned work
+
+
+@dataclass
+class PlannedWork(ABC):
+    """
+    A plan or one of its items: work tracked under a title, which may be an experiment.
+    """
+
+    title: str
+    """
+    The display title.
+    """
+
+    experiment_questions: list[str] = field(default_factory=list, kw_only=True)
+    """
+    The questions this work is an experiment to answer, which a verdict item decides
+    on; empty when it is no experiment.
+    """
+
+    @property
+    def is_experiment(self) -> bool:
+        """
+        Whether the work is an experiment.
+        """
+        return bool(self.experiment_questions)
+
+    @property
+    @abstractmethod
+    def is_deferred(self) -> bool:
+        """
+        Whether the work is put off, and so never unblocks the items depending on it.
+        """
+
+    @abstractmethod
+    def is_ready_to_unblock_dependents(self) -> bool:
+        """
+        Whether an item depending on this work can safely start stacking its own branch
+        on it.
+        """
+
+    @abstractmethod
+    def is_ready_for_dependent_review(self) -> bool:
+        """
+        Whether the pull request of an item depending on this work is worth reviewing
+        behind it.
+        """
+
+
 # %% items
 
 
@@ -113,14 +178,9 @@ class ProgressStage(StrEnum):
 
 
 @dataclass
-class Item:
+class Item(PlannedWork):
     """
     One tracked unit of work (typically one branch/pull request) within a plan.
-    """
-
-    title: str
-    """
-    The item's display title.
     """
 
     branch: str | None
@@ -158,10 +218,25 @@ class Item:
     A link to the session that produced this item, if any.
     """
 
-    recommended_model: ModelAlias | None = None
+    difficulty: ItemDifficulty | None = None
     """
-    The Claude model suited to this item's difficulty, or ``None`` when none was
-    recommended.
+    How hard the item is to carry out, or ``None`` when it was never judged.
+    """
+
+    kind: WorkKind | None = None
+    """
+    What the item does to the code, or ``None`` when the manifest does not say.
+    """
+
+    focus: list[str] = field(default_factory=list)
+    """
+    The areas of work the item serves: the one it names, else its plan's.
+    """
+
+    size_estimate: str | None = None
+    """
+    The name of the size bucket the item's change is expected to fall in, or ``None``
+    when the manifest gives no estimate.
     """
 
     notes: str | None = None
@@ -183,6 +258,16 @@ class Item:
     blockers: list[str] = field(default_factory=list)
     """
     Free-text descriptions of what's currently blocking this item.
+    """
+
+    sources: list[ReferenceSource] = field(default_factory=list)
+    """
+    The pages to read while implementing this item.
+    """
+
+    is_verdict: bool = False
+    """
+    Whether this item decides on the experiments it depends on.
     """
 
     live_state: LiveState = field(default=LiveState.NO_PULL_REQUEST, init=False)
@@ -304,12 +389,26 @@ class Item:
         return f"status-{status.name.lower()}"
 
     @classmethod
-    def from_mapping(cls, data: dict[str, Any]) -> Item:
+    def from_mapping(
+        cls, data: dict[str, Any], plan_focus: list[str] | None = None
+    ) -> Item:
         """Build an item from one entry of plan.yaml's ``items[]`` - only
         called after :meth:`PlanValidator.validate` has already confirmed the data
-        is well-formed."""
+        is well-formed, except that a malformed ``experiment`` reads as a blocker.
+
+        :param plan_focus: The focus the item serves when it names none.
+        """
         notes = data.get(ManifestKey.NOTES.key)
-        recommended_model = data.get(ManifestKey.RECOMMENDED_MODEL.key)
+        kind = data.get(ManifestKey.KIND.key)
+        own_focus = data.get(ManifestKey.FOCUS.key)
+        experiment = data.get(ManifestKey.EXPERIMENT.key)
+        experiment_problem = (
+            None
+            if experiment is None
+            else MalformedExperiment.from_experiment(
+                experiment, PlanItem(data).identifier
+            )
+        )
         return cls(
             title=data[ManifestKey.TITLE.key],
             branch=data.get(ManifestKey.BRANCH.key),
@@ -319,16 +418,30 @@ class Item:
             pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),
             repository=data.get(ManifestKey.REPOSITORY.key),
             session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),
-            recommended_model=(
-                ModelAlias(recommended_model) if recommended_model else None
-            ),
+            difficulty=PlanItem(data).difficulty,
+            kind=WorkKind(kind) if kind else None,
+            focus=[own_focus] if own_focus else list(plan_focus or []),
+            size_estimate=data.get(ManifestKey.SIZE.key),
             notes=notes.strip() if notes else None,
             depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []),
             external_dependencies=[
                 ExternalDependency.from_content(entry)
                 for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []
             ],
-            blockers=list(data.get(ManifestKey.BLOCKERS.key) or []),
+            blockers=[
+                *(data.get(ManifestKey.BLOCKERS.key) or []),
+                *(
+                    []
+                    if experiment_problem is None
+                    else [experiment_problem.item_blocker]
+                ),
+            ],
+            sources=[
+                ReferenceSource.from_json(entry)
+                for entry in data.get(ManifestKey.SOURCES.key) or []
+            ],
+            experiment_questions=MalformedExperiment.questions_in(experiment),
+            is_verdict=bool(data.get(ManifestKey.VERDICT.key)),
         )
 
     def is_effectively_done(self) -> bool:
@@ -336,6 +449,10 @@ class Item:
         Whether this item can unblock a dependent, by manifest status or live state.
         """
         return self.status is ItemStatus.DONE or self.live_state is LiveState.MERGED
+
+    @property
+    def is_deferred(self) -> bool:
+        return self.status is ItemStatus.DEFERRED
 
     def is_ready_to_unblock_dependents(self) -> bool:
         """Whether a dependent item can safely start stacking its own branch
@@ -365,7 +482,7 @@ class Item:
 
 
 @dataclass
-class Plan:
+class Plan(PlannedWork):
     """
     A full initiative spanning multiple pull requests and sessions, as read from
     plan.yaml.
@@ -373,11 +490,6 @@ class Plan:
 
     id: str
     """The plan's stable identifier - the directory name under ``plans/``."""
-
-    title: str
-    """
-    The plan's display title.
-    """
 
     description: str
     """
@@ -415,12 +527,106 @@ class Plan:
     How many items landed and were dropped from the plan, which still count as done.
     """
 
+    focus: list[str] = field(default_factory=list)
+    """
+    The areas of work the plan serves, which an item naming none serves too.
+    """
+
+    handover_record: HandoverRecord | None = None
+    """
+    To whom the plan was handed over, ``None`` while its owner keeps it.
+    """
+
     @cached_property
     def items_by_identifier(self) -> dict[str, Item]:
         """
         Each of :attr:`items`, by its effective id.
         """
         return {item.identifier: item for item in self.items}
+
+    @property
+    def set_aside(self) -> SetAside | None:
+        """
+        Why the whole plan is not worked on for now, ``None`` while it is.
+        """
+        if self.handover_record is not None:
+            return self.handover_record
+        return Deferral() if self.is_deferred else None
+
+    @property
+    def items_worked_on(self) -> list[Item]:
+        """
+        The items not set aside.
+        """
+        return [item for item in self.items if self.set_aside_of(item) is None]
+
+    def set_aside_of(self, item: Item) -> SetAside | None:
+        """
+        :param item: An item of this plan.
+        :return: Why the item is not worked on for now, ``None`` while it is.
+        """
+        if self.handover_record is not None:
+            return self.handover_record
+        return Deferral() if item.is_deferred else None
+
+    @property
+    def has_held_items(self) -> bool:
+        """
+        Whether the plan holds an item, or held one that landed.
+        """
+        return bool(self.items) or self.landed_item_count > 0
+
+    @property
+    def scheduled_items(self) -> list[Item]:
+        """
+        The items the plan still means to deliver: every one that is not deferred.
+        """
+        return [item for item in self.items if not item.is_deferred]
+
+    @property
+    def is_deferred(self) -> bool:
+        """
+        Every item the plan holds is deferred, and none ever landed.
+        """
+        return (
+            bool(self.items)
+            and self.landed_item_count == 0
+            and not self.scheduled_items
+        )
+
+    def is_ready_to_unblock_dependents(self) -> bool:
+        """
+        Every scheduled item is ready; a plan that never held an item, or is deferred,
+        is not.
+        """
+        return (
+            self.has_held_items
+            and not self.is_deferred
+            and all(
+                item.is_ready_to_unblock_dependents() for item in self.scheduled_items
+            )
+        )
+
+    def is_ready_for_dependent_review(self) -> bool:
+        """
+        Every scheduled item is ready; a plan that never held an item, or is deferred,
+        is not.
+        """
+        return (
+            self.has_held_items
+            and not self.is_deferred
+            and all(
+                item.is_ready_for_dependent_review() for item in self.scheduled_items
+            )
+        )
+
+    def repository_of(self, item: Item) -> Repository:
+        """
+        :param item: An item of this plan.
+        :return: The repository the item's pull request lives in: its own override,
+            else the plan's default.
+        """
+        return Repository.parse(item.repository or self.default_repository)
 
     @property
     def drifted_items(self) -> list[Item]:
@@ -440,6 +646,7 @@ class Plan:
     def from_mapping(cls, data: dict[str, Any]) -> Plan:
         """Build a plan from a freshly-loaded plan.yaml - only called after
         :meth:`PlanValidator.validate` has already confirmed the data is well-formed."""
+        focus = list(data.get(ManifestKey.FOCUS.key) or [])
         return cls(
             id=data[ManifestKey.IDENTIFIER.key],
             title=data[ManifestKey.TITLE.key],
@@ -453,8 +660,20 @@ class Plan:
                 for track in data.get(ManifestKey.TRACKS.key, [])
             ],
             items=[
-                Item.from_mapping(item) for item in data.get(ManifestKey.ITEMS.key, [])
+                Item.from_mapping(item, focus)
+                for item in data.get(ManifestKey.ITEMS.key, [])
             ],
             tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),
             landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),
+            focus=focus,
+            handover_record=(
+                HandoverRecord.from_json(handed_over)
+                if HandoverRecord.is_readable(
+                    handed_over := data.get(ManifestKey.HANDED_OVER.key)
+                )
+                else None
+            ),
+            experiment_questions=MalformedExperiment.questions_in(
+                data.get(ManifestKey.EXPERIMENT.key)
+            ),
         )

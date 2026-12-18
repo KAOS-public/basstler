@@ -24,16 +24,16 @@ from basstler.github.pull_request import NewPullRequest, PullRequestDescription
 from basstler.github.pull_request_changes import RestPullRequest
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import PullRequestListState
-from basstler.locations import PlanHandoverLocation
+from basstler.plan.locations import PlanHandoverLocation
 from basstler.personal_notes.branch import PersonalNotesLocation
 from basstler.plan.exceptions import HandoverPullRequestNotChosenError
 from basstler.plan.handover import PlanHandover
 from basstler.plan.handover_continuation import (
     ContinuedHandover,
     HandoverImport,
-    TakenOverComment,
+    TakenOverPost,
 )
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.render_common import TemplatePage
 
 # %% the description
@@ -182,6 +182,17 @@ class HandoverOffer:
             ),
         )
 
+    def handover_record(self, offered: PullRequestReference) -> HandoverRecord:
+        """
+        :param offered: The pull request the plans were offered in.
+        :return: The plans handed over in *offered* to :attr:`receiver_login`, or else
+            to the owner of the repository *offered* is opened on.
+        """
+        return HandoverRecord(
+            receiver_login=self.receiver_login or offered.repository.owner,
+            pull_request_url=offered.url,
+        )
+
     def push_and_open_pull_request(
         self, *, client: GitHubClient
     ) -> PullRequestReference:
@@ -281,7 +292,7 @@ class HandoverPullRequest(PullRequestReference):
         )
 
     def comment_taken_over_and_close(
-        self, *, client: GitHubClient, comment: TakenOverComment
+        self, *, client: GitHubClient, comment: TakenOverPost
     ) -> None:
         """
         Answer the pull request with *comment*, then close it unmerged.
@@ -290,9 +301,7 @@ class HandoverPullRequest(PullRequestReference):
         :param comment: What the import did.
         """
         client.send(
-            IssueComment(
-                repository=self.repository, number=self.number, body=comment.render()
-            )
+            IssueComment(repository=self.repository, number=self.number, body=comment)
         )
         client.send(IssueClosing(repository=self.repository, number=self.number))
 
@@ -397,9 +406,7 @@ class HandoverPullRequests:
             continued = importing.save(pull_request.read_carried_handover(git=self.git))
             pull_request.comment_taken_over_and_close(
                 client=importing.client,
-                comment=TakenOverComment(
-                    continued=continued, notes_branch=notes_branch
-                ),
+                comment=TakenOverPost.from_handover(continued, notes_branch),
             )
             taken_over.append(continued)
         return taken_over

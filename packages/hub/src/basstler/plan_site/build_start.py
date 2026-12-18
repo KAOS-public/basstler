@@ -12,11 +12,11 @@ from __future__ import annotations
 import os
 from collections.abc import Sequence
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 
 from cyclopts import App
 
+from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.git.remote import Remote
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner
@@ -30,7 +30,8 @@ from basstler.github.credential import GitHubCommand
 from basstler.github.repository_attachment import RepositoryAttachment
 from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.workflow_run import WorkflowDispatch
-from basstler.locations import BasstlerVariable, ClaudeCodeVariable, WorkflowLocation
+from basstler.locations import ClaudeCodeVariable, WorkflowLocation
+from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.maintenance.landed_closing import ClosedAsLanded
 from basstler.maintenance.landed_closing_follow_up import LandedClosingFollowUp
 from basstler.personal_notes.branch import PersonalNotesLocation
@@ -45,26 +46,10 @@ This module's logger, which is also what its command prints through.
 
 # %% the outcome
 
-BUILD_START_COMMAND = f'"${{{BasstlerVariable.PYTHON}}}" -m {__spec__.name}'
+BUILD_START_COMMAND = f'"${{{SiteBasstlerVariable.PYTHON}}}" -m {__spec__.name}'
 """
 The command line that starts the build again, once this session can.
 """
-
-
-class CodeFence(StrEnum):
-    """
-    The Markdown lines a command is set between, so it shows as a copyable block.
-    """
-
-    BASH = "```bash"
-    """
-    Opens a block of bash.
-    """
-
-    CLOSE = "```"
-    """
-    Closes the block.
-    """
 
 
 @dataclass(frozen=True)
@@ -128,9 +113,7 @@ class SiteAccess:
                     f"Log gh in with an account that can run workflows in "
                     f"{repository.full_name}, then run {self.retry_command}:",
                     "",
-                    CodeFence.BASH,
-                    GitHubCommand.LOG_IN,
-                    CodeFence.CLOSE,
+                    CodeBlockLanguage.BASH.fenced(GitHubCommand.LOG_IN),
                 ]
             )
         return RepositoryAttachment(

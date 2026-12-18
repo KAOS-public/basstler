@@ -29,17 +29,17 @@ One pull request as the REST API answers it, before any field is read.
 
 class PullRequestHeadKey(StrEnum):
     """
-    The keys of the object a pull request's head arrives as.
+    The keys of the object a pull request's head or base arrives as.
     """
 
     REFERENCE = "ref"
     """
-    The head branch's name.
+    The branch's name.
     """
 
     HEAD_REPOSITORY = "repo"
     """
-    The repository the head branch lives in, ``null`` once that repository is deleted.
+    The repository the branch lives in, ``null`` once that repository is deleted.
     """
 
     FULL_NAME = "full_name"
@@ -50,6 +50,11 @@ class PullRequestHeadKey(StrEnum):
     COMMIT = "sha"
     """
     The commit the head branch points at.
+    """
+
+    DEFAULT_BRANCH = "default_branch"
+    """
+    A repository's default branch, under :attr:`HEAD_REPOSITORY`.
     """
 
 
@@ -192,6 +197,20 @@ class PullRequestField(PullRequestFieldSpecification, Enum):
     )
     """
     The logins of the accounts it is assigned to.
+    """
+    REQUESTED_REVIEWERS = PullRequestFieldSpecification(
+        key="requested_reviewers", shape=PullRequestFieldShape.ACCOUNT_LOGINS
+    )
+    """
+    The logins of the accounts asked to review it.
+    """
+    ADDITIONS = PullRequestFieldSpecification(key="additions")
+    """
+    How many lines it adds, which a listing leaves out.
+    """
+    DELETIONS = PullRequestFieldSpecification(key="deletions")
+    """
+    How many lines it deletes, which a listing leaves out.
     """
 
     def read(self, record: PullRequestRecord, number: int | None = None) -> Any:

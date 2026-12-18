@@ -5,7 +5,6 @@ each one ships.
 
 from __future__ import annotations
 
-import re
 import tomllib
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
@@ -25,6 +24,7 @@ from basstler.exceptions import (
 )
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import NamespacePackage, WorkspaceLocation
+from basstler.regular_expression import CharacterRange, CharacterSet, RegularExpression
 from basstler.text_file import TextFile
 
 # %% layers and distributions
@@ -156,6 +156,11 @@ class Distribution(StrEnum):
     PLAN = "basstler-plan", Layer.PLANS
     """
     Plans and their items.
+    """
+
+    RECOMMENDER = "basstler-recommender", Layer.USER_FACING
+    """
+    Ranking what to work on next by a priority policy.
     """
 
     HUB = "basstler-hub", Layer.USER_FACING
@@ -355,10 +360,38 @@ class PackageMap(Mapping[Distribution, DistributionDeclaration]):
 
 # %% the distributions' metadata
 
-REQUIREMENT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+REQUIREMENT_NAME = RegularExpression.sequence(
+    CharacterRange.ASCII_ALPHANUMERIC,
+    CharacterSet.any_of(
+        CharacterRange.ASCII_ALPHANUMERIC,
+        "._-",
+    ).zero_or_more(),
+).compiled()
 """
 The distribution name a requirement specifier starts with.
+
+>>> REQUIREMENT_NAME.match("pydantic>=2")[0]
+'pydantic'
 """
+
+
+@dataclass(frozen=True)
+class RequirementSpecifier:
+    """
+    One requirement a distribution's metadata states.
+    """
+
+    text: str
+    """
+    The specifier as the metadata spells it, such as ``pydantic>=2``.
+    """
+
+    @property
+    def distribution_name(self) -> str:
+        """
+        The name of the distribution required, as :attr:`text` spells it.
+        """
+        return REQUIREMENT_NAME.match(self.text).group()
 
 
 class SiblingPinsSettings(ValidatedJSONModel):
@@ -456,18 +489,26 @@ class DistributionMetadata(ValidatedJSONModel):
     """
 
     @property
-    def requirement_names(self) -> tuple[str, ...]:
+    def requirements(self) -> tuple[RequirementSpecifier, ...]:
         """
-        The names of the distributions it requires, whether stated in ``[project]`` or
-        through the sibling-pins hook.
+        The requirements it states, in ``[project]`` or through the sibling-pins hook.
         """
         return tuple(
-            REQUIREMENT_NAME.match(specifier).group()
-            for specifier in (
-                *self.project.dependencies,
-                *self.tool.hatch.metadata.hooks.sibling_pins.dependencies,
+            map(
+                RequirementSpecifier,
+                (
+                    *self.project.dependencies,
+                    *self.tool.hatch.metadata.hooks.sibling_pins.dependencies,
+                ),
             )
         )
+
+    @property
+    def requirement_names(self) -> tuple[str, ...]:
+        """
+        The names of the distributions in :attr:`requirements`.
+        """
+        return tuple(requirement.distribution_name for requirement in self.requirements)
 
 
 # %% the workspace

@@ -142,6 +142,27 @@ class ConfigurationVariable(StrEnum):
     The notes branch's directory of progress notes.
     """
 
+    NOTES_REMOTE = "NOTES_REMOTE"
+    """
+    The remote, or URL, every read and write of the notes branch goes to.
+    """
+
+    NOTES_REMOTE_SOURCE = "NOTES_REMOTE_SOURCE"
+    """
+    Which setting, pointer or default :attr:`NOTES_REMOTE` came from.
+    """
+
+    NOTES_REPOSITORY_POINTER_KEY = "NOTES_REPOSITORY_POINTER_KEY"
+    """
+    The git config key the pointer on origin's notes branch names the notes repository
+    under.
+    """
+
+    NOTES_REPOSITORY_RECORD = "NOTES_REPOSITORY_RECORD"
+    """
+    The file session start records the notes repository origin's pointer names in.
+    """
+
 
 class SearchPathVariable(EnvironmentVariable):
     """
@@ -263,9 +284,25 @@ class CheckSetupStubVariable(StrEnum):
     """
 
 
+class InterpreterStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/interpreter_logging_its_runs.sh`` reads.
+    """
+
+    RUN_LOG = "STUB_INTERPRETER_RUN_LOG"
+    """
+    The file each run's arguments are appended to, one line a run.
+    """
+
+    INTERPRETER = "STUB_INTERPRETER"
+    """
+    The interpreter each run is handed to.
+    """
+
+
 class PullRequestStubVariable(StrEnum):
     """
-    The variables ``dataset/stubs/merged_items_from_recording.py`` reads.
+    The variables ``dataset/stubs/pull_request_source_from_recording.py`` reads.
     """
 
     RECORDING = "STUB_PULL_REQUESTS"
@@ -275,17 +312,51 @@ class PullRequestStubVariable(StrEnum):
     """
 
 
-class MergeWorkflowRefreshStubVariable(StrEnum):
+class ServiceUpdateStubVariable(StrEnum):
     """
-    The variables ``dataset/stubs/merge_workflow_refresh_from_environment.py`` reads.
+    The variables ``dataset/stubs/local_commands_from_environment.py`` reads.
     """
 
-    OUTPUT = "STUB_MERGE_WORKFLOW_REFRESH_OUTPUT"
+    OUTPUT = "STUB_SERVICE_UPDATE_OUTPUT"
+    """
+    What the stub prints; unset, it prints nothing.
+    """
+
+    FAILURE = "STUB_SERVICE_UPDATE_FAILURE"
+    """
+    What the stub prints to the error stream before exiting with status 1; unset, it
+    does not fail.
+    """
+
+
+class SiteWorkflowRefreshStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/site_workflow_refresh_from_environment.py`` reads.
+    """
+
+    OUTPUT = "STUB_SITE_WORKFLOW_REFRESH_OUTPUT"
     """
     The file whose text the stub prints; unset, it prints nothing.
     """
 
-    FAILURE = "STUB_MERGE_WORKFLOW_REFRESH_FAILURE"
+    FAILURE = "STUB_SITE_WORKFLOW_REFRESH_FAILURE"
+    """
+    What the stub prints to the error stream before exiting with status 1; unset, it
+    does not fail.
+    """
+
+
+class MergeWorkflowRemovalStubVariable(StrEnum):
+    """
+    The variables ``dataset/stubs/merge_workflow_removal_from_environment.py`` reads.
+    """
+
+    OUTPUT = "STUB_MERGE_WORKFLOW_REMOVAL_OUTPUT"
+    """
+    The file whose text the stub prints; unset, it prints nothing.
+    """
+
+    FAILURE = "STUB_MERGE_WORKFLOW_REMOVAL_FAILURE"
     """
     What the stub prints to the error stream before exiting with status 1; unset, it
     does not fail.

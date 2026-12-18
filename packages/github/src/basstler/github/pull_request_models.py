@@ -15,12 +15,15 @@ from basstler.github.wire_form import PullRequestNumber
 from basstler.github.graphql import GraphQLConnection
 from basstler.github.review_models import (
     BranchPullRequest,
+    PageInfo,
     Review,
+    ReviewPage,
     ReviewThread,
     ReviewThreadPage,
+    ReviewThreadState,
 )
 from basstler.github.states import CheckOutcome, CombinedCheckState, ConclusionOutcome
-from basstler.github.web_page import AbsentAsEmpty
+from basstler.github.web_url import AbsentAsEmpty
 from basstler.json_model import ValidatedJSONModel
 
 # %% models mirroring the pull request
@@ -145,6 +148,18 @@ class CheckStatus(ValidatedJSONModel):
         """:return: The checks that did not report success."""
         return [result for result in self.results if not result.succeeded]
 
+    @property
+    def holding_back(self) -> list[CheckResult]:
+        """
+        :return: The checks that keep the pull request from passing, as GitHub counts
+            them: neither a neutral nor a skipped one does.
+        """
+        return [
+            result
+            for result in self.results
+            if result.outcome.combined_state is not CombinedCheckState.SUCCESS
+        ]
+
 
 class GraphQLCheckStatus(CheckStatus):
     """
@@ -201,9 +216,9 @@ class PullRequest(ValidatedJSONModel):
     The commits the query selected, which is the head commit alone.
     """
 
-    reviews: GraphQLConnection[Review]
+    reviews: ReviewPage
     """
-    Every submitted review, oldest first.
+    The page of submitted reviews this response carried.
     """
 
     review_threads: Annotated[ReviewThreadPage, Field(alias="reviewThreads")]
@@ -258,19 +273,23 @@ class UpstreamPullRequestSnapshot:
 
     @classmethod
     def assemble(
-        cls, pull_request: PullRequest, threads: list[ReviewThread]
+        cls,
+        pull_request: PullRequest,
+        threads: list[ReviewThread],
+        reviews: list[Review],
     ) -> UpstreamPullRequestSnapshot:
         """
-        Combine a parsed pull request with every thread its pages carried.
+        Combine a parsed pull request with every thread and review its pages carried.
 
         :param pull_request: The pull request, as the last page read it.
         :param threads: Every thread gathered across the paged reads.
+        :param reviews: Every review gathered across the paged reads.
         :return: The assembled snapshot.
         """
         return cls(
             reference=pull_request.reference,
             title=pull_request.title,
-            reviews=pull_request.reviews,
+            reviews=reviews,
             threads=threads,
             checks=pull_request.checks,
         )
@@ -318,4 +337,72 @@ class ReviewThreadsPageResult(ValidatedJSONModel):
     ]
     """
     The pull request, carrying one page of its review threads.
+    """
+
+
+# %% the review threads of every open pull request
+
+
+class PullRequestReviewState(ValidatedJSONModel):
+    """
+    How far one open pull request's review is: how many reviews it has, and its review
+    threads, each read only for whether it is resolved.
+    """
+
+    reference: Annotated[
+        PullRequestReference, Field(alias="number"), PullRequestNumber()
+    ]
+    """
+    The pull request, on the repository it was read from.
+    """
+
+    threads: Annotated[
+        GraphQLConnection[ReviewThreadState], Field(alias="reviewThreads")
+    ]
+    """
+    Its review threads, as many as one page of them holds.
+    """
+
+    review_count: Annotated[
+        int, Field(validation_alias=AliasPath("reviews", "totalCount"))
+    ]
+    """
+    How many reviews were submitted on it.
+    """
+
+    @property
+    def unresolved_count(self) -> int:
+        """
+        How many of :attr:`threads` are not resolved.
+        """
+        return sum(not thread.is_resolved for thread in self.threads)
+
+
+class OpenPullRequestThreadsPage(ValidatedJSONModel):
+    """
+    One page of a repository's open pull requests, with where it stands in the list.
+    """
+
+    pull_requests: Annotated[list[PullRequestReviewState], Field(alias="nodes")]
+    """
+    The pull requests on this page.
+    """
+
+    page_info: Annotated[PageInfo, Field(alias="pageInfo")]
+    """
+    Whether another page follows, and the cursor to request it with.
+    """
+
+
+class OpenPullRequestThreadsResult(ValidatedJSONModel):
+    """
+    What :attr:`GraphQLDocument.OPEN_PULL_REQUEST_THREADS` returns.
+    """
+
+    page: Annotated[
+        OpenPullRequestThreadsPage,
+        Field(validation_alias=AliasPath("repository", "pullRequests")),
+    ]
+    """
+    One page of the repository's open pull requests.
     """

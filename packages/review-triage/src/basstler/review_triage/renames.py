@@ -13,6 +13,13 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from typing import TYPE_CHECKING
 
+from basstler.regular_expression import (
+    Anchor,
+    CharacterClass,
+    CharacterSet,
+    RegularExpression,
+)
+
 if TYPE_CHECKING:
     from basstler.review_triage.rename_sources import RenameSource
 
@@ -298,24 +305,35 @@ class RenameMap:
         """
         if not self.renames:
             return None
-        alternatives = [
-            self.whole_word_pattern(rename)
-            for rename in sorted(
-                self.renames, key=lambda rename: len(rename.old), reverse=True
+        return RegularExpression.either(
+            *(
+                self.whole_word_pattern(rename)
+                for rename in sorted(
+                    self.renames, key=lambda rename: len(rename.old), reverse=True
+                )
             )
-        ]
-        return re.compile("|".join(alternatives))
+        ).compiled()
 
     @staticmethod
-    def whole_word_pattern(rename: Rename) -> str:
+    def whole_word_pattern(rename: Rename) -> RegularExpression:
         """
         :param rename: A rename.
         :return: What matches its old side only where it stands whole; a file path
             never as the end of a longer path.
         """
         if not rename.is_file_path:
-            return rf"\b{re.escape(rename.old)}\b"
-        return rf"(?<![\w/.-]){re.escape(rename.old)}(?![\w/-])"
+            return RegularExpression.sequence(
+                Anchor.WORD_BOUNDARY, rename.old, Anchor.WORD_BOUNDARY
+            )
+        return RegularExpression.sequence(
+            RegularExpression.negative_lookbehind(
+                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/.-")
+            ),
+            rename.old,
+            RegularExpression.negative_lookahead(
+                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/-")
+            ),
+        )
 
     @cached_property
     def renamed_modules(self) -> tuple[str, ...]:

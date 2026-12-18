@@ -11,7 +11,8 @@ from __future__ import annotations
 import argparse
 import json
 from abc import abstractmethod
-from dataclasses import asdict, dataclass
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
@@ -21,10 +22,12 @@ from basstler.command_line import Command
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandRunner, ProposedPush
 from basstler.github.remote import GitHubRemote
-from basstler.github.client import GitHubRestClient
+from basstler.github.client import GitHubAttemptReader, GitHubRestClient
+from basstler.github.branch_pull_request import BranchPullRequest
 from basstler.github.constants import MaintenanceNotice
+from basstler.github.repository import PullRequestReference
 from basstler.github.repository_access import GitHubRepository, PullRequestReader
-from basstler.locations import RepositoryStateLocation
+from basstler.stack.locations import StackStateLocation
 from basstler.maintenance.board import BoardExport
 from basstler.maintenance.check_overview import CheckOverview
 from basstler.maintenance.fast_forward import fast_forward
@@ -43,6 +46,9 @@ from basstler.maintenance.upstream_pull_request_synchronization import (
     UpstreamPullRequestSynchronization,
 )
 from basstler.maintenance.upstream_read_route import UpstreamReadRoute
+from basstler.maintenance.upstream_review_refreshes import (
+    UpstreamReviewRefreshSelection,
+)
 from basstler.stack.commit_move import (
     BranchAncestry,
     CommitMoveAction,
@@ -55,11 +61,11 @@ from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 from basstler.upstream_reviews.action.branch import ActionBranch
 from basstler.upstream_reviews.action.open_pull_requests import (
-    OpenPullRequestsAnswer,
     OpenPullRequestsRequest,
     UpstreamPullRequests,
 )
 from basstler.upstream_reviews.action.read import ActionRead
+from basstler.upstream_reviews.mirror.refresh import MirrorRefreshes
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -107,12 +113,18 @@ class MaintenancePass:
     What a whole pass runs after closing pull requests whose work landed.
     """
 
+    visibility_reader: GitHubAttemptReader = field(default_factory=GitHubRestClient)
+    """
+    How the visibility of the repositories the fork's base is pushed between is
+    read.
+    """
+
     @property
     def full_report(self) -> Path:
         """
         Where a whole pass writes everything it did, beside :attr:`board`.
         """
-        return self.board.with_name(RepositoryStateLocation.MAINTENANCE_REPORT.name)
+        return self.board.with_name(StackStateLocation.MAINTENANCE_REPORT.name)
 
     def fork(self) -> GitHubRepository:
         """:return: The fork, as this run's credential can read and write it."""
@@ -143,9 +155,42 @@ class MaintenancePass:
             ),
             OpenPullRequestsRequest.fresh(self.configuration.upstream_repository, fork),
             GitHubRestClient(),
-            answer_type=OpenPullRequestsAnswer,
         )
         return read.wait(self.action_timeout, read.send()).upstream_pull_requests
+
+    def refresh_upstream_reviews(
+        self, pull_requests: Sequence[BranchPullRequest]
+    ) -> tuple[BranchPullRequest, ...]:
+        """
+        Ask the fork's mirror to refresh each pull request's upstream review, without
+        waiting for any run.
+
+        :param pull_requests: The fork pull requests whose upstream review changed.
+        :return: Those whose refresh was pushed; none for a project with no upstream or
+            a fork whose mirror is not installed.
+        """
+        if not pull_requests or not self.configuration.has_upstream:
+            return ()
+        fork = self.configuration.fork_repository
+        pushed = MirrorRefreshes(
+            fork,
+            RemoteBranch(
+                GitHubRemote(self.git, self.configuration.fork_remote),
+                ActionBranch.NAME,
+            ),
+            self.configuration.upstream_repository,
+        ).send(
+            PullRequestReference(fork, pull_request.pull_request_number)
+            for pull_request in pull_requests
+        )
+        pushed_numbers = {reference.number for reference in pushed}
+        return tuple(
+            {
+                pull_request.pull_request_number: pull_request
+                for pull_request in pull_requests
+                if pull_request.pull_request_number in pushed_numbers
+            }.values()
+        )
 
     def export_board(self) -> BoardExport:
         """:return: The fork's open pull requests, each with the upstream pull request
@@ -309,7 +354,11 @@ class FastForwardCommand(MaintenanceCommand):
         :param arguments: The parsed command line.
         :return: The process exit code."""
         report = MaintenanceReport(
-            fast_forward=fast_forward(maintenance.configuration, maintenance.git)
+            fast_forward=fast_forward(
+                maintenance.configuration,
+                maintenance.git,
+                maintenance.visibility_reader,
+            )
         )
         report.print_summary()
         return report.exit_code
@@ -346,12 +395,14 @@ class RestackCommand(MaintenanceCommand):
         :param arguments: The parsed command line.
         :return: The process exit code."""
         stack = maintenance.fresh_stack()
+        restacked = restack(
+            stack, maintenance.git, maintenance.fork(), arguments.stacked_on
+        )
         report = MaintenanceReport(
-            restacked=tuple(
-                restack(
-                    stack, maintenance.git, maintenance.fork(), arguments.stacked_on
-                )
-            )
+            restacked=tuple(restacked),
+            upstream_review_refreshes=maintenance.refresh_upstream_reviews(
+                UpstreamReviewRefreshSelection(stack).restacked(restacked)
+            ),
         )
         if not report.restacked:
             logger.info(RestackCommand.nothing_to_restack(arguments.stacked_on))
@@ -417,6 +468,11 @@ class PushCommand(MaintenanceCommand):
             ProposedPush(remote=fork_remote, refspec=f"{branch}:{branch}")
         ).raise_if_failed()
         logger.info(f"pushed {branch} to {fork_remote}/{branch}")
+        MaintenanceReport(
+            upstream_review_refreshes=maintenance.refresh_upstream_reviews(
+                UpstreamReviewRefreshSelection(stack).pushed([branch])
+            )
+        ).print_upstream_review_refreshes()
         return StackExitCode.SUCCESS
 
 
@@ -454,13 +510,17 @@ class PromoteCommand(MaintenanceCommand):
         :return: The process exit code."""
         stack = maintenance.fresh_stack()
         fork = maintenance.fork()
+        promoted = promote(
+            stack, fork, PromotionSummaries.read_from(arguments.summaries)
+        )
+        labels_cleared = clear_spent_promotion_labels(stack, fork)
+        synchronization = UpstreamPullRequestSynchronization(stack, fork).apply()
         report = MaintenanceReport(
-            promoted=tuple(
-                promote(stack, fork, PromotionSummaries.read_from(arguments.summaries))
-            ),
-            promotion_labels_cleared=tuple(clear_spent_promotion_labels(stack, fork)),
-            upstream_pull_request_synchronization_changes=tuple(
-                UpstreamPullRequestSynchronization(stack, fork).apply()
+            promoted=tuple(promoted),
+            promotion_labels_cleared=tuple(labels_cleared),
+            upstream_pull_request_synchronization_changes=tuple(synchronization),
+            upstream_review_refreshes=maintenance.refresh_upstream_reviews(
+                UpstreamReviewRefreshSelection.contributed(synchronization)
             ),
         )
         report.print_summary()
@@ -562,7 +622,9 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
         """
         stack = maintenance.fresh_stack().scoped_to(stacked_on)
         fork = maintenance.fork()
-        fast_forward_report = fast_forward(stack.configuration, maintenance.git)
+        fast_forward_report = fast_forward(
+            stack.configuration, maintenance.git, maintenance.visibility_reader
+        )
         restacked = restack(stack, maintenance.git, fork)
         promoted = promote(stack, fork, summaries)
         labels_cleared = clear_spent_promotion_labels(stack, fork)
@@ -570,6 +632,10 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
         closed_as_landed = LandedPullRequestClosing(stack, fork).apply()
         closing_follow_ups = maintenance.closing_follow_ups.respond_to_closing(
             closed_as_landed
+        )
+        selection = UpstreamReviewRefreshSelection(stack)
+        upstream_review_refreshes = maintenance.refresh_upstream_reviews(
+            selection.restacked(restacked) + selection.contributed(synchronization)
         )
         report = MaintenanceReport.of_pass(
             stack,
@@ -580,6 +646,7 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
             synchronization,
             closed_as_landed,
             closing_follow_ups,
+            upstream_review_refreshes,
         )
         maintenance.board.unlink(missing_ok=True)
         TextFile(maintenance.full_report).write(report.as_json() + "\n")

@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path, PurePosixPath
 
 import pytest
+from krrood.exceptions import DataclassException
 
 from basstler import locations
 from basstler.code_rules import rules
@@ -16,9 +17,11 @@ from basstler.code_rules.rule import CodeReference, Section
 from basstler.code_rules.rule_module import RuleModule
 from basstler.code_rules.rules import code_quality
 from basstler.code_rules.rules.code_quality import DocumentationRules
-from basstler.code_rules.rules.project import PackageAndPluginRules, PortabilityRules
-from basstler.exceptions import DataclassException
-
+from basstler.code_rules.rules.project import (
+    PackageAndPluginRules,
+    PortabilityRules,
+    TemplatedPostsRules,
+)
 from basstler_testing.constants.paths import RepositoryLocation, RuleSectionsFile
 from basstler_testing.dataset.code_rules.rule_sections import (
     DesignPrinciplesRules,
@@ -105,8 +108,10 @@ def test_the_checkers_are_those_of_the_checked_rules():
     """
     assert RuleModule(rules).checkers == (
         code_quality.DesignPrinciplesRules.ADDRESSES_ON_THEIR_SUBJECT.checker,
+        code_quality.StructuredDataRules.NO_PATTERN_TEXT.checker,
         DocumentationRules.DOCUMENT_EVERY_CONSTRUCT.checker,
         DocumentationRules.SHORT_DOCSTRINGS.checker,
+        PackageAndPluginRules.NEVER_REQUIRE_A_DOWNSTREAM_DISTRIBUTION.checker,
         PackageAndPluginRules.IMPORT_ONLY_LISTED_PACKAGES.checker,
         PortabilityRules.START_BASH_THROUGH_ITS_LOCATOR.checker,
         PortabilityRules.READ_AND_WRITE_TEXT_THROUGH_TEXT_FILE.checker,
@@ -114,6 +119,8 @@ def test_the_checkers_are_those_of_the_checked_rules():
         PortabilityRules.BUILD_FILE_URLS_WITH_AS_URI.checker,
         PortabilityRules.WRITE_PATHS_AS_POSIX_TEXT.checker,
         PortabilityRules.REMOVE_TREES_THROUGH_DIRECTORY_TREE.checker,
+        PortabilityRules.MOVE_THE_HOME_DIRECTORY_BY_PATCHING_PATH_HOME.checker,
+        TemplatedPostsRules.NEVER_POST_THROUGH_THE_COMMAND_LINE.checker,
     )
 
 
