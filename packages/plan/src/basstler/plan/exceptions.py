@@ -17,7 +17,12 @@ from basstler.exit_codes import CommandFailure, ManifestToolsExitCode
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.handover_options import PlanHandoverOption
-from basstler.plan.model import ClaimHolder, DependencyReferenceSyntax, ManifestKey
+from basstler.plan.model import (
+    ClaimHolder,
+    DependencyReferenceSyntax,
+    ItemStatus,
+    ManifestKey,
+)
 
 if TYPE_CHECKING:
     from basstler.plan.claims import ClaimChange
@@ -126,7 +131,7 @@ class ClaimHeldError(CommandFailure, DataclassException, RuntimeError):
 @dataclass
 class ClaimNotCheckedError(CommandFailure, DataclassException, RuntimeError):
     """
-    Raised when a save changes a claim and who is saving cannot be told.
+    Raised when a save changes or writes a claim and who is saving cannot be told.
     """
 
     @classproperty
@@ -134,9 +139,9 @@ class ClaimNotCheckedError(CommandFailure, DataclassException, RuntimeError):
         """:return: The status this kind of error ends a command with."""
         return ManifestToolsExitCode.CLAIM_NOT_CHECKED
 
-    changes: tuple[ClaimChange, ...]
+    item_identifiers: tuple[str, ...]
     """
-    Every claim the save changes, in the order the plan holds them.
+    The items whose claims the save changes or writes, in the order the plan holds them.
     """
 
     reason: str
@@ -146,7 +151,7 @@ class ClaimNotCheckedError(CommandFailure, DataclassException, RuntimeError):
 
     def error_message(self) -> str:
         return (
-            f"the save changes claims ({'; '.join(c.description for c in self.changes)}) "
+            f"the save changes or writes the claims of {', '.join(self.item_identifiers)} "
             f"and was not checked: {self.reason}"
         )
 
@@ -737,6 +742,70 @@ class MalformedClaim(ValidationProblem):
             "claimed_at and renewed_at, times with a time zone, renewed no earlier "
             "than claimed, and optionally taken_from, the claim it took over"
         )
+
+
+@dataclass
+class ClaimInAnotherName(ValidationProblem):
+    """
+    A save writes a claim in the name of another person than the one saving.
+    """
+
+    item_identifier: str
+    """
+    The claimed item's effective id.
+    """
+
+    written_holder: ClaimHolder
+    """
+    The holder the claim names.
+    """
+
+    saver: ClaimHolder
+    """
+    Who saves.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} claim names "
+            f"{self.written_holder.description}, but {self.saver.description} is saving"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`ValidationProblem.suggest_correction`, says whose name a claim
+        takes.
+        """
+        return "write a claim only in your own name; the holder claims for themselves"
+
+
+@dataclass
+class ClaimOnReleasedItem(ValidationProblem):
+    """
+    A save claims an item whose status holds no claim, which the save would drop.
+    """
+
+    item_identifier: str
+    """
+    The claimed item's effective id.
+    """
+
+    status: ItemStatus
+    """
+    The item's status, which releases every claim.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} is {self.status.value}, which holds no "
+            "claim, so its claim would be dropped"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`ValidationProblem.suggest_correction`, says how to keep the claim.
+        """
+        return "set the item's status to one work is underway in, such as in progress"
 
 
 @dataclass
