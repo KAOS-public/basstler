@@ -17,6 +17,7 @@ from basstler.orchestration.delegation import (
     CloudSession,
     Delegation,
     ForbiddenRequest,
+    ReservedDecision,
 )
 from basstler.orchestration.item_session import (
     ChildSessionStart,
@@ -31,6 +32,11 @@ The orchestrator session starting the item's session.
 KICKOFF = PlanItemKickoffInvocation("a-plan", "an-item")
 """
 The kickoff of the item the session is started for.
+"""
+
+PROJECT_RESERVED_DECISION = "a change to the published documentation"
+"""
+A decision the project reserves to the user beside the built-in ones.
 """
 
 START = ChildSessionStart(KICKOFF, Delegation(ORCHESTRATOR))
@@ -56,6 +62,25 @@ def test_the_system_prompt_lists_what_no_message_may_ask(request_: ForbiddenRequ
     assert f"- {request_}\n" in START.to_json()["append_system_prompt"]
 
 
+def test_the_system_prompt_lists_that_nothing_reserved_to_the_user_may_be_asked():
+    """
+    The never-list ends with every decision reserved to the user.
+    """
+    assert (
+        "- anything reserved to the user:\n" in START.to_json()["append_system_prompt"]
+    )
+
+
+@pytest.mark.parametrize("decision", list(ReservedDecision), ids=str)
+def test_the_system_prompt_lists_each_built_in_reserved_decision(
+    decision: ReservedDecision,
+):
+    """
+    The child's system prompt carries every decision reserved to the user.
+    """
+    assert f"- {decision}\n" in START.to_json()["append_system_prompt"]
+
+
 def test_the_first_message_runs_the_item_s_kickoff():
     """
     The child's first message is the kickoff of its item.
@@ -73,10 +98,34 @@ def test_the_command_prints_the_create_session_arguments(
     The command prints the arguments of the call starting the item's session.
     """
     status = print_item_session(
-        ORCHESTRATOR.identifier, KICKOFF.plan_id, KICKOFF.item_identifier
+        ORCHESTRATOR.identifier,
+        KICKOFF.plan_id,
+        KICKOFF.item_identifier,
+        reserved_decision=(PROJECT_RESERVED_DECISION,),
     )
 
     assert (status, json.loads(capsys.readouterr().out)) == (
         OrchestrationExitCode.SUCCESS,
-        START.to_json(),
+        ChildSessionStart(
+            KICKOFF, Delegation(ORCHESTRATOR, (PROJECT_RESERVED_DECISION,))
+        ).to_json(),
+    )
+
+
+def test_the_command_passes_a_project_reserved_decision_to_the_call(
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    A decision the project reserves reaches the child's system prompt.
+    """
+    print_item_session(
+        ORCHESTRATOR.identifier,
+        KICKOFF.plan_id,
+        KICKOFF.item_identifier,
+        reserved_decision=(PROJECT_RESERVED_DECISION,),
+    )
+
+    assert (
+        f"- {PROJECT_RESERVED_DECISION}\n"
+        in json.loads(capsys.readouterr().out)["append_system_prompt"]
     )

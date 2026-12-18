@@ -40,7 +40,7 @@ class OrchestrationExitCode(ExitCode):
 
 orchestration_app = App(
     name=OrchestrationCommand.group,
-    help="Print the delegation an orchestrator session's children carry.",
+    help="Print the delegation an orchestrator session's children carry, and the call starting one.",
 )
 """
 The ``orchestration`` command group.
