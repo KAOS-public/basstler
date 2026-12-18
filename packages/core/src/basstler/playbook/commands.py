@@ -1,5 +1,5 @@
 """
-The names of the ``basstler skills`` commands.
+The names of the ``basstler skills`` and ``basstler hooks`` commands.
 """
 
 from __future__ import annotations
@@ -21,4 +21,19 @@ class SkillsCommand(BasstlerCommand):
     BUILD = "build"
     """
     Write the plugin's generated files and check its skills against the playbook.
+    """
+
+
+class HooksCommand(BasstlerCommand):
+    """
+    The ``basstler hooks`` command group and its commands, by name.
+    """
+
+    @classproperty
+    def group(cls) -> str:
+        return "hooks"
+
+    CHECK = "check"
+    """
+    Check that the plugin's hooks are live in the session running it.
     """

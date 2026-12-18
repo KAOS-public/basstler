@@ -100,13 +100,21 @@ class PackageModuleCommand(HookCommand):
 
     @property
     def command_line(self) -> str:
-        module_name = self.module.__spec__.name.removeprefix(
-            f"{PackageLocation.DIRECTORY.name}."
+        return self.command_line_of_module(
+            self.module.__spec__.name.removeprefix(f"{PackageLocation.DIRECTORY.name}.")
         )
+
+    @classmethod
+    def command_line_of_module(cls, module_name: str) -> str:
+        """
+        :param module_name: A module's name below the package, as the entry point takes
+            it.
+        :return: The command line running that module as a hook.
+        """
         return (
-            f"{self.plugin_root_placeholder}/"
+            f"{cls.plugin_root_placeholder}/"
             f"{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()} "
-            f"{self.hook_flag} {module_name}"
+            f"{cls.hook_flag} {module_name}"
         )
 
 
