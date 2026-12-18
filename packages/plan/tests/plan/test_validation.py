@@ -25,6 +25,7 @@ from basstler.plan.exceptions import (
     ExperimentQuestionNotText,
     ExperimentWithoutQuestions,
     ItemDependsOnOwnPlan,
+    MalformedClaim,
     MalformedDependencyReference,
     MalformedExperiment,
     MalformedHandoverRecord,
@@ -52,6 +53,7 @@ from basstler.plan.dependencies import (
 from basstler.plan.model import (
     ExternalDependency,
     HandoverRecord,
+    ItemClaim,
     ItemStatus,
     ManifestKey,
     PlanDocument,
@@ -72,7 +74,13 @@ from basstler_testing.fixture_plans import (
     foreign_reference,
     whole_plan_reference,
 )
-from basstler_testing.manifest_builders import ITEM_SOURCE, manifest_item, minimal_plan
+from basstler_testing.manifest_builders import (
+    ITEM_CLAIM,
+    ITEM_SOURCE,
+    TAKEN_OVER_CLAIM,
+    manifest_item,
+    minimal_plan,
+)
 from basstler_testing.plan.other_repository_notes import (
     NotesRepository,
     item_in_other_repository,
@@ -238,6 +246,34 @@ def test_validation_rejects_a_source_that_is_no_csl_item_of_a_web_page(entry: An
 
     assert PlanValidator(minimal_plan(items=items)).problems == [
         InvalidSources("a", entry)
+    ]
+
+
+UNREADABLE_CLAIMS: dict[str, Any] = yaml.safe_load(
+    TextFile(DatasetLocation.UNREADABLE_ITEM_CLAIMS).read()
+)
+"""
+Values of an item's ``claim`` that are no claim, by what is wrong with each.
+"""
+
+
+@pytest.mark.parametrize(
+    "claim", [ITEM_CLAIM, TAKEN_OVER_CLAIM], ids=["claimed", "taken over"]
+)
+def test_validation_accepts_an_item_with_a_claim(claim: ItemClaim):
+    items = [manifest_item("a", claim=claim.manifest_entry)]
+
+    assert PlanValidator(minimal_plan(items=items)).problems == []
+
+
+@pytest.mark.parametrize(
+    "claim", list(UNREADABLE_CLAIMS.values()), ids=list(UNREADABLE_CLAIMS)
+)
+def test_validation_rejects_a_claim_it_cannot_read(claim: Any):
+    items = [manifest_item("a", claim=claim)]
+
+    assert PlanValidator(minimal_plan(items=items)).problems == [
+        MalformedClaim("a", claim)
     ]
 
 

@@ -97,6 +97,13 @@ items:                         # the actual trackable units of work - flat,
     experiment: [question]  # optional, verdict too: experiments.md
     size: <bucket>  # optional: a policy size bucket
     session: <url or omitted>
+    claim:                       # optional: who holds the item, so no one else starts it
+      holder:
+        login: <GitHub login>
+        session_or_machine: <session id or address, or the machine's name>
+      claimed_at: <time with a time zone, e.g. 2026-12-01T09:00:00Z>
+      renewed_at: <time of the holder's last renewal, no earlier than claimed_at>
+      taken_from:                # optional: the claim this one took over, same keys
     notes: "short, freeform"
     blockers: ["freeform reasons", ...]   # optional, defaults to []
     sources:                     # optional CSL items, see "Sources"

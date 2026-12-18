@@ -642,6 +642,38 @@ class InvalidExternalDependencies(ValidationProblem):
 
 
 @dataclass
+class MalformedClaim(ValidationProblem):
+    """
+    An item's ``claim`` is not a holder with the times it was claimed and renewed.
+    """
+
+    item_identifier: str
+    """
+    The offending item's effective id.
+    """
+
+    value: Any
+    """
+    Whatever ``claim`` actually held.
+    """
+
+    def error_message(self) -> str:
+        return f"item {self.item_identifier!r} claim cannot be read: {self.value!r}"
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`ValidationProblem.suggest_correction`, says how to write the
+        claim.
+        """
+        return (
+            "write claim as a mapping of holder (login, a GitHub login, and "
+            "session_or_machine, a session id or address or a machine name), "
+            "claimed_at and renewed_at, times with a time zone, renewed no earlier "
+            "than claimed, and optionally taken_from, the claim it took over"
+        )
+
+
+@dataclass
 class InvalidSources(ValidationProblem):
     """
     An item's ``sources`` isn't a list of pages, each with a title and a web address.
