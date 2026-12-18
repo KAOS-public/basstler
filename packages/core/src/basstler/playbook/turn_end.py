@@ -77,6 +77,11 @@ class EndingTurn(ValidatedJSONModel):
     The work still running, which the session is paused waiting for.
     """
 
+    stop_hook_active: bool = False
+    """
+    Whether the turn went on because a ``Stop`` hook kept it going.
+    """
+
     @property
     def awaits_subagent(self) -> bool:
         """
@@ -182,9 +187,9 @@ class AskedFailures(ValidatedJSONModel):
     The failures of turn-end steps a session was already asked to fix.
     """
 
-    descriptions: tuple[str, ...] = ()
+    causes: tuple[str, ...] = ()
     """
-    Each failure as :attr:`StepFailure.description` says it, in the order asked.
+    Each failure as :attr:`StepFailure.cause` says it, in the order asked.
     """
 
 
@@ -217,14 +222,15 @@ class TurnEndFailures:
     def ask_once(self, failure: StepFailure) -> ContinuedTurn | LaterStepsHeld:
         """
         :param failure: What a step whose failure keeps the turn going raised.
-        :return: The turn kept going with the error, recorded as asked; once it was
-            asked, the turn's end without the later steps.
+        :return: The turn kept going with the error, its cause recorded as asked; once
+            that cause was asked, whatever the message, the turn's end without the
+            later steps.
         """
         asked = self.asked()
-        if failure.description in asked.descriptions:
+        if failure.cause in asked.causes:
             return LaterStepsHeld()
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        recorded = AskedFailures((*asked.descriptions, failure.description))
+        recorded = AskedFailures((*asked.causes, failure.cause))
         TextFile(self.path).write(json.dumps(recorded.to_json()))
         return ContinuedTurn(
             f"A turn-end step could not run: {failure.description}. Fix what it needs "
@@ -281,13 +287,15 @@ class TurnEnd:
     ) -> ContinuedTurn | LaterStepsHeld | None:
         """
         :return: What *step* answers; for a step whose failure keeps the turn going,
-            its error asked once.
+            its error asked once, and never in a turn a stop hook already kept going.
         """
         if not step.failure_keeps_turn_going:
             return step.run(project_root, turn)
         answer = StepFailure.caught(type(step).__name__, step.run, project_root, turn)
         if not isinstance(answer, StepFailure):
             return answer
+        if turn.stop_hook_active:
+            return LaterStepsHeld()
         session = SessionState(turn.session_id, self.sessions_directory)
         return TurnEndFailures(session).ask_once(answer)
 
