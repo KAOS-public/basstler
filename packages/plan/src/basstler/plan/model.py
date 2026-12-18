@@ -25,6 +25,7 @@ from krrood.patterns.interface import Interface
 from krrood.patterns.mixin import Mixin
 from pydantic import TypeAdapter
 
+from basstler.block_style_yaml import BlockStyleYaml
 from basstler.class_property import classproperty
 from basstler.github.repository import Repository
 from basstler.json_model import ValidatedJSONModel
@@ -1163,9 +1164,7 @@ class PlanManifest:
         """
         The manifest as YAML in block style, its keys in their order.
         """
-        return yaml.safe_dump(
-            self.content, sort_keys=False, allow_unicode=True, width=88
-        )
+        return BlockStyleYaml().render(self.content)
 
     def write(self, path: Path) -> None:
         """
@@ -1311,7 +1310,7 @@ class PlanManifest:
         :param summary: A summary of part of a plan.
         :return: The summary as YAML, in block style with its keys in their order.
         """
-        return yaml.safe_dump(summary, sort_keys=False, allow_unicode=True, width=88)
+        return BlockStyleYaml().render(summary)
 
     def without_dependencies(self, identifiers: set[str]) -> PlanManifest:
         """
