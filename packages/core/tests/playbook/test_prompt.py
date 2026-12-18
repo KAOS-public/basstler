@@ -43,7 +43,7 @@ def test_every_step_writes_down_the_prompt_and_a_failure_warns_the_user(
     recorded.
     """
     playbook = Playbook((PromptAuthorRecord(), PromptTextRecord()))
-    warning = PromptRecord(playbook).record(tmp_path, prompt)
+    warning = PromptRecord(playbook).answer(tmp_path, prompt)
     assert (warning, TextFile(tmp_path / PromptTextRecord().record).read()) == (
         HookWarning(
             "not recorded: PromptAuthorRecord raised LookupError: "
@@ -60,7 +60,7 @@ def test_a_prompt_every_step_records_gives_no_warning(
     With every step done, the hook says nothing.
     """
     assert (
-        PromptRecord(Playbook((PromptTextRecord(),))).record(tmp_path, prompt) is None
+        PromptRecord(Playbook((PromptTextRecord(),))).answer(tmp_path, prompt) is None
     )
 
 
@@ -106,7 +106,7 @@ def test_the_recording_run_as_its_module_warns_of_the_failed_step_and_succeeds(
     )
     record = TextFile(project_root / PromptTextRecord().record).read()
     assert (printed, record) == (
-        PromptRecord.record_hook_input(project_root, text).to_json(),
+        PromptRecord.answer_hook_input(project_root, text).to_json(),
         prompt.prompt,
     )
 
@@ -131,4 +131,4 @@ def test_a_recording_that_cannot_read_its_steps_or_the_prompt_warns_and_succeeds
     printed = json.loads(
         run_hook_module(basstler.playbook.prompt, project_root, text).stdout
     )
-    assert printed == PromptRecord.record_hook_input(project_root, text).to_json()
+    assert printed == PromptRecord.answer_hook_input(project_root, text).to_json()

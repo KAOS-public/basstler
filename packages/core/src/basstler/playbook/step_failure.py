@@ -53,11 +53,18 @@ class StepFailure:
             return cls(subject, error)
 
     @property
+    def cause(self) -> str:
+        """
+        What failed and the error's type, which stay the same when its message changes.
+        """
+        return f"{self.subject} raised {type(self.error).__name__}"
+
+    @property
     def description(self) -> str:
         """
-        The failure in one line, naming the subject, the error's type and its message.
+        The failure in one line: its :attr:`cause` and the error's message.
         """
-        return f"{self.subject} raised {type(self.error).__name__}: {self.error}"
+        return f"{self.cause}: {self.error}"
 
 
 # %% what the user is told

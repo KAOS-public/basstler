@@ -105,3 +105,16 @@ class SilentlyFailingStep(ChangingStep):
         self, project_root: Path, turn: EndingTurn
     ) -> ContinuedTurn | LaterStepsHeld | None:
         raise ConnectionError("the pull request cannot be reached")
+
+
+@dataclass(frozen=True)
+class AttemptCountingReviewStep(UnreachableReviewStep):
+    """
+    A step whose error names how many times it ran, so its message changes every run.
+    """
+
+    def run(
+        self, project_root: Path, turn: EndingTurn
+    ) -> ContinuedTurn | LaterStepsHeld | None:
+        self.runs.append(self.label)
+        raise ConnectionError(f"attempt {len(self.runs)} found no pull request")
