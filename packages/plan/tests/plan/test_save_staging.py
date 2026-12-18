@@ -16,14 +16,23 @@ from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
-from basstler.plan.exceptions import PlanValidationError
+from basstler.plan.exceptions import ClaimOnReleasedItem, PlanValidationError
 from basstler.plan.manifest_tools import BranchIndex
-from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
+from basstler.plan.model import (
+    ItemStatus,
+    ManifestKey,
+    PlanDocument,
+    PlanManifest,
+)
 from basstler.plan.save_staging import PlanSave
 from basstler.plan.size_limits import StagedPlan
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.manifest_builders import (
+    ITEM_CLAIM,
+)
+from basstler_testing.plan.claims import plan_claiming
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
     deferred_dependency_plan_directory,
@@ -237,3 +246,71 @@ def test_a_save_reports_the_items_left_depending_on_a_deferred_item(tmp_path: Pa
             deferring.plan, deferred_dependency_plan_directory()
         ).deferred_dependencies
     )
+
+
+# %% claims
+
+
+def save_over(held: PlanManifest, edited: PlanManifest, directory: Path) -> PlanSave:
+    """
+    :param held: The plan as the notes branch holds it, and as the session read it.
+    :param edited: The plan as the session wrote it.
+    :param directory: An empty directory to hold the save's plan versions and checkout.
+    :return: The save of *edited* over *held*.
+    """
+    save = save_of(edited, directory, RecordedPullRequestSource())
+    for plan_directory in (save.read, save.plans_directory / held.identifier):
+        plan_directory.mkdir(parents=True, exist_ok=True)
+        held.write(plan_directory / PlanDocument.MANIFEST)
+        shutil.copyfile(
+            DatasetLocation.ROADMAP_OF_STANDING_RULES,
+            plan_directory / PlanDocument.ROADMAP,
+        )
+    return save
+
+
+def test_a_save_claiming_an_item_not_started_keeps_the_claim(tmp_path: Path):
+    """
+    An item can be claimed ahead of its work.
+    """
+    held = plan_claiming(None, status=ItemStatus.NOT_STARTED.value)
+    edited = plan_claiming(ITEM_CLAIM, status=ItemStatus.NOT_STARTED.value)
+    save = save_over(held, edited, tmp_path)
+
+    save.stage()
+
+    assert PlanManifest.from_file(saved_manifest(save)) == edited
+
+
+def test_a_save_setting_a_claimed_item_back_to_not_started_keeps_the_claim(
+    tmp_path: Path,
+):
+    held = plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value)
+    edited = plan_claiming(ITEM_CLAIM, status=ItemStatus.NOT_STARTED.value)
+    save = save_over(held, edited, tmp_path)
+
+    save.stage()
+
+    assert PlanManifest.from_file(saved_manifest(save)) == edited
+
+
+def test_a_save_removing_a_claim_saves_the_item_unclaimed(tmp_path: Path):
+    held = plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value)
+    edited = plan_claiming(None, status=ItemStatus.IN_PROGRESS.value)
+    save = save_over(held, edited, tmp_path)
+
+    save.stage()
+
+    assert PlanManifest.from_file(saved_manifest(save)) == edited
+
+
+def test_a_save_claiming_a_done_item_writes_nothing(tmp_path: Path):
+    held = plan_claiming(None, status=ItemStatus.IN_PROGRESS.value)
+    edited = plan_claiming(ITEM_CLAIM, status=ItemStatus.DONE.value)
+    save = save_over(held, edited, tmp_path)
+
+    with pytest.raises(PlanValidationError) as error:
+        save.stage()
+
+    assert error.value.problems == [ClaimOnReleasedItem("a", ItemStatus.DONE)]
+    assert PlanManifest.from_file(saved_manifest(save)) == held

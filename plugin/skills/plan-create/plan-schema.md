@@ -97,13 +97,7 @@ items:                         # the actual trackable units of work - flat,
     experiment: [question]  # optional, verdict too: experiments.md
     size: <bucket>  # optional: a policy size bucket
     session: <url or omitted>
-    claim:                       # optional: who holds the item, so no one else starts it
-      holder:
-        login: <GitHub login>
-        session_or_machine: <session id or address, or the machine's name>
-      claimed_at: <time with a time zone, e.g. 2026-12-01T09:00:00Z>
-      renewed_at: <time of the holder's last renewal, no earlier than claimed_at>
-      taken_from:                # optional: the claim this one took over, same keys
+    claim: <mapping, optional>   # who holds the item, see claims.md
     notes: "short, freeform"
     blockers: ["freeform reasons", ...]   # optional, defaults to []
     sources:                     # optional CSL items, see "Sources"
@@ -155,6 +149,11 @@ The item's card lists them, and its brief tells the implementing session to read
 compare its work with them. To add sources, pass a YAML file of them as `--sources <file>` to
 `plan.item_bootstrap record` or `update`: each replaces the source at its `URL`, and none is
 ever dropped; remove one by editing `plan.yaml`.
+
+### Claims
+
+[`claims.md`](./claims.md) says how an item is claimed, renewed and released,
+and what a save refuses.
 
 ### Why `status` is deliberately thin
 
