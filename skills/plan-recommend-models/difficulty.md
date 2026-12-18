@@ -25,10 +25,10 @@ The scale is each person's own, and `standard` is in force until they pick anoth
 max` picks the scale meant for a Claude Max subscription. Your pick is the file
 `_model-scale/<your GitHub login>.yaml` beside the plans on your notes branch, so people
 sharing the branch on different subscriptions do not overwrite each other. A branch's
-`_model-scale.yaml` is the default for people who picked none, and what `set` writes where
-GitHub does not name you. A plan page preselects the choice of the scale of the person who
-built the site and lists every other scale's, so a reader on another subscription picks
-theirs.
+`_model-scale.yaml` is the default for people who picked none; `set` also writes it when
+you own the notes repository, or when GitHub does not name you. A plan page preselects the
+choice of the scale of the person who built the site, else the branch default, and lists
+every other scale's, so a reader on another subscription picks theirs.
 
 Every new item carries a difficulty: `save-plan.sh` refuses an item the saved plan does not
 hold yet unless it has one, `item_bootstrap record` refuses a new item without
