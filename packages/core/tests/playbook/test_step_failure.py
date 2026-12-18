@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from basstler.playbook.step_failure import HookWarning, StepFailure
+from basstler.playbook.step_failure import HookWarning, StepFailure, UndoneWork
 
 # %% catching a step's failure
 
@@ -55,7 +55,7 @@ def test_the_warning_names_every_step_that_failed_in_order():
         StepFailure("CommandRecord", PermissionError("the record is read-only")),
         StepFailure("PushRecord", LookupError("no remote")),
     )
-    assert HookWarning.unrecorded(failures) == HookWarning(
+    assert HookWarning.for_failures(UndoneWork.NOT_RECORDED, failures) == HookWarning(
         "not recorded: CommandRecord raised PermissionError: the record is read-only; "
         "PushRecord raised LookupError: no remote"
     )
@@ -65,4 +65,4 @@ def test_no_failure_is_no_warning():
     """
     With every step done, the hook prints nothing.
     """
-    assert HookWarning.unrecorded(()) is None
+    assert HookWarning.for_failures(UndoneWork.NOT_RECORDED, ()) is None

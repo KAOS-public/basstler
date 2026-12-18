@@ -449,6 +449,11 @@ class DatasetLocation(PathEnumeration):
     The input of a ``UserPromptSubmit`` hook for a two-line answer quoting a branch.
     """
 
+    SESSION_STARTED = DIRECTORY / "session-start-input" / "startup.json"
+    """
+    The input of a ``SessionStart`` hook for a session starting afresh.
+    """
+
     MERGE_WORKFLOW_PULL_REQUEST = DIRECTORY / "merge-workflow-pull-request.json"
     """
     The REST response for the pull request proposing to remove the plan site's merge

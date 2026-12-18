@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Annotated
 
 from pydantic import Field
@@ -69,6 +70,22 @@ class StepFailure:
 # %% what the user is told
 
 
+class UndoneWork(StrEnum):
+    """
+    What a hook's failed steps leave undone, as its warning starts.
+    """
+
+    NOT_RECORDED = "not recorded"
+    """
+    A record of what happened in the session was not written.
+    """
+
+    NOT_STAMPED = "not stamped"
+    """
+    The stamp saying which hooks are in force was not written.
+    """
+
+
 class HookWarning(ValidatedJSONModel):
     """
     What a hook prints to warn the user, without changing what the session does.
@@ -80,13 +97,15 @@ class HookWarning(ValidatedJSONModel):
     """
 
     @classmethod
-    def unrecorded(cls, failures: Sequence[StepFailure]) -> HookWarning | None:
+    def for_failures(
+        cls, undone: UndoneWork, failures: Sequence[StepFailure]
+    ) -> HookWarning | None:
         """
-        :param failures: The record steps that failed, in the order they ran.
+        :param undone: What the failed steps left undone.
+        :param failures: The steps that failed, in the order they ran.
         :return: The warning naming each, ``None`` when none failed.
         """
         if not failures:
             return None
-        return cls(
-            "not recorded: " + "; ".join(failure.description for failure in failures)
-        )
+        descriptions = "; ".join(failure.description for failure in failures)
+        return cls(f"{undone}: {descriptions}")

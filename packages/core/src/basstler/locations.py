@@ -266,6 +266,12 @@ class SessionStateLocation(PathEnumeration):
     the session's directory.
     """
 
+    HOOK_STAMP = Path("hook-stamp.json")
+    """
+    What the session's start found in force: the installed version and the plugin's
+    hook registrations, relative to the session's directory.
+    """
+
 
 class BasstlerShellVariable(EnvironmentVariable):
     """

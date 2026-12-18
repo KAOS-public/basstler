@@ -36,6 +36,7 @@ from basstler.playbook.skill import Skill, SkillInstructions, SkillPart
 from basstler.playbook.tool_call import ToolCallCheck
 from basstler.playbook.tool_result import ToolResultRecord
 from basstler.plugin_root import PluginRoot
+from basstler.text_file import TextFile
 
 # %% hooks
 
@@ -295,6 +296,15 @@ class HookRegistrationsFile(GeneratedFile):
     """
     What the file must hold.
     """
+
+    @staticmethod
+    def read_registrations(plugin_root: PluginRoot) -> HookRegistrations:
+        """
+        :param plugin_root: The plugin whose registrations to read.
+        :return: The registrations its file holds.
+        """
+        path = plugin_root.path_of(PluginLocation.HOOK_REGISTRATIONS)
+        return HookRegistrations.from_json(json.loads(TextFile(path).read()))
 
     @property
     def path(self) -> Path:

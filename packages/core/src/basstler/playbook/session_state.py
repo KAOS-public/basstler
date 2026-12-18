@@ -5,6 +5,7 @@ Where basstler keeps what it remembers about one Claude Code session.
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from uuid import UUID
@@ -30,12 +31,12 @@ class SessionState:
     """
 
     @staticmethod
-    def user_sessions_directory() -> Path:
+    def user_sessions_directory(environment: Mapping[str, str] = os.environ) -> Path:
         """
-        :return: The directory of every session's state in the user's cache directory,
-            as the environment names it.
+        :param environment: The environment naming the user's cache directory.
+        :return: The directory of every session's state in that cache directory.
         """
-        cache = UserDirectoryVariable.CACHE_HOME.directory(os.environ)
+        cache = UserDirectoryVariable.CACHE_HOME.directory(environment)
         return cache / SessionStateLocation.SESSIONS
 
     def path_of(self, location: SessionStateLocation) -> Path:

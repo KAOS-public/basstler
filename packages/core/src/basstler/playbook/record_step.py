@@ -11,7 +11,7 @@ from pathlib import Path
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.playbook.component import PlaybookComponent
-from basstler.playbook.step_failure import HookWarning, StepFailure
+from basstler.playbook.step_failure import HookWarning, StepFailure, UndoneWork
 from basstler.playbook.step_hook import StepHook
 
 # %% the steps
@@ -60,8 +60,9 @@ class RecordHook[EventInput: ValidatedJSONModel](StepHook[EventInput], ABC):
             StepFailure.caught(type(step).__name__, step.run, project_root, event_input)
             for step in self.steps_for(event_input)
         )
-        return HookWarning.unrecorded(
-            tuple(outcome for outcome in outcomes if isinstance(outcome, StepFailure))
+        return HookWarning.for_failures(
+            UndoneWork.NOT_RECORDED,
+            tuple(outcome for outcome in outcomes if isinstance(outcome, StepFailure)),
         )
 
     @classmethod
@@ -69,4 +70,4 @@ class RecordHook[EventInput: ValidatedJSONModel](StepHook[EventInput], ABC):
         """
         :return: The warning that nothing was recorded.
         """
-        return HookWarning.unrecorded((failure,))
+        return HookWarning.for_failures(UndoneWork.NOT_RECORDED, (failure,))
