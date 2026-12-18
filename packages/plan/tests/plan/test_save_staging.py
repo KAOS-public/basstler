@@ -18,12 +18,21 @@ from basstler.locations import ProjectLocation
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.exceptions import PlanValidationError
 from basstler.plan.manifest_tools import BranchIndex
-from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
+from basstler.plan.model import (
+    ItemStatus,
+    ManifestKey,
+    PlanDocument,
+    PlanManifest,
+)
 from basstler.plan.save_staging import PlanSave
 from basstler.plan.size_limits import StagedPlan
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.manifest_builders import (
+    ITEM_CLAIM,
+)
+from basstler_testing.plan.claims import plan_claiming
 from basstler_testing.plan.deferred_plans import (
     DeferredDependencyPlan,
     deferred_dependency_plan_directory,
@@ -236,4 +245,39 @@ def test_a_save_reports_the_items_left_depending_on_a_deferred_item(tmp_path: Pa
         DeferredDependencyReport(
             deferring.plan, deferred_dependency_plan_directory()
         ).deferred_dependencies
+    )
+
+
+# %% claims
+
+
+def save_over(held: PlanManifest, edited: PlanManifest, directory: Path) -> PlanSave:
+    """
+    :param held: The plan as the notes branch holds it, and as the session read it.
+    :param edited: The plan as the session wrote it.
+    :param directory: An empty directory to hold the save's plan versions and checkout.
+    :return: The save of *edited* over *held*.
+    """
+    save = save_of(edited, directory, RecordedPullRequestSource())
+    for plan_directory in (save.read, save.plans_directory / held.identifier):
+        plan_directory.mkdir(parents=True, exist_ok=True)
+        held.write(plan_directory / PlanDocument.MANIFEST)
+        shutil.copyfile(
+            DatasetLocation.ROADMAP_OF_STANDING_RULES,
+            plan_directory / PlanDocument.ROADMAP,
+        )
+    return save
+
+
+def test_a_save_setting_an_item_back_to_not_started_saves_it_unclaimed(
+    tmp_path: Path,
+):
+    held = plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value)
+    edited = plan_claiming(ITEM_CLAIM, status=ItemStatus.NOT_STARTED.value)
+    save = save_over(held, edited, tmp_path)
+
+    save.stage()
+
+    assert PlanManifest.from_file(saved_manifest(save)) == (
+        edited.with_claims_released()
     )

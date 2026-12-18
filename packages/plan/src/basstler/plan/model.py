@@ -77,6 +77,13 @@ class ItemStatus(StrEnum):
     Landed.
     """
 
+    @property
+    def releases_claim(self) -> bool:
+        """
+        Whether an item in this status is held by no one: its work not begun, or landed.
+        """
+        return self in {ItemStatus.NOT_STARTED, ItemStatus.DONE}
+
     @classmethod
     def underscore_spellings(cls) -> dict[str, ItemStatus]:
         """
@@ -1009,6 +1016,13 @@ class ClaimHolder(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
             ),
         ).compiled()
 
+    @property
+    def description(self) -> str:
+        """
+        The holder as a person reads it: the login, and where it works from.
+        """
+        return f"@{self.login} ({self.session_or_machine})"
+
     @pydantic.field_validator("login")
     @classmethod
     def refuse_malformed_login(cls, text: str) -> str:
@@ -1487,6 +1501,29 @@ class PlanManifest:
                     (
                         {**item.content, ManifestKey.STATUS.key: ItemStatus.DONE.value}
                         if item.identifier in identifiers
+                        else item.content
+                    )
+                    for item in self.items
+                ],
+            }
+        )
+
+    def with_claims_released(self) -> PlanManifest:
+        """
+        :return: This manifest without the claims of the items whose status releases
+            them.
+        """
+        return PlanManifest(
+            {
+                **self.content,
+                ManifestKey.ITEMS.key: [
+                    (
+                        {
+                            key: value
+                            for key, value in item.content.items()
+                            if key != ManifestKey.CLAIM.key
+                        }
+                        if item.status.releases_claim
                         else item.content
                     )
                     for item in self.items

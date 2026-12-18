@@ -156,6 +156,17 @@ compare its work with them. To add sources, pass a YAML file of them as `--sourc
 `plan.item_bootstrap record` or `update`: each replaces the source at its `URL`, and none is
 ever dropped; remove one by editing `plan.yaml`.
 
+### Claims
+
+A `claim` says who works an item, so two orchestrators sharing a plan do not both start
+it. Write your own claim with your GitHub login and your Claude Code session's id (the
+machine's name where there is no session), the time you claim the item, and that time
+again as `renewed_at`; renew it by saving `renewed_at` later. Save with `--read-at`, so
+two claims made at once cannot both succeed.
+
+An item whose status is `not started` or `done` holds no claim: the save drops it, which is
+how a holder releases an item.
+
 ### Why `status` is deliberately thin
 
 `status` is only ever the session's own manual planning assessment. It
