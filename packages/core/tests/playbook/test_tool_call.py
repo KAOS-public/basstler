@@ -7,21 +7,12 @@ prints for them.
 from __future__ import annotations
 
 import json
-import os
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
 import basstler.playbook.tool_call
-from basstler.locations import (
-    ClaudeCodeVariable,
-    PackageLocation,
-    ProjectLocation,
-    WorkspaceLocation,
-)
 from basstler.playbook.hook_event import HookEvent
 from basstler.playbook.playbook import Playbook, PlaybookFile
 from basstler.playbook.plugin import PackageModuleCommand, PluginFiles
@@ -38,8 +29,8 @@ from basstler.regular_expression import RegularExpression
 from basstler.session_tool import BuiltInTool
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import SearchPathVariable
 from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
+from basstler_testing.plugin_hooks import project_with_playbook, run_hook_module
 
 from .tool_call_steps import (
     ExitingShellStep,
@@ -313,37 +304,6 @@ def recorded_call(hook_input: DatasetLocation) -> ToolCall:
     return ToolCall.from_json(json.loads(TextFile(hook_input).read()))
 
 
-def run_check(project_root: Path, hook_input: str) -> subprocess.CompletedProcess:
-    """
-    :param project_root: The project the session works in.
-    :param hook_input: What Claude Code writes on the hook's standard input.
-    :return: The check, run as ``python -m`` where the playbook module can import the
-        test helpers' steps.
-    """
-    test_support = PackageLocation.SOURCE_TREE / WorkspaceLocation.TEST_SUPPORT
-    return subprocess.run(
-        [sys.executable, "-m", basstler.playbook.tool_call.__spec__.name],
-        input=hook_input,
-        capture_output=True,
-        encoding="utf-8",
-        env={
-            **os.environ,
-            ClaudeCodeVariable.PROJECT_DIRECTORY: str(project_root),
-            SearchPathVariable.IMPORT_PATH: str(test_support),
-        },
-        check=True,
-    )
-
-
-def project_with_playbook(tmp_path: Path, snippet: PlaybookSnippet) -> Path:
-    """
-    :return: A project holding *snippet*'s playbook module.
-    """
-    source = TextFile(snippet / ProjectLocation.PLAYBOOK).read()
-    TextFile(tmp_path / ProjectLocation.PLAYBOOK).write(source)
-    return tmp_path
-
-
 @pytest.mark.parametrize(
     ("hook_input", "decision"),
     [
@@ -364,7 +324,11 @@ def test_the_check_run_as_its_module_prints_the_steps_answer(
     expected = ToolCallCheck(PlaybookFile(project_root).read()).answer(
         project_root, recorded_call(hook_input)
     )
-    printed = json.loads(run_check(project_root, TextFile(hook_input).read()).stdout)
+    printed = json.loads(
+        run_hook_module(
+            basstler.playbook.tool_call, project_root, TextFile(hook_input).read()
+        ).stdout
+    )
     assert (printed, decision_of(expected)) == (expected.to_json(), decision)
 
 
@@ -376,7 +340,10 @@ def test_the_check_run_as_its_module_prints_nothing_for_a_call_left_alone(
     """
     project_root = project_with_playbook(tmp_path, PlaybookSnippet.TOOL_CALL_STEPS)
     hook_input = TextFile(DatasetLocation.TOOL_CALL_UNREMARKABLE).read()
-    assert run_check(project_root, hook_input).stdout == ""
+    assert (
+        run_hook_module(basstler.playbook.tool_call, project_root, hook_input).stdout
+        == ""
+    )
 
 
 @pytest.mark.parametrize(
@@ -396,7 +363,9 @@ def test_a_check_that_cannot_read_its_steps_or_the_call_asks_the_user(
     """
     project_root = project_with_playbook(tmp_path, snippet)
     text = TextFile(hook_input).read()
-    printed = json.loads(run_check(project_root, text).stdout)
+    printed = json.loads(
+        run_hook_module(basstler.playbook.tool_call, project_root, text).stdout
+    )
     expected = ToolCallCheck.answer_hook_input(project_root, text)
     assert (printed, decision_of(expected)) == (
         expected.to_json(),

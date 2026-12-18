@@ -8,10 +8,6 @@ Usage:
 
 from __future__ import annotations
 
-import importlib
-import json
-import os
-import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
@@ -22,14 +18,11 @@ from cyclopts import App
 from pydantic import Field
 
 from basstler.class_property import classproperty
-from basstler.exit_codes import StackExitCode
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import ClaudeCodeVariable
-from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.hook_event import HookEvent
-from basstler.playbook.playbook import Playbook, PlaybookFile
-from basstler.regular_expression import Anchor, RegularExpression
-from basstler.session_tool import SessionTool
+from basstler.playbook.step_failure import StepFailure
+from basstler.playbook.step_hook import StepHook
+from basstler.playbook.tool_step import ToolStep, ToolSteps
 
 # %% what Claude Code sends
 
@@ -145,6 +138,13 @@ class ToolCallVerdict(ABC):
         """
         return ToolCallAnswer(ToolCallPermission(self.decision, self.reason))
 
+    @staticmethod
+    def answer_of(verdict: ToolCallVerdict | None) -> ToolCallAnswer | None:
+        """
+        :return: The answer *verdict* prints, ``None`` for no verdict.
+        """
+        return None if verdict is None else verdict.answer
+
 
 @dataclass(frozen=True)
 class Allowed(ToolCallVerdict):
@@ -205,19 +205,10 @@ class NotChecked(ToolCallVerdict):
     The answer for a call a step could not check, which has the user asked.
     """
 
-    failure: str
+    failure: StepFailure
     """
     What kept the call from being checked.
     """
-
-    @classmethod
-    def from_error(cls, subject: str, error: BaseException) -> NotChecked:
-        """
-        :param subject: What failed, such as a step's class name.
-        :param error: What it raised.
-        :return: The answer naming both.
-        """
-        return cls(f"{subject} raised {type(error).__name__}: {error}")
 
     @classproperty
     def decision(cls) -> PermissionDecision:
@@ -225,24 +216,17 @@ class NotChecked(ToolCallVerdict):
 
     @property
     def reason(self) -> str:
-        return f"not checked: {self.failure}"
+        return f"not checked: {self.failure.description}"
 
 
 # %% the steps
 
 
 @dataclass(frozen=True)
-class ToolCallStep(PlaybookComponent, ABC):
+class ToolCallStep(ToolStep, ABC):
     """
     One check a playbook makes before a call of the tools it names.
     """
-
-    @classproperty
-    @abstractmethod
-    def tools(cls) -> tuple[SessionTool, ...]:
-        """
-        The tools whose calls the step checks.
-        """
 
     @abstractmethod
     def run(self, project_root: Path, call: ToolCall) -> Refused | Allowed | None:
@@ -257,71 +241,32 @@ class ToolCallStep(PlaybookComponent, ABC):
 
 
 @dataclass(frozen=True)
-class ToolCallCheck:
+class ToolCallCheck(StepHook[ToolCall]):
     """
     The tool-call steps of a playbook.
     """
 
-    playbook: Playbook
-    """
-    The playbook whose steps run.
-    """
-
     @classmethod
-    def answer_hook_input(
-        cls, project_root: Path, hook_input: str
-    ) -> ToolCallAnswer | None:
+    def failure_answer(cls, failure: StepFailure) -> ToolCallAnswer:
         """
-        :param project_root: The checkout the session works in.
-        :param hook_input: What Claude Code wrote on the hook's standard input.
-        :return: The answer of the project playbook's steps; the user asked when the
-            input or the playbook cannot be read.
+        :return: The user asked, told what was not checked.
         """
-        try:
-            call = ToolCall.from_json(json.loads(hook_input))
-            check = cls(PlaybookFile(project_root).read())
-        except (Exception, SystemExit) as error:  # a broken check asks, never allows
-            return NotChecked.from_error("reading the tool-call steps", error).answer
-        return check.answer(project_root, call)
+        return NotChecked(failure).answer
 
     @property
-    def matcher(self) -> str | None:
+    def steps(self) -> ToolSteps[ToolCallStep]:
         """
-        The tool names the steps check, as a Claude Code hook matcher matching exactly
-        them; ``None`` when there is no step.
+        The playbook's tool-call steps.
         """
-        steps = self.playbook.components_of(ToolCallStep)
-        tools = dict.fromkeys(tool for step in steps for tool in step.tools)
-        if not tools:
-            return None
-        return str(
-            RegularExpression.sequence(
-                Anchor.LINE_START, RegularExpression.either(*tools), Anchor.LINE_END
-            )
-        )
-
-    def steps_for(self, tool_name: str) -> tuple[ToolCallStep, ...]:
-        """
-        :param tool_name: The tool about to run.
-        :return: The steps checking its calls, in playbook order.
-        """
-        return tuple(
-            step
-            for step in self.playbook.components_of(ToolCallStep)
-            if tool_name in step.tools
-        )
+        return ToolSteps(self.playbook.components_of(ToolCallStep))
 
     def answer(self, project_root: Path, call: ToolCall) -> ToolCallAnswer | None:
         """
-        Run the steps for the called tool up to the first refusal.
-
-        :param project_root: The checkout the session works in.
-        :param call: The tool call about to run.
-        :return: The first refusal, else the first step's failure to check, else the
-            first allowance; ``None`` when no step answers.
+        :return: The first refusal, after which no step runs; else the first step's
+            failure to check; else the first allowance; ``None`` when no step answers.
         """
         answers: list[ToolCallAnswer] = []
-        for step in self.steps_for(call.tool_name):
+        for step in self.steps.for_tool(call.tool_name):
             answer = self.step_answer(step, project_root, call)
             if answer is None:
                 continue
@@ -339,14 +284,16 @@ class ToolCallCheck:
         step: ToolCallStep, project_root: Path, call: ToolCall
     ) -> ToolCallAnswer | None:
         """
-        :return: What *step* answers for *call*; the user asked when it raises or
-            answers with something deciding nothing.
+        :return: What *step* answers for *call*; the user asked when it raises, ends the
+            process or answers with something deciding nothing.
         """
-        try:
-            verdict = step.run(project_root, call)
-            return None if verdict is None else verdict.answer
-        except (Exception, SystemExit) as error:  # a step that cannot check asks
-            return NotChecked.from_error(type(step).__name__, error).answer
+        answer = StepFailure.caught(
+            type(step).__name__,
+            lambda: ToolCallVerdict.answer_of(step.run(project_root, call)),
+        )
+        if isinstance(answer, StepFailure):
+            return NotChecked(answer).answer
+        return answer
 
 
 # %% the command line
@@ -356,25 +303,7 @@ app = App(help=__doc__)
 The command, which reads the hook input from standard input.
 """
 
-
-@app.default
-def check_tool_call() -> StackExitCode:
-    """
-    Run the project's tool-call steps for the call about to run, and print the answer
-    deciding it when one does.
-
-    :return: :attr:`StackExitCode.SUCCESS`, also when nothing is printed.
-    """
-    project_root = Path(
-        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
-    )
-    answer = ToolCallCheck.answer_hook_input(project_root, sys.stdin.read())
-    if answer is not None:
-        sys.stdout.write(json.dumps(answer.to_json()))
-    return StackExitCode.SUCCESS
-
+app.default(ToolCallCheck.print_answer)
 
 if __name__ == "__main__":
-    # Under ``python -m`` this file runs as ``__main__``, a second copy of the module;
-    # the playbook's steps subclass the classes of the module itself, so run its app.
-    importlib.import_module(__spec__.name).app()
+    StepHook.run_module(__spec__.name)

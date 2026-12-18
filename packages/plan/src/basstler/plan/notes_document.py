@@ -14,7 +14,7 @@ import yaml
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
-from basstler.github.repository_resources import TypeBinding
+from basstler.type_binding import TypeBinding
 from basstler.json_model import ValidatedJSONModel
 from basstler.personal_notes.branch import (
     NotesBranchWriter,
