@@ -128,19 +128,31 @@ BUILDER_LOGIN = "a-builder"
 The login of a person whose own scale file a plans directory may hold.
 """
 
+BRANCH_DEFAULT = ModelScale.MAX
+"""
+The scale the branch's ``_model-scale.yaml`` holds in :func:`plans_directory`, which is
+not :attr:`ModelScale.STANDARD`, so a result that is it can only come from that file.
+"""
+
+OWN_PICK = ModelScale.STANDARD
+"""
+The scale :data:`BUILDER_LOGIN` picked for themselves in :func:`plans_directory`.
+"""
+
 
 @pytest.fixture
 def plans_directory(tmp_path: Path) -> Path:
     """
-    :return: A plans directory whose default scale is max and whose builder picked standard.
+    :return: A plans directory whose branch default is :data:`BRANCH_DEFAULT` and whose
+        builder picked :data:`OWN_PICK`.
     """
     TextFile(tmp_path / ProjectLocation.MODEL_SCALE.name).write(
-        ModelScaleSetting(ModelScale.MAX).render()
+        ModelScaleSetting(BRANCH_DEFAULT).render()
     )
     personal = tmp_path / ProjectLocation.PERSONAL_MODEL_SCALES.name
     personal.mkdir()
     TextFile(personal / ModelScaleSetting.personal_file_name(BUILDER_LOGIN)).write(
-        ModelScaleSetting(ModelScale.STANDARD).render()
+        ModelScaleSetting(OWN_PICK).render()
     )
     return tmp_path
 
@@ -148,17 +160,41 @@ def plans_directory(tmp_path: Path) -> Path:
 @pytest.mark.parametrize(
     ("login", "expected"),
     [
-        (BUILDER_LOGIN, ModelScale.STANDARD),
-        ("someone-who-picked-none", ModelScale.MAX),
-        (None, ModelScale.MAX),
+        pytest.param(BUILDER_LOGIN, OWN_PICK, id="own file"),
+        pytest.param(
+            "someone-who-picked-none",
+            BRANCH_DEFAULT,
+            id="none picked: the branch default",
+        ),
+        pytest.param(None, BRANCH_DEFAULT, id="no login: the branch default"),
     ],
 )
 def test_a_plans_directory_gives_a_person_their_own_scale_else_the_default(
     plans_directory: Path, login: str | None, expected: ModelScale
 ):
     """
-    The person's own file wins; with none, or with no login, the default file applies.
+    The person's own file wins; with none, or with no login, the branch default applies.
     """
     assert (
         ModelScaleSetting.from_plans_directory(plans_directory, login).scale == expected
+    )
+
+
+@pytest.mark.parametrize(
+    "login",
+    [
+        pytest.param(BUILDER_LOGIN, id="a login"),
+        pytest.param(None, id="no login"),
+    ],
+)
+def test_the_scale_is_standard_when_neither_the_person_nor_the_branch_picked_one(
+    tmp_path: Path, login: str | None
+):
+    """
+    A plans directory with no personal file and no branch default file is on the safe
+    side, the standard scale.
+    """
+    assert (
+        ModelScaleSetting.from_plans_directory(tmp_path, login).scale
+        == ModelScale.STANDARD
     )
