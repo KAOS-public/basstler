@@ -7,13 +7,24 @@ prints for them.
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 
+import basstler.playbook.tool_call
+from basstler.locations import (
+    ClaudeCodeVariable,
+    PackageLocation,
+    ProjectLocation,
+    WorkspaceLocation,
+)
 from basstler.playbook.hook_event import HookEvent
-from basstler.playbook.playbook import Playbook
+from basstler.playbook.playbook import Playbook, PlaybookFile
+from basstler.playbook.plugin import PackageModuleCommand, PluginFiles
 from basstler.playbook.tool_call import (
     Allowed,
     PermissionDecision,
@@ -22,12 +33,20 @@ from basstler.playbook.tool_call import (
     ToolCallAnswer,
     ToolCallCheck,
 )
+from basstler.plugin_root import PluginRoot
+from basstler.regular_expression import RegularExpression
 from basstler.session_tool import BuiltInTool
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.environment import SearchPathVariable
+from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
 
 from .tool_call_steps import (
     ExitingShellStep,
     FailingShellStep,
     MisansweringShellStep,
+    PatternLikeTool,
+    PatternLikeToolStep,
     RecordingFileChangeStep,
     RecordingShellStep,
 )
@@ -239,3 +258,147 @@ def test_a_reason_that_is_no_text_is_refused():
     """
     with pytest.raises(ValidationError):
         Allowed(["allow"]).answer
+
+
+# %% the hook registration
+
+
+def test_the_plugin_runs_the_check_before_calls_of_the_tools_the_steps_name(
+    tmp_path: Path,
+):
+    """
+    One registration runs the check, for the shell and the file-change tools.
+    """
+    playbook = Playbook((RecordingShellStep("shell"), RecordingFileChangeStep("edit")))
+    registrations = PluginFiles.from_playbook(PluginRoot(tmp_path), playbook)
+    (group,) = registrations.hook_registrations.hooks[HookEvent.PRE_TOOL_USE]
+    matcher = RegularExpression(group.matcher).compiled()
+    assert [handler.command for handler in group.hooks] == [
+        PackageModuleCommand(basstler.playbook.tool_call).command_line
+    ]
+    assert [
+        bool(matcher.fullmatch(tool)) for tool in ("Bash", "Edit", "Write", "Read")
+    ] == [True, True, True, False]
+
+
+def test_a_tool_name_in_the_matcher_matches_only_itself(tmp_path: Path):
+    """
+    A tool named like a pattern does not widen the registration to every tool.
+    """
+    playbook = Playbook((PatternLikeToolStep("pattern"),))
+    registrations = PluginFiles.from_playbook(PluginRoot(tmp_path), playbook)
+    (group,) = registrations.hook_registrations.hooks[HookEvent.PRE_TOOL_USE]
+    matcher = RegularExpression(group.matcher).compiled()
+    assert [
+        bool(matcher.fullmatch(tool)) for tool in (PatternLikeTool.EVERY_TOOL, "Bash")
+    ] == [True, False]
+
+
+def test_a_playbook_without_tool_call_steps_registers_no_check(tmp_path: Path):
+    """
+    No step, no process started before every tool call.
+    """
+    registrations = PluginFiles.from_playbook(PluginRoot(tmp_path), Playbook(()))
+    assert HookEvent.PRE_TOOL_USE not in registrations.hook_registrations.hooks
+
+
+# %% run as Claude Code runs it
+
+
+def recorded_call(hook_input: DatasetLocation) -> ToolCall:
+    """
+    :param hook_input: A dataset ``PreToolUse`` hook input.
+    :return: The tool call it describes.
+    """
+    return ToolCall.from_json(json.loads(TextFile(hook_input).read()))
+
+
+def run_check(project_root: Path, hook_input: str) -> subprocess.CompletedProcess:
+    """
+    :param project_root: The project the session works in.
+    :param hook_input: What Claude Code writes on the hook's standard input.
+    :return: The check, run as ``python -m`` where the playbook module can import the
+        test helpers' steps.
+    """
+    test_support = PackageLocation.SOURCE_TREE / WorkspaceLocation.TEST_SUPPORT
+    return subprocess.run(
+        [sys.executable, "-m", basstler.playbook.tool_call.__spec__.name],
+        input=hook_input,
+        capture_output=True,
+        encoding="utf-8",
+        env={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: str(project_root),
+            SearchPathVariable.IMPORT_PATH: str(test_support),
+        },
+        check=True,
+    )
+
+
+def project_with_playbook(tmp_path: Path, snippet: PlaybookSnippet) -> Path:
+    """
+    :return: A project holding *snippet*'s playbook module.
+    """
+    source = TextFile(snippet / ProjectLocation.PLAYBOOK).read()
+    TextFile(tmp_path / ProjectLocation.PLAYBOOK).write(source)
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    ("hook_input", "decision"),
+    [
+        (DatasetLocation.TOOL_CALL_REFUSED, PermissionDecision.DENY),
+        (DatasetLocation.TOOL_CALL_ALLOWED, PermissionDecision.ALLOW),
+        (DatasetLocation.TOOL_CALL_FILE_READ, PermissionDecision.ASK),
+    ],
+    ids=["refused", "allowed", "step raised"],
+)
+def test_the_check_run_as_its_module_prints_the_steps_answer(
+    tmp_path: Path, hook_input: DatasetLocation, decision: PermissionDecision
+):
+    """
+    Run as Claude Code runs it, the check finds the project playbook's steps and prints
+    their answer.
+    """
+    project_root = project_with_playbook(tmp_path, PlaybookSnippet.TOOL_CALL_STEPS)
+    expected = ToolCallCheck(PlaybookFile(project_root).read()).answer(
+        project_root, recorded_call(hook_input)
+    )
+    printed = json.loads(run_check(project_root, TextFile(hook_input).read()).stdout)
+    assert (printed, decision_of(expected)) == (expected.to_json(), decision)
+
+
+def test_the_check_run_as_its_module_prints_nothing_for_a_call_left_alone(
+    tmp_path: Path,
+):
+    """
+    A call no step answers gets no answer, and the check succeeds.
+    """
+    project_root = project_with_playbook(tmp_path, PlaybookSnippet.TOOL_CALL_STEPS)
+    hook_input = TextFile(DatasetLocation.TOOL_CALL_UNREMARKABLE).read()
+    assert run_check(project_root, hook_input).stdout == ""
+
+
+@pytest.mark.parametrize(
+    ("snippet", "hook_input"),
+    [
+        (PlaybookSnippet.UNDECLARED, DatasetLocation.TOOL_CALL_REFUSED),
+        (PlaybookSnippet.TOOL_CALL_STEPS, DatasetLocation.TURN_AWAITING_NO_SUBAGENT),
+    ],
+    ids=["unreadable playbook", "input of another event"],
+)
+def test_a_check_that_cannot_read_its_steps_or_the_call_asks_the_user(
+    tmp_path: Path, snippet: PlaybookSnippet, hook_input: DatasetLocation
+):
+    """
+    A check that breaks before any step runs neither allows nor blocks the call: the
+    user is asked, told what was not checked.
+    """
+    project_root = project_with_playbook(tmp_path, snippet)
+    text = TextFile(hook_input).read()
+    printed = json.loads(run_check(project_root, text).stdout)
+    expected = ToolCallCheck.answer_hook_input(project_root, text)
+    assert (printed, decision_of(expected)) == (
+        expected.to_json(),
+        PermissionDecision.ASK,
+    )

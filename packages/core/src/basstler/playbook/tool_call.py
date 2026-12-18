@@ -1,23 +1,34 @@
 """
-What decides a tool call: the playbook's tool-call steps for the called tool, run in
-order, and the answer a hook prints for them.
+What runs before a tool call: the playbook's tool-call steps for the called tool, in
+order, whose first refusal refuses the call.
+
+Usage:
+    "${BASSTLER_PYTHON}" -m basstler.playbook.tool_call < <hook input>
 """
 
 from __future__ import annotations
 
+import importlib
+import json
+import os
+import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
+from cyclopts import App
 from pydantic import Field
 
 from basstler.class_property import classproperty
+from basstler.exit_codes import StackExitCode
 from basstler.json_model import ValidatedJSONModel
+from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.hook_event import HookEvent
-from basstler.playbook.playbook import Playbook
+from basstler.playbook.playbook import Playbook, PlaybookFile
+from basstler.regular_expression import Anchor, RegularExpression
 from basstler.session_tool import SessionTool
 
 # %% what Claude Code sends
@@ -256,6 +267,39 @@ class ToolCallCheck:
     The playbook whose steps run.
     """
 
+    @classmethod
+    def answer_hook_input(
+        cls, project_root: Path, hook_input: str
+    ) -> ToolCallAnswer | None:
+        """
+        :param project_root: The checkout the session works in.
+        :param hook_input: What Claude Code wrote on the hook's standard input.
+        :return: The answer of the project playbook's steps; the user asked when the
+            input or the playbook cannot be read.
+        """
+        try:
+            call = ToolCall.from_json(json.loads(hook_input))
+            check = cls(PlaybookFile(project_root).read())
+        except (Exception, SystemExit) as error:  # a broken check asks, never allows
+            return NotChecked.from_error("reading the tool-call steps", error).answer
+        return check.answer(project_root, call)
+
+    @property
+    def matcher(self) -> str | None:
+        """
+        The tool names the steps check, as a Claude Code hook matcher matching exactly
+        them; ``None`` when there is no step.
+        """
+        steps = self.playbook.components_of(ToolCallStep)
+        tools = dict.fromkeys(tool for step in steps for tool in step.tools)
+        if not tools:
+            return None
+        return str(
+            RegularExpression.sequence(
+                Anchor.LINE_START, RegularExpression.either(*tools), Anchor.LINE_END
+            )
+        )
+
     def steps_for(self, tool_name: str) -> tuple[ToolCallStep, ...]:
         """
         :param tool_name: The tool about to run.
@@ -303,3 +347,34 @@ class ToolCallCheck:
             return None if verdict is None else verdict.answer
         except (Exception, SystemExit) as error:  # a step that cannot check asks
             return NotChecked.from_error(type(step).__name__, error).answer
+
+
+# %% the command line
+
+app = App(help=__doc__)
+"""
+The command, which reads the hook input from standard input.
+"""
+
+
+@app.default
+def check_tool_call() -> StackExitCode:
+    """
+    Run the project's tool-call steps for the call about to run, and print the answer
+    deciding it when one does.
+
+    :return: :attr:`StackExitCode.SUCCESS`, also when nothing is printed.
+    """
+    project_root = Path(
+        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+    )
+    answer = ToolCallCheck.answer_hook_input(project_root, sys.stdin.read())
+    if answer is not None:
+        sys.stdout.write(json.dumps(answer.to_json()))
+    return StackExitCode.SUCCESS
+
+
+if __name__ == "__main__":
+    # Under ``python -m`` this file runs as ``__main__``, a second copy of the module;
+    # the playbook's steps subclass the classes of the module itself, so run its app.
+    importlib.import_module(__spec__.name).app()

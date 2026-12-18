@@ -92,3 +92,25 @@ class RecordingFileChangeStep(RecordingShellStep):
     @classproperty
     def tools(cls) -> tuple[SessionTool, ...]:
         return (BuiltInTool.EDIT_FILE, BuiltInTool.WRITE_FILE)
+
+
+class PatternLikeTool(SessionTool):
+    """
+    A tool whose name reads as a pattern matching every tool.
+    """
+
+    EVERY_TOOL = ".*"
+    """
+    Matches only itself as a tool name.
+    """
+
+
+@dataclass(frozen=True)
+class PatternLikeToolStep(RecordingShellStep):
+    """
+    A step checking the tool whose name reads as a pattern.
+    """
+
+    @classproperty
+    def tools(cls) -> tuple[SessionTool, ...]:
+        return (PatternLikeTool.EVERY_TOOL,)
