@@ -16,6 +16,7 @@ from basstler.orchestration.delegation import (
     DelegatedRequest,
     Delegation,
     ForbiddenRequest,
+    OrchestrationMode,
     ReservedDecision,
 )
 from basstler.orchestration.exceptions import MalformedDelegationText
@@ -81,6 +82,82 @@ def test_the_delegation_lists_a_project_s_own_reserved_decision():
         PROJECT_RESERVED_DECISION,
     )
     assert f"- {PROJECT_RESERVED_DECISION}\n" in delegation.system_prompt_text
+
+
+# %% the orchestration's mode
+
+
+def test_a_delegation_is_for_production_unless_told_otherwise():
+    """
+    A caller naming no mode gets the stricter one.
+    """
+    assert Delegation(ORCHESTRATOR).mode is OrchestrationMode.PRODUCTION
+
+
+def test_in_production_the_orchestrator_takes_no_reserved_decision():
+    """
+    In production every built-in decision stays the user's.
+    """
+    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.PRODUCTION)
+
+    assert (delegation.reserved_decisions, delegation.orchestrator_decisions) == (
+        tuple(ReservedDecision),
+        (),
+    )
+
+
+def test_in_an_experiment_merging_is_left_to_the_orchestrator():
+    """
+    In an experiment the orchestrator merges and marks ready itself.
+    """
+    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT)
+
+    assert ReservedDecision.MERGE_OR_MARK_READY not in delegation.reserved_decisions
+    assert delegation.orchestrator_decisions == (ReservedDecision.MERGE_OR_MARK_READY,)
+
+
+@pytest.mark.parametrize(
+    "decision",
+    [
+        decision
+        for decision in ReservedDecision
+        if decision is not ReservedDecision.MERGE_OR_MARK_READY
+    ],
+    ids=str,
+)
+def test_in_an_experiment_every_other_decision_stays_reserved(
+    decision: ReservedDecision,
+):
+    """
+    An experiment leaves the user every built-in decision but merging.
+    """
+    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT)
+
+    assert decision in delegation.reserved_decisions
+    assert f"  - {decision}\n" in delegation.system_prompt_text
+
+
+def test_in_an_experiment_the_child_is_told_merging_is_the_orchestrator_s():
+    """
+    The child reads the merge decision as the orchestrator's, not as missing.
+    """
+    text = Delegation(
+        ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
+    ).system_prompt_text
+
+    assert f"- {ReservedDecision.MERGE_OR_MARK_READY}\n" in text
+
+
+@pytest.mark.parametrize("mode", list(OrchestrationMode), ids=str)
+def test_no_message_may_ask_a_child_to_approve_or_merge_in_any_mode(
+    mode: OrchestrationMode,
+):
+    """
+    The requests no message may make hold in every mode.
+    """
+    text = Delegation(ORCHESTRATOR, mode=mode).system_prompt_text
+
+    assert f"- {ForbiddenRequest.APPROVE_OR_MERGE}\n" in text
 
 
 # %% text that would leave its place in the system prompt
@@ -160,4 +237,20 @@ def test_the_command_prints_the_delegation(capsys: pytest.CaptureFixture[str]):
         Delegation(
             ORCHESTRATOR, (PROJECT_RESERVED_DECISION,)
         ).system_prompt_text.strip(),
+    )
+
+
+def test_the_command_prints_the_delegation_of_the_mode_given(
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    The command renders the delegation for the mode it is given.
+    """
+    print_delegation(ORCHESTRATOR.identifier, mode=OrchestrationMode.EXPERIMENT)
+
+    assert (
+        capsys.readouterr().out.strip()
+        == Delegation(
+            ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
+        ).system_prompt_text.strip()
     )

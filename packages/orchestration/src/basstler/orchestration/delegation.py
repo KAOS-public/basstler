@@ -5,8 +5,9 @@ carries in its system prompt.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import Self
 
 from basstler.class_property import classproperty
 from basstler.orchestration.exceptions import (
@@ -50,6 +51,25 @@ class CloudSession:
             raise MalformedDelegationText(
                 self.identifier, DelegationTextShape.SESSION_IDENTIFIER
             )
+
+
+# %% the orchestration's mode
+
+
+class OrchestrationMode(StrEnum):
+    """
+    How much of accepting the work the user keeps in one orchestration.
+    """
+
+    PRODUCTION = "production"
+    """
+    The user reviews and merges every pull request.
+    """
+
+    EXPERIMENT = "experiment"
+    """
+    The orchestrator merges pull requests itself, without the user accepting them.
+    """
 
 
 # %% what a message may and may not ask
@@ -120,11 +140,33 @@ class ForbiddenRequest(StrEnum):
 
 class ReservedDecision(StrEnum):
     """
-    A decision every project reserves to the user, which no message may ask a child
-    session to take.
+    A decision reserved to the user in the modes it names, which no message may ask a
+    child session to take.
     """
 
-    MERGE_OR_MARK_READY = "merging a pull request or marking it ready for review"
+    reserved_in_modes: frozenset[OrchestrationMode]
+    """
+    The modes in which the decision is the user's; in any other, the orchestrator's.
+    """
+
+    def __new__(
+        cls,
+        text: str,
+        reserved_in_modes: frozenset[OrchestrationMode] = frozenset(OrchestrationMode),
+    ) -> Self:
+        """
+        :param text: The decision as a child session reads it, the member's value.
+        :param reserved_in_modes: The modes in which it is reserved to the user.
+        """
+        member = str.__new__(cls, text)
+        member._value_ = text
+        member.reserved_in_modes = reserved_in_modes
+        return member
+
+    MERGE_OR_MARK_READY = (
+        "merging a pull request or marking it ready for review",
+        frozenset({OrchestrationMode.PRODUCTION}),
+    )
     """
     The work would be accepted, or put before reviewers.
     """
@@ -174,6 +216,11 @@ class Delegation(TemplatePage):
     The decisions the project reserves to the user beyond :class:`ReservedDecision`.
     """
 
+    mode: OrchestrationMode = field(default=OrchestrationMode.PRODUCTION, kw_only=True)
+    """
+    The orchestration's mode, which decides the built-in decisions the user keeps.
+    """
+
     def __post_init__(self) -> None:
         """
         :raise MalformedDelegationText: When a project reserved decision is not one
@@ -190,9 +237,28 @@ class Delegation(TemplatePage):
     @property
     def reserved_decisions(self) -> tuple[str, ...]:
         """
-        Every decision reserved to the user: the built-in ones, then the project's.
+        Every decision reserved to the user: the built-in ones of :attr:`mode`, then
+        the project's.
         """
-        return (*ReservedDecision, *self.project_reserved_decisions)
+        return (
+            *(
+                decision
+                for decision in ReservedDecision
+                if self.mode in decision.reserved_in_modes
+            ),
+            *self.project_reserved_decisions,
+        )
+
+    @property
+    def orchestrator_decisions(self) -> tuple[ReservedDecision, ...]:
+        """
+        The built-in decisions :attr:`mode` leaves to the orchestrator itself.
+        """
+        return tuple(
+            decision
+            for decision in ReservedDecision
+            if self.mode not in decision.reserved_in_modes
+        )
 
     @property
     def system_prompt_text(self) -> str:
