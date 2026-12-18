@@ -16,10 +16,9 @@ from basstler.session_tool import BuiltInTool, CloudSessionTool
 import basstler.plan_site.attach_approval
 from basstler.playbook.plugin import PackageModuleCommand
 from basstler.locations import BasstlerVariable, PluginLocation
+from basstler.playbook.tool_call import PermissionDecision, ToolCallAnswer
 from basstler.plan_site.attach_approval import (
-    AttachAnswer,
     AttachArguments,
-    PermissionDecision,
     PlanRepositories,
     ToolCall,
 )
@@ -63,7 +62,7 @@ def test_attaching_a_plan_repository_is_allowed(repository: Repository):
     """
     answer = PLANS.permit(attach(repository))
 
-    assert answer.allowed.decision is PermissionDecision.ALLOW
+    assert answer.permission.decision is PermissionDecision.ALLOW
 
 
 def test_the_answer_is_written_under_the_keys_claude_code_reads():
@@ -74,8 +73,8 @@ def test_the_answer_is_written_under_the_keys_claude_code_reads():
     answer = PLANS.permit(attach(SITE))
 
     written = answer.to_json()["hookSpecificOutput"]
-    assert written["hookEventName"] == answer.allowed.event
-    assert written["permissionDecision"] == answer.allowed.decision
+    assert written["hookEventName"] == answer.permission.event
+    assert written["permissionDecision"] == answer.permission.decision
     assert SITE.full_name in written["permissionDecisionReason"]
 
 
@@ -85,7 +84,7 @@ def test_an_answer_reads_back_as_written():
     """
     answer = PLANS.permit(attach(NOTES))
 
-    assert AttachAnswer.from_json(answer.to_json()) == answer
+    assert ToolCallAnswer.from_json(answer.to_json()) == answer
 
 
 def test_the_owner_s_letter_case_does_not_matter():
