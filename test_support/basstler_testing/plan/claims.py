@@ -11,7 +11,7 @@ from typing import Any
 from basstler.github.client import GitHubPath
 from basstler.github.pull_request_record import AccountField
 from basstler.plan.claim_staleness import ClaimStaleness
-from basstler.plan.claims import SavingSession
+from basstler.plan.claims import RunningSession
 from basstler.plan.model import ClaimHolder, ItemClaim, PlanManifest
 
 from ..github.path_answering_client import PathAnsweringClient
@@ -33,12 +33,12 @@ def plan_claiming(claim: ItemClaim | None, **item_overrides: Any) -> PlanManifes
     )
 
 
-def saving_as(holder: ClaimHolder) -> SavingSession:
+def saving_as(holder: ClaimHolder) -> RunningSession:
     """
     :param holder: Who saves.
     :return: A session GitHub says *holder* is signed in to.
     """
-    return SavingSession(
+    return RunningSession(
         client=PathAnsweringClient(
             answers={
                 str(GitHubPath.AUTHENTICATED_USER): {AccountField.LOGIN: holder.login}
@@ -48,12 +48,12 @@ def saving_as(holder: ClaimHolder) -> SavingSession:
     )
 
 
-def saving_unknown(session_or_machine: str) -> SavingSession:
+def saving_unknown(session_or_machine: str) -> RunningSession:
     """
     :param session_or_machine: The session or machine saving.
     :return: A session GitHub does not say who is signed in to.
     """
-    return SavingSession(
+    return RunningSession(
         client=PathAnsweringClient(), session_or_machine=session_or_machine
     )
 

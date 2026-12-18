@@ -1,0 +1,185 @@
+"""
+The claims on a set of plans: the items this person holds, the items others hold, stale
+claims and claims that could not be checked.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+from basstler.plan.claim_staleness import ClaimLife, ClaimStaleness, ClaimState
+from basstler.plan.claims import HolderReading, RunningSession
+from basstler.plan.model import PlanItem, PlanManifest
+
+# %% the report
+
+
+class ClaimReportLine(StrEnum):
+    """
+    The parts of the line session start lists the claims in.
+    """
+
+    NONE = "none - no item of any plan is claimed"
+    """
+    No item of any plan is claimed.
+    """
+
+    YOURS = "yours: {items}"
+    """
+    The live claims this person holds, from any session.
+    """
+
+    HELD_BY_OTHERS = "held by others: {items}"
+    """
+    The live claims someone else holds.
+    """
+
+    HELD_BY_ANYONE = "held, yours not told apart ({reason}): {items}"
+    """
+    The live claims, when who this person is could not be told.
+    """
+
+    STALE = "stale, for the holder to renew or let go: {items}"
+    """
+    The claims whose holder shows no sign of life, which anyone may take.
+    """
+
+    NOT_CHECKED = "not checked: {items}"
+    """
+    The claims a read that failed left neither live nor stale.
+    """
+
+
+@dataclass(frozen=True)
+class ClaimedItem:
+    """
+    A claimed item of a plan, and what the check found of its claim.
+    """
+
+    plan_identifier: str
+    """
+    The id of the plan holding the item.
+    """
+
+    item: PlanItem
+    """
+    The claimed item.
+    """
+
+    state: ClaimState
+    """
+    Whether its claim is live, stale or not checked.
+    """
+
+    @property
+    def holder_login(self) -> str:
+        """
+        The login of the claim's holder, case folded as GitHub compares logins.
+        """
+        return self.item.claim.holder.login.casefold()
+
+    @property
+    def description(self) -> str:
+        """
+        The item, its holder and since when, as the line names it.
+        """
+        about = self.item.claim.label
+        if self.state.unread is not None:
+            about = f"{about}; {self.state.unread}"
+        return f"{self.plan_identifier}/{self.item.identifier} ({about})"
+
+
+@dataclass(frozen=True, kw_only=True)
+class ClaimReport:
+    """
+    The claims on a set of plans, sorted into the lists session start shows.
+    """
+
+    claimed_items: tuple[ClaimedItem, ...]
+    """
+    Every claimed item, in plan and manifest order.
+    """
+
+    reader: HolderReading | None
+    """
+    Who the running session is, ``None`` when no claim is live and it was not asked.
+    """
+
+    @classmethod
+    def of_plans(
+        cls,
+        plans: list[PlanManifest],
+        session: RunningSession,
+        staleness: ClaimStaleness,
+    ) -> ClaimReport:
+        """
+        :param plans: The plans to list the claims of.
+        :param session: The running session, asked who it is only when a claim is live.
+        :param staleness: Checks each claim.
+        :return: The report.
+        """
+        claimed_items = tuple(
+            ClaimedItem(plan.identifier, item, staleness.state_of(plan, item))
+            for plan in plans
+            for item in plan.items
+            if item.claim is not None
+        )
+        is_any_live = any(
+            claimed.state.life is ClaimLife.LIVE for claimed in claimed_items
+        )
+        return cls(
+            claimed_items=claimed_items,
+            reader=session.holder_reading() if is_any_live else None,
+        )
+
+    @property
+    def lists(self) -> dict[ClaimReportLine, tuple[ClaimedItem, ...]]:
+        """
+        The claimed items of each list session start shows, by the list's line.
+
+        A live claim is this person's when its holder has the running session's login,
+        from any session; when who the session is could not be told, every live claim
+        is held by anyone.
+        """
+        live = self.claimed_items_with(ClaimLife.LIVE)
+        holder = None if self.reader is None else self.reader.holder
+        login = None if holder is None else holder.login.casefold()
+        return {
+            ClaimReportLine.YOURS: tuple(
+                claimed for claimed in live if claimed.holder_login == login
+            ),
+            ClaimReportLine.HELD_BY_OTHERS: tuple(
+                claimed
+                for claimed in live
+                if login is not None and claimed.holder_login != login
+            ),
+            ClaimReportLine.HELD_BY_ANYONE: live if login is None else (),
+            ClaimReportLine.STALE: self.claimed_items_with(ClaimLife.STALE),
+            ClaimReportLine.NOT_CHECKED: self.claimed_items_with(ClaimLife.NOT_CHECKED),
+        }
+
+    def claimed_items_with(self, life: ClaimLife) -> tuple[ClaimedItem, ...]:
+        """
+        :return: The claimed items whose claim the check found to have *life*.
+        """
+        return tuple(
+            claimed for claimed in self.claimed_items if claimed.state.life is life
+        )
+
+    @property
+    def line(self) -> str:
+        """
+        Every list that holds an item, in one line.
+        """
+        if not self.claimed_items:
+            return ClaimReportLine.NONE
+        reason = None if self.reader is None else self.reader.unread
+        return "; ".join(
+            line.format(
+                items=", ".join(claimed.description for claimed in claimed_items),
+                reason=reason,
+            )
+            for line, claimed_items in self.lists.items()
+            if claimed_items
+        )
