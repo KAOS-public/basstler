@@ -24,7 +24,7 @@ from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.hook_input import HookInput
 from basstler.playbook.playbook import Playbook
-from basstler.playbook.step_failure import HookWarning, StepFailure
+from basstler.playbook.step_failure import HookWarning, StepFailure, UndoneWork
 from basstler.playbook.tool_step import ToolStep, ToolSteps
 
 # %% what Claude Code sends
@@ -95,7 +95,7 @@ class ToolResultRecord:
         """
         read = HookInput.read(ToolResult, project_root, hook_input)
         if isinstance(read, StepFailure):
-            return HookWarning.unrecorded((read,))
+            return HookWarning.for_failures(UndoneWork.NOT_RECORDED, (read,))
         return cls(read.playbook).record(project_root, read.event_input)
 
     @property
@@ -117,8 +117,9 @@ class ToolResultRecord:
             StepFailure.caught(type(step).__name__, step.run, project_root, result)
             for step in self.steps.for_tool(result.tool_name)
         )
-        return HookWarning.unrecorded(
-            tuple(outcome for outcome in outcomes if isinstance(outcome, StepFailure))
+        return HookWarning.for_failures(
+            UndoneWork.NOT_RECORDED,
+            tuple(outcome for outcome in outcomes if isinstance(outcome, StepFailure)),
         )
 
 

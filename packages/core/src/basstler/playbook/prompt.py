@@ -24,7 +24,7 @@ from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.hook_input import HookInput
 from basstler.playbook.playbook import Playbook
-from basstler.playbook.step_failure import HookWarning, StepFailure
+from basstler.playbook.step_failure import HookWarning, StepFailure, UndoneWork
 
 # %% what Claude Code sends
 
@@ -84,7 +84,7 @@ class PromptRecord:
         """
         read = HookInput.read(SubmittedPrompt, project_root, hook_input)
         if isinstance(read, StepFailure):
-            return HookWarning.unrecorded((read,))
+            return HookWarning.for_failures(UndoneWork.NOT_RECORDED, (read,))
         return cls(read.playbook).record(project_root, read.event_input)
 
     def record(self, project_root: Path, prompt: SubmittedPrompt) -> HookWarning | None:
@@ -99,8 +99,9 @@ class PromptRecord:
             StepFailure.caught(type(step).__name__, step.run, project_root, prompt)
             for step in self.playbook.components_of(PromptStep)
         )
-        return HookWarning.unrecorded(
-            tuple(outcome for outcome in outcomes if isinstance(outcome, StepFailure))
+        return HookWarning.for_failures(
+            UndoneWork.NOT_RECORDED,
+            tuple(outcome for outcome in outcomes if isinstance(outcome, StepFailure)),
         )
 
 
