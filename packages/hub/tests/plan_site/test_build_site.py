@@ -35,6 +35,7 @@ from basstler.plan_site.__main__ import (
 )
 from basstler.plan_site.cards import LiveStateAttribute, PlanTimeAttribute
 from basstler.plan_site.chip_tone import ChipTone
+from basstler.plan.model_scale import ModelScale
 from basstler.plan_site.hub import NotesBranch, PlanHub, SiteAddress
 from basstler.plan_site.hub_page import PlanSummary, SiteStylesheet, SkippedPage
 from basstler.plan_site.item_classifier import ItemClassifier
@@ -633,3 +634,30 @@ def test_an_item_s_pull_request_chip_names_its_api_address(
         f'{LiveStateAttribute.PULL_REQUEST}="{OPEN_PULL_REQUEST.api_url}"'
         in page_of(tmp_path, SitePlan.FIRST)
     )
+
+
+# %% the scale a site is built with
+
+
+@pytest.mark.parametrize(
+    ("builder_login", "expected"),
+    [
+        ("a-standard-builder", ModelScale.STANDARD),
+        ("a-builder-who-picked-none", ModelScale.MAX),
+        (None, ModelScale.MAX),
+    ],
+)
+def test_a_site_is_built_with_the_scale_of_the_person_building_it(
+    pull_request_source, dataset_notes, builder_login: str | None, expected: ModelScale
+):
+    """
+    The builder's own scale applies; with none picked, or no login, the branch default.
+    """
+    site = RepositorySite(
+        address=SiteAddress(SiteSampleText.SITE_URL),
+        pull_request_source=pull_request_source,
+        notes=dataset_notes,
+        builder_login=builder_login,
+    )
+
+    assert site.model_scale == expected

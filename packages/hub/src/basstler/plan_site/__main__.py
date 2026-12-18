@@ -25,6 +25,7 @@ import sys
 import tempfile
 from abc import ABC, abstractmethod
 import dataclasses
+from functools import cached_property
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -375,9 +376,15 @@ class RepositorySite(SiteSection[RepositorySummary]):
     The rules every plan of the repository follows, as its notes branch holds them.
     """
 
+    builder_login: str | None = field(default=None, kw_only=True)
+    """
+    The GitHub login of the person building the site, ``None`` when it is unknown.
+    """
+
     model_scale: ModelScale = field(init=False)
     """
-    The notes branch's default scale for the models their plan items are recommended on.
+    The builder's own scale for the models plan items are recommended on; the notes
+    branch's default when the builder picked none or is unknown.
     """
 
     published_plans: dict[str, PublishedPlan] = field(init=False, default_factory=dict)
@@ -388,7 +395,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
     def __post_init__(self) -> None:
         """
         Check the plans out of the notes branch and load them, the repository's rules
-        and the branch's default model scale.
+        and the builder's model scale.
         """
         self.plans_directory = self.notes.check_out_plans()
         self.plan_directory = PlanDirectory(
@@ -399,8 +406,8 @@ class RepositorySite(SiteSection[RepositorySummary]):
         self.repository_rules = RepositoryRules.from_file(
             self.plans_directory / ProjectLocation.PLAN_RULES.name
         )
-        self.model_scale = ModelScaleSetting.from_file(
-            self.plans_directory / ProjectLocation.MODEL_SCALE.name
+        self.model_scale = ModelScaleSetting.from_plans_directory(
+            self.plans_directory, self.builder_login
         ).scale
 
     def plan_url(self, directory_name: str) -> str:
@@ -607,6 +614,15 @@ class HubSite(SiteSection[SiteSummary]):
     Each repository whose plans :meth:`build` rendered.
     """
 
+    @cached_property
+    def builder_login(self) -> str | None:
+        """
+        The login of the account the site is read from GitHub with, ``None`` when it is
+        unknown.
+        """
+        account = self.pull_request_source.account()
+        return None if account is None else account.login
+
     def build(self, output: Path) -> SiteSummary:
         """
         Render every repository, then the ranking of what to work on next when
@@ -683,6 +699,7 @@ class HubSite(SiteSection[SiteSummary]):
                 pull_request_source=self.pull_request_source,
                 notes=notes,
                 built_at=self.built_at,
+                builder_login=self.builder_login,
                 other_repositories=listed,
             )
         except PlansCheckoutFailedError as failure:

@@ -108,7 +108,7 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
 
     model_scale: ModelScale = ModelScale.STANDARD
     """
-    The notes branch's default scale, whose choice each action button's picker
+    The scale of the person building the site, whose choice each action button's picker
     preselects.
     """
 

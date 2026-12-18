@@ -14,7 +14,6 @@ from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan import model_scale_command
-from basstler.plan.exceptions import ModelScaleLoginUnknownError
 from basstler.plan.model_scale import ModelScale, ModelScaleSetting
 from basstler.plan.model_scale_command import ModelScaleExitCode, set_scale, show_scale
 from basstler.text_file import TextFile
@@ -153,17 +152,38 @@ def test_picking_a_scale_leaves_a_colleague_s_as_it_was(
     ) == ModelScaleSetting(ModelScale.MAX)
 
 
-def test_a_scale_cannot_be_picked_without_knowing_who_picks_it(
+def test_without_a_login_the_scale_is_picked_for_the_branch(
     notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
 ):
     """
-    With no login to name the file after, ``set`` refuses rather than write the branch
-    default for everyone.
+    With no login to name a file after, ``set`` writes the branch's default file, as it
+    always did.
     """
     work_as(monkeypatch, None)
 
-    with pytest.raises(ModelScaleLoginUnknownError):
-        set_scale(ModelScale.MAX)
+    set_scale(ModelScale.MAX)
+
+    assert published_setting(notes_repository, SETTING_FILE) == ModelScaleSetting(
+        ModelScale.MAX
+    )
+
+
+def test_without_a_login_the_branch_default_is_shown(
+    notes_repository: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    With no login, ``show`` prints the branch's default scale.
+    """
+    notes_repository.update_notes_branch_file(
+        SETTING_FILE, ModelScaleSetting(ModelScale.MAX).render()
+    )
+    work_as(monkeypatch, None)
+
+    show_scale()
+
+    assert capsys.readouterr().out.strip() == ModelScale.MAX.describe()
 
 
 def test_picking_a_scale_leaves_the_other_notes_as_they_are(

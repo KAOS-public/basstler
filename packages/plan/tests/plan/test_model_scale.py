@@ -10,6 +10,7 @@ from pathlib import Path
 import pydantic
 import pytest
 
+from basstler.locations import ProjectLocation
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.model_scale import (
@@ -18,6 +19,7 @@ from basstler.plan.model_scale import (
     ModelScale,
     ModelScaleSetting,
 )
+from basstler.text_file import TextFile
 
 # %% scales
 
@@ -111,3 +113,46 @@ def test_a_missing_setting_file_is_the_default_setting(tmp_path: Path):
     The plan site builds for an owner who never picked a scale.
     """
     assert ModelScaleSetting.from_file(tmp_path / "absent.yaml") == ModelScaleSetting()
+
+
+# %% a person's own setting in a checked-out plans directory
+
+BUILDER_LOGIN = "a-builder"
+"""
+The login of a person whose own scale file a plans directory may hold.
+"""
+
+
+@pytest.fixture
+def plans_directory(tmp_path: Path) -> Path:
+    """
+    :return: A plans directory whose default scale is max and whose builder picked standard.
+    """
+    TextFile(tmp_path / ProjectLocation.MODEL_SCALE.name).write(
+        ModelScaleSetting(ModelScale.MAX).render()
+    )
+    personal = tmp_path / ProjectLocation.PERSONAL_MODEL_SCALES.name
+    personal.mkdir()
+    TextFile(personal / ModelScaleSetting.personal_file_name(BUILDER_LOGIN)).write(
+        ModelScaleSetting(ModelScale.STANDARD).render()
+    )
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    ("login", "expected"),
+    [
+        (BUILDER_LOGIN, ModelScale.STANDARD),
+        ("someone-who-picked-none", ModelScale.MAX),
+        (None, ModelScale.MAX),
+    ],
+)
+def test_a_plans_directory_gives_a_person_their_own_scale_else_the_default(
+    plans_directory: Path, login: str | None, expected: ModelScale
+):
+    """
+    The person's own file wins; with none, or with no login, the default file applies.
+    """
+    assert (
+        ModelScaleSetting.from_plans_directory(plans_directory, login).scale == expected
+    )
