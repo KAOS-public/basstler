@@ -164,22 +164,28 @@ class PlanSave:
 
     def check_claims(self, manifest: Path) -> None:
         """
-        Drop the claims of the items *manifest* leaves not started or done, refuse a
-        save that changes a live claim another holder holds, and record each stale
-        claim the save takes.
+        Drop the claims of the items *manifest* leaves in a status that releases them,
+        refuse a save that changes a live claim another holder holds, record each stale
+        claim the save takes, and write every claim it adds or changes in the saving
+        session's name.
 
         :param manifest: The merged ``plan.yaml``, rewritten when a claim changes.
+        :raises PlanValidationError: If the save adds or changes a claim on an item
+            whose status releases it, writes one in another person's name, or writes one
+            dated after the save.
         :raises ClaimHeldError: If the save changes a live claim another holder holds.
-        :raises ClaimNotCheckedError: If it changes a claim and who saves, or whether
-            another holder's claim is stale, cannot be told.
-        :raises PlanValidationError: If a claim it writes is dated after the save.
+        :raises ClaimNotCheckedError: If it changes or writes a claim and who saves, or
+            whether another holder's claim is stale, cannot be told.
         """
         saved = model.PlanManifest.from_file(manifest)
-        held = PlanVersion.from_directory(self.plans_directory / self.plan_identifier)
+        held_version = PlanVersion.from_directory(
+            self.plans_directory / self.plan_identifier
+        )
+        held = model.PlanManifest(held_version.manifest_content)
+        SavedClaims(held=held, saved=saved).refuse_claims_on_released_items()
         recorded = SavedClaims(
-            held=model.PlanManifest(held.manifest_content),
-            saved=saved.with_claims_released(),
-        ).with_takeovers_recorded(self.saver, self.claim_staleness)
+            held=held, saved=saved.with_claims_released()
+        ).as_saved_by(self.saver, self.claim_staleness)
         if recorded != saved:
             recorded.write(manifest)
 
