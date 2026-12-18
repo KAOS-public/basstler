@@ -1,6 +1,6 @@
 """
 Tests for :mod:`basstler.playbook.step_failure`: the error a step run by a hook raised
-instead of doing its work.
+instead of doing its work, and the warning a hook prints for the steps that failed.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from basstler.playbook.step_failure import StepFailure
+from basstler.playbook.step_failure import HookWarning, StepFailure
 
 # %% catching a step's failure
 
@@ -42,3 +42,27 @@ def test_a_failure_says_what_failed_with_what_error():
     assert failure.description == (
         "RecordStep raised LookupError: no record of the session"
     )
+
+
+# %% the warning a hook prints
+
+
+def test_the_warning_names_every_step_that_failed_in_order():
+    """
+    Two failed records are named one after the other, after what was not done.
+    """
+    failures = (
+        StepFailure("CommandRecord", PermissionError("the record is read-only")),
+        StepFailure("PushRecord", LookupError("no remote")),
+    )
+    assert HookWarning.unrecorded(failures) == HookWarning(
+        "not recorded: CommandRecord raised PermissionError: the record is read-only; "
+        "PushRecord raised LookupError: no remote"
+    )
+
+
+def test_no_failure_is_no_warning():
+    """
+    With every step done, the hook prints nothing.
+    """
+    assert HookWarning.unrecorded(()) is None

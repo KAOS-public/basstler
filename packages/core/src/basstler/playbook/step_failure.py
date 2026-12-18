@@ -1,11 +1,17 @@
 """
-What a playbook step run by a hook raised instead of doing its work.
+What a playbook step run by a hook raised, and the warning a hook prints for the steps
+that failed.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import Annotated
+
+from pydantic import Field
+
+from basstler.json_model import ValidatedJSONModel
 
 # %% a step's failure
 
@@ -51,3 +57,29 @@ class StepFailure:
         The failure in one line, naming the subject, the error's type and its message.
         """
         return f"{self.subject} raised {type(self.error).__name__}: {self.error}"
+
+
+# %% what the user is told
+
+
+class HookWarning(ValidatedJSONModel):
+    """
+    What a hook prints to warn the user, without changing what the session does.
+    """
+
+    message: Annotated[str, Field(alias="systemMessage")]
+    """
+    The warning, as Claude Code shows it to the user.
+    """
+
+    @classmethod
+    def unrecorded(cls, failures: Sequence[StepFailure]) -> HookWarning | None:
+        """
+        :param failures: The record steps that failed, in the order they ran.
+        :return: The warning naming each, ``None`` when none failed.
+        """
+        if not failures:
+            return None
+        return cls(
+            "not recorded: " + "; ".join(failure.description for failure in failures)
+        )
