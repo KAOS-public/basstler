@@ -64,7 +64,7 @@ def test_the_steps_for_the_called_tool_run_in_order(
             LabelledShellRecord("second", runs),
         )
     )
-    warning = ToolResultRecord(playbook).record(tmp_path, shell_result)
+    warning = ToolResultRecord(playbook).answer(tmp_path, shell_result)
     assert (warning, runs) == (None, ["first", "second"])
 
 
@@ -79,7 +79,7 @@ def test_a_failing_step_warns_the_user_and_the_later_steps_still_run(
     playbook = Playbook(
         (FailingShellRecord("failing", runs), LabelledShellRecord("later", runs))
     )
-    warning = ToolResultRecord(playbook).record(tmp_path, shell_result)
+    warning = ToolResultRecord(playbook).answer(tmp_path, shell_result)
     assert (warning, runs) == (
         HookWarning(
             "not recorded: FailingShellRecord raised PermissionError: "
@@ -95,7 +95,7 @@ def test_a_step_is_given_the_call_s_input_and_response(
     """
     A step reads what the tool was called with from the finished call.
     """
-    ToolResultRecord(Playbook((CommandRecord(),))).record(tmp_path, shell_result)
+    ToolResultRecord(Playbook((CommandRecord(),))).answer(tmp_path, shell_result)
     assert TextFile(tmp_path / CommandRecord().record).read() == (
         f"{ShellArguments.from_json(shell_result.tool_input).command}\n"
     )
@@ -181,4 +181,4 @@ def test_a_recording_that_fails_warns_the_user_and_succeeds(
     printed = json.loads(
         run_hook_module(basstler.playbook.tool_result, project_root, text).stdout
     )
-    assert printed == ToolResultRecord.record_hook_input(project_root, text).to_json()
+    assert printed == ToolResultRecord.answer_hook_input(project_root, text).to_json()

@@ -13,7 +13,7 @@ from basstler.class_property import classproperty
 from basstler.github.account import GitHubAccount
 from basstler.github.issue import AuthoredIssue
 from basstler.github.repository import HasRepository
-from basstler.github.repository_resources import TypeBinding
+from basstler.type_binding import TypeBinding
 from basstler.plan.dependencies import DependencyResolver
 from basstler.plan.model import ItemStatus
 from basstler.plan.structure import Item
