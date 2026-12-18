@@ -81,9 +81,9 @@ class ItemStatus(StrEnum):
     @property
     def releases_claim(self) -> bool:
         """
-        Whether an item in this status is held by no one: its work not begun, or landed.
+        Whether an item in this status is held by no one, its work having landed.
         """
-        return self in {ItemStatus.NOT_STARTED, ItemStatus.DONE}
+        return self is ItemStatus.DONE
 
     @classmethod
     def underscore_spellings(cls) -> dict[str, ItemStatus]:

@@ -301,7 +301,20 @@ def test_a_save_changing_another_holders_claim_writes_nothing(tmp_path: Path):
     assert PlanManifest.from_file(saved_manifest(save)) == held
 
 
-def test_a_save_setting_an_item_back_to_not_started_saves_it_unclaimed(
+def test_a_save_claiming_an_item_not_started_keeps_the_claim(tmp_path: Path):
+    """
+    An item can be claimed ahead of its work.
+    """
+    held = plan_claiming(None, status=ItemStatus.NOT_STARTED.value)
+    edited = plan_claiming(ITEM_CLAIM, status=ItemStatus.NOT_STARTED.value)
+    save = save_over(held, edited, tmp_path)
+
+    save.stage()
+
+    assert PlanManifest.from_file(saved_manifest(save)) == edited
+
+
+def test_a_save_setting_a_claimed_item_back_to_not_started_keeps_the_claim(
     tmp_path: Path,
 ):
     held = plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value)
@@ -310,9 +323,7 @@ def test_a_save_setting_an_item_back_to_not_started_saves_it_unclaimed(
 
     save.stage()
 
-    assert PlanManifest.from_file(saved_manifest(save)) == (
-        edited.with_claims_released()
-    )
+    assert PlanManifest.from_file(saved_manifest(save)) == edited
 
 
 def test_a_save_taking_a_stale_claim_writes_the_claim_it_took(tmp_path: Path):
@@ -331,15 +342,36 @@ def test_a_save_taking_a_stale_claim_writes_the_claim_it_took(tmp_path: Path):
     )
 
 
-def test_a_save_claiming_an_item_not_started_writes_nothing(tmp_path: Path):
-    held = plan_claiming(None, status=ItemStatus.NOT_STARTED.value)
-    edited = plan_claiming(ITEM_CLAIM, status=ItemStatus.NOT_STARTED.value)
+def test_a_save_removing_a_claim_saves_the_item_unclaimed(tmp_path: Path):
+    held = plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value)
+    edited = plan_claiming(None, status=ItemStatus.IN_PROGRESS.value)
+    save = save_over(held, edited, tmp_path)
+
+    save.stage()
+
+    assert PlanManifest.from_file(saved_manifest(save)) == edited
+
+
+def test_a_save_removing_another_holders_claim_writes_nothing(tmp_path: Path):
+    held = plan_claiming(ITEM_CLAIM, status=ItemStatus.IN_PROGRESS.value)
+    edited = plan_claiming(None, status=ItemStatus.IN_PROGRESS.value)
+    save = save_over(held, edited, tmp_path, TAKEN_OVER_CLAIM.holder)
+
+    with pytest.raises(ClaimHeldError):
+        save.stage()
+
+    assert PlanManifest.from_file(saved_manifest(save)) == held
+
+
+def test_a_save_claiming_a_done_item_writes_nothing(tmp_path: Path):
+    held = plan_claiming(None, status=ItemStatus.IN_PROGRESS.value)
+    edited = plan_claiming(ITEM_CLAIM, status=ItemStatus.DONE.value)
     save = save_over(held, edited, tmp_path)
 
     with pytest.raises(PlanValidationError) as error:
         save.stage()
 
-    assert error.value.problems == [ClaimOnReleasedItem("a", ItemStatus.NOT_STARTED)]
+    assert error.value.problems == [ClaimOnReleasedItem("a", ItemStatus.DONE)]
     assert PlanManifest.from_file(saved_manifest(save)) == held
 
 
