@@ -1,0 +1,64 @@
+{
+  "number": 442,
+  "read_at": "2026-12-19T21:40:25.551997Z",
+  "threads": {
+    "4905304006": {
+      "id": "4905304006",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "packages/hub/src/basstler/plan_site/item_records.py",
+      "line": null,
+      "comments": [
+        {
+          "databaseId": 4905304006,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "json serializer? or krrood's json serializer?",
+          "diffHunk": "@@ -0,0 +1,144 @@\n+\"\"\"\n+The item records a plan page re-reads while open: each item's manifest status and\n+pull request, as ``plan.yaml`` on the notes branch states them.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import json\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from typing import Any\n+\n+import yaml\n+\n+from basstler.github.repository import PullRequestReference\n+from basstler.plan.model import ItemStatus\n+from basstler.plan.structure import Item, Plan\n+\n+# %% one item's record\n+\n+\n+class ItemRecordField(StrEnum):\n+    \"\"\"\n+    The keys of an item record, which the plan page's script reads.\n+    \"\"\"\n+\n+    ANCHOR = \"anchor\"\n+    \"\"\"\n+    The ``id`` of the item's card.\n+    \"\"\"\n+\n+    STATUS = \"status\"\n+    \"\"\"\n+    The item's status as the manifest states it.\n+    \"\"\"\n+\n+    PULL_REQUEST_NUMBER = \"pull_request_number\"\n+    \"\"\"\n+    The number of the item's pull request, ``null`` before it has one.\n+    \"\"\"\n+\n+    PULL_REQUEST_URL = \"pull_request_url\"\n+    \"\"\"\n+    The pull request's page.\n+    \"\"\"\n+\n+    PULL_REQUEST_API_URL = \"pull_request_api_url\"\n+    \"\"\"\n+    The pull request's REST API address, which the script reads its live state from.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True)\n+class ItemRecord:",
+          "createdAt": "2026-12-13T17:34:42Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/442#discussion_r4905304006"
+        },
+        {
+          "databaseId": 4905711003,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Basstler's own contract, not krrood's: `ItemRecord` is now a `basstler.json_model.JSONSerializable`, as `LocalBuildState` from #441 is (efc88d45). krrood's serializer would write type tags, enum names and only the fields, so the page script would have to build each pull request's page and API address itself, copying `Repository`'s URL methods; the record keeps writing the addresses Python computes. The `ItemRecordField` keys stay, since the page script reads them.",
+          "diffHunk": "@@ -0,0 +1,144 @@\n+\"\"\"\n+The item records a plan page re-reads while open: each item's manifest status and\n+pull request, as ``plan.yaml`` on the notes branch states them.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import json\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from typing import Any\n+\n+import yaml\n+\n+from basstler.github.repository import PullRequestReference\n+from basstler.plan.model import ItemStatus\n+from basstler.plan.structure import Item, Plan\n+\n+# %% one item's record\n+\n+\n+class ItemRecordField(StrEnum):\n+    \"\"\"\n+    The keys of an item record, which the plan page's script reads.\n+    \"\"\"\n+\n+    ANCHOR = \"anchor\"\n+    \"\"\"\n+    The ``id`` of the item's card.\n+    \"\"\"\n+\n+    STATUS = \"status\"\n+    \"\"\"\n+    The item's status as the manifest states it.\n+    \"\"\"\n+\n+    PULL_REQUEST_NUMBER = \"pull_request_number\"\n+    \"\"\"\n+    The number of the item's pull request, ``null`` before it has one.\n+    \"\"\"\n+\n+    PULL_REQUEST_URL = \"pull_request_url\"\n+    \"\"\"\n+    The pull request's page.\n+    \"\"\"\n+\n+    PULL_REQUEST_API_URL = \"pull_request_api_url\"\n+    \"\"\"\n+    The pull request's REST API address, which the script reads its live state from.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True)\n+class ItemRecord:",
+          "createdAt": "2026-12-13T19:05:19Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/442#discussion_r4905711003"
+        }
+      ]
+    },
+    "4905304974": {
+      "id": "4905304974",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "packages/hub/src/basstler/plan_site/item_records.py",
+      "line": null,
+      "comments": [
+        {
+          "databaseId": 4905304974,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "same?",
+          "diffHunk": "@@ -0,0 +1,144 @@\n+\"\"\"\n+The item records a plan page re-reads while open: each item's manifest status and\n+pull request, as ``plan.yaml`` on the notes branch states them.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import json\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from typing import Any\n+\n+import yaml\n+\n+from basstler.github.repository import PullRequestReference\n+from basstler.plan.model import ItemStatus\n+from basstler.plan.structure import Item, Plan\n+\n+# %% one item's record\n+\n+\n+class ItemRecordField(StrEnum):\n+    \"\"\"\n+    The keys of an item record, which the plan page's script reads.\n+    \"\"\"\n+\n+    ANCHOR = \"anchor\"\n+    \"\"\"\n+    The ``id`` of the item's card.\n+    \"\"\"\n+\n+    STATUS = \"status\"\n+    \"\"\"\n+    The item's status as the manifest states it.\n+    \"\"\"\n+\n+    PULL_REQUEST_NUMBER = \"pull_request_number\"\n+    \"\"\"\n+    The number of the item's pull request, ``null`` before it has one.\n+    \"\"\"\n+\n+    PULL_REQUEST_URL = \"pull_request_url\"\n+    \"\"\"\n+    The pull request's page.\n+    \"\"\"\n+\n+    PULL_REQUEST_API_URL = \"pull_request_api_url\"\n+    \"\"\"\n+    The pull request's REST API address, which the script reads its live state from.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True)\n+class ItemRecord:\n+    \"\"\"\n+    What the manifest states of one item that its card shows.\n+    \"\"\"\n+\n+    anchor: str\n+    \"\"\"\n+    The ``id`` of the item's card on its plan's page.\n+    \"\"\"\n+\n+    status: ItemStatus\n+    \"\"\"\n+    The item's status as the manifest states it, before any merge marks it done.\n+    \"\"\"\n+\n+    pull_request: PullRequestReference | None\n+    \"\"\"\n+    The item's pull request, ``None`` before it has one.\n+    \"\"\"\n+\n+    @classmethod\n+    def from_item(cls, plan: Plan, item: Item) -> ItemRecord:\n+        \"\"\"\n+        :param plan: The plan holding *item*.\n+        :param item: An item as the manifest states it.\n+        :return: Its record.\n+        \"\"\"\n+        pull_request = (\n+            None\n+            if item.pull_request_number is None\n+            else PullRequestReference(\n+                plan.repository_of(item), item.pull_request_number\n+            )\n+        )\n+        return cls(anchor=item.anchor, status=item.status, pull_request=pull_request)\n+\n+    def to_json(self) -> dict[ItemRecordField, Any]:\n+        \"\"\"\n+        :return: The record as the page's script reads it.\n+        \"\"\"\n+        pull_request = self.pull_request\n+        return {\n+            ItemRecordField.ANCHOR: self.anchor,\n+            ItemRecordField.STATUS: self.status.value,\n+            ItemRecordField.PULL_REQUEST_NUMBER: pull_request and pull_request.number,\n+            ItemRecordField.PULL_REQUEST_URL: pull_request and pull_request.url,\n+            ItemRecordField.PULL_REQUEST_API_URL: pull_request and pull_request.api_url,\n+        }\n+\n+\n+# %% a plan's records\n+\n+\n+@dataclass(frozen=True)\n+class PlanItemRecords:",
+          "createdAt": "2026-12-13T17:34:59Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/442#discussion_r4905304974"
+        },
+        {
+          "databaseId": 4905711082,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Same: `PlanItemRecords` is a `JSONSerializable` too (efc88d45). To fit the contract its `to_json` now writes one object keyed by each card's id rather than a list, which also drops the lookup the page script built, and the anchor key with it. `to_json_text` is gone; the build and the server dump `to_json()` themselves.",
+          "diffHunk": "@@ -0,0 +1,144 @@\n+\"\"\"\n+The item records a plan page re-reads while open: each item's manifest status and\n+pull request, as ``plan.yaml`` on the notes branch states them.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import json\n+from dataclasses import dataclass\n+from enum import StrEnum\n+from typing import Any\n+\n+import yaml\n+\n+from basstler.github.repository import PullRequestReference\n+from basstler.plan.model import ItemStatus\n+from basstler.plan.structure import Item, Plan\n+\n+# %% one item's record\n+\n+\n+class ItemRecordField(StrEnum):\n+    \"\"\"\n+    The keys of an item record, which the plan page's script reads.\n+    \"\"\"\n+\n+    ANCHOR = \"anchor\"\n+    \"\"\"\n+    The ``id`` of the item's card.\n+    \"\"\"\n+\n+    STATUS = \"status\"\n+    \"\"\"\n+    The item's status as the manifest states it.\n+    \"\"\"\n+\n+    PULL_REQUEST_NUMBER = \"pull_request_number\"\n+    \"\"\"\n+    The number of the item's pull request, ``null`` before it has one.\n+    \"\"\"\n+\n+    PULL_REQUEST_URL = \"pull_request_url\"\n+    \"\"\"\n+    The pull request's page.\n+    \"\"\"\n+\n+    PULL_REQUEST_API_URL = \"pull_request_api_url\"\n+    \"\"\"\n+    The pull request's REST API address, which the script reads its live state from.\n+    \"\"\"\n+\n+\n+@dataclass(frozen=True)\n+class ItemRecord:\n+    \"\"\"\n+    What the manifest states of one item that its card shows.\n+    \"\"\"\n+\n+    anchor: str\n+    \"\"\"\n+    The ``id`` of the item's card on its plan's page.\n+    \"\"\"\n+\n+    status: ItemStatus\n+    \"\"\"\n+    The item's status as the manifest states it, before any merge marks it done.\n+    \"\"\"\n+\n+    pull_request: PullRequestReference | None\n+    \"\"\"\n+    The item's pull request, ``None`` before it has one.\n+    \"\"\"\n+\n+    @classmethod\n+    def from_item(cls, plan: Plan, item: Item) -> ItemRecord:\n+        \"\"\"\n+        :param plan: The plan holding *item*.\n+        :param item: An item as the manifest states it.\n+        :return: Its record.\n+        \"\"\"\n+        pull_request = (\n+            None\n+            if item.pull_request_number is None\n+            else PullRequestReference(\n+                plan.repository_of(item), item.pull_request_number\n+            )\n+        )\n+        return cls(anchor=item.anchor, status=item.status, pull_request=pull_request)\n+\n+    def to_json(self) -> dict[ItemRecordField, Any]:\n+        \"\"\"\n+        :return: The record as the page's script reads it.\n+        \"\"\"\n+        pull_request = self.pull_request\n+        return {\n+            ItemRecordField.ANCHOR: self.anchor,\n+            ItemRecordField.STATUS: self.status.value,\n+            ItemRecordField.PULL_REQUEST_NUMBER: pull_request and pull_request.number,\n+            ItemRecordField.PULL_REQUEST_URL: pull_request and pull_request.url,\n+            ItemRecordField.PULL_REQUEST_API_URL: pull_request and pull_request.api_url,\n+        }\n+\n+\n+# %% a plan's records\n+\n+\n+@dataclass(frozen=True)\n+class PlanItemRecords:",
+          "createdAt": "2026-12-13T19:05:21Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/442#discussion_r4905711082"
+        }
+      ]
+    }
+  }
+}

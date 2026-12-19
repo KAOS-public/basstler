@@ -1,0 +1,158 @@
+{
+  "number": 478,
+  "read_at": "2026-12-19T21:40:25.551997Z",
+  "threads": {
+    "4990037938": {
+      "id": "4990037938",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/tests/code_rules/test_checker.py",
+      "line": 90,
+      "comments": [
+        {
+          "databaseId": 4990037938,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "when will we have strucutred typed way of writing and running git commands that is unified across the whole repo? (e.g. here would be git.move(current_name=\"module.py\", new_name=\"moved.py\")",
+          "diffHunk": "@@ -84,6 +82,22 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):\n     assert violations == []\n \n \n+def test_a_whole_file_checker_reports_code_the_staged_change_leaves_alone(tmp_path):\n+    \"\"\"\n+    Moving a module with a pattern written as text still reports the pattern, as the\n+    pattern check reads every line of each file it is given.\n+    \"\"\"\n+    CommittedFile(PatternSnippet.HAND_WRITTEN).commit_into(tmp_path)",
+          "createdAt": "2026-12-19T21:33:09Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/478#discussion_r4990037938"
+        }
+      ]
+    },
+    "4990037948": {
+      "id": "4990037948",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/tests/code_rules/test_checker.py",
+      "line": 85,
+      "comments": [
+        {
+          "databaseId": 4990037948,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "On the statement of step 1:\n> Should the opposite case also be tested: a checker that does not read whole files, on the same moved file, reporting nothing?\n\nIf there's no test for that then yes.",
+          "diffHunk": "@@ -84,6 +82,22 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):\n     assert violations == []\n \n \n+def test_a_whole_file_checker_reports_code_the_staged_change_leaves_alone(tmp_path):",
+          "createdAt": "2026-12-19T21:33:09Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/478#discussion_r4990037948"
+        }
+      ]
+    },
+    "4990037952": {
+      "id": "4990037952",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/src/basstler/code_rules/pattern_building.py",
+      "line": 116,
+      "comments": [
+        {
+          "databaseId": 4990037952,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "why do we make this a constant property of a class? why not make it configuration with a default value? like a field with a default value?",
+          "diffHunk": "@@ -112,6 +112,14 @@ class HandWrittenPatternChecker(SyntaxTreeChecker):\n     The module building every pattern.\n     \"\"\"\n \n+    @classproperty\n+    def checks_whole_file(cls) -> bool:",
+          "createdAt": "2026-12-19T21:33:09Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/478#discussion_r4990037952"
+        }
+      ]
+    },
+    "4990037957": {
+      "id": "4990037957",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/src/basstler/code_rules/checker.py",
+      "line": 264,
+      "comments": [
+        {
+          "databaseId": 4990037957,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "(Written on head line 251, outside the diff: `packages/rules/src/basstler/code_rules/checker.py` line 251 (https://github.com/KAOS-public/basstler/blob/203f7c50019d67c824f2466ea99cb03ad9e9cf80/packages/rules/src/basstler/code_rules/checker.py#L251))\n> def violations(self, paths: Sequence[Path]) -> list[CodeRuleViolation]:\n\nwhy not return a dictionary instead that maps path to violations of that path?",
+          "diffHunk": "@@ -246,7 +261,9 @@ def violations(self, paths: Sequence[Path]) -> list[CodeRuleViolation]:\n                 for checker in self.checkers\n                 if path.match(checker.checked_file)\n                 for violation in checker.violations(path)\n-                if changed is None or violation.touches(changed)\n+                if changed is None",
+          "createdAt": "2026-12-19T21:33:09Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/478#discussion_r4990037957"
+        }
+      ]
+    },
+    "4990037968": {
+      "id": "4990037968",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/src/basstler/code_rules/checker.py",
+      "line": 249,
+      "comments": [
+        {
+          "databaseId": 4990037968,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "On the statement of step 5:\n> Violations on untouched lines of a file are now reported for this checker; is blocking a commit on code the author did not change intended?\n\nthat's a very good question and I think we shouldn't block a commit on that, unless it is auto fixable by a fixer then we just apply the fixes I guess. What do you think?",
+          "diffHunk": "@@ -246,7 +261,9 @@ def violations(self, paths: Sequence[Path]) -> list[CodeRuleViolation]:\n                 for checker in self.checkers\n                 if path.match(checker.checked_file)\n                 for violation in checker.violations(path)\n-                if changed is None or violation.touches(changed)",
+          "createdAt": "2026-12-19T21:33:09Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/478#discussion_r4990037968"
+        }
+      ]
+    },
+    "4990037974": {
+      "id": "4990037974",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/src/basstler/code_rules/checker.py",
+      "line": 264,
+      "comments": [
+        {
+          "databaseId": 4990037974,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "if I understand this correctly, that means if a file has changes we do not keep its violations but discard them? if that is correct, why are we doing that?",
+          "diffHunk": "@@ -246,7 +261,9 @@ def violations(self, paths: Sequence[Path]) -> list[CodeRuleViolation]:\n                 for checker in self.checkers\n                 if path.match(checker.checked_file)\n                 for violation in checker.violations(path)\n-                if changed is None or violation.touches(changed)\n+                if changed is None",
+          "createdAt": "2026-12-19T21:33:09Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/478#discussion_r4990037974"
+        }
+      ]
+    },
+    "4990037982": {
+      "id": "4990037982",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/src/basstler/code_rules/command_line.py",
+      "line": 69,
+      "comments": [
+        {
+          "databaseId": 4990037982,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "On the statement of step 7:\n> With all_lines set and no paths, the staged files are still the only ones checked; is that meant, rather than every file of the project?\n\ngood question, we should clarify this or fix it if it is a wrong behaviour.",
+          "diffHunk": "@@ -66,14 +66,15 @@ def check(\n     \"\"\"\n     Report the code in *paths* that breaks a rule a checker enforces.\n \n-    :param paths: The Python files and ``pyproject.toml`` files to check.",
+          "createdAt": "2026-12-19T21:33:09Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/478#discussion_r4990037982"
+        }
+      ]
+    },
+    "4990037989": {
+      "id": "4990037989",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/rules/tests/code_rules/committed_file.py",
+      "line": 41,
+      "comments": [
+        {
+          "databaseId": 4990037989,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "if we have a proper structural git command classes and APIs this would be much easier to read and less string based like this.",
+          "diffHunk": "@@ -0,0 +1,48 @@\n+\"\"\"\n+A scratch git repository whose one commit holds one file, for checks of a staged change.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import shutil\n+import subprocess\n+from dataclasses import dataclass\n+from pathlib import Path\n+\n+# %% the repository\n+\n+\n+@dataclass(frozen=True)\n+class CommittedFile:\n+    \"\"\"\n+    A file copied into a new repository and committed there.\n+    \"\"\"\n+\n+    source: Path\n+    \"\"\"\n+    The file whose content is committed.\n+    \"\"\"\n+\n+    name: str = \"module.py\"\n+    \"\"\"\n+    The file's name in the repository.\n+    \"\"\"\n+\n+    def commit_into(self, directory: Path) -> Path:\n+        \"\"\"\n+        :param directory: An empty directory, made a repository.\n+        :return: The committed file's path in it.\n+        \"\"\"\n+        for arguments in (\n+            [\"init\", \"--quiet\"],\n+            [\"config\", \"user.name\", \"Tester\"],\n+            [\"config\", \"user.email\", \"tester@example.com\"],\n+        ):\n+            subprocess.run([\"git\", *arguments], cwd=directory, check=True)",
+          "createdAt": "2026-12-19T21:33:09Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/478#discussion_r4990037989"
+        }
+      ]
+    }
+  }
+}

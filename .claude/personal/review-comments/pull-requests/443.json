@@ -1,0 +1,45 @@
+{
+  "number": 443,
+  "read_at": "2026-12-19T21:40:25.551997Z",
+  "threads": {
+    "4920216871": {
+      "id": "4920216871",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+      "line": 57,
+      "comments": [
+        {
+          "databaseId": 4920216871,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "this can run indefinitly?",
+          "diffHunk": "@@ -21,13 +29,25 @@ class HiddenConsoleCall(HasCommand):\n     console programs it starts show one, and whose exit code is reported as it is.\n     \"\"\"\n \n+    restart_delay: timedelta = timedelta(minutes=1)\n+    \"\"\"\n+    How long to wait before running the command again once its console stopped it.\n+    \"\"\"\n+\n     def run_to_exit_code(self) -> int:\n         \"\"\"\n-        :return: The command's exit code, once it has ended.\n+        Run the command, and run it again in a new console, after :attr:`restart_delay`,\n+        whenever its console stopped it rather than it failing by itself.\n+\n+        :return: The exit code of the command's last run.\n         \"\"\"\n-        return subprocess.run(\n-            self.command.words, creationflags=subprocess.CREATE_NO_WINDOW\n-        ).returncode\n+        while True:",
+          "createdAt": "2026-12-14T21:05:58Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/443#discussion_r4920216871"
+        },
+        {
+          "databaseId": 4920278791,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "It could: a console that stopped the server on every run would have had it restarted once a minute forever. Fixed in 42ecb6c4: the wrapper now restarts it at most `restart_limit` (3) times, the same count as the task's own `RestartOnFailure`, then ends with the stopped exit code. The next logon starts the task again. `test_a_command_its_console_keeps_stopping_is_restarted_only_up_to_the_limit` covers it; before the limit, that test never finished.",
+          "diffHunk": "@@ -21,13 +29,25 @@ class HiddenConsoleCall(HasCommand):\n     console programs it starts show one, and whose exit code is reported as it is.\n     \"\"\"\n \n+    restart_delay: timedelta = timedelta(minutes=1)\n+    \"\"\"\n+    How long to wait before running the command again once its console stopped it.\n+    \"\"\"\n+\n     def run_to_exit_code(self) -> int:\n         \"\"\"\n-        :return: The command's exit code, once it has ended.\n+        Run the command, and run it again in a new console, after :attr:`restart_delay`,\n+        whenever its console stopped it rather than it failing by itself.\n+\n+        :return: The exit code of the command's last run.\n         \"\"\"\n-        return subprocess.run(\n-            self.command.words, creationflags=subprocess.CREATE_NO_WINDOW\n-        ).returncode\n+        while True:",
+          "createdAt": "2026-12-14T21:10:59Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/443#discussion_r4920278791"
+        },
+        {
+          "databaseId": 4922408251,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Changed again in 7fa65bef, replacing the flat cap of 3: a server stopped after it ran at least a minute is always restarted, and the wrapper gives up only after 3 stops in a row, each within a minute of starting. Like systemd, it gives up only on a service that keeps failing at once. The flat cap would have left a server stopped once a week down after the third stop.",
+          "diffHunk": "@@ -21,13 +29,25 @@ class HiddenConsoleCall(HasCommand):\n     console programs it starts show one, and whose exit code is reported as it is.\n     \"\"\"\n \n+    restart_delay: timedelta = timedelta(minutes=1)\n+    \"\"\"\n+    How long to wait before running the command again once its console stopped it.\n+    \"\"\"\n+\n     def run_to_exit_code(self) -> int:\n         \"\"\"\n-        :return: The command's exit code, once it has ended.\n+        Run the command, and run it again in a new console, after :attr:`restart_delay`,\n+        whenever its console stopped it rather than it failing by itself.\n+\n+        :return: The exit code of the command's last run.\n         \"\"\"\n-        return subprocess.run(\n-            self.command.words, creationflags=subprocess.CREATE_NO_WINDOW\n-        ).returncode\n+        while True:",
+          "createdAt": "2026-12-15T00:27:53Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/443#discussion_r4922408251"
+        }
+      ]
+    }
+  }
+}

@@ -1,13 +1,13 @@
 {
   "number": 438,
-  "read_at": "2026-12-13T22:10:31.256738Z",
+  "read_at": "2026-12-19T21:40:25.551997Z",
   "threads": {
     "4906471487": {
-      "id": "PRRT_kwDOVMbtZs7DjWj6",
-      "isResolved": false,
-      "isOutdated": false,
+      "id": "4906471487",
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/plan/src/basstler/plan/model.py",
-      "line": 881,
+      "line": null,
       "comments": [
         {
           "databaseId": 4906471487,
@@ -18,12 +18,22 @@
           "diffHunk": "@@ -857,15 +877,76 @@ def read_list(cls, path: Path) -> list[ReferenceSource]:\n             yaml.safe_load(TextFile(path).read()), by_name=False\n         )\n \n+\n+class SetAside(ABC):",
           "createdAt": "2026-12-13T22:02:10Z",
           "url": "https://github.com/KAOS-public/basstler/pull/438#discussion_r4906471487"
+        },
+        {
+          "databaseId": 4906665428,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "`HasWebUrl` is no interface: it is a `ValidatedJSONModel` in `basstler.github` whose `web_url` field reads GitHub's `html_url`, so a `Deferral`, which has no address, could not take it as a base. `SetAside` is now a krrood `Interface` instead, declaring `label: str` and `url: str | None`, which `Deferral` and `HandoverRecord` provide as properties (f55501d5).",
+          "diffHunk": "@@ -857,15 +877,76 @@ def read_list(cls, path: Path) -> list[ReferenceSource]:\n             yaml.safe_load(TextFile(path).read()), by_name=False\n         )\n \n+\n+class SetAside(ABC):",
+          "createdAt": "2026-12-13T22:47:16Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/438#discussion_r4906665428"
         }
       ]
     },
     "4906488654": {
-      "id": "PRRT_kwDOVMbtZs7DjZKY",
-      "isResolved": false,
+      "id": "4906488654",
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/recommender/tests/recommender/test_task_sources.py",
       "line": 1,
@@ -37,6 +47,16 @@
           "diffHunk": "",
           "createdAt": "2026-12-13T22:06:13Z",
           "url": "https://github.com/KAOS-public/basstler/pull/438#discussion_r4906488654"
+        },
+        {
+          "databaseId": 4906665498,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Such an item already never became a task: the handed-over item stays not done in your copy, so its dependent is blocked. It was not reported either. Now it is: `StartableItemSource` lists it as waiting, `WaitingReason.HANDED_OVER` (\"waits on work handed over to someone else\"), linking the handover pull request, or the repository where there is none (f55501d5). It becomes a task once the item it depends on is known done: in your copy, or, through the cross-repository references, in the receiver's own notes when the dependency names it as `<owner>/<name>:<plan-id>/<item-id>`, which `docs/plan-handover.md` now says. An item depending on deferred work is not listed, since it waits on nobody else.",
+          "diffHunk": "",
+          "createdAt": "2026-12-13T22:47:17Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/438#discussion_r4906665498"
         }
       ]
     }

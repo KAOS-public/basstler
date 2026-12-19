@@ -1,5 +1,93 @@
 {
   "number": 439,
-  "read_at": "2026-12-13T13:55:16.507025Z",
-  "threads": {}
+  "read_at": "2026-12-19T21:40:25.551997Z",
+  "threads": {
+    "4904615494": {
+      "id": "4904615494",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "packages/hub/src/basstler/plan_site/plan_page.py",
+      "line": null,
+      "comments": [
+        {
+          "databaseId": 4904615494,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "This is the second time I see this field could it be the duplicated field now? ",
+          "diffHunk": "@@ -120,6 +120,12 @@ class PlanPage(TemplatePage):\n     have no known address.\n     \"\"\"\n \n+    locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None",
+          "createdAt": "2026-12-13T14:42:27Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/439#discussion_r4904615494"
+        },
+        {
+          "databaseId": 4904729065,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Yes, and it was a duplicate of `locate_plan_page` as well: both were the same question, \"where is this plan's page?\", one for this repository and one for another. In e62ed4c9 both are replaced by one `PublishedPlanPages` (the site's address plus the notes repository of the page doing the linking). It's declared once, in the `HasPublishedPlanPages` mixin that `PlanPage` and `ItemClassifier` now inherit. `plan_page_url(plan_id, notes_repository=None)` addresses a plan of this repository or of any other, so the `partial` in `DependencyChip.of` is gone too. The mixin isn't frozen because `PlanPage` and `ItemClassifier` aren't; `PublishedPlanPages` itself is frozen.\n",
+          "diffHunk": "@@ -120,6 +120,12 @@ class PlanPage(TemplatePage):\n     have no known address.\n     \"\"\"\n \n+    locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None",
+          "createdAt": "2026-12-13T15:09:40Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/439#discussion_r4904729065"
+        }
+      ]
+    },
+    "4904616892": {
+      "id": "4904616892",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "packages/hub/tests/plan_site/plan_page_builders.py",
+      "line": null,
+      "comments": [
+        {
+          "databaseId": 4904616892,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Third time",
+          "diffHunk": "@@ -51,6 +52,7 @@ def make_renderer(\n     pull_requests_by_repository: PullRequestsByRepository | None = None,\n     plan_directory: PlanDirectory | None = None,\n     locate_plan_page: Callable[[str], str] | None = None,\n+    locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None,",
+          "createdAt": "2026-12-13T14:42:47Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/439#discussion_r4904616892"
+        },
+        {
+          "databaseId": 4904729146,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Gone in e62ed4c9: `make_renderer`, `make_renderer_over_plan_directory` and `renderer_with_cards` take one `published_plan_pages`. The `site_plan_url` and `site_plan_url_in_repository` helpers became one `SITE_PLAN_PAGES` fixture, and expected addresses are read from it. The test of a chip with no address for the other repository is removed: with one object, that state can't happen anymore.\n",
+          "diffHunk": "@@ -51,6 +52,7 @@ def make_renderer(\n     pull_requests_by_repository: PullRequestsByRepository | None = None,\n     plan_directory: PlanDirectory | None = None,\n     locate_plan_page: Callable[[str], str] | None = None,\n+    locate_plan_page_in_repository: Callable[[Repository, str], str] | None = None,",
+          "createdAt": "2026-12-13T15:09:42Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/439#discussion_r4904729146"
+        }
+      ]
+    },
+    "4904638749": {
+      "id": "4904638749",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "packages/plan/src/basstler/plan/other_repository_plans.py",
+      "line": null,
+      "comments": [
+        {
+          "databaseId": 4904638749,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Branch type. ",
+          "diffHunk": "@@ -0,0 +1,96 @@\n+\"\"\"\n+The plans of another repository's notes, read live off its notes branch.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import os\n+from dataclasses import dataclass\n+from pathlib import Path\n+\n+from basstler.github.login_lending import GitHubLoginLendingRunner\n+from basstler.github.repository import GitHubAddress, Repository\n+from basstler.plan.dependencies import PlanDirectory, RepositoryPlansReader\n+from basstler.plan.item_bootstrap.documents import ProjectCheckout\n+from basstler.personal_notes.access import NotesRepositoryAccess\n+from basstler.plan.locations import OtherRepositoryNotesLocation\n+from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting\n+from basstler.standard_streams import StandardStreamHandler\n+\n+logger = StandardStreamHandler.logger_for(__name__)\n+\"\"\"\n+This module's logger, which says why a repository's plans could not be read.\n+\"\"\"\n+\n+# %% the reader\n+\n+\n+@dataclass(frozen=True)\n+class NotesBranchPlansReader(RepositoryPlansReader):\n+    \"\"\"\n+    Fetches another repository's notes branch, with ``gh``'s login lent to git, and\n+    writes its plans' manifests out where a :class:`PlanDirectory` reads them; notes\n+    already written to :attr:`scratch` are read again without a fetch.\n+    \"\"\"\n+\n+    scratch: Path\n+    \"\"\"\n+    A directory of its own to fetch into, one subdirectory a repository.\n+    \"\"\"\n+\n+    notes_branch: str",
+          "createdAt": "2026-12-13T14:48:13Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/439#discussion_r4904638749"
+        },
+        {
+          "databaseId": 4904729233,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Done in e62ed4c9. A `Branch` holds its repository, and this reader fetches the notes branch of every repository it's asked for, so the field is now `notes_branch_name`. `read` builds `Branch(repository, self.notes_branch_name)` for each repository, and the fetch takes its refspec from `branch.reference` instead of writing `refs/heads/` by hand.\n",
+          "diffHunk": "@@ -0,0 +1,96 @@\n+\"\"\"\n+The plans of another repository's notes, read live off its notes branch.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+import os\n+from dataclasses import dataclass\n+from pathlib import Path\n+\n+from basstler.github.login_lending import GitHubLoginLendingRunner\n+from basstler.github.repository import GitHubAddress, Repository\n+from basstler.plan.dependencies import PlanDirectory, RepositoryPlansReader\n+from basstler.plan.item_bootstrap.documents import ProjectCheckout\n+from basstler.personal_notes.access import NotesRepositoryAccess\n+from basstler.plan.locations import OtherRepositoryNotesLocation\n+from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting\n+from basstler.standard_streams import StandardStreamHandler\n+\n+logger = StandardStreamHandler.logger_for(__name__)\n+\"\"\"\n+This module's logger, which says why a repository's plans could not be read.\n+\"\"\"\n+\n+# %% the reader\n+\n+\n+@dataclass(frozen=True)\n+class NotesBranchPlansReader(RepositoryPlansReader):\n+    \"\"\"\n+    Fetches another repository's notes branch, with ``gh``'s login lent to git, and\n+    writes its plans' manifests out where a :class:`PlanDirectory` reads them; notes\n+    already written to :attr:`scratch` are read again without a fetch.\n+    \"\"\"\n+\n+    scratch: Path\n+    \"\"\"\n+    A directory of its own to fetch into, one subdirectory a repository.\n+    \"\"\"\n+\n+    notes_branch: str",
+          "createdAt": "2026-12-13T15:09:43Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/439#discussion_r4904729233"
+        }
+      ]
+    }
+  }
 }
