@@ -8,6 +8,7 @@ import pytest
 
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import MemberRenameDetection, RenameDetection
+from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import (
     MemberRename,
     Rename,
@@ -16,6 +17,7 @@ from basstler.review_triage.renames import (
     RenameMap,
 )
 
+from .samples import FileSample
 
 # %% combining sources
 
@@ -152,6 +154,19 @@ def test_substitutions_seen_in_two_places_add_up():
     assert candidates == substitutions(
         ("Pose", "First", 3), ("Line", "Ray", 1), ("Pose", "Second", 1)
     )
+
+
+def test_a_file_that_does_not_parse_contributes_no_substitutions():
+    """
+    The diff of a file one version of which is not valid Python, such as one holding
+    merge conflict markers, is not searched for renamed identifiers.
+    """
+    change = FileSample.CONFLICT_MARKERS.change()
+    candidates = RenameCandidates()
+    RenameDetection.collect(
+        PythonSource(change.base_text), PythonSource(change.head_text), candidates
+    )
+    assert candidates.replacements == {}
 
 
 # %% applying renames

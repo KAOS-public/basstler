@@ -449,6 +449,8 @@ class PythonComparison(ContentComparison):
         :return: What the change consists of, ``None`` when it is not provably
             mechanical, as for a version that is not valid Python.
         """
+        if not (base.parses and head.parses):
+            return None
         skips_module_documentation = TriageRule.MODULE_DOCUMENTATION in context.rules
         if skips_module_documentation:
             kinds = self.compared_changes(
