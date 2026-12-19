@@ -5,9 +5,19 @@ Searching the files of one commit.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
+from pathlib import PurePosixPath
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
+
+
+# %% the search
+
+PATH_TERMINATOR = "\0"
+"""
+What ``git ls-tree -z`` ends each path it lists with.
+"""
 
 # %% the search
 
@@ -31,7 +41,7 @@ class GitGrepExitCode(ExitCode):
 @dataclass(frozen=True)
 class CommitTree:
     """
-    The files of one commit, searched for words.
+    The files of one commit, searched for words and paths.
     """
 
     git: GitCommandRunner
@@ -43,6 +53,18 @@ class CommitTree:
     """
     The commit searched.
     """
+
+    @cached_property
+    def file_paths(self) -> frozenset[PurePosixPath]:
+        """
+        The path of every file of the commit, from its root, listed by one command.
+
+        :raises GitCommandFailed: If the listing fails.
+        """
+        listing = self.git.run("ls-tree", "-r", "--name-only", "-z", self.commit)
+        return frozenset(
+            PurePosixPath(path) for path in listing.split(PATH_TERMINATOR) if path
+        )
 
     def mentions(self, word: str) -> bool:
         """
@@ -62,3 +84,10 @@ class CommitTree:
         if search.exit_status == GitGrepExitCode.NO_MATCH:
             return False
         return search.raise_if_failed().succeeded
+
+    def holds(self, path: PurePosixPath) -> bool:
+        """
+        :param path: A path from the commit's root.
+        :return: Whether the commit has a file there.
+        """
+        return path in self.file_paths
