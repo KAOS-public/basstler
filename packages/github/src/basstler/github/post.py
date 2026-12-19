@@ -140,10 +140,9 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
     def is_marked(markdown: str) -> bool:
         """
         :param markdown: A body posted on GitHub.
-        :return: Whether it is a post of any kind.
+        :return: Whether it opens with a marker, after any blank space, so a post is not taken for something else.
         """
-        lines = markdown.splitlines()[:1]
-        return bool(lines) and lines[0].startswith(PostMarker.OPENING)
+        return markdown.lstrip().startswith(PostMarker.OPENING)
 
     @classmethod
     def opens_with_marker(cls, markdown: str) -> bool:
