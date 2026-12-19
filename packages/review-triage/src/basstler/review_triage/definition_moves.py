@@ -90,7 +90,6 @@ class DefinitionMoveDetection(RenameSource):
             for change in changes.files
             if change.path.suffix == MODULE_SUFFIX
             and change.head_text is not None
-            and change.head_text is not None
             and PythonSource.every_version_parses(change)
         ]
         sources: dict[str, list[FileVersions]] = {}

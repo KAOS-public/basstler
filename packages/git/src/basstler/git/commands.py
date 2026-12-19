@@ -22,8 +22,8 @@ from basstler.git.environment import GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.locations import CommitScratchFile
-from basstler.text_file import TextFile
 from basstler.locations import RepositoryStateFile
+from basstler.text_file import TextFile
 
 # %% running git
 
@@ -66,12 +66,10 @@ class RemoteSubcommand(StrEnum):
     """
     Updates references from a remote.
     """
-
     LIST_REMOTE = "ls-remote"
     """
     Lists the references a remote has.
     """
-
     PUSH = "push"
     """
     Publishes references to a remote.
@@ -118,17 +116,14 @@ class GitCommandResult:
     """
     The git subcommand and its arguments, as invoked.
     """
-
     exit_status: int
     """
     The status git exited with.
     """
-
     output: str
     """
     Git's stripped stdout.
     """
-
     error_output: str
     """
     Git's stripped stderr.
@@ -183,12 +178,10 @@ class ProposedPush:
     """
     The remote to publish to.
     """
-
     refspec: str
     """
     What to publish, as ``<source>:<destination>``.
     """
-
     with_lease: bool = False
     """
     Whether published history may be overwritten, and then only if the remote is where
@@ -325,7 +318,7 @@ class GitCommandRunner:
             ["git", *arguments],
             cwd=self.working_directory,
             capture_output=True,
-            encoding="utf-8",
+            encoding=GIT_TEXT_ENCODING,
             env={**os.environ, **(environment or {})},
             input=standard_input,
         )
@@ -522,7 +515,9 @@ class GitCommandRunner:
         """
         with tempfile.TemporaryDirectory() as scratch:
             index = {
-                GitVariable.INDEX_FILE: str(Path(scratch) / CommitScratchFile.INDEX)
+                GitVariable.INDEX_FILE: (
+                    Path(scratch) / CommitScratchFile.INDEX
+                ).as_posix()
             }
             self.run("read-tree", parent or "--empty", environment=index)
             blob_file = Path(scratch) / CommitScratchFile.BLOB
@@ -731,7 +726,6 @@ class TransientGitSetting:
     """
     The setting's key, such as ``user.name``.
     """
-
     value: str
     """
     The value it takes.
@@ -765,13 +759,11 @@ class CommitTrailer(StrEnum):
     Names the parent a restack merged in, marking the merge as the restack's own rather
     than one a person made.
     """
-
     RESTACKED_PARENT_COMMIT = "Restacked-parent-commit"
     """
     The commit of the parent a restack merged in, which a restack's own merge records as
     its second parent.
     """
-
     ACTION_REQUEST = "Basstler-request"
     """
     The identifier of the upstream-reviews request whose branch the commit is on,

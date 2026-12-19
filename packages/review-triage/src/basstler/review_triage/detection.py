@@ -72,22 +72,16 @@ class RenameDetection(RenameSource):
         base: PythonSource, head: PythonSource, candidates: RenameCandidates
     ) -> None:
         """
-        Add each identifier the head version puts in place of another to *candidates*.
+        Add each identifier the head version puts in place of another to *candidates*,
+        none when either version is not valid Python.
 
         :param base: The file's base version.
         :param head: The file's head version.
         :param candidates: The substitutions found so far.
         """
-        lines = difflib.SequenceMatcher(
-            a=base.text.splitlines(), b=head.text.splitlines(), autojunk=False
-        )
-        for tag, base_start, base_end, head_start, head_end in lines.get_opcodes():
-            if tag == "replace":
-                RenameDetection.collect_tokens(
-                    base.tokens_on_lines(base_start + 1, base_end + 1),
-                    head.tokens_on_lines(head_start + 1, head_end + 1),
-                    candidates,
-                )
+        if not (base.parses and head.parses):
+            return
+        candidates.add_all(RenameDetection.file_candidates(base, head))
 
     @staticmethod
     @cache
