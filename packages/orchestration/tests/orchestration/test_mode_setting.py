@@ -254,8 +254,8 @@ def test_only_the_notes_owner_may_set_a_mode_past_production(
     login: str | None,
 ):
     """
-    ``set-mode`` refuses a mode reserved to the owner to anyone GitHub does not name
-    as the notes repository's owner, and pushes nothing.
+    ``set-mode`` refuses a mode reserved to the owner to anyone GitHub does not name as
+    the notes repository's owner, and pushes nothing.
     """
     publish_notes_without_mode(project)
     work_as(monkeypatch, login)
@@ -326,8 +326,8 @@ def test_a_mode_not_checked_is_production(
 ):
     """
     When the notes branch cannot be fetched, the setting is not checked and the
-    delegation is printed in production, never in the mode an earlier fetch held for
-    any repository.
+    delegation is printed in production, never in the mode an earlier fetch held for any
+    repository.
     """
     project.publish_notes_branch(
         {

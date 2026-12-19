@@ -137,8 +137,8 @@ def test_only_a_known_owner_is_confirmed(
     record: GitIdentityRecord, is_confirmed_owner: bool
 ):
     """
-    The owner is confirmed only when GitHub names the owner's account, never when
-    either side is unknown.
+    The owner is confirmed only when GitHub names the owner's account, never when either
+    side is unknown.
     """
     assert record.is_confirmed_owner is is_confirmed_owner
 
