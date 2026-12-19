@@ -318,7 +318,7 @@ class GitCommandRunner:
             ["git", *arguments],
             cwd=self.working_directory,
             capture_output=True,
-            encoding="utf-8",
+            encoding=GIT_TEXT_ENCODING,
             env={**os.environ, **(environment or {})},
             input=standard_input,
         )
