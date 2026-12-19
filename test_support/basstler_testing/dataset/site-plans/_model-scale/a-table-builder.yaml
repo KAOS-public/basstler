@@ -1,0 +1,6 @@
+choices:
+  mechanical: {model: sonnet, effort: medium}
+  routine: {model: sonnet, effort: medium}
+  intricate: {model: opus, effort: medium}
+  design: {model: fable, effort: medium}
+  open-ended: {model: opus, effort: medium}

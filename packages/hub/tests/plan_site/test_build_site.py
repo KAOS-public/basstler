@@ -35,7 +35,7 @@ from basstler.plan_site.__main__ import (
 )
 from basstler.plan_site.cards import LiveStateAttribute, PlanTimeAttribute
 from basstler.plan_site.chip_tone import ChipTone
-from basstler.plan.model_scale import ModelScale
+from basstler.plan.model_scale import ModelScale, ModelScaleSetting
 from basstler.plan_site.hub import NotesBranch, PlanHub, SiteAddress
 from basstler.plan_site.hub_page import PlanSummary, SiteStylesheet, SkippedPage
 from basstler.plan_site.item_classifier import ItemClassifier
@@ -691,6 +691,35 @@ def test_a_site_is_built_with_the_scale_of_the_person_building_it(
     site = site_built_as(pull_request_source, dataset_notes, builder_login)
 
     assert site.model_scale == expected
+
+
+def test_a_site_is_built_with_the_table_of_the_person_building_it(
+    pull_request_source, dataset_notes
+):
+    """
+    A builder who wrote their own table is recommended on it, not on a named scale.
+    """
+    site = site_built_as(pull_request_source, dataset_notes, "a-table-builder")
+
+    assert (
+        site.own_model_choices
+        == ModelScaleSetting.from_file(
+            DatasetLocation.SITE_PLANS.value
+            / ProjectLocation.PERSONAL_MODEL_SCALES.name
+            / ModelScaleSetting.personal_file_name("a-table-builder")
+        ).choices
+    )
+
+
+def test_a_site_is_built_without_a_table_for_a_builder_who_picked_a_scale(
+    pull_request_source, dataset_notes
+):
+    """
+    A named scale leaves no table of the builder's own.
+    """
+    site = site_built_as(pull_request_source, dataset_notes, "a-standard-builder")
+
+    assert site.own_model_choices is None
 
 
 @pytest.mark.parametrize(

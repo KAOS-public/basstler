@@ -68,13 +68,17 @@ siteRecheckWhenShown(siteRecountProgress);
 {% if action %}
 <span class="action-group"{% if hidden %} hidden {{ vocabulary.draft_recheck_attribute.START_ACTION }}{% endif %}>
   {% if action.difficulty %}
-  {%- set owner_choice = owner_model_scale.choices[action.difficulty] %}
+  {%- set owner_choice = own_model_choices[action.difficulty] if own_model_choices else owner_model_scale.choices[action.difficulty] %}
   <span class="model-picker" data-model="{{ owner_choice.model.value }}" data-effort="{{ owner_choice.effort.value }}" aria-label="Model for {{ action.label }}">
     <button type="button" class="model-picker-toggle" onclick="planPageToggleModelPicker(event, this)">{{ owner_choice.label }} ▾</button>
     <ul class="model-picker-list" role="listbox">
+      {% if own_model_choices %}
+      {%- set own_choice = own_model_choices[action.difficulty] %}
+      <li role="option" data-model="{{ own_choice.model.value }}" data-effort="{{ own_choice.effort.value }}" onclick="planPageSelectModel(event, this)" class="model-picker-option-selected">Yours: <span class="model-picker-choice">{{ own_choice.label }}</span></li>
+      {% endif %}
       {% for scale in model_scales %}
       {%- set choice = scale.choices[action.difficulty] %}
-      <li role="option" data-model="{{ choice.model.value }}" data-effort="{{ choice.effort.value }}" onclick="planPageSelectModel(event, this)"{% if scale == owner_model_scale %} class="model-picker-option-selected"{% endif %}>{{ scale.label }}: <span class="model-picker-choice">{{ choice.label }}</span></li>
+      <li role="option" data-model="{{ choice.model.value }}" data-effort="{{ choice.effort.value }}" onclick="planPageSelectModel(event, this)"{% if scale == owner_model_scale and not own_model_choices %} class="model-picker-option-selected"{% endif %}>{{ scale.label }}: <span class="model-picker-choice">{{ choice.label }}</span></li>
       {% endfor %}
     </ul>
   </span>

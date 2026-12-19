@@ -18,6 +18,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 import hashlib
 import json
 import re
@@ -50,7 +51,8 @@ from basstler.plan.dependencies import (
 )
 from basstler.plan.exceptions import PlanValidationError
 from basstler.plan.model import PlanDocument
-from basstler.plan.model_scale import ModelScale, ModelScaleSetting
+from basstler.plan.difficulty import ItemDifficulty
+from basstler.plan.model_scale import ModelChoice, ModelScale, ModelScaleSetting
 from basstler.plan.repository_rules import RepositoryRules
 from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
@@ -387,6 +389,12 @@ class RepositorySite(SiteSection[RepositorySummary]):
     branch's default when the builder picked none or is unknown.
     """
 
+    own_model_choices: Mapping[ItemDifficulty, ModelChoice] | None = field(init=False)
+    """
+    The builder's own table of model and effort per difficulty; ``None`` when they wrote
+    none.
+    """
+
     published_plans: dict[str, PublishedPlan] = field(init=False, default_factory=dict)
     """
     Each plan :meth:`build` rendered, by its id.
@@ -406,9 +414,11 @@ class RepositorySite(SiteSection[RepositorySummary]):
         self.repository_rules = RepositoryRules.from_file(
             self.plans_directory / ProjectLocation.PLAN_RULES.name
         )
-        self.model_scale = ModelScaleSetting.from_plans_directory(
+        setting = ModelScaleSetting.from_plans_directory(
             self.plans_directory, self.builder_login
-        ).scale
+        )
+        self.model_scale = setting.scale
+        self.own_model_choices = setting.choices
 
     def plan_url(self, directory_name: str) -> str:
         """
@@ -509,6 +519,7 @@ class RepositorySite(SiteSection[RepositorySummary]):
             roadmap_text=source.roadmap_text,
             repository_rules=self.repository_rules,
             model_scale=self.model_scale,
+            own_model_choices=self.own_model_choices,
             live_pull_requests=live_pull_requests,
             header=PlanPageHeader(
                 tracking_url=self.tracking_url_of(plan),

@@ -14,7 +14,8 @@ from basstler.github.repository import GitHubAddress, Repository
 from basstler.plan_site.locations import SiteTemplate
 from basstler.plan.dependencies import DependencyResolver, PlanDirectory
 from basstler.plan.model import ItemStatus
-from basstler.plan.model_scale import ModelScale
+from basstler.plan.difficulty import ItemDifficulty
+from basstler.plan.model_scale import ModelChoice, ModelScale
 from basstler.plan.repository_rules import RepositoryRules
 from basstler.plan.structure import Item, Plan
 from basstler.plan_site.published_plan_pages import HasPublishedPlanPages
@@ -112,6 +113,13 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
     preselects.
     """
 
+    own_model_choices: Mapping[ItemDifficulty, ModelChoice] | None = None
+    """
+    The table of model and effort per difficulty the person building the site wrote,
+    which their picker preselects in place of :attr:`model_scale`; ``None`` when they
+    wrote none.
+    """
+
     header: PlanPageHeader = field(default_factory=PlanPageHeader)
     """
     The links and dates the top of the page shows.
@@ -183,6 +191,7 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
             cards_by_identifier=cards_by_identifier,
             model_scales=list(ModelScale),
             owner_model_scale=self.model_scale,
+            own_model_choices=self.own_model_choices,
             handover_button=handover_button,
             item_records=item_records,
             item_records_url=self.item_records_url,
