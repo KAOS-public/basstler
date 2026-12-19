@@ -13,7 +13,7 @@ from typing import Any
 
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptReader
-from basstler.github.repository import HasRepository
+from basstler.github.repository import HasRepository, Repository
 from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.personal_notes.branch import (
@@ -84,6 +84,41 @@ class ReviewCommentWrite(NotesEdit):
         return f"{json.dumps(content, indent=2)}\n"
 
 
+# %% who may keep a repository's comments
+
+
+@dataclass(frozen=True)
+class PrivateCommentGuard:
+    """
+    Which repositories' comments a notes repository may keep.
+    """
+
+    notes_repository: Repository
+    """
+    The repository whose personal-notes branch would keep the comments.
+    """
+
+    github: GitHubAttemptReader
+    """
+    Reads who can read either repository.
+    """
+
+    def ensure_may_keep(self, repository: Repository) -> None:
+        """
+        :param repository: The repository the comments were written in.
+        :raises PrivateCommentsInPublicNotesError: If the notes live in another
+            repository that may be public while *repository* may be private.
+        """
+        if (
+            repository != self.notes_repository
+            and RepositoryVisibility.read_from(self.github, repository)
+            is not RepositoryVisibility.PUBLIC
+            and RepositoryVisibility.read_from(self.github, self.notes_repository)
+            is not RepositoryVisibility.PRIVATE
+        ):
+            raise PrivateCommentsInPublicNotesError(repository, self.notes_repository)
+
+
 # %% the notes
 
 
@@ -143,20 +178,13 @@ class ReviewCommentNotes(HasRepository):
         :return: The checkout repository's comments, kept on *branch*.
         :raises CheckoutRepositoryUnknownError: If the clone names no checkout
             repository.
-        :raises PrivateCommentsInPublicNotesError: If the notes live in another
-            repository that may be public while the checkout's may be private.
+        :raises PrivateCommentsInPublicNotesError: See
+            :meth:`PrivateCommentGuard.ensure_may_keep`.
         """
         repository = access.checkout_repository
         if repository is None:
             raise CheckoutRepositoryUnknownError()
-        if (
-            access.notes_repository != repository
-            and RepositoryVisibility.read_from(github, repository)
-            is not RepositoryVisibility.PUBLIC
-            and RepositoryVisibility.read_from(github, access.notes_repository)
-            is not RepositoryVisibility.PRIVATE
-        ):
-            raise PrivateCommentsInPublicNotesError(repository, access.notes_repository)
+        PrivateCommentGuard(access.notes_repository, github).ensure_may_keep(repository)
         return cls(repository, branch)
 
     def saved(self, number: int) -> PullRequestReviewRecord | None:
