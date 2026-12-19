@@ -19,59 +19,47 @@ items:
 - id: directory-and-bash-fixes
   title: Fixes for directory removal and bash started by name
   track: pattern-fixes
-  branch: claude/kind-bohr-db512e
-  pull_request_number: 227
-  session: https://claude.ai/code/session_018wfiv9JCt7E3PATWtKuv68
+  branch: review-triage/01-rule-fixes
+  pull_request_number: 485
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   difficulty: intricate
   depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: 'Its part of #299 is now #485, piece 1 of the split. Draft #227 at d49949c2 on #222 (7e5aa084). Bash is located in the environment parameter,
-    else os.environ; a tuple stays a tuple; fixes declare imports per place (CodeFix.required_imports).
-    128 code-rule tests pass; full suite and CI not read. Next: merge #222''s tip 6ed0232c.
-    #220''s newer commits (b15fa66b, fed0d1b8) rework the bash, locale and tree-removal checkers,
-    so expect conflicts once #220 lands.
-
-    '
+  notes: >
+    Closed #227; its work is now draft #485 on main: piece 1 of #299, what #227 and #228 added. Tests pass per package. Next: review.
 - id: portability-fixes
   title: Fixes for file URLs and paths written into git and shell text
   track: pattern-fixes
-  branch: claude/loving-maxwell-s1y58z
-  pull_request_number: 228
-  session: https://claude.ai/code/session_018wfiv7tGSxnxF2wRvV9Fa4
+  branch: review-triage/01-rule-fixes
+  pull_request_number: 485
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   difficulty: routine
   depends_on: []
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Its part of #299 is now #485, piece 1 of the split. Draft #228 at dff36388, stacked on #227. Adds FileUriChecker (as_uri) and WRITE_PATHS_AS_POSIX_TEXT:
-    str(path), f-string path fields and bare os.path.relpath become as_posix(), for paths
-    the module shows statically (path enum members from absolute imports, pathlib calls and
-    what is built from them). Repository violations fixed; on Windows 7 old failures pass
-    and nothing new fails. CI not read. Next: review, after #227.
-
-    '
+  notes: >
+    Closed #228; its work is now draft #485 on main: piece 1 of #299, what #227 and #228 added. Tests pass per package. Next: review.
 - id: rule-fix-triage
   title: Prove a file mechanical when recomputing a rule's fix on the base reproduces the
     head
   track: pattern-fixes
-  branch: claude/awesome-cray-jrpb8w
-  pull_request_number: 270
-  session: https://claude.ai/code/session_01JxHGiP2V2V3B23gZGVSCXY
+  branch: review-triage/07-rule-fix-triage
+  pull_request_number: 491
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   difficulty: intricate
   depends_on:
-  - review-triage/move-triage
+  - review-triage/speed-and-progress
+  - directory-and-bash-fixes
+  - portability-fixes
+  - review-triage/script-pull-request-url
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Its part of #299 is now #491, piece 7 of the split. Draft #270 at ccf5a768 with #227, #228 and #266 merged. On #220 at 958944a1 (from
-    ff84098e): 121 of 183 mechanical, all read back VIEWED; 62 need review. Still in review
-    on purpose: scratch_repository (initial branch, dropped ignore_errors), test_invoking_checkout
-    and progress_notes (paths of unknown type). 440 targeted tests pass; full suite and CI
-    not read. Next: review after #227 and #228.
-
-    '
+  notes: >
+    Closed #270; its work is now draft #491 on #490: piece 7 of #299, what #270 added. It also merges #485, #489. Tests pass per package. Next: review.
 - id: reduced-review-diff
   size: L
   title: Show a reviewer only what is left once rule fixes are reversed
@@ -88,22 +76,17 @@ items:
   title: Prove a file mechanical when replaying a recorded code modification plan reproduces
     the head
   track: pattern-fixes
-  branch: claude/code-rule-fixes-action-plan-qafasv
-  pull_request_number: 271
-  session: https://claude.ai/code/session_01JxHGiKYVhhFPDBc4ZnnE7y
+  branch: review-triage/08-plan-replay
+  pull_request_number: 492
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   difficulty: intricate
   depends_on:
-  - rule-fix-triage
+  - review-triage/speed-and-progress
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Its part of #299 is now #492, piece 8 of the split. Draft #271 at 094e5abf, restacked onto #270 ff661565 with #223 merged: #266''s modules
-    placed in the workspace (progress in basstler-core with tqdm, templates in basstler-review-triage);
-    CommitTree keeps both reads; plan replay judges in worker processes. #223 at 25bbd5ca:
-    646 of 806 mechanical, 160 need review, in 104 s; the pre-restack head b720068f gives
-    645 of 806 in 489 s (the earlier 685 of 803 was read on an older #223). Locally: review-triage
-    306 pass; rules, git and core fail only 3 Windows-only tests (executable bit, CRLF) present
-    before.'
+  notes: >
+    Closed #271; its work is now draft #492 on #490: piece 8 of #299, what #271 added. Tests pass per package. Next: review.
 - id: recorded-release-replay
   size: L
   title: Replay a recorded plan with the basstler release its trailer names

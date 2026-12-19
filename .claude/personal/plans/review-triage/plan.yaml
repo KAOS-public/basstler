@@ -25,32 +25,24 @@ items:
   status: in progress
   recommended_model: sonnet
   kind: feature
-  branch: ccr-37402cb7-cls5ht-keyword-arguments
-  session: https://claude.ai/code/session_01JxHGiQ6QwrU1DCxnD3WaYc
-  pull_request_number: 214
-  notes: 'Its part of #299 is now #487, piece 3 of the split. Draft #214, stacked on #226 and restacked onto its 8f01b9a9 at 4d13d564 (CI not
-    read). Keeps keyword_arguments, calls, signatures and tree_matching, supplying KeywordArgumentComparison
-    and the call resolution binding-renames builds on. CRAM #967: 123 of 154 files mechanical;
-    #210: 233 of 246.'
+  branch: review-triage/03-keyword-arguments
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  pull_request_number: 487
+  notes: >
+    Closed #214; its work is now draft #487 on #486: piece 3 of #299, what #214 added. Tests pass per package. Next: review.
 - id: move-triage
   title: Prove module, definition and file moves mechanical
   track: triage
-  branch: claude/youthful-babbage-btoebw
-  pull_request_number: 226
-  session: https://claude.ai/code/session_018wfiv8MVHyrTDcHrfEBtkJ
+  branch: review-triage/02-moves
+  pull_request_number: 486
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   difficulty: intricate
   depends_on: []
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: 'Its part of #299 is now #486, piece 2 of the split. The general part of #214 (moves, triage since a commit, opt-in rules), split out
-    by moving files. report and mark-viewed default to the viewer''s last submitted review,
-    else the merge base; --from-merge-base asks for the whole change. Main merged at 74ab12a5
-    (workspace layout), pushed at 23c6ba00. Next: read CI at 23c6ba00, then restack the pull
-    requests above it (maintenance restack fails on a git checkout error). Exempt from the
-    basstler-packages freeze on github.
-
-    '
+  notes: >
+    Closed #226; its work is now draft #486 on main: piece 2 of #299, what #226 added. Tests pass per package. Next: review.
 - id: generated-file-triage
   size: M
   title: Prove a generated file mechanical by regenerating it
@@ -69,53 +61,48 @@ items:
   title: Split every proven mechanical change out of a pull request, and leave one sample
     per rename unviewed
   track: triage
-  branch: review-triage-split-moves
-  pull_request_number: 241
+  branch: review-triage/11-split-and-samples
+  pull_request_number: 495
   difficulty: intricate
   depends_on:
-  - move-triage
-  - binding-renames
+  - code-rule-fixes/action-plan-triage
+  - code-rule-fixes/rule-fix-triage
+  - markdown-binding-renames
+  - untokenizable-modules
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Its part of #299 is now #495, piece 11 of the split. Draft #241 at 157be7bc, restacked on #226''s 8f01b9a9. split-mechanical: statement-level
-    mechanical commit proven with the PR''s renames, head tree after, summary in the description.
-    Samples: one unviewed file per rename. Local splits: CRAM 609 3435 to 1455 lines, business_consulting
-    125 2757 to 2084. CI not read. Next: restack onto binding-renames once it is built, adapting
-    SourceRenaming, the samples and the summary to binding renames.'
+  notes: >
+    Closed #241; its work is now draft #495 on #492: piece 11 of #299, what #241 added. It also merges #491, #493, #494. Its tree is the head of #299, 4208bfc0. Tests pass per package. Next: review.
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 - id: binding-renames
   title: Prove a rename of one class, function, attribute, parameter or variable mechanical
   track: triage
-  branch: review-triage-binding-renames
-  pull_request_number: 253
-  session: local_d7fe7b54-32e5-46ac-b1a1-e8cac12d7aa6
+  branch: review-triage/04-binding-renames
+  pull_request_number: 488
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   difficulty: intricate
   depends_on:
   - keyword-argument-triage
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Its part of #299 is now #488, piece 4 of the split. Draft #253 on #214, pushed at 61f0f5ef. Renames of module members and class methods/attributes
-    are proven by resolution; scripts/review-triage.sh runs the triage on any repository.
-    CRAM 527 at 6f2bd2c4: 99 of 440 need review from the merge base. CI not read; #254 not
-    restacked onto 61f0f5ef. Next: unresolved receivers, keyword parameters, word-level renames
-    accepting an overridden stdlib method, business_consulting #125 evaluation.py check.'
+  notes: >
+    Closed #253; its work is now draft #488 on #487: piece 4 of #299, what #253 added. Tests pass per package. Next: review.
 - id: markdown-binding-renames
   title: Prove binding renames in Markdown code blocks and notebook cells
   track: triage
-  branch: review-triage-markdown-binding-renames
-  pull_request_number: 254
+  branch: review-triage/09-markdown-renames
+  pull_request_number: 493
   difficulty: intricate
   depends_on:
   - binding-renames
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Its part of #299 is now #493, piece 9 of the split. Draft #254 on #253, pushed at dba4f8b4. A document''s python code blocks and MyST
-    {code-cell} ipython3 cells, after their options, are read as one module and resolved like
-    a Python file. CRAM 527: 58 of 335 need review; run there with --mark-viewed. CI not read.
-    Prose alone never proves a rename (no false positives). Next: indented code blocks in
-    list items, the domain_models READMEs.'
+  notes: >
+    Closed #254; its work is now draft #493 on #488: piece 9 of #299, what #254 added. Tests pass per package. Next: review.
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 - id: repository-field-once
   size: M
   title: Declare the repository field once in every GitHub model
@@ -160,42 +147,47 @@ items:
 - id: untokenizable-modules
   title: Treat a Python module that does not parse as needing review
   track: triage
-  branch: fix-untokenizable-module-review
-  pull_request_number: 263
+  branch: review-triage/10-unparsable-modules
+  pull_request_number: 494
   difficulty: routine
   depends_on:
-  - binding-renames
+  - code-rule-fixes/rule-fix-triage
   status: in progress
   recommended_model: sonnet
   kind: bug
-  notes: 'Its part of #299 is now #494, piece 10 of the split. Draft bug #263 at ee918f35 on #253: a merge commit with conflict markers crashed tokenize.'
+  notes: >
+    Closed #263; its work is now draft #494 on #491: piece 10 of #299, what #263 added. Tests pass per package. Next: review.
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 
 - id: script-pull-request-url
   title: Let review-triage.sh take a pull request URL and mark files viewed from a fresh clone
   track: triage
-  branch: review-triage-script-pull-request-url
-  pull_request_number: 265
+  branch: review-triage/05-script-pull-request-url
+  pull_request_number: 489
   difficulty: routine
   depends_on:
   - binding-renames
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: 'Its part of #299 is now #489, piece 5 of the split. Draft #265 at 62815229 on #253.'
+  notes: >
+    Closed #265; its work is now draft #489 on #488: piece 5 of #299, what #265 added. Tests pass per package. Next: review.
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 
 - id: speed-and-progress
   title: Make review triage 4x faster, show its progress and keep mark-viewed quiet
   track: triage
-  branch: review-triage-speed-and-progress
-  pull_request_number: 266
+  branch: review-triage/06-speed-and-progress
+  pull_request_number: 490
   difficulty: intricate
   depends_on:
-  - script-pull-request-url
+  - binding-renames
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Its part of #299 is now #490, piece 6 of the split. Draft #266 at 24a109f8 on #265: one git cat-file --batch, one grep for all rename candidates;
-    CRAM 1019 in 33 s instead of 345 s.'
+  notes: >
+    Closed #266; its work is now draft #490 on #488: piece 6 of #299, what #266 added. Tests pass per package. Next: review.
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 
 - id: mark-viewed-own-pull-requests
   size: M
