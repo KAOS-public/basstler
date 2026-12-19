@@ -16,7 +16,8 @@ from enum import Enum, StrEnum, auto
 from functools import cache, cached_property
 
 from basstler.git.commit_range import FileVersions
-from basstler.review_triage.renames import RenameMap
+from basstler.review_triage.name_scopes import STAR_IMPORT
+from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR, RenameMap
 
 # %% names in the syntax tree
 
@@ -438,6 +439,33 @@ class ImportBindings:
             and expression.attr == member
             and isinstance(expression.value, ast.Name)
             and self.sources_of(expression.value.id) == {module}
+        )
+
+    @property
+    def bound_names(self) -> frozenset[str]:
+        """
+        Every name the imports bind, ``*`` for a star import.
+        """
+        return frozenset(binding.bound_name for binding in self.bindings)
+
+    def binds_only_respellings(
+        self, other: ImportBindings, referenced_names: frozenset[str]
+    ) -> bool:
+        """
+        :param other: The bindings of another version of the file.
+        :param referenced_names: The names this version's code refers to.
+        :return: Whether every name only these bindings bind is one the code refers to
+            and both versions reached through the same star import of its module.
+        """
+        star_sources = self.sources_of(STAR_IMPORT)
+        return star_sources == other.sources_of(STAR_IMPORT) and all(
+            binding.bound_name in referenced_names
+            and binding.source.rpartition(DOTTED_NAME_SEPARATOR)[0]
+            + DOTTED_NAME_SEPARATOR
+            + STAR_IMPORT
+            in star_sources
+            for binding in self.bindings
+            if binding.bound_name not in other.bound_names
         )
 
     def agrees_with(self, other: ImportBindings) -> bool:

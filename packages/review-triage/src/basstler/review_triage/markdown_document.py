@@ -5,6 +5,8 @@ The python code blocks of a Markdown document, where they stand in it.
 from __future__ import annotations
 
 from enum import StrEnum
+from dataclasses import dataclass
+from functools import cached_property
 
 from basstler.regular_expression import (
     Anchor,
@@ -99,3 +101,29 @@ CODE_BLOCK = RegularExpression.sequence(
 A fenced code block tagged ``python``, or a MyST notebook cell running Python after
 its options, up to the fence closing it.
 """
+
+
+@dataclass(frozen=True)
+class MarkdownCode:
+    """
+    A Markdown document's python code blocks, read as one module run block after block.
+    """
+
+    text: str
+    """
+    The document.
+    """
+
+    @cached_property
+    def module_text(self) -> str:
+        """
+        The document with every character outside its python code blocks blanked but
+        line breaks, so that each block's code keeps its offset in the document.
+        """
+        characters = [
+            character if character == "\n" else " " for character in self.text
+        ]
+        for block in CODE_BLOCK.finditer(self.text):
+            start, end = block.span(CodeBlockGroup.CODE)
+            characters[start:end] = self.text[start:end]
+        return "".join(characters)
