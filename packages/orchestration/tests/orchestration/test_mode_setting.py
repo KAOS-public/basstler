@@ -206,7 +206,9 @@ def test_a_setting_naming_no_mode_is_refused(project: ScratchRepository):
     A setting file naming a mode that does not exist stops the command rather than
     choosing one.
     """
-    project.publish_notes_branch({SETTING_FILE: "mode: experiment\n"})
+    project.publish_notes_branch(
+        {SETTING_FILE: TextFile(DatasetLocation.ORCHESTRATION_MODE_UNKNOWN).read()}
+    )
 
     with pytest.raises(pydantic.ValidationError):
         print_delegation(ORCHESTRATOR.identifier)
