@@ -330,9 +330,7 @@ Ask once, with `AskUserQuestion` ("Not now (Recommended)", "Set it up"), whether
 
 On Claude Max (ask), run `basstler model-scale set max`.
 
-A person who wants their own model and effort per difficulty writes a table file and runs
-`basstler model-scale set-table <file>`; [`difficulty.md`](../plan-recommend-models/difficulty.md)
-says how.
+Own table: [`difficulty.md`](../plan-recommend-models/difficulty.md).
 
 Offer the `feature_tips` row's settings as [`feature-tips.md`](feature-tips.md) says.
 
