@@ -16,6 +16,7 @@ from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan import model_scale_command
+from basstler.plan.exceptions import ModelScaleTableMissingError
 from basstler.plan.model_scale import ModelScale, ModelScaleSetting
 from basstler.plan.model_scale_command import (
     ModelScaleExitCode,
@@ -341,6 +342,22 @@ def test_a_table_file_that_does_not_exist_is_not_pushed(
     """
     with pytest.raises(FileNotFoundError):
         set_table(OWN_TABLE_FILE.parent / "absent.yaml")
+
+    assert notes_repository.published_file(personal_file(MAX_SUBSCRIBER)) is None
+
+
+@pytest.mark.parametrize(
+    "file_name",
+    ["empty_file.yaml", "named_scale.yaml"],
+)
+def test_a_file_without_a_table_is_not_pushed(
+    notes_repository: ScratchRepository, file_name: str
+):
+    """
+    A file that holds no table of the person's own never becomes a named scale.
+    """
+    with pytest.raises(ModelScaleTableMissingError):
+        set_table(OWN_TABLE_FILE.parent / file_name)
 
     assert notes_repository.published_file(personal_file(MAX_SUBSCRIBER)) is None
 
