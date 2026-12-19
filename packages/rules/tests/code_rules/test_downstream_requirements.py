@@ -5,7 +5,7 @@ requirement of a distribution that requires basstler.
 
 from __future__ import annotations
 
-from basstler.code_rules.checker import CodeRulesCheck
+from basstler.code_rules.checker import CheckerSuite
 from basstler.code_rules.downstream_requirements import DownstreamRequirementChecker
 from basstler.locations import PackageLocation, WorkspaceLocation
 from basstler.package_map import Workspace
@@ -61,7 +61,7 @@ def test_no_distribution_of_the_repository_requires_a_downstream_distribution():
     No basstler distribution requires a distribution that requires basstler.
     """
     workspace = Workspace(PackageLocation.SOURCE_TREE.value)
-    violations = CodeRulesCheck((DownstreamRequirementChecker(workspace),)).violations(
+    violations = CheckerSuite((DownstreamRequirementChecker(workspace),)).violations(
         [
             directory / WorkspaceLocation.METADATA
             for directory in workspace.package_directories

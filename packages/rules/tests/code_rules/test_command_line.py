@@ -4,8 +4,6 @@ Tests for the ``basstler code-rules`` commands.
 
 from __future__ import annotations
 
-import subprocess
-
 import pytest
 
 from basstler.code_rules.command_line import (
@@ -24,8 +22,8 @@ from basstler_testing.constants.paths import (
     ProseSnippet,
 )
 
-from .committed_file import CommittedFile
 from .fix_example import FixExample
+from .new_repository_file import NewRepositoryFile
 
 # %% checking
 
@@ -52,8 +50,7 @@ def test_checking_without_paths_checks_the_staged_files(tmp_path, monkeypatch):
     """
     A staged module holding a pattern written as text fails the check run with no paths.
     """
-    CommittedFile(PatternSnippet.HAND_WRITTEN).commit_into(tmp_path)
-    subprocess.run(["git", "mv", "module.py", "moved.py"], cwd=tmp_path, check=True)
+    NewRepositoryFile(PatternSnippet.HAND_WRITTEN).stage_into(tmp_path)
     monkeypatch.chdir(tmp_path)
 
     assert check() == CodeRulesExitCode.CHANGES_NEEDED

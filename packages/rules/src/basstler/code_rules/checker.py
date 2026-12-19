@@ -97,14 +97,6 @@ class CodeRuleChecker(ABC):
         """
         return CheckedFile.PYTHON_SOURCE
 
-    @classproperty
-    def checks_whole_file(cls) -> bool:
-        """
-        Whether every line of a file the staged change touches is checked, not only the
-        lines it adds or changes.
-        """
-        return False
-
     @abstractmethod
     def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
         """
@@ -233,7 +225,7 @@ class StagedLines:
 
 
 @dataclass(frozen=True)
-class CodeRulesCheck:
+class CheckerSuite:
     """
     Runs a set of checkers over a set of files.
     """
@@ -261,9 +253,7 @@ class CodeRulesCheck:
                 for checker in self.checkers
                 if path.match(checker.checked_file)
                 for violation in checker.violations(path)
-                if changed is None
-                or checker.checks_whole_file
-                or violation.touches(changed)
+                if changed is None or violation.touches(changed)
             ]
             violations.extend(sorted(found, key=lambda violation: violation.first_line))
         return violations

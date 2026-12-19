@@ -10,7 +10,7 @@ from pathlib import Path
 from cyclopts import App
 
 from basstler.code_modification.source_file import EditablePythonSourceFile
-from basstler.code_rules.checker import CodeRulesCheck, StagedLines
+from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.instructions import AgentsInstructions
@@ -68,13 +68,14 @@ def check(
 
     :param paths: The Python files and ``pyproject.toml`` files to check, the files the
         staged change touches when none are given.
-    :param all_lines: Check every line, not only those the staged change touches.
+    :param all_lines: Check every line of each file, not only those the staged change
+        touches; *paths* still decides which files are checked.
     """
     staged = StagedLines(GitCommandRunner(Path.cwd()))
-    code_rules_check = CodeRulesCheck(
+    checker_suite = CheckerSuite(
         ProjectCodeRules.of_project(Path.cwd()).checkers, None if all_lines else staged
     )
-    violations = code_rules_check.violations(paths or staged.files)
+    violations = checker_suite.violations(paths or staged.files)
     for violation in violations:
         logger.error(violation.render())
     if violations:

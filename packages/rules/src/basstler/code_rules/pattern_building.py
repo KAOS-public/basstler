@@ -112,14 +112,6 @@ class HandWrittenPatternChecker(SyntaxTreeChecker):
     The module building every pattern.
     """
 
-    @classproperty
-    def checks_whole_file(cls) -> bool:
-        """
-        Every line, unlike :attr:`~basstler.code_rules.checker.CodeRuleChecker.checks_whole_file`'s
-        default, since no module but the exempt one holds a pattern written as text.
-        """
-        return True
-
     def is_exempt(self, path: Path) -> bool:
         """
         :param path: A file.
