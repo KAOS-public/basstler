@@ -25,6 +25,10 @@ from basstler.review_triage.comparison import MechanicalChange
 from basstler.review_triage.declaration import ArgumentDeclaration, TriageDeclaration
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.exceptions import PullRequestHeadMoved
+from basstler.review_triage.keyword_arguments import (
+    UnprovenBinding,
+    UnprovenKeywordCall,
+)
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.outputs import ViewedFile
 from basstler.review_triage.outputs import MarkdownReport, ViewedMarking
@@ -165,9 +169,7 @@ def test_the_report_lists_renames_and_both_groups_of_files(
     ones.
     """
     triage = PullRequestTriager().triage(sample_changes)
-    expected = PullRequestSample.REPORT.path.read_text(encoding="utf-8").removesuffix(
-        "\n"
-    )
+    expected = PullRequestSample.REPORT.path.read_text().removesuffix("\n")
     assert MarkdownReport().render(triage) == expected
 
 
@@ -200,6 +202,24 @@ def test_the_report_leaves_out_the_paths_of_moved_files(
     rows = [f"| `{rename.old}` | `{rename.new}` |" in report for rename in moved]
     assert rows == [False] * len(moved)
     assert moved != []
+
+
+def test_the_report_names_why_a_file_needs_review(sample_changes: PullRequestChanges):
+    """
+    Each reason a file needs review is listed under it, with its line.
+    """
+    triage = PullRequestTriager().triage(sample_changes)
+    reason = UnprovenKeywordCall(3, "plot", UnprovenBinding.RECEIVER_CLASS_UNKNOWN)
+    explained = replace(triage.files_needing_review[0], reasons=(reason,))
+    triage = replace(
+        triage,
+        files=tuple(
+            explained if verdict.change == explained.change else verdict
+            for verdict in triage.files
+        ),
+    )
+    line = f"  - line {reason.line}: {reason.explanation}"
+    assert line in MarkdownReport().render(triage).splitlines()
 
 
 def test_a_file_github_does_not_list_is_not_marked_viewed(
