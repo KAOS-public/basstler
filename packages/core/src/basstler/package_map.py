@@ -25,6 +25,7 @@ from basstler.exceptions import (
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import NamespacePackage, WorkspaceLocation
 from basstler.regular_expression import CharacterRange, CharacterSet, RegularExpression
+from basstler.text_file import TextFile
 
 # %% layers and distributions
 
@@ -219,9 +220,7 @@ class DistributionDeclaration:
             it requires.
         """
         metadata = DistributionMetadata.from_json(
-            tomllib.loads(
-                (directory / WorkspaceLocation.METADATA).read_text(encoding="utf-8")
-            )
+            tomllib.loads(TextFile(directory / WorkspaceLocation.METADATA).read())
         )
         distribution = Distribution(metadata.project.name)
         source = directory / WorkspaceLocation.PACKAGE_SOURCE

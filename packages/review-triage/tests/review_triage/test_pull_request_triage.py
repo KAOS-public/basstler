@@ -217,7 +217,9 @@ def test_the_report_lists_renames_and_both_groups_of_files(
     ones.
     """
     triage = PullRequestTriager().triage(sample_changes)
-    expected = PullRequestSample.REPORT.path.read_text().removesuffix("\n")
+    expected = PullRequestSample.REPORT.path.read_text(encoding="utf-8").removesuffix(
+        "\n"
+    )
     assert MarkdownReport().render(triage) == expected
 
 

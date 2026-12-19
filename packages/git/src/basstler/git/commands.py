@@ -23,7 +23,6 @@ from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.locations import CommitScratchFile
 from basstler.locations import RepositoryStateFile
-from basstler.text_file import TextFile
 
 # %% running git
 
@@ -496,9 +495,11 @@ class GitCommandRunner:
     def commit_files(
         self,
         parent: str | None,
-        files: Mapping[str, str],
+        files: Mapping[str, str | None],
         message: str,
         merged_parents: tuple[str, ...] = (),
+        date: str | None = None,
+        copied: Mapping[str, str] | None = None,
         removed_paths: Collection[str] = (),
     ) -> str:
         """
@@ -506,10 +507,14 @@ class GitCommandRunner:
         keeping every file of the parent not given or removed.
 
         :param parent: The commit to build on, ``None`` for a commit with no parent.
-        :param files: What to write, by path, each without its final newline.
+        :param files: What to write, by path, each without its final newline;
+            ``None`` removes the file.
         :param message: The commit message.
         :param merged_parents: Further parents after *parent*, whose files the commit
             does not keep.
+        :param date: The commit's author and committer date, the clock's when ``None``.
+        :param copied: Files to take byte for byte, mode included, from another
+            commit: that commit by each file's path there and here.
         :param removed_paths: The parent's files the commit leaves out, by path.
         :return: The new commit.
         """
@@ -520,9 +525,21 @@ class GitCommandRunner:
                 ).as_posix()
             }
             self.run("read-tree", parent or "--empty", environment=index)
+            for path, commit in (copied or {}).items():
+                mode, _, blob = self.run("ls-tree", commit, "--", path).split()[:3]
+                self.run(
+                    "update-index",
+                    "--add",
+                    "--cacheinfo",
+                    f"{mode},{blob},{path}",
+                    environment=index,
+                )
             blob_file = Path(scratch) / CommitScratchFile.BLOB
             for path, text in files.items():
-                TextFile(blob_file).write(text + "\n")
+                if text is None:
+                    self.run("update-index", "--force-remove", path, environment=index)
+                    continue
+                blob_file.write_bytes(f"{text}\n".encode(GIT_TEXT_ENCODING))
                 blob = self.run("hash-object", "-w", str(blob_file))
                 self.run(
                     "update-index",
@@ -534,13 +551,36 @@ class GitCommandRunner:
             for path in removed_paths:
                 self.run("update-index", "--force-remove", path, environment=index)
             tree = self.run("write-tree", environment=index)
-        parents = [
-            argument
-            for commit in (parent, *merged_parents)
-            if commit
-            for argument in ("-p", commit)
+        parents = tuple(commit for commit in (parent, *merged_parents) if commit)
+        return self.commit_tree(tree, parents, message, date)
+
+    def commit_tree(
+        self,
+        tree: str,
+        parents: tuple[str, ...],
+        message: str,
+        date: str | None = None,
+    ) -> str:
+        """
+        Record a tree as a commit without touching any branch.
+
+        :param tree: The tree the commit records.
+        :param parents: Its parents, its first parent first.
+        :param message: The commit message.
+        :param date: The commit's author and committer date, the clock's when ``None``.
+        :return: The new commit.
+        """
+        dates = (
+            {}
+            if date is None
+            else {GitVariable.AUTHOR_DATE: date, GitVariable.COMMITTER_DATE: date}
+        )
+        parent_arguments = [
+            argument for commit in parents for argument in ("-p", commit)
         ]
-        return self.run("commit-tree", tree, *parents, "-m", message)
+        return self.run(
+            "commit-tree", tree, *parent_arguments, "-m", message, environment=dates
+        )
 
     def parents_of(self, commit: str) -> tuple[str, ...]:
         """:param commit: Any reference git can resolve to a commit.

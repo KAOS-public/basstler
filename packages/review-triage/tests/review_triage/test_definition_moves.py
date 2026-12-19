@@ -270,24 +270,6 @@ def test_a_module_receiving_a_definition_and_more_needs_review(
     assert MOVED_IN_MODULE in {file.change.path for file in triage.files_needing_review}
 
 
-# %% a documented assignment moved
-
-
-def test_a_moved_constant_takes_its_docstring_along(
-    scratch_repository: ScratchRepository,
-):
-    """
-    The module a documented constant leaves, the module it moves into and the file
-    importing it from there are mechanical.
-    """
-    changes = committed_pull_request(
-        scratch_repository,
-        DocumentedConstantMoveSample.BASE_TREE,
-        DocumentedConstantMoveSample.HEAD_TREE,
-    )
-    assert PullRequestTriager().triage(changes).files_needing_review == ()
-
-
 # %% a package kept under a directory that is not a package
 
 
@@ -328,3 +310,21 @@ def test_a_definition_moved_between_files_of_one_dotted_path_is_mechanical(
             {MechanicalChange.DEFINITIONS_MOVED_IN}
         ),
     }
+
+
+# %% a documented assignment moved
+
+
+def test_a_moved_constant_takes_its_docstring_along(
+    scratch_repository: ScratchRepository,
+):
+    """
+    The module a documented constant leaves, the module it moves into and the file
+    importing it from there are mechanical.
+    """
+    changes = committed_pull_request(
+        scratch_repository,
+        DocumentedConstantMoveSample.BASE_TREE,
+        DocumentedConstantMoveSample.HEAD_TREE,
+    )
+    assert PullRequestTriager().triage(changes).files_needing_review == ()
