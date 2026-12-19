@@ -40,13 +40,7 @@ class AttemptedGraphQLRequest:
         :param request: The request to send.
         :return: Its result, or what GitHub refused it with.
         """
-        response = github.attempt_send(request)
-        if response.failure is not None:
-            return cls(refusals=(response.failure.error_message(),))
-        answer = GraphQLResponse.from_json(response.body)
-        if answer.errors:
-            return cls(refusals=tuple(error.message for error in answer.errors))
-        return cls(answer.data or {})
+        return cls.from_response(github.attempt_send(request))
 
     @classmethod
     def from_response(cls, response: GitHubResponse) -> AttemptedGraphQLRequest:

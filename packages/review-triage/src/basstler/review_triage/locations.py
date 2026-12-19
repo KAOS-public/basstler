@@ -24,11 +24,11 @@ class ReviewTriageLocation(PathEnumeration):
     The files the review triage reads beside its modules.
     """
 
-    MARK_FILE_AS_VIEWED = INSTALLED_PACKAGE.shipped(
-        Path("review_triage") / "mark_file_as_viewed.graphql"
+    MARK_FILES_AS_VIEWED_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        ShippedPath.TEMPLATES / "review_triage_mark_files_viewed.graphql.jinja"
     )
     """
-    The GraphQL mutation marking one file of a pull request viewed.
+    The GraphQL mutation marking several files of a pull request viewed in one request.
     """
 
     REPORT_TEMPLATE = INSTALLED_PACKAGE.shipped(
@@ -44,6 +44,13 @@ class ReviewTriageLocation(PathEnumeration):
     """
     The GraphQL query reading one page of the files GitHub lists in a pull request,
     with its head commit.
+    """
+
+    SUMMARY_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        ShippedPath.TEMPLATES / "review_triage_summary.md.jinja"
+    )
+    """
+    The sentence of the report counting the files that need review.
     """
 
     MARK_VIEWED_SETUP_TEMPLATE = INSTALLED_PACKAGE.shipped(

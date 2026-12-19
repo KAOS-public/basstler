@@ -28,6 +28,12 @@ class TriageRule(StrEnum):
     """
 
 
+DEFAULT_RULES = frozenset({TriageRule.MODULE_DOCUMENTATION})
+"""
+The rules on unless a project or the command line turns them off.
+"""
+
+
 # %% choosing rules
 
 
@@ -50,9 +56,9 @@ class RuleSelection:
     @property
     def enabled(self) -> frozenset[TriageRule]:
         """
-        The rules left on.
+        The rules left on, the default rules among them unless ignored.
         """
-        return self.select - self.ignore
+        return (DEFAULT_RULES | self.select) - self.ignore
 
     def applied_to(self, base: RuleSelection) -> frozenset[TriageRule]:
         """

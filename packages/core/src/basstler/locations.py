@@ -30,8 +30,8 @@ class PathEnumeration(Path, ReprEnum):
 
     def __hash__(self) -> int:
         """
-        Hash as the path does, so a member and its path are one key; the enumeration's own
-        hash would tell them apart.
+        Hash as the path does, so a member and its path are one key; the enumeration's
+        own hash would tell them apart.
         """
         return hash(self.value)
 
@@ -40,7 +40,8 @@ class PathEnumeration(Path, ReprEnum):
         The value of the Enum should be equal to an equivalent Path instance.
 
         :param value: A Path instance to compare.
-        :return: True if the value is equal to an equivalent Path instance, False otherwise.
+        :return: True if the value is equal to an equivalent Path instance, False
+            otherwise.
         """
         return self.value == value
 
@@ -242,15 +243,17 @@ class RepositoryStateLocation(RepositoryStateFile):
 
     PLAN_STATE_SYNC_STAMP = DIRECTORY / "plan-state-sync-sha"
     """
-    The personal-notes commit this clone last read plan state at. The shell
-    configuration's ``PLAN_STATE_SYNC_STAMP`` spells the same name.
+    The personal-notes commit this clone last read plan state at.
+
+    The shell configuration's ``PLAN_STATE_SYNC_STAMP`` spells the same name.
     """
 
     PERSONAL_SETTINGS_SYNC_STAMP = DIRECTORY / "personal-settings-sync-hash"
     """
     The hash of the personal settings last synced into, or saved out of, this clone's
-    local settings. The shell configuration's ``PERSONAL_SETTINGS_SYNC_STAMP`` spells
-    the same name.
+    local settings.
+
+    The shell configuration's ``PERSONAL_SETTINGS_SYNC_STAMP`` spells the same name.
     """
 
     NOTES_REPOSITORY_RECORD = DIRECTORY / "notes-repository"
@@ -322,8 +325,8 @@ class PluginLocation(PluginFile):
 
     ENTRY_POINT_SCRIPT = HOOKS / "basstler.sh"
     """
-    Runs one module of the package once the package is ready to run, saying in one
-    line why when it cannot be.
+    Runs one module of the package once the package is ready to run, saying in one line
+    why when it cannot be.
     """
 
     SESSION_START_SCRIPT = HOOKS / "session-start.sh"
@@ -345,8 +348,8 @@ class PluginLocation(PluginFile):
 
     PERSONAL_NOTES_SAVING_SCRIPT = HOOKS / "save-personal-notes.sh"
     """
-    Saves the personal notes in the project's local instructions back to the
-    personal-notes branch.
+    Saves the personal notes in the project's local instructions back to the personal-
+    notes branch.
     """
 
     PULL_REQUEST_PROGRESS_SAVING_SCRIPT = HOOKS / "save-pr-progress.sh"
@@ -606,11 +609,10 @@ class ClaudeCodeVariable(EnvironmentVariable):
     The plugin's installation directory, which Claude Code also substitutes into a
     plugin skill's own instructions when it loads them.
     """
-
     REMOTE = "CLAUDE_CODE_REMOTE"
     """
-    :attr:`~basstler.environment.EnvironmentFlag.TRUE` in a Claude Code cloud session, whose proxy answers GitHub's REST API but
-    not its GraphQL API.
+    :attr:`~basstler.environment.EnvironmentFlag.TRUE` in a Claude Code cloud session,
+    whose proxy answers GitHub's REST API but not its GraphQL API.
     """
 
     EFFORT = "CLAUDE_EFFORT"

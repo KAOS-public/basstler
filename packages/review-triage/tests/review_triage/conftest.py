@@ -39,13 +39,13 @@ from basstler.github.repository import Repository
 from basstler.github.review_models import PageInfo
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.detection import RenameDetection
-from basstler.review_triage.outputs import ViewedFile
 from basstler.review_triage.outputs import (
     FilesPageRequest,
     ListedFile,
     ListedFilesAnswer,
     ListedFilesPage,
     ListedPullRequest,
+    ViewedFilesVariable,
 )
 from basstler.review_triage.renames import Rename, RenameMap
 from basstler.review_triage.triage import TriageOutcome
@@ -179,21 +179,19 @@ class FileListingWriter(GitHubWriter):
     @property
     def marked_paths(self) -> list[PurePosixPath]:
         """
-        The path of every file a mutation marked viewed, in the order they were sent.
+        The path of every file a request marked viewed, in the order they were sent.
         """
-        document = ReviewTriageLocation.MARK_FILE_AS_VIEWED.read_text(encoding="utf-8")
         return [
-            ViewedFile.from_json(request.variables).path
-            for request in self.sent
-            if request.query == document
+            PurePosixPath(value)
+            for request in self.markings
+            for name, value in request.variables.items()
+            if name != ViewedFilesVariable.PULL_REQUEST
         ]
 
     def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
         assert isinstance(write, GraphQLRequest)
         self.sent.append(write)
-        if write.query != ReviewTriageLocation.PULL_REQUEST_FILES.read_text(
-            encoding="utf-8"
-        ):
+        if write.query != TextFile(ReviewTriageLocation.PULL_REQUEST_FILES).read():
             return GitHubResponse(GraphQLResponse(data={}).to_json())
         cursor = FilesPageRequest.from_json(write.variables).cursor
         index = int(cursor) if cursor else 0
@@ -261,7 +259,7 @@ def flaky_listing_of(triage: TriageOutcome, failures: int) -> FlakyWriter:
 
 
 WORKFLOW_REPOSITORY_DETAILS: dict[str, Any] = json.loads(
-    DatasetLocation.REPOSITORY_TRUNK_DEFAULT_BRANCH.read_text(encoding="utf-8")
+    TextFile(DatasetLocation.REPOSITORY_TRUNK_DEFAULT_BRANCH).read()
 )
 """
 The resource the stand-in workflow repository answers with.
