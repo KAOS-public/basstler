@@ -28,6 +28,9 @@ from basstler_testing.upstream_reviews.recorded_rest_pull_request import UPSTREA
         pytest.param(
             f"{UPSTREAM.issue_url(3)}#issuecomment-30", id="comment on an issue"
         ),
+        pytest.param(
+            f"{UPSTREAM.pull_request_url(1)}#pullrequestreview-40", id="review body"
+        ),
     ],
 )
 def test_a_comment_link_names_the_repository_the_comment_is_in(url):
@@ -41,6 +44,12 @@ def test_a_comment_link_names_the_repository_the_comment_is_in(url):
     "url",
     [
         pytest.param(UPSTREAM.pull_request_url(1), id="no comment anchor"),
+        pytest.param(
+            f"{UPSTREAM.pull_request_url(1)}#diff-abc", id="anchored at a file's diff"
+        ),
+        pytest.param(
+            f"{UPSTREAM.pull_request_url(1)}#issuecomment-", id="no comment number"
+        ),
         pytest.param(f"{UPSTREAM.url}/commit/1#r10", id="not an issue or pull request"),
         pytest.param(
             f"{UPSTREAM.pull_request_url(1)}/files#r10", id="a page within the pull"
