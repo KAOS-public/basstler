@@ -145,6 +145,7 @@ def test_a_body_that_is_not_a_post_is_refused(write):
         (OtherKindPost(summary="x").markdown, True),
         ("<!-- some other comment -->\ntext", False),
         ("text\n<!-- basstler:summary-and-details -->", False),
+        ("\n <!-- basstler:summary-and-details -->\ntext", True),
         ("", False),
     ],
     ids=[
@@ -152,6 +153,7 @@ def test_a_body_that_is_not_a_post_is_refused(write):
         "a post of another kind",
         "another comment",
         "marker not first",
+        "blank space first",
         "empty",
     ],
 )
