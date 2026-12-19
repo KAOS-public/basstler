@@ -21,13 +21,20 @@ from basstler.github.pull_request_changes import (
     LastCommitsStart,
     LastReviewStart,
     MergeBaseStart,
+    PullRequestChanges,
     PullRequestChangesReader,
 )
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ClaudeCodeVariable
 from basstler.review_triage.command_names import ReviewTriageCommand
 from basstler.review_triage.declaration import ArgumentDeclaration, TriageDeclaration
-from basstler.review_triage.outputs import MarkdownReport, TriageOutput, ViewedMarking
+from basstler.review_triage.outputs import (
+    MarkdownReport,
+    TriageOutput,
+    TriageSummary,
+    ViewedMarking,
+)
+from basstler.review_triage.recorded_plans import PlanRecord
 from basstler.review_triage.rules import (
     ReviewTriageSettings,
     RuleSelection,
@@ -100,6 +107,11 @@ class TriagePublication:
     The rules turned on and off on the command line, outranking the project's settings.
     """
 
+    plan_records: tuple[PlanRecord, ...] = ()
+    """
+    Plans commits applied beyond those their messages record.
+    """
+
     @classmethod
     def from_arguments(
         cls,
@@ -111,6 +123,7 @@ class TriagePublication:
         select_rules: tuple[TriageRule, ...] = (),
         ignore_rules: tuple[TriageRule, ...] = (),
         from_merge_base: bool = False,
+        plans: tuple[str, ...] = (),
     ) -> TriagePublication:
         """
         :param pull_request: The pull request's number.
@@ -121,6 +134,7 @@ class TriagePublication:
         :param select_rules: The rules to turn on.
         :param ignore_rules: The rules to turn off.
         :param from_merge_base: Whether to triage the whole change.
+        :param plans: Plans commits applied, each as ``commit=plan``.
         :return: The publication triaging from *since*, else from before the *last*
             commits, else from the merge base if *from_merge_base*, else from the
             viewer's last review.
@@ -141,6 +155,7 @@ class TriagePublication:
             rule_options=RuleSelection(
                 frozenset(select_rules), frozenset(ignore_rules)
             ),
+            plan_records=tuple(PlanRecord.from_argument(plan) for plan in plans),
         )
 
     def outcome(self) -> TriageOutcome:
@@ -148,24 +163,7 @@ class TriagePublication:
         :return: The triage of the pull request.
         """
         git = GitCommandRunner(Path.cwd())
-        checkout = Path(git.run("rev-parse", "--show-toplevel"))
-        changes = PullRequestChangesReader(git, GitHubRestClient()).read(
-            Repository.from_name_or_remote(self.repository, git, self.remote),
-            self.pull_request,
-            self.start,
-        )
-        default = PullRequestTriager()
-        triager = replace(
-            default,
-            rename_sources=(
-                *default.rename_sources,
-                ArgumentDeclaration(self.declaration),
-            ),
-            rules=self.rule_options.applied_to(
-                ReviewTriageSettings.from_checkout(checkout).selection
-            ),
-        )
-        return triager.triage(changes)
+        return self.triager(git).triage(self.changes(git))
 
     def publish(self, outputs: tuple[TriageOutput, ...]) -> None:
         """
@@ -174,6 +172,37 @@ class TriagePublication:
         outcome = self.outcome()
         for output in outputs:
             output.publish(outcome)
+
+    def changes(self, git: GitCommandRunner) -> PullRequestChanges:
+        """
+        :param git: The checkout the pull request is read in.
+        :return: The pull request and its changes since :attr:`start`.
+        """
+        return PullRequestChangesReader(git, GitHubRestClient()).read(
+            Repository.from_name_or_remote(self.repository, git, self.remote),
+            self.pull_request,
+            self.start,
+        )
+
+    def triager(self, git: GitCommandRunner) -> PullRequestTriager:
+        """
+        :param git: The checkout whose settings choose the rules.
+        :return: The triager judging with the declared renames, the chosen rules and
+            the plans given.
+        """
+        checkout = Path(git.run("rev-parse", "--show-toplevel"))
+        default = PullRequestTriager()
+        return replace(
+            default,
+            rename_sources=(
+                *default.rename_sources,
+                ArgumentDeclaration(self.declaration),
+            ),
+            rules=self.rule_options.applied_to(
+                ReviewTriageSettings.from_checkout(checkout).selection
+            ),
+            plan_records=self.plan_records,
+        )
 
 
 # %% the commands
@@ -211,6 +240,7 @@ def report(
     ] = False,
     select_rule: tuple[TriageRule, ...] = (),
     ignore_rule: tuple[TriageRule, ...] = (),
+    plan: tuple[str, ...] = (),
 ) -> ReviewTriageExitCode:
     """
     Print which files of a pull request need review, as Markdown; by default only the
@@ -221,15 +251,18 @@ def report(
         default.
     :param rename: A rename as ``old=new``, outranking the description's; repeatable.
     :param rejected_rename: An old identifier whose rename is rejected; repeatable.
-    :param since: The commit to triage from, such as the head commit you last
-        reviewed; a file only merges of the base branch changed since is mechanical.
-    :param last: How many of the pull request's last commits to triage, a merge
-        counting as one, as GitHub's view of its last commits shows them.
+    :param since: The commit to triage from, such as the head commit you last reviewed;
+        a file only merges of the base branch changed since is mechanical.
+    :param last: How many of the pull request's last commits to triage, a merge counting
+        as one, as GitHub's view of its last commits shows them.
     :param from_merge_base: Triage the whole change, not only what changed since your
         last review.
-    :param select_rule: An opt-in rule to turn on, adding to the checkout's
+    :param select_rule: A rule to turn on, adding to the checkout's
         ``[tool.basstler.review-triage]`` settings in ``pyproject.toml``; repeatable.
-    :param ignore_rule: A rule to turn off, outranking those settings; repeatable.
+    :param ignore_rule: A rule to turn off, one on by default included, outranking
+        those settings; repeatable.
+    :param plan: A code modification plan a commit applied, as ``commit=plan``, for a
+        commit whose message does not record it; repeatable.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     """
     TriagePublication.from_arguments(
@@ -241,6 +274,7 @@ def report(
         select_rule,
         ignore_rule,
         from_merge_base,
+        plan,
     ).publish((MarkdownReport(),))
     return ReviewTriageExitCode.SUCCESS
 
@@ -252,6 +286,7 @@ def mark_viewed(
     repository: str | None = None,
     workflow_repository: str | None = None,
     directly: bool = False,
+    summary_only: bool = False,
     rename: tuple[str, ...] = (),
     rejected_rename: tuple[str, ...] = (),
     since: Annotated[str | None, Parameter(group=COMPARISON_START_GROUP)] = None,
@@ -264,6 +299,7 @@ def mark_viewed(
     ] = False,
     select_rule: tuple[TriageRule, ...] = (),
     ignore_rule: tuple[TriageRule, ...] = (),
+    plan: tuple[str, ...] = (),
 ) -> ReviewTriageExitCode:
     """
     Mark a pull request's mechanical files viewed for the logged-in account, or, where
@@ -277,17 +313,21 @@ def mark_viewed(
         directly fails, as ``owner/name``; the checkout's ``origin`` by default.
     :param directly: Only mark them directly, never through Actions, as the workflow
         that marks them does.
+    :param summary_only: Print only how many files need review, not the whole triage.
     :param rename: A rename as ``old=new``, outranking the description's; repeatable.
     :param rejected_rename: An old identifier whose rename is rejected; repeatable.
-    :param since: The commit to triage from, such as the head commit you last
-        reviewed; a file only merges of the base branch changed since is mechanical.
-    :param last: How many of the pull request's last commits to triage, a merge
-        counting as one, as GitHub's view of its last commits shows them.
+    :param since: The commit to triage from, such as the head commit you last reviewed;
+        a file only merges of the base branch changed since is mechanical.
+    :param last: How many of the pull request's last commits to triage, a merge counting
+        as one, as GitHub's view of its last commits shows them.
     :param from_merge_base: Triage the whole change, not only what changed since your
         last review.
-    :param select_rule: An opt-in rule to turn on, adding to the checkout's
+    :param select_rule: A rule to turn on, adding to the checkout's
         ``[tool.basstler.review-triage]`` settings in ``pyproject.toml``; repeatable.
-    :param ignore_rule: A rule to turn off, outranking those settings; repeatable.
+    :param ignore_rule: A rule to turn off, one on by default included, outranking
+        those settings; repeatable.
+    :param plan: A code modification plan a commit applied, as ``commit=plan``, for a
+        commit whose message does not record it; repeatable.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     :raises GraphQLErrorsReturned: If marking them directly, alone, fails.
     :raises FilesNotMarkedViewed: If neither way marks them.
@@ -302,8 +342,9 @@ def mark_viewed(
         select_rule,
         ignore_rule,
         from_merge_base,
+        plan,
     ).outcome()
-    MarkdownReport().publish(outcome)
+    (TriageSummary() if summary_only else MarkdownReport()).publish(outcome)
     routes = ViewedMarkingRoutes(
         ViewedMarking(GitHubRestClient()),
         MarkViewedRequest(
