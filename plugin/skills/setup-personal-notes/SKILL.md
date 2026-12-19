@@ -330,6 +330,8 @@ Ask once, with `AskUserQuestion` ("Not now (Recommended)", "Set it up"), whether
 
 On Claude Max (ask), run `basstler model-scale set max`.
 
+Own table: [`difficulty.md`](../plan-recommend-models/difficulty.md).
+
 Offer the `feature_tips` row's settings as [`feature-tips.md`](feature-tips.md) says.
 
 ## 11. Confirm, by re-running the check

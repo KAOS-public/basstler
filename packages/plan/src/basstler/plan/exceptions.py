@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
@@ -18,6 +19,7 @@ from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.handover_options import PlanHandoverOption
 from basstler.plan.model import DependencyReferenceSyntax, ManifestKey
+from basstler.plan.model_scale import OwnScale
 
 if TYPE_CHECKING:
     from basstler.plan.merge import PlanPart
@@ -1238,4 +1240,28 @@ class PlanStillNamedError(DataclassException, ValueError):
         return (
             "Drop those dependencies, or remove the plans holding them together with "
             "it."
+        )
+
+
+# %% model scale tables
+
+
+@dataclass
+class ModelScaleTableMissingError(DataclassException, ValueError):
+    """
+    Raised when a file given as a person's own model table holds no table.
+    """
+
+    table_file: Path
+    """
+    The file that was given.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.table_file} holds no table of your own"
+
+    def suggest_correction(self) -> str:
+        return (
+            f"Write `scale: {OwnScale.OWN}` and, under `choices:`, a `model` and an "
+            "`effort` for every difficulty."
         )
