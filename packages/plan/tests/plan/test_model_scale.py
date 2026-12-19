@@ -18,6 +18,7 @@ from basstler.plan.model_scale import (
     ModelChoice,
     ModelScale,
     ModelScaleSetting,
+    OwnScale,
 )
 from basstler.text_file import TextFile
 
@@ -228,13 +229,30 @@ def test_a_setting_reads_the_table_a_person_wrote():
     assert setting.choices == OWN_TABLE
 
 
-def test_a_table_wins_over_the_scale_in_force():
+def test_an_own_scale_chooses_by_its_table():
     """
-    With a table the choices in force are the table's, whatever scale is named.
+    With ``scale: own`` the choices in force are the table's.
     """
-    setting = ModelScaleSetting(ModelScale.MAX, choices=OWN_TABLE)
+    setting = ModelScaleSetting(OwnScale.OWN, choices=OWN_TABLE)
 
     assert setting.choices_in_force == OWN_TABLE
+
+
+@pytest.mark.parametrize("scale", list(ModelScale))
+def test_a_table_beside_a_named_scale_is_refused(scale: ModelScale):
+    """
+    A file cannot name a scale and carry a table, so no reader has to pick one.
+    """
+    with pytest.raises(pydantic.ValidationError, match="choices"):
+        ModelScaleSetting(scale, choices=OWN_TABLE)
+
+
+def test_an_own_scale_without_a_table_is_refused():
+    """
+    ``scale: own`` with no table to choose by is an error, not the standard scale.
+    """
+    with pytest.raises(pydantic.ValidationError, match="choices"):
+        ModelScaleSetting.from_yaml("scale: own\n")
 
 
 @pytest.mark.parametrize("scale", list(ModelScale))
@@ -249,7 +267,7 @@ def test_a_setting_reads_back_the_table_it_renders():
     """
     The file a table setting writes is one it reads.
     """
-    setting = ModelScaleSetting(choices=OWN_TABLE)
+    setting = ModelScaleSetting(OwnScale.OWN, choices=OWN_TABLE)
 
     assert ModelScaleSetting.from_yaml(setting.render()) == setting
 
@@ -266,7 +284,7 @@ def test_a_table_missing_a_difficulty_is_refused(missing: ItemDifficulty):
     }
 
     with pytest.raises(pydantic.ValidationError, match=missing.value):
-        ModelScaleSetting(choices=table)
+        ModelScaleSetting(OwnScale.OWN, choices=table)
 
 
 @pytest.mark.parametrize(
@@ -287,6 +305,19 @@ def test_a_table_naming_something_unknown_is_refused(old: str, new: str):
         ModelScaleSetting.from_yaml(text)
 
 
+@pytest.mark.parametrize(
+    "table_file",
+    sorted(OWN_TABLE_FILE.parent.glob("refused_*.yaml")),
+    ids=lambda path: path.stem,
+)
+def test_a_table_set_out_wrong_is_refused(table_file: Path):
+    """
+    A malformed table never reads as the standard scale.
+    """
+    with pytest.raises(pydantic.ValidationError):
+        ModelScaleSetting.from_yaml(TextFile(table_file).read())
+
+
 def test_a_table_that_is_not_a_mapping_is_refused():
     """
     A malformed table is an error, not an empty one.
@@ -299,7 +330,7 @@ def test_a_setting_with_a_table_describes_it_difficulty_by_difficulty():
     """
     What ``basstler model-scale show`` prints for a person's own table.
     """
-    lines = ModelScaleSetting(choices=OWN_TABLE).describe().splitlines()
+    lines = ModelScaleSetting(OwnScale.OWN, choices=OWN_TABLE).describe().splitlines()
 
     assert lines[1:] == [
         f"  {difficulty}: {choice.label}" for difficulty, choice in OWN_TABLE.items()
@@ -320,7 +351,7 @@ def test_a_plans_directory_gives_a_person_their_own_table(tmp_path: Path):
     personal = tmp_path / ProjectLocation.PERSONAL_MODEL_SCALES.name
     personal.mkdir()
     TextFile(personal / ModelScaleSetting.personal_file_name(BUILDER_LOGIN)).write(
-        ModelScaleSetting(choices=OWN_TABLE).render()
+        ModelScaleSetting(OwnScale.OWN, choices=OWN_TABLE).render()
     )
 
     setting = ModelScaleSetting.from_plans_directory(tmp_path, BUILDER_LOGIN)

@@ -1,3 +1,4 @@
+scale: own
 choices:
   mechanical: {model: sonnet, effort: medium}
   routine: {model: sonnet, effort: medium}
