@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import Annotated
 
 import yaml
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from basstler.json_model import ValidatedJSONModel
 from basstler.personal_notes.branch import PersonalNotesBranch
@@ -27,11 +27,12 @@ from basstler.shell_configuration import FetchedBranchReference
 # %% an entry
 
 
-class CatalogueEntry(ValidatedJSONModel):
+class CatalogueEntry(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
     One thing the owner confirmed, learned from the comments it cites.
 
-    A confirmed entry is never changed: a later entry refines it, or retires it.
+    A confirmed entry is never changed: a later entry refines it, or retires it. An
+    entry with a key it does not declare is refused.
     """
 
     slug: Annotated[str, Field(alias="id")]
