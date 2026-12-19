@@ -13,7 +13,8 @@ import pytest
 from basstler.github.client import GitHubPath
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
-from basstler.locations import ProjectLocation
+from basstler.environment import EnvironmentFlag
+from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.orchestration import command_line
 from basstler.orchestration.command_line import (
     OrchestrationExitCode,
@@ -27,7 +28,7 @@ from basstler.orchestration.delegation import (
 )
 from basstler.orchestration.mode import OrchestrationMode
 from basstler.orchestration.locations import OrchestrationProjectLocation
-from basstler.orchestration.exceptions import ModeReservedToOwner
+from basstler.orchestration.exceptions import ModeChangeRefusal, ModeReservedToOwner
 from basstler.orchestration.mode_setting import (
     ModeSettingNotice,
     OrchestrationModeSetting,
@@ -103,8 +104,9 @@ def project(
 ) -> ScratchRepository:
     """
     :return: A scratch repository of :data:`PROJECT`, entered, whose notes are on
-        :data:`NOTES`, worked on by the owner of :data:`NOTES`.
+        :data:`NOTES`, worked on by the owner of :data:`NOTES` outside a cloud session.
     """
+    monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     scratch_repository.write("README.md", "scratch repo\n")
     scratch_repository.commit_everything("initial commit")
     scratch_repository.resolve_notes_remote_to()
@@ -282,6 +284,44 @@ def test_anyone_may_set_production(
     )
 
 
+@pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
+def test_a_cloud_session_may_not_set_a_mode_past_production(
+    project: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: OrchestrationMode,
+):
+    """
+    ``set-mode`` refuses a mode reserved to the owner inside a cloud session, even to
+    the owner's account, and pushes nothing.
+    """
+    publish_notes_without_mode(project)
+    monkeypatch.setenv(ClaudeCodeVariable.REMOTE, EnvironmentFlag.TRUE)
+
+    with pytest.raises(ModeReservedToOwner) as refusal:
+        set_mode(mode)
+
+    assert (refusal.value.reason, project.published_file(SETTING_FILE)) == (
+        ModeChangeRefusal.CLOUD_SESSION,
+        None,
+    )
+
+
+def test_a_cloud_session_may_set_production(
+    project: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    ``set-mode production`` stays open to a cloud session.
+    """
+    publish_mode(project, OrchestrationMode.AUTONOMOUS)
+    monkeypatch.setenv(ClaudeCodeVariable.REMOTE, EnvironmentFlag.TRUE)
+
+    set_mode(OrchestrationMode.PRODUCTION)
+
+    assert published_setting(project) == OrchestrationModeSetting(
+        {PROJECT: OrchestrationMode.PRODUCTION}
+    )
+
+
 # %% the mode a delegation is printed in
 
 
@@ -311,11 +351,7 @@ def test_the_option_wins_over_the_repository_s_mode(
     assert delegation_printed(capsys) == delegation_text(OrchestrationMode.PRODUCTION)
 
 
-@pytest.mark.parametrize(
-    "mode",
-    [OrchestrationMode.SEMI_AUTONOMOUS, OrchestrationMode.AUTONOMOUS],
-    ids=str,
-)
+@pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
 @pytest.mark.parametrize("repository", [None, PROJECT, OTHER_PROJECT], ids=str)
 def test_a_mode_not_checked_is_production(
     project: ScratchRepository,
@@ -360,11 +396,7 @@ def test_showing_a_mode_not_checked_says_so(
     )
 
 
-@pytest.mark.parametrize(
-    "mode",
-    [OrchestrationMode.SEMI_AUTONOMOUS, OrchestrationMode.AUTONOMOUS],
-    ids=str,
-)
+@pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
 def test_another_repository_s_mode_never_applies(
     project: ScratchRepository,
     mode: OrchestrationMode,

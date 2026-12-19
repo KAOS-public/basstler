@@ -4,18 +4,21 @@ The orchestration mode each repository has set on a notes branch.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Annotated
 
 import pydantic
 
 from basstler.class_property import classproperty
+from basstler.github.client import GitHubAttemptClient
 from basstler.github.repository import Repository
+from basstler.locations import ClaudeCodeVariable
 from basstler.orchestration.mode import OrchestrationMode
 from basstler.orchestration.locations import OrchestrationProjectLocation
-from basstler.orchestration.exceptions import ModeReservedToOwner
+from basstler.orchestration.exceptions import ModeChangeRefusal, ModeReservedToOwner
 from basstler.personal_notes.branch import NotesWriteOutcome
 from basstler.personal_notes.git_identity import GitIdentityRecord
 from basstler.plan.notes_document import NotesDocument, NotesDocumentStore
@@ -92,6 +95,57 @@ class ModeSettingNotice(StrEnum):
     """
 
 
+# %% who sets a mode
+
+
+@dataclass(frozen=True)
+class ModeSetter:
+    """
+    The session setting a repository's mode: the GitHub account it works as, and where
+    it runs.
+
+    .. warning:: The account identifies whose credential the session holds, not the
+        person: every session holding the owner's credential works as the owner.
+    """
+
+    identity: GitIdentityRecord
+    """
+    The account the session works as, beside the notes repository.
+    """
+
+    in_cloud_session: bool
+    """
+    Whether the session is a Claude Code cloud session.
+    """
+
+    @classmethod
+    def of_session(cls, project_root: Path, client: GitHubAttemptClient) -> ModeSetter:
+        """
+        :param project_root: The clone whose notes settings are read.
+        :param client: Asks GitHub whose credential the session holds.
+        :return: The session this process runs in.
+        """
+        return cls(
+            GitIdentityRecord.of_session(
+                project_root=project_root, environment=os.environ, client=client
+            ),
+            ClaudeCodeVariable.REMOTE.is_true(),
+        )
+
+    def refusal(self, mode: OrchestrationMode) -> ModeChangeRefusal | None:
+        """
+        :param mode: The mode to set.
+        :return: Why this session may not set *mode*, ``None`` when it may.
+        """
+        if not mode.is_reserved_to_owner:
+            return None
+        if self.in_cloud_session:
+            return ModeChangeRefusal.CLOUD_SESSION
+        if self.identity.is_confirmed_owner:
+            return None
+        return ModeChangeRefusal.NOT_THE_OWNER
+
+
 # %% the store
 
 
@@ -122,21 +176,25 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
         self,
         repository: Repository,
         mode: OrchestrationMode,
-        setter: GitIdentityRecord,
+        setter: ModeSetter,
     ) -> NotesWriteOutcome:
         """
         Set *repository*'s mode on the notes branch, keeping every other repository's,
         and push it.
 
-        :param setter: Who the session setting the mode works as.
-        :raises ModeReservedToOwner: If *mode* is reserved to the notes repository's
-            owner and GitHub does not confirm *setter* as that owner.
+        :param setter: The session setting the mode.
+        :raises ModeReservedToOwner: If *setter* may not set *mode*.
         :raises NotesBranchMissingError: If no remote has the notes branch.
         :return: Whether anything was pushed.
         """
-        if mode.is_reserved_to_owner and not setter.is_confirmed_owner:
+        refusal = setter.refusal(mode)
+        if refusal is not None:
             raise ModeReservedToOwner(
-                mode, repository, setter.notes_repository, setter.login
+                mode,
+                repository,
+                setter.identity.notes_repository,
+                setter.identity.login,
+                refusal,
             )
         return self.write(
             self.read().with_mode(repository, mode),

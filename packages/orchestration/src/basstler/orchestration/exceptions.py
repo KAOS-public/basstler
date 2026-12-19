@@ -32,7 +32,24 @@ class DelegationTextShape(StrEnum):
     """
 
 
-# %% the refusal
+class ModeChangeRefusal(StrEnum):
+    """
+    Why a mode reserved to the notes repository's owner was refused.
+    """
+
+    NOT_THE_OWNER = "GitHub does not name this session's account as the owner"
+    """
+    The account the session works as is not the owner's, or GitHub did not say.
+    """
+
+    CLOUD_SESSION = "it runs in a cloud session, which may hold the owner's account"
+    """
+    The command runs in a Claude Code cloud session, where the owner's account does not
+    show the owner is present.
+    """
+
+
+# %% the refusals
 
 
 @dataclass
@@ -61,8 +78,8 @@ class MalformedDelegationText(DataclassException, ValueError):
 @dataclass
 class ModeReservedToOwner(DataclassException, PermissionError):
     """
-    Raised when someone other than the notes repository's owner sets a mode only the
-    owner may set.
+    Raised when a session sets a mode only the notes repository's owner may set, and
+    cannot show it is the owner.
     """
 
     mode: OrchestrationMode
@@ -85,13 +102,24 @@ class ModeReservedToOwner(DataclassException, PermissionError):
     The GitHub login the session works as, ``None`` when GitHub did not say.
     """
 
+    reason: ModeChangeRefusal
+    """
+    Why it was refused.
+    """
+
     def error_message(self) -> str:
         return (
             f"only the owner of the notes repository {self.notes_repository} may set"
-            f" {self.repository} to {self.mode}; this session works as {self.login}"
+            f" {self.repository} to {self.mode}: {self.reason}; this session works as"
+            f" {self.login}"
         )
 
     def suggest_correction(self) -> str:
+        if self.reason is ModeChangeRefusal.CLOUD_SESSION:
+            return (
+                "run the command yourself, outside a cloud session, or set"
+                f" {OrchestrationMode.PRODUCTION}, which any session may"
+            )
         return (
             f"ask the owner of {self.notes_repository} to set the mode, or set"
             f" {OrchestrationMode.PRODUCTION}, which anyone may"

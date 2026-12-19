@@ -4,7 +4,6 @@ The ``basstler orchestration`` commands.
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 from cyclopts import App
@@ -20,8 +19,7 @@ from basstler.orchestration.delegation import (
     Delegation,
 )
 from basstler.orchestration.mode import OrchestrationMode
-from basstler.orchestration.mode_setting import OrchestrationModeStore
-from basstler.personal_notes.git_identity import GitIdentityRecord
+from basstler.orchestration.mode_setting import ModeSetter, OrchestrationModeStore
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(__name__)
@@ -124,17 +122,19 @@ def set_mode(
     """
     Set a repository's orchestration mode, which applies where a command names none,
     and push the notes branch. Only the notes repository's owner may set a mode other
-    than production.
+    than production, and not from a cloud session.
+
+    .. warning:: The owner check identifies the GitHub account, not the person: a
+        session outside the cloud that holds the owner's credential passes it.
 
     :param mode: The mode to set.
     :param repository: The repository, as ``owner/name``; the current clone's when not
         given.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
-    setter = GitIdentityRecord.of_session(
-        project_root=Path.cwd(), environment=os.environ, client=GitHubRestClient()
-    )
     OrchestrationModeStore.from_project_root(Path.cwd()).write_mode(
-        named_or_current_repository(repository), mode, setter
+        named_or_current_repository(repository),
+        mode,
+        ModeSetter.of_session(Path.cwd(), GitHubRestClient()),
     )
     return OrchestrationExitCode.SUCCESS
