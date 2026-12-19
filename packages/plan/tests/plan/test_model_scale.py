@@ -198,3 +198,131 @@ def test_the_scale_is_standard_when_neither_the_person_nor_the_branch_picked_one
         ModelScaleSetting.from_plans_directory(tmp_path, login).scale
         == ModelScale.STANDARD
     )
+
+
+# %% a person's own table
+
+OWN_TABLE = {
+    ItemDifficulty.MECHANICAL: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
+    ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
+    ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
+    ItemDifficulty.DESIGN: ModelChoice(ModelAlias.FABLE, EffortLevel.MEDIUM),
+    ItemDifficulty.OPEN_ENDED: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
+}
+"""
+A table that differs from every shipped scale.
+"""
+
+OWN_TABLE_FILE = Path(__file__).parent / "model_scale_tables" / "own_table.yaml"
+"""
+The YAML that spells :data:`OWN_TABLE` as a person writes it.
+"""
+
+
+def test_a_setting_reads_the_table_a_person_wrote():
+    """
+    A file with ``choices`` carries one model and effort per difficulty.
+    """
+    setting = ModelScaleSetting.from_yaml(TextFile(OWN_TABLE_FILE).read())
+
+    assert setting.choices == OWN_TABLE
+
+
+def test_a_table_wins_over_the_scale_in_force():
+    """
+    With a table the choices in force are the table's, whatever scale is named.
+    """
+    setting = ModelScaleSetting(ModelScale.MAX, choices=OWN_TABLE)
+
+    assert setting.choices_in_force == OWN_TABLE
+
+
+@pytest.mark.parametrize("scale", list(ModelScale))
+def test_without_a_table_the_choices_in_force_are_the_scales(scale: ModelScale):
+    """
+    ``scale: standard | max`` works as it always did.
+    """
+    assert ModelScaleSetting(scale).choices_in_force == scale.choices
+
+
+def test_a_setting_reads_back_the_table_it_renders():
+    """
+    The file a table setting writes is one it reads.
+    """
+    setting = ModelScaleSetting(choices=OWN_TABLE)
+
+    assert ModelScaleSetting.from_yaml(setting.render()) == setting
+
+
+@pytest.mark.parametrize("missing", list(ItemDifficulty))
+def test_a_table_missing_a_difficulty_is_refused(missing: ItemDifficulty):
+    """
+    No difficulty falls back to another choice, which could be a dearer one.
+    """
+    table = {
+        difficulty: choice
+        for difficulty, choice in OWN_TABLE.items()
+        if difficulty is not missing
+    }
+
+    with pytest.raises(pydantic.ValidationError, match=missing.value):
+        ModelScaleSetting(choices=table)
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        pytest.param("model: opus", "model: gpt", id="unknown model"),
+        pytest.param("effort: medium", "effort: enormous", id="unknown effort"),
+        pytest.param("intricate:", "difficult:", id="unknown difficulty"),
+    ],
+)
+def test_a_table_naming_something_unknown_is_refused(old: str, new: str):
+    """
+    A model, an effort or a difficulty basstler does not know is an error.
+    """
+    text = TextFile(OWN_TABLE_FILE).read().replace(old, new, 1)
+
+    with pytest.raises(pydantic.ValidationError):
+        ModelScaleSetting.from_yaml(text)
+
+
+def test_a_table_that_is_not_a_mapping_is_refused():
+    """
+    A malformed table is an error, not an empty one.
+    """
+    with pytest.raises(pydantic.ValidationError):
+        ModelScaleSetting.from_yaml("choices: [sonnet, opus]")
+
+
+def test_a_setting_with_a_table_describes_it_difficulty_by_difficulty():
+    """
+    What ``basstler model-scale show`` prints for a person's own table.
+    """
+    lines = ModelScaleSetting(choices=OWN_TABLE).describe().splitlines()
+
+    assert lines[1:] == [
+        f"  {difficulty}: {choice.label}" for difficulty, choice in OWN_TABLE.items()
+    ]
+
+
+def test_a_setting_without_a_table_describes_its_scale():
+    """
+    ``show`` prints a named scale as it always did.
+    """
+    assert ModelScaleSetting(ModelScale.MAX).describe() == ModelScale.MAX.describe()
+
+
+def test_a_plans_directory_gives_a_person_their_own_table(tmp_path: Path):
+    """
+    A person's file holding a table is read the way a named scale is.
+    """
+    personal = tmp_path / ProjectLocation.PERSONAL_MODEL_SCALES.name
+    personal.mkdir()
+    TextFile(personal / ModelScaleSetting.personal_file_name(BUILDER_LOGIN)).write(
+        ModelScaleSetting(choices=OWN_TABLE).render()
+    )
+
+    setting = ModelScaleSetting.from_plans_directory(tmp_path, BUILDER_LOGIN)
+
+    assert setting.choices_in_force == OWN_TABLE

@@ -12,6 +12,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Self
 
+import pydantic
+
 from basstler.locations import ProjectLocation
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
@@ -73,6 +75,25 @@ class ModelChoice:
         The choice as a model picker shows it.
         """
         return f"{self.model.label} · {self.effort}"
+
+    @staticmethod
+    def describe_table(
+        heading: str, choices: Mapping[ItemDifficulty, ModelChoice]
+    ) -> str:
+        """
+        :param heading: What the table is called.
+        :param choices: The choice for each difficulty.
+        :return: The heading, then one line per difficulty with its choice.
+        """
+        return "\n".join(
+            [
+                f"{heading}:",
+                *(
+                    f"  {difficulty}: {choice.label}"
+                    for difficulty, choice in choices.items()
+                ),
+            ]
+        )
 
 
 # %% scales
@@ -145,15 +166,7 @@ class ModelScale(StrEnum):
         """
         :return: The scale's name, then one line per difficulty with the choice it makes.
         """
-        return "\n".join(
-            [
-                f"{self}:",
-                *(
-                    f"  {difficulty}: {choice.label}"
-                    for difficulty, choice in self.choices.items()
-                ),
-            ]
-        )
+        return ModelChoice.describe_table(str(self), self.choices)
 
 
 # %% the personal setting
@@ -168,6 +181,47 @@ class ModelScaleSetting(NotesDocument):
     """
     The scale in force; :attr:`ModelScale.STANDARD` until the person picks another.
     """
+
+    choices: Mapping[ItemDifficulty, ModelChoice] | None = None
+    """
+    The person's own model and effort for every difficulty; when given, it is used instead
+    of :attr:`scale`.
+    """
+
+    @pydantic.field_validator("choices")
+    @classmethod
+    def refuse_missing_difficulty(
+        cls, choices: Mapping[ItemDifficulty, ModelChoice] | None
+    ) -> Mapping[ItemDifficulty, ModelChoice] | None:
+        """
+        :param choices: The table as read.
+        :raises ValueError: If a difficulty has no choice, which no other choice may
+            stand in for.
+        :return: The same table.
+        """
+        if choices is None:
+            return None
+        missing = [
+            difficulty for difficulty in ItemDifficulty if difficulty not in choices
+        ]
+        if missing:
+            raise ValueError(f"no model and effort for: {', '.join(missing)}")
+        return choices
+
+    @property
+    def choices_in_force(self) -> Mapping[ItemDifficulty, ModelChoice]:
+        """
+        The choice for each difficulty: the person's own table, else their scale's.
+        """
+        return self.scale.choices if self.choices is None else self.choices
+
+    def describe(self) -> str:
+        """
+        :return: The scale or table in force, one line per difficulty with its choice.
+        """
+        if self.choices is None:
+            return self.scale.describe()
+        return ModelChoice.describe_table("your own table", self.choices)
 
     @classmethod
     def personal_file_name(cls, login: str) -> str:
