@@ -147,7 +147,15 @@ def test_a_body_that_is_not_a_post_is_refused(write):
         ("text\n<!-- basstler:summary-and-details -->", False),
         ("", False),
     ],
-    ids=["a post", "a post of another kind", "another comment", "marker not first", "empty"],
+    ids=[
+        "a post",
+        "a post of another kind",
+        "another comment",
+        "marker not first",
+        "empty",
+    ],
 )
-def test_a_body_is_a_post_of_some_kind_when_it_opens_with_a_basstler_marker(body, is_post):
+def test_a_body_is_a_post_of_some_kind_when_it_opens_with_a_basstler_marker(
+    body, is_post
+):
     assert GitHubPost.is_marked(body) is is_post
