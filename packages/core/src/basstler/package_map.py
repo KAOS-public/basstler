@@ -536,7 +536,7 @@ class Workspace:
             sorted(
                 metadata.parent
                 for metadata in (self.root / WorkspaceLocation.PACKAGES).glob(
-                    f"*/{WorkspaceLocation.METADATA}"
+                    f"*/{WorkspaceLocation.METADATA.as_posix()}"
                 )
             )
         )

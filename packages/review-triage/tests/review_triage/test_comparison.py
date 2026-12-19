@@ -25,6 +25,7 @@ from basstler.review_triage.comparison import (
 from basstler.review_triage.renames import Rename, RenameMap
 
 from .samples import TEMPLATE_REINDENTED, FileSample
+from basstler.text_file import TextFile
 
 # %% file contents
 
@@ -238,8 +239,8 @@ The rename of a definition to the same name in another module.
 
 def test_a_documented_import_of_a_moved_definition_is_mechanical():
     """
-    An import line in documentation that only follows the module a definition moved
-    to is mechanical, like the import of a Python file.
+    An import line in documentation that only follows the module a definition moved to
+    is mechanical, like the import of a Python file.
     """
     change = FileSample.DOCUMENTATION_IMPORT_MOVED.change()
     assert FileTriager(JudgmentContext(DEFINITION_MOVED)).triage(
@@ -253,7 +254,8 @@ def test_a_text_file_of_another_type_whose_whitespace_changes_needs_review():
     also reindented needs review.
     """
     change = replace(
-        FileSample.TEMPLATE_RENAMED.change(), head_text=TEMPLATE_REINDENTED.read_text()
+        FileSample.TEMPLATE_RENAMED.change(),
+        head_text=TextFile(TEMPLATE_REINDENTED).read(),
     )
     assert FileTriager(JudgmentContext(MODULE_MOVED)).triage(
         change

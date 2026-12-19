@@ -60,6 +60,14 @@ class FileSample(StrEnum):
     RELATIVE_IMPORT_MOVED = "relative-import-moved"
     STRING_LITERAL_RENAMED = "string-literal-renamed"
     TEMPLATE_RENAMED = "template-renamed"
+    UTF_8_AND_TREE_REMOVAL_FIXES = "utf-8-and-tree-removal-fixes"
+    BASH_AND_UTF_8_FIXES = "bash-and-utf-8-fixes"
+    POSIX_PATH_AND_UTF_8_FIXES = "posix-path-and-utf-8-fixes"
+    BASH_POSIX_PATH_AND_UTF_8_FIXES = "bash-posix-path-and-utf-8-fixes"
+    FILE_URI_AND_UTF_8_FIXES = "file-uri-and-utf-8-fixes"
+    UTF_8_FIX_AND_CODE_CHANGED = "utf-8-fix-and-code-changed"
+    UTF_8_FIX_PARTIAL = "utf-8-fix-partial"
+    UTF_8_FIX_REFORMATTED = "utf-8-fix-reformatted"
 
     @property
     def directory(self) -> Path:
@@ -77,8 +85,8 @@ class FileSample(StrEnum):
         head = next(self.directory.glob("head.*"))
         return FileVersions(
             PurePosixPath(f"sample{base.suffix}"),
-            base_text=base.read_text(encoding="utf-8"),
-            head_text=head.read_text(encoding="utf-8"),
+            base_text=TextFile(base).read(),
+            head_text=TextFile(head).read(),
         )
 
     def base_definitions(self) -> DefinitionIndex:
@@ -117,7 +125,7 @@ class DescriptionSample(StrEnum):
         """
         :return: The description.
         """
-        return (DatasetLocation.REVIEW_TRIAGE / self).read_text(encoding="utf-8")
+        return TextFile(DatasetLocation.REVIEW_TRIAGE / self).read()
 
 
 # %% scopes
@@ -135,7 +143,7 @@ class ScopeSample(StrEnum):
         """
         :return: The module's text.
         """
-        return (DatasetLocation.REVIEW_TRIAGE / "scopes" / self).read_text()
+        return TextFile(DatasetLocation.REVIEW_TRIAGE / "scopes" / self).read()
 
 
 # %% the pull request
@@ -165,7 +173,7 @@ class SampleTrees(StrEnum):
         :return: The content of each file of this tree, by its path in the tree.
         """
         return {
-            file.relative_to(self.path): file.read_text(encoding="utf-8")
+            file.relative_to(self.path): TextFile(file).read()
             for file in self.path.rglob("*")
             if file.is_file()
         }
@@ -174,7 +182,7 @@ class SampleTrees(StrEnum):
         """
         :return: The part's JSON, parsed.
         """
-        return json.loads(self.path.read_text(encoding="utf-8"))
+        return json.loads(TextFile(self.path).read())
 
 
 class PullRequestSample(SampleTrees):

@@ -43,6 +43,7 @@ from basstler.review_triage.referents import MemberResolver
 from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.review_samples import ReviewSampling
+from basstler.review_triage.rule_fixes import RuleFixComparison
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
 from basstler.review_triage.renames import RenameDecisions, RenameMap
 from basstler.review_triage.rules import DEFAULT_RULES, TriageRule
@@ -114,7 +115,7 @@ class PullRequestTriager:
     """
 
     judgments: tuple[FileJudgment, ...] = (
-        DefinitionMoveComparison(),
+        RuleFixComparison(DefinitionMoveComparison()),
         MarkdownComparison(),
         ProseComparison(),
         EmptyPackageAddition(),

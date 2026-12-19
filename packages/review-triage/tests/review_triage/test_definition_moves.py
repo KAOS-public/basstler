@@ -221,8 +221,8 @@ def test_a_section_header_above_definitions_moving_out_may_stay_or_go(
     triage = PullRequestTriager().triage(
         with_source_module(
             definition_move,
-            (SECTIONED_BOARD / base_name).read_text(encoding="utf-8"),
-            (SECTIONED_BOARD / head_name).read_text(encoding="utf-8"),
+            TextFile(SECTIONED_BOARD / base_name).read(),
+            TextFile(SECTIONED_BOARD / head_name).read(),
         )
     )
     assert {file.change.path: file.kinds for file in triage.mechanical_files}[
