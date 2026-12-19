@@ -66,14 +66,15 @@ def check(
     """
     Report the code in *paths* that breaks a rule a checker enforces.
 
-    :param paths: The Python files and ``pyproject.toml`` files to check.
+    :param paths: The Python files and ``pyproject.toml`` files to check, the files the
+        staged change touches when none are given.
     :param all_lines: Check every line, not only those the staged change touches.
     """
+    staged = StagedLines(GitCommandRunner(Path.cwd()))
     code_rules_check = CodeRulesCheck(
-        ProjectCodeRules.of_project(Path.cwd()).checkers,
-        None if all_lines else StagedLines(GitCommandRunner(Path.cwd())),
+        ProjectCodeRules.of_project(Path.cwd()).checkers, None if all_lines else staged
     )
-    violations = code_rules_check.violations(paths or [])
+    violations = code_rules_check.violations(paths or staged.files)
     for violation in violations:
         logger.error(violation.render())
     if violations:
