@@ -15,6 +15,7 @@ from basstler.orchestration.exceptions import (
     MalformedDelegationText,
 )
 from basstler.orchestration.locations import OrchestrationLocation
+from basstler.orchestration.mode import OrchestrationMode
 from basstler.regular_expression import CharacterRange, RegularExpression
 from basstler.render_common import TemplatePage
 
@@ -51,30 +52,6 @@ class CloudSession:
             raise MalformedDelegationText(
                 self.identifier, DelegationTextShape.SESSION_IDENTIFIER
             )
-
-
-# %% the orchestration's mode
-
-
-class OrchestrationMode(StrEnum):
-    """
-    How much of accepting the work the user keeps in one orchestration.
-    """
-
-    PRODUCTION = "production"
-    """
-    The user reviews and merges every pull request.
-    """
-
-    SEMI_AUTONOMOUS = "semi-autonomous"
-    """
-    The orchestrator merges a low-risk pull request itself; the user every other one.
-    """
-
-    AUTONOMOUS = "autonomous"
-    """
-    The orchestrator merges pull requests itself, without the user accepting them.
-    """
 
 
 # %% what a message may and may not ask
@@ -182,6 +159,11 @@ class ReservedDecision(StrEnum):
     )
     """
     Work that is not low risk would be accepted, or put before reviewers.
+    """
+
+    SWITCH_MODE = "switching a repository's orchestration mode"
+    """
+    How much of accepting the work the user keeps would change.
     """
 
     SCOPE_CHANGE = "a change to the scope, to the plan's items or to its standing rules"

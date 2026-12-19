@@ -13,9 +13,11 @@ import pydantic
 
 from basstler.class_property import classproperty
 from basstler.github.repository import Repository
-from basstler.orchestration.delegation import OrchestrationMode
+from basstler.orchestration.mode import OrchestrationMode
 from basstler.orchestration.locations import OrchestrationProjectLocation
+from basstler.orchestration.exceptions import ModeReservedToOwner
 from basstler.personal_notes.branch import NotesWriteOutcome
+from basstler.personal_notes.git_identity import GitIdentityRecord
 from basstler.plan.notes_document import NotesDocument, NotesDocumentStore
 from basstler.standard_streams import StandardStreamHandler
 
@@ -117,15 +119,25 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
         return self.read_fetched().mode_of(repository)
 
     def write_mode(
-        self, repository: Repository, mode: OrchestrationMode
+        self,
+        repository: Repository,
+        mode: OrchestrationMode,
+        setter: GitIdentityRecord,
     ) -> NotesWriteOutcome:
         """
         Set *repository*'s mode on the notes branch, keeping every other repository's,
         and push it.
 
+        :param setter: Who the session setting the mode works as.
+        :raises ModeReservedToOwner: If *mode* is reserved to the notes repository's
+            owner and GitHub does not confirm *setter* as that owner.
         :raises NotesBranchMissingError: If no remote has the notes branch.
         :return: Whether anything was pushed.
         """
+        if mode.is_reserved_to_owner and not setter.is_confirmed_owner:
+            raise ModeReservedToOwner(
+                mode, repository, setter.notes_repository, setter.login
+            )
         return self.write(
             self.read().with_mode(repository, mode),
             f"Set the orchestration mode of {repository} to {mode}",

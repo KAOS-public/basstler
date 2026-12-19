@@ -18,9 +18,9 @@ from basstler.orchestration.delegation import (
     Delegation,
     ForbiddenRequest,
     LowRiskCondition,
-    OrchestrationMode,
     ReservedDecision,
 )
+from basstler.orchestration.mode import OrchestrationMode
 from basstler.orchestration.exceptions import MalformedDelegationText
 
 ORCHESTRATOR = CloudSession("session_01orchestrator")

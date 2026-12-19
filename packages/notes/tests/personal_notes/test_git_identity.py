@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from http import HTTPStatus
 from pathlib import PurePosixPath
 
+import pytest
+
 from basstler.github.client import (
     GitHubAttemptClient,
     GitHubPath,
@@ -111,6 +113,34 @@ def test_a_notes_remote_naming_no_repository_falls_back_to_the_owner_s_file():
     record = GitIdentityRecord(notes_repository=None, login=COLLEAGUE)
 
     assert record.path == PurePosixPath(ProjectLocation.GIT_IDENTITY)
+
+
+# %% whether the owner is confirmed
+
+
+@pytest.mark.parametrize(
+    ("record", "is_confirmed_owner"),
+    [
+        (
+            GitIdentityRecord(
+                notes_repository=SHARED_NOTES, login=SHARED_NOTES.owner.upper()
+            ),
+            True,
+        ),
+        (GitIdentityRecord(notes_repository=SHARED_NOTES, login=COLLEAGUE), False),
+        (GitIdentityRecord(notes_repository=SHARED_NOTES, login=None), False),
+        (GitIdentityRecord(notes_repository=None, login=SHARED_NOTES.owner), False),
+    ],
+    ids=["the owner", "a colleague", "an unknown login", "notes off GitHub"],
+)
+def test_only_a_known_owner_is_confirmed(
+    record: GitIdentityRecord, is_confirmed_owner: bool
+):
+    """
+    The owner is confirmed only when GitHub names the owner's account, never when
+    either side is unknown.
+    """
+    assert record.is_confirmed_owner is is_confirmed_owner
 
 
 # %% reading the session

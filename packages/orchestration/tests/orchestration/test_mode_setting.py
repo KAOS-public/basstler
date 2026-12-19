@@ -10,8 +10,11 @@ from pathlib import Path, PurePosixPath
 import pydantic
 import pytest
 
+from basstler.github.client import GitHubPath
+from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
+from basstler.orchestration import command_line
 from basstler.orchestration.command_line import (
     OrchestrationExitCode,
     print_delegation,
@@ -21,9 +24,10 @@ from basstler.orchestration.command_line import (
 from basstler.orchestration.delegation import (
     CloudSession,
     Delegation,
-    OrchestrationMode,
 )
+from basstler.orchestration.mode import OrchestrationMode
 from basstler.orchestration.locations import OrchestrationProjectLocation
+from basstler.orchestration.exceptions import ModeReservedToOwner
 from basstler.orchestration.mode_setting import (
     ModeSettingNotice,
     OrchestrationModeSetting,
@@ -32,6 +36,7 @@ from basstler.orchestration.mode_setting import (
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.scratch_repository import ScratchRepository
 
 ORCHESTRATOR = CloudSession("session_01orchestrator")
@@ -54,6 +59,41 @@ OTHER_PROJECT = Repository.parse("an-owner/another-project")
 Another repository sharing the notes branch.
 """
 
+NOTES = Repository.parse("an-owner/notes")
+"""
+The repository holding the notes branch.
+"""
+
+COLLEAGUE = "a-colleague"
+"""
+The login of someone who shares :data:`NOTES` without owning it.
+"""
+
+MODES_RESERVED_TO_OWNER = [
+    mode for mode in OrchestrationMode if mode.is_reserved_to_owner
+]
+"""
+The modes only the notes repository's owner may set.
+"""
+
+
+def work_as(monkeypatch: pytest.MonkeyPatch, login: str | None) -> None:
+    """
+    Make the commands run as the GitHub account *login*, or as one GitHub does not name.
+
+    :param monkeypatch: Replaces the client the commands ask GitHub with.
+    :param login: The account's login, ``None`` when GitHub refuses to say.
+    """
+    answers = (
+        {}
+        if login is None
+        else {str(GitHubPath.AUTHENTICATED_USER): {AccountField.LOGIN.value: login}}
+    )
+    monkeypatch.setattr(
+        command_line, "GitHubRestClient", lambda: PathAnsweringClient(answers=answers)
+    )
+
+
 # %% the repositories
 
 
@@ -62,13 +102,16 @@ def project(
     scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
 ) -> ScratchRepository:
     """
-    :return: A scratch repository, entered, whose notes remote it resolves to.
+    :return: A scratch repository of :data:`PROJECT`, entered, whose notes are on
+        :data:`NOTES`, worked on by the owner of :data:`NOTES`.
     """
     scratch_repository.write("README.md", "scratch repo\n")
     scratch_repository.commit_everything("initial commit")
     scratch_repository.resolve_notes_remote_to()
+    scratch_repository.serve_notes_remote_as(NOTES.clone_url)
     scratch_repository.serve_origin_as(PROJECT.clone_url)
     monkeypatch.chdir(scratch_repository.project_root)
+    work_as(monkeypatch, NOTES.owner)
     return scratch_repository
 
 
@@ -197,6 +240,46 @@ def test_a_repository_that_set_no_mode_shows_production(
     show_mode()
 
     assert capsys.readouterr().out.strip() == OrchestrationMode.PRODUCTION
+
+
+# %% who may set a mode
+
+
+@pytest.mark.parametrize("login", [COLLEAGUE, None], ids=["a colleague", "unknown"])
+@pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
+def test_only_the_notes_owner_may_set_a_mode_past_production(
+    project: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: OrchestrationMode,
+    login: str | None,
+):
+    """
+    ``set-mode`` refuses a mode reserved to the owner to anyone GitHub does not name
+    as the notes repository's owner, and pushes nothing.
+    """
+    publish_notes_without_mode(project)
+    work_as(monkeypatch, login)
+
+    with pytest.raises(ModeReservedToOwner):
+        set_mode(mode)
+
+    assert project.published_file(SETTING_FILE) is None
+
+
+def test_anyone_may_set_production(
+    project: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    ``set-mode production`` is not reserved to the owner.
+    """
+    publish_mode(project, OrchestrationMode.AUTONOMOUS)
+    work_as(monkeypatch, COLLEAGUE)
+
+    set_mode(OrchestrationMode.PRODUCTION)
+
+    assert published_setting(project) == OrchestrationModeSetting(
+        {PROJECT: OrchestrationMode.PRODUCTION}
+    )
 
 
 # %% the mode a delegation is printed in
