@@ -28,7 +28,7 @@ items:
   branch: ccr-37402cb7-cls5ht-keyword-arguments
   session: https://claude.ai/code/session_01JxHGiQ6QwrU1DCxnD3WaYc
   pull_request_number: 214
-  notes: 'Draft #214, stacked on #226 and restacked onto its 8f01b9a9 at 4d13d564 (CI not
+  notes: 'Its part of #299 is now #487, piece 3 of the split. Draft #214, stacked on #226 and restacked onto its 8f01b9a9 at 4d13d564 (CI not
     read). Keeps keyword_arguments, calls, signatures and tree_matching, supplying KeywordArgumentComparison
     and the call resolution binding-renames builds on. CRAM #967: 123 of 154 files mechanical;
     #210: 233 of 246.'
@@ -43,7 +43,7 @@ items:
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: 'The general part of #214 (moves, triage since a commit, opt-in rules), split out
+  notes: 'Its part of #299 is now #486, piece 2 of the split. The general part of #214 (moves, triage since a commit, opt-in rules), split out
     by moving files. report and mark-viewed default to the viewer''s last submitted review,
     else the merge base; --from-merge-base asks for the whole change. Main merged at 74ab12a5
     (workspace layout), pushed at 23c6ba00. Next: read CI at 23c6ba00, then restack the pull
@@ -78,7 +78,7 @@ items:
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Draft #241 at 157be7bc, restacked on #226''s 8f01b9a9. split-mechanical: statement-level
+  notes: 'Its part of #299 is now #495, piece 11 of the split. Draft #241 at 157be7bc, restacked on #226''s 8f01b9a9. split-mechanical: statement-level
     mechanical commit proven with the PR''s renames, head tree after, summary in the description.
     Samples: one unviewed file per rename. Local splits: CRAM 609 3435 to 1455 lines, business_consulting
     125 2757 to 2084. CI not read. Next: restack onto binding-renames once it is built, adapting
@@ -95,7 +95,7 @@ items:
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Draft #253 on #214, pushed at 61f0f5ef. Renames of module members and class methods/attributes
+  notes: 'Its part of #299 is now #488, piece 4 of the split. Draft #253 on #214, pushed at 61f0f5ef. Renames of module members and class methods/attributes
     are proven by resolution; scripts/review-triage.sh runs the triage on any repository.
     CRAM 527 at 6f2bd2c4: 99 of 440 need review from the merge base. CI not read; #254 not
     restacked onto 61f0f5ef. Next: unresolved receivers, keyword parameters, word-level renames
@@ -111,7 +111,7 @@ items:
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Draft #254 on #253, pushed at dba4f8b4. A document''s python code blocks and MyST
+  notes: 'Its part of #299 is now #493, piece 9 of the split. Draft #254 on #253, pushed at dba4f8b4. A document''s python code blocks and MyST
     {code-cell} ipython3 cells, after their options, are read as one module and resolved like
     a Python file. CRAM 527: 58 of 335 need review; run there with --mark-viewed. CI not read.
     Prose alone never proves a rename (no false positives). Next: indented code blocks in
@@ -168,7 +168,7 @@ items:
   status: in progress
   recommended_model: sonnet
   kind: bug
-  notes: 'Draft bug #263 at ee918f35 on #253: a merge commit with conflict markers crashed tokenize.'
+  notes: 'Its part of #299 is now #494, piece 10 of the split. Draft bug #263 at ee918f35 on #253: a merge commit with conflict markers crashed tokenize.'
 
 - id: script-pull-request-url
   title: Let review-triage.sh take a pull request URL and mark files viewed from a fresh clone
@@ -181,7 +181,7 @@ items:
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: 'Draft #265 at 62815229 on #253.'
+  notes: 'Its part of #299 is now #489, piece 5 of the split. Draft #265 at 62815229 on #253.'
 
 - id: speed-and-progress
   title: Make review triage 4x faster, show its progress and keep mark-viewed quiet
@@ -194,7 +194,7 @@ items:
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: 'Draft #266 at 24a109f8 on #265: one git cat-file --batch, one grep for all rename candidates;
+  notes: 'Its part of #299 is now #490, piece 6 of the split. Draft #266 at 24a109f8 on #265: one git cat-file --batch, one grep for all rename candidates;
     CRAM 1019 in 33 s instead of 345 s.'
 
 - id: mark-viewed-own-pull-requests

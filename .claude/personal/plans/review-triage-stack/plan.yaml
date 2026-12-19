@@ -19,6 +19,9 @@ tracks:
 - id: proofs
   name: 'Proofs and reasons: #304 to #311, continued in review-triage-coverage'
   wave: stack
+- id: split-integration
+  name: '#299 split into #485 to #495, a tree two reviewers merge in parallel'
+  wave: stack
 items:
 - id: viewed-state-start
   title: Start each file's triage from where its reviewer last viewed it
@@ -35,6 +38,152 @@ items:
     head where it was VIEWED. Marking stops if headRefOid moved.'
   pull_request_number: 303
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
+- id: split-rule-fixes
+  title: "Fix directory removal, bash by name, file URLs and path text with code-rules fix"
+  branch: review-triage/01-rule-fixes
+  track: split-integration
+  pull_request_number: 485
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: routine
+  depends_on: []
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #485 on main: piece 1 of #299, what #227 and #228 added. Tests pass per package. Next: review.'
+- id: split-moves
+  title: "Review triage: prove module, definition and file moves mechanical"
+  branch: review-triage/02-moves
+  track: split-integration
+  pull_request_number: 486
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: intricate
+  depends_on: []
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #486 on main: piece 2 of #299, what #226 added. Tests pass per package. Next: review.'
+- id: split-keyword-arguments
+  title: "Review triage: prove keyword-argument changes mechanical"
+  branch: review-triage/03-keyword-arguments
+  track: split-integration
+  pull_request_number: 487
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: intricate
+  depends_on:
+  - split-moves
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #487 on #486: piece 3 of #299, what #214 added. Tests pass per package. Next: review.'
+- id: split-binding-renames
+  title: "Review triage: prove a rename of a module-level binding or class attribute mechanical"
+  branch: review-triage/04-binding-renames
+  track: split-integration
+  pull_request_number: 488
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: intricate
+  depends_on:
+  - split-keyword-arguments
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #488 on #487: piece 4 of #299, what #253 added. Tests pass per package. Next: review.'
+- id: split-script-pull-request-url
+  title: "Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone"
+  branch: review-triage/05-script-pull-request-url
+  track: split-integration
+  pull_request_number: 489
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: routine
+  depends_on:
+  - split-binding-renames
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #489 on #488: piece 5 of #299, what #265 added. Tests pass per package. Next: review.'
+- id: split-speed-and-progress
+  title: "Make review triage faster, show its progress and keep mark-viewed quiet"
+  branch: review-triage/06-speed-and-progress
+  track: split-integration
+  pull_request_number: 490
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: intricate
+  depends_on:
+  - split-binding-renames
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #490 on #488: piece 6 of #299, what #266 added. Tests pass per package. Next: review.'
+- id: split-rule-fix-triage
+  title: "Review triage: prove a rule fix mechanical by recomputing it on the base"
+  branch: review-triage/07-rule-fix-triage
+  track: split-integration
+  pull_request_number: 491
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: intricate
+  depends_on:
+  - split-speed-and-progress
+  - split-rule-fixes
+  - split-script-pull-request-url
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #491 on #490: piece 7 of #299, what #270 added. It also merges #485, #489. Tests pass per package. Next: review.'
+- id: split-plan-replay
+  title: "Review triage: prove a file mechanical by replaying the code modification plan its commit recorded"
+  branch: review-triage/08-plan-replay
+  track: split-integration
+  pull_request_number: 492
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: intricate
+  depends_on:
+  - split-speed-and-progress
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #492 on #490: piece 8 of #299, what #271 added. Tests pass per package. Next: review.'
+- id: split-markdown-renames
+  title: "Review triage: prove binding renames in Markdown code blocks"
+  branch: review-triage/09-markdown-renames
+  track: split-integration
+  pull_request_number: 493
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: routine
+  depends_on:
+  - split-binding-renames
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #493 on #488: piece 9 of #299, what #254 added. Tests pass per package. Next: review.'
+- id: split-unparsable-modules
+  title: "Review triage: a Python module that does not parse needs review"
+  branch: review-triage/10-unparsable-modules
+  track: split-integration
+  pull_request_number: 494
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: routine
+  depends_on:
+  - split-rule-fix-triage
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #494 on #491: piece 10 of #299, what #263 added. Tests pass per package. Next: review.'
+- id: split-mechanical-split
+  title: "Split proven mechanical changes out of a pull request, and leave one sample per rename"
+  branch: review-triage/11-split-and-samples
+  track: split-integration
+  pull_request_number: 495
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  difficulty: intricate
+  depends_on:
+  - split-plan-replay
+  - split-rule-fix-triage
+  - split-markdown-renames
+  - split-unparsable-modules
+  status: in progress
+  recommended_model: sonnet
+  kind: feature
+  notes: 'Draft #495 on #492: piece 11 of #299, what #241 added. It also merges #491, #493, #494. Its tree is the head of #299, 4208bfc0. Tests pass per package. Next: review.'
 - id: triage-integration
   title: One branch with every open triage pull request, on main
   track: stack
@@ -43,14 +192,12 @@ items:
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: intricate
   depends_on:
-  - review-triage/binding-renames
-  - review-triage/markdown-binding-renames
-  - review-triage/move-split
+  - split-mechanical-split
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: 'Draft #299 at 4263bc13: the base of the restacked triage stack (#300-#313). claude/practical-hawking-nf0g3o
-    holds #309 + #311-#314.'
+  notes: 'Draft #299 at 4208bfc0, split into #485 to #495 for review; #495 has its tree. Close it
+    once #495 merges. #301 onwards still sit on it. claude/practical-hawking-nf0g3o holds #309 + #311-#314.'
 - id: script-workspace-install
   title: Install basstler from a clone of its workspace in review-triage.sh
   track: stack
@@ -59,11 +206,11 @@ items:
   session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
   difficulty: routine
   depends_on:
-  - triage-integration
+  - split-script-pull-request-url
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: 'Draft #300 at ecaee4fe. The docs show the curl one-liner with BASSTLER_REF for an unmerged branch.'
+  notes: 'Draft #300 at 01d872e5, rebuilt on #489. The docs show the curl one-liner with BASSTLER_REF for an unmerged branch.'
 - id: namespace-packages
   title: Resolve a namespace package's modules by their project's src directory
   track: stack
@@ -225,11 +372,11 @@ items:
   session: https://claude.ai/code/session_018wfiv5XxFcccCrwMdrdp3W
   difficulty: routine
   notes: >
-    Draft #326 at e693e1b6 on #299, merged into claude/practical-hawking-nf0g3o. Over https the
+    Draft #326 at 62b338df, rebuilt on #488; e693e1b6 on #299 is merged into claude/practical-hawking-nf0g3o. Over https the
     triage clone answers git with the GitHub token and never prompts; BASSTLER_GIT_PROTOCOL or gh's
     git_protocol picks an SSH origin. NotesPushRejectedError carries git's output.
   depends_on:
-  - triage-integration
+  - split-binding-renames
   status: in progress
   recommended_model: sonnet
   kind: feature
