@@ -660,6 +660,18 @@ class DatasetLocation(PathEnumeration):
     A repository's plan rules file holding two rules.
     """
 
+    ADMINISTERED_REPOSITORY_RESOURCE = (
+        DIRECTORY / "administered-repository-resource.json"
+    )
+    """
+    A repository's REST resource, as served to an account that administers it.
+    """
+
+    ORCHESTRATION_MODE_UNKNOWN = DIRECTORY / "orchestration-mode-unknown.yaml"
+    """
+    An orchestration mode setting naming a mode that does not exist.
+    """
+
     REPOSITORY_RULES_IMPORT = DIRECTORY / "repository-rules-import.yaml"
     """
     Rules to import into :attr:`REPOSITORY_RULES`: one rewording a rule it holds, one
