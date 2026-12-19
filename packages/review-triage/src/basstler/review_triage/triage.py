@@ -41,6 +41,8 @@ from basstler.review_triage.markdown import MarkdownComparison
 from basstler.review_triage.member_renames import MemberRenamer
 from basstler.review_triage.referents import MemberResolver
 from basstler.review_triage.module_moves import ModuleMoveDetection
+from basstler.review_triage.plan_replay import PlanReplay, ReplayingFileTriager
+from basstler.review_triage.recorded_plans import PlanRecord
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.review_samples import ReviewSampling
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
@@ -129,6 +131,11 @@ class PullRequestTriager:
     The rules in force.
     """
 
+    plan_records: tuple[PlanRecord, ...] = ()
+    """
+    Plans commits applied beyond those their messages record.
+    """
+
     workers: int | None = None
     """
     The most processes judging files at once, ``None`` for one per processor.
@@ -154,25 +161,36 @@ class PullRequestTriager:
         """
         :param changes: A pull request and the files it changes.
         :return: The verdict on each of its files, a file only merges of the base branch
-            changed mechanical without being judged.
+            changed mechanical without being judged, and a file a recorded plan changed
+            judged against the plan's replay.
         """
         separated = BaseBranchMergeDetection().separate(changes)
-        own_changes = separated.own
-        context = self.context(own_changes)
+        triager = self.file_triager(separated.own)
         verdicts: dict[PurePosixPath, FileVerdict] = {
             change.path: MechanicalFile(
                 change, frozenset({MechanicalChange.BASE_BRANCH_MERGE})
             )
             for change in separated.merged
         }
-        verdicts |= self.judged_files(
-            FileTriager(context, self.judgments), own_changes.files
-        )
-        return TriageOutcome(
-            changes.pull_request,
-            context.renames,
-            tuple(verdicts[change.path] for change in changes.files),
-            changes.start,
+        verdicts |= self.judged_files(triager, separated.own.files)
+        renames = triager.context.renames
+        files = tuple(verdicts[change.path] for change in changes.files)
+        return TriageOutcome(changes.pull_request, renames, files, changes.start)
+
+    def file_triager(self, changes: PullRequestChanges) -> ReplayingFileTriager:
+        """
+        :param changes: A pull request's own changes, those of base branch merges
+            aside.
+        :return: What judges each of its files, with its renames, moves and
+            substitutions, and the replays of the plans its commits record.
+        """
+        return ReplayingFileTriager(
+            self.context(changes),
+            self.judgments,
+            PlanReplay.from_records(
+                (*PlanRecord.recorded_in(changes.commits), *self.plan_records),
+                changes.commits,
+            ),
         )
 
     def judged_files(
