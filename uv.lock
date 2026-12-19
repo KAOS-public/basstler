@@ -383,6 +383,9 @@ name = "basstler-orchestration"
 source = { editable = "packages/orchestration" }
 dependencies = [
     { name = "basstler-core" },
+    { name = "basstler-git" },
+    { name = "basstler-github" },
+    { name = "basstler-notes" },
     { name = "basstler-plan" },
     { name = "cyclopts" },
 ]
@@ -401,6 +404,9 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-git", editable = "packages/git" },
+    { name = "basstler-github", editable = "packages/github" },
+    { name = "basstler-notes", editable = "packages/notes" },
     { name = "basstler-plan", editable = "packages/plan" },
     { name = "cyclopts", specifier = ">=5.3" },
 ]

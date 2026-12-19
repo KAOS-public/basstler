@@ -5,11 +5,12 @@ repository sets on its notes branch, and the mode a command runs in.
 
 from __future__ import annotations
 
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 import pydantic
 import pytest
 
+from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.orchestration.command_line import (
     OrchestrationExitCode,
@@ -43,6 +44,16 @@ SETTING_FILE = PurePosixPath(OrchestrationProjectLocation.MODE_SETTING)
 Where the mode setting sits on the notes branch.
 """
 
+PROJECT = Repository.parse("an-owner/a-project")
+"""
+The repository the scratch clone's ``origin`` names.
+"""
+
+OTHER_PROJECT = Repository.parse("an-owner/another-project")
+"""
+Another repository sharing the notes branch.
+"""
+
 # %% the repositories
 
 
@@ -56,6 +67,7 @@ def project(
     scratch_repository.write("README.md", "scratch repo\n")
     scratch_repository.commit_everything("initial commit")
     scratch_repository.resolve_notes_remote_to()
+    scratch_repository.serve_origin_as(PROJECT.clone_url)
     monkeypatch.chdir(scratch_repository.project_root)
     return scratch_repository
 
@@ -73,12 +85,25 @@ def publish_notes_without_mode(project: ScratchRepository) -> None:
     )
 
 
-def publish_mode(project: ScratchRepository, mode: OrchestrationMode) -> None:
+def publish_mode(
+    project: ScratchRepository,
+    mode: OrchestrationMode,
+    repository: Repository = PROJECT,
+) -> None:
     """
-    Push a notes branch whose mode setting is *mode*.
+    Push a notes branch whose mode setting puts *repository*, and only it, in *mode*.
     """
     project.publish_notes_branch(
-        {SETTING_FILE: OrchestrationModeSetting(mode).render()}
+        {SETTING_FILE: OrchestrationModeSetting({repository: mode}).render()}
+    )
+
+
+def published_setting(project: ScratchRepository) -> OrchestrationModeSetting:
+    """
+    :return: The mode setting the notes remote carries now.
+    """
+    return OrchestrationModeSetting.from_yaml(
+        project.published_file(SETTING_FILE) or ""
     )
 
 
@@ -110,10 +135,26 @@ def test_a_set_mode_is_pushed_to_the_notes_branch(
 
     status = set_mode(mode)
 
-    assert (
-        status,
-        OrchestrationModeSetting.from_yaml(project.published_file(SETTING_FILE) or ""),
-    ) == (OrchestrationExitCode.SUCCESS, OrchestrationModeSetting(mode))
+    assert (status, published_setting(project)) == (
+        OrchestrationExitCode.SUCCESS,
+        OrchestrationModeSetting({PROJECT: mode}),
+    )
+
+
+def test_setting_a_mode_keeps_another_repository_s(project: ScratchRepository):
+    """
+    ``set-mode`` changes only the repository it is given.
+    """
+    publish_mode(project, OrchestrationMode.AUTONOMOUS, OTHER_PROJECT)
+
+    set_mode(OrchestrationMode.SEMI_AUTONOMOUS, PROJECT)
+
+    assert published_setting(project) == OrchestrationModeSetting(
+        {
+            OTHER_PROJECT: OrchestrationMode.AUTONOMOUS,
+            PROJECT: OrchestrationMode.SEMI_AUTONOMOUS,
+        }
+    )
 
 
 @pytest.mark.parametrize("mode", list(OrchestrationMode), ids=str)
@@ -130,6 +171,19 @@ def test_the_repository_s_mode_is_shown(
     show_mode()
 
     assert capsys.readouterr().out.strip() == mode
+
+
+def test_the_mode_of_a_repository_given_is_shown(
+    project: ScratchRepository, capsys: pytest.CaptureFixture[str]
+):
+    """
+    ``show-mode`` prints the mode of the repository it is given, not the clone's.
+    """
+    publish_mode(project, OrchestrationMode.AUTONOMOUS, OTHER_PROJECT)
+
+    show_mode(OTHER_PROJECT)
+
+    assert capsys.readouterr().out.strip() == OrchestrationMode.AUTONOMOUS
 
 
 def test_a_repository_that_set_no_mode_shows_production(
@@ -174,14 +228,36 @@ def test_the_option_wins_over_the_repository_s_mode(
     assert delegation_printed(capsys) == delegation_text(OrchestrationMode.PRODUCTION)
 
 
+@pytest.mark.parametrize(
+    "mode",
+    [OrchestrationMode.SEMI_AUTONOMOUS, OrchestrationMode.AUTONOMOUS],
+    ids=str,
+)
+@pytest.mark.parametrize("repository", [None, PROJECT, OTHER_PROJECT], ids=str)
 def test_a_mode_not_checked_is_production(
-    project: ScratchRepository, capsys: pytest.CaptureFixture[str]
+    project: ScratchRepository,
+    mode: OrchestrationMode,
+    repository: Repository | None,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
 ):
     """
     When the notes branch cannot be fetched, the setting is not checked and the
-    delegation is printed in production, never autonomous.
+    delegation is printed in production, never in the mode an earlier fetch held for
+    any repository.
     """
-    print_delegation(ORCHESTRATOR.identifier)
+    project.publish_notes_branch(
+        {
+            SETTING_FILE: OrchestrationModeSetting(
+                {PROJECT: mode, OTHER_PROJECT: mode}
+            ).render()
+        }
+    )
+    show_mode()
+    project.resolve_notes_remote_to(tmp_path / "unreachable.git")
+    capsys.readouterr()
+
+    print_delegation(ORCHESTRATOR.identifier, repository=repository)
 
     assert delegation_printed(capsys) == delegation_text(OrchestrationMode.PRODUCTION)
 
@@ -199,6 +275,26 @@ def test_showing_a_mode_not_checked_says_so(
         OrchestrationMode.PRODUCTION,
         ModeSettingNotice.NOT_CHECKED,
     )
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [OrchestrationMode.SEMI_AUTONOMOUS, OrchestrationMode.AUTONOMOUS],
+    ids=str,
+)
+def test_another_repository_s_mode_never_applies(
+    project: ScratchRepository,
+    mode: OrchestrationMode,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    A mode the notes branch sets for another repository leaves this one in production.
+    """
+    publish_mode(project, mode, OTHER_PROJECT)
+
+    print_delegation(ORCHESTRATOR.identifier)
+
+    assert delegation_printed(capsys) == delegation_text(OrchestrationMode.PRODUCTION)
 
 
 def test_a_setting_naming_no_mode_is_refused(project: ScratchRepository):

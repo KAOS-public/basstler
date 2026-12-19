@@ -1,5 +1,5 @@
 """
-The orchestration mode a repository sets on its notes branch.
+The orchestration mode each repository has set on a notes branch.
 """
 
 from __future__ import annotations
@@ -7,10 +7,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import PurePosixPath
+from typing import Annotated
+
+import pydantic
 
 from basstler.class_property import classproperty
+from basstler.github.repository import Repository
 from basstler.orchestration.delegation import OrchestrationMode
 from basstler.orchestration.locations import OrchestrationProjectLocation
+from basstler.personal_notes.branch import NotesWriteOutcome
 from basstler.plan.notes_document import NotesDocument, NotesDocumentStore
 from basstler.standard_streams import StandardStreamHandler
 
@@ -22,15 +27,53 @@ This module's logger, which reports a setting that was not checked.
 # %% the setting
 
 
+def repository_from_key(key: Repository | str) -> Repository:
+    """
+    :param key: A repository, or its ``owner/name`` as the setting's file writes it.
+    :return: The repository.
+    :raises MalformedRepositoryError: If *key* is text that is not ``owner/name``.
+    """
+    return Repository.parse(key) if isinstance(key, str) else key
+
+
+RepositoryFullName = Annotated[
+    Repository,
+    pydantic.PlainValidator(repository_from_key),
+    pydantic.PlainSerializer(str),
+]
+"""
+A repository, written in the setting as ``owner/name``.
+"""
+
+
 class OrchestrationModeSetting(NotesDocument):
     """
-    The mode a repository's orchestrations run in, as its notes branch holds it.
+    The mode each repository's orchestrations run in, as a notes branch holds it.
     """
 
-    mode: OrchestrationMode = OrchestrationMode.PRODUCTION
+    modes: dict[RepositoryFullName, OrchestrationMode] = pydantic.Field(
+        default_factory=dict
+    )
     """
-    The mode; :attr:`OrchestrationMode.PRODUCTION` until the repository sets another.
+    Each repository's mode; a repository not listed runs in production.
     """
+
+    def mode_of(self, repository: Repository) -> OrchestrationMode:
+        """
+        :param repository: The repository whose orchestrations are meant.
+        :return: Its mode; :attr:`OrchestrationMode.PRODUCTION` when it is not listed.
+        """
+        return self.modes.get(repository, OrchestrationMode.PRODUCTION)
+
+    def with_mode(
+        self, repository: Repository, mode: OrchestrationMode
+    ) -> OrchestrationModeSetting:
+        """
+        :param repository: The repository whose mode is set.
+        :param mode: Its new mode.
+        :return: This setting with *repository* in *mode* and every other unchanged.
+        """
+        return OrchestrationModeSetting({**self.modes, repository: mode})
 
 
 class ModeSettingNotice(StrEnum):
@@ -53,21 +96,37 @@ class ModeSettingNotice(StrEnum):
 @dataclass(frozen=True)
 class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
     """
-    Reads and writes a repository's orchestration mode on its notes branch.
+    Reads and writes each repository's orchestration mode on a notes branch.
     """
 
     @classproperty
     def document_path(cls) -> PurePosixPath:
         return PurePosixPath(OrchestrationProjectLocation.MODE_SETTING)
 
-    def mode_in_force(self) -> OrchestrationMode:
+    def mode_in_force(self, repository: Repository) -> OrchestrationMode:
         """
-        Fetch the notes branch, then read the repository's mode.
+        Fetch the notes branch, then read *repository*'s mode.
 
-        :return: The mode the notes branch holds; :attr:`OrchestrationMode.PRODUCTION`
-            when it holds none, or when no remote has the branch, which is reported.
+        :return: The mode the notes branch holds for *repository*;
+            :attr:`OrchestrationMode.PRODUCTION` when it holds none, or when no remote
+            has the branch, which is reported.
         """
         if self.branch.fetch_if_present() is None:
             logger.warning(ModeSettingNotice.NOT_CHECKED)
             return OrchestrationMode.PRODUCTION
-        return self.read_fetched().mode
+        return self.read_fetched().mode_of(repository)
+
+    def write_mode(
+        self, repository: Repository, mode: OrchestrationMode
+    ) -> NotesWriteOutcome:
+        """
+        Set *repository*'s mode on the notes branch, keeping every other repository's,
+        and push it.
+
+        :raises NotesBranchMissingError: If no remote has the notes branch.
+        :return: Whether anything was pushed.
+        """
+        return self.write(
+            self.read().with_mode(repository, mode),
+            f"Set the orchestration mode of {repository} to {mode}",
+        )

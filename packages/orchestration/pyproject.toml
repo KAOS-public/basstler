@@ -31,6 +31,9 @@ family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
     "basstler-core",
+    "basstler-git",
+    "basstler-github",
+    "basstler-notes",
     "basstler-plan",
 ]
 

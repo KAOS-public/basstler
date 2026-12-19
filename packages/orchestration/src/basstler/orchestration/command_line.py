@@ -9,16 +9,16 @@ from pathlib import Path
 from cyclopts import App
 
 from basstler.exit_codes import ExitCode
+from basstler.git.commands import GitCommandRunner
+from basstler.github.repository import Repository
+from basstler.github.repository_option import RepositoryOption
 from basstler.orchestration.command_names import OrchestrationCommand
 from basstler.orchestration.delegation import (
     CloudSession,
     Delegation,
     OrchestrationMode,
 )
-from basstler.orchestration.mode_setting import (
-    OrchestrationModeSetting,
-    OrchestrationModeStore,
-)
+from basstler.orchestration.mode_setting import OrchestrationModeStore
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(__name__)
@@ -51,12 +51,23 @@ The ``orchestration`` command group.
 """
 
 
+def named_or_current_repository(repository: Repository | None) -> Repository:
+    """
+    :param repository: The repository a command was given, ``None`` when none.
+    :return: *repository*, else the one the current clone's ``origin`` names.
+    """
+    if repository is not None:
+        return repository
+    return Repository.from_configured_remote(GitCommandRunner(Path.cwd()))
+
+
 @orchestration_app.command(name=OrchestrationCommand.DELEGATION)
 def print_delegation(
     orchestrator_session: str,
     *,
     reserved_decision: tuple[str, ...] = (),
     mode: OrchestrationMode | None = None,
+    repository: RepositoryOption = None,
 ) -> OrchestrationExitCode:
     """
     Print the delegation to append to the system prompt of a session the orchestrator
@@ -66,11 +77,15 @@ def print_delegation(
     :param reserved_decision: A decision the project reserves to the user beyond the
         built-in ones; repeatable.
     :param mode: The orchestration's mode; the repository's setting when not given.
+    :param repository: The repository the session works on, as ``owner/name``; the
+        current clone's when not given.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
     orchestrator = CloudSession(orchestrator_session)
     mode_in_force = (
-        OrchestrationModeStore.from_project_root(Path.cwd()).mode_in_force()
+        OrchestrationModeStore.from_project_root(Path.cwd()).mode_in_force(
+            named_or_current_repository(repository)
+        )
         if mode is None
         else mode
     )
@@ -83,26 +98,36 @@ def print_delegation(
 
 
 @orchestration_app.command(name=OrchestrationCommand.SHOW_MODE)
-def show_mode() -> OrchestrationExitCode:
+def show_mode(repository: RepositoryOption = None) -> OrchestrationExitCode:
     """
-    Print the orchestration mode the repository's notes branch sets.
+    Print the orchestration mode the notes branch sets for a repository.
 
+    :param repository: The repository, as ``owner/name``; the current clone's when not
+        given.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
-    logger.info(OrchestrationModeStore.from_project_root(Path.cwd()).mode_in_force())
+    logger.info(
+        OrchestrationModeStore.from_project_root(Path.cwd()).mode_in_force(
+            named_or_current_repository(repository)
+        )
+    )
     return OrchestrationExitCode.SUCCESS
 
 
 @orchestration_app.command(name=OrchestrationCommand.SET_MODE)
-def set_mode(mode: OrchestrationMode) -> OrchestrationExitCode:
+def set_mode(
+    mode: OrchestrationMode, repository: RepositoryOption = None
+) -> OrchestrationExitCode:
     """
-    Set the repository's orchestration mode, which applies where a command names none,
+    Set a repository's orchestration mode, which applies where a command names none,
     and push the notes branch.
 
     :param mode: The mode to set.
+    :param repository: The repository, as ``owner/name``; the current clone's when not
+        given.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
-    OrchestrationModeStore.from_project_root(Path.cwd()).write(
-        OrchestrationModeSetting(mode), f"Set the orchestration mode to {mode}"
+    OrchestrationModeStore.from_project_root(Path.cwd()).write_mode(
+        named_or_current_repository(repository), mode
     )
     return OrchestrationExitCode.SUCCESS

@@ -1,1 +1,2 @@
-mode: experiment
+modes:
+  an-owner/a-project: experiment
