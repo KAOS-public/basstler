@@ -17,7 +17,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum, StrEnum
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 
 import pydantic
 import yaml
@@ -32,7 +32,14 @@ from basstler.locations import ProjectLocation
 from basstler.plan.citation_type import CitationType
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
-from basstler.regular_expression import Anchor, RegularExpression, Separator, Wildcard
+from basstler.regular_expression import (
+    Anchor,
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+    Separator,
+    Wildcard,
+)
 from basstler.text_file import TextFile
 
 
@@ -467,6 +474,11 @@ class ManifestKey(KeySpecification, Enum):
     SESSION = ("session",)
     """
     The session doing the work.
+    """
+
+    CLAIM = ("claim",)
+    """
+    Who holds the item, so no one else starts it - see :class:`ItemClaim`.
     """
 
     NOTES = ("notes", ValueStyle.BLOCK)
@@ -952,6 +964,133 @@ class HandoverRecord(
         return None if self.pull_request_url is None else str(self.pull_request_url)
 
 
+class ClaimHolder(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
+    """
+    Who holds a claim: a person, and the session or machine they work the item from.
+    """
+
+    login: str
+    """
+    The holder's GitHub login.
+    """
+
+    session_or_machine: str
+    """
+    The Claude Code session working the item, or the machine's name where no session is
+    known.
+    """
+
+    @classproperty
+    def login_pattern(cls) -> re.Pattern[str]:
+        """
+        A GitHub login: letters, digits and hyphens, starting with a letter or digit.
+
+        >>> bool(ClaimHolder.login_pattern.fullmatch("octo-cat"))
+        True
+        """
+        return RegularExpression.sequence(
+            CharacterRange.ASCII_ALPHANUMERIC,
+            CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "-").repeated(0, 38),
+        ).compiled()
+
+    @classproperty
+    def session_or_machine_pattern(cls) -> re.Pattern[str]:
+        """
+        A session's id or address, or a machine's name: no whitespace and none of the
+        characters that open markup.
+
+        >>> bool(ClaimHolder.session_or_machine_pattern.fullmatch("https://a.b/session_1"))
+        True
+        """
+        return RegularExpression.sequence(
+            CharacterRange.ASCII_ALPHANUMERIC,
+            CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "._:/@-").repeated(
+                0, 199
+            ),
+        ).compiled()
+
+    @pydantic.field_validator("login")
+    @classmethod
+    def refuse_malformed_login(cls, text: str) -> str:
+        """
+        :param text: A login as written.
+        :raises ValueError: If it is no GitHub login.
+        :return: The same login.
+        """
+        if not cls.login_pattern.fullmatch(text):
+            raise ValueError(f"{text!r} is no GitHub login")
+        return text
+
+    @pydantic.field_validator("session_or_machine")
+    @classmethod
+    def refuse_malformed_session_or_machine(cls, text: str) -> str:
+        """
+        :param text: A session or machine as written.
+        :raises ValueError: If it holds a character no session id, address or machine
+            name holds.
+        :return: The same text.
+        """
+        if not cls.session_or_machine_pattern.fullmatch(text):
+            raise ValueError(f"{text!r} is no session id, address or machine name")
+        return text
+
+
+class Claim(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
+    """
+    A holder's hold on an item, from when it was claimed to its last sign of life.
+    """
+
+    holder: ClaimHolder
+    """
+    Who holds the item.
+    """
+
+    claimed_at: pydantic.AwareDatetime
+    """
+    When the holder claimed the item.
+    """
+
+    renewed_at: pydantic.AwareDatetime
+    """
+    When the holder last renewed the claim.
+    """
+
+    @pydantic.model_validator(mode="after")
+    def refuse_renewal_before_claim(self) -> Self:
+        """
+        :raises ValueError: If the claim was renewed before it was made.
+        :return: The same claim.
+        """
+        if self.renewed_at < self.claimed_at:
+            raise ValueError("a claim cannot be renewed before it was made")
+        return self
+
+    @classmethod
+    def is_readable(cls, content: Any) -> bool:
+        """
+        :param content: A claim, as parsed.
+        :return: Whether :meth:`from_json` can read it.
+        """
+        return TypeAdapter(cls).validator.isinstance_python(content)
+
+
+class TakenClaim(Claim):
+    """
+    A claim another holder took over, as it stood when it was taken.
+    """
+
+
+class ItemClaim(Claim):
+    """
+    The claim an item's ``claim`` holds.
+    """
+
+    taken_from: TakenClaim | None = None
+    """
+    The claim this one took over, ``None`` when the item was free when claimed.
+    """
+
+
 @dataclass(frozen=True)
 class PlanItem:
     """
@@ -990,6 +1129,14 @@ class PlanItem:
         :return: The session doing the item's work, or ``None`` when none is recorded.
         """
         return self.content.get(ManifestKey.SESSION.key)
+
+    @property
+    def claim(self) -> ItemClaim | None:
+        """
+        :return: Who holds the item, or ``None`` when no one does.
+        """
+        claim = self.content.get(ManifestKey.CLAIM.key)
+        return None if claim is None else ItemClaim.from_json(claim)
 
     @property
     def difficulty(self) -> ItemDifficulty | None:

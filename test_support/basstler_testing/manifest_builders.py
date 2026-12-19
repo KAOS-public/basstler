@@ -5,13 +5,21 @@ the fields they care about.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 import pydantic
 
 from basstler.plan.citation_type import CitationType
 from basstler.plan.exceptions import InvalidSchemaVersion
-from basstler.plan.model import ItemStatus, ManifestKey, ReferenceSource
+from basstler.plan.model import (
+    ClaimHolder,
+    ItemClaim,
+    ItemStatus,
+    ManifestKey,
+    ReferenceSource,
+    TakenClaim,
+)
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.work_classification import WorkKind
 
@@ -30,6 +38,36 @@ ITEM_SOURCE = ReferenceSource(
 )
 """
 A page an item names to read while implementing it.
+"""
+
+CLAIM_HOLDER = ClaimHolder(login="claim-holder", session_or_machine="session_01")
+"""
+The orchestrator holding :data:`ITEM_CLAIM`.
+"""
+
+ITEM_CLAIM = ItemClaim(
+    holder=CLAIM_HOLDER,
+    claimed_at=datetime(2026, 12, 1, 9, tzinfo=UTC),
+    renewed_at=datetime(2026, 12, 1, 12, tzinfo=UTC),
+)
+"""
+A claim on an item, made and renewed on the same day.
+"""
+
+TAKEN_OVER_CLAIM = ItemClaim(
+    holder=ClaimHolder(
+        login="second-holder", session_or_machine="https://claude.ai/code/session_02"
+    ),
+    claimed_at=datetime(2026, 12, 3, 9, tzinfo=UTC),
+    renewed_at=datetime(2026, 12, 3, 9, tzinfo=UTC),
+    taken_from=TakenClaim(
+        holder=ITEM_CLAIM.holder,
+        claimed_at=ITEM_CLAIM.claimed_at,
+        renewed_at=ITEM_CLAIM.renewed_at,
+    ),
+)
+"""
+A claim another holder took over from :data:`ITEM_CLAIM`.
 """
 
 ANOTHER_SOURCE = ReferenceSource(
