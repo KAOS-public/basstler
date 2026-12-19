@@ -56,8 +56,6 @@ MERGE_CONFLICT_EXIT_STATUS = 1
 The status ``git merge-tree`` exits with when the merge conflicts.
 """
 
-# %% running git
-
 
 class RemoteSubcommand(StrEnum):
     """
@@ -308,7 +306,10 @@ class GitCommandRunner:
     """
 
     def attempt(
-        self, *arguments: str, environment: Mapping[str, str] | None = None
+        self,
+        *arguments: str,
+        environment: Mapping[str, str] | None = None,
+        standard_input: str | None = None,
     ) -> GitCommandResult:
         """
         Run a command whose failure is an expected outcome.
@@ -316,6 +317,8 @@ class GitCommandRunner:
         :param arguments: The git subcommand and its arguments.
         :param environment: Variables to set for this command on top of the process's
             own.
+        :param standard_input: What the command reads from standard input, nothing when
+            ``None``.
         :return: The finished command.
         """
         completed = subprocess.run(
@@ -324,6 +327,7 @@ class GitCommandRunner:
             capture_output=True,
             encoding="utf-8",
             env={**os.environ, **(environment or {})},
+            input=standard_input,
         )
         return GitCommandResult(
             arguments=arguments,
@@ -756,12 +760,18 @@ class CommitTrailer(StrEnum):
 
 
 class IntegrationStrategy(StrEnum):
-    """How a branch integrates its parent's moved tip during a restack."""
+    """
+    How a branch integrates its parent's moved tip during a restack.
+    """
 
     MERGE = "merge"
-    """Merge the parent's tip in, replacing the merges earlier restacks left that only
-    brought in an older state of the parent, so the branch carries one such merge."""
+    """
+    Merge the parent's tip in, replacing the merges earlier restacks left that only
+    brought in an older state of the parent, so the branch carries one such merge.
+    """
 
     REBASE = "rebase"
-    """Replay the branch onto the parent's tip, which rewrites published history and is
-    authorised only by the branch's own rebase label."""
+    """
+    Replay the branch onto the parent's tip, which rewrites published history and is
+    authorised only by the branch's own rebase label.
+    """
