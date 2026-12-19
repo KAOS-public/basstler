@@ -15,6 +15,7 @@ import pydantic
 from basstler.class_property import classproperty
 from basstler.github.client import GitHubAttemptClient
 from basstler.github.repository import Repository
+from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.locations import ClaudeCodeVariable
 from basstler.orchestration.mode import OrchestrationMode
 from basstler.orchestration.locations import OrchestrationProjectLocation
@@ -117,6 +118,11 @@ class ModeSetter:
     The account the session works as, beside the notes repository.
     """
 
+    administers_notes_repository: bool
+    """
+    Whether GitHub reports the account as an admin of the notes repository.
+    """
+
     in_cloud_session: bool
     """
     Whether the session is a Claude Code cloud session.
@@ -129,10 +135,19 @@ class ModeSetter:
         :param client: Asks GitHub whose credential the session holds.
         :return: The session this process runs in.
         """
+        identity = GitIdentityRecord.of_session(
+            project_root=project_root, environment=os.environ, client=client
+        )
+        notes_details = (
+            None
+            if identity.notes_repository is None
+            else RepositoryDetailsRead(identity.notes_repository)
+            .attempt(client)
+            .resource
+        )
         return cls(
-            GitIdentityRecord.of_session(
-                project_root=project_root, environment=os.environ, client=client
-            ),
+            identity,
+            notes_details is not None and notes_details.account_role.is_admin,
             ClaudeCodeVariable.REMOTE.is_true(),
         )
 
@@ -145,7 +160,7 @@ class ModeSetter:
             return None
         if self.in_cloud_session:
             return ModeChangeRefusal.CLOUD_SESSION
-        if self.identity.is_confirmed_owner:
+        if self.identity.is_confirmed_owner or self.administers_notes_repository:
             return None
         return ModeChangeRefusal.NOT_THE_OWNER
 

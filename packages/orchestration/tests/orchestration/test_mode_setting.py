@@ -5,6 +5,8 @@ repository sets on its notes branch, and the mode a command runs in.
 
 from __future__ import annotations
 
+import json
+
 from pathlib import Path, PurePosixPath
 
 import pydantic
@@ -82,18 +84,28 @@ The modes only the notes repository's owner may set.
 """
 
 
-def work_as(monkeypatch: pytest.MonkeyPatch, login: str | None) -> None:
+def work_as(
+    monkeypatch: pytest.MonkeyPatch,
+    login: str | None,
+    administers_notes: bool = False,
+) -> None:
     """
     Make the commands run as the GitHub account *login*, or as one GitHub does not name.
 
     :param monkeypatch: Replaces the client the commands ask GitHub with.
     :param login: The account's login, ``None`` when GitHub refuses to say.
+    :param administers_notes: Whether GitHub reports the account as an admin of
+        :data:`NOTES`.
     """
     answers = (
         {}
         if login is None
         else {str(GitHubPath.AUTHENTICATED_USER): {AccountField.LOGIN.value: login}}
     )
+    if administers_notes:
+        answers[NOTES.api_path] = json.loads(
+            TextFile(DatasetLocation.ADMINISTERED_REPOSITORY_RESOURCE).read()
+        )
     monkeypatch.setattr(
         command_line, "GitHubRestClient", lambda: PathAnsweringClient(answers=answers)
     )
@@ -270,6 +282,24 @@ def test_only_the_notes_owner_may_set_a_mode_past_production(
         set_mode(mode)
 
     assert project.published_file(SETTING_FILE) is None
+
+
+@pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
+def test_an_admin_of_the_notes_repository_may_set_a_mode_past_production(
+    project: ScratchRepository,
+    monkeypatch: pytest.MonkeyPatch,
+    mode: OrchestrationMode,
+):
+    """
+    An account GitHub reports as admin of the notes repository passes as its owner, as
+    for a repository an organisation owns.
+    """
+    publish_notes_without_mode(project)
+    work_as(monkeypatch, COLLEAGUE, administers_notes=True)
+
+    set_mode(mode)
+
+    assert published_setting(project) == OrchestrationModeSetting({PROJECT: mode})
 
 
 def test_anyone_may_set_production(

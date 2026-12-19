@@ -122,8 +122,8 @@ def set_mode(
 ) -> OrchestrationExitCode:
     """
     Set a repository's orchestration mode, which applies where a command names none,
-    and push the notes branch. Only the notes repository's owner may set a mode other
-    than production, and not from a cloud session.
+    and push the notes branch. Only the notes repository's owner or an admin of it may
+    set a mode other than production, and not from a cloud session.
 
     .. warning:: The owner check identifies the GitHub account, not the person: a
         session outside the cloud that holds the owner's credential passes it.

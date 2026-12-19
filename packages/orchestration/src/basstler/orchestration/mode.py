@@ -33,7 +33,7 @@ class OrchestrationMode(StrEnum):
     @property
     def is_reserved_to_owner(self) -> bool:
         """
-        Whether only the notes repository's owner may set this mode for a repository.
+        Whether only the notes repository's owner or admins may set this mode.
         """
         return self is not OrchestrationMode.PRODUCTION
 

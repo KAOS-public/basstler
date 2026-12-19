@@ -37,9 +37,10 @@ class ModeChangeRefusal(StrEnum):
     Why a mode reserved to the notes repository's owner was refused.
     """
 
-    NOT_THE_OWNER = "GitHub does not name this session's account as the owner"
+    NOT_THE_OWNER = "GitHub names this session's account neither owner nor admin"
     """
-    The account the session works as is not the owner's, or GitHub did not say.
+    The account the session works as neither owns nor administers the notes repository,
+    or GitHub did not say.
     """
 
     CLOUD_SESSION = "it runs in a cloud session, which may hold the owner's account"
@@ -113,8 +114,8 @@ class ModeLooserThanSetting(DataclassException, PermissionError):
 @dataclass
 class ModeReservedToOwner(DataclassException, PermissionError):
     """
-    Raised when a session sets a mode only the notes repository's owner may set, and
-    cannot show it is the owner.
+    Raised when a session sets a mode only the notes repository's owner or admins may
+    set, and cannot show it is one.
     """
 
     mode: OrchestrationMode
@@ -144,7 +145,8 @@ class ModeReservedToOwner(DataclassException, PermissionError):
 
     def error_message(self) -> str:
         return (
-            f"only the owner of the notes repository {self.notes_repository} may set"
+            f"only the owner or an admin of the notes repository {self.notes_repository}"
+            " may set"
             f" {self.repository} to {self.mode}: {self.reason}; this session works as"
             f" {self.login}"
         )
@@ -156,6 +158,6 @@ class ModeReservedToOwner(DataclassException, PermissionError):
                 f" {OrchestrationMode.PRODUCTION}, which any session may"
             )
         return (
-            f"ask the owner of {self.notes_repository} to set the mode, or set"
+            f"ask the owner or an admin of {self.notes_repository} to set the mode, or set"
             f" {OrchestrationMode.PRODUCTION}, which anyone may"
         )
