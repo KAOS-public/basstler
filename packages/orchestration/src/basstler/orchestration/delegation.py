@@ -66,7 +66,7 @@ class OrchestrationMode(StrEnum):
     The user reviews and merges every pull request.
     """
 
-    EXPERIMENT = "experiment"
+    AUTONOMOUS = "autonomous"
     """
     The orchestrator merges pull requests itself, without the user accepting them.
     """

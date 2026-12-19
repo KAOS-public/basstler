@@ -9,6 +9,7 @@ import pytest
 
 from basstler.orchestration.command_line import (
     OrchestrationExitCode,
+    orchestration_app,
     print_delegation,
 )
 from basstler.orchestration.delegation import (
@@ -106,11 +107,11 @@ def test_in_production_the_orchestrator_takes_no_reserved_decision():
     )
 
 
-def test_in_an_experiment_merging_is_left_to_the_orchestrator():
+def test_in_autonomous_mode_merging_is_left_to_the_orchestrator():
     """
-    In an experiment the orchestrator merges and marks ready itself.
+    In autonomous mode the orchestrator merges and marks ready itself.
     """
-    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT)
+    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS)
 
     assert ReservedDecision.MERGE_OR_MARK_READY not in delegation.reserved_decisions
     assert delegation.orchestrator_decisions == (ReservedDecision.MERGE_OR_MARK_READY,)
@@ -125,24 +126,24 @@ def test_in_an_experiment_merging_is_left_to_the_orchestrator():
     ],
     ids=str,
 )
-def test_in_an_experiment_every_other_decision_stays_reserved(
+def test_in_autonomous_mode_every_other_decision_stays_reserved(
     decision: ReservedDecision,
 ):
     """
-    An experiment leaves the user every built-in decision but merging.
+    Autonomous mode leaves the user every built-in decision but merging.
     """
-    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT)
+    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS)
 
     assert decision in delegation.reserved_decisions
     assert f"  - {decision}\n" in delegation.system_prompt_text
 
 
-def test_in_an_experiment_the_child_is_told_merging_is_the_orchestrator_s():
+def test_in_autonomous_mode_the_child_is_told_merging_is_the_orchestrator_s():
     """
     The child reads the merge decision as the orchestrator's, not as missing.
     """
     text = Delegation(
-        ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
+        ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS
     ).system_prompt_text
 
     assert f"- {ReservedDecision.MERGE_OR_MARK_READY}\n" in text
@@ -246,11 +247,23 @@ def test_the_command_prints_the_delegation_of_the_mode_given(
     """
     The command renders the delegation for the mode it is given.
     """
-    print_delegation(ORCHESTRATOR.identifier, mode=OrchestrationMode.EXPERIMENT)
+    print_delegation(ORCHESTRATOR.identifier, mode=OrchestrationMode.AUTONOMOUS)
 
     assert (
         capsys.readouterr().out.strip()
         == Delegation(
-            ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
+            ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS
         ).system_prompt_text.strip()
     )
+
+
+def test_the_command_line_names_the_mode_autonomous():
+    """
+    A user asks for the mode that leaves merging to the orchestrator as
+    ``autonomous``.
+    """
+    _, arguments, _ = orchestration_app.parse_args(
+        ["delegation", ORCHESTRATOR.identifier, "--mode", "autonomous"]
+    )
+
+    assert arguments.arguments["mode"] is OrchestrationMode.AUTONOMOUS
