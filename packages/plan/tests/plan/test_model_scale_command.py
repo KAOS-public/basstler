@@ -1,11 +1,13 @@
 """
-Tests for basstler.plan.model_scale_command: showing and picking the scale a person's plan
-items are recommended on.
+Tests for basstler.plan.model_scale_command: showing and picking the scale a person's
+plan items are recommended on.
 """
 
 from __future__ import annotations
 
 from pathlib import PurePosixPath
+
+import pydantic
 
 import pytest
 
@@ -15,12 +17,18 @@ from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan import model_scale_command
 from basstler.plan.model_scale import ModelScale, ModelScaleSetting
-from basstler.plan.model_scale_command import ModelScaleExitCode, set_scale, show_scale
+from basstler.plan.model_scale_command import (
+    ModelScaleExitCode,
+    set_scale,
+    set_table,
+    show_scale,
+)
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.scratch_repository import ScratchRepository
+from .test_model_scale import OWN_TABLE_FILE
 
 # %% the notes branch
 
@@ -134,7 +142,8 @@ def test_picking_a_scale_leaves_the_branch_default_alone(
     notes_repository: ScratchRepository,
 ):
     """
-    The branch's own setting file, the default for people who picked none, is not written.
+    The branch's own setting file, the default for people who picked none, is not
+    written.
     """
     set_scale(ModelScale.MAX)
 
@@ -146,8 +155,8 @@ def test_the_owner_s_pick_is_also_the_branch_default(
     notes_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch, file_of
 ):
     """
-    The owner of the notes branch picks for the plan site too, so ``set`` writes their own
-    file and the branch default.
+    The owner of the notes branch picks for the plan site too, so ``set`` writes their
+    own file and the branch default.
     """
     work_as(monkeypatch, NOTES_OWNER)
 
@@ -283,3 +292,68 @@ def test_the_picked_scale_is_shown_with_its_choice_for_each_difficulty(
     show_scale()
 
     assert capsys.readouterr().out.strip() == ModelScale.MAX.describe()
+
+
+# %% a person's own table
+
+INCOMPLETE_TABLE_FILE = OWN_TABLE_FILE.parent / "table_without_design.yaml"
+"""
+A table file that leaves a difficulty out.
+"""
+
+OWN_TABLE = ModelScaleSetting.from_file(OWN_TABLE_FILE)
+"""
+The setting :data:`OWN_TABLE_FILE` holds.
+"""
+
+
+def test_a_picked_table_is_pushed_as_the_person_s_own(
+    notes_repository: ScratchRepository,
+):
+    """
+    ``set-table`` writes the table to the file of the person who picked it.
+    """
+    status = set_table(OWN_TABLE_FILE)
+
+    assert (
+        status,
+        published_setting(notes_repository, personal_file(MAX_SUBSCRIBER)),
+    ) == (ModelScaleExitCode.SUCCESS, OWN_TABLE)
+
+
+def test_a_table_missing_a_difficulty_is_not_pushed(
+    notes_repository: ScratchRepository,
+):
+    """
+    A refused table leaves the notes branch without the person's file.
+    """
+    with pytest.raises(pydantic.ValidationError):
+        set_table(INCOMPLETE_TABLE_FILE)
+
+    assert notes_repository.published_file(personal_file(MAX_SUBSCRIBER)) is None
+
+
+def test_a_table_file_that_does_not_exist_is_not_pushed(
+    notes_repository: ScratchRepository,
+):
+    """
+    A mistyped path is an error, not a setting of the defaults.
+    """
+    with pytest.raises(FileNotFoundError):
+        set_table(OWN_TABLE_FILE.parent / "absent.yaml")
+
+    assert notes_repository.published_file(personal_file(MAX_SUBSCRIBER)) is None
+
+
+def test_the_picked_table_is_shown_difficulty_by_difficulty(
+    notes_repository: ScratchRepository, capsys: pytest.CaptureFixture[str]
+):
+    """
+    ``show`` prints the table in force, which ``set-table`` pushed.
+    """
+    set_table(OWN_TABLE_FILE)
+    capsys.readouterr()
+
+    show_scale()
+
+    assert capsys.readouterr().out.strip() == OWN_TABLE.describe()
