@@ -219,7 +219,11 @@ def test_the_command_refuses_a_reserved_decision_spanning_lines():
     The command's reserved decisions reach the same check.
     """
     with pytest.raises(MalformedDelegationText):
-        print_delegation(ORCHESTRATOR.identifier, reserved_decision=("x\ny",))
+        print_delegation(
+            ORCHESTRATOR.identifier,
+            reserved_decision=("x\ny",),
+            mode=OrchestrationMode.PRODUCTION,
+        )
 
 
 # %% the command
@@ -230,7 +234,9 @@ def test_the_command_prints_the_delegation(capsys: pytest.CaptureFixture[str]):
     The command prints the text the delegation renders for the session given.
     """
     status = print_delegation(
-        ORCHESTRATOR.identifier, reserved_decision=(PROJECT_RESERVED_DECISION,)
+        ORCHESTRATOR.identifier,
+        reserved_decision=(PROJECT_RESERVED_DECISION,),
+        mode=OrchestrationMode.PRODUCTION,
     )
 
     assert (status, capsys.readouterr().out.strip()) == (
