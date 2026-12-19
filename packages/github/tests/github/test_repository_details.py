@@ -40,11 +40,40 @@ def test_the_account_s_role_is_read_as_its_access_to_the_contents(
         {**REPOSITORY_RESOURCE, "permissions": role}
     )
 
-    assert details.contents_access is access
+    assert details.account_role.contents_access is access
 
 
 def test_an_anonymous_answer_grants_no_access():
     assert (
-        RepositoryDetailsRead(REPOSITORY).parse(REPOSITORY_RESOURCE).contents_access
+        RepositoryDetailsRead(REPOSITORY)
+        .parse(REPOSITORY_RESOURCE)
+        .account_role.contents_access
         is None
+    )
+
+
+@pytest.mark.parametrize(
+    ("role", "is_admin"),
+    [
+        ({"admin": True, "push": True, "pull": True}, True),
+        ({"admin": False, "push": True, "pull": True}, False),
+    ],
+    ids=["administers", "may only push"],
+)
+def test_the_account_s_role_says_whether_it_administers_the_repository(
+    role: dict[str, bool], is_admin: bool
+):
+    details = RepositoryDetailsRead(REPOSITORY).parse(
+        {**REPOSITORY_RESOURCE, "permissions": role}
+    )
+
+    assert details.account_role.is_admin is is_admin
+
+
+def test_an_anonymous_answer_does_not_administer():
+    assert (
+        RepositoryDetailsRead(REPOSITORY)
+        .parse(REPOSITORY_RESOURCE)
+        .account_role.is_admin
+        is False
     )

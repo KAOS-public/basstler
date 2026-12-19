@@ -309,7 +309,9 @@ class PersonalNotesSetup:
             logger.info(f"'{repository.full_name}' is owned by '{login}'.")
             return
         details = RepositoryDetailsRead(repository)
-        access = details.parse(self.github.client.get(details.path)).contents_access
+        access = details.parse(
+            self.github.client.get(details.path)
+        ).account_role.contents_access
         notes_branch = initial_report.results[SetupCheck.NOTES_BRANCH].status
         if notes_branch is not CheckStatus.OK or access is not PermissionLevel.WRITE:
             raise ForeignNotesRemoteError(repository, login)
