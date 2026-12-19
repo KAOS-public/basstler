@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Any, Self
 
 from basstler.class_name import ClassNameWords
@@ -21,6 +22,18 @@ from basstler.github.repository import HasRepository
 from basstler.github.wire_form import WireForm
 from basstler.json_model import ValidatedJSONModel
 from basstler.render_common import TemplatePage
+
+# %% markers
+
+
+class PostMarker(StrEnum):
+    """
+    The two ends of the hidden line every post opens with, around its kind.
+    """
+
+    OPENING = "<!-- basstler:"
+    CLOSING = " -->"
+
 
 # %% sections
 
@@ -86,7 +99,7 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
         """
         The hidden line every post of this kind opens with.
         """
-        return f"<!-- basstler:{cls.kind} -->"
+        return f"{PostMarker.OPENING}{cls.kind}{PostMarker.CLOSING}"
 
     @classproperty
     def sections(cls) -> dict[str, PostSection]:
@@ -122,6 +135,15 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
                 if texts[name] is not None
             ],
         )
+
+    @staticmethod
+    def is_marked(markdown: str) -> bool:
+        """
+        :param markdown: A body posted on GitHub.
+        :return: Whether it is a post of any kind.
+        """
+        lines = markdown.splitlines()[:1]
+        return bool(lines) and lines[0].startswith(PostMarker.OPENING)
 
     @classmethod
     def opens_with_marker(cls, markdown: str) -> bool:
