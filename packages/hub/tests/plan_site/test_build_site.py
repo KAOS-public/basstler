@@ -35,11 +35,15 @@ from basstler.plan_site.__main__ import (
 )
 from basstler.plan_site.cards import LiveStateAttribute, PlanTimeAttribute
 from basstler.plan_site.chip_tone import ChipTone
+from basstler.plan.model_scale import ModelScale
 from basstler.plan_site.hub import NotesBranch, PlanHub, SiteAddress
 from basstler.plan_site.hub_page import PlanSummary, SiteStylesheet, SkippedPage
 from basstler.plan_site.item_classifier import ItemClassifier
 from basstler.plan_site.publication_scope import EveryRepository
+from basstler.locations import ProjectLocation
+from basstler.shell_configuration import PersonalNotesSetting
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.plan_site.notes_remote import publish_notes
 from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText
 from basstler_testing.github.pull_request_api import (
     api_pull_request,
@@ -632,4 +636,104 @@ def test_an_item_s_pull_request_chip_names_its_api_address(
     assert (
         f'{LiveStateAttribute.PULL_REQUEST}="{OPEN_PULL_REQUEST.api_url}"'
         in page_of(tmp_path, SitePlan.FIRST)
+    )
+
+
+# %% the scale a site is built with
+
+BRANCH_DEFAULT = ModelScale.MAX
+"""
+The scale the dataset's branch default file holds, which is not
+:attr:`ModelScale.STANDARD`, so a result that is it can only come from that file.
+"""
+
+OWN_PICK = ModelScale.STANDARD
+"""
+The scale the dataset's builder ``a-standard-builder`` picked for themselves.
+"""
+
+
+def site_built_as(
+    pull_request_source, notes: NotesBranch, builder_login: str | None
+) -> RepositorySite:
+    """
+    :param pull_request_source: Where the live pull request state comes from.
+    :param notes: The notes branch the site is built over.
+    :param builder_login: The login of the person building the site.
+    :return: The site over *notes*, built by that person.
+    """
+    return RepositorySite(
+        address=SiteAddress(SiteSampleText.SITE_URL),
+        pull_request_source=pull_request_source,
+        notes=notes,
+        builder_login=builder_login,
+    )
+
+
+@pytest.mark.parametrize(
+    ("builder_login", "expected"),
+    [
+        pytest.param("a-standard-builder", OWN_PICK, id="own file"),
+        pytest.param(
+            "a-builder-who-picked-none",
+            BRANCH_DEFAULT,
+            id="none picked: the branch default",
+        ),
+        pytest.param(None, BRANCH_DEFAULT, id="no login: the branch default"),
+    ],
+)
+def test_a_site_is_built_with_the_scale_of_the_person_building_it(
+    pull_request_source, dataset_notes, builder_login: str | None, expected: ModelScale
+):
+    """
+    The builder's own scale applies; with none picked, or no login, the branch default.
+    """
+    site = site_built_as(pull_request_source, dataset_notes, builder_login)
+
+    assert site.model_scale == expected
+
+
+@pytest.mark.parametrize(
+    "builder_login",
+    [
+        pytest.param("a-standard-builder", id="a login"),
+        pytest.param(None, id="no login"),
+    ],
+)
+def test_a_site_is_built_with_the_standard_scale_when_nobody_picked_one(
+    pull_request_source,
+    tmp_path_factory: pytest.TempPathFactory,
+    builder_login: str | None,
+):
+    """
+    A notes branch with no branch default file and no personal file for the builder is
+    on the safe side, the standard scale.
+    """
+    remotes = tmp_path_factory.mktemp("remotes")
+    publish_notes(
+        remotes,
+        NOTES_REPOSITORY,
+        {
+            path.relative_to(DatasetLocation.SITE_PLANS.value): path.read_text(
+                encoding="utf-8"
+            )
+            for path in DatasetLocation.SITE_PLANS.value.rglob("*")
+            if path.is_file()
+            and path.relative_to(DatasetLocation.SITE_PLANS.value).parts[0]
+            not in {
+                ProjectLocation.MODEL_SCALE.name,
+                ProjectLocation.PERSONAL_MODEL_SCALES.name,
+            }
+        },
+    )
+    notes = NotesBranch.fetch(
+        NOTES_REPOSITORY,
+        PersonalNotesSetting.BRANCH.default,
+        str(remotes),
+        tmp_path_factory.mktemp("scratch"),
+    )
+
+    assert (
+        site_built_as(pull_request_source, notes, builder_login).model_scale
+        == ModelScale.STANDARD
     )

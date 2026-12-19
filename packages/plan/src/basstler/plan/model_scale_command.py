@@ -10,6 +10,7 @@ from pathlib import Path
 from cyclopts import App
 
 from basstler.exit_codes import ExitCode
+from basstler.github.client import GitHubRestClient
 from basstler.plan.model_scale import ModelScale, ModelScaleSetting
 from basstler.plan.model_scale_store import ModelScaleStore
 from basstler.standard_streams import StandardStreamHandler
@@ -43,20 +44,23 @@ The ``model-scale`` command group.
 @model_scale_app.command(name="show")
 def show_scale() -> ModelScaleExitCode:
     """
-    Print the scale in force, with the model and effort it chooses for each difficulty.
+    Print your scale, with the model and effort it chooses for each difficulty: the one
+    you picked, else the notes branch's default.
     """
-    logger.info(ModelScaleStore.from_project_root(Path.cwd()).read().scale.describe())
+    store = ModelScaleStore.for_session(Path.cwd(), GitHubRestClient())
+    logger.info(store.read_in_force().scale.describe())
     return ModelScaleExitCode.SUCCESS
 
 
 @model_scale_app.command(name="set")
 def set_scale(scale: ModelScale) -> ModelScaleExitCode:
     """
-    Pick the scale your plan items are recommended on, and push the notes branch.
+    Pick your own scale, which people sharing the notes branch do not share, and push the
+    notes branch. The notes branch's default is picked too when you own the notes
+    repository, or when GitHub does not name you.
 
     :param scale: The scale to pick: ``max`` on a Claude Max subscription.
     """
-    ModelScaleStore.from_project_root(Path.cwd()).write(
-        ModelScaleSetting(scale), f"Set the model scale to {scale}"
-    )
+    store = ModelScaleStore.for_session(Path.cwd(), GitHubRestClient())
+    store.write(ModelScaleSetting(scale), f"Set the model scale to {scale}")
     return ModelScaleExitCode.SUCCESS
