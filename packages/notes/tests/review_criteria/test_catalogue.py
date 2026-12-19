@@ -155,6 +155,16 @@ def test_a_criterion_without_evidence_is_refused():
         Criterion.from_json(entry)
 
 
+def test_an_entry_without_a_slug_is_refused():
+    """
+    Every entry has a slug to be refined by.
+    """
+    entry = criterion("unnamed").to_json() | {"id": ""}
+
+    with pytest.raises(ValidationError):
+        Criterion.from_json(entry)
+
+
 @pytest.mark.parametrize(
     "misspelling",
     [
