@@ -10,6 +10,7 @@ from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.renames import Rename, RenameDecisions, RenameMap
 
+
 # %% combining sources
 
 DETECTED = Rename("old_name", "new_name", RenameDetection())
@@ -84,6 +85,52 @@ def test_renames_swapping_two_identifiers_apply_together():
         )
     )
     assert renames.renamed_prose("first then second") == "second then first"
+
+
+def test_a_moved_module_path_is_replaced_as_a_prefix():
+    """
+    A renamed dotted module path is replaced where an identifier starts with it, and
+    only there.
+    """
+    renames = RenameMap((Rename("package.old", "package.new.old", "file move"),))
+    assert [
+        renames.renamed_identifier(identifier)
+        for identifier in ("package.old.Member", "package.older", "other.package.old")
+    ] == ["package.new.old.Member", "package.older", "other.package.old"]
+
+
+def test_an_original_identifier_is_found_from_its_replacement():
+    """
+    The identifier the base commit used is found from the one replacing it.
+    """
+    assert RenameMap((DETECTED,)).original_identifier(DETECTED.new) == DETECTED.old
+
+
+# %% file paths
+
+MOVED_FILE = Rename(
+    "repository.py", "storage/repository.py", "file path move", is_file_path=True
+)
+"""
+A moved file's path from the first directory the move changes.
+"""
+
+
+def test_a_file_path_is_renamed_where_it_stands_whole():
+    renames = RenameMap((MOVED_FILE,))
+    assert renames.renamed_prose("see `repository.py`.") == (
+        "see `storage/repository.py`."
+    )
+
+
+def test_a_file_path_is_not_renamed_as_the_end_of_a_longer_path():
+    renames = RenameMap((MOVED_FILE,))
+    assert renames.renamed_prose("see other/repository.py") == "see other/repository.py"
+
+
+def test_a_file_path_is_not_a_module_prefix():
+    renames = RenameMap((MOVED_FILE,))
+    assert renames.renamed_identifier("repository.py") == "repository.py"
 
 
 # %% the old identifiers found in prose

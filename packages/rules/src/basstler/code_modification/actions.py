@@ -169,3 +169,16 @@ class ActionPlan[Target](Action[Target]):
             target = applied.result
             inverses.append(applied.inverse)
         return AppliedAction(target, ActionPlan(tuple(reversed(inverses))))
+
+
+class PlanBuilder[Target](ABC):
+    """
+    Builds the action that changes a target, from the target itself.
+    """
+
+    @abstractmethod
+    def build(self, target: Target) -> Action[Target]:
+        """
+        :param target: What the action is to change.
+        :return: The action, to be applied to *target*.
+        """

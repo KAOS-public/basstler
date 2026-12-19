@@ -94,3 +94,60 @@ class ReviewTriageRepositoryLocation(BasstlerRepositoryFile):
     """
     How to use the review triage and set up marking files viewed.
     """
+
+
+class SinglePackageLocation(PathEnumeration):
+    """
+    Where the package kept its modules and tests before the workspace split it into a
+    directory per distribution, relative to the checkout's root.
+    """
+
+    SOURCE = Path("src") / "basstler"
+    """
+    The package itself.
+    """
+
+    PACKAGE_INITIALIZER = SOURCE / "__init__.py"
+    """
+    The initializer of the package, which a namespace package does without.
+    """
+
+    PACKAGE_MAP = SOURCE / "package_map.py"
+    """
+    The module declaring which distribution ships each module.
+    """
+
+    LOCATIONS = SOURCE / "locations.py"
+    """
+    The module naming every file the package reads, its templates among them.
+    """
+
+    TEMPLATES = SOURCE / "templates"
+    """
+    The templates of every distribution.
+    """
+
+    TESTS = Path("tests")
+    """
+    The tests of every distribution, as one package.
+    """
+
+    TESTS_INITIALIZER = TESTS / "__init__.py"
+    """
+    The initializer of the tests' package.
+    """
+
+    SHARED_FIXTURES = TESTS / "conftest.py"
+    """
+    The fixtures every test can use.
+    """
+
+    DATASET = TESTS / "dataset"
+    """
+    The files the tests read.
+    """
+
+    TEST_CONSTANTS = TESTS / "constants"
+    """
+    The names and paths the tests share.
+    """

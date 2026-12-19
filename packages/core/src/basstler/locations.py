@@ -157,6 +157,17 @@ class WorkspaceLocation(PathEnumeration):
     relative to the root.
     """
 
+    TEST_SUPPORT_PACKAGE = TEST_SUPPORT / "basstler_testing"
+    """
+    The package of the helpers, fixtures and data the tests of several distributions
+    share, relative to the root.
+    """
+
+    SHARED_FIXTURES = TEST_SUPPORT_PACKAGE / "fixtures.py"
+    """
+    The fixtures the tests of every distribution share, relative to the root.
+    """
+
 
 class PackageFile(PathEnumeration):
     """
@@ -590,7 +601,6 @@ class ClaudeCodeVariable(EnvironmentVariable):
     """
     The root of the project the session runs in.
     """
-
     PLUGIN_ROOT = "CLAUDE_PLUGIN_ROOT"
     """
     The plugin's installation directory, which Claude Code also substitutes into a
@@ -613,12 +623,10 @@ class ClaudeCodeVariable(EnvironmentVariable):
     """
     The session's own identifier, which names its transcript file.
     """
-
     CONFIGURATION_DIRECTORY = "CLAUDE_CONFIG_DIR"
     """
     Where Claude Code keeps its state, transcripts included, when not ``~/.claude``.
     """
-
     GIT_BASH_PATH = "CLAUDE_CODE_GIT_BASH_PATH"
     """
     The bash Claude Code runs its commands in on Windows, when set.
