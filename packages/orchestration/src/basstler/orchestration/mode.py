@@ -11,7 +11,8 @@ from enum import StrEnum
 
 class OrchestrationMode(StrEnum):
     """
-    How much of accepting the work the user keeps in one orchestration.
+    How much of accepting the work the user keeps in one orchestration, declared from
+    the strictest to the loosest.
     """
 
     PRODUCTION = "production"
@@ -35,3 +36,11 @@ class OrchestrationMode(StrEnum):
         Whether only the notes repository's owner may set this mode for a repository.
         """
         return self is not OrchestrationMode.PRODUCTION
+
+    def is_looser_than(self, other: OrchestrationMode) -> bool:
+        """
+        :param other: The mode compared with.
+        :return: Whether this mode leaves the orchestrator more than *other* does.
+        """
+        modes = list(OrchestrationMode)
+        return modes.index(self) > modes.index(other)

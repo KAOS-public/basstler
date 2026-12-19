@@ -28,7 +28,11 @@ from basstler.orchestration.delegation import (
 )
 from basstler.orchestration.mode import OrchestrationMode
 from basstler.orchestration.locations import OrchestrationProjectLocation
-from basstler.orchestration.exceptions import ModeChangeRefusal, ModeReservedToOwner
+from basstler.orchestration.exceptions import (
+    ModeChangeRefusal,
+    ModeLooserThanSetting,
+    ModeReservedToOwner,
+)
 from basstler.orchestration.mode_setting import (
     ModeSettingNotice,
     OrchestrationModeSetting,
@@ -349,6 +353,93 @@ def test_the_option_wins_over_the_repository_s_mode(
     print_delegation(ORCHESTRATOR.identifier, mode=OrchestrationMode.PRODUCTION)
 
     assert delegation_printed(capsys) == delegation_text(OrchestrationMode.PRODUCTION)
+
+
+@pytest.mark.parametrize(
+    ("setting", "option"),
+    [
+        (setting, option)
+        for setting in OrchestrationMode
+        for option in OrchestrationMode
+        if not option.is_looser_than(setting)
+    ],
+    ids=str,
+)
+def test_an_option_no_looser_than_the_setting_is_printed(
+    project: ScratchRepository,
+    setting: OrchestrationMode,
+    option: OrchestrationMode,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    ``--mode`` may lower the repository's mode, or name it, and is then printed.
+    """
+    publish_mode(project, setting)
+
+    print_delegation(ORCHESTRATOR.identifier, mode=option)
+
+    assert delegation_printed(capsys) == delegation_text(option)
+
+
+@pytest.mark.parametrize(
+    ("setting", "option"),
+    [
+        (setting, option)
+        for setting in OrchestrationMode
+        for option in OrchestrationMode
+        if option.is_looser_than(setting)
+    ],
+    ids=str,
+)
+def test_an_option_looser_than_the_setting_is_refused(
+    project: ScratchRepository,
+    setting: OrchestrationMode,
+    option: OrchestrationMode,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    ``--mode`` may not raise the repository's mode: the refusal names the setting, and
+    no delegation is printed.
+    """
+    publish_mode(project, setting)
+
+    with pytest.raises(ModeLooserThanSetting) as refusal:
+        print_delegation(ORCHESTRATOR.identifier, mode=option)
+
+    assert (refusal.value.setting, delegation_printed(capsys)) == (setting, "")
+
+
+@pytest.mark.parametrize("option", MODES_RESERVED_TO_OWNER, ids=str)
+def test_an_option_past_production_is_refused_when_not_checked(
+    project: ScratchRepository, option: OrchestrationMode
+):
+    """
+    With the setting not checked, production is the setting ``--mode`` may not pass.
+    """
+    with pytest.raises(ModeLooserThanSetting) as refusal:
+        print_delegation(ORCHESTRATOR.identifier, mode=option)
+
+    assert refusal.value.setting is OrchestrationMode.PRODUCTION
+
+
+@pytest.mark.parametrize(
+    ("looser", "stricter"),
+    [
+        (OrchestrationMode.SEMI_AUTONOMOUS, OrchestrationMode.PRODUCTION),
+        (OrchestrationMode.AUTONOMOUS, OrchestrationMode.SEMI_AUTONOMOUS),
+    ],
+    ids=str,
+)
+def test_a_mode_leaving_the_orchestrator_more_is_looser(
+    looser: OrchestrationMode, stricter: OrchestrationMode
+):
+    """
+    A mode that leaves the orchestrator more decisions is the looser of two.
+    """
+    assert (looser.is_looser_than(stricter), stricter.is_looser_than(looser)) == (
+        True,
+        False,
+    )
 
 
 @pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)

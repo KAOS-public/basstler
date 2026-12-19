@@ -282,22 +282,6 @@ def test_the_command_prints_the_delegation(capsys: pytest.CaptureFixture[str]):
     )
 
 
-def test_the_command_prints_the_delegation_of_the_mode_given(
-    capsys: pytest.CaptureFixture[str],
-):
-    """
-    The command renders the delegation for the mode it is given.
-    """
-    print_delegation(ORCHESTRATOR.identifier, mode=OrchestrationMode.AUTONOMOUS)
-
-    assert (
-        capsys.readouterr().out.strip()
-        == Delegation(
-            ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS
-        ).system_prompt_text.strip()
-    )
-
-
 def test_the_command_line_names_the_mode_autonomous():
     """
     A user asks for the mode that leaves merging to the orchestrator as

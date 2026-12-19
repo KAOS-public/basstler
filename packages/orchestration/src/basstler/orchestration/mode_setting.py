@@ -18,7 +18,11 @@ from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable
 from basstler.orchestration.mode import OrchestrationMode
 from basstler.orchestration.locations import OrchestrationProjectLocation
-from basstler.orchestration.exceptions import ModeChangeRefusal, ModeReservedToOwner
+from basstler.orchestration.exceptions import (
+    ModeChangeRefusal,
+    ModeLooserThanSetting,
+    ModeReservedToOwner,
+)
 from basstler.personal_notes.branch import NotesWriteOutcome
 from basstler.personal_notes.git_identity import GitIdentityRecord
 from basstler.plan.notes_document import NotesDocument, NotesDocumentStore
@@ -171,6 +175,22 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
             logger.warning(ModeSettingNotice.NOT_CHECKED)
             return OrchestrationMode.PRODUCTION
         return self.read_fetched().mode_of(repository)
+
+    def delegated_mode(
+        self, repository: Repository, option: OrchestrationMode | None
+    ) -> OrchestrationMode:
+        """
+        :param repository: The repository the delegation is for.
+        :param option: The mode the command was given, ``None`` when none.
+        :raises ModeLooserThanSetting: If *option* is looser than *repository*'s mode.
+        :return: *option* when given, else *repository*'s mode in force.
+        """
+        setting = self.mode_in_force(repository)
+        if option is None:
+            return setting
+        if option.is_looser_than(setting):
+            raise ModeLooserThanSetting(option, setting, repository)
+        return option
 
     def write_mode(
         self,

@@ -76,6 +76,41 @@ class MalformedDelegationText(DataclassException, ValueError):
 
 
 @dataclass
+class ModeLooserThanSetting(DataclassException, PermissionError):
+    """
+    Raised when a delegation is asked for in a mode looser than its repository's
+    setting.
+    """
+
+    mode: OrchestrationMode
+    """
+    The mode asked for.
+    """
+
+    setting: OrchestrationMode
+    """
+    The mode the repository's setting allows at most.
+    """
+
+    repository: Repository
+    """
+    The repository the delegation is for.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.repository} is set to {self.setting}; a delegation may not be"
+            f" printed in the looser {self.mode}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            f"leave out the mode, or name {self.setting} or a stricter one; only the"
+            " notes repository's owner raises the setting"
+        )
+
+
+@dataclass
 class ModeReservedToOwner(DataclassException, PermissionError):
     """
     Raised when a session sets a mode only the notes repository's owner may set, and

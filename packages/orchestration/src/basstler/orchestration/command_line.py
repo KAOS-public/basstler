@@ -77,18 +77,19 @@ def print_delegation(
     :param orchestrator_session: The orchestrator session's id.
     :param reserved_decision: A decision the project reserves to the user beyond the
         built-in ones; repeatable.
-    :param mode: The orchestration's mode; the repository's setting when not given.
+    :param mode: The orchestration's mode, no looser than the repository's setting;
+        the setting when not given.
     :param repository: The repository the session works on, as ``owner/name``; the
         current clone's when not given.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
     orchestrator = CloudSession(orchestrator_session)
     mode_in_force = (
-        OrchestrationModeStore.from_project_root(Path.cwd()).mode_in_force(
-            named_or_current_repository(repository)
+        mode
+        if mode is OrchestrationMode.PRODUCTION
+        else OrchestrationModeStore.from_project_root(Path.cwd()).delegated_mode(
+            named_or_current_repository(repository), mode
         )
-        if mode is None
-        else mode
     )
     logger.info(
         Delegation(
