@@ -17,6 +17,7 @@ from basstler.orchestration.delegation import (
     DelegatedRequest,
     Delegation,
     ForbiddenRequest,
+    LowRiskCondition,
     OrchestrationMode,
     ReservedDecision,
 )
@@ -30,6 +31,14 @@ The orchestrator session the user delegated to.
 PROJECT_RESERVED_DECISION = "a change to the published documentation"
 """
 A decision a project reserves to the user beside the built-in ones.
+"""
+
+MERGE_DECISIONS = (
+    ReservedDecision.MERGE_LOW_RISK_PULL_REQUEST,
+    ReservedDecision.MERGE_OTHER_PULL_REQUEST,
+)
+"""
+The built-in decisions that together cover merging a pull request.
 """
 
 # %% the rendered delegation
@@ -113,26 +122,27 @@ def test_in_autonomous_mode_merging_is_left_to_the_orchestrator():
     """
     delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS)
 
-    assert ReservedDecision.MERGE_OR_MARK_READY not in delegation.reserved_decisions
-    assert delegation.orchestrator_decisions == (ReservedDecision.MERGE_OR_MARK_READY,)
+    assert not set(MERGE_DECISIONS) & set(delegation.reserved_decisions)
+    assert delegation.orchestrator_decisions == MERGE_DECISIONS
 
 
 @pytest.mark.parametrize(
     "decision",
-    [
-        decision
-        for decision in ReservedDecision
-        if decision is not ReservedDecision.MERGE_OR_MARK_READY
-    ],
+    [decision for decision in ReservedDecision if decision not in MERGE_DECISIONS],
     ids=str,
 )
-def test_in_autonomous_mode_every_other_decision_stays_reserved(
-    decision: ReservedDecision,
+@pytest.mark.parametrize(
+    "mode",
+    [OrchestrationMode.SEMI_AUTONOMOUS, OrchestrationMode.AUTONOMOUS],
+    ids=str,
+)
+def test_beyond_production_every_decision_but_merging_stays_reserved(
+    decision: ReservedDecision, mode: OrchestrationMode
 ):
     """
-    Autonomous mode leaves the user every built-in decision but merging.
+    A mode past production leaves the user every built-in decision but merging.
     """
-    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS)
+    delegation = Delegation(ORCHESTRATOR, mode=mode)
 
     assert decision in delegation.reserved_decisions
     assert f"  - {decision}\n" in delegation.system_prompt_text
@@ -146,7 +156,32 @@ def test_in_autonomous_mode_the_child_is_told_merging_is_the_orchestrator_s():
         ORCHESTRATOR, mode=OrchestrationMode.AUTONOMOUS
     ).system_prompt_text
 
-    assert f"- {ReservedDecision.MERGE_OR_MARK_READY}\n" in text
+    assert f"- {ReservedDecision.MERGE_OTHER_PULL_REQUEST}\n" in text
+
+
+def test_in_semi_autonomous_mode_only_low_risk_merging_is_the_orchestrator_s():
+    """
+    In semi-autonomous mode the orchestrator merges a low-risk pull request; the user
+    keeps merging every other one.
+    """
+    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.SEMI_AUTONOMOUS)
+
+    assert (
+        ReservedDecision.MERGE_OTHER_PULL_REQUEST in delegation.reserved_decisions,
+        delegation.orchestrator_decisions,
+    ) == (True, (ReservedDecision.MERGE_LOW_RISK_PULL_REQUEST,))
+
+
+@pytest.mark.parametrize("condition", list(LowRiskCondition), ids=str)
+def test_the_child_is_told_what_low_risk_means(condition: LowRiskCondition):
+    """
+    Each condition a low-risk pull request meets is listed.
+    """
+    text = Delegation(
+        ORCHESTRATOR, mode=OrchestrationMode.SEMI_AUTONOMOUS
+    ).system_prompt_text
+
+    assert f"- {condition}\n" in text
 
 
 @pytest.mark.parametrize("mode", list(OrchestrationMode), ids=str)
