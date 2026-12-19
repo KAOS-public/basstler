@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import os
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 
 from basstler.git.commit_range import FileVersions
@@ -44,7 +44,8 @@ from basstler.review_triage.module_moves import ModuleMoveDetection
 from basstler.review_triage.plan_replay import PlanReplay, ReplayingFileTriager
 from basstler.review_triage.recorded_plans import PlanRecord
 from basstler.review_triage.rename_sources import RenameSource
-from basstler.review_triage.review_samples import ReviewSampling
+from basstler.review_triage.review_samples import ReviewSample, ReviewSampling
+from basstler.review_triage.rule_fixes import RuleFixComparison
 from basstler.review_triage.subclass_substitutions import SubclassSubstitutionDetection
 from basstler.review_triage.renames import RenameDecisions, RenameMap
 from basstler.review_triage.rules import DEFAULT_RULES, TriageRule
@@ -79,6 +80,11 @@ class TriageOutcome:
     The commit its changes were triaged from, and why.
     """
 
+    samples: tuple[ReviewSample, ...] = ()
+    """
+    The mechanical files left for review to show a rename.
+    """
+
     @property
     def mechanical_files(self) -> tuple[MechanicalFile, ...]:
         """
@@ -92,6 +98,16 @@ class TriageOutcome:
         The files a reviewer has to read.
         """
         return tuple(file for file in self.files if isinstance(file, FileNeedingReview))
+
+    @property
+    def files_to_mark_viewed(self) -> tuple[MechanicalFile, ...]:
+        """
+        The mechanical files not left for review as a sample.
+        """
+        sampled = {sample.path for sample in self.samples}
+        return tuple(
+            file for file in self.mechanical_files if file.change.path not in sampled
+        )
 
 
 # %% triaging
@@ -116,7 +132,7 @@ class PullRequestTriager:
     """
 
     judgments: tuple[FileJudgment, ...] = (
-        DefinitionMoveComparison(),
+        RuleFixComparison(DefinitionMoveComparison()),
         MarkdownComparison(),
         ProseComparison(),
         EmptyPackageAddition(),
@@ -175,7 +191,10 @@ class PullRequestTriager:
         verdicts |= self.judged_files(triager, separated.own.files)
         renames = triager.context.renames
         files = tuple(verdicts[change.path] for change in changes.files)
-        return TriageOutcome(changes.pull_request, renames, files, changes.start)
+        outcome = TriageOutcome(changes.pull_request, renames, files, changes.start)
+        if self.sampling is None:
+            return outcome
+        return replace(outcome, samples=self.sampling.samples(renames, files))
 
     def file_triager(self, changes: PullRequestChanges) -> ReplayingFileTriager:
         """

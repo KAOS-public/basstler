@@ -46,6 +46,13 @@ class ReviewTriageLocation(PathEnumeration):
     with its head commit.
     """
 
+    MECHANICAL_SUMMARY_TEMPLATE = INSTALLED_PACKAGE.shipped(
+        ShippedPath.TEMPLATES / "review_triage_mechanical_summary.md.jinja"
+    )
+    """
+    The Markdown summary of the changes a pull request's mechanical commit makes.
+    """
+
     SUMMARY_TEMPLATE = INSTALLED_PACKAGE.shipped(
         ShippedPath.TEMPLATES / "review_triage_summary.md.jinja"
     )

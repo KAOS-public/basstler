@@ -22,7 +22,6 @@ from basstler.git.environment import GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.locations import CommitScratchFile
-from basstler.text_file import TextFile
 from basstler.locations import RepositoryStateFile
 
 # %% running git
@@ -66,12 +65,10 @@ class RemoteSubcommand(StrEnum):
     """
     Updates references from a remote.
     """
-
     LIST_REMOTE = "ls-remote"
     """
     Lists the references a remote has.
     """
-
     PUSH = "push"
     """
     Publishes references to a remote.
@@ -118,17 +115,14 @@ class GitCommandResult:
     """
     The git subcommand and its arguments, as invoked.
     """
-
     exit_status: int
     """
     The status git exited with.
     """
-
     output: str
     """
     Git's stripped stdout.
     """
-
     error_output: str
     """
     Git's stripped stderr.
@@ -183,12 +177,10 @@ class ProposedPush:
     """
     The remote to publish to.
     """
-
     refspec: str
     """
     What to publish, as ``<source>:<destination>``.
     """
-
     with_lease: bool = False
     """
     Whether published history may be overwritten, and then only if the remote is where
@@ -325,7 +317,7 @@ class GitCommandRunner:
             ["git", *arguments],
             cwd=self.working_directory,
             capture_output=True,
-            encoding="utf-8",
+            encoding=GIT_TEXT_ENCODING,
             env={**os.environ, **(environment or {})},
             input=standard_input,
         )
@@ -503,9 +495,11 @@ class GitCommandRunner:
     def commit_files(
         self,
         parent: str | None,
-        files: Mapping[str, str],
+        files: Mapping[str, str | None],
         message: str,
         merged_parents: tuple[str, ...] = (),
+        date: str | None = None,
+        copied: Mapping[str, str] | None = None,
         removed_paths: Collection[str] = (),
     ) -> str:
         """
@@ -513,21 +507,39 @@ class GitCommandRunner:
         keeping every file of the parent not given or removed.
 
         :param parent: The commit to build on, ``None`` for a commit with no parent.
-        :param files: What to write, by path, each without its final newline.
+        :param files: What to write, by path, each without its final newline;
+            ``None`` removes the file.
         :param message: The commit message.
         :param merged_parents: Further parents after *parent*, whose files the commit
             does not keep.
+        :param date: The commit's author and committer date, the clock's when ``None``.
+        :param copied: Files to take byte for byte, mode included, from another
+            commit: that commit by each file's path there and here.
         :param removed_paths: The parent's files the commit leaves out, by path.
         :return: The new commit.
         """
         with tempfile.TemporaryDirectory() as scratch:
             index = {
-                GitVariable.INDEX_FILE: str(Path(scratch) / CommitScratchFile.INDEX)
+                GitVariable.INDEX_FILE: (
+                    Path(scratch) / CommitScratchFile.INDEX
+                ).as_posix()
             }
             self.run("read-tree", parent or "--empty", environment=index)
+            for path, commit in (copied or {}).items():
+                mode, _, blob = self.run("ls-tree", commit, "--", path).split()[:3]
+                self.run(
+                    "update-index",
+                    "--add",
+                    "--cacheinfo",
+                    f"{mode},{blob},{path}",
+                    environment=index,
+                )
             blob_file = Path(scratch) / CommitScratchFile.BLOB
             for path, text in files.items():
-                TextFile(blob_file).write(text + "\n")
+                if text is None:
+                    self.run("update-index", "--force-remove", path, environment=index)
+                    continue
+                blob_file.write_bytes(f"{text}\n".encode(GIT_TEXT_ENCODING))
                 blob = self.run("hash-object", "-w", str(blob_file))
                 self.run(
                     "update-index",
@@ -539,13 +551,36 @@ class GitCommandRunner:
             for path in removed_paths:
                 self.run("update-index", "--force-remove", path, environment=index)
             tree = self.run("write-tree", environment=index)
-        parents = [
-            argument
-            for commit in (parent, *merged_parents)
-            if commit
-            for argument in ("-p", commit)
+        parents = tuple(commit for commit in (parent, *merged_parents) if commit)
+        return self.commit_tree(tree, parents, message, date)
+
+    def commit_tree(
+        self,
+        tree: str,
+        parents: tuple[str, ...],
+        message: str,
+        date: str | None = None,
+    ) -> str:
+        """
+        Record a tree as a commit without touching any branch.
+
+        :param tree: The tree the commit records.
+        :param parents: Its parents, its first parent first.
+        :param message: The commit message.
+        :param date: The commit's author and committer date, the clock's when ``None``.
+        :return: The new commit.
+        """
+        dates = (
+            {}
+            if date is None
+            else {GitVariable.AUTHOR_DATE: date, GitVariable.COMMITTER_DATE: date}
+        )
+        parent_arguments = [
+            argument for commit in parents for argument in ("-p", commit)
         ]
-        return self.run("commit-tree", tree, *parents, "-m", message)
+        return self.run(
+            "commit-tree", tree, *parent_arguments, "-m", message, environment=dates
+        )
 
     def parents_of(self, commit: str) -> tuple[str, ...]:
         """:param commit: Any reference git can resolve to a commit.
@@ -731,7 +766,6 @@ class TransientGitSetting:
     """
     The setting's key, such as ``user.name``.
     """
-
     value: str
     """
     The value it takes.
@@ -765,13 +799,11 @@ class CommitTrailer(StrEnum):
     Names the parent a restack merged in, marking the merge as the restack's own rather
     than one a person made.
     """
-
     RESTACKED_PARENT_COMMIT = "Restacked-parent-commit"
     """
     The commit of the parent a restack merged in, which a restack's own merge records as
     its second parent.
     """
-
     ACTION_REQUEST = "Basstler-request"
     """
     The identifier of the upstream-reviews request whose branch the commit is on,

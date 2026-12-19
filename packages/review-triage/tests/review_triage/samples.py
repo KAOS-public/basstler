@@ -26,6 +26,7 @@ class FileSample(StrEnum):
 
     BEHAVIOUR_CHANGED = "behaviour-changed"
     CODE_REFORMATTED = "code-reformatted"
+    CONFLICT_MARKERS = "conflict-markers"
     DOCSTRING_REFLOWED = "docstring-reflowed"
     DOCSTRING_REWORDED = "docstring-reworded"
     DOCUMENTATION_IMPORT_MOVED = "documentation-import-moved"
@@ -60,6 +61,14 @@ class FileSample(StrEnum):
     RELATIVE_IMPORT_MOVED = "relative-import-moved"
     STRING_LITERAL_RENAMED = "string-literal-renamed"
     TEMPLATE_RENAMED = "template-renamed"
+    UTF_8_AND_TREE_REMOVAL_FIXES = "utf-8-and-tree-removal-fixes"
+    BASH_AND_UTF_8_FIXES = "bash-and-utf-8-fixes"
+    POSIX_PATH_AND_UTF_8_FIXES = "posix-path-and-utf-8-fixes"
+    BASH_POSIX_PATH_AND_UTF_8_FIXES = "bash-posix-path-and-utf-8-fixes"
+    FILE_URI_AND_UTF_8_FIXES = "file-uri-and-utf-8-fixes"
+    UTF_8_FIX_AND_CODE_CHANGED = "utf-8-fix-and-code-changed"
+    UTF_8_FIX_PARTIAL = "utf-8-fix-partial"
+    UTF_8_FIX_REFORMATTED = "utf-8-fix-reformatted"
 
     @property
     def directory(self) -> Path:
@@ -70,15 +79,15 @@ class FileSample(StrEnum):
 
     def change(self) -> FileVersions:
         """
-        :return: The change from the base to the head version, at a path with their
-            suffix.
+        :return: The change from the base to the head version, at a path with the head
+            version's suffix.
         """
         base = next(self.directory.glob("base.*"))
         head = next(self.directory.glob("head.*"))
         return FileVersions(
-            PurePosixPath(f"sample{base.suffix}"),
-            base_text=base.read_text(encoding="utf-8"),
-            head_text=head.read_text(encoding="utf-8"),
+            PurePosixPath(f"sample{head.suffix}"),
+            base_text=TextFile(base).read(),
+            head_text=TextFile(head).read(),
         )
 
     def base_definitions(self) -> DefinitionIndex:
@@ -117,7 +126,7 @@ class DescriptionSample(StrEnum):
         """
         :return: The description.
         """
-        return (DatasetLocation.REVIEW_TRIAGE / self).read_text(encoding="utf-8")
+        return TextFile(DatasetLocation.REVIEW_TRIAGE / self).read()
 
 
 # %% scopes
@@ -135,7 +144,7 @@ class ScopeSample(StrEnum):
         """
         :return: The module's text.
         """
-        return (DatasetLocation.REVIEW_TRIAGE / "scopes" / self).read_text()
+        return TextFile(DatasetLocation.REVIEW_TRIAGE / "scopes" / self).read()
 
 
 # %% the pull request
@@ -165,7 +174,7 @@ class SampleTrees(StrEnum):
         :return: The content of each file of this tree, by its path in the tree.
         """
         return {
-            file.relative_to(self.path): file.read_text(encoding="utf-8")
+            file.relative_to(self.path): TextFile(file).read()
             for file in self.path.rglob("*")
             if file.is_file()
         }
@@ -174,7 +183,7 @@ class SampleTrees(StrEnum):
         """
         :return: The part's JSON, parsed.
         """
-        return json.loads(self.path.read_text(encoding="utf-8"))
+        return json.loads(TextFile(self.path).read())
 
 
 class PullRequestSample(SampleTrees):
@@ -313,6 +322,56 @@ class DocumentedConstantMoveSample(SampleTrees):
     @classproperty
     def directory_name(cls) -> str:
         return "documented-constant-move"
+
+
+class DefinitionMoveEditedSample(SampleTrees):
+    """
+    A pull request moving two classes into another module, which rewords its module
+    docstring, gains a section header and rewords one moved class's docstring.
+    """
+
+    BASE_TREE = "base"
+    HEAD_TREE = "head"
+    MECHANICAL_TREE = "mechanical"
+    """
+    The tree making only the mechanical changes: the classes moved, unchanged, and the
+    module documentation reworded.
+    """
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "definition-move-edited"
+
+
+class RenameMixedSample(SampleTrees):
+    """
+    A pull request renaming two methods across two modules, rewrapping the line the
+    longer name makes too long, and changing a default value.
+    """
+
+    BASE_TREE = "base"
+    HEAD_TREE = "head"
+    MECHANICAL_TREE = "mechanical"
+    """
+    The tree making only the renames and the rewrap.
+    """
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "rename-mixed"
+
+
+class RenameSampledSample(SampleTrees):
+    """
+    A pull request only renaming two methods across two modules, both defined in one.
+    """
+
+    BASE_TREE = "base"
+    HEAD_TREE = "head"
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "rename-sampled"
 
 
 class DefinitionMoveFromMovedModuleSample(SampleTrees):

@@ -110,6 +110,7 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.upstream_reviews.replay import ReplayingRestClient
+from basstler.text_file import TextFile
 
 BRANCH_OR_TAG = "v9.9.9"
 """
@@ -334,18 +335,18 @@ class Publishing:
             {
                 **{
                     Repository(path.parent.name, path.stem).api_path: json.loads(
-                        DatasetLocation.REPOSITORY_NOT_FORK.read_text(encoding="utf-8")
+                        TextFile(DatasetLocation.REPOSITORY_NOT_FORK).read()
                     )
                     for path in self.root.glob("*/*.git")
                 },
                 RunListing.path(self.site.repository, site_branch): json.loads(
-                    site_listing.read_text(encoding="utf-8")
+                    TextFile(site_listing).read()
                 ),
                 RunListing.path(self.notes_repository, NOTES_BRANCH): json.loads(
-                    notes_listing.read_text(encoding="utf-8")
+                    TextFile(notes_listing).read()
                 ),
                 self.notes_repository.api_path: json.loads(
-                    notes_details.read_text(encoding="utf-8")
+                    TextFile(notes_details).read()
                 ),
                 removal.open_pull_requests_path: [
                     json.loads(listed.read_text(encoding="utf-8"))
@@ -353,7 +354,7 @@ class Publishing:
                 ],
             },
             opened=json.loads(
-                DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST.read_text(encoding="utf-8")
+                TextFile(DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST).read()
             ),
             refusals=site_refusals,
         )
@@ -572,7 +573,7 @@ class SiteReadCase(Enum):
         lambda path: refusal_of(
             path,
             HTTPStatus.FORBIDDEN,
-            DatasetLocation.SESSION_PROXY_REFUSAL.read_text(encoding="utf-8"),
+            TextFile(DatasetLocation.SESSION_PROXY_REFUSAL).read(),
         ),
         lambda read: RepositoryAttachmentFix(read.access),
     )
@@ -674,7 +675,7 @@ def test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create(
     path = publishing.site.repository.api_path
     del runs.refusals[path]
     runs.responses[path] = json.loads(
-        DatasetLocation.REPOSITORY_NOT_FORK.read_text(encoding="utf-8")
+        TextFile(DatasetLocation.REPOSITORY_NOT_FORK).read()
     )
 
     with pytest.raises(GitCommandFailed):
@@ -1358,7 +1359,7 @@ def private_runs(
     secret_path = PlanSiteSecret.READ_TOKEN.path_on(publishing.site.repository)
     if secret_refusal is None:
         client.responses[secret_path] = json.loads(
-            DatasetLocation.PLAN_SITE_READ_TOKEN_STORED.read_text(encoding="utf-8")
+            TextFile(DatasetLocation.PLAN_SITE_READ_TOKEN_STORED).read()
         )
     else:
         client.refusals[secret_path] = secret_refusal
@@ -1491,7 +1492,7 @@ def test_a_private_repository_a_plan_names_without_a_read_token_writes_nothing(
     plan_naming(private_publishing, WORK_REPOSITORY)
     runs = private_publishing.runs_none()
     runs.responses[WORK_REPOSITORY.api_path] = json.loads(
-        DatasetLocation.REPOSITORY_PRIVATE.read_text(encoding="utf-8")
+        TextFile(DatasetLocation.REPOSITORY_PRIVATE).read()
     )
     runs.refusals[
         PlanSiteSecret.READ_TOKEN.path_on(private_publishing.site.repository)
@@ -1527,7 +1528,7 @@ def registering_beside_private_work(
     second_publishing = Publishing(second, published.root)
     runs = second_publishing.runs_none()
     runs.responses[WORK_REPOSITORY.api_path] = json.loads(
-        DatasetLocation.REPOSITORY_PRIVATE.read_text(encoding="utf-8")
+        TextFile(DatasetLocation.REPOSITORY_PRIVATE).read()
     )
     runs.refusals[
         PlanSiteSecret.READ_TOKEN.path_on(second_publishing.site.repository)
@@ -1930,7 +1931,7 @@ def run_cloud_store_command(
         RecordingGitHubVariable.WORKFLOW_RUN_STATUS, str(workflow_run_status)
     )
     subprocess.run(["sh", "-c", command], input=f"{TYPED_TOKEN}\n", encoding="utf-8")
-    return calls.read_text(encoding="utf-8").splitlines()
+    return TextFile(calls).read().splitlines()
 
 
 def test_a_cloud_session_s_store_command_runs_without_this_session_s_python(published):
@@ -2108,7 +2109,7 @@ def refused_push(error_output: DatasetLocation) -> PublicationPushRefusedError:
             arguments=("push",),
             exit_status=1,
             output="",
-            error_output=error_output.read_text(encoding="utf-8").strip(),
+            error_output=TextFile(error_output).read().strip(),
         ),
         notes_remote=RemoteName.ORIGIN,
         notes_repository=REFUSED_NOTES_REPOSITORY,
