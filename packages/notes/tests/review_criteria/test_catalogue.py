@@ -155,6 +155,23 @@ def test_a_criterion_without_evidence_is_refused():
         Criterion.from_json(entry)
 
 
+@pytest.mark.parametrize(
+    "misspelling",
+    [
+        pytest.param({"refine": "parent"}, id="refines misspelled"),
+        pytest.param({"retire": True}, id="retires misspelled"),
+    ],
+)
+def test_an_entry_with_a_key_it_does_not_know_is_refused(misspelling):
+    """
+    A misspelled refinement never reads as an entry of its own.
+    """
+    entry = criterion("misspelled").to_json() | misspelling
+
+    with pytest.raises(ValidationError):
+        Criterion.from_json(entry)
+
+
 # %% the privacy guard
 
 
