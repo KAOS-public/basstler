@@ -35,7 +35,7 @@ class CatalogueEntry(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     entry with a key it does not declare is refused.
     """
 
-    slug: Annotated[str, Field(alias="id")]
+    slug: Annotated[str, Field(alias="id", min_length=1)]
     """
     A short name, unique in its catalogue.
     """
