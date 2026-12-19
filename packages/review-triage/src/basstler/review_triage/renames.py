@@ -11,6 +11,7 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from functools import cached_property
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from basstler.regular_expression import (
@@ -18,6 +19,7 @@ from basstler.regular_expression import (
     CharacterClass,
     CharacterSet,
     RegularExpression,
+    Separator,
 )
 
 if TYPE_CHECKING:
@@ -223,9 +225,50 @@ DOTTED_NAME_SEPARATOR = "."
 What separates the components of a dotted module or attribute path.
 """
 
-IMPORT_LINE_PATTERN = (
-    r"^(?P<lead>[ 	]*from[ 	]+)(?P<module>[\w.]+)"
-    r"(?P<middle>[ 	]+import[ 	]+)(?P<name>\w+)"
+
+class ImportLineGroup(StrEnum):
+    """
+    The parts of an import statement's start in prose, read back from its match.
+    """
+
+    LEAD = "lead"
+    """
+    The indentation and the ``from`` keyword with the blanks after it.
+    """
+
+    MODULE = "module"
+    """
+    The dotted path of the module imported from.
+    """
+
+    MIDDLE = "middle"
+    """
+    The ``import`` keyword with the blanks around it.
+    """
+
+    NAME = "name"
+    """
+    The first name imported.
+    """
+
+
+BLANKS = CharacterSet.any_of(Separator.SPACE_OR_TAB)
+"""
+A space or a tab.
+"""
+
+IMPORT_LINE = RegularExpression.sequence(
+    Anchor.LINE_START,
+    RegularExpression.sequence(
+        BLANKS.zero_or_more(), "from", BLANKS.one_or_more()
+    ).captured_as(ImportLineGroup.LEAD),
+    CharacterSet.any_of(CharacterClass.WORD_CHARACTER, DOTTED_NAME_SEPARATOR)
+    .one_or_more()
+    .captured_as(ImportLineGroup.MODULE),
+    RegularExpression.sequence(
+        BLANKS.one_or_more(), "import", BLANKS.one_or_more()
+    ).captured_as(ImportLineGroup.MIDDLE),
+    CharacterClass.WORD_CHARACTER.one_or_more().captured_as(ImportLineGroup.NAME),
 )
 """
 Matches the start of an import statement in prose, such as a documentation code block,
@@ -299,9 +342,10 @@ class RenameMap:
         return {rename.old: rename.new for rename in self.renames}
 
     @cached_property
-    def word_pattern(self) -> re.Pattern[str] | None:
+    def old_identifiers(self) -> RegularExpression | None:
         """
-        Matches any old identifier as a whole word, ``None`` when there are no renames.
+        Any old identifier as a whole word, longest first, ``None`` when there are no
+        renames.
         """
         if not self.renames:
             return None
@@ -312,7 +356,14 @@ class RenameMap:
                     self.renames, key=lambda rename: len(rename.old), reverse=True
                 )
             )
-        ).compiled()
+        )
+
+    @cached_property
+    def word_pattern(self) -> re.Pattern[str] | None:
+        """
+        Matches :attr:`old_identifiers`, ``None`` when there are no renames.
+        """
+        return None if self.old_identifiers is None else self.old_identifiers.compiled()
 
     @staticmethod
     def whole_word_pattern(rename: Rename) -> RegularExpression:
@@ -322,9 +373,7 @@ class RenameMap:
             never as the end of a longer path.
         """
         if not rename.is_file_path:
-            return RegularExpression.sequence(
-                Anchor.WORD_BOUNDARY, rename.old, Anchor.WORD_BOUNDARY
-            )
+            return RegularExpression.whole_word(rename.old)
         return RegularExpression.sequence(
             RegularExpression.negative_lookbehind(
                 CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/.-")
@@ -396,11 +445,9 @@ class RenameMap:
         Matches an import statement's start or an old identifier as a whole word,
         ``None`` when there are no renames.
         """
-        if self.word_pattern is None:
+        if self.old_identifiers is None:
             return None
-        return re.compile(
-            f"{IMPORT_LINE_PATTERN}|{self.word_pattern.pattern}", re.MULTILINE
-        )
+        return RegularExpression.either(IMPORT_LINE, self.old_identifiers).compiled()
 
     def renamed_prose(self, text: str) -> str:
         """
@@ -417,12 +464,16 @@ class RenameMap:
         :param match: An import statement's start or an old identifier in prose.
         :return: What replaces it.
         """
-        if match.group("module") is None:
+        if match[ImportLineGroup.MODULE] is None:
             return self.replacements[match.group()]
         module, _, name = self.renamed_identifier(
-            f"{match.group('module')}{DOTTED_NAME_SEPARATOR}{match.group('name')}"
+            f"{match[ImportLineGroup.MODULE]}{DOTTED_NAME_SEPARATOR}"
+            f"{match[ImportLineGroup.NAME]}"
         ).rpartition(DOTTED_NAME_SEPARATOR)
-        return f"{match.group('lead')}{module}{match.group('middle')}{name}"
+        return (
+            f"{match[ImportLineGroup.LEAD]}{module}"
+            f"{match[ImportLineGroup.MIDDLE]}{name}"
+        )
 
 
 # %% candidate renames found in a diff

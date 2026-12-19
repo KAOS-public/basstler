@@ -9,7 +9,7 @@ import ast
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
-from basstler.regular_expression import Anchor, RegularExpression
+from basstler.regular_expression import RegularExpression
 from basstler.review_triage.comparison import FileSuffix, FileVerdict, MechanicalFile
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import Rename, RenameMap
@@ -101,9 +101,7 @@ class ReviewSampling:
             new one.
         """
         old = RenameMap.whole_word_pattern(rename).compiled()
-        new = RegularExpression.sequence(
-            Anchor.WORD_BOUNDARY, rename.new, Anchor.WORD_BOUNDARY
-        ).compiled()
+        new = RegularExpression.whole_word(rename.new).compiled()
         return bool(
             old.search(file.change.base_text or "")
             and new.search(file.change.head_text or "")
@@ -116,9 +114,7 @@ class ReviewSampling:
         :param rename: A rename.
         :return: How often its head version uses the new name.
         """
-        new = RegularExpression.sequence(
-            Anchor.WORD_BOUNDARY, rename.new, Anchor.WORD_BOUNDARY
-        ).compiled()
+        new = RegularExpression.whole_word(rename.new).compiled()
         return len(new.findall(file.change.head_text))
 
     @staticmethod

@@ -4,12 +4,12 @@ Reading and searching the files of one commit.
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from basstler.regular_expression import CharacterRange, CharacterSet
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GIT_TEXT_ENCODING, GitCommandRunner
 
@@ -63,7 +63,9 @@ PATH_TERMINATOR = "\0"
 What ``git ls-tree -z`` ends each path it lists with.
 """
 
-WORD = re.compile(r"\w+", re.ASCII)
+WORD = (
+    CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "_").one_or_more().compiled()
+)
 """
 A run of the characters ``git grep --word-regexp`` counts as part of a word, which a
 regular expression matches literally: whole-word matches of two such runs never overlap,

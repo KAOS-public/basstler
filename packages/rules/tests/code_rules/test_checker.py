@@ -5,7 +5,6 @@ kind each reads and the code a staged change touches.
 
 from __future__ import annotations
 
-import shutil
 import subprocess
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -22,10 +21,16 @@ from basstler.code_rules.checker import (
     CodeRuleViolation,
     StagedLines,
 )
+from basstler.code_rules.pattern_building import HandWrittenPatternChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.git.commands import GitCommandRunner
 
-from basstler_testing.constants.paths import DownstreamRequirementSnippet, ProseSnippet
+from basstler_testing.code_rules.committed_file import CommittedFile
+from basstler_testing.constants.paths import (
+    DownstreamRequirementSnippet,
+    PatternSnippet,
+    ProseSnippet,
+)
 
 # %% the staged change
 
@@ -35,15 +40,7 @@ def repository(tmp_path: Path) -> Path:
     """
     :return: A git repository whose one commit holds an overlong module docstring.
     """
-    for arguments in (
-        ["init", "--quiet"],
-        ["config", "user.name", "Tester"],
-        ["config", "user.email", "tester@example.com"],
-    ):
-        subprocess.run(["git", *arguments], cwd=tmp_path, check=True)
-    shutil.copy(ProseSnippet.OVERLONG_MODULE_DOCSTRING, tmp_path / "module.py")
-    subprocess.run(["git", "add", "module.py"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "commit", "--quiet", "-m", "Add"], cwd=tmp_path, check=True)
+    CommittedFile(ProseSnippet.OVERLONG_MODULE_DOCSTRING).commit_into(tmp_path)
     return tmp_path
 
 
@@ -82,6 +79,22 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):
     violations = check.violations([repository / "moved.py"])
 
     assert violations == []
+
+
+def test_a_whole_file_checker_reports_code_the_staged_change_leaves_alone(tmp_path):
+    """
+    Moving a module with a pattern written as text still reports the pattern, as the
+    pattern check reads every line of each file it is given.
+    """
+    CommittedFile(PatternSnippet.HAND_WRITTEN).commit_into(tmp_path)
+    subprocess.run(["git", "mv", "module.py", "moved.py"], cwd=tmp_path, check=True)
+    path = tmp_path / "moved.py"
+    checker = HandWrittenPatternChecker()
+    check = CodeRulesCheck((checker,), StagedLines(GitCommandRunner(tmp_path)))
+
+    violations = check.violations([path])
+
+    assert violations == list(checker.violations(path))
 
 
 # %% the kind of file each checker reads

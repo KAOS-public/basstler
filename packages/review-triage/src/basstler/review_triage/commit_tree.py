@@ -4,12 +4,16 @@ The Python modules of one commit, searched for their dotted paths and definition
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
 
+from basstler.regular_expression import (
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+)
 from basstler.git.commands import GitCommandResult
 from basstler.git.commit_tree import CommitTree, GitGrepExitCode
 from basstler.review_triage.definitions import DefinitionSearch
@@ -37,7 +41,10 @@ Matches the start of a line defining a class that has bases or continues on the 
 line.
 """
 
-IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+IDENTIFIER = RegularExpression.sequence(
+    CharacterSet.any_of(CharacterRange.ASCII_LETTER, "_"),
+    CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "_").zero_or_more(),
+).compiled()
 """
 Matches a Python name.
 """

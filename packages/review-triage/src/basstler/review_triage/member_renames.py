@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import ast
 import io
-import re
 import tokenize
 from dataclasses import dataclass, field
+from enum import StrEnum
 from functools import cached_property
 
+from basstler.regular_expression import RegularExpression, Separator
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.commit_tree import PACKAGE_INITIALIZER
 from basstler.review_triage.markdown_document import MarkdownCode
@@ -37,7 +38,28 @@ from basstler.review_triage.renames import (
     RenameMap,
 )
 
-DEFINITION_KEYWORDS = re.compile(r"(?:async\s+)?(?:def|class)\s+")
+
+class DefinitionKeyword(StrEnum):
+    """
+    The keywords that start the definition of a function or a class.
+    """
+
+    FUNCTION = "def"
+    """
+    Starts a function's definition.
+    """
+
+    CLASS = "class"
+    """
+    Starts a class's definition.
+    """
+
+
+DEFINITION_KEYWORDS = RegularExpression.sequence(
+    RegularExpression.sequence("async", Separator.WHITESPACE.one_or_more()).optional(),
+    RegularExpression.either(*DefinitionKeyword),
+    Separator.WHITESPACE.one_or_more(),
+).compiled()
 """
 Matches the keywords of a function or class definition up to its name.
 """
@@ -529,7 +551,7 @@ class MemberRenamer:
         mentioned = [
             rename
             for rename in self.renames
-            if re.search(rf"\b{re.escape(rename.old_name)}\b", code)
+            if RegularExpression.whole_word(rename.old_name).compiled().search(code)
         ]
         if not mentioned:
             return RenamedBase(text)
