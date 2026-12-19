@@ -237,6 +237,9 @@ class CommitModules(DefinitionSearch):
             )
         )
 
+    def texts_of(self, files: tuple[str, ...]) -> dict[str, str]:
+        return self.tree.git.object_texts(files)
+
     @staticmethod
     def listed_lines(search: GitCommandResult) -> tuple[str, ...]:
         """
@@ -247,21 +250,3 @@ class CommitModules(DefinitionSearch):
         if search.exit_status == GitGrepExitCode.NO_MATCH:
             return ()
         return tuple(search.raise_if_failed().output.splitlines())
-
-    def files_mentioning(self, name: str) -> tuple[str, ...]:
-        return self.listed_lines(
-            self.tree.git.attempt(
-                "grep",
-                "--name-only",
-                "--word-regexp",
-                "--fixed-strings",
-                "-e",
-                name,
-                self.tree.commit,
-                "--",
-                *PYTHON_FILE_PATTERNS,
-            )
-        )
-
-    def text_of(self, file: str) -> str:
-        return self.tree.git.run("show", file)
