@@ -12,6 +12,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
+from basstler.github.repository import Repository
 from basstler.review_comments.exceptions import PrivateCommentsInPublicNotesError
 from basstler.review_comments.notes import PrivateCommentGuard
 from basstler.review_criteria.decision_kinds import (
@@ -29,6 +30,11 @@ from basstler_testing.github.visibility_client import visibility_client
 from basstler_testing.notes_branch import notes_branch_keeping
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import UPSTREAM
 
+PRIVATE_REPOSITORY = Repository("an-owner", "private-repository")
+"""
+A private repository whose comments may be evidence.
+"""
+
 CONFIRMED_AT = datetime(2026, 1, 1, tzinfo=UTC)
 """
 When the decision kinds built here are taken to have been confirmed.
@@ -40,18 +46,20 @@ def decision_kind(
     settler: Settler = Settler.OWNER,
     parent_name: str | None = None,
     retires_parent: bool = False,
+    repository: Repository = UPSTREAM,
 ) -> DecisionKind:
     """
     :param name: The decision kind's name.
     :param settler: Who settles a point of this kind.
     :param parent_name: The name of the decision kind it refines.
     :param retires_parent: Whether it withdraws that decision kind.
-    :return: A decision kind citing one comment of the upstream repository.
+    :param repository: Where the comment it cites was written.
+    :return: A decision kind citing one comment of *repository*.
     """
     return DecisionKind(
         name=name,
         evidence=(
-            CommentLink.from_url(f"{UPSTREAM.pull_request_url(1)}#discussion_r1"),
+            CommentLink.from_url(f"{repository.pull_request_url(1)}#discussion_r1"),
         ),
         confirmed_at=CONFIRMED_AT,
         parent_name=parent_name,
@@ -123,12 +131,15 @@ def test_private_evidence_never_reaches_public_notes():
     """
     A decision kind citing a private repository's comment is refused in public notes.
     """
-    guard = PrivateCommentGuard(UPSTREAM, visibility_client(private=[UPSTREAM]))
+    guard = PrivateCommentGuard(
+        UPSTREAM, visibility_client(public=[UPSTREAM], private=[PRIVATE_REPOSITORY])
+    )
+    catalogue = DecisionKindCatalogue(
+        (decision_kind("leaked", repository=PRIVATE_REPOSITORY),)
+    )
 
     with pytest.raises(PrivateCommentsInPublicNotesError):
-        DecisionKindCatalogue((decision_kind("leaked"),)).ensure_evidence_may_be_kept(
-            guard
-        )
+        catalogue.ensure_evidence_may_be_kept(guard)
 
 
 # %% reading from the notes

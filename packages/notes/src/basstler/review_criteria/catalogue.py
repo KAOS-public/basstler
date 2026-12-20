@@ -5,13 +5,16 @@ keep.
 
 from __future__ import annotations
 
+from abc import ABC
+from abc import abstractmethod
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Self
 
 import yaml
 from pydantic import ConfigDict, Field
 
+from basstler.class_property import classproperty
 from basstler.json_model import ValidatedJSONModel
 from basstler.personal_notes.branch import PersonalNotesBranch
 from basstler.review_comments.notes import PrivateCommentGuard
@@ -88,7 +91,7 @@ class Criterion(CatalogueEntry):
 
 
 @dataclass(frozen=True)
-class Catalogue[EntryType: CatalogueEntry]:
+class Catalogue[EntryType: CatalogueEntry](ABC):
     """
     Confirmed entries whose refinements each name another of them.
     """
@@ -97,6 +100,20 @@ class Catalogue[EntryType: CatalogueEntry]:
     """
     Every entry, retired ones included, in the order they were confirmed.
     """
+
+    @classproperty
+    @abstractmethod
+    def entry_type(cls) -> type[EntryType]:
+        """
+        The class each entry of the file is read as.
+        """
+
+    @classproperty
+    @abstractmethod
+    def location(cls) -> ReviewCriterionLocation:
+        """
+        The file of the notes branch keeping the catalogue.
+        """
 
     def __post_init__(self) -> None:
         """
@@ -136,6 +153,32 @@ class Catalogue[EntryType: CatalogueEntry]:
         ):
             guard.ensure_may_keep(repository)
 
+    @classmethod
+    def read_from(cls, branch: PersonalNotesBranch, guard: PrivateCommentGuard) -> Self:
+        """
+        :param branch: The personal-notes branch keeping the catalogue, as last
+            fetched.
+        :param guard: Which repositories' comments that branch's notes may keep.
+        :return: The entries it keeps, none when it keeps no such file.
+        :raises NotesBranchNotFetchedError: If the branch was never fetched.
+        :raises pydantic.ValidationError: If an entry is not of the catalogue's kind.
+        :raises InconsistentCatalogueError: See :meth:`__post_init__`.
+        :raises PrivateCommentsInPublicNotesError: See
+            :meth:`ensure_evidence_may_be_kept`.
+        """
+        if branch.git.commit_or_none(FetchedBranchReference.PERSONAL_NOTES) is None:
+            raise NotesBranchNotFetchedError(FetchedBranchReference.PERSONAL_NOTES)
+        text = branch.git.file_at(FetchedBranchReference.PERSONAL_NOTES, cls.location)
+        if text is None:
+            return cls(())
+        catalogue = cls(
+            tuple(
+                cls.entry_type.from_json(entry) for entry in yaml.safe_load(text) or ()
+            )
+        )
+        catalogue.ensure_evidence_may_be_kept(guard)
+        return catalogue
+
 
 @dataclass(frozen=True)
 class CriterionCatalogue(Catalogue[Criterion]):
@@ -143,29 +186,5 @@ class CriterionCatalogue(Catalogue[Criterion]):
     The review criteria a repository's notes keep.
     """
 
-    @classmethod
-    def read_from(
-        cls, branch: PersonalNotesBranch, guard: PrivateCommentGuard
-    ) -> CriterionCatalogue:
-        """
-        :param branch: The personal-notes branch keeping the criteria, as last fetched.
-        :param guard: Which repositories' comments that branch's notes may keep.
-        :return: The criteria it keeps, none when it keeps no catalogue.
-        :raises NotesBranchNotFetchedError: If the branch was never fetched.
-        :raises pydantic.ValidationError: If an entry is not a criterion.
-        :raises InconsistentCatalogueError: See :meth:`Catalogue.__post_init__`.
-        :raises PrivateCommentsInPublicNotesError: See
-            :meth:`ensure_evidence_may_be_kept`.
-        """
-        if branch.git.commit_or_none(FetchedBranchReference.PERSONAL_NOTES) is None:
-            raise NotesBranchNotFetchedError(FetchedBranchReference.PERSONAL_NOTES)
-        text = branch.git.file_at(
-            FetchedBranchReference.PERSONAL_NOTES, ReviewCriterionLocation.CRITERIA
-        )
-        if text is None:
-            return cls(())
-        catalogue = cls(
-            tuple(Criterion.from_json(entry) for entry in yaml.safe_load(text) or ())
-        )
-        catalogue.ensure_evidence_may_be_kept(guard)
-        return catalogue
+    entry_type = Criterion
+    location = ReviewCriterionLocation.CRITERIA
