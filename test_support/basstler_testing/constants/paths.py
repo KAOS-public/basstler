@@ -75,6 +75,11 @@ class RepositoryLocation(PathEnumeration):
     The workflow that lints and tests every pull request and every push to main.
     """
 
+    LINUX_TESTS_WORKFLOW = WORKFLOWS / "linux-tests.yml"
+    """
+    The reusable workflow that runs every suite on one Python, split into shards.
+    """
+
     PLAN_SITE_BUILD_WORKFLOW = WORKFLOWS / "plan-site-build.yml"
     """
     The reusable workflow that builds the plan site and deploys a changed one.
