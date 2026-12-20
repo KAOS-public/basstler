@@ -4,6 +4,9 @@ Tests for choosing the distributions whose tests a change can affect.
 
 from __future__ import annotations
 
+import subprocess
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -15,9 +18,14 @@ from basstler.affected_tests import (
     PytestWord,
     PythonWord,
     Resolution,
+    SuiteEnvironment,
     SuiteRun,
+    SuiteRunExitCode,
     UvWord,
+    run_suites,
 )
+from basstler.environment import GitHubActionsVariable
+from basstler.text_file import TextFile
 from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
 
@@ -258,3 +266,137 @@ def test_a_shard_holding_none_of_a_suites_tests_passes(status, passes):
     A small suite has no test in some shard, which pytest reports as nothing collected.
     """
     assert PytestExitStatus.passes(status) is passes
+
+
+# %% a suite that fails
+
+
+@dataclass
+class CallsFailingOne:
+    """
+    Stands in for :func:`subprocess.run`: records every call and fails the one whose
+    words are :attr:`failing`, so no environment is installed and no test runs.
+    """
+
+    failing: tuple[str, ...]
+    """
+    The words of the call that fails.
+    """
+
+    made: list[tuple[str, ...]] = field(default_factory=list)
+    """
+    The words of every call, in the order made.
+    """
+
+    def __call__(
+        self, words: Sequence[str], **_: object
+    ) -> subprocess.CompletedProcess[str]:
+        self.made.append(tuple(words))
+        status = (
+            PytestExitStatus.TESTS_FAILED
+            if tuple(words) == self.failing
+            else PytestExitStatus.ALL_PASSED
+        )
+        return subprocess.CompletedProcess(words, status)
+
+
+@pytest.fixture
+def hub_suite(suite_run: SuiteRun) -> PytestSuite:
+    """
+    The plan site's suite, whose environment installs Playwright.
+    """
+    (suite,) = (
+        suite for suite in suite_run.suites if suite.distribution is Distribution.HUB
+    )
+    return suite
+
+
+@pytest.fixture
+def with_playwright(monkeypatch: pytest.MonkeyPatch) -> None:
+    """
+    Every suite's environment holds Playwright, whatever is installed.
+    """
+    monkeypatch.setattr(SuiteEnvironment, "has_playwright", property(lambda _: True))
+
+
+def stub_calls(
+    monkeypatch: pytest.MonkeyPatch, failing: tuple[str, ...]
+) -> CallsFailingOne:
+    """
+    :return: The stand-in now answering every call the suites make.
+    """
+    calls = CallsFailingOne(failing)
+    monkeypatch.setattr(subprocess, "run", calls)
+    return calls
+
+
+@pytest.mark.usefixtures("with_playwright")
+def test_a_failed_install_fails_its_suite_before_its_tests_start(
+    suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Tests that never ran must never read as passed.
+    """
+    sync = suite_run.sync_call(hub_suite).words
+    calls = stub_calls(monkeypatch, sync)
+
+    assert (suite_run.passes(hub_suite), calls.made) == (False, [sync])
+
+
+@pytest.mark.usefixtures("with_playwright")
+def test_a_failed_browser_install_fails_its_suite(
+    suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The page tests cannot run without their browser.
+    """
+    browser = suite_run.browser_call(hub_suite).words
+    calls = stub_calls(monkeypatch, browser)
+
+    assert (suite_run.passes(hub_suite), calls.made) == (
+        False,
+        [suite_run.sync_call(hub_suite).words, browser],
+    )
+
+
+@pytest.mark.usefixtures("with_playwright")
+def test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary(
+    suite_run: SuiteRun,
+    hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+):
+    """
+    A shard that hides a failed suite would pass the pull request.
+    """
+    command_run = SuiteRun(suite_run.workspace)
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv(GitHubActionsVariable.STEP_SUMMARY, str(summary))
+    stub_calls(monkeypatch, command_run.pytest_call(hub_suite).words)
+
+    with pytest.raises(SystemExit) as exit_status:
+        run_suites(root=command_run.workspace.root)
+
+    assert exit_status.value.code == SuiteRunExitCode.SUITES_FAILED
+    assert (
+        hub_suite.tests.relative_to(command_run.workspace.root).as_posix()
+        in TextFile(summary).read()
+    )
+
+
+@pytest.mark.usefixtures("with_playwright")
+def test_a_failed_suite_leaves_every_other_suite_to_run(
+    suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    One run reports every suite that fails, not only the first.
+    """
+    command_run = SuiteRun(suite_run.workspace)
+    calls = stub_calls(monkeypatch, command_run.pytest_call(hub_suite).words)
+
+    with pytest.raises(SystemExit):
+        run_suites(root=command_run.workspace.root)
+
+    assert [words for words in calls.made if PytestWord.MODULE in words] == [
+        command_run.pytest_call(suite).words for suite in command_run.suites
+    ]
