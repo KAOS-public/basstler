@@ -1769,6 +1769,12 @@ class StraceTrace(PathEnumeration):
     A path holding quotes and a backslash, which ``strace`` escapes.
     """
 
+    GIT_RECORDS = DIRECTORY / "git-records.trace"
+    """
+    Reads of git's own records of the repository, as ``git show <commit>:<path>``
+    makes, beside a read of a tracked file.
+    """
+
     SPLIT_CALL = DIRECTORY / "split-call.trace"
     """
     A call another process's call interrupts, written as its start and its end.

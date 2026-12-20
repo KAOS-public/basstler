@@ -138,6 +138,34 @@ def test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records(
     assert reads.repository_paths() == [PurePosixPath("README.md")]
 
 
+def test_reads_of_gits_records_are_kept_apart_from_the_repository_paths():
+    """
+    ``.git/HEAD`` and ``.git/objects/ab/cdef0123`` are how a suite reads the tracked
+    tree through git; ``README.md`` is a repository path.
+    """
+    assert reads_of(StraceTrace.GIT_RECORDS).git_record_paths == [
+        PurePosixPath(".git/HEAD"),
+        PurePosixPath(".git/objects/ab/cdef0123"),
+    ]
+
+
+def test_the_report_counts_the_reads_of_gits_records(repository: Path):
+    """
+    A suite reading the tree through git would otherwise look as if it read nothing.
+    """
+    root = PurePosixPath(repository.as_posix())
+    reads = SuiteReads(root, root)
+    reads.paths |= under(
+        root,
+        WorkspaceLocation.GIT_DIRECTORY / "HEAD",
+        WorkspaceLocation.GIT_DIRECTORY / "index",
+    )
+
+    report = reads.report(PurePosixPath("packages/hub/tests"), ())
+
+    assert "2 paths in git's own records" in report.splitlines()[2]
+
+
 def test_the_report_counts_the_reads_outside_the_suites_own_areas(repository: Path):
     """
     Two files of ``plugin/skills/a`` and the root's ``AGENTS.md`` are outside
