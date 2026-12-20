@@ -37,7 +37,7 @@ def test_a_comment_link_names_the_repository_the_comment_is_in(url):
     """
     A link to a comment on a pull request or an issue reads as that repository's.
     """
-    assert CommentLink.from_url(url) == CommentLink(UPSTREAM, url)
+    assert CommentLink.from_url(url) == CommentLink(repository=UPSTREAM, web_url=url)
 
 
 @pytest.mark.parametrize(

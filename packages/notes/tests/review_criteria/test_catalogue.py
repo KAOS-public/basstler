@@ -17,13 +17,16 @@ from basstler.github.repository import Repository
 from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 from basstler.review_comments.exceptions import PrivateCommentsInPublicNotesError
 from basstler.review_comments.notes import PrivateCommentGuard
-from basstler.review_criteria.catalogue import (
-    CatalogueFault,
-    Criterion,
-    CriterionCatalogue,
-)
+from basstler.review_criteria.catalogue import Criterion, CriterionCatalogue
 from basstler.review_criteria.evidence import CommentLink
-from basstler.review_criteria.exceptions import InconsistentCatalogueError
+from basstler.review_criteria.exceptions import (
+    DuplicateEntryNameError,
+    NotesBranchNotFetchedError,
+    RefinementCycleError,
+    RepeatedRetirementError,
+    RetirementWithoutParentError,
+    UnknownParentError,
+)
 from basstler.review_criteria.locations import ReviewCriterionLocation
 from basstler.text_file import TextFile
 
@@ -44,25 +47,25 @@ When the criteria built here are taken to have been confirmed.
 
 
 def criterion(
-    slug: str,
-    parent_slug: str | None = None,
+    name: str,
+    parent_name: str | None = None,
     retires_parent: bool = False,
     repository: Repository = UPSTREAM,
 ) -> Criterion:
     """
-    :param slug: The criterion's slug.
-    :param parent_slug: The slug of the criterion it refines.
+    :param name: The criterion's name.
+    :param parent_name: The name of the criterion it refines.
     :param retires_parent: Whether it withdraws that criterion.
     :param repository: Where the comment it cites was written.
     :return: A criterion citing one comment of *repository*.
     """
     return Criterion(
-        slug=slug,
+        name=name,
         evidence=(
             CommentLink.from_url(f"{repository.pull_request_url(1)}#discussion_r1"),
         ),
         confirmed_at=CONFIRMED_AT,
-        parent_slug=parent_slug,
+        parent_name=parent_name,
         retires_parent=retires_parent,
         question="Does it hold?",
         passes_when="the line that makes it hold is shown",
@@ -78,7 +81,7 @@ def test_a_refinement_stands_beside_the_criterion_it_sharpens():
     A refinement that does not retire its parent adds to it.
     """
     parent = criterion("parent")
-    sharper = criterion("sharper", parent_slug="parent")
+    sharper = criterion("sharper", parent_name="parent")
 
     assert CriterionCatalogue((parent, sharper)).effective_entries() == (
         parent,
@@ -91,7 +94,7 @@ def test_a_retiring_refinement_takes_its_parent_s_place():
     A criterion is changed only by a refinement that retires it.
     """
     retired = criterion("retired")
-    replacement = criterion("replacement", parent_slug="retired", retires_parent=True)
+    replacement = criterion("replacement", parent_name="retired", retires_parent=True)
     untouched = criterion("untouched")
 
     assert CriterionCatalogue(
@@ -103,46 +106,62 @@ def test_a_retiring_refinement_takes_its_parent_s_place():
 
 
 @pytest.mark.parametrize(
-    ("entries", "fault"),
+    ("entries", "error"),
     [
         pytest.param(
             (criterion("twice"), criterion("twice")),
-            CatalogueFault.DUPLICATE_SLUG,
-            id="two entries share a slug",
+            DuplicateEntryNameError,
+            id="two entries share a name",
         ),
         pytest.param(
-            (criterion("orphan", parent_slug="absent"),),
-            CatalogueFault.UNKNOWN_PARENT,
+            (criterion("orphan", parent_name="absent"),),
+            UnknownParentError,
             id="refines an entry the catalogue lacks",
         ),
         pytest.param(
             (criterion("retiring", retires_parent=True),),
-            CatalogueFault.RETIREMENT_WITHOUT_PARENT,
+            RetirementWithoutParentError,
             id="retires without refining",
         ),
         pytest.param(
             (
-                criterion("first", parent_slug="second"),
-                criterion("second", parent_slug="first"),
+                criterion("retired"),
+                criterion("replacement", parent_name="retired", retires_parent=True),
+                criterion("again", parent_name="retired", retires_parent=True),
             ),
-            CatalogueFault.REFINEMENT_CYCLE,
+            RepeatedRetirementError,
+            id="retires an entry already retired",
+        ),
+        pytest.param(
+            (
+                criterion("first", parent_name="second"),
+                criterion("second", parent_name="first"),
+            ),
+            RefinementCycleError,
             id="two entries refine each other",
         ),
         pytest.param(
-            (criterion("itself", parent_slug="itself"),),
-            CatalogueFault.REFINEMENT_CYCLE,
+            (criterion("itself", parent_name="itself"),),
+            RefinementCycleError,
             id="an entry refines itself",
         ),
     ],
 )
-def test_a_catalogue_that_does_not_hold_together_is_refused(entries, fault):
+def test_a_catalogue_that_does_not_hold_together_is_refused(entries, error):
     """
-    Every refinement names one entry of the catalogue, and none leads back to itself.
+    Every refinement names one entry of the catalogue, none leads back to itself, and
+    no entry is retired twice.
     """
-    with pytest.raises(InconsistentCatalogueError) as raised:
+    with pytest.raises(error):
         CriterionCatalogue(entries)
 
-    assert raised.value.fault is fault
+
+def refusals(raised: pytest.ExceptionInfo[ValidationError]) -> set[tuple[str, str]]:
+    """
+    :param raised: A refused entry.
+    :return: Each refusal's pydantic error type, beside the key it refused.
+    """
+    return {(error["type"], error["loc"][-1]) for error in raised.value.errors()}
 
 
 def test_a_criterion_without_evidence_is_refused():
@@ -151,18 +170,22 @@ def test_a_criterion_without_evidence_is_refused():
     """
     entry = criterion("unfounded").to_json() | {"evidence": []}
 
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as raised:
         Criterion.from_json(entry)
 
+    assert refusals(raised) == {("too_short", "evidence")}
 
-def test_an_entry_without_a_slug_is_refused():
-    """
-    Every entry has a slug to be refined by.
-    """
-    entry = criterion("unnamed").to_json() | {"id": ""}
 
-    with pytest.raises(ValidationError):
+def test_an_entry_without_a_name_is_refused():
+    """
+    Every entry has a name to be refined by.
+    """
+    entry = criterion("unnamed").to_json() | {"name": ""}
+
+    with pytest.raises(ValidationError) as raised:
         Criterion.from_json(entry)
+
+    assert refusals(raised) == {("string_too_short", "name")}
 
 
 @pytest.mark.parametrize(
@@ -178,8 +201,10 @@ def test_an_entry_with_a_key_it_does_not_know_is_refused(misspelling):
     """
     entry = criterion("misspelled").to_json() | misspelling
 
-    with pytest.raises(ValidationError):
+    with pytest.raises(ValidationError) as raised:
         Criterion.from_json(entry)
+
+    assert refusals(raised) == {("unexpected_keyword_argument", *misspelling)}
 
 
 # %% the privacy guard
@@ -226,12 +251,15 @@ def test_private_evidence_never_reaches_public_notes():
 
 
 def notes_branch_keeping(
-    scratch_repository: ScratchRepository, files: dict[PurePosixPath, str]
+    scratch_repository: ScratchRepository,
+    files: dict[PurePosixPath, str],
+    fetched: bool = True,
 ) -> PersonalNotesBranch:
     """
     :param scratch_repository: A scratch clone.
     :param files: What its personal-notes branch keeps.
-    :return: That branch, fetched.
+    :param fetched: Whether the clone has fetched that branch.
+    :return: That branch.
     """
     scratch_repository.write("README.md", "scratch repo\n")
     scratch_repository.commit_everything("initial commit")
@@ -241,7 +269,8 @@ def notes_branch_keeping(
         PersonalNotesLocation.resolve(scratch_repository.project_root, {}),
         GitCommandRunner(scratch_repository.project_root),
     )
-    branch.fetch()
+    if fetched:
+        branch.fetch()
     return branch
 
 
@@ -259,8 +288,8 @@ def test_the_catalogue_reads_from_the_notes(scratch_repository):
         branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
     )
 
-    assert [entry.slug for entry in catalogue.entries] == [
-        entry["id"] for entry in yaml.safe_load(text)
+    assert [entry.name for entry in catalogue.entries] == [
+        entry["name"] for entry in yaml.safe_load(text)
     ]
 
 
@@ -275,3 +304,20 @@ def test_notes_without_criteria_read_as_an_empty_catalogue(scratch_repository):
     assert CriterionCatalogue.read_from(
         branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
     ) == CriterionCatalogue(())
+
+
+def test_a_notes_branch_never_fetched_is_refused(scratch_repository):
+    """
+    Criteria the clone has not fetched are never read as none.
+    """
+    text = TextFile(DatasetLocation.REVIEW_CRITERIA).read()
+    branch = notes_branch_keeping(
+        scratch_repository,
+        {PurePosixPath(ReviewCriterionLocation.CRITERIA.as_posix()): text},
+        fetched=False,
+    )
+
+    with pytest.raises(NotesBranchNotFetchedError):
+        CriterionCatalogue.read_from(
+            branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
+        )

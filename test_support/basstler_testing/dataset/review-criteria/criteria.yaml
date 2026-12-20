@@ -1,11 +1,11 @@
-- id: a-question
+- name: a-question
   question: Does the change do what its title says?
   passes_when: each claim of the title is matched to the line that makes it true
   applies_when: always
   evidence:
     - https://github.com/example-upstream/example-repo/pull/1#discussion_r10
   confirmed_at: 2026-01-01T10:00:00Z
-- id: a-sharper-question
+- name: a-sharper-question
   refines: a-question
   question: Does the title name every behaviour the change adds?
   passes_when: each added behaviour is named in the title
