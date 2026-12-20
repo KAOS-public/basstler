@@ -74,9 +74,9 @@ class PrivateCommentsInPublicNotesError(CommandFailure, DataclassException, Valu
 
     def error_message(self) -> str:
         return (
-            f"The review comments of {self.repository.full_name} are not saved: it is "
-            f"not known to be public, and its notes live in "
-            f"{self.notes_repository.full_name}, which is not known to be private."
+            f"The review comments of {self.repository.full_name} may not be kept in "
+            f"the notes of {self.notes_repository.full_name}: the first is not known "
+            "to be public, and the second is not known to be private."
         )
 
     def suggest_correction(self) -> str:

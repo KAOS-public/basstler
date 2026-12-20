@@ -14,7 +14,9 @@ from pathlib import Path
 
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
-from basstler.stack.checkout import GitArgument, MergeTreeStatus
+from basstler.git.command_options import GitOption
+from basstler.git.commands import GitMergeTreeExitCode
+from basstler.stack.checkout import GitArgument
 from basstler.stack.report import MergeVerdict
 from basstler.standard_streams import StandardStreamHandler
 
@@ -40,22 +42,6 @@ class ProbedReference(StrEnum):
     HEAD = "refs/basstler/merge-probe/head"
     """
     The branch merged.
-    """
-
-
-class MergeTreeOption(StrEnum):
-    """
-    The ``git merge-tree`` flags a probe passes beside :attr:`GitArgument.WRITE_TREE`.
-    """
-
-    NAME_ONLY = "--name-only"
-    """
-    Lists each conflicting path once, without its stages.
-    """
-
-    NO_MESSAGES = "--no-messages"
-    """
-    Leaves out the informational messages after the paths.
     """
 
 
@@ -166,26 +152,26 @@ class MergeProbe:
         ):
             git.run(
                 GitArgument.FETCH,
-                GitArgument.QUIET,
-                GitArgument.NO_WRITE_FETCH_HEAD,
+                GitOption.QUIET,
+                GitOption.NO_WRITE_FETCH_HEAD,
                 location,
                 f"+refs/heads/{branch}:{reference}",
             )
         merge = git.attempt(
             GitArgument.MERGE_TREE,
-            GitArgument.WRITE_TREE,
-            MergeTreeOption.NAME_ONLY,
-            MergeTreeOption.NO_MESSAGES,
+            GitOption.WRITE_TREE,
+            GitOption.NAME_ONLY,
+            GitOption.NO_MESSAGES,
             ProbedReference.BASE,
             ProbedReference.HEAD,
         )
-        if merge.exit_status not in set(MergeTreeStatus):
+        if merge.exit_status not in set(GitMergeTreeExitCode):
             raise GitCommandFailed(
                 status=merge.exit_status,
                 detail=merge.error_output,
                 arguments=merge.arguments,
             )
-        clean = merge.exit_status == MergeTreeStatus.CLEAN
+        clean = merge.exit_status == GitMergeTreeExitCode.SUCCESS
         return MergeProbeResult(
             base_location=self.base_location,
             base_commit=git.run(GitArgument.REVISION_PARSE, ProbedReference.BASE),

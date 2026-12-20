@@ -6,9 +6,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cached_property
+from pathlib import PurePosixPath
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.git.command_options import GitOption
 
 # %% the search
 
@@ -32,7 +34,7 @@ class GitGrepExitCode(ExitCode):
 @dataclass(frozen=True)
 class CommitTree:
     """
-    The files of one commit, searched for words.
+    The files of one commit, searched for words and paths.
     """
 
     git: GitCommandRunner
@@ -46,6 +48,15 @@ class CommitTree:
     """
 
     @cached_property
+    def file_paths(self) -> frozenset[PurePosixPath]:
+        """
+        The path of every file of the commit, from its root.
+
+        :raises GitCommandFailed: If listing the files fails.
+        """
+        return frozenset(self.git.paths_at(self.commit))
+
+    @cached_property
     def path_names(self) -> frozenset[str]:
         """
         The name of every directory and the stem of every file in the commit.
@@ -53,9 +64,7 @@ class CommitTree:
         :raises GitCommandFailed: If listing the files fails.
         """
         return frozenset(
-            name
-            for path in self.git.paths_at(self.commit)
-            for name in (*path.parent.parts, path.stem)
+            name for path in self.file_paths for name in (*path.parent.parts, path.stem)
         )
 
     def mentions(self, word: str) -> bool:
@@ -69,13 +78,20 @@ class CommitTree:
             return True
         search = self.git.attempt(
             "grep",
-            "--quiet",
-            "--word-regexp",
-            "--fixed-strings",
-            "-e",
+            GitOption.QUIET,
+            GitOption.WHOLE_WORDS,
+            GitOption.FIXED_STRINGS,
+            GitOption.PATTERN,
             word,
             self.commit,
         )
         if search.exit_status == GitGrepExitCode.NO_MATCH:
             return False
         return search.raise_if_failed().succeeded
+
+    def holds(self, path: PurePosixPath) -> bool:
+        """
+        :param path: A path from the commit's root.
+        :return: Whether the commit has a file there.
+        """
+        return path in self.file_paths

@@ -51,6 +51,7 @@ from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -376,12 +377,16 @@ class NotesBranch(HasRepository):
         """
         scratch.mkdir(parents=True, exist_ok=True)
         git = GitHubLoginLendingRunner(scratch)
-        git.run("init", "--quiet")
+        git.run("init", GitOption.QUIET)
         git.run("remote", "add", cls.remote, repository.clone_url_under(remote_root))
         # The whole history without old file contents dates each plan; checking a file
         # out downloads its content from the remote when it is needed.
         fetched = git.attempt(
-            "fetch", "--quiet", "--filter=blob:none", cls.remote, branch
+            "fetch",
+            GitOption.QUIET,
+            GitOption.WITHOUT_FILE_CONTENTS,
+            cls.remote,
+            branch,
         )
         if not fetched.succeeded:
             logger.warning(
@@ -430,9 +435,9 @@ class NotesBranch(HasRepository):
         """
         dates = self.git.run(
             "log",
-            "--format=%cI",
+            GitOption.COMMITTER_DATE_FORMAT,
             self.tip,
-            "--",
+            GitOption.END_OF_OPTIONS,
             (ProjectLocation.PLANS / plan_directory_name).as_posix(),
         ).splitlines()
         if not dates:
@@ -451,11 +456,18 @@ class NotesBranch(HasRepository):
         """
         plans = ProjectLocation.PLANS.as_posix()
         contents = self.git.run(
-            "ls-tree", "-r", "--format=%(objectname)", self.tip, "--", plans
+            "ls-tree",
+            GitOption.RECURSIVE,
+            GitOption.OBJECT_NAME_FORMAT,
+            self.tip,
+            GitOption.END_OF_OPTIONS,
+            plans,
         ).split()
         if contents:
             self.prefetch(contents)
-            checked_out = self.git.attempt("checkout", self.tip, "--", plans)
+            checked_out = self.git.attempt(
+                "checkout", self.tip, GitOption.END_OF_OPTIONS, plans
+            )
             if not checked_out.succeeded:
                 raise PlansCheckoutFailedError(
                     self.repository, checked_out.error_output
@@ -474,14 +486,14 @@ class NotesBranch(HasRepository):
         """
         for start in range(0, len(contents), self.prefetch_batch_size):
             self.git.attempt(
-                "-c",
+                GitOption.CONFIGURATION,
                 "fetch.negotiationAlgorithm=noop",
                 "fetch",
-                "--quiet",
-                "--no-tags",
-                "--no-write-fetch-head",
-                "--recurse-submodules=no",
-                "--filter=blob:none",
+                GitOption.QUIET,
+                GitOption.NO_TAGS,
+                GitOption.NO_WRITE_FETCH_HEAD,
+                GitOption.NO_SUBMODULES,
+                GitOption.WITHOUT_FILE_CONTENTS,
                 self.remote,
                 *contents[start : start + self.prefetch_batch_size],
             )

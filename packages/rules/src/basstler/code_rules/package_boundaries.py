@@ -35,6 +35,7 @@ from basstler.regular_expression import (
     RegularExpression,
     Separator,
 )
+from basstler.git.command_options import GitOption
 
 # %% imports
 
@@ -397,13 +398,13 @@ class PackageBoundaryChecker(CodeRuleChecker):
         """
         listing = git.run(
             "diff",
-            "--name-status",
-            "--find-renames",
-            "--diff-filter=R",
-            "--relative",
+            GitOption.NAME_STATUS,
+            GitOption.FIND_RENAMES,
+            GitOption.RENAMES_ONLY,
+            GitOption.RELATIVE,
             base_commit,
             "HEAD",
-            "--",
+            GitOption.END_OF_OPTIONS,
             str(self.workspace.root / WorkspaceLocation.PACKAGES),
         )
         new_module_by_old_module = {}
@@ -593,7 +594,12 @@ class PackageAtCommit:
         """
         self.directory = Path(tempfile.mkdtemp())
         self.git.run(
-            "worktree", "add", "--detach", "--quiet", str(self.directory), self.commit
+            "worktree",
+            "add",
+            GitOption.DETACH,
+            GitOption.QUIET,
+            str(self.directory),
+            self.commit,
         )
         workspace = Workspace(
             self.directory
@@ -614,5 +620,5 @@ class PackageAtCommit:
         """
         Remove the worktree, whether or not the workspace was read.
         """
-        self.git.attempt("worktree", "remove", "--force", str(self.directory))
+        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
         DirectoryTree(self.directory).remove()

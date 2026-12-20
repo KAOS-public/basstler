@@ -27,6 +27,7 @@ from basstler.render_common import create_template_environment
 from basstler.upstream_reviews.environment import UpstreamReviewsVariable
 from basstler.github.basstler_project import BasstlerProject, BasstlerWorkflowInput
 from basstler.github.repository import PullRequestReference
+from basstler.git.command_options import GitOption
 
 # %% the Action branch's names
 
@@ -305,13 +306,13 @@ class AbandonedRequests:
         local = f"{RemoteBranch.local_reference_prefix}/{ActionBranch.REQUESTS}"
         self.git.fetch(
             self.remote,
-            "--no-tags",
-            "--no-write-fetch-head",
-            "--prune",
+            GitOption.NO_TAGS,
+            GitOption.NO_WRITE_FETCH_HEAD,
+            GitOption.PRUNE,
             f"+{Branch.namespace}/{ActionBranch.REQUESTS}/*:{local}/*",
         )
         listed = self.git.run(
-            "for-each-ref", "--format=%(committerdate:unix) %(refname)", local
+            "for-each-ref", GitOption.COMMIT_TIME_AND_REFERENCE_FORMAT, local
         )
         oldest_waited_for = time.time() - self.abandoned_after.total_seconds()
         old = [

@@ -16,6 +16,7 @@ from pydantic import Field
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.repository import GitRepository
+from basstler.git.command_options import GitOption
 
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
 """
@@ -159,7 +160,9 @@ class Repository(GitRepository):
         :return: The repository the URL the checkout configures for *remote* names, not
             git's rewrite of that URL.
         """
-        return cls.from_remote_url(git.run("config", "--get", f"remote.{remote}.url"))
+        return cls.from_remote_url(
+            git.run("config", GitOption.GET, f"remote.{remote}.url")
+        )
 
     @staticmethod
     def is_full_name(text: str) -> bool:

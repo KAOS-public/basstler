@@ -42,6 +42,7 @@ from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode, ScopeOverlapExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.standard_streams import StandardStreamHandler
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -322,7 +323,9 @@ def changed_paths_since_base(
     :return: The changed paths, in git's own order.
     """
     merge_base = run_git(repository_path, "merge-base", base_branch, branch)
-    listing = run_git(repository_path, "diff", "--name-only", f"{merge_base}..{branch}")
+    listing = run_git(
+        repository_path, "diff", GitOption.NAME_ONLY, f"{merge_base}..{branch}"
+    )
     return [line for line in listing.splitlines() if line]
 
 

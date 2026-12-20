@@ -21,6 +21,7 @@ from basstler.github.client import GitHubWriter
 from basstler.github.pull_request import PullRequestBase
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.pull_request_stack.model import PullRequestStack, StackedPullRequest
+from basstler.git.command_options import GitOption
 
 # %% what became of each branch
 
@@ -294,7 +295,7 @@ class StackRestack:
         }
         git.fetch(
             self.remote.location,
-            "--no-tags",
+            GitOption.NO_TAGS,
             *(
                 f"+{branch.reference}:{self._fetched(branch).local_reference}"
                 for branch in branches
@@ -404,9 +405,9 @@ class StackRestack:
         before = self._branch_heads()
         rebase = worktree.attempt(
             "rebase",
-            "--update-refs",
-            "--empty=drop",
-            "--onto",
+            GitOption.UPDATE_REFERENCES,
+            GitOption.DROP_EMPTY_COMMITS,
+            GitOption.ONTO,
             chain.onto.object_hash,
             chain.work_start.object_hash,
             chain.pull_requests[-1].head.name,
@@ -416,7 +417,7 @@ class StackRestack:
             return None
         paths = tuple(PurePosixPath(path) for path in worktree.unmerged_paths())
         stopped_at = worktree.commit_or_none(RebaseState.STOPPED_AT)
-        worktree.attempt("rebase", "--abort")
+        worktree.attempt("rebase", GitOption.ABORT)
         self._restore_branch_heads(before, kept=())
         if paths and stopped_at is not None:
             return RebaseConflict(GitCommit(stopped_at), paths)
@@ -432,7 +433,7 @@ class StackRestack:
             reference.
         """
         listed = self.remote.git.run(
-            "for-each-ref", "--format=%(refname) %(objectname)", Branch.namespace
+            "for-each-ref", GitOption.REFERENCE_AND_OBJECT_FORMAT, Branch.namespace
         )
         return dict(line.split(" ", 1) for line in listed.splitlines())
 
@@ -498,10 +499,12 @@ class StackRestack:
             return
         push = self.remote.git.attempt(
             "push",
-            "--quiet",
-            "--atomic",
+            GitOption.QUIET,
+            GitOption.ATOMIC,
             *(
-                f"--force-with-lease={head.name}:{self.published[head].object_hash}"
+                GitOption.FORCE_WITH_LEASE.with_value(
+                    f"{head.name}:{self.published[head].object_hash}"
+                )
                 for head in moved
             ),
             self.remote.location,
