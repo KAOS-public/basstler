@@ -7,5 +7,5 @@
 - Description rewritten; every thread replied to; resolved the 4 acted on (opposite-case test, classproperty, blocking untouched code, --all-lines).
 
 ## Next
-- Open threads waiting on the reviewer: typed git API (2 threads, untracked - offer /add-plan-item), `violations` returning a mapping, the explanation of dropped violations.
+- Open threads waiting on the reviewer: typed git API (2 threads; now tracked in basstler-packages/domain-type-sweep), `violations` returning a mapping, the explanation of dropped violations.
 - The review page's class sheet showing no docstrings or links is the review-page tool's, not this branch's.
