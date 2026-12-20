@@ -97,5 +97,25 @@ def test_a_local_command_is_not_given_the_network_timeout(tmp_path: Path) -> Non
     assert git.attempt("init", "--quiet").succeeded
 
 
-def test_a_runner_has_the_network_timeout_unless_told_otherwise(tmp_path: Path) -> None:
-    assert GitCommandRunner(tmp_path).network_timeout == NETWORK_TIMEOUT
+@pytest.mark.parametrize("scheme", ["git", "http"])
+def test_a_remote_that_never_answers_ends_at_the_timeout_over_each_protocol(
+    tmp_path: Path, scheme: str
+) -> None:
+    git = GitCommandRunner(tmp_path, network_timeout=timedelta(seconds=0.5))
+    git.run("init", "--quiet")
+
+    with silent_server() as port:
+        result = git.attempt("fetch", f"{scheme}://127.0.0.1:{port}/repository")
+
+    assert result.timed_out
+
+
+def test_a_runner_has_no_network_limit_unless_told_otherwise(tmp_path: Path) -> None:
+    assert GitCommandRunner(tmp_path).network_timeout is None
+
+
+def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
+    assert (
+        GitCommandRunner.with_network_timeout(tmp_path).network_timeout
+        == NETWORK_TIMEOUT
+    )
