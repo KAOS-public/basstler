@@ -32,8 +32,7 @@ items:
 - id: portability-fixes
   title: Fixes for file URLs and paths written into git and shell text
   track: pattern-fixes
-  branch: review-triage/01-rule-fixes
-  pull_request_number: 485
+  branch: null
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   difficulty: routine
   depends_on: []
@@ -41,7 +40,7 @@ items:
   recommended_model: opus
   kind: feature
   notes: >
-    Closed #228; its work is now draft #485 on main: piece 1 of #299, what #227 and #228 added. Tests pass per package. Next: review.
+    Closed #228; folded into directory-and-bash-fixes, since both land in #485, piece 1 of the split of #299.
 - id: rule-fix-triage
   title: Prove a file mechanical when recomputing a rule's fix on the base reproduces the
     head
