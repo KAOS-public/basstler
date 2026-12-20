@@ -6,9 +6,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 
@@ -16,11 +16,14 @@ from basstler_testing.constants.paths import DatasetLocation
 
 
 def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
+    """
+    Text committed as a file reads back unchanged, characters beyond ASCII included.
+    """
     git = GitCommandRunner(tmp_path)
     git.run("init", "--quiet")
     git.run("config", "user.name", "Test Author")
     git.run("config", "user.email", "author@example.com")
-    text = DatasetLocation.NON_ASCII_TEXT.read_text(encoding="utf-8").rstrip("\n")
+    text = TextFile(DatasetLocation.NON_ASCII_TEXT).read().rstrip("\n")
 
     commit = git.commit_files(None, {"notes.txt": text}, "Add notes")
 
