@@ -129,19 +129,6 @@ items:
     onto HasRepository.
 
     '
-- id: install-docs
-  title: Install review-triage from PyPI in one command
-  track: triage
-  branch: review-triage-install-docs
-  pull_request_number: 314
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: mechanical
-  depends_on: []
-  status: in progress
-  recommended_model: haiku
-  kind: feature
-  notes: 'Draft #314 at 4e76d509, rebased on main 2026-12-18 keeping the uvx install over
-    main''s git-URL lines; merges cleanly. The git-URL pip install failed.'
 - id: untokenizable-modules
   title: Treat a Python module that does not parse as needing review
   track: triage
@@ -204,7 +191,7 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
-landed_item_count: 7
+landed_item_count: 8
 tracking_issue: 391
 focus:
 - tooling
