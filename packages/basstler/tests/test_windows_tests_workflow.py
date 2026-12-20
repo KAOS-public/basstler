@@ -15,7 +15,11 @@ from basstler.github.workflows import (
     Workflow,
 )
 
+from basstler.locations import WorkspaceLocation
+
+from basstler_testing import workflow_definition
 from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.suite_shard import SuiteShardOption
 
 WINDOWS_TESTS = Workflow.at(RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value)
 """
@@ -27,6 +31,13 @@ PULL_REQUEST_TESTS = Workflow.at(
 )
 """
 The workflow choosing what a pull request tests on Windows, and running it.
+"""
+
+WINDOWS_SUITE_JOB = workflow_definition.Workflow.read(
+    RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value
+).jobs["test"]
+"""
+The job running the suite on Windows, with its steps.
 """
 
 TESTS = Workflow.at(RepositoryLocation.TESTS_WORKFLOW.value)
@@ -52,6 +63,51 @@ The job choosing the distributions a pull request's changes can affect.
 SUITE_JOB = "test"
 """
 The job running the suite on Windows, in either workflow.
+"""
+
+TESTS_STEP = "tests"
+"""
+The step running each distribution's share of the tests.
+"""
+
+DURATIONS_FILE = "DURATIONS_FILE"
+"""
+The variable naming the file a shard records its durations in.
+"""
+
+UV_CACHE_STEP = "uv-cache"
+"""
+The step restoring uv's downloads.
+"""
+
+WORKSPACE_INSTALL_STEP = "install-workspace"
+"""
+The step installing the workspace with uv.
+"""
+
+PLAYWRIGHT_VERSION_STEP = "playwright"
+"""
+The step reading the locked Playwright version.
+"""
+
+BROWSER_CACHE_STEP = "browser-cache"
+"""
+The step restoring the browser Playwright installs.
+"""
+
+BROWSER_INSTALL_STEP = "install-browser"
+"""
+The step installing the browser.
+"""
+
+CACHE = "actions/cache"
+"""
+The action keeping files between runs.
+"""
+
+ARTIFACT_UPLOAD = "actions/upload-artifact"
+"""
+The action keeping a run's files for download.
 """
 
 
@@ -196,3 +252,75 @@ def test_the_suite_runs_in_several_shards_at_once():
     One Windows runner takes over half an hour for the suite, so it is split.
     """
     assert (job_of(WINDOWS_TESTS, SUITE_JOB).instances or 0) > 1
+
+
+# %% measured shards
+
+
+def test_the_shards_share_the_tests_out_by_their_measured_durations():
+    """
+    Shards of equal measured seconds finish together, where shards of equal test counts
+    wait for whichever drew the slowest tests.
+    """
+    durations = RepositoryLocation.WINDOWS_TEST_DURATIONS.relative_to(
+        RepositoryLocation.ROOT
+    ).as_posix()
+
+    assert (
+        f"{SuiteShardOption.DURATIONS} {durations}"
+        in WINDOWS_SUITE_JOB.step_identified_as(TESTS_STEP).command
+    )
+
+
+def test_each_shard_keeps_the_durations_it_measured():
+    """
+    A run's durations replace the measured ones when the shards drift out of balance.
+    """
+    tests_step = WINDOWS_SUITE_JOB.step_identified_as(TESTS_STEP)
+
+    assert f'{SuiteShardOption.STORE_DURATIONS} "${{{DURATIONS_FILE}}}"' in (
+        tests_step.command
+    )
+    assert (
+        WINDOWS_SUITE_JOB.step_using(ARTIFACT_UPLOAD).inputs["path"]
+        == tests_step.environment[DURATIONS_FILE]
+    )
+
+
+# %% cached downloads
+
+
+def test_uv_keeps_its_downloads_until_the_lock_changes():
+    cache = WINDOWS_SUITE_JOB.step_identified_as(UV_CACHE_STEP)
+
+    assert (
+        cache.action,
+        f"hashFiles('{WorkspaceLocation.LOCK}')" in cache.inputs["key"],
+    ) == (
+        CACHE,
+        True,
+    )
+
+
+def test_the_browser_is_kept_until_the_locked_playwright_changes():
+    cache = WINDOWS_SUITE_JOB.step_identified_as(BROWSER_CACHE_STEP)
+
+    assert (
+        cache.action,
+        f"steps.{PLAYWRIGHT_VERSION_STEP}.outputs.version" in cache.inputs["key"],
+    ) == (CACHE, True)
+
+
+def test_each_cache_is_restored_before_the_install_it_saves():
+    """
+    An install finding its downloads in place skips them.
+    """
+    order = [step.identifier for step in WINDOWS_SUITE_JOB.steps]
+
+    assert [
+        order.index(cache) < order.index(install)
+        for cache, install in (
+            (UV_CACHE_STEP, WORKSPACE_INSTALL_STEP),
+            (BROWSER_CACHE_STEP, BROWSER_INSTALL_STEP),
+        )
+    ] == [True, True]
