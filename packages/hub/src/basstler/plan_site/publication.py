@@ -75,6 +75,7 @@ from basstler.setup.steps import resolve_repository
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -308,7 +309,10 @@ class PlanSitePublication:
         :raises GitCommandFailed: If git cannot reach it.
         """
         listed = self.git.run(
-            "ls-remote", "--symref", remote, SymbolicReferenceListing.HEAD
+            "ls-remote",
+            GitOption.SYMBOLIC_REFERENCES,
+            remote,
+            SymbolicReferenceListing.HEAD,
         )
         match = SymbolicReferenceListing.default_branch_line().search(listed)
         return RemoteBranch(

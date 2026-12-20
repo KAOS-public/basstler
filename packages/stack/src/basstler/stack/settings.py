@@ -32,6 +32,7 @@ from basstler.stack.exceptions import (
     ForkRemoteNotFoundError,
     OwnRemoteNotFoundError,
 )
+from basstler.git.command_options import GitOption
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(__name__)
@@ -102,7 +103,7 @@ class LayeredStackSettings:
             ProjectLocation.PERSONAL_STACK_CONFIGURATION
         )
         if not CurrentCheckout.succeeds(
-            GitArgument.CAT_FILE, GitArgument.EXISTS, fetched_file
+            GitArgument.CAT_FILE, GitOption.OBJECT_EXISTS, fetched_file
         ):
             return {}
         return tomllib.loads(CurrentCheckout.output(GitArgument.SHOW, fetched_file))

@@ -25,6 +25,7 @@ from basstler.personal_notes.branch import (
 )
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.text_file import TextFile
+from basstler.git.command_options import GitOption
 
 # %% the document
 
@@ -111,7 +112,9 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         :return: Whether the notes branch, as last fetched, holds the document's file.
         """
         file = FetchedBranchReference.PERSONAL_NOTES.file_at(self.document_path)
-        return self.branch.git.attempt("cat-file", "-e", file).succeeded
+        return self.branch.git.attempt(
+            "cat-file", GitOption.OBJECT_EXISTS, file
+        ).succeeded
 
     def read_fetched(self) -> DocumentType:
         """

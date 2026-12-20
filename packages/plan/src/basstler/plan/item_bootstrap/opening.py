@@ -35,6 +35,7 @@ from basstler.plan.model import (
     ItemStatus,
     ManifestKey,
 )
+from basstler.git.command_options import GitOption
 
 # %% opening the work
 
@@ -187,15 +188,17 @@ class WorkOpener:
         :param request: The work being opened.
         """
         checkout = ProjectCheckout(self.project_root)
-        checkout.run_git("checkout", "-b", request.branch, request.base_branch)
+        checkout.run_git(
+            "checkout", GitOption.NEW_BRANCH, request.branch, request.base_branch
+        )
         checkout.run_git(
             "commit",
-            "--allow-empty",
-            "--quiet",
-            "-m",
+            GitOption.ALLOW_EMPTY,
+            GitOption.QUIET,
+            GitOption.MESSAGE,
             f"Bootstrap {request.item_identifier}",
         )
-        checkout.run_git("push", "-u", self.remote, request.branch)
+        checkout.run_git("push", GitOption.SET_UPSTREAM, self.remote, request.branch)
 
     def open(
         self,
