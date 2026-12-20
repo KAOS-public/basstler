@@ -159,7 +159,8 @@ def test_a_retiring_refinement_takes_its_parent_s_place():
 def test_a_catalogue_that_does_not_hold_together_is_refused(entries, error):
     """
     Every refinement names one entry of the catalogue, none leads back to itself, and no
-    entry is retired twice; a cycle is named before any other contradiction of its entry.
+    entry is retired twice; a cycle is named before any other contradiction of its
+    entry.
     """
     with pytest.raises(error):
         CriterionCatalogue(entries)

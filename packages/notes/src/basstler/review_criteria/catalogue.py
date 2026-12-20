@@ -5,7 +5,6 @@ keep.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated
@@ -19,11 +18,8 @@ from basstler.review_comments.notes import PrivateCommentGuard
 from basstler.review_criteria.evidence import CommentLink, CommentUrl
 from basstler.review_criteria.exceptions import (
     DuplicateEntryNameError,
+    InconsistentRefinementError,
     NotesBranchNotFetchedError,
-    RefinementCycleError,
-    RepeatedRetirementError,
-    RetirementWithoutParentError,
-    UnknownParentError,
 )
 from basstler.review_criteria.locations import ReviewCriterionLocation
 from basstler.shell_configuration import FetchedBranchReference
@@ -104,47 +100,22 @@ class Catalogue[EntryType: CatalogueEntry]:
 
     def __post_init__(self) -> None:
         """
-        :raises InconsistentCatalogueError: If two entries share a name, or an entry
-            refines none of the others, retires without refining, retires an entry
-            already retired, or leads back to itself.
+        :raises DuplicateEntryNameError: If two entries share a name.
+        :raises InconsistentRefinementError: If what an entry refines contradicts the
+            catalogue.
         """
         parents: dict[str, str | None] = {}
         for entry in self.entries:
             if entry.name in parents:
-                raise DuplicateEntryNameError(entry.name)
+                raise DuplicateEntryNameError(entry)
             parents[entry.name] = entry.parent_name
         retired: set[str | None] = set()
         for entry in self.entries:
-            self._ensure_refinement_holds(entry, parents)
-            if not entry.retires_parent:
-                continue
-            if entry.parent_name in retired:
-                raise RepeatedRetirementError(entry.name, entry.parent_name)
-            retired.add(entry.parent_name)
-
-    @staticmethod
-    def _ensure_refinement_holds(
-        entry: CatalogueEntry, parents: Mapping[str, str | None]
-    ) -> None:
-        """
-        :param entry: An entry of the catalogue.
-        :param parents: The name each entry refines, by the entry's name.
-        :raises InconsistentCatalogueError: If what *entry* refines is not an entry of
-            the catalogue, is missing while it retires, or leads back to *entry*.
-        """
-        if entry.parent_name is None:
+            error = InconsistentRefinementError.found_in(entry, parents, retired)
+            if error is not None:
+                raise error
             if entry.retires_parent:
-                raise RetirementWithoutParentError(entry.name)
-            return
-        if entry.parent_name not in parents:
-            raise UnknownParentError(entry.name, entry.parent_name)
-        seen: set[str] = set()
-        ancestor: str | None = entry.parent_name
-        while ancestor is not None and ancestor not in seen:
-            if ancestor == entry.name:
-                raise RefinementCycleError(entry.name)
-            seen.add(ancestor)
-            ancestor = parents.get(ancestor)
+                retired.add(entry.parent_name)
 
     def effective_entries(self) -> tuple[EntryType, ...]:
         """
