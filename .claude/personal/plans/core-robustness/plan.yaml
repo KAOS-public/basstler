@@ -169,4 +169,13 @@ items:
     own (decide at kickoff which holds it), freeze Item, inherit HasDifficulty and drop its
     difficulty, per the Mutability rules #418 adds. Starts after #418 merges; never alongside
     item-holds-plan or pull-request-record-model.'
+
+- id: review-author-account
+  title: "A review or comment's author is a GitHubAccount"
+  branch: null
+  track: core
+  depends_on: []
+  status: not started
+  difficulty: routine
+  kind: maintenance
 focus: [tooling, startup]
