@@ -28,8 +28,10 @@ items:
   branch: review-triage/03-keyword-arguments
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
   pull_request_number: 487
-  notes: >
-    Closed #214; its work is now draft #487 on #486: piece 3 of #299, what #214 added. Tests pass per package. Next: review.
+  notes: 'Closed #214; its work is now draft #487 on #486: piece 3 of #299, what #214 added.
+    Tests pass per package. Next: review.
+
+    '
 - id: move-triage
   title: Prove module, definition and file moves mechanical
   track: triage
@@ -41,8 +43,10 @@ items:
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: >
-    Closed #226; its work is now draft #486 on main: piece 2 of #299, what #226 added. Tests pass per package. Next: review.
+  notes: 'Closed #226; its work is now draft #486 on main: piece 2 of #299, what #226 added.
+    Tests pass per package. Next: review.
+
+    '
 - id: generated-file-triage
   size: M
   title: Prove a generated file mechanical by regenerating it
@@ -72,8 +76,11 @@ items:
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: >
-    Closed #241; its work is now draft #495 on #492: piece 11 of #299, what #241 added. It also merges #491, #493, #494. Its tree is the head of #299, 4208bfc0. Tests pass per package. Next: review.
+  notes: 'Closed #241; its work is now draft #495 on #492: piece 11 of #299, what #241 added.
+    It also merges #491, #493, #494. Its tree is the head of #299, 4208bfc0. Tests pass per
+    package. Next: review.
+
+    '
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 - id: binding-renames
   title: Prove a rename of one class, function, attribute, parameter or variable mechanical
@@ -87,8 +94,10 @@ items:
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: >
-    Closed #253; its work is now draft #488 on #487: piece 4 of #299, what #253 added. Tests pass per package. Next: review.
+  notes: 'Closed #253; its work is now draft #488 on #487: piece 4 of #299, what #253 added.
+    Tests pass per package. Next: review.
+
+    '
 - id: markdown-binding-renames
   title: Prove binding renames in Markdown code blocks and notebook cells
   track: triage
@@ -100,8 +109,10 @@ items:
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: >
-    Closed #254; its work is now draft #493 on #488: piece 9 of #299, what #254 added. Tests pass per package. Next: review.
+  notes: 'Closed #254; its work is now draft #493 on #488: piece 9 of #299, what #254 added.
+    Tests pass per package. Next: review.
+
+    '
   session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 - id: repository-field-once
   size: M
@@ -118,19 +129,6 @@ items:
     onto HasRepository.
 
     '
-- id: module-name-kept
-  title: Keep a module name a file of the head still has from counting as renamed
-  track: triage
-  branch: review-triage-module-name-kept
-  pull_request_number: 310
-  session: https://claude.ai/code/session_01JxHGiMaBTJPWdiw5tn4mNv
-  difficulty: routine
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  kind: bug
-  notes: 'Draft #310 at 079b3e3d, rebased on main 2026-12-18; merges cleanly.'
-
 - id: install-docs
   title: Install review-triage from PyPI in one command
   track: triage
@@ -142,8 +140,8 @@ items:
   status: in progress
   recommended_model: haiku
   kind: feature
-  notes: 'Draft #314 at 4e76d509, rebased on main 2026-12-18 keeping the uvx install over main''s git-URL lines; merges cleanly. The git-URL pip install failed.'
-
+  notes: 'Draft #314 at 4e76d509, rebased on main 2026-12-18 keeping the uvx install over
+    main''s git-URL lines; merges cleanly. The git-URL pip install failed.'
 - id: untokenizable-modules
   title: Treat a Python module that does not parse as needing review
   track: triage
@@ -155,10 +153,11 @@ items:
   status: in progress
   recommended_model: sonnet
   kind: bug
-  notes: >
-    Closed #263; its work is now draft #494 on #491: piece 10 of #299, what #263 added. Tests pass per package. Next: review.
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  notes: 'Closed #263; its work is now draft #494 on #491: piece 10 of #299, what #263 added.
+    Tests pass per package. Next: review.
 
+    '
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 - id: script-pull-request-url
   title: Let review-triage.sh take a pull request URL and mark files viewed from a fresh clone
   track: triage
@@ -170,10 +169,11 @@ items:
   status: in progress
   recommended_model: sonnet
   kind: feature
-  notes: >
-    Closed #265; its work is now draft #489 on #488: piece 5 of #299, what #265 added. Tests pass per package. Next: review.
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  notes: 'Closed #265; its work is now draft #489 on #488: piece 5 of #299, what #265 added.
+    Tests pass per package. Next: review.
 
+    '
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 - id: speed-and-progress
   title: Make review triage 4x faster, show its progress and keep mark-viewed quiet
   track: triage
@@ -185,22 +185,27 @@ items:
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: >
-    Closed #266; its work is now draft #490 on #488: piece 6 of #299, what #266 added. Tests pass per package. Next: review.
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
+  notes: 'Closed #266; its work is now draft #490 on #488: piece 6 of #299, what #266 added.
+    Tests pass per package. Next: review.
 
+    '
+  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
 - id: mark-viewed-own-pull-requests
   size: M
-  title: "Mark viewed on every open pull request of the owner's in one run"
+  title: Mark viewed on every open pull request of the owner's in one run
   branch: null
   track: triage
   difficulty: routine
   depends_on: []
-  notes: 'mark-viewed takes one pull request. Lists the open pull requests the logged-in account authored in the repositories given (the fork and basstler by default), marks each one''s mechanical files viewed, and reports per pull request how many were marked and how many are left to read.'
+  notes: mark-viewed takes one pull request. Lists the open pull requests the logged-in account
+    authored in the repositories given (the fork and basstler by default), marks each one's
+    mechanical files viewed, and reports per pull request how many were marked and how many
+    are left to read.
   status: not started
   recommended_model: sonnet
   kind: feature
-landed_item_count: 6
-
+landed_item_count: 7
 tracking_issue: 391
-focus: [tooling, startup]
+focus:
+- tooling
+- startup
