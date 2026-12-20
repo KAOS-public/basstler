@@ -40,6 +40,7 @@ from cyclopts import App, Parameter
 
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode, ScopeOverlapExitCode
+from basstler.git.commands import GitCommandRunner
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(__name__)
@@ -291,10 +292,13 @@ def paths_present_on(
     :raises UnknownBranchError: If *branch* doesn't resolve.
     :return: The subset of *paths* that exist there.
     """
-    listing = run_git(
-        repository_path, "ls-tree", "-r", "--name-only", branch, "--", *paths
-    )
-    found = [line for line in listing.splitlines() if line]
+    git = GitCommandRunner(repository_path)
+    commit = git.commit_or_none(branch)
+    if commit is None:
+        raise UnknownBranchError(
+            f"git rev-parse --verify {branch}", f"{branch!r} names no commit"
+        )
+    found = [file.as_posix() for file in git.paths_at(commit, *paths)]
     return {
         path
         for path in paths

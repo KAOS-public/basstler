@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cached_property
-from pathlib import PurePosixPath
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
@@ -53,10 +52,9 @@ class CommitTree:
 
         :raises GitCommandFailed: If listing the files fails.
         """
-        paths = self.git.run("ls-tree", "-r", "--name-only", self.commit).splitlines()
         return frozenset(
             name
-            for path in map(PurePosixPath, paths)
+            for path in self.git.paths_at(self.commit)
             for name in (*path.parent.parts, path.stem)
         )
 

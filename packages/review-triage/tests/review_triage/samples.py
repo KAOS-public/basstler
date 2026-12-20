@@ -77,6 +77,15 @@ class DescriptionSample(StrEnum):
 # %% the pull request
 
 
+class SampleTreeSide(StrEnum):
+    """
+    The directory of a sample pull request holding one of its two trees.
+    """
+
+    BASE = "base"
+    HEAD = "head"
+
+
 class SampleTrees(StrEnum):
     """
     The parts of a sample pull request kept in one directory, its two trees among them.
@@ -88,6 +97,20 @@ class SampleTrees(StrEnum):
         The name of the directory holding the parts.
         """
         raise NotImplementedError
+
+    @classproperty
+    def base_tree(cls) -> SampleTrees:
+        """
+        The sample's base tree.
+        """
+        return cls(SampleTreeSide.BASE)
+
+    @classproperty
+    def head_tree(cls) -> SampleTrees:
+        """
+        The sample's head tree.
+        """
+        return cls(SampleTreeSide.HEAD)
 
     @property
     def path(self) -> Path:
@@ -113,8 +136,8 @@ class PullRequestSample(SampleTrees):
     report.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
     PAYLOAD = "pull-request.json"
     REPORT = "report.md"
 
@@ -138,8 +161,8 @@ class ModuleNameKeptSample(SampleTrees):
     same name, while the module it imported from stays.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:

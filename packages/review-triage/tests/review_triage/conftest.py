@@ -224,22 +224,21 @@ def old_name_renamed() -> RenameMap:
 
 
 def committed_payload(
-    scratch_repository: ScratchRepository, base: SampleTrees, head: SampleTrees
+    scratch_repository: ScratchRepository, sample: type[SampleTrees]
 ) -> dict[str, Any]:
     """
     Commit a sample's base tree, then its head tree on top.
 
     :param scratch_repository: The repository to commit in.
-    :param base: The sample's base tree.
-    :param head: The sample's head tree.
+    :param sample: The sample whose trees are committed.
     :return: The sample pull request's payload, naming the two commits.
     """
-    for path, text in base.files().items():
+    for path, text in sample.base_tree.files().items():
         scratch_repository.write(path, text)
     scratch_repository.commit_everything("base")
     base_commit = scratch_repository.git.commit_at("HEAD")
     scratch_repository.run_git("rm", "-r", "--quiet", ".")
-    for path, text in head.files().items():
+    for path, text in sample.head_tree.files().items():
         scratch_repository.write(path, text)
     scratch_repository.commit_everything("head")
     payload = PullRequestSample.PAYLOAD.payload()
@@ -253,9 +252,7 @@ def sample_payload(scratch_repository: ScratchRepository) -> dict[str, Any]:
     """
     :return: The sample pull request's payload, once its trees are committed.
     """
-    return committed_payload(
-        scratch_repository, PullRequestSample.BASE_TREE, PullRequestSample.HEAD_TREE
-    )
+    return committed_payload(scratch_repository, PullRequestSample)
 
 
 def read_sample(

@@ -85,11 +85,7 @@ def module_name_kept(scratch_repository: ScratchRepository) -> PullRequestChange
     """
     return read_sample(
         scratch_repository,
-        committed_payload(
-            scratch_repository,
-            ModuleNameKeptSample.BASE_TREE,
-            ModuleNameKeptSample.HEAD_TREE,
-        ),
+        committed_payload(scratch_repository, ModuleNameKeptSample),
         DescriptionSample.WITHOUT_DECLARATION,
     )
 

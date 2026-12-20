@@ -8,6 +8,7 @@ import json
 import logging
 import subprocess
 from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 import pytest
@@ -198,6 +199,32 @@ def test_a_file_the_branch_lacks_reads_as_none(fork_checkout):
     branch.write({"first.txt": "one"}, "First")
 
     assert branch.repository.git.file_at(branch.fetch(), "missing.txt") is None
+
+
+def test_a_commit_s_paths_are_every_file_it_holds_in_path_order(fork_checkout):
+    branch = branch_on_fork(fork_checkout, "notes/someone")
+    branch.write({"top.txt": "top", "plans/a/plan.yaml": "a"}, "First")
+
+    assert branch.repository.git.paths_at(branch.fetch()) == (
+        PurePosixPath("plans/a/plan.yaml"),
+        PurePosixPath("top.txt"),
+    )
+
+
+def test_a_commit_s_paths_under_a_directory_leave_out_the_rest(fork_checkout):
+    branch = branch_on_fork(fork_checkout, "notes/someone")
+    branch.write({"top.txt": "top", "plans/a/plan.yaml": "a"}, "First")
+
+    assert branch.repository.git.paths_at(branch.fetch(), Path("plans")) == (
+        PurePosixPath("plans/a/plan.yaml"),
+    )
+
+
+def test_listing_the_paths_of_a_missing_commit_fails(fork_checkout):
+    git = GitCommandRunner(fork_checkout.project_root)
+
+    with pytest.raises(GitCommandFailed):
+        git.paths_at("no-such-commit")
 
 
 def test_two_branches_of_one_remote_are_kept_apart(fork_checkout):
