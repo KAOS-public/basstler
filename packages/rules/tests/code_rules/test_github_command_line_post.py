@@ -5,7 +5,7 @@ that post on GitHub through its command line instead of a templated post.
 
 from __future__ import annotations
 
-from basstler.code_rules.checker import CodeRulesCheck
+from basstler.code_rules.checker import CheckerSuite
 from basstler.code_rules.github_command_line_post import GitHubCommandLinePostChecker
 from basstler_testing.constants.paths import GitHubCommandLinePostSnippet
 
@@ -41,7 +41,7 @@ def test_no_code_in_the_repository_posts_through_the_command_line(repository_sou
     """
     Every issue and comment the package posts is a write built from a post.
     """
-    violations = CodeRulesCheck((GitHubCommandLinePostChecker(),)).violations(
+    violations = CheckerSuite((GitHubCommandLinePostChecker(),)).violations(
         repository_sources
     )
     assert [violation.render() for violation in violations] == []

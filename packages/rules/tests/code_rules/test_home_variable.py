@@ -5,7 +5,7 @@ directory by setting ``HOME``, which :meth:`pathlib.Path.home` ignores on Window
 
 from __future__ import annotations
 
-from basstler.code_rules.checker import CodeRulesCheck
+from basstler.code_rules.checker import CheckerSuite
 from basstler.code_rules.home_variable import HomeVariableChecker
 from basstler_testing.constants.paths import HomeVariableSnippet
 
@@ -40,5 +40,5 @@ def test_no_code_in_the_repository_moves_the_home_directory_by_setting_home(
     Every test that moves the home directory patches :meth:`pathlib.Path.home`, so it
     moves on Windows too.
     """
-    violations = CodeRulesCheck((HomeVariableChecker(),)).violations(repository_sources)
+    violations = CheckerSuite((HomeVariableChecker(),)).violations(repository_sources)
     assert [violation.render() for violation in violations] == []

@@ -16,8 +16,14 @@ from basstler.code_rules.command_line import (
 from basstler.code_rules.instructions import AgentsInstructions
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 
-from basstler_testing.constants.paths import DocstringSnippet, ProseSnippet
+from basstler_testing.constants.paths import (
+    DocstringSnippet,
+    PatternSnippet,
+    ProseSnippet,
+)
+
 from .fix_example import FixExample
+from .new_repository_file import NewRepositoryFile
 
 # %% checking
 
@@ -38,6 +44,16 @@ def test_checking_passes_when_nothing_breaks_a_rule():
     assert check([DocstringSnippet.DOCUMENTED_MODULE], all_lines=True) == (
         CodeRulesExitCode.SUCCESS
     )
+
+
+def test_checking_without_paths_checks_the_staged_files(tmp_path, monkeypatch):
+    """
+    A staged module holding a pattern written as text fails the check run with no paths.
+    """
+    NewRepositoryFile(PatternSnippet.HAND_WRITTEN).stage_into(tmp_path)
+    monkeypatch.chdir(tmp_path)
+
+    assert check() == CodeRulesExitCode.CHANGES_NEEDED
 
 
 # %% fixing
