@@ -12,9 +12,9 @@ import sys
 import pytest
 
 from .constants.environment import InterpreterVariable
-from .constants.paths import RepositoryLocation
+from .constants.paths import RepositoryLocation, ShardSuite
 from .dataset import suite_shard_holdings
-from .suite_shard import SuiteShard
+from .suite_shard import SuiteShard, SuiteShardOption
 
 TEST_IDENTIFIERS = [
     f"tests/test_module_{number}.py::test_case" for number in range(400)
@@ -93,3 +93,70 @@ def test_a_shard_outside_the_count_is_refused(index):
 def test_no_shards_are_refused():
     with pytest.raises(pytest.UsageError):
         SuiteShard(index=0, count=0)
+
+
+# %% the status a shard exits with
+
+ONE_PROCESS: tuple[str, ...] = ()
+"""
+The run's own process runs every test.
+"""
+
+TWO_WORKERS = ("-n", "2")
+"""
+Two xdist workers run the tests, as CI's ``-n auto`` does.
+"""
+
+
+def exit_statuses_of_shards(
+    suite: ShardSuite, workers: tuple[str, ...], shard_count: int = 2
+) -> list[int]:
+    """
+    :return: The status pytest exits with for each shard of *suite*, in shard order.
+    """
+    return [
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                str(suite.value),
+                "-p",
+                "basstler_testing.suite_shard",
+                "-p",
+                "no:cacheprovider",
+                SuiteShardOption.INDEX,
+                str(index),
+                SuiteShardOption.COUNT,
+                str(shard_count),
+                *workers,
+            ],
+            cwd=RepositoryLocation.ROOT.value,
+            capture_output=True,
+            check=False,
+        ).returncode
+        for index in range(shard_count)
+    ]
+
+
+@pytest.mark.parametrize("workers", [ONE_PROCESS, TWO_WORKERS], ids=str)
+def test_a_shard_left_empty_by_the_split_exits_as_a_pass(workers):
+    """
+    One of two shards holds the suite's only test and the other is left empty on
+    purpose; neither is a failure.
+    """
+    assert exit_statuses_of_shards(ShardSuite.ONE_TEST, workers) == [
+        pytest.ExitCode.OK,
+        pytest.ExitCode.OK,
+    ]
+
+
+@pytest.mark.parametrize("workers", [ONE_PROCESS, TWO_WORKERS], ids=str)
+def test_a_suite_with_no_tests_still_exits_as_nothing_collected(workers):
+    """
+    Nothing the split left out: no shard may turn the suite's emptiness into a pass.
+    """
+    assert exit_statuses_of_shards(ShardSuite.NO_TESTS, workers) == [
+        pytest.ExitCode.NO_TESTS_COLLECTED,
+        pytest.ExitCode.NO_TESTS_COLLECTED,
+    ]
