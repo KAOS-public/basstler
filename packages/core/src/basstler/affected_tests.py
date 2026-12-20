@@ -111,9 +111,9 @@ class AffectedDistributions:
     def dependents_of(self, distribution: Distribution) -> set[Distribution]:
         """
         :return: Every distribution depending on *distribution*, directly or through
-            another.
+            another, in its requirements or in the ``dev`` group its tests run in.
         """
-        graph = self.workspace.package_map.dependency_graph
+        graph = self.workspace.package_map.test_environment_graph
         node = next(
             index for index in graph.node_indices() if graph[index] is distribution
         )
