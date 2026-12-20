@@ -1,0 +1,414 @@
+"""
+The repository paths a suite of tests reads - files, directories and existence checks of
+every process it starts - recorded by tracing its file calls with ``strace``.
+"""
+
+from __future__ import annotations
+
+import codecs
+import os
+import posixpath
+import subprocess
+from collections import Counter
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path, PurePosixPath
+
+from basstler.locations import SystemLocation, WorkspaceLocation
+from basstler.program_call import ProgramCall
+
+# %% the words of the trace
+
+
+class StraceWord(StrEnum):
+    """
+    The words ``strace`` is called with to write every file call of a program and its
+    children, each path argument beside the directory it is relative to.
+    """
+
+    PROGRAM = "strace"
+    FOLLOW_CHILDREN = "-f"
+    QUIET = "-qq"
+    PATHS_OF_DESCRIPTORS = "-y"
+    FILTER_IN_KERNEL = "--seccomp-bpf"
+    EXPRESSION = "-e"
+    OUTPUT = "-o"
+    TRACE = "trace="
+    FILE_CALLS = "%file"
+
+
+class ProcessCreation(StrEnum):
+    """
+    The calls that start a process, which returns its identifier to its parent.
+    """
+
+    CLONE = "clone"
+    CLONE3 = "clone3"
+    FORK = "fork"
+    VFORK = "vfork"
+
+
+class DirectoryChange(StrEnum):
+    """
+    The calls that move a process to another working directory.
+    """
+
+    BY_PATH = "chdir"
+    BY_DESCRIPTOR = "fchdir"
+
+
+class TraceMarker(StrEnum):
+    """
+    The texts ``strace`` writes around a call another process's call interrupts, and
+    before the directory of a descriptor.
+    """
+
+    UNFINISHED = " <unfinished ...>"
+    RESUMED_START = "<... "
+    RESUMED_END = " resumed>"
+    ARGUMENTS_START = "("
+    RESULT = ") = "
+    QUOTE = '"'
+    ESCAPE = "\\"
+    DESCRIPTOR_PATH_START = "<"
+    DESCRIPTOR_PATH_END = ">"
+    WORKING_DIRECTORY = "AT_FDCWD"
+
+
+SUCCESS = "0"
+"""
+The result of a call that succeeded without returning a value.
+"""
+
+
+class GitWord(StrEnum):
+    """
+    The words git is called with to name the paths it ignores among those on its input.
+    """
+
+    PROGRAM = "git"
+    CHECK_IGNORE = "check-ignore"
+    STANDARD_INPUT = "--stdin"
+
+
+# %% one call
+
+
+@dataclass(frozen=True)
+class TracedCall:
+    """
+    One system call of a traced process, as ``strace`` writes it.
+    """
+
+    process_identifier: int
+    """
+    The process that made the call.
+    """
+
+    call_name: str
+    """
+    The system call, such as ``openat``.
+    """
+
+    arguments: str
+    """
+    The call's arguments as written, without the enclosing parentheses.
+    """
+
+    result: str
+    """
+    What the call returned, as written.
+    """
+
+    @property
+    def path(self) -> PurePosixPath | None:
+        """
+        The call's first path argument, if it has one.
+        """
+        start = self.arguments.find(TraceMarker.QUOTE)
+        if start < 0:
+            return None
+        end = start + 1
+        while end < len(self.arguments) and self.arguments[end] != TraceMarker.QUOTE:
+            end += 2 if self.arguments[end] == TraceMarker.ESCAPE else 1
+        escaped = self.arguments[start + 1 : end].encode(errors="surrogateescape")
+        text = codecs.escape_decode(escaped)[0].decode(errors="surrogateescape")
+        return PurePosixPath(text)
+
+    @property
+    def directory(self) -> PurePosixPath | None:
+        """
+        The directory of the descriptor before the first path argument, or of the only
+        argument when there is no path, if ``strace`` names one.
+        """
+        before = self.arguments.partition(TraceMarker.QUOTE)[0].rstrip(", ")
+        start = before.find(TraceMarker.DESCRIPTOR_PATH_START)
+        if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):
+            return None
+        return PurePosixPath(before[start + 1 : -1])
+
+    @property
+    def names_working_directory(self) -> bool:
+        """
+        Whether :attr:`directory` is the process's working directory.
+        """
+        return self.arguments.startswith(TraceMarker.WORKING_DIRECTORY)
+
+    @property
+    def succeeded(self) -> bool:
+        """
+        Whether the call returned success.
+        """
+        return self.result.strip() == SUCCESS
+
+
+# %% the reads of one suite
+
+
+@dataclass
+class SuiteReads:
+    """
+    The paths within a root that the processes of one traced run opened or looked up,
+    collected line by line from the trace.
+    """
+
+    root: PurePosixPath
+    """
+    The repository whose paths are kept.
+    """
+
+    start_directory: PurePosixPath
+    """
+    The working directory the first traced process starts in.
+    """
+
+    paths: set[PurePosixPath] = field(default_factory=set)
+    """
+    Every path read within :attr:`root`, absolute.
+    """
+
+    working_directories: dict[int, PurePosixPath] = field(default_factory=dict)
+    """
+    Each process's working directory, once known.
+    """
+
+    unfinished_arguments: dict[int, str] = field(default_factory=dict)
+    """
+    The arguments of each process's call another process's call interrupted.
+    """
+
+    unplaced_paths: dict[int, list[PurePosixPath]] = field(default_factory=dict)
+    """
+    The relative paths of each process whose working directory is not yet known.
+    """
+
+    @property
+    def unplaced_path_count(self) -> int:
+        """
+        How many relative paths no known working directory places.
+        """
+        return sum(len(paths) for paths in self.unplaced_paths.values())
+
+    def record(self, line: str) -> None:
+        """
+        Record the path that one line of the trace reads, and the working directory it
+        shows.
+        """
+        call = self.completed_call(line)
+        if call is None:
+            return
+        process = call.process_identifier
+        if not self.working_directories:
+            self.working_directories[process] = self.start_directory
+        parent_directory = self.working_directories.get(process)
+        if call.call_name in ProcessCreation and call.result.strip().isdigit():
+            if parent_directory is not None:
+                self.move(int(call.result), parent_directory)
+            return
+        if call.names_working_directory:
+            self.move(process, call.directory)
+        path = call.path
+        if path is None:
+            if call.call_name == DirectoryChange.BY_DESCRIPTOR and call.succeeded:
+                self.move(process, call.directory)
+            return
+        directory = call.directory or self.working_directories.get(process)
+        if directory is None and not path.is_absolute():
+            self.unplaced_paths.setdefault(process, []).append(path)
+            return
+        absolute = self.keep(path if directory is None else directory / path)
+        if call.call_name == DirectoryChange.BY_PATH and call.succeeded:
+            self.move(process, absolute)
+
+    def completed_call(self, line: str) -> TracedCall | None:
+        """
+        :return: The call *line* completes, holding the arguments its unfinished start
+            wrote; none for a call's start or a line that is no call.
+        """
+        identifier, _, written = line.strip().partition(" ")
+        written = written.lstrip()
+        if not identifier.isdigit():
+            return None
+        process = int(identifier)
+        if written.startswith(TraceMarker.RESUMED_START):
+            name, _, rest = written.removeprefix(TraceMarker.RESUMED_START).partition(
+                TraceMarker.RESUMED_END
+            )
+            arguments = self.unfinished_arguments.pop(process, "")
+            return TracedCall(
+                process, name, arguments, rest.rpartition(TraceMarker.RESULT)[2]
+            )
+        name, parenthesis, rest = written.partition(TraceMarker.ARGUMENTS_START)
+        if not parenthesis or not name.isidentifier():
+            return None
+        if rest.endswith(TraceMarker.UNFINISHED):
+            self.unfinished_arguments[process] = rest.removesuffix(
+                TraceMarker.UNFINISHED
+            )
+            return None
+        arguments, _, result = rest.rpartition(TraceMarker.RESULT)
+        return TracedCall(process, name, arguments, result)
+
+    def move(self, process: int, directory: PurePosixPath) -> None:
+        """
+        Set the working directory of *process*, placing the paths it waited for.
+        """
+        for path in self.unplaced_paths.pop(process, []):
+            self.keep(directory / path)
+        self.working_directories[process] = directory
+
+    def keep(self, path: PurePosixPath) -> PurePosixPath:
+        """
+        Add *path* to :attr:`paths` when it is within :attr:`root`.
+
+        :return: *path* without its ``..`` and ``.`` parts.
+        """
+        normal = PurePosixPath(posixpath.normpath(path))
+        if normal.is_relative_to(self.root):
+            self.paths.add(normal)
+        return normal
+
+    def repository_paths(self) -> list[PurePosixPath]:
+        """
+        :return: Each path read that a change to the repository can hold - outside git's
+            own records and what it ignores - relative to the root, in order.
+        """
+        relative = sorted(
+            path.relative_to(self.root)
+            for path in self.paths
+            if not path.relative_to(self.root).is_relative_to(
+                WorkspaceLocation.GIT_DIRECTORY.as_posix()
+            )
+        )
+        ignored = subprocess.run(
+            (GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT),
+            input="".join(f"{path}\n" for path in relative),
+            cwd=self.root,
+            capture_output=True,
+            encoding="utf-8",
+        ).stdout.splitlines()
+        ignored_paths = {PurePosixPath(path) for path in ignored}
+        return [path for path in relative if path not in ignored_paths]
+
+    def report(self, suite: PurePosixPath, own_areas: Iterable[PurePosixPath]) -> str:
+        """
+        :param suite: The suite's directory, relative to the root.
+        :param own_areas: The directories the suite reads by its own nature, whose
+            paths are only counted.
+        :return: The paths read outside *own_areas*, by directory, in Markdown.
+        """
+        paths = self.repository_paths()
+        own = tuple(own_areas)
+        outside = [
+            path for path in paths if not any(path.is_relative_to(area) for area in own)
+        ]
+        entries = Counter(
+            path.parent if path.parent.parts else path for path in outside
+        )
+        lines = [
+            f"### Reads of `{suite}`",
+            "",
+            f"{len(paths)} repository paths, {len(outside)} of them outside the "
+            "suite's own areas:",
+            "",
+            "| Directory or file | Paths read |",
+            "|---|---|",
+            *(f"| `{entry}` | {entries[entry]} |" for entry in sorted(entries)),
+        ]
+        if self.unplaced_path_count:
+            lines += [
+                "",
+                f"{self.unplaced_path_count} relative paths of processes whose "
+                "working directory never showed are not placed.",
+            ]
+        return "\n".join((*lines, "", ""))
+
+
+# %% the traced run
+
+
+@dataclass(frozen=True)
+class TracedRun:
+    """
+    How a traced program exited, and what it read.
+    """
+
+    exit_status: int
+    """
+    The program's exit status.
+    """
+
+    reads: SuiteReads
+    """
+    The repository paths it and its children read.
+    """
+
+
+@dataclass(frozen=True)
+class ReadTracer:
+    """
+    Runs a program under ``strace``, keeping the paths it reads within one repository.
+    """
+
+    root: Path
+    """
+    The repository whose paths are kept.
+    """
+
+    def run(
+        self, call: ProgramCall, variables: Mapping[str, str], directory: Path
+    ) -> TracedRun:
+        """
+        :param variables: The environment the program runs in.
+        :param directory: The working directory the program starts in.
+        :return: The program's exit status and what it read, the trace reduced as
+            ``strace`` writes it, so no trace is stored.
+        """
+        reading_end, writing_end = os.pipe()
+        traced_calls = ",".join(
+            (StraceWord.FILE_CALLS, DirectoryChange.BY_DESCRIPTOR, *ProcessCreation)
+        )
+        words = (
+            StraceWord.PROGRAM,
+            StraceWord.FOLLOW_CHILDREN,
+            StraceWord.QUIET,
+            StraceWord.PATHS_OF_DESCRIPTORS,
+            StraceWord.FILTER_IN_KERNEL,
+            StraceWord.EXPRESSION,
+            f"{StraceWord.TRACE}{traced_calls}",
+            StraceWord.OUTPUT,
+            str(SystemLocation.FILE_DESCRIPTORS / str(writing_end)),
+            *call.words,
+        )
+        reads = SuiteReads(
+            PurePosixPath(self.root.as_posix()), PurePosixPath(directory.as_posix())
+        )
+        with subprocess.Popen(
+            words, env=variables, cwd=directory, pass_fds=(writing_end,)
+        ) as process:
+            os.close(writing_end)
+            with open(reading_end, encoding="utf-8", errors="surrogateescape") as trace:
+                for line in trace:
+                    reads.record(line)
+        return TracedRun(process.returncode, reads)

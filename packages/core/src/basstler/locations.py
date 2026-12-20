@@ -162,6 +162,22 @@ class WorkspaceLocation(PathEnumeration):
     The environments each suite of tests runs in, one per distribution.
     """
 
+    GIT_DIRECTORY = Path(".git")
+    """
+    Git's own records of the repository, relative to the root, which no change holds.
+    """
+
+
+class SystemLocation(PathEnumeration):
+    """
+    The operating system's own paths.
+    """
+
+    FILE_DESCRIPTORS = Path("/dev/fd")
+    """
+    A file for each descriptor the reading process holds open, named by its number.
+    """
+
 
 class PackageFile(PathEnumeration):
     """

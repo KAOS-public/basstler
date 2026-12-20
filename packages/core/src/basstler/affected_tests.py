@@ -13,7 +13,7 @@ import os
 import subprocess
 import sys
 import sysconfig
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum, IntEnum, StrEnum
 from functools import cached_property
@@ -33,6 +33,7 @@ from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
 from basstler.program_call import ProgramCall
 from basstler.standard_streams import StandardStreamHandler
+from basstler.suite_reads import ReadTracer
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -123,11 +124,28 @@ class AffectedDistributions:
         :return: Every distribution depending on *distribution*, directly or through
             another, in its requirements or in the ``dev`` group its tests run in.
         """
+        return self.related_to(distribution, rustworkx.ancestors)
+
+    def installed_by(self, distribution: Distribution) -> set[Distribution]:
+        """
+        :return: Every distribution the environment of *distribution*'s tests installs.
+        """
+        return self.related_to(distribution, rustworkx.descendants)
+
+    def related_to(
+        self,
+        distribution: Distribution,
+        reachable: Callable[[rustworkx.PyDiGraph, int], set[int]],
+    ) -> set[Distribution]:
+        """
+        :param reachable: The nodes a node reaches in the test environment graph.
+        :return: The distributions *reachable* finds from *distribution*.
+        """
         graph = self.workspace.package_map.test_environment_graph
         node = next(
             index for index in graph.node_indices() if graph[index] is distribution
         )
-        return {graph[index] for index in rustworkx.ancestors(graph, node)}
+        return {graph[index] for index in reachable(graph, node)}
 
 
 # %% the words of the calls running a suite
@@ -416,9 +434,54 @@ class SuiteRun:
             and subprocess.run(self.browser_call(suite).words, env=variables).returncode
         ):
             return False
-        return PytestExitStatus.passes(
-            subprocess.run(self.pytest_call(suite).words, env=variables).returncode
+        return PytestExitStatus.passes(self.pytest_status(suite, variables))
+
+    def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:
+        """
+        Run the suite's tests in the environment *variables* make.
+
+        :return: The status pytest exited with.
+        """
+        return subprocess.run(self.pytest_call(suite).words, env=variables).returncode
+
+
+@dataclass(frozen=True)
+class TracedSuiteRun(SuiteRun):
+    """
+    A run of every suite that records the repository paths each one reads and reports
+    them in the GitHub Actions job summary.
+    """
+
+    def own_areas(self, suite: PytestSuite) -> tuple[PurePosixPath, ...]:
+        """
+        :return: The directories the suite reads by its nature: its distribution's,
+            those of the distributions its tests install, and the shared helpers'.
+        """
+        affected = AffectedDistributions(self.workspace)
+        distributions = {
+            suite.distribution,
+            *affected.installed_by(suite.distribution),
+        }
+        return (
+            *(
+                PurePosixPath(directory.as_posix())
+                for distribution, directory in affected.directories.items()
+                if distribution in distributions
+            ),
+            PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
         )
+
+    def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:
+        traced = ReadTracer(self.workspace.root).run(
+            self.pytest_call(suite), variables, Path.cwd()
+        )
+        directory = PurePosixPath(
+            suite.tests.relative_to(self.workspace.root).as_posix()
+        )
+        report = traced.reads.report(directory, self.own_areas(suite))
+        logger.info(report)
+        append_to_summary(report)
+        return traced.exit_status
 
 
 # %% the command
@@ -450,6 +513,7 @@ def run_suites(
     resolution: Resolution = Resolution.LOCKED,
     python_version: str | None = None,
     browser_system_dependencies: bool = False,
+    record_reads: bool = False,
     root: Path = Path(),
 ) -> None:
     """
@@ -460,9 +524,10 @@ def run_suites(
     :param resolution: The versions each environment installs.
     :param python_version: The Python each environment is made with.
     :param browser_system_dependencies: Install the system packages the browser needs.
+    :param record_reads: Trace each suite and report the repository paths it reads.
     :param root: The workspace's root.
     """
-    run = SuiteRun(
+    run = (TracedSuiteRun if record_reads else SuiteRun)(
         Workspace(root.resolve()),
         resolution,
         python_version,
@@ -478,11 +543,19 @@ def run_suites(
         return
     report = f"Tests failed for: {' '.join(failed)}"
     logger.error(report)
-    summary = GitHubActionsVariable.STEP_SUMMARY.read()
-    if summary is not None:
-        with Path(summary).open("a", encoding="utf-8") as summary_file:
-            summary_file.write(f"{report}\n")
+    append_to_summary(f"{report}\n")
     sys.exit(SuiteRunExitCode.SUITES_FAILED)
+
+
+def append_to_summary(text: str) -> None:
+    """
+    Append *text* to the GitHub Actions job summary, when there is one.
+    """
+    summary = GitHubActionsVariable.STEP_SUMMARY.read()
+    if summary is None:
+        return
+    with Path(summary).open("a", encoding="utf-8") as summary_file:
+        summary_file.write(text)
 
 
 if __name__ == "__main__":
