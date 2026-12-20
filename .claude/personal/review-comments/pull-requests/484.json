@@ -1,6 +1,6 @@
 {
   "number": 484,
-  "read_at": "2026-12-20T11:52:29.941572Z",
+  "read_at": "2026-12-20T12:44:37.145272Z",
   "threads": {
     "4990882261": {
       "id": "4990882261",
@@ -65,7 +65,7 @@
       "isResolved": true,
       "isOutdated": false,
       "path": "packages/notes/tests/review_criteria/test_catalogue.py",
-      "line": 247,
+      "line": 257,
       "comments": [
         {
           "databaseId": 4990882265,
@@ -143,7 +143,7 @@
       "isResolved": true,
       "isOutdated": false,
       "path": "packages/notes/src/basstler/review_criteria/catalogue.py",
-      "line": 175,
+      "line": 146,
       "comments": [
         {
           "databaseId": 4990882271,
@@ -317,7 +317,7 @@
       "isResolved": true,
       "isOutdated": false,
       "path": "packages/notes/src/basstler/review_criteria/catalogue.py",
-      "line": 47,
+      "line": 43,
       "comments": [
         {
           "databaseId": 4990882294,
@@ -356,7 +356,7 @@
       "isResolved": true,
       "isOutdated": false,
       "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
-      "line": 21,
+      "line": 28,
       "comments": [
         {
           "databaseId": 4990882297,
@@ -460,10 +460,10 @@
     },
     "4992799303": {
       "id": "4992799303",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/notes/src/basstler/review_criteria/catalogue.py",
-      "line": 135,
+      "line": null,
       "comments": [
         {
           "databaseId": 4992799303,
@@ -474,6 +474,16 @@
           "diffHunk": "@@ -100,54 +104,54 @@ class Catalogue[EntryType: CatalogueEntry]:\n \n     def __post_init__(self) -> None:\n         \"\"\"\n-        :raises InconsistentCatalogueError: If two entries share a slug, or an entry\n-            refines none of the others, retires without refining, or leads back to\n-            itself.\n+        :raises InconsistentCatalogueError: If two entries share a name, or an entry\n+            refines none of the others, retires without refining, retires an entry\n+            already retired, or leads back to itself.\n         \"\"\"\n         parents: dict[str, str | None] = {}\n         for entry in self.entries:\n-            if entry.slug in parents:\n-                raise InconsistentCatalogueError(\n-                    CatalogueFault.DUPLICATE_SLUG, entry.slug\n-                )\n-            parents[entry.slug] = entry.parent_slug\n+            if entry.name in parents:\n+                raise DuplicateEntryNameError(entry.name)\n+            parents[entry.name] = entry.parent_name\n+        retired: set[str | None] = set()\n         for entry in self.entries:\n-            fault = self._refinement_fault(entry, parents)\n-            if fault is not None:\n-                raise InconsistentCatalogueError(fault, entry.slug)\n+            self._ensure_refinement_holds(entry, parents)\n+            if not entry.retires_parent:\n+                continue\n+            if entry.parent_name in retired:\n+                raise RepeatedRetirementError(entry.name, entry.parent_name)\n+            retired.add(entry.parent_name)\n \n     @staticmethod\n-    def _refinement_fault(\n+    def _ensure_refinement_holds(\n         entry: CatalogueEntry, parents: Mapping[str, str | None]\n-    ) -> CatalogueFault | None:\n+    ) -> None:\n         \"\"\"\n         :param entry: An entry of the catalogue.\n-        :param parents: The slug each entry refines, by the entry's slug.\n-        :return: What is wrong with what *entry* refines, ``None`` when nothing is.\n+        :param parents: The name each entry refines, by the entry's name.\n+        :raises InconsistentCatalogueError: If what *entry* refines is not an entry of\n+            the catalogue, is missing while it retires, or leads back to *entry*.\n         \"\"\"\n-        if entry.parent_slug is None:\n-            return (\n-                CatalogueFault.RETIREMENT_WITHOUT_PARENT\n-                if entry.retires_parent\n-                else None\n-            )\n-        if entry.parent_slug not in parents:\n-            return CatalogueFault.UNKNOWN_PARENT\n+        if entry.parent_name is None:",
           "createdAt": "2026-12-20T11:49:41Z",
           "url": "https://github.com/KAOS-public/basstler/pull/484#discussion_r4992799303"
+        },
+        {
+          "databaseId": 4992835706,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Done in 0feb33ca, with krrood's `SpecificityRule`, as `MalformedExperiment` in `plan/exceptions.py` already uses it.\n\n- `InconsistentRefinementError` is now a `SpecificityRule` family. `UnknownParentError`, `RetirementWithoutParentError`, `RepeatedRetirementError` and `RefinementCycleError` each declare in `applies` the entries they decide for. The catalogue only calls `InconsistentRefinementError.found_in(entry, parents, retired)` and raises what it returns. A new contradiction is a new subclass, and `Catalogue` does not change.\n- Ranking: `RefinementCycleError` overrides `specificity`, because an entry can both retire a retired entry and lie on a cycle. The new test case \"retires a retired entry along a cycle\" pins this. Without the override, the family raises `AmbiguousRuleError` (I checked by removing it).\n- `DuplicateEntryNameError` stays a check of its own, run first: the rules read each entry's parent by its name, which needs unique names.\n- Every catalogue error now holds the `entry` it found at fault, in place of its name.\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+          "diffHunk": "@@ -100,54 +104,54 @@ class Catalogue[EntryType: CatalogueEntry]:\n \n     def __post_init__(self) -> None:\n         \"\"\"\n-        :raises InconsistentCatalogueError: If two entries share a slug, or an entry\n-            refines none of the others, retires without refining, or leads back to\n-            itself.\n+        :raises InconsistentCatalogueError: If two entries share a name, or an entry\n+            refines none of the others, retires without refining, retires an entry\n+            already retired, or leads back to itself.\n         \"\"\"\n         parents: dict[str, str | None] = {}\n         for entry in self.entries:\n-            if entry.slug in parents:\n-                raise InconsistentCatalogueError(\n-                    CatalogueFault.DUPLICATE_SLUG, entry.slug\n-                )\n-            parents[entry.slug] = entry.parent_slug\n+            if entry.name in parents:\n+                raise DuplicateEntryNameError(entry.name)\n+            parents[entry.name] = entry.parent_name\n+        retired: set[str | None] = set()\n         for entry in self.entries:\n-            fault = self._refinement_fault(entry, parents)\n-            if fault is not None:\n-                raise InconsistentCatalogueError(fault, entry.slug)\n+            self._ensure_refinement_holds(entry, parents)\n+            if not entry.retires_parent:\n+                continue\n+            if entry.parent_name in retired:\n+                raise RepeatedRetirementError(entry.name, entry.parent_name)\n+            retired.add(entry.parent_name)\n \n     @staticmethod\n-    def _refinement_fault(\n+    def _ensure_refinement_holds(\n         entry: CatalogueEntry, parents: Mapping[str, str | None]\n-    ) -> CatalogueFault | None:\n+    ) -> None:\n         \"\"\"\n         :param entry: An entry of the catalogue.\n-        :param parents: The slug each entry refines, by the entry's slug.\n-        :return: What is wrong with what *entry* refines, ``None`` when nothing is.\n+        :param parents: The name each entry refines, by the entry's name.\n+        :raises InconsistentCatalogueError: If what *entry* refines is not an entry of\n+            the catalogue, is missing while it retires, or leads back to *entry*.\n         \"\"\"\n-        if entry.parent_slug is None:\n-            return (\n-                CatalogueFault.RETIREMENT_WITHOUT_PARENT\n-                if entry.retires_parent\n-                else None\n-            )\n-        if entry.parent_slug not in parents:\n-            return CatalogueFault.UNKNOWN_PARENT\n+        if entry.parent_name is None:",
+          "createdAt": "2026-12-20T11:58:11Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/484#discussion_r4992835706"
         }
       ]
     }
