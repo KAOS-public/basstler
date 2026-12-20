@@ -6,9 +6,11 @@ with the suite command and the tracer installed, and that no release waits for i
 from __future__ import annotations
 
 import shlex
+from pathlib import Path
 
+import pytest
 import yaml
-from basstler import affected_tests
+from basstler import affected_tests, suite_reads
 from basstler.github.workflows import TriggerEvent, Workflow
 from basstler.text_file import TextFile
 
@@ -70,6 +72,19 @@ def test_no_release_waits_for_the_record():
     ]
 
     assert name not in followed
+
+
+@pytest.mark.parametrize(
+    "module", [affected_tests, suite_reads], ids=lambda module: module.__name__
+)
+def test_a_pull_request_changing_the_recording_runs_it(module):
+    """
+    A change to the code starting the tracer or reducing its trace runs it on real
+    suites before it merges.
+    """
+    source = Path(module.__file__).relative_to(RepositoryLocation.ROOT.value)
+
+    assert source.as_posix() in SUITE_READS.trigger(TriggerEvent.PULL_REQUEST).paths
 
 
 # %% what it runs
