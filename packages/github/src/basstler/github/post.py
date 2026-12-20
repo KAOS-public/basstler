@@ -26,7 +26,7 @@ from basstler.render_common import TemplatePage
 # %% markers
 
 
-class PostMarker(StrEnum):
+class GitHubPostMarker(StrEnum):
     """
     The two ends of the hidden line every post opens with, around its kind.
     """
@@ -99,7 +99,7 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
         """
         The hidden line every post of this kind opens with.
         """
-        return f"{PostMarker.OPENING}{cls.kind}{PostMarker.CLOSING}"
+        return f"{GitHubPostMarker.OPENING}{cls.kind}{GitHubPostMarker.CLOSING}"
 
     @classproperty
     def sections(cls) -> dict[str, PostSection]:
@@ -142,7 +142,7 @@ class GitHubPost(ValidatedJSONModel, TemplatePage, ABC):
         :param markdown: A body posted on GitHub.
         :return: Whether it opens with a marker, after any blank space, so a post is not taken for something else.
         """
-        return markdown.lstrip().startswith(PostMarker.OPENING)
+        return markdown.lstrip().startswith(GitHubPostMarker.OPENING)
 
     @classmethod
     def opens_with_marker(cls, markdown: str) -> bool:
