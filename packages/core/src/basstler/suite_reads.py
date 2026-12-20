@@ -13,6 +13,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
+from functools import cached_property
 from pathlib import Path, PurePosixPath
 
 from basstler.locations import SystemLocation, WorkspaceLocation
@@ -122,22 +123,31 @@ class TracedCall:
     """
 
     @property
-    def path(self) -> PurePosixPath | None:
+    def path_text(self) -> str | None:
         """
-        The call's first path argument, if it has one.
+        The call's first path argument, unescaped, if it has one.
         """
         start = self.arguments.find(TraceMarker.QUOTE)
         if start < 0:
             return None
-        end = start + 1
-        while end < len(self.arguments) and self.arguments[end] != TraceMarker.QUOTE:
-            end += 2 if self.arguments[end] == TraceMarker.ESCAPE else 1
-        escaped = self.arguments[start + 1 : end].encode(errors="surrogateescape")
-        text = codecs.escape_decode(escaped)[0].decode(errors="surrogateescape")
-        return PurePosixPath(text)
+        end = self.arguments.find(TraceMarker.QUOTE, start + 1)
+        while end > 0 and self.escapes(self.arguments[start + 1 : end]):
+            end = self.arguments.find(TraceMarker.QUOTE, end + 1)
+        text = self.arguments[start + 1 : end]
+        if TraceMarker.ESCAPE not in text:
+            return text
+        escaped = text.encode(errors="surrogateescape")
+        return codecs.escape_decode(escaped)[0].decode(errors="surrogateescape")
+
+    @staticmethod
+    def escapes(text: str) -> bool:
+        """
+        :return: Whether *text* ends in an escape, which makes the quote after it text.
+        """
+        return (len(text) - len(text.rstrip(TraceMarker.ESCAPE))) % 2 == 1
 
     @property
-    def directory(self) -> PurePosixPath | None:
+    def directory_text(self) -> str | None:
         """
         The directory of the descriptor before the first path argument, or of the only
         argument when there is no path, if ``strace`` names one.
@@ -146,7 +156,7 @@ class TracedCall:
         start = before.find(TraceMarker.DESCRIPTOR_PATH_START)
         if start < 0 or not before.endswith(TraceMarker.DESCRIPTOR_PATH_END):
             return None
-        return PurePosixPath(before[start + 1 : -1])
+        return before[start + 1 : -1]
 
     @property
     def names_working_directory(self) -> bool:
@@ -188,9 +198,14 @@ class SuiteReads:
     Every path read within :attr:`root`, absolute.
     """
 
-    working_directories: dict[int, PurePosixPath] = field(default_factory=dict)
+    kept_texts: set[str] = field(default_factory=set)
     """
-    Each process's working directory, once known.
+    The text of each of :attr:`paths`, so a path read again is not converted again.
+    """
+
+    working_directories: dict[int, str] = field(default_factory=dict)
+    """
+    Each process's working directory, once known, as the trace writes it.
     """
 
     unfinished_arguments: dict[int, str] = field(default_factory=dict)
@@ -198,9 +213,10 @@ class SuiteReads:
     The arguments of each process's call another process's call interrupted.
     """
 
-    unplaced_paths: dict[int, list[PurePosixPath]] = field(default_factory=dict)
+    unplaced_paths: dict[int, list[str]] = field(default_factory=dict)
     """
-    The relative paths of each process whose working directory is not yet known.
+    The relative paths of each process whose working directory is not yet known, as the
+    trace writes them.
     """
 
     @property
@@ -220,24 +236,28 @@ class SuiteReads:
             return
         process = call.process_identifier
         if not self.working_directories:
-            self.working_directories[process] = self.start_directory
+            self.working_directories[process] = str(self.start_directory)
         parent_directory = self.working_directories.get(process)
         if call.call_name in ProcessCreation and call.result.strip().isdigit():
             if parent_directory is not None:
                 self.move(int(call.result), parent_directory)
             return
-        if call.names_working_directory:
-            self.move(process, call.directory)
-        path = call.path
+        directory = call.directory_text
+        if directory is not None and call.names_working_directory:
+            self.move(process, directory)
+        path = call.path_text
         if path is None:
-            if call.call_name == DirectoryChange.BY_DESCRIPTOR and call.succeeded:
-                self.move(process, call.directory)
+            changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR
+            if directory is not None and changes_directory and call.succeeded:
+                self.move(process, directory)
             return
-        directory = call.directory or self.working_directories.get(process)
-        if directory is None and not path.is_absolute():
+        directory = directory or self.working_directories.get(process)
+        if directory is None and not posixpath.isabs(path):
             self.unplaced_paths.setdefault(process, []).append(path)
             return
-        absolute = self.keep(path if directory is None else directory / path)
+        absolute = self.keep(
+            path if directory is None else posixpath.join(directory, path)
+        )
         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:
             self.move(process, absolute)
 
@@ -270,24 +290,35 @@ class SuiteReads:
         arguments, _, result = rest.rpartition(TraceMarker.RESULT)
         return TracedCall(process, name, arguments, result)
 
-    def move(self, process: int, directory: PurePosixPath) -> None:
+    def move(self, process: int, directory: str) -> None:
         """
         Set the working directory of *process*, placing the paths it waited for.
         """
         for path in self.unplaced_paths.pop(process, []):
-            self.keep(directory / path)
+            self.keep(posixpath.join(directory, path))
         self.working_directories[process] = directory
 
-    def keep(self, path: PurePosixPath) -> PurePosixPath:
+    def keep(self, path: str) -> str:
         """
-        Add *path* to :attr:`paths` when it is within :attr:`root`.
+        Add the absolute *path* to :attr:`paths` when it is within :attr:`root`.
 
         :return: *path* without its ``..`` and ``.`` parts.
         """
-        normal = PurePosixPath(posixpath.normpath(path))
-        if normal.is_relative_to(self.root):
-            self.paths.add(normal)
+        normal = posixpath.normpath(path)
+        if normal in self.kept_texts or not (
+            normal.startswith(self.root_prefix) or normal == str(self.root)
+        ):
+            return normal
+        self.kept_texts.add(normal)
+        self.paths.add(PurePosixPath(normal))
         return normal
+
+    @cached_property
+    def root_prefix(self) -> str:
+        """
+        The text every path within :attr:`root` starts with.
+        """
+        return f"{self.root}{posixpath.sep}"
 
     def repository_paths(self) -> list[PurePosixPath]:
         """
