@@ -19,6 +19,11 @@ from basstler.json_model import ValidatedJSONModel
 from basstler.text_file import TextFile
 from xdist import is_xdist_worker
 
+MINIMUM_RECORDED_SECONDS = 0.1
+"""
+The shortest duration recorded; a shorter test is left to its hashed shard.
+"""
+
 RECORDED_DECIMAL_PLACES = 2
 """
 The precision a recorded duration is stored at, in decimal places of a second.
@@ -212,7 +217,9 @@ class DurationRecording:
 
     def pytest_sessionfinish(self) -> None:
         """
-        Add this run's durations to the file, replacing earlier ones of the same tests.
+        Add the durations of this run's tests lasting at least
+        :data:`MINIMUM_RECORDED_SECONDS` to the file, replacing earlier ones of the
+        same tests.
         """
         earlier = (
             MeasuredDurations.read(self.path).seconds_by_test
@@ -222,6 +229,7 @@ class DurationRecording:
         recorded = {
             test_identifier: round(seconds, RECORDED_DECIMAL_PLACES)
             for test_identifier, seconds in self.seconds_by_test.items()
+            if seconds >= MINIMUM_RECORDED_SECONDS
         }
         MeasuredDurations({**earlier, **recorded}).write(self.path)
 
