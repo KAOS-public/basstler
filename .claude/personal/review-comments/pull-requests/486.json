@@ -1,5 +1,73 @@
 {
   "number": 486,
-  "read_at": "2026-12-19T21:40:25.551997Z",
-  "threads": {}
+  "read_at": "2026-12-20T15:12:52.868339Z",
+  "threads": {
+    "4993586875": {
+      "id": "PRRT_kwDOVMbtZs7Gsx7D",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/git/src/basstler/git/commands.py",
+      "line": 131,
+      "comments": [
+        {
+          "databaseId": 4993586875,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "i think this also should point to the two commits merged",
+          "diffHunk": "@@ -121,6 +127,22 @@ def raise_if_failed(self) -> GitCommandResult:\n         return self\n \n \n+@dataclass(frozen=True)\n+class MergeCommit:",
+          "createdAt": "2026-12-20T15:10:49Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993586875"
+        },
+        {
+          "databaseId": 4993588086,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "is there a concrete commit class already?",
+          "diffHunk": "@@ -121,6 +127,22 @@ def raise_if_failed(self) -> GitCommandResult:\n         return self\n \n \n+@dataclass(frozen=True)\n+class MergeCommit:",
+          "createdAt": "2026-12-20T15:11:08Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993588086"
+        }
+      ]
+    },
+    "4993590488": {
+      "id": "PRRT_kwDOVMbtZs7Gsye8",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/git/src/basstler/git/commit_range.py",
+      "line": 14,
+      "comments": [
+        {
+          "databaseId": 4993590488,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "no module level constants, put this and related constants in an enum",
+          "diffHunk": "@@ -5,9 +5,16 @@\n from __future__ import annotations\n \n from dataclasses import asdict, dataclass\n+from functools import cached_property\n from pathlib import PurePosixPath\n \n from basstler.git.commands import GitCommandRunner\n+from basstler.git.commit_tree import CommitTree\n+\n+HUNK_HEADER = \"@@\"",
+          "createdAt": "2026-12-20T15:11:45Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993590488"
+        }
+      ]
+    },
+    "4993592500": {
+      "id": "PRRT_kwDOVMbtZs7Gsyyr",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/git/src/basstler/git/commit_range.py",
+      "line": 159,
+      "comments": [
+        {
+          "databaseId": 4993592500,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "also the git options, put them in an enum listing them",
+          "diffHunk": "@@ -127,9 +148,42 @@ def file_changes(self) -> tuple[FileChange, ...]:\n             )\n         return tuple(changes)\n \n-    def file_versions(self) -> tuple[FileVersions, ...]:\n+    def edited_lines(self, path: PurePosixPath) -> tuple[str, ...]:\n+        \"\"\"\n+        :param path: A file's path in both commits.\n+        :return: The lines the range removes from and adds to the file, each behind its\n+            ``-`` or ``+``, in diff order and without line numbers or context.\n+        \"\"\"\n+        diff = self.git.run(\n+            \"diff\",\n+            \"--unified=0\",",
+          "createdAt": "2026-12-20T15:12:16Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993592500"
+        }
+      ]
+    }
+  }
 }
