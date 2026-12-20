@@ -10,7 +10,7 @@ import subprocess
 import sys
 from collections.abc import Iterator
 from pathlib import Path
-from threading import Barrier
+from threading import Barrier, Timer
 
 import pytest
 
@@ -29,12 +29,17 @@ from basstler_testing.session_start_steps import (
     LocalStep,
     RaisingStep,
     WaitingCheck,
+    WaitingStep,
 )
 
-CHECKS_DEADLINE_SECONDS = 0.5
+DEADLINE_SECONDS = 0.5
 """
-How long the tests wait for the checks, short so a check that never answers costs
-little.
+How long the tests wait for the steps, short so a check that never answers costs little.
+"""
+
+LATE_ANSWER_SECONDS = 4 * DEADLINE_SECONDS
+"""
+When a step that should be left behind at the deadline answers after all.
 """
 
 # %% the order the steps run in
@@ -46,9 +51,7 @@ def test_the_local_steps_run_and_report_before_the_checks(tmp_path: Path):
     """
     runs: list[str] = []
     check, local_step = Check("answered", runs), LocalStep("written", runs)
-    rows = SessionStart(Playbook((check, local_step))).run(
-        tmp_path, CHECKS_DEADLINE_SECONDS
-    )
+    rows = SessionStart(Playbook((check, local_step))).run(tmp_path, DEADLINE_SECONDS)
     assert (runs, rows) == (
         [local_step.summary_label, check.summary_label],
         (
@@ -62,9 +65,9 @@ def test_the_checks_run_at_the_same_time(tmp_path: Path):
     """
     Two checks that each answer only while the other runs both answer.
     """
-    barrier = Barrier(2, timeout=CHECKS_DEADLINE_SECONDS)
+    barrier = Barrier(2, timeout=DEADLINE_SECONDS)
     checks = (WaitingCheck("met", waited_for=barrier),) * 2
-    rows = SessionStart(Playbook(checks)).run(tmp_path, CHECKS_DEADLINE_SECONDS)
+    rows = SessionStart(Playbook(checks)).run(tmp_path, DEADLINE_SECONDS)
     assert rows == (SummaryRow(WaitingCheck.summary_label, "met"),) * 2
 
 
@@ -79,9 +82,7 @@ def test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on(
     """
     raising_step = RaisingStep("never answered", error=LookupError("no notes branch"))
     check = Check("answered")
-    rows = SessionStart(Playbook((raising_step, check))).run(
-        tmp_path, CHECKS_DEADLINE_SECONDS
-    )
+    rows = SessionStart(Playbook((raising_step, check))).run(tmp_path, DEADLINE_SECONDS)
     assert rows == (
         SummaryRow.from_failure(raising_step.summary_label, raising_step.error),
         SummaryRow(check.summary_label, check.line),
@@ -93,7 +94,7 @@ def test_a_step_reporting_more_than_one_line_is_reported_not_checked(tmp_path: P
     A line that would break the summary's layout is refused as the step's error.
     """
     step = LocalStep("two\nlines")
-    rows = SessionStart(Playbook((step,))).run(tmp_path, CHECKS_DEADLINE_SECONDS)
+    rows = SessionStart(Playbook((step,))).run(tmp_path, DEADLINE_SECONDS)
     assert rows == (
         SummaryRow.from_failure(step.summary_label, ReportLineNotPrintable(step.line)),
     )
@@ -117,11 +118,42 @@ def test_a_check_not_answering_by_the_deadline_is_reported_not_checked(
     """
     check = Check("answered")
     rows = SessionStart(Playbook((hanging_check, check))).run(
-        tmp_path, CHECKS_DEADLINE_SECONDS
+        tmp_path, DEADLINE_SECONDS
     )
     assert rows == (
-        SummaryRow.from_lateness(hanging_check.summary_label, CHECKS_DEADLINE_SECONDS),
+        SummaryRow.from_lateness(hanging_check.summary_label, DEADLINE_SECONDS),
         SummaryRow(check.summary_label, check.line),
+    )
+
+
+@pytest.fixture
+def hanging_local_step() -> Iterator[WaitingStep]:
+    """
+    :return: A local step that answers well after the deadline, so a run that waits for
+        it fails instead of hanging.
+    """
+    step = WaitingStep("answered too late")
+    release = Timer(LATE_ANSWER_SECONDS, step.waited_for.set)
+    release.start()
+    yield step
+    release.cancel()
+    step.waited_for.set()
+
+
+def test_a_local_step_not_answering_by_the_deadline_ends_the_run_there(
+    tmp_path: Path, hanging_local_step: WaitingStep
+):
+    """
+    The deadline covers the local steps too: the run ends at it, and the steps that were
+    still to come are reported not checked.
+    """
+    later_step, check = LocalStep("written"), Check("answered")
+    rows = SessionStart(Playbook((hanging_local_step, later_step, check))).run(
+        tmp_path, DEADLINE_SECONDS
+    )
+    assert rows == tuple(
+        SummaryRow.from_lateness(step.summary_label, DEADLINE_SECONDS)
+        for step in (hanging_local_step, later_step, check)
     )
 
 
@@ -154,8 +186,8 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
             sys.executable,
             "-m",
             basstler.playbook.session_start.__name__,
-            "--checks-deadline-seconds",
-            str(CHECKS_DEADLINE_SECONDS),
+            "--deadline-seconds",
+            str(DEADLINE_SECONDS),
         ),
         capture_output=True,
         encoding="utf-8",
@@ -173,7 +205,7 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
     rows = (
         SummaryRow(printing_step.summary_label, printing_step.line),
         SummaryRow(writing_step.summary_label, writing_step.line),
-        SummaryRow.from_lateness(hanging_check.summary_label, CHECKS_DEADLINE_SECONDS),
+        SummaryRow.from_lateness(hanging_check.summary_label, DEADLINE_SECONDS),
         SummaryRow(check.summary_label, check.line),
     )
     assert (result.returncode, result.stdout) == (

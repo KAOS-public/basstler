@@ -109,20 +109,31 @@ class OutputWritingStep(LocalStep):
 
 
 @dataclass(frozen=True)
-class WaitingCheck(Check):
+class WaitingStep(LocalStep):
     """
-    A check answering only once what it waits for lets it.
+    A local step answering only once what it waits for lets it.
     """
 
     waited_for: Barrier | Event = field(default_factory=Event, compare=False)
     """
-    A barrier the checks that meet share, or an event set to release the check.
+    A barrier the steps that meet share, or an event set to release the step.
+    """
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "waiting step"
+
+    def run(self, project_root: Path) -> StepReport:
+        self.waited_for.wait()
+        return super().run(project_root)
+
+
+@dataclass(frozen=True)
+class WaitingCheck(WaitingStep, Check):
+    """
+    A check answering only once what it waits for lets it.
     """
 
     @classproperty
     def summary_label(cls) -> str:
         return "waiting check"
-
-    def run(self, project_root: Path) -> StepReport:
-        self.waited_for.wait()
-        return super().run(project_root)
