@@ -111,7 +111,7 @@ class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
 
     @classproperty
     @abstractmethod
-    def location(cls) -> ReviewCriterionLocation:
+    def catalogue_file(cls) -> ReviewCriterionLocation:
         """
         The file of the notes branch keeping the catalogue.
         """
@@ -169,7 +169,9 @@ class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
         """
         if branch.git.commit_or_none(FetchedBranchReference.PERSONAL_NOTES) is None:
             raise NotesBranchNotFetchedError(FetchedBranchReference.PERSONAL_NOTES)
-        text = branch.git.file_at(FetchedBranchReference.PERSONAL_NOTES, cls.location)
+        text = branch.git.file_at(
+            FetchedBranchReference.PERSONAL_NOTES, cls.catalogue_file
+        )
         if text is None:
             return cls(())
         catalogue = cls(
@@ -187,4 +189,4 @@ class CriterionCatalogue(Catalogue[Criterion]):
     The review criteria a repository's notes keep.
     """
 
-    location = ReviewCriterionLocation.CRITERIA
+    catalogue_file = ReviewCriterionLocation.CRITERIA

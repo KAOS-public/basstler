@@ -138,7 +138,7 @@ def test_a_catalogue_reads_the_entries_its_generic_parameter_binds():
 
     @dataclass(frozen=True)
     class BoundOnly(Catalogue[DecisionKind]):
-        location = ReviewCriterionLocation.DECISION_KINDS
+        catalogue_file = ReviewCriterionLocation.DECISION_KINDS
 
     assert BoundOnly.entry_type is DecisionKind
 

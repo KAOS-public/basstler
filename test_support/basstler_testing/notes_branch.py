@@ -11,6 +11,8 @@ from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLoc
 
 from .scratch_repository import ScratchRepository
 
+# %% a notes branch keeping files
+
 
 def notes_branch_keeping(
     scratch_repository: ScratchRepository,

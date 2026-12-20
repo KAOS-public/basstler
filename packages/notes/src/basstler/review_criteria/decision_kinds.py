@@ -55,4 +55,4 @@ class DecisionKindCatalogue(Catalogue[DecisionKind]):
     The decision kinds a repository's notes keep.
     """
 
-    location = ReviewCriterionLocation.DECISION_KINDS
+    catalogue_file = ReviewCriterionLocation.DECISION_KINDS
