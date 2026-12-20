@@ -509,6 +509,14 @@ if MAIN_FAILURE_ISSUE="$("${BASSTLER_PYTHON}" -m "${MAIN_FAILURE_MODULE}" show \
   fi
 fi
 
+# The playbook's session-start steps, each printing its own row, run while the setup
+# check below runs. Never fatal: a runner that cannot run leaves one row saying so.
+SESSION_START_OUTPUT="$(mktemp)"
+SESSION_START_ERRORS="$(mktemp)"
+"${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" \
+  < /dev/null > "${SESSION_START_OUTPUT}" 2> "${SESSION_START_ERRORS}" &
+SESSION_START_PROCESS=$!
+
 # Setup verdict from check-setup.sh, run last so it sees what this run wrote.
 SUMMARY_SETUP="$(setup_line_not_checked "${CHECK_SETUP_SCRIPT}")"
 if [ -f "${CHECK_SETUP_SCRIPT}" ]; then
@@ -524,6 +532,15 @@ if [ -f "${CHECK_SETUP_SCRIPT}" ]; then
       "${NEEDS_SETUP_ROWS}")"
   fi
 fi
+
+if wait "${SESSION_START_PROCESS}"; then
+  SESSION_START_ROWS="$(cat "${SESSION_START_OUTPUT}")"
+else
+  SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
+    "$(tail -n 1 "${SESSION_START_ERRORS}")" \
+    "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
+fi
+rm -f "${SESSION_START_OUTPUT}" "${SESSION_START_ERRORS}"
 
 cat <<SUMMARY
 session-start.sh summary:
@@ -544,7 +561,8 @@ session-start.sh summary:
   environments:    ${SUMMARY_ENVIRONMENTS}
   reviews Action:  ${SUMMARY_UPSTREAM_REVIEWS_ACTION}
   Actions usage:   ${SUMMARY_ACTIONS_USAGE}
-  main tests:      ${SUMMARY_MAIN_TESTS}
+  main tests:      ${SUMMARY_MAIN_TESTS}${SESSION_START_ROWS:+
+${SESSION_START_ROWS}}
   setup:           ${SUMMARY_SETUP}
   plan state SHA:  $(last_recorded_plan_state_sha) (run plan-updates-since.sh <plan-id> to recheck from here later)
 SUMMARY

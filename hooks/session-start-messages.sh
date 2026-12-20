@@ -430,6 +430,16 @@ main_tests_line_failing() {
   printf 'failing - fix them first: %s' "$1"
 }
 
+# %% the session-start steps line
+
+# session_start_steps_line_not_run: the runner of the session-start steps failed, so
+# none of their rows is in the summary. $1 is its error's last line, $2 the command.
+session_start_steps_line_not_run() {
+  local error="$1"
+  local command="$2"
+  printf 'not run (%s) - run: %s' "${error}" "${command}"
+}
+
 # %% the upstream-reviews Action line
 
 # upstream_reviews_action_line_not_read: the fork's branches could not be read,
