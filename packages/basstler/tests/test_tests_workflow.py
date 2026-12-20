@@ -132,13 +132,13 @@ def test_the_shards_are_numbered_from_zero_up_to_their_count():
     assert matrix_axes()["shard"] == list(range(shard_count()))
 
 
-def test_each_python_runs_every_shard():
+def test_every_python_the_shards_run_on_names_how_it_installs():
     """
-    The job runs a shard for every Python the suites are tested on.
+    The shards of each Python install at the versions that Python's combination names.
     """
-    assert job_of(JobKey.SHARD).instances == (
-        len(matrix_axes()["python-version"]) * shard_count()
-    )
+    assert matrix_axes()["python-version"] == [
+        combination["python-version"] for combination in matrix_axes()["include"]
+    ]
 
 
 @pytest.mark.parametrize(
