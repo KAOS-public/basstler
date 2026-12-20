@@ -14,7 +14,7 @@ from basstler.review_criteria.locations import ReviewCriterionLocation
 # %% a decision kind
 
 
-class Settler(StrEnum):
+class Decider(StrEnum):
     """
     Who settles a point of a decision kind.
     """
@@ -40,7 +40,7 @@ class DecisionKind(CatalogueEntry):
     The question that tells whether a point is of this kind.
     """
 
-    settled_by: Settler
+    settled_by: Decider
     """
     Who settles a point of this kind.
     """
