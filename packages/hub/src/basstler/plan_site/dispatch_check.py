@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import sys
 from abc import ABC, abstractmethod
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -495,6 +496,61 @@ class DispatchCheck:
     none is.
     """
 
+    @classmethod
+    def read(
+        cls,
+        client: GitHubAttemptReader,
+        notes_repository: Repository,
+        notes_branch_name: str,
+        other_repositories: list[Repository],
+        site: SiteRepository | None,
+        installed_local_site: UserService | None,
+    ) -> DispatchCheck:
+        """
+        Read every repository's dispatch and visibility from GitHub at the same time.
+
+        :param client: What reads GitHub.
+        :param notes_repository: The clone's own repository.
+        :param notes_branch_name: The branch the dispatch workflows run on.
+        :param other_repositories: The other published repositories.
+        :param site: The site repository the notes branch records.
+        :param installed_local_site: The local site's service installed for the user.
+        :return: The check; a read that raises is raised.
+        """
+        with ThreadPoolExecutor() as executor:
+            readings = [
+                executor.submit(
+                    DispatchReading.read,
+                    client,
+                    client,
+                    repository,
+                    notes_branch_name,
+                )
+                for repository in [notes_repository, *other_repositories]
+            ]
+            visibilities = [
+                executor.submit(RepositoryVisibility.read_from, client, repository)
+                for repository in [notes_repository, *other_repositories]
+            ]
+            own_reading, *other_readings = [reading.result() for reading in readings]
+            own_visibility, *other_visibilities = [
+                visibility.result() for visibility in visibilities
+            ]
+        return cls(
+            own_reading,
+            other_readings,
+            site,
+            own_visibility,
+            [
+                repository
+                for repository, visibility in zip(
+                    other_repositories, other_visibilities, strict=True
+                )
+                if visibility is RepositoryVisibility.PRIVATE
+            ],
+            installed_local_site,
+        )
+
     @property
     def local_site_recommendation(self) -> str | None:
         """
@@ -601,20 +657,12 @@ def report_dispatch() -> int:
         for repository in PlanHub.published_repositories(notes_branch, notes_repository)
         if repository != notes_repository
     ]
-    check = DispatchCheck(
-        DispatchReading.read(client, client, notes_repository, location.branch),
-        [
-            DispatchReading.read(client, client, repository, location.branch)
-            for repository in other_repositories
-        ],
+    check = DispatchCheck.read(
+        client,
+        notes_repository,
+        location.branch,
+        other_repositories,
         SiteRepository.recorded_on(notes_branch),
-        RepositoryVisibility.read_from(client, notes_repository),
-        [
-            repository
-            for repository in other_repositories
-            if RepositoryVisibility.read_from(client, repository)
-            is RepositoryVisibility.PRIVATE
-        ],
         Desktop.of_this_computer().service_kind.installed_for_current_user(),
     )
     for row in check.rows():
