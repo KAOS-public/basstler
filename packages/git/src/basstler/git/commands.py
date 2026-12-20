@@ -302,6 +302,21 @@ class GitCommandRunner:
     How long a command that talks to a remote may run before it is stopped.
     """
 
+    @staticmethod
+    def _subcommand(arguments: tuple[str, ...]) -> str | None:
+        """
+        :param arguments: The git subcommand and its arguments, after any global
+            options.
+        :return: The subcommand, ``None`` when there is none.
+        """
+        words = iter(arguments)
+        for word in words:
+            if word == GitOption.CONFIGURATION:
+                next(words, None)
+            elif not word.startswith("-"):
+                return word
+        return None
+
     def attempt(
         self, *arguments: str, environment: Mapping[str, str] | None = None
     ) -> GitCommandResult:
@@ -313,7 +328,7 @@ class GitCommandRunner:
             own.
         :return: The finished command.
         """
-        talks_to_remote = arguments[0] in set(RemoteSubcommand)
+        talks_to_remote = self._subcommand(arguments) in set(RemoteSubcommand)
         try:
             completed = subprocess.run(
                 ["git", *arguments],
