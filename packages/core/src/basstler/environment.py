@@ -81,6 +81,28 @@ class OperatingSystemVariable(EnvironmentVariable):
     """
 
 
+class PythonVariable(EnvironmentVariable):
+    """
+    The variables an interpreter reads when it starts.
+    """
+
+    IMPORT_PATH = "PYTHONPATH"
+    """
+    The directories an interpreter searches for imports ahead of its installed packages.
+    """
+
+
+class UvVariable(EnvironmentVariable):
+    """
+    The variables ``uv`` reads.
+    """
+
+    PROJECT_ENVIRONMENT = "UV_PROJECT_ENVIRONMENT"
+    """
+    The directory ``uv sync`` installs a project into, in place of its ``.venv``.
+    """
+
+
 class GitBashVariable(EnvironmentVariable):
     """
     The variables Git for Windows' bash (MSYS2) reads before it starts a program.
