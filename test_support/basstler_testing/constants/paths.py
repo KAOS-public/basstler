@@ -75,6 +75,11 @@ class RepositoryLocation(PathEnumeration):
     The workflow that lints and tests every pull request and every push to main.
     """
 
+    LINUX_TESTS_WORKFLOW = WORKFLOWS / "linux-tests.yml"
+    """
+    The reusable workflow that runs every suite on one Python, split into shards.
+    """
+
     PLAN_SITE_BUILD_WORKFLOW = WORKFLOWS / "plan-site-build.yml"
     """
     The reusable workflow that builds the plan site and deploys a changed one.
@@ -140,6 +145,11 @@ class DatasetLocation(PathEnumeration):
     )
     """
     A workflow that runs the package's own entry point.
+    """
+
+    NON_ASCII_TEXT = DIRECTORY / "git-commands" / "non-ascii-text.txt"
+    """
+    Text whose UTF-8 encoding the Windows locale encoding cannot decode.
     """
 
     REPOSITORIES_WITH_PLANS_FIRST_PAGE = (
@@ -630,6 +640,11 @@ class DatasetLocation(PathEnumeration):
     """
     The issues and pull requests the recorded upstream lists as updated since its last
     review-comment collection, as ``gh api --slurp`` pages them.
+    """
+
+    REVIEW_CRITERIA = DIRECTORY / "review-criteria" / "criteria.yaml"
+    """
+    A catalogue of two confirmed review criteria, the second refining the first.
     """
 
     BRIEF_PLAN = DIRECTORY / "brief-plan.yaml"
@@ -1697,4 +1712,25 @@ class PriorityPolicyFile(PathEnumeration):
     MALFORMED_REPOSITORY = DIRECTORY / "malformed-repository.yaml"
     """
     A writing project naming its repository without its owner.
+    """
+
+
+class ShardSuite(PathEnumeration):
+    """
+    Suites of a few tests, which a pytest run is pointed at to see how its shards exit.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "shard-suites"
+    """
+    The directory holding them.
+    """
+
+    ONE_TEST = DIRECTORY / "one_test" / "one_test.py"
+    """
+    A suite of one test, which only one of two shards holds.
+    """
+
+    NO_TESTS = DIRECTORY / "no_tests" / "no_tests.py"
+    """
+    A suite holding no test at all.
     """

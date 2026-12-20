@@ -27,6 +27,7 @@ from basstler.locations import BasstlerRepositoryLocation
 from basstler.package_map import Distribution
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -321,7 +322,9 @@ class PublishedReleases:
         :return: The highest released version, ``None`` before the first release.
         """
         return self.latest_listed(
-            self.git.run("ls-remote", "--tags", "--refs", self.remote)
+            self.git.run(
+                "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
+            )
         )
 
     def latest_if_reachable(self) -> ReleaseVersion | None:
@@ -329,7 +332,9 @@ class PublishedReleases:
         :return: The highest released version, ``None`` before the first release or
             when the remote cannot be reached.
         """
-        listed = self.git.attempt("ls-remote", "--tags", "--refs", self.remote)
+        listed = self.git.attempt(
+            "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
+        )
         return self.latest_listed(listed.output) if listed.succeeded else None
 
     @staticmethod
@@ -403,7 +408,7 @@ class Release:
         :return: The highest version whose tag the checked-out commit contains, or
             ``None`` before the first release.
         """
-        tags = self.git.run("tag", "--merged", "HEAD", "--list")
+        tags = self.git.run("tag", GitOption.MERGED, "HEAD", GitOption.LIST)
         return max(self.released(tags), default=None)
 
     def is_released(self) -> bool:
@@ -411,14 +416,20 @@ class Release:
         :return: Whether a release tag already contains the checked-out commit, as when
             a later merge's run has released it, or this run is run again.
         """
-        return bool(self.released(self.git.run("tag", "--contains", "HEAD", "--list")))
+        return bool(
+            self.released(
+                self.git.run("tag", GitOption.CONTAINS, "HEAD", GitOption.LIST)
+            )
+        )
 
     def changed_since(self, release: ReleaseVersion) -> bool:
         """
         :param release: A released version.
         :return: Whether the checked-out commit differs from that release.
         """
-        return not self.git.attempt("diff", "--quiet", release.tag, "HEAD").succeeded
+        return not self.git.attempt(
+            "diff", GitOption.QUIET, release.tag, "HEAD"
+        ).succeeded
 
     def unreleased_commits(self) -> tuple[str, ...]:
         """
@@ -427,7 +438,9 @@ class Release:
         """
         latest = self.latest_release()
         revisions = f"{latest.tag}..HEAD" if latest else "HEAD"
-        listed = self.git.run("rev-list", "--first-parent", "--reverse", revisions)
+        listed = self.git.run(
+            "rev-list", GitOption.FIRST_PARENT, GitOption.REVERSE, revisions
+        )
         return tuple(listed.splitlines())
 
     def plan(self, merged: tuple[MergedPullRequest, ...]) -> PlannedRelease | None:
@@ -485,8 +498,8 @@ class PluginRelease:
         plugin = git.run(
             "subtree",
             "split",
-            "--quiet",
-            f"--prefix={BasstlerRepositoryLocation.PLUGIN}",
+            GitOption.QUIET,
+            GitOption.PREFIX.with_value(str(BasstlerRepositoryLocation.PLUGIN)),
             "HEAD",
         )
         manifest_path = ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin

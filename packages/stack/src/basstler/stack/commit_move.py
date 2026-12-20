@@ -13,6 +13,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.stack.checkout import CurrentCheckout, GitArgument
 from basstler.stack.model import Stack
 from basstler.stack.settings import Configuration
+from basstler.git.command_options import GitOption
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(__name__)
@@ -109,7 +110,7 @@ class CommitMoveChecks:
         return cls(
             stack=stack,
             checked_out_branch=CurrentCheckout.output(
-                GitArgument.BRANCH, GitArgument.SHOW_CURRENT
+                GitArgument.BRANCH, GitOption.SHOW_CURRENT
             ),
             is_ancestor=CurrentCheckout.ancestry_predicate(stack.configuration),
         )

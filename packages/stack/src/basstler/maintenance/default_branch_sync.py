@@ -22,6 +22,7 @@ from basstler.maintenance.fast_forward import (
 from basstler.github.repository_visibility import ReaderWithoutCredential
 from basstler.maintenance.push_visibility import PushVisibilityGuard
 from basstler.stack.settings import Configuration
+from basstler.git.command_options import GitOption
 
 FOLLOW_UP_ROW_INDENT = "    "
 """
@@ -392,7 +393,9 @@ class DefaultBranchSync:
             if not self.git.contains(local_tip, upstream_tip):
                 return self.report(BaseOutcome.DIVERGED)
             commits_behind = int(
-                self.git.run("rev-list", "--count", f"{local_tip}..{upstream_tip}")
+                self.git.run(
+                    "rev-list", GitOption.COUNT, f"{local_tip}..{upstream_tip}"
+                )
             )
         if local_tip != upstream_tip and not self.move_local_base(
             local_tip, upstream_tip
@@ -419,13 +422,15 @@ class DefaultBranchSync:
         :param base_tip: The commit the base now points at.
         :return: The report's checked-out-branch fields.
         """
-        branch = self.git.attempt("branch", "--show-current").output
-        behind = int(self.git.run("rev-list", "--count", f"HEAD..{base_tip}"))
+        branch = self.git.attempt("branch", GitOption.SHOW_CURRENT).output
+        behind = int(self.git.run("rev-list", GitOption.COUNT, f"HEAD..{base_tip}"))
         if not branch or branch == self.base_branch or not behind:
             return {"checked_out_branch_behind": behind}
         head = self.git.commit_at("HEAD")
         if self.git.contains(head, base_tip) and (
-            self.git.attempt("merge", "--ff-only", "--quiet", base_tip).succeeded
+            self.git.attempt(
+                "merge", GitOption.FAST_FORWARD_ONLY, GitOption.QUIET, base_tip
+            ).succeeded
         ):
             return {
                 "checked_out_branch": branch,
@@ -456,14 +461,16 @@ class DefaultBranchSync:
             return ""
         listed = self.git.attempt(
             "ls-remote",
-            "--exit-code",
-            "--heads",
+            GitOption.EXIT_CODE,
+            GitOption.HEADS,
             self.source.fork_remote,
             f"refs/heads/{branch}",
         )
         if listed.exit_status != NO_MATCHING_REFERENCES_STATUS:
             return ""
-        deleted = self.git.attempt("update-ref", "-d", tracking_reference, previous_tip)
+        deleted = self.git.attempt(
+            "update-ref", GitOption.DELETE_REFERENCE, tracking_reference, previous_tip
+        )
         return tracking_reference if deleted.succeeded else ""
 
     def move_local_base(self, local_tip: str | None, upstream_tip: str) -> bool:
@@ -478,9 +485,12 @@ class DefaultBranchSync:
         :param upstream_tip: Where it is to point.
         :return: Whether it moved.
         """
-        if self.git.attempt("branch", "--show-current").output == self.base_branch:
+        if (
+            self.git.attempt("branch", GitOption.SHOW_CURRENT).output
+            == self.base_branch
+        ):
             return self.git.attempt(
-                "merge", "--ff-only", "--quiet", upstream_tip
+                "merge", GitOption.FAST_FORWARD_ONLY, GitOption.QUIET, upstream_tip
             ).succeeded
         return self.git.attempt(
             "update-ref", self.local_reference, upstream_tip, local_tip or ""

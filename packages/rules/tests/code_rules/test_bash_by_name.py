@@ -1,12 +1,12 @@
 """
-Tests for :mod:`basstler.code_rules.bash_by_name`: reporting commands that start bash
-by its name, which Windows resolves to WSL's launcher instead of Git Bash.
+Tests for :mod:`basstler.code_rules.bash_by_name`: reporting commands that start bash by
+its name, which Windows resolves to WSL's launcher instead of Git Bash.
 """
 
 from __future__ import annotations
 
 from basstler.code_rules.bash_by_name import BashByNameChecker
-from basstler.code_rules.checker import CodeRulesCheck
+from basstler.code_rules.checker import CheckerSuite
 from basstler_testing.constants.paths import BashByNameSnippet
 
 from .marked_snippet import MarkedSnippet
@@ -54,5 +54,5 @@ def test_no_code_in_the_repository_starts_bash_by_its_name(repository_sources):
     Every bash the package, its scripts and its suite start is the one
     :class:`basstler.bash.Bash` locates, so the suite passes on Windows too.
     """
-    violations = CodeRulesCheck((BashByNameChecker(),)).violations(repository_sources)
+    violations = CheckerSuite((BashByNameChecker(),)).violations(repository_sources)
     assert [violation.render() for violation in violations] == []
