@@ -4,11 +4,11 @@ The comments a catalogue entry cites as its evidence.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
 from basstler.github.repository import GitHubAddress, HasRepository, Repository
+from basstler.github.web_url import HasWebUrl
 from basstler.github.wire_form import WireForm
 from basstler.review_criteria.exceptions import MalformedCommentLinkError
 
@@ -37,16 +37,10 @@ class CommentAnchor(StrEnum):
     """
 
 
-@dataclass(frozen=True)
-class CommentLink(HasRepository):
+class CommentLink(HasRepository, HasWebUrl):
     """
-    A link to one comment on an issue or pull request of :attr:`repository`.
-    """
-
-    url: str
-    """
-    The issue's or pull request's page, anchored at the comment by a
-    :class:`CommentAnchor`.
+    A link to one comment on an issue or pull request of :attr:`repository`: the issue's
+    or pull request's page, anchored at the comment by a :class:`CommentAnchor`.
     """
 
     @classmethod
@@ -82,7 +76,7 @@ class CommentLink(HasRepository):
             )
         ):
             raise MalformedCommentLinkError(url)
-        return cls(repository, url)
+        return cls(repository=repository, web_url=url)
 
 
 # %% its form in a catalogue
@@ -97,4 +91,4 @@ class CommentUrl(WireForm[CommentLink]):
         return CommentLink.from_url(value)
 
     def write(self, owned: CommentLink) -> str:
-        return owned.url
+        return owned.web_url

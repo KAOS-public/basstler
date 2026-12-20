@@ -4,10 +4,15 @@ The failures of reading a catalogue of review criteria.
 
 from __future__ import annotations
 
+from abc import ABC
 from dataclasses import dataclass
-from enum import StrEnum
 
 from krrood.exceptions import DataclassException
+
+from basstler.shell_configuration import (
+    FetchedBranchReference,
+    ShellConfigurationFunction,
+)
 
 # %% a link that names no comment
 
@@ -18,13 +23,15 @@ class MalformedCommentLinkError(DataclassException, ValueError):
     Raised when evidence links to no comment on an issue or pull request.
     """
 
-    url: str
+    web_url: str
     """
     The link as the catalogue gives it.
     """
 
     def error_message(self) -> str:
-        return f"{self.url!r} links to no comment on a GitHub issue or pull request."
+        return (
+            f"{self.web_url!r} links to no comment on a GitHub issue or pull request."
+        )
 
     def suggest_correction(self) -> str:
         return (
@@ -36,53 +43,119 @@ class MalformedCommentLinkError(DataclassException, ValueError):
 # %% a catalogue that does not hold together
 
 
-class CatalogueFault(StrEnum):
-    """
-    The ways a catalogue's entries contradict one another.
-    """
-
-    DUPLICATE_SLUG = "another entry has the same slug"
-    """
-    Two entries share a slug.
-    """
-
-    UNKNOWN_PARENT = "it refines an entry the catalogue does not hold"
-    """
-    An entry refines a slug no entry has.
-    """
-
-    RETIREMENT_WITHOUT_PARENT = "it retires an entry without refining one"
-    """
-    An entry retires its parent but refines none.
-    """
-
-    REFINEMENT_CYCLE = "following what it refines leads back to it"
-    """
-    An entry refines itself, directly or through other refinements.
-    """
-
-
 @dataclass
-class InconsistentCatalogueError(DataclassException, ValueError):
+class InconsistentCatalogueError(DataclassException, ValueError, ABC):
     """
     Raised when a catalogue's entries contradict one another.
     """
 
-    fault: CatalogueFault
+    entry_name: str
     """
-    How they contradict one another.
+    The name of the entry found at fault.
     """
 
-    slug: str
+
+@dataclass
+class DuplicateEntryNameError(InconsistentCatalogueError):
     """
-    The slug of the entry found at fault.
+    Raised when two entries share a name.
     """
 
     def error_message(self) -> str:
-        return f"The catalogue's entry {self.slug!r} is refused: {self.fault}."
+        return f"Two entries of the catalogue are named {self.entry_name!r}."
+
+    def suggest_correction(self) -> str:
+        return "Give the later entry a name of its own."
+
+
+@dataclass
+class UnknownParentError(InconsistentCatalogueError):
+    """
+    Raised when an entry refines a name no entry has.
+    """
+
+    parent_name: str
+    """
+    The name it refines.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The entry {self.entry_name!r} refines {self.parent_name!r}, which the "
+            "catalogue does not hold."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Name in its refines key an entry the catalogue holds."
+
+
+@dataclass
+class RetirementWithoutParentError(InconsistentCatalogueError):
+    """
+    Raised when an entry retires its parent but refines none.
+    """
+
+    def error_message(self) -> str:
+        return f"The entry {self.entry_name!r} retires an entry without refining one."
+
+    def suggest_correction(self) -> str:
+        return "Name in its refines key the entry it retires."
+
+
+@dataclass
+class RepeatedRetirementError(InconsistentCatalogueError):
+    """
+    Raised when an entry retires one an earlier refinement already retired.
+    """
+
+    parent_name: str
+    """
+    The name of the entry retired twice.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The entry {self.entry_name!r} retires {self.parent_name!r}, which an "
+            "earlier refinement already retired."
+        )
+
+    def suggest_correction(self) -> str:
+        return f"Refine or retire the entry that took {self.parent_name!r}'s place."
+
+
+@dataclass
+class RefinementCycleError(InconsistentCatalogueError):
+    """
+    Raised when an entry refines itself, directly or through other refinements.
+    """
+
+    def error_message(self) -> str:
+        return f"Following what {self.entry_name!r} refines leads back to it."
+
+    def suggest_correction(self) -> str:
+        return "Make every refinement name an entry confirmed before it."
+
+
+# %% a notes branch that was never fetched
+
+
+@dataclass
+class NotesBranchNotFetchedError(DataclassException, RuntimeError):
+    """
+    Raised when the catalogue is read from a personal-notes branch the clone never
+    fetched.
+    """
+
+    reference: FetchedBranchReference
+    """
+    Where the clone keeps the branch once fetched.
+    """
+
+    def error_message(self) -> str:
+        return f"The personal-notes branch was never fetched into {self.reference}."
 
     def suggest_correction(self) -> str:
         return (
-            "Change a confirmed entry only by adding a refinement that names it, under "
-            "a slug of its own."
+            "Fetch the personal-notes branch first, with "
+            f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH}."
         )
