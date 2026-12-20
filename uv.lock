@@ -12,6 +12,7 @@ members = [
     "basstler",
     "basstler-build",
     "basstler-core",
+    "basstler-experiments",
     "basstler-git",
     "basstler-github",
     "basstler-hub",
@@ -207,6 +208,48 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "pytest", specifier = ">=9.1" },
+    { name = "pytest-xdist", specifier = ">=3.5" },
+]
+
+[[package]]
+name = "basstler-experiments"
+source = { editable = "packages/experiments" }
+dependencies = [
+    { name = "basstler-core" },
+    { name = "basstler-git" },
+    { name = "basstler-github" },
+    { name = "basstler-review-triage" },
+    { name = "cyclopts" },
+    { name = "pydantic" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "basstler-core" },
+    { name = "basstler-git" },
+    { name = "basstler-github" },
+    { name = "basstler-review-triage" },
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-git", editable = "packages/git" },
+    { name = "basstler-github", editable = "packages/github" },
+    { name = "basstler-review-triage", editable = "packages/review-triage" },
+    { name = "cyclopts", specifier = ">=5.3" },
+    { name = "pydantic", specifier = ">=2.12" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-git", editable = "packages/git" },
+    { name = "basstler-github", editable = "packages/github" },
+    { name = "basstler-review-triage", editable = "packages/review-triage" },
     { name = "pytest", specifier = ">=9.1" },
     { name = "pytest-xdist", specifier = ">=3.5" },
 ]

@@ -53,7 +53,8 @@ from .conftest import (
     pull_request_between,
     read_sample,
 )
-from .samples import DescriptionSample, FileSample, PullRequestSample
+from basstler_testing.review_triage_samples import FileSample
+from .samples import DescriptionSample, PullRequestSample
 
 INSTANT_RETRIES = RetryPolicy(first_delay=timedelta(0))
 """
