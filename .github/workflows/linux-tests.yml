@@ -1,0 +1,72 @@
+name: Linux tests
+
+# Every suite on one Python, as as many shards at once as the matrix lists; every test
+# falls in one. Called by tests.yml once per Python.
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        description: The Python every suite runs on.
+        type: string
+        required: true
+      resolution:
+        description: The versions every suite installs, locked or lowest-direct.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: pytest (shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      # The tags give the installed package its release version, which the tests read.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      # The command running the suites, at the versions uv.lock names, into the
+      # interpreter setup-python put on PATH.
+      - name: Install the core distribution
+        run: |
+          python -m pip install uv
+          UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
+            uv sync --frozen --package basstler-core --no-dev
+
+      # Each cache answers only to its exact key: the lock and the requirements say what
+      # uv downloads and which Playwright, hence which browser, each shard installs.
+      - name: Restore uv's downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/uv
+          key: uv-${{ runner.os }}-python-${{ inputs.python-version }}-${{ inputs.resolution }}-${{ hashFiles('uv.lock', 'packages/*/pyproject.toml') }}
+
+      - name: Restore the Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-python-${{ inputs.python-version }}-${{ inputs.resolution }}-${{ hashFiles('uv.lock', 'packages/*/pyproject.toml') }}
+
+      # Each suite runs its shard's share in an environment holding only its
+      # distribution and what its pyproject.toml lists for it and its tests.
+      - name: Run the shard of every suite
+        run: >-
+          python -m basstler.affected_tests run
+          --resolution "${{ inputs.resolution }}"
+          --python-version "${{ inputs.python-version }}"
+          --browser-system-dependencies
+          -- -p basstler_testing.suite_shard
+          --shard-index "${{ strategy.job-index }}"
+          --shard-count "${{ strategy.job-total }}"
