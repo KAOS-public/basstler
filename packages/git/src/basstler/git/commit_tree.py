@@ -10,6 +10,7 @@ from pathlib import PurePosixPath
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
+from basstler.git.command_options import GitOption
 
 # %% the search
 
@@ -77,10 +78,10 @@ class CommitTree:
             return True
         search = self.git.attempt(
             "grep",
-            "--quiet",
-            "--word-regexp",
-            "--fixed-strings",
-            "-e",
+            GitOption.QUIET,
+            GitOption.WHOLE_WORDS,
+            GitOption.FIXED_STRINGS,
+            GitOption.PATTERN,
             word,
             self.commit,
         )

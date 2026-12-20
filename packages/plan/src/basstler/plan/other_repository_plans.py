@@ -17,6 +17,7 @@ from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.plan.locations import OtherRepositoryNotesLocation
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -78,12 +79,12 @@ class NotesBranchPlansReader(RepositoryPlansReader):
         checkout = notes / OtherRepositoryNotesLocation.CLONE
         checkout.mkdir(parents=True, exist_ok=True)
         git = GitHubLoginLendingRunner(checkout)
-        git.run("init", "--quiet")
+        git.run("init", GitOption.QUIET)
         fetched = git.attempt(
             "fetch",
-            "--quiet",
-            "--no-tags",
-            "--depth=1",
+            GitOption.QUIET,
+            GitOption.NO_TAGS,
+            GitOption.LATEST_COMMIT_ONLY,
             repository.clone_url_under(self.remote_root),
             f"+{notes_branch.reference}:{FetchedBranchReference.PERSONAL_NOTES}",
         )

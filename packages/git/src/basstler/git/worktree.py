@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner, HasGitCommandRunner
 from basstler.git.local_repository import LocalRepository
+from basstler.git.command_options import GitOption
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -88,13 +89,13 @@ class DetachedCheckout(CheckoutChange):
         :return: This detachment, once the checkout is off its branch.
         """
         if self.branch is not None:
-            self.git.run("checkout", "--quiet", "--detach")
+            self.git.run("checkout", GitOption.QUIET, GitOption.DETACH)
         return self
 
     def undoing_command(self) -> tuple[str, ...]:
         if self.branch is None:
             return ()
-        return "checkout", "--quiet", self.branch.name
+        return "checkout", GitOption.QUIET, self.branch.name
 
 
 # %% the worktree branches are switched in
@@ -121,7 +122,7 @@ class ScratchWorktree(CheckoutChange):
             manager so it is removed again.
         """
         path = Path(tempfile.mkdtemp(prefix="basstler-worktree-"))
-        git.run("worktree", "add", "--quiet", "--detach", str(path), "HEAD")
+        git.run("worktree", "add", GitOption.QUIET, GitOption.DETACH, str(path), "HEAD")
         return cls(git, GitCommandRunner(working_directory=path))
 
     def __enter__(self) -> GitCommandRunner:
@@ -131,4 +132,9 @@ class ScratchWorktree(CheckoutChange):
         return self.worktree
 
     def undoing_command(self) -> tuple[str, ...]:
-        return "worktree", "remove", "--force", str(self.worktree.working_directory)
+        return (
+            "worktree",
+            "remove",
+            GitOption.FORCE,
+            str(self.worktree.working_directory),
+        )

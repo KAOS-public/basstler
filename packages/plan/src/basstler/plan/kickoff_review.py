@@ -36,6 +36,7 @@ from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.transcript import SessionTranscript
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -286,7 +287,7 @@ class KickoffEnd:
         """
         :return: Whether every change to a tracked file is committed and pushed.
         """
-        if self.git.run("status", "--porcelain", "--untracked-files=no"):
+        if self.git.run("status", GitOption.PORCELAIN, GitOption.TRACKED_FILES_ONLY):
             return False
         return self.git.commit_or_none("@{upstream}") == self.git.commit_at("HEAD")
 
@@ -298,7 +299,7 @@ class KickoffEnd:
         if self.git.commit_or_none(owed.base_reference) is None:
             return False
         return bool(
-            self.git.run("diff", "--name-only", f"{owed.base_reference}...HEAD")
+            self.git.run("diff", GitOption.NAME_ONLY, f"{owed.base_reference}...HEAD")
         )
 
 

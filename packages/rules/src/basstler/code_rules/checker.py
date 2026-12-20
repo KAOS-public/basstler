@@ -22,6 +22,7 @@ from basstler.regular_expression import (
     Separator,
     Wildcard,
 )
+from basstler.git.command_options import GitOption
 
 # %% violations
 
@@ -199,11 +200,11 @@ class StagedLines:
         """
         diff = self.git.run(
             "diff",
-            "--cached",
-            "--find-renames",
-            "--unified=0",
-            "--no-color",
-            "--relative",
+            GitOption.STAGED,
+            GitOption.FIND_RENAMES,
+            GitOption.NO_CONTEXT,
+            GitOption.NO_COLOR,
+            GitOption.RELATIVE,
         )
         lines_by_file: dict[Path, set[int]] = {}
         lines: set[int] = set()

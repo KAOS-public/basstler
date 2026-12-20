@@ -16,6 +16,7 @@ from basstler.git.commands import GitCommandResult, ProposedPush
 from basstler.git.remote import Remote
 from basstler.json_model import JSONSerializable
 from basstler.standard_streams import StandardStreamHandler
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -57,7 +58,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         """
         return bool(
             self.repository.git.attempt(
-                "ls-remote", "--heads", self.repository.location, self.name
+                "ls-remote", GitOption.HEADS, self.repository.location, self.name
             ).output
         )
 
@@ -95,9 +96,9 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         """
         return self.repository.git.attempt(
             "fetch",
-            "--quiet",
-            "--no-tags",
-            "--no-write-fetch-head",
+            GitOption.QUIET,
+            GitOption.NO_TAGS,
+            GitOption.NO_WRITE_FETCH_HEAD,
             self.repository.location,
             f"+{self.reference}:{self.local_reference}",
         )

@@ -8,7 +8,8 @@ from dataclasses import asdict, dataclass
 from functools import cached_property
 from pathlib import PurePosixPath
 
-from basstler.git.commands import GitCommandRunner, GitOption, GitOutputMarker
+from basstler.git.command_options import GitOption
+from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.commit_tree import CommitTree
 
 # %% one file's change
