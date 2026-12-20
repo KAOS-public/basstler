@@ -1,7 +1,8 @@
 """
 Tests for the workflow that runs the Linux suites: that they run as parallel shards which
 together hold every test, that the suites a shard fails are named in the run's summary,
-and that one job reports whether every shard passed.
+that one job reports whether every shard passed, and that the downloads a shard needs
+come from caches no stale entry can answer.
 """
 
 from __future__ import annotations
@@ -52,6 +53,31 @@ class ShellVariable(StrEnum):
     """
     The file a step appends the run's summary to.
     """
+
+
+CACHE_ACTION = "actions/cache"
+"""
+The action that restores and saves a cache.
+"""
+
+
+class CacheInput(StrEnum):
+    """
+    The inputs of the cache action these tests read.
+    """
+
+    PATH = "path"
+    KEY = "key"
+    RESTORE_KEYS = "restore-keys"
+
+
+class CachedDownload(StrEnum):
+    """
+    A download a shard caches, as its cache path writes it.
+    """
+
+    UV_PACKAGES = "~/.cache/uv"
+    PLAYWRIGHT_BROWSERS = "~/.cache/ms-playwright"
 
 
 PASSED_JOB_NAME = "Tests passed"
@@ -170,6 +196,79 @@ def test_the_suites_a_shard_failed_are_named_in_the_summary():
     A reader finds which distribution failed without opening the shard's log.
     """
     assert f'>> "${{{ShellVariable.STEP_SUMMARY}}}"' in shard_script()
+
+
+# %% the caches
+
+
+def cache_step_for(download: CachedDownload) -> tuple[int, dict[str, str]]:
+    """
+    :param download: A download a shard caches.
+    :return: The position in the shard job of the step that caches it, and its inputs.
+    """
+    (cache_step,) = (
+        (position, step.inputs)
+        for position, step in enumerate(parsed_job_of(JobKey.SHARD).steps)
+        if step.action == CACHE_ACTION and step.inputs[CacheInput.PATH] == download
+    )
+    return cache_step
+
+
+def position_of_suite_step() -> int:
+    """
+    :return: The position in the shard job of the step that runs the suites.
+    """
+    (position,) = (
+        position
+        for position, step in enumerate(parsed_job_of(JobKey.SHARD).steps)
+        if step.command and "pytest" in step.command
+    )
+    return position
+
+
+@pytest.mark.parametrize("download", list(CachedDownload))
+def test_each_cached_download_is_restored_before_the_suites_run(download):
+    """
+    The step that installs the download finds the cache already in place.
+    """
+    position, _ = cache_step_for(download)
+
+    assert position < position_of_suite_step()
+
+
+@pytest.mark.parametrize("download", list(CachedDownload))
+def test_a_cache_key_names_the_lock_and_the_requirements_it_was_resolved_from(download):
+    """
+    A change to the lock, or to a requirement the lowest versions are resolved from,
+    names another cache.
+    """
+    _, inputs = cache_step_for(download)
+
+    assert "hashFiles('uv.lock', 'packages/*/pyproject.toml')" in inputs[CacheInput.KEY]
+
+
+@pytest.mark.parametrize("download", list(CachedDownload))
+def test_a_cache_key_names_how_the_shard_installs(download):
+    """
+    The oldest Python at the lowest versions installs another Playwright than the lock
+    names, so the two never share a cache.
+    """
+    _, inputs = cache_step_for(download)
+
+    assert (
+        "matrix.python-version" in inputs[CacheInput.KEY],
+        "matrix.sync-options" in inputs[CacheInput.KEY],
+    ) == (True, True)
+
+
+@pytest.mark.parametrize("download", list(CachedDownload))
+def test_a_cache_answers_only_to_its_exact_key(download):
+    """
+    A fallback key would restore the cache of another lock.
+    """
+    _, inputs = cache_step_for(download)
+
+    assert CacheInput.RESTORE_KEYS not in inputs
 
 
 # %% the job that reports
