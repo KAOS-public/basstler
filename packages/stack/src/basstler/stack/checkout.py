@@ -7,11 +7,12 @@ from __future__ import annotations
 import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import IntEnum, StrEnum
+from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from basstler.exceptions import UnresolvableReferenceError
+from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 
 if TYPE_CHECKING:
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
 
 class GitArgument(StrEnum):
     """
-    The git executable, subcommands and flags the stack commands run.
+    The git executable, subcommands and reference namespaces the stack commands use.
     """
 
     GIT = "git"
@@ -45,24 +46,9 @@ class GitArgument(StrEnum):
     Lists the commits in a revision range.
     """
 
-    COUNT = "--count"
-    """
-    Makes :attr:`REVISION_LIST` print how many commits there are instead of naming them.
-    """
-
     FETCH = "fetch"
     """
     Updates references from a remote.
-    """
-
-    QUIET = "-q"
-    """
-    Silences a fetch's progress output.
-    """
-
-    NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
-    """
-    Makes :attr:`FETCH` leave ``FETCH_HEAD`` to whoever else fetches.
     """
 
     REVISION_PARSE = "rev-parse"
@@ -70,19 +56,9 @@ class GitArgument(StrEnum):
     Resolves a name to the object it stands for.
     """
 
-    VERIFY = "--verify"
-    """
-    Makes :attr:`REVISION_PARSE` fail unless the name resolves to exactly one object.
-    """
-
     MERGE_BASE = "merge-base"
     """
     Answers questions about two commits' common history.
-    """
-
-    IS_ANCESTOR = "--is-ancestor"
-    """
-    Makes :attr:`MERGE_BASE` answer whether the first commit is contained in the second.
     """
 
     MERGE_TREE = "merge-tree"
@@ -90,19 +66,9 @@ class GitArgument(StrEnum):
     Merges two commits without touching the work tree.
     """
 
-    WRITE_TREE = "--write-tree"
-    """
-    Makes :attr:`MERGE_TREE` merge for real and report conflicts in its exit status.
-    """
-
     CAT_FILE = "cat-file"
     """
     Reads an object out of the repository.
-    """
-
-    EXISTS = "-e"
-    """
-    Makes :attr:`CAT_FILE` answer only whether the object exists.
     """
 
     SHOW = "show"
@@ -115,24 +81,9 @@ class GitArgument(StrEnum):
     Reports on local branches.
     """
 
-    SHOW_CURRENT = "--show-current"
-    """
-    Makes :attr:`BRANCH` print the checked-out branch.
-    """
-
     FOR_EACH_REFERENCE = "for-each-ref"
     """
     Lists references, optionally only those a commit contains.
-    """
-
-    MERGED = "--merged"
-    """
-    Makes :attr:`FOR_EACH_REFERENCE` list only the references the given commit contains.
-    """
-
-    REFERENCE_NAME_FORMAT = "--format=%(refname)"
-    """
-    Makes :attr:`FOR_EACH_REFERENCE` print each reference's full name and nothing else.
     """
 
     REMOTE_REFERENCES = "refs/remotes"
@@ -145,30 +96,9 @@ class GitArgument(StrEnum):
     Lists the references a remote has, without fetching anything.
     """
 
-    HEADS = "--heads"
-    """
-    Makes :attr:`LIST_REMOTE` list only branches.
-    """
-
     BRANCH_REFERENCES = "refs/heads"
     """
     The namespace holding every branch's reference.
-    """
-
-
-class MergeTreeStatus(IntEnum):
-    """
-    The exit statuses of ``git merge-tree --write-tree`` that answer the question asked.
-    """
-
-    CLEAN = 0
-    """
-    The two commits merge without a conflict.
-    """
-
-    CONFLICTED = 1
-    """
-    Merging them conflicts.
     """
 
 
@@ -245,9 +175,7 @@ class CurrentCheckout:
         :param revision_range: A git revision-range expression.
         :return: The number of commits in it, or ``None`` if a reference is missing.
         """
-        counted = cls.output(
-            GitArgument.REVISION_LIST, GitArgument.COUNT, revision_range
-        )
+        counted = cls.output(GitArgument.REVISION_LIST, GitOption.COUNT, revision_range)
         return int(counted) if counted.isdigit() else None
 
     @classmethod
@@ -296,7 +224,7 @@ class CurrentCheckout:
         listing = (
             git.attempt(
                 GitArgument.LIST_REMOTE,
-                GitArgument.HEADS,
+                GitOption.HEADS,
                 remote,
                 *(f"{GitArgument.BRANCH_REFERENCES}/{branch}" for branch in branches),
             )
@@ -322,7 +250,7 @@ class CurrentCheckout:
         def is_ancestor(candidate: str, descendant: str) -> bool:
             return cls.succeeds(
                 GitArgument.MERGE_BASE,
-                GitArgument.IS_ANCESTOR,
+                GitOption.IS_ANCESTOR,
                 configuration.reference_on_fork(candidate),
                 descendant,
             )
@@ -343,7 +271,7 @@ class CurrentCheckout:
         def is_contained_by(candidate: str, container: str) -> bool:
             return cls.succeeds(
                 GitArgument.MERGE_BASE,
-                GitArgument.IS_ANCESTOR,
+                GitOption.IS_ANCESTOR,
                 cls.resolved_on_fork(configuration, candidate),
                 cls.resolved_on_fork(configuration, container),
             )
@@ -361,8 +289,8 @@ class CurrentCheckout:
         reference = configuration.reference_on_fork(branch)
         if not cls.succeeds(
             GitArgument.REVISION_PARSE,
-            GitArgument.VERIFY,
-            GitArgument.QUIET,
+            GitOption.VERIFY,
+            GitOption.QUIET,
             f"{reference}^{{commit}}",
         ):
             raise UnresolvableReferenceError(reference=reference)
@@ -399,8 +327,8 @@ class LandedBranches:
         """
         listed = GitCommandRunner(working_directory=Path.cwd()).run(
             GitArgument.FOR_EACH_REFERENCE,
-            f"{GitArgument.MERGED}={configuration.upstream_remote}/{configuration.upstream_base}",
-            GitArgument.REFERENCE_NAME_FORMAT,
+            f"{GitOption.MERGED}={configuration.upstream_remote}/{configuration.upstream_base}",
+            GitOption.REFERENCE_NAME_FORMAT,
             f"{GitArgument.REMOTE_REFERENCES}/{configuration.fork_remote}/",
         )
         return cls(configuration, frozenset(listed.splitlines()))

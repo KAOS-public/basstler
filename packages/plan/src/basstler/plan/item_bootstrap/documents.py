@@ -44,6 +44,7 @@ from basstler.shell_configuration import (
     ShellConfigurationFunction,
 )
 from basstler.text_file import TextFile
+from basstler.git.command_options import GitOption
 
 # %% the plan on the personal-notes branch
 
@@ -100,7 +101,7 @@ class ProjectCheckout:
         :param remote: The remote to ask.
         :return: Whether *remote* already carries *branch*.
         """
-        return bool(self.run_git("ls-remote", "--heads", remote, branch).strip())
+        return bool(self.run_git("ls-remote", GitOption.HEADS, remote, branch).strip())
 
     def notes_branch_paths(self, directory: Path) -> list[PurePosixPath]:
         """
@@ -110,8 +111,8 @@ class ProjectCheckout:
         """
         listing = self.run_git(
             "ls-tree",
-            "-r",
-            "--name-only",
+            GitOption.RECURSIVE,
+            GitOption.NAME_ONLY,
             FetchedBranchReference.PERSONAL_NOTES,
             directory.as_posix(),
         )

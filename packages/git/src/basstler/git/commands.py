@@ -19,10 +19,58 @@ from pathlib import Path, PurePath, PurePosixPath
 from basstler.class_property import classproperty
 from basstler.git.environment import GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
-from basstler.exit_codes import CommandFailure, StackExitCode
+from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
+from basstler.git.command_options import GitOption
+from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
 from basstler.text_file import TextFile
 from basstler.locations import RepositoryStateFile
+
+# %% git's options and output
+
+
+class GitOutputMarker(StrEnum):
+    """
+    The texts git's output separates and marks its parts with.
+    """
+
+    FIELD_SEPARATOR = "\t"
+    """
+    Separates the counts and the path of a ``--numstat`` entry.
+    """
+
+    HUNK_HEADER = "@@"
+    """
+    Opens each hunk of a unified diff.
+    """
+
+    PATH_TERMINATOR = "\0"
+    """
+    Ends each path git lists under
+    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`.
+    """
+
+    UNCOUNTED_LINES = "-"
+    """
+    Stands in a ``--numstat`` entry for the line counts of a binary file.
+    """
+
+
+class GitMergeTreeExitCode(ExitCode):
+    """
+    What ``git merge-tree`` exits with.
+    """
+
+    SUCCESS = 0
+    """
+    The commits merged without a conflict.
+    """
+
+    CONFLICT = 1
+    """
+    The merge conflicts in at least one file.
+    """
+
 
 # %% running git
 
@@ -119,6 +167,30 @@ class GitCommandResult:
                 arguments=self.arguments,
             )
         return self
+
+
+@dataclass(frozen=True)
+class MergeCommit(GitCommit):
+    """
+    A commit merging two others, made without touching any branch or the working tree.
+
+    Git's conflict markers are left in the files it conflicts on.
+    """
+
+    first_parent: GitCommit
+    """
+    The first commit merged.
+    """
+
+    second_parent: GitCommit
+    """
+    The second commit merged.
+    """
+
+    conflicted_paths: frozenset[PurePosixPath]
+    """
+    The files the merge conflicts on, by their path in the merge commit.
+    """
 
 
 # %% what a pass is allowed to publish
@@ -239,7 +311,7 @@ class GitCommandRunner:
             worktree of it.
         """
         common_directory = self.run(
-            "rev-parse", "--path-format=absolute", "--git-common-dir"
+            "rev-parse", GitOption.ABSOLUTE_PATHS, GitOption.COMMON_GIT_DIRECTORY
         )
         return Path(common_directory) / location
 
@@ -250,7 +322,7 @@ class GitCommandRunner:
         :param remote: The remote to fetch from.
         :param references: The branches to fetch, all of them when none is named.
         """
-        self.run("fetch", "--quiet", remote, *references)
+        self.run("fetch", GitOption.QUIET, remote, *references)
 
     def fetch_branch(
         self, location: str, branch: str, tracking_remote: str
@@ -265,8 +337,8 @@ class GitCommandRunner:
         """
         return self.attempt(
             "fetch",
-            "--quiet",
-            "--no-write-fetch-head",
+            GitOption.QUIET,
+            GitOption.NO_WRITE_FETCH_HEAD,
             location,
             f"+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}",
         )
@@ -277,13 +349,15 @@ class GitCommandRunner:
         :return: The URL the clone configures for it, not git's rewrite of it, ``None``
             for no such remote.
         """
-        read = self.attempt("config", "--get", f"remote.{remote}.url")
+        read = self.attempt("config", GitOption.GET, f"remote.{remote}.url")
         return read.output if read.succeeded else None
 
     def commit_or_none(self, reference: str) -> str | None:
         """:param reference: A ref that may not exist.
         :return: The commit it names, or ``None`` if it does not exist."""
-        resolved = self.attempt("rev-parse", "--verify", "--quiet", reference)
+        resolved = self.attempt(
+            "rev-parse", GitOption.VERIFY, GitOption.QUIET, reference
+        )
         return resolved.output if resolved.succeeded else None
 
     def commit_at(self, reference: str) -> str:
@@ -295,7 +369,9 @@ class GitCommandRunner:
         """:param branch: A branch name.
         :return: The commit this checkout's own copy of the branch is at, ``None`` when
             it has none."""
-        found = self.attempt("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
+        found = self.attempt(
+            "rev-parse", GitOption.VERIFY, GitOption.QUIET, f"refs/heads/{branch}"
+        )
         return found.output if found.succeeded else None
 
     def restore_branch(self, branch: str, commit: str | None) -> None:
@@ -307,7 +383,7 @@ class GitCommandRunner:
         """
         reference = f"refs/heads/{branch}"
         if commit is None:
-            self.run("update-ref", "-d", reference)
+            self.run("update-ref", GitOption.DELETE_REFERENCE, reference)
             return
         self.run("update-ref", reference, commit)
 
@@ -333,10 +409,10 @@ class GitCommandRunner:
         """
         listed = self.run(
             "ls-tree",
-            "-r",
-            "--name-only",
+            GitOption.RECURSIVE,
+            GitOption.NAME_ONLY,
             commit,
-            "--",
+            GitOption.END_OF_OPTIONS,
             *(PurePath(path).as_posix() for path in paths),
         )
         return tuple(PurePosixPath(path) for path in listed.splitlines())
@@ -365,34 +441,38 @@ class GitCommandRunner:
             index = {
                 GitVariable.INDEX_FILE: str(Path(scratch) / CommitScratchFile.INDEX)
             }
-            self.run("read-tree", parent or "--empty", environment=index)
+            self.run("read-tree", parent or GitOption.EMPTY_INDEX, environment=index)
             blob_file = Path(scratch) / CommitScratchFile.BLOB
             for path, text in files.items():
                 TextFile(blob_file).write(text + "\n")
-                blob = self.run("hash-object", "-w", str(blob_file))
+                blob = self.run("hash-object", GitOption.WRITE_OBJECT, str(blob_file))
                 self.run(
                     "update-index",
-                    "--add",
-                    "--cacheinfo",
+                    GitOption.ADD_TO_INDEX,
+                    GitOption.CACHE_INFO,
                     f"100644,{blob},{path}",
                     environment=index,
                 )
             for path in removed_paths:
-                self.run("update-index", "--force-remove", path, environment=index)
+                self.run(
+                    "update-index", GitOption.FORCE_REMOVE, path, environment=index
+                )
             tree = self.run("write-tree", environment=index)
         parents = [
             argument
             for commit in (parent, *merged_parents)
             if commit
-            for argument in ("-p", commit)
+            for argument in (GitOption.PARENT, commit)
         ]
-        return self.run("commit-tree", tree, *parents, "-m", message)
+        return self.run("commit-tree", tree, *parents, GitOption.MESSAGE, message)
 
     def parents_of(self, commit: str) -> tuple[str, ...]:
         """:param commit: Any reference git can resolve to a commit.
         :return: The commit's parents, its first parent first."""
         return tuple(
-            self.run("rev-list", "--parents", "--max-count=1", commit).split()[1:]
+            self.run(
+                "rev-list", GitOption.PARENTS, GitOption.ONE_COMMIT, commit
+            ).split()[1:]
         )
 
     def tree_of(self, commit: str) -> str:
@@ -408,8 +488,49 @@ class GitCommandRunner:
         :param second: The other side.
         :return: The tree merging them produces, or ``None`` when it conflicts.
         """
-        merge = self.attempt("merge-tree", "--write-tree", first, second)
+        merge = self.attempt("merge-tree", GitOption.WRITE_TREE, first, second)
         return merge.output.splitlines()[0] if merge.succeeded else None
+
+    def merge_commit(
+        self, first: GitCommit, second: GitCommit, message: str
+    ) -> MergeCommit:
+        """
+        Merge two commits into a new commit, keeping the merge's conflicts in its files.
+
+        :param first: The merge's first parent.
+        :param second: Its second parent.
+        :param message: The commit message.
+        :return: The merge commit and the files it conflicts on.
+        :raises GitCommandFailed: If git fails for any reason other than a conflict.
+        """
+        merge = self.attempt(
+            "merge-tree",
+            GitOption.WRITE_TREE,
+            GitOption.NAME_ONLY,
+            GitOption.NO_MESSAGES,
+            GitOption.NUL_TERMINATED,
+            first.object_hash,
+            second.object_hash,
+        )
+        if merge.exit_status != GitMergeTreeExitCode.CONFLICT:
+            merge.raise_if_failed()
+        tree, *conflicted_paths = merge.output.split(GitOutputMarker.PATH_TERMINATOR)
+        merge_commit = self.run(
+            "commit-tree",
+            tree,
+            GitOption.PARENT,
+            first.object_hash,
+            GitOption.PARENT,
+            second.object_hash,
+            GitOption.MESSAGE,
+            message,
+        )
+        return MergeCommit(
+            merge_commit,
+            first,
+            second,
+            frozenset(PurePosixPath(path) for path in conflicted_paths if path),
+        )
 
     def adds_only_merges(self, candidate: str, *references: str) -> bool:
         """:param candidate: The reference whose history is examined.
@@ -420,13 +541,13 @@ class GitCommandRunner:
         """
         for compared in (*references, candidate):
             if not self.attempt(
-                "rev-parse", "--verify", "--quiet", f"{compared}^{{commit}}"
+                "rev-parse", GitOption.VERIFY, GitOption.QUIET, f"{compared}^{{commit}}"
             ).succeeded:
                 raise UnresolvableReferenceError(reference=compared)
         beyond = self.run(
             "rev-list",
-            "--no-merges",
-            "--max-count=1",
+            GitOption.NO_MERGES,
+            GitOption.ONE_COMMIT,
             candidate,
             *(f"^{reference}" for reference in references),
         )
@@ -439,18 +560,22 @@ class GitCommandRunner:
         :param branch: The branch to move and check out.
         :param start_point: What to point it at.
         """
-        self.run("checkout", "--quiet", "-B", branch, start_point)
+        self.run(
+            "checkout", GitOption.QUIET, GitOption.RESET_BRANCH, branch, start_point
+        )
 
     def checked_out_branch(self) -> str:
         """:return: The branch whose content a push would move."""
-        return self.run("branch", "--show-current")
+        return self.run("branch", GitOption.SHOW_CURRENT)
 
     def merge(self, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
         :param message: The merge commit's message.
         :return: The finished merge, whose failure is a conflict only when it left
             unmerged paths behind."""
-        return self.attempt("merge", "--no-edit", "--message", message, reference)
+        return self.attempt(
+            "merge", GitOption.NO_EDIT, GitOption.MESSAGE, message, reference
+        )
 
     def trailer_value(self, commit: str, trailer: CommitTrailer) -> str:
         """:param commit: Any reference git can resolve to a commit.
@@ -459,8 +584,8 @@ class GitCommandRunner:
             none."""
         return self.run(
             "log",
-            "--max-count=1",
-            f"--format=%(trailers:key={trailer},valueonly)",
+            GitOption.ONE_COMMIT,
+            GitOption.FORMAT.with_value(f"%(trailers:key={trailer},valueonly)"),
             commit,
         )
 
@@ -477,12 +602,13 @@ class GitCommandRunner:
         :param strategy: The integration that was attempted.
         """
         self.attempt(
-            "rebase" if strategy is IntegrationStrategy.REBASE else "merge", "--abort"
+            "rebase" if strategy is IntegrationStrategy.REBASE else "merge",
+            GitOption.ABORT,
         )
 
     def unmerged_paths(self) -> tuple[str, ...]:
         """:return: The paths the integration that just failed left conflicted."""
-        unmerged = self.attempt("diff", "--name-only", "--diff-filter=U")
+        unmerged = self.attempt("diff", GitOption.NAME_ONLY, GitOption.UNMERGED_ONLY)
         return tuple(path for path in unmerged.output.splitlines() if path)
 
     def push(self, proposed: ProposedPush) -> GitCommandResult:
@@ -492,9 +618,9 @@ class GitCommandRunner:
         :param proposed: What to publish, and whether a rewrite is authorised.
         :return: The finished push, whose failure the caller reports rather than forces.
         """
-        lease = ["--force-with-lease"] if proposed.with_lease else []
+        lease = [GitOption.FORCE_WITH_LEASE] if proposed.with_lease else []
         return self.attempt(
-            "push", "--quiet", *lease, proposed.remote, proposed.refspec
+            "push", GitOption.QUIET, *lease, proposed.remote, proposed.refspec
         )
 
     def contains(self, candidate: str, descendant: str) -> bool:
@@ -502,7 +628,7 @@ class GitCommandRunner:
         :param descendant: The reference that may contain it.
         :return: Whether *candidate* is an ancestor of *descendant*."""
         return self.attempt(
-            "merge-base", "--is-ancestor", candidate, descendant
+            "merge-base", GitOption.IS_ANCESTOR, candidate, descendant
         ).succeeded
 
     def share_history(self, first: str, second: str) -> bool:
