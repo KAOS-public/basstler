@@ -26,6 +26,7 @@ import pytest
 
 from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
+from basstler.environment import PythonVariable
 from basstler.document_references import CitedNames, ShippedModules
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import (
@@ -2895,7 +2896,7 @@ def run_with_playbook(
     return publish_and_run(
         repository,
         environment={
-            SearchPathVariable.IMPORT_PATH: str(
+            PythonVariable.IMPORT_PATH: str(
                 Path(basstler_testing.__file__).parent.parent
             )
         },

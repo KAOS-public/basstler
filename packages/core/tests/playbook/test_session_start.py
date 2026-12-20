@@ -16,13 +16,13 @@ import pytest
 
 import basstler.playbook.session_start
 import basstler_testing
+from basstler.environment import PythonVariable
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.playbook.exceptions import ReportLineNotPrintable
 from basstler.playbook.playbook import Playbook, PlaybookFile
 from basstler.playbook.session_start import SessionStart, SummaryRow
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.environment import SearchPathVariable
 from basstler_testing.constants.paths import PlaybookSnippet
 from basstler_testing.session_start_steps import (
     Check,
@@ -162,7 +162,7 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
         env={
             **os.environ,
             ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),
-            SearchPathVariable.IMPORT_PATH: str(
+            PythonVariable.IMPORT_PATH: str(
                 Path(basstler_testing.__file__).parent.parent
             ),
         },
