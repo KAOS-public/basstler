@@ -142,6 +142,11 @@ class DatasetLocation(PathEnumeration):
     A workflow that runs the package's own entry point.
     """
 
+    NON_ASCII_TEXT = DIRECTORY / "git-commands" / "non-ascii-text.txt"
+    """
+    Text whose UTF-8 encoding the Windows locale encoding cannot decode.
+    """
+
     REPOSITORIES_WITH_PLANS_FIRST_PAGE = (
         DIRECTORY / "local-site" / "repositories-first-page.json"
     )

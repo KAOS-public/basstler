@@ -1,0 +1,16 @@
+"""
+Tests for the options of git commands.
+"""
+
+from __future__ import annotations
+
+from basstler.git.command_options import GitOption
+
+# %% an option and its value
+
+
+def test_an_option_with_a_value_is_one_argument_joined_by_an_equals_sign():
+    """
+    An option given a value becomes the option, ``=`` and the value, as one argument.
+    """
+    assert GitOption.PREFIX.with_value("plugin") == f"{GitOption.PREFIX}=plugin"

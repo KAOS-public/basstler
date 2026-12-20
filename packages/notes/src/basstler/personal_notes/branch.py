@@ -25,6 +25,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.text_file import TextFile
+from basstler.git.command_options import GitOption
 
 NO_HOOKS_DIRECTORY = "/dev/null"
 """
@@ -97,7 +98,10 @@ class PersonalNotesBranch:
         """
         remotes = [self.location.remote]
         upstream = self.git.attempt(
-            "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"
+            "rev-parse",
+            GitOption.ABBREVIATED_REFERENCE,
+            GitOption.FULL_REFERENCE_NAME,
+            "@{upstream}",
         )
         upstream_remote = upstream.output.split("/", 1)[0] if upstream.succeeded else ""
         if upstream_remote and upstream_remote not in remotes:
@@ -114,8 +118,8 @@ class PersonalNotesBranch:
         for remote in self.candidate_remotes():
             if self.git.attempt(
                 "fetch",
-                "--quiet",
-                "--no-write-fetch-head",
+                GitOption.QUIET,
+                GitOption.NO_WRITE_FETCH_HEAD,
                 remote,
                 f"+refs/heads/{self.location.branch}:"
                 f"{FetchedBranchReference.PERSONAL_NOTES}",
@@ -182,8 +186,8 @@ class ScratchWorktree:
         self.git.run(
             "worktree",
             "add",
-            "--detach",
-            "--quiet",
+            GitOption.DETACH,
+            GitOption.QUIET,
             str(self.directory),
             FetchedBranchReference.PERSONAL_NOTES,
         )
@@ -198,7 +202,7 @@ class ScratchWorktree:
         """
         Remove the worktree, whether or not the write succeeded.
         """
-        self.git.attempt("worktree", "remove", "--force", str(self.directory))
+        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
         DirectoryTree(self.directory).remove()
 
 
@@ -283,19 +287,24 @@ class NotesBranchWriter:
             remote = self.branch.fetch()
             with ScratchWorktree(self.branch.git) as worktree:
                 edit.apply(worktree.working_directory)
-                worktree.run("add", "--all")
-                if worktree.attempt("diff", "--cached", "--quiet").succeeded:
+                worktree.run("add", GitOption.ALL_CHANGES)
+                if worktree.attempt(
+                    "diff", GitOption.STAGED, GitOption.QUIET
+                ).succeeded:
                     return NotesWriteOutcome.UNCHANGED
                 worktree.run(
-                    "-c",
+                    GitOption.CONFIGURATION,
                     f"core.hooksPath={NO_HOOKS_DIRECTORY}",
                     "commit",
-                    "--quiet",
-                    "-m",
+                    GitOption.QUIET,
+                    GitOption.MESSAGE,
                     message,
                 )
                 if worktree.attempt(
-                    "push", "--quiet", remote, f"HEAD:{self.branch.location.branch}"
+                    "push",
+                    GitOption.QUIET,
+                    remote,
+                    f"HEAD:{self.branch.location.branch}",
                 ).succeeded:
                     return NotesWriteOutcome.PUSHED
         raise NotesPushRejectedError(self.branch.location.branch, self.push_attempts)
