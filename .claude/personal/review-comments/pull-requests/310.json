@@ -1,5 +1,44 @@
 {
   "number": 310,
-  "read_at": "2026-12-19T21:40:25.551997Z",
-  "threads": {}
+  "read_at": "2026-12-20T10:58:48.920721Z",
+  "threads": {
+    "4992072706": {
+      "id": "4992072706",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/git/src/basstler/git/commit_tree.py",
+      "line": 56,
+      "comments": [
+        {
+          "databaseId": 4992072706,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "**Requested change: list a commit's paths through one `GitCommandRunner` method**\n\n`path_names` spells out `git ls-tree -r --name-only` by hand. The same listing is already spelled out in two other places:\n\n- `packages/git/src/basstler/git/remote_branch.py:126` (`RemoteBranch.read_every_latest`)\n- `packages/plan/src/basstler/plan/check_scope_overlap.py:295`\n\n`GitCommandRunner` already wraps the other tree reads (`file_at`, `tree_of`) but has no method that lists a commit's paths. Please add one there, for example `paths_at(commit, *paths)`, and use it here and in those two places instead of building the command by hand.",
+          "diffHunk": "@@ -44,12 +46,29 @@ class CommitTree:\n     The commit searched.\n     \"\"\"\n \n+    @cached_property\n+    def path_names(self) -> frozenset[str]:\n+        \"\"\"\n+        The name of every directory and the stem of every file in the commit.\n+\n+        :raises GitCommandFailed: If listing the files fails.\n+        \"\"\"\n+        paths = self.git.run(\"ls-tree\", \"-r\", \"--name-only\", self.commit).splitlines()",
+          "createdAt": "2026-12-20T08:24:11Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/310#discussion_r4992072706"
+        }
+      ]
+    },
+    "4992072712": {
+      "id": "4992072712",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/review-triage/tests/review_triage/conftest.py",
+      "line": 227,
+      "comments": [
+        {
+          "databaseId": 4992072712,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "**Requested change: pass the sample class to `committed_payload` and take both trees from it**\n\n`committed_payload` takes the base and head trees as two unrelated `SampleTrees` members, so a caller can mix trees from two different samples. The tree directory names `\"base\"` and `\"head\"` are also spelled again in every sample enum. Let `SampleTrees` provide both trees, following the template method it already uses for `directory_name`:\n\n`samples.py`: one enum spells the two directory names once\n\n```python\nclass SampleTreeSide(StrEnum):\n    \"\"\"\n    The directory of a sample pull request holding one of its two trees.\n    \"\"\"\n\n    BASE = \"base\"\n    HEAD = \"head\"\n```\n\n`samples.py`: in `SampleTrees`, beside `directory_name`\n\n```python\n    @classproperty\n    def base_tree(cls) -> SampleTrees:\n        \"\"\"\n        The sample's base tree.\n        \"\"\"\n        return cls(SampleTreeSide.BASE)\n\n    @classproperty\n    def head_tree(cls) -> SampleTrees:\n        \"\"\"\n        The sample's head tree.\n        \"\"\"\n        return cls(SampleTreeSide.HEAD)\n```\n\n`samples.py`: in `PullRequestSample` and `ModuleNameKeptSample`\n\n```python\n    BASE_TREE = SampleTreeSide.BASE\n    HEAD_TREE = SampleTreeSide.HEAD\n```\n\n`conftest.py`: `committed_payload` takes the sample\n\n```python\ndef committed_payload(\n    scratch_repository: ScratchRepository, sample: type[SampleTrees]\n) -> dict[str, Any]:\n    \"\"\"\n    Commit a sample's base tree, then its head tree on top.\n\n    :param scratch_repository: The repository to commit in.\n    :param sample: The sample whose trees are committed.\n    :return: The sample pull request's payload, naming the two commits.\n    \"\"\"\n    for path, text in sample.base_tree.files().items():\n        scratch_repository.write(path, text)\n    ...\n    for path, text in sample.head_tree.files().items():\n        scratch_repository.write(path, text)\n    ...\n```\n\nand its callers become `committed_payload(scratch_repository, PullRequestSample)` in `sample_payload` and `committed_payload(scratch_repository, ModuleNameKeptSample)` in `module_name_kept` (`test_pull_request_triage.py`).",
+          "diffHunk": "@@ -223,20 +223,23 @@ def old_name_renamed() -> RenameMap:\n     return RenameMap((Rename(\"old_name\", \"new_name\", RenameDetection()),))\n \n \n-@pytest.fixture\n-def sample_payload(scratch_repository: ScratchRepository) -> dict[str, Any]:\n+def committed_payload(\n+    scratch_repository: ScratchRepository, base: SampleTrees, head: SampleTrees",
+          "createdAt": "2026-12-20T08:24:11Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/310#discussion_r4992072712"
+        }
+      ]
+    }
+  }
 }
