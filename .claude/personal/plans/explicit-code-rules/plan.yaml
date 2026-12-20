@@ -94,4 +94,49 @@ items:
     one listing kind) from the catalogue's class hierarchy, and test it against main before
     shipping.
 
+- id: method-ignores-self
+  title: Find a method that reads no field of self
+  track: syntactic
+  status: not started
+  difficulty: routine
+  kind: feature
+  notes: 'Check-only. A method of a class that reads no attribute of self and calls no other method of
+    it belongs elsewhere: a function, or the class whose data it uses. Overrides and implementations of
+    an abstract method are exempt, as are classproperties. The finding names the classes whose fields
+    it does read.'
+
+- id: feature-envy
+  title: Find a method that reads more fields of one argument than of self
+  track: catalogued
+  status: not started
+  difficulty: intricate
+  kind: feature
+  depends_on:
+  - review-model/shared-definition-catalogue
+  notes: Check-only. A method reading more distinct fields of one parameter's class than of its own class
+    belongs to that class; the finding names both counts and the fields. Field ownership comes from the
+    catalogue. Decide in the item the threshold from hits on main and show the user a sample before shipping.
+
+- id: attribute-chain
+  title: Find attribute chains that reach an input two or more hops away
+  track: syntactic
+  status: not started
+  difficulty: routine
+  kind: feature
+  notes: Check-only. self.a.b.c or parameter.a.b reaches a value the signature does not show. Chains through
+    an enum member, a module or a classproperty are exempt. The finding shows the chain as written and
+    suggests passing or holding the reached value. Hits on main are counted and sampled before shipping.
+
+- id: mutable-state-coupling
+  title: Find methods of a mutable class whose result depends on a field another method writes
+  track: catalogued
+  status: not started
+  difficulty: design
+  kind: feature
+  depends_on:
+  - review-model/shared-definition-catalogue
+  notes: 'Check-only. On a class that is not frozen, a method reading a field another method assigns depends
+    on call order: a hidden input in time. The finding names the reading and the writing method and the
+    field. Frozen classes are exempt; a mutable class''s declared changing state (builder, accumulator)
+    is decided in the item, with the user.'
 tracking_issue: 511
