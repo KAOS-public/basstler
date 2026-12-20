@@ -1,0 +1,175 @@
+schema_version: 1
+id: explicit-code
+title: "Explicit code: influence queries, readability and reviewability measures, and design for questions"
+description: >
+  Make code a queryable knowledge base: which inputs influence which outputs (with counterfactual
+  and semi-factual answers), which functions are deterministic, which chain of functions answers a
+  question; measure readability and reviewability per commit; and design each pull request around
+  a schema and the questions its code must answer.
+default_repository: KAOS-public/basstler
+focus: [tooling]
+waves:
+- id: influence
+  name: Influence and determinism as queryable facts
+- id: measures
+  name: Readability and reviewability measured
+- id: questions
+  name: Designing for questions
+tracks:
+- id: facts
+  name: Static facts
+  wave: influence
+- id: queries
+  name: Queries and planning over the facts
+  wave: influence
+- id: measurement
+  name: Measures, ratchets and review views
+  wave: measures
+- id: design
+  name: Schemas, standard questions and pull request questions
+  wave: questions
+items:
+- id: influence-facts
+  title: "Record which parameters, fields and module values reach each function's output and each field it produces"
+  track: facts
+  status: not started
+  difficulty: design
+  kind: feature
+  depends_on:
+  - review-model/shared-definition-catalogue
+  notes: >
+    Static data-flow over the shared catalogue, across calls the catalogue resolves. getattr,
+    string-named access and unresolved calls give unknown, never a guess. Facts are typed, kept
+    with the catalogue and queryable with EQL. Decide the granularity (return value, each produced
+    field, each raised exception) and how a call's facts compose into its caller's.
+- id: determinism-facts
+  title: "Classify each function as pure or by what it reads and changes outside its arguments"
+  track: facts
+  status: not started
+  difficulty: intricate
+  kind: feature
+  depends_on:
+  - influence-facts
+  notes: >
+    Effects as an enum: clock, randomness, environment, filesystem, network, subprocess, mutation
+    of a shared or argument value. Propagates through resolved calls; an unresolved call makes the
+    function unknown. Backs the claim that a function is deterministic and well known.
+- id: influence-queries
+  title: "Answer which inputs affect an output, what may change if one changes, and what is proven unaffected"
+  track: queries
+  status: not started
+  difficulty: intricate
+  kind: feature
+  depends_on:
+  - influence-facts
+  - determinism-facts
+  notes: >
+    EQL queries plus a basstler code-query command group: inputs of an output, the
+    counterfactual forward slice of an input, the semi-factual set proven unaffected, readers and
+    writers of a field. A module value reaching an output is a hidden input and a finding. Golden
+    outputs on sample catalogues.
+- id: question-planner
+  title: "Plan the chain of functions that computes a requested value from the values at hand"
+  track: queries
+  status: not started
+  difficulty: open-ended
+  kind: feature
+  depends_on:
+  - influence-queries
+  notes: >
+    Search over the catalogue's signatures and influence facts for a chain from known types and
+    values to a target type or question, and report which inputs to change to reach a wanted
+    output. Find first what krrood's planning and EQL already offer and build on them.
+- id: explicitness-measures
+  title: "Measure readability and reviewability per entity and per commit"
+  track: measurement
+  status: not started
+  difficulty: open-ended
+  kind: feature
+  depends_on:
+  - influence-facts
+  - explicit-code-rules/restating-docstring
+  - design-review/knowledge-accessibility
+  notes: >
+    Readability: names, nesting, length, docstring information. Reviewability: findings of the
+    explicit-code-rules plan, hidden and unknown influence, resolved signatures, questions answered.
+    Two separate indices, each a measurement with unit and direction. Validated on design-review's
+    corpus before any reviewer sees it.
+- id: explicitness-ratchet
+  title: "Ratchet the measures and report each pull request's change, with the recipes that would raise the lowest entities"
+  track: measurement
+  status: not started
+  difficulty: routine
+  kind: feature
+  depends_on:
+  - explicitness-measures
+  - invariants/ratchet-invariants
+  notes: >
+    The measures become ratchet invariants that only improve. Each pull request reports its
+    delta, its lowest-ranked entities and the recipes that apply to them, and proposes a new rule
+    or recipe when the same hand fix recurs.
+- id: review-document-flows
+  title: "Show each parameter's uses and each restating docstring in the review document"
+  track: measurement
+  status: not started
+  difficulty: routine
+  kind: feature
+  depends_on:
+  - influence-facts
+  - review-model/review-document
+  notes: >
+    For every changed function, the review document lists where each parameter flows, or that it
+    is never or only partly used, and marks docstrings the restating-docstring rule flags, so the
+    review page can show them beside the parameter table.
+- id: standard-entity-questions
+  title: "A standard question set per class, field and method, answered by queries over the catalogue"
+  track: design
+  status: not started
+  difficulty: design
+  kind: feature
+  depends_on:
+  - influence-queries
+  - invariants/competency-questions
+  notes: >
+    Class: what it is, its owner, its parts, who builds and changes it. Field: meaning or unit,
+    readers, writers, what it influences. Method: inputs, output, which inputs influence it,
+    whether deterministic, effects, preconditions. Each an EQL template; an unknown answer is a
+    finding, and the answered share is a measure.
+- id: design-schema
+  title: "A pull request's design declares its classes, fields, methods and relations, shown as UML and checked at head"
+  track: design
+  status: not started
+  difficulty: design
+  kind: feature
+  depends_on:
+  - review-model/shared-definition-catalogue
+  notes: >
+    A typed schema file in the item or pull request design, rendered as a UML class diagram on
+    the plan page. At head, the catalogue is compared with it: a declared entity missing or an
+    undeclared one added is a finding.
+- id: pull-request-questions
+  title: "A pull request declares the questions it makes answerable, checked unanswered at base and answered at head"
+  track: design
+  status: not started
+  difficulty: intricate
+  kind: feature
+  depends_on:
+  - standard-entity-questions
+  - design-schema
+  - knowledge-actions/diff-explanation
+  notes: >
+    Extends invariants/competency-questions to the pull request: its description declares the
+    questions and the knowledge actions it applies; CI checks each question gets a definite
+    answer at head and not at base, and that the actions explain the diff.
+- id: action-kind-coverage
+  title: "Every kind of code edit is a terminological action with an inverse, and the unexplained share of a diff is measured"
+  track: design
+  status: not started
+  difficulty: design
+  kind: feature
+  depends_on:
+  - knowledge-actions/terminological-action-model
+  notes: >
+    Kinds: rename, move, add, remove and modify a class, field, method or parameter, its metadata
+    (docstring, annotation, decorator) and its body. Each kind has its inverse, so a pull request
+    is reversible. The share of a diff no action explains is a measure.
