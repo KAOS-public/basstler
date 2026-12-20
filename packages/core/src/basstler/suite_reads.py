@@ -320,17 +320,30 @@ class SuiteReads:
         """
         return f"{self.root}{posixpath.sep}"
 
+    @property
+    def git_record_paths(self) -> list[PurePosixPath]:
+        """
+        Each path read in git's own records of the repository, through which a suite
+        reads tracked files and commits, relative to the root, in order.
+        """
+        return sorted(
+            path.relative_to(self.root)
+            for path in self.paths
+            if path.relative_to(self.root).is_relative_to(
+                WorkspaceLocation.GIT_DIRECTORY.as_posix()
+            )
+        )
+
     def repository_paths(self) -> list[PurePosixPath]:
         """
         :return: Each path read that a change to the repository can hold - outside git's
             own records and what it ignores - relative to the root, in order.
         """
+        git_records = set(self.git_record_paths)
         relative = sorted(
             path.relative_to(self.root)
             for path in self.paths
-            if not path.relative_to(self.root).is_relative_to(
-                WorkspaceLocation.GIT_DIRECTORY.as_posix()
-            )
+            if path.relative_to(self.root) not in git_records
         )
         ignored = subprocess.run(
             (GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT),
@@ -363,11 +376,18 @@ class SuiteReads:
             if self.unplaced_path_count
             else ""
         )
+        git_record_count = len(self.git_record_paths)
+        git_records = (
+            f" It read {git_record_count} paths in git's own records of the "
+            "repository, through which it can read any tracked file or commit."
+            if git_record_count
+            else ""
+        )
         lines = [
             f"### Reads of `{suite}`",
             "",
             f"{len(paths)} repository paths, {len(outside)} of them outside the "
-            f"suite's own areas.{unplaced}",
+            f"suite's own areas.{git_records}{unplaced}",
             "",
             "<details><summary>The paths outside, by directory</summary>",
             "",
