@@ -7,13 +7,16 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
+from basstler.github.exceptions import GitHubCallFailed
+from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.pull_request_source import PullRequestSource
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ProjectLocation
 from basstler.personal_notes.branch import (
     NotesBranchWriter,
@@ -95,6 +98,96 @@ class MergedItemsSummary:
 
 
 @dataclass
+class RepositoryAnswers:
+    """
+    What a pull request source answered about one repository.
+    """
+
+    failure: GitHubCallFailed | None
+    """
+    Why the repository cannot be read, ``None`` when it can.
+    """
+
+    records: dict[PullRequestReference, PullRequestRecord | None]
+    """
+    Each asked pull request's record, ``None`` for one the repository does not have.
+    """
+
+
+@dataclass
+class PrefetchedPullRequests(PullRequestSource):
+    """
+    Answers from what another source said about every repository, read at the same time.
+    """
+
+    source: PullRequestSource
+    """
+    Where the answers were read from.
+    """
+
+    answers: dict[Repository, RepositoryAnswers]
+    """
+    What :attr:`source` answered about each repository.
+    """
+
+    @classmethod
+    def read(
+        cls, source: PullRequestSource, manifests: list[PlanManifest]
+    ) -> PrefetchedPullRequests:
+        """
+        :param source: Where the pull requests are read from.
+        :param manifests: The plans whose repositories and pending items are read.
+        :return: The answers of *source* about every repository the plans name, each
+            repository read at the same time as the others; a read that raises is
+            raised, the first in the order the plans list the repositories.
+        """
+        references: dict[Repository, dict[PullRequestReference, None]] = {}
+        for manifest in manifests:
+            for repository in manifest.repositories:
+                references.setdefault(repository, {})
+            for reference in MergedItems(manifest, source).pending_references.values():
+                references[reference.repository][reference] = None
+        with ThreadPoolExecutor() as executor:
+            reads = {
+                repository: executor.submit(
+                    cls.read_repository, source, repository, pending
+                )
+                for repository, pending in references.items()
+            }
+            return cls(
+                source,
+                {repository: read.result() for repository, read in reads.items()},
+            )
+
+    @staticmethod
+    def read_repository(
+        source: PullRequestSource,
+        repository: Repository,
+        references: dict[PullRequestReference, None],
+    ) -> RepositoryAnswers:
+        """
+        :param source: Where the pull requests are read from.
+        :param repository: The repository.
+        :param references: The pull requests of it to look up.
+        :return: What *source* says of the repository and of those pull requests.
+        """
+        failure = source.read_failure_of(repository)
+        return RepositoryAnswers(
+            failure,
+            {reference: source.pull_request(reference) for reference in references},
+        )
+
+    def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:
+        return self.answers[reference.repository].records[reference]
+
+    def read_failure_of(self, repository: Repository) -> GitHubCallFailed | None:
+        return self.answers[repository].failure
+
+    def issue_url(self, repository: Repository, number: int) -> str | None:
+        return self.source.issue_url(repository, number)
+
+
+@dataclass
 class MergedItemsInEveryPlan(NotesEdit):
     """
     Records every plan's newly merged items done and saves that plan without its landed
@@ -115,14 +208,20 @@ class MergedItemsInEveryPlan(NotesEdit):
         summary = MergedItemsSummary()
         plans_root = root / ProjectLocation.PLANS
         recorded_manifests = {}
-        for manifest_path in sorted(plans_root.glob(f"*/{PlanDocument.MANIFEST}")):
-            manifest = PlanManifest.from_file(manifest_path)
+        manifests = {
+            manifest_path: PlanManifest.from_file(manifest_path)
+            for manifest_path in sorted(plans_root.glob(f"*/{PlanDocument.MANIFEST}"))
+        }
+        pull_requests = PrefetchedPullRequests.read(
+            self.pull_request_source, list(manifests.values())
+        )
+        for manifest_path, manifest in manifests.items():
             summary.unreadable_repositories.update(
                 repository
                 for repository in manifest.repositories
-                if self.pull_request_source.read_failure_of(repository) is not None
+                if pull_requests.read_failure_of(repository) is not None
             )
-            merged_items = MergedItems(manifest, self.pull_request_source)
+            merged_items = MergedItems(manifest, pull_requests)
             if merged_items.items:
                 recorded_manifests[manifest_path] = merged_items.recorded_manifest
         self.summary = summary

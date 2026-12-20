@@ -385,7 +385,11 @@ def test_every_repository_is_read_at_the_same_time_and_each_pull_request_once(
     assert sorted(source.looked_up, key=str) == sorted(
         [in_progress, other_reference], key=str
     )
-    assert len(recording.summary.dropped_items) == 2
+    in_progress_identifier = plan.item_with_status(ItemStatus.IN_PROGRESS).identifier
+    assert {
+        f"{plan.manifest.identifier}/{in_progress_identifier}",
+        f"{other_manifest.identifier}/{in_progress_identifier}",
+    } <= set(recording.summary.dropped_items)
 
 
 # %% the summary line
