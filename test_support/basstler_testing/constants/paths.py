@@ -96,12 +96,6 @@ class RepositoryLocation(PathEnumeration):
     The workflow that runs on Windows the tests a pull request's changes can affect.
     """
 
-    WINDOWS_TEST_DURATIONS = ROOT / ".github" / "windows-test-durations"
-    """
-    The durations of each test measured on Windows, one file for each shard of the run
-    that measured them.
-    """
-
     MAIN_FAILURE_WORKFLOW = WORKFLOWS / "main-failure.yml"
     """
     The workflow that records each run of the tests on main in its failure issue.

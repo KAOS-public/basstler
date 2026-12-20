@@ -74,18 +74,15 @@ jobs:
         run: python -m playwright install chromium
 
       # The runner's temporary directory is on its faster drive. Each distribution's tests
-      # run the shard's share, chosen so the shards' measured seconds are near equal; the
-      # plugin declaring the shard options comes from test_support, which is not
-      # installed.
+      # run the shard's share; the plugin declaring the shard options comes from
+      # test_support, which is not installed.
       - name: Run each distribution's tests
-        id: tests
         shell: bash
         env:
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
           PYTHONPATH: test_support
           SELECTED: ${{ inputs.directories }}
-          DURATIONS_FILE: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
         run: |
           failed=""
           for directory in ${SELECTED:-packages/*/}; do
@@ -94,9 +91,7 @@ jobs:
             python -m pytest "${directory}tests" -n auto --durations=20 \
               -p basstler_testing.suite_shard \
               --shard-index "$((${{ strategy.job-index }}))" \
-              --shard-count "$((${{ strategy.job-total }}))" \
-              --shard-durations .github/windows-test-durations \
-              --store-shard-durations "${DURATIONS_FILE}" || status=$?
+              --shard-count "$((${{ strategy.job-total }}))" || status=$?
             # Status 5: this shard holds none of the distribution's tests.
             if [ "${status}" -ne 0 ] && [ "${status}" -ne 5 ]; then
               failed="${failed} ${directory}"
@@ -107,12 +102,3 @@ jobs:
             echo "Tests failed for:${failed}" >> "${GITHUB_STEP_SUMMARY}"
             exit 1
           fi
-
-      # The durations this shard measured. The files of every shard of a full run replace
-      # those in .github/windows-test-durations when the shards drift out of balance.
-      - name: Keep the measured durations
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-test-durations-${{ matrix.shard }}
-          path: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
