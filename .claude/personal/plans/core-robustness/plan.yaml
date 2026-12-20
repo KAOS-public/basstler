@@ -178,4 +178,13 @@ items:
   status: not started
   difficulty: routine
   kind: maintenance
+
+- id: review-timestamps-datetime
+  title: "Review and comment timestamps are datetime"
+  branch: null
+  track: core
+  depends_on: []
+  status: not started
+  difficulty: mechanical
+  kind: maintenance
 focus: [tooling, startup]
