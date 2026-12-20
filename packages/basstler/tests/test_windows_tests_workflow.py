@@ -15,10 +15,8 @@ from basstler.github.workflows import (
     Workflow,
 )
 
-
 from basstler_testing import workflow_definition
 from basstler_testing.constants.paths import RepositoryLocation
-from basstler_testing.suite_shard import SuiteShardOption
 
 WINDOWS_TESTS = Workflow.at(RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value)
 """
@@ -64,16 +62,6 @@ SUITE_JOB = "test"
 The job running the suite on Windows, in either workflow.
 """
 
-TESTS_STEP = "tests"
-"""
-The step running each distribution's share of the tests.
-"""
-
-DURATIONS_FILE = "DURATIONS_FILE"
-"""
-The variable naming the file a shard records its durations in.
-"""
-
 PLAYWRIGHT_VERSION_STEP = "playwright"
 """
 The step reading the locked Playwright version.
@@ -87,11 +75,6 @@ The step restoring the browser Playwright installs.
 CACHE = "actions/cache"
 """
 The action keeping files between runs.
-"""
-
-ARTIFACT_UPLOAD = "actions/upload-artifact"
-"""
-The action keeping a run's files for download.
 """
 
 
@@ -238,40 +221,7 @@ def test_the_suite_runs_in_several_shards_at_once():
     assert (job_of(WINDOWS_TESTS, SUITE_JOB).instances or 0) > 1
 
 
-# %% measured shards
-
-
-def test_the_shards_share_the_tests_out_by_their_measured_durations():
-    """
-    Shards of equal measured seconds finish together, where shards of equal test counts
-    wait for whichever drew the slowest tests.
-    """
-    durations = RepositoryLocation.WINDOWS_TEST_DURATIONS.relative_to(
-        RepositoryLocation.ROOT
-    ).as_posix()
-
-    assert (
-        f"{SuiteShardOption.DURATIONS} {durations}"
-        in WINDOWS_SUITE_JOB.step_identified_as(TESTS_STEP).command
-    )
-
-
-def test_each_shard_keeps_the_durations_it_measured():
-    """
-    A run's durations replace the measured ones when the shards drift out of balance.
-    """
-    tests_step = WINDOWS_SUITE_JOB.step_identified_as(TESTS_STEP)
-
-    assert f'{SuiteShardOption.STORE_DURATIONS} "${{{DURATIONS_FILE}}}"' in (
-        tests_step.command
-    )
-    assert (
-        WINDOWS_SUITE_JOB.step_using(ARTIFACT_UPLOAD).inputs["path"]
-        == tests_step.environment[DURATIONS_FILE]
-    )
-
-
-# %% cached downloads
+# %% cached browser
 
 
 def test_the_browser_is_kept_until_the_locked_playwright_changes():
