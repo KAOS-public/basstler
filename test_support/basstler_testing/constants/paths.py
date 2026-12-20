@@ -1734,3 +1734,32 @@ class ShardSuite(PathEnumeration):
     """
     A suite holding no test at all.
     """
+
+
+class StraceTrace(PathEnumeration):
+    """
+    What ``strace`` writes for the file calls of a traced program, under the root
+    ``/workspace``.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "strace-traces"
+    """
+    The directory holding them.
+    """
+
+    PATHS_BESIDE_DESCRIPTORS = DIRECTORY / "paths-beside-descriptors.trace"
+    """
+    Paths relative to the directory a call names, one outside the root, one through
+    ``..``, and lines that are no call.
+    """
+
+    WORKING_DIRECTORIES = DIRECTORY / "working-directories.trace"
+    """
+    Relative paths of a process changing its directory, of a child it starts, and of a
+    process whose directory never shows.
+    """
+
+    SPLIT_CALL = DIRECTORY / "split-call.trace"
+    """
+    A call another process's call interrupts, written as its start and its end.
+    """

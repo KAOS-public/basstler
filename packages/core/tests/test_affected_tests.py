@@ -21,6 +21,7 @@ from basstler.affected_tests import (
     SuiteEnvironment,
     SuiteRun,
     SuiteRunExitCode,
+    TracedSuiteRun,
     UvWord,
     run_suites,
 )
@@ -28,6 +29,7 @@ from basstler.environment import GitHubActionsVariable
 from basstler.text_file import TextFile
 from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
+from basstler.suite_reads import ReadTracer, SuiteReads, TracedRun
 
 from basstler_testing.constants.paths import RepositoryLocation
 
@@ -298,7 +300,7 @@ class CallsFailingOne:
             if tuple(words) == self.failing
             else PytestExitStatus.ALL_PASSED
         )
-        return subprocess.CompletedProcess(words, status)
+        return subprocess.CompletedProcess(words, status, stdout="")
 
 
 @pytest.fixture
@@ -400,4 +402,65 @@ def test_a_failed_suite_leaves_every_other_suite_to_run(
 
     assert [words for words in calls.made if PytestWord.MODULE in words] == [
         command_run.pytest_call(suite).words for suite in command_run.suites
+    ]
+
+
+# %% a run recording what each suite reads
+
+
+def test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_helpers(
+    affected: AffectedDistributions,
+):
+    """
+    The git suite reads its own files, the core it installs and the shared helpers by
+    its nature.
+    """
+    traced_run = TracedSuiteRun(affected.workspace)
+    (git_suite,) = (
+        suite for suite in traced_run.suites if suite.distribution is Distribution.GIT
+    )
+
+    assert set(traced_run.own_areas(git_suite)) == {
+        PurePosixPath(affected.directories[Distribution.GIT].as_posix()),
+        PurePosixPath(affected.directories[Distribution.CORE].as_posix()),
+        PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
+    }
+
+
+def test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary(
+    suite_run: SuiteRun, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    """
+    Each suite's pytest runs under the tracer, and its report follows in the summary.
+    """
+    command_run = SuiteRun(suite_run.workspace)
+    root = PurePosixPath(command_run.workspace.root.as_posix())
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv(GitHubActionsVariable.STEP_SUMMARY, str(summary))
+    stub_calls(monkeypatch, failing=())
+    traced: list[tuple[str, ...]] = []
+
+    def trace(_: ReadTracer, call, variables, directory) -> TracedRun:
+        traced.append(call.words)
+        return TracedRun(PytestExitStatus.ALL_PASSED, SuiteReads(root, root))
+
+    monkeypatch.setattr(ReadTracer, "run", trace)
+
+    run_suites(root=command_run.workspace.root, record_reads=True)
+
+    assert traced == [
+        command_run.pytest_call(suite).words for suite in command_run.suites
+    ]
+    assert [
+        line for line in TextFile(summary).read().splitlines() if line.startswith("#")
+    ] == [
+        SuiteReads(root, root)
+        .report(
+            PurePosixPath(
+                suite.tests.relative_to(command_run.workspace.root).as_posix()
+            ),
+            (),
+        )
+        .splitlines()[0]
+        for suite in command_run.suites
     ]
