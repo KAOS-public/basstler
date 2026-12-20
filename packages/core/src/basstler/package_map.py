@@ -168,6 +168,12 @@ class Distribution(StrEnum):
     The plan site.
     """
 
+    EXPERIMENTS = "basstler-experiments", Layer.USER_FACING
+    """
+    Experiments measuring basstler's choices against their alternatives; installed by
+    no other distribution.
+    """
+
     META_PACKAGE = "basstler", Layer.META_PACKAGE
     """
     The command tree every command is mounted on, installing every default

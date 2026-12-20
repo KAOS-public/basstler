@@ -25,7 +25,7 @@ from basstler.review_triage.triage import PullRequestTriager
 from basstler.text_file import TextFile
 
 from basstler_testing.code_rules.fix_example import FixExample
-from .samples import FileSample
+from basstler_testing.review_triage_samples import FileSample
 
 FIXABLE_RULES = RuleModule(rules).fixable_rules
 """
@@ -163,8 +163,8 @@ def test_hand_made_portability_fixes_with_the_utf_8_fix_are_mechanical(
 ):
     """
     A file whose portability edits were made by hand, as on a pull request making the
-    suite pass on Windows, is those rules' fixes and the UTF-8 fix, laid out as
-    *layout* says: its imports sorted where a fix added one, otherwise reformatted.
+    suite pass on Windows, is those rules' fixes and the UTF-8 fix, laid out as *layout*
+    says: its imports sorted where a fix added one, otherwise reformatted.
     """
     change = sample.change()
     assert triaged(change) == MechanicalFile(

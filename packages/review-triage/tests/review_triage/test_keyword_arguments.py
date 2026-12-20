@@ -29,7 +29,7 @@ from basstler.review_triage.python_source import ImportBindings, PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.tree_matching import TreeMatcher
 
-from .samples import FileSample
+from basstler_testing.review_triage_samples import FileSample
 
 # %% verdicts
 

@@ -24,7 +24,8 @@ from basstler.review_triage.comparison import (
 )
 from basstler.review_triage.renames import Rename, RenameMap
 
-from .samples import TEMPLATE_REINDENTED, FileSample
+from basstler_testing.review_triage_samples import FileSample
+from .samples import TEMPLATE_REINDENTED
 from basstler.text_file import TextFile
 
 # %% file contents
@@ -95,9 +96,9 @@ def test_a_change_of_meaning_needs_review(
     sample: FileSample, old_name_renamed: RenameMap
 ):
     """
-    A changed import source, an import the code does not use, an import of a name another
-    module's star import supplied, or a changed string literal, docstring wording or
-    expression needs review, renames or not.
+    A changed import source, an import the code does not use, an import of a name
+    another module's star import supplied, or a changed string literal, docstring
+    wording or expression needs review, renames or not.
     """
     change = sample.change()
     assert FileTriager(JudgmentContext(old_name_renamed)).triage(

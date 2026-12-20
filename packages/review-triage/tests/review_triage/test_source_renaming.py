@@ -8,7 +8,7 @@ from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameMap
 from basstler.review_triage.source_renaming import SourceRenaming
 
-from .samples import FileSample
+from basstler_testing.review_triage_samples import FileSample
 
 # %% what is renamed
 
