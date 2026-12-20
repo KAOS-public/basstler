@@ -15,6 +15,7 @@ from basstler.github.workflows import (
     Workflow,
 )
 
+from basstler_testing import workflow_definition
 from basstler_testing.constants.paths import RepositoryLocation
 
 WINDOWS_TESTS = Workflow.at(RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value)
@@ -27,6 +28,13 @@ PULL_REQUEST_TESTS = Workflow.at(
 )
 """
 The workflow choosing what a pull request tests on Windows, and running it.
+"""
+
+WINDOWS_SUITE_JOB = workflow_definition.Workflow.read(
+    RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value
+).jobs["test"]
+"""
+The job running the suite on Windows, with its steps.
 """
 
 TESTS = Workflow.at(RepositoryLocation.TESTS_WORKFLOW.value)
@@ -52,6 +60,21 @@ The job choosing the distributions a pull request's changes can affect.
 SUITE_JOB = "test"
 """
 The job running the suite on Windows, in either workflow.
+"""
+
+PLAYWRIGHT_VERSION_STEP = "playwright"
+"""
+The step reading the locked Playwright version.
+"""
+
+BROWSER_CACHE_STEP = "browser-cache"
+"""
+The step restoring the browser Playwright installs.
+"""
+
+CACHE = "actions/cache"
+"""
+The action keeping files between runs.
 """
 
 
@@ -196,3 +219,18 @@ def test_the_suite_runs_in_several_shards_at_once():
     One Windows runner takes over half an hour for the suite, so it is split.
     """
     assert (job_of(WINDOWS_TESTS, SUITE_JOB).instances or 0) > 1
+
+
+# %% cached browser
+
+
+def test_the_browser_is_kept_until_the_locked_playwright_changes():
+    """
+    Each Playwright release downloads a browser of its own.
+    """
+    cache = WINDOWS_SUITE_JOB.step_identified_as(BROWSER_CACHE_STEP)
+
+    assert (
+        cache.action,
+        f"steps.{PLAYWRIGHT_VERSION_STEP}.outputs.version" in cache.inputs["key"],
+    ) == (CACHE, True)
