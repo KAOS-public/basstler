@@ -40,6 +40,7 @@ from basstler.review_triage.viewed_request import (
 )
 from basstler.review_triage.viewed_setup import MarkViewedSetup
 from basstler.standard_streams import StandardStreamHandler
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -148,7 +149,7 @@ class TriagePublication:
         :return: The triage of the pull request.
         """
         git = GitCommandRunner(Path.cwd())
-        checkout = Path(git.run("rev-parse", "--show-toplevel"))
+        checkout = Path(git.run("rev-parse", GitOption.SHOW_TOP_LEVEL))
         changes = PullRequestChangesReader(git, GitHubRestClient()).read(
             Repository.from_name_or_remote(self.repository, git, self.remote),
             self.pull_request,

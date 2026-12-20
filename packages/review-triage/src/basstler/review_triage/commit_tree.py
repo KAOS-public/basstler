@@ -18,6 +18,7 @@ from basstler.git.commands import GitCommandResult
 from basstler.git.commit_tree import CommitTree, GitGrepExitCode
 from basstler.review_triage.definitions import DefinitionSearch
 from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
+from basstler.git.command_options import GitOption
 
 # %% the search
 
@@ -165,12 +166,12 @@ class CommitModules(DefinitionSearch):
         """
         search = self.tree.git.attempt(
             "grep",
-            "--only-matching",
-            "--extended-regexp",
-            "-e",
+            GitOption.ONLY_MATCHING,
+            GitOption.EXTENDED_REGULAR_EXPRESSION,
+            GitOption.PATTERN,
             DEFINITION_PATTERN,
             self.tree.commit,
-            "--",
+            GitOption.END_OF_OPTIONS,
             *PYTHON_FILE_PATTERNS,
         )
         files: dict[str, dict[str, None]] = {}
@@ -195,12 +196,12 @@ class CommitModules(DefinitionSearch):
         """
         search = self.tree.git.attempt(
             "grep",
-            "--null",
-            "--extended-regexp",
-            "-e",
+            GitOption.NUL_AFTER_FILE_NAME,
+            GitOption.EXTENDED_REGULAR_EXPRESSION,
+            GitOption.PATTERN,
             CLASS_HEADER_PATTERN,
             self.tree.commit,
-            "--",
+            GitOption.END_OF_OPTIONS,
             *PYTHON_FILE_PATTERNS,
         )
         return tuple(
@@ -252,13 +253,13 @@ class CommitModules(DefinitionSearch):
         return self.listed_lines(
             self.tree.git.attempt(
                 "grep",
-                "--name-only",
-                "--word-regexp",
-                "--fixed-strings",
-                "-e",
+                GitOption.NAME_ONLY,
+                GitOption.WHOLE_WORDS,
+                GitOption.FIXED_STRINGS,
+                GitOption.PATTERN,
                 name,
                 self.tree.commit,
-                "--",
+                GitOption.END_OF_OPTIONS,
                 *PYTHON_FILE_PATTERNS,
             )
         )

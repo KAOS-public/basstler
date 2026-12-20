@@ -11,6 +11,7 @@ from basstler.class_property import classproperty
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import Rename, RenameDecisions
+from basstler.git.command_options import GitOption
 
 # %% detection
 
@@ -30,7 +31,10 @@ class FileMoveDetection(RenameSource):
 
     def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
         base_files = changes.commits.git.run(
-            "ls-tree", "-r", "--name-only", changes.commits.base_commit
+            "ls-tree",
+            GitOption.RECURSIVE,
+            GitOption.NAME_ONLY,
+            changes.commits.base_commit,
         ).splitlines()
         file_names = Counter(PurePosixPath(file).name for file in base_files)
         found: dict[str, set[str]] = {}

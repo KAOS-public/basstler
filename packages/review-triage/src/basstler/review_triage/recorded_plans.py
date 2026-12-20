@@ -11,6 +11,7 @@ from typing import Self
 
 from basstler.class_property import classproperty
 from basstler.code_modification.actions import PlanBuilder
+from basstler.git.command_options import GitOption
 from basstler.code_modification.source_tree import SourceTree
 from basstler.git.commit_range import CommitRange
 from basstler.review_triage.exceptions import UnknownRecordedPlanError
@@ -123,7 +124,9 @@ class PlanRecord:
         """
         listing = commits.git.run(
             "log",
-            f"--format=%H%x1f%(trailers:key={PLAN_TRAILER},valueonly,separator=%x1f)",
+            GitOption.FORMAT.with_value(
+                f"%H%x1f%(trailers:key={PLAN_TRAILER},valueonly,separator=%x1f)"
+            ),
             f"{commits.base_commit}..{commits.head_commit}",
         )
         return tuple(
