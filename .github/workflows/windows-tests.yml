@@ -45,15 +45,6 @@ jobs:
         with:
           python-version: "3.13"
 
-      # uv's downloads, kept from run to run until the lock changes.
-      - name: Restore uv's downloads
-        id: uv-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/AppData/Local/uv/cache
-          key: uv-windows-${{ hashFiles('uv.lock') }}
-          restore-keys: uv-windows-
-
       # Every distribution and the test runner, at the versions uv.lock names, into the
       # interpreter setup-python put on PATH.
       - name: Install the workspace and the test runner

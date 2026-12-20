@@ -15,7 +15,6 @@ from basstler.github.workflows import (
     Workflow,
 )
 
-from basstler.locations import WorkspaceLocation
 
 from basstler_testing import workflow_definition
 from basstler_testing.constants.paths import RepositoryLocation
@@ -73,11 +72,6 @@ The step running each distribution's share of the tests.
 DURATIONS_FILE = "DURATIONS_FILE"
 """
 The variable naming the file a shard records its durations in.
-"""
-
-UV_CACHE_STEP = "uv-cache"
-"""
-The step restoring uv's downloads.
 """
 
 PLAYWRIGHT_VERSION_STEP = "playwright"
@@ -278,21 +272,6 @@ def test_each_shard_keeps_the_durations_it_measured():
 
 
 # %% cached downloads
-
-
-def test_uv_keeps_its_downloads_until_the_lock_changes():
-    """
-    A run finding the packages the lock names in place does not download them again.
-    """
-    cache = WINDOWS_SUITE_JOB.step_identified_as(UV_CACHE_STEP)
-
-    assert (
-        cache.action,
-        f"hashFiles('{WorkspaceLocation.LOCK}')" in cache.inputs["key"],
-    ) == (
-        CACHE,
-        True,
-    )
 
 
 def test_the_browser_is_kept_until_the_locked_playwright_changes():
