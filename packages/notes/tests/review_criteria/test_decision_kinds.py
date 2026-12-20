@@ -1,0 +1,185 @@
+"""
+Tests for review_criteria/decision_kinds.py: the kinds of decision the owner confirmed,
+and who settles a point of each kind.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from pathlib import PurePosixPath
+
+import pytest
+import yaml
+from pydantic import ValidationError
+
+from basstler.review_comments.exceptions import PrivateCommentsInPublicNotesError
+from basstler.review_comments.notes import PrivateCommentGuard
+from basstler.review_criteria.decision_kinds import (
+    DecisionKind,
+    DecisionKindCatalogue,
+    Settler,
+)
+from basstler.review_criteria.evidence import CommentLink
+from basstler.review_criteria.exceptions import NotesBranchNotFetchedError
+from basstler.review_criteria.locations import ReviewCriterionLocation
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.github.visibility_client import visibility_client
+from basstler_testing.notes_branch import notes_branch_keeping
+from basstler_testing.upstream_reviews.recorded_rest_pull_request import UPSTREAM
+
+CONFIRMED_AT = datetime(2026, 1, 1, tzinfo=UTC)
+"""
+When the decision kinds built here are taken to have been confirmed.
+"""
+
+
+def decision_kind(
+    name: str,
+    settler: Settler = Settler.OWNER,
+    parent_name: str | None = None,
+    retires_parent: bool = False,
+) -> DecisionKind:
+    """
+    :param name: The decision kind's name.
+    :param settler: Who settles a point of this kind.
+    :param parent_name: The name of the decision kind it refines.
+    :param retires_parent: Whether it withdraws that decision kind.
+    :return: A decision kind citing one comment of the upstream repository.
+    """
+    return DecisionKind(
+        name=name,
+        evidence=(
+            CommentLink.from_url(f"{UPSTREAM.pull_request_url(1)}#discussion_r1"),
+        ),
+        confirmed_at=CONFIRMED_AT,
+        parent_name=parent_name,
+        retires_parent=retires_parent,
+        recognised_by="is it a choice of the owner's?",
+        settled_by=settler,
+    )
+
+
+# %% the decision kind
+
+
+def test_a_decision_kind_names_who_settles_a_point_of_it():
+    """
+    The file's ``settled_by`` text reads as the member that declares it.
+    """
+    entry = decision_kind("kind", Settler.JUDGE).to_json()
+
+    assert entry["settled_by"] == Settler.JUDGE.value
+    assert DecisionKind.from_json(entry).settled_by is Settler.JUDGE
+
+
+def test_a_decision_kind_that_nobody_settles_is_refused():
+    """
+    Only the members of :class:`Settler` settle a point.
+    """
+    entry = decision_kind("kind").to_json() | {"settled_by": "nobody"}
+
+    with pytest.raises(ValidationError) as raised:
+        DecisionKind.from_json(entry)
+
+    assert {(error["type"], error["loc"][-1]) for error in raised.value.errors()} == {
+        ("enum", "settled_by")
+    }
+
+
+def test_a_decision_kind_with_a_key_it_does_not_know_is_refused():
+    """
+    A misspelled key never reads as a decision kind that left it out.
+    """
+    entry = decision_kind("kind").to_json() | {"settled": "owner"}
+
+    with pytest.raises(ValidationError) as raised:
+        DecisionKind.from_json(entry)
+
+    assert {(error["type"], error["loc"][-1]) for error in raised.value.errors()} == {
+        ("unexpected_keyword_argument", "settled")
+    }
+
+
+# %% the catalogue
+
+
+def test_a_refinement_of_a_decision_kind_takes_its_parent_s_place():
+    """
+    A decision kind is changed only by a refinement that retires it.
+    """
+    retired = decision_kind("retired")
+    replacement = decision_kind(
+        "replacement", Settler.JUDGE, parent_name="retired", retires_parent=True
+    )
+
+    assert DecisionKindCatalogue((retired, replacement)).effective_entries() == (
+        replacement,
+    )
+
+
+def test_private_evidence_never_reaches_public_notes():
+    """
+    A decision kind citing a private repository's comment is refused in public notes.
+    """
+    guard = PrivateCommentGuard(UPSTREAM, visibility_client(private=[UPSTREAM]))
+
+    with pytest.raises(PrivateCommentsInPublicNotesError):
+        DecisionKindCatalogue((decision_kind("leaked"),)).ensure_evidence_may_be_kept(
+            guard
+        )
+
+
+# %% reading from the notes
+
+
+def test_the_catalogue_reads_from_the_notes(scratch_repository):
+    """
+    The decision-kinds file on the notes branch reads as its entries, in their order.
+    """
+    text = TextFile(DatasetLocation.DECISION_KINDS).read()
+    branch = notes_branch_keeping(
+        scratch_repository,
+        {PurePosixPath(ReviewCriterionLocation.DECISION_KINDS.as_posix()): text},
+    )
+
+    catalogue = DecisionKindCatalogue.read_from(
+        branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
+    )
+
+    assert [(entry.name, entry.settled_by) for entry in catalogue.entries] == [
+        (entry["name"], Settler(entry["settled_by"])) for entry in yaml.safe_load(text)
+    ]
+
+
+def test_the_criteria_file_is_not_read_as_decision_kinds(scratch_repository):
+    """
+    Decision kinds are read from their own file, whatever else the notes keep.
+    """
+    text = TextFile(DatasetLocation.REVIEW_CRITERIA).read()
+    branch = notes_branch_keeping(
+        scratch_repository,
+        {PurePosixPath(ReviewCriterionLocation.CRITERIA.as_posix()): text},
+    )
+
+    assert DecisionKindCatalogue.read_from(
+        branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
+    ) == DecisionKindCatalogue(())
+
+
+def test_a_notes_branch_never_fetched_is_refused(scratch_repository):
+    """
+    Decision kinds the clone has not fetched are never read as none.
+    """
+    text = TextFile(DatasetLocation.DECISION_KINDS).read()
+    branch = notes_branch_keeping(
+        scratch_repository,
+        {PurePosixPath(ReviewCriterionLocation.DECISION_KINDS.as_posix()): text},
+        fetched=False,
+    )
+
+    with pytest.raises(NotesBranchNotFetchedError):
+        DecisionKindCatalogue.read_from(
+            branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
+        )

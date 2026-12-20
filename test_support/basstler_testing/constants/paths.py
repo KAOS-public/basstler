@@ -637,6 +637,11 @@ class DatasetLocation(PathEnumeration):
     A catalogue of two confirmed review criteria, the second refining the first.
     """
 
+    DECISION_KINDS = DIRECTORY / "review-criteria" / "decision-kinds.yaml"
+    """
+    A catalogue of two confirmed decision kinds, the second refining the first.
+    """
+
     BRIEF_PLAN = DIRECTORY / "brief-plan.yaml"
     """
     A plan whose one item depends on a merged item, a draft item and an item of
