@@ -9,7 +9,9 @@ from dataclasses import asdict, dataclass
 from enum import StrEnum
 
 from basstler.class_property import classproperty
-from basstler.stack.checkout import CurrentCheckout, GitArgument, MergeTreeStatus
+from basstler.git.command_options import GitOption
+from basstler.git.commands import GitMergeTreeExitCode
+from basstler.stack.checkout import CurrentCheckout, GitArgument
 from basstler.stack.model import BranchStatus, Stack, StackBranch
 from basstler.standard_streams import StandardStreamHandler
 
@@ -172,14 +174,14 @@ class StackReport:
             parent_reference = configuration.reference_on_fork(branch.parent)
             status = CurrentCheckout.run(
                 GitArgument.MERGE_TREE,
-                GitArgument.WRITE_TREE,
+                GitOption.WRITE_TREE,
                 parent_reference,
                 reference,
             ).returncode
             match status:
-                case MergeTreeStatus.CLEAN:
+                case GitMergeTreeExitCode.SUCCESS:
                     verdict = f"{MergeVerdict.CLEAN}"
-                case MergeTreeStatus.CONFLICTED:
+                case GitMergeTreeExitCode.CONFLICT:
                     verdict = f"{MergeVerdict.CONFLICTS} onto {branch.parent}"
                 case _:
                     verdict = (

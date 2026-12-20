@@ -35,6 +35,7 @@ from basstler.plan.handover_continuation import (
 )
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.render_common import TemplatePage
+from basstler.git.command_options import GitOption
 
 # %% the description
 
@@ -206,8 +207,8 @@ class HandoverOffer:
         handover_branch = self.handover_branch
         self.git.run(
             "push",
-            "--quiet",
-            "--force",
+            GitOption.QUIET,
+            GitOption.FORCE,
             self.remote,
             f"{self.commit_handover_onto_base()}:{handover_branch.reference}",
         )
@@ -268,16 +269,16 @@ class HandoverPullRequest(PullRequestReference):
         """
         git.run(
             "fetch",
-            "--quiet",
-            "--no-write-fetch-head",
+            GitOption.QUIET,
+            GitOption.NO_WRITE_FETCH_HEAD,
             self.repository.clone_url,
             f"+{self.head_reference}:{self.fetched_head_reference}",
         )
         directory = PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY)
         paths = git.run(
             "ls-tree",
-            "-r",
-            "--name-only",
+            GitOption.RECURSIVE,
+            GitOption.NAME_ONLY,
             self.fetched_head_reference,
             directory.as_posix(),
         ).splitlines()

@@ -20,6 +20,7 @@ from basstler.github.pull_request_record import (
 )
 from basstler.github.repository_access import PullRequestReader
 from basstler.stack.model import Stack, StackBranch
+from basstler.git.command_options import GitOption
 
 # %% how much a branch changes
 
@@ -191,7 +192,11 @@ class PromotionContextReader:
         compared_with = self.compared_with(branch)
         tip = self.stack.configuration.reference_on_fork(branch.name)
         subjects = self.git.run(
-            "log", "--no-merges", "--reverse", "--format=%s", f"{compared_with}..{tip}"
+            "log",
+            GitOption.NO_MERGES,
+            GitOption.REVERSE,
+            GitOption.SUBJECT_FORMAT,
+            f"{compared_with}..{tip}",
         ).splitlines()
         commits = CommitRange(self.git, self.git.merge_base(compared_with, tip), tip)
         return PromotionContext(

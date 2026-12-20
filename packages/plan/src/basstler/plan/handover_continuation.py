@@ -24,6 +24,7 @@ from basstler.plan.handover import PlanHandover
 from basstler.plan.handover_originals import OriginalPullRequest
 from basstler.render_common import TemplatePage
 from basstler.plan.locations import PlanHandoverLocation
+from basstler.git.command_options import GitOption
 
 # %% what was continued
 
@@ -196,7 +197,7 @@ class UnderwayWork:
         fetched.fetch()
         self.git.run(
             "push",
-            "--quiet",
+            GitOption.QUIET,
             self.remote,
             f"{fetched.local_reference}:{branch.reference}",
         )

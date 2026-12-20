@@ -81,6 +81,25 @@ def test_a_change_to_the_foundation_affects_every_distribution_built_on_it(
     ]
 
 
+def test_a_change_to_a_distributions_code_affects_every_suite_whose_test_group_installs_it(
+    affected: AffectedDistributions,
+):
+    """
+    The meta package's tests import the packaging code through their ``dev`` group
+    alone, so a change to it must run them.
+    """
+    changed = file_of(
+        affected,
+        Distribution.PACKAGING,
+        WorkspaceLocation.PACKAGE_SOURCE.as_posix(),
+        "a.py",
+    )
+
+    assert affected.directories[Distribution.META_PACKAGE] in affected.of_changed_files(
+        [changed]
+    )
+
+
 # %% files outside the distributions
 
 
