@@ -1,19 +1,22 @@
 """
-Reading the words the owner wrote on a pull request beyond its review threads, apart from
-the words of the sessions that post under the owner's login.
+Reading the words the owner wrote on a pull request beyond its review threads, apart
+from the words of the sessions that post under the owner's login.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 
+from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubReader
 from basstler.github.constants import ClaudeCodeSessionLink
 from basstler.github.issue import PostedIssueComment
 from basstler.github.post import GitHubPost
 from basstler.github.repository import PullRequestReference
-from basstler.upstream_reviews.readers import PullRequestSource
+from basstler.github.rest_models import RestReview
+from basstler.upstream_reviews.readers import UpstreamRestRoute
 
 # %% what a session's words carry
 
@@ -21,6 +24,9 @@ from basstler.upstream_reviews.readers import PullRequestSource
 class SessionLink(StrEnum):
     """
     The links into Claude Code that every footer a session ends its words with holds.
+
+    .. note:: Any of them anywhere in a text marks it as a session's, even one the owner
+        mentions in their own sentence: losing the owner's words is the safe side.
     """
 
     CODE = "https://claude.ai/code"
@@ -31,9 +37,9 @@ class SessionLink(StrEnum):
 # %% the words
 
 
-class OwnerWordSource(StrEnum):
+class PullRequestWordsSource(StrEnum):
     """
-    Where on a pull request the owner wrote some words.
+    Where on a pull request some words were written.
     """
 
     REVIEW_BODY = "review body"
@@ -41,9 +47,9 @@ class OwnerWordSource(StrEnum):
 
 
 @dataclass(frozen=True)
-class OwnerWord:
+class PullRequestWords:
     """
-    Something the owner wrote on a pull request.
+    Something written on a pull request, outside its review threads.
     """
 
     pull_request: PullRequestReference
@@ -51,9 +57,14 @@ class OwnerWord:
     The pull request it was written on.
     """
 
-    source: OwnerWordSource
+    source: PullRequestWordsSource
     """
     Where on the pull request it was written.
+    """
+
+    author: GitHubAccount
+    """
+    The account it was posted under.
     """
 
     text: str
@@ -61,10 +72,27 @@ class OwnerWord:
     The words, as written.
     """
 
-    written_at: str
+    written_at: datetime
     """
-    When they were written, as an ISO 8601 timestamp.
+    When they were written.
     """
+
+    @property
+    def says_something(self) -> bool:
+        """
+        Whether the text holds more than blank space.
+        """
+        return bool(self.text.strip())
+
+    @property
+    def is_written_by_session(self) -> bool:
+        """
+        Whether a session wrote them: the text holds a :class:`SessionLink` or opens
+        with a post marker.
+        """
+        return any(link in self.text for link in SessionLink) or GitHubPost.is_marked(
+            self.text
+        )
 
 
 # %% the reader
@@ -76,31 +104,61 @@ class OwnerWordsReader:
     Reads what the owner wrote on a pull request in its review bodies and comments.
     """
 
-    owner_login: str
+    owner: GitHubAccount
     """
-    The login the owner writes under, which the owner's sessions post under as well.
-    """
-
-    pull_request_source: PullRequestSource
-    """
-    Reads the pull request's reviews.
+    The account the owner writes under, which the owner's sessions post under as well.
     """
 
     github: GitHubReader
     """
-    Lists the pull request's comments.
+    Lists the pull request's reviews and comments.
     """
 
-    def read(self, pull_request: PullRequestReference) -> list[OwnerWord]:
+    def read(self, pull_request: PullRequestReference) -> list[PullRequestWords]:
         """
         :param pull_request: The pull request to read.
         :return: The owner's words on it, review bodies first and then comments, each
-            oldest first; what holds a link into Claude Code or opens with a post
-            marker is a session's.
+            oldest first, leaving out what a session wrote and what says nothing.
         """
-        reviews = self.pull_request_source.read_current_state(
-            pull_request.number
-        ).reviews
+        return [
+            words
+            for words in self._review_bodies(pull_request)
+            + self._comments(pull_request)
+            if self.owner.is_same_account(words.author)
+            and words.says_something
+            and not words.is_written_by_session
+        ]
+
+    def _review_bodies(
+        self, pull_request: PullRequestReference
+    ) -> list[PullRequestWords]:
+        """
+        :param pull_request: The pull request to read.
+        :return: The body of every submitted review on it, oldest first.
+        """
+        reviews = [
+            RestReview.from_json(entry)
+            for entry in self.github.get_entries(
+                UpstreamRestRoute(pull_request.repository).reviews(pull_request.number)
+            )
+        ]
+        return [
+            PullRequestWords(
+                pull_request,
+                PullRequestWordsSource.REVIEW_BODY,
+                GitHubAccount(review.author.login),
+                review.body or "",
+                datetime.fromisoformat(review.submitted_at),
+            )
+            for review in reviews
+            if review.submitted_at is not None
+        ]
+
+    def _comments(self, pull_request: PullRequestReference) -> list[PullRequestWords]:
+        """
+        :param pull_request: The pull request to read.
+        :return: Every comment on it, oldest first.
+        """
         comments = [
             PostedIssueComment.from_json(entry)
             for entry in self.github.get_entries(
@@ -108,41 +166,12 @@ class OwnerWordsReader:
             )
         ]
         return [
-            OwnerWord(
+            PullRequestWords(
                 pull_request,
-                OwnerWordSource.REVIEW_BODY,
-                review.body,
-                review.submitted_at,
-            )
-            for review in reviews
-            if self._is_owner(review.author.login) and self._is_owner_text(review.body)
-        ] + [
-            OwnerWord(
-                pull_request,
-                OwnerWordSource.PULL_REQUEST_COMMENT,
+                PullRequestWordsSource.PULL_REQUEST_COMMENT,
+                GitHubAccount(comment.author_login),
                 comment.body,
-                comment.created_at,
+                datetime.fromisoformat(comment.created_at),
             )
             for comment in comments
-            if self._is_owner(comment.author_login)
-            and self._is_owner_text(comment.body)
         ]
-
-    def _is_owner(self, login: str) -> bool:
-        """
-        :param login: Whoever wrote some words.
-        :return: Whether it is the owner's login, which GitHub reads in any letter case.
-        """
-        return login.casefold() == self.owner_login.casefold()
-
-    @staticmethod
-    def _is_owner_text(text: str) -> bool:
-        """
-        :param text: A review body or comment posted under the owner's login.
-        :return: Whether it says something and no session wrote it.
-        """
-        return (
-            bool(text.strip())
-            and not any(link in text for link in SessionLink)
-            and not GitHubPost.is_marked(text)
-        )
