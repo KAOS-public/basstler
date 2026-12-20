@@ -5,6 +5,8 @@ its pull request merged.
 
 from __future__ import annotations
 
+import threading
+from dataclasses import dataclass, field
 from http import HTTPStatus
 from pathlib import Path
 
@@ -12,11 +14,11 @@ import pytest
 
 from basstler.exit_codes import ManifestToolsExitCode
 from basstler.github.client import HttpMethod
-from basstler.github.exceptions import GitHubUnreachableError
+from basstler.github.exceptions import GitHubCallFailed, GitHubUnreachableError
 from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
 )
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.merged_items.every_plan import (
     MergedItemsInEveryPlan,
@@ -321,6 +323,69 @@ def test_every_plan_names_each_repository_it_cannot_read(
     recording.apply(tmp_path)
 
     assert recording.summary.unreadable_repositories == {repository}
+
+
+# %% reading the repositories at the same time
+
+
+BARRIER_TIMEOUT_SECONDS = 10.0
+"""
+How long a read waits for the others before the test fails instead of hanging.
+"""
+
+
+@dataclass
+class SimultaneousRepositorySource(RecordedPullRequestSource):
+    """
+    Answers a repository's details only once every repository's are being asked for,
+    which only reads made at the same time reach.
+    """
+
+    barrier: threading.Barrier = field(default_factory=lambda: threading.Barrier(2))
+    """
+    Released once every repository's details are asked for.
+    """
+
+    def read_failure_of(self, repository: Repository) -> GitHubCallFailed | None:
+        self.barrier.wait(BARRIER_TIMEOUT_SECONDS)
+        return super().read_failure_of(repository)
+
+
+def test_every_repository_is_read_at_the_same_time_and_each_pull_request_once(
+    plan: LandedItemsPlan, tmp_path: Path
+):
+    """
+    The plans' repositories are read together, and each pull request is looked up once,
+    in the order the plans list them.
+    """
+    first_path = notes_root_holding(plan, tmp_path)
+    other_repository = Repository.parse("an-owner/another-repository")
+    other_manifest = PlanManifest(
+        {
+            **plan.manifest.content,
+            ManifestKey.IDENTIFIER.key: "another-plan",
+            ManifestKey.DEFAULT_REPOSITORY.key: other_repository.full_name,
+        }
+    )
+    other_path = first_path.parent.parent / "another-plan" / PlanDocument.MANIFEST
+    other_path.parent.mkdir()
+    other_manifest.write(other_path)
+    other_reference = PullRequestReference(
+        other_repository,
+        plan.item_with_status(ItemStatus.IN_PROGRESS).pull_request_number,
+    )
+    in_progress = plan.pull_request_of_item_with_status(ItemStatus.IN_PROGRESS)
+    source = SimultaneousRepositorySource(
+        records={in_progress: MERGED, other_reference: MERGED}
+    )
+
+    recording = MergedItemsInEveryPlan(source)
+    recording.apply(tmp_path)
+
+    assert sorted(source.looked_up, key=str) == sorted(
+        [in_progress, other_reference], key=str
+    )
+    assert len(recording.summary.dropped_items) == 2
 
 
 # %% the summary line
