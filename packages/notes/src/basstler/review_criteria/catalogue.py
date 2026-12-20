@@ -15,6 +15,7 @@ import yaml
 from pydantic import ConfigDict, Field
 
 from basstler.class_property import classproperty
+from basstler.github.repository_resources import TypeBinding
 from basstler.json_model import ValidatedJSONModel
 from basstler.personal_notes.branch import PersonalNotesBranch
 from basstler.review_comments.notes import PrivateCommentGuard
@@ -91,7 +92,7 @@ class Criterion(CatalogueEntry):
 
 
 @dataclass(frozen=True)
-class Catalogue[EntryType: CatalogueEntry](ABC):
+class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
     """
     Confirmed entries whose refinements each name another of them.
     """
@@ -102,11 +103,11 @@ class Catalogue[EntryType: CatalogueEntry](ABC):
     """
 
     @classproperty
-    @abstractmethod
     def entry_type(cls) -> type[EntryType]:
         """
         The class each entry of the file is read as.
         """
+        return cls.bound_type_argument(Catalogue)
 
     @classproperty
     @abstractmethod
@@ -186,5 +187,4 @@ class CriterionCatalogue(Catalogue[Criterion]):
     The review criteria a repository's notes keep.
     """
 
-    entry_type = Criterion
     location = ReviewCriterionLocation.CRITERIA
