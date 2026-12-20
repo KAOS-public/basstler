@@ -16,11 +16,21 @@ from basstler.program_call import ProgramCall
 from basstler.suite_reads import ReadTracer, SuiteReads
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.paths import StraceTrace
+from basstler_testing.constants.paths import StraceTrace, SystemFile
 
 TRACED_ROOT = PurePosixPath("/workspace")
 """
 The root every trace of the dataset names its paths under.
+"""
+
+TRACER_FIELD = "TracerPid:"
+"""
+The field of a process's status naming the process tracing it.
+"""
+
+NO_TRACER = "0"
+"""
+What :data:`TRACER_FIELD` holds for a process no tracer follows.
 """
 
 
@@ -147,20 +157,47 @@ def test_the_report_counts_the_reads_outside_the_suites_own_areas(repository: Pa
         PurePosixPath("packages/hub/tests"), (PurePosixPath("packages/hub"),)
     )
 
-    assert report.splitlines()[2:7] == [
-        "4 repository paths, 3 of them outside the suite's own areas:",
-        "",
-        "| Directory or file | Paths read |",
-        "|---|---|",
-        "| `AGENTS.md` | 1 |",
-    ]
-    assert report.splitlines()[7] == "| `plugin/skills/a` | 2 |"
+    assert (
+        report.splitlines()[2],
+        [line for line in report.splitlines() if line.startswith("| `")],
+    ) == (
+        "4 repository paths, 3 of them outside the suite's own areas.",
+        ["| `AGENTS.md` | 1 |", "| `plugin/skills/a` | 2 |"],
+    )
+
+
+def test_the_reads_outside_are_folded_so_the_summary_stays_short(repository: Path):
+    """
+    A suite reading thousands of paths would bury the reports after it.
+    """
+    root = PurePosixPath(repository.as_posix())
+    reads = SuiteReads(root, root)
+    reads.paths |= under(root, "AGENTS.md")
+
+    report = reads.report(PurePosixPath("packages/hub/tests"), ())
+
+    assert (
+        report.splitlines()[4].startswith("<details>"),
+        report.split()[-1],
+    ) == (True, "</details>")
 
 
 # %% a traced run
 
 
-@pytest.mark.skipif(shutil.which("strace") is None, reason="strace is not installed")
+def traced() -> bool:
+    """
+    :return: Whether a tracer follows this process, which keeps it from starting one.
+    """
+    status = TextFile(SystemFile.PROCESS_STATUS.value).read().splitlines()
+    (tracer,) = (line for line in status if line.startswith(TRACER_FIELD))
+    return tracer.removeprefix(TRACER_FIELD).strip() != NO_TRACER
+
+
+@pytest.mark.skipif(
+    shutil.which("strace") is None or traced(),
+    reason="strace is not installed, or this run is traced already",
+)
 def test_a_traced_program_reports_its_status_and_the_files_it_read(repository: Path):
     """
     ``cat README.md`` run in the repository reads ``README.md`` and passes.

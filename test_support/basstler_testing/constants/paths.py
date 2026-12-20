@@ -1773,3 +1773,14 @@ class StraceTrace(PathEnumeration):
     """
     A call another process's call interrupts, written as its start and its end.
     """
+
+
+class SystemFile(PathEnumeration):
+    """
+    Files the operating system provides.
+    """
+
+    PROCESS_STATUS = Path("/proc/self/status")
+    """
+    The status of the process reading it, one field per line.
+    """
