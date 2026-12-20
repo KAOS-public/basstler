@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner, GitCommandTimedOut
+from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
@@ -71,6 +72,23 @@ def test_a_network_command_that_hangs_ends_at_the_timeout(tmp_path: Path) -> Non
     assert result.timed_out
     with pytest.raises(GitCommandTimedOut):
         result.raise_if_failed()
+
+
+def test_a_fetch_behind_a_configuration_option_ends_at_the_timeout(
+    tmp_path: Path,
+) -> None:
+    git = GitCommandRunner(tmp_path, network_timeout=timedelta(seconds=0.5))
+    git.run("init", "--quiet")
+
+    with silent_server() as port:
+        result = git.attempt(
+            GitOption.CONFIGURATION,
+            "fetch.negotiationAlgorithm=noop",
+            "fetch",
+            f"git://127.0.0.1:{port}/repository",
+        )
+
+    assert result.timed_out
 
 
 def test_a_local_command_is_not_given_the_network_timeout(tmp_path: Path) -> None:

@@ -731,7 +731,7 @@ def test_a_refusal_of_an_unauthenticated_call_says_it_sent_no_token(api_server):
 # %% a request that gets no answer in time
 
 
-def test_a_read_that_hangs_ends_at_the_timeout_without_being_asked_again():
+def test_a_read_that_hangs_ends_at_the_timeout():
     with silent_server() as port:
         client = GitHubRestClient(
             TOKEN,
@@ -741,6 +741,20 @@ def test_a_read_that_hangs_ends_at_the_timeout_without_being_asked_again():
 
         with pytest.raises(GitHubRequestTimedOut):
             client.get(USER.target)
+
+
+def test_a_read_that_times_out_is_not_asked_again():
+    with silent_server() as port:
+        client = GitHubRestClient(
+            TOKEN,
+            api_root=f"http://127.0.0.1:{port}",
+            request_timeout=timedelta(seconds=0.2),
+        )
+
+        response = client.attempt_get(USER.target)
+
+    assert type(response.failure) is GitHubRequestTimedOut
+    assert response.waits == ()
 
 
 def test_a_request_has_the_network_timeout_unless_told_otherwise():
