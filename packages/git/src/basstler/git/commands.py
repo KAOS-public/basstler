@@ -19,10 +19,122 @@ from pathlib import Path, PurePath, PurePosixPath
 from basstler.class_property import classproperty
 from basstler.git.environment import GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
-from basstler.exit_codes import CommandFailure, StackExitCode
+from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
+from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
 from basstler.text_file import TextFile
 from basstler.locations import RepositoryStateFile
+
+# %% git's options and output
+
+
+class GitOption(StrEnum):
+    """
+    The options of git commands this module and its readers pass.
+    """
+
+    END_OF_OPTIONS = "--"
+    """
+    Ends the options, so every argument after it is a path.
+    """
+
+    FIND_RENAMES = "--find-renames"
+    """
+    Pairs a deleted and an added file as one renamed file.
+    """
+
+    MESSAGE = "-m"
+    """
+    Gives the commit message as the next argument.
+    """
+
+    NAME_ONLY = "--name-only"
+    """
+    Lists only the paths of conflicted files, without their modes and objects.
+    """
+
+    NO_COLOR = "--no-color"
+    """
+    Leaves colour codes out of the output.
+    """
+
+    NO_CONTEXT = "--unified=0"
+    """
+    Shows each hunk without any unchanged line around it.
+    """
+
+    NO_EXTERNAL_DIFF = "--no-ext-diff"
+    """
+    Ignores any external diff program the configuration names.
+    """
+
+    NO_MESSAGES = "--no-messages"
+    """
+    Leaves the merge's informational messages out of the output.
+    """
+
+    NUL_TERMINATED = "-z"
+    """
+    Ends each path with :attr:`GitOutputMarker.PATH_TERMINATOR` instead of quoting it.
+    """
+
+    NUMSTAT = "--numstat"
+    """
+    Lists each changed file with the lines it adds and removes.
+    """
+
+    PARENT = "-p"
+    """
+    Names the next argument as a parent of the commit.
+    """
+
+    WRITE_TREE = "--write-tree"
+    """
+    Writes the merged tree and prints its object hash.
+    """
+
+
+class GitOutputMarker(StrEnum):
+    """
+    The texts git's output separates and marks its parts with.
+    """
+
+    FIELD_SEPARATOR = "\t"
+    """
+    Separates the counts and the path of a ``--numstat`` entry.
+    """
+
+    HUNK_HEADER = "@@"
+    """
+    Opens each hunk of a unified diff.
+    """
+
+    PATH_TERMINATOR = "\0"
+    """
+    Ends each path git lists under :attr:`GitOption.NUL_TERMINATED`.
+    """
+
+    UNCOUNTED_LINES = "-"
+    """
+    Stands in a ``--numstat`` entry for the line counts of a binary file.
+    """
+
+
+class GitMergeTreeExitCode(ExitCode):
+    """
+    What ``git merge-tree`` exits with.
+    """
+
+    SUCCESS = 0
+    """
+    The commits merged without a conflict.
+    """
+
+    CONFLICT = 1
+    """
+    The merge conflicts in at least one file.
+    """
+
 
 # %% running git
 
@@ -119,6 +231,30 @@ class GitCommandResult:
                 arguments=self.arguments,
             )
         return self
+
+
+@dataclass(frozen=True)
+class MergeCommit(GitCommit):
+    """
+    A commit merging two others, made without touching any branch or the working tree.
+
+    Git's conflict markers are left in the files it conflicts on.
+    """
+
+    first_parent: GitCommit
+    """
+    The first commit merged.
+    """
+
+    second_parent: GitCommit
+    """
+    The second commit merged.
+    """
+
+    conflicted_paths: frozenset[PurePosixPath]
+    """
+    The files the merge conflicts on, by their path in the merge commit.
+    """
 
 
 # %% what a pass is allowed to publish
@@ -410,6 +546,47 @@ class GitCommandRunner:
         """
         merge = self.attempt("merge-tree", "--write-tree", first, second)
         return merge.output.splitlines()[0] if merge.succeeded else None
+
+    def merge_commit(
+        self, first: GitCommit, second: GitCommit, message: str
+    ) -> MergeCommit:
+        """
+        Merge two commits into a new commit, keeping the merge's conflicts in its files.
+
+        :param first: The merge's first parent.
+        :param second: Its second parent.
+        :param message: The commit message.
+        :return: The merge commit and the files it conflicts on.
+        :raises GitCommandFailed: If git fails for any reason other than a conflict.
+        """
+        merge = self.attempt(
+            "merge-tree",
+            GitOption.WRITE_TREE,
+            GitOption.NAME_ONLY,
+            GitOption.NO_MESSAGES,
+            GitOption.NUL_TERMINATED,
+            first.object_hash,
+            second.object_hash,
+        )
+        if merge.exit_status != GitMergeTreeExitCode.CONFLICT:
+            merge.raise_if_failed()
+        tree, *conflicted_paths = merge.output.split(GitOutputMarker.PATH_TERMINATOR)
+        merge_commit = self.run(
+            "commit-tree",
+            tree,
+            GitOption.PARENT,
+            first.object_hash,
+            GitOption.PARENT,
+            second.object_hash,
+            GitOption.MESSAGE,
+            message,
+        )
+        return MergeCommit(
+            merge_commit,
+            first,
+            second,
+            frozenset(PurePosixPath(path) for path in conflicted_paths if path),
+        )
 
     def adds_only_merges(self, candidate: str, *references: str) -> bool:
         """:param candidate: The reference whose history is examined.
