@@ -9,6 +9,7 @@ rewritten is decided in one place rather than at each call site.
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
@@ -345,16 +346,22 @@ class GitCommandRunner:
             if talks_to_remote and self.network_timeout is not None
             else None
         )
+        process = subprocess.Popen(
+            ["git", *arguments],
+            cwd=self.working_directory,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            encoding="utf-8",
+            env={**os.environ, **(environment or {})},
+            start_new_session=timeout is not None,
+        )
         try:
-            completed = subprocess.run(
-                ["git", *arguments],
-                cwd=self.working_directory,
-                capture_output=True,
-                encoding="utf-8",
-                env={**os.environ, **(environment or {})},
-                timeout=None if timeout is None else timeout.total_seconds(),
+            output, error_output = process.communicate(
+                timeout=None if timeout is None else timeout.total_seconds()
             )
         except subprocess.TimeoutExpired:
+            self._kill_process_tree(process)
+            process.communicate()
             return GitCommandResult(
                 arguments=arguments,
                 exit_status=TimedOutStatus.TIMED_OUT,
@@ -363,10 +370,25 @@ class GitCommandRunner:
             )
         return GitCommandResult(
             arguments=arguments,
-            exit_status=completed.returncode,
-            output=completed.stdout.strip(),
-            error_output=completed.stderr.strip(),
+            exit_status=process.returncode,
+            output=output.strip(),
+            error_output=error_output.strip(),
         )
+
+    @staticmethod
+    def _kill_process_tree(process: subprocess.Popen[str]) -> None:
+        """
+        Stop a command and every process it started, which hold its output open.
+
+        :param process: The command, started in a session of its own where the
+            platform has sessions.
+        """
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True
+            )
+            return
+        os.killpg(process.pid, signal.SIGKILL)
 
     def run(self, *arguments: str, environment: Mapping[str, str] | None = None) -> str:
         """
