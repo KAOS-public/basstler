@@ -13,7 +13,6 @@ import os
 import sys
 from abc import ABC, abstractmethod
 from concurrent.futures import Future, ThreadPoolExecutor, wait
-from contextlib import redirect_stdout
 from dataclasses import dataclass
 from enum import IntEnum
 from pathlib import Path
@@ -252,23 +251,26 @@ The command, which prints the summary rows of the project's session-start steps.
 @app.default
 def start_session(checks_deadline_seconds: float = 20.0) -> NoReturn:
     """
-    Run the project's session-start steps and print their rows; whatever a step prints
-    itself goes to standard error, and a check still running is not waited for.
+    Run the project's session-start steps and print their rows; whatever a step or a
+    process it starts writes to standard output goes to standard error, and a check still
+    running is not waited for.
 
     :param checks_deadline_seconds: How long the checks are waited for.
     """
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    summary = sys.stdout
-    with redirect_stdout(sys.stderr):
-        rows = SessionStart(PlaybookFile(project_root).read()).run(
-            project_root, checks_deadline_seconds
-        )
-        summary.write("".join(f"{row.rendered}\n" for row in rows))
-        summary.flush()
-        sys.stderr.flush()
-        os._exit(StackExitCode.SUCCESS)
+    sys.stdout.flush()
+    summary = os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8")
+    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+    rows = SessionStart(PlaybookFile(project_root).read()).run(
+        project_root, checks_deadline_seconds
+    )
+    summary.write("".join(f"{row.rendered}\n" for row in rows))
+    summary.flush()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(StackExitCode.SUCCESS)
 
 
 if __name__ == "__main__":
