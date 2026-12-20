@@ -41,6 +41,8 @@ from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.personal_notes import access
 import basstler.github
+import basstler.playbook.session_start
+import basstler_testing
 from basstler.plan.merged_items.every_plan import (
     MergedItemsCommand,
     MergedItemsSummary,
@@ -53,6 +55,9 @@ from basstler.plan_site import (
 )
 from basstler.plan_site.local_commands import LocalSiteCommand
 from basstler.plan_site.hub import SiteAddress
+from basstler.playbook.exceptions import PlaybookNotDeclared
+from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
+from basstler.playbook.session_start import SummaryRow
 from basstler.setup.report import CheckStatus, SetupCheck
 from basstler.shell_configuration import (
     PersonalNotesSetting,
@@ -74,6 +79,7 @@ from basstler_testing.constants.environment import (
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import (
     DatasetLocation,
+    PlaybookSnippet,
     PersonalNotesPath,
     RepositoryLocation,
 )
@@ -2478,7 +2484,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 20
+SESSION_START_PYTHON_STARTS = 21
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2865,6 +2871,75 @@ def test_reports_main_s_tests_as_not_checked_where_the_repository_is_unknown(
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.MAIN_TESTS) == summary_message(
+        SummaryMessage.MAIN_TESTS_NOT_CHECKED
+    )
+
+
+# %% the playbook's session-start steps
+
+
+def run_with_playbook(
+    repository: ScratchRepository, playbook_directory: PlaybookSnippet
+) -> subprocess.CompletedProcess[str]:
+    """
+    Give the project the playbook module in *playbook_directory*, then run the hook.
+
+    :param repository: The fixture-built scratch repository.
+    :param playbook_directory: The snippet whose playbook module the project declares.
+    :return: The finished session-start.sh process.
+    """
+    TextFile(repository.project_root / ProjectLocation.PLAYBOOK).write(
+        TextFile(playbook_directory / ProjectLocation.PLAYBOOK).read()
+    )
+    return publish_and_run(
+        repository,
+        environment={
+            SearchPathVariable.IMPORT_PATH: str(
+                Path(basstler_testing.__file__).parent.parent
+            )
+        },
+    )
+
+
+def test_the_rows_of_the_playbook_s_steps_are_in_the_summary(
+    session_start_repository: ScratchRepository,
+):
+    """
+    A step the project's playbook declares reports its row among the summary's lines.
+    """
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_CHECK
+    )
+
+    assert result.returncode == 0, result.stderr
+    (check,) = PlaybookFile(session_start_repository.project_root).read().components
+    assert SummaryRow(check.summary_label, check.line).rendered in (
+        result.stdout.splitlines()
+    )
+
+
+def test_a_runner_that_fails_leaves_one_row_saying_so(
+    session_start_repository: ScratchRepository,
+):
+    """
+    A playbook the runner cannot read fails it; the summary says so on one row, and
+    its other lines are still there.
+    """
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.UNDECLARED)
+
+    assert result.returncode == 0, result.stderr
+    error = PlaybookNotDeclared(
+        session_start_repository.project_root / ProjectLocation.PLAYBOOK,
+        PlaybookFileVariable.PLAYBOOK,
+    )
+    assert summary_value(result.stdout, SummaryLine.SESSION_START_STEPS) == (
+        summary_message(
+            SummaryMessage.SESSION_START_STEPS_NOT_RUN,
+            str(error).splitlines()[-1],
+            f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
+        )
+    )
     assert summary_value(result.stdout, SummaryLine.MAIN_TESTS) == summary_message(
         SummaryMessage.MAIN_TESTS_NOT_CHECKED
     )

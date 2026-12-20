@@ -1,0 +1,112 @@
+"""
+Session-start steps the tests of the session start build playbooks from: steps that
+answer and record that they ran, raise, print, or wait before answering.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from threading import Barrier, Event
+
+from basstler.class_property import classproperty
+from basstler.playbook.session_start import (
+    SessionStartPhase,
+    SessionStartStep,
+    StepReport,
+)
+
+# %% steps that answer
+
+
+@dataclass(frozen=True)
+class LocalStep(SessionStartStep):
+    """
+    A step writing the clone's own files, answering its line and recording its label.
+    """
+
+    line: str
+    """
+    What its row says.
+    """
+
+    runs: list[str] = field(default_factory=list, compare=False)
+    """
+    The labels of the steps run so far, in order, shared by the steps of one test.
+    """
+
+    @classproperty
+    def phase(cls) -> SessionStartPhase:
+        return SessionStartPhase.WRITE_LOCAL_FILES
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "local files"
+
+    def run(self, project_root: Path) -> StepReport:
+        self.runs.append(self.summary_label)
+        return StepReport(self.line)
+
+
+@dataclass(frozen=True)
+class Check(LocalStep):
+    """
+    A step reading what it reports.
+    """
+
+    @classproperty
+    def phase(cls) -> SessionStartPhase:
+        return SessionStartPhase.CHECK
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "check"
+
+
+# %% steps that misbehave
+
+
+@dataclass(frozen=True)
+class RaisingStep(LocalStep):
+    """
+    A local step that raises instead of answering.
+    """
+
+    error: Exception = field(default_factory=RuntimeError, compare=False)
+    """
+    What it raises.
+    """
+
+    def run(self, project_root: Path) -> StepReport:
+        raise self.error
+
+
+@dataclass(frozen=True)
+class PrintingStep(LocalStep):
+    """
+    A local step that prints its line before answering it.
+    """
+
+    def run(self, project_root: Path) -> StepReport:
+        print(self.line)
+        return super().run(project_root)
+
+
+@dataclass(frozen=True)
+class WaitingCheck(Check):
+    """
+    A check answering only once what it waits for lets it.
+    """
+
+    waited_for: Barrier | Event = field(default_factory=Event, compare=False)
+    """
+    A barrier the checks that meet share, or an event set to release the check.
+    """
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "waiting check"
+
+    def run(self, project_root: Path) -> StepReport:
+        self.waited_for.wait()
+        return super().run(project_root)
