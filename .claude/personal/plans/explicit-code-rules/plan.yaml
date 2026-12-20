@@ -1,0 +1,95 @@
+schema_version: 1
+id: explicit-code-rules
+title: "Explicit-code rules: what the #483 review caught, checked and fixed"
+description: >
+  Each insight from reviewing paged_reader (#483) becomes one of basstler's own code rules with
+  a checker, and a fix where every violation has one rewrite: a parameter shadowed by a module
+  value, positional calls, untyped annotations, mechanism words in names, docstrings that restate
+  the name, and the same role built two ways.
+default_repository: KAOS-public/basstler
+focus: [tooling]
+waves:
+- id: rules
+  name: Rules from the #483 review
+tracks:
+- id: syntactic
+  name: Rules a single file's syntax tree decides
+  wave: rules
+- id: catalogued
+  name: Rules that need the static catalogue of definitions
+  wave: rules
+items:
+- id: parameter-shadowed-by-module-value
+  title: "Find a function that takes a parameter of a type and also reads a module value of that concept"
+  track: syntactic
+  status: not started
+  difficulty: intricate
+  kind: feature
+  notes: >
+    Check-only. A function takes a parameter annotated T and also reads a module-level name
+    assigned a T, or a name a module-level T was built from (paged_reader took pull_request but
+    used NUMBER and ROUTE). The finding shows the source text of the parameter and of the read.
+    Also flag a parameter that is read only through some of its fields while a module value
+    supplies the rest. AgentRule in rules/code_quality.py, checker beside prose_length.py.
+- id: untyped-annotation
+  title: "Find dict, list[dict], Any and object in parameters, returns and fields outside a payload model"
+  track: syntactic
+  status: not started
+  difficulty: routine
+  kind: feature
+  depends_on: []
+  notes: >
+    Check-only, syntactic part of design-review/type-precision-detectors (which infers precision
+    from uses; this one reads annotations only). Exempt ValidatedJSONModel subclasses' parsing
+    boundary and overrides of a base whose signature already says it. The finding names the
+    annotation as written.
+- id: mechanism-word-name
+  title: "Find identifiers that name how or when, not what: paged, cached, wrapped, helper, util"
+  track: syntactic
+  status: not started
+  difficulty: routine
+  kind: feature
+  notes: >
+    Check-only. The words are members of one StrEnum, each with a docstring saying why it names a
+    mechanism. Split identifiers into words with the existing class-name word splitter
+    (basstler.class_name). Covers functions, classes, fields and parameters a change adds or
+    renames.
+- id: restating-docstring
+  title: "Find a docstring that says nothing the name and type hints do not"
+  track: syntactic
+  status: not started
+  difficulty: intricate
+  kind: feature
+  notes: >
+    Check-only. A docstring whose content words, after stop words and inflection are removed, all
+    occur in the identifier's words, its type's words or its owner's name ("owner_login: The
+    login the reader takes for the owner's"). The stop words and the stemming are decided in the
+    item with examples from the repository; measure the hit rate on main and ask the user before
+    shipping.
+- id: ambiguous-positional-call
+  title: "Rewrite a call to a project callable with two or more positional arguments to keyword arguments"
+  track: catalogued
+  status: not started
+  difficulty: intricate
+  kind: feature
+  depends_on:
+  - review-model/shared-definition-catalogue
+  notes: >
+    FixableChecker, behaviour preserved: the keywords come from the callee's signature in the
+    static catalogue. Refuses and reports positional-only parameters, *args, unresolved callees
+    and calls through a variable. Fix examples under rule-fixes/<checker>/. Builtins and
+    third-party callables stay out unless the catalogue resolves them.
+- id: asymmetric-sibling-construction
+  title: "Find a function that builds one role from two different subclasses of the same base"
+  track: catalogued
+  status: not started
+  difficulty: design
+  kind: feature
+  depends_on:
+  - review-model/shared-definition-catalogue
+  notes: >
+    Check-only. paged_reader faked reviews through ReplayingRestClient and comments through
+    RecordedGitHubClient: two subclasses of one client base built in one function for one reader.
+    Decide in the item what counts as one role (both passed to one constructor, or both serving
+    one listing kind) from the catalogue's class hierarchy, and test it against main before
+    shipping.
