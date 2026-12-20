@@ -222,7 +222,8 @@ def record_durations(durations_file: Path, *options: str) -> None:
 
 def recorded_test_identifiers() -> set[str]:
     """
-    :return: The node id of each test in :mod:`.dataset.suite_shard_recorded_tests`.
+    :return: The node id of each test in :mod:`.dataset.suite_shard_recorded_tests`
+        lasting long enough to be recorded.
     """
     module_path = (
         Path(suite_shard_recorded_tests.__file__)
@@ -230,15 +231,15 @@ def recorded_test_identifiers() -> set[str]:
         .as_posix()
     )
     return {
-        f"{module_path}::{name}"
-        for name in vars(suite_shard_recorded_tests)
-        if name.startswith("test_")
+        f"{module_path}::{test.__name__}"
+        for test in suite_shard_recorded_tests.LONG_ENOUGH_TESTS
     }
 
 
-def test_a_run_records_the_duration_of_each_test_it_ran(tmp_path):
+def test_a_run_records_the_duration_of_each_test_lasting_the_minimum(tmp_path):
     """
-    The durations the shards balance by come from the runs themselves.
+    The durations the shards balance by come from the runs themselves; a shorter test
+    is left to the hash, which spreads such tests evenly by count.
     """
     durations_file = tmp_path / "durations.json"
 
