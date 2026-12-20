@@ -198,6 +198,7 @@ def test_comments_that_may_be_private_never_reach_notes_that_may_be_public(
         pytest.param(
             [], [UPSTREAM], PRIVATE_NOTES, PRIVATE_NOTES, id="unreadable notes"
         ),
+        pytest.param([], [], PUBLIC_NOTES, UPSTREAM, id="both unreadable"),
     ],
 )
 def test_a_visibility_that_cannot_be_read_is_named_in_the_refusal(

@@ -122,13 +122,17 @@ class PrivateCommentGuard:
         )
         if notes_visibility is RepositoryVisibility.PRIVATE:
             return
-        if visibility is RepositoryVisibility.UNREADABLE:
-            raise UnreadableVisibilityError(
-                repository, self.notes_repository, repository
+        unreadable = [
+            read_repository
+            for read_repository, read_visibility in (
+                (repository, visibility),
+                (self.notes_repository, notes_visibility),
             )
-        if notes_visibility is RepositoryVisibility.UNREADABLE:
+            if read_visibility is RepositoryVisibility.UNREADABLE
+        ]
+        if unreadable:
             raise UnreadableVisibilityError(
-                repository, self.notes_repository, self.notes_repository
+                repository, self.notes_repository, unreadable[0]
             )
         raise PrivateCommentsInPublicNotesError(repository, self.notes_repository)
 

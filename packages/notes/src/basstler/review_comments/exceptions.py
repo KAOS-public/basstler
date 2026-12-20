@@ -107,7 +107,7 @@ class UnreadableVisibilityError(PrivateCommentsInPublicNotesError):
 
     def suggest_correction(self) -> str:
         return (
-            "Give the GitHub token read access to "
+            "Check that GitHub is reachable and that the token can read "
             f"{self.unreadable_repository.full_name}, so its visibility can be read."
         )
 
