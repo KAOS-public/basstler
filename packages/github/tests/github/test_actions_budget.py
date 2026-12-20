@@ -120,6 +120,27 @@ def test_a_matrix_runs_its_job_once_per_combination_at_most():
     assert job.instances == 3 * 2 - 1 + 1
 
 
+@pytest.mark.parametrize(
+    ("file_name", "combinations"),
+    [
+        ("matrix-include-extends.yml", 2),
+        ("matrix-include-adds.yml", 4),
+        ("matrix-include-only.yml", 2),
+        ("matrix-include-restores-excluded.yml", 2),
+    ],
+)
+def test_an_included_entry_counts_only_when_it_matches_no_combination(
+    file_name: str, combinations: int
+):
+    """
+    An entry that only adds keys to a combination of the axes starts no job of its own;
+    one that matches none, or a matrix without axes, starts one each.
+    """
+    (job,) = dataset_workflow(file_name).jobs
+
+    assert job.instances == combinations
+
+
 def test_a_job_calling_a_reusable_workflow_counts_the_called_jobs():
     """
     One preparing job, and one call to a reusable workflow that runs one job.
@@ -415,3 +436,17 @@ def test_a_condition_naming_one_repository_is_a_repository_pin(
     repository.
     """
     assert (WorkflowLimits.repository_pin.match(condition) is not None) is is_a_pin
+
+
+def test_the_tests_workflow_counts_the_jobs_a_push_to_main_starts():
+    """
+    Actions usage, ruff, two Pythons of four Linux shards, the pass check and four
+    Windows shards: the fifteen jobs a recent push to main started.
+    """
+    (workflow,) = (
+        workflow
+        for workflow in Workflow.every_workflow_in_the_repository()
+        if workflow.file_name == "tests.yml"
+    )
+
+    assert workflow.jobs_per_run == 1 + 1 + 2 * 4 + 1 + 4
