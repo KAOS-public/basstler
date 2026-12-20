@@ -1,13 +1,13 @@
 {
   "number": 486,
-  "read_at": "2026-12-20T15:12:52.868339Z",
+  "read_at": "2026-12-20T17:09:31.115844Z",
   "threads": {
     "4993586875": {
       "id": "PRRT_kwDOVMbtZs7Gsx7D",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/git/src/basstler/git/commands.py",
-      "line": 131,
+      "line": null,
       "comments": [
         {
           "databaseId": 4993586875,
@@ -28,15 +28,25 @@
           "diffHunk": "@@ -121,6 +127,22 @@ def raise_if_failed(self) -> GitCommandResult:\n         return self\n \n \n+@dataclass(frozen=True)\n+class MergeCommit:",
           "createdAt": "2026-12-20T15:11:08Z",
           "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993588086"
+        },
+        {
+          "databaseId": 4993612766,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Yes: `GitCommit` (`basstler.git.commit`). `MergeCommit` now subclasses it and holds the two merged commits as `first_parent` and `second_parent`, both `GitCommit`. `merge_commit` takes them as `GitCommit` too. A new test, `test_a_merge_commit_names_the_two_commits_it_merges`, checks the parents against git. Done in 8293161e.",
+          "diffHunk": "@@ -121,6 +127,22 @@ def raise_if_failed(self) -> GitCommandResult:\n         return self\n \n \n+@dataclass(frozen=True)\n+class MergeCommit:",
+          "createdAt": "2026-12-20T15:17:41Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993612766"
         }
       ]
     },
     "4993590488": {
       "id": "PRRT_kwDOVMbtZs7Gsye8",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/git/src/basstler/git/commit_range.py",
-      "line": 14,
+      "line": null,
       "comments": [
         {
           "databaseId": 4993590488,
@@ -47,15 +57,25 @@
           "diffHunk": "@@ -5,9 +5,16 @@\n from __future__ import annotations\n \n from dataclasses import asdict, dataclass\n+from functools import cached_property\n from pathlib import PurePosixPath\n \n from basstler.git.commands import GitCommandRunner\n+from basstler.git.commit_tree import CommitTree\n+\n+HUNK_HEADER = \"@@\"",
           "createdAt": "2026-12-20T15:11:45Z",
           "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993590488"
+        },
+        {
+          "databaseId": 4993612874,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in 8293161e. `HUNK_HEADER` and the related markers the git readers split output on (`\\t`, `\\0`, and `-` for a binary file in `--numstat`) are now members of `GitOutputMarker` in `basstler.git.commands`. The other module-level constant this PR added, `MERGE_CONFLICT_EXIT_STATUS`, became `GitMergeTreeExitCode`, an `ExitCode` like the existing `GitGrepExitCode`.",
+          "diffHunk": "@@ -5,9 +5,16 @@\n from __future__ import annotations\n \n from dataclasses import asdict, dataclass\n+from functools import cached_property\n from pathlib import PurePosixPath\n \n from basstler.git.commands import GitCommandRunner\n+from basstler.git.commit_tree import CommitTree\n+\n+HUNK_HEADER = \"@@\"",
+          "createdAt": "2026-12-20T15:17:43Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993612874"
         }
       ]
     },
     "4993592500": {
       "id": "PRRT_kwDOVMbtZs7Gsyyr",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/git/src/basstler/git/commit_range.py",
-      "line": 159,
+      "line": null,
       "comments": [
         {
           "databaseId": 4993592500,
@@ -66,6 +86,54 @@
           "diffHunk": "@@ -127,9 +148,42 @@ def file_changes(self) -> tuple[FileChange, ...]:\n             )\n         return tuple(changes)\n \n-    def file_versions(self) -> tuple[FileVersions, ...]:\n+    def edited_lines(self, path: PurePosixPath) -> tuple[str, ...]:\n+        \"\"\"\n+        :param path: A file's path in both commits.\n+        :return: The lines the range removes from and adds to the file, each behind its\n+            ``-`` or ``+``, in diff order and without line numbers or context.\n+        \"\"\"\n+        diff = self.git.run(\n+            \"diff\",\n+            \"--unified=0\",",
           "createdAt": "2026-12-20T15:12:16Z",
           "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993592500"
+        },
+        {
+          "databaseId": 4993612956,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in 8293161e. `GitOption` in `basstler.git.commands` lists every option the diff calls in `CommitRange` and the `merge-tree`/`commit-tree` calls in `merge_commit` pass, each with a docstring. The calls use its members.",
+          "diffHunk": "@@ -127,9 +148,42 @@ def file_changes(self) -> tuple[FileChange, ...]:\n             )\n         return tuple(changes)\n \n-    def file_versions(self) -> tuple[FileVersions, ...]:\n+    def edited_lines(self, path: PurePosixPath) -> tuple[str, ...]:\n+        \"\"\"\n+        :param path: A file's path in both commits.\n+        :return: The lines the range removes from and adds to the file, each behind its\n+            ``-`` or ``+``, in diff order and without line numbers or context.\n+        \"\"\"\n+        diff = self.git.run(\n+            \"diff\",\n+            \"--unified=0\",",
+          "createdAt": "2026-12-20T15:17:44Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4993612956"
+        }
+      ]
+    },
+    "4994065123": {
+      "id": "PRRT_kwDOVMbtZs7Gt6R5",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/github/src/basstler/github/rest_models.py",
+      "line": 224,
+      "comments": [
+        {
+          "databaseId": 4994065123,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "this looks weird, why is that?",
+          "diffHunk": "@@ -221,6 +221,12 @@ class RestReview(RestResponse, ValidatedJSONModel):\n     When the review was submitted, as an ISO 8601 timestamp.\n     \"\"\"\n \n+    commit: Annotated[str | None, Field(alias=\"commit_id\")] = None",
+          "createdAt": "2026-12-20T17:07:51Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994065123"
+        }
+      ]
+    },
+    "4994067102": {
+      "id": "PRRT_kwDOVMbtZs7Gt6kC",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/review-triage/src/basstler/review_triage/base_branch_merges.py",
+      "line": 14,
+      "comments": [
+        {
+          "databaseId": 4994067102,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "use an enum here as well, generally scan the entire PR for constants like this and group them with enums",
+          "diffHunk": "@@ -0,0 +1,96 @@\n+\"\"\"\n+A pull request's changes since a commit, told apart into those merges of its base branch\n+made and those it made itself.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import dataclass, replace\n+\n+from basstler.git.commit import GitCommit\n+from basstler.git.commit_range import CommitRange, FileVersions\n+from basstler.github.pull_request_changes import PullRequestChanges\n+\n+REVIEWED_ON_BASE_MESSAGE = \"Merge the base branch into the reviewed commit\"",
+          "createdAt": "2026-12-20T17:08:23Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/486#discussion_r4994067102"
         }
       ]
     }
