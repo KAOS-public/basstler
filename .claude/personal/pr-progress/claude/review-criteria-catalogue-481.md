@@ -1,13 +1,16 @@
 ## Plan
 
-Answer the owner's review of 2026-12-20 (14 threads).
+Owner's review of e730518 (catalogue.py:135): choose the refinement error with krrood's SpecificityRule instead of scattered conditions.
+
+1. Duplicate names stay a check run first: the parent map the rules read needs unique names.
+2. RefinementError family (SpecificityRule): UnknownParent, RetirementWithoutParent, RepeatedRetirement, RefinementCycle each declare `applies`; the catalogue raises `most_applicable`.
+3. A cycle outranks a repeated retirement (both can hold for one entry): explicit `specificity`.
+4. Test the overlap first.
 
 ## Done
 
-- e730518: the review's changes, tests first in becf09d; CI green at e730518, merge probe clean against main aaf0562c.
-- All 14 threads answered and resolved; description updated.
-- The unreadable-visibility error split out as recurring-concerns/unreadable-visibility-error, stacked on this branch, started in its own session.
+- e730518: earlier review round, all 14 threads resolved; item recurring-concerns/unreadable-visibility-error split out.
 
 ## Next
 
-- Owner's review of e730518.
+- Implement, check, push, reply.
