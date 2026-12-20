@@ -16,6 +16,7 @@ from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from enum import IntEnum
 from pathlib import Path
+from time import monotonic
 from typing import NoReturn
 
 from cyclopts import App
@@ -142,17 +143,15 @@ class SummaryRow:
         return cls(summary_label, f"not checked - {printable_reason}")
 
     @classmethod
-    def from_lateness(
-        cls, summary_label: str, checks_deadline_seconds: float
-    ) -> SummaryRow:
+    def from_lateness(cls, summary_label: str, deadline_seconds: float) -> SummaryRow:
         """
         :param summary_label: The label of the step that did not answer in time.
-        :param checks_deadline_seconds: How long the checks were waited for.
+        :param deadline_seconds: How long the run was waited for.
         :return: The row saying the step's subject was not checked in time.
         """
         return cls(
             summary_label,
-            f"not checked - no answer within {checks_deadline_seconds:g} s",
+            f"not checked - no answer within {deadline_seconds:g} s",
         )
 
     @property
@@ -179,15 +178,13 @@ class StepRun:
     Its report, once it answers.
     """
 
-    def row(self, checks_deadline_seconds: float) -> SummaryRow:
+    def row(self, deadline_seconds: float) -> SummaryRow:
         """
-        :param checks_deadline_seconds: How long the checks were waited for.
+        :param deadline_seconds: How long the run was waited for.
         :return: The step's row: its report, or why its subject was not checked.
         """
         if not self.answer.done():
-            return SummaryRow.from_lateness(
-                self.step.summary_label, checks_deadline_seconds
-            )
+            return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)
         error = self.answer.exception()
         if error is not None:
             return SummaryRow.from_failure(self.step.summary_label, error)
@@ -218,26 +215,35 @@ class SessionStart:
         )
 
     def run(
-        self, project_root: Path, checks_deadline_seconds: float
+        self, project_root: Path, deadline_seconds: float
     ) -> tuple[SummaryRow, ...]:
         """
         Run the steps before the checks one after another, then the checks at the same
-        time until the deadline, leaving a check still running then to run on.
+        time, until the deadline; a step still running then is left to run on, and the
+        steps after a local one still running are not started.
 
         :param project_root: The checkout the session works in.
-        :param checks_deadline_seconds: How long the checks are waited for.
+        :param deadline_seconds: How long the whole run is waited for.
         :return: A row for each step, in :attr:`ordered_steps` order.
         """
+        end = monotonic() + deadline_seconds
         executor = ThreadPoolExecutor()
         runs = []
         for step in self.ordered_steps:
             run = StepRun(step, executor.submit(step.run, project_root))
-            if step.phase is not SessionStartPhase.CHECK:
-                wait((run.answer,))
             runs.append(run)
-        wait([run.answer for run in runs], timeout=checks_deadline_seconds)
+            if step.phase is SessionStartPhase.CHECK:
+                continue
+            wait((run.answer,), timeout=max(0.0, end - monotonic()))
+            if not run.answer.done():
+                break
+        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))
         executor.shutdown(wait=False, cancel_futures=True)
-        return tuple(run.row(checks_deadline_seconds) for run in runs)
+        unstarted = self.ordered_steps[len(runs) :]
+        return tuple(run.row(deadline_seconds) for run in runs) + tuple(
+            SummaryRow.from_lateness(step.summary_label, deadline_seconds)
+            for step in unstarted
+        )
 
 
 # %% the command line
@@ -249,13 +255,13 @@ The command, which prints the summary rows of the project's session-start steps.
 
 
 @app.default
-def start_session(checks_deadline_seconds: float = 20.0) -> NoReturn:
+def start_session(deadline_seconds: float = 20.0) -> NoReturn:
     """
     Run the project's session-start steps and print their rows; whatever a step or a
-    process it starts writes to standard output goes to standard error, and a check still
-    running is not waited for.
+    process it starts writes to standard output goes to standard error, and a step still
+    running at the deadline is not waited for.
 
-    :param checks_deadline_seconds: How long the checks are waited for.
+    :param deadline_seconds: How long the whole run is waited for.
     """
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
@@ -264,7 +270,7 @@ def start_session(checks_deadline_seconds: float = 20.0) -> NoReturn:
     summary = os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8")
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
     rows = SessionStart(PlaybookFile(project_root).read()).run(
-        project_root, checks_deadline_seconds
+        project_root, deadline_seconds
     )
     summary.write("".join(f"{row.rendered}\n" for row in rows))
     summary.flush()
