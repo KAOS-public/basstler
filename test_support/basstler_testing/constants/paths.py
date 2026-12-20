@@ -1725,3 +1725,24 @@ class PriorityPolicyFile(PathEnumeration):
     """
     A writing project naming its repository without its owner.
     """
+
+
+class ShardSuite(PathEnumeration):
+    """
+    Suites of a few tests, which a pytest run is pointed at to see how its shards exit.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "shard-suites"
+    """
+    The directory holding them.
+    """
+
+    ONE_TEST = DIRECTORY / "one_test" / "one_test.py"
+    """
+    A suite of one test, which only one of two shards holds.
+    """
+
+    NO_TESTS = DIRECTORY / "no_tests" / "no_tests.py"
+    """
+    A suite holding no test at all.
+    """

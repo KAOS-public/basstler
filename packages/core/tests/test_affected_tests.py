@@ -255,15 +255,16 @@ def test_every_suite_has_an_environment_of_its_own(suite_run: SuiteRun):
     ("status", "passes"),
     [
         (PytestExitStatus.ALL_PASSED, True),
-        (PytestExitStatus.NO_TESTS_COLLECTED, True),
+        (PytestExitStatus.NO_TESTS_COLLECTED, False),
         (PytestExitStatus.TESTS_FAILED, False),
         (PytestExitStatus.INTERRUPTED, False),
     ],
     ids=str,
 )
-def test_a_shard_holding_none_of_a_suites_tests_passes(status, passes):
+def test_a_suite_collecting_no_tests_fails(status, passes):
     """
-    A small suite has no test in some shard, which pytest reports as nothing collected.
+    The split leaves a shard it emptied on purpose with the status for a pass, so
+    nothing collected is a suite with no tests, or a shard that lost its own.
     """
     assert PytestExitStatus.passes(status) is passes
 

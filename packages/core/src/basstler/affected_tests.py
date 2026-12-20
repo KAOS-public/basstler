@@ -204,10 +204,10 @@ class PytestExitStatus(IntEnum):
     @classmethod
     def passes(cls, status: int) -> bool:
         """
-        :return: Whether a run exiting with *status* failed no test: a shard can hold
-            none of a suite's tests.
+        :return: Whether a run exiting with *status* failed no test and collected one
+            at least, or left its shard empty on purpose, which it reports as passed.
         """
-        return status in {cls.ALL_PASSED, cls.NO_TESTS_COLLECTED}
+        return status == cls.ALL_PASSED
 
 
 class SuiteRunExitCode(ExitCode):
