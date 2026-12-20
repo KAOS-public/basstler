@@ -1,6 +1,6 @@
 {
   "number": 484,
-  "read_at": "2026-12-20T11:45:55.136892Z",
+  "read_at": "2026-12-20T11:52:29.941572Z",
   "threads": {
     "4990882261": {
       "id": "4990882261",
@@ -455,6 +455,25 @@
           "diffHunk": "@@ -0,0 +1,88 @@\n+\"\"\"\n+The failures of reading a catalogue of review criteria.\n+\"\"\"\n+\n+from __future__ import annotations\n+\n+from dataclasses import dataclass\n+from enum import StrEnum\n+\n+from krrood.exceptions import DataclassException\n+\n+# %% a link that names no comment\n+\n+\n+@dataclass\n+class MalformedCommentLinkError(DataclassException, ValueError):\n+    \"\"\"\n+    Raised when evidence links to no comment on an issue or pull request.\n+    \"\"\"\n+\n+    url: str\n+    \"\"\"\n+    The link as the catalogue gives it.\n+    \"\"\"\n+\n+    def error_message(self) -> str:\n+        return f\"{self.url!r} links to no comment on a GitHub issue or pull request.\"\n+\n+    def suggest_correction(self) -> str:\n+        return (\n+            \"Cite the comment by the link GitHub copies for it, the issue's or pull \"\n+            \"request's page anchored at the comment.\"\n+        )\n+\n+\n+# %% a catalogue that does not hold together\n+\n+\n+class CatalogueFault(StrEnum):\n+    \"\"\"\n+    The ways a catalogue's entries contradict one another.\n+    \"\"\"\n+\n+    DUPLICATE_SLUG = \"another entry has the same slug\"\n+    \"\"\"\n+    Two entries share a slug.\n+    \"\"\"\n+\n+    UNKNOWN_PARENT = \"it refines an entry the catalogue does not hold\"\n+    \"\"\"\n+    An entry refines a slug no entry has.\n+    \"\"\"\n+\n+    RETIREMENT_WITHOUT_PARENT = \"it retires an entry without refining one\"\n+    \"\"\"\n+    An entry retires its parent but refines none.\n+    \"\"\"\n+\n+    REFINEMENT_CYCLE = \"following what it refines leads back to it\"\n+    \"\"\"\n+    An entry refines itself, directly or through other refinements.\n+    \"\"\"\n+\n+\n+@dataclass\n+class InconsistentCatalogueError(DataclassException, ValueError):\n+    \"\"\"\n+    Raised when a catalogue's entries contradict one another.\n+    \"\"\"\n+\n+    fault: CatalogueFault\n+    \"\"\"\n+    How they contradict one another.\n+    \"\"\"\n+\n+    slug: str",
           "createdAt": "2026-12-20T11:02:22Z",
           "url": "https://github.com/KAOS-public/basstler/pull/484#discussion_r4992625236"
+        }
+      ]
+    },
+    "4992799303": {
+      "id": "4992799303",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "packages/notes/src/basstler/review_criteria/catalogue.py",
+      "line": 135,
+      "comments": [
+        {
+          "databaseId": 4992799303,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Instead of scattering the conditions that make you choose which type of error it is use these specificity rule pattern or the rank pattern from krrood and make it more open close than this",
+          "diffHunk": "@@ -100,54 +104,54 @@ class Catalogue[EntryType: CatalogueEntry]:\n \n     def __post_init__(self) -> None:\n         \"\"\"\n-        :raises InconsistentCatalogueError: If two entries share a slug, or an entry\n-            refines none of the others, retires without refining, or leads back to\n-            itself.\n+        :raises InconsistentCatalogueError: If two entries share a name, or an entry\n+            refines none of the others, retires without refining, retires an entry\n+            already retired, or leads back to itself.\n         \"\"\"\n         parents: dict[str, str | None] = {}\n         for entry in self.entries:\n-            if entry.slug in parents:\n-                raise InconsistentCatalogueError(\n-                    CatalogueFault.DUPLICATE_SLUG, entry.slug\n-                )\n-            parents[entry.slug] = entry.parent_slug\n+            if entry.name in parents:\n+                raise DuplicateEntryNameError(entry.name)\n+            parents[entry.name] = entry.parent_name\n+        retired: set[str | None] = set()\n         for entry in self.entries:\n-            fault = self._refinement_fault(entry, parents)\n-            if fault is not None:\n-                raise InconsistentCatalogueError(fault, entry.slug)\n+            self._ensure_refinement_holds(entry, parents)\n+            if not entry.retires_parent:\n+                continue\n+            if entry.parent_name in retired:\n+                raise RepeatedRetirementError(entry.name, entry.parent_name)\n+            retired.add(entry.parent_name)\n \n     @staticmethod\n-    def _refinement_fault(\n+    def _ensure_refinement_holds(\n         entry: CatalogueEntry, parents: Mapping[str, str | None]\n-    ) -> CatalogueFault | None:\n+    ) -> None:\n         \"\"\"\n         :param entry: An entry of the catalogue.\n-        :param parents: The slug each entry refines, by the entry's slug.\n-        :return: What is wrong with what *entry* refines, ``None`` when nothing is.\n+        :param parents: The name each entry refines, by the entry's name.\n+        :raises InconsistentCatalogueError: If what *entry* refines is not an entry of\n+            the catalogue, is missing while it retires, or leads back to *entry*.\n         \"\"\"\n-        if entry.parent_slug is None:\n-            return (\n-                CatalogueFault.RETIREMENT_WITHOUT_PARENT\n-                if entry.retires_parent\n-                else None\n-            )\n-        if entry.parent_slug not in parents:\n-            return CatalogueFault.UNKNOWN_PARENT\n+        if entry.parent_name is None:",
+          "createdAt": "2026-12-20T11:49:41Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/484#discussion_r4992799303"
         }
       ]
     }
