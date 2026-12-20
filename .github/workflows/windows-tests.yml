@@ -45,29 +45,58 @@ jobs:
         with:
           python-version: "3.13"
 
+      # uv's downloads, kept from run to run until the lock changes.
+      - name: Restore uv's downloads
+        id: uv-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/uv/cache
+          key: uv-windows-${{ hashFiles('uv.lock') }}
+          restore-keys: uv-windows-
+
       # Every distribution and the test runner, at the versions uv.lock names, into the
       # interpreter setup-python put on PATH.
       - name: Install the workspace and the test runner
+        id: install-workspace
         shell: bash
         run: |
           python -m pip install uv
           UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
             uv sync --frozen --all-packages
 
+      - name: Read the locked Playwright version
+        id: playwright
+        shell: bash
+        run: >-
+          python -c "from importlib.metadata import version; print('version=' + version('playwright'))"
+          >> "${GITHUB_OUTPUT}"
+
+      # The browser each Playwright release downloads, kept from run to run.
+      - name: Restore the browser
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/ms-playwright
+          key: playwright-windows-${{ steps.playwright.outputs.version }}
+
       # The plan page's script is tested in a headless Chromium.
       - name: Install the browser the page tests run in
+        id: install-browser
         run: python -m playwright install chromium
 
       # The runner's temporary directory is on its faster drive. Each distribution's tests
-      # run the shard's share; the plugin declaring the shard options comes from
-      # test_support, which is not installed.
+      # run the shard's share, chosen so the shards' measured seconds are near equal; the
+      # plugin declaring the shard options comes from test_support, which is not
+      # installed.
       - name: Run each distribution's tests
+        id: tests
         shell: bash
         env:
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
           PYTHONPATH: test_support
           SELECTED: ${{ inputs.directories }}
+          DURATIONS_FILE: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
         run: |
           failed=""
           for directory in ${SELECTED:-packages/*/}; do
@@ -76,7 +105,9 @@ jobs:
             python -m pytest "${directory}tests" -n auto --durations=20 \
               -p basstler_testing.suite_shard \
               --shard-index "$((${{ strategy.job-index }}))" \
-              --shard-count "$((${{ strategy.job-total }}))" || status=$?
+              --shard-count "$((${{ strategy.job-total }}))" \
+              --shard-durations .github/windows-test-durations \
+              --store-shard-durations "${DURATIONS_FILE}" || status=$?
             # Status 5: this shard holds none of the distribution's tests.
             if [ "${status}" -ne 0 ] && [ "${status}" -ne 5 ]; then
               failed="${failed} ${directory}"
@@ -87,3 +118,12 @@ jobs:
             echo "Tests failed for:${failed}" >> "${GITHUB_STEP_SUMMARY}"
             exit 1
           fi
+
+      # The durations this shard measured. The files of every shard of a full run replace
+      # those in .github/windows-test-durations when the shards drift out of balance.
+      - name: Keep the measured durations
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-test-durations-${{ matrix.shard }}
+          path: ${{ runner.temp }}/shard-${{ matrix.shard }}.json
