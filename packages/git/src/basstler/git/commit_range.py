@@ -8,13 +8,8 @@ from dataclasses import asdict, dataclass
 from functools import cached_property
 from pathlib import PurePosixPath
 
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandRunner, GitOption, GitOutputMarker
 from basstler.git.commit_tree import CommitTree
-
-HUNK_HEADER = "@@"
-"""
-What the line opening each hunk of a unified diff starts with.
-"""
 
 # %% one file's change
 
@@ -120,23 +115,25 @@ class CommitRange:
         listing = iter(
             self.git.run(
                 "diff",
-                "--numstat",
-                "-z",
-                "--find-renames",
+                GitOption.NUMSTAT,
+                GitOption.NUL_TERMINATED,
+                GitOption.FIND_RENAMES,
                 self.base_commit,
                 self.head_commit,
-            ).split("\0")
+            ).split(GitOutputMarker.PATH_TERMINATOR)
         )
         changes: list[FileChange] = []
         for entry in listing:
             if not entry:
                 continue
-            insertions, deletions, path = entry.split("\t", 2)
+            insertions, deletions, path = entry.split(
+                GitOutputMarker.FIELD_SEPARATOR, 2
+            )
             previous_path = None
             if not path:
                 previous_path = PurePosixPath(next(listing))
                 path = next(listing)
-            is_binary = insertions == "-"
+            is_binary = insertions == GitOutputMarker.UNCOUNTED_LINES
             changes.append(
                 FileChange(
                     PurePosixPath(path),
@@ -156,12 +153,12 @@ class CommitRange:
         """
         diff = self.git.run(
             "diff",
-            "--unified=0",
-            "--no-color",
-            "--no-ext-diff",
+            GitOption.NO_CONTEXT,
+            GitOption.NO_COLOR,
+            GitOption.NO_EXTERNAL_DIFF,
             self.base_commit,
             self.head_commit,
-            "--",
+            GitOption.END_OF_OPTIONS,
             str(path),
         )
         lines = diff.splitlines()
@@ -169,12 +166,14 @@ class CommitRange:
             (
                 number
                 for number, line in enumerate(lines)
-                if line.startswith(HUNK_HEADER)
+                if line.startswith(GitOutputMarker.HUNK_HEADER)
             ),
             len(lines),
         )
         return tuple(
-            line for line in lines[first_hunk:] if not line.startswith(HUNK_HEADER)
+            line
+            for line in lines[first_hunk:]
+            if not line.startswith(GitOutputMarker.HUNK_HEADER)
         )
 
     def file_versions(

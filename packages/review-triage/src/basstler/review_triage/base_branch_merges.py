@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
 
@@ -60,8 +61,10 @@ class BaseBranchMergeDetection:
         merge_base = git.merge_base(base_branch, head)
         if start == merge_base:
             return SeparatedChanges((), changes)
-        reviewed_on_base = git.merge_commit(start, merge_base, REVIEWED_ON_BASE_MESSAGE)
-        own_commits = CommitRange(git, reviewed_on_base.commit, head)
+        reviewed_on_base = git.merge_commit(
+            GitCommit(start), GitCommit(merge_base), REVIEWED_ON_BASE_MESSAGE
+        )
+        own_commits = CommitRange(git, reviewed_on_base.object_hash, head)
         own_versions = {
             file.path: file
             for file in own_commits.file_versions(
