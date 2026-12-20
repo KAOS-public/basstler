@@ -5,6 +5,7 @@ Searching the files of one commit.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
@@ -44,12 +45,28 @@ class CommitTree:
     The commit searched.
     """
 
+    @cached_property
+    def path_names(self) -> frozenset[str]:
+        """
+        The name of every directory and the stem of every file in the commit.
+
+        :raises GitCommandFailed: If listing the files fails.
+        """
+        return frozenset(
+            name
+            for path in self.git.paths_at(self.commit)
+            for name in (*path.parent.parts, path.stem)
+        )
+
     def mentions(self, word: str) -> bool:
         """
         :param word: A name or any other fixed string.
-        :return: Whether any file of the commit holds it as a whole word.
+        :return: Whether any file of the commit holds it as a whole word, or one of
+            :attr:`path_names` is it.
         :raises GitCommandFailed: If the search itself fails.
         """
+        if word in self.path_names:
+            return True
         search = self.git.attempt(
             "grep",
             "--quiet",

@@ -122,13 +122,10 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         tip = self.fetch()
         if tip is None:
             return []
-        listed = self.repository.git.run(
-            "ls-tree", "-r", "--name-only", tip, "--", Path(directory).as_posix()
-        )
         return [
             self.repository.git.file_at(tip, path)
-            for path in sorted(listed.splitlines())
-            if Path(path).name == file_name
+            for path in sorted(self.repository.git.paths_at(tip, directory))
+            if path.name == file_name
         ]
 
     def attempt_write(

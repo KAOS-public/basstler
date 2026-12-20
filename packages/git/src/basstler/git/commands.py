@@ -321,6 +321,26 @@ class GitCommandRunner:
         shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
         return shown.output if shown.succeeded else None
 
+    def paths_at(
+        self, commit: str, *paths: str | PurePath
+    ) -> tuple[PurePosixPath, ...]:
+        """
+        :param commit: The commit to list.
+        :param paths: The files and directories to list, from the commit's root; every
+            file of the commit when none is given.
+        :return: The path of every file the commit holds among them, in path order.
+        :raises GitCommandFailed: If the commit does not resolve.
+        """
+        listed = self.run(
+            "ls-tree",
+            "-r",
+            "--name-only",
+            commit,
+            "--",
+            *(PurePath(path).as_posix() for path in paths),
+        )
+        return tuple(PurePosixPath(path) for path in listed.splitlines())
+
     def commit_files(
         self,
         parent: str | None,
