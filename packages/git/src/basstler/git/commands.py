@@ -13,7 +13,8 @@ import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
-from enum import StrEnum
+from datetime import timedelta
+from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
 
 from basstler.class_property import classproperty
@@ -23,6 +24,7 @@ from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 from basstler.locations import RepositoryStateFile
 
@@ -96,6 +98,17 @@ class RemoteSubcommand(StrEnum):
     """
 
 
+class TimedOutStatus(IntEnum):
+    """
+    The status a command that was stopped is given, since git never exited.
+    """
+
+    TIMED_OUT = -1
+    """
+    The command was stopped at the timeout.
+    """
+
+
 @dataclass
 class GitCommandFailed(CommandFailure, ExternalCallFailed):
     """
@@ -124,6 +137,13 @@ class GitCommandFailed(CommandFailure, ExternalCallFailed):
                 f"then run `{self.call}` to see it succeed"
             )
         return f"run `{self.call}` in the checkout to see why git refused it"
+
+
+@dataclass
+class GitCommandTimedOut(GitCommandFailed):
+    """
+    Raised when a git network command gets no answer within the time allowed.
+    """
 
 
 @dataclass(frozen=True)
@@ -157,9 +177,21 @@ class GitCommandResult:
         """:return: Whether git exited zero."""
         return self.exit_status == 0
 
+    @property
+    def timed_out(self) -> bool:
+        """:return: Whether the command was stopped at the network timeout."""
+        return self.exit_status == TimedOutStatus.TIMED_OUT
+
     def raise_if_failed(self) -> GitCommandResult:
         """:return: This result, when the command succeeded.
-        :raises GitCommandFailed: When it did not."""
+        :raises GitCommandTimedOut: When it was stopped at the network timeout.
+        :raises GitCommandFailed: When it failed otherwise."""
+        if self.timed_out:
+            raise GitCommandTimedOut(
+                status=self.exit_status,
+                detail=self.error_output,
+                arguments=self.arguments,
+            )
         if not self.succeeded:
             raise GitCommandFailed(
                 status=self.exit_status,
@@ -265,6 +297,11 @@ class GitCommandRunner:
     The checkout every command runs in.
     """
 
+    network_timeout: timedelta = NETWORK_TIMEOUT
+    """
+    How long a command that talks to a remote may run before it is stopped.
+    """
+
     def attempt(
         self, *arguments: str, environment: Mapping[str, str] | None = None
     ) -> GitCommandResult:
@@ -276,13 +313,25 @@ class GitCommandRunner:
             own.
         :return: The finished command.
         """
-        completed = subprocess.run(
-            ["git", *arguments],
-            cwd=self.working_directory,
-            capture_output=True,
-            encoding="utf-8",
-            env={**os.environ, **(environment or {})},
-        )
+        talks_to_remote = arguments[0] in set(RemoteSubcommand)
+        try:
+            completed = subprocess.run(
+                ["git", *arguments],
+                cwd=self.working_directory,
+                capture_output=True,
+                encoding="utf-8",
+                env={**os.environ, **(environment or {})},
+                timeout=self.network_timeout.total_seconds()
+                if talks_to_remote
+                else None,
+            )
+        except subprocess.TimeoutExpired:
+            return GitCommandResult(
+                arguments=arguments,
+                exit_status=TimedOutStatus.TIMED_OUT,
+                output="",
+                error_output=f"no answer within {self.network_timeout.total_seconds():g} s",
+            )
         return GitCommandResult(
             arguments=arguments,
             exit_status=completed.returncode,
