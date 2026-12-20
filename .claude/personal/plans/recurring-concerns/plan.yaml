@@ -137,6 +137,13 @@ items:
   title: "A distinct error when a repository's visibility cannot be read"
   branch: null
   track: record
+  notes: >
+    When a repository's visibility reads as UNREADABLE, the privacy guard raises a distinct error
+    naming that repository and the read access to grant, in the same cases it refuses today, so it
+    still fails closed.
+
+    Base: claude/review-criteria-catalogue-481 (PR 484), which moves the check into
+    PrivateCommentGuard; from main it conflicts on the same lines.
   depends_on: []
   status: not started
   difficulty: routine
