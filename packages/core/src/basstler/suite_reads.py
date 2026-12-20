@@ -357,23 +357,27 @@ class SuiteReads:
         entries = Counter(
             path.parent if path.parent.parts else path for path in outside
         )
+        unplaced = (
+            f" {self.unplaced_path_count} relative paths of processes whose working "
+            "directory never showed are not placed."
+            if self.unplaced_path_count
+            else ""
+        )
         lines = [
             f"### Reads of `{suite}`",
             "",
             f"{len(paths)} repository paths, {len(outside)} of them outside the "
-            "suite's own areas:",
+            f"suite's own areas.{unplaced}",
+            "",
+            "<details><summary>The paths outside, by directory</summary>",
             "",
             "| Directory or file | Paths read |",
             "|---|---|",
             *(f"| `{entry}` | {entries[entry]} |" for entry in sorted(entries)),
+            "",
+            "</details>",
         ]
-        if self.unplaced_path_count:
-            lines += [
-                "",
-                f"{self.unplaced_path_count} relative paths of processes whose "
-                "working directory never showed are not placed.",
-            ]
-        return "\n".join((*lines, "", ""))
+        return "\n".join(lines) + "\n\n"
 
 
 # %% the traced run
