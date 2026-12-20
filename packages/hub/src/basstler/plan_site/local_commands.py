@@ -174,14 +174,17 @@ class ServeSettings:
         :return: The registry the checkout's notes name, ``None`` when it is no
             checkout or its notes hold no hub file.
         """
-        git = GitCommandRunner(project_root)
+        git = GitCommandRunner.with_network_timeout(project_root)
         if not git.attempt("rev-parse", GitOption.GIT_DIRECTORY).succeeded:
             return None
         notes_remote = PersonalNotesSetting.REMOTE.resolve(project_root, os.environ)
         if git.configured_remote_url(notes_remote) is None:
             return None
         notes_branch = RemoteBranch(
-            GitHubRemote(GitHubLoginLendingRunner(project_root), notes_remote),
+            GitHubRemote(
+                GitHubLoginLendingRunner.with_network_timeout(project_root),
+                notes_remote,
+            ),
             PersonalNotesSetting.BRANCH.resolve(project_root, os.environ),
         )
         hub = PlanHub.from_yaml(notes_branch.read_latest(SiteProjectLocation.PLAN_HUB))
@@ -316,7 +319,8 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
     notice = ReleaseNotice(
         ReleaseVersion.installed(Distribution.HUB),
         PublishedReleases(
-            GitCommandRunner(Path.cwd()), BasstlerProject.repository.clone_url
+            GitCommandRunner.with_network_timeout(Path.cwd()),
+            BasstlerProject.repository.clone_url,
         ),
         plugin_record=SessionPluginRecord.path_for_current_user(),
     )

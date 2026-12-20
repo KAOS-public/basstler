@@ -392,7 +392,7 @@ class Release:
     @property
     def git(self) -> GitCommandRunner:
         """:return: A runner for git in the checkout."""
-        return GitCommandRunner(working_directory=self.checkout)
+        return GitCommandRunner.with_network_timeout(self.checkout)
 
     @staticmethod
     def released(tags: str) -> list[ReleaseVersion]:

@@ -216,7 +216,10 @@ def recorded_site() -> SiteRepository | None:
     location = PersonalNotesLocation.resolve(project_root, os.environ)
     return SiteRepository.recorded_on(
         RemoteBranch(
-            Remote(GitCommandRunner(project_root), location.remote), location.branch
+            Remote(
+                GitCommandRunner.with_network_timeout(project_root), location.remote
+            ),
+            location.branch,
         )
     )
 

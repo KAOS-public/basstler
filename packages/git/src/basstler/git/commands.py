@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
+from typing import Self
 
 from basstler.class_property import classproperty
 from basstler.git.environment import GitVariable
@@ -297,10 +298,20 @@ class GitCommandRunner:
     The checkout every command runs in.
     """
 
-    network_timeout: timedelta = NETWORK_TIMEOUT
+    network_timeout: timedelta | None = None
     """
-    How long a command that talks to a remote may run before it is stopped.
+    How long a command that talks to a remote may run before it is stopped, ``None``
+    for no limit.
     """
+
+    @classmethod
+    def with_network_timeout(cls, working_directory: Path) -> Self:
+        """
+        :param working_directory: The checkout every command runs in.
+        :return: A runner that stops a network command at
+            :data:`basstler.network_timeout.NETWORK_TIMEOUT`.
+        """
+        return cls(working_directory, network_timeout=NETWORK_TIMEOUT)
 
     @staticmethod
     def _subcommand(arguments: tuple[str, ...]) -> str | None:
@@ -329,6 +340,11 @@ class GitCommandRunner:
         :return: The finished command.
         """
         talks_to_remote = self._subcommand(arguments) in set(RemoteSubcommand)
+        timeout = (
+            self.network_timeout
+            if talks_to_remote and self.network_timeout is not None
+            else None
+        )
         try:
             completed = subprocess.run(
                 ["git", *arguments],
@@ -336,16 +352,14 @@ class GitCommandRunner:
                 capture_output=True,
                 encoding="utf-8",
                 env={**os.environ, **(environment or {})},
-                timeout=self.network_timeout.total_seconds()
-                if talks_to_remote
-                else None,
+                timeout=None if timeout is None else timeout.total_seconds(),
             )
         except subprocess.TimeoutExpired:
             return GitCommandResult(
                 arguments=arguments,
                 exit_status=TimedOutStatus.TIMED_OUT,
                 output="",
-                error_output=f"no answer within {self.network_timeout.total_seconds():g} s",
+                error_output=f"no answer within {timeout.total_seconds():g} s",
             )
         return GitCommandResult(
             arguments=arguments,
