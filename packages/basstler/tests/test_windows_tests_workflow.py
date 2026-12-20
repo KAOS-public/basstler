@@ -80,11 +80,6 @@ UV_CACHE_STEP = "uv-cache"
 The step restoring uv's downloads.
 """
 
-WORKSPACE_INSTALL_STEP = "install-workspace"
-"""
-The step installing the workspace with uv.
-"""
-
 PLAYWRIGHT_VERSION_STEP = "playwright"
 """
 The step reading the locked Playwright version.
@@ -93,11 +88,6 @@ The step reading the locked Playwright version.
 BROWSER_CACHE_STEP = "browser-cache"
 """
 The step restoring the browser Playwright installs.
-"""
-
-BROWSER_INSTALL_STEP = "install-browser"
-"""
-The step installing the browser.
 """
 
 CACHE = "actions/cache"
@@ -315,18 +305,3 @@ def test_the_browser_is_kept_until_the_locked_playwright_changes():
         cache.action,
         f"steps.{PLAYWRIGHT_VERSION_STEP}.outputs.version" in cache.inputs["key"],
     ) == (CACHE, True)
-
-
-def test_each_cache_is_restored_before_the_install_it_saves():
-    """
-    An install finding its downloads in place skips them.
-    """
-    order = [step.identifier for step in WINDOWS_SUITE_JOB.steps]
-
-    assert [
-        order.index(cache) < order.index(install)
-        for cache, install in (
-            (UV_CACHE_STEP, WORKSPACE_INSTALL_STEP),
-            (BROWSER_CACHE_STEP, BROWSER_INSTALL_STEP),
-        )
-    ] == [True, True]

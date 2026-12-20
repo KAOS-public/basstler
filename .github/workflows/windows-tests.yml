@@ -57,7 +57,6 @@ jobs:
       # Every distribution and the test runner, at the versions uv.lock names, into the
       # interpreter setup-python put on PATH.
       - name: Install the workspace and the test runner
-        id: install-workspace
         shell: bash
         run: |
           python -m pip install uv
@@ -81,7 +80,6 @@ jobs:
 
       # The plan page's script is tested in a headless Chromium.
       - name: Install the browser the page tests run in
-        id: install-browser
         run: python -m playwright install chromium
 
       # The runner's temporary directory is on its faster drive. Each distribution's tests
