@@ -23,7 +23,12 @@ from basstler.plan_site.build_start import (
     BuildStart,
     PlanSiteRebuild,
     SiteAccess,
+    recorded_site,
+    start_recorded_build,
 )
+from basstler.locations import ClaudeCodeVariable
+from basstler.git.commands import GitCommandRunner
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.plan_site.site_repository import SiteRepository
 
 from .site_answering_client import SITE_DETAILS, SiteAnsweringClient
@@ -176,3 +181,50 @@ def test_a_cloud_session_that_cannot_read_the_site_repository_is_told_to_attach_
 
 def test_the_plan_site_rebuild_is_installed_as_a_follow_up_to_closing():
     assert PlanSiteRebuild() in LandedClosingFollowUps.installed().follow_ups
+
+
+# %% the runner each caller of the recorded site reads it through
+
+
+def read_recorded_site_through(monkeypatch, tmp_path, *arguments) -> GitCommandRunner:
+    """
+    :return: The runner the recorded site's notes branch is read through.
+    """
+    runners: list[GitCommandRunner] = []
+    monkeypatch.setenv(ClaudeCodeVariable.PROJECT_DIRECTORY, str(tmp_path))
+    monkeypatch.setattr(
+        SiteRepository,
+        "recorded_on",
+        classmethod(lambda cls, branch: runners.append(branch.repository.git)),
+    )
+
+    recorded_site(*arguments)
+
+    return runners[0]
+
+
+def test_a_hook_reads_the_recorded_site_with_the_network_timeout(monkeypatch, tmp_path):
+    runner = read_recorded_site_through(monkeypatch, tmp_path)
+
+    assert runner.network_timeout == NETWORK_TIMEOUT
+
+
+def test_a_build_started_by_a_save_reads_the_recorded_site_without_a_limit(
+    monkeypatch, tmp_path
+):
+    runner = read_recorded_site_through(monkeypatch, tmp_path, None)
+
+    assert runner.network_timeout is None
+
+
+def test_starting_the_recorded_build_reads_the_site_without_a_limit(monkeypatch):
+    asked: list[object] = []
+    monkeypatch.setattr(
+        basstler.plan_site.build_start,
+        "recorded_site",
+        lambda *arguments: asked.append(arguments),
+    )
+
+    start_recorded_build()
+
+    assert asked == [(None,)]

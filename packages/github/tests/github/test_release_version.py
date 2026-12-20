@@ -762,3 +762,7 @@ def test_a_version_bumps_by_the_part_named(part, expected):
 def test_a_version_that_is_not_three_numbers_is_refused_with_a_correction():
     with pytest.raises(MalformedVersion, match="Suggestion: "):
         ReleaseVersion.parse(f"v{ReleaseSampleVersion.RELEASED}")
+
+
+def test_a_release_runs_git_without_a_network_limit(tmp_path):
+    assert Release(tmp_path).git.network_timeout is None

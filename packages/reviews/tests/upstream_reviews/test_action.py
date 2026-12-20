@@ -33,6 +33,7 @@ from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.repository import Repository
 from basstler.github.run_listing import RunListing
 from basstler.locations import PackageLocation
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.upstream_reviews.action.__main__ import (
     ActionCommand,
     main,
@@ -676,3 +677,64 @@ def test_the_latest_release_is_read_from_the_release_branch():
     The latest release is read from the branch the release moves to its tag.
     """
     assert BasstlerSource.LATEST_RELEASE == release_branch()
+
+
+# %% the network limit of each command
+
+
+def runner_each_command_uses(
+    monkeypatch, tmp_path, *arguments: str
+) -> GitCommandRunner:
+    """
+    :return: The runner ``main`` hands to the action's classes for these arguments.
+    """
+    runners: list[GitCommandRunner] = []
+
+    class RecordingRun:
+        def __init__(self, request, git, remote):
+            runners.append(git)
+
+        def publish_answer(self) -> None:
+            return None
+
+    class RecordingAbandoned:
+        def __init__(self, git, remote):
+            return None
+
+        def delete(self) -> None:
+            return None
+
+    class RecordingBranch:
+        def __init__(self, remote, name):
+            runners.append(remote.git)
+
+    class RecordingInstallation:
+        def __init__(self, branch_or_tag):
+            return None
+
+        def state(self, branch):
+            return "current", None
+
+    action = basstler.upstream_reviews.action.__main__
+    monkeypatch.setattr(action, "ActionRun", RecordingRun)
+    monkeypatch.setattr(action, "AbandonedRequests", RecordingAbandoned)
+    monkeypatch.setattr(action, "RemoteBranch", RecordingBranch)
+    monkeypatch.setattr(action, "ActionInstallation", RecordingInstallation)
+
+    main(["--project-root", str(tmp_path), *arguments])
+
+    return runners[0]
+
+
+def test_the_run_on_the_actions_runner_has_no_network_limit(monkeypatch, tmp_path):
+    runner = runner_each_command_uses(monkeypatch, tmp_path, ActionCommand.RUN)
+
+    assert runner.network_timeout is None
+
+
+def test_the_status_a_hook_prints_has_the_network_limit(monkeypatch, tmp_path):
+    runner = runner_each_command_uses(
+        monkeypatch, tmp_path, ActionCommand.STATUS, "--branch-or-tag", "v10.0.0"
+    )
+
+    assert runner.network_timeout == NETWORK_TIMEOUT
