@@ -632,6 +632,11 @@ class DatasetLocation(PathEnumeration):
     review-comment collection, as ``gh api --slurp`` pages them.
     """
 
+    REVIEW_CRITERIA = DIRECTORY / "review-criteria" / "criteria.yaml"
+    """
+    A catalogue of two confirmed review criteria, the second refining the first.
+    """
+
     BRIEF_PLAN = DIRECTORY / "brief-plan.yaml"
     """
     A plan whose one item depends on a merged item, a draft item and an item of
