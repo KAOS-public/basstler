@@ -265,13 +265,13 @@ items:
   status: not started
   recommended_model: sonnet
   kind: maintenance
-  notes: 'Applies #408''s two rules everywhere else: fields take their domain type (Branch,
-    PullRequestReference, Remote, GitCommit, PurePosixPath) or are named for the primitive
-    they hold. Every git field takes HasGitCommandRunner; GitCommandRunner returns GitCommit,
-    PurePosixPath and a typed reference, not str. Also: a HasGitHubClient mixin for client
-    holders; the notes package''s ScratchWorktree joins basstler.git.worktree; BranchPullRequest
-    holds a pull request; every REST listing''s query string is a dataclass like IssueListing,
-    sharing one base, never built by hand. Owner, 2026-12-11.'
+  notes: 'Per #408, everywhere: fields take their domain type (Branch,
+    PullRequestReference, Remote, GitCommit, PurePosixPath) or are named for the primitive they
+    hold; git fields take HasGitCommandRunner. Every git call is a named GitCommandRunner method
+    with typed arguments and results (git.move(current_name=..., new_name=...)), never .run strings
+    or subprocess, tests included; a dataclass only where a command is a value, as ProposedPush.
+    Also HasGitHubClient; ScratchWorktree joins basstler.git.worktree; BranchPullRequest holds a
+    pull request; REST query strings are dataclasses like IssueListing.'
 landed_item_count: 10
 focus:
 - tooling
