@@ -1415,8 +1415,9 @@ class PlaybookSnippet(PathEnumeration):
 
     SESSION_START_MISBEHAVING = DIRECTORY / "session-start-misbehaving"
     """
-    A project whose playbook module declares a session-start step that prints, a check
-    that never answers and a check that answers.
+    A project whose playbook module declares a session-start step that prints, one that
+    writes to standard output's descriptor, a check that never answers and one that
+    answers.
     """
 
 

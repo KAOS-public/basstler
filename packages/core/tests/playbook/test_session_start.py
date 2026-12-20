@@ -140,8 +140,9 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
     tmp_path: Path,
 ):
     """
-    What a step prints stays out of the rows, and the command ends at the deadline
-    though a check is still running.
+    What a step prints, or writes to standard output's descriptor itself or through a
+    child process, stays out of the rows, and the command ends at the deadline though a
+    check is still running.
     """
     TextFile(tmp_path / ProjectLocation.PLAYBOOK).write(
         TextFile(
@@ -166,9 +167,12 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
             ),
         },
     )
-    printing_step, hanging_check, check = PlaybookFile(tmp_path).read().components
+    printing_step, writing_step, hanging_check, check = (
+        PlaybookFile(tmp_path).read().components
+    )
     rows = (
         SummaryRow(printing_step.summary_label, printing_step.line),
+        SummaryRow(writing_step.summary_label, writing_step.line),
         SummaryRow.from_lateness(hanging_check.summary_label, CHECKS_DEADLINE_SECONDS),
         SummaryRow(check.summary_label, check.line),
     )

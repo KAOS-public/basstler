@@ -1,10 +1,13 @@
 """
 Session-start steps the tests of the session start build playbooks from: steps that
-answer and record that they ran, raise, print, or wait before answering.
+answer and record that they ran, raise, print or write output, or wait before answering.
 """
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import Barrier, Event
@@ -89,6 +92,19 @@ class PrintingStep(LocalStep):
 
     def run(self, project_root: Path) -> StepReport:
         print(self.line)
+        return super().run(project_root)
+
+
+@dataclass(frozen=True)
+class OutputWritingStep(LocalStep):
+    """
+    A local step that writes its line to standard output's descriptor, itself and
+    through a child process, before answering it.
+    """
+
+    def run(self, project_root: Path) -> StepReport:
+        os.write(sys.__stdout__.fileno(), f"{self.line}\n".encode())
+        subprocess.run((sys.executable, "-c", f"print({self.line!r})"), check=True)
         return super().run(project_root)
 
 
