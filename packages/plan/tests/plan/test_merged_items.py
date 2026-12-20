@@ -6,7 +6,7 @@ its pull request merged.
 from __future__ import annotations
 
 import threading
-from dataclasses import dataclass, field
+from dataclasses import FrozenInstanceError, dataclass, field
 from http import HTTPStatus
 from pathlib import Path
 
@@ -24,6 +24,8 @@ from basstler.plan.merged_items.every_plan import (
     MergedItemsInEveryPlan,
     MergedItemsLine,
     MergedItemsSummary,
+    PrefetchedPullRequests,
+    RepositoryAnswers,
 )
 from basstler.plan.merged_items.plan_items import MergedItems
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
@@ -390,6 +392,18 @@ def test_every_repository_is_read_at_the_same_time_and_each_pull_request_once(
         f"{plan.manifest.identifier}/{in_progress_identifier}",
         f"{other_manifest.identifier}/{in_progress_identifier}",
     } <= set(recording.summary.dropped_items)
+
+
+def test_what_was_read_of_the_repositories_cannot_change():
+    """
+    The answers read once are not reassigned by whoever holds them.
+    """
+    answers = RepositoryAnswers(None, {})
+
+    with pytest.raises(FrozenInstanceError):
+        answers.failure = None
+    with pytest.raises(FrozenInstanceError):
+        PrefetchedPullRequests(RecordedPullRequestSource(), {}).answers = {}
 
 
 # %% the summary line
