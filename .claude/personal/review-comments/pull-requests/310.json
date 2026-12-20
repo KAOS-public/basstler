@@ -1,13 +1,13 @@
 {
   "number": 310,
-  "read_at": "2026-12-20T10:58:48.920721Z",
+  "read_at": "2026-12-20T11:45:55.136892Z",
   "threads": {
     "4992072706": {
       "id": "4992072706",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/git/src/basstler/git/commit_tree.py",
-      "line": 56,
+      "line": null,
       "comments": [
         {
           "databaseId": 4992072706,
@@ -18,15 +18,25 @@
           "diffHunk": "@@ -44,12 +46,29 @@ class CommitTree:\n     The commit searched.\n     \"\"\"\n \n+    @cached_property\n+    def path_names(self) -> frozenset[str]:\n+        \"\"\"\n+        The name of every directory and the stem of every file in the commit.\n+\n+        :raises GitCommandFailed: If listing the files fails.\n+        \"\"\"\n+        paths = self.git.run(\"ls-tree\", \"-r\", \"--name-only\", self.commit).splitlines()",
           "createdAt": "2026-12-20T08:24:11Z",
           "url": "https://github.com/KAOS-public/basstler/pull/310#discussion_r4992072706"
+        },
+        {
+          "databaseId": 4992710008,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in c3fee629: `GitCommandRunner.paths_at(commit, *paths)` lists a commit's files in path order, and `commit_tree.py`, `remote_branch.py` (`read_every_latest`) and `check_scope_overlap.py` (`paths_present_on`) all use it now. `paths_present_on` first resolves the branch with `commit_or_none` so it still raises `UnknownBranchError` for an unknown branch, which its tests expect. Three new tests in `test_remote_branch.py` cover every file, one directory and a missing commit.",
+          "diffHunk": "@@ -44,12 +46,29 @@ class CommitTree:\n     The commit searched.\n     \"\"\"\n \n+    @cached_property\n+    def path_names(self) -> frozenset[str]:\n+        \"\"\"\n+        The name of every directory and the stem of every file in the commit.\n+\n+        :raises GitCommandFailed: If listing the files fails.\n+        \"\"\"\n+        paths = self.git.run(\"ls-tree\", \"-r\", \"--name-only\", self.commit).splitlines()",
+          "createdAt": "2026-12-20T11:26:32Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/310#discussion_r4992710008"
         }
       ]
     },
     "4992072712": {
       "id": "4992072712",
-      "isResolved": false,
-      "isOutdated": false,
+      "isResolved": true,
+      "isOutdated": true,
       "path": "packages/review-triage/tests/review_triage/conftest.py",
-      "line": 227,
+      "line": null,
       "comments": [
         {
           "databaseId": 4992072712,
@@ -37,6 +47,16 @@
           "diffHunk": "@@ -223,20 +223,23 @@ def old_name_renamed() -> RenameMap:\n     return RenameMap((Rename(\"old_name\", \"new_name\", RenameDetection()),))\n \n \n-@pytest.fixture\n-def sample_payload(scratch_repository: ScratchRepository) -> dict[str, Any]:\n+def committed_payload(\n+    scratch_repository: ScratchRepository, base: SampleTrees, head: SampleTrees",
           "createdAt": "2026-12-20T08:24:11Z",
           "url": "https://github.com/KAOS-public/basstler/pull/310#discussion_r4992072712"
+        },
+        {
+          "databaseId": 4992710100,
+          "author": {
+            "login": "tomsch420"
+          },
+          "body": "Done in c3fee629, as written here: `SampleTreeSide` spells `base`/`head` once, `SampleTrees.base_tree` and `head_tree` are classproperties, both sample enums use `SampleTreeSide`, and `committed_payload(scratch_repository, sample)` takes the sample class. Its callers pass `PullRequestSample` and `ModuleNameKeptSample`.",
+          "diffHunk": "@@ -223,20 +223,23 @@ def old_name_renamed() -> RenameMap:\n     return RenameMap((Rename(\"old_name\", \"new_name\", RenameDetection()),))\n \n \n-@pytest.fixture\n-def sample_payload(scratch_repository: ScratchRepository) -> dict[str, Any]:\n+def committed_payload(\n+    scratch_repository: ScratchRepository, base: SampleTrees, head: SampleTrees",
+          "createdAt": "2026-12-20T11:26:33Z",
+          "url": "https://github.com/KAOS-public/basstler/pull/310#discussion_r4992710100"
         }
       ]
     }
