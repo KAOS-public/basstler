@@ -13,7 +13,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
-from basstler.github.exceptions import GitHubCallFailed
+from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import PullRequestReference, Repository
@@ -97,13 +97,13 @@ class MergedItemsSummary:
         return line + MergedItemsLine.UNREADABLE.format(repositories=repositories)
 
 
-@dataclass
+@dataclass(frozen=True)
 class RepositoryAnswers:
     """
     What a pull request source answered about one repository.
     """
 
-    failure: GitHubCallFailed | None
+    failure: GitHubRequestFailed | None
     """
     Why the repository cannot be read, ``None`` when it can.
     """
@@ -114,7 +114,7 @@ class RepositoryAnswers:
     """
 
 
-@dataclass
+@dataclass(frozen=True)
 class PrefetchedPullRequests(PullRequestSource):
     """
     Answers from what another source said about every repository, read at the same time.
@@ -180,7 +180,7 @@ class PrefetchedPullRequests(PullRequestSource):
     def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:
         return self.answers[reference.repository].records[reference]
 
-    def read_failure_of(self, repository: Repository) -> GitHubCallFailed | None:
+    def read_failure_of(self, repository: Repository) -> GitHubRequestFailed | None:
         return self.answers[repository].failure
 
     def issue_url(self, repository: Repository, number: int) -> str | None:

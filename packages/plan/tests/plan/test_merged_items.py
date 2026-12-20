@@ -14,7 +14,7 @@ import pytest
 
 from basstler.exit_codes import ManifestToolsExitCode
 from basstler.github.client import HttpMethod
-from basstler.github.exceptions import GitHubCallFailed, GitHubUnreachableError
+from basstler.github.exceptions import GitHubRequestFailed, GitHubUnreachableError
 from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
 )
@@ -348,7 +348,7 @@ class SimultaneousRepositorySource(RecordedPullRequestSource):
     Released once every repository's details are asked for.
     """
 
-    def read_failure_of(self, repository: Repository) -> GitHubCallFailed | None:
+    def read_failure_of(self, repository: Repository) -> GitHubRequestFailed | None:
         self.barrier.wait(BARRIER_TIMEOUT_SECONDS)
         return super().read_failure_of(repository)
 
