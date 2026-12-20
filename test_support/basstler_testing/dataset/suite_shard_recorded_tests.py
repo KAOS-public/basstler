@@ -13,15 +13,23 @@ from basstler_testing.suite_shard import MINIMUM_RECORDED_SECONDS
 
 
 def test_first_long_enough():
+    """
+    Last the minimum a run records.
+    """
     time.sleep(MINIMUM_RECORDED_SECONDS)
 
 
 def test_second_long_enough():
+    """
+    Last the minimum a run records.
+    """
     time.sleep(MINIMUM_RECORDED_SECONDS)
 
 
 def test_too_short():
-    pass
+    """
+    End at once, too short to be recorded.
+    """
 
 
 LONG_ENOUGH_TESTS = (test_first_long_enough, test_second_long_enough)
