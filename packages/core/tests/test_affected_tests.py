@@ -4,11 +4,20 @@ Tests for choosing the distributions whose tests a change can affect.
 
 from __future__ import annotations
 
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 import pytest
 
-from basstler.affected_tests import AffectedDistributions
+from basstler.affected_tests import (
+    AffectedDistributions,
+    PytestExitStatus,
+    PytestSuite,
+    PytestWord,
+    PythonWord,
+    Resolution,
+    SuiteRun,
+    UvWord,
+)
 from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
 
@@ -140,3 +149,112 @@ def test_prose_outside_the_distributions_affects_none(
     No test runs differently on Windows for a change to documentation.
     """
     assert affected.of_changed_files([changed]) == []
+
+
+# %% running every suite
+
+
+@pytest.fixture(scope="module")
+def suite_run(affected: AffectedDistributions) -> SuiteRun:
+    """
+    A run of this workspace's suites at the lowest versions allowed, on a named Python,
+    with arguments for pytest.
+    """
+    return SuiteRun(
+        affected.workspace,
+        resolution=Resolution.LOWEST_DIRECT,
+        python_version="3.12",
+        pytest_arguments=("-x",),
+    )
+
+
+def test_each_distributions_tests_run_in_the_environment_of_that_distribution(
+    suite_run: SuiteRun,
+):
+    """
+    A suite sees only its distribution and what that distribution lists for it.
+    """
+    assert suite_run.suites[:-1] == tuple(
+        PytestSuite(directory / WorkspaceLocation.TESTS, distribution)
+        for distribution, directory in (
+            suite_run.workspace.distribution_directories.items()
+        )
+    )
+
+
+def test_the_shared_helpers_tests_run_in_the_environment_holding_every_distribution(
+    suite_run: SuiteRun,
+):
+    """
+    The helpers serve every distribution's tests, so their own run beside all of them.
+    """
+    assert suite_run.suites[-1] == PytestSuite(
+        suite_run.workspace.root / WorkspaceLocation.TEST_SUPPORT,
+        Distribution.META_PACKAGE,
+    )
+
+
+def test_a_suites_environment_installs_its_distribution_as_the_run_resolves_it(
+    suite_run: SuiteRun,
+):
+    """
+    The oldest Python runs at the lowest versions allowed, so a lower bound is tested.
+    """
+    suite = PytestSuite(Path("tests"), Distribution.HUB)
+
+    assert suite_run.sync_call(suite).words == (
+        UvWord.PROGRAM,
+        UvWord.SYNC,
+        *Resolution.LOWEST_DIRECT.value,
+        UvWord.PACKAGE,
+        Distribution.HUB,
+        UvWord.PYTHON,
+        suite_run.python_version,
+    )
+
+
+def test_a_suite_runs_in_parallel_with_the_runs_own_arguments(suite_run: SuiteRun):
+    """
+    The arguments reach pytest after the suite's directory, so they can choose a shard.
+    """
+    suite = PytestSuite(Path("tests"), Distribution.HUB)
+    interpreter = suite_run.environment_of(Distribution.HUB).interpreter
+
+    assert suite_run.pytest_call(suite).words == (
+        str(interpreter),
+        PythonWord.MODULE,
+        PytestWord.MODULE,
+        str(suite.tests),
+        PytestWord.PROCESSES,
+        PytestWord.ONE_PER_PROCESSOR,
+        *suite_run.pytest_arguments,
+    )
+
+
+def test_every_suite_has_an_environment_of_its_own(suite_run: SuiteRun):
+    """
+    Two suites never share the packages one of them installed.
+    """
+    environments = {
+        suite_run.environment_of(suite.distribution).directory
+        for suite in suite_run.suites
+    }
+
+    assert len(environments) == len(suite_run.workspace.distribution_directories)
+
+
+@pytest.mark.parametrize(
+    ("status", "passes"),
+    [
+        (PytestExitStatus.ALL_PASSED, True),
+        (PytestExitStatus.NO_TESTS_COLLECTED, True),
+        (PytestExitStatus.TESTS_FAILED, False),
+        (PytestExitStatus.INTERRUPTED, False),
+    ],
+    ids=str,
+)
+def test_a_shard_holding_none_of_a_suites_tests_passes(status, passes):
+    """
+    A small suite has no test in some shard, which pytest reports as nothing collected.
+    """
+    assert PytestExitStatus.passes(status) is passes
