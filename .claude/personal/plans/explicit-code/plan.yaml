@@ -81,7 +81,7 @@ items:
     values to a target type or question, and report which inputs to change to reach a wanted
     output. Find first what krrood's planning and EQL already offer and build on them.
 - id: explicitness-measures
-  title: "Measure readability and reviewability per entity and per commit"
+  title: Measure readability and reviewability per entity and per commit
   track: measurement
   status: not started
   difficulty: open-ended
@@ -90,11 +90,11 @@ items:
   - influence-facts
   - explicit-code-rules/restating-docstring
   - design-review/knowledge-accessibility
-  notes: >
-    Readability: names, nesting, length, docstring information. Reviewability: findings of the
-    explicit-code-rules plan, hidden and unknown influence, resolved signatures, questions answered.
-    Two separate indices, each a measurement with unit and direction. Validated on design-review's
-    corpus before any reviewer sees it.
+  notes: 'Readability: names, nesting, length, docstring information. Reviewability: findings of the explicit-code-rules
+    plan, hidden and unknown influence, resolved signatures, questions answered, and class cohesion (LCOM4
+    over the fields each method reads; a class with disjoint groups holds two concerns). Two separate
+    indices, each a measurement with unit and direction. Validated on design-review''s corpus before any
+    reviewer sees it.'
 - id: explicitness-ratchet
   title: "Ratchet the measures and report each pull request's change, with the recipes that would raise the lowest entities"
   track: measurement
@@ -174,4 +174,32 @@ items:
     (docstring, annotation, decorator) and its body. Each kind has its inverse, so a pull request
     is reversible. The share of a diff no action explains is a measure.
 
+- id: design-deviation-view
+  title: Show the designer only where the pull request deviates from the schema and questions they agreed
+    to
+  track: design
+  status: not started
+  difficulty: design
+  kind: feature
+  depends_on:
+  - design-schema
+  - pull-request-questions
+  notes: 'For the person who agreed to the item''s schema and questions: classes, fields, methods and
+    relations at head that the declared schema lacks or that are missing from it, questions now unanswered
+    or answered differently from the declared answer, and findings that need a decision. What matches
+    the agreed design is not shown again.'
+
+- id: question-answer-trace
+  title: Show each answered question with the chain of functions and classes its answer used
+  track: queries
+  status: not started
+  difficulty: intricate
+  kind: feature
+  depends_on:
+  - influence-queries
+  - review-model/review-document
+  notes: 'For a reviewer who has not read the plan: the UML as built at head, the questions the pull request
+    answers, and for each answer the functions, classes and fields it used and the flow between them,
+    over the code with every rule fix applied. A reviewer can ask a question of their own and get the
+    same trace.'
 tracking_issue: 512
