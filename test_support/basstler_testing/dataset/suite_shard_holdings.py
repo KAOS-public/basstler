@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import sys
 
-from tests.suite_shard import SuiteShard
+from basstler_testing.suite_shard import SuiteShard
 
 
 def print_holdings() -> None:
