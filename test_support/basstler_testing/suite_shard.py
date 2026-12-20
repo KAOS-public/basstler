@@ -138,6 +138,9 @@ class SuiteShard:
     """
 
     def __post_init__(self) -> None:
+        """
+        :raises pytest.UsageError: If no shard of :attr:`count` has :attr:`index`.
+        """
         if not 0 <= self.index < self.count:
             raise pytest.UsageError(
                 f"{SuiteShardOption.INDEX} {self.index} is not a shard of "

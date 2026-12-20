@@ -123,6 +123,9 @@ def measured_shards(count: int) -> list[SuiteShard]:
 
 
 def test_measured_tests_split_into_shards_of_equal_seconds():
+    """
+    Shards holding equal measured seconds finish together.
+    """
     shards = measured_shards(2)
 
     seconds_held = [
@@ -138,6 +141,9 @@ def test_measured_tests_split_into_shards_of_equal_seconds():
 
 
 def test_every_test_runs_in_exactly_one_shard_whether_measured_or_not():
+    """
+    A shard leaving out a test it does not hold never leaves it out of the suite.
+    """
     shards = measured_shards(4)
 
     holders = [
@@ -149,6 +155,10 @@ def test_every_test_runs_in_exactly_one_shard_whether_measured_or_not():
 
 
 def test_a_test_without_a_measured_duration_falls_in_its_hashed_shard():
+    """
+    A test added since the durations were measured still runs, in the shard its hash
+    picks.
+    """
     measured = measured_shards(4)
     hashed = [SuiteShard(index=index, count=4) for index in range(4)]
 
@@ -161,6 +171,9 @@ def test_a_test_without_a_measured_duration_falls_in_its_hashed_shard():
 
 
 def test_durations_written_for_each_shard_are_read_back_together(tmp_path):
+    """
+    Every shard of a run measures its own tests, so the shards balance by all of them.
+    """
     first, second = list(MEASURED_SECONDS.items())[:2]
     MeasuredDurations(dict([first])).write(tmp_path / "shard-1.json")
     MeasuredDurations(dict([second])).write(tmp_path / "shard-2.json")
@@ -224,6 +237,9 @@ def recorded_test_identifiers() -> set[str]:
 
 
 def test_a_run_records_the_duration_of_each_test_it_ran(tmp_path):
+    """
+    The durations the shards balance by come from the runs themselves.
+    """
     durations_file = tmp_path / "durations.json"
 
     record_durations(durations_file)
@@ -235,6 +251,9 @@ def test_a_run_records_the_duration_of_each_test_it_ran(tmp_path):
 
 
 def test_a_run_on_parallel_workers_records_each_test_once_for_all(tmp_path):
+    """
+    Only the process receiving every worker's results writes the file.
+    """
     durations_file = tmp_path / "durations.json"
 
     record_durations(durations_file, "-n", "2")
@@ -246,6 +265,9 @@ def test_a_run_on_parallel_workers_records_each_test_once_for_all(tmp_path):
 
 
 def test_a_run_keeps_the_durations_an_earlier_run_recorded(tmp_path):
+    """
+    Each distribution's tests run as a run of their own, adding to the same file.
+    """
     durations_file = tmp_path / "durations.json"
     MeasuredDurations(MEASURED_SECONDS).write(durations_file)
 

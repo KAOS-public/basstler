@@ -291,6 +291,9 @@ def test_each_shard_keeps_the_durations_it_measured():
 
 
 def test_uv_keeps_its_downloads_until_the_lock_changes():
+    """
+    A run finding the packages the lock names in place does not download them again.
+    """
     cache = WINDOWS_SUITE_JOB.step_identified_as(UV_CACHE_STEP)
 
     assert (
@@ -303,6 +306,9 @@ def test_uv_keeps_its_downloads_until_the_lock_changes():
 
 
 def test_the_browser_is_kept_until_the_locked_playwright_changes():
+    """
+    Each Playwright release downloads a browser of its own.
+    """
     cache = WINDOWS_SUITE_JOB.step_identified_as(BROWSER_CACHE_STEP)
 
     assert (
