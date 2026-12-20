@@ -1,5 +1,5 @@
 """
-Tests for :mod:`tests.suite_shard`: splitting the suite between parallel runs.
+Tests for :mod:`basstler_testing.suite_shard`: splitting the suite between parallel runs.
 """
 
 from __future__ import annotations
