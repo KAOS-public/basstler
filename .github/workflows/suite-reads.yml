@@ -9,6 +9,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/suite-reads.yml
+      - packages/core/src/basstler/affected_tests.py
       - packages/core/src/basstler/suite_reads.py
   workflow_dispatch:
 
