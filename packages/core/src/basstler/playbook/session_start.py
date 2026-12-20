@@ -1,0 +1,277 @@
+"""
+What runs when a session starts: the playbook's session-start steps, each answering one
+row of the session start's summary.
+
+Usage:
+    "${BASSTLER_PYTHON}" -m basstler.playbook.session_start
+"""
+
+from __future__ import annotations
+
+import importlib
+import os
+import sys
+from abc import ABC, abstractmethod
+from concurrent.futures import Future, ThreadPoolExecutor, wait
+from contextlib import redirect_stdout
+from dataclasses import dataclass
+from enum import IntEnum
+from pathlib import Path
+from typing import NoReturn
+
+from cyclopts import App
+
+from basstler.class_property import classproperty
+from basstler.exit_codes import StackExitCode
+from basstler.locations import ClaudeCodeVariable
+from basstler.playbook.component import PlaybookComponent
+from basstler.playbook.exceptions import ReportLineNotPrintable
+from basstler.playbook.playbook import Playbook, PlaybookFile
+
+SUMMARY_LABEL_WIDTH = 16
+"""
+The characters a summary row's label and colon fill, so every row's line starts in one
+column.
+"""
+
+# %% the steps
+
+
+class SessionStartPhase(IntEnum):
+    """
+    When in a session start a step runs, in the order the phases run.
+    """
+
+    READY_THE_NOTES = 1
+    """
+    A step making the personal notes readable.
+    """
+
+    WRITE_LOCAL_FILES = 2
+    """
+    A step writing the clone's own files from the notes.
+    """
+
+    RECORD_MERGED_ITEMS = 3
+    """
+    A step recording in the notes what merged since the last session.
+    """
+
+    CHECK = 4
+    """
+    A step reading what it reports, run at the same time as the other checks.
+    """
+
+
+@dataclass(frozen=True)
+class StepReport:
+    """
+    What one step answers for its row of the summary.
+    """
+
+    line: str
+    """
+    The row's text after its label.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        :raises ReportLineNotPrintable: If the line would break the summary's layout.
+        """
+        if not self.line.isprintable():
+            raise ReportLineNotPrintable(self.line)
+
+
+@dataclass(frozen=True)
+class SessionStartStep(PlaybookComponent, ABC):
+    """
+    One thing a playbook does when a session starts, reported as one row of its summary.
+    """
+
+    @classproperty
+    @abstractmethod
+    def phase(cls) -> SessionStartPhase:
+        """
+        When in the session start the step runs.
+        """
+
+    @classproperty
+    @abstractmethod
+    def summary_label(cls) -> str:
+        """
+        The name of the step's row in the summary.
+        """
+
+    @abstractmethod
+    def run(self, project_root: Path) -> StepReport:
+        """
+        :param project_root: The checkout the session works in.
+        :return: The step's row.
+        """
+
+
+# %% the summary
+
+
+@dataclass(frozen=True)
+class SummaryRow:
+    """
+    One labelled row of the session start's summary.
+    """
+
+    summary_label: str
+    """
+    What the row reports on.
+    """
+
+    line: str
+    """
+    What the row says.
+    """
+
+    @classmethod
+    def from_failure(cls, summary_label: str, error: BaseException) -> SummaryRow:
+        """
+        :param summary_label: The label of the step that raised.
+        :param error: What it raised.
+        :return: The row saying the step's subject was not checked, and why.
+        """
+        reason = " ".join(str(error).split()) or type(error).__name__
+        printable_reason = "".join(
+            character for character in reason if character.isprintable()
+        )
+        return cls(summary_label, f"not checked - {printable_reason}")
+
+    @classmethod
+    def from_lateness(
+        cls, summary_label: str, checks_deadline_seconds: float
+    ) -> SummaryRow:
+        """
+        :param summary_label: The label of the step that did not answer in time.
+        :param checks_deadline_seconds: How long the checks were waited for.
+        :return: The row saying the step's subject was not checked in time.
+        """
+        return cls(
+            summary_label,
+            f"not checked - no answer within {checks_deadline_seconds:g} s",
+        )
+
+    @property
+    def rendered(self) -> str:
+        """
+        The row as the summary prints it, indented and aligned with its other rows.
+        """
+        return f"  {self.summary_label + ':':<{SUMMARY_LABEL_WIDTH}} {self.line}"
+
+
+@dataclass(frozen=True)
+class StepRun:
+    """
+    One step started by a session start, and the answer it will give.
+    """
+
+    step: SessionStartStep
+    """
+    The step that runs.
+    """
+
+    answer: Future[StepReport]
+    """
+    Its report, once it answers.
+    """
+
+    def row(self, checks_deadline_seconds: float) -> SummaryRow:
+        """
+        :param checks_deadline_seconds: How long the checks were waited for.
+        :return: The step's row: its report, or why its subject was not checked.
+        """
+        if not self.answer.done():
+            return SummaryRow.from_lateness(
+                self.step.summary_label, checks_deadline_seconds
+            )
+        error = self.answer.exception()
+        if error is not None:
+            return SummaryRow.from_failure(self.step.summary_label, error)
+        return SummaryRow(self.step.summary_label, self.answer.result().line)
+
+
+# %% the runner
+
+
+@dataclass(frozen=True)
+class SessionStart:
+    """
+    The session-start steps of a playbook.
+    """
+
+    playbook: Playbook
+    """
+    The playbook whose steps run.
+    """
+
+    @property
+    def ordered_steps(self) -> list[SessionStartStep]:
+        """
+        The steps by phase, in playbook order within one.
+        """
+        return sorted(
+            self.playbook.components_of(SessionStartStep), key=lambda step: step.phase
+        )
+
+    def run(
+        self, project_root: Path, checks_deadline_seconds: float
+    ) -> tuple[SummaryRow, ...]:
+        """
+        Run the steps before the checks one after another, then the checks at the same
+        time until the deadline, leaving a check still running then to run on.
+
+        :param project_root: The checkout the session works in.
+        :param checks_deadline_seconds: How long the checks are waited for.
+        :return: A row for each step, in :attr:`ordered_steps` order.
+        """
+        executor = ThreadPoolExecutor()
+        runs = []
+        for step in self.ordered_steps:
+            run = StepRun(step, executor.submit(step.run, project_root))
+            if step.phase is not SessionStartPhase.CHECK:
+                wait((run.answer,))
+            runs.append(run)
+        wait([run.answer for run in runs], timeout=checks_deadline_seconds)
+        executor.shutdown(wait=False, cancel_futures=True)
+        return tuple(run.row(checks_deadline_seconds) for run in runs)
+
+
+# %% the command line
+
+app = App(help=__doc__)
+"""
+The command, which prints the summary rows of the project's session-start steps.
+"""
+
+
+@app.default
+def start_session(checks_deadline_seconds: float = 20.0) -> NoReturn:
+    """
+    Run the project's session-start steps and print their rows; whatever a step prints
+    itself goes to standard error, and a check still running is not waited for.
+
+    :param checks_deadline_seconds: How long the checks are waited for.
+    """
+    project_root = Path(
+        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+    )
+    summary = sys.stdout
+    with redirect_stdout(sys.stderr):
+        rows = SessionStart(PlaybookFile(project_root).read()).run(
+            project_root, checks_deadline_seconds
+        )
+        summary.write("".join(f"{row.rendered}\n" for row in rows))
+        summary.flush()
+        sys.stderr.flush()
+        os._exit(StackExitCode.SUCCESS)
+
+
+if __name__ == "__main__":
+    # Under ``python -m`` this file runs as ``__main__``, a second copy of the module;
+    # the playbook's steps subclass the classes of the module itself, so run its app.
+    importlib.import_module(__spec__.name).app()
