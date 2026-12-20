@@ -104,8 +104,9 @@ jobs:
 
   # Past a daily ceiling a pull request's matrix is skipped, unless it carries the
   # budget-override label. A push to main always runs it, since its pass is what releases.
+  # Each Python runs the suites as SHARD_COUNT shards at once; every test falls in one.
   test:
-    name: pytest on Python ${{ matrix.python-version }} (uv sync ${{ matrix.sync-options }})
+    name: pytest on Python ${{ matrix.python-version }} (uv sync ${{ matrix.sync-options }}, shard ${{ matrix.shard }})
     needs: usage
     if: >-
       (github.event_name != 'push' || !github.event.repository.fork) &&
@@ -114,11 +115,15 @@ jobs:
       contains(github.event.pull_request.labels.*.name, 'budget-override'))
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      SHARD_COUNT: 4
     strategy:
       fail-fast: false
       # The oldest Python at the lowest version every requirement allows, so a lower
       # bound the code outgrew fails, and the newest from the lock.
       matrix:
+        python-version: ["3.12", "3.13"]
+        shard: [0, 1, 2, 3]
         include:
           - python-version: "3.12"
             sync-options: --resolution lowest-direct
@@ -141,8 +146,11 @@ jobs:
       # Each distribution's tests run in an environment of their own, holding only the
       # distribution and what its pyproject.toml lists for it and its tests, and all of
       # them run on any change. The hook tests run python3 from the path, so the
-      # environment's interpreter is put first on it.
-      - name: Run each distribution's tests on its own
+      # environment's interpreter is put first on it. The plugin declaring the shard
+      # options comes from test_support, which is not installed.
+      - name: Run the shard of each distribution's tests
+        env:
+          PYTHONPATH: test_support
         run: |
           failed=""
           for directory in packages/*/; do
@@ -155,12 +163,38 @@ jobs:
             if [ -x "${environment}/bin/playwright" ]; then
               "${environment}/bin/python" -m playwright install --with-deps chromium
             fi
+            status=0
             PATH="${environment}/bin:${PATH}" "${environment}/bin/python" -m pytest \
-              "${directory}tests" -n auto || failed="${failed} ${name}"
+              "${directory}tests" -n auto -p basstler_testing.suite_shard \
+              --shard-index "${{ matrix.shard }}" --shard-count "${SHARD_COUNT}" || status=$?
+            # Status 5: this shard holds none of the distribution's tests.
+            if [ "${status}" -ne 0 ] && [ "${status}" -ne 5 ]; then
+              failed="${failed} ${name}"
+            fi
             echo "::endgroup::"
           done
           if [ -n "${failed}" ]; then
-            echo "Tests failed for:${failed}" >> "${GITHUB_STEP_SUMMARY}"
+            echo "Tests failed on Python ${{ matrix.python-version }}, shard ${{ matrix.shard }} for:${failed}" >> "${GITHUB_STEP_SUMMARY}"
+            exit 1
+          fi
+
+  # The one check to require: it fails unless every shard passed, so a shard that did
+  # not run is never read as a pass.
+  passed:
+    name: Tests passed
+    needs: test
+    if: >-
+      always() &&
+      (github.event_name != 'push' || !github.event.repository.fork)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every shard passed
+        env:
+          SHARDS_RESULT: ${{ needs.test.result }}
+        run: |
+          if [ "${SHARDS_RESULT}" != "success" ]; then
+            echo "The test shards finished as: ${SHARDS_RESULT}" >> "${GITHUB_STEP_SUMMARY}"
             exit 1
           fi
 

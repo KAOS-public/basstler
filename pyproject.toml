@@ -20,6 +20,7 @@ basstler-notes = { workspace = true }
 basstler-plan = { workspace = true }
 basstler-hub = { workspace = true }
 basstler-recommender = { workspace = true }
+basstler-orchestration = { workspace = true }
 
 [dependency-groups]
 dev = [

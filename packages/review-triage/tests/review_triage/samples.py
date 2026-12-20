@@ -12,6 +12,7 @@ from typing import Any
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.definitions import DefinitionIndex, SourceDefinitions
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
 
@@ -89,6 +90,15 @@ class DescriptionSample(StrEnum):
 # %% the pull request
 
 
+class SampleTreeSide(StrEnum):
+    """
+    The directory of a sample pull request holding one of its two trees.
+    """
+
+    BASE = "base"
+    HEAD = "head"
+
+
 class SampleTrees(StrEnum):
     """
     The parts of a sample pull request kept in one directory, its two trees among them.
@@ -100,6 +110,20 @@ class SampleTrees(StrEnum):
         The name of the directory holding the parts.
         """
         raise NotImplementedError
+
+    @classproperty
+    def base_tree(cls) -> SampleTrees:
+        """
+        The sample's base tree.
+        """
+        return cls(SampleTreeSide.BASE)
+
+    @classproperty
+    def head_tree(cls) -> SampleTrees:
+        """
+        The sample's head tree.
+        """
+        return cls(SampleTreeSide.HEAD)
 
     @property
     def path(self) -> Path:
@@ -113,7 +137,7 @@ class SampleTrees(StrEnum):
         :return: The content of each file of this tree, by its path in the tree.
         """
         return {
-            file.relative_to(self.path): file.read_text(encoding="utf-8")
+            file.relative_to(self.path): TextFile(file).read()
             for file in self.path.rglob("*")
             if file.is_file()
         }
@@ -122,7 +146,7 @@ class SampleTrees(StrEnum):
         """
         :return: The part's JSON, parsed.
         """
-        return json.loads(self.path.read_text(encoding="utf-8"))
+        return json.loads(TextFile(self.path).read())
 
 
 class PullRequestSample(SampleTrees):
@@ -131,14 +155,31 @@ class PullRequestSample(SampleTrees):
     report.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
     PAYLOAD = "pull-request.json"
     REPORT = "report.md"
 
     @classproperty
     def directory_name(cls) -> str:
         return "pull-request"
+
+
+# %% an import respelled to another module that still exists
+
+
+class ModuleNameKeptSample(SampleTrees):
+    """
+    A pull request respelling an import to another module binding another object of the
+    same name, while the module it imported from stays.
+    """
+
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
+
+    @classproperty
+    def directory_name(cls) -> str:
+        return "module-name-kept"
 
 
 # %% the module move
@@ -149,8 +190,8 @@ class ModuleMoveSample(SampleTrees):
     A pull request moving a module into a subpackage and importing it from there.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -166,8 +207,8 @@ class DefinitionMoveSample(SampleTrees):
     one it adds, and importing them from there.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -180,8 +221,8 @@ class DefinitionMoveSameModulePathSample(SampleTrees):
     it adds in a package kept under ``packages/``.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -193,8 +234,8 @@ class DocumentedConstantMoveSample(SampleTrees):
     A pull request moving a constant and the docstring below it into a module it adds.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -206,8 +247,8 @@ class DefinitionMoveFromMovedModuleSample(SampleTrees):
     A pull request moving a module and, out of it, one class into a module it adds.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -220,8 +261,8 @@ class SubclassSubstitutionSample(SampleTrees):
     switching to the subclass and another keeping the class.
     """
 
-    BASE_TREE = "base"
-    HEAD_TREE = "head"
+    BASE_TREE = SampleTreeSide.BASE
+    HEAD_TREE = SampleTreeSide.HEAD
 
     @classproperty
     def directory_name(cls) -> str:
@@ -237,7 +278,7 @@ class BaseBranchMergeSample(SampleTrees):
     one file again.
     """
 
-    BASE_TREE = "base"
+    BASE_TREE = SampleTreeSide.BASE
     """
     The files of the base branch the pull request started from.
     """
@@ -252,7 +293,7 @@ class BaseBranchMergeSample(SampleTrees):
     The files the base branch changed after the review.
     """
 
-    HEAD_TREE = "head"
+    HEAD_TREE = SampleTreeSide.HEAD
     """
     The files the pull request changed after merging the update.
     """
@@ -284,7 +325,6 @@ TEMPLATE_REINDENTED = (
 """
 The renamed template's head version, its renamed line also indented.
 """
-
 
 # %% rule settings
 

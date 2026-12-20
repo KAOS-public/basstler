@@ -53,8 +53,9 @@ from basstler.review_triage.triage import TriageOutcome
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.path_answering_client import refusal
 from basstler_testing.scratch_repository import ScratchRepository
-from .samples import DescriptionSample, PullRequestSample, SampleTrees
 from basstler.text_file import TextFile
+
+from .samples import DescriptionSample, PullRequestSample, SampleTrees
 
 # %% stand-ins for GitHub
 
@@ -374,23 +375,31 @@ def pull_request_between(commits: CommitRange) -> PullRequestChanges:
     )
 
 
-@pytest.fixture
-def sample_payload(scratch_repository: ScratchRepository) -> dict[str, Any]:
+def committed_payload(
+    scratch_repository: ScratchRepository, sample: type[SampleTrees]
+) -> dict[str, Any]:
     """
-    Commit the sample pull request's base tree, then its head tree on top.
+    Commit a sample's base tree, then its head tree on top.
 
     :param scratch_repository: The repository to commit in.
-    :return: The pull request's payload, naming the two commits.
+    :param sample: The sample whose trees are committed.
+    :return: The sample pull request's payload, naming the two commits.
     """
     commits = commit_trees(
-        scratch_repository,
-        PullRequestSample.BASE_TREE.files(),
-        PullRequestSample.HEAD_TREE.files(),
+        scratch_repository, sample.base_tree.files(), sample.head_tree.files()
     )
     payload = PullRequestSample.PAYLOAD.payload()
     payload["base"]["sha"] = commits.base_commit
     payload["head"]["sha"] = commits.head_commit
     return payload
+
+
+@pytest.fixture
+def sample_payload(scratch_repository: ScratchRepository) -> dict[str, Any]:
+    """
+    :return: The sample pull request's payload, once its trees are committed.
+    """
+    return committed_payload(scratch_repository, PullRequestSample)
 
 
 def read_sample(
