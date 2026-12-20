@@ -93,3 +93,5 @@ items:
     Decide in the item what counts as one role (both passed to one constructor, or both serving
     one listing kind) from the catalogue's class hierarchy, and test it against main before
     shipping.
+
+tracking_issue: 511
