@@ -1,7 +1,6 @@
 ## Plan
-- Failing tests: unreadable repository or notes raise UnreadableVisibilityError (naming it); known-private-into-public still raises the old error
-- UnreadableVisibilityError in review_comments/exceptions.py, raised by PrivateCommentGuard
+- UnreadableVisibilityError (subclass of the old error) raised by PrivateCommentGuard
 ## Done
-- Branch and draft PR 496
+- Tests and implementation; code review nits applied except sibling-base split (kept subclass so existing catchers still work)
 ## Next
-- Tests, then implementation
+- Review by the user
