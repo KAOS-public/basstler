@@ -55,6 +55,15 @@ def test_a_path_is_placed_in_the_directory_its_call_names_and_kept_within_the_ro
     )
 
 
+def test_a_path_holding_an_escaped_quote_is_read_whole():
+    """
+    ``"docs/say \\"hi\\" \\\\.md"`` is the path ``docs/say "hi" \\.md``.
+    """
+    assert reads_of(StraceTrace.ESCAPED_PATH).paths == under(
+        TRACED_ROOT, 'docs/say "hi" \\.md'
+    )
+
+
 def test_a_relative_path_is_placed_in_the_directory_its_process_is_in():
     """
     After ``chdir("/workspace/scripts")``, ``stat("build.sh")`` looks up

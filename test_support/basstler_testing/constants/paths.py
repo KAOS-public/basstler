@@ -1764,6 +1764,11 @@ class StraceTrace(PathEnumeration):
     process whose directory never shows.
     """
 
+    ESCAPED_PATH = DIRECTORY / "escaped-path.trace"
+    """
+    A path holding quotes and a backslash, which ``strace`` escapes.
+    """
+
     SPLIT_CALL = DIRECTORY / "split-call.trace"
     """
     A call another process's call interrupts, written as its start and its end.
