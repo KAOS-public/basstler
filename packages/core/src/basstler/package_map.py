@@ -621,6 +621,18 @@ class Workspace:
         )
 
     @cached_property
+    def distribution_directories(self) -> dict[Distribution, Path]:
+        """
+        Each distribution's directory, in name order.
+        """
+        return {
+            declaration.distribution: directory
+            for declaration, directory in zip(
+                self.package_map.declarations, self.package_directories, strict=True
+            )
+        }
+
+    @cached_property
     def namespace_package(self) -> NamespacePackage:
         """
         Each distribution's part of the ``basstler`` package.

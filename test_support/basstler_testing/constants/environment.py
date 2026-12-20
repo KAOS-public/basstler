@@ -174,11 +174,6 @@ class SearchPathVariable(EnvironmentVariable):
     The directories a shell searches for a command.
     """
 
-    IMPORT_PATH = "PYTHONPATH"
-    """
-    The directories an interpreter searches for imports ahead of its installed packages.
-    """
-
 
 class FileMode(IntEnum):
     """

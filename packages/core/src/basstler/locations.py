@@ -157,6 +157,11 @@ class WorkspaceLocation(PathEnumeration):
     relative to the root.
     """
 
+    SUITE_ENVIRONMENTS = Path(".venv") / "suites"
+    """
+    The environments each suite of tests runs in, one per distribution.
+    """
+
 
 class PackageFile(PathEnumeration):
     """
