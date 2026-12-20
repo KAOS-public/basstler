@@ -178,6 +178,15 @@ items:
   status: not started
   difficulty: routine
   kind: maintenance
+  notes: >
+    From the review of #483. review_models.Author and basstler.github.account.GitHubAccount model
+    the same thing, one login: fold Author into GitHubAccount, keeping the deleted-account
+    placeholder (unknown_login, read_deleted_account) on it. Readers: review_models
+    (ReviewComment.author, Review.author, head_owner), rest_models (RestReview.author,
+    head_owner=Author(...)) and their tests;
+    OwnerWordsReader then compares accounts directly. Ask before removing the Author name, since it
+    changes the API. Overlap: #374 (issue-work) imports Author in issue.py; whichever lands second
+    adapts.
 
 - id: review-timestamps-datetime
   title: "Review and comment timestamps are datetime"
@@ -187,4 +196,11 @@ items:
   status: not started
   difficulty: mechanical
   kind: maintenance
+  notes: >
+    From the review of #483. Review.submitted_at (review_models), RestReview.submitted_at
+    (rest_models, now str | None turned into "") and PostedIssueComment.created_at (issue.py) become
+    datetime, parsed at the boundary; owner_words drops datetime.fromisoformat and
+    upstream_reviews/report.py formats the value. Overlap: the review-triage stack (#486 to #495)
+    edits RestReview beside submitted_at; whichever lands second resolves it. If #483 has merged,
+    owner_words.py is in scope too.
 focus: [tooling, startup]
