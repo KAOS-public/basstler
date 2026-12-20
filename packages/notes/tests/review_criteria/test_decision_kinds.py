@@ -5,6 +5,7 @@ and who settles a point of each kind.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import PurePosixPath
 
@@ -15,10 +16,11 @@ from pydantic import ValidationError
 from basstler.github.repository import Repository
 from basstler.review_comments.exceptions import PrivateCommentsInPublicNotesError
 from basstler.review_comments.notes import PrivateCommentGuard
+from basstler.review_criteria.catalogue import Catalogue
 from basstler.review_criteria.decision_kinds import (
     DecisionKind,
     DecisionKindCatalogue,
-    Settler,
+    Decider,
 )
 from basstler.review_criteria.evidence import CommentLink
 from basstler.review_criteria.exceptions import NotesBranchNotFetchedError
@@ -43,14 +45,14 @@ When the decision kinds built here are taken to have been confirmed.
 
 def decision_kind(
     name: str,
-    settler: Settler = Settler.OWNER,
+    decider: Decider = Decider.OWNER,
     parent_name: str | None = None,
     retires_parent: bool = False,
     repository: Repository = UPSTREAM,
 ) -> DecisionKind:
     """
     :param name: The decision kind's name.
-    :param settler: Who settles a point of this kind.
+    :param decider: Who settles a point of this kind.
     :param parent_name: The name of the decision kind it refines.
     :param retires_parent: Whether it withdraws that decision kind.
     :param repository: Where the comment it cites was written.
@@ -65,7 +67,7 @@ def decision_kind(
         parent_name=parent_name,
         retires_parent=retires_parent,
         recognised_by="is it a choice of the owner's?",
-        settled_by=settler,
+        settled_by=decider,
     )
 
 
@@ -76,15 +78,15 @@ def test_a_decision_kind_names_who_settles_a_point_of_it():
     """
     The file's ``settled_by`` text reads as the member that declares it.
     """
-    entry = decision_kind("kind", Settler.JUDGE).to_json()
+    entry = decision_kind("kind", Decider.JUDGE).to_json()
 
-    assert entry["settled_by"] == Settler.JUDGE.value
-    assert DecisionKind.from_json(entry).settled_by is Settler.JUDGE
+    assert entry["settled_by"] == Decider.JUDGE.value
+    assert DecisionKind.from_json(entry).settled_by is Decider.JUDGE
 
 
 def test_a_decision_kind_that_nobody_settles_is_refused():
     """
-    Only the members of :class:`Settler` settle a point.
+    Only the members of :class:`Decider` settle a point.
     """
     entry = decision_kind("kind").to_json() | {"settled_by": "nobody"}
 
@@ -93,6 +95,22 @@ def test_a_decision_kind_that_nobody_settles_is_refused():
 
     assert {(error["type"], error["loc"][-1]) for error in raised.value.errors()} == {
         ("enum", "settled_by")
+    }
+
+
+@pytest.mark.parametrize("missing", ["settled_by", "recognised_by"])
+def test_a_decision_kind_without_a_key_it_needs_is_refused(missing):
+    """
+    No key has a default, so a partial entry never reads as settled by someone.
+    """
+    entry = decision_kind("kind").to_json()
+    del entry[missing]
+
+    with pytest.raises(ValidationError) as raised:
+        DecisionKind.from_json(entry)
+
+    assert {(error["type"], error["loc"][-1]) for error in raised.value.errors()} == {
+        ("missing", missing)
     }
 
 
@@ -113,13 +131,25 @@ def test_a_decision_kind_with_a_key_it_does_not_know_is_refused():
 # %% the catalogue
 
 
+def test_a_catalogue_reads_the_entries_its_generic_parameter_binds():
+    """
+    A catalogue declares its entry class once, as the parameter it binds.
+    """
+
+    @dataclass(frozen=True)
+    class BoundOnly(Catalogue[DecisionKind]):
+        location = ReviewCriterionLocation.DECISION_KINDS
+
+    assert BoundOnly.entry_type is DecisionKind
+
+
 def test_a_refinement_of_a_decision_kind_takes_its_parent_s_place():
     """
     A decision kind is changed only by a refinement that retires it.
     """
     retired = decision_kind("retired")
     replacement = decision_kind(
-        "replacement", Settler.JUDGE, parent_name="retired", retires_parent=True
+        "replacement", Decider.JUDGE, parent_name="retired", retires_parent=True
     )
 
     assert DecisionKindCatalogue((retired, replacement)).effective_entries() == (
@@ -160,7 +190,7 @@ def test_the_catalogue_reads_from_the_notes(scratch_repository):
     )
 
     assert [(entry.name, entry.settled_by) for entry in catalogue.entries] == [
-        (entry["name"], Settler(entry["settled_by"])) for entry in yaml.safe_load(text)
+        (entry["name"], Decider(entry["settled_by"])) for entry in yaml.safe_load(text)
     ]
 
 
