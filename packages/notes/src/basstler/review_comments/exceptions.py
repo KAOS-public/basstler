@@ -87,6 +87,32 @@ class PrivateCommentsInPublicNotesError(CommandFailure, DataclassException, Valu
 
 
 @dataclass
+class UnreadableVisibilityError(PrivateCommentsInPublicNotesError):
+    """
+    Raised when the comments are refused because a repository's visibility could not be
+    read.
+    """
+
+    unreadable_repository: Repository
+    """
+    The repository whose visibility GitHub refused to say or could not be asked for.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The review comments of {self.repository.full_name} were not kept in the "
+            f"notes of {self.notes_repository.full_name}: the visibility of "
+            f"{self.unreadable_repository.full_name} could not be read."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Give the GitHub token read access to "
+            f"{self.unreadable_repository.full_name}, so its visibility can be read."
+        )
+
+
+@dataclass
 class CheckoutRepositoryUnknownError(CommandFailure, DataclassException, LookupError):
     """
     Raised when the clone's remotes name no GitHub repository whose comments to keep.

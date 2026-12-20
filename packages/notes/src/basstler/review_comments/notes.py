@@ -28,6 +28,7 @@ from basstler.review_comments.exceptions import (
     CheckoutRepositoryUnknownError,
     CommentsOutsideTheirNotesError,
     PrivateCommentsInPublicNotesError,
+    UnreadableVisibilityError,
 )
 from basstler.review_comments.locations import ReviewCommentLocation
 from basstler.review_comments.records import CollectionMark, PullRequestReviewRecord
@@ -106,17 +107,30 @@ class PrivateCommentGuard:
     def ensure_may_keep(self, repository: Repository) -> None:
         """
         :param repository: The repository the comments were written in.
+        :raises UnreadableVisibilityError: If the comments are refused because a
+            visibility could not be read.
         :raises PrivateCommentsInPublicNotesError: If the notes live in another
             repository that may be public while *repository* may be private.
         """
-        if (
-            repository != self.notes_repository
-            and RepositoryVisibility.read_from(self.github, repository)
-            is not RepositoryVisibility.PUBLIC
-            and RepositoryVisibility.read_from(self.github, self.notes_repository)
-            is not RepositoryVisibility.PRIVATE
-        ):
-            raise PrivateCommentsInPublicNotesError(repository, self.notes_repository)
+        if repository == self.notes_repository:
+            return
+        visibility = RepositoryVisibility.read_from(self.github, repository)
+        if visibility is RepositoryVisibility.PUBLIC:
+            return
+        notes_visibility = RepositoryVisibility.read_from(
+            self.github, self.notes_repository
+        )
+        if notes_visibility is RepositoryVisibility.PRIVATE:
+            return
+        if visibility is RepositoryVisibility.UNREADABLE:
+            raise UnreadableVisibilityError(
+                repository, self.notes_repository, repository
+            )
+        if notes_visibility is RepositoryVisibility.UNREADABLE:
+            raise UnreadableVisibilityError(
+                repository, self.notes_repository, self.notes_repository
+            )
+        raise PrivateCommentsInPublicNotesError(repository, self.notes_repository)
 
 
 # %% the notes
