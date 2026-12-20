@@ -187,6 +187,18 @@ jobs:
             fi
             echo "::endgroup::"
           done
+          # test_support's own tests run once, in the first shard, in the environment of
+          # basstler, which holds every distribution.
+          if [ "${{ matrix.shard }}" = "0" ]; then
+            echo "::group::test_support"
+            status=0
+            PATH="${RUNNER_TEMP}/environments/basstler/bin:${PATH}" \
+              "${RUNNER_TEMP}/environments/basstler/bin/python" -m pytest test_support -n auto || status=$?
+            if [ "${status}" -ne 0 ]; then
+              failed="${failed} test_support"
+            fi
+            echo "::endgroup::"
+          fi
           if [ -n "${failed}" ]; then
             echo "Tests failed on Python ${{ matrix.python-version }}, shard ${{ matrix.shard }} for:${failed}" >> "${GITHUB_STEP_SUMMARY}"
             exit 1

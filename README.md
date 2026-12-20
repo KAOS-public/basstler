@@ -136,12 +136,14 @@ with the interpreter and each module named once in
 uv sync --frozen --all-packages
 .venv/bin/python -m playwright install chromium
 for tests in packages/*/tests; do PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest "$tests" -n auto; done
+PATH="$PWD/.venv/bin:$PATH" PYTHONPATH=test_support .venv/bin/python -m pytest test_support -n auto
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
 ```
 
 Each distribution's tests run in a pytest process of their own, as CI runs them, each in an
-environment holding only that distribution and what its `pyproject.toml` lists.
+environment holding only that distribution and what its `pyproject.toml` lists. The tests
+of `test_support` itself run once, in the workspace environment.
 
 The hook tests run `python3`, so the environment has to be first on the path, and the plan
 page's script is tested in the headless Chromium Playwright installs. `ruff check`

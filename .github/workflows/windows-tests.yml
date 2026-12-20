@@ -54,6 +54,21 @@ jobs:
           UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
             uv sync --frozen --all-packages
 
+      - name: Read the locked Playwright version
+        id: playwright
+        shell: bash
+        run: >-
+          python -c "from importlib.metadata import version; print('version=' + version('playwright'))"
+          >> "${GITHUB_OUTPUT}"
+
+      # The browser each Playwright release downloads, kept from run to run.
+      - name: Restore the browser
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/ms-playwright
+          key: playwright-windows-${{ steps.playwright.outputs.version }}
+
       # The plan page's script is tested in a headless Chromium.
       - name: Install the browser the page tests run in
         run: python -m playwright install chromium
