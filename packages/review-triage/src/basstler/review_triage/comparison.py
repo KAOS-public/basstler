@@ -12,12 +12,13 @@ from functools import cached_property
 
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
-from basstler.review_triage.commit_tree import PACKAGE_INITIALIZER
+from basstler.review_triage.commit_tree import PythonFileName
 from basstler.review_triage.moved_definitions import MovedDefinitions
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import RenameDecisions, RenameMap
 from basstler.review_triage.rules import TriageRule
 from basstler.review_triage.definitions import DefinitionIndex
+from basstler.locations import FileSuffix
 
 # %% what a mechanical change consists of
 
@@ -136,37 +137,6 @@ class FileNeedingReview(FileVerdict):
 
 
 # %% judgments
-
-
-class FileSuffix(StrEnum):
-    """
-    The file name suffixes the built-in comparisons read.
-    """
-
-    MARKDOWN = ".md"
-    """
-    Markdown documentation.
-    """
-
-    RESTRUCTURED_TEXT = ".rst"
-    """
-    reStructuredText documentation.
-    """
-
-    TEXT = ".txt"
-    """
-    Plain text.
-    """
-
-    PYTHON = ".py"
-    """
-    Python source.
-    """
-
-    PYTHON_STUB = ".pyi"
-    """
-    A Python stub, holding type hints only.
-    """
 
 
 @dataclass(frozen=True)
@@ -429,7 +399,7 @@ class EmptyPackageAddition(FileJudgment):
         return (
             change.base_text is None
             and change.head_text is not None
-            and change.path.name == PACKAGE_INITIALIZER
+            and change.path.name == PythonFileName.PACKAGE_INITIALIZER
         )
 
     def changes(

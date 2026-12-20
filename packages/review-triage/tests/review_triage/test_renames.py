@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import pytest
 
+from basstler.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.renames import Rename, RenameDecisions, RenameMap
@@ -108,28 +109,34 @@ def test_an_original_identifier_is_found_from_its_replacement():
 
 # %% file paths
 
-MOVED_FILE = Rename(
-    "repository.py", "storage/repository.py", "file path move", is_file_path=True
-)
-"""
-A moved file's path from the first directory the move changes.
-"""
+
+class FileMoveRename(Rename, DataclassInstanceEnum):
+    """
+    The renames of file paths the tests apply.
+    """
+
+    MOVED_FILE = Rename(
+        "repository.py", "storage/repository.py", "file path move", is_file_path=True
+    )
+    """
+    A moved file's path from the first directory the move changes.
+    """
 
 
 def test_a_file_path_is_renamed_where_it_stands_whole():
-    renames = RenameMap((MOVED_FILE,))
+    renames = RenameMap((FileMoveRename.MOVED_FILE,))
     assert renames.renamed_prose("see `repository.py`.") == (
         "see `storage/repository.py`."
     )
 
 
 def test_a_file_path_is_not_renamed_as_the_end_of_a_longer_path():
-    renames = RenameMap((MOVED_FILE,))
+    renames = RenameMap((FileMoveRename.MOVED_FILE,))
     assert renames.renamed_prose("see other/repository.py") == "see other/repository.py"
 
 
 def test_a_file_path_is_not_a_module_prefix():
-    renames = RenameMap((MOVED_FILE,))
+    renames = RenameMap((FileMoveRename.MOVED_FILE,))
     assert renames.renamed_identifier("repository.py") == "repository.py"
 
 

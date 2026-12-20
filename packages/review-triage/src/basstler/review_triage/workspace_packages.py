@@ -8,6 +8,7 @@ from __future__ import annotations
 import ast
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
+from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
 
@@ -20,30 +21,40 @@ from basstler.code_modification.file_actions import (
 from basstler.code_modification.module_relocation import ImportRoots, ModuleRelocation
 from basstler.code_modification.source_tree import SourceTree
 from basstler.locations import WorkspaceLocation
+from basstler.package_map import Distribution
 from basstler.review_triage.locations import SinglePackageLocation
-from basstler.review_triage.commit_tree import MODULE_SUFFIX, PACKAGE_INITIALIZER
+from basstler.review_triage.commit_tree import PythonFileName
+from basstler.locations import FileSuffix
 
-NAMESPACE = "basstler"
-"""
-The package every distribution ships a part of, and the meta-package's name.
-"""
 
-DISTRIBUTION_PREFIX = f"{NAMESPACE}-"
-"""
-What every distribution's name but the meta-package's starts with, which its directory
-leaves out.
-"""
+class NamePrefix(StrEnum):
+    """
+    What the names of the workspace's distributions and test modules start with.
+    """
 
-TEST_SUPPORT = "test support"
-"""
-Where a test helper goes when the tests of several distributions use it, in place of a
-distribution's name.
-"""
+    DISTRIBUTION = f"{Distribution.META_PACKAGE}-"
+    """
+    Starts every distribution's name but the meta-package's, which its directory leaves
+    out.
+    """
 
-TEST_PREFIX = "test_"
-"""
-What the name of a module holding tests starts with.
-"""
+    TEST_MODULE = "test_"
+    """
+    Starts the name of a module holding tests.
+    """
+
+
+class SharedTestHome(StrEnum):
+    """
+    Where a test file goes when it belongs to no one distribution, in place of a
+    distribution's name.
+    """
+
+    TEST_SUPPORT = "test support"
+    """
+    The helpers, fixtures and data the tests of several distributions share.
+    """
+
 
 # %% the distributions the tree declares
 
@@ -126,7 +137,7 @@ def directory_name(distribution: str) -> str:
     :param distribution: A distribution's name.
     :return: Its directory under :attr:`WorkspaceLocation.PACKAGES`.
     """
-    return distribution.removeprefix(DISTRIBUTION_PREFIX)
+    return distribution.removeprefix(NamePrefix.DISTRIBUTION)
 
 
 # %% the templates
@@ -211,7 +222,7 @@ class TemplateReaders:
             distribution = source_distribution(self.declared, path)
             if (
                 distribution is None
-                or path.suffix != MODULE_SUFFIX
+                or path.suffix != FileSuffix.PYTHON
                 or path == SinglePackageLocation.LOCATIONS
             ):
                 continue
@@ -243,7 +254,7 @@ def source_distribution(declared: DeclaredDistributions, path: Path) -> str | No
 @dataclass(frozen=True)
 class TestHomes:
     """
-    The distribution, or :data:`TEST_SUPPORT`, each Python file of the tests' package
+    The distribution, or :attr:`SharedTestHome.TEST_SUPPORT`, each Python file of the tests' package
     goes to.
     """
 
@@ -261,7 +272,7 @@ class TestHomes:
         """
         :param path: A file under :attr:`SinglePackageLocation.TESTS`.
         :return: Where it goes: the distribution whose tests it is or helps, or
-            :data:`TEST_SUPPORT`; ``None`` for a helper no test imports.
+            :attr:`SharedTestHome.TEST_SUPPORT`; ``None`` for a helper no test imports.
         """
         if path in self.helpers:
             return self.helper_homes.get(path)
@@ -270,13 +281,13 @@ class TestHomes:
             SinglePackageLocation.DATASET.name,
             SinglePackageLocation.TEST_CONSTANTS.name,
         ):
-            return TEST_SUPPORT
+            return SharedTestHome.TEST_SUPPORT
         tested = (
             relative.parts[0]
             if len(relative.parts) > 1
-            else relative.stem.removeprefix(TEST_PREFIX)
+            else relative.stem.removeprefix(NamePrefix.TEST_MODULE)
         )
-        return self.declared.distribution_of((tested,)) or NAMESPACE
+        return self.declared.distribution_of((tested,)) or Distribution.META_PACKAGE
 
     @cached_property
     def helpers(self) -> frozenset[Path]:
@@ -287,9 +298,12 @@ class TestHomes:
         return frozenset(
             path
             for path in self.modules.values()
-            if not path.name.startswith(TEST_PREFIX)
+            if not path.name.startswith(NamePrefix.TEST_MODULE)
             and path.name
-            not in (PACKAGE_INITIALIZER, SinglePackageLocation.SHARED_FIXTURES.name)
+            not in (
+                PythonFileName.PACKAGE_INITIALIZER,
+                SinglePackageLocation.SHARED_FIXTURES.name,
+            )
             and path.relative_to(SinglePackageLocation.TESTS).parts[0]
             not in (
                 SinglePackageLocation.DATASET.name,
@@ -305,7 +319,7 @@ class TestHomes:
         return {
             module_name(path): path
             for path in self.tree.files
-            if path.suffix == MODULE_SUFFIX
+            if path.suffix == FileSuffix.PYTHON
             and path.is_relative_to(SinglePackageLocation.TESTS)
             and not path.is_relative_to(SinglePackageLocation.DATASET)
         }
@@ -327,7 +341,9 @@ class TestHomes:
         :return: The files of :attr:`modules` it imports.
         """
         name = module_name(importer).split(".")
-        package = name if importer.name == PACKAGE_INITIALIZER else name[:-1]
+        package = (
+            name if importer.name == PythonFileName.PACKAGE_INITIALIZER else name[:-1]
+        )
         for node in ast.walk(ast.parse(self.tree.files[importer])):
             if isinstance(node, ast.ImportFrom):
                 base = package[: len(package) - node.level + 1] if node.level else []
@@ -347,13 +363,17 @@ class TestHomes:
     def helper_homes(self) -> dict[Path, str]:
         """
         Where each helper some test imports goes: the one place every file importing it
-        goes, or :data:`TEST_SUPPORT` when they go to several.
+        goes, or :attr:`SharedTestHome.TEST_SUPPORT` when they go to several.
         """
         homes: dict[Path, str] = {}
         for helper in sorted(self.helpers):
             found = self.importer_homes(helper, frozenset({helper}))
             if found:
-                homes[helper] = next(iter(found)) if len(found) == 1 else TEST_SUPPORT
+                homes[helper] = (
+                    next(iter(found))
+                    if len(found) == 1
+                    else SharedTestHome.TEST_SUPPORT
+                )
         return homes
 
     def importer_homes(self, helper: Path, seen: frozenset[Path]) -> frozenset[str]:
@@ -367,7 +387,7 @@ class TestHomes:
         for importer in self.importers.get(helper, frozenset()) - seen:
             if importer in self.helpers:
                 homes |= self.importer_homes(importer, seen | {importer})
-            elif importer.name != PACKAGE_INITIALIZER:
+            elif importer.name != PythonFileName.PACKAGE_INITIALIZER:
                 homes.add(self.home_of(importer))
         return frozenset(homes)
 
@@ -378,7 +398,9 @@ def module_name(path: Path) -> str:
     :return: The dotted name it is imported by.
     """
     parts = path.with_suffix("").parts
-    return ".".join(parts[:-1] if path.name == PACKAGE_INITIALIZER else parts)
+    return ".".join(
+        parts[:-1] if path.name == PythonFileName.PACKAGE_INITIALIZER else parts
+    )
 
 
 # %% the plan
@@ -459,7 +481,7 @@ class PackageSplit:
         if path == SinglePackageLocation.SHARED_FIXTURES:
             return Path(WorkspaceLocation.SHARED_FIXTURES)
         relative = path.relative_to(SinglePackageLocation.TESTS)
-        if home == TEST_SUPPORT:
+        if home == SharedTestHome.TEST_SUPPORT:
             return WorkspaceLocation.TEST_SUPPORT_PACKAGE / relative
         return (
             WorkspaceLocation.PACKAGES
@@ -557,13 +579,13 @@ class WorkspacePackagesPlan(PlanBuilder[SourceTree]):
         )
         needed = set()
         for path in paths:
-            if path.suffix != MODULE_SUFFIX or path.is_relative_to(dataset):
+            if path.suffix != FileSuffix.PYTHON or path.is_relative_to(dataset):
                 continue
             root = next((root for root in roots if path.is_relative_to(root)), None)
             if root is None:
                 continue
             directory = path.parent
             while directory.is_relative_to(root):
-                needed.add(directory / PACKAGE_INITIALIZER)
+                needed.add(directory / PythonFileName.PACKAGE_INITIALIZER)
                 directory = directory.parent
         return needed - paths

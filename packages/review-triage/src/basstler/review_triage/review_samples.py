@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from basstler.regular_expression import RegularExpression
-from basstler.review_triage.comparison import FileSuffix, FileVerdict, MechanicalFile
+from basstler.locations import FileSuffix
+from basstler.review_triage.comparison import FileVerdict, MechanicalFile
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.renames import Rename, RenameMap
 

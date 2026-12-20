@@ -182,30 +182,6 @@ class ImportLineGroup(StrEnum):
     """
 
 
-BLANKS = CharacterSet.any_of(Separator.SPACE_OR_TAB)
-"""
-A space or a tab.
-"""
-
-IMPORT_LINE = RegularExpression.sequence(
-    Anchor.LINE_START,
-    RegularExpression.sequence(
-        BLANKS.zero_or_more(), "from", BLANKS.one_or_more()
-    ).captured_as(ImportLineGroup.LEAD),
-    CharacterSet.any_of(CharacterClass.WORD_CHARACTER, DOTTED_NAME_SEPARATOR)
-    .one_or_more()
-    .captured_as(ImportLineGroup.MODULE),
-    RegularExpression.sequence(
-        BLANKS.one_or_more(), "import", BLANKS.one_or_more()
-    ).captured_as(ImportLineGroup.MIDDLE),
-    CharacterClass.WORD_CHARACTER.one_or_more().captured_as(ImportLineGroup.NAME),
-)
-"""
-Matches the start of an import statement in prose, such as a documentation code block,
-up to the first name it imports.
-"""
-
-
 @dataclass(frozen=True)
 class RenameMap:
     """
@@ -369,7 +345,32 @@ class RenameMap:
         """
         if self.old_identifiers is None:
             return None
-        return RegularExpression.either(IMPORT_LINE, self.old_identifiers).compiled()
+        return RegularExpression.either(
+            self.import_line_pattern(), self.old_identifiers
+        ).compiled()
+
+    @classmethod
+    def import_line_pattern(cls) -> RegularExpression:
+        """
+        :return: Matches the start of an import statement in prose, such as a
+            documentation code block, up to the first name it imports.
+        """
+        blanks = CharacterSet.any_of(Separator.SPACE_OR_TAB)
+        return RegularExpression.sequence(
+            Anchor.LINE_START,
+            RegularExpression.sequence(
+                blanks.zero_or_more(), "from", blanks.one_or_more()
+            ).captured_as(ImportLineGroup.LEAD),
+            CharacterSet.any_of(CharacterClass.WORD_CHARACTER, DOTTED_NAME_SEPARATOR)
+            .one_or_more()
+            .captured_as(ImportLineGroup.MODULE),
+            RegularExpression.sequence(
+                blanks.one_or_more(), "import", blanks.one_or_more()
+            ).captured_as(ImportLineGroup.MIDDLE),
+            CharacterClass.WORD_CHARACTER.one_or_more().captured_as(
+                ImportLineGroup.NAME
+            ),
+        )
 
     def renamed_prose(self, text: str) -> str:
         """

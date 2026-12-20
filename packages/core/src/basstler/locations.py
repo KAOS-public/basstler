@@ -454,6 +454,26 @@ class FileSuffix(StrEnum):
     A Markdown document.
     """
 
+    RESTRUCTURED_TEXT = ".rst"
+    """
+    A reStructuredText document.
+    """
+
+    TEXT = ".txt"
+    """
+    Plain text.
+    """
+
+    PYTHON = ".py"
+    """
+    A Python module.
+    """
+
+    PYTHON_STUB = ".pyi"
+    """
+    A Python stub, holding type hints only.
+    """
+
 
 class ProjectFile(PathEnumeration):
     """

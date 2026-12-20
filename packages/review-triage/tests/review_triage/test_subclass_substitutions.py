@@ -6,6 +6,7 @@ from it.
 from __future__ import annotations
 
 from dataclasses import replace
+from enum import StrEnum
 from pathlib import PurePosixPath
 
 import pytest
@@ -23,15 +24,28 @@ from basstler.text_file import TextFile
 
 # %% the sample
 
-CALLER = PurePosixPath("caller.py")
-"""
-The file of the sample switching to the subclass.
-"""
 
-SUBCLASS_MODULE = PurePosixPath("package/named_branch.py")
-"""
-The module of the sample adding the subclass.
-"""
+class SubclassSubstitutionFile(StrEnum):
+    """
+    The files of the subclass-substitution sample the tests look for.
+    """
+
+    CALLER = "caller.py"
+    """
+    The file of the sample switching to the subclass.
+    """
+
+    SUBCLASS_MODULE = "package/named_branch.py"
+    """
+    The module of the sample adding the subclass.
+    """
+
+    @property
+    def path(self) -> PurePosixPath:
+        """
+        The file's path from the root of the sample's trees.
+        """
+        return PurePosixPath(self)
 
 
 @pytest.fixture
@@ -51,14 +65,14 @@ def with_subclass_module(
 ) -> PullRequestChanges:
     """
     :param changes: The subclass-substitution sample.
-    :param head_text: Another head version of :data:`SUBCLASS_MODULE`.
+    :param head_text: Another head version of :attr:`SubclassSubstitutionFile.SUBCLASS_MODULE`.
     :return: The sample with that version in place of the committed one.
     """
     return replace(
         changes,
         files=tuple(
             replace(change, head_text=head_text)
-            if change.path == SUBCLASS_MODULE
+            if change.path == SubclassSubstitutionFile.SUBCLASS_MODULE.path
             else change
             for change in changes.files
         ),
@@ -93,7 +107,7 @@ def test_files_switching_to_the_subclass_or_keeping_the_class_are_mechanical(
     """
     triage = PullRequestTriager().triage(subclass_substitution)
     assert {file.change.path: file.kinds for file in triage.mechanical_files} == {
-        CALLER: frozenset(
+        SubclassSubstitutionFile.CALLER.path: frozenset(
             {MechanicalChange.IMPORTS, MechanicalChange.SUBCLASS_SUBSTITUTED}
         ),
         PurePosixPath("keeper.py"): frozenset({MechanicalChange.FORMATTING}),
@@ -105,7 +119,9 @@ def test_files_switching_to_the_subclass_or_keeping_the_class_are_mechanical(
     [
         pytest.param(
             TextFile(
-                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(SUBCLASS_MODULE)
+                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
+                    SubclassSubstitutionFile.SUBCLASS_MODULE.path
+                )
             )
             .read()
             .replace(
@@ -115,14 +131,18 @@ def test_files_switching_to_the_subclass_or_keeping_the_class_are_mechanical(
         ),
         pytest.param(
             TextFile(
-                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(SUBCLASS_MODULE)
+                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
+                    SubclassSubstitutionFile.SUBCLASS_MODULE.path
+                )
             ).read()
             + '\n    depth: int = 1\n    """\n    How many commits to fetch.\n    """\n',
             id="field-added",
         ),
         pytest.param(
             TextFile(
-                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(SUBCLASS_MODULE)
+                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
+                    SubclassSubstitutionFile.SUBCLASS_MODULE.path
+                )
             )
             .read()
             .replace("@dataclass(frozen=True)", "@dataclass"),
@@ -130,7 +150,9 @@ def test_files_switching_to_the_subclass_or_keeping_the_class_are_mechanical(
         ),
         pytest.param(
             TextFile(
-                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(SUBCLASS_MODULE)
+                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
+                    SubclassSubstitutionFile.SUBCLASS_MODULE.path
+                )
             ).read()
             + "\n    def reference(self) -> str:\n        return self.name\n",
             id="member-overridden",
@@ -147,4 +169,6 @@ def test_a_caller_of_a_subclass_doing_more_needs_review(
     triage = PullRequestTriager().triage(
         with_subclass_module(subclass_substitution, head_text)
     )
-    assert CALLER in {file.change.path for file in triage.files_needing_review}
+    assert SubclassSubstitutionFile.CALLER.path in {
+        file.change.path for file in triage.files_needing_review
+    }

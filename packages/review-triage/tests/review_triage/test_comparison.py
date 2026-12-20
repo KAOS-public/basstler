@@ -22,9 +22,10 @@ from basstler.review_triage.comparison import (
     ProseComparison,
     PythonComparison,
 )
+from basstler.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.renames import Rename, RenameMap
 
-from .samples import TEMPLATE_REINDENTED, FileSample
+from .samples import FileSample, ReviewTriageDataset
 
 # %% file contents
 
@@ -181,12 +182,31 @@ def test_another_added_file_needs_review(change: FileVersions):
 
 # %% other text files
 
-MODULE_MOVED = RenameMap(
-    (Rename("package.repository", "package.storage.repository", "test"),)
-)
-"""
-The rename the template sample follows.
-"""
+
+class FollowedRenameMap(RenameMap, DataclassInstanceEnum):
+    """
+    The renames the samples of other text files follow.
+    """
+
+    MODULE_MOVED = RenameMap(
+        (Rename("package.repository", "package.storage.repository", "test"),)
+    )
+    """
+    The rename the template sample follows.
+    """
+
+    DEFINITION_MOVED = RenameMap(
+        (
+            Rename(
+                "package.repository.Repository",
+                "package.storage.repository.Repository",
+                "test",
+            ),
+        )
+    )
+    """
+    The rename of a definition to the same name in another module.
+    """
 
 
 def test_a_text_file_of_another_type_that_only_follows_a_rename_is_mechanical():
@@ -194,23 +214,9 @@ def test_a_text_file_of_another_type_that_only_follows_a_rename_is_mechanical():
     A template whose only change is a module rename is mechanical.
     """
     change = FileSample.TEMPLATE_RENAMED.change()
-    assert FileTriager(JudgmentContext(MODULE_MOVED)).triage(change) == MechanicalFile(
-        change, frozenset({MechanicalChange.RENAME})
-    )
-
-
-DEFINITION_MOVED = RenameMap(
-    (
-        Rename(
-            "package.repository.Repository",
-            "package.storage.repository.Repository",
-            "test",
-        ),
-    )
-)
-"""
-The rename of a definition to the same name in another module.
-"""
+    assert FileTriager(JudgmentContext(FollowedRenameMap.MODULE_MOVED)).triage(
+        change
+    ) == MechanicalFile(change, frozenset({MechanicalChange.RENAME}))
 
 
 def test_a_documented_import_of_a_moved_definition_is_mechanical():
@@ -219,7 +225,7 @@ def test_a_documented_import_of_a_moved_definition_is_mechanical():
     to is mechanical, like the import of a Python file.
     """
     change = FileSample.DOCUMENTATION_IMPORT_MOVED.change()
-    assert FileTriager(JudgmentContext(DEFINITION_MOVED)).triage(
+    assert FileTriager(JudgmentContext(FollowedRenameMap.DEFINITION_MOVED)).triage(
         change
     ) == MechanicalFile(change, frozenset({MechanicalChange.RENAME}))
 
@@ -230,9 +236,10 @@ def test_a_text_file_of_another_type_whose_whitespace_changes_needs_review():
     also reindented needs review.
     """
     change = replace(
-        FileSample.TEMPLATE_RENAMED.change(), head_text=TEMPLATE_REINDENTED.read_text()
+        FileSample.TEMPLATE_RENAMED.change(),
+        head_text=ReviewTriageDataset.TEMPLATE_REINDENTED.read_text(),
     )
-    assert FileTriager(JudgmentContext(MODULE_MOVED)).triage(
+    assert FileTriager(JudgmentContext(FollowedRenameMap.MODULE_MOVED)).triage(
         change
     ) == FileNeedingReview(change)
 

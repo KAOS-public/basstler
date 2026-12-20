@@ -246,7 +246,7 @@ class LastReviewStart(ComparisonStart):
         ]
         if not reviewed_commits:
             return MergeBaseStart().start_commit(fetched)
-        commit = reviewed_commits[-1]
+        commit = reviewed_commits[-1].object_hash
         if fetched.git.commit_or_none(f"{commit}^{{commit}}") is None:
             fetched.git.fetch(fetched.repository.clone_url, commit)
         return StartCommit(commit, StartReason.LAST_REVIEW)

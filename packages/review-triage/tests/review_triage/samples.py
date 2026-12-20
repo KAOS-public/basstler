@@ -14,6 +14,8 @@ from basstler.git.commit_range import FileVersions
 from basstler.review_triage.definitions import DefinitionIndex, SourceDefinitions
 from basstler.text_file import TextFile
 
+from basstler.locations import PathEnumeration
+
 from basstler_testing.constants.paths import DatasetLocation
 
 # %% one file in two versions
@@ -314,21 +316,24 @@ class BaseBranchMergeSample(SampleTrees):
         return "base-branch-merge"
 
 
-SECTIONED_BOARD = DatasetLocation.REVIEW_TRIAGE / "definition-move-sectioned"
-"""
-Versions of the definition-move sample's board module that hold section headers.
-"""
+class ReviewTriageDataset(PathEnumeration):
+    """
+    The files and directories of the review triage dataset that are no sample's trees.
+    """
 
-TEMPLATE_REINDENTED = (
-    DatasetLocation.REVIEW_TRIAGE / "template-renamed" / "reindented.py.jinja"
-)
-"""
-The renamed template's head version, its renamed line also indented.
-"""
+    SECTIONED_BOARD = DatasetLocation.REVIEW_TRIAGE / "definition-move-sectioned"
+    """
+    Versions of the definition-move sample's board module that hold section headers.
+    """
 
-# %% rule settings
+    TEMPLATE_REINDENTED = (
+        DatasetLocation.REVIEW_TRIAGE / "template-renamed" / "reindented.py.jinja"
+    )
+    """
+    The renamed template's head version, its renamed line also indented.
+    """
 
-RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
-"""
-The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.
-"""
+    RULE_SETTINGS = DatasetLocation.REVIEW_TRIAGE / "rules"
+    """
+    The checkouts, each holding a ``pyproject.toml``, the rule settings are read from.
+    """

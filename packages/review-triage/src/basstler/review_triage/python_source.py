@@ -74,35 +74,51 @@ class IdentifierField(StrEnum):
     """
 
 
-OPTIONAL = "Optional"
-"""
-The typing name of a value that may also be ``None``.
-"""
+class AnnotationName(StrEnum):
+    """
+    The names of the generic types an annotation reads through or stops at.
+    """
+
+    OPTIONAL = "Optional"
+    """
+    A value that may also be ``None``.
+    """
+
+    ANNOTATED = "Annotated"
+    """
+    A type followed by metadata that does not change it.
+    """
+
+    LITERAL = "Literal"
+    """
+    A type allowing only the values it lists.
+    """
+
+    TUPLE = "tuple"
+    """
+    The tuple class, whose annotation ``tuple[X, ...]`` declares any number of ``X``.
+    """
+
+    TYPING_TUPLE = "Tuple"
+    """
+    The tuple class as :mod:`typing` names it, read as :attr:`TUPLE` is.
+    """
+
+
+class CommentMarker(StrEnum):
+    """
+    What a comment with a role in a file's layout starts with.
+    """
+
+    SECTION_HEADER = "# %%"
+    """
+    Opens a section of the file.
+    """
+
 
 FUTURE_MODULE = "__future__"
 """
 The module whose imports change how the rest of the file is compiled.
-"""
-
-SECTION_HEADER = "# %%"
-"""
-What a comment opening a section of a file starts with.
-"""
-
-METADATA_ANNOTATION = "Annotated"
-"""
-The typing name of a type followed by metadata that does not change it.
-"""
-
-LITERAL = "Literal"
-"""
-The typing name of a type allowing only the values it lists.
-"""
-
-TUPLE_CLASSES = frozenset({"tuple", "Tuple"})
-"""
-The names of the tuple class, whose annotation ``tuple[X, ...]`` declares any number of
-``X``.
 """
 
 
@@ -150,12 +166,12 @@ class AnnotatedType:
         name = PythonSource.referenced_name(annotation.value)
         elements = annotation.slice
         arguments = elements.elts if isinstance(elements, ast.Tuple) else [elements]
-        if name in (OPTIONAL, METADATA_ANNOTATION):
+        if name in (AnnotationName.OPTIONAL, AnnotationName.ANNOTATED):
             return cls.from_annotation(arguments[0], type_variables)
-        if name is None or name in type_variables or name == LITERAL:
+        if name is None or name in type_variables or name == AnnotationName.LITERAL:
             return None
         if (
-            name in TUPLE_CLASSES
+            name in (AnnotationName.TUPLE, AnnotationName.TYPING_TUPLE)
             and len(arguments) == 2
             and isinstance(arguments[1], ast.Constant)
             and arguments[1].value is Ellipsis
@@ -712,7 +728,9 @@ class PythonSource:
         header = span.first - 1
         while header > 0 and not self.lines[header - 1].strip():
             header -= 1
-        if header == 0 or not self.lines[header - 1].startswith(SECTION_HEADER):
+        if header == 0 or not self.lines[header - 1].startswith(
+            CommentMarker.SECTION_HEADER
+        ):
             return None
         return LineSpan(header, header)
 

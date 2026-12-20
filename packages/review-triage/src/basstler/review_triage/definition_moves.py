@@ -11,8 +11,7 @@ from dataclasses import dataclass, field
 
 from basstler.class_property import classproperty
 from basstler.review_triage.commit_tree import (
-    MODULE_SUFFIX,
-    PACKAGE_INITIALIZER,
+    PythonFileName,
     CommitModules,
 )
 from basstler.review_triage.comparison import (
@@ -34,6 +33,7 @@ from basstler.review_triage.renames import (
     RenameDecisions,
     RenameMap,
 )
+from basstler.locations import FileSuffix
 
 # %% detection
 
@@ -58,7 +58,7 @@ class DefinitionMoveDetection(RenameSource):
         modules = [
             change
             for change in changes.files
-            if change.path.suffix == MODULE_SUFFIX
+            if change.path.suffix == FileSuffix.PYTHON
             and PythonSource.every_version_parses(change)
         ]
         gained: dict[str, list[str]] = {}
@@ -87,7 +87,7 @@ class DefinitionMoveDetection(RenameSource):
         modules = [
             change
             for change in changes.files
-            if change.path.suffix == MODULE_SUFFIX
+            if change.path.suffix == FileSuffix.PYTHON
             and change.head_text is not None
             and PythonSource.every_version_parses(change)
         ]
@@ -190,8 +190,8 @@ class DefinitionMoveComparison(FileJudgment):
         return self.comparison.applies_to(change) or (
             change.base_text is None
             and change.head_text is not None
-            and change.path.suffix == MODULE_SUFFIX
-            and change.path.name != PACKAGE_INITIALIZER
+            and change.path.suffix == FileSuffix.PYTHON
+            and change.path.name != PythonFileName.PACKAGE_INITIALIZER
         )
 
     def changes(

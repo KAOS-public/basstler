@@ -57,10 +57,21 @@ class DataclassName(StrEnum):
     """
 
 
-PROPERTY_DECORATORS = frozenset({"property", "cached_property"})
-"""
-The decorators that make a method an attribute holding what it returns.
-"""
+class PropertyDecorator(StrEnum):
+    """
+    The decorators that make a method an attribute holding what it returns.
+    """
+
+    PROPERTY = "property"
+    """
+    Computes the attribute on every read.
+    """
+
+    CACHED_PROPERTY = "cached_property"
+    """
+    Computes the attribute on the first read and keeps it.
+    """
+
 
 # %% the conventional receiver names
 
@@ -345,7 +356,7 @@ class DefinitionReader:
                 )
             if not isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
-            if PROPERTY_DECORATORS & {
+            if set(PropertyDecorator) & {
                 PythonSource.referenced_name(decorator)
                 for decorator in statement.decorator_list
             }:

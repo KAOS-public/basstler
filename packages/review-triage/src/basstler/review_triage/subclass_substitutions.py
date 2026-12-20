@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from basstler.class_property import classproperty
 from basstler.git.commit_range import FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
-from basstler.review_triage.commit_tree import MODULE_SUFFIX, CommitModules
+from basstler.review_triage.commit_tree import CommitModules
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
@@ -20,6 +20,7 @@ from basstler.review_triage.renames import (
     Rename,
     RenameDecisions,
 )
+from basstler.locations import FileSuffix
 
 # %% one class and its subclass
 
@@ -144,7 +145,7 @@ class SubclassSubstitutionDetection(RenameSource):
         candidates = [
             candidate
             for change in changes.files
-            if change.path.suffix == MODULE_SUFFIX
+            if change.path.suffix == FileSuffix.PYTHON
             and change.head_text is not None
             and PythonSource.every_version_parses(change)
             for candidate in self.candidates_in(change, changes)
@@ -156,7 +157,7 @@ class SubclassSubstitutionDetection(RenameSource):
                 change.previous_path or change.path
             ): (change)
             for change in changes.files
-            if change.path.suffix == MODULE_SUFFIX
+            if change.path.suffix == FileSuffix.PYTHON
             and change.base_text is not None
             and change.head_text is not None
         }

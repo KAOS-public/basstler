@@ -6,6 +6,7 @@ and triaging the imports that follow it.
 from __future__ import annotations
 
 from dataclasses import replace
+from enum import StrEnum
 from pathlib import PurePosixPath
 
 import pytest
@@ -19,7 +20,7 @@ from basstler.review_triage.triage import PullRequestTriager
 from basstler_testing.scratch_repository import ScratchRepository
 from .conftest import committed_pull_request
 from .samples import (
-    SECTIONED_BOARD,
+    ReviewTriageDataset,
     DefinitionMoveFromMovedModuleSample,
     DefinitionMoveSample,
     DocumentedConstantMoveSample,
@@ -55,10 +56,27 @@ def definition_move_from_moved_module(
     )
 
 
-MOVED_IN_MODULE = PurePosixPath("package/priority.py")
-"""
-The module the definition-move sample adds, holding only a class moved into it.
-"""
+class DefinitionMoveFile(StrEnum):
+    """
+    The files of the definition-move sample the tests change or look for.
+    """
+
+    MOVED_IN_MODULE = "package/priority.py"
+    """
+    The module the definition-move sample adds, holding only a class moved into it.
+    """
+
+    SOURCE_MODULE = "package/board.py"
+    """
+    The module of the definition-move sample that classes move out of.
+    """
+
+    @property
+    def path(self) -> PurePosixPath:
+        """
+        The file's path from the root of the sample's trees.
+        """
+        return PurePosixPath(self)
 
 
 def with_moved_in_module(
@@ -66,24 +84,18 @@ def with_moved_in_module(
 ) -> PullRequestChanges:
     """
     :param changes: The definition-move sample.
-    :param head_text: Another head version of :data:`MOVED_IN_MODULE`.
+    :param head_text: Another head version of :attr:`DefinitionMoveFile.MOVED_IN_MODULE`.
     :return: The sample with that version in place of the committed one.
     """
     return replace(
         changes,
         files=tuple(
             replace(change, head_text=head_text)
-            if change.path == MOVED_IN_MODULE
+            if change.path == DefinitionMoveFile.MOVED_IN_MODULE.path
             else change
             for change in changes.files
         ),
     )
-
-
-SOURCE_MODULE = PurePosixPath("package/board.py")
-"""
-The module of the definition-move sample that classes move out of.
-"""
 
 
 def with_source_module(
@@ -91,7 +103,7 @@ def with_source_module(
 ) -> PullRequestChanges:
     """
     :param changes: The definition-move sample.
-    :param base_text: Another base version of :data:`SOURCE_MODULE`.
+    :param base_text: Another base version of :attr:`DefinitionMoveFile.SOURCE_MODULE`.
     :param head_text: Another head version of it.
     :return: The sample with those versions in place of the committed ones.
     """
@@ -99,7 +111,7 @@ def with_source_module(
         changes,
         files=tuple(
             replace(change, base_text=base_text, head_text=head_text)
-            if change.path == SOURCE_MODULE
+            if change.path == DefinitionMoveFile.SOURCE_MODULE.path
             else change
             for change in changes.files
         ),
@@ -148,7 +160,9 @@ def test_imports_following_a_moved_definition_are_mechanical(
         PurePosixPath("package/record.py"): frozenset(
             {MechanicalChange.DEFINITIONS_MOVED_IN, MechanicalChange.IMPORTS}
         ),
-        MOVED_IN_MODULE: frozenset({MechanicalChange.DEFINITIONS_MOVED_IN}),
+        DefinitionMoveFile.MOVED_IN_MODULE.path: frozenset(
+            {MechanicalChange.DEFINITIONS_MOVED_IN}
+        ),
     }
 
 
@@ -219,12 +233,16 @@ def test_a_section_header_above_definitions_moving_out_may_stay_or_go(
     triage = PullRequestTriager().triage(
         with_source_module(
             definition_move,
-            (SECTIONED_BOARD / base_name).read_text(encoding="utf-8"),
-            (SECTIONED_BOARD / head_name).read_text(encoding="utf-8"),
+            (ReviewTriageDataset.SECTIONED_BOARD / base_name).read_text(
+                encoding="utf-8"
+            ),
+            (ReviewTriageDataset.SECTIONED_BOARD / head_name).read_text(
+                encoding="utf-8"
+            ),
         )
     )
     assert {file.change.path: file.kinds for file in triage.mechanical_files}[
-        SOURCE_MODULE
+        DefinitionMoveFile.SOURCE_MODULE.path
     ] == frozenset({MechanicalChange.DEFINITIONS_MOVED_OUT})
 
 
@@ -235,20 +253,30 @@ def test_a_section_header_above_definitions_moving_out_may_stay_or_go(
     "head_text",
     [
         pytest.param(
-            TextFile(DefinitionMoveSample.HEAD_TREE.path.joinpath(MOVED_IN_MODULE))
+            TextFile(
+                DefinitionMoveSample.HEAD_TREE.path.joinpath(
+                    DefinitionMoveFile.MOVED_IN_MODULE.path
+                )
+            )
             .read()
             .replace('"high"', '"urgent"'),
             id="definition-changed",
         ),
         pytest.param(
-            TextFile(DefinitionMoveSample.HEAD_TREE.path.joinpath(MOVED_IN_MODULE))
+            TextFile(
+                DefinitionMoveSample.HEAD_TREE.path.joinpath(
+                    DefinitionMoveFile.MOVED_IN_MODULE.path
+                )
+            )
             .read()
             .replace("from enum import", "from other_enum import"),
             id="import-bound-elsewhere",
         ),
         pytest.param(
             TextFile(
-                DefinitionMoveSample.HEAD_TREE.path.joinpath(MOVED_IN_MODULE)
+                DefinitionMoveSample.HEAD_TREE.path.joinpath(
+                    DefinitionMoveFile.MOVED_IN_MODULE.path
+                )
             ).read()
             + "\n\nLIMIT = 3\n",
             id="code-of-its-own",
@@ -265,7 +293,9 @@ def test_a_module_receiving_a_definition_and_more_needs_review(
     triage = PullRequestTriager().triage(
         with_moved_in_module(definition_move, head_text)
     )
-    assert MOVED_IN_MODULE in {file.change.path for file in triage.files_needing_review}
+    assert DefinitionMoveFile.MOVED_IN_MODULE.path in {
+        file.change.path for file in triage.files_needing_review
+    }
 
 
 # %% a documented assignment moved

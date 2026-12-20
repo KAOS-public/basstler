@@ -31,7 +31,8 @@ from basstler.github.states import (
     ReviewState,
 )
 from basstler.git.branch import Branch
-from basstler.github.wire_form import WireForm
+from basstler.git.commit import GitCommit
+from basstler.github.wire_form import CommitObjectHash, WireForm
 from basstler.github.exceptions import RepositoryUnknown
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.web_url import AbsentAsEmpty, HasWebUrl
@@ -221,7 +222,7 @@ class RestReview(RestResponse, ValidatedJSONModel):
     When the review was submitted, as an ISO 8601 timestamp.
     """
 
-    commit: Annotated[str | None, Field(alias="commit_id")] = None
+    commit: Annotated[GitCommit | None, Field(alias="commit_id"), CommitObjectHash()]
     """
     The head commit the review was submitted against, ``None`` where GitHub no longer
     knows it.

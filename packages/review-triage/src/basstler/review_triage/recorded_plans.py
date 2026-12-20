@@ -13,14 +13,11 @@ from basstler.class_property import classproperty
 from basstler.code_modification.actions import PlanBuilder
 from basstler.git.command_options import GitOption
 from basstler.code_modification.source_tree import SourceTree
+from basstler.git.commands import CommitTrailer
 from basstler.git.commit_range import CommitRange
+from basstler.package_map import Distribution
 from basstler.review_triage.exceptions import UnknownRecordedPlanError
-from basstler.review_triage.workspace_packages import NAMESPACE, WorkspacePackagesPlan
-
-PLAN_TRAILER = "Code-Modification-Plan"
-"""
-The trailer of a commit message naming a plan the commit applied.
-"""
+from basstler.review_triage.workspace_packages import WorkspacePackagesPlan
 
 # %% the plans
 
@@ -93,7 +90,7 @@ class PlanRecord:
         """
         What precedes the release in a trailer, as a requirement on basstler.
         """
-        return f"{NAMESPACE}=="
+        return f"{Distribution.META_PACKAGE}=="
 
     @classproperty
     def separator(cls) -> str:
@@ -117,7 +114,7 @@ class PlanRecord:
     def recorded_in(cls, commits: CommitRange) -> tuple[PlanRecord, ...]:
         """
         :param commits: A range of commits.
-        :return: The plans the messages of its commits name in :data:`PLAN_TRAILER`,
+        :return: The plans the messages of its commits name in :attr:`CommitTrailer.CODE_MODIFICATION_PLAN`,
             each as its name and optionally the release that applied it, newest commit
             first.
         :raises UnknownRecordedPlanError: If a trailer names no known plan.
@@ -125,7 +122,7 @@ class PlanRecord:
         listing = commits.git.run(
             "log",
             GitOption.FORMAT.with_value(
-                f"%H%x1f%(trailers:key={PLAN_TRAILER},valueonly,separator=%x1f)"
+                f"%H%x1f%(trailers:key={CommitTrailer.CODE_MODIFICATION_PLAN},valueonly,separator=%x1f)"
             ),
             f"{commits.base_commit}..{commits.head_commit}",
         )

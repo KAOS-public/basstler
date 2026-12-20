@@ -6,16 +6,23 @@ made and those it made itself.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from enum import StrEnum
 
 from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
 
-REVIEWED_ON_BASE_MESSAGE = "Merge the base branch into the reviewed commit"
-"""
-The message of the commit merging the commit the changes are read from with the base
-branch.
-"""
+
+class SeparationCommitMessage(StrEnum):
+    """
+    The messages of the commits the separation makes.
+    """
+
+    REVIEWED_ON_BASE = "Merge the base branch into the reviewed commit"
+    """
+    Of the commit merging the commit the changes are read from with the base branch.
+    """
+
 
 # %% the separated changes
 
@@ -62,7 +69,9 @@ class BaseBranchMergeDetection:
         if start == merge_base:
             return SeparatedChanges((), changes)
         reviewed_on_base = git.merge_commit(
-            GitCommit(start), GitCommit(merge_base), REVIEWED_ON_BASE_MESSAGE
+            GitCommit(start),
+            GitCommit(merge_base),
+            SeparationCommitMessage.REVIEWED_ON_BASE,
         )
         own_commits = CommitRange(git, reviewed_on_base.object_hash, head)
         own_versions = {

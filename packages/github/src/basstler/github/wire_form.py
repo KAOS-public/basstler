@@ -13,6 +13,7 @@ from pydantic import GetCoreSchemaHandler, ValidationInfo
 from pydantic_core import core_schema
 
 from basstler.git.branch import Branch
+from basstler.git.commit import GitCommit
 from basstler.github.exceptions import RepositoryUnknown
 from basstler.github.repository import HasRepository, PullRequestReference, Repository
 from basstler.json_model import ObjectReader
@@ -172,3 +173,18 @@ class RepositoryFullName(WireForm[Repository]):
 
     def write(self, owned: Repository) -> str:
         return owned.full_name
+
+
+# %% a commit named by its object hash
+
+
+class CommitObjectHash(WireForm[GitCommit]):
+    """
+    A commit written as its full object hash.
+    """
+
+    def read(self, value: Any, read: HasRepository | None) -> GitCommit:
+        return GitCommit(value)
+
+    def write(self, owned: GitCommit) -> str:
+        return owned.object_hash

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 
 from basstler.class_property import classproperty
-from basstler.review_triage.commit_tree import MODULE_SUFFIX, CommitModules
+from basstler.review_triage.commit_tree import CommitModules
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
@@ -14,6 +14,7 @@ from basstler.review_triage.renames import (
     Rename,
     RenameDecisions,
 )
+from basstler.locations import FileSuffix
 
 # %% detection
 
@@ -39,7 +40,7 @@ class ModuleMoveDetection(RenameSource):
             if change.previous_path is None or {
                 change.previous_path.suffix,
                 change.path.suffix,
-            } != {MODULE_SUFFIX}:
+            } != {FileSuffix.PYTHON}:
                 continue
             old = base.module_path(change.previous_path)
             new = head.module_path(change.path)
