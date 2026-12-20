@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import tempfile
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -123,7 +123,7 @@ class ScratchWorktree(CheckoutChange):
         """
         path = Path(tempfile.mkdtemp(prefix="basstler-worktree-"))
         git.run("worktree", "add", GitOption.QUIET, GitOption.DETACH, str(path), "HEAD")
-        return cls(git, GitCommandRunner(working_directory=path))
+        return cls(git, replace(git, working_directory=path))
 
     def __enter__(self) -> GitCommandRunner:
         """

@@ -60,7 +60,7 @@ class NotesRepositoryAccess:
         :return: The clone's notes and checkout repositories, ``None`` when the notes
             remote names no repository.
         """
-        git = GitCommandRunner.with_network_timeout(project_root)
+        git = GitCommandRunner(project_root)
         notes_remote = PersonalNotesLocation.resolve(project_root, environment).remote
         notes_url = git.configured_remote_url(notes_remote) or notes_remote
         if not Repository.names_a_repository(notes_url):

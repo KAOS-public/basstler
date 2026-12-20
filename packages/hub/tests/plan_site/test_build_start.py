@@ -222,9 +222,9 @@ def test_starting_the_recorded_build_reads_the_site_without_a_limit(monkeypatch)
     monkeypatch.setattr(
         basstler.plan_site.build_start,
         "recorded_site",
-        lambda *arguments: asked.append(arguments),
+        lambda **keywords: asked.append(keywords),
     )
 
     start_recorded_build()
 
-    assert asked == [(None,)]
+    assert asked == [{"network_timeout": None}]
