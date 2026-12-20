@@ -64,6 +64,11 @@ TESTS = Workflow.at(RepositoryLocation.TESTS_WORKFLOW.value)
 The workflow running the lint and the suites.
 """
 
+TEST_SUPPORT_DIRECTORY = "test_support"
+"""
+The directory holding the tests of the shared test helpers.
+"""
+
 PARSED_TESTS = ParsedWorkflow.read(RepositoryLocation.TESTS_WORKFLOW.value)
 """
 The same workflow, with the steps and environments of its jobs.
@@ -170,6 +175,16 @@ def test_the_suites_a_shard_failed_are_named_in_the_summary():
     A reader finds which distribution failed without opening the shard's log.
     """
     assert f'>> "${{{ShellVariable.STEP_SUMMARY}}}"' in shard_script()
+
+
+def test_the_first_shard_runs_the_tests_of_test_support():
+    """
+    The tests of ``test_support`` belong to no distribution, so one shard runs them.
+    """
+    script = shard_script()
+
+    assert f"pytest {TEST_SUPPORT_DIRECTORY}" in script
+    assert 'matrix.shard }}" = "0"' in script
 
 
 # %% the job that reports
