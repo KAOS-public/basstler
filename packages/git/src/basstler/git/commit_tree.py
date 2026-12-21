@@ -4,6 +4,7 @@ Searching the files of one commit.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import PurePosixPath
@@ -95,3 +96,15 @@ class CommitTree:
         :return: Whether the commit has a file there.
         """
         return path in self.file_paths
+
+    def contents(self, paths: Sequence[PurePosixPath]) -> dict[PurePosixPath, bytes]:
+        """
+        :param paths: Paths from the commit's root.
+        :return: The bytes of each file the commit has among them, by its path.
+        :raises GitCommandFailed: If reading the files fails.
+        """
+        names = {f"{self.commit}:{path}": path for path in paths}
+        return {
+            names[name]: content
+            for name, content in self.git.object_contents(tuple(names)).items()
+        }

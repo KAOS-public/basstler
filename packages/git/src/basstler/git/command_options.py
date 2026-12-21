@@ -56,6 +56,11 @@ class GitOption(StrEnum):
     Updates every reference of the push, or none of them.
     """
 
+    BATCH = "--batch"
+    """
+    Prints the content of every object named on standard input.
+    """
+
     CACHE_INFO = "--cacheinfo"
     """
     Sets an index entry from a mode, an object and a path.
