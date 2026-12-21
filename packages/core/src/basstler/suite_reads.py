@@ -81,6 +81,7 @@ class ProbedName(StrEnum):
     HIDDEN_PYTEST_INI = ".pytest.ini"
     PYTEST_TOML = "pytest.toml"
     HIDDEN_PYTEST_TOML = ".pytest.toml"
+    PROJECT_SETTINGS = "pyproject.toml"
     TOX_INI = "tox.ini"
     SETUP_CFG = "setup.cfg"
     DEBUGGER_SETTINGS = ".pdbrc"
@@ -395,8 +396,8 @@ class SuiteReads:
     def tool_probes(self) -> set[PurePosixPath]:
         """
         Each of :attr:`paths` a tool looked up whatever the suite reads: a name it
-        searches every directory for, an entry an environment scan looked up, a word
-        the program was called with, a revision range, pytest's cache, and the root.
+        searches every directory for, a directory it searched, a word the program was
+        called with, a revision range, pytest's cache, and the root.
         """
         looked_up = {path for path in self.paths if str(path) not in self.opened_texts}
         return {path for path in self.paths if self.is_tool_probe(path, looked_up)}
@@ -417,7 +418,7 @@ class SuiteReads:
                 part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts
             )
             or (len(parts) == 1 and path.name in self.argument_words)
-            or path / ProbedName.VIRTUAL_ENVIRONMENT in looked_up
+            or any(path / name in looked_up for name in ProbedName)
         )
 
     @property
