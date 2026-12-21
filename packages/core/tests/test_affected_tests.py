@@ -31,7 +31,13 @@ from basstler.environment import GitHubActionsVariable
 from basstler.text_file import TextFile
 from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
-from basstler.suite_reads import ReadTracer, SuiteReads, SuiteRecord, TracedRun
+from basstler.suite_reads import (
+    DeclaredReads,
+    ReadTracer,
+    SuiteReads,
+    SuiteRecord,
+    TracedRun,
+)
 
 from basstler_testing.constants.paths import RepositoryLocation
 
@@ -414,13 +420,14 @@ def test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_
     affected: AffectedDistributions,
 ):
     """
-    The git suite reads its own files, the core it installs and the shared helpers by
-    its nature.
+    The git suite reads its own files, the core it installs, the shared helpers and the
+    workspace's ``pyproject.toml``, which configures its pytest, by its nature.
     """
     assert set(affected.own_areas(Distribution.GIT)) == {
         PurePosixPath(affected.directories[Distribution.GIT].as_posix()),
         PurePosixPath(affected.directories[Distribution.CORE].as_posix()),
         PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
+        PurePosixPath(WorkspaceLocation.METADATA.as_posix()),
     }
 
 
@@ -531,10 +538,12 @@ def test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards
     suite_run: SuiteRun, summary: Path, tmp_path: Path
 ):
     """
-    Each shard of a suite read ``docs/<shard>``, so the suite read all four.
+    Each shard of a suite read ``test_support/<shard>``, so the suite read all four, all
+    in an area every suite reads by its nature.
     """
     records = tmp_path / "records"
-    record_every_suite(suite_run, records, range(SHARD_COUNT), PurePosixPath("docs"))
+    shared = PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix())
+    record_every_suite(suite_run, records, range(SHARD_COUNT), shared)
     affected = AffectedDistributions(suite_run.workspace)
 
     join_reads(records, shard_count=SHARD_COUNT, root=suite_run.workspace.root)
@@ -542,15 +551,37 @@ def test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards
     assert TextFile(summary).read() == "".join(
         SuiteRecord(
             suite_run.suite_directory(suite),
-            frozenset(
-                PurePosixPath("docs", str(shard)) for shard in range(SHARD_COUNT)
-            ),
+            frozenset(shared / str(shard) for shard in range(SHARD_COUNT)),
             frozenset(),
             0,
             True,
-        ).report(affected.own_areas(suite.distribution))
+        ).report(
+            affected.own_areas(suite.distribution),
+            suite_run.declared_reads_of(suite),
+        )
         for suite in suite_run.suites
     )
+
+
+def test_undeclared_reads_are_named_without_failing_the_join(
+    suite_run: SuiteRun, summary: Path, tmp_path: Path
+):
+    """
+    No suite declares ``never-declared``: each is named in the last line, and the join
+    passes, as an undeclared read never stops a release.
+    """
+    records = tmp_path / "records"
+    record_every_suite(
+        suite_run, records, range(SHARD_COUNT), PurePosixPath("never-declared")
+    )
+
+    join_reads(records, shard_count=SHARD_COUNT, root=suite_run.workspace.root)
+
+    last_line = TextFile(summary).read().splitlines()[-1]
+    assert [
+        f"`{suite_run.suite_directory(suite)}`" in last_line
+        for suite in suite_run.suites
+    ] == [True] * len(suite_run.suites)
 
 
 def record_file_of(records: Path, shard: int, suite_directory: PurePosixPath) -> Path:
@@ -577,7 +608,9 @@ def join_outcome(
     with pytest.raises(SystemExit) as exit_status:
         join_reads(records, shard_count=SHARD_COUNT, root=suite_run.workspace.root)
     text = TextFile(summary).read()
-    heading = SuiteRecord(suite_directory, frozenset(), frozenset(), 0, True).report(())
+    heading = SuiteRecord(suite_directory, frozenset(), frozenset(), 0, True).report(
+        (), DeclaredReads()
+    )
     return (
         exit_status.value.code,
         heading.splitlines()[0] in text,
