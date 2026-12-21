@@ -31,12 +31,11 @@ from basstler.shell_configuration import FetchedBranchReference
 # %% an entry
 
 
-class CatalogueEntry(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
+class EvidencedEntry(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
-    One thing the owner confirmed, learned from the comments it cites.
+    One thing learned from the comments it cites.
 
-    A confirmed entry is never changed: a later entry refines it, or retires it. An
-    entry with a key it does not declare is refused.
+    An entry with a key it does not declare is refused.
     """
 
     name: Annotated[str, Field(min_length=1)]
@@ -49,6 +48,14 @@ class CatalogueEntry(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     ]
     """
     The comments it was learned from.
+    """
+
+
+class CatalogueEntry(EvidencedEntry):
+    """
+    One thing the owner confirmed.
+
+    A confirmed entry is never changed: a later entry refines it, or retires it.
     """
 
     confirmed_at: datetime
@@ -67,7 +74,7 @@ class CatalogueEntry(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
 
 
-class Criterion(CatalogueEntry):
+class CriterionWording(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
     A question a judge asks of a pull request, and what it must see to answer pass.
     """
@@ -85,6 +92,12 @@ class Criterion(CatalogueEntry):
     applies_when: str
     """
     What a change must touch for the question to be asked.
+    """
+
+
+class Criterion(CriterionWording, CatalogueEntry):
+    """
+    A question the owner confirmed a judge asks.
     """
 
 

@@ -8,6 +8,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from pydantic import ConfigDict
+
+from basstler.json_model import ValidatedJSONModel
 from basstler.review_criteria.catalogue import Catalogue, CatalogueEntry
 from basstler.review_criteria.locations import ReviewCriterionLocation
 
@@ -30,7 +33,7 @@ class Decider(StrEnum):
     """
 
 
-class DecisionKind(CatalogueEntry):
+class DecisionKindWording(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
     A kind of decision, and whether the owner or the judge takes it.
     """
@@ -43,6 +46,12 @@ class DecisionKind(CatalogueEntry):
     settled_by: Decider
     """
     Who settles a point of this kind.
+    """
+
+
+class DecisionKind(DecisionKindWording, CatalogueEntry):
+    """
+    A kind of decision the owner confirmed.
     """
 
 

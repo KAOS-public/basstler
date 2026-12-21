@@ -1,0 +1,105 @@
+"""
+What a model proposes for the owner's catalogues, unconfirmed until the owner confirms
+it.
+"""
+
+from __future__ import annotations
+
+from abc import abstractmethod
+from datetime import datetime
+from enum import StrEnum
+
+from basstler.review_criteria.catalogue import (
+    CatalogueEntry,
+    Criterion,
+    CriterionWording,
+    EvidencedEntry,
+)
+from basstler.review_criteria.decision_kinds import DecisionKind, DecisionKindWording
+
+# %% where it applies and what it is worth
+
+
+class CatalogueReach(StrEnum):
+    """
+    Which repositories a judge asks an entry of.
+    """
+
+    REPOSITORY = "repository"
+    """
+    Only the repository its evidence comes from.
+    """
+
+    GENERAL = "general"
+    """
+    Every repository.
+    """
+
+
+class ConfirmationStatus(StrEnum):
+    """
+    Whether the owner stands behind an entry.
+    """
+
+    UNCONFIRMED = "unconfirmed"
+    """
+    A model's opinion, which the owner has not confirmed.
+    """
+
+
+# %% a proposal
+
+
+class Proposal(EvidencedEntry):
+    """
+    One entry a model proposes, kept with the repository its evidence comes from
+    whatever reach it proposes.
+    """
+
+    proposed_reach: CatalogueReach
+    """
+    Which repositories the model believes it holds for; the owner decides.
+    """
+
+    status: ConfirmationStatus
+    """
+    Marks the entry as an opinion wherever it is read.
+    """
+
+    @abstractmethod
+    def confirmed(self, at: datetime) -> CatalogueEntry:
+        """
+        :param at: When the owner confirmed it.
+        :return: The entry the owner's catalogue keeps for it.
+        """
+
+
+class CriterionProposal(CriterionWording, Proposal):
+    """
+    A question a model proposes a judge asks.
+    """
+
+    def confirmed(self, at: datetime) -> Criterion:
+        return Criterion(
+            name=self.name,
+            evidence=self.evidence,
+            confirmed_at=at,
+            question=self.question,
+            passes_when=self.passes_when,
+            applies_when=self.applies_when,
+        )
+
+
+class DecisionKindProposal(DecisionKindWording, Proposal):
+    """
+    A kind of decision a model proposes the owner takes.
+    """
+
+    def confirmed(self, at: datetime) -> DecisionKind:
+        return DecisionKind(
+            name=self.name,
+            evidence=self.evidence,
+            confirmed_at=at,
+            recognised_by=self.recognised_by,
+            settled_by=self.settled_by,
+        )
