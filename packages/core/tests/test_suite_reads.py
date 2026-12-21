@@ -223,8 +223,11 @@ def traced() -> bool:
 
 
 @pytest.mark.skipif(
-    shutil.which("strace") is None or traced(),
-    reason="strace is not installed, or this run is traced already",
+    shutil.which("strace") is None
+    or not SystemFile.PROCESS_STATUS.value.exists()
+    or traced(),
+    reason="strace is not installed, the system shows no process status, or this run "
+    "is traced already",
 )
 def test_a_traced_program_reports_its_status_and_the_files_it_read(repository: Path):
     """
