@@ -1,17 +1,21 @@
 """
 The part of the suite one of several parallel runs takes, so a slow runner can run the
-suite as several jobs at once. Loaded as a pytest plugin (``-p``), it adds the options
-and leaves out the tests another shard holds.
+suite as several jobs at once. Loaded as a pytest plugin (``-p``), it adds the options,
+leaves out the tests another shard holds and records how long each test took.
 """
 
 from __future__ import annotations
 
 import zlib
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from enum import StrEnum
+from pathlib import Path
 
 import pytest
 import xdist
+
+from basstler_testing.recorded_durations import RecordedDurations
 
 # %% the options choosing a shard
 
@@ -29,6 +33,17 @@ class SuiteShardOption(StrEnum):
     COUNT = "--shard-count"
     """
     How many shards the suite is split into.
+    """
+
+    DURATIONS = "--shard-durations"
+    """
+    A record of the seconds each test took, which the shards split the suite by so each
+    takes about as long.
+    """
+
+    RECORD_DURATIONS = "--record-test-durations"
+    """
+    A record to add the seconds each test this run ran took to.
     """
 
 
@@ -76,6 +91,29 @@ class SuiteShard:
         """
         return zlib.crc32(test_identifier.encode("utf-8")) % self.count == self.index
 
+    def balanced_share(
+        self, identifiers: Sequence[str], durations: RecordedDurations
+    ) -> frozenset[str]:
+        """
+        :param identifiers: The node ids of every test of the suite.
+        :param durations: The seconds each test took.
+        :return: The tests this shard takes when the slowest go first, each to the
+            shard that so far takes the least time; the same in every process.
+        """
+        times = [0.0] * self.count
+        shares: list[set[str]] = [set() for _ in range(self.count)]
+        for weight, identifier in sorted(
+            (
+                (durations.seconds_of(identifier), identifier)
+                for identifier in identifiers
+            ),
+            key=lambda test: (-test[0], test[1]),
+        ):
+            least = times.index(min(times))
+            times[least] += weight
+            shares[least].add(identifier)
+        return frozenset(shares[self.index])
+
 
 # %% the shard of the suite this run takes
 
@@ -98,6 +136,19 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=1,
         help="Split the suite into this many shards.",
     )
+    parser.addoption(
+        SuiteShardOption.DURATIONS,
+        type=Path,
+        default=None,
+        help="Split the suite so each shard takes about as long, by this record of "
+        "the seconds each test took.",
+    )
+    parser.addoption(
+        SuiteShardOption.RECORD_DURATIONS,
+        type=Path,
+        default=None,
+        help="Add the seconds each test this run ran took to this record.",
+    )
 
 
 def pytest_collection_modifyitems(
@@ -110,8 +161,19 @@ def pytest_collection_modifyitems(
     :param items: The collected tests, narrowed in place.
     """
     shard = SuiteShard.from_options(config)
-    held = [item for item in items if shard.holds(item.nodeid)]
-    left_out = [item for item in items if not shard.holds(item.nodeid)]
+    durations_path = config.getoption(SuiteShardOption.DURATIONS)
+    if durations_path is None:
+        held_identifiers = {item.nodeid for item in items if shard.holds(item.nodeid)}
+    else:
+        if not durations_path.is_file():
+            raise pytest.UsageError(
+                f"{SuiteShardOption.DURATIONS} {durations_path} does not exist"
+            )
+        held_identifiers = shard.balanced_share(
+            [item.nodeid for item in items], RecordedDurations.read(durations_path)
+        )
+    held = [item for item in items if item.nodeid in held_identifiers]
+    left_out = [item for item in items if item.nodeid not in held_identifiers]
     if left_out:
         config.hook.pytest_deselected(items=left_out)
         items[:] = held
@@ -162,3 +224,62 @@ def pytest_testnodedown(node: object, error: object) -> None:
     config.stash[LEFT_OUT_TESTS] = config.stash.get(LEFT_OUT_TESTS, 0) + (
         node.workeroutput.get(WORKER_OUTPUT_KEY, 0)
     )
+
+
+# %% the seconds each test took
+
+
+def pytest_sessionstart(session: pytest.Session) -> None:
+    """
+    Record the seconds each test takes when the run asks for it, in the process that
+    reports every test.
+
+    :param session: The run's session.
+    """
+    config = session.config
+    if config.getoption(SuiteShardOption.RECORD_DURATIONS) is None:
+        return
+    if xdist.is_xdist_worker(session):
+        return
+    config.pluginmanager.register(DurationRecorder(config), DurationRecorder.__name__)
+
+
+@dataclass
+class DurationRecorder:
+    """
+    Adds up the seconds each test took and writes them to the run's record at its end.
+    """
+
+    config: pytest.Config
+    """
+    The run's configuration, naming the record.
+    """
+
+    seconds: dict[str, float] = field(default_factory=dict)
+    """
+    The seconds each test took so far, by node id.
+    """
+
+    def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
+        """
+        Add the time of one phase of a test.
+
+        :param report: The report of the phase.
+        """
+        self.seconds[report.nodeid] = self.seconds.get(report.nodeid, 0.0) + (
+            report.duration
+        )
+
+    def pytest_sessionfinish(self) -> None:
+        """
+        Add what this run recorded to the record it names.
+        """
+        path = self.config.getoption(SuiteShardOption.RECORD_DURATIONS)
+        earlier = (
+            RecordedDurations.read(path) if path.is_file() else RecordedDurations({})
+        )
+        rounded = {
+            identifier: round(seconds, 2)
+            for identifier, seconds in self.seconds.items()
+        }
+        earlier.merged_with(RecordedDurations(rounded)).write(path)
