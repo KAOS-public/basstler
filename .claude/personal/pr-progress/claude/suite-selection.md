@@ -5,9 +5,9 @@
 - #518 merges inert: selection behind `run --changed-since`, `--unread-file` default runs-every-suite, recording without bytecode. Wiring into tests.yml (+ `full-tests` label) is a small separate PR after the user answers on the rules.
 
 ### Done
-- Pushed 22b0e90a (main in), Windows run 50856317477. 32b4bcec's Tests run was cancelled by that push, not failed. A judge is on #518.
+- Judge must-fix done at ff9946bd (pycache prefix, rename+delete listing, default pinned), test first. Windows run 50857260091.
 
 ### Next
-- Read CI on 22b0e90a; fix any must-fix from the judge; merge main, push, start Windows, report.
+- Read CI on ff9946bd; when green, report number, head, Windows run id.
 - After the user's answer: the wiring PR.
 <!-- END-PR-PROGRESS -->
