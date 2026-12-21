@@ -100,6 +100,19 @@ def test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted():
     assert reads_of(StraceTrace.WORKING_DIRECTORIES).unplaced_path_count == 1
 
 
+def test_a_result_written_after_spaces_is_read_as_the_calls_result():
+    """
+    ``<... openat resumed>)             = -1 ENOENT`` opened nothing, and after
+    ``chdir("/workspace/docs")          = 0`` the lookup of ``a.md`` is in ``docs``.
+    """
+    reads = reads_of(StraceTrace.PADDED_RESULTS)
+
+    assert (reads.paths, reads.opened_texts) == (
+        under(TRACED_ROOT, ".pdbrc", "docs", "docs/a.md"),
+        set(),
+    )
+
+
 def test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read():
     """
     The child opened ``run.sh`` and only looked up ``.pdbrc`` before its start showed it

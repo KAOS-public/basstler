@@ -1791,6 +1791,12 @@ class StraceTrace(PathEnumeration):
     A call another process's call interrupts, written as its start and its end.
     """
 
+    PADDED_RESULTS = DIRECTORY / "padded-results.trace"
+    """
+    Calls whose result ``strace`` writes in a column of its own, after spaces: a failed
+    open resumed after another call, a change of directory, and a lookup in it.
+    """
+
     WAITING_PATHS = DIRECTORY / "waiting-paths.trace"
     """
     A child that opens one file and looks up another before the call starting it shows
