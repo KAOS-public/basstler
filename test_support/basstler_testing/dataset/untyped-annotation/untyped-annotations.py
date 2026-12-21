@@ -24,6 +24,11 @@ class Order:
     What the buyer wrote.
     """
 
+    def to_json(self) -> dict[str, Any]:  # violation
+        """
+        Write it as a raw JSON object.
+        """
+
 
 def read_order(
     payload: dict[str, Any],  # violation

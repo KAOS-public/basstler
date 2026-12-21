@@ -1843,7 +1843,7 @@ class UntypedAnnotationSnippet(PathEnumeration):
 
     UNTYPED_ANNOTATIONS = DIRECTORY / "untyped-annotations.py"
     """
-    Two fields, two parameters and a return value leaving a type out, each
+    Two fields, two parameters and two return values leaving a type out, each
     marked as a violation.
     """
 
@@ -1853,9 +1853,20 @@ class UntypedAnnotationSnippet(PathEnumeration):
     marked as violations; no Python source, whose annotations the linter modernises.
     """
 
+    DICTIONARIES_READ_BY_FIXED_KEYS = DIRECTORY / "dictionaries-read-by-fixed-keys.py"
+    """
+    A field, a return value and two parameters holding raw dictionaries whose keys the
+    file reads by name, each marked as a violation.
+    """
+
+    DICTIONARIES_OF_ANY_KEYS = DIRECTORY / "dictionaries-of-any-keys.py"
+    """
+    Dictionaries read by a variable key, only written, typed or never read.
+    """
+
     TYPED_ANNOTATIONS = DIRECTORY / "typed-annotations.py"
     """
-    A payload model, an override, and annotations whose every part is a type.
+    A payload model, an override, pass-through arguments and annotations whose every part is a type.
     """
 
 

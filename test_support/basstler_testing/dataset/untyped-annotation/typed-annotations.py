@@ -32,17 +32,6 @@ class Order:
         Compare it as :class:`object` declares.
         """
 
-    @classmethod
-    def from_json(cls, payload: dict[str, Any]) -> Order:
-        """
-        Read it out of a raw JSON object.
-        """
-
-    def to_json(self) -> dict[str, Any]:
-        """
-        Write it as a raw JSON object.
-        """
-
 
 def print_lines(*lines: object, **options: Any) -> None:
     """
