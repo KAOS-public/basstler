@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from types import ModuleType
 
-from basstler.environment import UserDirectoryVariable
+from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.locations import (
     BasstlerVariable,
     ClaudeCodeVariable,
@@ -27,7 +27,6 @@ from basstler.plugin_root import PluginRoot
 from basstler.playbook.turn_end import EndingTurn
 from basstler.text_file import TextFile
 
-from .constants.environment import SearchPathVariable
 from .constants.paths import DatasetLocation, PlaybookSnippet
 
 # %% the registered commands
@@ -96,7 +95,7 @@ def run_hook_module(
         env={
             **environment,
             ClaudeCodeVariable.PROJECT_DIRECTORY: str(project_root),
-            SearchPathVariable.IMPORT_PATH: str(test_support),
+            PythonVariable.IMPORT_PATH: str(test_support),
             UserDirectoryVariable.CACHE_HOME.variable: str(project_root / ".cache"),
         },
         check=True,
