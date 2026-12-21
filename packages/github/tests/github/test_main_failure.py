@@ -5,13 +5,20 @@ The one issue that stays open while the tests on the default branch fail.
 from __future__ import annotations
 
 import json
+import shlex
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 import pytest
 import yaml
 
-from basstler.affected_tests import FailedSuites, SuiteRun, SuiteSelection, UnreadFile
+from basstler.affected_tests import (
+    AnnotationTitle,
+    FailedSuites,
+    SuiteRun,
+    SuiteSelection,
+    UnreadFile,
+)
 from basstler.github import main_failure
 from basstler.github.issue import (
     ClosingReason,
@@ -35,6 +42,7 @@ from basstler.package_map import Workspace
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
 from basstler_testing.github.issue_opening_client import IssueOpeningClient
 from basstler_testing.github.recorded_client import RecordedGitHubClient
+from basstler_testing.workflow_definition import Workflow as ParsedWorkflow
 
 # %% a repository whose issues are recorded
 
@@ -236,6 +244,37 @@ def test_the_issue_follows_the_same_runs_of_the_tests_as_the_release():
     assert recording == release
 
 
+def test_the_record_reads_the_tested_commit_and_its_parent_for_the_escapes():
+    """
+    The escapes are what a pull request's selection would have chosen for the tested
+    commit's changes, so the checkout holds that commit and its parent, and the command
+    reads that checkout.
+    """
+    (job,) = ParsedWorkflow.read(
+        RepositoryLocation.MAIN_FAILURE_WORKFLOW.value
+    ).jobs.values()
+    checkout = job.step_using("actions/checkout")
+    (command,) = (
+        step.command
+        for step in job.steps
+        if step.command and main_failure.__name__ in step.command
+    )
+    words = shlex.split(command)
+    _, bound, _ = main_failure.app.parse_args(
+        words[words.index(main_failure.__name__) + 1 :]
+    )
+
+    assert (
+        checkout.inputs["ref"],
+        checkout.inputs["fetch-depth"],
+        bound.arguments["workspace"],
+    ) == (
+        "${{ github.event.workflow_run.head_sha }}",
+        2,
+        Path(checkout.inputs["path"]),
+    )
+
+
 # %% what the issue and its comments say
 
 
@@ -302,7 +341,7 @@ def client_naming_failed_suites(*suites: PurePosixPath) -> RecordedGitHubClient:
             REPOSITORY.check_run_annotations_path(jobs[1].identifier): [],
             REPOSITORY.check_run_annotations_path(jobs[2].identifier): [
                 annotation(None, "Process completed with exit code 1."),
-                annotation(FailedSuites.annotation_title, FailedSuites(suites).message),
+                annotation(AnnotationTitle.FAILED_SUITES, FailedSuites(suites).message),
             ],
         }
     )

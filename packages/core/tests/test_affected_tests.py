@@ -23,6 +23,7 @@ from basstler.affected_tests import (
     Resolution,
     SuiteEnvironment,
     SuiteRun,
+    AnnotationTitle,
     ChoiceRule,
     FailedSuites,
     ReadsJoinExitCode,
@@ -444,7 +445,7 @@ def test_the_annotation_is_titled_and_says_which_suites_failed():
     failed = FailedSuites((PurePosixPath("packages/hub/tests"),))
 
     assert failed.workflow_command == (
-        f"::error title={FailedSuites.annotation_title}::{failed.message}"
+        f"::error title={AnnotationTitle.FAILED_SUITES}::{failed.message}"
     )
 
 
