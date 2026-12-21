@@ -6,9 +6,12 @@ JSON.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Hashable
 from enum import StrEnum
 from pathlib import PurePosixPath
-from typing import Literal
+from typing import Annotated, Literal
+
+from pydantic import Field
 
 from basstler.code_catalogue.python_source import LineSpan
 from basstler.code_catalogue.references import (
@@ -106,6 +109,67 @@ class StaticTruth(StrEnum):
     UNKNOWN = "unknown"
     """
     The source computes it, so nothing is claimed.
+    """
+
+
+class DefinitionPart(StrEnum):
+    """
+    A part of a definition two commits may hold differently.
+    """
+
+    KIND = "kind"
+    """
+    What it defines.
+    """
+
+    FILE = "file"
+    """
+    The file holding it.
+    """
+
+    BODY = "body"
+    """
+    Its code, as :attr:`Definition.body_hash` covers it.
+    """
+
+    DOCUMENTATION = "documentation"
+    """
+    Its documentation, that of a class's attributes included.
+    """
+
+    SIGNATURE = "signature"
+    """
+    What a function takes and returns, as written.
+    """
+
+    DECORATORS = "decorators"
+    """
+    Its decorators, as written.
+    """
+
+    BASES = "bases"
+    """
+    A class's bases and the keywords after them, as written.
+    """
+
+    ATTRIBUTES = "attributes"
+    """
+    A class's attributes, with their annotations and values as written.
+    """
+
+    DECLARED_TYPE = "declared type"
+    """
+    What a value is annotated with, as written.
+    """
+
+    IMPORTS = "imports"
+    """
+    What a module's imports name.
+    """
+
+    REFERENCED_DEFINITIONS = "referenced definitions"
+    """
+    What a name written the same refers to.
     """
 
 
@@ -245,8 +309,8 @@ class Attribute(ValidatedJSONModel):
 
     value: str | None
     """
-    What the class body assigns to it, as written; ``None`` when it assigns nothing or
-    a method declares it.
+    What the class body assigns to it, as written; ``None`` when it assigns nothing,
+    assigns other names at once, or a method declares it.
     """
 
     docstring: str | None
@@ -341,6 +405,39 @@ class Definition(ValidatedJSONModel, ABC):
         Every reference it makes to another definition outside its body, in order.
         """
 
+    @property
+    def declared_types(self) -> tuple[DeclaredType, ...]:
+        """
+        What it annotates its values with, or that it does not, one for each parameter,
+        result, attribute or value; none for the receiver of a method.
+        """
+        return ()
+
+    @property
+    def parts(self) -> dict[DefinitionPart, Hashable]:
+        """
+        What each of its parts holds, equal when two definitions agree on that part.
+        """
+        return {
+            DefinitionPart.KIND: self.kind,
+            DefinitionPart.FILE: self.file,
+            DefinitionPart.BODY: self.body_hash,
+            DefinitionPart.DOCUMENTATION: self.docstring,
+        }
+
+    @property
+    def referenced_definitions(self) -> dict[str, frozenset[str]]:
+        """
+        What each expression it refers to a definition by refers to: a qualified name,
+        or why that is unknown.
+        """
+        referenced: dict[str, frozenset[str]] = {}
+        for reference in self.references:
+            referenced[reference.text] = referenced.get(reference.text, frozenset()) | {
+                reference.definition
+            }
+        return referenced
+
 
 class ModuleDefinition(Definition):
     """
@@ -372,6 +469,17 @@ class ModuleDefinition(Definition):
     @property
     def references(self) -> tuple[AnyReference, ...]:
         return tuple(name.reference for name in self.imports)
+
+    @property
+    def parts(self) -> dict[DefinitionPart, Hashable]:
+        """
+        :attr:`Definition.parts`, with the module's imports.
+        """
+        return super().parts | {
+            DefinitionPart.IMPORTS: tuple(
+                (name.bound_name, name.reference.text) for name in self.imports
+            )
+        }
 
 
 class FunctionDefinition(Definition):
@@ -405,11 +513,48 @@ class FunctionDefinition(Definition):
             *self.decorators,
             *(
                 reference
-                for parameter in self.signature.parameters
-                for reference in parameter.declared_type.references
+                for declared_type in self.declared_types
+                for reference in declared_type.references
             ),
-            *self.signature.returned_type.references,
         )
+
+    @property
+    def declared_types(self) -> tuple[DeclaredType, ...]:
+        """
+        :attr:`Definition.declared_types`, the result's last.
+        """
+        return (
+            *(
+                parameter.declared_type
+                for parameter in self.signature.parameters
+                if not (parameter.is_receiver and parameter.declared_type.text is None)
+            ),
+            self.signature.returned_type,
+        )
+
+    @property
+    def parts(self) -> dict[DefinitionPart, Hashable]:
+        """
+        :attr:`Definition.parts`, with the function's decorators and signature.
+        """
+        return super().parts | {
+            DefinitionPart.DECORATORS: tuple(
+                decorator.text for decorator in self.decorators
+            ),
+            DefinitionPart.SIGNATURE: (
+                self.signature.is_asynchronous,
+                self.signature.returned_type.text,
+                tuple(
+                    (
+                        parameter.name,
+                        parameter.kind,
+                        parameter.declared_type.text,
+                        parameter.default,
+                    )
+                    for parameter in self.signature.parameters
+                ),
+            ),
+        }
 
 
 class ClassDefinition(Definition):
@@ -455,10 +600,50 @@ class ClassDefinition(Definition):
             *self.bases,
             *(
                 reference
-                for attribute in self.attributes
-                for reference in attribute.declared_type.references
+                for declared_type in self.declared_types
+                for reference in declared_type.references
             ),
         )
+
+    @property
+    def declared_types(self) -> tuple[DeclaredType, ...]:
+        """
+        :attr:`Definition.declared_types`, in the order of the attributes.
+        """
+        return tuple(attribute.declared_type for attribute in self.attributes)
+
+    @property
+    def parts(self) -> dict[DefinitionPart, Hashable]:
+        """
+        :attr:`Definition.parts`, with the class's decorators, bases and attributes, and
+        the documentation of its attributes beside its own.
+        """
+        return super().parts | {
+            DefinitionPart.DECORATORS: tuple(
+                decorator.text for decorator in self.decorators
+            ),
+            DefinitionPart.BASES: (
+                tuple(base.text for base in self.bases),
+                self.keywords,
+            ),
+            DefinitionPart.ATTRIBUTES: tuple(
+                (
+                    attribute.name,
+                    attribute.place,
+                    attribute.declared_type.text,
+                    attribute.value,
+                )
+                for attribute in self.attributes
+            ),
+            DefinitionPart.DOCUMENTATION: (
+                self.docstring,
+                tuple(
+                    (attribute.name, attribute.docstring)
+                    for attribute in self.attributes
+                    if attribute.docstring is not None
+                ),
+            ),
+        }
 
 
 class ValueDefinition(Definition):
@@ -476,9 +661,31 @@ class ValueDefinition(Definition):
     What it is annotated with; the bound of a type parameter.
     """
 
+    value: str | None
+    """
+    What it is assigned, as written; ``None`` when it is only annotated, assigned with
+    other names at once, or a type parameter.
+    """
+
     @property
     def references(self) -> tuple[AnyReference, ...]:
         return self.declared_type.references
+
+    @property
+    def declared_types(self) -> tuple[DeclaredType, ...]:
+        """
+        :attr:`Definition.declared_types`, the value's own.
+        """
+        return (self.declared_type,)
+
+    @property
+    def parts(self) -> dict[DefinitionPart, Hashable]:
+        """
+        :attr:`Definition.parts`, with what the value is annotated with.
+        """
+        return super().parts | {
+            DefinitionPart.DECLARED_TYPE: self.declared_type.text,
+        }
 
 
 AnyDefinition = (
@@ -486,4 +693,9 @@ AnyDefinition = (
 )
 """
 A definition, told apart by its kind.
+"""
+
+DefinitionRecord = Annotated[AnyDefinition, Field(discriminator="kind")]
+"""
+A definition read back from JSON by the kind it names.
 """

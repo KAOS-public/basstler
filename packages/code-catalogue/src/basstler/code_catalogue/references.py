@@ -5,6 +5,7 @@ it refers to was derived from the source or stays unknown.
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from enum import StrEnum
 from pathlib import PurePosixPath
 from typing import Literal
@@ -105,7 +106,7 @@ class UnknownReason(StrEnum):
 # %% references
 
 
-class Reference(ValidatedJSONModel):
+class Reference(ValidatedJSONModel, ABC):
     """
     An expression of the source that refers to a definition by name.
     """
@@ -119,6 +120,13 @@ class Reference(ValidatedJSONModel):
     """
     The last name of the reference as written, ``None`` when it is no name.
     """
+
+    @property
+    @abstractmethod
+    def definition(self) -> str:
+        """
+        The qualified name of what it refers to, or why that is unknown.
+        """
 
 
 class DerivedReference(Reference):
@@ -142,6 +150,10 @@ class DerivedReference(Reference):
     That the source decides it.
     """
 
+    @property
+    def definition(self) -> str:
+        return self.qualified_name
+
 
 class UnknownReference(Reference):
     """
@@ -157,6 +169,10 @@ class UnknownReference(Reference):
     """
     That nothing is claimed of what it refers to.
     """
+
+    @property
+    def definition(self) -> str:
+        return self.reason
 
 
 AnyReference = DerivedReference | UnknownReference
@@ -204,6 +220,13 @@ class MissingAnnotation(ValidatedJSONModel):
     """
     That nothing is claimed of the value's type.
     """
+
+    @property
+    def text(self) -> None:
+        """
+        No text, as :attr:`Annotation.text` of an annotation that is not written.
+        """
+        return None
 
     @property
     def references(self) -> tuple[AnyReference, ...]:

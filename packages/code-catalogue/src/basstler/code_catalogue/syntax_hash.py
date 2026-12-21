@@ -56,6 +56,16 @@ class NormalisedCode:
         :return: Its parts in order: each node's type, then the name and content of each
             field that holds something, the bare strings among statements left out.
         """
+        if isinstance(value, ast.JoinedStr):
+            yield type(value).__name__
+            yield from cls.tokens(
+                [
+                    piece
+                    for piece in value.values
+                    if not (isinstance(piece, ast.Constant) and piece.value == "")
+                ]
+            )
+            return
         if isinstance(value, ast.AST):
             yield type(value).__name__
             for name, content in ast.iter_fields(value):

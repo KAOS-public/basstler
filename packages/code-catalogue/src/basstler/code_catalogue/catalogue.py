@@ -9,11 +9,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
-from typing import Annotated
 
-from pydantic import Field
-
-from basstler.code_catalogue.definitions import AnyDefinition
+from basstler.code_catalogue.definitions import DefinitionRecord
 from basstler.code_catalogue.module_paths import ImportRoots
 from basstler.code_catalogue.python_source import ParsedSource
 from basstler.code_catalogue.reader import DefinitionReader
@@ -61,7 +58,8 @@ class UnreadableFile(ValidatedJSONModel):
 # %% the catalogue
 
 
-class CommitCatalogue(ValidatedJSONModel):
+@dataclass(frozen=True)
+class CommitCatalogue:
     """
     The definitions of one commit.
     """
@@ -71,7 +69,7 @@ class CommitCatalogue(ValidatedJSONModel):
     The commit's full hash.
     """
 
-    definitions: tuple[Annotated[AnyDefinition, Field(discriminator="kind")], ...]
+    definitions: tuple[DefinitionRecord, ...]
     """
     Every definition of its Python files, ordered by file, then as written, a file's
     module first.

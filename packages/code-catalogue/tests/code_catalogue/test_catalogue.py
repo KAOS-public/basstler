@@ -344,6 +344,20 @@ def test_a_hash_changes_only_with_the_code(first: str, second: str, is_same: boo
     assert (hashes[0] == hashes[1]) is is_same
 
 
+def test_an_empty_piece_python_adds_to_a_formatted_string_does_not_change_its_hash():
+    """
+    Python 3.12 ends a nested format with an empty string that later versions leave out.
+    """
+    tree = ast.parse('f"{width:>{height}}"')
+    without = NormalisedCode.from_nodes(tree.body).hash
+    formatted = next(
+        node for node in ast.walk(tree) if isinstance(node, ast.FormattedValue)
+    )
+    assert isinstance(formatted.format_spec, ast.JoinedStr)
+    formatted.format_spec.values.append(ast.Constant(""))
+    assert NormalisedCode.from_nodes(tree.body).hash == without
+
+
 def test_only_an_undecorated_function_returning_its_argument_is_an_identity(
     base: CatalogueLookup,
 ):

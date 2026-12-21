@@ -28,3 +28,13 @@ def base(commits: SampleCommits) -> CatalogueLookup:
     return CatalogueLookup(
         CommitCatalogueReader(CommitTree(commits.git, commits.base)).catalogue()
     )
+
+
+@pytest.fixture(scope="session")
+def head(commits: SampleCommits) -> CatalogueLookup:
+    """
+    :return: The catalogue of the head version.
+    """
+    return CatalogueLookup(
+        CommitCatalogueReader(CommitTree(commits.git, commits.head)).catalogue()
+    )

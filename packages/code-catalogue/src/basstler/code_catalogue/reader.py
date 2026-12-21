@@ -366,9 +366,22 @@ class DefinitionReader:
                     node.annotation if isinstance(node, ast.AnnAssign) else None,
                     context,
                 ),
+                ast.unparse(node.value)
+                if node.value is not None and self.assigns_one_name(node)
+                else None,
                 documentation and self.text_of(documentation),
                 NormalisedCode.from_nodes((node,)).hash,
             )
+
+    @staticmethod
+    def assigns_one_name(node: AssignmentNode) -> bool:
+        """
+        :param node: An assignment.
+        :return: Whether its value is what one plain name is bound to.
+        """
+        if isinstance(node, ast.Assign):
+            return len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+        return isinstance(node, (ast.AnnAssign, ast.TypeAlias))
 
     def value_definition(
         self,
@@ -377,6 +390,7 @@ class DefinitionReader:
         context: ReadingContext,
         lines: LineSpan,
         declared_type: DeclaredType,
+        value: str | None,
         docstring: str | None,
         body_hash: str,
     ) -> ValueDefinition:
@@ -386,6 +400,7 @@ class DefinitionReader:
         :param context: The place it is bound.
         :param lines: Its lines.
         :param declared_type: What it is annotated with.
+        :param value: What it is assigned, as written.
         :param docstring: Its documentation.
         :param body_hash: The hash of the code binding it.
         :return: Its record.
@@ -404,6 +419,7 @@ class DefinitionReader:
             body_hash=body_hash,
             kind=kind,
             declared_type=declared_type,
+            value=value,
         )
 
     def type_parameters(
@@ -425,6 +441,7 @@ class DefinitionReader:
                     parameter.bound if isinstance(parameter, ast.TypeVar) else None,
                     context,
                 ),
+                None,
                 None,
                 NormalisedCode.from_nodes((parameter,)).hash,
             )
@@ -739,7 +756,12 @@ class DefinitionReader:
                     place=AttributePlace.CLASS_BODY,
                     line=statement.lineno,
                     declared_type=self.declared_type(annotation, body),
-                    value=statement.value and ast.unparse(statement.value),
+                    value=(
+                        ast.unparse(statement.value)
+                        if statement.value is not None
+                        and self.assigns_one_name(statement)
+                        else None
+                    ),
                     docstring=below and self.text_of(below),
                     dataclass_field=(
                         self.field_options(statement.value, keyword_only, body)
