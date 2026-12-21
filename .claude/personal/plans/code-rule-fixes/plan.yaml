@@ -30,8 +30,9 @@ items:
   notes: >
     Closed #227; its work is now draft #485 on main: piece 1 of #299, what #227 and #228 added.
 
-    The review of 2026-12-21 is answered in 3f2e903d and main is merged. Eleven threads are left
-    open for the owner's answer. #488 has to add the four dataset lint ignores #485 dropped.
+    The review of 2026-12-21 is answered in 3f2e903d. Main is merged at 6a8990c6, where the merge
+    probe is clean. Eleven threads are left open for the owner's answer. #488 has to add the four
+    dataset lint ignores #485 dropped.
 - id: portability-fixes
   title: Fixes for file URLs and paths written into git and shell text
   track: pattern-fixes
