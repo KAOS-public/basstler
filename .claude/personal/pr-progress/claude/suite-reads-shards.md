@@ -3,12 +3,13 @@
 
 ### Plan
 - Split `Suite reads` into 4 shards, each writing one record per suite; one join job reports a missing record as lost.
-- Declarations in `pyproject.toml` wait for the owner's choice of format (open point), in a later pull request.
+- Declarations in `pyproject.toml` wait for the owner's choice of format (open point 1), in a later pull request.
 
 ### Done
-- Records, join command, workflow and budget override, with tests; pushed at d592fcc4, draft PR #514.
+- Shards, join, workflow, budget override, tests; head d592fcc4. Tests and Suite reads green there (13 min wall).
+- Description updated, open points posted, orchestrator told.
 
 ### Next
-- Read GitHub's Tests and the sharded `Suite reads` run; put the recorder's wall time in the description.
-- Post the open points comment and message the orchestrator.
+- Wait for the judge's verdict and the owner's answers; fix open points the orchestrator sends.
+- #515 (Windows `/proc` read in test_suite_reads.py): only if the orchestrator asks for it here.
 <!-- END-PR-PROGRESS -->
