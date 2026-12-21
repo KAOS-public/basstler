@@ -22,6 +22,7 @@ from basstler.regular_expression import (
     Separator,
     Wildcard,
 )
+from basstler.git.command_options import GitOption
 
 # %% violations
 
@@ -184,6 +185,13 @@ class StagedLines:
         )
         return RegularExpression.either(file_header, block_header).compiled()
 
+    @property
+    def files(self) -> list[Path]:
+        """
+        The files the staged change adds, changes or moves, without those it deletes.
+        """
+        return [path for path in self.lines_by_file if path.is_file()]
+
     @cached_property
     def lines_by_file(self) -> dict[Path, set[int]]:
         """
@@ -192,11 +200,11 @@ class StagedLines:
         """
         diff = self.git.run(
             "diff",
-            "--cached",
-            "--find-renames",
-            "--unified=0",
-            "--no-color",
-            "--relative",
+            GitOption.STAGED,
+            GitOption.FIND_RENAMES,
+            GitOption.NO_CONTEXT,
+            GitOption.NO_COLOR,
+            GitOption.RELATIVE,
         )
         lines_by_file: dict[Path, set[int]] = {}
         lines: set[int] = set()
@@ -218,7 +226,7 @@ class StagedLines:
 
 
 @dataclass(frozen=True)
-class CodeRulesCheck:
+class CheckerSuite:
     """
     Runs a set of checkers over a set of files.
     """

@@ -75,6 +75,11 @@ class RepositoryLocation(PathEnumeration):
     The workflow that lints and tests every pull request and every push to main.
     """
 
+    LINUX_TESTS_WORKFLOW = WORKFLOWS / "linux-tests.yml"
+    """
+    The reusable workflow that runs every suite on one Python, split into shards.
+    """
+
     PLAN_SITE_BUILD_WORKFLOW = WORKFLOWS / "plan-site-build.yml"
     """
     The reusable workflow that builds the plan site and deploys a changed one.
@@ -99,6 +104,11 @@ class RepositoryLocation(PathEnumeration):
     MAIN_FAILURE_WORKFLOW = WORKFLOWS / "main-failure.yml"
     """
     The workflow that records each run of the tests on main in its failure issue.
+    """
+
+    SUITE_READS_WORKFLOW = WORKFLOWS / "suite-reads.yml"
+    """
+    The workflow that records what each suite reads, on every push to main.
     """
 
 
@@ -140,6 +150,11 @@ class DatasetLocation(PathEnumeration):
     )
     """
     A workflow that runs the package's own entry point.
+    """
+
+    NON_ASCII_TEXT = DIRECTORY / "git-commands" / "non-ascii-text.txt"
+    """
+    Text whose UTF-8 encoding the Windows locale encoding cannot decode.
     """
 
     REPOSITORIES_WITH_PLANS_FIRST_PAGE = (
@@ -548,6 +563,15 @@ class DatasetLocation(PathEnumeration):
     a line feed, as Python writes them on Windows.
     """
 
+    DEPENDENCIES_MISSING_WINDOWS_LINES_STUB = (
+        STUBS / "dependencies_missing_windows_lines.py"
+    )
+    """
+    A module standing in for :mod:`basstler.setup.dependencies`, printing two missing
+    requirements on lines ending in a carriage return and a line feed, as Python writes
+    them on Windows.
+    """
+
     BUILD_START_HAS_ACCESS_STUB = STUBS / "build_start_has_access.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, saying nothing: the
@@ -630,6 +654,11 @@ class DatasetLocation(PathEnumeration):
     """
     The issues and pull requests the recorded upstream lists as updated since its last
     review-comment collection, as ``gh api --slurp`` pages them.
+    """
+
+    REVIEW_CRITERIA = DIRECTORY / "review-criteria" / "criteria.yaml"
+    """
+    A catalogue of two confirmed review criteria, the second refining the first.
     """
 
     BRIEF_PLAN = DIRECTORY / "brief-plan.yaml"
@@ -1584,6 +1613,17 @@ class PackageBoundarySnippet(PathEnumeration):
     """
 
 
+class SuiteReadsDeclarationSnippet(PathEnumeration):
+    """
+    A workspace whose root and one distribution declare what their suites read.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "suite-reads-declarations"
+    """
+    The workspace's root.
+    """
+
+
 class ThirdPartyImportSnippet(PathEnumeration):
     """
     A workspace of two distributions, the lower one requiring ``pydantic``, whose
@@ -1749,4 +1789,95 @@ class PriorityPolicyFile(PathEnumeration):
     MALFORMED_REPOSITORY = DIRECTORY / "malformed-repository.yaml"
     """
     A writing project naming its repository without its owner.
+    """
+
+
+class ShardSuite(PathEnumeration):
+    """
+    Suites of a few tests, which a pytest run is pointed at to see how its shards exit.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "shard-suites"
+    """
+    The directory holding them.
+    """
+
+    ONE_TEST = DIRECTORY / "one_test" / "one_test.py"
+    """
+    A suite of one test, which only one of two shards holds.
+    """
+
+    NO_TESTS = DIRECTORY / "no_tests" / "no_tests.py"
+    """
+    A suite holding no test at all.
+    """
+
+
+class StraceTrace(PathEnumeration):
+    """
+    What ``strace`` writes for the file calls of a traced program, under the root
+    ``/workspace``.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "strace-traces"
+    """
+    The directory holding them.
+    """
+
+    PATHS_BESIDE_DESCRIPTORS = DIRECTORY / "paths-beside-descriptors.trace"
+    """
+    Paths relative to the directory a call names, one outside the root, one through
+    ``..``, and lines that are no call.
+    """
+
+    WORKING_DIRECTORIES = DIRECTORY / "working-directories.trace"
+    """
+    Relative paths of a process changing its directory, of a child it starts, and of a
+    process whose directory never shows.
+    """
+
+    ESCAPED_PATH = DIRECTORY / "escaped-path.trace"
+    """
+    A path holding quotes and a backslash, which ``strace`` escapes.
+    """
+
+    GIT_RECORDS = DIRECTORY / "git-records.trace"
+    """
+    Reads of git's own records of the repository, as ``git show <commit>:<path>``
+    makes, beside a read of a tracked file.
+    """
+
+    SPLIT_CALL = DIRECTORY / "split-call.trace"
+    """
+    A call another process's call interrupts, written as its start and its end.
+    """
+
+    PADDED_RESULTS = DIRECTORY / "padded-results.trace"
+    """
+    Calls whose result ``strace`` writes in a column of its own, after spaces: a failed
+    open resumed after another call, a change of directory, and a lookup in it.
+    """
+
+    WAITING_PATHS = DIRECTORY / "waiting-paths.trace"
+    """
+    A child that opens one file and looks up another before the call starting it shows
+    its working directory.
+    """
+
+    TOOL_PROBES = DIRECTORY / "tool-probes.trace"
+    """
+    The lookups tools make whatever a suite reads - an environment scan, pytest's
+    configuration search and its arguments, a revision range, pytest's cache - beside
+    an opened file the scan also looked up, and one real lookup.
+    """
+
+
+class SystemFile(PathEnumeration):
+    """
+    Files the operating system provides.
+    """
+
+    PROCESS_STATUS = Path("/proc/self/status")
+    """
+    The status of the process reading it, one field per line.
     """

@@ -47,6 +47,7 @@ from basstler.program_call import ProgramCall
 from basstler.setup.plugin_updates import SessionPluginRecord
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -174,7 +175,7 @@ class ServeSettings:
             checkout or its notes hold no hub file.
         """
         git = GitCommandRunner(project_root)
-        if not git.attempt("rev-parse", "--git-dir").succeeded:
+        if not git.attempt("rev-parse", GitOption.GIT_DIRECTORY).succeeded:
             return None
         notes_remote = PersonalNotesSetting.REMOTE.resolve(project_root, os.environ)
         if git.configured_remote_url(notes_remote) is None:

@@ -6,7 +6,7 @@ each one ships.
 from __future__ import annotations
 
 import tomllib
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 from functools import cached_property
@@ -25,6 +25,8 @@ from basstler.exceptions import (
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import NamespacePackage, WorkspaceLocation
 from basstler.regular_expression import CharacterRange, CharacterSet, RegularExpression
+from basstler.suite_reads import DeclaredReads
+from basstler.text_file import TextFile
 
 # %% layers and distributions
 
@@ -167,6 +169,12 @@ class Distribution(StrEnum):
     The plan site.
     """
 
+    ORCHESTRATION = "basstler-orchestration", Layer.USER_FACING
+    """
+    The user's delegation to an orchestrator session, which the sessions it starts
+    carry in their system prompt.
+    """
+
     META_PACKAGE = "basstler", Layer.META_PACKAGE
     """
     The command tree every command is mounted on, installing every default
@@ -210,6 +218,16 @@ class DistributionDeclaration:
     requires itself.
     """
 
+    test_dependencies: tuple[Distribution, ...] = ()
+    """
+    The distributions its ``dev`` group installs for its tests besides its own.
+    """
+
+    declared_reads: DeclaredReads = DeclaredReads()
+    """
+    What its tests read in the repository besides their own areas.
+    """
+
     @classmethod
     def read(cls, directory: Path) -> DistributionDeclaration:
         """
@@ -242,6 +260,12 @@ class DistributionDeclaration:
                 if name in names
             ),
             tuple(name for name in metadata.requirement_names if name not in names),
+            tuple(
+                Distribution(name)
+                for name in metadata.development_requirement_names
+                if name in names
+            ),
+            metadata.tool.basstler.suite_reads,
         )
 
     def claim_length(self, module: str) -> int:
@@ -317,14 +341,37 @@ class PackageMap(Mapping[Distribution, DistributionDeclaration]):
         """
         The distributions as nodes, with an edge from each to every one it depends on.
         """
+        return self.graph_of(lambda declaration: declaration.dependencies)
+
+    @cached_property
+    def test_environment_graph(self) -> rustworkx.PyDiGraph:
+        """
+        The distributions as nodes, with an edge from each to every one its tests can
+        import: those it depends on and those its ``dev`` group installs.
+        """
+        return self.graph_of(
+            lambda declaration: (
+                *declaration.dependencies,
+                *declaration.test_dependencies,
+            )
+        )
+
+    def graph_of(
+        self, edges: Callable[[DistributionDeclaration], Iterable[Distribution]]
+    ) -> rustworkx.PyDiGraph:
+        """
+        :param edges: The distributions a declaration points to.
+        :return: The distributions as nodes, with an edge from each to every one *edges*
+            names for it.
+        """
         graph = rustworkx.PyDiGraph()
         nodes = {
             declaration.distribution: graph.add_node(declaration.distribution)
             for declaration in self.declarations
         }
         for declaration in self.declarations:
-            for dependency in declaration.dependencies:
-                graph.add_edge(nodes[declaration.distribution], nodes[dependency], None)
+            for target in edges(declaration):
+                graph.add_edge(nodes[declaration.distribution], nodes[target], None)
         return graph
 
     def libraries_required_by_distribution(
@@ -447,6 +494,17 @@ class HatchSettings(ValidatedJSONModel):
     """
 
 
+class BasstlerSettings(ValidatedJSONModel):
+    """
+    What a ``pyproject.toml`` states for basstler's own tools.
+    """
+
+    suite_reads: Annotated[DeclaredReads, Field(alias="suite-reads")] = DeclaredReads()
+    """
+    What the tests it holds read in the repository besides their own areas.
+    """
+
+
 class ToolSettings(ValidatedJSONModel):
     """
     The settings of the tools a distribution is built with.
@@ -455,6 +513,22 @@ class ToolSettings(ValidatedJSONModel):
     hatch: HatchSettings = HatchSettings()
     """
     Its hatch settings.
+    """
+
+    basstler: BasstlerSettings = BasstlerSettings()
+    """
+    Its settings for basstler's own tools.
+    """
+
+
+class WorkspaceMetadata(ValidatedJSONModel):
+    """
+    The workspace's root ``pyproject.toml``, which is no distribution's.
+    """
+
+    tool: ToolSettings = ToolSettings()
+    """
+    Its ``[tool]`` table.
     """
 
 
@@ -474,6 +548,17 @@ class ProjectTable(ValidatedJSONModel):
     """
 
 
+class DependencyGroups(ValidatedJSONModel):
+    """
+    A distribution's ``[dependency-groups]`` table.
+    """
+
+    dev: tuple[str, ...] = ()
+    """
+    The requirement specifiers its tests need besides itself.
+    """
+
+
 class DistributionMetadata(ValidatedJSONModel):
     """
     A distribution's ``pyproject.toml``.
@@ -487,6 +572,13 @@ class DistributionMetadata(ValidatedJSONModel):
     tool: ToolSettings = ToolSettings()
     """
     Its ``[tool]`` table.
+    """
+
+    dependency_groups: Annotated[DependencyGroups, Field(alias="dependency-groups")] = (
+        DependencyGroups()
+    )
+    """
+    Its ``[dependency-groups]`` table.
     """
 
     @property
@@ -510,6 +602,16 @@ class DistributionMetadata(ValidatedJSONModel):
         The names of the distributions in :attr:`requirements`.
         """
         return tuple(requirement.distribution_name for requirement in self.requirements)
+
+    @property
+    def development_requirement_names(self) -> tuple[str, ...]:
+        """
+        The names of the distributions its ``dev`` group lists.
+        """
+        return tuple(
+            RequirementSpecifier(text).distribution_name
+            for text in self.dependency_groups.dev
+        )
 
 
 # %% the workspace
@@ -552,6 +654,29 @@ class Workspace:
                 for directory in self.package_directories
             )
         )
+
+    @cached_property
+    def test_support_declared_reads(self) -> DeclaredReads:
+        """
+        What the shared test helpers' own tests read besides their own area, as the
+        root ``pyproject.toml`` declares it.
+        """
+        metadata = WorkspaceMetadata.from_json(
+            tomllib.loads(TextFile(self.root / WorkspaceLocation.METADATA).read())
+        )
+        return metadata.tool.basstler.suite_reads
+
+    @cached_property
+    def distribution_directories(self) -> dict[Distribution, Path]:
+        """
+        Each distribution's directory, in name order.
+        """
+        return {
+            declaration.distribution: directory
+            for declaration, directory in zip(
+                self.package_map.declarations, self.package_directories, strict=True
+            )
+        }
 
     @cached_property
     def namespace_package(self) -> NamespacePackage:

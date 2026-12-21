@@ -12,7 +12,7 @@ from pathlib import Path
 from basstler import directory_tree
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.commands import CodeRulesCommand
-from basstler.code_rules.checker import CodeRulesCheck
+from basstler.code_rules.checker import CheckerSuite
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.tree_removal import RemovalKeyword, TreeRemovalChecker
 from basstler.directory_tree import DirectoryTree
@@ -100,5 +100,5 @@ def test_no_code_in_the_repository_removes_a_directory_with_shutil_rmtree(
     Every directory the package, its scripts and its suite remove goes through
     :class:`basstler.directory_tree.DirectoryTree`, so the suite passes on Windows too.
     """
-    violations = CodeRulesCheck((TreeRemovalChecker(),)).violations(repository_sources)
+    violations = CheckerSuite((TreeRemovalChecker(),)).violations(repository_sources)
     assert [violation.render() for violation in violations] == []

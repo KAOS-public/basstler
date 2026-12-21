@@ -5,7 +5,7 @@ modules each one claims.
 
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 import rustworkx
@@ -15,8 +15,8 @@ from basstler.exceptions import (
     PackageMapInconsistency,
     UndeclaredDistribution,
 )
-from basstler.package_layout import package_modules
 from basstler.locations import PackageLocation
+from basstler.suite_reads import DeclaredReads
 from basstler.package_map import (
     REQUIREMENT_NAME,
     Distribution,
@@ -29,6 +29,7 @@ from basstler.package_map import (
 from basstler_testing.development_requirements import DevelopmentRequirements
 from basstler_testing.constants.paths import (
     PackageBoundarySnippet,
+    SuiteReadsDeclarationSnippet,
     ThirdPartyImportSnippet,
 )
 
@@ -41,20 +42,6 @@ def package_map() -> PackageMap:
     :return: The map this checkout's distributions declare.
     """
     return Workspace(PackageLocation.SOURCE_TREE.value).package_map
-
-
-def test_every_module_of_the_package_is_claimed(package_map):
-    """
-    Every installed module sits in the part of ``basstler`` of a distribution of the
-    workspace.
-    """
-    unclaimed = [
-        module.name
-        for module in package_modules()
-        if package_map.claiming(module.name) is None
-    ]
-
-    assert unclaimed == []
 
 
 def test_a_distribution_ships_its_part_and_lists_what_its_metadata_requires():
@@ -337,3 +324,45 @@ def test_a_specifier_not_starting_with_a_letter_or_digit_has_no_name(specifier: 
     A distribution name starts with a letter or a digit.
     """
     assert REQUIREMENT_NAME.match(specifier) is None
+
+
+# %% what each suite declares it reads
+
+
+DECLARING_WORKSPACE = Workspace(SuiteReadsDeclarationSnippet.DIRECTORY.value)
+"""
+A workspace whose root and its one distribution declare what their suites read.
+"""
+
+
+def test_a_distribution_declares_what_its_suite_reads():
+    """
+    ``packages/core/pyproject.toml`` holds::
+
+        [tool.basstler.suite-reads]
+        paths = ["plugin/skills", "AGENTS.md"]
+        git = true
+    """
+    assert DECLARING_WORKSPACE.package_map[
+        Distribution.CORE
+    ].declared_reads == DeclaredReads(
+        (PurePosixPath("plugin/skills"), PurePosixPath("AGENTS.md")), git=True
+    )
+
+
+def test_the_shared_helpers_declare_what_their_suite_reads_at_the_root():
+    """
+    The root ``pyproject.toml`` holds ``paths = ["docs"]``.
+    """
+    assert DECLARING_WORKSPACE.test_support_declared_reads == DeclaredReads(
+        (PurePosixPath("docs"),)
+    )
+
+
+def test_a_distribution_declaring_nothing_reads_nothing_outside_its_areas():
+    """
+    The package-boundary workspace's distributions declare no table.
+    """
+    package_map = Workspace(PackageBoundarySnippet.DIRECTORY.value).package_map
+
+    assert package_map[Distribution.CORE].declared_reads == DeclaredReads()

@@ -20,6 +20,7 @@ from basstler.github.rest_models import RestPullRequestSummary
 from basstler.github.states import RestPullRequestState
 from basstler.plan.dependencies import ItemReference
 from basstler.plan.handover import PlanHandover
+from basstler.git.command_options import GitOption
 
 # %% one original
 
@@ -221,7 +222,11 @@ class SenderOriginalPullRequests:
                     ),
                 )
             self.git.run(
-                "push", "--quiet", self.remote, "--delete", original.summary.head.name
+                "push",
+                GitOption.QUIET,
+                self.remote,
+                GitOption.DELETE,
+                original.summary.head.name,
             )
             deleted.append(original)
         return BranchDeletions(deleted=tuple(deleted), kept=tuple(kept))

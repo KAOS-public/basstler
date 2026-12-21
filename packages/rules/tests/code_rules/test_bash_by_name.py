@@ -11,7 +11,7 @@ from pathlib import Path
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.bash_by_name import BashByNameChecker, BashEnvironment
-from basstler.code_rules.checker import CodeRulesCheck
+from basstler.code_rules.checker import CheckerSuite
 
 from basstler_testing.constants.paths import (
     BashByNameSnippet,
@@ -98,5 +98,5 @@ def test_no_code_in_the_repository_starts_bash_by_its_name(repository_sources):
     Every bash the package, its scripts and its suite start is the one
     :class:`basstler.bash.Bash` locates, so the suite passes on Windows too.
     """
-    violations = CodeRulesCheck((BashByNameChecker(),)).violations(repository_sources)
+    violations = CheckerSuite((BashByNameChecker(),)).violations(repository_sources)
     assert [violation.render() for violation in violations] == []

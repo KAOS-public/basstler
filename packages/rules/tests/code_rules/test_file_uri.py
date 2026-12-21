@@ -5,7 +5,7 @@ path after ``file://``.
 
 from __future__ import annotations
 
-from basstler.code_rules.checker import CodeRulesCheck
+from basstler.code_rules.checker import CheckerSuite
 from basstler.code_rules.file_uri import FileUriChecker
 
 from basstler_testing.constants.paths import FileUriSnippet
@@ -38,5 +38,5 @@ def test_no_code_in_the_repository_puts_a_path_after_the_file_scheme(
     Every file URL the package, its scripts and its suite build comes from
     :meth:`pathlib.PurePath.as_uri`, which Windows paths need.
     """
-    violations = CodeRulesCheck((FileUriChecker(),)).violations(repository_sources)
+    violations = CheckerSuite((FileUriChecker(),)).violations(repository_sources)
     assert [violation.render() for violation in violations] == []

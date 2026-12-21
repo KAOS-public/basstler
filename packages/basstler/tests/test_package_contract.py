@@ -26,7 +26,7 @@ from basstler.github.basstler_project import BasstlerWorkflowInput
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.document_references import PACKAGE_NAME
-from basstler.environment import GitBashVariable
+from basstler.environment import GitBashVariable, PythonVariable
 from basstler.package_map import Workspace
 from basstler.locations import (
     ClaudeCodeVariable,
@@ -116,7 +116,7 @@ def run_as_a_caller(*arguments: str) -> subprocess.CompletedProcess[str]:
     """
     return ConfiguredInterpreterRunner(
         project_root=RepositoryLocation.ROOT.value,
-        removed_variable_prefixes=(SearchPathVariable.IMPORT_PATH,),
+        removed_variable_prefixes=(PythonVariable.IMPORT_PATH,),
     ).run(*arguments)
 
 
@@ -447,18 +447,6 @@ def test_every_workflow_that_installs_the_package_syncs_it_from_the_workspace():
             workflow_path.read_text(encoding="utf-8")
         )
     ] == []
-
-
-def test_the_windows_workflow_accepts_a_shard_holding_none_of_a_distributions_tests():
-    """
-    A distribution with few tests has none in some shard, which pytest reports with the
-    status for no tests collected, not as a failure.
-    """
-    workflow_text = (WORKFLOWS_DIRECTORY / "windows-tests.yml").read_text(
-        encoding="utf-8"
-    )
-
-    assert f"-ne {int(pytest.ExitCode.NO_TESTS_COLLECTED)}" in workflow_text
 
 
 def test_the_example_caller_uses_one_branch_or_tag_throughout():

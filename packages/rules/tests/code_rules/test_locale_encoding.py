@@ -5,7 +5,7 @@ the locale encoding, which on Windows cannot encode most of Unicode.
 
 from __future__ import annotations
 
-from basstler.code_rules.checker import CodeRulesCheck
+from basstler.code_rules.checker import CheckerSuite
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 from basstler_testing.constants.paths import LocaleEncodingSnippet
 
@@ -62,7 +62,5 @@ def test_no_code_in_the_repository_reads_or_writes_text_in_the_locale_encoding(
     Every text the package, its scripts and its suite read or write is UTF-8, so the
     suite passes on Windows too.
     """
-    violations = CodeRulesCheck((LocaleEncodingChecker(),)).violations(
-        repository_sources
-    )
+    violations = CheckerSuite((LocaleEncodingChecker(),)).violations(repository_sources)
     assert [violation.render() for violation in violations] == []

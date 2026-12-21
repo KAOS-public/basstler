@@ -16,6 +16,7 @@ from pydantic import Field
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.repository import GitRepository
+from basstler.git.command_options import GitOption
 
 MAXIMUM_ANNOTATIONS_PER_PAGE = 50
 """
@@ -159,7 +160,9 @@ class Repository(GitRepository):
         :return: The repository the URL the checkout configures for *remote* names, not
             git's rewrite of that URL.
         """
-        return cls.from_remote_url(git.run("config", "--get", f"remote.{remote}.url"))
+        return cls.from_remote_url(
+            git.run("config", GitOption.GET, f"remote.{remote}.url")
+        )
 
     @staticmethod
     def is_full_name(text: str) -> bool:
@@ -429,14 +432,19 @@ class Repository(GitRepository):
         """
         return f"{self.api_path}/actions/jobs/{job}/logs"
 
-    def check_run_annotations_path(self, check_run: int) -> str:
+    def check_run_annotations_path(
+        self, check_run: int, page: int | None = None
+    ) -> str:
         """
         :param check_run: The check run's own number, which for an Actions job is the
             job's.
+        :param page: The page of the listing to read, counting from one; GitHub's
+            first when none.
         :return: The REST path listing the lines it flagged, as many per page as
             GitHub allows.
         """
-        return f"{self.api_path}/check-runs/{check_run}/annotations?per_page={MAXIMUM_ANNOTATIONS_PER_PAGE}"
+        path = f"{self.api_path}/check-runs/{check_run}/annotations?per_page={MAXIMUM_ANNOTATIONS_PER_PAGE}"
+        return path if page is None else f"{path}&page={page}"
 
     def workflow_resource_path(self, workflow: Path) -> str:
         """

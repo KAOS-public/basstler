@@ -1,0 +1,16 @@
+500  openat(AT_FDCWD</workspace>, "AGENTS.md", O_RDONLY|O_CLOEXEC) = 3</workspace/AGENTS.md>
+500  newfstatat(AT_FDCWD</workspace>, "AGENTS.md/pyvenv.cfg", 0x7ffd4c1e2a40, 0) = -1 ENOTDIR (Not a directory)
+500  newfstatat(AT_FDCWD</workspace>, "docs", 0x7ffd4c1e2a40, 0) = 0
+500  newfstatat(AT_FDCWD</workspace>, "docs/pyvenv.cfg", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
+500  newfstatat(AT_FDCWD</workspace>, "docs/conda-meta/history", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
+500  newfstatat(AT_FDCWD</workspace>, "packages", 0x7ffd4c1e2a40, 0) = 0
+500  newfstatat(AT_FDCWD</workspace>, "packages/.pytest.ini", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
+500  newfstatat(AT_FDCWD</workspace>, "packages/pyproject.toml", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
+500  newfstatat(AT_FDCWD</workspace>, "auto", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
+500  newfstatat(AT_FDCWD</workspace>, "2", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
+500  openat(AT_FDCWD</workspace>, ".pdbrc", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+500  newfstatat(AT_FDCWD</workspace>, "HEAD..0123abcd", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
+500  mkdir("/workspace/pytest-cache-files-ab12cd34", 0700) = 0
+500  openat(AT_FDCWD</workspace>, "pytest-cache-files-ab12cd34/README.md", O_WRONLY|O_CREAT|O_CLOEXEC, 0666) = 3</workspace/pytest-cache-files-ab12cd34/README.md>
+500  newfstatat(AT_FDCWD</workspace>, "plugin/skills/a/SKILL.md", 0x7ffd4c1e2a40, 0) = 0
+500  newfstatat(AT_FDCWD</workspace>, "/workspace", 0x7ffd4c1e2a40, 0) = 0

@@ -1,0 +1,10 @@
+200  stat("pyproject.toml", 0x7ffd4c1e2a40) = 0
+200  chdir("/workspace/scripts") = 0
+200  stat("build.sh", 0x7ffd4c1e2a40) = 0
+200  clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|SIGCHLD <unfinished ...>
+201  access("check.sh", X_OK) = 0
+200  <... clone resumed>, child_tidptr=0x7f2c1e2a4a10) = 201
+201  fchdir(3</workspace/plugin>) = 0
+201  lstat("hooks", 0x7ffd4c1e2a40) = 0
+202  stat("never-placed.txt", 0x7ffd4c1e2a40) = -1 ENOENT (No such file or directory)
+200  +++ exited with 0 +++

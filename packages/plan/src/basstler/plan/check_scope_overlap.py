@@ -40,7 +40,9 @@ from cyclopts import App, Parameter
 
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, ExitCode, ScopeOverlapExitCode
+from basstler.git.commands import GitCommandRunner
 from basstler.standard_streams import StandardStreamHandler
+from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -291,10 +293,13 @@ def paths_present_on(
     :raises UnknownBranchError: If *branch* doesn't resolve.
     :return: The subset of *paths* that exist there.
     """
-    listing = run_git(
-        repository_path, "ls-tree", "-r", "--name-only", branch, "--", *paths
-    )
-    found = [line for line in listing.splitlines() if line]
+    git = GitCommandRunner(repository_path)
+    commit = git.commit_or_none(branch)
+    if commit is None:
+        raise UnknownBranchError(
+            f"git rev-parse --verify {branch}", f"{branch!r} names no commit"
+        )
+    found = [file.as_posix() for file in git.paths_at(commit, *paths)]
     return {
         path
         for path in paths
@@ -318,7 +323,9 @@ def changed_paths_since_base(
     :return: The changed paths, in git's own order.
     """
     merge_base = run_git(repository_path, "merge-base", base_branch, branch)
-    listing = run_git(repository_path, "diff", "--name-only", f"{merge_base}..{branch}")
+    listing = run_git(
+        repository_path, "diff", GitOption.NAME_ONLY, f"{merge_base}..{branch}"
+    )
     return [line for line in listing.splitlines() if line]
 
 
