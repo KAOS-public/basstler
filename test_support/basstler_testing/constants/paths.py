@@ -678,6 +678,11 @@ class DatasetLocation(PathEnumeration):
     is wrong with it.
     """
 
+    UNREADABLE_ITEM_CLAIMS = DIRECTORY / "item-claims" / "unreadable-claims.yaml"
+    """
+    Values of an item's ``claim`` that are no claim, each under what is wrong with it.
+    """
+
     PLAN_CITING_SOURCES = DIRECTORY / "item-sources" / "plan-citing-sources.yaml"
     """
     A plan whose first item lists CSL items as its sources, each opening with ``- id:``

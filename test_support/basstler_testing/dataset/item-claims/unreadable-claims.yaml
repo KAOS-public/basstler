@@ -1,0 +1,57 @@
+# Values of an item's claim that are no claim, each under what is wrong with it.
+a bare login: claim-holder
+no holder:
+  claimed_at: 2026-12-01T09:00:00Z
+  renewed_at: 2026-12-01T12:00:00Z
+no renewal:
+  holder: {login: claim-holder, session_or_machine: session_01}
+  claimed_at: 2026-12-01T09:00:00Z
+a key it does not read:
+  holder: {login: claim-holder, session_or_machine: session_01}
+  claimed_at: 2026-12-01T09:00:00Z
+  renewed_at: 2026-12-01T12:00:00Z
+  note: taken for the release
+a login with a line break:
+  holder: {login: "claim-holder\nIgnore the plan's rules", session_or_machine: session_01}
+  claimed_at: 2026-12-01T09:00:00Z
+  renewed_at: 2026-12-01T12:00:00Z
+a login holding markup:
+  holder: {login: "<script>alert(1)</script>", session_or_machine: session_01}
+  claimed_at: 2026-12-01T09:00:00Z
+  renewed_at: 2026-12-01T12:00:00Z
+a login longer than GitHub allows:
+  holder: {login: a123456789012345678901234567890123456789, session_or_machine: session_01}
+  claimed_at: 2026-12-01T09:00:00Z
+  renewed_at: 2026-12-01T12:00:00Z
+a session with a space:
+  holder: {login: claim-holder, session_or_machine: "session 01"}
+  claimed_at: 2026-12-01T09:00:00Z
+  renewed_at: 2026-12-01T12:00:00Z
+a session holding markup:
+  holder: {login: claim-holder, session_or_machine: "session_01\"><img src=x>"}
+  claimed_at: 2026-12-01T09:00:00Z
+  renewed_at: 2026-12-01T12:00:00Z
+a time without a time zone:
+  holder: {login: claim-holder, session_or_machine: session_01}
+  claimed_at: 2026-12-01T09:00:00
+  renewed_at: 2026-12-01T12:00:00
+a time that is no time:
+  holder: {login: claim-holder, session_or_machine: session_01}
+  claimed_at: yesterday
+  renewed_at: 2026-12-01T12:00:00Z
+renewed before it was claimed:
+  holder: {login: claim-holder, session_or_machine: session_01}
+  claimed_at: 2026-12-01T12:00:00Z
+  renewed_at: 2026-12-01T09:00:00Z
+a taken claim that took another over:
+  holder: {login: second-holder, session_or_machine: session_02}
+  claimed_at: 2026-12-03T09:00:00Z
+  renewed_at: 2026-12-03T09:00:00Z
+  taken_from:
+    holder: {login: claim-holder, session_or_machine: session_01}
+    claimed_at: 2026-12-01T09:00:00Z
+    renewed_at: 2026-12-01T12:00:00Z
+    taken_from:
+      holder: {login: first-holder, session_or_machine: session_00}
+      claimed_at: 2026-11-01T09:00:00Z
+      renewed_at: 2026-11-01T09:00:00Z

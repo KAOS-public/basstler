@@ -43,6 +43,7 @@ from basstler.plan.exceptions import (
 )
 from basstler.plan.item_checks import (
     BlockersCheck,
+    ClaimCheck,
     DependsOnCheck,
     DifficultyCheck,
     ExperimentCheck,
@@ -126,6 +127,7 @@ class PlanValidator:
                 ExternalDependenciesCheck,
                 BlockersCheck,
                 SourcesCheck,
+                ClaimCheck,
                 ExperimentCheck,
                 VerdictMarkCheck,
                 VerdictCheck,
