@@ -105,6 +105,22 @@ def test_a_confirmed_proposal_enters_only_the_set_the_owner_chose(store, reach):
     assert repository_set.criterion_proposals == ()
 
 
+def test_the_owners_own_wording_takes_the_place_of_the_proposed_question(store):
+    """
+    The owner may confirm a criterion by saying better what it asks.
+    """
+    confirmed = store.confirm(
+        REPOSITORY,
+        "units-are-typed",
+        CatalogueReach.GENERAL,
+        CONFIRMED_AT,
+        question="Is every unit a type?",
+    )
+
+    assert confirmed.question == "Is every unit a type?"
+    assert store.general.criteria.entries == (confirmed,)
+
+
 def test_a_confirmed_decision_kind_enters_the_decision_kinds(store):
     """
     Decision kinds are confirmed the same way as criteria.

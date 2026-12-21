@@ -4,8 +4,11 @@ Tests for review_judge/change.py: a pull request's change as it was at one commi
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
+from basstler.git.commands import GitCommandRunner
 from basstler.git.commit import GitCommit
 from basstler.github.repository import PullRequestReference
 from basstler.review_judge.change import ChangeReader, PullRequestChange
@@ -98,6 +101,26 @@ def test_a_named_commit_is_read_without_what_came_after(reader, reviewed_commit)
         for line in difference.splitlines()
         if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))
     ] == ["+SIZE = 1"]
+
+
+def test_a_shallow_clone_gets_the_history_the_change_starts_from(
+    reader, scratch_repository, tmp_path
+):
+    """
+    A cloud session's clone is shallow, where two commits may share no known ancestor.
+    """
+    shallow = tmp_path / "shallow"
+    scratch_repository.run_git(
+        "clone",
+        "--quiet",
+        "--depth=1",
+        scratch_repository.project_root.as_uri(),
+        shallow,
+    )
+
+    change = replace(reader, git=GitCommandRunner(shallow)).read(pull_request())
+
+    assert change == reader.read(pull_request())
 
 
 def test_a_change_is_split_into_parts_of_whole_files():

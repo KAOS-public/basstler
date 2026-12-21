@@ -5,6 +5,7 @@ names an entry of it.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 
@@ -16,6 +17,7 @@ from basstler.review_judge.change import ChangeReader, PullRequestChange
 from basstler.review_judge.exceptions import (
     NothingLearnedError,
     UnknownAnswerReferenceError,
+    UnknownProposalError,
 )
 from basstler.review_judge.judging import (
     Judge,
@@ -23,8 +25,9 @@ from basstler.review_judge.judging import (
     JudgementDraft,
     Likelihood,
     PredictedComment,
-    PredictedDecision,
-    SelectionDraft,
+    PlaceInChange,
+    PointsDraft,
+    RaisedPoint,
     SensitiveArea,
 )
 from basstler.review_judge.owner_comments import OwnerCommentReader
@@ -76,16 +79,39 @@ def store(tmp_path) -> JudgeStore:
 # %% the brief
 
 
-def test_the_brief_holds_the_proposals_marked_unconfirmed_with_the_owners_words(store):
+def test_the_brief_holds_only_what_the_owner_confirmed(store):
     """
-    The judge decides nothing yet, so it may judge by opinions, told apart as such.
+    A model's proposal is no criterion until the owner says so.
     """
+    store.confirm(REPOSITORY, "units-are-typed", CatalogueReach.REPOSITORY, NOW)
+
     brief = JudgeBrief.from_store(store, REPOSITORY, COMMENTS)
 
     [criterion] = brief.criteria
-    assert (criterion.name, criterion.is_confirmed) == ("units-are-typed", False)
+    assert (criterion.name, criterion.is_confirmed) == ("units-are-typed", True)
     assert criterion.examples == (COMMENTS[0].text,)
+    assert brief.decision_kinds == ()
+
+
+def test_a_proposal_is_judged_by_only_when_it_is_named(store):
+    """
+    A test can judge by proposals as if they were confirmed, marked as what they are.
+    """
+    brief = JudgeBrief.from_store(
+        store, REPOSITORY, COMMENTS, ["units-are-typed", "a-name"]
+    )
+
+    [criterion] = brief.criteria
+    assert (criterion.name, criterion.is_confirmed) == ("units-are-typed", False)
     assert [kind.name for kind in brief.decision_kinds] == ["a-name"]
+
+
+def test_naming_an_unknown_proposal_is_refused(store):
+    """
+    A misspelled name never quietly judges by less.
+    """
+    with pytest.raises(UnknownProposalError):
+        JudgeBrief.from_store(store, REPOSITORY, COMMENTS, ["unknown"])
 
 
 def test_the_brief_says_how_the_owner_reviews(store):
@@ -96,9 +122,9 @@ def test_the_brief_says_how_the_owner_reviews(store):
         ReviewingHabits(("Marks every place.",), ConfirmationStatus.UNCONFIRMED)
     )
 
-    assert JudgeBrief.from_store(store, REPOSITORY, COMMENTS).habits == (
-        "Marks every place.",
-    )
+    brief = JudgeBrief.from_store(store, REPOSITORY, COMMENTS, ["units-are-typed"])
+
+    assert brief.habits == ("Marks every place.",)
 
 
 def test_a_general_criterion_never_quotes_the_repository_it_was_learned_in(store):
@@ -114,44 +140,56 @@ def test_a_general_criterion_never_quotes_the_repository_it_was_learned_in(store
     assert (criterion.examples, criterion.evidence_count) == ((), 0)
 
 
-def test_judging_without_any_criterion_is_refused(tmp_path):
+def test_judging_without_a_confirmed_criterion_is_refused(store):
     """
-    An empty store never reads as a pull request with nothing to say of.
+    A store holding only proposals never reads as a pull request with nothing to raise.
     """
     with pytest.raises(NothingLearnedError):
-        JudgeBrief.from_store(JudgeStore(tmp_path / "empty"), REPOSITORY, [])
+        JudgeBrief.from_store(store, REPOSITORY, COMMENTS)
 
 
 # %% the judgement
 
-PICKS_ALL = SelectionDraft(comment_numbers=(1,), decision_numbers=(1,))
-"""
-Picks the one comment and the one decision of :func:`draft`.
-"""
 
-
-def draft(criterion: str, decision_kind: str) -> JudgementDraft:
+def candidate(entry: str = "units-are-typed") -> PredictedComment:
     """
-    :param criterion: The criterion of its one comment.
-    :param decision_kind: The kind of its one decision.
-    :return: What a model answers.
+    :param entry: The criterion it falls under.
+    :return: A comment the owner might write.
+    """
+    return PredictedComment(
+        criterion=entry,
+        path="pipe.py",
+        code="size: int",
+        text="Which unit?",
+        likelihood=Likelihood.LIKELY,
+    )
+
+
+def draft(*comments: PredictedComment) -> JudgementDraft:
+    """
+    :param comments: The comments the owner might write.
+    :return: What a model answers for one part of a change.
     """
     return JudgementDraft(
-        comments=(
-            PredictedComment(
-                criterion=criterion,
-                path="pipe.py",
-                code="size: int",
-                text="Which unit?",
-                likelihood=Likelihood.LIKELY,
-            ),
-        ),
-        decisions=(
-            PredictedDecision(
-                decision_kind=decision_kind, point="The name", options=("a", "b")
-            ),
-        ),
-        sensitive_areas=(SensitiveArea.DEFAULTS,),
+        comments=comments, decisions=(), sensitive_areas=(SensitiveArea.DEFAULTS,)
+    )
+
+
+def point(
+    entry: str = "units-are-typed", text: str = "Name the unit", chance_in_ten: int = 5
+) -> RaisedPoint:
+    """
+    :param entry: The criterion it rests on.
+    :param text: What to change.
+    :param chance_in_ten: How likely the owner raises it.
+    :return: A point raised on the one line of the sample change.
+    """
+    return RaisedPoint(
+        entry=entry,
+        places=(PlaceInChange(path="pipe.py", code="size: int"),),
+        text=text,
+        reason="Length in length.py already holds a unit",
+        chance_in_ten=chance_in_ten,
     )
 
 
@@ -170,134 +208,141 @@ def change(scratch_repository) -> PullRequestChange:
     )
 
 
+@pytest.fixture
+def judge_answered_by(store, scratch_repository) -> Callable[..., Judge]:
+    """
+    :return: Builds a judge by the one proposed criterion, answered by a scripted model.
+    """
+
+    def build(model: ScriptedModel, **limits: int) -> Judge:
+        """
+        :param model: What answers the judge.
+        :param limits: The judge's limits that differ from its defaults.
+        :return: The judge.
+        """
+        return Judge(
+            model,
+            ChangeReader(scratch_repository.git, RecordedGitHubClient()),
+            JudgeBrief.from_store(store, REPOSITORY, COMMENTS, ["units-are-typed"]),
+            **limits,
+        )
+
+    return build
+
+
 def test_a_judgement_is_made_on_the_change_and_the_files_of_its_commit(
-    store, change, scratch_repository
+    judge_answered_by, change
 ):
     """
-    The judgement keeps what was predicted, of what and when.
+    Both the first look and the check of its points read the files of that commit.
     """
-    answer = draft("units-are-typed", "a-name")
-    model = ScriptedModel([answer, PICKS_ALL])
-    brief = JudgeBrief.from_store(store, REPOSITORY, COMMENTS)
-    changes = ChangeReader(scratch_repository.git, RecordedGitHubClient())
+    model = ScriptedModel([draft(candidate()), PointsDraft((point(),))])
 
-    judgement = Judge(model, changes, brief).judge(change, NOW)
+    judgement = judge_answered_by(model).judge(change, NOW)
 
-    assert (judgement.comments, judgement.decisions, judgement.sensitive_areas) == (
-        answer.comments,
-        answer.decisions,
-        answer.sensitive_areas,
-    )
+    assert judgement.points == (point(),)
+    assert judgement.judged_by == ("units-are-typed",)
     assert judgement.commit_hash == change.commit.object_hash
-    assert model.files_read == [{"pipe.py"}]
-    question, _ = model.questions
-    assert "+size: int" in question.material
-    assert criterion_proposal("units-are-typed").question in question.instructions
+    assert model.files_read == [{"pipe.py"}, {"pipe.py"}]
+    first_look, check = model.questions
+    assert "+size: int" in first_look.material
+    assert candidate().text in check.material
+
+
+def test_nothing_to_raise_is_an_answer(judge_answered_by, change):
+    """
+    A pull request the criteria hold on is told apart from one never judged.
+    """
+    model = ScriptedModel([draft(candidate()), PointsDraft(())])
+
+    judgement = judge_answered_by(model).judge(change, NOW)
+
+    assert judgement.points == ()
+    assert judgement.candidate_count == 1
+    assert "Nothing to raise" in judgement.report
+
+
+def test_a_change_without_a_candidate_is_not_checked(judge_answered_by, change):
+    """
+    There is nothing to look up, so nothing more is asked.
+    """
+    model = ScriptedModel([draft()])
+
+    assert judge_answered_by(model).judge(change, NOW).points == ()
+    assert [question.answer_type for question in model.questions] == [JudgementDraft]
+
+
+def test_no_more_points_are_raised_than_allowed(judge_answered_by, change):
+    """
+    The surest come first, so the rest is what is left out.
+    """
+    points = tuple(point(text=text) for text in "abc")
+    model = ScriptedModel([draft(candidate()), PointsDraft(points)])
+
+    judgement = judge_answered_by(model, point_limit=2).judge(change, NOW)
+
+    assert judgement.points == points[:2]
+
+
+def test_a_point_the_owner_would_hardly_raise_is_left_out(judge_answered_by, change):
+    """
+    True but unlikely points cost the owner's time.
+    """
+    sure, unsure = point(chance_in_ten=6), point(text="b", chance_in_ten=5)
+    model = ScriptedModel([draft(candidate()), PointsDraft((unsure, sure))])
+
+    judgement = judge_answered_by(model, least_chance_in_ten=6).judge(change, NOW)
+
+    assert judgement.points == (sure,)
 
 
 @pytest.mark.parametrize(
-    "answer", [draft("invented", "a-name"), draft("units-are-typed", "invented")]
+    "answers",
+    [
+        [draft(candidate("invented")), PointsDraft(())],
+        [draft(candidate()), PointsDraft((point("invented"),))],
+    ],
+    ids=["first look", "check"],
 )
-def test_a_prediction_naming_nothing_the_judge_was_told_is_refused(
-    store, change, scratch_repository, answer
+def test_a_point_resting_on_nothing_the_judge_was_told_is_refused(
+    judge_answered_by, change, answers
 ):
     """
-    Every prediction names the criterion or the kind of decision it rests on.
+    Every point names the criterion it rests on.
     """
-    judge = Judge(
-        ScriptedModel([answer, PICKS_ALL]),
-        ChangeReader(scratch_repository.git, RecordedGitHubClient()),
-        JudgeBrief.from_store(store, REPOSITORY, COMMENTS),
-    )
-
     with pytest.raises(UnknownAnswerReferenceError):
-        judge.judge(change, NOW)
+        judge_answered_by(ScriptedModel(answers)).judge(change, NOW)
 
 
-def test_a_long_change_is_judged_in_parts_and_told_as_one(
-    store, change, scratch_repository
-):
+def test_a_long_change_is_read_in_parts_and_checked_as_one(judge_answered_by, change):
     """
     Each part is read on its own, and an area touched twice is named once.
     """
-    answer = draft("units-are-typed", "a-name")
-    model = ScriptedModel([answer, PICKS_ALL])
-    judge = Judge(
-        model,
-        ChangeReader(scratch_repository.git, RecordedGitHubClient()),
-        JudgeBrief.from_store(store, REPOSITORY, COMMENTS),
-        part_character_limit=5,
-    )
+    model = ScriptedModel([draft(candidate()), PointsDraft((point(),))])
 
-    judgement = judge.judge(replace(change, file_differences=("first", "second")), NOW)
+    judgement = judge_answered_by(model, part_character_limit=5).judge(
+        replace(change, file_differences=("first", "second")), NOW
+    )
 
     assert [question.answer_type for question in model.questions] == [
         JudgementDraft,
         JudgementDraft,
-        SelectionDraft,
+        PointsDraft,
     ]
-    assert judgement.comments == answer.comments * 2
-    assert judgement.sensitive_areas == answer.sensitive_areas
+    assert judgement.candidate_count == 2
+    assert judgement.sensitive_areas == (SensitiveArea.DEFAULTS,)
 
 
-def test_the_picks_come_first_and_the_rest_is_kept(store, change, scratch_repository):
-    """
-    The owner reads the picks; a comparison also counts what was raised and not picked.
-    """
-    answer = draft("units-are-typed", "a-name")
-    first, second = (replace(answer.comments[0], text=text) for text in "ab")
-    model = ScriptedModel(
-        [
-            replace(answer, comments=(first, second)),
-            SelectionDraft(comment_numbers=(2,), decision_numbers=()),
-        ]
-    )
-
-    judgement = Judge(
-        model,
-        ChangeReader(scratch_repository.git, RecordedGitHubClient()),
-        JudgeBrief.from_store(store, REPOSITORY, COMMENTS),
-    ).judge(change, NOW)
-
-    assert judgement.comments == (second, first)
-    assert judgement.prediction_numbers == {1, 2, 3}
-    assert judgement.picked_numbers == {1}
-
-
-@pytest.mark.parametrize(
-    "picks",
-    [
-        SelectionDraft(comment_numbers=(2,), decision_numbers=()),
-        SelectionDraft(comment_numbers=(), decision_numbers=(0,)),
-    ],
-)
-def test_picking_what_was_never_predicted_is_refused(
-    store, change, scratch_repository, picks
+def test_the_report_shows_each_point_with_its_line_and_its_reason(
+    judge_answered_by, change
 ):
     """
-    The short list only holds predictions the change was read for.
+    The owner reads what is wrong, where, and why it breaks which criterion.
     """
-    judge = Judge(
-        ScriptedModel([draft("units-are-typed", "a-name"), picks]),
-        ChangeReader(scratch_repository.git, RecordedGitHubClient()),
-        JudgeBrief.from_store(store, REPOSITORY, COMMENTS),
-    )
+    model = ScriptedModel([draft(candidate()), PointsDraft((point(),))])
 
-    with pytest.raises(UnknownAnswerReferenceError):
-        judge.judge(change, NOW)
+    report = judge_answered_by(model).judge(change, NOW).report
 
-
-def test_the_report_shows_each_prediction_with_its_criterion(
-    store, change, scratch_repository
-):
-    """
-    The owner reads which criterion or kind each prediction rests on.
-    """
-    judgement = Judge(
-        ScriptedModel([draft("units-are-typed", "a-name"), PICKS_ALL]),
-        ChangeReader(scratch_repository.git, RecordedGitHubClient()),
-        JudgeBrief.from_store(store, REPOSITORY, COMMENTS),
-    ).judge(change, NOW)
-
-    for shown in ("units-are-typed", "Which unit?", "a-name", "The name"):
-        assert shown in judgement.report
+    raised = point()
+    for shown in (raised.entry, raised.text, raised.reason, raised.places[0].code):
+        assert shown in report

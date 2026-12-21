@@ -4,6 +4,7 @@ Tests for review_judge/backtest.py: what is tested on is never learned from.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -21,7 +22,7 @@ from basstler.review_judge.comparison import (
     CommentMatch,
     ComparisonDraft,
 )
-from basstler.review_judge.judging import JudgementDraft, SelectionDraft
+from basstler.review_judge.judging import JudgementDraft
 from basstler.review_judge.learning import CatalogueDraft, CriterionDraft
 from basstler.review_judge.owner_comments import OwnerCommentReader
 from basstler.review_judge.proposals import CatalogueReach
@@ -200,7 +201,6 @@ def model() -> ScriptedModel:
                 habits=(),
             ),
             JudgementDraft(comments=(), decisions=(), sensitive_areas=()),
-            SelectionDraft(comment_numbers=(), decision_numbers=()),
             ComparisonDraft(
                 comments=(
                     CommentMatch(
@@ -239,7 +239,7 @@ def test_a_held_out_pull_request_is_judged_as_the_owner_first_saw_it(backtest, m
     """
     [comparison] = backtest.run(backtest.learn(), datetime.now(UTC))
 
-    learning, judging, _, comparing = model.questions
+    learning, judging, comparing = model.questions
     assert model.files_read == [{"base.py", "reviewed.py"}]
     assert "held out" not in learning.material + judging.instructions + judging.material
     assert "held out" in comparing.material
@@ -266,6 +266,22 @@ def test_a_test_run_again_asks_nothing_twice(backtest, model):
 
     assert backtest.run(backtest.learn(), datetime.now(UTC)) == first
     assert len(model.questions) == asked
+
+
+def test_the_proposals_with_the_most_evidence_stand_in_for_confirmed_ones(
+    backtest, model
+):
+    """
+    The owner confirmed nothing at the time, so the test says what it judged by.
+    """
+    [learned, *others] = model.answers
+    [rare] = learned.criteria
+    often = replace(rare, name="raised-often", comment_numbers=(1, 2))
+    model.answers = [replace(learned, criteria=(rare, often)), *others]
+
+    brief = replace(backtest, stand_in_count=1).learn()
+
+    assert [criterion.name for criterion in brief.criteria] == ["raised-often"]
 
 
 def test_the_judge_without_learning_names_one_question():
