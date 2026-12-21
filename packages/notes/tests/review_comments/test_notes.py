@@ -94,6 +94,28 @@ def test_a_pull_request_never_saved_has_no_record(notes, record):
     assert notes.saved(record.pull_request.number + 1) is None
 
 
+def test_every_saved_record_reads_back_from_the_notes(notes, record):
+    """
+    The time of a collection, kept beside the records, is none of them.
+    """
+    other = PullRequestReviewRecord(
+        pull_request=PullRequestReference(UPSTREAM, NUMBER + 1),
+        read_at=READ_AT,
+        threads={},
+    )
+    notes.save(ReviewCommentWrite(records=(record, other), collected_at=READ_AT))
+    notes.branch.fetch()
+
+    assert notes.every_saved() == [record, other]
+
+
+def test_notes_never_fetched_have_no_record(notes):
+    """
+    A clone without the notes branch has collected nothing.
+    """
+    assert notes.every_saved() == []
+
+
 def test_the_last_collection_reads_back_from_the_notes(notes):
     """
     A collection's time pushed to the notes branch is read back once fetched.
