@@ -17,6 +17,9 @@ from .marked_snippet import MarkedSnippet
 
 
 def test_every_parameter_beside_a_module_value_of_its_class_is_reported():
+    """
+    The value itself and a value it was built from both count as read.
+    """
     snippet = MarkedSnippet(ParameterShadowedByModuleValueSnippet.SHADOWED_PARAMETERS)
     assert (
         sorted(snippet.reported_lines(ParameterShadowedByModuleValueChecker()))
@@ -25,11 +28,17 @@ def test_every_parameter_beside_a_module_value_of_its_class_is_reported():
 
 
 def test_values_of_another_concept_and_hidden_values_are_not_reported():
+    """
+    Builtin types, other classes, defaults and local names are left alone.
+    """
     snippet = MarkedSnippet(ParameterShadowedByModuleValueSnippet.SEPARATE_VALUES)
     assert snippet.reported_lines(ParameterShadowedByModuleValueChecker()) == []
 
 
 def test_a_finding_shows_the_source_text_it_is_about():
+    """
+    The reader sees the offending code without opening the file.
+    """
     descriptions = [
         violation.description
         for violation in ParameterShadowedByModuleValueChecker().violations(

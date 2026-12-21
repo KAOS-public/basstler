@@ -24,7 +24,7 @@ class ModuleValue:
 
     name: str
     """
-    The name.
+    What a function reads it by.
     """
 
     class_name: str
@@ -51,7 +51,7 @@ class ModuleValues:
 
     module: ModuleSource
     """
-    The module.
+    The file whose top-level assignments are read.
     """
 
     def class_name(self, expression: ast.expr) -> str | None:
@@ -125,7 +125,7 @@ class ModuleValues:
     @staticmethod
     def targets(statement: ast.Assign | ast.AnnAssign) -> list[ast.expr]:
         """
-        :return: What *statement* assigns to.
+        :return: The left-hand sides, several for a chained assignment.
         """
         if isinstance(statement, ast.AnnAssign):
             return [statement.target]
@@ -188,10 +188,10 @@ class ParameterShadowedByModuleValueChecker(SourceChecker):
             names += sorted(value.part_names & read)
             if names:
                 yield CodeRuleViolation(
-                    module.path,
-                    function.node.lineno,
-                    function.node.end_lineno or function.node.lineno,
-                    f"`{function.node.name}` takes `{module.text_of(parameter)}` and "
+                    function.path,
+                    function.first_line,
+                    function.last_line,
+                    f"`{function.name}` takes `{module.text_of(parameter)}` and "
                     f"also reads {', '.join(f'`{name}`' for name in names)} from "
                     f"`{value.name} = {value.source_text}`; read the parameter, or "
                     f"take no parameter",

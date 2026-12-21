@@ -26,7 +26,7 @@ class EmptyWords(Enum):
 
     ARTICLES = frozenset({"a", "an", "the"})
     """
-    Articles.
+    They only say whether a noun is known.
     """
 
     PREPOSITIONS = frozenset(
@@ -59,7 +59,7 @@ class EmptyWords(Enum):
 
     CONNECTIVES = frozenset({"and", "as", "or", "whether"})
     """
-    Connectives.
+    They join the words that carry the content.
     """
 
     DOCUMENTATION_VERBS = frozenset(
@@ -187,7 +187,7 @@ class DocumentedName:
 
     identifier: str
     """
-    Its name.
+    What the code calls it.
     """
 
     docstring: ast.Expr
@@ -239,7 +239,7 @@ class DocumentedNames:
 
     module: ModuleSource
     """
-    The module.
+    The file whose docstrings are read.
     """
 
     def found(self) -> Iterator[DocumentedName]:
