@@ -244,6 +244,12 @@ def test_the_issue_follows_the_same_runs_of_the_tests_as_the_release():
     assert recording == release
 
 
+WORKSPACE_OPTION = "--workspace"
+"""
+The option naming the checkout the record reads the escapes from.
+"""
+
+
 def test_the_record_reads_the_tested_commit_and_its_parent_for_the_escapes():
     """
     The escapes are what a pull request's selection would have chosen for the tested
@@ -260,18 +266,15 @@ def test_the_record_reads_the_tested_commit_and_its_parent_for_the_escapes():
         if step.command and main_failure.__name__ in step.command
     )
     words = shlex.split(command)
-    _, bound, _ = main_failure.app.parse_args(
-        words[words.index(main_failure.__name__) + 1 :]
-    )
 
     assert (
         checkout.inputs["ref"],
         checkout.inputs["fetch-depth"],
-        bound.arguments["workspace"],
+        words[words.index(WORKSPACE_OPTION) + 1],
     ) == (
         "${{ github.event.workflow_run.head_sha }}",
         2,
-        Path(checkout.inputs["path"]),
+        checkout.inputs["path"],
     )
 
 
