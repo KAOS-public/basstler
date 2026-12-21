@@ -135,9 +135,9 @@ class AffectedDistributions:
 
     def own_areas(self, distribution: Distribution) -> tuple[PurePosixPath, ...]:
         """
-        :return: The directories a suite run in *distribution*'s environment reads by
-            its nature: those of the distributions installed there, and the shared
-            helpers'.
+        :return: The areas a suite run in *distribution*'s environment reads by
+            its nature: those of the distributions installed there, the shared helpers',
+            and the workspace's ``pyproject.toml``, which configures its pytest.
         """
         distributions = {distribution, *self.installed_by(distribution)}
         return (
@@ -147,6 +147,7 @@ class AffectedDistributions:
                 if installed in distributions
             ),
             PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
+            PurePosixPath(WorkspaceLocation.METADATA.as_posix()),
         )
 
     def related_to(

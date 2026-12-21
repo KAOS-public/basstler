@@ -135,6 +135,11 @@ SUCCESS = "0"
 The result of a call that succeeded without returning a value.
 """
 
+FAILURE_SIGN = "-"
+"""
+What the result of a call that failed starts with.
+"""
+
 
 class GitWord(StrEnum):
     """
@@ -224,6 +229,13 @@ class TracedCall:
         Whether :attr:`directory` is the process's working directory.
         """
         return self.arguments.startswith(TraceMarker.WORKING_DIRECTORY)
+
+    @property
+    def failed(self) -> bool:
+        """
+        Whether the call returned an error, such as a missing file.
+        """
+        return self.result.strip().startswith(FAILURE_SIGN)
 
     @property
     def succeeded(self) -> bool:
@@ -328,7 +340,7 @@ class SuiteReads:
         absolute = self.keep(
             path if directory is None else posixpath.join(directory, path)
         )
-        if call.call_name in ContentCall:
+        if call.call_name in ContentCall and not call.failed:
             self.opened_texts.add(absolute)
         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:
             self.move(process, absolute)
@@ -396,8 +408,8 @@ class SuiteReads:
     def tool_probes(self) -> set[PurePosixPath]:
         """
         Each of :attr:`paths` a tool looked up whatever the suite reads: a name it
-        searches every directory for, a directory it searched, a word the program was
-        called with, a revision range, pytest's cache, and the root.
+        searches every directory for, a directory it searched, a word or number a
+        program was called with, a revision range, pytest's cache, and the root.
         """
         looked_up = {path for path in self.paths if str(path) not in self.opened_texts}
         return {path for path in self.paths if self.is_tool_probe(path, looked_up)}
@@ -417,7 +429,10 @@ class SuiteReads:
             any(
                 part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts
             )
-            or (len(parts) == 1 and path.name in self.argument_words)
+            or (
+                len(parts) == 1
+                and (path.name in self.argument_words or path.name.isdigit())
+            )
             or any(path / name in looked_up for name in ProbedName)
         )
 
@@ -652,13 +667,14 @@ class DeclaredReads(ValidatedJSONModel):
         """
         :param own_areas: The directories the suite reads by its own nature.
         :return: Each repository path *record* holds outside *own_areas* and
-            :attr:`paths`, in order.
+            :attr:`paths`, but for the directories holding *own_areas*, in order.
         """
         covering = (*own_areas, *self.paths)
         return sorted(
             path
             for path in record.repository_paths
             if not any(path.is_relative_to(area) for area in covering)
+            and not any(area.is_relative_to(path) for area in own_areas)
         )
 
     def reads_git_undeclared(self, record: SuiteRecord) -> bool:
