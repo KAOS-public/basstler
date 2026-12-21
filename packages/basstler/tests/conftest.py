@@ -4,6 +4,7 @@ The shared fixtures this distribution's tests use.
 
 from __future__ import annotations
 
+from basstler_testing.checked_session import session
 from basstler_testing.fixtures import (
     package_environment_of_the_suite,
     python3_directory,
@@ -23,5 +24,6 @@ __all__ = [
     "python3_directory",
     "running_shell_process_id",
     "scratch_repository",
+    "session",
     "stub_bin",
 ]
