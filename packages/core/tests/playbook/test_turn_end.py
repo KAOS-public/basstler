@@ -11,7 +11,8 @@ import pytest
 
 import basstler.playbook.turn_end
 from basstler.playbook.playbook import Playbook
-from basstler.playbook.plugin import HookEvent, PackageModuleCommand
+from basstler.playbook.hook_event import HookEvent
+from basstler.playbook.plugin import PackageModuleCommand
 from basstler.playbook.turn_end import (
     ContinuedTurn,
     EndingTurn,
