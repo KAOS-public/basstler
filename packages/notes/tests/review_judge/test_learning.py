@@ -83,6 +83,25 @@ def test_each_draft_becomes_a_proposal_citing_the_comments_it_names():
     }
 
 
+def test_a_comment_nothing_was_learned_from_is_listed():
+    """
+    A concern the model left out is shown to the owner rather than lost.
+    """
+    model = ScriptedModel(
+        [
+            CatalogueDraft(
+                criteria=(criterion_draft("typed-durations", 1),),
+                decision_kinds=(),
+                habits=(),
+            )
+        ]
+    )
+
+    learned = CatalogueLearner(model).learn(COMMENTS)
+
+    assert learned.without_lesson(COMMENTS) == [COMMENTS[1].link]
+
+
 def test_the_model_reads_the_owners_words_and_the_confirmed_names():
     """
     What the owner wrote is material, and what the owner confirmed is not asked again.
