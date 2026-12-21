@@ -14,11 +14,11 @@ import argparse
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from statistics import median
 
-UNRECORDED_SECONDS = 1.0
+QUICK_TEST_SECONDS = 0.1
 """
-The weight of a test when no test has a recorded duration, so the shards split by count.
+Under these seconds a test is quick: the joined record leaves it out, and it weighs this
+much, as does a test with no record.
 """
 
 
@@ -54,22 +54,31 @@ class RecordedDurations:
         """
         return RecordedDurations({**self.seconds, **other.seconds})
 
+    def slow_tests(self) -> RecordedDurations:
+        """
+        :return: The record without its quick tests.
+        """
+        return RecordedDurations(
+            {
+                identifier: seconds
+                for identifier, seconds in self.seconds.items()
+                if seconds >= QUICK_TEST_SECONDS
+            }
+        )
+
     def seconds_of(self, identifier: str) -> float:
         """
         :param identifier: A test's node id.
-        :return: Its recorded seconds, or the median of those recorded for a test that
-            has none.
+        :return: Its recorded seconds, :data:`QUICK_TEST_SECONDS` for a quicker test and
+            for one with no record.
         """
-        if identifier in self.seconds:
-            return self.seconds[identifier]
-        if not self.seconds:
-            return UNRECORDED_SECONDS
-        return median(self.seconds.values())
+        return max(self.seconds.get(identifier, 0.0), QUICK_TEST_SECONDS)
 
 
 def join_records() -> None:
     """
-    Write the records named on the command line, joined, to the first path it names.
+    Write the slow tests of the records named on the command line to the first path it
+    names.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("joined", type=Path, help="The record to write.")
@@ -78,7 +87,7 @@ def join_records() -> None:
     joined = RecordedDurations({})
     for record in arguments.records:
         joined = joined.merged_with(RecordedDurations.read(record))
-    joined.write(arguments.joined)
+    joined.slow_tests().write(arguments.joined)
 
 
 if __name__ == "__main__":
