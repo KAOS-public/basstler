@@ -358,9 +358,10 @@ class SuiteReads:
         ignored_paths = {PurePosixPath(path) for path in ignored}
         return [path for path in relative if path not in ignored_paths]
 
-    def record_of(self, suite: PurePosixPath) -> SuiteRecord:
+    def record_of(self, suite: PurePosixPath, ran_every_test: bool) -> SuiteRecord:
         """
         :param suite: The suite's directory, relative to the root.
+        :param ran_every_test: Whether the traced pytest ran every test it collected.
         :return: What the suite read, as the run joining the shards reads it.
         """
         return SuiteRecord(
@@ -368,6 +369,7 @@ class SuiteReads:
             frozenset(self.repository_paths()),
             frozenset(self.git_record_paths),
             self.unplaced_path_count,
+            ran_every_test,
         )
 
 
@@ -408,6 +410,11 @@ class SuiteRecord(ValidatedJSONModel):
     How many relative paths no known working directory placed.
     """
 
+    ran_every_test: bool
+    """
+    Whether pytest ran every test of the suite, or of its shard, so the reads are whole.
+    """
+
     @classmethod
     def read(cls, path: Path) -> SuiteRecord:
         """
@@ -435,6 +442,7 @@ class SuiteRecord(ValidatedJSONModel):
             repository_paths=self.repository_paths | other.repository_paths,
             git_record_paths=self.git_record_paths | other.git_record_paths,
             unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,
+            ran_every_test=self.ran_every_test and other.ran_every_test,
         )
 
     def report(self, own_areas: Iterable[PurePosixPath]) -> str:

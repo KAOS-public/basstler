@@ -244,6 +244,14 @@ class PytestExitStatus(IntEnum):
         """
         return status == cls.ALL_PASSED
 
+    @classmethod
+    def ran_every_test(cls, status: int) -> bool:
+        """
+        :return: Whether a run exiting with *status* ran every test it collected, passed
+            or failed, rather than stopping before them or being killed.
+        """
+        return status in (cls.ALL_PASSED, cls.TESTS_FAILED, cls.NO_TESTS_COLLECTED)
+
 
 class SuiteRunExitCode(ExitCode):
     """
@@ -493,7 +501,10 @@ class TracedSuiteRun(SuiteRun):
         traced = ReadTracer(self.workspace.root).run(
             self.pytest_call(suite), variables, Path.cwd()
         )
-        traced.reads.record_of(self.suite_directory(suite)).write(self.record_directory)
+        traced.reads.record_of(
+            self.suite_directory(suite),
+            PytestExitStatus.ran_every_test(traced.exit_status),
+        ).write(self.record_directory)
         return traced.exit_status
 
 
@@ -527,9 +538,13 @@ class RecordedShards:
         """
         :param suite_directory: A suite's directory, relative to the workspace's root.
         :return: What every shard of the suite read together; none when a shard wrote
-            no record of it, so its reads are lost.
+            no record of it or did not run all its tests, so its reads are lost.
         """
-        records = [record for record in self.records if record.suite == suite_directory]
+        records = [
+            record
+            for record in self.records
+            if record.suite == suite_directory and record.ran_every_test
+        ]
         if len(records) != self.shard_count:
             return None
         return reduce(SuiteRecord.merged_with, records)
@@ -630,7 +645,8 @@ def join_reads(directory: Path, *, shard_count: int, root: Path = Path()) -> Non
     if not lost:
         return
     report = (
-        f"Reads lost, as a shard wrote no record of what they read: {' '.join(lost)}"
+        "Reads lost, as a shard wrote no record of what they read or did not run all "
+        f"their tests: {' '.join(lost)}"
     )
     logger.error(report)
     append_to_summary(f"{report}\n")
