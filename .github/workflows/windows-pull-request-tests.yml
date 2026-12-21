@@ -56,6 +56,6 @@ jobs:
     if: >-
       !cancelled() && !github.event.pull_request.draft &&
       (needs.select.result != 'success' || needs.select.outputs.directories != '')
+    # Until the user chooses how a pull request chooses its Windows suites (#497), every
+    # suite runs; a change to prose alone still runs none.
     uses: ./.github/workflows/windows-tests.yml
-    with:
-      directories: ${{ needs.select.outputs.directories }}

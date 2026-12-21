@@ -1,15 +1,15 @@
 name: Windows tests
 
-# Runs the suite on a Windows runner, since what breaks only on Windows passes the Linux
-# tests unnoticed. Every push to main runs all of it as a job of the tests, which the
-# release waits for; a pull request runs the distributions its changes can affect, chosen
-# by windows-pull-request-tests.yml. Any branch can be run here by hand.
+# Runs every suite on a Windows runner with the command the Linux shards run, since what
+# breaks only on Windows passes the Linux tests unnoticed. Every push to main runs all of
+# it as a job of the tests, which the release waits for; a pull request runs it from
+# windows-pull-request-tests.yml. Any branch can be run here by hand.
 # A Windows runner costs twice the minutes of a Linux one.
 on:
   workflow_call:
     inputs:
-      directories:
-        description: The distributions' directories to test, every one when empty.
+      selection:
+        description: The options choosing the suites a change can affect; none runs every suite.
         type: string
         default: ""
   workflow_dispatch:
@@ -45,20 +45,22 @@ jobs:
         with:
           python-version: "3.13"
 
-      # Every distribution and the test runner, at the versions uv.lock names, into the
+      # The command running the suites, at the versions uv.lock names, into the
       # interpreter setup-python put on PATH.
-      - name: Install the workspace and the test runner
+      - name: Install the core distribution
         shell: bash
         run: |
           python -m pip install uv
           UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
-            uv sync --frozen --all-packages
+            uv sync --frozen --package basstler-core --no-dev
 
       - name: Read the locked Playwright version
         id: playwright
         shell: bash
         run: >-
-          python -c "from importlib.metadata import version; print('version=' + version('playwright'))"
+          python -c "import tomllib;
+          locked = tomllib.load(open('uv.lock', 'rb'))['package'];
+          print('version=' + next(p['version'] for p in locked if p['name'] == 'playwright'))"
           >> "${GITHUB_OUTPUT}"
 
       # The browser each Playwright release downloads, kept from run to run.
@@ -69,36 +71,19 @@ jobs:
           path: ~/AppData/Local/ms-playwright
           key: playwright-windows-${{ steps.playwright.outputs.version }}
 
-      # The plan page's script is tested in a headless Chromium.
-      - name: Install the browser the page tests run in
-        run: python -m playwright install chromium
-
-      # The runner's temporary directory is on its faster drive. Each distribution's tests
-      # run the shard's share; the plugin declaring the shard options comes from
-      # test_support, which is not installed.
-      - name: Run each distribution's tests
+      # Each suite runs its shard's share in an environment holding only its distribution
+      # and what its pyproject.toml lists for it and its tests, the browser installed into
+      # each that holds Playwright. The runner's temporary directory is on its faster
+      # drive.
+      - name: Run the shard of every suite
         shell: bash
         env:
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
-          PYTHONPATH: test_support
-          SELECTED: ${{ inputs.directories }}
-        run: |
-          failed=""
-          for directory in ${SELECTED:-packages/*/}; do
-            echo "::group::${directory}"
-            status=0
-            python -m pytest "${directory}tests" -n auto --durations=20 \
-              -p basstler_testing.suite_shard \
-              --shard-index "$((${{ strategy.job-index }}))" \
-              --shard-count "$((${{ strategy.job-total }}))" || status=$?
-            # Status 5: this shard holds none of the distribution's tests.
-            if [ "${status}" -ne 0 ] && [ "${status}" -ne 5 ]; then
-              failed="${failed} ${directory}"
-            fi
-            echo "::endgroup::"
-          done
-          if [ -n "${failed}" ]; then
-            echo "Tests failed for:${failed}" >> "${GITHUB_STEP_SUMMARY}"
-            exit 1
-          fi
+        run: >-
+          python -m basstler.affected_tests run
+          ${{ inputs.selection }}
+          -- -p basstler_testing.suite_shard
+          --shard-index "${{ strategy.job-index }}"
+          --shard-count "${{ strategy.job-total }}"
+          --durations=20
