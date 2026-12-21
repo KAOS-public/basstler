@@ -24,6 +24,7 @@ from basstler.affected_tests import (
     ReadsJoinExitCode,
     SuiteRunExitCode,
     SuiteSelection,
+    UnreadFile,
     TracedSuiteRun,
     UvWord,
     join_reads,
@@ -799,6 +800,23 @@ def test_a_suite_runs_for_a_change_to_what_it_reads(
     )
 
     assert choice.rule == rule
+
+
+@pytest.mark.parametrize(
+    ("unread_file", "runs_every_suite"),
+    [(UnreadFile.RUNS_EVERY_SUITE, True), (UnreadFile.RUNS_NO_SUITE, False)],
+)
+def test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise(
+    suite_run: SuiteRun, unread_file, runs_every_suite
+):
+    """
+    No suite has ``never-read.md`` in its own areas or declared reads.
+    """
+    selection = SuiteSelection(
+        suite_run, (PurePosixPath("never-read.md"),), unread_file
+    )
+
+    assert (selection.chosen_suites == suite_run.suites) == runs_every_suite
 
 
 def test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each(
