@@ -363,6 +363,11 @@ class CheckRunAnnotation(ValidatedJSONModel):
     What it says.
     """
 
+    title: str | None = None
+    """
+    What it is about, when the check run gave it a title.
+    """
+
     @property
     def quoted_line(self) -> str:
         """:return: The annotation as one line of a quoted excerpt."""

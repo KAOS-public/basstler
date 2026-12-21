@@ -625,6 +625,12 @@ class UnreadFile(Enum):
     """
 
 
+PULL_REQUEST_UNREAD_FILE = UnreadFile.RUNS_NO_SUITE
+"""
+What a changed file no suite reads runs on a pull request, as the user chose.
+"""
+
+
 @dataclass(frozen=True)
 class SuiteChoice:
     """
@@ -768,6 +774,17 @@ class SuiteSelection:
         return tuple(self.choice_of(suite) for suite in self.run.suites)
 
     @property
+    def skipped_suite_directories(self) -> tuple[PurePosixPath, ...]:
+        """
+        The directory of each suite that does not run, in the run's order.
+        """
+        return tuple(
+            self.run.suite_directory(choice.suite)
+            for choice in self.choices
+            if not choice.rule
+        )
+
+    @property
     def chosen_suites(self) -> tuple[PytestSuite, ...]:
         """
         The suites that run, in the run's order.
@@ -819,6 +836,70 @@ class SuiteSelection:
         if choice.changed_file is None:
             return choice.rule
         return f"{choice.rule}: `{choice.changed_file}`"
+
+
+# %% the suites a run failed in, as its GitHub Actions job names them
+
+
+class WorkflowCommandPart(StrEnum):
+    """
+    The texts a workflow command is written with, which GitHub Actions reads from a
+    job's output.
+    """
+
+    ERROR = "::error"
+    TITLE = " title="
+    MESSAGE = "::"
+
+
+class AnnotationTitle(StrEnum):
+    """
+    The titles of the annotations a run of the suites leaves on its job.
+    """
+
+    FAILED_SUITES = "Suites failed"
+
+
+SUITE_SEPARATOR = " "
+"""
+What separates the suites an annotation names.
+"""
+
+
+@dataclass(frozen=True)
+class FailedSuites:
+    """
+    The suites a run's tests failed in, as one error annotation of its job names them.
+    """
+
+    suite_directories: tuple[PurePosixPath, ...]
+    """
+    The directory of each failed suite, relative to the workspace's root.
+    """
+
+    @classmethod
+    def from_annotation_message(cls, message: str) -> FailedSuites:
+        """
+        :return: The suites the :attr:`message` of an annotation names.
+        """
+        return cls(tuple(map(PurePosixPath, message.split(SUITE_SEPARATOR))))
+
+    @property
+    def message(self) -> str:
+        """
+        What the annotation says: the suites' directories.
+        """
+        return SUITE_SEPARATOR.join(map(str, self.suite_directories))
+
+    @property
+    def workflow_command(self) -> str:
+        """
+        The line that, printed in a job, leaves the annotation on it.
+        """
+        return (
+            f"{WorkflowCommandPart.ERROR}{WorkflowCommandPart.TITLE}"
+            f"{AnnotationTitle.FAILED_SUITES}{WorkflowCommandPart.MESSAGE}{self.message}"
+        )
 
 
 # %% the command
@@ -895,14 +976,16 @@ def run_suites(
         logger.info(report)
         append_to_summary(report)
         suites = selection.chosen_suites
-    failed = [
-        str(run.suite_directory(suite)) for suite in suites if not run.passes(suite)
-    ]
-    if not failed:
+    failed = FailedSuites(
+        tuple(run.suite_directory(suite) for suite in suites if not run.passes(suite))
+    )
+    if not failed.suite_directories:
         return
-    report = f"Tests failed for: {' '.join(failed)}"
+    report = f"Tests failed for: {failed.message}"
     logger.error(report)
     append_to_summary(f"{report}\n")
+    if GitHubActionsVariable.ACTIONS.is_true():
+        logger.info(failed.workflow_command)
     sys.exit(SuiteRunExitCode.SUITES_FAILED)
 
 

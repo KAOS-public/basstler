@@ -9,11 +9,20 @@ Usage:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
+from pathlib import Path, PurePosixPath
 from typing import Annotated
 
 from cyclopts import App
+
+from basstler.affected_tests import (
+    PULL_REQUEST_UNREAD_FILE,
+    AnnotationTitle,
+    FailedSuites,
+    SuiteRun,
+    SuiteSelection,
+)
 
 from basstler.github.client import (
     GitHubClient,
@@ -33,7 +42,9 @@ from basstler.github.post import GitHubPost, PostSection
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.states import CheckOutcome
 from basstler.github.tooling_labels import GitHubLabel
+from basstler.github.rest_models import CheckRunAnnotation
 from basstler.github.workflow_run import RunJobPage, WorkflowRun
+from basstler.package_map import Workspace
 from basstler.standard_streams import StandardStreamHandler
 
 logger = StandardStreamHandler.logger_for(__name__)
@@ -97,6 +108,12 @@ class FinishedRun(HasRepository):
     The names of the jobs that failed, as the run lists them.
     """
 
+    candidate_escapes: tuple[PurePosixPath, ...] = ()
+    """
+    The directory of each failed suite a pull request's selection would have skipped
+    for the run's commit.
+    """
+
     @classmethod
     def read(
         cls, repository: Repository, workflow_run: WorkflowRun, github: GitHubReader
@@ -122,6 +139,51 @@ class FinishedRun(HasRepository):
         )
         return cls(repository, workflow_run, failed)
 
+    def failed_suites(self, github: GitHubReader) -> tuple[PurePosixPath, ...]:
+        """
+        :param github: What reads the run's jobs and their annotations.
+        :return: The directory of each suite its failed jobs name as failed.
+        """
+        page = RunJobPage.from_json(
+            github.get(RunJobPage.path(self.repository, self.workflow_run.identifier))
+        )
+        failed_jobs = (
+            job
+            for job in page.jobs
+            if TestsRunVerdict.from_run_check(job.outcome) is TestsRunVerdict.FAILING
+        )
+        annotations = (
+            CheckRunAnnotation.from_json(entry)
+            for job in failed_jobs
+            for entry in github.get(
+                self.repository.check_run_annotations_path(job.identifier)
+            )
+        )
+        return tuple(
+            suite
+            for annotation in annotations
+            if annotation.title == AnnotationTitle.FAILED_SUITES
+            for suite in FailedSuites.from_annotation_message(
+                annotation.message
+            ).suite_directories
+        )
+
+    def with_candidate_escapes(
+        self, selection: SuiteSelection, github: GitHubReader
+    ) -> FinishedRun:
+        """
+        :param selection: What a pull request's selection chooses for the run's commit.
+        :param github: What reads which suites failed.
+        :return: The run, naming each failed suite *selection* skips.
+        """
+        skipped = set(selection.skipped_suite_directories)
+        return replace(
+            self,
+            candidate_escapes=tuple(
+                suite for suite in self.failed_suites(github) if suite in skipped
+            ),
+        )
+
     @property
     def verdict(self) -> TestsRunVerdict:
         """
@@ -143,9 +205,18 @@ class FinishedRun(HasRepository):
         run = f"[This run]({self.url}) on {self.workflow_run.commit}"
         if self.verdict is not TestsRunVerdict.FAILING:
             return MainTestsRunPost(run=f"{run} passed.")
+        escapes = (
+            "A pull request's selection would have skipped these failed suites for this "
+            "commit's changes, so a change may have merged without running them. A "
+            "flaky test, or two changes that only fail together, look the same.\n"
+            + "\n".join(f"- `{suite}`" for suite in self.candidate_escapes)
+            if self.candidate_escapes
+            else None
+        )
         return MainTestsRunPost(
             run=f"{run} failed.",
             failed_jobs="\n".join(f"- `{job}`" for job in self.failed_jobs),
+            candidate_escapes=escapes,
         )
 
 
@@ -163,6 +234,12 @@ class MainTestsRunPost(GitHubPost):
     failed_jobs: Annotated[str | None, PostSection("Failed jobs")] = None
     """
     The jobs that failed, as a list; ``None`` for a run that passed.
+    """
+
+    candidate_escapes: Annotated[str | None, PostSection("Candidate escapes")] = None
+    """
+    The failed suites a pull request's selection would have skipped, as a list;
+    ``None`` when there are none.
     """
 
 
@@ -266,6 +343,11 @@ class MainFailureTracker(HasRepository):
 
 # %% the command line
 
+PARENT_COMMIT = "HEAD^1"
+"""
+The commit a push to the default branch changed, its tested commit's first parent.
+"""
+
 app = App(help=__doc__)
 """
 The commands recording a run and showing the open issue.
@@ -273,7 +355,13 @@ The commands recording a run and showing the open issue.
 
 
 @app.command
-def record(repository: str, run: int, commit: str, conclusion: str) -> None:
+def record(
+    repository: str,
+    run: int,
+    commit: str,
+    conclusion: str,
+    workspace: Path | None = None,
+) -> None:
     """
     Open, comment on or close the issue after a run of the tests on the default branch.
 
@@ -281,13 +369,22 @@ def record(repository: str, run: int, commit: str, conclusion: str) -> None:
     :param run: The Actions run's own number.
     :param commit: The commit the run tested.
     :param conclusion: How the run ended, as Actions spells it.
+    :param workspace: A checkout of *commit* with its parent, to name each failed suite
+        a pull request's selection would have skipped for the commit's changes.
     """
     tested = Repository.parse(repository)
     github = GitHubRestClient()
     workflow_run = WorkflowRun(run, commit, CheckOutcome.from_conclusion(conclusion))
-    issue = MainFailureTracker(tested).record(
-        FinishedRun.read(tested, workflow_run, github), github
-    )
+    finished = FinishedRun.read(tested, workflow_run, github)
+    if workspace is not None and finished.verdict is TestsRunVerdict.FAILING:
+        suite_run = SuiteRun(Workspace(workspace.resolve()))
+        selection = SuiteSelection(
+            suite_run,
+            SuiteSelection.changed_files_since(PARENT_COMMIT, suite_run.workspace.root),
+            PULL_REQUEST_UNREAD_FILE,
+        )
+        finished = finished.with_candidate_escapes(selection, github)
+    issue = MainFailureTracker(tested).record(finished, github)
     if issue is not None:
         logger.info(issue.url)
 
