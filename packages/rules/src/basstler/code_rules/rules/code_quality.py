@@ -21,6 +21,9 @@ from basstler.code_rules.mechanism_word_name import (
 )
 from basstler.code_rules.method_ignores_self import MethodIgnoresSelfChecker
 from basstler.code_rules.attribute_chain import AttributeChainChecker
+from basstler.code_rules.parameter_shadowed_by_module_value import (
+    ParameterShadowedByModuleValueChecker,
+)
 from basstler.code_rules.rule import CodeReference, Section
 from basstler.locations import PathEnumeration
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
@@ -563,6 +566,13 @@ class MethodsRules(Section):
         "hold it, or ask the object in between for it",
         (),
         AttributeChainChecker(),
+    )
+
+    ONE_SOURCE_PER_INPUT = (
+        "A function that takes a value of a class never also reads a module-level "
+        "value of that class, or a value one was built from",
+        (),
+        ParameterShadowedByModuleValueChecker(),
     )
 
     INLINE_SINGLE_CALLER_METHODS = (

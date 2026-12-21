@@ -1924,3 +1924,26 @@ class AttributeChainSnippet(PathEnumeration):
     """
     Short chains, chains through a class, and chains that start at no input.
     """
+
+
+class ParameterShadowedByModuleValueSnippet(PathEnumeration):
+    """
+    Python sources the check for parameters a module value stands in for reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "parameter-shadowed-by-module-value"
+    """
+    The directory holding them.
+    """
+
+    SHADOWED_PARAMETERS = DIRECTORY / "shadowed-parameters.py"
+    """
+    Functions reading a module value of their parameter's class, or what it was built
+    from, each marked as a violation.
+    """
+
+    SEPARATE_VALUES = DIRECTORY / "separate-values.py"
+    """
+    Functions whose parameter and module values are of different classes, or hidden by a
+    local name.
+    """
