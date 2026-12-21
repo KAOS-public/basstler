@@ -162,7 +162,9 @@ areas or its declared reads, or when it reads through git. A change to `uv.lock`
 label `full-tests` (it applies from the next push). A changed file no suite has in its own
 areas or its declared reads runs no suite (`--unread-file runs-no-suite`); a suite reading
 such a file has to declare it. The run's summary names each suite run or skipped, and why.
-A push to `main` always runs every suite.
+Windows chooses the same way once the pull request is ready for review, and runs nothing
+when only Markdown outside `packages` and `test_support` changed. A push to `main` always
+runs every suite, on both.
 
 The hook tests run `python3`, so each environment comes first on the path, and the plan
 page's script is tested in the headless Chromium Playwright installs. `ruff check`
