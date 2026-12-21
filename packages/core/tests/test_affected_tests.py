@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import subprocess
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -20,16 +20,18 @@ from basstler.affected_tests import (
     Resolution,
     SuiteEnvironment,
     SuiteRun,
+    ReadsJoinExitCode,
     SuiteRunExitCode,
     TracedSuiteRun,
     UvWord,
+    join_reads,
     run_suites,
 )
 from basstler.environment import GitHubActionsVariable
 from basstler.text_file import TextFile
 from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
-from basstler.suite_reads import ReadTracer, SuiteReads, TracedRun
+from basstler.suite_reads import ReadTracer, SuiteReads, SuiteRecord, TracedRun
 
 from basstler_testing.constants.paths import RepositoryLocation
 
@@ -415,28 +417,22 @@ def test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_
     The git suite reads its own files, the core it installs and the shared helpers by
     its nature.
     """
-    traced_run = TracedSuiteRun(affected.workspace)
-    (git_suite,) = (
-        suite for suite in traced_run.suites if suite.distribution is Distribution.GIT
-    )
-
-    assert set(traced_run.own_areas(git_suite)) == {
+    assert set(affected.own_areas(Distribution.GIT)) == {
         PurePosixPath(affected.directories[Distribution.GIT].as_posix()),
         PurePosixPath(affected.directories[Distribution.CORE].as_posix()),
         PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
     }
 
 
-def test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summary(
+def test_a_run_recording_reads_traces_every_suite_and_writes_the_record_of_each(
     suite_run: SuiteRun, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ):
     """
-    Each suite's pytest runs under the tracer, and its report follows in the summary.
+    Each suite's pytest runs under the tracer, and its record lands in the directory the
+    run is given, for the run joining the shards.
     """
     command_run = SuiteRun(suite_run.workspace)
     root = PurePosixPath(command_run.workspace.root.as_posix())
-    summary = tmp_path / "summary.md"
-    monkeypatch.setenv(GitHubActionsVariable.STEP_SUMMARY, str(summary))
     stub_calls(monkeypatch, failing=())
     traced: list[tuple[str, ...]] = []
 
@@ -445,22 +441,211 @@ def test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summar
         return TracedRun(PytestExitStatus.ALL_PASSED, SuiteReads(root, root))
 
     monkeypatch.setattr(ReadTracer, "run", trace)
+    records = tmp_path / "records"
 
-    run_suites(root=command_run.workspace.root, record_reads=True)
+    run_suites(root=command_run.workspace.root, record_reads=records)
 
     assert traced == [
         command_run.pytest_call(suite).words for suite in command_run.suites
     ]
-    assert [
-        line for line in TextFile(summary).read().splitlines() if line.startswith("#")
-    ] == [
-        SuiteReads(root, root)
-        .report(
-            PurePosixPath(
-                suite.tests.relative_to(command_run.workspace.root).as_posix()
+    assert sorted(SuiteRecord.read(path).suite for path in records.iterdir()) == sorted(
+        command_run.suite_directory(suite) for suite in command_run.suites
+    )
+
+
+@pytest.mark.parametrize(
+    ("status", "ran_every_test"),
+    [
+        (PytestExitStatus.ALL_PASSED, True),
+        (PytestExitStatus.TESTS_FAILED, True),
+        (PytestExitStatus.NO_TESTS_COLLECTED, True),
+        (PytestExitStatus.INTERRUPTED, False),
+        (PytestExitStatus.INTERNAL_ERROR, False),
+        (PytestExitStatus.USAGE_ERROR, False),
+        (-9, False),
+    ],
+)
+def test_a_record_says_whether_its_pytest_ran_every_test(
+    suite_run: SuiteRun,
+    hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    status,
+    ran_every_test,
+):
+    """
+    A failed test still ran, so its suite's reads are whole; a run that stopped before
+    its tests, or was killed, read only part of what they read.
+    """
+    root = PurePosixPath(suite_run.workspace.root.as_posix())
+    monkeypatch.setattr(
+        ReadTracer, "run", lambda *_: TracedRun(status, SuiteReads(root, root))
+    )
+    run = TracedSuiteRun(suite_run.workspace, record_directory=tmp_path)
+
+    run.pytest_status(hub_suite, {})
+
+    (record,) = (SuiteRecord.read(path) for path in tmp_path.iterdir())
+    assert record.ran_every_test == ran_every_test
+
+
+# %% joining the records of the shards
+
+
+SHARD_COUNT = 4
+"""
+How many shards the recordings of these tests run as.
+"""
+
+
+@pytest.fixture
+def summary(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """
+    The GitHub Actions job summary the command writes.
+    """
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv(GitHubActionsVariable.STEP_SUMMARY, str(summary))
+    return summary
+
+
+def record_every_suite(
+    run: SuiteRun, records: Path, shards: range, path: PurePosixPath
+) -> None:
+    """
+    Write, for each of *shards*, a record of every suite having read *path* in it.
+    """
+    for shard in shards:
+        directory = records / f"shard-{shard}"
+        directory.mkdir(parents=True)
+        for suite in run.suites:
+            SuiteRecord(
+                run.suite_directory(suite),
+                frozenset({path / str(shard)}),
+                frozenset(),
+                0,
+                True,
+            ).write(directory)
+
+
+def test_joining_the_shards_reports_every_suite_with_the_reads_of_all_its_shards(
+    suite_run: SuiteRun, summary: Path, tmp_path: Path
+):
+    """
+    Each shard of a suite read ``docs/<shard>``, so the suite read all four.
+    """
+    records = tmp_path / "records"
+    record_every_suite(suite_run, records, range(SHARD_COUNT), PurePosixPath("docs"))
+    affected = AffectedDistributions(suite_run.workspace)
+
+    join_reads(records, shard_count=SHARD_COUNT, root=suite_run.workspace.root)
+
+    assert TextFile(summary).read() == "".join(
+        SuiteRecord(
+            suite_run.suite_directory(suite),
+            frozenset(
+                PurePosixPath("docs", str(shard)) for shard in range(SHARD_COUNT)
             ),
-            (),
-        )
-        .splitlines()[0]
-        for suite in command_run.suites
-    ]
+            frozenset(),
+            0,
+            True,
+        ).report(affected.own_areas(suite.distribution))
+        for suite in suite_run.suites
+    )
+
+
+def record_file_of(records: Path, shard: int, suite_directory: PurePosixPath) -> Path:
+    """
+    :return: The file in which *shard* recorded the suite of *suite_directory*.
+    """
+    (path,) = (
+        path
+        for path in (records / f"shard-{shard}").iterdir()
+        if SuiteRecord.read(path).suite == suite_directory
+    )
+    return path
+
+
+def join_outcome(
+    suite_run: SuiteRun, records: Path, summary: Path, suite_directory: PurePosixPath
+) -> tuple[int, bool, bool]:
+    """
+    Join *records*, expecting the join to fail.
+
+    :return: The status it exited with, whether the summary reports the suite of
+        *suite_directory* as read, and whether its last line names that suite as lost.
+    """
+    with pytest.raises(SystemExit) as exit_status:
+        join_reads(records, shard_count=SHARD_COUNT, root=suite_run.workspace.root)
+    text = TextFile(summary).read()
+    heading = SuiteRecord(suite_directory, frozenset(), frozenset(), 0, True).report(())
+    return (
+        exit_status.value.code,
+        heading.splitlines()[0] in text,
+        f"`{suite_directory}`" in text.splitlines()[-1],
+    )
+
+
+def test_a_suite_a_shard_has_no_record_of_is_reported_lost_never_as_read_nothing(
+    suite_run: SuiteRun, hub_suite: PytestSuite, summary: Path, tmp_path: Path
+):
+    """
+    A shard that timed out during the hub suite wrote no record of it: the hub suite's
+    reads are lost, and the join fails.
+    """
+    records = tmp_path / "records"
+    record_every_suite(suite_run, records, range(SHARD_COUNT), PurePosixPath("docs"))
+    hub_directory = suite_run.suite_directory(hub_suite)
+    record_file_of(records, 2, hub_directory).unlink()
+
+    assert join_outcome(suite_run, records, summary, hub_directory) == (
+        ReadsJoinExitCode.RECORDS_LOST,
+        False,
+        True,
+    )
+
+
+def test_a_suite_whose_tests_a_shard_did_not_all_run_is_reported_lost(
+    suite_run: SuiteRun, hub_suite: PytestSuite, summary: Path, tmp_path: Path
+):
+    """
+    A shard whose hub suite stopped at a collection error recorded only what the
+    collection read: the hub suite's reads are lost, and the join fails.
+    """
+    records = tmp_path / "records"
+    record_every_suite(suite_run, records, range(SHARD_COUNT), PurePosixPath("docs"))
+    hub_directory = suite_run.suite_directory(hub_suite)
+    interrupted = record_file_of(records, 2, hub_directory)
+    replace(SuiteRecord.read(interrupted), ran_every_test=False).write(
+        interrupted.parent
+    )
+
+    assert join_outcome(suite_run, records, summary, hub_directory) == (
+        ReadsJoinExitCode.RECORDS_LOST,
+        False,
+        True,
+    )
+
+
+def test_a_shard_that_left_no_records_loses_every_suite(
+    suite_run: SuiteRun, summary: Path, tmp_path: Path
+):
+    """
+    A shard cancelled before its upload leaves no directory: nothing is reported as
+    read.
+    """
+    records = tmp_path / "records"
+    record_every_suite(
+        suite_run, records, range(SHARD_COUNT - 1), PurePosixPath("docs")
+    )
+
+    with pytest.raises(SystemExit) as exit_status:
+        join_reads(records, shard_count=SHARD_COUNT, root=suite_run.workspace.root)
+
+    assert (
+        exit_status.value.code,
+        [
+            line
+            for line in TextFile(summary).read().splitlines()
+            if line.startswith("#")
+        ],
+    ) == (ReadsJoinExitCode.RECORDS_LOST, [])

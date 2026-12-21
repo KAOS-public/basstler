@@ -6,18 +6,21 @@ every process it starts - recorded by tracing its file calls with ``strace``.
 from __future__ import annotations
 
 import codecs
+import json
 import os
 import posixpath
 import subprocess
 from collections import Counter
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 
+from basstler.json_model import ValidatedJSONModel
 from basstler.locations import SystemLocation, WorkspaceLocation
 from basstler.program_call import ProgramCall
+from basstler.text_file import TextFile
 
 # %% the words of the trace
 
@@ -367,14 +370,100 @@ class SuiteReads:
         ignored_paths = {PurePosixPath(path) for path in ignored if path}
         return [path for path in relative if path not in ignored_paths]
 
-    def report(self, suite: PurePosixPath, own_areas: Iterable[PurePosixPath]) -> str:
+    def record_of(self, suite: PurePosixPath, ran_every_test: bool) -> SuiteRecord:
         """
         :param suite: The suite's directory, relative to the root.
+        :param ran_every_test: Whether the traced pytest ran every test it collected.
+        :return: What the suite read, as the run joining the shards reads it.
+        """
+        return SuiteRecord(
+            suite,
+            frozenset(self.repository_paths()),
+            frozenset(self.git_record_paths),
+            self.unplaced_path_count,
+            ran_every_test,
+        )
+
+
+# %% the record of one suite
+
+
+class RecordSuffix(StrEnum):
+    """
+    The suffixes of a record's file, whole and while it is written.
+    """
+
+    WHOLE = ".json"
+    PARTIAL = ".partial"
+
+
+class SuiteRecord(ValidatedJSONModel):
+    """
+    What one suite, or one shard of it, read in the repository.
+    """
+
+    suite: PurePosixPath
+    """
+    The suite's directory, relative to the root.
+    """
+
+    repository_paths: frozenset[PurePosixPath]
+    """
+    Each path read that a change to the repository can hold, relative to the root.
+    """
+
+    git_record_paths: frozenset[PurePosixPath]
+    """
+    Each path read in git's own records, relative to the root.
+    """
+
+    unplaced_path_count: int
+    """
+    How many relative paths no known working directory placed.
+    """
+
+    ran_every_test: bool
+    """
+    Whether pytest ran every test of the suite, or of its shard, so the reads are whole.
+    """
+
+    @classmethod
+    def read(cls, path: Path) -> SuiteRecord:
+        """
+        :return: The record :meth:`write` wrote at *path*.
+        """
+        return cls.from_json(json.loads(TextFile(path).read()))
+
+    def write(self, directory: Path) -> None:
+        """
+        Write the record into *directory*, whole or not at all, so a run stopped while
+        writing it leaves no record of the suite rather than part of one.
+        """
+        whole = directory / f"{'-'.join(self.suite.parts)}{RecordSuffix.WHOLE}"
+        partial = whole.with_name(f"{whole.name}{RecordSuffix.PARTIAL}")
+        TextFile(partial).write(json.dumps(self.to_json()))
+        partial.replace(whole)
+
+    def merged_with(self, other: SuiteRecord) -> SuiteRecord:
+        """
+        :param other: The record of another shard of the same suite.
+        :return: What the two shards read together.
+        """
+        return replace(
+            self,
+            repository_paths=self.repository_paths | other.repository_paths,
+            git_record_paths=self.git_record_paths | other.git_record_paths,
+            unplaced_path_count=self.unplaced_path_count + other.unplaced_path_count,
+            ran_every_test=self.ran_every_test and other.ran_every_test,
+        )
+
+    def report(self, own_areas: Iterable[PurePosixPath]) -> str:
+        """
         :param own_areas: The directories the suite reads by its own nature, whose
             paths are only counted.
         :return: The paths read outside *own_areas*, by directory, in Markdown.
         """
-        paths = self.repository_paths()
+        paths = sorted(self.repository_paths)
         own = tuple(own_areas)
         outside = [
             path for path in paths if not any(path.is_relative_to(area) for area in own)
@@ -396,7 +485,7 @@ class SuiteReads:
             else ""
         )
         lines = [
-            f"### Reads of `{suite}`",
+            f"### Reads of `{self.suite}`",
             "",
             f"{len(paths)} repository paths, {len(outside)} of them outside the "
             f"suite's own areas.{git_records}{unplaced}",

@@ -5,6 +5,7 @@ Windows, and the run of every suite in an environment of its own, as CI runs the
 Usage:
     git diff --name-only <base>...<head> | "${BASSTLER_PYTHON}" -m basstler.affected_tests
     "${BASSTLER_PYTHON}" -m basstler.affected_tests run [-- <pytest arguments>]
+    "${BASSTLER_PYTHON}" -m basstler.affected_tests join-reads <records> --shard-count <n>
 """
 
 from __future__ import annotations
@@ -15,8 +16,8 @@ import sys
 import sysconfig
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from functools import cached_property, reduce
 from enum import Enum, IntEnum, StrEnum
-from functools import cached_property
 from pathlib import Path, PurePosixPath
 
 import rustworkx
@@ -33,7 +34,7 @@ from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
 from basstler.program_call import ProgramCall
 from basstler.standard_streams import StandardStreamHandler
-from basstler.suite_reads import ReadTracer
+from basstler.suite_reads import ReadTracer, RecordSuffix, SuiteRecord
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -132,6 +133,22 @@ class AffectedDistributions:
         """
         return self.related_to(distribution, rustworkx.descendants)
 
+    def own_areas(self, distribution: Distribution) -> tuple[PurePosixPath, ...]:
+        """
+        :return: The directories a suite run in *distribution*'s environment reads by
+            its nature: those of the distributions installed there, and the shared
+            helpers'.
+        """
+        distributions = {distribution, *self.installed_by(distribution)}
+        return (
+            *(
+                PurePosixPath(directory.as_posix())
+                for installed, directory in self.directories.items()
+                if installed in distributions
+            ),
+            PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
+        )
+
     def related_to(
         self,
         distribution: Distribution,
@@ -227,6 +244,14 @@ class PytestExitStatus(IntEnum):
         """
         return status == cls.ALL_PASSED
 
+    @classmethod
+    def ran_every_test(cls, status: int) -> bool:
+        """
+        :return: Whether a run exiting with *status* ran every test it collected, passed
+            or failed, rather than stopping before them or being killed.
+        """
+        return status in (cls.ALL_PASSED, cls.TESTS_FAILED, cls.NO_TESTS_COLLECTED)
+
 
 class SuiteRunExitCode(ExitCode):
     """
@@ -235,6 +260,15 @@ class SuiteRunExitCode(ExitCode):
 
     SUCCESS = 0
     SUITES_FAILED = 1
+
+
+class ReadsJoinExitCode(ExitCode):
+    """
+    The statuses :func:`join_reads` exits with.
+    """
+
+    SUCCESS = 0
+    RECORDS_LOST = 1
 
 
 # %% the run of every suite
@@ -344,6 +378,12 @@ class SuiteRun:
             ),
         )
 
+    def suite_directory(self, suite: PytestSuite) -> PurePosixPath:
+        """
+        :return: The directory of *suite*'s tests, relative to the workspace's root.
+        """
+        return PurePosixPath(suite.tests.relative_to(self.workspace.root).as_posix())
+
     def environment_of(self, distribution: Distribution) -> SuiteEnvironment:
         """
         :return: The environment *distribution*'s suites run in.
@@ -445,43 +485,69 @@ class SuiteRun:
         return subprocess.run(self.pytest_call(suite).words, env=variables).returncode
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TracedSuiteRun(SuiteRun):
     """
-    A run of every suite that records the repository paths each one reads and reports
-    them in the GitHub Actions job summary.
+    A run of every suite that records the repository paths each one reads, one record
+    file per suite.
     """
 
-    def own_areas(self, suite: PytestSuite) -> tuple[PurePosixPath, ...]:
-        """
-        :return: The directories the suite reads by its nature: its distribution's,
-            those of the distributions its tests install, and the shared helpers'.
-        """
-        affected = AffectedDistributions(self.workspace)
-        distributions = {
-            suite.distribution,
-            *affected.installed_by(suite.distribution),
-        }
-        return (
-            *(
-                PurePosixPath(directory.as_posix())
-                for distribution, directory in affected.directories.items()
-                if distribution in distributions
-            ),
-            PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
-        )
+    record_directory: Path
+    """
+    The directory each suite's record is written into.
+    """
 
     def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:
         traced = ReadTracer(self.workspace.root).run(
             self.pytest_call(suite), variables, Path.cwd()
         )
-        directory = PurePosixPath(
-            suite.tests.relative_to(self.workspace.root).as_posix()
-        )
-        report = traced.reads.report(directory, self.own_areas(suite))
-        logger.info(report)
-        append_to_summary(report)
+        traced.reads.record_of(
+            self.suite_directory(suite),
+            PytestExitStatus.ran_every_test(traced.exit_status),
+        ).write(self.record_directory)
         return traced.exit_status
+
+
+@dataclass(frozen=True)
+class RecordedShards:
+    """
+    The records of a recording run as shards, each shard's in a directory of its own.
+    """
+
+    directory: Path
+    """
+    The directory holding each shard's directory.
+    """
+
+    shard_count: int
+    """
+    How many shards the recording ran as.
+    """
+
+    @cached_property
+    def records(self) -> tuple[SuiteRecord, ...]:
+        """
+        Every record any shard wrote.
+        """
+        return tuple(
+            SuiteRecord.read(path)
+            for path in sorted(self.directory.glob(f"*/*{RecordSuffix.WHOLE}"))
+        )
+
+    def joined_record(self, suite_directory: PurePosixPath) -> SuiteRecord | None:
+        """
+        :param suite_directory: A suite's directory, relative to the workspace's root.
+        :return: What every shard of the suite read together; none when a shard wrote
+            no record of it or did not run all its tests, so its reads are lost.
+        """
+        records = [
+            record
+            for record in self.records
+            if record.suite == suite_directory and record.ran_every_test
+        ]
+        if len(records) != self.shard_count:
+            return None
+        return reduce(SuiteRecord.merged_with, records)
 
 
 # %% the command
@@ -513,7 +579,7 @@ def run_suites(
     resolution: Resolution = Resolution.LOCKED,
     python_version: str | None = None,
     browser_system_dependencies: bool = False,
-    record_reads: bool = False,
+    record_reads: Path | None = None,
     root: Path = Path(),
 ) -> None:
     """
@@ -524,20 +590,26 @@ def run_suites(
     :param resolution: The versions each environment installs.
     :param python_version: The Python each environment is made with.
     :param browser_system_dependencies: Install the system packages the browser needs.
-    :param record_reads: Trace each suite and report the repository paths it reads.
+    :param record_reads: Trace each suite and write the record of the repository paths
+        it reads into this directory.
     :param root: The workspace's root.
     """
-    run = (TracedSuiteRun if record_reads else SuiteRun)(
+    settings = (
         Workspace(root.resolve()),
         resolution,
         python_version,
         browser_system_dependencies,
         pytest_arguments,
     )
+    if record_reads is not None:
+        record_reads.mkdir(parents=True, exist_ok=True)
+    run = (
+        SuiteRun(*settings)
+        if record_reads is None
+        else TracedSuiteRun(*settings, record_directory=record_reads)
+    )
     failed = [
-        suite.tests.relative_to(run.workspace.root).as_posix()
-        for suite in run.suites
-        if not run.passes(suite)
+        str(run.suite_directory(suite)) for suite in run.suites if not run.passes(suite)
     ]
     if not failed:
         return
@@ -545,6 +617,40 @@ def run_suites(
     logger.error(report)
     append_to_summary(f"{report}\n")
     sys.exit(SuiteRunExitCode.SUITES_FAILED)
+
+
+@app.command(name="join-reads")
+def join_reads(directory: Path, *, shard_count: int, root: Path = Path()) -> None:
+    """
+    Report what each suite read, joined from the records of every shard, here and in the
+    GitHub Actions job summary, and exit with a failure naming each suite whose reads a
+    missing record lost.
+
+    :param directory: The directory holding each shard's directory of records.
+    :param shard_count: How many shards the recording ran as.
+    :param root: The workspace's root.
+    """
+    run = SuiteRun(Workspace(root.resolve()))
+    affected = AffectedDistributions(run.workspace)
+    shards = RecordedShards(directory, shard_count)
+    lost = []
+    for suite in run.suites:
+        record = shards.joined_record(run.suite_directory(suite))
+        if record is None:
+            lost.append(f"`{run.suite_directory(suite)}`")
+            continue
+        report = record.report(affected.own_areas(suite.distribution))
+        logger.info(report)
+        append_to_summary(report)
+    if not lost:
+        return
+    report = (
+        "Reads lost, as a shard wrote no record of what they read or did not run all "
+        f"their tests: {' '.join(lost)}"
+    )
+    logger.error(report)
+    append_to_summary(f"{report}\n")
+    sys.exit(ReadsJoinExitCode.RECORDS_LOST)
 
 
 def append_to_summary(text: str) -> None:
