@@ -1,8 +1,7 @@
 name: Windows tests of a pull request
 
-# A pull request ready for review runs the Windows tests of each distribution its changes
-# can affect: the ones it changes and every one depending on them, all of them for a
-# shared file, and none for prose alone.
+# A pull request ready for review runs every Windows suite, unless it changes only prose
+# outside the distributions, which runs none.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -45,7 +44,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           directories="$(git diff --name-only "${BASE}...${HEAD}" | python -m basstler.affected_tests)"
-          echo "Distributions to test on Windows: ${directories:-none}" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Windows suites to run: $([ -n "${directories}" ] && echo all || echo none)" >> "${GITHUB_STEP_SUMMARY}"
           echo "directories=${directories}" >> "${GITHUB_OUTPUT}"
 
   # Changes affecting no distribution skip the suite; a selection that did not finish
@@ -56,6 +55,6 @@ jobs:
     if: >-
       !cancelled() && !github.event.pull_request.draft &&
       (needs.select.result != 'success' || needs.select.outputs.directories != '')
+    # Until the user chooses how a pull request chooses its Windows suites (#497), every
+    # suite runs; a change to prose alone still runs none.
     uses: ./.github/workflows/windows-tests.yml
-    with:
-      directories: ${{ needs.select.outputs.directories }}

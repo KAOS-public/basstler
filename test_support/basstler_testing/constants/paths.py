@@ -563,6 +563,15 @@ class DatasetLocation(PathEnumeration):
     a line feed, as Python writes them on Windows.
     """
 
+    DEPENDENCIES_MISSING_WINDOWS_LINES_STUB = (
+        STUBS / "dependencies_missing_windows_lines.py"
+    )
+    """
+    A module standing in for :mod:`basstler.setup.dependencies`, printing two missing
+    requirements on lines ending in a carriage return and a line feed, as Python writes
+    them on Windows.
+    """
+
     BUILD_START_HAS_ACCESS_STUB = STUBS / "build_start_has_access.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, saying nothing: the
