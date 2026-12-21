@@ -15,9 +15,10 @@ import textwrap
 from abc import abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import UTC, timedelta
 from enum import Enum, StrEnum
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Self
 
 import pydantic
 import yaml
@@ -32,7 +33,14 @@ from basstler.locations import ProjectLocation
 from basstler.plan.citation_type import CitationType
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
-from basstler.regular_expression import Anchor, RegularExpression, Separator, Wildcard
+from basstler.regular_expression import (
+    Anchor,
+    CharacterRange,
+    CharacterSet,
+    RegularExpression,
+    Separator,
+    Wildcard,
+)
 from basstler.text_file import TextFile
 
 
@@ -69,6 +77,13 @@ class ItemStatus(StrEnum):
     """
     Landed.
     """
+
+    @property
+    def releases_claim(self) -> bool:
+        """
+        Whether an item in this status is held by no one, its work having landed.
+        """
+        return self is ItemStatus.DONE
 
     @classmethod
     def underscore_spellings(cls) -> dict[str, ItemStatus]:
@@ -469,6 +484,11 @@ class ManifestKey(KeySpecification, Enum):
     The session doing the work.
     """
 
+    CLAIM = ("claim",)
+    """
+    Who holds the item, so no one else starts it - see :class:`ItemClaim`.
+    """
+
     NOTES = ("notes", ValueStyle.BLOCK)
     """
     Freeform detail, routinely folded over many lines.
@@ -507,6 +527,11 @@ class ManifestKey(KeySpecification, Enum):
     LANDED_ITEM_COUNT = ("landed_item_count",)
     """
     How many items landed and were dropped from the plan.
+    """
+
+    CLAIM_STALE_AFTER_HOURS = ("claim_stale_after_hours",)
+    """
+    How many hours a claim lives without a sign of life from its holder.
     """
 
     SCHEMA_VERSION = ("schema_version",)
@@ -952,6 +977,178 @@ class HandoverRecord(
         return None if self.pull_request_url is None else str(self.pull_request_url)
 
 
+class ClaimHolder(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
+    """
+    Who holds a claim: a person, and the session or machine they work the item from.
+    """
+
+    login: str
+    """
+    The holder's GitHub login.
+    """
+
+    session_or_machine: str
+    """
+    The Claude Code session working the item, or the machine's name where no session is
+    known.
+    """
+
+    @classproperty
+    def login_pattern(cls) -> re.Pattern[str]:
+        """
+        A GitHub login: letters, digits and hyphens, starting with a letter or digit.
+
+        >>> bool(ClaimHolder.login_pattern.fullmatch("octo-cat"))
+        True
+        """
+        return RegularExpression.sequence(
+            CharacterRange.ASCII_ALPHANUMERIC,
+            CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "-").repeated(0, 38),
+        ).compiled()
+
+    @classproperty
+    def session_or_machine_pattern(cls) -> re.Pattern[str]:
+        """
+        A session's id or address, or a machine's name: no whitespace and none of the
+        characters that open markup.
+
+        >>> bool(ClaimHolder.session_or_machine_pattern.fullmatch("https://a.b/session_1"))
+        True
+        """
+        return RegularExpression.sequence(
+            CharacterRange.ASCII_ALPHANUMERIC,
+            CharacterSet.any_of(CharacterRange.ASCII_ALPHANUMERIC, "._:/@-").repeated(
+                0, 199
+            ),
+        ).compiled()
+
+    @property
+    def description(self) -> str:
+        """
+        The holder as a person reads it: the login, and where it works from.
+        """
+        return f"@{self.login} ({self.session_or_machine})"
+
+    def is_same_person(self, other: ClaimHolder) -> bool:
+        """
+        :param other: Another holder.
+        :return: Whether both have one login, compared without regard to case as GitHub
+            compares logins.
+        """
+        return self.login.casefold() == other.login.casefold()
+
+    def is_same_holder(self, other: ClaimHolder) -> bool:
+        """
+        :param other: Another holder.
+        :return: Whether both are the same person in the same session or machine.
+        """
+        return (
+            self.is_same_person(other)
+            and self.session_or_machine == other.session_or_machine
+        )
+
+    @pydantic.field_validator("login")
+    @classmethod
+    def refuse_malformed_login(cls, text: str) -> str:
+        """
+        :param text: A login as written.
+        :raises ValueError: If it is no GitHub login.
+        :return: The same login.
+        """
+        if not cls.login_pattern.fullmatch(text):
+            raise ValueError(f"{text!r} is no GitHub login")
+        return text
+
+    @pydantic.field_validator("session_or_machine")
+    @classmethod
+    def refuse_malformed_session_or_machine(cls, text: str) -> str:
+        """
+        :param text: A session or machine as written.
+        :raises ValueError: If it holds a character no session id, address or machine
+            name holds.
+        :return: The same text.
+        """
+        if not cls.session_or_machine_pattern.fullmatch(text):
+            raise ValueError(f"{text!r} is no session id, address or machine name")
+        return text
+
+
+class Claim(ManifestEntry, config=pydantic.ConfigDict(extra="forbid")):
+    """
+    A holder's hold on an item, from when it was claimed to its last sign of life.
+    """
+
+    holder: ClaimHolder
+    """
+    Who holds the item.
+    """
+
+    claimed_at: pydantic.AwareDatetime
+    """
+    When the holder claimed the item.
+    """
+
+    renewed_at: pydantic.AwareDatetime
+    """
+    When the holder last renewed the claim.
+    """
+
+    @pydantic.model_validator(mode="after")
+    def refuse_renewal_before_claim(self) -> Self:
+        """
+        :raises ValueError: If the claim was renewed before it was made.
+        :return: The same claim.
+        """
+        if self.renewed_at < self.claimed_at:
+            raise ValueError("a claim cannot be renewed before it was made")
+        return self
+
+    @property
+    def label(self) -> str:
+        """
+        Who holds the item and since when, as its card shows it.
+        """
+        claimed_at = self.claimed_at.astimezone(UTC)
+        return f"Claimed by @{self.holder.login} since {claimed_at:%Y-%m-%d %H:%M} UTC"
+
+    @classmethod
+    def is_readable(cls, content: Any) -> bool:
+        """
+        :param content: A claim, as parsed.
+        :return: Whether :meth:`from_json` can read it.
+        """
+        return TypeAdapter(cls).validator.isinstance_python(content)
+
+
+class TakenClaim(Claim):
+    """
+    A claim another holder took over, as it stood when it was taken.
+    """
+
+    @classmethod
+    def from_claim(cls, claim: Claim) -> TakenClaim:
+        """
+        :param claim: The claim taken over.
+        :return: Its holder and times, without the claim it took over in turn.
+        """
+        return cls(
+            holder=claim.holder,
+            claimed_at=claim.claimed_at,
+            renewed_at=claim.renewed_at,
+        )
+
+
+class ItemClaim(Claim):
+    """
+    The claim an item's ``claim`` holds.
+    """
+
+    taken_from: TakenClaim | None = None
+    """
+    The claim this one took over, ``None`` when the item was free when claimed.
+    """
+
+
 @dataclass(frozen=True)
 class PlanItem:
     """
@@ -990,6 +1187,14 @@ class PlanItem:
         :return: The session doing the item's work, or ``None`` when none is recorded.
         """
         return self.content.get(ManifestKey.SESSION.key)
+
+    @property
+    def claim(self) -> ItemClaim | None:
+        """
+        :return: Who holds the item, or ``None`` when no one does.
+        """
+        claim = self.content.get(ManifestKey.CLAIM.key)
+        return None if claim is None else ItemClaim.from_json(claim)
 
     @property
     def difficulty(self) -> ItemDifficulty | None:
@@ -1230,6 +1435,14 @@ class PlanManifest:
             PlanItem(item) for item in self.content.get(ManifestKey.ITEMS.key) or []
         ]
 
+    def claim_stale_after(self, default: timedelta = timedelta(hours=24)) -> timedelta:
+        """
+        :param default: How long a claim lives where the plan does not say.
+        :return: How long a claim lives without a sign of life from its holder.
+        """
+        hours = self.content.get(ManifestKey.CLAIM_STALE_AFTER_HOURS.key)
+        return default if hours is None else timedelta(hours=hours)
+
     @property
     def items_without_difficulty(self) -> list[PlanItem]:
         """
@@ -1339,6 +1552,84 @@ class PlanManifest:
                 ManifestKey.ITEMS.key: [
                     (
                         {**item.content, ManifestKey.STATUS.key: ItemStatus.DONE.value}
+                        if item.identifier in identifiers
+                        else item.content
+                    )
+                    for item in self.items
+                ],
+            }
+        )
+
+    def with_claims_released(self) -> PlanManifest:
+        """
+        :return: This manifest without the claims of the items whose status releases
+            them.
+        """
+        return PlanManifest(
+            {
+                **self.content,
+                ManifestKey.ITEMS.key: [
+                    (
+                        {
+                            key: value
+                            for key, value in item.content.items()
+                            if key != ManifestKey.CLAIM.key
+                        }
+                        if item.status.releases_claim
+                        else item.content
+                    )
+                    for item in self.items
+                ],
+            }
+        )
+
+    def with_claims_taken(self, taken: Mapping[str, Claim]) -> PlanManifest:
+        """
+        :param taken: The claims taken over, by the id of the item they were on.
+        :return: This manifest with each of those items' claim recording the claim it
+            took.
+        """
+        return PlanManifest(
+            {
+                **self.content,
+                ManifestKey.ITEMS.key: [
+                    (
+                        {
+                            **item.content,
+                            ManifestKey.CLAIM.key: dataclasses.replace(
+                                item.claim,
+                                taken_from=TakenClaim.from_claim(
+                                    taken[item.identifier]
+                                ),
+                            ).manifest_entry,
+                        }
+                        if item.identifier in taken
+                        else item.content
+                    )
+                    for item in self.items
+                ],
+            }
+        )
+
+    def with_claims_held_by(
+        self, holder: ClaimHolder, identifiers: set[str]
+    ) -> PlanManifest:
+        """
+        :param holder: Who is to hold the claims.
+        :param identifiers: The ids of the claimed items whose claims *holder* holds.
+        :return: This manifest with each of those items' claim naming *holder*.
+        """
+        return PlanManifest(
+            {
+                **self.content,
+                ManifestKey.ITEMS.key: [
+                    (
+                        {
+                            **item.content,
+                            ManifestKey.CLAIM.key: dataclasses.replace(
+                                item.claim, holder=holder
+                            ).manifest_entry,
+                        }
                         if item.identifier in identifiers
                         else item.content
                     )

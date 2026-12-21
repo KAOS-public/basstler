@@ -4,11 +4,13 @@ Tests for plan/model.py: the statuses a plan's items carry.
 
 from __future__ import annotations
 
+from datetime import UTC
 from pathlib import Path, PureWindowsPath
 from types import SimpleNamespace
 from typing import Any
 
 import pydantic
+from pydantic import TypeAdapter
 import pytest
 import yaml
 
@@ -17,6 +19,7 @@ from basstler.locations import ProjectLocation
 from basstler.plan import model
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import (
+    ItemClaim,
     ItemStatus,
     ManifestKey,
     PlanDocument,
@@ -36,7 +39,9 @@ from basstler_testing.fixture_plans import (
 )
 from basstler_testing.manifest_builders import (
     ANOTHER_SOURCE,
+    ITEM_CLAIM,
     ITEM_SOURCE,
+    TAKEN_OVER_CLAIM,
     manifest_item,
     minimal_plan,
 )
@@ -149,6 +154,42 @@ def test_an_item_without_an_id_is_identified_by_its_branch():
     item = PlanItem({ManifestKey.BRANCH.key: "a-branch"})
 
     assert item.identifier == item.branch
+
+
+# %% item claims
+
+
+def test_an_item_without_a_claim_is_held_by_no_one():
+    assert PlanItem(manifest_item("a")).claim is None
+
+
+@pytest.mark.parametrize(
+    "claim", [ITEM_CLAIM, TAKEN_OVER_CLAIM], ids=["claimed", "taken over"]
+)
+def test_an_items_claim_reads_back_from_the_text_its_manifest_is_written_as(
+    claim: ItemClaim,
+):
+    manifest = PlanManifest(
+        minimal_plan(items=[manifest_item("a", claim=claim.manifest_entry)])
+    )
+
+    assert PlanManifest.from_yaml(manifest.text).items[0].claim == claim
+
+
+def test_a_claim_whose_times_yaml_parsed_reads_as_the_same_claim():
+    """
+    An unquoted time is parsed by YAML before the claim reads it.
+    """
+    parsed = TypeAdapter(ItemClaim).dump_python(ITEM_CLAIM, exclude_none=True)
+
+    assert PlanItem(manifest_item("a", claim=parsed)).claim == ITEM_CLAIM
+
+
+def test_a_claim_reads_as_its_holder_and_when_it_was_claimed_in_utc():
+    assert ITEM_CLAIM.label == (
+        f"Claimed by @{ITEM_CLAIM.holder.login} since "
+        f"{ITEM_CLAIM.claimed_at.astimezone(UTC):%Y-%m-%d %H:%M} UTC"
+    )
 
 
 # %% landed items

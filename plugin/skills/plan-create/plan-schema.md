@@ -50,6 +50,7 @@ default_repository: <owner>/<repo>   # used by every item unless it sets its own
                                        # (roadmap.md is a fixed sibling filename, not configurable)
 tracking_issue: <int, optional> # see "Proposing structural changes" below
 landed_item_count: <int, optional> # written by the save: items that landed and were dropped
+claim_stale_after_hours: <int, optional> # 24 when omitted, see claims.md
 focus: [<area>, ...]  # optional: the areas of work the plan serves, which its items inherit
                       # (see "Kind and focus")
 handed_over:          # optional, written by `basstler plan-handover offer` and `export`:
@@ -97,6 +98,7 @@ items:                         # the actual trackable units of work - flat,
     experiment: [question]  # optional, verdict too: experiments.md
     size: <bucket>  # optional: a policy size bucket
     session: <url or omitted>
+    claim: <mapping, optional>   # who holds the item, see claims.md
     notes: "short, freeform"
     blockers: ["freeform reasons", ...]   # optional, defaults to []
     sources:                     # optional CSL items, see "Sources"
@@ -148,6 +150,11 @@ The item's card lists them, and its brief tells the implementing session to read
 compare its work with them. To add sources, pass a YAML file of them as `--sources <file>` to
 `plan.item_bootstrap record` or `update`: each replaces the source at its `URL`, and none is
 ever dropped; remove one by editing `plan.yaml`.
+
+### Claims
+
+[`claims.md`](./claims.md) says how an item is claimed, renewed, released and
+taken over, and what a save refuses.
 
 ### Why `status` is deliberately thin
 

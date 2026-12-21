@@ -1,0 +1,9 @@
+{
+  "name": "a",
+  "commit": {
+    "sha": "0123456789abcdef0123456789abcdef01234567",
+    "commit": {
+      "committer": {"name": "A Holder", "date": "2026-12-02T10:00:00Z"}
+    }
+  }
+}

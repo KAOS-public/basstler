@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -18,11 +19,15 @@ from typing import Annotated
 from cyclopts import App, Parameter
 
 from basstler.exit_codes import CommandFailure, ExitCode, ManifestToolsExitCode
+from basstler.github.client import GitHubRestClient
 from basstler.github.pull_request_source import (
     GitHubPullRequestSource,
     PullRequestSource,
 )
 from basstler.locations import ProjectLocation
+from basstler.plan import model
+from basstler.plan.claim_staleness import ClaimStaleness
+from basstler.plan.claims import SavedClaims, RunningSession
 from basstler.plan.deferred_dependencies import DeferredDependencyReport
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.manifest_tools import BranchIndex, PlanManifest
@@ -80,6 +85,16 @@ class PlanSave:
     Where the plan's pull requests are read from, to record the merged ones done.
     """
 
+    saver: RunningSession
+    """
+    The session saving, which may change only the claims it holds and stale ones.
+    """
+
+    claim_staleness: ClaimStaleness
+    """
+    Checks whether another holder's claim the save changes is stale.
+    """
+
     other_notes: TemporaryDirectory[str] = field(
         init=False, default_factory=TemporaryDirectory
     )
@@ -109,12 +124,13 @@ class PlanSave:
 
     def stage(self) -> StagedPlan:
         """
-        Merge the session's edit onto the plan in :attr:`notes_checkout`, record its
-        merged items done, check it and write it there without its landed items, then
-        rewrite the branch index.
+        Merge the session's edit onto the plan in :attr:`notes_checkout`, check its
+        claims, record its merged items done, check it and write it there without its
+        landed items, then rewrite the branch index.
 
-        :raises CommandFailure: If the edit cannot be merged, or the merged plan breaks
-            a rule or a size limit; :attr:`notes_checkout` is then left unchanged.
+        :raises CommandFailure: If the edit cannot be merged, changes another holder's
+            claim, or the merged plan breaks a rule or a size limit;
+            :attr:`notes_checkout` is then left unchanged.
         :return: Whether the plan was written or, every item having landed, removed.
         """
         with TemporaryDirectory() as merged_directory:
@@ -123,6 +139,7 @@ class PlanSave:
                 Path(merged_directory) / PlanDocument.ROADMAP,
             )
             self.merge_into(Path(merged_directory))
+            self.check_claims(merged.manifest)
             self.record_merged_items(merged.manifest)
             self.validate(merged.manifest)
             staged = merged.stage(self.destination)
@@ -144,6 +161,31 @@ class PlanSave:
                 self.plans_directory / self.plan_identifier
             ),
         ).merged().write(directory)
+
+    def check_claims(self, manifest: Path) -> None:
+        """
+        Drop the claims of the items *manifest* leaves done, refuse a save that changes
+        a live claim another holder holds, record each stale claim the save takes, and
+        write every claim it adds or changes in the saving session's name.
+
+        :param manifest: The merged ``plan.yaml``, rewritten when a claim changes.
+        :raises PlanValidationError: If the save adds or changes a claim on a done item,
+            writes one in another person's name, or writes one dated after the save.
+        :raises ClaimHeldError: If the save changes a live claim another holder holds.
+        :raises ClaimNotCheckedError: If it changes or writes a claim and who saves, or
+            whether another holder's claim is stale, cannot be told.
+        """
+        saved = model.PlanManifest.from_file(manifest)
+        held_version = PlanVersion.from_directory(
+            self.plans_directory / self.plan_identifier
+        )
+        held = model.PlanManifest(held_version.manifest_content)
+        SavedClaims(held=held, saved=saved).refuse_claims_on_released_items()
+        recorded = SavedClaims(
+            held=held, saved=saved.with_claims_released()
+        ).as_saved_by(self.saver, self.claim_staleness)
+        if recorded != saved:
+            recorded.write(manifest)
 
     def record_merged_items(self, manifest: Path) -> None:
         """
@@ -260,6 +302,8 @@ def stage_plan_save(
     :param notes_checkout: The checkout of the notes branch to save into.
     :param origin_url: The URL of the saving checkout's ``origin``.
     """
+    client = GitHubRestClient()
+    session_or_machine = RunningSession.session_or_machine_from_environment()
     save = PlanSave(
         plan_identifier=plan_identifier,
         read=read,
@@ -269,6 +313,8 @@ def stage_plan_save(
         pull_request_source=GitHubPullRequestSource.from_environment(
             reads_check_states=False
         ),
+        saver=RunningSession(client=client, session_or_machine=session_or_machine),
+        claim_staleness=ClaimStaleness(client=client, checked_at=datetime.now(UTC)),
     )
     if save.stage() is StagedPlan.REMOVED:
         return ManifestToolsExitCode.SUCCESS

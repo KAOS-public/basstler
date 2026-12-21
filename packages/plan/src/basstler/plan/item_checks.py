@@ -15,6 +15,7 @@ from basstler.plan.exceptions import (
     InvalidFocus,
     InvalidSources,
     ItemServesSeveralAreas,
+    MalformedClaim,
     MalformedExperiment,
     MissingDifficulty,
     MissingRequiredKey,
@@ -28,6 +29,7 @@ from basstler.plan.exceptions import (
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model import (
     ExternalDependency,
+    ItemClaim,
     ItemStatus,
     ManifestKey,
     ReferenceSource,
@@ -274,6 +276,21 @@ class SourcesCheck(ItemCheck):
             for entry in sources or []
             if not ReferenceSource.is_readable(entry)
         ]
+
+
+@dataclass(frozen=True)
+class ClaimCheck(ItemCheck):
+    """
+    An item's ``claim``, when it has one, is an :class:`ItemClaim`.
+    """
+
+    def problems(
+        self, item: dict[str, Any], item_identifier: str
+    ) -> list[ValidationProblem]:
+        claim = item.get(ManifestKey.CLAIM.key)
+        if claim is None or ItemClaim.is_readable(claim):
+            return []
+        return [MalformedClaim(item_identifier, claim)]
 
 
 @dataclass(frozen=True)

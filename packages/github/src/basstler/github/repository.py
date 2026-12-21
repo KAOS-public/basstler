@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
-from urllib.parse import urlencode, urlsplit
+from datetime import datetime
+from urllib.parse import quote, urlencode, urlsplit
 
 from pydantic import Field
 
@@ -87,6 +88,22 @@ class NewTokenPage(StrEnum):
         The form's address.
         """
         return f"{GitHubAddress.WEB}/{self}"
+
+
+class CommentListingParameter(StrEnum):
+    """
+    The query parameters a listing of comments is narrowed by.
+    """
+
+    SINCE = "since"
+    """
+    The time a listed comment was last updated at or after.
+    """
+
+    PER_PAGE = "per_page"
+    """
+    How many comments a page lists.
+    """
 
 
 @dataclass
@@ -373,6 +390,14 @@ class Repository(GitRepository):
         """
         return f"{self.issue_path(number)}/comments"
 
+    def issue_comments_since_path(self, number: int, since: datetime) -> str:
+        """
+        :param number: The issue's or pull request's number.
+        :param since: The earliest update a listed comment may have.
+        :return: The REST path listing the first of its comments updated since then.
+        """
+        return f"{self.issue_comments_path(number)}?{self.first_comment_since(since)}"
+
     def issue_comment_path(self, comment: int) -> str:
         """
         :param comment: The comment's own number, unique across the repository.
@@ -401,6 +426,31 @@ class Repository(GitRepository):
         :return: The REST path of that pull request.
         """
         return f"{self.pull_requests_path}/{number}"
+
+    def review_comments_since_path(self, number: int, since: datetime) -> str:
+        """
+        :param number: The pull request's number.
+        :param since: The earliest update a listed comment may have.
+        :return: The REST path listing the first of its review comments updated since
+            then.
+        """
+        return (
+            f"{self.pull_request_path(number)}/comments?"
+            f"{self.first_comment_since(since)}"
+        )
+
+    @staticmethod
+    def first_comment_since(since: datetime) -> str:
+        """
+        :param since: The earliest update a listed comment may have.
+        :return: The query listing only the first comment updated since then.
+        """
+        return urlencode(
+            {
+                CommentListingParameter.SINCE: since.isoformat(),
+                CommentListingParameter.PER_PAGE: 1,
+            }
+        )
 
     def open_pull_requests_from_branch_path(self, branch: str) -> str:
         """
@@ -504,6 +554,13 @@ class Repository(GitRepository):
             whose names start with its name.
         """
         return f"{self.api_path}/git/matching-refs/{branch.reference.removeprefix('refs/')}"
+
+    def branch_path(self, branch: Branch) -> str:
+        """
+        :param branch: A branch of the repository.
+        :return: The REST path of the branch, which describes its latest commit.
+        """
+        return f"{self.api_path}/branches/{quote(branch.name, safe='/')}"
 
     def branch_update_path(self, branch: Branch) -> str:
         """

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
@@ -17,9 +18,16 @@ from basstler.exit_codes import CommandFailure, ManifestToolsExitCode
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.handover_options import PlanHandoverOption
-from basstler.plan.model import DependencyReferenceSyntax, ManifestKey
+from basstler.plan.model import (
+    ClaimHolder,
+    DependencyReferenceSyntax,
+    ItemClaim,
+    ItemStatus,
+    ManifestKey,
+)
 
 if TYPE_CHECKING:
+    from basstler.plan.claims import ClaimChange
     from basstler.plan.merge import PlanPart
 
 # %% the plan changed since it was read
@@ -85,6 +93,77 @@ class PlanRemovedSinceReadError(CommandFailure, DataclassException, RuntimeError
         return (
             "A plan is removed once every item has landed; check the notes branch "
             "before saving it again."
+        )
+
+
+@dataclass
+class ClaimHeldError(CommandFailure, DataclassException, RuntimeError):
+    """
+    Raised when a save changes or removes a live claim another holder holds.
+    """
+
+    @classproperty
+    def exit_code(cls) -> ManifestToolsExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return ManifestToolsExitCode.CLAIM_HELD
+
+    saver: ClaimHolder
+    """
+    Who saves.
+    """
+
+    changes: tuple[ClaimChange, ...]
+    """
+    Every live claim of another holder the save changes, in the order the plan holds
+    them.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.saver.description} cannot change a claim another holder holds: "
+            f"{'; '.join(change.description for change in self.changes)}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Leave these items' claims as the notes branch holds them, or ask their "
+            "holder to release them, then save again; a claim its holder shows no sign "
+            "of life on goes stale and may be taken."
+        )
+
+
+@dataclass
+class ClaimNotCheckedError(CommandFailure, DataclassException, RuntimeError):
+    """
+    Raised when a save changes or writes a claim and who is saving, or whether another
+    holder's claim is stale, cannot be told.
+    """
+
+    @classproperty
+    def exit_code(cls) -> ManifestToolsExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return ManifestToolsExitCode.CLAIM_NOT_CHECKED
+
+    item_identifiers: tuple[str, ...]
+    """
+    The items whose claims the save changes or writes, in the order the plan holds them.
+    """
+
+    reason: str
+    """
+    Why it cannot be told.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the save changes or writes the claims of {', '.join(self.item_identifiers)} "
+            f"and was not checked: {self.reason}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Save again once GitHub can be read: it says which account this session "
+            "works as, and whether a claim's holder still shows signs of life."
         )
 
 
@@ -260,6 +339,24 @@ class InvalidLandedItemCount(ValidationProblem):
     def error_message(self) -> str:
         return (
             f"landed_item_count must be a whole number of at least 0, "
+            f"got {self.actual_value!r}"
+        )
+
+
+@dataclass
+class InvalidClaimStaleAfter(ValidationProblem):
+    """
+    The manifest's ``claim_stale_after_hours`` is not a whole number of at least one.
+    """
+
+    actual_value: Any
+    """
+    Whatever ``claim_stale_after_hours`` actually held.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"claim_stale_after_hours must be a whole number of at least 1, "
             f"got {self.actual_value!r}"
         )
 
@@ -639,6 +736,132 @@ class InvalidExternalDependencies(ValidationProblem):
             f"item {self.item_identifier!r} external_dependencies must be a list of "
             f"records of the items stacked on, got {self.actual!r}"
         )
+
+
+@dataclass
+class MalformedClaim(ValidationProblem):
+    """
+    An item's ``claim`` is not a holder with the times it was claimed and renewed.
+    """
+
+    item_identifier: str
+    """
+    The offending item's effective id.
+    """
+
+    value: Any
+    """
+    Whatever ``claim`` actually held.
+    """
+
+    def error_message(self) -> str:
+        return f"item {self.item_identifier!r} claim cannot be read: {self.value!r}"
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`ValidationProblem.suggest_correction`, says how to write the
+        claim.
+        """
+        return (
+            "write claim as a mapping of holder (login, a GitHub login, and "
+            "session_or_machine, a session id or address or a machine name), "
+            "claimed_at and renewed_at, times with a time zone, renewed no earlier "
+            "than claimed, and optionally taken_from, the claim it took over"
+        )
+
+
+@dataclass
+class ClaimDatedAfterSave(ValidationProblem):
+    """
+    A claim a save writes says it was claimed or renewed after the save, which would
+    keep it live long after its holder stopped.
+    """
+
+    item_identifier: str
+    """
+    The claimed item's effective id.
+    """
+
+    claim: ItemClaim
+    """
+    The claim as the save writes it.
+    """
+
+    saved_at: datetime
+    """
+    When the save ran.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} claim was renewed at "
+            f"{self.claim.renewed_at.isoformat()}, after the save at "
+            f"{self.saved_at.isoformat()}"
+        )
+
+
+@dataclass
+class ClaimInAnotherName(ValidationProblem):
+    """
+    A save writes a claim in the name of another person than the one saving.
+    """
+
+    item_identifier: str
+    """
+    The claimed item's effective id.
+    """
+
+    written_holder: ClaimHolder
+    """
+    The holder the claim names.
+    """
+
+    saver: ClaimHolder
+    """
+    Who saves.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} claim names "
+            f"{self.written_holder.description}, but {self.saver.description} is saving"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`ValidationProblem.suggest_correction`, says whose name a claim
+        takes.
+        """
+        return "write a claim only in your own name; the holder claims for themselves"
+
+
+@dataclass
+class ClaimOnReleasedItem(ValidationProblem):
+    """
+    A save claims an item whose status holds no claim, which the save would drop.
+    """
+
+    item_identifier: str
+    """
+    The claimed item's effective id.
+    """
+
+    status: ItemStatus
+    """
+    The item's status, which releases every claim.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"item {self.item_identifier!r} is {self.status.value}, which holds no "
+            "claim, so its claim would be dropped"
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Unlike :meth:`ValidationProblem.suggest_correction`, says how to keep the claim.
+        """
+        return "set the item's status to one work is underway in, such as in progress"
 
 
 @dataclass

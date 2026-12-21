@@ -18,7 +18,12 @@ from basstler.plan.model_alias import ModelAlias
 from basstler.plan.structure import Item, Plan
 
 from basstler_testing.fixture_plans import experiment_plan_questions
-from basstler_testing.manifest_builders import ITEM_SOURCE, manifest_item, minimal_plan
+from basstler_testing.manifest_builders import (
+    ITEM_CLAIM,
+    ITEM_SOURCE,
+    manifest_item,
+    minimal_plan,
+)
 
 # %% plan items by identifier
 
@@ -34,6 +39,13 @@ def test_item_from_mapping_accepts_an_item_with_no_branch():
     item_instance = Item.from_mapping(manifest_item("a", branch=None))
     assert item_instance.branch is None
     assert item_instance.identifier == "a"
+
+
+def test_item_from_mapping_reads_who_holds_the_item():
+    item_instance = Item.from_mapping(
+        manifest_item("a", claim=ITEM_CLAIM.manifest_entry)
+    )
+    assert item_instance.claim == ITEM_CLAIM
 
 
 @pytest.mark.parametrize(
