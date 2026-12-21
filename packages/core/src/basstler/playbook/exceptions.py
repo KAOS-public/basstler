@@ -58,3 +58,21 @@ class PlaybookNotDeclared(DataclassException, LookupError):
             f"example {self.variable} = DefaultPlaybook(), or delete the file to use "
             "the default playbook."
         )
+
+
+@dataclass
+class ReportLineNotPrintable(DataclassException, ValueError):
+    """
+    Raised when a session-start step reports a line the summary cannot print as one row.
+    """
+
+    line: str
+    """
+    The line the step reported.
+    """
+
+    def error_message(self) -> str:
+        return f"the step reported {self.line!r}, which holds an unprintable character"
+
+    def suggest_correction(self) -> str:
+        return "Report one line of text, without line breaks or control characters."

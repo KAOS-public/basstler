@@ -1427,6 +1427,18 @@ class PlaybookSnippet(PathEnumeration):
     documents of the parts they mix in.
     """
 
+    SESSION_START_CHECK = DIRECTORY / "session-start-check"
+    """
+    A project whose playbook module declares one session-start check, which answers.
+    """
+
+    SESSION_START_MISBEHAVING = DIRECTORY / "session-start-misbehaving"
+    """
+    A project whose playbook module declares a session-start step that prints, one that
+    writes to standard output's descriptor, a check that never answers and one that
+    answers.
+    """
+
 
 class TextFileUsageSnippet(PathEnumeration):
     """
