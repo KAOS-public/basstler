@@ -12,7 +12,12 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import Field, TypeAdapter
 
 from basstler.code_catalogue.catalogue import CommitCatalogue, UnreadableFile
-from basstler.code_catalogue.comparison import CatalogueComparison, DefinitionChange
+from basstler.code_catalogue.comparison import (
+    CatalogueComparison,
+    DefinitionChange,
+    RelatedDefinition,
+    UncoveredLines,
+)
 from basstler.code_catalogue.definitions import DefinitionKind, DefinitionRecord
 from basstler.code_catalogue.exceptions import UnsupportedCatalogueFormat
 from basstler.code_catalogue.references import (
@@ -225,7 +230,14 @@ class ComparisonDocument(CatalogueDocument):
     Every definition the commits hold differently, ordered by file, then as written.
     """
 
-    related: tuple[DefinitionRecord, ...]
+    uncovered: tuple[UncoveredLines, ...]
+    """
+    Every changed line of the two commits that is in no changed definition other than a
+    module, with the reason, ordered by file; ``changes`` and this account for every
+    line git finds changed, a moved file counting as one removed and one added.
+    """
+
+    related: tuple[RelatedDefinition, ...]
     """
     The unchanged definitions of the head commit that hold a changed one, or that a
     changed one refers to outside its body, a module's imports aside.
@@ -244,6 +256,7 @@ class ComparisonDocument(CatalogueDocument):
             CommitSummary.from_catalogue(comparison.base),
             CommitSummary.from_catalogue(comparison.head),
             comparison.changes,
+            comparison.uncovered,
             comparison.related,
         )
 

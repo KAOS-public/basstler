@@ -7,6 +7,7 @@ from __future__ import annotations
 import pytest
 
 from basstler.code_catalogue.catalogue import CommitCatalogueReader
+from basstler.code_catalogue.comparison import CatalogueComparison
 
 from basstler_testing.code_catalogue_sample import SampleCommits
 
@@ -39,3 +40,11 @@ def head(commits: SampleCommits) -> CatalogueLookup:
     return CatalogueLookup(
         CommitCatalogueReader.at_revision(commits.git, commits.head).catalogue()
     )
+
+
+@pytest.fixture(scope="session")
+def comparison(commits: SampleCommits) -> CatalogueComparison:
+    """
+    :return: The two versions, compared.
+    """
+    return CatalogueComparison.between(commits.git, commits.base, commits.head)

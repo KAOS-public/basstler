@@ -47,7 +47,6 @@ from basstler.code_catalogue.resolution import (
     ImportPathOnly,
     ImportResolver,
     ModuleResolver,
-    ModuleScopes,
     NameTarget,
     Resolution,
 )
@@ -57,10 +56,10 @@ from basstler.code_catalogue.scopes import (
     FunctionNode,
     ImportedBinding,
     LocalPath,
-    Scope,
     ScopeKind,
-    ScopeReader,
+    ReadingContext,
 )
+from basstler.code_catalogue.source_module import SourceModule
 from basstler.code_catalogue.syntax_hash import NormalisedCode
 
 # %% names the reading recognises
@@ -129,62 +128,6 @@ class DataclassOption(StrEnum):
     """
 
 
-# %% where a definition is read
-
-
-@dataclass(frozen=True)
-class ReadingContext:
-    """
-    The place in a file whose names are read.
-    """
-
-    path: LocalPath = LocalPath()
-    """
-    The definition whose body it is, the module's for the top level.
-    """
-
-    scopes: tuple[Scope, ...] = ()
-    """
-    The scopes whose names are seen there, innermost first, without the top level.
-    """
-
-    kind: ScopeKind = ScopeKind.MODULE
-    """
-    Whose body it is.
-    """
-
-    def member_path(self, name: str) -> LocalPath:
-        """
-        :param name: The name of a definition in the body.
-        :return: Its path.
-        """
-        if self.kind is ScopeKind.FUNCTION:
-            return self.path.inside_function.member(name)
-        return self.path.member(name)
-
-    def with_scope(self, scope: Scope) -> ReadingContext:
-        """
-        :param scope: A scope around less than the whole body.
-        :return: This place, seeing the names of that scope first.
-        """
-        return replace(self, scopes=(scope, *self.scopes))
-
-    def body(self, path: LocalPath, scope: Scope) -> ReadingContext:
-        """
-        :param path: A definition read in this place.
-        :param scope: The names its body binds.
-        :return: Its body, which sees no name of a class around it.
-        """
-        return ReadingContext(
-            path,
-            (
-                scope,
-                *(seen for seen in self.scopes if seen.kind is not ScopeKind.CLASS),
-            ),
-            scope.kind,
-        )
-
-
 # %% the reader
 
 
@@ -194,19 +137,9 @@ class DefinitionReader:
     Reads the definitions of one Python file.
     """
 
-    source: ParsedSource
+    module: SourceModule
     """
-    The file's content, which must parse.
-    """
-
-    file: PurePosixPath
-    """
-    Where the file is, from the commit's root.
-    """
-
-    module_path: ModulePath
-    """
-    The dotted path it is known by.
+    The file.
     """
 
     imports: ImportResolver = field(default_factory=ImportPathOnly)
@@ -221,49 +154,14 @@ class DefinitionReader:
         :param file: Where the file is.
         :return: Its reader, knowing the file by its name and following no import.
         """
-        return cls(ParsedSource(text), file, ModulePath(file.stem, None))
-
-    @cached_property
-    def scope_reader(self) -> ScopeReader:
-        """
-        What reads the names each part of the file binds.
-        """
-        return ScopeReader(self.source)
-
-    @cached_property
-    def module_scopes(self) -> ModuleScopes:
-        """
-        The names the file binds at its top level and in each of its classes.
-        """
-        return ModuleScopes(
-            self.module_path.name,
-            self.file,
-            self.scope_reader.module_scope(),
-            dict(self.class_scopes(self.source.tree.body, ReadingContext())),
-        )
-
-    def class_scopes(
-        self, statements: list[ast.stmt], context: ReadingContext
-    ) -> Iterator[tuple[LocalPath, Scope]]:
-        """
-        :param statements: The body of a module or class.
-        :param context: The place it is.
-        :return: The names each class in it binds, by where the class is, but for the
-            classes in a function.
-        """
-        for node in self.scope_reader.own_nodes(statements):
-            if isinstance(node, ast.ClassDef):
-                path = context.member_path(node.name)
-                scope = self.scope_reader.class_scope(node, path)
-                yield path, scope
-                yield from self.class_scopes(node.body, context.body(path, scope))
+        return cls(SourceModule(ParsedSource(text), file, ModulePath(file.stem, None)))
 
     @cached_property
     def resolver(self) -> ModuleResolver:
         """
         What decides what the file's names refer to.
         """
-        return ModuleResolver(self.module_scopes, self.imports)
+        return ModuleResolver(self.module.scopes, self.imports)
 
     # %%% every definition
 
@@ -276,7 +174,7 @@ class DefinitionReader:
         numbered: list[AnyDefinition] = []
         for definition in (
             self.module_definition(),
-            *self.definitions_in(self.source.tree.body, ReadingContext()),
+            *self.definitions_in(self.module.source.tree.body, ReadingContext()),
         ):
             occurrences[definition.qualified_name] += 1
             numbered.append(
@@ -292,7 +190,7 @@ class DefinitionReader:
         :param context: The place it is.
         :return: Every definition in it, at any depth.
         """
-        for node in self.scope_reader.own_nodes(statements):
+        for node in self.module.scope_reader.own_statements(statements):
             if isinstance(node, FunctionNode):
                 found = self.function_and_its_definitions(node, context)
             elif isinstance(node, ast.ClassDef):
@@ -304,7 +202,7 @@ class DefinitionReader:
             if node in statements:
                 yield from found
                 continue
-            owner = context.path.qualified_name(self.module_path.name)
+            owner = context.path.qualified_name(self.module.path.name)
             for definition in found:
                 yield (
                     replace(definition, is_conditional=True)
@@ -318,8 +216,8 @@ class DefinitionReader:
         """
         :return: The record of the file itself.
         """
-        body = self.source.tree.body
-        name = self.module_path.name
+        body = self.module.source.tree.body
+        name = self.module.path.name
         return ModuleDefinition(
             name=name.rpartition(".")[2],
             qualified_name=name,
@@ -327,9 +225,10 @@ class DefinitionReader:
             owner=None,
             occurrence=1,
             is_conditional=False,
-            file=self.file,
-            lines=LineSpan(1, max(1, len(self.source.text.splitlines()))),
-            docstring=ast.get_docstring(self.source.tree),
+            file=self.module.file,
+            lines=LineSpan(1, max(1, self.module.source.line_count)),
+            docstring=ast.get_docstring(self.module.source.tree),
+            docstring_lines=self.docstring_lines(self.module.source.tree),
             body_hash=NormalisedCode.from_nodes(
                 statement
                 for statement in body
@@ -338,9 +237,9 @@ class DefinitionReader:
                     (DefinitionNode, AssignmentNode, ast.Import, ast.ImportFrom),
                 )
             ).hash,
-            import_root=self.module_path.import_root,
+            import_root=self.module.path.import_root,
             name_basis=(
-                Basis.UNKNOWN if self.module_path.import_root is None else Basis.DERIVED
+                Basis.UNKNOWN if self.module.path.import_root is None else Basis.DERIVED
             ),
             imports=self.imported_names(),
         )
@@ -349,11 +248,6 @@ class DefinitionReader:
         """
         :return: What the file's imports bind, ordered by name and text.
         """
-        imported = {
-            name
-            for node in ast.walk(self.source.tree)
-            for name in self.scope_reader.names_imported_by(node)
-        }
         return tuple(
             Import(
                 name.bound_name,
@@ -362,11 +256,20 @@ class DefinitionReader:
                     name.path.parts[-1] if name.path.parts else None,
                     self.resolver.bound_to(ImportedBinding(name.path), ()),
                 ),
+                name.lines,
             )
             for name in sorted(
-                imported, key=lambda name: (name.bound_name, str(name.path))
+                self.module.scope_reader.imported_names,
+                key=lambda name: (name.bound_name, str(name.path), name.lines.first),
             )
         )
+
+    @cached_property
+    def module_documentation_below(self) -> dict[ast.stmt, ast.Expr]:
+        """
+        :meth:`documentation_below` of the file's top level.
+        """
+        return self.documentation_below(self.module.source.tree)
 
     def value_definitions(
         self, node: AssignmentNode, context: ReadingContext
@@ -376,9 +279,9 @@ class DefinitionReader:
         :param context: The top level.
         :return: The record of each name it assigns.
         """
-        documentation = self.documentation_below(self.source.tree).get(node)
+        documentation = self.module_documentation_below.get(node)
         last = documentation or node
-        for target in self.scope_reader.assigned_names(node):
+        for target in self.module.scope_reader.assigned_names(node):
             yield self.value_definition(
                 target.id,
                 DefinitionKind.MODULE_VALUE,
@@ -391,7 +294,7 @@ class DefinitionReader:
                 ast.unparse(node.value)
                 if node.value is not None and self.assigns_one_name(node)
                 else None,
-                documentation and self.text_of(documentation),
+                documentation,
                 NormalisedCode.from_nodes((node,)).hash,
             )
 
@@ -413,7 +316,7 @@ class DefinitionReader:
         lines: LineSpan,
         declared_type: DeclaredType,
         value: str | None,
-        docstring: str | None,
+        documentation: ast.Expr | None,
         body_hash: str,
     ) -> ValueDefinition:
         """
@@ -423,22 +326,26 @@ class DefinitionReader:
         :param lines: Its lines.
         :param declared_type: What it is annotated with.
         :param value: What it is assigned, as written.
-        :param docstring: Its documentation.
+        :param documentation: The string documenting it.
         :param body_hash: The hash of the code binding it.
         :return: Its record.
         """
         return ValueDefinition(
             name=name,
             qualified_name=context.member_path(name).qualified_name(
-                self.module_path.name
+                self.module.path.name
             ),
-            module=self.module_path.name,
-            owner=context.path.qualified_name(self.module_path.name),
+            module=self.module.path.name,
+            owner=context.path.qualified_name(self.module.path.name),
             occurrence=1,
             is_conditional=False,
-            file=self.file,
+            file=self.module.file,
             lines=lines,
-            docstring=docstring,
+            docstring=documentation and self.text_of(documentation),
+            docstring_lines=(
+                documentation
+                and LineSpan(documentation.lineno, documentation.end_lineno)
+            ),
             body_hash=body_hash,
             kind=kind,
             declared_type=declared_type,
@@ -481,12 +388,14 @@ class DefinitionReader:
             in its body.
         """
         path = context.member_path(node.name)
-        generic = context.with_scope(self.scope_reader.type_parameter_scope(node, path))
+        generic = context.with_scope(
+            self.module.scope_reader.type_parameter_scope(node, path)
+        )
         yield self.function_definition(node, path, context, generic)
         yield from self.type_parameters(node, path, generic)
         yield from self.definitions_in(
             node.body,
-            generic.body(path, self.scope_reader.function_scope(node, path)),
+            generic.body(path, self.module.scope_reader.function_scope(node, path)),
         )
 
     def function_definition(
@@ -512,14 +421,15 @@ class DefinitionReader:
         }
         return FunctionDefinition(
             name=node.name,
-            qualified_name=path.qualified_name(self.module_path.name),
-            module=self.module_path.name,
-            owner=context.path.qualified_name(self.module_path.name),
+            qualified_name=path.qualified_name(self.module.path.name),
+            module=self.module.path.name,
+            owner=context.path.qualified_name(self.module.path.name),
             occurrence=1,
             is_conditional=False,
-            file=self.file,
+            file=self.module.file,
             lines=self.lines_of(node),
             docstring=ast.get_docstring(node),
+            docstring_lines=self.docstring_lines(node),
             body_hash=NormalisedCode.from_nodes(node.body).hash,
             kind=DefinitionKind.METHOD if is_method else DefinitionKind.FUNCTION,
             decorators=decorators,
@@ -572,6 +482,7 @@ class DefinitionReader:
                 kind=kind,
                 declared_type=self.declared_type(parameter.annotation, context),
                 default=default and ast.unparse(default),
+                lines=LineSpan(parameter.lineno, (default or parameter).end_lineno),
                 is_receiver=(
                     takes_receiver and position == 0 and position < len(positional)
                 ),
@@ -621,8 +532,10 @@ class DefinitionReader:
             in its body.
         """
         path = context.member_path(node.name)
-        generic = context.with_scope(self.scope_reader.type_parameter_scope(node, path))
-        body = generic.body(path, self.scope_reader.class_scope(node, path))
+        generic = context.with_scope(
+            self.module.scope_reader.type_parameter_scope(node, path)
+        )
+        body = generic.body(path, self.module.scope_reader.class_scope(node, path))
         yield self.class_definition(node, path, context, generic, body)
         yield from self.type_parameters(node, path, generic)
         yield from self.definitions_in(node.body, body)
@@ -646,14 +559,15 @@ class DefinitionReader:
         options = self.dataclass_options(node, context)
         return ClassDefinition(
             name=node.name,
-            qualified_name=path.qualified_name(self.module_path.name),
-            module=self.module_path.name,
-            owner=context.path.qualified_name(self.module_path.name),
+            qualified_name=path.qualified_name(self.module.path.name),
+            module=self.module.path.name,
+            owner=context.path.qualified_name(self.module.path.name),
             occurrence=1,
             is_conditional=False,
-            file=self.file,
+            file=self.module.file,
             lines=self.lines_of(node),
             docstring=ast.get_docstring(node),
+            docstring_lines=self.docstring_lines(node),
             body_hash=NormalisedCode.from_nodes(
                 statement
                 for statement in node.body
@@ -758,7 +672,7 @@ class DefinitionReader:
         """
         documentation = self.documentation_below(node)
         keyword_only = options and options.is_keyword_only
-        for statement in self.scope_reader.own_nodes(node.body):
+        for statement in self.module.scope_reader.own_statements(node.body):
             if not isinstance(statement, AssignmentNode):
                 continue
             annotation = (
@@ -775,11 +689,11 @@ class DefinitionReader:
                 and not self.refers_to(annotation, StandardName.CLASS_VARIABLE, body)
             )
             below = documentation.get(statement)
-            for target in self.scope_reader.assigned_names(statement):
+            for target in self.module.scope_reader.assigned_names(statement):
                 yield Attribute(
                     name=target.id,
                     place=AttributePlace.CLASS_BODY,
-                    line=statement.lineno,
+                    lines=LineSpan(statement.lineno, (below or statement).end_lineno),
                     declared_type=self.declared_type(annotation, body),
                     value=(
                         ast.unparse(statement.value)
@@ -788,6 +702,7 @@ class DefinitionReader:
                         else None
                     ),
                     docstring=below and self.text_of(below),
+                    docstring_lines=below and LineSpan(below.lineno, below.end_lineno),
                     dataclass_field=(
                         self.field_options(statement.value, keyword_only, body)
                         if is_field
@@ -836,7 +751,7 @@ class DefinitionReader:
             for method in node.body
             if isinstance(method, FunctionNode)
             for receiver in [*method.args.posonlyargs, *method.args.args][:1]
-            for statement in self.scope_reader.own_nodes(method.body)
+            for statement in self.module.scope_reader.own_statements(method.body)
             if isinstance(statement, (ast.Assign, ast.AnnAssign))
             for target in (
                 statement.targets
@@ -854,15 +769,18 @@ class DefinitionReader:
             yield Attribute(
                 name=target.attr,
                 place=AttributePlace.METHOD_BODY,
-                line=statement.lineno,
+                lines=LineSpan(statement.lineno, statement.end_lineno),
                 declared_type=self.declared_type(
                     statement.annotation
                     if isinstance(statement, ast.AnnAssign)
                     else None,
-                    body.body(path, self.scope_reader.function_scope(method, path)),
+                    body.body(
+                        path, self.module.scope_reader.function_scope(method, path)
+                    ),
                 ),
                 value=None,
                 docstring=None,
+                docstring_lines=None,
                 dataclass_field=None,
             )
 
@@ -1035,6 +953,17 @@ class DefinitionReader:
             ),
             node.end_lineno,
         )
+
+    @staticmethod
+    def docstring_lines(node: DefinitionNode | ast.Module) -> LineSpan | None:
+        """
+        :param node: A module, function or class.
+        :return: The lines of its documentation, ``None`` when it has none.
+        """
+        first = next(iter(node.body), None)
+        if first is None or not ParsedSource.is_documentation(first):
+            return None
+        return LineSpan(first.lineno, first.end_lineno)
 
     @staticmethod
     def documentation_below(

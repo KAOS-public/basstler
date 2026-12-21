@@ -4,6 +4,7 @@ What looks the definitions of the sample project up.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from basstler.code_catalogue.catalogue import CommitCatalogue
@@ -11,9 +12,12 @@ from basstler.code_catalogue.definitions import (
     AnyDefinition,
     Attribute,
     ClassDefinition,
+    DefinitionKind,
     FunctionDefinition,
     Parameter,
 )
+from basstler.code_catalogue.document import ComparisonDocument
+from basstler.git.commit_range import ChangedLines
 
 
 @dataclass(frozen=True)
@@ -67,3 +71,48 @@ class CatalogueLookup:
         definition = self.one(function_name)
         assert isinstance(definition, FunctionDefinition)
         return definition.signature.parameters
+
+
+@dataclass(frozen=True)
+class LineAccount:
+    """
+    Where a comparison document places each line the two commits hold differently.
+    """
+
+    document: ComparisonDocument
+    """
+    The document.
+    """
+
+    def assert_adds_up_to(self, changed_lines: Sequence[ChangedLines]) -> None:
+        """
+        Assert that every changed line is either in a changed definition other than a
+        module or among the lines left out, and none in both.
+
+        :param changed_lines: The lines git finds changed.
+        """
+        for side in ("base", "head"):
+            expected = {
+                (changed.path, number)
+                for changed in changed_lines
+                for run in (changed.base if side == "base" else changed.head)
+                for number in run
+            }
+            records = [
+                change.base if side == "base" else change.head
+                for change in self.document.changes
+            ]
+            covered = {
+                (record.file, number)
+                for record in records
+                if record is not None and record.kind is not DefinitionKind.MODULE
+                for number in record.lines.numbers
+            }
+            left_out = [
+                (uncovered.file, number)
+                for uncovered in self.document.uncovered
+                for lines in (uncovered.base if side == "base" else uncovered.head)
+                for number in lines.numbers
+            ]
+            assert sorted(left_out) == sorted(expected - covered)
+            assert expected

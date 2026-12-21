@@ -1,5 +1,6 @@
 [project]
 name = "shapes"
+description = "Plane figures"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/shapes"]

@@ -24,6 +24,7 @@ class SampleFile(StrEnum):
     COLOURS = "src/shapes/colours.py"
     UNPARSABLE = "src/shapes/unparsable.py"
     SCRIPT = "tools/report.py"
+    PROJECT = "pyproject.toml"
 
     @property
     def path(self) -> PurePosixPath:
@@ -62,7 +63,9 @@ class SampleCommits:
         """
         git = cls.empty_repository(directory)
         base = git.commit_files(None, cls.files(CodeCatalogueSample.BASE_TREE), "Base")
-        head = git.commit_files(base, cls.files(CodeCatalogueSample.HEAD_TREE), "Head")
+        head_files = cls.files(CodeCatalogueSample.HEAD_TREE)
+        head_files[SampleFile.UNPARSABLE] += "\n# edited"
+        head = git.commit_files(base, head_files, "Head")
         return cls(git, base, head)
 
     @staticmethod

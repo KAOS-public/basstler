@@ -224,6 +224,11 @@ class Parameter(ValidatedJSONModel):
     Its default as written, ``None`` when it has none.
     """
 
+    lines: LineSpan
+    """
+    Its lines, its annotation and default included.
+    """
+
     is_receiver: bool
     """
     Whether it is the first parameter of a method that is not static, taking the
@@ -304,9 +309,9 @@ class Attribute(ValidatedJSONModel):
     Where the class declares it.
     """
 
-    line: int
+    lines: LineSpan
     """
-    The line of its first declaration.
+    The lines of its first declaration, the string documenting it included.
     """
 
     declared_type: DeclaredType
@@ -323,6 +328,11 @@ class Attribute(ValidatedJSONModel):
     docstring: str | None
     """
     The string right below its declaration.
+    """
+
+    docstring_lines: LineSpan | None
+    """
+    The lines of that string.
     """
 
     dataclass_field: DataclassFieldOptions | None
@@ -346,6 +356,11 @@ class Import(ValidatedJSONModel):
     """
     What it is bound to, its text the dotted path the statement names; the module read
     by a wildcard import.
+    """
+
+    lines: LineSpan
+    """
+    The lines naming it, not those of the rest of its statement.
     """
 
 
@@ -403,6 +418,11 @@ class Definition(ValidatedJSONModel, ABC):
     docstring: str | None
     """
     Its documentation, without its indentation, ``None`` when it has none.
+    """
+
+    docstring_lines: LineSpan | None
+    """
+    The lines of its documentation.
     """
 
     body_hash: str
@@ -472,7 +492,8 @@ class ModuleDefinition(Definition):
 
     imports: tuple[Import, ...]
     """
-    What its imports bind, wherever in the file they are, ordered by name and text.
+    What its imports bind, wherever in the file they are, ordered by name, text
+    and line, each statement's apart.
     """
 
     kind: Literal[DefinitionKind.MODULE] = DefinitionKind.MODULE
@@ -491,7 +512,9 @@ class ModuleDefinition(Definition):
         """
         return super().parts | {
             DefinitionPart.IMPORTS: tuple(
-                (name.bound_name, name.reference.text) for name in self.imports
+                dict.fromkeys(
+                    (name.bound_name, name.reference.text) for name in self.imports
+                )
             )
         }
 

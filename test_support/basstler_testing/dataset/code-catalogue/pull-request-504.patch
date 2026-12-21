@@ -1,0 +1,1701 @@
+diff --git a/packages/git/src/basstler/git/command_options.py b/packages/git/src/basstler/git/command_options.py
+new file mode 100644
+index 00000000..89a72635
+--- /dev/null
++++ b/packages/git/src/basstler/git/command_options.py
+@@ -0,0 +1,453 @@
++"""
++The options of the git commands basstler runs.
++"""
++
++from __future__ import annotations
++
++from enum import StrEnum
++
++# %% the options
++
++
++class GitOption(StrEnum):
++    """
++    An option of a git command, as git spells it.
++
++    An option that takes a value in the same argument holds it after ``=``.
++    """
++
++    END_OF_OPTIONS = "--"
++    """
++    Ends the options, so every argument after it is a path.
++    """
++
++    ABBREVIATED_REFERENCE = "--abbrev-ref"
++    """
++    Prints a reference by its shortest unambiguous name.
++    """
++
++    ABORT = "--abort"
++    """
++    Stops the operation under way and restores the state before it.
++    """
++
++    ABSOLUTE_PATHS = "--path-format=absolute"
++    """
++    Prints the paths asked for as absolute paths.
++    """
++
++    ADD_TO_INDEX = "--add"
++    """
++    Adds a path the index does not hold yet.
++    """
++
++    ALL_CHANGES = "--all"
++    """
++    Stages every change in the working tree, deletions included.
++    """
++
++    ALLOW_EMPTY = "--allow-empty"
++    """
++    Records a commit that changes no file.
++    """
++
++    ATOMIC = "--atomic"
++    """
++    Updates every reference of the push, or none of them.
++    """
++
++    CACHE_INFO = "--cacheinfo"
++    """
++    Sets an index entry from a mode, an object and a path.
++    """
++
++    COMMIT_TIME_AND_REFERENCE_FORMAT = "--format=%(committerdate:unix) %(refname)"
++    """
++    Prints each reference's commit time, in Unix seconds, and its full name.
++    """
++
++    COMMITTER_DATE_FORMAT = "--format=%cI"
++    """
++    Prints each commit's committer date in strict ISO 8601.
++    """
++
++    COMMON_GIT_DIRECTORY = "--git-common-dir"
++    """
++    Prints the directory every worktree of the repository shares.
++    """
++
++    CONFIGURATION = "-c"
++    """
++    Sets the next argument's ``key=value`` for this one command; goes before the
++    subcommand.
++    """
++
++    CONTAINS = "--contains"
++    """
++    Lists only the tags whose history holds the named commit.
++    """
++
++    COUNT = "--count"
++    """
++    Prints how many commits there are instead of listing them.
++    """
++
++    DELETE = "--delete"
++    """
++    Deletes the remote references named.
++    """
++
++    DELETE_REFERENCE = "-d"
++    """
++    Deletes the named reference.
++    """
++
++    DETACH = "--detach"
++    """
++    Checks out a commit without a branch.
++    """
++
++    DROP_EMPTY_COMMITS = "--empty=drop"
++    """
++    Drops a commit a rebase leaves without changes.
++    """
++
++    EMPTY_INDEX = "--empty"
++    """
++    Empties the index instead of reading a tree into it.
++    """
++
++    EXIT_CODE = "--exit-code"
++    """
++    Exits with status 2 when no reference matches.
++    """
++
++    FAST_FORWARD_ONLY = "--ff-only"
++    """
++    Refuses a merge that is not a fast-forward.
++    """
++
++    FIND_RENAMES = "--find-renames"
++    """
++    Pairs a deleted and an added file as one renamed file.
++    """
++
++    FIRST_PARENT = "--first-parent"
++    """
++    Follows only the first parent of each merge.
++    """
++
++    FIXED_STRINGS = "--fixed-strings"
++    """
++    Matches the pattern as text, not as a regular expression.
++    """
++
++    FORCE = "--force"
++    """
++    Overrides the safety check the command makes by default.
++    """
++
++    FORCE_REMOVE = "--force-remove"
++    """
++    Removes the path from the index even when the working tree still holds it.
++    """
++
++    FORCE_WITH_LEASE = "--force-with-lease"
++    """
++    Overwrites a remote reference only while it is where this checkout last saw it.
++    """
++
++    FORMAT = "--format"
++    """
++    Prints each entry in the format given as its value.
++    """
++
++    FULL_REFERENCE_NAME = "--symbolic-full-name"
++    """
++    Prints a reference's full name instead of its object.
++    """
++
++    GET = "--get"
++    """
++    Prints the value of the configuration key named.
++    """
++
++    GIT_DIRECTORY = "--git-dir"
++    """
++    Prints the repository's git directory.
++    """
++
++    HEADS = "--heads"
++    """
++    Lists only branches.
++    """
++
++    IS_ANCESTOR = "--is-ancestor"
++    """
++    Answers in the exit status whether the first commit is contained in the second.
++    """
++
++    LATEST_COMMIT_ONLY = "--depth=1"
++    """
++    Fetches only the latest commit of each reference, without its history.
++    """
++
++    LIST = "--list"
++    """
++    Lists the tags instead of creating one.
++    """
++
++    MERGED = "--merged"
++    """
++    Lists only what the named commit's history holds.
++    """
++
++    MESSAGE = "-m"
++    """
++    Gives the commit message as the next argument.
++    """
++
++    NAME_ONLY = "--name-only"
++    """
++    Lists only paths, without their modes, objects or stages.
++    """
++
++    NAME_STATUS = "--name-status"
++    """
++    Lists each changed path with the letter of its kind of change.
++    """
++
++    NEW_BRANCH = "-b"
++    """
++    Creates the branch named next and checks it out.
++    """
++
++    NO_COLOR = "--no-color"
++    """
++    Leaves colour codes out of the output.
++    """
++
++    NO_CONTEXT = "--unified=0"
++    """
++    Shows each hunk without any unchanged line around it.
++    """
++
++    NO_EDIT = "--no-edit"
++    """
++    Takes the generated commit message without opening an editor.
++    """
++
++    NO_EXTERNAL_DIFF = "--no-ext-diff"
++    """
++    Ignores any external diff program the configuration names.
++    """
++
++    NO_MERGES = "--no-merges"
++    """
++    Leaves merge commits out.
++    """
++
++    NO_MESSAGES = "--no-messages"
++    """
++    Leaves the merge's informational messages out of the output.
++    """
++
++    NO_PEELED_TAGS = "--refs"
++    """
++    Leaves out peeled tags and pseudo-references.
++    """
++
++    NO_SUBMODULES = "--recurse-submodules=no"
++    """
++    Leaves submodules unfetched.
++    """
++
++    NO_TAGS = "--no-tags"
++    """
++    Fetches no tags beside the references named.
++    """
++
++    NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
++    """
++    Leaves ``FETCH_HEAD`` to whoever else fetches.
++    """
++
++    NUL_TERMINATED = "-z"
++    """
++    Ends each path with :attr:`basstler.git.commands.GitOutputMarker.PATH_TERMINATOR`
++    instead of quoting it.
++    """
++
++    NUMSTAT = "--numstat"
++    """
++    Lists each changed file with the lines it adds and removes.
++    """
++
++    OBJECT_NAME_FORMAT = "--format=%(objectname)"
++    """
++    Prints each entry's object hash and nothing else.
++    """
++
++    ONE_COMMIT = "--max-count=1"
++    """
++    Lists at most one commit.
++    """
++
++    ONTO = "--onto"
++    """
++    Replays the commits onto the commit named next.
++    """
++
++    PARENT = "-p"
++    """
++    Names the next argument as a parent of the commit.
++    """
++
++    PARENTS = "--parents"
++    """
++    Prints each commit's parents after it.
++    """
++
++    PATTERN = "-e"
++    """
++    Takes the next argument as the pattern, even when it starts with ``-``.
++    """
++
++    OBJECT_EXISTS = "-e"
++    """
++    Answers in the exit status only whether the object exists; ``cat-file`` spells it as
++    :attr:`PATTERN` does.
++    """
++
++    PORCELAIN = "--porcelain"
++    """
++    Prints the status in the stable format meant for scripts.
++    """
++
++    PREFIX = "--prefix"
++    """
++    Names, as its value, the directory a subtree command works on.
++    """
++
++    PRUNE = "--prune"
++    """
++    Deletes the tracking references whose remote reference is gone.
++    """
++
++    QUIET = "--quiet"
++    """
++    Prints nothing but errors; for a diff, answers only in the exit status.
++    """
++
++    RECURSIVE = "-r"
++    """
++    Lists the files of every subdirectory too.
++    """
++
++    REFERENCE_AND_OBJECT_FORMAT = "--format=%(refname) %(objectname)"
++    """
++    Prints each reference's full name and its object hash.
++    """
++
++    REFERENCE_NAME_FORMAT = "--format=%(refname)"
++    """
++    Prints each reference's full name and nothing else.
++    """
++
++    RELATIVE = "--relative"
++    """
++    Shows paths relative to the current directory, leaving out those outside it.
++    """
++
++    RENAMES_ONLY = "--diff-filter=R"
++    """
++    Lists only renamed files.
++    """
++
++    RESET_BRANCH = "-B"
++    """
++    Creates the branch named next, or resets it when it exists, and checks it out.
++    """
++
++    REVERSE = "--reverse"
++    """
++    Lists the oldest commit first.
++    """
++
++    SET_UPSTREAM = "-u"
++    """
++    Makes the pushed branch track the remote branch.
++    """
++
++    SHOW_CURRENT = "--show-current"
++    """
++    Prints the checked-out branch's name.
++    """
++
++    STAGED = "--cached"
++    """
++    Compares the index instead of the working tree.
++    """
++
++    SUBJECT_FORMAT = "--format=%s"
++    """
++    Prints each commit's subject line and nothing else.
++    """
++
++    SYMBOLIC_REFERENCES = "--symref"
++    """
++    Also shows the reference each symbolic reference points to.
++    """
++
++    TAGS = "--tags"
++    """
++    Lists only tags.
++    """
++
++    TRACKED_FILES_ONLY = "--untracked-files=no"
++    """
++    Leaves untracked files out of the status.
++    """
++
++    UNMERGED_ONLY = "--diff-filter=U"
++    """
++    Lists only the files a merge left unmerged.
++    """
++
++    UPDATE_REFERENCES = "--update-refs"
++    """
++    Moves every branch pointing into the rebased commits along with them.
++    """
++
++    VERIFY = "--verify"
++    """
++    Fails unless the name resolves to exactly one object.
++    """
++
++    WHOLE_WORDS = "--word-regexp"
++    """
++    Matches the pattern only as a whole word.
++    """
++
++    WITHOUT_FILE_CONTENTS = "--filter=blob:none"
++    """
++    Fetches commits and trees, leaving file contents to be fetched when read.
++    """
++
++    WRITE_OBJECT = "-w"
++    """
++    Writes the object into the repository instead of only hashing it.
++    """
++
++    WRITE_TREE = "--write-tree"
++    """
++    Writes the merged tree, prints its object hash and reports conflicts in the exit
++    status.
++    """
++
++    def with_value(self, value: str) -> str:
++        """
++        :param value: The option's value.
++        :return: The option and its value as one argument.
++        """
++        return f"{self}={value}"
+diff --git a/packages/git/src/basstler/git/commands.py b/packages/git/src/basstler/git/commands.py
+index c9d168f1..c16e46d9 100644
+--- a/packages/git/src/basstler/git/commands.py
++++ b/packages/git/src/basstler/git/commands.py
+@@ -22 +22,3 @@ from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
+-from basstler.exit_codes import CommandFailure, StackExitCode
++from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
++from basstler.git.command_options import GitOption
++from basstler.git.commit import GitCommit
+@@ -26,0 +29,46 @@ from basstler.locations import RepositoryStateFile
++# %% git's options and output
++
++
++class GitOutputMarker(StrEnum):
++    """
++    The texts git's output separates and marks its parts with.
++    """
++
++    FIELD_SEPARATOR = "\t"
++    """
++    Separates the counts and the path of a ``--numstat`` entry.
++    """
++
++    HUNK_HEADER = "@@"
++    """
++    Opens each hunk of a unified diff.
++    """
++
++    PATH_TERMINATOR = "\0"
++    """
++    Ends each path git lists under
++    :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`.
++    """
++
++    UNCOUNTED_LINES = "-"
++    """
++    Stands in a ``--numstat`` entry for the line counts of a binary file.
++    """
++
++
++class GitMergeTreeExitCode(ExitCode):
++    """
++    What ``git merge-tree`` exits with.
++    """
++
++    SUCCESS = 0
++    """
++    The commits merged without a conflict.
++    """
++
++    CONFLICT = 1
++    """
++    The merge conflicts in at least one file.
++    """
++
++
+@@ -123,0 +172,24 @@ class GitCommandResult:
++@dataclass(frozen=True)
++class MergeCommit(GitCommit):
++    """
++    A commit merging two others, made without touching any branch or the working tree.
++
++    Git's conflict markers are left in the files it conflicts on.
++    """
++
++    first_parent: GitCommit
++    """
++    The first commit merged.
++    """
++
++    second_parent: GitCommit
++    """
++    The second commit merged.
++    """
++
++    conflicted_paths: frozenset[PurePosixPath]
++    """
++    The files the merge conflicts on, by their path in the merge commit.
++    """
++
++
+@@ -242 +314 @@ class GitCommandRunner:
+-            "rev-parse", "--path-format=absolute", "--git-common-dir"
++            "rev-parse", GitOption.ABSOLUTE_PATHS, GitOption.COMMON_GIT_DIRECTORY
+@@ -253 +325 @@ class GitCommandRunner:
+-        self.run("fetch", "--quiet", remote, *references)
++        self.run("fetch", GitOption.QUIET, remote, *references)
+@@ -268,2 +340,2 @@ class GitCommandRunner:
+-            "--quiet",
+-            "--no-write-fetch-head",
++            GitOption.QUIET,
++            GitOption.NO_WRITE_FETCH_HEAD,
+@@ -280 +352 @@ class GitCommandRunner:
+-        read = self.attempt("config", "--get", f"remote.{remote}.url")
++        read = self.attempt("config", GitOption.GET, f"remote.{remote}.url")
+@@ -286 +358,3 @@ class GitCommandRunner:
+-        resolved = self.attempt("rev-parse", "--verify", "--quiet", reference)
++        resolved = self.attempt(
++            "rev-parse", GitOption.VERIFY, GitOption.QUIET, reference
++        )
+@@ -298 +372,3 @@ class GitCommandRunner:
+-        found = self.attempt("rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
++        found = self.attempt(
++            "rev-parse", GitOption.VERIFY, GitOption.QUIET, f"refs/heads/{branch}"
++        )
+@@ -310 +386 @@ class GitCommandRunner:
+-            self.run("update-ref", "-d", reference)
++            self.run("update-ref", GitOption.DELETE_REFERENCE, reference)
+@@ -336,2 +412,2 @@ class GitCommandRunner:
+-            "-r",
+-            "--name-only",
++            GitOption.RECURSIVE,
++            GitOption.NAME_ONLY,
+@@ -339 +415 @@ class GitCommandRunner:
+-            "--",
++            GitOption.END_OF_OPTIONS,
+@@ -368 +444 @@ class GitCommandRunner:
+-            self.run("read-tree", parent or "--empty", environment=index)
++            self.run("read-tree", parent or GitOption.EMPTY_INDEX, environment=index)
+@@ -372 +448 @@ class GitCommandRunner:
+-                blob = self.run("hash-object", "-w", str(blob_file))
++                blob = self.run("hash-object", GitOption.WRITE_OBJECT, str(blob_file))
+@@ -375,2 +451,2 @@ class GitCommandRunner:
+-                    "--add",
+-                    "--cacheinfo",
++                    GitOption.ADD_TO_INDEX,
++                    GitOption.CACHE_INFO,
+@@ -381 +457,3 @@ class GitCommandRunner:
+-                self.run("update-index", "--force-remove", path, environment=index)
++                self.run(
++                    "update-index", GitOption.FORCE_REMOVE, path, environment=index
++                )
+@@ -387 +465 @@ class GitCommandRunner:
+-            for argument in ("-p", commit)
++            for argument in (GitOption.PARENT, commit)
+@@ -389 +467 @@ class GitCommandRunner:
+-        return self.run("commit-tree", tree, *parents, "-m", message)
++        return self.run("commit-tree", tree, *parents, GitOption.MESSAGE, message)
+@@ -395 +473,3 @@ class GitCommandRunner:
+-            self.run("rev-list", "--parents", "--max-count=1", commit).split()[1:]
++            self.run(
++                "rev-list", GitOption.PARENTS, GitOption.ONE_COMMIT, commit
++            ).split()[1:]
+@@ -411 +491 @@ class GitCommandRunner:
+-        merge = self.attempt("merge-tree", "--write-tree", first, second)
++        merge = self.attempt("merge-tree", GitOption.WRITE_TREE, first, second)
+@@ -413,0 +494,41 @@ class GitCommandRunner:
++    def merge_commit(
++        self, first: GitCommit, second: GitCommit, message: str
++    ) -> MergeCommit:
++        """
++        Merge two commits into a new commit, keeping the merge's conflicts in its files.
++
++        :param first: The merge's first parent.
++        :param second: Its second parent.
++        :param message: The commit message.
++        :return: The merge commit and the files it conflicts on.
++        :raises GitCommandFailed: If git fails for any reason other than a conflict.
++        """
++        merge = self.attempt(
++            "merge-tree",
++            GitOption.WRITE_TREE,
++            GitOption.NAME_ONLY,
++            GitOption.NO_MESSAGES,
++            GitOption.NUL_TERMINATED,
++            first.object_hash,
++            second.object_hash,
++        )
++        if merge.exit_status != GitMergeTreeExitCode.CONFLICT:
++            merge.raise_if_failed()
++        tree, *conflicted_paths = merge.output.split(GitOutputMarker.PATH_TERMINATOR)
++        merge_commit = self.run(
++            "commit-tree",
++            tree,
++            GitOption.PARENT,
++            first.object_hash,
++            GitOption.PARENT,
++            second.object_hash,
++            GitOption.MESSAGE,
++            message,
++        )
++        return MergeCommit(
++            merge_commit,
++            first,
++            second,
++            frozenset(PurePosixPath(path) for path in conflicted_paths if path),
++        )
++
+@@ -423 +544 @@ class GitCommandRunner:
+-                "rev-parse", "--verify", "--quiet", f"{compared}^{{commit}}"
++                "rev-parse", GitOption.VERIFY, GitOption.QUIET, f"{compared}^{{commit}}"
+@@ -428,2 +549,2 @@ class GitCommandRunner:
+-            "--no-merges",
+-            "--max-count=1",
++            GitOption.NO_MERGES,
++            GitOption.ONE_COMMIT,
+@@ -442 +563,3 @@ class GitCommandRunner:
+-        self.run("checkout", "--quiet", "-B", branch, start_point)
++        self.run(
++            "checkout", GitOption.QUIET, GitOption.RESET_BRANCH, branch, start_point
++        )
+@@ -446 +569 @@ class GitCommandRunner:
+-        return self.run("branch", "--show-current")
++        return self.run("branch", GitOption.SHOW_CURRENT)
+@@ -453 +576,3 @@ class GitCommandRunner:
+-        return self.attempt("merge", "--no-edit", "--message", message, reference)
++        return self.attempt(
++            "merge", GitOption.NO_EDIT, GitOption.MESSAGE, message, reference
++        )
+@@ -462,2 +587,2 @@ class GitCommandRunner:
+-            "--max-count=1",
+-            f"--format=%(trailers:key={trailer},valueonly)",
++            GitOption.ONE_COMMIT,
++            GitOption.FORMAT.with_value(f"%(trailers:key={trailer},valueonly)"),
+@@ -480 +605,2 @@ class GitCommandRunner:
+-            "rebase" if strategy is IntegrationStrategy.REBASE else "merge", "--abort"
++            "rebase" if strategy is IntegrationStrategy.REBASE else "merge",
++            GitOption.ABORT,
+@@ -485 +611 @@ class GitCommandRunner:
+-        unmerged = self.attempt("diff", "--name-only", "--diff-filter=U")
++        unmerged = self.attempt("diff", GitOption.NAME_ONLY, GitOption.UNMERGED_ONLY)
+@@ -495 +621 @@ class GitCommandRunner:
+-        lease = ["--force-with-lease"] if proposed.with_lease else []
++        lease = [GitOption.FORCE_WITH_LEASE] if proposed.with_lease else []
+@@ -497 +623 @@ class GitCommandRunner:
+-            "push", "--quiet", *lease, proposed.remote, proposed.refspec
++            "push", GitOption.QUIET, *lease, proposed.remote, proposed.refspec
+@@ -505 +631 @@ class GitCommandRunner:
+-            "merge-base", "--is-ancestor", candidate, descendant
++            "merge-base", GitOption.IS_ANCESTOR, candidate, descendant
+diff --git a/packages/git/src/basstler/git/commit_range.py b/packages/git/src/basstler/git/commit_range.py
+index 9872f458..855952a4 100644
+--- a/packages/git/src/basstler/git/commit_range.py
++++ b/packages/git/src/basstler/git/commit_range.py
+@@ -7,0 +8 @@ from dataclasses import asdict, dataclass
++from functools import cached_property
+@@ -10 +11,3 @@ from pathlib import PurePosixPath
+-from basstler.git.commands import GitCommandRunner
++from basstler.git.command_options import GitOption
++from basstler.git.commands import GitCommandRunner, GitOutputMarker
++from basstler.git.commit_tree import CommitTree
+@@ -94,0 +98,14 @@ class CommitRange:
++    @cached_property
++    def base_tree(self) -> CommitTree:
++        """
++        The files of :attr:`base_commit`.
++        """
++        return CommitTree(self.git, self.base_commit)
++
++    @cached_property
++    def head_tree(self) -> CommitTree:
++        """
++        The files of :attr:`head_commit`.
++        """
++        return CommitTree(self.git, self.head_commit)
++
+@@ -102,3 +119,3 @@ class CommitRange:
+-                "--numstat",
+-                "-z",
+-                "--find-renames",
++                GitOption.NUMSTAT,
++                GitOption.NUL_TERMINATED,
++                GitOption.FIND_RENAMES,
+@@ -107 +124 @@ class CommitRange:
+-            ).split("\0")
++            ).split(GitOutputMarker.PATH_TERMINATOR)
+@@ -113 +130,3 @@ class CommitRange:
+-            insertions, deletions, path = entry.split("\t", 2)
++            insertions, deletions, path = entry.split(
++                GitOutputMarker.FIELD_SEPARATOR, 2
++            )
+@@ -118 +137 @@ class CommitRange:
+-            is_binary = insertions == "-"
++            is_binary = insertions == GitOutputMarker.UNCOUNTED_LINES
+@@ -130 +149,34 @@ class CommitRange:
+-    def file_versions(self) -> tuple[FileVersions, ...]:
++    def edited_lines(self, path: PurePosixPath) -> tuple[str, ...]:
++        """
++        :param path: A file's path in both commits.
++        :return: The lines the range removes from and adds to the file, each behind its
++            ``-`` or ``+``, in diff order and without line numbers or context.
++        """
++        diff = self.git.run(
++            "diff",
++            GitOption.NO_CONTEXT,
++            GitOption.NO_COLOR,
++            GitOption.NO_EXTERNAL_DIFF,
++            self.base_commit,
++            self.head_commit,
++            GitOption.END_OF_OPTIONS,
++            str(path),
++        )
++        lines = diff.splitlines()
++        first_hunk = next(
++            (
++                number
++                for number, line in enumerate(lines)
++                if line.startswith(GitOutputMarker.HUNK_HEADER)
++            ),
++            len(lines),
++        )
++        return tuple(
++            line
++            for line in lines[first_hunk:]
++            if not line.startswith(GitOutputMarker.HUNK_HEADER)
++        )
++
++    def file_versions(
++        self, paths: frozenset[PurePosixPath] | None = None
++    ) -> tuple[FileVersions, ...]:
+@@ -132 +184,3 @@ class CommitRange:
+-        :return: Every file the range changes, with its texts read unless it is binary.
++        :param paths: The head paths of the files to read, every changed file when
++            ``None``.
++        :return: Those files the range changes, with their texts read unless binary.
+@@ -144,0 +199 @@ class CommitRange:
++            if paths is None or change.path in paths
+diff --git a/packages/git/src/basstler/git/commit_tree.py b/packages/git/src/basstler/git/commit_tree.py
+index 66c6869b..7dd40b89 100644
+--- a/packages/git/src/basstler/git/commit_tree.py
++++ b/packages/git/src/basstler/git/commit_tree.py
+@@ -8,0 +9 @@ from functools import cached_property
++from pathlib import PurePosixPath
+@@ -11,0 +13 @@ from basstler.git.commands import GitCommandRunner
++from basstler.git.command_options import GitOption
+@@ -35 +37 @@ class CommitTree:
+-    The files of one commit, searched for words.
++    The files of one commit, searched for words and paths.
+@@ -47,0 +50,9 @@ class CommitTree:
++    @cached_property
++    def file_paths(self) -> frozenset[PurePosixPath]:
++        """
++        The path of every file of the commit, from its root.
++
++        :raises GitCommandFailed: If listing the files fails.
++        """
++        return frozenset(self.git.paths_at(self.commit))
++
+@@ -56,3 +67 @@ class CommitTree:
+-            name
+-            for path in self.git.paths_at(self.commit)
+-            for name in (*path.parent.parts, path.stem)
++            name for path in self.file_paths for name in (*path.parent.parts, path.stem)
+@@ -72,4 +81,4 @@ class CommitTree:
+-            "--quiet",
+-            "--word-regexp",
+-            "--fixed-strings",
+-            "-e",
++            GitOption.QUIET,
++            GitOption.WHOLE_WORDS,
++            GitOption.FIXED_STRINGS,
++            GitOption.PATTERN,
+@@ -81,0 +91,7 @@ class CommitTree:
++
++    def holds(self, path: PurePosixPath) -> bool:
++        """
++        :param path: A path from the commit's root.
++        :return: Whether the commit has a file there.
++        """
++        return path in self.file_paths
+diff --git a/packages/git/src/basstler/git/remote_branch.py b/packages/git/src/basstler/git/remote_branch.py
+index ee32d842..75c5fdee 100644
+--- a/packages/git/src/basstler/git/remote_branch.py
++++ b/packages/git/src/basstler/git/remote_branch.py
+@@ -18,0 +19 @@ from basstler.standard_streams import StandardStreamHandler
++from basstler.git.command_options import GitOption
+@@ -60 +61 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
+-                "ls-remote", "--heads", self.repository.location, self.name
++                "ls-remote", GitOption.HEADS, self.repository.location, self.name
+@@ -98,3 +99,3 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
+-            "--quiet",
+-            "--no-tags",
+-            "--no-write-fetch-head",
++            GitOption.QUIET,
++            GitOption.NO_TAGS,
++            GitOption.NO_WRITE_FETCH_HEAD,
+diff --git a/packages/git/src/basstler/git/worktree.py b/packages/git/src/basstler/git/worktree.py
+index d988fa80..029b5d93 100644
+--- a/packages/git/src/basstler/git/worktree.py
++++ b/packages/git/src/basstler/git/worktree.py
+@@ -16,0 +17 @@ from basstler.git.local_repository import LocalRepository
++from basstler.git.command_options import GitOption
+@@ -91 +92 @@ class DetachedCheckout(CheckoutChange):
+-            self.git.run("checkout", "--quiet", "--detach")
++            self.git.run("checkout", GitOption.QUIET, GitOption.DETACH)
+@@ -97 +98 @@ class DetachedCheckout(CheckoutChange):
+-        return "checkout", "--quiet", self.branch.name
++        return "checkout", GitOption.QUIET, self.branch.name
+@@ -124 +125 @@ class ScratchWorktree(CheckoutChange):
+-        git.run("worktree", "add", "--quiet", "--detach", str(path), "HEAD")
++        git.run("worktree", "add", GitOption.QUIET, GitOption.DETACH, str(path), "HEAD")
+@@ -134 +135,6 @@ class ScratchWorktree(CheckoutChange):
+-        return "worktree", "remove", "--force", str(self.worktree.working_directory)
++        return (
++            "worktree",
++            "remove",
++            GitOption.FORCE,
++            str(self.worktree.working_directory),
++        )
+diff --git a/packages/git/tests/git/test_command_options.py b/packages/git/tests/git/test_command_options.py
+new file mode 100644
+index 00000000..ca591665
+--- /dev/null
++++ b/packages/git/tests/git/test_command_options.py
+@@ -0,0 +1,16 @@
++"""
++Tests for the options of git commands.
++"""
++
++from __future__ import annotations
++
++from basstler.git.command_options import GitOption
++
++# %% an option and its value
++
++
++def test_an_option_with_a_value_is_one_argument_joined_by_an_equals_sign():
++    """
++    An option given a value becomes the option, ``=`` and the value, as one argument.
++    """
++    assert GitOption.PREFIX.with_value("plugin") == f"{GitOption.PREFIX}=plugin"
+diff --git a/packages/git/tests/git/test_commands.py b/packages/git/tests/git/test_commands.py
+new file mode 100644
+index 00000000..4974ccfd
+--- /dev/null
++++ b/packages/git/tests/git/test_commands.py
+@@ -0,0 +1,53 @@
++"""
++Tests for running git in a checkout.
++"""
++
++from __future__ import annotations
++
++from pathlib import Path
++
++from basstler.git.commands import GitCommandRunner
++from basstler.git.commit import GitCommit
++from basstler.text_file import TextFile
++
++from basstler_testing.constants.paths import DatasetLocation
++
++# %% non-ASCII file contents
++
++
++def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
++    """
++    Text committed as a file reads back unchanged, characters beyond ASCII included.
++    """
++    git = GitCommandRunner(tmp_path)
++    git.run("init", "--quiet")
++    git.run("config", "user.name", "Test Author")
++    git.run("config", "user.email", "author@example.com")
++    text = TextFile(DatasetLocation.NON_ASCII_TEXT).read().rstrip("\n")
++
++    commit = git.commit_files(None, {"notes.txt": text}, "Add notes")
++
++    assert git.file_at(commit, "notes.txt") == text
++
++
++# %% merging two commits
++
++
++def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
++    """
++    The merge commit records both merged commits, in order, as its parents.
++    """
++    git = GitCommandRunner(tmp_path)
++    git.run("init", "--quiet")
++    git.run("config", "user.name", "Test Author")
++    git.run("config", "user.email", "author@example.com")
++    start = git.commit_files(None, {"start.txt": "start"}, "Start")
++    first = GitCommit(git.commit_files(start, {"first.txt": "first"}, "First"))
++    second = GitCommit(git.commit_files(start, {"second.txt": "second"}, "Second"))
++
++    merge = git.merge_commit(first, second, "Merge")
++
++    assert (merge.first_parent, merge.second_parent) == (first, second)
++    assert git.run("rev-list", "--parents", "--max-count=1", merge.object_hash) == (
++        f"{merge.object_hash} {first.object_hash} {second.object_hash}"
++    )
+diff --git a/packages/git/tests/git/test_commit_range.py b/packages/git/tests/git/test_commit_range.py
+new file mode 100644
+index 00000000..f0c56396
+--- /dev/null
++++ b/packages/git/tests/git/test_commit_range.py
+@@ -0,0 +1,99 @@
++"""
++Tests for reading the change between two commits.
++"""
++
++from __future__ import annotations
++
++from pathlib import Path, PurePosixPath
++
++import pytest
++
++from basstler.git.commands import GitCommandRunner
++from basstler.git.commit_range import CommitRange
++
++# %% a range of two commits
++
++KEPT = PurePosixPath("kept.txt")
++"""
++The file both commits hold, edited between them.
++"""
++
++UNTOUCHED = PurePosixPath("untouched.txt")
++"""
++The file both commits hold unchanged.
++"""
++
++ADDED = PurePosixPath("added.txt")
++"""
++The file only the head commit holds.
++"""
++
++
++@pytest.fixture
++def commit_range(tmp_path: Path) -> CommitRange:
++    """
++    :return: A base commit and a head commit editing one file and adding another.
++    """
++    git = GitCommandRunner(tmp_path)
++    git.run("init", "--quiet")
++    git.run("config", "user.name", "Test Author")
++    git.run("config", "user.email", "author@example.com")
++    base = git.commit_files(
++        None, {str(KEPT): "one\ntwo\nthree\n", str(UNTOUCHED): "same\n"}, "Base"
++    )
++    head = git.commit_files(
++        base, {str(KEPT): "one\nTWO\nthree\n", str(ADDED): "new\n"}, "Head"
++    )
++    return CommitRange(git, base, head)
++
++
++# %% edited lines
++
++
++def test_edited_lines_are_the_removed_and_added_lines_without_hunk_headers(
++    commit_range: CommitRange,
++):
++    """
++    A file's edited lines are its removed and added lines, each behind its sign.
++    """
++    assert commit_range.edited_lines(KEPT) == ("-two", "+TWO")
++
++
++def test_a_file_the_range_leaves_alone_has_no_edited_lines(
++    commit_range: CommitRange,
++):
++    """
++    A file both commits hold unchanged has no edited lines.
++    """
++    assert commit_range.edited_lines(UNTOUCHED) == ()
++
++
++# %% file versions
++
++
++def test_file_versions_read_only_the_paths_asked_for(commit_range: CommitRange):
++    """
++    Naming paths reads the versions of only those changed files.
++    """
++    assert [file.path for file in commit_range.file_versions(frozenset({ADDED}))] == [
++        ADDED
++    ]
++
++
++# %% the trees of both ends
++
++
++@pytest.mark.parametrize(
++    ("path", "in_base", "in_head"),
++    [(KEPT, True, True), (ADDED, False, True)],
++)
++def test_each_end_of_the_range_holds_its_own_files(
++    commit_range: CommitRange, path: PurePosixPath, in_base: bool, in_head: bool
++):
++    """
++    The base and head trees hold the files of their own commit.
++    """
++    assert (
++        commit_range.base_tree.holds(path),
++        commit_range.head_tree.holds(path),
++    ) == (in_base, in_head)
+diff --git a/packages/github/src/basstler/github/release_version.py b/packages/github/src/basstler/github/release_version.py
+index 191bb3e8..8ef5505f 100644
+--- a/packages/github/src/basstler/github/release_version.py
++++ b/packages/github/src/basstler/github/release_version.py
+@@ -29,0 +30 @@ from basstler.text_file import TextFile
++from basstler.git.command_options import GitOption
+@@ -324 +325,3 @@ class PublishedReleases:
+-            self.git.run("ls-remote", "--tags", "--refs", self.remote)
++            self.git.run(
++                "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
++            )
+@@ -332 +335,3 @@ class PublishedReleases:
+-        listed = self.git.attempt("ls-remote", "--tags", "--refs", self.remote)
++        listed = self.git.attempt(
++            "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
++        )
+@@ -406 +411 @@ class Release:
+-        tags = self.git.run("tag", "--merged", "HEAD", "--list")
++        tags = self.git.run("tag", GitOption.MERGED, "HEAD", GitOption.LIST)
+@@ -414 +419,5 @@ class Release:
+-        return bool(self.released(self.git.run("tag", "--contains", "HEAD", "--list")))
++        return bool(
++            self.released(
++                self.git.run("tag", GitOption.CONTAINS, "HEAD", GitOption.LIST)
++            )
++        )
+@@ -421 +430,3 @@ class Release:
+-        return not self.git.attempt("diff", "--quiet", release.tag, "HEAD").succeeded
++        return not self.git.attempt(
++            "diff", GitOption.QUIET, release.tag, "HEAD"
++        ).succeeded
+@@ -430 +441,3 @@ class Release:
+-        listed = self.git.run("rev-list", "--first-parent", "--reverse", revisions)
++        listed = self.git.run(
++            "rev-list", GitOption.FIRST_PARENT, GitOption.REVERSE, revisions
++        )
+@@ -488,2 +501,2 @@ class PluginRelease:
+-            "--quiet",
+-            f"--prefix={BasstlerRepositoryLocation.PLUGIN}",
++            GitOption.QUIET,
++            GitOption.PREFIX.with_value(str(BasstlerRepositoryLocation.PLUGIN)),
+diff --git a/packages/github/src/basstler/github/repository.py b/packages/github/src/basstler/github/repository.py
+index ccd34294..abcce2f6 100644
+--- a/packages/github/src/basstler/github/repository.py
++++ b/packages/github/src/basstler/github/repository.py
+@@ -18,0 +19 @@ from basstler.git.repository import GitRepository
++from basstler.git.command_options import GitOption
+@@ -162 +163,3 @@ class Repository(GitRepository):
+-        return cls.from_remote_url(git.run("config", "--get", f"remote.{remote}.url"))
++        return cls.from_remote_url(
++            git.run("config", GitOption.GET, f"remote.{remote}.url")
++        )
+diff --git a/packages/hub/src/basstler/plan_site/hub.py b/packages/hub/src/basstler/plan_site/hub.py
+index c96d2cae..5a4da06e 100644
+--- a/packages/hub/src/basstler/plan_site/hub.py
++++ b/packages/hub/src/basstler/plan_site/hub.py
+@@ -53,0 +54 @@ from basstler.text_file import TextFile
++from basstler.git.command_options import GitOption
+@@ -379 +380 @@ class NotesBranch(HasRepository):
+-        git.run("init", "--quiet")
++        git.run("init", GitOption.QUIET)
+@@ -384 +385,5 @@ class NotesBranch(HasRepository):
+-            "fetch", "--quiet", "--filter=blob:none", cls.remote, branch
++            "fetch",
++            GitOption.QUIET,
++            GitOption.WITHOUT_FILE_CONTENTS,
++            cls.remote,
++            branch,
+@@ -433 +438 @@ class NotesBranch(HasRepository):
+-            "--format=%cI",
++            GitOption.COMMITTER_DATE_FORMAT,
+@@ -435 +440 @@ class NotesBranch(HasRepository):
+-            "--",
++            GitOption.END_OF_OPTIONS,
+@@ -454 +459,6 @@ class NotesBranch(HasRepository):
+-            "ls-tree", "-r", "--format=%(objectname)", self.tip, "--", plans
++            "ls-tree",
++            GitOption.RECURSIVE,
++            GitOption.OBJECT_NAME_FORMAT,
++            self.tip,
++            GitOption.END_OF_OPTIONS,
++            plans,
+@@ -458 +468,3 @@ class NotesBranch(HasRepository):
+-            checked_out = self.git.attempt("checkout", self.tip, "--", plans)
++            checked_out = self.git.attempt(
++                "checkout", self.tip, GitOption.END_OF_OPTIONS, plans
++            )
+@@ -477 +489 @@ class NotesBranch(HasRepository):
+-                "-c",
++                GitOption.CONFIGURATION,
+@@ -480,5 +492,5 @@ class NotesBranch(HasRepository):
+-                "--quiet",
+-                "--no-tags",
+-                "--no-write-fetch-head",
+-                "--recurse-submodules=no",
+-                "--filter=blob:none",
++                GitOption.QUIET,
++                GitOption.NO_TAGS,
++                GitOption.NO_WRITE_FETCH_HEAD,
++                GitOption.NO_SUBMODULES,
++                GitOption.WITHOUT_FILE_CONTENTS,
+diff --git a/packages/hub/src/basstler/plan_site/local_commands.py b/packages/hub/src/basstler/plan_site/local_commands.py
+index 92cc2928..f1e86b5b 100644
+--- a/packages/hub/src/basstler/plan_site/local_commands.py
++++ b/packages/hub/src/basstler/plan_site/local_commands.py
+@@ -49,0 +50 @@ from basstler.standard_streams import StandardStreamHandler
++from basstler.git.command_options import GitOption
+@@ -177 +178 @@ class ServeSettings:
+-        if not git.attempt("rev-parse", "--git-dir").succeeded:
++        if not git.attempt("rev-parse", GitOption.GIT_DIRECTORY).succeeded:
+diff --git a/packages/hub/src/basstler/plan_site/publication.py b/packages/hub/src/basstler/plan_site/publication.py
+index 5e8e61fb..066eff5b 100644
+--- a/packages/hub/src/basstler/plan_site/publication.py
++++ b/packages/hub/src/basstler/plan_site/publication.py
+@@ -77,0 +78 @@ from basstler.upstream_reviews.action.branch import BasstlerSource
++from basstler.git.command_options import GitOption
+@@ -311 +312,4 @@ class PlanSitePublication:
+-            "ls-remote", "--symref", remote, SymbolicReferenceListing.HEAD
++            "ls-remote",
++            GitOption.SYMBOLIC_REFERENCES,
++            remote,
++            SymbolicReferenceListing.HEAD,
+diff --git a/packages/notes/src/basstler/personal_notes/branch.py b/packages/notes/src/basstler/personal_notes/branch.py
+index fd7498f0..037ea20a 100644
+--- a/packages/notes/src/basstler/personal_notes/branch.py
++++ b/packages/notes/src/basstler/personal_notes/branch.py
+@@ -27,0 +28 @@ from basstler.text_file import TextFile
++from basstler.git.command_options import GitOption
+@@ -100 +101,4 @@ class PersonalNotesBranch:
+-            "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"
++            "rev-parse",
++            GitOption.ABBREVIATED_REFERENCE,
++            GitOption.FULL_REFERENCE_NAME,
++            "@{upstream}",
+@@ -117,2 +121,2 @@ class PersonalNotesBranch:
+-                "--quiet",
+-                "--no-write-fetch-head",
++                GitOption.QUIET,
++                GitOption.NO_WRITE_FETCH_HEAD,
+@@ -185,2 +189,2 @@ class ScratchWorktree:
+-            "--detach",
+-            "--quiet",
++            GitOption.DETACH,
++            GitOption.QUIET,
+@@ -201 +205 @@ class ScratchWorktree:
+-        self.git.attempt("worktree", "remove", "--force", str(self.directory))
++        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
+@@ -286,2 +290,4 @@ class NotesBranchWriter:
+-                worktree.run("add", "--all")
+-                if worktree.attempt("diff", "--cached", "--quiet").succeeded:
++                worktree.run("add", GitOption.ALL_CHANGES)
++                if worktree.attempt(
++                    "diff", GitOption.STAGED, GitOption.QUIET
++                ).succeeded:
+@@ -290 +296 @@ class NotesBranchWriter:
+-                    "-c",
++                    GitOption.CONFIGURATION,
+@@ -293,2 +299,2 @@ class NotesBranchWriter:
+-                    "--quiet",
+-                    "-m",
++                    GitOption.QUIET,
++                    GitOption.MESSAGE,
+@@ -298 +304,4 @@ class NotesBranchWriter:
+-                    "push", "--quiet", remote, f"HEAD:{self.branch.location.branch}"
++                    "push",
++                    GitOption.QUIET,
++                    remote,
++                    f"HEAD:{self.branch.location.branch}",
+diff --git a/packages/plan/src/basstler/plan/check_scope_overlap.py b/packages/plan/src/basstler/plan/check_scope_overlap.py
+index 0213720e..74c14b72 100644
+--- a/packages/plan/src/basstler/plan/check_scope_overlap.py
++++ b/packages/plan/src/basstler/plan/check_scope_overlap.py
+@@ -44,0 +45 @@ from basstler.standard_streams import StandardStreamHandler
++from basstler.git.command_options import GitOption
+@@ -325 +326,3 @@ def changed_paths_since_base(
+-    listing = run_git(repository_path, "diff", "--name-only", f"{merge_base}..{branch}")
++    listing = run_git(
++        repository_path, "diff", GitOption.NAME_ONLY, f"{merge_base}..{branch}"
++    )
+diff --git a/packages/plan/src/basstler/plan/handover_continuation.py b/packages/plan/src/basstler/plan/handover_continuation.py
+index f4f8bce6..fdfb2699 100644
+--- a/packages/plan/src/basstler/plan/handover_continuation.py
++++ b/packages/plan/src/basstler/plan/handover_continuation.py
+@@ -26,0 +27 @@ from basstler.plan.locations import PlanHandoverLocation
++from basstler.git.command_options import GitOption
+@@ -199 +200 @@ class UnderwayWork:
+-            "--quiet",
++            GitOption.QUIET,
+diff --git a/packages/plan/src/basstler/plan/handover_originals.py b/packages/plan/src/basstler/plan/handover_originals.py
+index bd797b07..09ab5ff7 100644
+--- a/packages/plan/src/basstler/plan/handover_originals.py
++++ b/packages/plan/src/basstler/plan/handover_originals.py
+@@ -22,0 +23 @@ from basstler.plan.handover import PlanHandover
++from basstler.git.command_options import GitOption
+@@ -224 +225,5 @@ class SenderOriginalPullRequests:
+-                "push", "--quiet", self.remote, "--delete", original.summary.head.name
++                "push",
++                GitOption.QUIET,
++                self.remote,
++                GitOption.DELETE,
++                original.summary.head.name,
+diff --git a/packages/plan/src/basstler/plan/handover_pull_request.py b/packages/plan/src/basstler/plan/handover_pull_request.py
+index 5f06d277..496cb54f 100644
+--- a/packages/plan/src/basstler/plan/handover_pull_request.py
++++ b/packages/plan/src/basstler/plan/handover_pull_request.py
+@@ -37,0 +38 @@ from basstler.render_common import TemplatePage
++from basstler.git.command_options import GitOption
+@@ -209,2 +210,2 @@ class HandoverOffer:
+-            "--quiet",
+-            "--force",
++            GitOption.QUIET,
++            GitOption.FORCE,
+@@ -271,2 +272,2 @@ class HandoverPullRequest(PullRequestReference):
+-            "--quiet",
+-            "--no-write-fetch-head",
++            GitOption.QUIET,
++            GitOption.NO_WRITE_FETCH_HEAD,
+@@ -279,2 +280,2 @@ class HandoverPullRequest(PullRequestReference):
+-            "-r",
+-            "--name-only",
++            GitOption.RECURSIVE,
++            GitOption.NAME_ONLY,
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/documents.py b/packages/plan/src/basstler/plan/item_bootstrap/documents.py
+index da8914e6..6e44dbc8 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/documents.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/documents.py
+@@ -46,0 +47 @@ from basstler.text_file import TextFile
++from basstler.git.command_options import GitOption
+@@ -103 +104 @@ class ProjectCheckout:
+-        return bool(self.run_git("ls-remote", "--heads", remote, branch).strip())
++        return bool(self.run_git("ls-remote", GitOption.HEADS, remote, branch).strip())
+@@ -113,2 +114,2 @@ class ProjectCheckout:
+-            "-r",
+-            "--name-only",
++            GitOption.RECURSIVE,
++            GitOption.NAME_ONLY,
+diff --git a/packages/plan/src/basstler/plan/item_bootstrap/opening.py b/packages/plan/src/basstler/plan/item_bootstrap/opening.py
+index b5787d33..01114d25 100644
+--- a/packages/plan/src/basstler/plan/item_bootstrap/opening.py
++++ b/packages/plan/src/basstler/plan/item_bootstrap/opening.py
+@@ -37,0 +38 @@ from basstler.plan.model import (
++from basstler.git.command_options import GitOption
+@@ -190 +191,3 @@ class WorkOpener:
+-        checkout.run_git("checkout", "-b", request.branch, request.base_branch)
++        checkout.run_git(
++            "checkout", GitOption.NEW_BRANCH, request.branch, request.base_branch
++        )
+@@ -193,3 +196,3 @@ class WorkOpener:
+-            "--allow-empty",
+-            "--quiet",
+-            "-m",
++            GitOption.ALLOW_EMPTY,
++            GitOption.QUIET,
++            GitOption.MESSAGE,
+@@ -198 +201 @@ class WorkOpener:
+-        checkout.run_git("push", "-u", self.remote, request.branch)
++        checkout.run_git("push", GitOption.SET_UPSTREAM, self.remote, request.branch)
+diff --git a/packages/plan/src/basstler/plan/kickoff_review.py b/packages/plan/src/basstler/plan/kickoff_review.py
+index b778d9cc..9354cc6a 100644
+--- a/packages/plan/src/basstler/plan/kickoff_review.py
++++ b/packages/plan/src/basstler/plan/kickoff_review.py
+@@ -38,0 +39 @@ from basstler.text_file import TextFile
++from basstler.git.command_options import GitOption
+@@ -289 +290 @@ class KickoffEnd:
+-        if self.git.run("status", "--porcelain", "--untracked-files=no"):
++        if self.git.run("status", GitOption.PORCELAIN, GitOption.TRACKED_FILES_ONLY):
+@@ -301 +302 @@ class KickoffEnd:
+-            self.git.run("diff", "--name-only", f"{owed.base_reference}...HEAD")
++            self.git.run("diff", GitOption.NAME_ONLY, f"{owed.base_reference}...HEAD")
+diff --git a/packages/plan/src/basstler/plan/notes_document.py b/packages/plan/src/basstler/plan/notes_document.py
+index 0edd6ed8..6fcdf4ea 100644
+--- a/packages/plan/src/basstler/plan/notes_document.py
++++ b/packages/plan/src/basstler/plan/notes_document.py
+@@ -27,0 +28 @@ from basstler.text_file import TextFile
++from basstler.git.command_options import GitOption
+@@ -114 +115,3 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
+-        return self.branch.git.attempt("cat-file", "-e", file).succeeded
++        return self.branch.git.attempt(
++            "cat-file", GitOption.OBJECT_EXISTS, file
++        ).succeeded
+diff --git a/packages/plan/src/basstler/plan/other_repository_plans.py b/packages/plan/src/basstler/plan/other_repository_plans.py
+index afbb1c67..3266e4da 100644
+--- a/packages/plan/src/basstler/plan/other_repository_plans.py
++++ b/packages/plan/src/basstler/plan/other_repository_plans.py
+@@ -19,0 +20 @@ from basstler.standard_streams import StandardStreamHandler
++from basstler.git.command_options import GitOption
+@@ -81 +82 @@ class NotesBranchPlansReader(RepositoryPlansReader):
+-        git.run("init", "--quiet")
++        git.run("init", GitOption.QUIET)
+@@ -84,3 +85,3 @@ class NotesBranchPlansReader(RepositoryPlansReader):
+-            "--quiet",
+-            "--no-tags",
+-            "--depth=1",
++            GitOption.QUIET,
++            GitOption.NO_TAGS,
++            GitOption.LATEST_COMMIT_ONLY,
+diff --git a/packages/reviews/src/basstler/upstream_reviews/action/branch.py b/packages/reviews/src/basstler/upstream_reviews/action/branch.py
+index ecec2771..491883e8 100644
+--- a/packages/reviews/src/basstler/upstream_reviews/action/branch.py
++++ b/packages/reviews/src/basstler/upstream_reviews/action/branch.py
+@@ -29,0 +30 @@ from basstler.github.repository import PullRequestReference
++from basstler.git.command_options import GitOption
+@@ -308,3 +309,3 @@ class AbandonedRequests:
+-            "--no-tags",
+-            "--no-write-fetch-head",
+-            "--prune",
++            GitOption.NO_TAGS,
++            GitOption.NO_WRITE_FETCH_HEAD,
++            GitOption.PRUNE,
+@@ -314 +315 @@ class AbandonedRequests:
+-            "for-each-ref", "--format=%(committerdate:unix) %(refname)", local
++            "for-each-ref", GitOption.COMMIT_TIME_AND_REFERENCE_FORMAT, local
+diff --git a/packages/rules/src/basstler/code_rules/checker.py b/packages/rules/src/basstler/code_rules/checker.py
+index 0c0732da..b985d428 100644
+--- a/packages/rules/src/basstler/code_rules/checker.py
++++ b/packages/rules/src/basstler/code_rules/checker.py
+@@ -24,0 +25 @@ from basstler.regular_expression import (
++from basstler.git.command_options import GitOption
+@@ -202,5 +203,5 @@ class StagedLines:
+-            "--cached",
+-            "--find-renames",
+-            "--unified=0",
+-            "--no-color",
+-            "--relative",
++            GitOption.STAGED,
++            GitOption.FIND_RENAMES,
++            GitOption.NO_CONTEXT,
++            GitOption.NO_COLOR,
++            GitOption.RELATIVE,
+diff --git a/packages/rules/src/basstler/code_rules/package_boundaries.py b/packages/rules/src/basstler/code_rules/package_boundaries.py
+index 1777b98b..482fd3b2 100644
+--- a/packages/rules/src/basstler/code_rules/package_boundaries.py
++++ b/packages/rules/src/basstler/code_rules/package_boundaries.py
+@@ -37,0 +38 @@ from basstler.regular_expression import (
++from basstler.git.command_options import GitOption
+@@ -400,4 +401,4 @@ class PackageBoundaryChecker(CodeRuleChecker):
+-            "--name-status",
+-            "--find-renames",
+-            "--diff-filter=R",
+-            "--relative",
++            GitOption.NAME_STATUS,
++            GitOption.FIND_RENAMES,
++            GitOption.RENAMES_ONLY,
++            GitOption.RELATIVE,
+@@ -406 +407 @@ class PackageBoundaryChecker(CodeRuleChecker):
+-            "--",
++            GitOption.END_OF_OPTIONS,
+@@ -596 +597,6 @@ class PackageAtCommit:
+-            "worktree", "add", "--detach", "--quiet", str(self.directory), self.commit
++            "worktree",
++            "add",
++            GitOption.DETACH,
++            GitOption.QUIET,
++            str(self.directory),
++            self.commit,
+@@ -617 +623 @@ class PackageAtCommit:
+-        self.git.attempt("worktree", "remove", "--force", str(self.directory))
++        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
+diff --git a/packages/stack/src/basstler/maintenance/default_branch_sync.py b/packages/stack/src/basstler/maintenance/default_branch_sync.py
+index 5b387169..41a8b2d1 100644
+--- a/packages/stack/src/basstler/maintenance/default_branch_sync.py
++++ b/packages/stack/src/basstler/maintenance/default_branch_sync.py
+@@ -24,0 +25 @@ from basstler.stack.settings import Configuration
++from basstler.git.command_options import GitOption
+@@ -395 +396,3 @@ class DefaultBranchSync:
+-                self.git.run("rev-list", "--count", f"{local_tip}..{upstream_tip}")
++                self.git.run(
++                    "rev-list", GitOption.COUNT, f"{local_tip}..{upstream_tip}"
++                )
+@@ -422,2 +425,2 @@ class DefaultBranchSync:
+-        branch = self.git.attempt("branch", "--show-current").output
+-        behind = int(self.git.run("rev-list", "--count", f"HEAD..{base_tip}"))
++        branch = self.git.attempt("branch", GitOption.SHOW_CURRENT).output
++        behind = int(self.git.run("rev-list", GitOption.COUNT, f"HEAD..{base_tip}"))
+@@ -428 +431,3 @@ class DefaultBranchSync:
+-            self.git.attempt("merge", "--ff-only", "--quiet", base_tip).succeeded
++            self.git.attempt(
++                "merge", GitOption.FAST_FORWARD_ONLY, GitOption.QUIET, base_tip
++            ).succeeded
+@@ -459,2 +464,2 @@ class DefaultBranchSync:
+-            "--exit-code",
+-            "--heads",
++            GitOption.EXIT_CODE,
++            GitOption.HEADS,
+@@ -466 +471,3 @@ class DefaultBranchSync:
+-        deleted = self.git.attempt("update-ref", "-d", tracking_reference, previous_tip)
++        deleted = self.git.attempt(
++            "update-ref", GitOption.DELETE_REFERENCE, tracking_reference, previous_tip
++        )
+@@ -481 +488,4 @@ class DefaultBranchSync:
+-        if self.git.attempt("branch", "--show-current").output == self.base_branch:
++        if (
++            self.git.attempt("branch", GitOption.SHOW_CURRENT).output
++            == self.base_branch
++        ):
+@@ -483 +493 @@ class DefaultBranchSync:
+-                "merge", "--ff-only", "--quiet", upstream_tip
++                "merge", GitOption.FAST_FORWARD_ONLY, GitOption.QUIET, upstream_tip
+diff --git a/packages/stack/src/basstler/maintenance/promotion_context.py b/packages/stack/src/basstler/maintenance/promotion_context.py
+index 7d9148be..84df7da0 100644
+--- a/packages/stack/src/basstler/maintenance/promotion_context.py
++++ b/packages/stack/src/basstler/maintenance/promotion_context.py
+@@ -22,0 +23 @@ from basstler.stack.model import Stack, StackBranch
++from basstler.git.command_options import GitOption
+@@ -194 +195,5 @@ class PromotionContextReader:
+-            "log", "--no-merges", "--reverse", "--format=%s", f"{compared_with}..{tip}"
++            "log",
++            GitOption.NO_MERGES,
++            GitOption.REVERSE,
++            GitOption.SUBJECT_FORMAT,
++            f"{compared_with}..{tip}",
+diff --git a/packages/stack/src/basstler/pull_request_stack/restack.py b/packages/stack/src/basstler/pull_request_stack/restack.py
+index ddf736f0..19d4928f 100644
+--- a/packages/stack/src/basstler/pull_request_stack/restack.py
++++ b/packages/stack/src/basstler/pull_request_stack/restack.py
+@@ -23,0 +24 @@ from basstler.pull_request_stack.model import PullRequestStack, StackedPullReque
++from basstler.git.command_options import GitOption
+@@ -297 +298 @@ class StackRestack:
+-            "--no-tags",
++            GitOption.NO_TAGS,
+@@ -407,3 +408,3 @@ class StackRestack:
+-            "--update-refs",
+-            "--empty=drop",
+-            "--onto",
++            GitOption.UPDATE_REFERENCES,
++            GitOption.DROP_EMPTY_COMMITS,
++            GitOption.ONTO,
+@@ -419 +420 @@ class StackRestack:
+-        worktree.attempt("rebase", "--abort")
++        worktree.attempt("rebase", GitOption.ABORT)
+@@ -435 +436 @@ class StackRestack:
+-            "for-each-ref", "--format=%(refname) %(objectname)", Branch.namespace
++            "for-each-ref", GitOption.REFERENCE_AND_OBJECT_FORMAT, Branch.namespace
+@@ -501,2 +502,2 @@ class StackRestack:
+-            "--quiet",
+-            "--atomic",
++            GitOption.QUIET,
++            GitOption.ATOMIC,
+@@ -504 +505,3 @@ class StackRestack:
+-                f"--force-with-lease={head.name}:{self.published[head].object_hash}"
++                GitOption.FORCE_WITH_LEASE.with_value(
++                    f"{head.name}:{self.published[head].object_hash}"
++                )
+diff --git a/packages/stack/src/basstler/stack/checkout.py b/packages/stack/src/basstler/stack/checkout.py
+index a58aba89..8c41e351 100644
+--- a/packages/stack/src/basstler/stack/checkout.py
++++ b/packages/stack/src/basstler/stack/checkout.py
+@@ -10 +10 @@ from dataclasses import dataclass
+-from enum import IntEnum, StrEnum
++from enum import StrEnum
+@@ -14,0 +15 @@ from basstler.exceptions import UnresolvableReferenceError
++from basstler.git.command_options import GitOption
+@@ -25 +26 @@ class GitArgument(StrEnum):
+-    The git executable, subcommands and flags the stack commands run.
++    The git executable, subcommands and reference namespaces the stack commands use.
+@@ -48,5 +48,0 @@ class GitArgument(StrEnum):
+-    COUNT = "--count"
+-    """
+-    Makes :attr:`REVISION_LIST` print how many commits there are instead of naming them.
+-    """
+-
+@@ -58,10 +53,0 @@ class GitArgument(StrEnum):
+-    QUIET = "-q"
+-    """
+-    Silences a fetch's progress output.
+-    """
+-
+-    NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
+-    """
+-    Makes :attr:`FETCH` leave ``FETCH_HEAD`` to whoever else fetches.
+-    """
+-
+@@ -73,5 +58,0 @@ class GitArgument(StrEnum):
+-    VERIFY = "--verify"
+-    """
+-    Makes :attr:`REVISION_PARSE` fail unless the name resolves to exactly one object.
+-    """
+-
+@@ -83,5 +63,0 @@ class GitArgument(StrEnum):
+-    IS_ANCESTOR = "--is-ancestor"
+-    """
+-    Makes :attr:`MERGE_BASE` answer whether the first commit is contained in the second.
+-    """
+-
+@@ -93,5 +68,0 @@ class GitArgument(StrEnum):
+-    WRITE_TREE = "--write-tree"
+-    """
+-    Makes :attr:`MERGE_TREE` merge for real and report conflicts in its exit status.
+-    """
+-
+@@ -103,5 +73,0 @@ class GitArgument(StrEnum):
+-    EXISTS = "-e"
+-    """
+-    Makes :attr:`CAT_FILE` answer only whether the object exists.
+-    """
+-
+@@ -118,5 +83,0 @@ class GitArgument(StrEnum):
+-    SHOW_CURRENT = "--show-current"
+-    """
+-    Makes :attr:`BRANCH` print the checked-out branch.
+-    """
+-
+@@ -128,10 +88,0 @@ class GitArgument(StrEnum):
+-    MERGED = "--merged"
+-    """
+-    Makes :attr:`FOR_EACH_REFERENCE` list only the references the given commit contains.
+-    """
+-
+-    REFERENCE_NAME_FORMAT = "--format=%(refname)"
+-    """
+-    Makes :attr:`FOR_EACH_REFERENCE` print each reference's full name and nothing else.
+-    """
+-
+@@ -148,5 +98,0 @@ class GitArgument(StrEnum):
+-    HEADS = "--heads"
+-    """
+-    Makes :attr:`LIST_REMOTE` list only branches.
+-    """
+-
+@@ -159,16 +104,0 @@ class GitArgument(StrEnum):
+-class MergeTreeStatus(IntEnum):
+-    """
+-    The exit statuses of ``git merge-tree --write-tree`` that answer the question asked.
+-    """
+-
+-    CLEAN = 0
+-    """
+-    The two commits merge without a conflict.
+-    """
+-
+-    CONFLICTED = 1
+-    """
+-    Merging them conflicts.
+-    """
+-
+-
+@@ -248,3 +178 @@ class CurrentCheckout:
+-        counted = cls.output(
+-            GitArgument.REVISION_LIST, GitArgument.COUNT, revision_range
+-        )
++        counted = cls.output(GitArgument.REVISION_LIST, GitOption.COUNT, revision_range)
+@@ -299 +227 @@ class CurrentCheckout:
+-                GitArgument.HEADS,
++                GitOption.HEADS,
+@@ -325 +253 @@ class CurrentCheckout:
+-                GitArgument.IS_ANCESTOR,
++                GitOption.IS_ANCESTOR,
+@@ -346 +274 @@ class CurrentCheckout:
+-                GitArgument.IS_ANCESTOR,
++                GitOption.IS_ANCESTOR,
+@@ -364,2 +292,2 @@ class CurrentCheckout:
+-            GitArgument.VERIFY,
+-            GitArgument.QUIET,
++            GitOption.VERIFY,
++            GitOption.QUIET,
+@@ -402,2 +330,2 @@ class LandedBranches:
+-            f"{GitArgument.MERGED}={configuration.upstream_remote}/{configuration.upstream_base}",
+-            GitArgument.REFERENCE_NAME_FORMAT,
++            f"{GitOption.MERGED}={configuration.upstream_remote}/{configuration.upstream_base}",
++            GitOption.REFERENCE_NAME_FORMAT,
+diff --git a/packages/stack/src/basstler/stack/commit_move.py b/packages/stack/src/basstler/stack/commit_move.py
+index 1b0460fd..e26be800 100644
+--- a/packages/stack/src/basstler/stack/commit_move.py
++++ b/packages/stack/src/basstler/stack/commit_move.py
+@@ -15,0 +16 @@ from basstler.stack.settings import Configuration
++from basstler.git.command_options import GitOption
+@@ -112 +113 @@ class CommitMoveChecks:
+-                GitArgument.BRANCH, GitArgument.SHOW_CURRENT
++                GitArgument.BRANCH, GitOption.SHOW_CURRENT
+diff --git a/packages/stack/src/basstler/stack/merge_probe.py b/packages/stack/src/basstler/stack/merge_probe.py
+index 22920331..cb2e1713 100644
+--- a/packages/stack/src/basstler/stack/merge_probe.py
++++ b/packages/stack/src/basstler/stack/merge_probe.py
+@@ -17 +17,3 @@ from basstler.git.commands import GitCommandFailed, GitCommandRunner
+-from basstler.stack.checkout import GitArgument, MergeTreeStatus
++from basstler.git.command_options import GitOption
++from basstler.git.commands import GitMergeTreeExitCode
++from basstler.stack.checkout import GitArgument
+@@ -46,16 +47,0 @@ class ProbedReference(StrEnum):
+-class MergeTreeOption(StrEnum):
+-    """
+-    The ``git merge-tree`` flags a probe passes beside :attr:`GitArgument.WRITE_TREE`.
+-    """
+-
+-    NAME_ONLY = "--name-only"
+-    """
+-    Lists each conflicting path once, without its stages.
+-    """
+-
+-    NO_MESSAGES = "--no-messages"
+-    """
+-    Leaves out the informational messages after the paths.
+-    """
+-
+-
+@@ -169,2 +155,2 @@ class MergeProbe:
+-                GitArgument.QUIET,
+-                GitArgument.NO_WRITE_FETCH_HEAD,
++                GitOption.QUIET,
++                GitOption.NO_WRITE_FETCH_HEAD,
+@@ -176,3 +162,3 @@ class MergeProbe:
+-            GitArgument.WRITE_TREE,
+-            MergeTreeOption.NAME_ONLY,
+-            MergeTreeOption.NO_MESSAGES,
++            GitOption.WRITE_TREE,
++            GitOption.NAME_ONLY,
++            GitOption.NO_MESSAGES,
+@@ -182 +168 @@ class MergeProbe:
+-        if merge.exit_status not in set(MergeTreeStatus):
++        if merge.exit_status not in set(GitMergeTreeExitCode):
+@@ -188 +174 @@ class MergeProbe:
+-        clean = merge.exit_status == MergeTreeStatus.CLEAN
++        clean = merge.exit_status == GitMergeTreeExitCode.SUCCESS
+diff --git a/packages/stack/src/basstler/stack/report.py b/packages/stack/src/basstler/stack/report.py
+index 30b4739a..3bc7d576 100644
+--- a/packages/stack/src/basstler/stack/report.py
++++ b/packages/stack/src/basstler/stack/report.py
+@@ -12 +12,3 @@ from basstler.class_property import classproperty
+-from basstler.stack.checkout import CurrentCheckout, GitArgument, MergeTreeStatus
++from basstler.git.command_options import GitOption
++from basstler.git.commands import GitMergeTreeExitCode
++from basstler.stack.checkout import CurrentCheckout, GitArgument
+@@ -175 +177 @@ class StackReport:
+-                GitArgument.WRITE_TREE,
++                GitOption.WRITE_TREE,
+@@ -180 +182 @@ class StackReport:
+-                case MergeTreeStatus.CLEAN:
++                case GitMergeTreeExitCode.SUCCESS:
+@@ -182 +184 @@ class StackReport:
+-                case MergeTreeStatus.CONFLICTED:
++                case GitMergeTreeExitCode.CONFLICT:
+diff --git a/packages/stack/src/basstler/stack/settings.py b/packages/stack/src/basstler/stack/settings.py
+index 8bee1156..814a4968 100644
+--- a/packages/stack/src/basstler/stack/settings.py
++++ b/packages/stack/src/basstler/stack/settings.py
+@@ -34,0 +35 @@ from basstler.stack.exceptions import (
++from basstler.git.command_options import GitOption
+@@ -105 +106 @@ class LayeredStackSettings:
+-            GitArgument.CAT_FILE, GitArgument.EXISTS, fetched_file
++            GitArgument.CAT_FILE, GitOption.OBJECT_EXISTS, fetched_file
+diff --git a/test_support/basstler_testing/constants/paths.py b/test_support/basstler_testing/constants/paths.py
+index 93f63299..f676384d 100644
+--- a/test_support/basstler_testing/constants/paths.py
++++ b/test_support/basstler_testing/constants/paths.py
+@@ -144,0 +145,5 @@ class DatasetLocation(PathEnumeration):
++    NON_ASCII_TEXT = DIRECTORY / "git-commands" / "non-ascii-text.txt"
++    """
++    Text whose UTF-8 encoding the Windows locale encoding cannot decode.
++    """
++
+diff --git a/test_support/basstler_testing/dataset/git-commands/non-ascii-text.txt b/test_support/basstler_testing/dataset/git-commands/non-ascii-text.txt
+new file mode 100644
+index 00000000..60fc3f85
+--- /dev/null
++++ b/test_support/basstler_testing/dataset/git-commands/non-ascii-text.txt
+@@ -0,0 +1 @@
++Renames map old → new, in Ünïcödé text.

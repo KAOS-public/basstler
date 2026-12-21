@@ -33,16 +33,14 @@ from .samples import CatalogueLookup
 
 @pytest.fixture(scope="module")
 def documents(
-    base: CatalogueLookup, head: CatalogueLookup
+    base: CatalogueLookup, comparison: CatalogueComparison
 ) -> tuple[CatalogueDocument, ...]:
     """
     :return: One document of each kind.
     """
     return (
         CommitDocument.from_catalogue(base.catalogue),
-        ComparisonDocument.from_comparison(
-            CatalogueComparison(base.catalogue, head.catalogue)
-        ),
+        ComparisonDocument.from_comparison(comparison),
     )
 
 

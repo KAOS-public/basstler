@@ -6,10 +6,11 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterable, Iterator, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
+from functools import cached_property
 
-from basstler.code_catalogue.python_source import FUTURE_MODULE, ParsedSource
+from basstler.code_catalogue.python_source import FUTURE_MODULE, LineSpan, ParsedSource
 
 # %% dotted names
 
@@ -110,6 +111,11 @@ class ImportedName:
     path: ImportPath
     """
     What it is bound to; the module read by an ``import *``.
+    """
+
+    lines: LineSpan
+    """
+    The lines naming it in its statement.
     """
 
 
@@ -240,6 +246,62 @@ A statement defining a function.
 """
 
 
+# %% where a definition is read
+
+
+@dataclass(frozen=True)
+class ReadingContext:
+    """
+    The place in a file whose names are read.
+    """
+
+    path: LocalPath = LocalPath()
+    """
+    The definition whose body it is, the module's for the top level.
+    """
+
+    scopes: tuple[Scope, ...] = ()
+    """
+    The scopes whose names are seen there, innermost first, without the top level.
+    """
+
+    kind: ScopeKind = ScopeKind.MODULE
+    """
+    Whose body it is.
+    """
+
+    def member_path(self, name: str) -> LocalPath:
+        """
+        :param name: The name of a definition in the body.
+        :return: Its path.
+        """
+        if self.kind is ScopeKind.FUNCTION:
+            return self.path.inside_function.member(name)
+        return self.path.member(name)
+
+    def with_scope(self, scope: Scope) -> ReadingContext:
+        """
+        :param scope: A scope around less than the whole body.
+        :return: This place, seeing the names of that scope first.
+        """
+        return replace(self, scopes=(scope, *self.scopes))
+
+    def body(self, path: LocalPath, scope: Scope) -> ReadingContext:
+        """
+        :param path: A definition read in this place.
+        :param scope: The names its body binds.
+        :return: Its body, which sees no name of a class around it.
+        """
+        return ReadingContext(
+            path,
+            (
+                scope,
+                *(seen for seen in self.scopes if seen.kind is not ScopeKind.CLASS),
+            ),
+            scope.kind,
+        )
+
+
 # %% reading scopes
 
 
@@ -254,6 +316,32 @@ class ScopeReader:
     The file read.
     """
 
+    statements_by_body: dict[int, tuple[ast.AST, ...]] = field(
+        default_factory=dict, compare=False, repr=False
+    )
+    """
+    :meth:`own_statements` of each body asked for so far, by the identity of its list,
+    which the source's tree keeps.
+    """
+
+    @cached_property
+    def every_statement(self) -> tuple[ast.AST, ...]:
+        """
+        Every statement of the file, at any depth.
+        """
+        return tuple(self.statements_in(self.source.tree.body, enters_definitions=True))
+
+    @cached_property
+    def imported_names(self) -> tuple[ImportedName, ...]:
+        """
+        What the file's imports bind, wherever they are.
+        """
+        return tuple(
+            name
+            for node in self.every_statement
+            for name in self.names_imported_by(node)
+        )
+
     def module_scope(self) -> Scope:
         """
         :return: The names the file's top level binds, those a function declares
@@ -261,7 +349,7 @@ class ScopeReader:
         """
         rebound = (
             (name, UnrecordedBinding())
-            for node in ast.walk(self.source.tree)
+            for node in self.every_statement
             if isinstance(node, ast.Global)
             for name in node.names
         )
@@ -321,21 +409,14 @@ class ScopeReader:
         :param is_module: Whether its assignments are definitions of their own.
         :return: Each name it binds, with what it binds it to.
         """
-        for node in self.own_nodes(statements):
+        assigned: set[str] = set()
+        for node in self.own_statements(statements):
             if isinstance(node, DefinitionNode):
                 yield node.name, DefinitionBinding(path.member(node.name))
             for imported in self.names_imported_by(node):
                 yield imported.bound_name, ImportedBinding(imported.path)
-        assigned = (
-            {
-                target.id
-                for node in self.own_nodes(statements)
-                if isinstance(node, AssignmentNode)
-                for target in self.assigned_names(node)
-            }
-            if is_module
-            else frozenset()
-        )
+            if is_module and isinstance(node, AssignmentNode):
+                assigned |= {name.id for name in self.assigned_names(node)}
         for name in assigned:
             yield name, DefinitionBinding(path.member(name))
         for name in self.names_stored_in(statements) - assigned:
@@ -353,6 +434,7 @@ class ScopeReader:
                 yield ImportedName(
                     alias.asname or path[0],
                     ImportPath(path if alias.asname else path[:1]),
+                    LineSpan(alias.lineno, alias.end_lineno),
                 )
         if isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE:
             module = tuple(
@@ -365,44 +447,106 @@ class ScopeReader:
                         module if alias.name == WILDCARD else (*module, alias.name),
                         node.level,
                     ),
+                    LineSpan(alias.lineno, alias.end_lineno),
                 )
 
-    @staticmethod
-    def own_nodes(statements: list[ast.stmt]) -> Iterator[ast.AST]:
+    def own_statements(self, statements: list[ast.stmt]) -> tuple[ast.AST, ...]:
         """
-        :param statements: The body of a module, class or function.
-        :return: Every node in it that is in no function, class, lambda or
-            comprehension it holds, those definitions themselves included, in order.
+        :param statements: The body of a module, class or function of the file.
+        :return: Every statement, exception handler and ``case`` in it that is in no
+            function or class it holds, those definitions themselves included, in order.
+        """
+        key = id(statements)
+        if key not in self.statements_by_body:
+            self.statements_by_body[key] = tuple(
+                self.statements_in(statements, enters_definitions=False)
+            )
+        return self.statements_by_body[key]
+
+    @staticmethod
+    def statements_in(
+        statements: list[ast.stmt], enters_definitions: bool
+    ) -> Iterator[ast.AST]:
+        """
+        :param statements: A body.
+        :param enters_definitions: Whether the bodies of the functions and classes in it
+            are read too.
+        :return: Its statements, exception handlers and ``case`` blocks, in order.
         """
         pending: list[ast.AST] = list(reversed(statements))
         while pending:
             node = pending.pop()
             yield node
-            if not isinstance(node, (DefinitionNode, ast.Lambda, *COMPREHENSIONS)):
-                pending.extend(reversed(list(ast.iter_child_nodes(node))))
+            if not enters_definitions and isinstance(node, DefinitionNode):
+                continue
+            blocks = [
+                value
+                for _, value in ast.iter_fields(node)
+                if isinstance(value, list)
+                and value
+                and isinstance(value[0], BLOCK_PARTS)
+            ]
+            for block in reversed(blocks):
+                pending.extend(reversed(block))
 
-    @staticmethod
-    def names_stored_in(statements: list[ast.stmt]) -> set[str]:
+    def names_stored_in(self, statements: list[ast.stmt]) -> set[str]:
         """
         :param statements: The body of a module, class or function.
         :return: The names a statement other than a definition or an import binds in it,
             in an assignment, a loop, a ``with``, a handler, a pattern or a walrus.
         """
+        names: set[str] = set()
+        for node in self.own_statements(statements):
+            if isinstance(node, DefinitionNode):
+                continue
+            if isinstance(node, ast.ExceptHandler) and node.name:
+                names.add(node.name)
+            if isinstance(node, ast.match_case):
+                names |= self.names_captured_by(node.pattern)
+            for target in self.binding_expressions(node):
+                names |= {
+                    name.id
+                    for name in ast.walk(target)
+                    if isinstance(name, ast.Name) and not isinstance(name.ctx, ast.Load)
+                }
+        if WALRUS in self.source.text:
+            names |= {
+                node.target.id
+                for statement in statements
+                if not isinstance(statement, DefinitionNode)
+                for node in ast.walk(statement)
+                if isinstance(node, ast.NamedExpr)
+            }
+        return names
+
+    @staticmethod
+    def binding_expressions(node: ast.AST) -> list[ast.expr]:
+        """
+        :param node: A statement.
+        :return: The expressions it assigns to or deletes.
+        """
+        if isinstance(node, (ast.Assign, ast.Delete)):
+            return node.targets
+        if isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.For, ast.AsyncFor)):
+            return [node.target]
+        if isinstance(node, ast.TypeAlias):
+            return [node.name]
+        if isinstance(node, (ast.With, ast.AsyncWith)):
+            return [item.optional_vars for item in node.items if item.optional_vars]
+        return []
+
+    @staticmethod
+    def names_captured_by(pattern: ast.pattern) -> set[str]:
+        """
+        :param pattern: The pattern of a ``case``.
+        :return: The names it binds.
+        """
         names = {
-            target.target.id
-            for statement in statements
-            if not isinstance(statement, DefinitionNode)
-            for target in ast.walk(statement)
-            if isinstance(target, ast.NamedExpr)
+            node.rest if isinstance(node, ast.MatchMapping) else node.name
+            for node in ast.walk(pattern)
+            if isinstance(node, (ast.MatchAs, ast.MatchStar, ast.MatchMapping))
         }
-        for node in ScopeReader.own_nodes(statements):
-            if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
-                names.add(node.id)
-            elif isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)):
-                names.add(node.name or "")
-            elif isinstance(node, ast.MatchMapping):
-                names.add(node.rest or "")
-        return names - {""}
+        return {name for name in names if name is not None}
 
     @staticmethod
     def assigned_names(node: AssignmentNode) -> tuple[ast.Name, ...]:
@@ -425,9 +569,14 @@ class ScopeReader:
         )
 
 
-COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+BLOCK_PARTS = (ast.stmt, ast.ExceptHandler, ast.match_case)
 """
-The expressions whose loop variables are theirs alone.
+What a block of a statement is a list of.
+"""
+
+WALRUS = ":="
+"""
+The operator assigning a name within an expression.
 """
 
 AssignmentNode = ast.Assign | ast.AnnAssign | ast.AugAssign | ast.TypeAlias

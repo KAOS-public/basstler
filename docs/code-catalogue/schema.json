@@ -70,9 +70,18 @@
      ],
      "title": "Docstring"
     },
-    "line": {
-     "title": "Line",
-     "type": "integer"
+    "docstring_lines": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LineSpan"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "lines": {
+     "$ref": "#/$defs/LineSpan"
     },
     "name": {
      "title": "Name",
@@ -96,10 +105,11 @@
    "required": [
     "name",
     "place",
-    "line",
+    "lines",
     "declared_type",
     "value",
     "docstring",
+    "docstring_lines",
     "dataclass_field"
    ],
    "title": "Attribute",
@@ -197,6 +207,16 @@
      ],
      "title": "Docstring"
     },
+    "docstring_lines": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LineSpan"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "file": {
      "format": "path",
      "title": "File",
@@ -260,6 +280,7 @@
     "file",
     "lines",
     "docstring",
+    "docstring_lines",
     "body_hash",
     "decorators",
     "bases",
@@ -417,33 +438,16 @@
     },
     "related": {
      "items": {
-      "discriminator": {
-       "mapping": {
-        "class": "#/$defs/ClassDefinition",
-        "function": "#/$defs/FunctionDefinition",
-        "method": "#/$defs/FunctionDefinition",
-        "module": "#/$defs/ModuleDefinition",
-        "module value": "#/$defs/ValueDefinition",
-        "type parameter": "#/$defs/ValueDefinition"
-       },
-       "propertyName": "kind"
-      },
-      "oneOf": [
-       {
-        "$ref": "#/$defs/ModuleDefinition"
-       },
-       {
-        "$ref": "#/$defs/ClassDefinition"
-       },
-       {
-        "$ref": "#/$defs/FunctionDefinition"
-       },
-       {
-        "$ref": "#/$defs/ValueDefinition"
-       }
-      ]
+      "$ref": "#/$defs/RelatedDefinition"
      },
      "title": "Related",
+     "type": "array"
+    },
+    "uncovered": {
+     "items": {
+      "$ref": "#/$defs/UncoveredLines"
+     },
+     "title": "Uncovered",
      "type": "array"
     }
    },
@@ -454,6 +458,7 @@
     "base",
     "head",
     "changes",
+    "uncovered",
     "related"
    ],
    "title": "ComparisonDocument",
@@ -611,6 +616,31 @@
    "title": "DefinitionChange",
    "type": "object"
   },
+  "DefinitionKey": {
+   "description": "What tells the definitions of one commit apart.",
+   "properties": {
+    "file": {
+     "format": "path",
+     "title": "File",
+     "type": "string"
+    },
+    "occurrence": {
+     "title": "Occurrence",
+     "type": "integer"
+    },
+    "qualified_name": {
+     "title": "Qualified Name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "file",
+    "qualified_name",
+    "occurrence"
+   ],
+   "title": "DefinitionKey",
+   "type": "object"
+  },
   "DefinitionKind": {
    "description": "What a definition defines.",
    "enum": [
@@ -744,6 +774,16 @@
      ],
      "title": "Docstring"
     },
+    "docstring_lines": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LineSpan"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "file": {
      "format": "path",
      "title": "File",
@@ -809,6 +849,7 @@
     "file",
     "lines",
     "docstring",
+    "docstring_lines",
     "body_hash",
     "kind",
     "decorators",
@@ -825,6 +866,9 @@
      "title": "Bound Name",
      "type": "string"
     },
+    "lines": {
+     "$ref": "#/$defs/LineSpan"
+    },
     "reference": {
      "anyOf": [
       {
@@ -839,7 +883,8 @@
    },
    "required": [
     "bound_name",
-    "reference"
+    "reference",
+    "lines"
    ],
    "title": "Import",
    "type": "object"
@@ -928,6 +973,16 @@
      ],
      "title": "Docstring"
     },
+    "docstring_lines": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LineSpan"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "file": {
      "format": "path",
      "title": "File",
@@ -1006,6 +1061,7 @@
     "file",
     "lines",
     "docstring",
+    "docstring_lines",
     "body_hash",
     "import_root",
     "name_basis",
@@ -1046,6 +1102,9 @@
     "kind": {
      "$ref": "#/$defs/ParameterKind"
     },
+    "lines": {
+     "$ref": "#/$defs/LineSpan"
+    },
     "name": {
      "title": "Name",
      "type": "string"
@@ -1056,6 +1115,7 @@
     "kind",
     "declared_type",
     "default",
+    "lines",
     "is_receiver"
    ],
    "title": "Parameter",
@@ -1071,6 +1131,78 @@
     "remaining keyword"
    ],
    "title": "ParameterKind",
+   "type": "string"
+  },
+  "RelatedDefinition": {
+   "description": "An unchanged definition of the head commit that a change is best read with.",
+   "properties": {
+    "definition": {
+     "discriminator": {
+      "mapping": {
+       "class": "#/$defs/ClassDefinition",
+       "function": "#/$defs/FunctionDefinition",
+       "method": "#/$defs/FunctionDefinition",
+       "module": "#/$defs/ModuleDefinition",
+       "module value": "#/$defs/ValueDefinition",
+       "type parameter": "#/$defs/ValueDefinition"
+      },
+      "propertyName": "kind"
+     },
+     "oneOf": [
+      {
+       "$ref": "#/$defs/ModuleDefinition"
+      },
+      {
+       "$ref": "#/$defs/ClassDefinition"
+      },
+      {
+       "$ref": "#/$defs/FunctionDefinition"
+      },
+      {
+       "$ref": "#/$defs/ValueDefinition"
+      }
+     ],
+     "title": "Definition"
+    },
+    "relations": {
+     "items": {
+      "$ref": "#/$defs/Relation"
+     },
+     "title": "Relations",
+     "type": "array"
+    }
+   },
+   "required": [
+    "definition",
+    "relations"
+   ],
+   "title": "RelatedDefinition",
+   "type": "object"
+  },
+  "Relation": {
+   "description": "Why an unchanged definition is listed beside the changes.",
+   "properties": {
+    "change": {
+     "$ref": "#/$defs/DefinitionKey"
+    },
+    "kind": {
+     "$ref": "#/$defs/RelationKind"
+    }
+   },
+   "required": [
+    "kind",
+    "change"
+   ],
+   "title": "Relation",
+   "type": "object"
+  },
+  "RelationKind": {
+   "description": "How an unchanged definition relates to a changed one.",
+   "enum": [
+    "holds",
+    "referred to by"
+   ],
+   "title": "RelationKind",
    "type": "string"
   },
   "Signature": {
@@ -1115,6 +1247,52 @@
     "unknown"
    ],
    "title": "StaticTruth",
+   "type": "string"
+  },
+  "UncoveredLines": {
+   "description": "Lines of one file the commits hold differently, outside every changed definition.",
+   "properties": {
+    "base": {
+     "items": {
+      "$ref": "#/$defs/LineSpan"
+     },
+     "title": "Base",
+     "type": "array"
+    },
+    "file": {
+     "format": "path",
+     "title": "File",
+     "type": "string"
+    },
+    "head": {
+     "items": {
+      "$ref": "#/$defs/LineSpan"
+     },
+     "title": "Head",
+     "type": "array"
+    },
+    "reason": {
+     "$ref": "#/$defs/UncoveredReason"
+    }
+   },
+   "required": [
+    "file",
+    "reason",
+    "base",
+    "head"
+   ],
+   "title": "UncoveredLines",
+   "type": "object"
+  },
+  "UncoveredReason": {
+   "description": "Why lines the commits hold differently are in no changed definition.",
+   "enum": [
+    "not Python",
+    "unreadable file",
+    "only in a changed module",
+    "in no changed definition"
+   ],
+   "title": "UncoveredReason",
    "type": "string"
   },
   "UnknownReason": {
@@ -1240,6 +1418,16 @@
      ],
      "title": "Docstring"
     },
+    "docstring_lines": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/LineSpan"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "file": {
      "format": "path",
      "title": "File",
@@ -1309,6 +1497,7 @@
     "file",
     "lines",
     "docstring",
+    "docstring_lines",
     "body_hash",
     "kind",
     "declared_type",

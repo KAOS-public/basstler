@@ -30,6 +30,10 @@ Without `--output` the document is printed. For a pull request, give the merge b
 - `derived` means the source names the definition, not that running the code finds it: a
   name replaced while the code runs is not seen. For a reference without a `file`, the
   source names only the path it is imported by.
+- A comparison accounts for every line git finds changed between its commits: each is on
+  a line of a record in `changes` other than a module's, or listed in `uncovered` with
+  the reason. A module's record spans its whole file, so it covers no line by itself. A
+  moved file counts as one removed and one added.
 - A definition is told apart by `file`, `qualified_name` and `occurrence` together: two
   files may hold modules of one dotted path, as test files of several packages do.
 - Types below are written as Python writes them: `tuple[X, ...]` is an array of `X`,
@@ -42,6 +46,21 @@ Without `--output` the document is printed. For a pull request, give the merge b
 the two ends of pull request 504 of basstler, and
 [`code-catalogue/schema.json`](code-catalogue/schema.json) is the schema of both
 documents.
+
+## Where a module's dotted path comes from
+
+The `pyproject.toml` files of the commit say which directories its modules are imported
+from, and which packages each holds. These forms are read:
+
+- `tool.hatch.build.targets.wheel.packages`;
+- `tool.setuptools.packages.find` with `where`, `include` and `exclude`;
+- `tool.setuptools.packages` as a list, and the empty name of
+  `tool.setuptools.package-dir`;
+- `tool.pytest.ini_options.pythonpath`.
+
+A file under none of them has a `null` `import_root`, an unknown `name_basis` and a path
+made of its enclosing packages; an absolute import of it stays unknown. `setup.cfg`,
+`setup.py`, other build backends and a build backend's own search are not read.
 
 ## What is not in it
 

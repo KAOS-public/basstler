@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import namedtuple
 
 import shapes
-from shapes import Shape
+from shapes.areas import Shape
 
 
 class Report:

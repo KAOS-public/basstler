@@ -67,9 +67,10 @@ class ImportRoot:
         :param path: A file, relative to where :attr:`directory` is.
         :return: Whether it lies in a package shipped from the directory.
         """
-        if not path.is_relative_to(self.directory):
+        directory, parts = self.directory.parts, path.parts[:-1]
+        if parts[: len(directory)] != directory:
             return False
-        package = ".".join(path.parent.relative_to(self.directory).parts)
+        package = ".".join(parts[len(directory) :])
         if not package:
             return self.holds_top_level_modules
         return any(fnmatchcase(package, name) for name in self.included) and not any(

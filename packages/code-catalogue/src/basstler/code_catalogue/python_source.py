@@ -106,6 +106,13 @@ class LineSpan(ValidatedJSONModel):
     The last line.
     """
 
+    @property
+    def numbers(self) -> range:
+        """
+        The number of each of its lines.
+        """
+        return range(self.first, self.last + 1)
+
 
 # %% the file
 
@@ -145,6 +152,14 @@ class ParsedSource:
             return isinstance(self.tree, ast.Module)
         except SyntaxError:
             return False
+
+    @property
+    def line_count(self) -> int:
+        """
+        How many lines the file has, a last one without a line break included.
+        """
+        is_unended = bool(self.text) and not self.text.endswith("\n")
+        return self.text.count("\n") + is_unended
 
     @staticmethod
     def is_documentation(statement: ast.stmt) -> bool:

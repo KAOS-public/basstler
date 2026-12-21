@@ -141,6 +141,34 @@ class ImportPathOnly(ImportResolver):
         return NameTarget(str(path))
 
 
+@dataclass(frozen=True)
+class RecordingImportResolver(ImportResolver):
+    """
+    Keeps what another resolver answered, so a file read once can be told to need no
+    second reading where every answer is still the same.
+    """
+
+    resolver: ImportResolver
+    """
+    What answers.
+    """
+
+    answers: dict[ImportPath, Resolution] = field(default_factory=dict)
+    """
+    What each path asked for refers to, for the one file asking.
+    """
+
+    def imported(
+        self,
+        path: ImportPath,
+        importer: PurePosixPath,
+        followed: frozenset[FollowedImport] = frozenset(),
+    ) -> Resolution:
+        if path not in self.answers:
+            self.answers[path] = self.resolver.imported(path, importer, followed)
+        return self.answers[path]
+
+
 # %% names within a module
 
 

@@ -40,8 +40,7 @@ def test_a_commit_is_written_to_the_file_asked_for(
 
 def test_a_comparison_is_printed_without_an_output_file(
     commits: SampleCommits,
-    base: CatalogueLookup,
-    head: CatalogueLookup,
+    comparison: CatalogueComparison,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ):
@@ -55,6 +54,4 @@ def test_a_comparison_is_printed_without_an_output_file(
     )
     assert ComparisonDocument.from_json(
         json.loads(capsys.readouterr().out)
-    ) == ComparisonDocument.from_comparison(
-        CatalogueComparison(base.catalogue, head.catalogue)
-    )
+    ) == ComparisonDocument.from_comparison(comparison)

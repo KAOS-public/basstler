@@ -21,6 +21,11 @@ class CatalogueProjectLocation(ProjectFile):
     The page describing every field of the documents.
     """
 
+    SAMPLE_COMPARISON = Path("docs") / "code-catalogue" / "pull-request-504.json"
+    """
+    The comparison of a merged pull request of basstler, as a sample document.
+    """
+
 
 class RecordModule(PackageFile):
     """

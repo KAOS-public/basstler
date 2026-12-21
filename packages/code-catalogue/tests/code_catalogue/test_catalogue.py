@@ -5,11 +5,16 @@ Tests for the catalogue of a commit's definitions.
 from __future__ import annotations
 
 import ast
+import gc
 from pathlib import PurePosixPath
 
 import pytest
 
-from basstler.code_catalogue.catalogue import UnreadableFile, UnreadableFileReason
+from basstler.code_catalogue.catalogue import (
+    PausedGarbageCollection,
+    UnreadableFile,
+    UnreadableFileReason,
+)
 from basstler.code_catalogue.definitions import (
     AttributePlace,
     ClassDefinition,
@@ -140,6 +145,42 @@ def test_a_definition_in_a_block_that_may_not_run_is_conditional():
         "fallback.has_colour": False,
         "fallback.Painter": True,
         "fallback.Painter.paint": False,
+    }
+
+
+def test_a_parameter_an_attribute_an_import_and_a_docstring_each_have_lines(
+    base: CatalogueLookup,
+):
+    """
+    The source found at the lines is that part and nothing else on other lines.
+    """
+    module = base.one("shapes.areas")
+    corner = base.one("shapes.areas.Corner")
+    assert isinstance(module, ModuleDefinition)
+    source = TextFile(CodeCatalogueSample.BASE_TREE / SampleFile.AREAS).read()
+    parts = {
+        "parameter": base.parameters("shapes.areas.identity")[0].lines,
+        "attribute": base.attribute("shapes.areas.Polygon", "colour").lines,
+        "import": next(
+            name.lines for name in module.imports if name.bound_name == "Conflicted"
+        ),
+        "docstring": corner.docstring_lines,
+    }
+    assert {
+        part: [
+            line.strip() for line in source.splitlines()[lines.first - 1 : lines.last]
+        ]
+        for part, lines in parts.items()
+    } == {
+        "parameter": ["def identity(value: Corner) -> Corner:"],
+        "attribute": [
+            "colour: Colour = Colour.RED",
+            '"""',
+            "What it is filled with.",
+            '"""',
+        ],
+        "import": ["from shapes.unparsable import Conflicted"],
+        "docstring": ['"""', "A point where two sides meet.", '"""'],
     }
 
 
@@ -382,3 +423,22 @@ def test_only_an_undecorated_function_returning_its_argument_is_an_identity(
         if isinstance(definition, FunctionDefinition)
         and definition.returns_its_argument
     ] == ["shapes.areas.identity"]
+
+
+# %% pausing the search for cycles
+
+
+@pytest.mark.parametrize("was_enabled", [True, False])
+def test_the_search_for_cycles_goes_on_as_before_when_the_work_fails(
+    was_enabled: bool, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    It is paused during the work and left as it was found.
+    """
+    monkeypatch.setattr(gc, "isenabled", lambda: was_enabled)
+    calls: list[str] = []
+    monkeypatch.setattr(gc, "disable", lambda: calls.append("disable"))
+    monkeypatch.setattr(gc, "enable", lambda: calls.append("enable"))
+    with pytest.raises(ZeroDivisionError), PausedGarbageCollection():
+        _ = 1 / 0
+    assert calls == ["disable", "enable"][: 1 + was_enabled]

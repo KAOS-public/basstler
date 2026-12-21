@@ -30,6 +30,10 @@ Without `--output` the document is printed. For a pull request, give the merge b
 - `derived` means the source names the definition, not that running the code finds it: a
   name replaced while the code runs is not seen. For a reference without a `file`, the
   source names only the path it is imported by.
+- A comparison accounts for every line git finds changed between its commits: each is on
+  a line of a record in `changes` other than a module's, or listed in `uncovered` with
+  the reason. A module's record spans its whole file, so it covers no line by itself. A
+  moved file counts as one removed and one added.
 - A definition is told apart by `file`, `qualified_name` and `occurrence` together: two
   files may hold modules of one dotted path, as test files of several packages do.
 - Types below are written as Python writes them: `tuple[X, ...]` is an array of `X`,
@@ -42,6 +46,21 @@ Without `--output` the document is printed. For a pull request, give the merge b
 the two ends of pull request 504 of basstler, and
 [`code-catalogue/schema.json`](code-catalogue/schema.json) is the schema of both
 documents.
+
+## Where a module's dotted path comes from
+
+The `pyproject.toml` files of the commit say which directories its modules are imported
+from, and which packages each holds. These forms are read:
+
+- `tool.hatch.build.targets.wheel.packages`;
+- `tool.setuptools.packages.find` with `where`, `include` and `exclude`;
+- `tool.setuptools.packages` as a list, and the empty name of
+  `tool.setuptools.package-dir`;
+- `tool.pytest.ini_options.pythonpath`.
+
+A file under none of them has a `null` `import_root`, an unknown `name_basis` and a path
+made of its enclosing packages; an absolute import of it stays unknown. `setup.cfg`,
+`setup.py`, other build backends and a build backend's own search are not read.
 
 ## What is not in it
 
@@ -89,7 +108,8 @@ The definitions two commits hold differently, with those around them.
 | `base` | `CommitSummary` | The commit the change starts from. |
 | `head` | `CommitSummary` | The commit the change ends at. |
 | `changes` | `tuple[DefinitionChange, ...]` | Every definition the commits hold differently, ordered by file, then as written. |
-| `related` | `tuple[DefinitionRecord, ...]` | The unchanged definitions of the head commit that hold a changed one, or that a changed one refers to outside its body, a module's imports aside. |
+| `uncovered` | `tuple[UncoveredLines, ...]` | Every changed line of the two commits that is in no changed definition other than a module, with the reason, ordered by file; `changes` and this account for every line git finds changed, a moved file counting as one removed and one added. |
+| `related` | `tuple[RelatedDefinition, ...]` | The unchanged definitions of the head commit that hold a changed one, or that a changed one refers to outside its body, a module's imports aside. |
 
 ### UnreadableFile
 
@@ -118,6 +138,16 @@ That a definition was found in one commit only.
 | `reason` | `UnmatchedReason` | Why no counterpart was found. |
 | `basis` | `Literal[Basis.UNKNOWN]` | That nothing is claimed of a counterpart under another name. |
 
+### DefinitionKey
+
+What tells the definitions of one commit apart.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `file` | `PurePosixPath` | The file holding the definition. |
+| `qualified_name` | `str` | Its qualified name. |
+| `occurrence` | `int` | Which definition of that name in the file it is. |
+
 ### DefinitionChange
 
 One definition the two commits hold differently.
@@ -132,6 +162,35 @@ One definition the two commits hold differently.
 | `base` | `DefinitionRecord \| None` | Its record in the base commit, `None` when that commit has none. |
 | `head` | `DefinitionRecord \| None` | Its record in the head commit, `None` when that commit has none. |
 
+### Relation
+
+Why an unchanged definition is listed beside the changes.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind` | `RelationKind` | How it relates to the changed definition. |
+| `change` | `DefinitionKey` | The changed definition, as its latest record names it. |
+
+### RelatedDefinition
+
+An unchanged definition of the head commit that a change is best read with.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `definition` | `DefinitionRecord` | Its record. |
+| `relations` | `tuple[Relation, ...]` | Every reason it is listed, in the order of the changes. |
+
+### UncoveredLines
+
+Lines of one file the commits hold differently, outside every changed definition.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `file` | `PurePosixPath` | The file, from the commits' root; a moved one is listed at both its paths. |
+| `reason` | `UncoveredReason` | Why no changed definition covers them. |
+| `base` | `tuple[LineSpan, ...]` | The lines the head commit no longer has. |
+| `head` | `tuple[LineSpan, ...]` | The lines the base commit does not have; without lines in either, git compares the file as binary or only its mode changes. |
+
 ### Parameter
 
 One parameter of a function.
@@ -142,6 +201,7 @@ One parameter of a function.
 | `kind` | `ParameterKind` | How an argument reaches it. |
 | `declared_type` | `DeclaredType` | What it is annotated with; a receiver without an annotation is not counted among the unknown types. |
 | `default` | `str \| None` | Its default as written, `None` when it has none. |
+| `lines` | `LineSpan` | Its lines, its annotation and default included. |
 | `is_receiver` | `bool` | Whether it is the first parameter of a method that is not static, taking the instance or class the method is called on. |
 
 ### Signature
@@ -181,10 +241,11 @@ One attribute a class declares itself, other than its methods.
 |---|---|---|
 | `name` | `str` | The attribute's name. |
 | `place` | `AttributePlace` | Where the class declares it. |
-| `line` | `int` | The line of its first declaration. |
+| `lines` | `LineSpan` | The lines of its first declaration, the string documenting it included. |
 | `declared_type` | `DeclaredType` | What it is annotated with. |
 | `value` | `str \| None` | What the class body assigns to it, as written; `None` when it assigns nothing, assigns other names at once, or a method declares it. |
 | `docstring` | `str \| None` | The string right below its declaration. |
+| `docstring_lines` | `LineSpan \| None` | The lines of that string. |
 | `dataclass_field` | `DataclassFieldOptions \| None` | How the class's initializer takes it, `None` when it is no field of a class with the standard dataclass decorator. |
 
 ### Import
@@ -195,6 +256,7 @@ One name an import statement binds.
 |---|---|---|
 | `bound_name` | `str` | The name the rest of the file uses; `*` for a wildcard import. |
 | `reference` | `AnyReference` | What it is bound to, its text the dotted path the statement names; the module read by a wildcard import. |
+| `lines` | `LineSpan` | The lines naming it, not those of the rest of its statement. |
 
 ### ModuleDefinition
 
@@ -211,10 +273,11 @@ A Python file as the module it is imported as.
 | `file` | `PurePosixPath` | The file holding it, from the commit's root. |
 | `lines` | `LineSpan` | Its lines, its decorators and the string documenting a value included. |
 | `docstring` | `str \| None` | Its documentation, without its indentation, `None` when it has none. |
+| `docstring_lines` | `LineSpan \| None` | The lines of its documentation. |
 | `body_hash` | `str` | A hash of its body that ignores formatting, comments and documentation; what a class, or a module, holds as definitions of their own is left out of its hash. |
 | `import_root` | `PurePosixPath \| None` | The directory of the commit its dotted path starts from, as a `pyproject.toml` declares it; `None` when none does, which leaves how it is imported unknown. |
 | `name_basis` | `Basis` | Whether a declared import root decides its dotted path; when unknown, the path only follows the enclosing directories that are packages. |
-| `imports` | `tuple[Import, ...]` | What its imports bind, wherever in the file they are, ordered by name and text. |
+| `imports` | `tuple[Import, ...]` | What its imports bind, wherever in the file they are, ordered by name, text and line, each statement's apart. |
 | `kind` | `Literal[DefinitionKind.MODULE]` | That it is a module. |
 
 ### FunctionDefinition
@@ -232,6 +295,7 @@ A function or method.
 | `file` | `PurePosixPath` | The file holding it, from the commit's root. |
 | `lines` | `LineSpan` | Its lines, its decorators and the string documenting a value included. |
 | `docstring` | `str \| None` | Its documentation, without its indentation, `None` when it has none. |
+| `docstring_lines` | `LineSpan \| None` | The lines of its documentation. |
 | `body_hash` | `str` | A hash of its body that ignores formatting, comments and documentation; what a class, or a module, holds as definitions of their own is left out of its hash. |
 | `kind` | `Literal[DefinitionKind.FUNCTION, DefinitionKind.METHOD]` | Whether a class body holds it directly. |
 | `decorators` | `tuple[AnyReference, ...]` | Its decorators, the outermost first, each referring to what is applied or called. |
@@ -253,6 +317,7 @@ A class.
 | `file` | `PurePosixPath` | The file holding it, from the commit's root. |
 | `lines` | `LineSpan` | Its lines, its decorators and the string documenting a value included. |
 | `docstring` | `str \| None` | Its documentation, without its indentation, `None` when it has none. |
+| `docstring_lines` | `LineSpan \| None` | The lines of its documentation. |
 | `body_hash` | `str` | A hash of its body that ignores formatting, comments and documentation; what a class, or a module, holds as definitions of their own is left out of its hash. |
 | `decorators` | `tuple[AnyReference, ...]` | Its decorators, the outermost first, each referring to what is applied or called. |
 | `bases` | `tuple[AnyReference, ...]` | Its base classes, in order, each referring to the class without its type arguments. |
@@ -276,6 +341,7 @@ A name bound to a value: a module's constant or alias, or a type parameter.
 | `file` | `PurePosixPath` | The file holding it, from the commit's root. |
 | `lines` | `LineSpan` | Its lines, its decorators and the string documenting a value included. |
 | `docstring` | `str \| None` | Its documentation, without its indentation, `None` when it has none. |
+| `docstring_lines` | `LineSpan \| None` | The lines of its documentation. |
 | `body_hash` | `str` | A hash of its body that ignores formatting, comments and documentation; what a class, or a module, holds as definitions of their own is left out of its hash. |
 | `kind` | `Literal[DefinitionKind.MODULE_VALUE, DefinitionKind.TYPE_PARAMETER]` | Whether the module assigns it or a definition declares it as a type parameter. |
 | `declared_type` | `DeclaredType` | What it is annotated with; the bound of a type parameter. |
@@ -393,6 +459,26 @@ What the head commit does to a definition.
 | `removed` | Only the base commit has a definition of its name. |
 | `changed` | Both have it, and a part of it differs. |
 | `undecided` | One commit has it, and the other's version of its file could not be read. |
+
+### RelationKind
+
+How an unchanged definition relates to a changed one.
+
+| Value | Meaning |
+|---|---|
+| `holds` | The changed one is defined in it, at any depth. |
+| `referred to by` | The changed one refers to it outside its body. |
+
+### UncoveredReason
+
+Why lines the commits hold differently are in no changed definition.
+
+| Value | Meaning |
+|---|---|
+| `not Python` | The file is no Python file, so nothing in it is a definition. |
+| `unreadable file` | That commit's version of the file could not be read. |
+| `only in a changed module` | The lines are in no changed definition but the module itself, as those of an import or a statement of its top level are. |
+| `in no changed definition` | What the catalogue records of the file is the same there, as it is for formatting, comments and blank lines. |
 
 ### DefinitionKind
 

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from basstler.code_catalogue.python_source import ParsedSource
@@ -43,44 +43,45 @@ class NormalisedCode:
         """
         The hash, in hexadecimal.
         """
-        digest = hashlib.blake2b(digest_size=self.digest_size)
-        for token in self.tokens(list(self.nodes)):
-            digest.update(token.encode(UTF_8, "backslashreplace"))
-            digest.update(b"\0")
-        return digest.hexdigest()
+        tokens: list[str] = []
+        self.add_tokens(list(self.nodes), tokens)
+        written = "\0".join((*tokens, "")).encode(UTF_8, "backslashreplace")
+        return hashlib.blake2b(written, digest_size=self.digest_size).hexdigest()
 
     @classmethod
-    def tokens(cls, value: object) -> Iterator[str]:
+    def add_tokens(cls, value: object, tokens: list[str]) -> None:
         """
+        Add the parts of a value to a list in order: each node's type, then the name and
+        content of each field that holds something, the bare strings among statements
+        left out.
+
         :param value: A node, a list of nodes, or a value a node holds.
-        :return: Its parts in order: each node's type, then the name and content of each
-            field that holds something, the bare strings among statements left out.
+        :param tokens: The parts so far.
         """
         if isinstance(value, ast.JoinedStr):
-            yield type(value).__name__
-            yield from cls.tokens(
+            tokens.append(type(value).__name__)
+            cls.add_tokens(
                 [
                     piece
                     for piece in value.values
                     if not (isinstance(piece, ast.Constant) and piece.value == "")
-                ]
+                ],
+                tokens,
             )
-            return
-        if isinstance(value, ast.AST):
-            yield type(value).__name__
+        elif isinstance(value, ast.AST):
+            tokens.append(type(value).__name__)
             for name, content in ast.iter_fields(value):
                 if content is None or content == []:
                     continue
-                yield name
-                yield from cls.tokens(content)
-            yield ")"
-            return
-        if isinstance(value, list):
+                tokens.append(name)
+                cls.add_tokens(content, tokens)
+            tokens.append(")")
+        elif isinstance(value, list):
             for item in value:
                 if not (
-                    isinstance(item, ast.stmt) and ParsedSource.is_documentation(item)
+                    isinstance(item, ast.Expr) and ParsedSource.is_documentation(item)
                 ):
-                    yield from cls.tokens(item)
-            yield "]"
-            return
-        yield f"{type(value).__name__} {value!r}"
+                    cls.add_tokens(item, tokens)
+            tokens.append("]")
+        else:
+            tokens.append(f"{type(value).__name__} {value!r}")

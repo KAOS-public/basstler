@@ -1244,6 +1244,12 @@ class CodeCatalogueSample(PathEnumeration):
     A module that is not valid Python.
     """
 
+    PULL_REQUEST_504_PATCH = DIRECTORY / "pull-request-504.patch"
+    """
+    What git prints of the change the sample document compares, without context lines
+    and with moved files as removed and added.
+    """
+
     BINDINGS = DIRECTORY / "bindings.py.txt"
     """
     A class with an attribute annotated in each way the source does not decide.
