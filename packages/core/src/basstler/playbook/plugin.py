@@ -9,13 +9,15 @@ import json
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass
-from enum import StrEnum
 from pathlib import Path
 from types import ModuleType
 from typing import Annotated, Any, Literal
 
 from pydantic import Field, TypeAdapter
 
+import basstler.playbook.prompt
+import basstler.playbook.tool_call
+import basstler.playbook.tool_result
 from basstler.class_property import classproperty
 from basstler.generated_file import GeneratedFile
 from basstler.json_model import ValidatedJSONModel
@@ -27,32 +29,16 @@ from basstler.locations import (
     SkillLocation,
 )
 from basstler.playbook.component import PlaybookComponent
+from basstler.playbook.hook_event import HookEvent
 from basstler.playbook.playbook import Playbook
+from basstler.playbook.prompt import PromptStep
 from basstler.playbook.skill import Skill, SkillInstructions, SkillPart
+from basstler.playbook.tool_call import ToolCallCheck
+from basstler.playbook.tool_result import ToolResultRecord
 from basstler.plugin_root import PluginRoot
+from basstler.text_file import TextFile
 
 # %% hooks
-
-
-class HookEvent(StrEnum):
-    """
-    The Claude Code events a plugin hook runs on, in the order the plugin lists them.
-    """
-
-    SESSION_START = "SessionStart"
-    """
-    A session starts or resumes.
-    """
-
-    STOP = "Stop"
-    """
-    A turn ends.
-    """
-
-    PRE_TOOL_USE = "PreToolUse"
-    """
-    A tool is about to run; the hook may allow, ask about or deny the call.
-    """
 
 
 @dataclass(frozen=True)
@@ -114,13 +100,21 @@ class PackageModuleCommand(HookCommand):
 
     @property
     def command_line(self) -> str:
-        module_name = self.module.__spec__.name.removeprefix(
-            f"{PackageLocation.DIRECTORY.name}."
+        return self.command_line_of_module(
+            self.module.__spec__.name.removeprefix(f"{PackageLocation.DIRECTORY.name}.")
         )
+
+    @classmethod
+    def command_line_of_module(cls, module_name: str) -> str:
+        """
+        :param module_name: A module's name below the package, as the entry point takes
+            it.
+        :return: The command line running that module as a hook.
+        """
         return (
-            f"{self.plugin_root_placeholder}/"
+            f"{cls.plugin_root_placeholder}/"
             f"{PluginLocation.ENTRY_POINT_SCRIPT.as_posix()} "
-            f"{self.hook_flag} {module_name}"
+            f"{cls.hook_flag} {module_name}"
         )
 
 
@@ -163,6 +157,17 @@ class SessionStartHook(HookDefinition):
 
 
 @dataclass(frozen=True)
+class UserPromptSubmitHook(HookDefinition):
+    """
+    A hook that runs when the user submits a prompt.
+    """
+
+    @classproperty
+    def event(cls) -> HookEvent:
+        return HookEvent.USER_PROMPT_SUBMIT
+
+
+@dataclass(frozen=True)
 class StopHook(HookDefinition):
     """
     A hook that runs when a turn ends.
@@ -174,9 +179,9 @@ class StopHook(HookDefinition):
 
 
 @dataclass(frozen=True)
-class PreToolUseHook(HookDefinition):
+class ToolHookDefinition(HookDefinition, ABC):
     """
-    A hook that runs before a tool call, and may allow, ask about or deny it.
+    A hook that runs around tool calls, for the tools and calls it selects.
     """
 
     matcher: str | None = None
@@ -190,10 +195,6 @@ class PreToolUseHook(HookDefinition):
     call the matcher lets through.
     """
 
-    @classproperty
-    def event(cls) -> HookEvent:
-        return HookEvent.PRE_TOOL_USE
-
     @property
     def matcher_group(self) -> HookMatcherGroup:
         """
@@ -202,6 +203,28 @@ class PreToolUseHook(HookDefinition):
         """
         handler = HookHandler(self.command.command_line, self.condition)
         return HookMatcherGroup((handler,), self.matcher)
+
+
+@dataclass(frozen=True)
+class PreToolUseHook(ToolHookDefinition):
+    """
+    A hook that runs before a tool call, and may allow, ask about or deny it.
+    """
+
+    @classproperty
+    def event(cls) -> HookEvent:
+        return HookEvent.PRE_TOOL_USE
+
+
+@dataclass(frozen=True)
+class PostToolUseHook(ToolHookDefinition):
+    """
+    A hook that runs after a tool call, and may record what it did.
+    """
+
+    @classproperty
+    def event(cls) -> HookEvent:
+        return HookEvent.POST_TOOL_USE
 
 
 # %% the hook registrations file
@@ -282,6 +305,15 @@ class HookRegistrationsFile(GeneratedFile):
     What the file must hold.
     """
 
+    @staticmethod
+    def read_registrations(plugin_root: PluginRoot) -> HookRegistrations:
+        """
+        :param plugin_root: The plugin whose registrations to read.
+        :return: The registrations its file holds.
+        """
+        path = plugin_root.path_of(PluginLocation.HOOK_REGISTRATIONS)
+        return HookRegistrations.from_json(json.loads(TextFile(path).read()))
+
     @property
     def path(self) -> Path:
         return self.plugin_root.path_of(PluginLocation.HOOK_REGISTRATIONS)
@@ -320,12 +352,41 @@ class PluginFiles:
         """
         :param plugin_root: The plugin.
         :param playbook: The playbook whose skills and hooks the plugin follows.
-        :return: The plugin's files for that playbook.
+        :return: The plugin's files for that playbook, registering its hooks and the
+            commands running its steps.
         """
         return cls(
             plugin_root,
             playbook.components_of(Skill),
-            playbook.components_of(HookDefinition),
+            (*playbook.components_of(HookDefinition), *cls.step_hooks(playbook)),
+        )
+
+    @staticmethod
+    def step_hooks(playbook: Playbook) -> tuple[HookDefinition, ...]:
+        """
+        :param playbook: The playbook whose steps run.
+        :return: A hook for each kind of step the playbook holds, running its steps,
+            for the tools they name where they name any.
+        """
+        tool_hooks = (
+            PreToolUseHook(
+                PackageModuleCommand(basstler.playbook.tool_call),
+                matcher=ToolCallCheck(playbook).steps.matcher,
+            ),
+            PostToolUseHook(
+                PackageModuleCommand(basstler.playbook.tool_result),
+                matcher=ToolResultRecord(playbook).steps.matcher,
+            ),
+        )
+        prompt_hooks = (
+            (UserPromptSubmitHook(PackageModuleCommand(basstler.playbook.prompt)),)
+            if playbook.components_of(PromptStep)
+            else ()
+        )
+        # Steps naming no tool leave no matcher: there is nothing to run.
+        return (
+            *(hook for hook in tool_hooks if hook.matcher is not None),
+            *prompt_hooks,
         )
 
     @property
@@ -425,8 +486,8 @@ class PluginFiles:
     @property
     def non_additive_headings(self) -> dict[Skill, tuple[str, ...]]:
         """
-        For each extending skill whose body has a section that does not add to a step
-        of its root skill, the headings of those sections.
+        For each extending skill whose body has a section that does not add to a step of
+        its root skill, the headings of those sections.
         """
         found = {
             skill: SkillInstructions(self.plugin_root, skill).non_additive_headings

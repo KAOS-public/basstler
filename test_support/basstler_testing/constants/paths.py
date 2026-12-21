@@ -427,6 +427,48 @@ class DatasetLocation(PathEnumeration):
     The input of a ``Stop`` hook whose turn ends with only a shell command running.
     """
 
+    TOOL_CALL_REFUSED = DIRECTORY / "pre-tool-use-input" / "refused-command.json"
+    """
+    The input of a ``PreToolUse`` hook for a commit that skips the repository's hooks.
+    """
+
+    TOOL_CALL_ALLOWED = DIRECTORY / "pre-tool-use-input" / "allowed-command.json"
+    """
+    The input of a ``PreToolUse`` hook for a query of the working tree's status.
+    """
+
+    TOOL_CALL_UNREMARKABLE = (
+        DIRECTORY / "pre-tool-use-input" / "unremarkable-command.json"
+    )
+    """
+    The input of a ``PreToolUse`` hook for a shell command no step remarks on.
+    """
+
+    TOOL_CALL_FILE_READ = DIRECTORY / "pre-tool-use-input" / "file-read.json"
+    """
+    The input of a ``PreToolUse`` hook for reading a file.
+    """
+
+    TOOL_RESULT_COMMAND = DIRECTORY / "post-tool-use-input" / "command-run.json"
+    """
+    The input of a ``PostToolUse`` hook for a push the shell ran.
+    """
+
+    TOOL_RESULT_FILE_READ = DIRECTORY / "post-tool-use-input" / "file-read.json"
+    """
+    The input of a ``PostToolUse`` hook for a file read.
+    """
+
+    PROMPT_SUBMITTED = DIRECTORY / "user-prompt-submit-input" / "answer.json"
+    """
+    The input of a ``UserPromptSubmit`` hook for a two-line answer quoting a branch.
+    """
+
+    SESSION_STARTED = DIRECTORY / "session-start-input" / "startup.json"
+    """
+    The input of a ``SessionStart`` hook for a session starting afresh.
+    """
+
     MERGE_WORKFLOW_PULL_REQUEST = DIRECTORY / "merge-workflow-pull-request.json"
     """
     The REST response for the pull request proposing to remove the plan site's merge
@@ -1416,6 +1458,30 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares only a kickoff review that may run at
     maximum effort.
+    """
+
+    TOOL_CALL_STEPS = DIRECTORY / "tool-call-steps"
+    """
+    A project whose playbook module declares tool-call steps that refuse a commit
+    skipping the hooks, allow a status query and fail on a file read.
+    """
+
+    RECORD_STEPS = DIRECTORY / "record-steps"
+    """
+    A project whose playbook module declares record steps that write down each shell
+    command run and fail on a file read.
+    """
+
+    PROMPT_STEPS = DIRECTORY / "prompt-steps"
+    """
+    A project whose playbook module declares prompt steps that write down each prompt
+    and fail to write down whom it came from.
+    """
+
+    FAILING_TURN_END_STEP = DIRECTORY / "failing-turn-end-step"
+    """
+    A project whose playbook module declares one turn-end step, which fails and keeps
+    the turn going once.
     """
 
     PLUGIN = DIRECTORY / "plugin"

@@ -17,7 +17,7 @@ from basstler.session_tool import BuiltInTool
 from basstler.playbook.plugin import PackageModuleCommand
 from basstler.locations import BasstlerVariable, PluginLocation
 from basstler.maintenance.commands import FastForwardCommand, RestackCommand
-from basstler.plan_site.attach_approval import AttachAnswer, PermissionDecision
+from basstler.playbook.tool_call import PermissionDecision, ToolCallAnswer
 from basstler.plugin_root import PluginRoot
 from basstler.plan_site.entry_point_approval import (
     EntryPointGroup,
@@ -77,7 +77,7 @@ def test_the_entry_point_is_allowed(invocation: EntryPointInvocation, command: s
     """
     answer = invocation.permit(shell(command))
 
-    assert answer.allowed.decision is PermissionDecision.ALLOW
+    assert answer.permission.decision is PermissionDecision.ALLOW
 
 
 def test_an_answer_reads_back_as_written(invocation: EntryPointInvocation):
@@ -86,7 +86,7 @@ def test_an_answer_reads_back_as_written(invocation: EntryPointInvocation):
     """
     answer = invocation.permit(shell(f'"{ENTRY_POINT}" maintenance'))
 
-    assert AttachAnswer.from_json(answer.to_json()) == answer
+    assert ToolCallAnswer.from_json(answer.to_json()) == answer
 
 
 def test_an_expanded_path_to_this_plugin_is_allowed(
@@ -99,7 +99,7 @@ def test_an_expanded_path_to_this_plugin_is_allowed(
 
     answer = invocation.permit(shell(f'"{script.as_posix()}" maintenance'))
 
-    assert answer.allowed.decision is PermissionDecision.ALLOW
+    assert answer.permission.decision is PermissionDecision.ALLOW
 
 
 # %% a directory change before it and a reported exit status after it
@@ -139,7 +139,7 @@ def test_the_entry_point_between_a_directory_change_and_a_status_report_is_allow
     """
     answer = invocation.permit(shell(command))
 
-    assert answer.allowed.decision is PermissionDecision.ALLOW
+    assert answer.permission.decision is PermissionDecision.ALLOW
 
 
 @pytest.mark.parametrize(
