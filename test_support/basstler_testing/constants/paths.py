@@ -1791,6 +1791,12 @@ class StraceTrace(PathEnumeration):
     A call another process's call interrupts, written as its start and its end.
     """
 
+    WAITING_PATHS = DIRECTORY / "waiting-paths.trace"
+    """
+    A child that opens one file and looks up another before the call starting it shows
+    its working directory.
+    """
+
     TOOL_PROBES = DIRECTORY / "tool-probes.trace"
     """
     The lookups tools make whatever a suite reads - an environment scan, pytest's

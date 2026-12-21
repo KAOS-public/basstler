@@ -100,6 +100,16 @@ def test_a_relative_path_of_a_process_whose_directory_never_shows_is_counted():
     assert reads_of(StraceTrace.WORKING_DIRECTORIES).unplaced_path_count == 1
 
 
+def test_a_path_placed_once_its_process_shows_its_directory_keeps_how_it_was_read():
+    """
+    The child opened ``run.sh`` and only looked up ``.pdbrc`` before its start showed it
+    works in ``/workspace``.
+    """
+    assert reads_of(StraceTrace.WAITING_PATHS).opened_texts == {
+        str(TRACED_ROOT / "run.sh")
+    }
+
+
 def test_a_call_written_in_two_parts_is_recorded_with_the_path_of_its_first():
     """
     ``openat(..., "plugin/hooks/hooks.json" <unfinished ...>`` ends in ``<...
