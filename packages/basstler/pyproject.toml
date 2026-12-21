@@ -76,6 +76,7 @@ dev = [
     "pytest-xdist>=3.5",
     "basstler-build",
     "basstler-code-catalogue",
+    "basstler-code-questions",
     "basstler-core",
     "basstler-git",
     "basstler-github",

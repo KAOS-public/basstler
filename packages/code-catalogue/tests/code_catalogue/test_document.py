@@ -21,11 +21,12 @@ from basstler.code_catalogue.document import (
 from basstler.code_catalogue.exceptions import UnsupportedCatalogueFormat
 from basstler.code_catalogue.format_page import DocumentRecords, FormatPage
 from basstler.code_catalogue.references import Basis
-from basstler.git.commit_tree import CommitTree
 
 from basstler_testing.constants.paths import RepositoryLocation
 
-from .samples import CatalogueLookup, SampleCommits
+from basstler_testing.code_catalogue_sample import SampleCommits
+
+from .samples import CatalogueLookup
 
 # %% writing and reading back
 
@@ -61,7 +62,7 @@ def test_one_commit_gives_the_same_bytes_each_time_it_is_read(
     """
     Nothing of a reading but the commit is in the document.
     """
-    again = CommitCatalogueReader(CommitTree(commits.git, commits.base)).catalogue()
+    again = CommitCatalogueReader.at_revision(commits.git, commits.base).catalogue()
     assert again is not base.catalogue
     assert (
         CommitDocument.from_catalogue(again).text

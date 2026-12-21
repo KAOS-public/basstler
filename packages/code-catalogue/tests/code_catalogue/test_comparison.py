@@ -20,7 +20,9 @@ from basstler.code_catalogue.comparison import (
 )
 from basstler.code_catalogue.definitions import DefinitionPart
 
-from .samples import CatalogueLookup, SampleFile
+from basstler_testing.code_catalogue_sample import SampleFile
+
+from .samples import CatalogueLookup
 
 
 @pytest.fixture(scope="module")

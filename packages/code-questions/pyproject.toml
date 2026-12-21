@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling>=1.24", "hatch-vcs>=0.4", "basstler-build"]
+build-backend = "hatchling.build"
+
+[project]
+name = "basstler-code-questions"
+description = "Questions about a commit's code, answered with EQL over the code catalogue."
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "Abdelrhman Bassiouny", email = "bido.bassuny@gmail.com"}]
+dynamic = ["version", "dependencies"]
+
+[project.urls]
+"Source" = "https://github.com/KAOS-public/basstler"
+"Bug Tracker" = "https://github.com/KAOS-public/basstler/issues"
+
+# What this distribution adds to the default playbook: `basstler.playbook.contribution`
+# loads this group.
+[project.entry-points."basstler.contributions"]
+basstler-code-questions = "basstler.code_questions.contribution:CodeQuestionsContribution"
+
+[tool.hatch.version]
+source = "vcs"
+fallback-version = "0.0.0"
+raw-options = {root = "../.."}
+
+# Built with every basstler requirement pinned to this release.
+[tool.hatch.metadata.hooks.basstler-sibling-pins]
+family = "basstler"
+dependencies = [
+    "cyclopts>=5.3",
+    "basstler-code-catalogue",
+    "basstler-core",
+    "basstler-git",
+    "krrood-eql>=26.11",
+    # krrood-eql fails at its first query without it, though it does not require it.
+    "krrood-ontomatic>=26.11",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/basstler"]
+
+# The repository's licence and notices, put at the root of the source distribution so
+# the wheel built from it carries them.
+[tool.hatch.build.targets.sdist.force-include]
+"../../LICENSE" = "LICENSE"
+"../../NOTICE" = "NOTICE"
+
+# What this distribution's tests need besides itself.
+[dependency-groups]
+dev = [
+    "pytest>=9.1",
+    "pytest-xdist>=3.5",
+    "basstler-code-catalogue",
+    "basstler-core",
+    "basstler-git",
+]

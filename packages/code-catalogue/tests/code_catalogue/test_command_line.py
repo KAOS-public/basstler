@@ -15,7 +15,9 @@ from basstler.code_catalogue.comparison import CatalogueComparison
 from basstler.code_catalogue.document import CommitDocument, ComparisonDocument
 from basstler.text_file import TextFile
 
-from .samples import CatalogueLookup, SampleCommits
+from basstler_testing.code_catalogue_sample import SampleCommits
+
+from .samples import CatalogueLookup
 
 
 def test_a_commit_is_written_to_the_file_asked_for(

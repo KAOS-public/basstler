@@ -12,7 +12,7 @@ from functools import cached_property
 from pathlib import PurePosixPath
 from typing import Literal
 
-from basstler.code_catalogue.catalogue import CommitCatalogue
+from basstler.code_catalogue.catalogue import CommitCatalogue, CommitCatalogueReader
 from basstler.code_catalogue.definitions import (
     AnyDefinition,
     DefinitionKind,
@@ -21,6 +21,7 @@ from basstler.code_catalogue.definitions import (
     ModuleDefinition,
 )
 from basstler.code_catalogue.references import Basis, DerivedReference
+from basstler.git.commands import GitCommandRunner
 from basstler.json_model import ValidatedJSONModel
 
 # %% matching the definitions of two commits
@@ -229,6 +230,21 @@ class CatalogueComparison:
     """
     The head commit's catalogue.
     """
+
+    @classmethod
+    def between(
+        cls, git: GitCommandRunner, base: str, head: str
+    ) -> CatalogueComparison:
+        """
+        :param git: The checkout holding both commits.
+        :param base: The commit the change starts from, by any name git resolves.
+        :param head: The commit it ends at.
+        :return: Their comparison.
+        """
+        return cls(
+            CommitCatalogueReader.at_revision(git, base).catalogue(),
+            CommitCatalogueReader.at_revision(git, head).catalogue(),
+        )
 
     @cached_property
     def changes(self) -> tuple[DefinitionChange, ...]:

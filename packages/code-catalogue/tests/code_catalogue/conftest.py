@@ -7,9 +7,10 @@ from __future__ import annotations
 import pytest
 
 from basstler.code_catalogue.catalogue import CommitCatalogueReader
-from basstler.git.commit_tree import CommitTree
 
-from .samples import CatalogueLookup, SampleCommits
+from basstler_testing.code_catalogue_sample import SampleCommits
+
+from .samples import CatalogueLookup
 
 
 @pytest.fixture(scope="session")
@@ -26,7 +27,7 @@ def base(commits: SampleCommits) -> CatalogueLookup:
     :return: The catalogue of the base version.
     """
     return CatalogueLookup(
-        CommitCatalogueReader(CommitTree(commits.git, commits.base)).catalogue()
+        CommitCatalogueReader.at_revision(commits.git, commits.base).catalogue()
     )
 
 
@@ -36,5 +37,5 @@ def head(commits: SampleCommits) -> CatalogueLookup:
     :return: The catalogue of the head version.
     """
     return CatalogueLookup(
-        CommitCatalogueReader(CommitTree(commits.git, commits.head)).catalogue()
+        CommitCatalogueReader.at_revision(commits.git, commits.head).catalogue()
     )

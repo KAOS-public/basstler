@@ -9,7 +9,7 @@ from pathlib import Path
 
 from cyclopts import App
 
-from basstler.code_catalogue.catalogue import CommitCatalogue, CommitCatalogueReader
+from basstler.code_catalogue.catalogue import CommitCatalogueReader
 from basstler.code_catalogue.command_names import CodeCatalogueCommand
 from basstler.code_catalogue.comparison import CatalogueComparison
 from basstler.code_catalogue.document import (
@@ -19,7 +19,6 @@ from basstler.code_catalogue.document import (
 )
 from basstler.code_catalogue.format_page import FormatPage
 from basstler.git.commands import GitCommandRunner
-from basstler.git.commit_tree import CommitTree
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -35,16 +34,6 @@ code_catalogue_app = App(
 """
 The ``code-catalogue`` command group.
 """
-
-
-def read_catalogue(revision: str) -> CommitCatalogue:
-    """
-    :param revision: A commit of the current checkout, by any name git resolves.
-    :return: Its catalogue.
-    """
-    git = GitCommandRunner(Path.cwd())
-    commit = git.commit_at(f"{revision}^{{commit}}")
-    return CommitCatalogueReader(CommitTree(git, commit)).catalogue()
 
 
 def save_or_print(text: str, output: Path | None) -> None:
@@ -66,7 +55,8 @@ def write_commit(commit: str = "HEAD", *, output: Path | None = None) -> None:
     :param commit: The commit, by any name git resolves.
     :param output: The file to write; printed when none is given.
     """
-    save_or_print(CommitDocument.from_catalogue(read_catalogue(commit)).text, output)
+    reader = CommitCatalogueReader.at_revision(GitCommandRunner(Path.cwd()), commit)
+    save_or_print(CommitDocument.from_catalogue(reader.catalogue()).text, output)
 
 
 @code_catalogue_app.command(name=CodeCatalogueCommand.COMPARE)
@@ -78,7 +68,7 @@ def write_comparison(base: str, head: str, *, output: Path | None = None) -> Non
     :param head: The commit it ends at.
     :param output: The file to write; printed when none is given.
     """
-    comparison = CatalogueComparison(read_catalogue(base), read_catalogue(head))
+    comparison = CatalogueComparison.between(GitCommandRunner(Path.cwd()), base, head)
     save_or_print(ComparisonDocument.from_comparison(comparison).text, output)
 
 

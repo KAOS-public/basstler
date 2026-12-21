@@ -129,6 +129,11 @@ class Distribution(StrEnum):
     The static catalogue of a commit's definitions and its versioned JSON format.
     """
 
+    CODE_QUESTIONS = "basstler-code-questions", Layer.LOCAL_TOOLS
+    """
+    Questions about a commit's code, answered over its catalogue.
+    """
+
     GITHUB = "basstler-github", Layer.GITHUB
     """
     The GitHub client and the models of GitHub's data.

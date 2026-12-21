@@ -15,6 +15,7 @@ from basstler.code_catalogue.module_paths import ImportRoots
 from basstler.code_catalogue.python_source import ParsedSource
 from basstler.code_catalogue.reader import DefinitionReader
 from basstler.code_catalogue.resolution import CommitImportResolver, ModuleScopes
+from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_tree import CommitTree
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import FileSuffix, WorkspaceLocation
@@ -94,6 +95,16 @@ class CommitCatalogueReader:
     """
     The commit's files.
     """
+
+    @classmethod
+    def at_revision(cls, git: GitCommandRunner, revision: str) -> CommitCatalogueReader:
+        """
+        :param git: The checkout holding the commit.
+        :param revision: The commit, by any name git resolves.
+        :return: The reader of its catalogue.
+        :raises GitCommandFailed: If the name resolves to no commit.
+        """
+        return cls(CommitTree(git, git.commit_at(f"{revision}^{{commit}}")))
 
     def catalogue(self) -> CommitCatalogue:
         """

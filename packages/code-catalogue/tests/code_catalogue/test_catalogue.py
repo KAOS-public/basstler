@@ -35,7 +35,9 @@ from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import CodeCatalogueSample
 
-from .samples import CatalogueLookup, SampleFile
+from basstler_testing.code_catalogue_sample import SampleFile
+
+from .samples import CatalogueLookup
 
 # %% which definitions
 

@@ -12,6 +12,7 @@ members = [
     "basstler",
     "basstler-build",
     "basstler-code-catalogue",
+    "basstler-code-questions",
     "basstler-core",
     "basstler-git",
     "basstler-github",
@@ -104,6 +105,7 @@ dependencies = [
 dev = [
     { name = "basstler-build" },
     { name = "basstler-code-catalogue" },
+    { name = "basstler-code-questions" },
     { name = "basstler-core" },
     { name = "basstler-git" },
     { name = "basstler-github" },
@@ -141,6 +143,7 @@ requires-dist = [
 dev = [
     { name = "basstler-build", editable = "packages/build" },
     { name = "basstler-code-catalogue", editable = "packages/code-catalogue" },
+    { name = "basstler-code-questions", editable = "packages/code-questions" },
     { name = "basstler-core", editable = "packages/core" },
     { name = "basstler-git", editable = "packages/git" },
     { name = "basstler-github", editable = "packages/github" },
@@ -211,6 +214,46 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-git", editable = "packages/git" },
+    { name = "pytest", specifier = ">=9.1" },
+    { name = "pytest-xdist", specifier = ">=3.5" },
+]
+
+[[package]]
+name = "basstler-code-questions"
+source = { editable = "packages/code-questions" }
+dependencies = [
+    { name = "basstler-code-catalogue" },
+    { name = "basstler-core" },
+    { name = "basstler-git" },
+    { name = "cyclopts" },
+    { name = "krrood-eql" },
+    { name = "krrood-ontomatic" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "basstler-code-catalogue" },
+    { name = "basstler-core" },
+    { name = "basstler-git" },
+    { name = "pytest" },
+    { name = "pytest-xdist" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "basstler-code-catalogue", editable = "packages/code-catalogue" },
+    { name = "basstler-core", editable = "packages/core" },
+    { name = "basstler-git", editable = "packages/git" },
+    { name = "cyclopts", specifier = ">=5.3" },
+    { name = "krrood-eql", specifier = ">=26.11" },
+    { name = "krrood-ontomatic", specifier = ">=26.11" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "basstler-code-catalogue", editable = "packages/code-catalogue" },
     { name = "basstler-core", editable = "packages/core" },
     { name = "basstler-git", editable = "packages/git" },
     { name = "pytest", specifier = ">=9.1" },
@@ -1054,12 +1097,47 @@ wheels = [
 ]
 
 [[package]]
+name = "inflect"
+version = "7.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jaraco-functools" },
+    { name = "more-itertools" },
+    { name = "typeguard" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9b/4e/2836918b501ac34bf42c14dabc039ed83ce8a81bb5711e3ee4f526deedce/inflect-7.6.0.tar.gz", hash = "sha256:b46875b50534a7cd5fcfb5a7c971bb93fe68948c43ca53e9833bd1e1a69221bd", size = 83035, upload-time = "2026-10-21T18:03:37.146Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d6/b1/819d4158942c33d7eaa241c5d2e49ece9825dc4a8d0c72e8edd2813c0dd1/inflect-7.6.0-py3-none-any.whl", hash = "sha256:9fefad5c0c174d8a38f8c33d3033817e38fca8475f7f226c62efc39d46c83e8a", size = 37777, upload-time = "2026-10-21T18:03:35.928Z" },
+]
+
+[[package]]
+name = "inflection"
+version = "0.6.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/96/7c/85712730c674063d104d4577b75e748a72ba1aa5239ff730d30c26aca8f0/inflection-0.6.1.tar.gz", hash = "sha256:8ae5f93bb0fc7c52afad1988f3730b3d8c56cde9dbc16effcd9b874310e3fdd3", size = 12196, upload-time = "2026-12-05T15:20:02.135Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/32/9d/e074e9f1a0acd0804e3f9666d80bf981ff80bc7d91d6d83ca47f59747880/inflection-0.6.1-py3-none-any.whl", hash = "sha256:5e42274ef4b166485d216e58972a06fd4e99bfcc6b4de24ae3ae00d7b0b033c3", size = 6287, upload-time = "2026-12-05T15:20:01.32Z" },
+]
+
+[[package]]
 name = "iniconfig"
 version = "2.3.1"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2ff1cd706c7f3eeb9b62144bf60f77c9fb9ff2fb26bd3/iniconfig-2.3.1.tar.gz", hash = "sha256:67f4b9c50da0dedf52af349e7749a80a9057a5031199791b906c3bb3ae878960", size = 21209, upload-time = "2026-10-06T22:48:38.076Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl", hash = "sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7", size = 7552, upload-time = "2026-10-06T22:48:36.959Z" },
+]
+
+[[package]]
+name = "jaraco-functools"
+version = "4.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "more-itertools" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/6c/1f/c23395957d41ccf27c4e535c3d334c4051e5395b3752057ba4cbaec35c56/jaraco_functools-4.6.0.tar.gz", hash = "sha256:880c577ec9720b3a052d5bc611fb9f2269b3d87902ef42440df443b88e443280", size = 20837, upload-time = "2026-07-14T01:28:02.544Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/02/36/ecc85bc96c273dc8a11273ed4782272975e6338d4a3e9228621175edf0e3/jaraco_functools-4.6.0-py3-none-any.whl", hash = "sha256:99e3dc0060c5cbe8fcd1cdb36258e2a65ca40f1566b2033b12abb1bb44dd3c30", size = 11677, upload-time = "2026-07-14T01:28:01.59Z" },
 ]
 
 [[package]]
@@ -1075,6 +1153,20 @@ wheels = [
 ]
 
 [[package]]
+name = "krrood-code-generation"
+version = "26.11.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "inflection" },
+    { name = "jinja2" },
+    { name = "krrood-core" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/6a/21/6794404a8efb5d6dc1b51df87e68ef51734860620f6f5000a30538a46785/krrood_code_generation-26.11.0.tar.gz", hash = "sha256:6f77404c4a34ef6cf069a296e0d08f7fe9701a936ffc8acd94a61c602295c495", size = 18095, upload-time = "2026-11-30T14:33:50.498Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/68/21/ac7ee961af9b3e0b1c8abb84214d18330a652accf6bbe51a0543726c6cde/krrood_code_generation-26.11.0-py3-none-any.whl", hash = "sha256:2e51a47e8392e1d96b74e50e16f3c12897373c11193fa897acd10ef957f10d38", size = 22961, upload-time = "2026-11-30T14:33:49.522Z" },
+]
+
+[[package]]
 name = "krrood-core"
 version = "26.11.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1086,6 +1178,54 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/1f/1b/5a4f5f58e2057943ba037fd9d1cc57938897d7e598a9bd26892434d54f7e/krrood_core-26.11.0.tar.gz", hash = "sha256:a34be2889823b9e32b2a33fbdad93c6243de333fb0c407991940fc3153109b0d", size = 81603, upload-time = "2026-11-30T14:33:18.986Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7b/aa/fa559005c245dd6e2615b89ce1a9b5d0945aa7b3185f18e6b2396c5c4408/krrood_core-26.11.0-py3-none-any.whl", hash = "sha256:ce0e7b791d45abbc9a5558369a70fc574c3e9ed203b15e646276f00116a3efdc", size = 98589, upload-time = "2026-11-30T14:33:17.723Z" },
+]
+
+[[package]]
+name = "krrood-eql"
+version = "26.11.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "inflect" },
+    { name = "jinja2" },
+    { name = "krrood-code-generation" },
+    { name = "krrood-core" },
+    { name = "krrood-rustworkx-utils" },
+    { name = "lemminflect" },
+    { name = "ordered-set" },
+    { name = "rustworkx" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/cf/86/1b1308f64734724f509048a2ac1b3db15ba9e67e17d5f90b1867537c38dc/krrood_eql-26.11.0.tar.gz", hash = "sha256:8060213868df967903fd18359a40f89224f3b2444f60730d53d3fc7da5b9e90e", size = 355703, upload-time = "2026-11-30T15:55:47.913Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c5/bb/007ad4488023cda878486cd3a38d9417d561cc6aa0d5695807f602493a85/krrood_eql-26.11.0-py3-none-any.whl", hash = "sha256:f4ba7b11050e398613967615dc3145e42f4063bc49ff4c471eff06efd17053cd", size = 442926, upload-time = "2026-11-30T15:55:46.495Z" },
+]
+
+[[package]]
+name = "krrood-ontomatic"
+version = "26.11.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "krrood-code-generation" },
+    { name = "krrood-core" },
+    { name = "krrood-eql" },
+    { name = "rdflib" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/62/b0/ad6217e679ad8f68fe2cc149935272d66cabbe00f7642954ed2bd7da9261/krrood_ontomatic-26.11.0.tar.gz", hash = "sha256:7277c087dcbbfb4af6102a7b6f768b587b078884ade424ee90ea57915394974c", size = 25701, upload-time = "2026-11-30T15:58:37.78Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/eb/bc/291fe75fcf35e6e63fc18d0684286d4d1990f43dbf4017fbae012746a63a/krrood_ontomatic-26.11.0-py3-none-any.whl", hash = "sha256:ff46ea718e08337faaf0d3b8896c7f483b8773718f3d662e7e14bb358ec1ee55", size = 30476, upload-time = "2026-11-30T15:58:36.497Z" },
+]
+
+[[package]]
+name = "krrood-rustworkx-utils"
+version = "26.11.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "rustworkx" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/88/a8/d897fcaa0f7e9f37d6ffbc0386a5f8d5b1459203ef25ce2ef540750dd7a5/krrood_rustworkx_utils-26.11.0.tar.gz", hash = "sha256:96fc24183a5d58a3910055c2054dadb1fa61c7128736b0050acab84717d40376", size = 35248, upload-time = "2026-11-30T15:54:47.227Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/be/7b/bb8bef8f79f8275a298010dc165b51e05363b8a2f493cc58696cb94e7369/krrood_rustworkx_utils-26.11.0-py3-none-any.whl", hash = "sha256:5bcba2c56e37a8719742f4a52773a460453c0f8f378b8af8fb00fb3d214fece8", size = 42832, upload-time = "2026-11-30T15:54:45.92Z" },
 ]
 
 [[package]]
@@ -1109,6 +1249,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/27/dd/4270b2c5e2ee49316c3859e62293bd2ea8e382339d63ab7bbe9f39c0ec3b/latexcodec-3.0.1.tar.gz", hash = "sha256:e78a6911cd72f9dec35031c6ec23584de6842bfbc4610a9678868d14cdfb0357", size = 31222, upload-time = "2025-06-17T18:47:34.051Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b5/40/23569737873cc9637fd488606347e9dd92b9fa37ba4fcda1f98ee5219a97/latexcodec-3.0.1-py3-none-any.whl", hash = "sha256:a9eb8200bff693f0437a69581f7579eb6bca25c4193515c09900ce76451e452e", size = 18532, upload-time = "2025-06-17T18:47:30.726Z" },
+]
+
+[[package]]
+name = "lemminflect"
+version = "0.2.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/50/a3/a3153c1e0a6c0021b670899abe214048cd3de4335dae89237d1107f65a5e/lemminflect-0.2.4.tar.gz", hash = "sha256:401fe79a5b0f41d935b8029b8125fbe56d6b2515813a06a0e6bea9531a24c33e", size = 766429, upload-time = "2026-12-13T15:12:56.885Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/20/17/964b84ed61601bc9b3e8fdf76d0d3ff81af850e5ab3f2cf6d520f754c555/lemminflect-0.2.4-py3-none-any.whl", hash = "sha256:d307475e294b235331aa22067f7de4fd3af2764ccc2db6abd81d5e5b0f39f31a", size = 770384, upload-time = "2026-12-13T15:12:54.807Z" },
 ]
 
 [[package]]
@@ -1321,6 +1473,15 @@ wheels = [
 ]
 
 [[package]]
+name = "more-itertools"
+version = "11.2.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/52/b8/c63995bebbb9ac9c059350e0fb8c82c2420c85aeca7d34e40aecf3df9281/more_itertools-11.2.1.tar.gz", hash = "sha256:cbf08fd0af284dc69718b9b76a8e6203df624d70209ea511e4219d350c856f63", size = 154133, upload-time = "2026-10-14T18:50:30.407Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5d/57/3c4b1c6f2e0cc29ba023802458ea3d2a996f87085559e4a5f2192d549532/more_itertools-11.2.1-py3-none-any.whl", hash = "sha256:35a7377edd1dd6608dcb2cdf534ded55ea32d49448875ad042cd3f879fb1ded0", size = 74405, upload-time = "2026-10-14T18:50:29.116Z" },
+]
+
+[[package]]
 name = "myst-parser"
 version = "5.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1444,6 +1605,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/b5/4da41c328788f575838f97a098fe8ca691ebc6f6fd73ad4a262ee40b184d/numpy-2.5.4-cp315-cp315t-win32.whl", hash = "sha256:ad62a416ddcf863bf44bba76fbf6b53366ab0692e294f51cae4b5fbe0d246788", size = 6335804, upload-time = "2026-10-10T20:05:19.921Z" },
     { url = "https://files.pythonhosted.org/packages/98/94/6482ddfa3d312490cb9358f375bf2ad56427dbea8769187158e94d653753/numpy-2.5.4-cp315-cp315t-win_amd64.whl", hash = "sha256:38f47be9f74ab870d2633b5456ae519c43758a8d1fd05342f0ce4ecc034396ee", size = 12890095, upload-time = "2026-10-10T20:05:21.875Z" },
     { url = "https://files.pythonhosted.org/packages/48/7f/c2d1b436b6e7cfebac140c2579a298344b85f2991a2ce5c3615cefb29400/numpy-2.5.4-cp315-cp315t-win_arm64.whl", hash = "sha256:7a14a461d9340f1b46b8648578aed9cdb8b3b018a8fac6c1dde2c9192a01a87f", size = 10883718, upload-time = "2026-10-10T20:05:28.547Z" },
+]
+
+[[package]]
+name = "ordered-set"
+version = "4.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/ca/bfac8bc689799bcca4157e0e0ced07e70ce125193fc2e166d2e685b7e2fe/ordered-set-4.1.0.tar.gz", hash = "sha256:694a8e44c87657c59292ede72891eb91d34131f6531463aab3009191c77364a8", size = 12826, upload-time = "2022-01-26T14:38:56.6Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/33/55/af02708f230eb77084a299d7b08175cff006dea4f2721074b92cdb0296c0/ordered_set-4.1.0-py3-none-any.whl", hash = "sha256:046e1132c71fcf3330438a539928932caf51ddbc582496833e23de611de14562", size = 7634, upload-time = "2022-01-26T14:38:48.677Z" },
 ]
 
 [[package]]
@@ -1665,6 +1835,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pyparsing"
+version = "3.3.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c7/e0/19c8f1e51bdf2c0d288cf7a626aaec489fe1f523510b9a2844bbbc36b74e/pyparsing-3.3.4.tar.gz", hash = "sha256:dc235457bb2f8ec8dd7c902195634c4287a65c7a8cd616570a530538299fc260", size = 1058047, upload-time = "2026-12-16T03:21:24.356Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ec/8b/ce4d6756098c77d74e9a6d7c9c3f705d72c66f9e05f4af7a0305c6a2dbb3/pyparsing-3.3.4-py3-none-any.whl", hash = "sha256:908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac", size = 124815, upload-time = "2026-12-16T03:21:23.247Z" },
+]
+
+[[package]]
 name = "pytest"
 version = "9.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1761,6 +1940,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/05/10/f42c48fa5153204f42eaa945e8d1fd7c10d6296841dcb2447bf7da1be5c4/pyyaml_ft-8.0.0-cp313-cp313t-musllinux_1_2_aarch64.whl", hash = "sha256:052561b89d5b2a8e1289f326d060e794c21fa068aa11255fe71d65baf18a632e", size = 810403, upload-time = "2025-06-10T15:32:11.051Z" },
     { url = "https://files.pythonhosted.org/packages/d5/d2/e369064aa51009eb9245399fd8ad2c562bd0bcd392a00be44b2a824ded7c/pyyaml_ft-8.0.0-cp313-cp313t-musllinux_1_2_x86_64.whl", hash = "sha256:3bb4b927929b0cb162fb1605392a321e3333e48ce616cdcfa04a839271373255", size = 835581, upload-time = "2025-06-10T15:32:12.897Z" },
     { url = "https://files.pythonhosted.org/packages/c0/28/26534bed77109632a956977f60d8519049f545abc39215d086e33a61f1f2/pyyaml_ft-8.0.0-cp313-cp313t-win_amd64.whl", hash = "sha256:de04cfe9439565e32f178106c51dd6ca61afaa2907d143835d501d84703d3793", size = 171579, upload-time = "2025-06-10T15:32:14.34Z" },
+]
+
+[[package]]
+name = "rdflib"
+version = "7.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyparsing" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/98/f5/18bb77b7af9526add0c727a3b2048959847dc5fb030913e2918bf384fec3/rdflib-7.6.0.tar.gz", hash = "sha256:6c831288d5e4a5a7ece85d0ccde9877d512a3d0f02d7c06455d00d6d0ea379df", size = 4943826, upload-time = "2026-02-13T07:15:55.938Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/10/c2/6604a71269e0c1bd75656d5a001432d16f2cc5b8c057140ec797155c295e/rdflib-7.6.0-py3-none-any.whl", hash = "sha256:30c0a3ebf4c0e09215f066be7246794b6492e054e782d7ac2a34c9f70a15e0dd", size = 615416, upload-time = "2026-02-13T07:15:46.487Z" },
 ]
 
 [[package]]
@@ -2160,6 +2351,18 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/bf/93/af436dfaa845cab5d96f0adbc1e4f3730532d37fa249e4eb796fb1d7fc82/trove_classifiers-2026.9.21.13.tar.gz", hash = "sha256:0a9ebc8d4e2f3e8a22848c5258033035bec17a3012ac3fea16dbaa764489eb71", size = 17085, upload-time = "2026-09-21T13:29:07.301Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/30/81/0da8afb52a71d0a4f2bd3152357b1a441e393b286374802b9d3addab4ab5/trove_classifiers-2026.9.21.13-py3-none-any.whl", hash = "sha256:8b1ff4f9c191b1040b71c37f1e445ab99732911e3cd91de52838453a854d7a17", size = 14232, upload-time = "2026-09-21T13:29:06.123Z" },
+]
+
+[[package]]
+name = "typeguard"
+version = "4.7.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ae/ca/e9b1db4efec88d2d1ee8f0f6ba6319cec0ae1194762b6909c9cd7abcfafa/typeguard-4.7.0.tar.gz", hash = "sha256:060e0465dd9e0429301f5f9fa6b39d53de271e9415de85461037b4631a7e6f2c", size = 88483, upload-time = "2026-12-06T16:49:27.502Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d3/1e/c766744774d5cdf7733f183b52941ca80e201e9f523900aceb00d832bdb1/typeguard-4.7.0-py3-none-any.whl", hash = "sha256:18464521f97ed12123218be0feaa0ede5ec4e55c09ee30ebe3ada7b2266d5674", size = 38022, upload-time = "2026-12-06T16:49:26.062Z" },
 ]
 
 [[package]]
