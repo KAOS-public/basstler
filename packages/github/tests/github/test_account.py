@@ -1,0 +1,24 @@
+"""
+Tests for github/account.py: telling whether two GitHub accounts are the same one.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from basstler.github.account import GitHubAccount
+
+# %% the same account
+
+
+@pytest.mark.parametrize(
+    ("login", "is_same"),
+    [
+        ("the-owner", True),
+        ("THE-OWNER", True),
+        ("The-Owner", True),
+        ("another-reviewer", False),
+    ],
+)
+def test_an_account_is_the_same_one_in_any_letter_case(login, is_same):
+    assert GitHubAccount("the-owner").is_same_account(GitHubAccount(login)) is is_same
