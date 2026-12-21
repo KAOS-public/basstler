@@ -42,12 +42,28 @@ class DictionaryType(StrEnum):
 
     BUILTIN = "builtins.dict"
     """
-    The builtin type.
+    The spelling of current Python.
     """
 
     TYPING = "typing.Dict"
     """
     Its older name.
+    """
+
+
+class RawJSONMethod(StrEnum):
+    """
+    The methods that turn a class into raw JSON or back, whose raw side has no type.
+    """
+
+    FROM_JSON = "from_json"
+    """
+    Reads one out of raw JSON.
+    """
+
+    TO_JSON = "to_json"
+    """
+    Writes one as raw JSON.
     """
 
 
@@ -62,12 +78,12 @@ class SourceAnnotation:
 
     expression: ast.expr
     """
-    The annotation.
+    What stands after the colon or the arrow.
     """
 
     module: ModuleSource
     """
-    The module it is in.
+    The file whose imports tell what its names mean.
     """
 
     @property
@@ -122,14 +138,17 @@ class UntypedAnnotationChecker(SourceChecker):
     """
     Reports each parameter, return value and field whose annotation leaves a type out.
 
-    A class with a base in another file may be a payload model, or override what that
-    base declares, so nothing in it is reported.
+    A parameter collecting any arguments passes them on, and has no one type. A class
+    with a base in another file may be a payload model, or override what that base
+    declares, so nothing in it is reported.
     """
 
     @override
     def violations_of_module(self, module: ModuleSource) -> Iterator[CodeRuleViolation]:
         for function in module.functions:
-            if function.signature_is_its_own:
+            if function.signature_is_its_own and function.name.strip("_") not in set(
+                RawJSONMethod
+            ):
                 yield from self.violations_of_signature(function)
         for definition in module.classes:
             if not definition.is_resolved:
@@ -151,8 +170,10 @@ class UntypedAnnotationChecker(SourceChecker):
             annotation leaves a type out.
         """
         module = function.module
+        arguments = function.node.args
+        collected = (arguments.vararg, arguments.kwarg)
         for parameter in function.parameters:
-            if parameter.annotation is not None:
+            if parameter.annotation is not None and parameter not in collected:
                 yield from self.violations_of(
                     SourceAnnotation(parameter.annotation, module),
                     module.text_of(parameter),
@@ -160,7 +181,7 @@ class UntypedAnnotationChecker(SourceChecker):
         if function.node.returns is not None:
             yield from self.violations_of(
                 SourceAnnotation(function.node.returns, module),
-                f"{function.node.name}(...) -> {module.text_of(function.node.returns)}",
+                f"{function.name}(...) -> {module.text_of(function.node.returns)}",
             )
 
     @staticmethod

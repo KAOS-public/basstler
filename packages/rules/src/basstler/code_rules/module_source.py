@@ -56,7 +56,7 @@ class StandardModule(Enum):
     @property
     def module(self) -> ModuleType:
         """
-        The module itself.
+        The imported module, whose classes are looked up.
         """
         return self.value
 
@@ -164,6 +164,15 @@ class ClassSource:
             if ancestor is not None
         )
 
+    @property
+    def is_defined_in_a_function(self) -> bool:
+        """
+        Whether a function's body defines it, so nothing outside can name it.
+        """
+        return any(
+            self.node in function.body_nodes for function in self.module.functions
+        )
+
     def is_overridden(self, member_name: str) -> bool:
         """
         :param member_name: The name of a member.
@@ -198,6 +207,41 @@ class FunctionSource:
     """
     The class whose body defines it; none for a function.
     """
+
+    @property
+    def name(self) -> str:
+        """
+        What it is called by.
+        """
+        return self.node.name
+
+    @property
+    def path(self) -> Path:
+        """
+        The file defining it.
+        """
+        return self.module.path
+
+    @property
+    def first_line(self) -> int:
+        """
+        The line of its ``def``, counting from one.
+        """
+        return self.node.lineno
+
+    @property
+    def last_line(self) -> int:
+        """
+        The line its body ends on, counting from one.
+        """
+        return self.node.end_lineno or self.node.lineno
+
+    @property
+    def is_run_by_pytest(self) -> bool:
+        """
+        Whether it is a test or a fixture, whose arguments pytest supplies.
+        """
+        return self.name.startswith("test_") or "pytest.fixture" in self.decorator_names
 
     @property
     def decorator_names(self) -> tuple[str | None, ...]:
@@ -255,7 +299,7 @@ class FunctionSource:
         """
         return self.bound_parameter is not None and not (
             self.is_decorated_with(classmethod)
-            or self.node.name in ("__new__", "__init_subclass__", "__class_getitem__")
+            or self.name in ("__new__", "__init_subclass__", "__class_getitem__")
         )
 
     @property
@@ -268,17 +312,22 @@ class FunctionSource:
             return True
         return (
             self.owner.is_resolved
-            and not self.owner.inherits(self.node.name)
+            and not self.owner.inherits(self.name)
             and not self.is_decorated_with(override)
         )
 
     @property
     def is_stub(self) -> bool:
         """
-        Whether its body does nothing but raise, past its docstring.
+        Whether its body does nothing but raise or return a constant, past its
+        docstring.
         """
         return all(
             isinstance(statement, ast.Pass | ast.Raise)
+            or (
+                isinstance(statement, ast.Return)
+                and isinstance(statement.value, ast.Constant | None)
+            )
             or (
                 isinstance(statement, ast.Expr)
                 and isinstance(statement.value, ast.Constant)

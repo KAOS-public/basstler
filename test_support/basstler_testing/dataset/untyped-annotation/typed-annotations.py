@@ -5,7 +5,7 @@ Annotations that leave no type out, or whose signature a base decides.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from orders.payload import PayloadModel
 
@@ -31,6 +31,23 @@ class Order:
         """
         Compare it as :class:`object` declares.
         """
+
+    @classmethod
+    def from_json(cls, payload: dict[str, Any]) -> Order:
+        """
+        Read it out of a raw JSON object.
+        """
+
+    def to_json(self) -> dict[str, Any]:
+        """
+        Write it as a raw JSON object.
+        """
+
+
+def print_lines(*lines: object, **options: Any) -> None:
+    """
+    Pass whatever it is given on.
+    """
 
 
 def count_lines(
