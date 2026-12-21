@@ -728,6 +728,10 @@ class PathAnsweringClient(SecretAnsweringClient):
     """
 
     def attempt_get(self, path: str) -> GitHubResponse:
+        """
+        :meth:`SecretAnsweringClient.attempt_get`, with :attr:`other_answer` for a path
+        with no recorded answer.
+        """
         return self.answers.get(path, self.other_answer)
 
 
@@ -782,15 +786,12 @@ def test_a_repository_timing_out_beside_one_that_answers_is_not_verified(
     timeout = GitHubRequestTimedOut(
         HttpMethod.GET, RunListing.path(unanswered, NOTES_BRANCH), "timed out"
     )
+    answered_path = RunListing.path(answering, NOTES_BRANCH)
     client = PathAnsweringClient(
         {
-            RunListing.path(answering, NOTES_BRANCH): GitHubResponse(
-                json.loads(
-                    DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED.read_text(
-                        encoding="utf-8"
-                    )
-                )
-            ),
+            answered_path: runs_replaying(
+                DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, answering
+            ).attempt_get(answered_path),
             TokenSecret.path(answering): TOKEN_BEFORE_FAILURE,
         },
         GitHubResponse(None, failure=timeout),
