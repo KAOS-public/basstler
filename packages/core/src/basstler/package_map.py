@@ -124,6 +124,11 @@ class Distribution(StrEnum):
     The code rules, their checkers and the generated ``AGENTS.md``.
     """
 
+    CODE_CATALOGUE = "basstler-code-catalogue", Layer.LOCAL_TOOLS
+    """
+    The static catalogue of a commit's definitions and its versioned JSON format.
+    """
+
     GITHUB = "basstler-github", Layer.GITHUB
     """
     The GitHub client and the models of GitHub's data.

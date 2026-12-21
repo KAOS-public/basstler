@@ -11,6 +11,7 @@ basstler-build = { workspace = true }
 basstler-core = { workspace = true }
 basstler-git = { workspace = true }
 basstler-rules = { workspace = true }
+basstler-code-catalogue = { workspace = true }
 basstler-github = { workspace = true }
 basstler-packaging = { workspace = true }
 basstler-reviews = { workspace = true }

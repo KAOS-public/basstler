@@ -31,6 +31,7 @@ family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
     "pydantic>=2.12",
+    "basstler-code-catalogue",
     "basstler-core",
     "basstler-git",
     "basstler-github",
@@ -58,6 +59,7 @@ paths = [
 dev = [
     "pytest>=9.1",
     "pytest-xdist>=3.5",
+    "basstler-code-catalogue",
     "basstler-core",
     "basstler-git",
     "basstler-github",

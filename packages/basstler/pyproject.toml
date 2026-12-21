@@ -28,6 +28,7 @@ raw-options = {root = "../.."}
 family = "basstler"
 dependencies = [
     "cyclopts>=5.3",
+    "basstler-code-catalogue",
     "basstler-core",
     "basstler-git",
     "basstler-rules",
@@ -74,6 +75,7 @@ dev = [
     "pytest>=9.1",
     "pytest-xdist>=3.5",
     "basstler-build",
+    "basstler-code-catalogue",
     "basstler-core",
     "basstler-git",
     "basstler-github",
