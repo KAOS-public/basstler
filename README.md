@@ -147,6 +147,14 @@ every pytest: CI adds `-p basstler_testing.suite_shard --shard-index <i> --shard
 to run one of its shards, and `--resolution lowest-direct` installs the lowest versions
 the requirements allow, as CI does on the oldest Python (it rewrites `uv.lock`).
 
+A distribution whose tests read files outside its own directory, the directories of the
+distributions it installs and `test_support` declares them in its `pyproject.toml`, under
+`[tool.basstler.suite-reads]`: `paths` lists each file or directory (a directory covers
+everything under it), and `git = true` says the tests read the repository through git.
+`test_support` declares its own in the root `pyproject.toml`. The `Suite reads` workflow
+records what each suite reads on every push to `main` and names any read no declaration
+covers.
+
 The hook tests run `python3`, so each environment comes first on the path, and the plan
 page's script is tested in the headless Chromium Playwright installs. `ruff check`
 enforces the mechanical code rules, configured in `pyproject.toml`. Python is formatted
