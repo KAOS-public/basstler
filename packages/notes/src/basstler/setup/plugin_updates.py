@@ -315,7 +315,7 @@ def print_update_status(
     )
     running = ReleaseVersion.installed(distribution=Distribution.NOTES)
     if record:
-        SessionPluginRecord(installation.source, running).write(
+        SessionPluginRecord(source=installation.source, release=running).write(
             path=SessionPluginRecord.path_for_current_user()
         )
     status = installation.update_status(

@@ -102,7 +102,7 @@ class GitHubCommandLineClient(GraphQLClient, JobOutputReader):
         :raises GitHubCommandFailed: If ``gh`` exits non-zero.
         :raises GraphQLErrorsReturned: If GitHub answers with errors.
         """
-        request = json.dumps(GraphQLRequest(query, variables).to_json())
+        request = json.dumps(GraphQLRequest(query=query, variables=variables).to_json())
         return GraphQLResponse.from_json(
             data=json.loads(
                 self._run(

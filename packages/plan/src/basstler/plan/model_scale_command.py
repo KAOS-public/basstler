@@ -67,6 +67,7 @@ def set_scale(scale: ModelScale) -> ModelScaleExitCode:
         project_root=Path.cwd(), client=GitHubRestClient()
     )
     store.write(
-        document=ModelScaleSetting(scale), message=f"Set the model scale to {scale}"
+        document=ModelScaleSetting(scale=scale),
+        message=f"Set the model scale to {scale}",
     )
     return ModelScaleExitCode.SUCCESS

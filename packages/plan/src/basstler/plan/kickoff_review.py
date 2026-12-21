@@ -242,7 +242,7 @@ class KickoffEnd:
                 effort=self.review_efforts.matching_session(),
             )
             ledger.owe(review=requested)
-            return ContinuedTurn(requested.review_request)
+            return ContinuedTurn(reason=requested.review_request)
         if turn.awaits_subagent:
             return LaterStepsHeld()
         if self.is_published():
@@ -251,7 +251,7 @@ class KickoffEnd:
         if owed.stage is ReviewStage.FIXES_PUSH_REQUESTED:
             return LaterStepsHeld()
         ledger.owe(review=replace(owed, stage=ReviewStage.FIXES_PUSH_REQUESTED))
-        return ContinuedTurn(owed.fixes_push_request)
+        return ContinuedTurn(reason=owed.fixes_push_request)
 
     def hand_out(self) -> str | None:
         """

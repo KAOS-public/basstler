@@ -91,6 +91,17 @@ class PythonVariable(EnvironmentVariable):
     The directories an interpreter searches for imports ahead of its installed packages.
     """
 
+    NO_BYTECODE = "PYTHONDONTWRITEBYTECODE"
+    """
+    Set to anything, keeps an interpreter from caching the bytecode of what it imports.
+    """
+
+    BYTECODE_DIRECTORY = "PYTHONPYCACHEPREFIX"
+    """
+    The directory an interpreter keeps and looks for cached bytecode in, instead of a
+    ``__pycache__`` beside each source.
+    """
+
 
 class UvVariable(EnvironmentVariable):
     """
@@ -171,6 +182,11 @@ class GitHubActionsRunnerVariable(EnvironmentVariable):
 class GitHubActionsVariable(GitHubActionsRunnerVariable):
     """
     The runner's variables several distributions read.
+    """
+
+    ACTIONS = "GITHUB_ACTIONS"
+    """
+    :attr:`EnvironmentFlag.TRUE` in every step GitHub Actions runs.
     """
 
     STEP_SUMMARY = "GITHUB_STEP_SUMMARY"

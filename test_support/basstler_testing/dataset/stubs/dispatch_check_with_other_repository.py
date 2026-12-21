@@ -13,9 +13,14 @@ logger = StandardStreamHandler.logger_for(module_name=__name__)
 This module's logger, which is what the stub prints through.
 """
 
-logger.info(CheckResult(status=CheckStatus.OK, detail="the own repository starts the build").fields)
 logger.info(
     CheckResult(
-        status=CheckStatus.INFORMATIONAL, detail="another repository's latest run failed"
+        status=CheckStatus.OK, detail="the own repository starts the build"
+    ).fields
+)
+logger.info(
+    CheckResult(
+        status=CheckStatus.INFORMATIONAL,
+        detail="another repository's latest run failed",
     ).fields
 )

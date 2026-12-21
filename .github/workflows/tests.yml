@@ -135,6 +135,13 @@ jobs:
     with:
       python-version: ${{ matrix.python-version }}
       resolution: ${{ matrix.resolution }}
+      # A pull request without the full-tests label runs the suites its changes since the
+      # base can affect; a file no suite is recorded reading runs none, as the user chose.
+      # Anything else runs every suite.
+      selection: >-
+        ${{ github.event_name == 'pull_request'
+        && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        && '--changed-since HEAD^1 --unread-file runs-no-suite' || '' }}
 
   # The one check to require: it fails unless every shard passed, so a shard that did
   # not run is never read as a pass.

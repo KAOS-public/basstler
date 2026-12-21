@@ -119,10 +119,10 @@ def owed_review(
     :return: The review the opened item's branch owes on *pull_request_number*.
     """
     return OwedReview(
-        NEW_BRANCH,
-        ScratchBranch.WORK,
-        WorkOpener(project_root=repository.project_root).remote,
-        pull_request_number,
+        branch=NEW_BRANCH,
+        base_branch=ScratchBranch.WORK,
+        remote=WorkOpener(project_root=repository.project_root).remote,
+        pull_request_number=pull_request_number,
     )
 
 

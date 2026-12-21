@@ -6,11 +6,13 @@ downloads a shard needs come from caches no stale entry can answer.
 
 from __future__ import annotations
 
+import shlex
 from enum import StrEnum
 
 import pytest
 import yaml
 from basstler import affected_tests
+from basstler.affected_tests import UnreadFile
 from basstler.github.workflows import Job, TriggerEvent, Workflow
 
 from basstler_testing import suite_shard
@@ -18,7 +20,11 @@ from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.workflow_definition import (
     Workflow as ParsedWorkflow,
 )
-from basstler_testing.workflow_definition import WorkflowJob, WorkflowKey
+from basstler_testing.workflow_definition import (
+    ExpressionDelimiter,
+    WorkflowJob,
+    WorkflowKey,
+)
 
 # %% vocabulary
 
@@ -189,6 +195,82 @@ def test_each_suite_runs_only_the_share_of_its_shard_among_the_matrixs_jobs(frag
     The shard's index and the count come from the matrix, so the two never disagree.
     """
     assert fragment in shard_script()
+
+
+# %% the suites a pull request's changes choose
+
+
+SELECTION_INPUT = "selection"
+"""
+The input through which the tests workflow tells each shard how to choose its suites.
+"""
+
+FULL_TESTS_LABEL = "full-tests"
+"""
+The label that makes a pull request run every suite.
+"""
+
+PULL_REQUEST_CONDITION = "github.event_name == 'pull_request'"
+"""
+The condition that holds for a run of a pull request.
+"""
+
+FULL_TESTS_CONDITION = (
+    f"!contains(github.event.pull_request.labels.*.name, '{FULL_TESTS_LABEL}')"
+)
+"""
+The condition that holds for a pull request without :data:`FULL_TESTS_LABEL`.
+"""
+
+NOTHING = "''"
+"""
+The empty text an expression falls back to, which leaves every suite to run.
+"""
+
+
+def selection_expression() -> str:
+    """
+    :return: The expression the tests workflow passes as :data:`SELECTION_INPUT`.
+    """
+    return declared_job(JobKey.SHARD)[WorkflowKey.INPUTS][SELECTION_INPUT]
+
+
+def test_a_pull_request_without_the_full_tests_label_runs_the_suites_it_affects():
+    """
+    The changes since the base choose, and a file no suite reads runs none, as the user
+    chose; anything else, a push to main above all, passes nothing and runs every suite.
+    """
+    expression = selection_expression()
+    (words,) = (part for part in expression.split("'") if part.startswith("--"))
+
+    function, bound, _ = affected_tests.app.parse_args(["run", *shlex.split(words)])
+
+    assert (
+        function,
+        bound.arguments["changed_since"],
+        bound.arguments["unread_file"],
+        PULL_REQUEST_CONDITION in expression,
+        FULL_TESTS_CONDITION in expression,
+        expression.removesuffix(ExpressionDelimiter.CLOSING)
+        .rstrip()
+        .endswith(f"|| {NOTHING}"),
+    ) == (
+        affected_tests.run_suites,
+        "HEAD^1",
+        UnreadFile.RUNS_NO_SUITE,
+        True,
+        True,
+        True,
+    )
+
+
+def test_a_shard_passes_the_choice_to_the_suite_command_before_pytests_arguments():
+    """
+    After ``--`` the words would reach pytest.
+    """
+    command = shard_script()
+
+    assert command.index(f"${{{{ inputs.{SELECTION_INPUT} }}}}") < command.index(" -- ")
 
 
 # %% the caches

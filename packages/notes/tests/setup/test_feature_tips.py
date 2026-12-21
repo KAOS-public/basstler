@@ -98,7 +98,7 @@ def test_a_release_without_hints_writes_no_tips():
     """
     A release without hints writes no tips.
     """
-    assert FeatureTips(hints=(), release=None).tips_file() == SpinnerTipsFile(())
+    assert FeatureTips(hints=(), release=None).tips_file() == SpinnerTipsFile(tips=())
 
 
 def test_a_tip_identifier_longer_than_claude_code_accepts_is_refused():
@@ -111,7 +111,7 @@ def test_a_tip_identifier_longer_than_claude_code_accepts_is_refused():
         if isinstance(constraint, MaxLen)
     )
     with pytest.raises(pydantic.ValidationError):
-        SpinnerTip("x" * (longest + 1), "A tip.")
+        SpinnerTip(id="x" * (longest + 1), text="A tip.")
 
 
 # %% the user's settings
@@ -124,7 +124,7 @@ def test_settings_naming_the_tips_file_show_the_tips(tmp_path):
     tips_file = tmp_path / "feature-tips.json"
     settings = write_settings(
         tmp_path / "settings.json",
-        SpinnerTipsSettings(TipsOverride(str(tips_file))),
+        SpinnerTipsSettings(spinnerTipsOverride=TipsOverride(tipsFile=str(tips_file))),
     )
     assert (
         FeatureTipsSetup(user_settings=settings, tips_file=tips_file).status().status
@@ -142,7 +142,9 @@ def test_settings_naming_the_tips_file_under_the_home_directory_show_the_tips(
     tips_file = tmp_path / "feature-tips.json"
     settings = write_settings(
         tmp_path / "settings.json",
-        SpinnerTipsSettings(TipsOverride("~/feature-tips.json")),
+        SpinnerTipsSettings(
+            spinnerTipsOverride=TipsOverride(tipsFile="~/feature-tips.json")
+        ),
     )
     assert (
         FeatureTipsSetup(user_settings=settings, tips_file=tips_file).status().status
@@ -157,7 +159,9 @@ def test_settings_without_a_tips_file_are_told_what_to_add(tmp_path):
     tips_file = tmp_path / "feature-tips.json"
     settings = write_settings(tmp_path / "settings.json", SpinnerTipsSettings())
     status = FeatureTipsSetup(user_settings=settings, tips_file=tips_file).status()
-    wanted = SpinnerTipsSettings(TipsOverride(str(tips_file)))
+    wanted = SpinnerTipsSettings(
+        spinnerTipsOverride=TipsOverride(tipsFile=str(tips_file))
+    )
     assert status.status is CheckStatus.INFORMATIONAL
     assert json.dumps(wanted.to_json()) in status.detail
 
@@ -170,7 +174,9 @@ def test_missing_settings_are_told_what_to_add(tmp_path):
     status = FeatureTipsSetup(
         user_settings=tmp_path / "settings.json", tips_file=tips_file
     ).status()
-    wanted = SpinnerTipsSettings(TipsOverride(str(tips_file)))
+    wanted = SpinnerTipsSettings(
+        spinnerTipsOverride=TipsOverride(tipsFile=str(tips_file))
+    )
     assert status.status is CheckStatus.INFORMATIONAL
     assert json.dumps(wanted.to_json()) in status.detail
 
@@ -182,7 +188,9 @@ def test_settings_naming_another_tips_file_are_told_it_is_another(tmp_path):
     other_tips_file = tmp_path / "my-tips.json"
     settings = write_settings(
         tmp_path / "settings.json",
-        SpinnerTipsSettings(TipsOverride(str(other_tips_file))),
+        SpinnerTipsSettings(
+            spinnerTipsOverride=TipsOverride(tipsFile=str(other_tips_file))
+        ),
     )
     status = FeatureTipsSetup(
         user_settings=settings, tips_file=tmp_path / "feature-tips.json"

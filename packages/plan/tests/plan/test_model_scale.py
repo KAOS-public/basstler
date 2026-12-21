@@ -102,7 +102,7 @@ def test_no_setting_is_the_standard_scale():
     A person who picked no scale is on the standard one.
     """
     assert ModelScaleSetting.from_yaml(text="") == ModelScaleSetting(
-        ModelScale.STANDARD
+        scale=ModelScale.STANDARD
     )
 
 
@@ -111,7 +111,7 @@ def test_a_setting_reads_back_what_it_renders(scale: ModelScale):
     """
     The file a setting writes is one it reads.
     """
-    setting = ModelScaleSetting(scale)
+    setting = ModelScaleSetting(scale=scale)
 
     assert ModelScaleSetting.from_yaml(text=setting.render()) == setting
 
@@ -120,7 +120,7 @@ def test_a_setting_naming_no_shipped_scale_is_refused():
     """
     A scale basstler does not ship is an error, not a fallback to the default.
     """
-    rendered = ModelScaleSetting(ModelScale.MAX).render()
+    rendered = ModelScaleSetting(scale=ModelScale.MAX).render()
 
     with pytest.raises(pydantic.ValidationError):
         ModelScaleSetting.from_yaml(text=rendered.replace(ModelScale.MAX, "unlimited"))
@@ -162,13 +162,13 @@ def plans_directory(tmp_path: Path) -> Path:
         builder picked :data:`OWN_PICK`.
     """
     TextFile(path=tmp_path / ProjectLocation.MODEL_SCALE.name).write(
-        text=ModelScaleSetting(BRANCH_DEFAULT).render()
+        text=ModelScaleSetting(scale=BRANCH_DEFAULT).render()
     )
     personal = tmp_path / ProjectLocation.PERSONAL_MODEL_SCALES.name
     personal.mkdir()
     TextFile(
         path=personal / ModelScaleSetting.personal_file_name(login=BUILDER_LOGIN)
-    ).write(text=ModelScaleSetting(OWN_PICK).render())
+    ).write(text=ModelScaleSetting(scale=OWN_PICK).render())
     return tmp_path
 
 

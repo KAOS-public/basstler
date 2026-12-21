@@ -38,7 +38,9 @@ def test_a_description_without_a_declaration_declares_nothing():
 
 # %% writing and giving a declaration
 
-DECLARED = TriageDeclaration({"read_value": "value"}, ("write_value",))
+DECLARED = TriageDeclaration(
+    renames={"read_value": "value"}, rejected_renames=("write_value",)
+)
 """
 A declaration of one rename and one rejection.
 """

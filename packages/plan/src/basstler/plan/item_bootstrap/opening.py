@@ -275,7 +275,10 @@ class WorkOpener:
         )
         OwedReviewLedger(git=GitCommandRunner(working_directory=self.project_root)).owe(
             review=OwedReview(
-                request.branch, request.base_branch, self.remote, created.number
+                branch=request.branch,
+                base_branch=request.base_branch,
+                remote=self.remote,
+                pull_request_number=created.number,
             )
         )
         return BootstrapReport(

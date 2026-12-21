@@ -127,7 +127,10 @@ class GitHubAnsweringFromMemory(GitHubClient):
 
     def get_pages(self, path: str) -> list[Any]:
         return [
-            [RepositoryLabel(label).to_json() for label in sorted(self.present_labels)]
+            [
+                RepositoryLabel(name=label).to_json()
+                for label in sorted(self.present_labels)
+            ]
         ]
 
     def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
@@ -660,7 +663,9 @@ def test_creates_only_the_missing_labels_when_asked():
     assert github.created_labels == [
         NewLabel(
             repository=github.repository,
-            label=RepositoryLabel(GitHubLabel.IN_REVIEW, GitHubLabel.IN_REVIEW.purpose),
+            label=RepositoryLabel(
+                name=GitHubLabel.IN_REVIEW, description=GitHubLabel.IN_REVIEW.purpose
+            ),
         )
     ]
 

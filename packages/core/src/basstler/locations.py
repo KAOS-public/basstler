@@ -572,6 +572,32 @@ class ProjectLocation(ProjectFile):
     """
 
 
+class WholeRunLocation(BasstlerRepositoryFile):
+    """
+    What every suite installs or runs with, so a change to it runs every suite.
+    """
+
+    LOCK = WorkspaceLocation.LOCK.value
+    """
+    The versions every suite installs.
+    """
+
+    TEST_SUPPORT = WorkspaceLocation.TEST_SUPPORT.value
+    """
+    The helpers every suite's tests share.
+    """
+
+    ACTIONS = Path(".github")
+    """
+    The workflows that run the suites and their settings.
+    """
+
+    SCRIPTS = Path("scripts")
+    """
+    The scripts the workflows and the development tools run.
+    """
+
+
 class ActionsWorkflowFile(PathEnumeration):
     """
     A GitHub Actions workflow basstler runs or starts, relative to the root of the branch

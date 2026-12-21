@@ -63,7 +63,10 @@ class MarkViewedInputs(ValidatedJSONModel):
         :param pull_request: The pull request whose files are marked.
         :return: The inputs naming it, as text like every dispatched input.
         """
-        return cls(str(pull_request.number), pull_request.repository.full_name)
+        return cls(
+            pull_request=str(pull_request.number),
+            repository=pull_request.repository.full_name,
+        )
 
 
 class MarkViewedDispatch(WorkflowDispatch):

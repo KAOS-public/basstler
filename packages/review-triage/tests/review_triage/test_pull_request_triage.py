@@ -203,8 +203,10 @@ def test_each_mechanical_file_is_marked_viewed(sample_changes: PullRequestChange
     document = ReviewTriageLocation.MARK_FILE_AS_VIEWED.read_text(encoding="utf-8")
     assert [request for request in writer.sent if request.query == document] == [
         GraphQLRequest(
-            document,
-            ViewedFile(triage.pull_request.node_identifier, path).to_json(),
+            query=document,
+            variables=ViewedFile(
+                pullRequestId=triage.pull_request.node_identifier, path=path
+            ).to_json(),
         )
         for path in MECHANICAL_KINDS
     ]
@@ -257,7 +259,9 @@ def test_a_viewed_path_is_sent_with_forward_slashes():
     A file's path goes to GitHub as its POSIX form, on every platform.
     """
     path = PurePosixPath("package/constants.py")
-    assert ViewedFile("node", path).to_json()["path"] == path.as_posix()
+    assert (
+        ViewedFile(pullRequestId="node", path=path).to_json()["path"] == path.as_posix()
+    )
 
 
 def test_a_refused_marking_is_raised(sample_changes: PullRequestChanges):

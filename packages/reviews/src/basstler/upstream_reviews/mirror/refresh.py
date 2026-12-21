@@ -140,7 +140,11 @@ class MirrorRefreshes:
         """
         return self.refresh_branch(fork_pull_request=fork_pull_request).commit_on(
             parent=installed,
-            files={ActionFile.REFRESH: MirrorRefresh(self.upstream, fork_pull_request)},
+            files={
+                ActionFile.REFRESH: MirrorRefresh(
+                    upstream=self.upstream, fork_pull_request=fork_pull_request
+                )
+            },
             message=f"Refresh the upstream review of #{fork_pull_request.number}",
         )
 

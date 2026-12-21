@@ -441,7 +441,12 @@ def test_waiting_work_is_listed_and_never_ranked():
         IssueTask(repository=REPOSITORY, issue=unassigned)
     ]
     assert ranked.waiting == (
-        WaitingWork(REPOSITORY, assigned.title, assigned.url, WaitingReason.ASSIGNEE),
+        WaitingWork(
+            repository=REPOSITORY,
+            title=assigned.title,
+            page_url=assigned.url,
+            reason=WaitingReason.ASSIGNEE,
+        ),
     )
 
 

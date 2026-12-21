@@ -281,7 +281,11 @@ class EntryPointInvocation:
             return None
         if not self.matches(command=call.tool_input.command):
             return None
-        return AttachAnswer(AllowedAttach("this runs the plugin's own entry point"))
+        return AttachAnswer(
+            hookSpecificOutput=AllowedAttach(
+                permissionDecisionReason="this runs the plugin's own entry point"
+            )
+        )
 
 
 # %% the command line

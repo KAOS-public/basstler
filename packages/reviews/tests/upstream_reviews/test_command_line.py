@@ -1034,7 +1034,7 @@ def test_the_query_and_variables_are_sent_as_the_request_body(
 
     assert (
         json.loads(call_log.read_text(encoding="utf-8"))
-        == GraphQLRequest(sent.query, sent.variables).to_json()
+        == GraphQLRequest(query=sent.query, variables=sent.variables).to_json()
     )
 
 

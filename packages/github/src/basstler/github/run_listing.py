@@ -109,7 +109,9 @@ class RunListing(ValidatedJSONModel):
         :return: The listing of its runs alone.
         """
         return RunListing(
-            [run for run in self.workflow_runs if run.workflow_file_path == workflow]
+            workflow_runs=[
+                run for run in self.workflow_runs if run.workflow_file_path == workflow
+            ]
         )
 
     def count(self, *, outcome: CheckOutcome) -> int:

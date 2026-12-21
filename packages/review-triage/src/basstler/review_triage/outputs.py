@@ -221,7 +221,7 @@ class ViewedMarking(TriageOutput):
             variables = ViewedFile(outcome.pull_request.node_identifier, path)
             marking = AttemptedGraphQLRequest.send(
                 github=self.github,
-                request=GraphQLRequest(document, variables.to_json()),
+                request=GraphQLRequest(query=document, variables=variables.to_json()),
             )
             if marking.refusals:
                 return marking.refusals
@@ -239,7 +239,9 @@ class ViewedMarking(TriageOutput):
                 ListedFilesAnswer.from_json(data=result).pull_request
             ),
             connections={FilesPageVariable.CURSOR: lambda page: page.files.page_info},
-            variables=FilesPageRequest(outcome.pull_request.node_identifier).to_json(),
+            variables=FilesPageRequest(
+                pullRequestId=outcome.pull_request.node_identifier
+            ).to_json(),
         )
         attempt = listing.attempt_pages(
             attempt=lambda request: AttemptedGraphQLRequest.send(

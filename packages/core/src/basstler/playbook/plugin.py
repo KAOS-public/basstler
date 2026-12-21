@@ -342,7 +342,7 @@ class PluginFiles:
             for event in HookEvent
         }
         return HookRegistrations(
-            {event: entries for event, entries in groups.items() if entries}
+            hooks={event: entries for event, entries in groups.items() if entries}
         )
 
     @property

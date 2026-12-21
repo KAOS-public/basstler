@@ -1,8 +1,8 @@
 name: Suite reads
 
-# What each suite reads in the repository, recorded on every push to main and reported in
-# the run's summary. Nothing waits for it: the release follows the Tests workflow alone.
-# A pull request changing the recording runs it too.
+# What each suite reads in the repository, recorded as four shards on every push to main
+# and reported, joined over the shards, in the run's summary. Nothing waits for it: the
+# release follows the Tests workflow alone. A pull request changing the recording runs it.
 on:
   push:
     branches: [main]
@@ -22,10 +22,14 @@ permissions:
 
 jobs:
   record:
-    name: Record what each suite reads
+    name: Record what each suite reads (shard ${{ matrix.shard }})
     if: github.event_name != 'push' || !github.event.repository.fork
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       # The tags give the installed package its release version, which the tests read.
       - uses: actions/checkout@v4
@@ -48,10 +52,60 @@ jobs:
           sudo apt-get update --quiet
           sudo apt-get install --yes --quiet strace
 
-      # Each suite runs in its own environment, as the Linux shards run it, traced with
-      # every process it starts.
-      - name: Run every suite, recording what it reads
+      # Each suite runs its shard's share in its own environment, as the Linux shards
+      # run it, traced with every process it starts; each suite's record is a file.
+      - name: Run the shard of every suite, recording what it reads
         run: >-
           python -m basstler.affected_tests run
-          --record-reads
+          --record-reads "${{ runner.temp }}/suite-reads"
           --browser-system-dependencies
+          -- -p basstler_testing.suite_shard
+          --shard-index "${{ strategy.job-index }}"
+          --shard-count "${{ strategy.job-total }}"
+
+      # A shard that timed out may upload none: the join then reports its suites lost.
+      - name: Upload the shard's records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suite-reads-shard-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/suite-reads
+          if-no-files-found: ignore
+
+  join:
+    name: Report what each suite read
+    needs: record
+    if: >-
+      !cancelled()
+      && (github.event_name != 'push' || !github.event.repository.fork)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the core distribution
+        run: |
+          python -m pip install uv
+          UV_PROJECT_ENVIRONMENT="$(python -c 'import sys; print(sys.prefix)')" \
+            uv sync --frozen --package basstler-core --no-dev
+
+      # Finding no artifact at all is left to the join, which reports every suite lost.
+      - name: Download every shard's records
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: suite-reads-shard-*
+          path: ${{ runner.temp }}/suite-reads
+
+      - name: Report the reads, joined over the shards
+        run: >-
+          python -m basstler.affected_tests join-reads
+          "${{ runner.temp }}/suite-reads"
+          --shard-count 4

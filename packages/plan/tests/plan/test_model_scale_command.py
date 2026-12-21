@@ -155,7 +155,7 @@ def test_the_owner_s_pick_is_also_the_branch_default(
     set_scale(ModelScale.MAX)
 
     assert published_setting(notes_repository, file_of(NOTES_OWNER)) == (
-        ModelScaleSetting(ModelScale.MAX)
+        ModelScaleSetting(scale=ModelScale.MAX)
     )
 
 
@@ -172,7 +172,7 @@ def test_picking_a_scale_leaves_a_colleague_s_as_it_was(
 
     assert published_setting(
         notes_repository, personal_file(MAX_SUBSCRIBER)
-    ) == ModelScaleSetting(ModelScale.MAX)
+    ) == ModelScaleSetting(scale=ModelScale.MAX)
 
 
 def test_without_a_login_the_scale_is_picked_for_the_branch(
@@ -187,7 +187,7 @@ def test_without_a_login_the_scale_is_picked_for_the_branch(
     set_scale(ModelScale.MAX)
 
     assert published_setting(notes_repository, SETTING_FILE) == ModelScaleSetting(
-        ModelScale.MAX
+        scale=ModelScale.MAX
     )
 
 
@@ -200,7 +200,8 @@ def test_without_a_login_the_branch_default_is_shown(
     With no login, ``show`` prints the branch's default scale.
     """
     notes_repository.update_notes_branch_file(
-        relative_path=SETTING_FILE, content=ModelScaleSetting(ModelScale.MAX).render()
+        relative_path=SETTING_FILE,
+        content=ModelScaleSetting(scale=ModelScale.MAX).render(),
     )
     work_as(monkeypatch, None)
 
@@ -246,7 +247,8 @@ def test_the_branch_default_is_shown_to_a_person_who_picked_none(
     The branch's setting file applies to everyone who has no file of their own.
     """
     notes_repository.update_notes_branch_file(
-        relative_path=SETTING_FILE, content=ModelScaleSetting(ModelScale.MAX).render()
+        relative_path=SETTING_FILE,
+        content=ModelScaleSetting(scale=ModelScale.MAX).render(),
     )
     work_as(monkeypatch, PRO_SUBSCRIBER)
 
@@ -262,7 +264,8 @@ def test_a_person_s_own_scale_wins_over_the_branch_default(
     A person who picked a scale reads it, whatever the branch default says.
     """
     notes_repository.update_notes_branch_file(
-        relative_path=SETTING_FILE, content=ModelScaleSetting(ModelScale.MAX).render()
+        relative_path=SETTING_FILE,
+        content=ModelScaleSetting(scale=ModelScale.MAX).render(),
     )
     set_scale(ModelScale.STANDARD)
     capsys.readouterr()

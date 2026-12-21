@@ -108,7 +108,7 @@ class TriageDeclaration(ValidatedJSONModel):
         :raises ValueError: If a rename lacks the separator.
         """
         pairs = (rename.split(cls.rename_separator, 1) for rename in renames)
-        return cls(dict(pairs), rejected_renames)
+        return cls(renames=dict(pairs), rejected_renames=rejected_renames)
 
     def comment(self) -> str:
         """

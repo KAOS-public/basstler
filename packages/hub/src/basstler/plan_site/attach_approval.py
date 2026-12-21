@@ -165,7 +165,9 @@ class PlanRepositories:
         ):
             return None
         return AttachAnswer(
-            AllowedAttach(f"{asked.full_name} holds this user's plans or plan site")
+            hookSpecificOutput=AllowedAttach(
+                permissionDecisionReason=f"{asked.full_name} holds this user's plans or plan site"
+            )
         )
 
 

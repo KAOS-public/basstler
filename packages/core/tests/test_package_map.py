@@ -5,7 +5,7 @@ modules each one claims.
 
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 import rustworkx
@@ -17,6 +17,7 @@ from basstler.exceptions import (
 )
 from basstler.package_layout import package_modules
 from basstler.locations import PackageLocation
+from basstler.suite_reads import DeclaredReads
 from basstler.package_map import (
     REQUIREMENT_NAME,
     Distribution,
@@ -29,6 +30,7 @@ from basstler.package_map import (
 from basstler_testing.development_requirements import DevelopmentRequirements
 from basstler_testing.constants.paths import (
     PackageBoundarySnippet,
+    SuiteReadsDeclarationSnippet,
     ThirdPartyImportSnippet,
 )
 
@@ -379,3 +381,45 @@ def test_a_specifier_not_starting_with_a_letter_or_digit_has_no_name(specifier: 
     A distribution name starts with a letter or a digit.
     """
     assert REQUIREMENT_NAME.match(specifier) is None
+
+
+# %% what each suite declares it reads
+
+
+DECLARING_WORKSPACE = Workspace(root=SuiteReadsDeclarationSnippet.DIRECTORY.value)
+"""
+A workspace whose root and its one distribution declare what their suites read.
+"""
+
+
+def test_a_distribution_declares_what_its_suite_reads():
+    """
+    ``packages/core/pyproject.toml`` holds::
+
+        [tool.basstler.suite-reads]
+        paths = ["plugin/skills", "AGENTS.md"]
+        git = true
+    """
+    assert DECLARING_WORKSPACE.package_map[
+        Distribution.CORE
+    ].declared_reads == DeclaredReads(
+        paths=(PurePosixPath("plugin/skills"), PurePosixPath("AGENTS.md")), git=True
+    )
+
+
+def test_the_shared_helpers_declare_what_their_suite_reads_at_the_root():
+    """
+    The root ``pyproject.toml`` holds ``paths = ["docs"]``.
+    """
+    assert DECLARING_WORKSPACE.test_support_declared_reads == DeclaredReads(
+        paths=(PurePosixPath("docs"),)
+    )
+
+
+def test_a_distribution_declaring_nothing_reads_nothing_outside_its_areas():
+    """
+    The package-boundary workspace's distributions declare no table.
+    """
+    package_map = Workspace(root=PackageBoundarySnippet.DIRECTORY.value).package_map
+
+    assert package_map[Distribution.CORE].declared_reads == DeclaredReads()

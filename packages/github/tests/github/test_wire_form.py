@@ -151,7 +151,7 @@ def test_a_repository_named_by_its_full_name_is_written_as_its_full_name():
     """
     Writing gives back the ``owner/name`` the payload was read from.
     """
-    payload = RepositoryNamingPayload(FORK)
+    payload = RepositoryNamingPayload(repository=FORK)
 
     assert payload.to_json() == {"repository": FORK.full_name}
 

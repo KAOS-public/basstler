@@ -319,7 +319,8 @@ def test_a_session_plugin_record_reads_back_as_it_was_written(tmp_path: Path):
     The record a session writes is what the local site reads.
     """
     record = SessionPluginRecord(
-        PluginSource.ACCOUNT_COPY, ReleaseVersion(major=6, minor=4, patch=2)
+        source=PluginSource.ACCOUNT_COPY,
+        release=ReleaseVersion(major=6, minor=4, patch=2),
     )
     path = tmp_path / "home" / BasstlerHomeFile.SESSION_PLUGIN
 
@@ -377,6 +378,6 @@ def test_printing_the_status_with_record_keeps_the_plugin_for_the_site(
     assert SessionPluginRecord.read(
         path=SessionPluginRecord.path_for_current_user()
     ) == SessionPluginRecord(
-        PluginSource.DIRECTORY,
-        ReleaseVersion.installed(distribution=Distribution.NOTES),
+        source=PluginSource.DIRECTORY,
+        release=ReleaseVersion.installed(distribution=Distribution.NOTES),
     )

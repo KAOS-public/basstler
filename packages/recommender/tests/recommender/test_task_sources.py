@@ -228,7 +228,12 @@ def test_a_ready_pull_request_with_nothing_to_fix_waits(check_state, reason):
     work = repository_work(plan)
     assert stage_source().tasks_in(work=work) == []
     assert stage_source().waiting_work_in(work=work) == [
-        WaitingWork(REPOSITORY, item.title, item.pull_request_reference.url, reason)
+        WaitingWork(
+            repository=REPOSITORY,
+            title=item.title,
+            page_url=item.pull_request_reference.url,
+            reason=reason,
+        )
     ]
 
 
@@ -245,10 +250,10 @@ def test_a_stacked_pull_request_with_only_merging_left_waits_for_its_base():
     assert stage_source().tasks_in(work=work) == []
     assert stage_source().waiting_work_in(work=work) == [
         WaitingWork(
-            REPOSITORY,
-            item.title,
-            item.pull_request_reference.url,
-            WaitingReason.STACKED,
+            repository=REPOSITORY,
+            title=item.title,
+            page_url=item.pull_request_reference.url,
+            reason=WaitingReason.STACKED,
         )
     ]
 
@@ -287,10 +292,10 @@ def test_an_experiments_pull_request_is_no_task_and_waits_for_its_verdict():
     assert stage_source().tasks_in(work=work) == []
     assert stage_source().waiting_work_in(work=work) == [
         WaitingWork(
-            REPOSITORY,
-            item.title,
-            item.pull_request_reference.url,
-            WaitingReason.EXPERIMENT,
+            repository=REPOSITORY,
+            title=item.title,
+            page_url=item.pull_request_reference.url,
+            reason=WaitingReason.EXPERIMENT,
         )
     ]
 
@@ -456,7 +461,10 @@ def test_an_item_depending_on_handed_over_work_waits_on_it(
     assert StartableItemSource().tasks_in(work=work) == []
     assert StartableItemSource().waiting_work_in(work=work) == [
         WaitingWork(
-            REPOSITORY, plan.plan.items[0].title, page_url, WaitingReason.HANDED_OVER
+            repository=REPOSITORY,
+            title=plan.plan.items[0].title,
+            page_url=page_url,
+            reason=WaitingReason.HANDED_OVER,
         )
     ]
 
@@ -540,5 +548,10 @@ def test_an_issue_assigned_to_someone_else_waits():
     issues, work = issue_work()
     assigned = issues.assigned_to_another
     assert IssueSource().waiting_work_in(work=work) == [
-        WaitingWork(REPOSITORY, assigned.title, assigned.url, WaitingReason.ASSIGNEE)
+        WaitingWork(
+            repository=REPOSITORY,
+            title=assigned.title,
+            page_url=assigned.url,
+            reason=WaitingReason.ASSIGNEE,
+        )
     ]

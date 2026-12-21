@@ -64,11 +64,17 @@ class RunJob(JSONModel):
     How it ended, :attr:`CheckOutcome.PENDING` while it runs.
     """
 
+    identifier: int
+    """
+    The job's own number, which is also its check run's.
+    """
+
     @classmethod
     def from_json(cls, *, data: dict[str, Any]) -> RunJob:
         return cls(
             name=data["name"],
             outcome=CheckOutcome.from_conclusion(conclusion=data["conclusion"]),
+            identifier=data["id"],
         )
 
 

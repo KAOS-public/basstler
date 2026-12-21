@@ -780,7 +780,8 @@ def test_an_account_copy_is_not_told_to_run_marketplace_commands(
     Commands of a marketplace would not reach the copy the account syncs.
     """
     plugin = SessionPluginRecord(
-        PluginSource.ACCOUNT_COPY, ReleaseVersion(major=4, minor=7, patch=0)
+        source=PluginSource.ACCOUNT_COPY,
+        release=ReleaseVersion(major=4, minor=7, patch=0),
     )
     server = serve_with_newer_release(numbered_build, tmp_path, None, plugin)
     with answering(server):
@@ -796,7 +797,8 @@ def test_the_update_button_warns_before_moving_the_site_past_the_plugin(
     Updating to a release newer than the sessions' plugin asks to confirm first.
     """
     plugin = SessionPluginRecord(
-        PluginSource.MARKETPLACE, ReleaseVersion(major=4, minor=7, patch=0)
+        source=PluginSource.MARKETPLACE,
+        release=ReleaseVersion(major=4, minor=7, patch=0),
     )
     server = serve_with_newer_release(
         numbered_build, tmp_path, updatable_release_update(tmp_path), plugin
@@ -815,7 +817,8 @@ def test_the_update_button_asks_nothing_when_the_plugin_has_the_release(
     A plugin already on the newer release is not left behind by the update.
     """
     plugin = SessionPluginRecord(
-        PluginSource.MARKETPLACE, ReleaseVersion(major=4, minor=8, patch=0)
+        source=PluginSource.MARKETPLACE,
+        release=ReleaseVersion(major=4, minor=8, patch=0),
     )
     server = serve_with_newer_release(
         numbered_build, tmp_path, updatable_release_update(tmp_path), plugin

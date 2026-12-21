@@ -75,7 +75,8 @@ def test_the_workflow_runs_on_the_default_branch_for_the_pull_request():
             workflow_path=WorkflowLocation.MARK_VIEWED,
             ref=DEFAULT_BRANCH,
             inputs=MarkViewedInputs(
-                str(REQUEST.pull_request.number), SAMPLE_REPOSITORY.full_name
+                pull_request=str(REQUEST.pull_request.number),
+                repository=SAMPLE_REPOSITORY.full_name,
             ),
         )
     ]
@@ -86,7 +87,7 @@ def test_the_dispatch_sends_the_branch_and_the_inputs():
     The body is the branch under GitHub's ``ref`` and the inputs by the workflow's
     names.
     """
-    inputs = MarkViewedInputs("7", SAMPLE_REPOSITORY.full_name)
+    inputs = MarkViewedInputs(pull_request="7", repository=SAMPLE_REPOSITORY.full_name)
     dispatch = MarkViewedDispatch(
         repository=FORK,
         workflow_path=WorkflowLocation.MARK_VIEWED,

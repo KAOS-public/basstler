@@ -392,12 +392,12 @@ def test_a_pull_request_reached_by_several_commits_is_read_once(tmp_path):
 @pytest.mark.parametrize("part", list(VersionPart), ids=str)
 def test_a_part_s_own_label_releases_it(part):
     """A part s own label releases it."""
-    assert PullRequestLabel(part.label).part is part
+    assert PullRequestLabel(name=part.label).part is part
 
 
 def test_any_other_label_releases_a_patch():
     """Any other label releases a patch."""
-    assert PullRequestLabel(ReleaseSampleLabel.UNRELATED).part is VersionPart.PATCH
+    assert PullRequestLabel(name=ReleaseSampleLabel.UNRELATED).part is VersionPart.PATCH
 
 
 # %% when the workflow releases
