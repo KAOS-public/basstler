@@ -1902,3 +1902,25 @@ class MethodIgnoresSelfSnippet(PathEnumeration):
     Methods using their instance, and methods Python, pytest, a decorator, a base or a
     subclass requires.
     """
+
+
+class AttributeChainSnippet(PathEnumeration):
+    """
+    Python sources the check for chains that reach through an input reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "attribute-chain"
+    """
+    The directory holding them.
+    """
+
+    REACHING_CHAINS = DIRECTORY / "reaching-chains.py"
+    """
+    Chains reading too far through the instance and through a parameter, each marked as
+    a violation where it is first read.
+    """
+
+    REACHABLE_VALUES = DIRECTORY / "reachable-values.py"
+    """
+    Short chains, chains through a class, and chains that start at no input.
+    """

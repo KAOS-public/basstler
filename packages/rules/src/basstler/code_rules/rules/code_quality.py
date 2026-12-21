@@ -20,6 +20,7 @@ from basstler.code_rules.mechanism_word_name import (
     MechanismWordNameChecker,
 )
 from basstler.code_rules.method_ignores_self import MethodIgnoresSelfChecker
+from basstler.code_rules.attribute_chain import AttributeChainChecker
 from basstler.code_rules.rule import CodeReference, Section
 from basstler.locations import PathEnumeration
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
@@ -552,6 +553,16 @@ class MethodsRules(Section):
         "reads",
         (),
         MethodIgnoresSelfChecker(),
+    )
+
+    NO_CHAINS_THROUGH_INPUTS = (
+        "A function reads at most "
+        f"{AttributeChainChecker.parameter_attribute_limit} attribute in a row from a "
+        f"parameter and {AttributeChainChecker.instance_attribute_limit} from `self`: "
+        "a value further away is an input its signature does not show, so pass it, "
+        "hold it, or ask the object in between for it",
+        (),
+        AttributeChainChecker(),
     )
 
     INLINE_SINGLE_CALLER_METHODS = (
