@@ -22,6 +22,7 @@ from typing import NoReturn
 from cyclopts import App
 
 from basstler.class_property import classproperty
+from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import StackExitCode
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.component import PlaybookComponent
@@ -32,6 +33,11 @@ SUMMARY_LABEL_WIDTH = 16
 """
 The characters a summary row's label and colon fill, so every row's line starts in one
 column.
+"""
+
+NOT_CHECKED_PREFIX = "not checked - "
+"""
+What a row opens with when its step gave no answer, before the reason.
 """
 
 # %% the steps
@@ -74,12 +80,18 @@ class StepReport:
     The row's text after its label.
     """
 
+    details: tuple[str, ...] = ()
+    """
+    What the line is about, each listed on a line of its own below the row.
+    """
+
     def __post_init__(self) -> None:
         """
-        :raises ReportLineNotPrintable: If the line would break the summary's layout.
+        :raises ReportLineNotPrintable: If a line would break the summary's layout.
         """
-        if not self.line.isprintable():
-            raise ReportLineNotPrintable(self.line)
+        for line in (self.line, *self.details):
+            if not line.isprintable():
+                raise ReportLineNotPrintable(line)
 
 
 @dataclass(frozen=True)
@@ -129,18 +141,25 @@ class SummaryRow:
     What the row says.
     """
 
+    details: tuple[str, ...] = ()
+    """
+    The lines listed below the row.
+    """
+
     @classmethod
     def from_failure(cls, summary_label: str, error: BaseException) -> SummaryRow:
         """
         :param summary_label: The label of the step that raised.
         :param error: What it raised.
-        :return: The row saying the step's subject was not checked, and why.
+        :return: The row saying the step's subject was not checked, and why, without any
+            credential the error names.
         """
-        reason = " ".join(str(error).split()) or type(error).__name__
+        message = CredentialRedaction.from_environment().redacted(str(error))
+        reason = " ".join(message.split()) or type(error).__name__
         printable_reason = "".join(
             character for character in reason if character.isprintable()
         )
-        return cls(summary_label, f"not checked - {printable_reason}")
+        return cls(summary_label, f"{NOT_CHECKED_PREFIX}{printable_reason}")
 
     @classmethod
     def from_lateness(cls, summary_label: str, deadline_seconds: float) -> SummaryRow:
@@ -151,7 +170,7 @@ class SummaryRow:
         """
         return cls(
             summary_label,
-            f"not checked - no answer within {deadline_seconds:g} s",
+            f"{NOT_CHECKED_PREFIX}no answer within {deadline_seconds:g} s",
         )
 
     @property
@@ -159,7 +178,8 @@ class SummaryRow:
         """
         The row as the summary prints it, indented and aligned with its other rows.
         """
-        return f"  {self.summary_label + ':':<{SUMMARY_LABEL_WIDTH}} {self.line}"
+        row = f"  {self.summary_label + ':':<{SUMMARY_LABEL_WIDTH}} {self.line}"
+        return "\n".join((row, *(f"    {detail}" for detail in self.details)))
 
 
 @dataclass(frozen=True)
@@ -188,7 +208,8 @@ class StepRun:
         error = self.answer.exception()
         if error is not None:
             return SummaryRow.from_failure(self.step.summary_label, error)
-        return SummaryRow(self.step.summary_label, self.answer.result().line)
+        report = self.answer.result()
+        return SummaryRow(self.step.summary_label, report.line, report.details)
 
 
 # %% the runner
