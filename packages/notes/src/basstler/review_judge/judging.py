@@ -452,7 +452,7 @@ class PointChecker:
     How many points to raise at most.
     """
 
-    least_chance_in_ten: int = 0
+    least_chance_in_ten: int = 4
     """
     The least :attr:`RaisedPoint.chance_in_ten` a point is raised with.
     """
@@ -528,7 +528,7 @@ class Judge:
     How many points to raise at most.
     """
 
-    least_chance_in_ten: int = field(default=0, kw_only=True)
+    least_chance_in_ten: int = field(default=4, kw_only=True)
     """
     The least chance of the owner raising it that a point is raised with.
     """
