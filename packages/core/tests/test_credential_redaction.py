@@ -1,0 +1,69 @@
+"""
+Tests for :mod:`basstler.credential_redaction`: text shown to a user holds no
+credential.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from basstler.credential_redaction import CredentialRedaction, GitHubTokenPrefix
+from basstler.environment import GitHubCredentialVariable
+
+SECRET = "a-secret-of-no-known-shape"
+"""
+A credential only the environment, or its place in a URL, tells apart from other text.
+"""
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        f"https://{SECRET}@github.com/owner/project",
+        f"https://user:{SECRET}@github.com/owner/project",
+        f"https://user:{SECRET}@with-an-at-sign@github.com/owner/project",
+    ],
+)
+def test_the_credential_of_a_url_is_left_out_and_its_address_stays(url: str):
+    """
+    Whatever stands between a URL's scheme and its host is replaced.
+    """
+    redaction = CredentialRedaction(())
+    assert redaction.redacted(f"cannot read {url}") == (
+        f"cannot read https://{redaction.replacement}@github.com/owner/project"
+    )
+
+
+@pytest.mark.parametrize("prefix", GitHubTokenPrefix)
+def test_a_github_token_is_left_out_wherever_it_stands(prefix: GitHubTokenPrefix):
+    """
+    A token GitHub issued is told by its prefix, whoever holds it.
+    """
+    redaction = CredentialRedaction(())
+    assert redaction.redacted(f"Bearer {prefix}0aZ_9.b-C refused") == (
+        f"Bearer {redaction.replacement} refused"
+    )
+
+
+@pytest.mark.parametrize("variable", GitHubCredentialVariable)
+def test_the_value_of_every_credential_variable_is_left_out(
+    monkeypatch: pytest.MonkeyPatch, variable: GitHubCredentialVariable
+):
+    """
+    A token of no known shape is told by the variable holding it.
+    """
+    for other in GitHubCredentialVariable:
+        monkeypatch.delenv(other, raising=False)
+    monkeypatch.setenv(variable, SECRET)
+    redaction = CredentialRedaction.from_environment()
+    assert redaction.redacted(f"sent {SECRET}") == f"sent {redaction.replacement}"
+
+
+def test_text_without_a_credential_stays_as_it_is(monkeypatch: pytest.MonkeyPatch):
+    """
+    An address without a credential, and an empty variable, change nothing.
+    """
+    for variable in GitHubCredentialVariable:
+        monkeypatch.setenv(variable, "")
+    text = "GET https://github.com/owner/project failed: git@github.com refused"
+    assert CredentialRedaction.from_environment().redacted(text) == text

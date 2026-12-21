@@ -66,6 +66,24 @@ class Check(LocalStep):
         return "check"
 
 
+@dataclass(frozen=True)
+class ListingCheck(Check):
+    """
+    A check that lists what its line is about.
+    """
+
+    details: tuple[str, ...] = ()
+    """
+    What it lists, in order.
+    """
+
+    def run(self, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, listing :attr:`details` too.
+        """
+        return StepReport(super().run(project_root).line, self.details)
+
+
 # %% steps that misbehave
 
 
