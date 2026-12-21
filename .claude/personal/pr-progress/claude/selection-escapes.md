@@ -8,5 +8,5 @@
 - Tests first, code, workflow. Pushed 6405ddae (main fd237cf in), draft #520, Windows run 50867855327.
 
 ### Next
-- Read CI on 6405ddae; report number, head and Windows run id to the orchestrator; fix any must-fix.
+- Reported green at 6405ddae; wait for the judge, fix any must-fix, merge main, push, start Windows, report.
 <!-- END-PR-PROGRESS -->
