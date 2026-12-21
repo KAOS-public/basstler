@@ -25,9 +25,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # The tested commit and its parent: the changes a pull request's selection would
+      # have chosen from, to name each failed suite it would have skipped.
       - uses: actions/checkout@v4
         with:
           path: basstler
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 2
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -51,3 +55,4 @@ jobs:
           --run "${{ github.event.workflow_run.id }}"
           --commit "${{ github.event.workflow_run.head_sha }}"
           --conclusion "${{ github.event.workflow_run.conclusion }}"
+          --workspace basstler
