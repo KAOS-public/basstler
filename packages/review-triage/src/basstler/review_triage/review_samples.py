@@ -5,7 +5,6 @@ pull request gives throughout.
 
 from __future__ import annotations
 
-import ast
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
@@ -127,14 +126,4 @@ class ReviewSampling:
         """
         if file.change.path.suffix not in (FileSuffix.PYTHON, FileSuffix.PYTHON_STUB):
             return frozenset()
-        tree = PythonSource(file.change.head_text).tree
-        blocks = [tree.body] + [
-            node.body for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
-        ]
-        return frozenset().union(
-            *(
-                PythonSource.names_defined_by(statement)
-                for block in blocks
-                for statement in block
-            )
-        )
+        return PythonSource(file.change.head_text).definitions.names_outside_functions

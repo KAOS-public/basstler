@@ -15,6 +15,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cache, cached_property
+from pathlib import PurePosixPath
 
 from basstler.code_catalogue.python_source import (
     FUTURE_MODULE,
@@ -24,6 +25,7 @@ from basstler.code_catalogue.python_source import (
     ParsedSource,
 )
 from basstler.git.commit_range import FileVersions
+from basstler.review_triage.definitions import FileDefinitions
 from basstler.review_triage.renames import RenameMap
 
 # %% names in the syntax tree
@@ -327,35 +329,18 @@ class PythonSource(ParsedSource):
         )
 
     @cached_property
+    def definitions(self) -> FileDefinitions:
+        """
+        The catalogue's records of the file's definitions.
+        """
+        return FileDefinitions.from_text(self.text, PurePosixPath("source.py"))
+
+    @cached_property
     def defined_names(self) -> frozenset[str]:
         """
         The names the file's top-level functions, classes and assignments define.
         """
-        return frozenset().union(
-            *(self.names_defined_by(statement) for statement in self.tree.body)
-        )
-
-    @staticmethod
-    def names_defined_by(statement: ast.stmt) -> frozenset[str]:
-        """
-        :param statement: A statement.
-        :return: The names it defines as a function, a class or an assignment.
-        """
-        if isinstance(statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
-            return frozenset({statement.name})
-        if not isinstance(statement, ast.Assign | ast.AnnAssign | ast.AugAssign):
-            return frozenset()
-        targets = (
-            statement.targets
-            if isinstance(statement, ast.Assign)
-            else [statement.target]
-        )
-        return frozenset(
-            node.id
-            for target in targets
-            for node in ast.walk(target)
-            if isinstance(node, ast.Name)
-        )
+        return frozenset(one.name for one in self.definitions.top_level_members)
 
     def referenced_names(self, renames: RenameMap) -> frozenset[str]:
         """
@@ -503,28 +488,9 @@ class PythonSource(ParsedSource):
         :return: The lines of that statement, its decorators and, for an assignment,
             the docstring right below it included.
         """
-        body = self.tree.body
-        index, statement = next(
-            (index, statement)
-            for index, statement in enumerate(body)
-            if name in self.names_defined_by(statement)
+        return next(
+            one.lines for one in self.definitions.top_level_members if one.name == name
         )
-        decorators = (
-            statement.decorator_list
-            if isinstance(
-                statement, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
-            )
-            else []
-        )
-        first = min([statement.lineno, *(node.lineno for node in decorators)])
-        last = statement
-        if (
-            isinstance(statement, ast.Assign | ast.AnnAssign)
-            and index + 1 < len(body)
-            and self.is_documentation(body[index + 1])
-        ):
-            last = body[index + 1]
-        return LineSpan(first, last.end_lineno or last.lineno)
 
     @cached_property
     def lines(self) -> tuple[str, ...]:

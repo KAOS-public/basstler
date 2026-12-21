@@ -12,6 +12,7 @@ from pathlib import PurePosixPath
 
 from basstler.code_catalogue.definitions import (
     AnyDefinition,
+    AttributePlace,
     ClassDefinition,
     FunctionDefinition,
 )
@@ -56,14 +57,48 @@ class FileDefinitions:
         )
 
     @property
-    def top_level_classes(self) -> tuple[ClassDefinition, ...]:
+    def top_level_members(self) -> tuple[AnyDefinition, ...]:
         """
-        The classes its module always defines.
+        The functions, classes and values its module always defines.
         """
         return tuple(
             one
             for one in self.members_of(self.definitions[0])
-            if isinstance(one, ClassDefinition) and not one.is_conditional
+            if not one.is_conditional
+        )
+
+    @property
+    def top_level_classes(self) -> tuple[ClassDefinition, ...]:
+        """
+        The classes among :attr:`top_level_members`.
+        """
+        return tuple(
+            one for one in self.top_level_members if isinstance(one, ClassDefinition)
+        )
+
+    @property
+    def names_outside_functions(self) -> frozenset[str]:
+        """
+        The names it defines in its module and in its classes, attributes included.
+        """
+        classes = {
+            one.qualified_name: one
+            for one in self.definitions
+            if isinstance(one, ClassDefinition)
+        }
+        return frozenset(
+            {
+                one.name
+                for one in self.definitions
+                if one.owner == self.definitions[0].qualified_name
+                or one.owner in classes
+            }
+            | {
+                attribute.name
+                for one in classes.values()
+                for attribute in one.attributes
+                if attribute.place is AttributePlace.CLASS_BODY
+            }
         )
 
     def members_of(self, owner: AnyDefinition) -> tuple[AnyDefinition, ...]:
