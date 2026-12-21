@@ -23,15 +23,16 @@ METHOD_PRESERVING_DECORATORS = frozenset(
     StandardModule.qualified_name(decorator)
     for decorator in (
         property,
-        functools.cached_property,
         functools.cache,
         functools.lru_cache,
         typing.final,
     )
 )
 """
-The decorators that leave a method called on its instance as any other; what another one
-does with the method is not known.
+The decorators that leave a method called on its instance as any other.
+
+A cached property gives each instance a value of its own, and what another one does is
+not known.
 """
 
 # %% the check
@@ -43,7 +44,8 @@ class MethodIgnoresSelfChecker(SourceChecker):
     Reports each method whose body never mentions its instance.
 
     A method something else may require to be a method is left alone: one that overrides,
-    is overridden, or is called by Python or by pytest.
+    is overridden, is called by Python or by pytest, does nothing but answer with a
+    constant as a hook's default does, or is on a class a function makes up.
     """
 
     @override
@@ -61,7 +63,7 @@ class MethodIgnoresSelfChecker(SourceChecker):
         """
         if not function.is_instance_method or not function.signature_is_its_own:
             return False
-        name = function.node.name
+        name = function.name
         is_called_by_python = name.startswith("__") and name.endswith("__")
         is_called_by_pytest = function.owner.node.name.startswith("Test") and (
             name.startswith(("test", "setup", "teardown"))
@@ -70,6 +72,7 @@ class MethodIgnoresSelfChecker(SourceChecker):
             is_called_by_python
             or is_called_by_pytest
             or function.is_stub
+            or function.owner.is_defined_in_a_function
             or function.owner.is_overridden(name)
             or set(function.decorator_names) - METHOD_PRESERVING_DECORATORS
         )
@@ -95,10 +98,10 @@ class MethodIgnoresSelfChecker(SourceChecker):
         read = self.parameters_read(method)
         parameters = ", ".join(f"`{module.text_of(parameter)}`" for parameter in read)
         return CodeRuleViolation(
-            module.path,
-            method.node.lineno,
-            method.node.end_lineno or method.node.lineno,
-            f"method `{method.owner.node.name}.{method.node.name}` uses nothing of "
+            method.path,
+            method.first_line,
+            method.last_line,
+            f"method `{method.owner.node.name}.{method.name}` uses nothing of "
             f"`{method.bound_parameter.arg}`; "
             + (
                 f"it reads {parameters}, so move it to that class or make it a function"

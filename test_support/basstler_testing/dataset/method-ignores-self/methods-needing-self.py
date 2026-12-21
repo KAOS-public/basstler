@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
+from functools import cached_property
+
 from orders.base import OrderBase
 from orders.registry import registered
 
@@ -52,6 +54,25 @@ class Order(ABC):
         """
         return 0
 
+    def before_shipping(self) -> None:
+        """
+        A hook's default does nothing.
+        """
+        return None
+
+    def is_ready(self) -> bool:
+        """
+        A hook's default answers with a constant.
+        """
+        return False
+
+    @cached_property
+    def read_lines(self) -> list[str]:
+        """
+        Each instance has a list of its own.
+        """
+        return list("")
+
     @registered
     def invoice(self) -> int:
         """
@@ -89,6 +110,25 @@ class ForeignOrder(OrderBase):
         Perhaps an override.
         """
         return 1
+
+
+def sample_class() -> type:
+    """
+    :return: A class standing in for one a test needs.
+    """
+
+    class Sample:
+        """
+        A sample.
+        """
+
+        def double(self, number: int) -> int:
+            """
+            Double it.
+            """
+            return 2 * number
+
+    return Sample
 
 
 class TestOrder:

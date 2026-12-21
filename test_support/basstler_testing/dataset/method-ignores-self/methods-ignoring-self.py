@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from orders.settings import CURRENCY
+
 
 @dataclass
 class Order:
@@ -40,6 +42,6 @@ class Shop:
     @property
     def currency(self) -> str:  # violation
         """
-        Name a constant.
+        Name what is set elsewhere.
         """
-        return "EUR"
+        return CURRENCY.lower()
