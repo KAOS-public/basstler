@@ -1857,3 +1857,25 @@ class UntypedAnnotationSnippet(PathEnumeration):
     """
     A payload model, an override, and annotations whose every part is a type.
     """
+
+
+class MechanismWordNameSnippet(PathEnumeration):
+    """
+    Python sources the check for names that say how or when reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "mechanism-word-name"
+    """
+    The directory holding them.
+    """
+
+    MECHANISM_NAMES = DIRECTORY / "mechanism-names.py"
+    """
+    A class, a field, a method and a parameter named for a mechanism, each marked as a
+    violation.
+    """
+
+    NAMES_OF_THINGS = DIRECTORY / "names-of-things.py"
+    """
+    Names holding a word close to a mechanism's, and a method a base may have named.
+    """

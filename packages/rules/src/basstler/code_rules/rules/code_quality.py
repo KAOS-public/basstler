@@ -15,6 +15,10 @@ from basstler.code_rules.docstring_presence import MissingDocstringChecker
 from basstler.code_rules.pattern_building import HandWrittenPatternChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
 from basstler.code_rules.untyped_annotation import UntypedAnnotationChecker
+from basstler.code_rules.mechanism_word_name import (
+    MechanismWord,
+    MechanismWordNameChecker,
+)
 from basstler.code_rules.rule import CodeReference, Section
 from basstler.locations import PathEnumeration
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
@@ -352,6 +356,14 @@ class NamingRules(Section):
     NAME_WHAT_NOT_HOW = (
         "A name says *what* a thing is or does - never *how* it does it, *when* it "
         "runs, or the layer or mechanism it is built on. Keep it short"
+    )
+
+    NO_MECHANISM_WORDS = (
+        "No function, class, field or parameter has "
+        f"{', '.join(f'`{word}`' for word in MechanismWord)} among the words of its "
+        "name",
+        (),
+        MechanismWordNameChecker(),
     )
 
     NO_FOREIGN_VOCABULARY = (

@@ -70,6 +70,7 @@
 - Where the domain or file format already has a word for something, use that word
 - Never abbreviate an identifier
 - A name says *what* a thing is or does - never *how* it does it, *when* it runs, or the layer or mechanism it is built on. Keep it short
+- No function, class, field or parameter has `paged`, `cached`, `wrapped`, `wrapper`, `helper`, `helpers`, `util`, `utils` among the words of its name (checked by `basstler code-rules check`)
 - A name whose meaning has to be looked up elsewhere is wrong. Never adopt another system's vocabulary as an identifier of ours: name the thing for what it is here, and explain a foreign shape in the docstring
 - Methods are verb phrases for what they do; classes and attributes are noun phrases for what they are, except a mixin that only adds one field, which is named `Has<Field>`, as in `HasRepository`. Name a field for its subject, not for the shape of its value
 - One operation has one name throughout a module. Where callers depend on that name, declare it in a base class instead of leaving it a convention each class is trusted to follow
