@@ -5,7 +5,6 @@ Tests for recording the repository paths a suite's processes open and look up.
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 from pathlib import Path, PurePosixPath
 
@@ -16,21 +15,12 @@ from basstler.program_call import ProgramCall
 from basstler.suite_reads import DeclaredReads, ReadTracer, SuiteReads, SuiteRecord
 from basstler.text_file import TextFile
 
-from basstler_testing.constants.paths import StraceTrace, SystemFile
+from basstler_testing.constants.paths import StraceTrace
+from basstler_testing.process_tracing import CANNOT_TRACE
 
 TRACED_ROOT = PurePosixPath("/workspace")
 """
 The root every trace of the dataset names its paths under.
-"""
-
-TRACER_FIELD = "TracerPid:"
-"""
-The field of a process's status naming the process tracing it.
-"""
-
-NO_TRACER = "0"
-"""
-What :data:`TRACER_FIELD` holds for a process no tracer follows.
 """
 
 
@@ -498,26 +488,6 @@ def test_a_record_written_into_a_directory_reads_back_the_same(tmp_path: Path):
 
 
 # %% a traced run
-
-
-def traced() -> bool:
-    """
-    :return: Whether a tracer follows this process, which keeps it from starting one.
-    """
-    status = TextFile(SystemFile.PROCESS_STATUS.value).read().splitlines()
-    (tracer,) = (line for line in status if line.startswith(TRACER_FIELD))
-    return tracer.removeprefix(TRACER_FIELD).strip() != NO_TRACER
-
-
-CANNOT_TRACE = (
-    shutil.which("strace") is None
-    or not SystemFile.PROCESS_STATUS.value.exists()
-    or traced()
-)
-"""
-Whether this run cannot start a tracer: none is installed, the system shows no process
-status, or this run is traced already.
-"""
 
 
 @pytest.mark.skipif(CANNOT_TRACE, reason="this run cannot start a tracer")
