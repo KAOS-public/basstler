@@ -20,10 +20,11 @@ from basstler.plugin_root import PluginRoot
 from basstler.regular_expression import RegularExpression
 from basstler.text_file import TextFile
 
+from basstler.shell_command import ShellArguments
+
 from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
 from basstler_testing.plugin_hooks import project_with_playbook, run_hook_module
 from basstler_testing.record_steps import CommandRecord
-from basstler_testing.tool_call_steps import ShellArguments
 from .tool_result_steps import (
     FailingShellRecord,
     LabelledFileChangeRecord,

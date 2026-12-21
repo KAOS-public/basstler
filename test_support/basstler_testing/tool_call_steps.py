@@ -9,23 +9,15 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from basstler.class_property import classproperty
-from basstler.json_model import ValidatedJSONModel
-from basstler.playbook.tool_call import Allowed, Refused, ToolCall, ToolCallStep
+from basstler.playbook.tool_call import (
+    Allowed,
+    Refused,
+    ToolCall,
+    ToolCallGate,
+    ToolCallStep,
+)
 from basstler.session_tool import BuiltInTool, SessionTool
-
-# %% what a shell call carries
-
-
-class ShellArguments(ValidatedJSONModel):
-    """
-    The command a shell call runs.
-    """
-
-    command: str
-    """
-    The command line.
-    """
-
+from basstler.shell_command import ShellArguments
 
 # %% the steps
 
@@ -78,3 +70,10 @@ class FileReadCheck(ToolCallStep):
 
     def run(self, project_root: Path, call: ToolCall) -> Refused | Allowed | None:
         raise LookupError("no record of the files the session may read")
+
+
+@dataclass(frozen=True)
+class HookSkippingCommitRefusalGate(HookSkippingCommitRefusal, ToolCallGate):
+    """
+    :class:`HookSkippingCommitRefusal` as a gate.
+    """

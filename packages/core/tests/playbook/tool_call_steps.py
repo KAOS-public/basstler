@@ -9,7 +9,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from basstler.class_property import classproperty
-from basstler.playbook.tool_call import Allowed, Refused, ToolCall, ToolCallStep
+from basstler.playbook.tool_call import (
+    Allowed,
+    Refused,
+    ToolCall,
+    ToolCallGate,
+    ToolCallStep,
+)
 from basstler.session_tool import BuiltInTool, SessionTool
 
 # %% steps checking the shell
@@ -114,3 +120,33 @@ class PatternLikeToolStep(RecordingShellStep):
     @classproperty
     def tools(cls) -> tuple[SessionTool, ...]:
         return (PatternLikeTool.EVERY_TOOL,)
+
+
+# %% gates
+
+
+@dataclass(frozen=True)
+class RefusingGate(ToolCallGate, RecordingShellStep):
+    """
+    A gate refusing every shell command.
+    """
+
+    @classproperty
+    def refusal(cls) -> Refused:
+        """
+        What it answers.
+        """
+        return Refused("Wrong.", "Nothing runs.", "Run nothing.")
+
+    def run(self, project_root: Path, call: ToolCall) -> Refused | None:
+        return self.refusal
+
+
+@dataclass(frozen=True)
+class BrokenGate(ToolCallGate, RecordingShellStep):
+    """
+    A gate that cannot read its rule.
+    """
+
+    def run(self, project_root: Path, call: ToolCall) -> Refused | None:
+        raise LookupError("no rule")

@@ -37,3 +37,7 @@ class HooksCommand(BasstlerCommand):
     """
     Check that the plugin's hooks are live in the session running it.
     """
+    GATE_COUNTS = "gate-counts"
+    """
+    Print how often each gate refused a tool call or broke on this machine.
+    """

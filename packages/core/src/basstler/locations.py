@@ -293,6 +293,12 @@ class SessionStateLocation(PathEnumeration):
     hook registrations, relative to the session's directory.
     """
 
+    GATE_EVENTS = Path("gate-events.jsonl")
+    """
+    Each refusal and breakage of a gate in the session, one JSON object a line, relative
+    to the session's directory.
+    """
+
 
 class BasstlerShellVariable(EnvironmentVariable):
     """

@@ -1466,6 +1466,12 @@ class PlaybookSnippet(PathEnumeration):
     skipping the hooks, allow a status query and fail on a file read.
     """
 
+    GATES = DIRECTORY / "gates"
+    """
+    A project whose playbook module declares one gate, refusing a commit skipping the
+    hooks.
+    """
+
     RECORD_STEPS = DIRECTORY / "record-steps"
     """
     A project whose playbook module declares record steps that write down each shell

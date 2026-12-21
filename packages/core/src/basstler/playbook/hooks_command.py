@@ -1,6 +1,6 @@
 """
 The ``basstler hooks`` commands: checking that the plugin's hooks are live in the session
-running them, from the stamp its start left.
+running them, from the stamp its start left, and counting what its gates did.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from basstler.exit_codes import ExitCode
 from basstler.locations import ClaudeCodeVariable
 from basstler.package_map import Distribution
 from basstler.playbook.commands import HooksCommand
+from basstler.playbook.gate_events import GateEventLog
 from basstler.playbook.hook_event import HookEvent
 from basstler.playbook.hook_stamp import HookStamp, HookStampFile
 from basstler.playbook.plugin import HookRegistrations, PackageModuleCommand
@@ -219,7 +220,7 @@ class LiveHooksCheck:
 
 hooks_app = App(
     name=HooksCommand.group,
-    help="Check that the basstler plugin's hooks are live in this session.",
+    help="Check that the basstler plugin's hooks are live, and count what they refused.",
 )
 """
 The ``hooks`` command group.
@@ -265,3 +266,17 @@ def check(*requirements: str) -> HooksExitCode:
     else:
         logger.error(verdict.explanation)
     return verdict.exit_code
+
+
+@hooks_app.command(name=HooksCommand.GATE_COUNTS)
+def gate_counts() -> HooksExitCode:
+    """
+    Print how often each gate refused a tool call or broke, over every session this
+    machine still keeps the state of.
+    """
+    counts = GateEventLog.counts_in(SessionState.user_sessions_directory())
+    for count in counts:
+        logger.info(count.description)
+    if not counts:
+        logger.info("No gate refused a tool call or broke on this machine.")
+    return HooksExitCode.SUCCESS

@@ -39,19 +39,9 @@ from basstler.regular_expression import (
     RegularExpression,
     Separator,
 )
+from basstler.shell_command import ShellArguments
 
 # %% what Claude Code sends
-
-
-class ShellArguments(ValidatedJSONModel):
-    """
-    The command a call of :attr:`BuiltInTool.RUN_SHELL_COMMAND` runs.
-    """
-
-    command: str
-    """
-    The command line as the session wrote it.
-    """
 
 
 class ShellCall(ValidatedJSONModel):

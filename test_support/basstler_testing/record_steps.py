@@ -11,9 +11,9 @@ from pathlib import Path
 from basstler.class_property import classproperty
 from basstler.playbook.tool_result import ToolResult, ToolResultStep
 from basstler.session_tool import BuiltInTool, SessionTool
+from basstler.shell_command import ShellArguments
 from basstler.text_file import TextFile
 
-from basstler_testing.tool_call_steps import ShellArguments
 
 # %% the steps
 

@@ -85,6 +85,11 @@ class UndoneWork(StrEnum):
     The stamp saying which hooks are in force was not written.
     """
 
+    NOT_CHECKED = "not checked"
+    """
+    A tool call was not checked by a gate, which let it through.
+    """
+
 
 class HookWarning(ValidatedJSONModel):
     """
