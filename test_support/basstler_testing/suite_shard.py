@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 import pytest
+import xdist
 
 # %% the options choosing a shard
 
@@ -114,3 +115,50 @@ def pytest_collection_modifyitems(
     if left_out:
         config.hook.pytest_deselected(items=left_out)
         items[:] = held
+        config.stash[LEFT_OUT_TESTS] = len(left_out)
+
+
+# %% the status of a shard the split emptied
+
+LEFT_OUT_TESTS = pytest.StashKey[int]()
+"""
+How many tests this process's shard left out, which is what makes an empty shard a
+pass.
+"""
+
+WORKER_OUTPUT_KEY = "suite_shard_left_out_tests"
+"""
+The key a worker reports :data:`LEFT_OUT_TESTS` under to the run controlling it.
+"""
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session: pytest.Session) -> None:
+    """
+    Exit as a pass when the split left this run's shard empty on purpose, while a suite
+    with no tests at all keeps the status for nothing collected.
+
+    :param session: The run's session, whose exit status is changed in place.
+    """
+    config = session.config
+    left_out = config.stash.get(LEFT_OUT_TESTS, 0)
+    if xdist.is_xdist_worker(session):
+        config.workeroutput[WORKER_OUTPUT_KEY] = left_out
+        return
+    if session.exitstatus == pytest.ExitCode.NO_TESTS_COLLECTED and left_out:
+        session.exitstatus = pytest.ExitCode.OK
+
+
+def pytest_testnodedown(node: object, error: object) -> None:
+    """
+    Take what a finished worker left out, as the controlling run cannot collect.
+
+    :param node: The finished worker, which reports :data:`WORKER_OUTPUT_KEY`.
+    :param error: Why the worker died, none when it finished.
+    """
+    if error is not None:
+        return
+    config = node.config
+    config.stash[LEFT_OUT_TESTS] = config.stash.get(LEFT_OUT_TESTS, 0) + (
+        node.workeroutput.get(WORKER_OUTPUT_KEY, 0)
+    )

@@ -7,7 +7,7 @@ under both; everything else is read under the key GitHub documents.
 
 from __future__ import annotations
 
-import math
+import itertools
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -399,10 +399,10 @@ class Job:
     def matrix_combinations(matrix: Any) -> int | None:
         """
         :param matrix: A job's ``strategy.matrix``, or none when it has no matrix.
-        :return: The most combinations it runs: the product of its axes, less the
-            excluded and plus the included ones, or the included ones alone when it has
-            no axes. None when the matrix, an axis or a combination list is an expression
-            evaluated at run time.
+        :return: The combinations it runs: those of its axes that are not excluded, plus
+            each included entry that matches none of them, since one that matches adds
+            its keys to them. None when the matrix, an axis or a combination list is an
+            expression evaluated at run time.
         """
         if matrix is None:
             return 1
@@ -410,16 +410,41 @@ class Job:
             return None
         included = matrix.get(WorkflowKey.INCLUDE, [])
         excluded = matrix.get(WorkflowKey.EXCLUDE, [])
-        axes = [
-            values
+        axes = {
+            key: values
             for key, values in matrix.items()
             if key not in (WorkflowKey.INCLUDE, WorkflowKey.EXCLUDE)
-        ]
-        if not all(isinstance(values, list) for values in (*axes, included, excluded)):
+        }
+        if not all(
+            isinstance(values, list) for values in (*axes.values(), included, excluded)
+        ):
             return None
-        if not axes:
-            return max(len(included), 1)
-        return math.prod(len(values) for values in axes) - len(excluded) + len(included)
+        combinations = (
+            [
+                dict(zip(axes, values, strict=True))
+                for values in itertools.product(*axes.values())
+            ]
+            if axes
+            else []
+        )
+        remaining = [
+            combination
+            for combination in combinations
+            if not any(entry.items() <= combination.items() for entry in excluded)
+        ]
+        added = [
+            entry
+            for entry in included
+            if not any(
+                all(
+                    combination[key] == value
+                    for key, value in entry.items()
+                    if key in axes
+                )
+                for combination in remaining
+            )
+        ]
+        return max(len(remaining) + len(added), 1)
 
 
 @dataclass(frozen=True)

@@ -157,6 +157,27 @@ class WorkspaceLocation(PathEnumeration):
     relative to the root.
     """
 
+    SUITE_ENVIRONMENTS = Path(".venv") / "suites"
+    """
+    The environments each suite of tests runs in, one per distribution.
+    """
+
+    GIT_DIRECTORY = Path(".git")
+    """
+    Git's own records of the repository, relative to the root, which no change holds.
+    """
+
+
+class SystemLocation(PathEnumeration):
+    """
+    The operating system's own paths.
+    """
+
+    FILE_DESCRIPTORS = Path("/dev/fd")
+    """
+    A file for each descriptor the reading process holds open, named by its number.
+    """
+
 
 class PackageFile(PathEnumeration):
     """
@@ -544,6 +565,32 @@ class ProjectLocation(ProjectFile):
     repository, naming that repository in git's config format.
 
     Mirrors ``NOTES_REPOSITORY_POINTER_PATH`` in ``resolve-personal-notes-config.sh``.
+    """
+
+
+class WholeRunLocation(BasstlerRepositoryFile):
+    """
+    What every suite installs or runs with, so a change to it runs every suite.
+    """
+
+    LOCK = WorkspaceLocation.LOCK.value
+    """
+    The versions every suite installs.
+    """
+
+    TEST_SUPPORT = WorkspaceLocation.TEST_SUPPORT.value
+    """
+    The helpers every suite's tests share.
+    """
+
+    ACTIONS = Path(".github")
+    """
+    The workflows that run the suites and their settings.
+    """
+
+    SCRIPTS = Path("scripts")
+    """
+    The scripts the workflows and the development tools run.
     """
 
 

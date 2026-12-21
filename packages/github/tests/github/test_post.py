@@ -10,6 +10,7 @@ import pytest
 
 from basstler.github.exceptions import PostKindMismatch, BodyIsNotAKnownTemplate
 from basstler.github.issue import IssueComment, NewIssue
+from basstler.github.post import GitHubPost
 from basstler.github.repository import Repository
 
 from basstler_testing.github.posts import OtherKindPost, SummaryAndDetailsPost
@@ -135,3 +136,28 @@ def test_a_body_that_is_not_a_post_is_refused(write):
     """
     with pytest.raises(BodyIsNotAKnownTemplate):
         write(FULL_POST.markdown)
+
+
+@pytest.mark.parametrize(
+    ("body", "is_post"),
+    [
+        (FULL_POST.markdown, True),
+        (OtherKindPost(summary="x").markdown, True),
+        ("<!-- some other comment -->\ntext", False),
+        ("text\n<!-- basstler:summary-and-details -->", False),
+        ("\n <!-- basstler:summary-and-details -->\ntext", True),
+        ("", False),
+    ],
+    ids=[
+        "a post",
+        "a post of another kind",
+        "another comment",
+        "marker not first",
+        "blank space first",
+        "empty",
+    ],
+)
+def test_a_body_is_a_post_of_some_kind_when_it_opens_with_a_basstler_marker(
+    body, is_post
+):
+    assert GitHubPost.is_marked(body) is is_post

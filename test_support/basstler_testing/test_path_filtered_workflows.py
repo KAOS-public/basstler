@@ -61,6 +61,6 @@ def test_the_windows_setup_workflow_is_path_filtered():
     """
     The parametrizations above check nothing if discovery finds none.
     """
-    assert {workflow.path for workflow in PATH_FILTERED_WORKFLOWS} == {
-        RepositoryLocation.WINDOWS_SETUP_WORKFLOW.value,
+    assert RepositoryLocation.WINDOWS_SETUP_WORKFLOW.value in {
+        workflow.path for workflow in PATH_FILTERED_WORKFLOWS
     }

@@ -15,7 +15,9 @@ from basstler.github.workflows import (
     Workflow,
 )
 
-from basstler_testing import workflow_definition
+import pytest
+
+from basstler_testing import suite_shard, workflow_definition
 from basstler_testing.constants.paths import RepositoryLocation
 
 WINDOWS_TESTS = Workflow.at(RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value)
@@ -60,6 +62,11 @@ The job choosing the distributions a pull request's changes can affect.
 SUITE_JOB = "test"
 """
 The job running the suite on Windows, in either workflow.
+"""
+
+SELECTION = "selection"
+"""
+The input through which a workflow tells each shard how to choose its suites.
 """
 
 PLAYWRIGHT_VERSION_STEP = "playwright"
@@ -188,6 +195,32 @@ def test_a_pull_request_affecting_no_distribution_skips_the_suite():
     )
 
 
+def test_a_pull_request_chooses_its_windows_suites_as_its_linux_ones():
+    """
+    The suites its changes can affect run on both, and all of them under the label that
+    asks for every suite.
+    """
+    windows, linux = (
+        workflow_definition.Workflow.read(workflow.value).jobs[SUITE_JOB].inputs
+        for workflow in (
+            RepositoryLocation.WINDOWS_PULL_REQUEST_TESTS_WORKFLOW,
+            RepositoryLocation.TESTS_WORKFLOW,
+        )
+    )
+
+    assert windows[SELECTION] == linux[SELECTION]
+
+
+def test_a_push_to_main_chooses_no_windows_suites():
+    """
+    Passing no choice runs every suite, so what a pull request skipped still runs before
+    the release.
+    """
+    tests = workflow_definition.Workflow.read(RepositoryLocation.TESTS_WORKFLOW.value)
+
+    assert SELECTION not in tests.jobs[calling_job().identifier].inputs
+
+
 def test_a_pull_request_marked_ready_runs_the_workflow():
     """
     Marking a draft ready is a run of its own, so its last draft push is tested too.
@@ -209,6 +242,61 @@ def test_the_suite_skips_a_draft_pull_request():
             SUITE_JOB,
         )
     ] == [True, True]
+
+
+# %% the command every shard runs
+
+
+SELECTION_INPUT = f"${{{{ inputs.{SELECTION} }}}}"
+"""
+The words choosing the suites a change can affect, which the caller passes; none runs
+every suite.
+"""
+
+
+def shard_command() -> str:
+    """
+    :return: The shell a Windows shard runs the suites with.
+    """
+    (command,) = (
+        step.command
+        for step in WINDOWS_SUITE_JOB.steps
+        if step.command and affected_tests.__name__ in step.command
+    )
+    return command
+
+
+def test_a_windows_shard_runs_the_suites_with_the_command_linux_runs():
+    """
+    Each suite in an environment of its own, the shared helpers' own tests among them;
+    and a suite collecting no test fails, as on Linux, while a shard the split left
+    empty passes.
+    """
+    assert f"python -m {affected_tests.__name__} run" in shard_command()
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        f"-p {suite_shard.__name__}",
+        f'{suite_shard.SuiteShardOption.INDEX} "${{{{ strategy.job-index }}}}"',
+        f'{suite_shard.SuiteShardOption.COUNT} "${{{{ strategy.job-total }}}}"',
+    ],
+)
+def test_each_windows_shard_runs_only_its_share_of_every_suite(fragment):
+    """
+    The shard's index and the count come from the matrix, so the two never disagree.
+    """
+    assert fragment in shard_command()
+
+
+def test_a_windows_shard_passes_the_callers_choice_before_pytests_arguments():
+    """
+    After ``--`` the words would reach pytest.
+    """
+    command = shard_command()
+
+    assert command.index(SELECTION_INPUT) < command.index(" -- ")
 
 
 # %% speed
