@@ -1947,3 +1947,25 @@ class ParameterShadowedByModuleValueSnippet(PathEnumeration):
     Functions whose parameter and module values are of different classes, or hidden by a
     local name.
     """
+
+
+class RestatingDocstringSnippet(PathEnumeration):
+    """
+    Python sources the check for docstrings that repeat the name reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "restating-docstring"
+    """
+    The directory holding them.
+    """
+
+    RESTATING_DOCSTRINGS = DIRECTORY / "restating-docstrings.py"
+    """
+    Docstrings of a class, two fields and a method that repeat their names and types,
+    each marked as a violation.
+    """
+
+    INFORMATIVE_DOCSTRINGS = DIRECTORY / "informative-docstrings.py"
+    """
+    Docstrings adding a source, a condition, a unit and an exception.
+    """

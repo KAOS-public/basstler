@@ -24,6 +24,7 @@ from basstler.code_rules.attribute_chain import AttributeChainChecker
 from basstler.code_rules.parameter_shadowed_by_module_value import (
     ParameterShadowedByModuleValueChecker,
 )
+from basstler.code_rules.restating_docstring import RestatingDocstringChecker
 from basstler.code_rules.rule import CodeReference, Section
 from basstler.locations import PathEnumeration
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
@@ -876,6 +877,13 @@ class DocumentationRules(Section):
         "Documentation is written in reStructuredText and says something the name "
         "and the type hints do not: a module's or class's responsibility, a "
         "function's contract, a field's unit or meaning"
+    )
+
+    NO_RESTATING_DOCSTRINGS = (
+        "A docstring has at least one content word that is not in the name it "
+        "documents, its owner's name or its annotations",
+        (),
+        RestatingDocstringChecker(),
     )
 
     OVERRIDES_INHERIT_DOCSTRINGS = (
