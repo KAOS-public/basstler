@@ -5,7 +5,7 @@ Tests for choosing the distributions whose tests a change can affect.
 from __future__ import annotations
 
 import subprocess
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 
@@ -27,7 +27,7 @@ from basstler.affected_tests import (
     join_reads,
     run_suites,
 )
-from basstler.environment import GitHubActionsVariable
+from basstler.environment import EnvironmentFlag, GitHubActionsVariable, PythonVariable
 from basstler.text_file import TextFile
 from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
@@ -494,6 +494,32 @@ def test_a_record_says_whether_its_pytest_ran_every_test(
 
     (record,) = (SuiteRecord.read(path) for path in tmp_path.iterdir())
     assert record.ran_every_test == ran_every_test
+
+
+def test_a_traced_suite_writes_no_bytecode(
+    suite_run: SuiteRun,
+    hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+):
+    """
+    With a source's bytecode cached, Python only looks the source up, which would read
+    as a tool's probe; so no suite leaves bytecode for the next one.
+    """
+    root = PurePosixPath(suite_run.workspace.root.as_posix())
+    seen: list[Mapping[str, str]] = []
+
+    def trace(_: ReadTracer, call, variables, directory) -> TracedRun:
+        seen.append(variables)
+        return TracedRun(PytestExitStatus.ALL_PASSED, SuiteReads(root, root))
+
+    monkeypatch.setattr(ReadTracer, "run", trace)
+    run = TracedSuiteRun(suite_run.workspace, record_directory=tmp_path)
+
+    run.pytest_status(hub_suite, {})
+
+    (variables,) = seen
+    assert variables[PythonVariable.NO_BYTECODE] == EnvironmentFlag.TRUE
 
 
 # %% joining the records of the shards
