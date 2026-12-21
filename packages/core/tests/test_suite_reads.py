@@ -161,7 +161,9 @@ def test_the_report_counts_the_reads_of_gits_records(repository: Path):
         WorkspaceLocation.GIT_DIRECTORY / "index",
     )
 
-    report = reads.record_of(PurePosixPath("packages/hub/tests")).report(())
+    report = reads.record_of(
+        PurePosixPath("packages/hub/tests"), ran_every_test=True
+    ).report(())
 
     assert "2 paths in git's own records" in report.splitlines()[2]
 
@@ -181,9 +183,9 @@ def test_the_report_counts_the_reads_outside_the_suites_own_areas(repository: Pa
         "AGENTS.md",
     )
 
-    report = reads.record_of(PurePosixPath("packages/hub/tests")).report(
-        (PurePosixPath("packages/hub"),)
-    )
+    report = reads.record_of(
+        PurePosixPath("packages/hub/tests"), ran_every_test=True
+    ).report((PurePosixPath("packages/hub"),))
 
     assert (
         report.splitlines()[2],
@@ -202,7 +204,9 @@ def test_the_reads_outside_are_folded_so_the_summary_stays_short(repository: Pat
     reads = SuiteReads(root, root)
     reads.paths |= under(root, "AGENTS.md")
 
-    report = reads.record_of(PurePosixPath("packages/hub/tests")).report(())
+    report = reads.record_of(
+        PurePosixPath("packages/hub/tests"), ran_every_test=True
+    ).report(())
 
     assert (
         report.splitlines()[4].startswith("<details>"),
@@ -226,7 +230,7 @@ def test_a_record_holds_the_repository_paths_and_the_reads_through_git(
         root, "README.md", "run.log", WorkspaceLocation.GIT_DIRECTORY / "HEAD"
     )
 
-    record = reads.record_of(PurePosixPath("packages/hub/tests"))
+    record = reads.record_of(PurePosixPath("packages/hub/tests"), ran_every_test=True)
 
     assert (record.repository_paths, record.git_record_paths) == (
         frozenset(reads.repository_paths()),
@@ -245,12 +249,14 @@ def test_the_records_of_two_shards_join_into_the_reads_of_both():
         frozenset({PurePosixPath("README.md")}),
         frozenset({PurePosixPath(".git/HEAD")}),
         0,
+        True,
     )
     second = SuiteRecord(
         suite,
         frozenset({PurePosixPath("README.md"), PurePosixPath("AGENTS.md")}),
         frozenset(),
         1,
+        True,
     )
 
     assert first.merged_with(second) == SuiteRecord(
@@ -258,7 +264,25 @@ def test_the_records_of_two_shards_join_into_the_reads_of_both():
         frozenset({PurePosixPath("README.md"), PurePosixPath("AGENTS.md")}),
         frozenset({PurePosixPath(".git/HEAD")}),
         1,
+        True,
     )
+
+
+@pytest.mark.parametrize(
+    ("first_ran_every_test", "second_ran_every_test", "joined_ran_every_test"),
+    [(True, True, True), (True, False, False), (False, True, False)],
+)
+def test_two_shards_ran_every_test_only_when_both_did(
+    first_ran_every_test, second_ran_every_test, joined_ran_every_test
+):
+    """
+    A shard whose pytest stopped early leaves the suite's reads incomplete.
+    """
+    suite = PurePosixPath("packages/hub/tests")
+    first = SuiteRecord(suite, frozenset(), frozenset(), 0, first_ran_every_test)
+    second = SuiteRecord(suite, frozenset(), frozenset(), 0, second_ran_every_test)
+
+    assert first.merged_with(second).ran_every_test == joined_ran_every_test
 
 
 def test_a_record_written_into_a_directory_reads_back_the_same(tmp_path: Path):
@@ -270,6 +294,7 @@ def test_a_record_written_into_a_directory_reads_back_the_same(tmp_path: Path):
         frozenset({PurePosixPath("README.md")}),
         frozenset({PurePosixPath(".git/HEAD")}),
         2,
+        True,
     )
 
     record.write(tmp_path)
