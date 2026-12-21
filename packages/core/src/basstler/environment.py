@@ -91,6 +91,11 @@ class PythonVariable(EnvironmentVariable):
     The directories an interpreter searches for imports ahead of its installed packages.
     """
 
+    NO_BYTECODE = "PYTHONDONTWRITEBYTECODE"
+    """
+    Set to anything, keeps an interpreter from caching the bytecode of what it imports.
+    """
+
 
 class UvVariable(EnvironmentVariable):
     """

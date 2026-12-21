@@ -24,6 +24,7 @@ import rustworkx
 from cyclopts import App
 
 from basstler.environment import (
+    EnvironmentFlag,
     GitHubActionsVariable,
     OperatingSystemVariable,
     PythonVariable,
@@ -509,8 +510,14 @@ class TracedSuiteRun(SuiteRun):
     """
 
     def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:
+        """
+        :param variables: The suite's environment, to which the run adds that no
+            bytecode is cached, so every import of a source opens it.
+        """
         traced = ReadTracer(self.workspace.root).run(
-            self.pytest_call(suite), variables, Path.cwd()
+            self.pytest_call(suite),
+            {**variables, PythonVariable.NO_BYTECODE: EnvironmentFlag.TRUE},
+            Path.cwd(),
         )
         traced.reads.record_of(
             self.suite_directory(suite),
