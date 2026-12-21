@@ -9,6 +9,6 @@
 - Judged fit in round 2 at 25a0f2b8. #516 (closes #515) merged; main 7002ce5a merged into #514 at 93531731, pushed; Windows run 50827732361 dispatched.
 
 ### Next
-- Read Linux Tests and Windows run 50827732361 on 93531731; report number, head and run id to the orchestrator.
+- Wait for #514 to merge (reported green at 93531731: Linux 8/8, Windows run 50827732361 4/4, Suite reads 16 suites none lost).
 - After #514 merges: start the declarations piece on a new branch from main.
 <!-- END-PR-PROGRESS -->
