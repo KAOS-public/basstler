@@ -65,6 +65,7 @@ def test_each_draft_becomes_a_proposal_citing_the_comments_it_names():
                         recognised_by="does a user come to depend on it?",
                     ),
                 ),
+                habits=("Marks every place.",),
             )
         ]
     )
@@ -76,14 +77,17 @@ def test_each_draft_becomes_a_proposal_citing_the_comments_it_names():
     assert criterion.evidence == (COMMENTS[0].link,)
     assert kind.evidence == (COMMENTS[1].link,)
     assert kind.settled_by is Decider.OWNER
-    assert {criterion.status, kind.status} == {ConfirmationStatus.UNCONFIRMED}
+    assert learned.habits.statements == ("Marks every place.",)
+    assert {criterion.status, kind.status, learned.habits.status} == {
+        ConfirmationStatus.UNCONFIRMED
+    }
 
 
 def test_the_model_reads_the_owners_words_and_the_confirmed_names():
     """
     What the owner wrote is material, and what the owner confirmed is not asked again.
     """
-    model = ScriptedModel([CatalogueDraft(criteria=(), decision_kinds=())])
+    model = ScriptedModel([CatalogueDraft(criteria=(), decision_kinds=(), habits=())])
 
     CatalogueLearner(model).learn(COMMENTS, ["default-falls-safe"])
 
@@ -104,6 +108,7 @@ def test_a_draft_citing_a_comment_it_was_not_shown_is_refused(number):
             CatalogueDraft(
                 criteria=(criterion_draft("typed-durations", number),),
                 decision_kinds=(),
+                habits=(),
             )
         ]
     )
@@ -124,6 +129,7 @@ def test_two_drafts_of_one_name_are_refused():
                     criterion_draft("typed-durations", 2),
                 ),
                 decision_kinds=(),
+                habits=(),
             )
         ]
     )

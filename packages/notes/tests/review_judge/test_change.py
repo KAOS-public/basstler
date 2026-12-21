@@ -8,7 +8,7 @@ import pytest
 
 from basstler.git.commit import GitCommit
 from basstler.github.repository import PullRequestReference
-from basstler.review_judge.change import ChangeReader
+from basstler.review_judge.change import ChangeReader, PullRequestChange
 
 from basstler.text_file import TextFile
 
@@ -82,7 +82,8 @@ def test_the_latest_commit_is_read_when_none_is_named(reader, scratch_repository
 
     assert change.title == "Add a size"
     assert change.commit.object_hash == scratch_repository.git.commit_at("change")
-    assert "+SIZE = 2" in change.difference.splitlines()
+    [difference] = change.file_differences
+    assert "+SIZE = 2" in difference.splitlines()
 
 
 def test_a_named_commit_is_read_without_what_came_after(reader, reviewed_commit):
@@ -91,11 +92,23 @@ def test_a_named_commit_is_read_without_what_came_after(reader, reviewed_commit)
     """
     change = reader.read(pull_request(), reviewed_commit)
 
+    [difference] = change.file_differences
     assert [
         line
-        for line in change.difference.splitlines()
+        for line in difference.splitlines()
         if line.startswith(("+", "-")) and not line.startswith(("+++", "---"))
     ] == ["+SIZE = 1"]
+
+
+def test_a_change_is_split_into_parts_of_whole_files():
+    """
+    No file is cut, and nothing of the change is lost or read twice.
+    """
+    change = PullRequestChange(
+        pull_request(), "", GitCommit("0" * 40), ("aaa", "bb", "ccccccc", "d")
+    )
+
+    assert change.parts(6) == ("aaa\nbb", "ccccccc", "d")
 
 
 def test_the_files_of_a_commit_come_without_history(reader, reviewed_commit):

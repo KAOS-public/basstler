@@ -21,7 +21,7 @@ from basstler.review_judge.comparison import (
     CommentMatch,
     ComparisonDraft,
 )
-from basstler.review_judge.judging import JudgementDraft
+from basstler.review_judge.judging import JudgementDraft, SelectionDraft
 from basstler.review_judge.learning import CatalogueDraft, CriterionDraft
 from basstler.review_judge.owner_comments import OwnerCommentReader
 from basstler.review_judge.proposals import CatalogueReach
@@ -60,7 +60,16 @@ RECORDS = (
         thread(30, (OWNER, "newer"), number=2, first_written_at=LATER),
         number=2,
     ),
-    record(thread(40, (OWNER, "held out"), number=3, first_written_at=LATER), number=3),
+    record(
+        thread(40, (OWNER, "held out"), number=3, first_written_at=LATER),
+        thread(
+            50,
+            (OWNER, "on the answer"),
+            number=3,
+            first_written_at=LATER + timedelta(days=1),
+        ),
+        number=3,
+    ),
 )
 """
 One pull request reviewed before the split, one on both sides and one after it.
@@ -92,7 +101,7 @@ def test_only_pull_requests_first_reviewed_later_are_tested_on(reviews):
     assert {
         reviewed.number: [comment.text for comment in comments]
         for reviewed, comments in reviews.held_out.items()
-    } == {3: ["held out"]}
+    } == {3: ["held out", "on the answer"]}
 
 
 def test_a_pull_request_first_reviewed_too_late_is_left_out_of_the_test():
@@ -148,7 +157,11 @@ def github(scratch_repository: ScratchRepository) -> RecordedGitHubClient:
                     {
                         "html_url": f"{held_out.url}#discussion_r40",
                         "original_commit_id": reviewed,
-                    }
+                    },
+                    {
+                        "html_url": f"{held_out.url}#discussion_r50",
+                        "original_commit_id": scratch_repository.git.commit_at("HEAD"),
+                    },
                 ]
             ],
             REPOSITORY.issue_comments_path(3): [
@@ -184,8 +197,10 @@ def model() -> ScriptedModel:
                     ),
                 ),
                 decision_kinds=(),
+                habits=(),
             ),
             JudgementDraft(comments=(), decisions=(), sensitive_areas=()),
+            SelectionDraft(comment_numbers=(), decision_numbers=()),
             ComparisonDraft(
                 comments=(
                     CommentMatch(
@@ -219,14 +234,16 @@ def backtest(reviews, github, model, scratch_repository, tmp_path) -> Backtest:
 def test_a_held_out_pull_request_is_judged_as_the_owner_first_saw_it(backtest, model):
     """
     The files are those of the reviewed commit, and nothing the owner wrote on the pull
-    request is in front of the judge.
+    request is in front of the judge. What the owner wrote on later commits is not
+    tested on.
     """
     [comparison] = backtest.run(backtest.learn(), datetime.now(UTC))
 
-    learning, judging, comparing = model.questions
+    learning, judging, _, comparing = model.questions
     assert model.files_read == [{"base.py", "reviewed.py"}]
     assert "held out" not in learning.material + judging.instructions + judging.material
     assert "held out" in comparing.material
+    assert "on the answer" not in comparing.material
     assert comparison.pull_request == pull_request(3)
 
 

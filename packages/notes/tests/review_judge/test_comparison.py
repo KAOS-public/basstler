@@ -5,6 +5,7 @@ and the counts of the report.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
@@ -49,7 +50,8 @@ def judgement(
     """
     :param areas: The sensitive areas the change touches.
     :param number: The pull request's number.
-    :param comment_count: How many comments are predicted, beside one decision.
+    :param comment_count: How many comments are predicted, beside one decision, the first
+        comment and the decision being the short list.
     :return: A judgement.
     """
     return Judgement(
@@ -71,6 +73,8 @@ def judgement(
             PredictedDecision(decision_kind="a-kind", point="The name", options=()),
         ),
         sensitive_areas=areas,
+        picked_comment_count=1,
+        picked_decision_count=1,
     )
 
 
@@ -141,9 +145,12 @@ def test_each_comment_keeps_what_became_of_it():
 
 def test_a_prediction_near_nothing_the_owner_wrote_was_raised_without_need():
     """
-    Predictions 2 and 4 came near something; 1 and 3 did not.
+    Predictions 2 and 4 came near something; 1, on the short list, and 3 did not.
     """
-    assert compared(judgement()).needless_numbers == (1, 3)
+    comparison = compared(judgement())
+
+    assert comparison.raised - comparison.near == {1, 3}
+    assert comparison.picked - comparison.near == {1}
 
 
 @pytest.mark.parametrize(
@@ -193,11 +200,31 @@ def test_the_report_counts_per_repository_and_kind_of_change():
         None: (ordinary,),
     }
     assert {
-        closeness: report.total.comment_count(closeness) for closeness in Closeness
+        closeness: report.total.comments(closeness) for closeness in Closeness
     } == dict.fromkeys(Closeness, 2)
-    assert report.total.comment_count(Closeness.SAME_POINT, is_prompted=True) == 0
-    assert (report.total.needless_count, report.total.prediction_count) == (4, 8)
-    assert report.total.decision_count(Closeness.SAME_POINT) == 2
+    assert report.total.comments(Closeness.SAME_POINT, is_prompted=True) == 0
+    assert report.total.comments_caught_by_picks == 0
+    assert (report.total.raised_needlessly, report.total.raised) == (4, 8)
+    assert (report.total.picked_needlessly, report.total.picked) == (2, 4)
+    assert report.total.decisions(Closeness.SAME_POINT) == 2
+
+
+def test_a_comment_the_short_list_caught_is_counted_as_such():
+    """
+    The owner reads the short list, so what it catches is counted apart.
+    """
+    caught_first = replace(
+        MATCHES,
+        comments=(
+            comment_match(1, Closeness.SAME_POINT, 1),
+            comment_match(2, Closeness.SAME_POINT, 2),
+            comment_match(3, Closeness.NONE),
+        ),
+    )
+
+    [report] = RepositoryReport.from_comparisons([compared(judgement(), caught_first)])
+
+    assert report.total.comments_caught_by_picks == 1
 
 
 def test_the_report_links_each_comment():

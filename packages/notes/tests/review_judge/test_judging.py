@@ -5,6 +5,7 @@ names an entry of it.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import pytest
@@ -23,10 +24,15 @@ from basstler.review_judge.judging import (
     Likelihood,
     PredictedComment,
     PredictedDecision,
+    SelectionDraft,
     SensitiveArea,
 )
 from basstler.review_judge.owner_comments import OwnerCommentReader
-from basstler.review_judge.proposals import CatalogueReach
+from basstler.review_judge.proposals import (
+    CatalogueReach,
+    ConfirmationStatus,
+    ReviewingHabits,
+)
 from basstler.review_judge.store import JudgeStore
 
 from basstler_testing.github.recorded_client import RecordedGitHubClient
@@ -82,6 +88,19 @@ def test_the_brief_holds_the_proposals_marked_unconfirmed_with_the_owners_words(
     assert [kind.name for kind in brief.decision_kinds] == ["a-name"]
 
 
+def test_the_brief_says_how_the_owner_reviews(store):
+    """
+    Where the owner comments and how is told beside what about.
+    """
+    store.of_repository(REPOSITORY).replace_habits(
+        ReviewingHabits(("Marks every place.",), ConfirmationStatus.UNCONFIRMED)
+    )
+
+    assert JudgeBrief.from_store(store, REPOSITORY, COMMENTS).habits == (
+        "Marks every place.",
+    )
+
+
 def test_a_general_criterion_never_quotes_the_repository_it_was_learned_in(store):
     """
     The owner confirmed its wording for every repository, not the comments behind it.
@@ -104,6 +123,11 @@ def test_judging_without_any_criterion_is_refused(tmp_path):
 
 
 # %% the judgement
+
+PICKS_ALL = SelectionDraft(comment_numbers=(1,), decision_numbers=(1,))
+"""
+Picks the one comment and the one decision of :func:`draft`.
+"""
 
 
 def draft(criterion: str, decision_kind: str) -> JudgementDraft:
@@ -142,7 +166,7 @@ def change(scratch_repository) -> PullRequestChange:
         pull_request(),
         "Add a pipe",
         GitCommit(scratch_repository.git.commit_at("HEAD")),
-        "+size: int",
+        ("+size: int",),
     )
 
 
@@ -153,7 +177,7 @@ def test_a_judgement_is_made_on_the_change_and_the_files_of_its_commit(
     The judgement keeps what was predicted, of what and when.
     """
     answer = draft("units-are-typed", "a-name")
-    model = ScriptedModel([answer])
+    model = ScriptedModel([answer, PICKS_ALL])
     brief = JudgeBrief.from_store(store, REPOSITORY, COMMENTS)
     changes = ChangeReader(scratch_repository.git, RecordedGitHubClient())
 
@@ -166,8 +190,8 @@ def test_a_judgement_is_made_on_the_change_and_the_files_of_its_commit(
     )
     assert judgement.commit_hash == change.commit.object_hash
     assert model.files_read == [{"pipe.py"}]
-    [question] = model.questions
-    assert change.difference in question.material
+    question, _ = model.questions
+    assert "+size: int" in question.material
     assert criterion_proposal("units-are-typed").question in question.instructions
 
 
@@ -181,7 +205,80 @@ def test_a_prediction_naming_nothing_the_judge_was_told_is_refused(
     Every prediction names the criterion or the kind of decision it rests on.
     """
     judge = Judge(
-        ScriptedModel([answer]),
+        ScriptedModel([answer, PICKS_ALL]),
+        ChangeReader(scratch_repository.git, RecordedGitHubClient()),
+        JudgeBrief.from_store(store, REPOSITORY, COMMENTS),
+    )
+
+    with pytest.raises(UnknownAnswerReferenceError):
+        judge.judge(change, NOW)
+
+
+def test_a_long_change_is_judged_in_parts_and_told_as_one(
+    store, change, scratch_repository
+):
+    """
+    Each part is read on its own, and an area touched twice is named once.
+    """
+    answer = draft("units-are-typed", "a-name")
+    model = ScriptedModel([answer, PICKS_ALL])
+    judge = Judge(
+        model,
+        ChangeReader(scratch_repository.git, RecordedGitHubClient()),
+        JudgeBrief.from_store(store, REPOSITORY, COMMENTS),
+        part_character_limit=5,
+    )
+
+    judgement = judge.judge(replace(change, file_differences=("first", "second")), NOW)
+
+    assert [question.answer_type for question in model.questions] == [
+        JudgementDraft,
+        JudgementDraft,
+        SelectionDraft,
+    ]
+    assert judgement.comments == answer.comments * 2
+    assert judgement.sensitive_areas == answer.sensitive_areas
+
+
+def test_the_picks_come_first_and_the_rest_is_kept(store, change, scratch_repository):
+    """
+    The owner reads the picks; a comparison also counts what was raised and not picked.
+    """
+    answer = draft("units-are-typed", "a-name")
+    first, second = (replace(answer.comments[0], text=text) for text in "ab")
+    model = ScriptedModel(
+        [
+            replace(answer, comments=(first, second)),
+            SelectionDraft(comment_numbers=(2,), decision_numbers=()),
+        ]
+    )
+
+    judgement = Judge(
+        model,
+        ChangeReader(scratch_repository.git, RecordedGitHubClient()),
+        JudgeBrief.from_store(store, REPOSITORY, COMMENTS),
+    ).judge(change, NOW)
+
+    assert judgement.comments == (second, first)
+    assert judgement.prediction_numbers == {1, 2, 3}
+    assert judgement.picked_numbers == {1}
+
+
+@pytest.mark.parametrize(
+    "picks",
+    [
+        SelectionDraft(comment_numbers=(2,), decision_numbers=()),
+        SelectionDraft(comment_numbers=(), decision_numbers=(0,)),
+    ],
+)
+def test_picking_what_was_never_predicted_is_refused(
+    store, change, scratch_repository, picks
+):
+    """
+    The short list only holds predictions the change was read for.
+    """
+    judge = Judge(
+        ScriptedModel([draft("units-are-typed", "a-name"), picks]),
         ChangeReader(scratch_repository.git, RecordedGitHubClient()),
         JudgeBrief.from_store(store, REPOSITORY, COMMENTS),
     )
@@ -197,7 +294,7 @@ def test_the_report_shows_each_prediction_with_its_criterion(
     The owner reads which criterion or kind each prediction rests on.
     """
     judgement = Judge(
-        ScriptedModel([draft("units-are-typed", "a-name")]),
+        ScriptedModel([draft("units-are-typed", "a-name"), PICKS_ALL]),
         ChangeReader(scratch_repository.git, RecordedGitHubClient()),
         JudgeBrief.from_store(store, REPOSITORY, COMMENTS),
     ).judge(change, NOW)
