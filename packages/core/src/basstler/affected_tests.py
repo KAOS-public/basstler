@@ -602,6 +602,22 @@ class ChoiceRule(StrEnum):
     READS_THROUGH_GIT = "it reads the repository through git"
 
 
+class UnreadFile(Enum):
+    """
+    What a changed file no suite has in its own areas or declared reads runs.
+    """
+
+    RUNS_EVERY_SUITE = "every-suite"
+    """
+    Every suite, as a read missing from the record cannot be ruled out.
+    """
+
+    RUNS_NO_SUITE = "no-suite"
+    """
+    No suite, as the record shows none reads it.
+    """
+
+
 @dataclass(frozen=True)
 class SuiteChoice:
     """
@@ -641,6 +657,18 @@ class SuiteSelection:
     The changed files, relative to the workspace's root; none when they could not be
     listed, which runs every suite.
     """
+
+    unread_file: UnreadFile = UnreadFile.RUNS_EVERY_SUITE
+    """
+    What a changed file no suite reads runs.
+    """
+
+    @cached_property
+    def affected(self) -> AffectedDistributions:
+        """
+        The distributions of the run's workspace, which give each suite's own areas.
+        """
+        return AffectedDistributions(self.run.workspace)
 
     @staticmethod
     def changed_files_since(
@@ -682,9 +710,38 @@ class SuiteSelection:
             (path for path in self.changed_files if self.changes_every_suite(path)),
             None,
         )
-        if shared is None:
+        if shared is not None:
+            return f"`{shared}` changes what every suite installs or runs with"
+        unread = next(
+            (path for path in self.changed_files if not self.read_by_a_suite(path)),
+            None,
+        )
+        if unread is None or self.unread_file is UnreadFile.RUNS_NO_SUITE:
             return None
-        return f"`{shared}` changes what every suite installs or runs with"
+        return f"no suite is recorded reading `{unread}`"
+
+    def read_by_a_suite(self, path: PurePosixPath) -> bool:
+        """
+        :return: Whether a suite has *path* in its own areas or its declared reads.
+        """
+        return any(
+            self.reads_by_record(suite, path) is not None for suite in self.run.suites
+        )
+
+    def reads_by_record(
+        self, suite: PytestSuite, path: PurePosixPath
+    ) -> ChoiceRule | None:
+        """
+        :return: Why *suite* reads *path* by its record: in its own areas or its
+            declared reads; none when it does not.
+        """
+        own_areas = self.affected.own_areas(suite.distribution)
+        if any(path.is_relative_to(area) for area in own_areas):
+            return ChoiceRule.OWN_AREA
+        declared = self.run.declared_reads_of(suite)
+        if any(path.is_relative_to(read) for read in declared.paths):
+            return ChoiceRule.DECLARED_READ
+        return None
 
     @staticmethod
     def changes_every_suite(path: PurePosixPath) -> bool:
@@ -716,17 +773,12 @@ class SuiteSelection:
         """
         if self.whole_run_cause is not None:
             return SuiteChoice(suite, ChoiceRule.WHOLE_RUN)
-        declared = self.run.declared_reads_of(suite)
-        if declared.git:
+        if self.run.declared_reads_of(suite).git:
             return SuiteChoice(suite, ChoiceRule.READS_THROUGH_GIT)
-        own_areas = AffectedDistributions(self.run.workspace).own_areas(
-            suite.distribution
-        )
         for path in self.changed_files:
-            if any(path.is_relative_to(area) for area in own_areas):
-                return SuiteChoice(suite, ChoiceRule.OWN_AREA, path)
-            if any(path.is_relative_to(read) for read in declared.paths):
-                return SuiteChoice(suite, ChoiceRule.DECLARED_READ, path)
+            rule = self.reads_by_record(suite, path)
+            if rule is not None:
+                return SuiteChoice(suite, rule, path)
         return SuiteChoice(suite, None)
 
     def report(self) -> str:
@@ -793,6 +845,7 @@ def run_suites(
     browser_system_dependencies: bool = False,
     record_reads: Path | None = None,
     changed_since: str | None = None,
+    unread_file: UnreadFile = UnreadFile.RUNS_EVERY_SUITE,
     root: Path = Path(),
 ) -> None:
     """
@@ -807,6 +860,7 @@ def run_suites(
         it reads into this directory.
     :param changed_since: Run only the suites the files changed since this revision
         can affect, naming each suite run or skipped and why.
+    :param unread_file: What a changed file no suite reads runs, with *changed_since*.
     :param root: The workspace's root.
     """
     settings = (
@@ -828,6 +882,7 @@ def run_suites(
         selection = SuiteSelection(
             run,
             SuiteSelection.changed_files_since(changed_since, run.workspace.root),
+            unread_file,
         )
         report = selection.report()
         logger.info(report)
