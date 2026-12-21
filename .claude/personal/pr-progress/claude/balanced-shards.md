@@ -6,6 +6,7 @@
 ### Done
 - Green at 4d70cdc0 on Linux and Windows (50896783707); 5540 tests against 5514, no suite smaller. Work per shard is even within 1% by the record, but job times did not improve (Windows 18.0/13.9/11.8/17.5 min against 11.7/17.5/10.2/11.4): runner speed varies more.
 - Added --dist worksteal to affected_tests run (local: 171/172 s to 123/103 s on one shard). Pushed 605e7d78, Windows run 50902604163.
+- Green at 605e7d78 on Linux and Windows. worksteal cuts the idle time per Windows shard from 104-204 s to 12-31 s; balancing shows no measured gain. Reported.
 
 ### Next
-- Read run 50902604163 and Linux Tests, compare times with fc11a179 and 4d70cdc0, report to the orchestrator with a keep/drop view on the duration balancing, naming the plain-dataclass choice.
+- Orchestrator decides: worksteal alone (recommended) or with the duration balancing.
