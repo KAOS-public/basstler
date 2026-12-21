@@ -300,3 +300,25 @@ class DuplicateKeyError(DataclassException, TypeError):
 
     def suggest_correction(self) -> str:
         return "Give one of the fields the key it should read instead as its alias."
+
+
+# %% regular expressions
+
+
+@dataclass(kw_only=True)
+class PatternFormattedAsTextError(DataclassException, TypeError):
+    """
+    Raised when a pattern part is formatted into an f-string, where it would turn into
+    text that matches its own pattern syntax.
+    """
+
+    part_class: type
+    """
+    The class of the part that was formatted.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.part_class.__name__} cannot be formatted into text"
+
+    def suggest_correction(self) -> str:
+        return "pass it to RegularExpression.sequence beside the text it follows"

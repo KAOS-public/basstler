@@ -20,7 +20,7 @@ from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import GitHubRepository, PullRequestListState
 from basstler.github.states import RestPullRequestState
 
-from ..constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% pull request objects
 

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
@@ -145,6 +146,63 @@ class UnknownRepositoryRuleError(DataclassException, LookupError):
 
     def suggest_correction(self) -> str:
         return f"Use one of: {', '.join(self.known_identifiers) or 'none yet'}."
+
+
+@dataclass(kw_only=True)
+class RepeatedRuleIdentifierError(DataclassException, ValueError):
+    """
+    Raised when two of the repository's rules share an id.
+    """
+
+    identifiers: tuple[str, ...]
+    """
+    Every id more than one rule holds.
+    """
+
+    def error_message(self) -> str:
+        return f"rule ids used more than once: {', '.join(self.identifiers)}"
+
+    def suggest_correction(self) -> str:
+        return "give each rule an id of its own"
+
+
+# %% reading plan.yaml
+
+
+@dataclass(kw_only=True)
+class YamlBooleanCoercionError(DataclassException, ValueError):
+    """
+    Raised when a plan.yaml field that must be a string was parsed as a ``bool``:
+
+    PyYAML's YAML 1.1 resolver reads bare tokens like ``no`` or ``on`` as booleans.
+    """
+
+    manifest_path: Path
+    """
+    The plan.yaml the field is in.
+    """
+
+    field_name: str
+    """
+    The field that was parsed as a boolean.
+    """
+
+    value: bool
+    """
+    The boolean it was parsed as.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.manifest_path}: field {self.field_name!r} was parsed as the "
+            f"boolean {self.value!r} instead of a string"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            f'quote its value in plan.yaml (e.g. {self.field_name}: "no") to avoid '
+            "PyYAML's YAML 1.1 bare-token coercion"
+        )
 
 
 # %% the plan's tracking issue

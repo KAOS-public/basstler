@@ -21,9 +21,9 @@ from basstler.plan.manifest_tools import (
     ManifestToolsExitCode,
     ManifestToolsOption,
     PlanManifest,
-    YamlBooleanCoercionError,
     main,
 )
+from basstler.plan.exceptions import YamlBooleanCoercionError
 from basstler.plan.model import (
     ItemNotTrackedError,
     ItemStatus,

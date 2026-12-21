@@ -11,6 +11,7 @@ from typing import Any, get_args, get_origin
 
 from basstler.class_property import classproperty
 from basstler.github.client import GitHubAttemptReader, GitHubResponse, RepositoryWrite
+from basstler.github.exceptions import UnboundTypeArgumentError
 from basstler.github.repository import HasRepository
 from basstler.github.user_steps import UserStep
 from basstler.json_model import ValidatedJSONModel
@@ -29,7 +30,7 @@ class TypeBinding:
         """
         :param generic_base: The generic class whose parameter is bound.
         :return: The type this class binds it to, directly or through a base.
-        :raises TypeError: If this class leaves the parameter unbound.
+        :raises UnboundTypeArgumentError: If this class leaves the parameter unbound.
         """
         for klass in cls.__mro__:
             for base in klass.__dict__.get("__orig_bases__", ()):
@@ -38,7 +39,7 @@ class TypeBinding:
                     (argument,) = get_args(base)
                     if isinstance(argument, type):
                         return argument
-        raise TypeError(f"{cls.__name__} binds no type to {generic_base.__name__}")
+        raise UnboundTypeArgumentError(binding_class=cls, generic_base=generic_base)
 
 
 # %% reading a resource

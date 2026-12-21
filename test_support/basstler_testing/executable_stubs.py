@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from .constants.environment import FileMode, SearchPathVariable
-from .constants.paths import DatasetLocation
+from basstler_testing.constants.environment import FileMode, SearchPathVariable
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% where a script cannot stand in for an executable
 

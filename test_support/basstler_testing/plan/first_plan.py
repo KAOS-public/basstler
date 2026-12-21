@@ -12,7 +12,7 @@ from basstler.plan.model import PlanDocument
 from basstler.plan.structure import Plan
 from basstler.text_file import TextFile
 
-from ..constants.site import SitePlan
+from basstler_testing.constants.site import SitePlan
 
 # %% the first plan and its pull requests
 

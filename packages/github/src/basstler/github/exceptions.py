@@ -585,3 +585,90 @@ class SectionlessPostField(DataclassException):
         return (
             "annotate it as Annotated[str, PostSection(...)], or move it off the post"
         )
+
+
+# %% reading pull request data
+
+
+@dataclass(kw_only=True)
+class MissingMergeTimestampError(DataclassException, ValueError):
+    """
+    Raised when a closed pull request's ``pr_data.json`` entry omits ``merged_at``,
+    which leaves no way to tell a merged pull request from one closed unmerged.
+    """
+
+    def error_message(self) -> str:
+        return "a closed pull request entry must carry merged_at (null included)"
+
+    def suggest_correction(self) -> str:
+        return "write merged_at: null for a pull request closed without merging"
+
+
+@dataclass(kw_only=True)
+class MalformedPullRequestDataError(DataclassException, ValueError):
+    """
+    Raised when ``pr_data.json`` is not keyed by repository, then by pull request
+    number, down to each pull request's fields.
+    """
+
+    repository: str
+    """
+    The top-level key the malformed part lies under.
+    """
+
+    pull_request_number: str | None = None
+    """
+    The pull request whose entry is malformed, ``None`` when the top-level key itself
+    does not map a repository to its pull requests.
+    """
+
+    entry: object
+    """
+    The malformed value.
+    """
+
+    def error_message(self) -> str:
+        if self.pull_request_number is None:
+            return (
+                f"top-level key {self.repository!r} does not map an 'owner/repo' to "
+                "its pull requests"
+            )
+        return (
+            f"{self.repository}#{self.pull_request_number}: cannot read the pull "
+            f"request's fields from {self.entry!r}"
+        )
+
+    def suggest_correction(self) -> str:
+        return 'write pr_data.json as {"<owner>/<repo>": {"<pr_number>": {...}}}'
+
+
+# %% generic bases
+
+
+@dataclass(kw_only=True)
+class UnboundTypeArgumentError(DataclassException, TypeError):
+    """
+    Raised when a class leaves the parameter of a generic base unbound.
+    """
+
+    binding_class: type
+    """
+    The class expected to bind the parameter.
+    """
+
+    generic_base: type
+    """
+    The generic base whose parameter it leaves unbound.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.binding_class.__name__} binds no type to "
+            f"{self.generic_base.__name__}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            f"subclass {self.generic_base.__name__}[ConcreteType] in "
+            f"{self.binding_class.__name__} or one of its bases"
+        )

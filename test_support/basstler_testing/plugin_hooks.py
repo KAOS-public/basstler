@@ -14,7 +14,7 @@ from basstler.playbook.plugin import HookEvent, HookRegistrations
 from basstler.playbook.turn_end import EndingTurn
 from basstler.text_file import TextFile
 
-from .constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% the registered commands
 

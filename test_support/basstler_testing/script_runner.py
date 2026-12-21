@@ -21,7 +21,7 @@ from pathlib import Path
 from basstler.bash import Bash
 from basstler.locations import PluginLocation
 
-from .constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation
 
 
 @dataclass(frozen=True, kw_only=True)

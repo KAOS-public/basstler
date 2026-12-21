@@ -16,7 +16,9 @@ from basstler.text_file import TextFile
 # %% publishing a notes branch
 
 
-def publish_notes(remote_root: Path, repository: Repository, files: dict[Path, str]):
+def publish_notes(
+    remote_root: Path, repository: Repository, files: dict[Path, str]
+) -> None:
     """
     Create a bare repository standing in for one on GitHub, whose notes branch holds
     ``files``.

@@ -13,7 +13,7 @@ from basstler.plan.locations import PlanHandoverLocation
 from basstler.plan.handover import HandoverPlan, PlanHandover
 from basstler.plan.model import PlanDocument, PlanManifest
 
-from ..constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% the dataset handover
 

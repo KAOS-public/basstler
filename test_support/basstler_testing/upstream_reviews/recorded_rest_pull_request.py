@@ -15,7 +15,7 @@ from basstler.upstream_reviews.readers import (
     UpstreamRestRoute,
 )
 
-from .replay import (
+from basstler_testing.upstream_reviews.replay import (
     RecordedResponse,
     RecordedRestResponse,
     ReplayingClient,

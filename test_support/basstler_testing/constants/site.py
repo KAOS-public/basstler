@@ -9,7 +9,7 @@ from pathlib import Path
 
 from basstler.github.repository import Repository
 
-from .paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 
 class SitePlan(StrEnum):

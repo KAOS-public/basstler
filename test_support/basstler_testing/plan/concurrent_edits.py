@@ -12,7 +12,7 @@ from basstler.plan.item_bootstrap.manifest_text import ManifestText
 from basstler.plan.merge import PlanVersion
 from basstler.plan.model import ItemStatus, ManifestKey, PlanManifest
 
-from ..constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% the plan as read, and the edits made to it
 

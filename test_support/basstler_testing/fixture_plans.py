@@ -19,7 +19,8 @@ from basstler.github.repository import Repository
 from basstler.plan.dependencies import ItemReference, PlanReference
 from basstler.plan.model import ManifestKey, PlanDocument, PlanManifest
 
-from .constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.exceptions import UnknownFixtureItemError
 
 PLAN_UNDER_TEST_ID = "test-plan"
 """
@@ -143,7 +144,9 @@ def fixture_item(plan_id: str, item_identifier: str) -> dict[str, Any]:
     for entry in fixture_manifest(plan_id)[ManifestKey.ITEMS.key]:
         if entry[ManifestKey.IDENTIFIER.key] == item_identifier:
             return entry
-    raise KeyError(f"no item {item_identifier!r} in fixture plan {plan_id!r}")
+    raise UnknownFixtureItemError(
+        plan_identifier=plan_id, item_identifier=item_identifier
+    )
 
 
 def fixture_repository(plan_id: str) -> str:

@@ -235,11 +235,14 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         """
         texts = {}
         for path, content in files.items():
-            if isinstance(content, JSONSerializable):
-                content = content.to_json()
-            if isinstance(content, dict):
-                content = json.dumps(content, indent=2)
-            texts[path] = content
+            document = (
+                content.to_json() if isinstance(content, JSONSerializable) else content
+            )
+            texts[path] = (
+                json.dumps(document, indent=2)
+                if isinstance(document, dict)
+                else document
+            )
         return self.repository.git.commit_files(
             parent=parent, files=texts, message=message, removed_paths=removed_paths
         )

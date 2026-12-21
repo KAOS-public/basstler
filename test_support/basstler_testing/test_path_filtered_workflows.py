@@ -9,7 +9,7 @@ import pytest
 
 from basstler.github.workflows import TriggerEvent, Workflow
 
-from .constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation
 
 PATH_FILTERED_WORKFLOWS = tuple(
     workflow

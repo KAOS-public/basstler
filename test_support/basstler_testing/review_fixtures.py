@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from .upstream_reviews.replay import RecordedResponse, ReplayingClient
+from basstler_testing.upstream_reviews.replay import RecordedResponse, ReplayingClient
 
 # %% recorded answers
 

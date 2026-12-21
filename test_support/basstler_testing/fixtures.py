@@ -25,12 +25,12 @@ os.environ["BASSTLER_PLUGIN_ROOT"] = str(Path(__file__).resolve().parents[2] / "
 from basstler.bash import Bash
 from basstler.environment import UserDirectoryVariable
 
-from .constants.environment import (
+from basstler_testing.constants.environment import (
     ConfigurationVariable,
     InterpreterName,
     SearchPathVariable,
 )
-from .executable_stubs import ExecutableStubDirectory
+from basstler_testing.executable_stubs import ExecutableStubDirectory
 
 # %% the package's environment, as CI has it
 
@@ -105,7 +105,8 @@ def running_shell_process_id() -> Iterator[int]:
         stdout=subprocess.PIPE,
         encoding="utf-8",
     )
-    assert process.stdout is not None
+    if process.stdout is None:
+        pytest.fail("the sleeping shell has no standard output to read its id from")
     yield int(process.stdout.readline())
     process.kill()
     process.wait()

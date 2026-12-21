@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from basstler.github.repository import PullRequestReference
 from basstler.plan.model import ItemStatus, PlanItem, PlanManifest
 
-from .constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% the plan with landed items
 

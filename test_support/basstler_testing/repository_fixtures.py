@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from .fork_checkout import ForkCheckout
-from .scratch_repository import ScratchRepository
+from basstler_testing.fork_checkout import ForkCheckout
+from basstler_testing.scratch_repository import ScratchRepository
 
 # %% scratch repositories
 

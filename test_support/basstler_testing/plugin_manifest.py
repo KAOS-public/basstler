@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from .constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation
 
 
 class PluginManifestKey(StrEnum):

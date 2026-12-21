@@ -21,11 +21,13 @@ from basstler.github.pull_request_record import (
     PullRequestField,
     PullRequestHeadKey,
 )
+from basstler.github.exceptions import (
+    MalformedPullRequestDataError,
+    MissingMergeTimestampError,
+)
 from basstler.github.pull_request_state import (
     LivePullRequests,
     LiveState,
-    MalformedPullRequestDataError,
-    MissingMergeTimestampError,
     PullRequestRecord,
 )
 from basstler.github.repository import Repository

@@ -5,6 +5,8 @@ nothing touches the network.
 
 from __future__ import annotations
 
+import pytest
+
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -13,9 +15,9 @@ from pathlib import Path
 from basstler.git.commands import GitCommandRunner
 from basstler.locations import ProjectLocation
 
-from .constants.paths import DatasetLocation
-from .constants.stack import RemoteName
-from .scratch_repository import initialize_bare_repository
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.stack import RemoteName
+from basstler_testing.scratch_repository import initialize_bare_repository
 from basstler.text_file import TextFile
 
 # %% the branch every stack targets
@@ -121,7 +123,8 @@ class ForkCheckout:
             capture_output=True,
             encoding="utf-8",
         )
-        assert result.returncode == 0, result.stderr
+        if result.returncode != 0:
+            pytest.fail(result.stderr)
         return result.stdout.strip()
 
     def commit(self, *, name: str, content: str) -> str:

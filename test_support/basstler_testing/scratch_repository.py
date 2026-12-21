@@ -11,6 +11,8 @@ project it serves.
 
 from __future__ import annotations
 
+import pytest
+
 import json
 import os
 import shutil
@@ -32,16 +34,20 @@ from basstler.shell_configuration import PersonalNotesSetting
 from basstler.shell_configuration import ShellConfigurationFunction
 from basstler.text_file import TextFile
 
-from .constants.environment import (
+from basstler_testing.constants.environment import (
     ConfigurationVariable,
     FileMode,
     ScrubbedEnvironmentPrefix,
 )
-from .constants.notes import ScratchBranch
-from .constants.paths import DatasetLocation, RepositoryLocation, SkillDirectory
-from .exceptions import IncompleteSuiteEnvironmentError
-from .plugin_manifest import PluginManifest, PluginManifestKey
-from .script_runner import BashScriptRunner
+from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.paths import (
+    DatasetLocation,
+    RepositoryLocation,
+    SkillDirectory,
+)
+from basstler_testing.exceptions import IncompleteSuiteEnvironmentError
+from basstler_testing.plugin_manifest import PluginManifest, PluginManifestKey
+from basstler_testing.script_runner import BashScriptRunner
 
 
 class PackageSourceFile(StrEnum):
@@ -220,7 +226,8 @@ def read_git_config_value(path: Path, key: str) -> str:
         capture_output=True,
         encoding="utf-8",
     )
-    assert result.returncode == 0, result.stderr
+    if result.returncode != 0:
+        pytest.fail(result.stderr)
     return result.stdout.strip()
 
 
@@ -377,7 +384,8 @@ class ScratchRepository:
         :return: The finished subprocess.
         """
         result = self.run_git_allowing_failure(*arguments, cwd=cwd)
-        assert result.returncode == 0, result.stderr
+        if result.returncode != 0:
+            pytest.fail(result.stderr)
         return result
 
     def add_remote(self, *, name: str, url: str) -> None:

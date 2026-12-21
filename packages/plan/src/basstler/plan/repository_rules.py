@@ -12,7 +12,10 @@ from typing import Annotated
 import pydantic
 
 from basstler.json_model import ValidatedJSONModel
-from basstler.plan.exceptions import UnknownRepositoryRuleError
+from basstler.plan.exceptions import (
+    RepeatedRuleIdentifierError,
+    UnknownRepositoryRuleError,
+)
 from basstler.plan.notes_document import NotesDocument
 
 # %% rules
@@ -52,13 +55,13 @@ class RepositoryRules(NotesDocument):
     ) -> list[RepositoryRule]:
         """
         :param rules: The rules as read.
-        :raises ValueError: If two rules share an id.
+        :raises RepeatedRuleIdentifierError: If two rules share an id.
         :return: The same rules.
         """
         identifiers = [rule.identifier for rule in rules]
         repeated = sorted({i for i in identifiers if identifiers.count(i) > 1})
         if repeated:
-            raise ValueError(f"rule ids used more than once: {', '.join(repeated)}")
+            raise RepeatedRuleIdentifierError(identifiers=tuple(repeated))
         return rules
 
     @property

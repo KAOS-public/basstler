@@ -25,7 +25,7 @@ from basstler.upstream_reviews.clients import (
     JobOutputReader,
 )
 
-from ..constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 RECORDED_RESPONSE_DIRECTORY = DatasetLocation.UPSTREAM_REVIEW_RESPONSES.value
 """

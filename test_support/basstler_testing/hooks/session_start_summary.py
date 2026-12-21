@@ -13,6 +13,8 @@ expected to carry from the same definitions the hook prints it from.
 
 from __future__ import annotations
 
+import pytest
+
 import os
 
 import subprocess
@@ -22,7 +24,7 @@ from pathlib import PurePath
 from basstler.bash import Bash
 from basstler.locations import PluginLocation
 
-from ..constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation
 
 MESSAGES_SCRIPT = (
     RepositoryLocation.HOOKS / PluginLocation.SESSION_START_MESSAGES_SCRIPT.name
@@ -413,13 +415,13 @@ def summary_value(output: str, label: SummaryLine) -> str:
     :param output: session-start.sh's standard output.
     :param label: The summary line to read.
     :return: Everything after the label, stripped.
-    :raises AssertionError: If the report has no such line.
+    :raises pytest.fail.Exception: If the report has no such line.
     """
     prefix = f"  {label}:"
     for line in output.splitlines():
         if line.startswith(prefix):
             return line[len(prefix) :].strip()
-    raise AssertionError(f"no '{label}' line in this summary report:\n{output}")
+    pytest.fail(f"no '{label}' line in this summary report:\n{output}")
 
 
 def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
@@ -447,5 +449,6 @@ def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
         capture_output=True,
         encoding="utf-8",
     )
-    assert result.returncode == 0, result.stderr
+    if result.returncode != 0:
+        pytest.fail(result.stderr)
     return result.stdout

@@ -25,12 +25,12 @@ from basstler.stack.model import (
 )
 from basstler.stack.settings import Configuration
 
-from ..github.path_answering_client import PathAnsweringClient
-from ..github.visibility_client import visibility_client
-from ..constants.stack import RemoteName, StackBranch, StackLabel
-from ..fork_checkout import UPSTREAM_BASE, ForkCheckout
-from ..github.listed_repository import ChecksReportedOn
-from ..github.pull_request_samples import (
+from basstler_testing.github.path_answering_client import PathAnsweringClient
+from basstler_testing.github.visibility_client import visibility_client
+from basstler_testing.constants.stack import RemoteName, StackBranch, StackLabel
+from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
+from basstler_testing.github.listed_repository import ChecksReportedOn
+from basstler_testing.github.pull_request_samples import (
     PullRequestHeadRepository,
     StackPullRequestNumber,
     UPSTREAM_REPOSITORY,
@@ -116,7 +116,7 @@ def a_stack(
     checkout: ForkCheckout,
     pull_requests: list[PullRequest],
     configuration: Configuration | None = None,
-):
+) -> Stack:
     """
     Build the derived stack the executor consumes, with landedness read from real git.
 

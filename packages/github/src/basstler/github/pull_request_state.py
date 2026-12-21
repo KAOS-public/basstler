@@ -20,7 +20,11 @@ from typing import Any
 
 from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import (
+    GitHubRequestFailed,
+    MalformedPullRequestDataError,
+    MissingMergeTimestampError,
+)
 from basstler.github.pull_request_description import PullRequestDescription
 from basstler.github.pull_request_record import (
     PullRequestField,
@@ -115,14 +119,6 @@ class LiveState(StrEnum):
 
 
 # %% pr_data.json records
-
-
-class MissingMergeTimestampError(ValueError):
-    """
-    Raised when a closed pull request's ``pr_data.json`` entry omits the ``merged_at``
-    key altogether, which leaves no way to tell a merged pull request from one closed
-    unmerged.
-    """
 
 
 @dataclass(kw_only=True)
@@ -270,9 +266,7 @@ class PullRequestRecord:
             state is RestPullRequestState.CLOSED
             and PullRequestField.MERGED_AT.key not in data
         ):
-            raise MissingMergeTimestampError(
-                "a closed pull request entry must carry merged_at (null included)"
-            )
+            raise MissingMergeTimestampError()
         merged_at = data.get(PullRequestField.MERGED_AT.key)
         return cls(
             state=state,
@@ -434,16 +428,15 @@ class PullRequestRecord:
                 pull_requests, dict
             ):
                 raise MalformedPullRequestDataError(
-                    f"top-level key {repository!r} does not map an 'owner/repo' to its "
-                    'pull requests: pr_data.json is {"<owner>/<repo>": '
-                    '{"<pr_number>": {...}}}'
+                    repository=repository, entry=pull_requests
                 )
             pull_requests_by_repository[repository] = {}
             for pull_request_number, record in pull_requests.items():
                 if not isinstance(record, dict):
                     raise MalformedPullRequestDataError(
-                        f"{repository}#{pull_request_number}: expected the pull "
-                        f"request's fields, got {record!r}"
+                        repository=repository,
+                        pull_request_number=pull_request_number,
+                        entry=record,
                     )
                 try:
                     pull_requests_by_repository[repository][pull_request_number] = (
@@ -451,15 +444,11 @@ class PullRequestRecord:
                     )
                 except (KeyError, ValueError) as error:
                     raise MalformedPullRequestDataError(
-                        f"{repository}#{pull_request_number}: {error}"
+                        repository=repository,
+                        pull_request_number=pull_request_number,
+                        entry=record,
                     ) from error
         return pull_requests_by_repository
-
-
-class MalformedPullRequestDataError(ValueError):
-    """Raised when one entry of ``pr_data.json`` cannot be parsed into a
-    :class:`PullRequestRecord` - a missing or invalid ``state`` field, or an
-    unparsable ``merged_at`` timestamp."""
 
 
 PullRequestsByRepository = dict[str, dict[str, PullRequestRecord]]

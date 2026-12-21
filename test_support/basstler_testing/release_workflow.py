@@ -11,7 +11,7 @@ import yaml
 
 from basstler.text_file import TextFile
 
-from .constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation
 
 # %% the release workflow file
 

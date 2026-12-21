@@ -21,7 +21,11 @@ from basstler.exit_codes import CommandFailure, ExitCode, ManifestToolsExitCode
 from basstler.github.repository import Repository
 from basstler.plan import model
 from basstler.plan.dependencies import PlanDirectory
-from basstler.plan.exceptions import OriginNamesNoRepository, PlanValidationError
+from basstler.plan.exceptions import (
+    OriginNamesNoRepository,
+    PlanValidationError,
+    YamlBooleanCoercionError,
+)
 from basstler.locations import ClaudeCodeVariable
 from basstler.plan.validation import PlanValidator
 from basstler.plan.validation_configuration import ValidationConfiguration
@@ -67,17 +71,6 @@ class ManifestToolsOption(StrEnum):
     BRANCH = "--branch"
     """
     The branch whose item to print.
-    """
-
-
-class YamlBooleanCoercionError(ValueError):
-    """
-    Raised when a plan.yaml field that must be a string was parsed as a ``bool``
-    instead. PyYAML's YAML 1.1 resolver treats bare tokens like.
-
-    ``no``/``yes``/``on``/``off`` as booleans, silently discarding the
-    original text - quoting the value in plan.yaml (e.g. ``id: "no"``)
-    avoids this.
     """
 
 
@@ -209,10 +202,7 @@ class PlanManifest:
         """
         if isinstance(value, bool):
             raise YamlBooleanCoercionError(
-                f"{self.path}: field {field_name!r} was parsed as the boolean "
-                f"{value!r} instead of a string - quote its value in plan.yaml "
-                f'(e.g. {field_name}: "no") to avoid PyYAML\'s YAML 1.1 bare-token '
-                "coercion."
+                manifest_path=self.path, field_name=field_name, value=value
             )
         return str(value)
 

@@ -10,6 +10,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
 
+from basstler.exceptions import PatternFormattedAsTextError
 from basstler.markdown_code_block import CodeBlockLanguage
 
 # %% the parts a pattern is built from
@@ -80,14 +81,9 @@ class PatternPart:
 
     def __format__(self, format_spec: str) -> str:
         """
-        :raises TypeError: Always: a part inside an f-string would turn into text that
-            matches its own pattern syntax. Pass it to
-            :meth:`RegularExpression.sequence` beside the text instead.
+        :raises PatternFormattedAsTextError: Always.
         """
-        raise TypeError(
-            f"{type(self).__name__} cannot be formatted into text; pass it to "
-            "RegularExpression.sequence beside the text it follows"
-        )
+        raise PatternFormattedAsTextError(part_class=type(self))
 
     @property
     def grouped(self) -> str:

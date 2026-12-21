@@ -21,9 +21,9 @@ from basstler.github.states import RestPullRequestState
 from basstler.plan.check_dependency_readiness import (
     DependencyReadiness,
     ReadinessField,
-    UnknownItemError,
 )
 from basstler.plan.dependencies import PlanDirectory
+from basstler.plan.item_bootstrap.exceptions import UnknownItemError
 from basstler.plan.model import ItemStatus, ManifestKey
 from basstler.plan.structure import Item, Plan, Track, Wave
 from basstler_testing.constants.paths import DatasetLocation

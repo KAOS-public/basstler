@@ -405,7 +405,7 @@ class ForkedScratchRepository:
 
 @pytest.fixture
 def forked(
-    scratch_repository: ScratchRepository, monkeypatch
+    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
 ) -> ForkedScratchRepository:
     """
     :param scratch_repository: The initialized scratch repository and notes remote.

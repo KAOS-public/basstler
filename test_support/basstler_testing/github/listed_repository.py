@@ -18,8 +18,8 @@ from basstler.github.repository import Repository
 from basstler.github.repository_access import PullRequestReader
 from basstler.github.states import CombinedCheckState
 
-from ..fork_checkout import UPSTREAM_BASE
-from .pull_request_samples import PullRequestHeadRepository
+from basstler_testing.fork_checkout import UPSTREAM_BASE
+from basstler_testing.github.pull_request_samples import PullRequestHeadRepository
 
 # %% the commits a head points at, and their checks
 

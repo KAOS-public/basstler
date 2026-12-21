@@ -5,6 +5,8 @@ gives.
 
 from __future__ import annotations
 
+import pytest
+
 import ast
 import doctest
 import importlib
@@ -33,13 +35,14 @@ class DocstringExample:
 
     def assert_holds(self) -> None:
         """
-        :raises AssertionError: If an example gives other output than it shows, with
+        :raises pytest.fail.Exception: If an example gives other output than it shows, with
             :mod:`doctest`'s report of each difference.
         """
         report: list[str] = []
         runner = doctest.DocTestRunner(optionflags=doctest.ELLIPSIS)
         result = runner.run(self.test, out=report.append, clear_globs=False)
-        assert result.failed == 0, "".join(report)
+        if result.failed:
+            pytest.fail("".join(report))
 
     def __str__(self) -> str:
         """

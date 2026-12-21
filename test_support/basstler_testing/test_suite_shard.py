@@ -12,10 +12,10 @@ import sys
 
 import pytest
 
-from .constants.environment import InterpreterVariable
-from .constants.paths import RepositoryLocation, ShardSuite
-from .dataset import suite_shard_holdings
-from .suite_shard import SuiteShard, SuiteShardOption
+from basstler_testing.constants.environment import InterpreterVariable
+from basstler_testing.constants.paths import RepositoryLocation, ShardSuite
+from basstler_testing.dataset import suite_shard_holdings
+from basstler_testing.suite_shard import SuiteShard, SuiteShardOption
 
 TEST_IDENTIFIERS = [
     f"tests/test_module_{number}.py::test_case" for number in range(400)

@@ -12,7 +12,7 @@ from basstler.plan.dependencies import ItemReference, PlanDirectory
 from basstler.plan.model import PlanDocument
 from basstler.plan.structure import Plan
 
-from ..constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation
 
 # %% the plans and their items
 
