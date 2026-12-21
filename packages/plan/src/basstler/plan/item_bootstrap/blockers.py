@@ -22,7 +22,7 @@ from basstler.plan.model import (
 # %% the item a branch carries
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TrackedItem:
     """
     The item a branch carries, as the manifest records it right now.
@@ -54,7 +54,7 @@ class TrackedItem:
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemWrite(TrackedItem):
     """
     One item's recorded state after a write, and the status it carried before it.
@@ -72,7 +72,7 @@ class ItemWrite(TrackedItem):
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BranchReport(OperationReport):
     """
     The item a branch carries, as an operation keyed on that branch found or left it.
@@ -94,7 +94,7 @@ class BranchReport(OperationReport):
     """
 
     @classmethod
-    def of_branch(cls, branch: str, project_root: Path) -> BranchReport:
+    def of_branch(cls, *, branch: str, project_root: Path) -> BranchReport:
         """
         Find the plan and the item a branch belongs to.
 
@@ -103,11 +103,15 @@ class BranchReport(OperationReport):
         :raises UnknownPlanError: If the index names a plan with no manifest.
         :return: What the branch belongs to.
         """
-        plan_identifier = ProjectCheckout(project_root).plan_tracking(branch)
+        plan_identifier = ProjectCheckout(project_root=project_root).plan_tracking(
+            branch=branch
+        )
         if plan_identifier is None:
             return cls(branch=branch, plan_identifier=None, item=None)
         manifest = PlanManifest(
-            PlanDocuments.load(plan_identifier, project_root).manifest
+            content=PlanDocuments.load(
+                plan_identifier=plan_identifier, project_root=project_root
+            ).manifest
         )
         item = next(
             (
@@ -139,7 +143,7 @@ class BranchReport(OperationReport):
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OwnedBlocker:
     """
     One owner's blocker on the item a branch carries, set or withdrawn.
@@ -170,7 +174,7 @@ class OwnedBlocker:
         """
         return ": "
 
-    def write(self, project_root: Path) -> BranchReport:
+    def write(self, *, project_root: Path) -> BranchReport:
         """
         Rewrite the branch's item with the owner's blocker set or withdrawn, then derive
         its status from what is left blocking it.
@@ -181,7 +185,9 @@ class OwnedBlocker:
         :param project_root: The repository to run within.
         :return: What was written.
         """
-        resolution = BranchReport.of_branch(self.branch, project_root)
+        resolution = BranchReport.of_branch(
+            branch=self.branch, project_root=project_root
+        )
         item = resolution.item
         if item is None:
             return resolution
@@ -191,7 +197,7 @@ class OwnedBlocker:
         )
         if self.reason is not None:
             blockers += (f"{prefix}{self.reason}",)
-        status = self.status_beside(blockers, item.status)
+        status = self.status_beside(blockers=blockers, previous=item.status)
         changed = {
             manifest_key: value
             for manifest_key, value, recorded in (
@@ -205,7 +211,7 @@ class OwnedBlocker:
                 plan_identifier=resolution.plan_identifier,
                 item_identifier=item.item_identifier,
                 values_by_key=changed,
-            ).update(project_root)
+            ).update(project_root=project_root)
         return replace(
             resolution,
             item=ItemWrite(
@@ -217,7 +223,7 @@ class OwnedBlocker:
         )
 
     @staticmethod
-    def status_beside(blockers: tuple[str, ...], previous: ItemStatus) -> ItemStatus:
+    def status_beside(*, blockers: tuple[str, ...], previous: ItemStatus) -> ItemStatus:
         """
         The status an item carries given what is now blocking it.
 

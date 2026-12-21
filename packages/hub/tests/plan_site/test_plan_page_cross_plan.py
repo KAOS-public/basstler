@@ -105,7 +105,9 @@ def test_foreign_dependency_live_state_comes_from_its_own_plans_repository():
         FOREIGN_PULL_REQUESTS,
     )
     renderer.render()
-    resolved = renderer.dependencies.resolve(foreign_reference(ForeignItemId.READY))
+    resolved = renderer.dependencies.resolve(
+        dependency_identifier=foreign_reference(ForeignItemId.READY)
+    )
     assert resolved.live_state is LiveState.OPEN_READY
 
 
@@ -199,7 +201,9 @@ def test_chip_tooltip_carries_the_foreign_items_title_plan_and_live_state():
     )
     page = renderer.render()
     chip = page.cards_by_identifier["a"].dependency_chips[0]
-    foreign = renderer.dependencies.resolve(foreign_reference(ForeignItemId.DRAFT))
+    foreign = renderer.dependencies.resolve(
+        dependency_identifier=foreign_reference(ForeignItemId.DRAFT)
+    )
     assert foreign.title in chip.tooltip
     assert foreign.plan.title in chip.tooltip
     assert LiveState.OPEN_DRAFT.display_label in chip.tooltip
@@ -216,10 +220,10 @@ def test_chip_links_to_the_foreign_items_card_on_its_plans_page():
     )
     page = renderer.render()
     chip = page.cards_by_identifier["a"].dependency_chips[0]
-    foreign = renderer.dependencies.resolve(reference)
+    foreign = renderer.dependencies.resolve(dependency_identifier=reference)
     assert (
         chip.card_url
-        == f"{SITE_PLAN_PAGES.plan_page_url(FixturePlanId.OTHER)}#{foreign.item.anchor}"
+        == f"{SITE_PLAN_PAGES.plan_page_url(plan_id=FixturePlanId.OTHER)}#{foreign.item.anchor}"
     )
     assert chip.dependency.is_in_another_plan is True
 
@@ -345,7 +349,9 @@ def test_chip_for_a_whole_plan_reads_its_reference_and_links_to_its_page():
     )
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
     assert chip.dependency.reference.text == reference
-    assert chip.card_url == SITE_PLAN_PAGES.plan_page_url(FixturePlanId.EXPERIMENT)
+    assert chip.card_url == SITE_PLAN_PAGES.plan_page_url(
+        plan_id=FixturePlanId.EXPERIMENT
+    )
 
 
 def test_chip_tooltip_of_a_whole_plan_carries_its_title():
@@ -354,7 +360,10 @@ def test_chip_tooltip_of_a_whole_plan_carries_its_title():
         [item("a", ItemStatus.NOT_STARTED, depends_on=[reference])]
     )
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
-    assert chip.tooltip == renderer.dependencies.resolve(reference).plan.title
+    assert (
+        chip.tooltip
+        == renderer.dependencies.resolve(dependency_identifier=reference).plan.title
+    )
 
 
 # %% experiments and verdicts
@@ -408,13 +417,13 @@ def plans_with_other_repository_published() -> PlanDirectory:
     """
     listed = ListedRepositoryPlans()
     listed.add(
-        NotesRepository.OTHER.repository,
-        PlanDirectory(
-            DatasetLocation.PLANS, repository=NotesRepository.OTHER.repository
+        repository=NotesRepository.OTHER.repository,
+        plans=PlanDirectory(
+            directory=DatasetLocation.PLANS, repository=NotesRepository.OTHER.repository
         ),
     )
     return PlanDirectory(
-        DatasetLocation.PLANS,
+        directory=DatasetLocation.PLANS,
         repository=NotesRepository.THIS.repository,
         other_repositories=listed,
     )
@@ -432,13 +441,15 @@ def test_chip_for_an_item_in_a_published_repository_links_its_card_there():
         published_plan_pages=SITE_PLAN_PAGES,
     )
     dependency = renderer.dependencies.dependencies_of(
-        renderer.plan.items_by_identifier["a"]
+        item=renderer.plan.items_by_identifier["a"]
     )[0]
 
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
 
     assert chip.card_url == (
-        SITE_PLAN_PAGES.plan_page_url(reference.plan_id, reference.notes_repository)
+        SITE_PLAN_PAGES.plan_page_url(
+            plan_id=reference.plan_id, notes_repository=reference.notes_repository
+        )
         + f"#{dependency.item.anchor}"
     )
     assert NotesRepository.OTHER.repository.full_name in chip.tooltip.split(
@@ -460,5 +471,5 @@ def test_chip_for_a_plan_in_a_published_repository_links_its_page():
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
 
     assert chip.card_url == SITE_PLAN_PAGES.plan_page_url(
-        reference.plan_id, reference.notes_repository
+        plan_id=reference.plan_id, notes_repository=reference.notes_repository
     )

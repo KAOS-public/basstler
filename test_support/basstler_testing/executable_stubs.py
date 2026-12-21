@@ -67,7 +67,7 @@ Skips a test that sets a file's executable bit and reads it back from the disk.
 # %% stub directories
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ExecutableStubDirectory:
     """
     A directory of stubbed executables, meant to be placed first on a subprocess's
@@ -80,24 +80,24 @@ class ExecutableStubDirectory:
     """
 
     @classmethod
-    def create(cls, parent: Path) -> ExecutableStubDirectory:
+    def create(cls, *, parent: Path) -> ExecutableStubDirectory:
         """
         :param parent: Where to create the directory, typically pytest's ``tmp_path``.
         :return: An empty stub directory, ready for :meth:`install`.
         """
         path = parent / "stub-bin"
         path.mkdir()
-        return cls(path)
+        return cls(path=path)
 
     @staticmethod
-    def stub_for(executable_name: str) -> Path:
+    def stub_for(*, executable_name: str) -> Path:
         """
         :param executable_name: The executable to stand in for.
         :return: The script standing in for it, ``dataset/stubs/<name>.sh``.
         """
         return DatasetLocation.STUBS / f"{executable_name}.sh"
 
-    def install(self, executable_name: str, stub_name: str | None = None) -> None:
+    def install(self, *, executable_name: str, stub_name: str | None = None) -> None:
         """
         Copy a stub into this directory under the name of the executable it replaces.
 
@@ -106,10 +106,12 @@ class ExecutableStubDirectory:
             omitted.
         """
         destination = self.path / executable_name
-        shutil.copy(self.stub_for(stub_name or executable_name), destination)
+        shutil.copy(
+            self.stub_for(executable_name=stub_name or executable_name), destination
+        )
         destination.chmod(FileMode.EXECUTABLE)
 
-    def ahead_of(self, search_path: str) -> str:
+    def ahead_of(self, *, search_path: str) -> str:
         """
         :param search_path: A ``PATH`` string to fall back to.
         :return: *search_path* with this directory first, so its stubs win.
@@ -121,7 +123,7 @@ class ExecutableStubDirectory:
         :return: This process's own ``PATH`` with this directory first.
         """
         return self.ahead_of(
-            os.environ.get(SearchPathVariable.EXECUTABLE_SEARCH_PATH, "")
+            search_path=os.environ.get(SearchPathVariable.EXECUTABLE_SEARCH_PATH, "")
         )
 
 

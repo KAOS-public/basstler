@@ -23,4 +23,4 @@ class SubprocessFunction(CodePattern):
 
     @classproperty
     def matcher(cls) -> matchers.MatchMetadataIfTrue:
-        return ReferenceTo(subprocess.__name__).matcher
+        return ReferenceTo(qualified_name=subprocess.__name__).matcher

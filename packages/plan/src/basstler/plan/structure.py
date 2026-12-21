@@ -35,7 +35,7 @@ from basstler.render_common import sanitize_http_url
 # %% waves and tracks
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Wave:
     """A sequential phase of the initiative - wave 2 generally starts once
     wave 1 has landed."""
@@ -54,7 +54,7 @@ class Wave:
     """
 
     @classmethod
-    def from_mapping(cls, data: dict[str, Any]) -> Wave:
+    def from_mapping(cls, *, data: dict[str, Any]) -> Wave:
         """Build a wave from one entry of plan.yaml's ``waves[]`` - only
         called after :meth:`PlanValidator.validate` has already confirmed the data
         is well-formed."""
@@ -65,7 +65,7 @@ class Wave:
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Track:
     """A parallel line of work within a wave - its items can proceed
     independently of other tracks in the same wave."""
@@ -91,7 +91,7 @@ class Track:
     """
 
     @classmethod
-    def from_mapping(cls, data: dict[str, Any]) -> Track:
+    def from_mapping(cls, *, data: dict[str, Any]) -> Track:
         """Build a track from one entry of plan.yaml's ``tracks[]`` - only
         called after :meth:`PlanValidator.validate` has already confirmed the data
         is well-formed."""
@@ -106,7 +106,7 @@ class Track:
 # %% planned work
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlannedWork(ABC):
     """
     A plan or one of its items: work tracked under a title, which may be an experiment.
@@ -177,7 +177,7 @@ class ProgressStage(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Item(PlannedWork):
     """
     One tracked unit of work (typically one branch/pull request) within a plan.
@@ -361,10 +361,10 @@ class Item(PlannedWork):
         The ``id`` of this item's card on its plan's page, which a link names after
         ``#`` to reach that card.
         """
-        return self.anchor_of(self.identifier)
+        return self.anchor_of(identifier=self.identifier)
 
     @staticmethod
-    def anchor_of(identifier: str) -> str:
+    def anchor_of(*, identifier: str) -> str:
         """
         :param identifier: An item's :attr:`identifier`.
         :return: The :attr:`anchor` of that item's card.
@@ -378,10 +378,10 @@ class Item(PlannedWork):
         drift`` once :attr:`drift_description` is set.
         """
         drift_suffix = " has-drift" if self.drift_description else ""
-        return f"{self.status_css_class(self.status)}{drift_suffix}"
+        return f"{self.status_css_class(status=self.status)}{drift_suffix}"
 
     @staticmethod
-    def status_css_class(status: ItemStatus) -> str:
+    def status_css_class(*, status: ItemStatus) -> str:
         """
         :param status: An item status.
         :return: The CSS class a card with that status carries.
@@ -390,7 +390,7 @@ class Item(PlannedWork):
 
     @classmethod
     def from_mapping(
-        cls, data: dict[str, Any], plan_focus: list[str] | None = None
+        cls, *, data: dict[str, Any], plan_focus: list[str] | None = None
     ) -> Item:
         """Build an item from one entry of plan.yaml's ``items[]`` - only
         called after :meth:`PlanValidator.validate` has already confirmed the data
@@ -406,7 +406,7 @@ class Item(PlannedWork):
             None
             if experiment is None
             else MalformedExperiment.from_experiment(
-                experiment, PlanItem(data).identifier
+                experiment=experiment, item_identifier=PlanItem(content=data).identifier
             )
         )
         return cls(
@@ -418,14 +418,14 @@ class Item(PlannedWork):
             pull_request_number=data.get(ManifestKey.PULL_REQUEST_NUMBER.key),
             repository=data.get(ManifestKey.REPOSITORY.key),
             session=sanitize_http_url(data.get(ManifestKey.SESSION.key)),
-            difficulty=PlanItem(data).difficulty,
+            difficulty=PlanItem(content=data).difficulty,
             kind=WorkKind(kind) if kind else None,
             focus=[own_focus] if own_focus else list(plan_focus or []),
             size_estimate=data.get(ManifestKey.SIZE.key),
             notes=notes.strip() if notes else None,
             depends_on=list(data.get(ManifestKey.DEPENDS_ON.key) or []),
             external_dependencies=[
-                ExternalDependency.from_content(entry)
+                ExternalDependency.from_content(content=entry)
                 for entry in data.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []
             ],
             blockers=[
@@ -437,10 +437,12 @@ class Item(PlannedWork):
                 ),
             ],
             sources=[
-                ReferenceSource.from_json(entry)
+                ReferenceSource.from_json(data=entry)
                 for entry in data.get(ManifestKey.SOURCES.key) or []
             ],
-            experiment_questions=MalformedExperiment.questions_in(experiment),
+            experiment_questions=MalformedExperiment.questions_in(
+                experiment=experiment
+            ),
             is_verdict=bool(data.get(ManifestKey.VERDICT.key)),
         )
 
@@ -481,7 +483,7 @@ class Item(PlannedWork):
 # %% the plan
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Plan(PlannedWork):
     """
     A full initiative spanning multiple pull requests and sessions, as read from
@@ -558,9 +560,9 @@ class Plan(PlannedWork):
         """
         The items not set aside.
         """
-        return [item for item in self.items if self.set_aside_of(item) is None]
+        return [item for item in self.items if self.set_aside_of(item=item) is None]
 
-    def set_aside_of(self, item: Item) -> SetAside | None:
+    def set_aside_of(self, *, item: Item) -> SetAside | None:
         """
         :param item: An item of this plan.
         :return: Why the item is not worked on for now, ``None`` while it is.
@@ -620,13 +622,13 @@ class Plan(PlannedWork):
             )
         )
 
-    def repository_of(self, item: Item) -> Repository:
+    def repository_of(self, *, item: Item) -> Repository:
         """
         :param item: An item of this plan.
         :return: The repository the item's pull request lives in: its own override,
             else the plan's default.
         """
-        return Repository.parse(item.repository or self.default_repository)
+        return Repository.parse(text=item.repository or self.default_repository)
 
     @property
     def drifted_items(self) -> list[Item]:
@@ -643,7 +645,7 @@ class Plan(PlannedWork):
         return f"{GitHubAddress.WEB}/{self.default_repository}"
 
     @classmethod
-    def from_mapping(cls, data: dict[str, Any]) -> Plan:
+    def from_mapping(cls, *, data: dict[str, Any]) -> Plan:
         """Build a plan from a freshly-loaded plan.yaml - only called after
         :meth:`PlanValidator.validate` has already confirmed the data is well-formed."""
         focus = list(data.get(ManifestKey.FOCUS.key) or [])
@@ -653,27 +655,28 @@ class Plan(PlannedWork):
             description=data[ManifestKey.DESCRIPTION.key],
             default_repository=data[ManifestKey.DEFAULT_REPOSITORY.key],
             waves=[
-                Wave.from_mapping(wave) for wave in data.get(ManifestKey.WAVES.key, [])
+                Wave.from_mapping(data=wave)
+                for wave in data.get(ManifestKey.WAVES.key, [])
             ],
             tracks=[
-                Track.from_mapping(track)
+                Track.from_mapping(data=track)
                 for track in data.get(ManifestKey.TRACKS.key, [])
             ],
             items=[
-                Item.from_mapping(item, focus)
+                Item.from_mapping(data=item, plan_focus=focus)
                 for item in data.get(ManifestKey.ITEMS.key, [])
             ],
             tracking_issue=data.get(ManifestKey.TRACKING_ISSUE.key),
             landed_item_count=data.get(ManifestKey.LANDED_ITEM_COUNT.key, 0),
             focus=focus,
             handover_record=(
-                HandoverRecord.from_json(handed_over)
+                HandoverRecord.from_json(data=handed_over)
                 if HandoverRecord.is_readable(
-                    handed_over := data.get(ManifestKey.HANDED_OVER.key)
+                    content=(handed_over := data.get(ManifestKey.HANDED_OVER.key))
                 )
                 else None
             ),
             experiment_questions=MalformedExperiment.questions_in(
-                data.get(ManifestKey.EXPERIMENT.key)
+                experiment=data.get(ManifestKey.EXPERIMENT.key)
             ),
         )

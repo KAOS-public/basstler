@@ -33,8 +33,10 @@ def private_plan() -> Plan:
     """
     The one plan the private repository's notes hold.
     """
-    [source] = PlanSource.every_plan_in(DatasetLocation.SITE_PRIVATE_PLANS.value)
-    return Plan.from_mapping(source.manifest)
+    [source] = PlanSource.every_plan_in(
+        plans_directory=DatasetLocation.SITE_PRIVATE_PLANS.value
+    )
+    return Plan.from_mapping(data=source.manifest)
 
 
 @pytest.fixture
@@ -69,7 +71,7 @@ def build(scope: PublicationScope, remotes: Path, output: Path) -> SiteSummary:
     """
     listed = (SiteRepository.NOTES.value, SiteRepository.PRIVATE.value)
     return HubSite(
-        address=SiteAddress(SiteSampleText.SITE_URL),
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=RecordedPullRequestSource(),
         hub=PlanHub(
             registry=str(SiteRepository.NOTES.value),
@@ -77,7 +79,7 @@ def build(scope: PublicationScope, remotes: Path, output: Path) -> SiteSummary:
         ),
         publication_scope=scope,
         remote_root=str(remotes),
-    ).build(output)
+    ).build(output=output)
 
 
 def files_holding(text: str, site: Path) -> list[Path]:
@@ -94,7 +96,7 @@ def files_holding(text: str, site: Path) -> list[Path]:
 
 
 PUBLIC_ONLY = PublicRepositoriesOnly(
-    visibility_client(
+    github=visibility_client(
         public=[SiteRepository.NOTES.value], private=[SiteRepository.PRIVATE.value]
     )
 )
@@ -104,7 +106,7 @@ other private.
 """
 
 VISIBILITY_UNKNOWN = PublicRepositoriesOnly(
-    visibility_client(public=[SiteRepository.NOTES.value])
+    github=visibility_client(public=[SiteRepository.NOTES.value])
 )
 """
 The public build's scope, over GitHub refusing to describe the private repository.
@@ -131,7 +133,7 @@ def test_the_public_build_shows_a_private_repository_as_left_out(
     summary = build(scope, remotes, tmp_path / "site")
     private = SiteRepository.PRIVATE.value
     assert summary.repositories[1] == RepositorySummary.left_out(
-        str(private), scope.exclusion_of(private)
+        name=str(private), reason=scope.exclusion_of(repository=private)
     )
 
 

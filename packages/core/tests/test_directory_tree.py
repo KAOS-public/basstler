@@ -25,7 +25,7 @@ def test_a_tree_holding_read_only_entries_is_removed(tmp_path: Path):
     (objects / "object").write_text("blob", encoding="utf-8")
     objects.chmod(FileMode.READ_ONLY_DIRECTORY)
 
-    DirectoryTree(tree).remove()
+    DirectoryTree(root=tree).remove()
 
     assert not tree.exists()
 
@@ -36,6 +36,6 @@ def test_removing_a_tree_that_is_not_there_does_nothing(tmp_path: Path):
     """
     before = sorted(tmp_path.iterdir())
 
-    DirectoryTree(tmp_path / "never-made").remove()
+    DirectoryTree(root=tmp_path / "never-made").remove()
 
     assert sorted(tmp_path.iterdir()) == before

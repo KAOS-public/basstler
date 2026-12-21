@@ -54,10 +54,10 @@ def progress_repository(scratch_repository: ScratchRepository) -> ScratchReposit
         HookFile.SAVE_PULL_REQUEST_PROGRESS,
     )
     scratch_repository.install_package()
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
     )
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
@@ -75,11 +75,11 @@ def save_progress(
     :return: The finished hook.
     """
     repository.write(
-        PersonalNotesPath.LOCAL_INSTRUCTIONS,
-        ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(progress),
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS,
+        content=ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(content=progress),
     )
     return repository.run_hook_script(
-        HookFile.SAVE_PULL_REQUEST_PROGRESS, **environment
+        **environment, script_name=HookFile.SAVE_PULL_REQUEST_PROGRESS
     )
 
 
@@ -91,9 +91,11 @@ def saved_progress(
     :param branch: The branch whose progress notes to read.
     :return: That branch's progress notes as the notes branch now holds them.
     """
-    checkout = repository.clone_notes_branch(repository.project_root.parent / "verify")
+    checkout = repository.clone_notes_branch(
+        destination=repository.project_root.parent / "verify"
+    )
     return TextFile(
-        checkout
+        path=checkout
         / PersonalNotesPath.PULL_REQUEST_PROGRESS
         / f"{branch}{FileSuffix.MARKDOWN}"
     ).read()
@@ -115,7 +117,7 @@ def test_progress_over_the_limit_is_refused_and_not_pushed(
     assert result.returncode == 1
     assert DocumentMeasure.PROGRESS_LENGTH.description in result.stderr
     checkout = progress_repository.clone_notes_branch(
-        progress_repository.project_root.parent / "verify"
+        destination=progress_repository.project_root.parent / "verify"
     )
     assert not (checkout / PersonalNotesPath.PULL_REQUEST_PROGRESS).exists()
 
@@ -132,14 +134,14 @@ def test_a_named_branch_s_progress_is_saved_under_that_branch(
     """
     progress = "- Next: resolve the review.\n"
     source = tmp_path / "item-progress.md"
-    TextFile(source).write(progress)
+    TextFile(path=source).write(text=progress)
 
     result = progress_repository.run_hook_script(
-        HookFile.SAVE_PULL_REQUEST_PROGRESS,
         "--branch",
         ProgressBranch.OPEN,
         "--source",
         str(source),
+        script_name=HookFile.SAVE_PULL_REQUEST_PROGRESS,
     )
 
     assert result.returncode == 0, result.stderr
@@ -151,12 +153,12 @@ def test_a_named_branch_takes_the_progress_section_without_a_source(
 ):
     progress = "- Next: write the tests.\n"
     progress_repository.write(
-        PersonalNotesPath.LOCAL_INSTRUCTIONS,
-        ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(progress),
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS,
+        content=ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(content=progress),
     )
 
     result = progress_repository.run_hook_script(
-        HookFile.SAVE_PULL_REQUEST_PROGRESS, "--branch", ProgressBranch.OPEN
+        "--branch", ProgressBranch.OPEN, script_name=HookFile.SAVE_PULL_REQUEST_PROGRESS
     )
 
     assert result.returncode == 0, result.stderr
@@ -170,14 +172,14 @@ def test_the_personal_notes_branch_is_refused_as_a_named_branch(
     Progress notes are never saved for the branch that keeps them.
     """
     source = tmp_path / "item-progress.md"
-    TextFile(source).write("- Next: nothing.\n")
+    TextFile(path=source).write(text="- Next: nothing.\n")
 
     result = progress_repository.run_hook_script(
-        HookFile.SAVE_PULL_REQUEST_PROGRESS,
         "--branch",
         ScratchBranch.PERSONAL_NOTES,
         "--source",
         str(source),
+        script_name=HookFile.SAVE_PULL_REQUEST_PROGRESS,
     )
 
     assert result.returncode == 1
@@ -196,7 +198,9 @@ def test_without_a_credential_the_save_goes_ahead_unpruned(
         PersonalNotesPath.PULL_REQUEST_PROGRESS
         / f"{ProgressBranch.MERGED}{FileSuffix.MARKDOWN}"
     )
-    progress_repository.update_notes_branch_file(other_notes, "- Done.\n")
+    progress_repository.update_notes_branch_file(
+        relative_path=other_notes, content="- Done.\n"
+    )
 
     result = save_progress(
         progress_repository,
@@ -206,7 +210,7 @@ def test_without_a_credential_the_save_goes_ahead_unpruned(
 
     assert result.returncode == 0, result.stderr
     checkout = progress_repository.clone_notes_branch(
-        progress_repository.project_root.parent / "verify"
+        destination=progress_repository.project_root.parent / "verify"
     )
     assert (checkout / other_notes).exists()
     assert str(NoGitHubCredentialError()) in result.stderr

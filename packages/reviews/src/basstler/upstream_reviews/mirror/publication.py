@@ -20,7 +20,7 @@ from basstler.upstream_reviews.request import UpstreamReadRequest
 # %% the run
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MirrorPublication:
     """
     One run of the mirror over the fork pull request a refresh names.
@@ -59,7 +59,9 @@ class MirrorPublication:
     @property
     def sticky_comment(self) -> StickyComment[UpstreamReviewsPost]:
         """:return: The fork pull request's comment the review is mirrored in."""
-        return StickyComment(self.refresh.fork_pull_request, UpstreamReviewsPost)
+        return StickyComment(
+            issue=self.refresh.fork_pull_request, post_type=UpstreamReviewsPost
+        )
 
     def publish(self) -> UpstreamReviewsPost | None:
         """
@@ -71,26 +73,36 @@ class MirrorPublication:
         :raises UpstreamReadError: If reading the upstream fails.
         """
         fork_pull_request = RestPullRequestSummary.from_json(
-            self.github.get(
-                self.fork.pull_request_path(self.refresh.fork_pull_request.number)
+            data=self.github.get(
+                path=self.fork.pull_request_path(
+                    number=self.refresh.fork_pull_request.number
+                )
             )
         )
         head = fork_pull_request.head
         reader = UpstreamPullRequestReader(
-            self.graphql, self.refresh.upstream, self.fork.owner
+            client=self.graphql,
+            upstream_repository=self.refresh.upstream,
+            fork_owner=self.fork.owner,
         )
-        number = reader.find_pull_request_number(head.name)
+        number = reader.find_pull_request_number(branch=head.name)
         if number is None:
             return None
         read = UpstreamReadRequest(
-            self.refresh.upstream, self.fork.owner, number, None, failure_logs=True
+            upstream=self.refresh.upstream,
+            fork_owner=self.fork.owner,
+            pull_request=number,
+            branch=None,
+            failure_logs=True,
         )
         post = UpstreamReviewsPost(
             mirrored=(
-                f"By [run {self.run}]({self.fork.workflow_run_url(self.run)}), "
+                f"By [run {self.run}]({self.fork.workflow_run_url(run=self.run)}), "
                 f"at `{head.commit}` of `{head.name}`."
             ),
-            report=read.report(reader, self.failed_jobs, include_resolved=False),
+            report=read.report(
+                reader=reader, failed_jobs=self.failed_jobs, include_resolved=False
+            ),
         )
-        self.sticky_comment.publish(self.github, post)
+        self.sticky_comment.publish(github=self.github, post=post)
         return post

@@ -96,7 +96,7 @@ class RemoteSubcommand(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GitCommandFailed(CommandFailure, ExternalCallFailed):
     """
     Raised when a git command this module depends on the result of fails.
@@ -126,7 +126,7 @@ class GitCommandFailed(CommandFailure, ExternalCallFailed):
         return f"run `{self.call}` in the checkout to see why git refused it"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitCommandResult:
     """
     One finished git command, whether or not it succeeded.
@@ -169,7 +169,7 @@ class GitCommandResult:
         return self
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergeCommit(GitCommit):
     """
     A commit merging two others, made without touching any branch or the working tree.
@@ -196,7 +196,7 @@ class MergeCommit(GitCommit):
 # %% what a pass is allowed to publish
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProposedPush:
     """
     One publication, and whether it is authorised to overwrite what is published.
@@ -224,6 +224,7 @@ class ProposedPush:
     @classmethod
     def publishing(
         cls,
+        *,
         remote: str,
         branch: str,
         strategy: IntegrationStrategy,
@@ -249,7 +250,7 @@ class ProposedPush:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitCommandRunner:
     """
     Runs git in one checkout, reporting failures rather than swallowing them.
@@ -304,7 +305,7 @@ class GitCommandRunner:
             self.attempt(*arguments, environment=environment).raise_if_failed().output
         )
 
-    def repository_state_path(self, location: RepositoryStateFile) -> Path:
+    def repository_state_path(self, *, location: RepositoryStateFile) -> Path:
         """
         :param location: Scratch state kept per repository.
         :return: Where it lives for this checkout's repository, the same from every
@@ -315,7 +316,7 @@ class GitCommandRunner:
         )
         return Path(common_directory) / location
 
-    def fetch(self, remote: str, *references: str) -> None:
+    def fetch(self, *references: str, remote: str) -> None:
         """
         Refresh what this checkout knows about a remote.
 
@@ -325,7 +326,7 @@ class GitCommandRunner:
         self.run("fetch", GitOption.QUIET, remote, *references)
 
     def fetch_branch(
-        self, location: str, branch: str, tracking_remote: str
+        self, *, location: str, branch: str, tracking_remote: str
     ) -> GitCommandResult:
         """
         Fetch one branch into its tracking ref, leaving ``FETCH_HEAD`` alone.
@@ -343,7 +344,7 @@ class GitCommandRunner:
             f"+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}",
         )
 
-    def configured_remote_url(self, remote: str) -> str | None:
+    def configured_remote_url(self, *, remote: str) -> str | None:
         """
         :param remote: A remote's name.
         :return: The URL the clone configures for it, not git's rewrite of it, ``None``
@@ -352,7 +353,7 @@ class GitCommandRunner:
         read = self.attempt("config", GitOption.GET, f"remote.{remote}.url")
         return read.output if read.succeeded else None
 
-    def commit_or_none(self, reference: str) -> str | None:
+    def commit_or_none(self, *, reference: str) -> str | None:
         """:param reference: A ref that may not exist.
         :return: The commit it names, or ``None`` if it does not exist."""
         resolved = self.attempt(
@@ -360,12 +361,12 @@ class GitCommandRunner:
         )
         return resolved.output if resolved.succeeded else None
 
-    def commit_at(self, reference: str) -> str:
+    def commit_at(self, *, reference: str) -> str:
         """:param reference: Any reference git can resolve.
         :return: The commit it names."""
         return self.run("rev-parse", reference)
 
-    def local_commit(self, branch: str) -> str | None:
+    def local_commit(self, *, branch: str) -> str | None:
         """:param branch: A branch name.
         :return: The commit this checkout's own copy of the branch is at, ``None`` when
             it has none."""
@@ -374,7 +375,7 @@ class GitCommandRunner:
         )
         return found.output if found.succeeded else None
 
-    def restore_branch(self, branch: str, commit: str | None) -> None:
+    def restore_branch(self, *, branch: str, commit: str | None) -> None:
         """
         Put this checkout's own copy of a branch back where it was.
 
@@ -387,7 +388,7 @@ class GitCommandRunner:
             return
         self.run("update-ref", reference, commit)
 
-    def file_at(self, commit: str, path: str | PurePath) -> str | None:
+    def file_at(self, *, commit: str, path: str | PurePath) -> str | None:
         """
         :param commit: The commit to read from.
         :param path: The file's path from the commit's root.
@@ -398,7 +399,7 @@ class GitCommandRunner:
         return shown.output if shown.succeeded else None
 
     def paths_at(
-        self, commit: str, *paths: str | PurePath
+        self, *paths: str | PurePath, commit: str
     ) -> tuple[PurePosixPath, ...]:
         """
         :param commit: The commit to list.
@@ -419,6 +420,7 @@ class GitCommandRunner:
 
     def commit_files(
         self,
+        *,
         parent: str | None,
         files: Mapping[str, str],
         message: str,
@@ -444,7 +446,7 @@ class GitCommandRunner:
             self.run("read-tree", parent or GitOption.EMPTY_INDEX, environment=index)
             blob_file = Path(scratch) / CommitScratchFile.BLOB
             for path, text in files.items():
-                TextFile(blob_file).write(text + "\n")
+                TextFile(path=blob_file).write(text=text + "\n")
                 blob = self.run("hash-object", GitOption.WRITE_OBJECT, str(blob_file))
                 self.run(
                     "update-index",
@@ -466,7 +468,7 @@ class GitCommandRunner:
         ]
         return self.run("commit-tree", tree, *parents, GitOption.MESSAGE, message)
 
-    def parents_of(self, commit: str) -> tuple[str, ...]:
+    def parents_of(self, *, commit: str) -> tuple[str, ...]:
         """:param commit: Any reference git can resolve to a commit.
         :return: The commit's parents, its first parent first."""
         return tuple(
@@ -475,12 +477,12 @@ class GitCommandRunner:
             ).split()[1:]
         )
 
-    def tree_of(self, commit: str) -> str:
+    def tree_of(self, *, commit: str) -> str:
         """:param commit: Any reference git can resolve to a commit.
         :return: The tree the commit records."""
         return self.run("rev-parse", f"{commit}^{{tree}}")
 
-    def automatic_merge_tree(self, first: str, second: str) -> str | None:
+    def automatic_merge_tree(self, *, first: str, second: str) -> str | None:
         """
         Merge two commits without touching any branch or the working tree.
 
@@ -492,7 +494,7 @@ class GitCommandRunner:
         return merge.output.splitlines()[0] if merge.succeeded else None
 
     def merge_commit(
-        self, first: GitCommit, second: GitCommit, message: str
+        self, *, first: GitCommit, second: GitCommit, message: str
     ) -> MergeCommit:
         """
         Merge two commits into a new commit, keeping the merge's conflicts in its files.
@@ -526,13 +528,15 @@ class GitCommandRunner:
             message,
         )
         return MergeCommit(
-            merge_commit,
-            first,
-            second,
-            frozenset(PurePosixPath(path) for path in conflicted_paths if path),
+            object_hash=merge_commit,
+            first_parent=first,
+            second_parent=second,
+            conflicted_paths=frozenset(
+                PurePosixPath(path) for path in conflicted_paths if path
+            ),
         )
 
-    def adds_only_merges(self, candidate: str, *references: str) -> bool:
+    def adds_only_merges(self, *references: str, candidate: str) -> bool:
         """:param candidate: The reference whose history is examined.
         :param references: The references it is compared against.
         :return: Whether every commit *candidate* holds beyond all of *references* is a
@@ -553,7 +557,7 @@ class GitCommandRunner:
         )
         return not beyond
 
-    def checkout(self, branch: str, start_point: str) -> None:
+    def checkout(self, *, branch: str, start_point: str) -> None:
         """
         Put a branch at a starting point and check it out.
 
@@ -568,7 +572,7 @@ class GitCommandRunner:
         """:return: The branch whose content a push would move."""
         return self.run("branch", GitOption.SHOW_CURRENT)
 
-    def merge(self, reference: str, message: str) -> GitCommandResult:
+    def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
         :param message: The merge commit's message.
         :return: The finished merge, whose failure is a conflict only when it left
@@ -577,7 +581,7 @@ class GitCommandRunner:
             "merge", GitOption.NO_EDIT, GitOption.MESSAGE, message, reference
         )
 
-    def trailer_value(self, commit: str, trailer: CommitTrailer) -> str:
+    def trailer_value(self, *, commit: str, trailer: CommitTrailer) -> str:
         """:param commit: Any reference git can resolve to a commit.
         :param trailer: The trailer key read.
         :return: The value the commit's message gives that trailer, empty when it has
@@ -585,17 +589,17 @@ class GitCommandRunner:
         return self.run(
             "log",
             GitOption.ONE_COMMIT,
-            GitOption.FORMAT.with_value(f"%(trailers:key={trailer},valueonly)"),
+            GitOption.FORMAT.with_value(value=f"%(trailers:key={trailer},valueonly)"),
             commit,
         )
 
-    def rebase(self, reference: str) -> GitCommandResult:
+    def rebase(self, *, reference: str) -> GitCommandResult:
         """:param reference: The reference to rebase onto.
         :return: The finished rebase, whose failure is a conflict only when it left
             unmerged paths behind."""
         return self.attempt("rebase", reference)
 
-    def abandon(self, strategy: IntegrationStrategy) -> None:
+    def abandon(self, *, strategy: IntegrationStrategy) -> None:
         """
         Undo whichever integration just failed.
 
@@ -611,7 +615,7 @@ class GitCommandRunner:
         unmerged = self.attempt("diff", GitOption.NAME_ONLY, GitOption.UNMERGED_ONLY)
         return tuple(path for path in unmerged.output.splitlines() if path)
 
-    def push(self, proposed: ProposedPush) -> GitCommandResult:
+    def push(self, *, proposed: ProposedPush) -> GitCommandResult:
         """
         Publish a refspec, forcing only where the push itself says it is authorised.
 
@@ -623,7 +627,7 @@ class GitCommandRunner:
             "push", GitOption.QUIET, *lease, proposed.remote, proposed.refspec
         )
 
-    def contains(self, candidate: str, descendant: str) -> bool:
+    def contains(self, *, candidate: str, descendant: str) -> bool:
         """:param candidate: The reference that may be contained.
         :param descendant: The reference that may contain it.
         :return: Whether *candidate* is an ancestor of *descendant*."""
@@ -631,7 +635,7 @@ class GitCommandRunner:
             "merge-base", GitOption.IS_ANCESTOR, candidate, descendant
         ).succeeded
 
-    def share_history(self, first: str, second: str) -> bool:
+    def share_history(self, *, first: str, second: str) -> bool:
         """
         :param first: Any reference git can resolve to a commit.
         :param second: Another one.
@@ -639,7 +643,7 @@ class GitCommandRunner:
         """
         return self.attempt("merge-base", first, second).succeeded
 
-    def merge_base(self, first: str, second: str) -> str:
+    def merge_base(self, *, first: str, second: str) -> str:
         """
         :param first: Any reference git can resolve to a commit.
         :param second: Another one.
@@ -648,7 +652,7 @@ class GitCommandRunner:
         return self.run("merge-base", first, second)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HasGitCommandRunner:
     """
     Something that runs git in one checkout.
@@ -660,7 +664,7 @@ class HasGitCommandRunner:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TransientGitSetting:
     """
     A git config setting in force for the processes given it, written to no config file
@@ -677,7 +681,7 @@ class TransientGitSetting:
     The value it takes.
     """
 
-    def variables(self, environment: Mapping[str, str]) -> dict[str, str]:
+    def variables(self, *, environment: Mapping[str, str]) -> dict[str, str]:
         """
         :param environment: The environment the setting is added to, whose own
             transient settings stay in force.

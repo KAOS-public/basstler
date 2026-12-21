@@ -44,9 +44,9 @@ def notes_repository(scratch_repository: ScratchRepository) -> ScratchRepository
     A scratch repository on a work branch, whose configured notes remote carries a
     published notes branch.
     """
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
-    scratch_repository.publish_notes_branch({NOTES_FILE: "- a rule\n"})
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
+    scratch_repository.publish_notes_branch(files={NOTES_FILE: "- a rule\n"})
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
 
@@ -56,8 +56,10 @@ def notes_branch(repository: ScratchRepository) -> PersonalNotesBranch:
     :return: The notes branch as *repository*'s own configuration resolves it.
     """
     return PersonalNotesBranch(
-        location=PersonalNotesLocation.resolve(repository.project_root, {}),
-        git=GitCommandRunner(repository.project_root),
+        location=PersonalNotesLocation.resolve(
+            project_root=repository.project_root, environment={}
+        ),
+        git=GitCommandRunner(working_directory=repository.project_root),
     )
 
 
@@ -66,7 +68,7 @@ def notes_commit_count(repository: ScratchRepository) -> int:
     :return: How many commits the notes remote's branch holds.
     """
     return int(
-        GitCommandRunner(repository.notes_remote_path).run(
+        GitCommandRunner(working_directory=repository.notes_remote_path).run(
             "rev-list", "--count", ScratchBranch.PERSONAL_NOTES
         )
     )
@@ -76,7 +78,9 @@ def notes_commit_count(repository: ScratchRepository) -> int:
 
 
 def test_the_location_reads_the_configured_remote(notes_repository):
-    location = PersonalNotesLocation.resolve(notes_repository.project_root, {})
+    location = PersonalNotesLocation.resolve(
+        project_root=notes_repository.project_root, environment={}
+    )
     assert location == PersonalNotesLocation(
         remote=str(notes_repository.notes_remote_path),
         branch=PersonalNotesSetting.BRANCH.default,
@@ -97,7 +101,7 @@ def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
     empty_remote = initialize_bare_repository(
         notes_repository.project_root.parent / "empty.git"
     )
-    notes_repository.resolve_notes_remote_to(empty_remote)
+    notes_repository.resolve_notes_remote_to(remote=empty_remote)
     notes_repository.run_git(
         "remote", "add", "fork", str(notes_repository.notes_remote_path)
     )
@@ -113,7 +117,7 @@ def test_fetching_a_missing_branch_names_every_remote_tried(notes_repository):
     empty_remote = initialize_bare_repository(
         notes_repository.project_root.parent / "empty.git"
     )
-    notes_repository.resolve_notes_remote_to(empty_remote)
+    notes_repository.resolve_notes_remote_to(remote=empty_remote)
     with pytest.raises(NotesBranchMissingError) as raised:
         notes_branch(notes_repository).fetch()
     assert raised.value.attempted_remotes == (str(empty_remote),)
@@ -127,12 +131,13 @@ def test_writing_pushes_the_file(notes_repository):
     A written file reaches the notes remote's branch.
     """
     path = PurePosixPath(".claude/personal/pr-progress/work.md")
-    writer = NotesBranchWriter(notes_branch(notes_repository))
+    writer = NotesBranchWriter(branch=notes_branch(notes_repository))
     outcome = writer.write(
-        NotesFileChanges({path: "- Next: a step.\n"}), "Save progress"
+        edit=NotesFileChanges(changes={path: "- Next: a step.\n"}),
+        message="Save progress",
     )
     assert outcome == NotesWriteOutcome.PUSHED
-    assert notes_repository.published_file(path) == "- Next: a step.\n"
+    assert notes_repository.published_file(path=path) == "- Next: a step.\n"
 
 
 def test_writing_ignores_the_projects_commit_hooks(notes_repository):
@@ -141,18 +146,21 @@ def test_writing_ignores_the_projects_commit_hooks(notes_repository):
     """
     notes_repository.reject_every_commit()
     path = PurePosixPath(".claude/personal/pr-progress/work.md")
-    writer = NotesBranchWriter(notes_branch(notes_repository))
+    writer = NotesBranchWriter(branch=notes_branch(notes_repository))
     outcome = writer.write(
-        NotesFileChanges({path: "- Next: a step.\n"}), "Save progress"
+        edit=NotesFileChanges(changes={path: "- Next: a step.\n"}),
+        message="Save progress",
     )
     assert outcome == NotesWriteOutcome.PUSHED
-    assert notes_repository.published_file(path) == "- Next: a step.\n"
+    assert notes_repository.published_file(path=path) == "- Next: a step.\n"
 
 
 def test_writing_unchanged_content_pushes_nothing(notes_repository):
     commits_before = notes_commit_count(notes_repository)
-    writer = NotesBranchWriter(notes_branch(notes_repository))
-    outcome = writer.write(NotesFileChanges({NOTES_FILE: "- a rule\n"}), "Save notes")
+    writer = NotesBranchWriter(branch=notes_branch(notes_repository))
+    outcome = writer.write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- a rule\n"}), message="Save notes"
+    )
     assert outcome == NotesWriteOutcome.UNCHANGED
     assert notes_commit_count(notes_repository) == commits_before
 
@@ -161,16 +169,19 @@ def test_writing_none_removes_the_path(notes_repository):
     """
     Writing no content for a path removes it from the notes remote's branch.
     """
-    writer = NotesBranchWriter(notes_branch(notes_repository))
-    outcome = writer.write(NotesFileChanges({NOTES_FILE: None}), "Remove notes")
+    writer = NotesBranchWriter(branch=notes_branch(notes_repository))
+    outcome = writer.write(
+        edit=NotesFileChanges(changes={NOTES_FILE: None}), message="Remove notes"
+    )
     assert outcome == NotesWriteOutcome.PUSHED
-    assert notes_repository.published_file(NOTES_FILE) is None
+    assert notes_repository.published_file(path=NOTES_FILE) is None
 
 
 def test_writing_leaves_no_worktree_behind(notes_repository):
     worktrees_before = notes_repository.run_git("worktree", "list").stdout
-    NotesBranchWriter(notes_branch(notes_repository)).write(
-        NotesFileChanges({NOTES_FILE: "- another rule\n"}), "Save notes"
+    NotesBranchWriter(branch=notes_branch(notes_repository)).write(
+        edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
+        message="Save notes",
     )
     assert notes_repository.run_git("worktree", "list").stdout == worktrees_before
 
@@ -180,9 +191,9 @@ def test_writing_leaves_no_worktree_behind(notes_repository):
 )
 def test_writing_outside_the_branch_is_refused(notes_repository, path):
     commits_before = notes_commit_count(notes_repository)
-    writer = NotesBranchWriter(notes_branch(notes_repository))
+    writer = NotesBranchWriter(branch=notes_branch(notes_repository))
     with pytest.raises(UnsafeNotesPathError):
-        writer.write(NotesFileChanges({path: "x\n"}), "Escape")
+        writer.write(edit=NotesFileChanges(changes={path: "x\n"}), message="Escape")
     assert notes_commit_count(notes_repository) == commits_before
 
 
@@ -195,7 +206,7 @@ The file another writer changes while an edit is being applied.
 """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RacedEdit(NotesEdit):
     """
     An edit during whose first applications another writer pushes to the notes branch,
@@ -221,19 +232,19 @@ class RacedEdit(NotesEdit):
         self.applications += 1
         if self.applications <= self.raced_applications:
             self.repository.update_notes_branch_file(
-                RACING_FILE, f"- race {self.applications}\n"
+                relative_path=RACING_FILE, content=f"- race {self.applications}\n"
             )
-        NotesFileChanges({NOTES_FILE: "- the edit\n"}).apply(root)
+        NotesFileChanges(changes={NOTES_FILE: "- the edit\n"}).apply(root=root)
 
 
 def test_a_rejected_push_is_applied_again_to_the_branch_it_lost_to(notes_repository):
-    edit = RacedEdit(notes_repository, raced_applications=1)
-    writer = NotesBranchWriter(notes_branch(notes_repository), push_attempts=2)
+    edit = RacedEdit(repository=notes_repository, raced_applications=1)
+    writer = NotesBranchWriter(branch=notes_branch(notes_repository), push_attempts=2)
 
-    outcome = writer.write(edit, "Save notes")
+    outcome = writer.write(edit=edit, message="Save notes")
 
     checkout = notes_repository.clone_notes_branch(
-        notes_repository.project_root.parent / "verify"
+        destination=notes_repository.project_root.parent / "verify"
     )
     assert outcome == NotesWriteOutcome.PUSHED
     assert (
@@ -243,10 +254,10 @@ def test_a_rejected_push_is_applied_again_to_the_branch_it_lost_to(notes_reposit
 
 
 def test_a_push_rejected_every_time_is_refused(notes_repository):
-    edit = RacedEdit(notes_repository, raced_applications=2)
-    writer = NotesBranchWriter(notes_branch(notes_repository), push_attempts=2)
+    edit = RacedEdit(repository=notes_repository, raced_applications=2)
+    writer = NotesBranchWriter(branch=notes_branch(notes_repository), push_attempts=2)
 
     with pytest.raises(NotesPushRejectedError) as raised:
-        writer.write(edit, "Save notes")
+        writer.write(edit=edit, message="Save notes")
 
     assert raised.value.attempts == writer.push_attempts

@@ -63,7 +63,7 @@ from basstler.stack.report import StackReport
 from basstler.stack.settings import Configuration
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -169,7 +169,9 @@ def derived_stack() -> Stack:
     :raises CommandFailure: If the board is missing or unreadable.
     """
     return Stack.load(
-        GitCommandRunner(Path.cwd()).repository_state_path(StackStateLocation.BOARD)
+        board=GitCommandRunner(working_directory=Path.cwd()).repository_state_path(
+            location=StackStateLocation.BOARD
+        )
     )
 
 
@@ -189,7 +191,7 @@ def status() -> StackExitCode:
     """
     Print the whole stack: parent, state, drift.
     """
-    StackReport(derived_stack()).print_status()
+    StackReport(stack=derived_stack()).print_status()
     return StackExitCode.SUCCESS
 
 
@@ -198,7 +200,7 @@ def check() -> StackExitCode:
     """
     Print whether each branch would merge cleanly onto its parent.
     """
-    StackReport(derived_stack()).print_check()
+    StackReport(stack=derived_stack()).print_check()
     return StackExitCode.SUCCESS
 
 
@@ -211,7 +213,7 @@ def promotable(
 
     :param porcelain: Print only a ``name<TAB>pull request`` line per branch.
     """
-    report = StackReport(derived_stack())
+    report = StackReport(stack=derived_stack())
     if porcelain:
         report.print_next_porcelain()
     else:
@@ -224,7 +226,7 @@ def restack_plan() -> StackExitCode:
     """
     Print the bottom-up restack plan as JSON.
     """
-    StackReport(derived_stack()).print_restack_plan()
+    StackReport(stack=derived_stack()).print_restack_plan()
     return StackExitCode.SUCCESS
 
 
@@ -233,7 +235,7 @@ def reparents() -> StackExitCode:
     """
     Print the children whose base has landed, and the base they need.
     """
-    StackReport(derived_stack()).print_reparents()
+    StackReport(stack=derived_stack()).print_reparents()
     return StackExitCode.SUCCESS
 
 
@@ -242,7 +244,7 @@ def landed() -> StackExitCode:
     """
     Print the open pull requests whose branch has landed.
     """
-    StackReport(derived_stack()).print_landed()
+    StackReport(stack=derived_stack()).print_landed()
     return StackExitCode.SUCCESS
 
 
@@ -280,7 +282,7 @@ def labels(
     :param add: A label to end up with.
     :param remove: A label to end up without.
     """
-    LabelWrite.replacing(current, add, remove).print_labels()
+    LabelWrite.replacing(current=current, added=add, removed=remove).print_labels()
     return StackExitCode.SUCCESS
 
 
@@ -298,7 +300,9 @@ def promotion_link(
     :param title: The title to prefill.
     :param body: The description to prefill.
     """
-    PromotionLink.build(Configuration.load(), branch, title, body).print_url()
+    PromotionLink.build(
+        configuration=Configuration.load(), branch=branch, title=title, body=body
+    ).print_url()
     return StackExitCode.SUCCESS
 
 
@@ -319,10 +323,10 @@ def merge_probe(
     """
     result = MergeProbe(
         head_location=remote,
-        base_location=Configuration.location_of(base, remote),
+        base_location=Configuration.location_of(branch=base, fork_location=remote),
         base=base,
         head=head,
-    ).run(Path.cwd())
+    ).run(working_directory=Path.cwd())
     result.print_report()
     return result.exit_code
 
@@ -345,8 +349,8 @@ def check_move(
     :param destination: The branch they would land on.
     :param destination_remote: The remote holding the destination.
     """
-    return CommitMoveChecks.of_checkout(derived_stack()).print_verdict(
-        ProposedCommitMove(
+    return CommitMoveChecks.of_checkout(stack=derived_stack()).print_verdict(
+        move=ProposedCommitMove(
             action=action,
             source=source,
             destination=destination,

@@ -26,7 +26,9 @@ def registered_hook_commands(event: HookEvent) -> tuple[str, ...]:
     """
     plugin_root = Path(os.environ[BasstlerVariable.PLUGIN_ROOT])
     registrations = HookRegistrations.from_json(
-        json.loads(TextFile(plugin_root / PluginLocation.HOOK_REGISTRATIONS).read())
+        data=json.loads(
+            TextFile(path=plugin_root / PluginLocation.HOOK_REGISTRATIONS).read()
+        )
     )
     return tuple(
         handler.command
@@ -43,4 +45,4 @@ def ending_turn(hook_input: DatasetLocation) -> EndingTurn:
     :param hook_input: A dataset ``Stop`` hook input.
     :return: The turn it describes.
     """
-    return EndingTurn.from_json(json.loads(TextFile(hook_input).read()))
+    return EndingTurn.from_json(data=json.loads(TextFile(path=hook_input).read()))

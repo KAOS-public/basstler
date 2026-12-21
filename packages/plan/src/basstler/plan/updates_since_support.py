@@ -21,7 +21,7 @@ from cyclopts import App
 from basstler.github.issue import PostedIssueComment
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -85,7 +85,8 @@ def format_issue_comments(comments_json: str) -> str:
         :attr:`PlanUpdatesSinceMessage.NO_NEW_COMMENTS` if the array is empty.
     """
     comments = [
-        PostedIssueComment.from_json(comment) for comment in json.loads(comments_json)
+        PostedIssueComment.from_json(data=comment)
+        for comment in json.loads(comments_json)
     ]
     if not comments:
         return PlanUpdatesSinceMessage.NO_NEW_COMMENTS.value

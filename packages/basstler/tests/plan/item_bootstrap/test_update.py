@@ -58,7 +58,7 @@ def test_writing_a_note_replaces_the_folded_block_rather_than_its_first_line(
     bootstrap_repository: ScratchRepository,
 ):
     update_request(values_by_key={ManifestKey.NOTES: "What this run found."}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     assert published_items(bootstrap_repository)[EXISTING_ITEM][
@@ -76,10 +76,10 @@ def test_appending_to_a_note_keeps_the_recorded_paragraphs_apart(
     """
     update_request(
         values_by_key={ManifestKey.NOTES: "The first.\n\nThe second."}
-    ).update(bootstrap_repository.project_root)
+    ).update(project_root=bootstrap_repository.project_root)
 
     update_request(notes_to_append="The third.\n").update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     assert published_items(bootstrap_repository)[EXISTING_ITEM][
@@ -97,7 +97,7 @@ def test_appending_to_a_literal_note_keeps_its_wrapped_lines_within_their_paragr
     """
     update_request(
         item_identifier=LITERALLY_NOTED_ITEM, notes_to_append="The third.\n"
-    ).update(indentless_plan_repository.project_root)
+    ).update(project_root=indentless_plan_repository.project_root)
 
     assert published_items(indentless_plan_repository)[LITERALLY_NOTED_ITEM][
         ManifestKey.NOTES.key
@@ -113,7 +113,7 @@ def test_appending_to_an_item_carrying_no_note_records_only_the_addition(
 ):
     update_request(
         item_identifier=SECOND_ITEM, notes_to_append="The only paragraph.\n"
-    ).update(bootstrap_repository.project_root)
+    ).update(project_root=bootstrap_repository.project_root)
 
     assert (
         published_items(bootstrap_repository)[SECOND_ITEM][ManifestKey.NOTES.key]
@@ -125,11 +125,11 @@ def test_writing_a_note_leaves_the_other_items_byte_identical(
     bootstrap_repository: ScratchRepository,
 ):
     update_request(values_by_key={ManifestKey.NOTES: "What this run found."}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     published = published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
-    opener = ManifestKey.IDENTIFIER.render(SECOND_ITEM, opening_the_item=True)
+    opener = ManifestKey.IDENTIFIER.render(value=SECOND_ITEM, opening_the_item=True)
     assert (
         published[published.index(opener) :]
         == PLAN_MANIFEST[PLAN_MANIFEST.index(opener) :]
@@ -145,7 +145,7 @@ def test_writing_blockers_renders_them_as_a_sequence(
         "the manifest, which is what the sequence rendering has to get right.",
     ]
     update_request(values_by_key={ManifestKey.BLOCKERS: blockers}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     assert (
@@ -173,7 +173,7 @@ def test_a_folded_entry_parses_back_as_the_text_it_was_given(
     blocker = entry_wrapping_across(unbreakable)
 
     update_request(values_by_key={ManifestKey.BLOCKERS: [blocker]}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     assert published_items(bootstrap_repository)[EXISTING_ITEM][
@@ -186,9 +186,11 @@ def test_added_sources_read_back_as_the_sources_given(
 ):
     sources = [ITEM_SOURCE, ANOTHER_SOURCE]
 
-    update_request(sources_to_add=sources).update(bootstrap_repository.project_root)
+    update_request(sources_to_add=sources).update(
+        project_root=bootstrap_repository.project_root
+    )
 
-    item = PlanItem(published_items(bootstrap_repository)[EXISTING_ITEM])
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
     assert item.sources == sources
 
 
@@ -196,14 +198,14 @@ def test_adding_sources_keeps_the_sources_the_item_had(
     bootstrap_repository: ScratchRepository,
 ):
     update_request(sources_to_add=[ITEM_SOURCE]).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     update_request(sources_to_add=[ANOTHER_SOURCE]).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
-    item = PlanItem(published_items(bootstrap_repository)[EXISTING_ITEM])
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
     assert item.sources == [ITEM_SOURCE, ANOTHER_SOURCE]
 
 
@@ -212,12 +214,14 @@ def test_adding_a_source_at_a_recorded_address_replaces_that_source(
 ):
     retitled = dataclasses.replace(ITEM_SOURCE, title="The same page, retitled")
     update_request(sources_to_add=[ITEM_SOURCE, ANOTHER_SOURCE]).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
-    update_request(sources_to_add=[retitled]).update(bootstrap_repository.project_root)
+    update_request(sources_to_add=[retitled]).update(
+        project_root=bootstrap_repository.project_root
+    )
 
-    item = PlanItem(published_items(bootstrap_repository)[EXISTING_ITEM])
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
     assert item.sources == [retitled, ANOTHER_SOURCE]
 
 
@@ -225,7 +229,7 @@ def test_an_update_adding_no_sources_leaves_the_manifest_without_them(
     bootstrap_repository: ScratchRepository,
 ):
     update_request(values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED.value}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     assert (
@@ -241,11 +245,11 @@ def test_an_emptied_sequence_is_written_as_a_list_rather_than_as_nothing(
     A bare ``blockers:`` parses as null, not as an empty list.
     """
     update_request(values_by_key={ManifestKey.BLOCKERS: ["Something."]}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     update_request(values_by_key={ManifestKey.BLOCKERS: []}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     assert (
@@ -264,18 +268,18 @@ def test_updating_sets_every_plain_field_it_is_given(
             ManifestKey.PULL_REQUEST_NUMBER: 57,
             ManifestKey.SESSION: SESSION_URL,
         }
-    ).update(bootstrap_repository.project_root)
+    ).update(project_root=bootstrap_repository.project_root)
 
     item = published_items(bootstrap_repository)[EXISTING_ITEM]
     assert item[ManifestKey.STATUS.key] == ItemStatus.BLOCKED
     assert item[ManifestKey.BRANCH.key] == NEW_BRANCH
-    assert PlanItem(item).pull_request_number == 57
+    assert PlanItem(content=item).pull_request_number == 57
     assert item[ManifestKey.SESSION.key] == SESSION_URL
 
 
 def test_updating_leaves_the_roadmap_untouched(bootstrap_repository: ScratchRepository):
     update_request(values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     assert published_plan(bootstrap_repository)[PlanDocument.ROADMAP] == PLAN_ROADMAP
@@ -286,7 +290,7 @@ def test_updating_an_unknown_item_is_refused(bootstrap_repository: ScratchReposi
         update_request(
             item_identifier=NEW_ITEM,
             values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED},
-        ).update(bootstrap_repository.project_root)
+        ).update(project_root=bootstrap_repository.project_root)
 
     assert published_plan(bootstrap_repository)[PlanDocument.MANIFEST] == PLAN_MANIFEST
 
@@ -300,7 +304,7 @@ def test_a_written_note_reports_how_many_paragraphs_it_became(
     """
     report = update_request(
         values_by_key={ManifestKey.NOTES: "One.\n\nTwo.\n\nThree."}
-    ).update(bootstrap_repository.project_root)
+    ).update(project_root=bootstrap_repository.project_root)
 
     assert report.note_paragraphs == 3
 
@@ -314,7 +318,7 @@ def test_an_addition_wrapped_without_blank_lines_counts_as_the_one_paragraph_it_
     """
     report = update_request(
         notes_to_append="Meant as two paragraphs\nbut wrapped without a blank line."
-    ).update(bootstrap_repository.project_root)
+    ).update(project_root=bootstrap_repository.project_root)
 
     assert report.note_paragraphs == 2
 
@@ -324,7 +328,7 @@ def test_a_write_that_sets_no_note_reports_no_paragraph_count(
 ):
     report = update_request(
         values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED}
-    ).update(bootstrap_repository.project_root)
+    ).update(project_root=bootstrap_repository.project_root)
 
     assert report.note_paragraphs is None
 
@@ -332,15 +336,17 @@ def test_a_write_that_sets_no_note_reports_no_paragraph_count(
 def test_a_save_the_notes_branch_does_not_carry_is_refused(
     bootstrap_repository: ScratchRepository,
 ):
-    documents = PlanDocuments.load(PLAN_IDENTIFIER, bootstrap_repository.project_root)
+    documents = PlanDocuments.load(
+        plan_identifier=PLAN_IDENTIFIER, project_root=bootstrap_repository.project_root
+    )
 
     with pytest.raises(PlanNotWrittenError) as refusal:
         documents.confirm_written(
-            {
+            written={
                 PlanDocument.MANIFEST: PLAN_MANIFEST,
                 PlanDocument.ROADMAP: "a roadmap that was never saved\n",
             },
-            bootstrap_repository.project_root,
+            project_root=bootstrap_repository.project_root,
         )
 
     assert refusal.value.documents == (PlanDocument.ROADMAP,)
@@ -349,20 +355,26 @@ def test_a_save_the_notes_branch_does_not_carry_is_refused(
 def test_a_save_keeps_an_edit_another_writer_made_after_the_plan_was_read(
     bootstrap_repository: ScratchRepository,
 ):
-    documents = PlanDocuments.load(PLAN_IDENTIFIER, bootstrap_repository.project_root)
+    documents = PlanDocuments.load(
+        plan_identifier=PLAN_IDENTIFIER, project_root=bootstrap_repository.project_root
+    )
     latest = deferred(read_version(), SECOND_ITEM)
     bootstrap_repository.update_notes_branch_file(
-        PlanDocument.MANIFEST.path_within_notes_branch(PLAN_IDENTIFIER),
-        latest.manifest_text,
+        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=PLAN_IDENTIFIER
+        ),
+        content=latest.manifest_text,
     )
     session = blocked(read_version(), FIRST_ITEM)
 
     documents.save(
-        session.manifest_text, session.roadmap_text, bootstrap_repository.project_root
+        manifest_text=session.manifest_text,
+        roadmap_text=session.roadmap_text,
+        project_root=bootstrap_repository.project_root,
     )
 
     assert PlanDocuments.load(
-        PLAN_IDENTIFIER, bootstrap_repository.project_root
+        plan_identifier=PLAN_IDENTIFIER, project_root=bootstrap_repository.project_root
     ).version == blocked(latest, FIRST_ITEM)
 
 
@@ -370,7 +382,7 @@ def test_finishing_an_item_saves_the_plan_without_it(
     bootstrap_repository: ScratchRepository,
 ):
     update_request(values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     assert EXISTING_ITEM not in published_items(bootstrap_repository)
@@ -385,7 +397,7 @@ def test_updating_an_item_sharing_its_id_with_a_wave_and_a_track_leaves_them_unt
     update_request(
         item_identifier=SHARED_IDENTIFIER,
         values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED},
-    ).update(shared_identifier_plan_repository.project_root)
+    ).update(project_root=shared_identifier_plan_repository.project_root)
 
     published = yaml.safe_load(
         published_plan(shared_identifier_plan_repository)[PlanDocument.MANIFEST]

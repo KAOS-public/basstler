@@ -19,4 +19,4 @@ if failure:
     print(failure, file=sys.stderr)
     sys.exit(1)
 if output:
-    print(TextFile(Path(output)).read().rstrip("\n"))
+    print(TextFile(path=Path(output)).read().rstrip("\n"))

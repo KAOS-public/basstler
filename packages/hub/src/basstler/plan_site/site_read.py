@@ -22,7 +22,7 @@ from basstler.plan_site.build_start import SiteAccess
 # %% the fixes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteReadFix(ABC):
     """
     What makes the site repository readable again, so publishing again succeeds.
@@ -36,7 +36,7 @@ class SiteReadFix(ABC):
 
     @classmethod
     def for_failed_read(
-        cls, read: GitHubResponse, access: SiteAccess, in_cloud_session: bool
+        cls, *, read: GitHubResponse, access: SiteAccess, in_cloud_session: bool
     ) -> SiteReadFix:
         """
         :param read: GitHub's answer to reading the site repository, which failed.
@@ -47,15 +47,17 @@ class SiteReadFix(ABC):
         """
         refusal = read.failure
         if isinstance(refusal, (GitHubCredentialRejected, GitHubRepositoryMoved)):
-            return RefusalCorrectionFix(refusal, access.retry_command)
+            return RefusalCorrectionFix(
+                refusal=refusal, retry_command=access.retry_command
+            )
         if isinstance(refusal, GitHubUnreachableError) or read.is_server_error:
-            return GitHubOutageFix(read.waits, access.retry_command)
+            return GitHubOutageFix(waits=read.waits, retry_command=access.retry_command)
         if SessionProxyAnswer.REPOSITORY_NOT_ATTACHED in refusal.detail:
-            return RepositoryAttachmentFix(access)
-        return CredentialAccessFix(access, in_cloud_session)
+            return RepositoryAttachmentFix(access=access)
+        return CredentialAccessFix(access=access, in_cloud_session=in_cloud_session)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryAttachmentFix(SiteReadFix):
     """
     A cloud session's proxy refused the read in GitHub's place: the repository is not
@@ -74,7 +76,7 @@ class RepositoryAttachmentFix(SiteReadFix):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CredentialAccessFix(SiteReadFix):
     """
     GitHub itself refused this session's credential.
@@ -96,11 +98,11 @@ class CredentialAccessFix(SiteReadFix):
             f"GitHub refuses this session's credential, as it does for a private "
             f"repository its account cannot read, an organization that requires SSO, "
             f"or a repository the Claude GitHub App is not installed on. "
-            f"{self.access.remedy(self.in_cloud_session)}"
+            f"{self.access.remedy(in_cloud_session=self.in_cloud_session)}"
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubOutageFix(SiteReadFix):
     """
     GitHub did not answer, or answered with a server error: it clears without any change
@@ -128,7 +130,7 @@ class GitHubOutageFix(SiteReadFix):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RefusalCorrectionFix(SiteReadFix):
     """
     GitHub's refusal says how to fix it: the credential is rejected, or the repository

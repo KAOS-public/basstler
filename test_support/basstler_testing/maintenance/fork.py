@@ -128,17 +128,23 @@ def a_stack(
     """
     configuration = configuration or make_configuration()
     upstream = f"{configuration.upstream_remote}/{configuration.upstream_base}"
-    ancestry = BranchAncestry(configuration, checkout.git)
+    ancestry = BranchAncestry(configuration=configuration, git=checkout.git)
 
     def is_merged(name: str) -> bool:
-        return ancestry.is_ancestor(name, upstream)
+        return ancestry.is_ancestor(candidate=name, descendant=upstream)
 
     def is_contained_by(candidate: str, container: str) -> bool:
         return ancestry.is_ancestor(
-            candidate, configuration.reference_on_fork(container)
+            candidate=candidate,
+            descendant=configuration.reference_on_fork(name=container),
         )
 
-    return Stack.build(configuration, pull_requests, is_merged, is_contained_by)
+    return Stack.build(
+        configuration=configuration,
+        pull_requests=pull_requests,
+        is_merged=is_merged,
+        is_contained_by=is_contained_by,
+    )
 
 
 # %% the board export
@@ -157,11 +163,11 @@ def an_export(
     :return: The board the export builds from them.
     """
     return BoardExport.from_api_records(
-        records,
-        UpstreamPullRequests.from_api_records(
-            upstream_records, PullRequestHeadRepository.FORK.value
+        records=records,
+        upstream_pull_requests=UpstreamPullRequests.from_api_records(
+            records=upstream_records, fork=PullRequestHeadRepository.FORK.value
         ),
-        checks or ChecksReportedOn(),
+        checks=checks or ChecksReportedOn(),
     )
 
 
@@ -174,8 +180,8 @@ def a_parent_and_child(fork_checkout: ForkCheckout) -> None:
 
     :param fork_checkout: The checkout to build the branches in.
     """
-    fork_checkout.branch_from(StackBranch.PARENT, UPSTREAM_BASE)
-    fork_checkout.branch_from(StackBranch.CHILD, StackBranch.PARENT)
+    fork_checkout.branch_from(name=StackBranch.PARENT, start_point=UPSTREAM_BASE)
+    fork_checkout.branch_from(name=StackBranch.CHILD, start_point=StackBranch.PARENT)
 
 
 def a_board_entry(

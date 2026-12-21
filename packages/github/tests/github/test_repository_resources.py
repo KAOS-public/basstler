@@ -23,7 +23,7 @@ from basstler_testing.github.path_answering_client import PathAnsweringClient
 
 # %% reading
 
-REPOSITORY = Repository("an-owner", "a-project")
+REPOSITORY = Repository(owner="an-owner", name="a-project")
 """
 The repository every read and write here is for.
 """
@@ -31,15 +31,15 @@ The repository every read and write here is for.
 
 def test_a_read_parses_the_served_resource_into_its_bound_model():
     client = PathAnsweringClient(
-        {REPOSITORY.actions_permissions_path: {"enabled": True}}
+        answers={REPOSITORY.actions_permissions_path: {"enabled": True}}
     )
-    reading = ActionsPermissionsRead(REPOSITORY).attempt(client)
+    reading = ActionsPermissionsRead(repository=REPOSITORY).attempt(client=client)
     assert reading.resource == ActionsPermissions(enabled=True)
 
 
 def test_a_refused_read_parses_nothing_and_keeps_github_s_refusal():
     client = PathAnsweringClient(forbidden={REPOSITORY.actions_permissions_path})
-    reading = ActionsPermissionsRead(REPOSITORY).attempt(client)
+    reading = ActionsPermissionsRead(repository=REPOSITORY).attempt(client=client)
     assert (reading.resource, reading.response.failure.status) == (
         None,
         HTTPStatus.FORBIDDEN,
@@ -58,9 +58,13 @@ def test_each_setting_write_names_the_setting_it_changes():
 
 def test_each_setting_write_is_taken_by_hand_as_its_own_user_step():
     assert (
-        ActionsEnabling(REPOSITORY).manual_step,
-        WorkflowEnabling(REPOSITORY, WorkflowLocation.MARK_VIEWED).manual_step,
+        ActionsEnabling(repository=REPOSITORY).manual_step,
+        WorkflowEnabling(
+            repository=REPOSITORY, workflow_path=WorkflowLocation.MARK_VIEWED
+        ).manual_step,
     ) == (
-        AllowActions(REPOSITORY, known_off=True),
-        EnableWorkflow(REPOSITORY, WorkflowLocation.MARK_VIEWED),
+        AllowActions(repository=REPOSITORY, known_off=True),
+        EnableWorkflow(
+            repository=REPOSITORY, workflow_path=WorkflowLocation.MARK_VIEWED
+        ),
     )

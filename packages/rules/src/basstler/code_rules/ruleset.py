@@ -15,7 +15,7 @@ from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.ruleset import Ruleset
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CodeRuleset(Ruleset[type[Section]]):
     """
     The top-level sections of ``AGENTS.md`` one rule module declares.
@@ -31,7 +31,7 @@ class CodeRuleset(Ruleset[type[Section]]):
         return tuple(self.rule_module.sections)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProjectCodeRules:
     """
     Every code ruleset in a project's playbook.
@@ -43,12 +43,16 @@ class ProjectCodeRules:
     """
 
     @classmethod
-    def of_project(cls, project_root: Path) -> ProjectCodeRules:
+    def of_project(cls, *, project_root: Path) -> ProjectCodeRules:
         """
         :param project_root: The project's root.
         :return: The code rulesets of the playbook the project runs basstler with.
         """
-        return cls(PlaybookFile(project_root).read().components_of(CodeRuleset))
+        return cls(
+            rulesets=PlaybookFile(project_root=project_root)
+            .read()
+            .components_of(kind=CodeRuleset)
+        )
 
     @property
     def sections(self) -> list[type[Section]]:

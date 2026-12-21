@@ -44,7 +44,7 @@ def test_adding_a_label_keeps_every_label_the_pull_request_already_carries():
     configuration = make_configuration()
 
     write = LabelWrite.replacing(
-        [configuration.in_review_label, StackLabel.SOMEBODY_ELSES],
+        current=[configuration.in_review_label, StackLabel.SOMEBODY_ELSES],
         added=[configuration.needs_resolution_label],
     )
 
@@ -59,7 +59,7 @@ def test_removing_a_label_keeps_every_other_label():
     configuration = make_configuration()
 
     write = LabelWrite.replacing(
-        [configuration.in_review_label, StackLabel.SOMEBODY_ELSES],
+        current=[configuration.in_review_label, StackLabel.SOMEBODY_ELSES],
         removed=[StackLabel.SOMEBODY_ELSES],
     )
 
@@ -69,7 +69,7 @@ def test_removing_a_label_keeps_every_other_label():
 def test_adding_a_label_already_carried_leaves_the_set_unchanged():
     carried = make_configuration().in_review_label
 
-    write = LabelWrite.replacing([carried], added=[carried])
+    write = LabelWrite.replacing(current=[carried], added=[carried])
 
     assert write.labels == (carried,)
 
@@ -78,7 +78,7 @@ def test_removing_a_label_that_is_not_there_leaves_the_set_unchanged():
     configuration = make_configuration()
 
     write = LabelWrite.replacing(
-        [configuration.in_review_label], removed=[configuration.rebase_label]
+        current=[configuration.in_review_label], removed=[configuration.rebase_label]
     )
 
     assert write.labels == (configuration.in_review_label,)
@@ -93,7 +93,7 @@ def test_asking_to_add_and_remove_one_label_at_once_is_refused():
 
     with pytest.raises(ContradictoryLabelWriteError):
         LabelWrite.replacing(
-            [configuration.in_review_label],
+            current=[configuration.in_review_label],
             added=[configuration.rebase_label],
             removed=[configuration.rebase_label],
         )
@@ -142,7 +142,7 @@ def checks_over_that_stack(
 
 
 def test_pushing_the_checked_out_branch_onto_itself_is_allowed():
-    assert checks_over_that_stack().refusals(a_proposed_push()) == []
+    assert checks_over_that_stack().refusals(move=a_proposed_push()) == []
 
 
 def test_pushing_while_another_branch_is_checked_out_is_refused():
@@ -151,7 +151,7 @@ def test_pushing_while_another_branch_is_checked_out_is_refused():
     something other than what was intended.
     """
     refusals = checks_over_that_stack(checked_out_branch=StackBranch.PARSER).refusals(
-        a_proposed_push()
+        move=a_proposed_push()
     )
 
     assert [refusal.reason for refusal in refusals] == [RefusalReason.NOT_CHECKED_OUT]
@@ -160,7 +160,7 @@ def test_pushing_while_another_branch_is_checked_out_is_refused():
 
 def test_a_push_naming_a_different_branch_on_each_side_is_refused():
     refusals = checks_over_that_stack().refusals(
-        a_proposed_push(destination=StackBranch.ENGINE_UI)
+        move=a_proposed_push(destination=StackBranch.ENGINE_UI)
     )
 
     assert [refusal.reason for refusal in refusals] == [
@@ -174,7 +174,7 @@ def test_a_destination_on_the_upstream_remote_is_refused():
     opening a pull request against it.
     """
     refusals = checks_over_that_stack().refusals(
-        a_proposed_push(destination_remote=RemoteName.UPSTREAM)
+        move=a_proposed_push(destination_remote=RemoteName.UPSTREAM)
     )
 
     assert [refusal.reason for refusal in refusals] == [RefusalReason.NOT_THE_FORK]
@@ -187,7 +187,7 @@ def test_a_push_that_would_make_a_child_an_ancestor_of_its_parent_is_refused():
     push would falsely close the child.
     """
     refusals = checks_over_that_stack(ancestors={StackBranch.ENGINE_UI}).refusals(
-        a_proposed_push()
+        move=a_proposed_push()
     )
 
     assert [refusal.reason for refusal in refusals] == [RefusalReason.FALSE_MERGE]
@@ -200,7 +200,7 @@ def test_an_unrelated_branch_contained_in_the_source_is_not_a_false_merge():
     """
     assert (
         checks_over_that_stack(ancestors={StackBranch.PARSER}).refusals(
-            a_proposed_push()
+            move=a_proposed_push()
         )
         == []
     )
@@ -212,7 +212,7 @@ def test_every_reason_to_refuse_is_reported_rather_than_only_the_first():
     gets made.
     """
     refusals = checks_over_that_stack(checked_out_branch=StackBranch.PARSER).refusals(
-        a_proposed_push(
+        move=a_proposed_push(
             destination=StackBranch.ENGINE_UI, destination_remote=RemoteName.UPSTREAM
         )
     )
@@ -237,7 +237,12 @@ def a_promotion_link(
     :param body: The body to prefill.
     :return: The built link.
     """
-    return PromotionLink.build(make_configuration(), StackBranch.ENGINE, title, body)
+    return PromotionLink.build(
+        configuration=make_configuration(),
+        branch=StackBranch.ENGINE,
+        title=title,
+        body=body,
+    )
 
 
 def test_the_link_compares_the_upstream_base_against_the_fork_branch():

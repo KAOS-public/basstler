@@ -94,14 +94,14 @@ class PatternTextCall(CodePattern):
         return matchers.Call(
             func=matchers.OneOf(
                 *(
-                    ReferenceTo(f"{re.__name__}.{function}").matcher
+                    ReferenceTo(qualified_name=f"{re.__name__}.{function}").matcher
                     for function in PatternFunction
                 )
             )
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HandWrittenPatternChecker(SyntaxTreeChecker):
     """
     Reports every call of a :class:`PatternFunction` outside :attr:`exempt_modules`.
@@ -112,7 +112,7 @@ class HandWrittenPatternChecker(SyntaxTreeChecker):
     The module building every pattern.
     """
 
-    def is_exempt(self, path: Path) -> bool:
+    def is_exempt(self, *, path: Path) -> bool:
         """
         :param path: A file.
         :return: Whether it is one of :attr:`exempt_modules` in the ``basstler``
@@ -127,15 +127,15 @@ class HandWrittenPatternChecker(SyntaxTreeChecker):
 
     @override
     def violations_of_module(
-        self, path: Path, module: PositionedModule
+        self, *, path: Path, module: PositionedModule
     ) -> Iterator[CodeRuleViolation]:
-        if self.is_exempt(path):
+        if self.is_exempt(path=path):
             return
-        for occurrence in PatternTextCall.found_in(module):
+        for occurrence in PatternTextCall.found_in(module=module):
             yield CodeRuleViolation(
-                path,
-                occurrence.location.start.line,
-                occurrence.location.end.line,
-                "a pattern written as regular expression text; build it from "
+                path=path,
+                first_line=occurrence.location.start.line,
+                last_line=occurrence.location.end.line,
+                description="a pattern written as regular expression text; build it from "
                 "named parts with basstler.regular_expression",
             )

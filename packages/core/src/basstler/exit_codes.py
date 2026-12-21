@@ -300,7 +300,7 @@ class ScopeOverlapExitCode(ExitCode):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CommandFailure(Exception, ABC):
     """
     An error a command reports to its caller by an exit status of its own.

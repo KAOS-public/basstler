@@ -57,15 +57,17 @@ def built_site(remotes: Path, tmp_path: Path) -> Path:
     """
     The site built from the hub file the registry's notes carry.
     """
-    hub = PlanHub.from_registry(SiteRepository.NOTES.value, str(remotes))
+    hub = PlanHub.from_registry(
+        registry=SiteRepository.NOTES.value, remote_root=str(remotes)
+    )
     output = tmp_path / "site"
     HubSite(
-        address=SiteAddress(hub.site_url),
+        address=SiteAddress(site_url=hub.site_url),
         pull_request_source=RecordedPullRequestSource(),
         hub=hub,
         publication_scope=EveryRepository(),
         remote_root=str(remotes),
-    ).build(output)
+    ).build(output=output)
     return output
 
 

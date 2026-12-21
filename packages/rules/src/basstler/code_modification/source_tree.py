@@ -13,7 +13,7 @@ from pathlib import Path
 # %% the tree
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SourceTree:
     """
     Every file of a tree and its content, by its path relative to the tree's root.
@@ -30,7 +30,7 @@ class SourceTree:
     """
 
     @classmethod
-    def read(cls, root: Path, paths: Iterable[Path]) -> SourceTree:
+    def read(cls, *, root: Path, paths: Iterable[Path]) -> SourceTree:
         """
         :param root: The directory the tree is read from.
         :param paths: The files to read, relative to *root*.
@@ -38,27 +38,28 @@ class SourceTree:
         """
         paths = tuple(paths)
         return cls(
-            {path: (root / path).read_bytes() for path in paths},
-            frozenset(
+            files={path: (root / path).read_bytes() for path in paths},
+            executable=frozenset(
                 path for path in paths if (root / path).stat().st_mode & stat.S_IXUSR
             ),
         )
 
     @classmethod
-    def of_directory(cls, root: Path) -> SourceTree:
+    def of_directory(cls, *, root: Path) -> SourceTree:
         """
         :param root: A directory.
         :return: The tree of every file under *root*.
         """
         return cls.read(
-            root,
-            sorted(
+            root=root,
+            paths=sorted(
                 path.relative_to(root) for path in root.rglob("*") if path.is_file()
             ),
         )
 
     def with_files(
         self,
+        *,
         added: Mapping[Path, bytes],
         removed: Iterable[Path] = (),
         executable: Iterable[Path] = (),
@@ -77,11 +78,11 @@ class SourceTree:
             if path not in removed_paths
         }
         return SourceTree(
-            {**files, **added},
-            (self.executable - removed_paths) | frozenset(executable),
+            files={**files, **added},
+            executable=(self.executable - removed_paths) | frozenset(executable),
         )
 
-    def write(self, root: Path, previous: SourceTree) -> None:
+    def write(self, *, root: Path, previous: SourceTree) -> None:
         """
         Turn the files *previous* describes under *root* into this tree, removing every
         directory that leaves empty.

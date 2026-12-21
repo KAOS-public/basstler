@@ -40,7 +40,7 @@ from basstler.upstream_reviews.readers import (
 )
 from basstler.upstream_reviews.request import UpstreamReadRequest
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command print through.
 """
@@ -65,7 +65,7 @@ def resolve_upstream_repository(
         given.
     """
     if override:
-        return Repository.parse(override)
+        return Repository.parse(text=override)
     return configuration.upstream_repository()
 
 
@@ -139,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     logger.info(report)
     summary_path = GitHubActionsVariable.STEP_SUMMARY.read()
     if summary_path:
-        TextFile(Path(summary_path)).write(report)
+        TextFile(path=Path(summary_path)).write(text=report)
     return 0
 
 
@@ -155,10 +155,14 @@ def _build_report(arguments: argparse.Namespace) -> str:
         CommittedStackConfiguration(), override=arguments.upstream
     )
     source = arguments.source or ReadSource.detect()
-    return UpstreamReadRequest.from_arguments(arguments, upstream).report(
-        source.reader(upstream, arguments.fork_owner),
-        client,
-        arguments.include_resolved,
+    return UpstreamReadRequest.from_arguments(
+        arguments=arguments, upstream=upstream
+    ).report(
+        reader=source.reader(
+            upstream_repository=upstream, fork_owner=arguments.fork_owner
+        ),
+        failed_jobs=client,
+        include_resolved=arguments.include_resolved,
     )
 
 

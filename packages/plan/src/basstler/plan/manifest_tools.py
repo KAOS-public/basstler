@@ -27,7 +27,7 @@ from basstler.plan.validation import PlanValidator
 from basstler.plan.validation_configuration import ValidationConfiguration
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -81,7 +81,7 @@ class YamlBooleanCoercionError(ValueError):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanManifest:
     """
     One plan.yaml manifest on disk, read once.
@@ -106,7 +106,7 @@ class PlanManifest:
         :raises YamlBooleanCoercionError: If ``id`` was parsed as a boolean.
         :return: The manifest's ``id`` field, or an empty string if it has none.
         """
-        return self.string_field(self.content.get("id", ""), "id")
+        return self.string_field(value=self.content.get("id", ""), field_name="id")
 
     @property
     def item_identifiers(self) -> frozenset[str]:
@@ -131,13 +131,14 @@ class PlanManifest:
             raw_branch = item.get("branch")
             if raw_branch is None:
                 continue
-            branch = self.string_field(raw_branch, "branch")
+            branch = self.string_field(value=raw_branch, field_name="branch")
             if branch:
                 branches.append(branch)
         return branches
 
     def validate(
         self,
+        *,
         plan_directory: PlanDirectory | None = None,
         checkout_repository: Repository | None = None,
         saved_item_identifiers: frozenset[str] | None = None,
@@ -157,17 +158,19 @@ class PlanManifest:
             found.
         """
         PlanValidator(
-            self.content,
-            plan_directory,
-            checkout_repository,
-            saved_item_identifiers,
-            ValidationConfiguration.from_project(
-                Path(os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd()))
+            manifest=self.content,
+            plan_directory=plan_directory,
+            checkout_repository=checkout_repository,
+            saved_item_identifiers=saved_item_identifiers,
+            configuration=ValidationConfiguration.from_project(
+                project_root=Path(
+                    os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+                )
             ),
         ).validate()
 
     @staticmethod
-    def checkout_repository(origin_url: str | None) -> Repository | None:
+    def checkout_repository(*, origin_url: str | None) -> Repository | None:
         """
         :param origin_url: The URL of the saving checkout's ``origin``, or ``None`` when
             no save is being checked.
@@ -176,11 +179,13 @@ class PlanManifest:
         """
         if origin_url is None:
             return None
-        if not Repository.names_a_repository(origin_url):
-            raise PlanValidationError([OriginNamesNoRepository(origin_url)])
-        return Repository.from_remote_url(origin_url)
+        if not Repository.names_a_repository(url=origin_url):
+            raise PlanValidationError(
+                problems=[OriginNamesNoRepository(origin_url=origin_url)]
+            )
+        return Repository.from_remote_url(url=origin_url)
 
-    def saved_item_identifiers(self, plans_directory: Path) -> frozenset[str]:
+    def saved_item_identifiers(self, *, plans_directory: Path) -> frozenset[str]:
         """
         :param plans_directory: The directory holding every plan as
             ``<plan-id>/plan.yaml``.
@@ -189,9 +194,9 @@ class PlanManifest:
         saved = plans_directory / self.identifier / model.PlanDocument.MANIFEST
         if not saved.is_file():
             return frozenset()
-        return PlanManifest(saved).item_identifiers
+        return PlanManifest(path=saved).item_identifiers
 
-    def string_field(self, value: object, field_name: str) -> str:
+    def string_field(self, *, value: object, field_name: str) -> str:
         """
         Guard against PyYAML's YAML 1.1 boolean coercion silently corrupting a
         plan/branch identifier that happens to read as a bare ``no``/``yes``/
@@ -212,7 +217,7 @@ class PlanManifest:
         return str(value)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BranchIndex:
     """
     The branch -> plan-id reverse index, rebuilt from every plan.yaml in a checkout of
@@ -245,7 +250,7 @@ class BranchIndex:
         """
         plans_root = self.scratch_directory / self.plans_directory
         return [
-            PlanManifest(path)
+            PlanManifest(path=path)
             for path in sorted(plans_root.glob(f"*/{self.manifest_filename}"))
         ]
 
@@ -261,7 +266,9 @@ class BranchIndex:
         lines = []
         seen_branches = set()
         for manifest in self.manifests:
-            plan_id = manifest.string_field(manifest.content["id"], "id")
+            plan_id = manifest.string_field(
+                value=manifest.content["id"], field_name="id"
+            )
             for branch in manifest.item_branches:
                 if branch in seen_branches:
                     logger.error(
@@ -294,7 +301,7 @@ def read_id(manifest_path: Path, /) -> ManifestToolsExitCode:
 
     :param manifest_path: The manifest to read.
     """
-    logger.info(PlanManifest(manifest_path).identifier)
+    logger.info(PlanManifest(path=manifest_path).identifier)
     return ManifestToolsExitCode.SUCCESS
 
 
@@ -305,7 +312,7 @@ def unmodelled_items(manifest_path: Path, /) -> ManifestToolsExitCode:
 
     :param manifest_path: The manifest to read.
     """
-    manifest = model.PlanManifest.from_file(manifest_path)
+    manifest = model.PlanManifest.from_file(path=manifest_path)
     logger.info(
         ", ".join(item.identifier for item in manifest.items_without_difficulty)
     )
@@ -333,13 +340,13 @@ def item(
     :param item_identifier: The id of the item to print.
     :param branch: The branch whose item to print.
     """
-    manifest = model.PlanManifest.from_file(manifest_path)
+    manifest = model.PlanManifest.from_file(path=manifest_path)
     selected_item = (
-        manifest.item_on_branch(branch)
+        manifest.item_on_branch(branch=branch)
         if branch is not None
-        else manifest.item_named(item_identifier)
+        else manifest.item_named(identifier=item_identifier)
     )
-    logger.info(manifest.item_summary(selected_item).rstrip("\n"))
+    logger.info(manifest.item_summary(item=selected_item).rstrip("\n"))
     return ManifestToolsExitCode.SUCCESS
 
 

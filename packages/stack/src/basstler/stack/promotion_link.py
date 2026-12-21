@@ -22,7 +22,7 @@ from basstler.stack.exceptions import PromotionLinkTooLongError
 from basstler.stack.settings import Configuration
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -30,7 +30,7 @@ This module's logger, which is also what its command prints through.
 # %% promotion links
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PromotionTarget:
     """
     Where a fork branch is promoted to: the upstream branch, and the fork the branch
@@ -48,7 +48,7 @@ class PromotionTarget:
     """
 
     @classmethod
-    def from_configuration(cls, configuration: Configuration) -> PromotionTarget:
+    def from_configuration(cls, *, configuration: Configuration) -> PromotionTarget:
         """
         :param configuration: The resolved configuration naming both repositories.
         :return: The target it describes.
@@ -57,16 +57,18 @@ class PromotionTarget:
         upstream_repository = configuration.upstream_repository
         if upstream_repository is None:
             raise MissingUpstreamRepositoryError(
-                CommittedStackConfiguration().project_file,
-                ProjectLocation.PERSONAL_STACK_CONFIGURATION.value,
+                project_file=CommittedStackConfiguration().project_file,
+                personal_file=ProjectLocation.PERSONAL_STACK_CONFIGURATION.value,
             )
         return cls(
-            upstream_base=Branch(upstream_repository, configuration.upstream_base),
+            upstream_base=Branch(
+                repository=upstream_repository, name=configuration.upstream_base
+            ),
             fork=configuration.fork_repository,
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PromotionLink(PrefilledPullRequestLink):
     """
     A one-click compare-and-create link opening a fork branch's pull request upstream.
@@ -88,7 +90,7 @@ class PromotionLink(PrefilledPullRequestLink):
 
     @classmethod
     def build(
-        cls, configuration: Configuration, branch: str, title: str, body: str
+        cls, *, configuration: Configuration, branch: str, title: str, body: str
     ) -> PromotionLink:
         """
         Build the link promoting a fork branch to the upstream base.
@@ -102,12 +104,15 @@ class PromotionLink(PrefilledPullRequestLink):
         :raises MissingUpstreamRepositoryError: If the project names no upstream.
         """
         return cls.for_target(
-            PromotionTarget.from_configuration(configuration), branch, title, body
+            target=PromotionTarget.from_configuration(configuration=configuration),
+            branch=branch,
+            title=title,
+            body=body,
         )
 
     @classmethod
     def for_target(
-        cls, target: PromotionTarget, branch: str, title: str, body: str
+        cls, *, target: PromotionTarget, branch: str, title: str, body: str
     ) -> PromotionLink:
         """
         Build the link promoting a fork branch to a target.
@@ -120,14 +125,19 @@ class PromotionLink(PrefilledPullRequestLink):
         :return: The link, flagged if the body was shortened.
         """
         form = PullRequestForm(
-            target.upstream_base, Branch(target.fork, branch), title, body
+            base=target.upstream_base,
+            head=Branch(repository=target.fork, name=branch),
+            title=title,
+            body=body,
         )
         link = form.link
         if link is None:
             raise PromotionLinkTooLongError(
-                branch, len(form.url_without_description), cls.url_character_limit
+                branch=branch,
+                length_without_a_description=len(form.url_without_description),
+                url_character_limit=cls.url_character_limit,
             )
-        return cls(link.url, link.body_was_truncated)
+        return cls(url=link.url, body_was_truncated=link.body_was_truncated)
 
     def print_url(self) -> None:
         """

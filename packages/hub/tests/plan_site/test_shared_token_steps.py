@@ -19,12 +19,12 @@ from basstler.github.repository import Repository
 
 # %% the repositories
 
-NOTES = Repository("an-owner", "notes")
+NOTES = Repository(owner="an-owner", name="notes")
 """
 The repository whose notes the site publishes and whose pull requests are marked.
 """
 
-SITE = SiteRepository(Repository("an-owner", "plans"))
+SITE = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
 """
 The site repository, of the same owner.
 """
@@ -36,11 +36,11 @@ def viewer_use(owner: str) -> TokenUse:
     :return: The job marking files viewed there.
     """
     return TokenUse(
-        "marks files viewed",
-        (Repository(owner, "notes"),),
-        {RepositoryPermission.PULL_REQUESTS: PermissionLevel.WRITE},
-        ReviewTriageSecret.VIEWER_TOKEN,
-        (NOTES,),
+        purpose="marks files viewed",
+        repositories=(Repository(owner=owner, name="notes"),),
+        permissions={RepositoryPermission.PULL_REQUESTS: PermissionLevel.WRITE},
+        secret=ReviewTriageSecret.VIEWER_TOKEN,
+        stored_on=(NOTES,),
     )
 
 
@@ -49,7 +49,12 @@ def steps(owner: str) -> UserSteps:
     :param owner: The owner of the repository whose pull requests are marked.
     :return: The steps of a site publishing :data:`NOTES`, sharing its token.
     """
-    return UserSteps(NOTES, SITE, [NOTES.full_name], shared_uses=(viewer_use(owner),))
+    return UserSteps(
+        notes_repository=NOTES,
+        site=SITE,
+        registered=[NOTES.full_name],
+        shared_uses=(viewer_use(owner),),
+    )
 
 
 # %% the steps
@@ -61,12 +66,12 @@ def test_a_job_on_the_site_owner_s_repositories_is_stored_with_the_build_s_token
     """
     shared = steps(SITE.repository.owner)
     expected = SharedToken.from_requested_use(
-        BasstlerProject.name,
-        SITE.token_use([NOTES]),
-        (viewer_use(SITE.repository.owner),),
+        name=BasstlerProject.name,
+        requested_use=SITE.token_use(stored_on=[NOTES]),
+        candidate_uses=(viewer_use(SITE.repository.owner),),
     )
     assert (
-        shared.pending(UserStep.STORE_TOKEN).line,
+        shared.pending(step=UserStep.STORE_TOKEN).line,
         [stored.secret for stored in expected.secrets],
     ) == (
         expected.store_command,
@@ -75,7 +80,7 @@ def test_a_job_on_the_site_owner_s_repositories_is_stored_with_the_build_s_token
 
 
 def test_the_shared_token_s_form_asks_for_both_jobs_permissions():
-    form_step = steps(SITE.repository.owner).pending(UserStep.CREATE_TOKEN)
+    form_step = steps(SITE.repository.owner).pending(step=UserStep.CREATE_TOKEN)
     assert [
         f"{permission}={PermissionLevel.WRITE}" in form_step.browser_steps[0]
         for permission in (
@@ -91,8 +96,8 @@ def test_a_job_on_another_owner_s_repositories_leaves_the_build_s_token_alone():
     its own.
     """
     shared = steps("someone-else")
-    alone = UserSteps(NOTES, SITE, [NOTES.full_name])
-    assert (shared.shared_token, shared.pending(UserStep.CREATE_TOKEN)) == (
+    alone = UserSteps(notes_repository=NOTES, site=SITE, registered=[NOTES.full_name])
+    assert (shared.shared_token, shared.pending(step=UserStep.CREATE_TOKEN)) == (
         None,
-        alone.pending(UserStep.CREATE_TOKEN),
+        alone.pending(step=UserStep.CREATE_TOKEN),
     )

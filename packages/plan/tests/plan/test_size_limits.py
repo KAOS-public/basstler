@@ -45,7 +45,8 @@ def destination_in(directory: Path) -> PlanFiles:
     """
     plan_directory = directory / "plan"
     return PlanFiles(
-        plan_directory / PlanDocument.MANIFEST, plan_directory / PlanDocument.ROADMAP
+        manifest=plan_directory / PlanDocument.MANIFEST,
+        roadmap=plan_directory / PlanDocument.ROADMAP,
     )
 
 
@@ -54,12 +55,12 @@ def manifest_with_open_item_fields(**fields: object) -> PlanManifest:
     :return: The landed-items plan with *fields* set on its open item.
     """
     plan = LandedItemsPlan.read()
-    open_item = plan.item_with_status(ItemStatus.IN_PROGRESS)
+    open_item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
     items = [
         {**item.content, **fields} if item == open_item else item.content
         for item in plan.manifest.items
     ]
-    return PlanManifest({**plan.manifest.content, ManifestKey.ITEMS.key: items})
+    return PlanManifest(content={**plan.manifest.content, ManifestKey.ITEMS.key: items})
 
 
 def manifest_violations(manifest: PlanManifest) -> list[Violation]:
@@ -67,9 +68,9 @@ def manifest_violations(manifest: PlanManifest) -> list[Violation]:
     :return: Every limit *manifest* breaks, measured beside a roadmap that breaks none.
     """
     roadmap = Roadmap.from_text(
-        DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
+        text=DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
     )
-    return Plan(manifest, roadmap).manifest_violations()
+    return Plan(manifest=manifest, roadmap=roadmap).manifest_violations()
 
 
 def saved_plan_with_over_limit_open_item(directory: Path) -> PlanFiles:
@@ -82,7 +83,7 @@ def saved_plan_with_over_limit_open_item(directory: Path) -> PlanFiles:
     over_limit = manifest_with_open_item_fields(
         notes="x" * (DocumentMeasure.NOTE_LENGTH.maximum + 1)
     )
-    over_limit.without_landed_items().write(saved.manifest)
+    over_limit.without_landed_items().write(path=saved.manifest)
     saved.roadmap.write_text(
         DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8"),
         encoding="utf-8",
@@ -95,16 +96,18 @@ def edited_copy_of(saved: PlanFiles, directory: Path, **fields: object) -> PlanF
     :param fields: Fields to set on the queued item of the copy.
     :return: The files of *saved* with *fields* set on its not-started item.
     """
-    manifest = PlanManifest.from_file(saved.manifest)
-    queued = LandedItemsPlan(manifest).item_with_status(ItemStatus.NOT_STARTED)
+    manifest = PlanManifest.from_file(path=saved.manifest)
+    queued = LandedItemsPlan(manifest=manifest).item_with_status(
+        status=ItemStatus.NOT_STARTED
+    )
     items = [
         {**item.content, **fields} if item == queued else item.content
         for item in manifest.items
     ]
-    copy = PlanFiles(directory / "plan.yaml", directory / "roadmap.md")
+    copy = PlanFiles(manifest=directory / "plan.yaml", roadmap=directory / "roadmap.md")
     directory.mkdir()
-    PlanManifest({**manifest.content, ManifestKey.ITEMS.key: items}).write(
-        copy.manifest
+    PlanManifest(content={**manifest.content, ManifestKey.ITEMS.key: items}).write(
+        path=copy.manifest
     )
     copy.roadmap.write_text(saved.roadmap.read_text(encoding="utf-8"), encoding="utf-8")
     return copy
@@ -114,8 +117,8 @@ def open_item_location() -> DocumentLocation:
     """
     :return: Where the open item's quantities are counted.
     """
-    open_item = LandedItemsPlan.read().item_with_status(ItemStatus.IN_PROGRESS)
-    return ItemLocation(open_item.identifier)
+    open_item = LandedItemsPlan.read().item_with_status(status=ItemStatus.IN_PROGRESS)
+    return ItemLocation(item_identifier=open_item.identifier)
 
 
 # %% pruning landed items
@@ -125,11 +128,11 @@ def test_pruning_removes_only_the_landed_items():
     plan = LandedItemsPlan.read()
     pruned = plan.manifest.without_landed_items()
     assert pruned.items == [
-        plan.item_with_status(ItemStatus.IN_PROGRESS).without_dependencies(
-            plan.manifest.landed_identifiers
+        plan.item_with_status(status=ItemStatus.IN_PROGRESS).without_dependencies(
+            identifiers=plan.manifest.landed_identifiers
         ),
-        plan.item_with_status(ItemStatus.NOT_STARTED).without_dependencies(
-            plan.manifest.landed_identifiers
+        plan.item_with_status(status=ItemStatus.NOT_STARTED).without_dependencies(
+            identifiers=plan.manifest.landed_identifiers
         ),
     ]
 
@@ -137,14 +140,16 @@ def test_pruning_removes_only_the_landed_items():
 def test_pruning_drops_every_dependency_on_a_landed_item():
     plan = LandedItemsPlan.read()
     pruned = plan.manifest.without_landed_items()
-    open_item = plan.item_with_status(ItemStatus.IN_PROGRESS)
+    open_item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
     assert [item.dependencies for item in pruned.items] == [[], [open_item.identifier]]
 
 
 def test_pruning_keeps_every_other_field_of_a_remaining_item():
     plan = LandedItemsPlan.read()
-    original = plan.item_with_status(ItemStatus.IN_PROGRESS)
-    remaining = plan.manifest.without_landed_items().item_named(original.identifier)
+    original = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
+    remaining = plan.manifest.without_landed_items().item_named(
+        identifier=original.identifier
+    )
     assert {**remaining.content, ManifestKey.DEPENDS_ON.key: None} == {
         **original.content,
         ManifestKey.DEPENDS_ON.key: None,
@@ -154,11 +159,11 @@ def test_pruning_keeps_every_other_field_of_a_remaining_item():
 def test_staging_writes_the_plan_without_its_landed_items(tmp_path):
     destination = destination_in(tmp_path)
     staged = PlanFiles(
-        DatasetLocation.PLAN_WITH_LANDED_ITEMS,
-        DatasetLocation.ROADMAP_OF_STANDING_RULES,
-    ).stage(destination)
+        manifest=DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    ).stage(destination=destination)
     assert staged == StagedPlan.SAVED
-    assert PlanManifest.from_file(destination.manifest) == (
+    assert PlanManifest.from_file(path=destination.manifest) == (
         LandedItemsPlan.read().manifest.without_landed_items()
     )
     assert destination.roadmap.read_text(
@@ -169,11 +174,11 @@ def test_staging_writes_the_plan_without_its_landed_items(tmp_path):
 def test_staging_a_plan_with_nothing_landed_copies_its_text_unchanged(tmp_path):
     first = destination_in(tmp_path / "first")
     PlanFiles(
-        DatasetLocation.PLAN_WITH_LANDED_ITEMS,
-        DatasetLocation.ROADMAP_OF_STANDING_RULES,
-    ).stage(first)
+        manifest=DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    ).stage(destination=first)
     second = destination_in(tmp_path / "second")
-    PlanFiles(first.manifest, first.roadmap).stage(second)
+    PlanFiles(manifest=first.manifest, roadmap=first.roadmap).stage(destination=second)
     assert second.manifest.read_text(encoding="utf-8") == first.manifest.read_text(
         encoding="utf-8"
     )
@@ -184,8 +189,9 @@ def test_staging_a_plan_with_every_item_landed_removes_its_directory(tmp_path):
     destination.manifest.parent.mkdir()
     destination.manifest.write_text("stale\n", encoding="utf-8")
     staged = PlanFiles(
-        DatasetLocation.PLAN_ALL_LANDED, DatasetLocation.ROADMAP_OF_STANDING_RULES
-    ).stage(destination)
+        manifest=DatasetLocation.PLAN_ALL_LANDED,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    ).stage(destination=destination)
     assert staged == StagedPlan.REMOVED
     assert not destination.manifest.parent.exists()
 
@@ -194,9 +200,9 @@ def test_staging_refuses_a_plan_over_its_limits_and_writes_nothing(tmp_path):
     destination = destination_in(tmp_path)
     with pytest.raises(DocumentOverLimitError) as raised:
         PlanFiles(
-            DatasetLocation.PLAN_WITH_LANDED_ITEMS,
-            DatasetLocation.ROADMAP_WITH_DATED_SECTION,
-        ).stage(destination)
+            manifest=DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+            roadmap=DatasetLocation.ROADMAP_WITH_DATED_SECTION,
+        ).stage(destination=destination)
     assert raised.value.document == LimitedDocument.PLAN
     assert not destination.manifest.parent.exists()
 
@@ -211,7 +217,7 @@ def plan_depending_on(plan_directory: Path, depends_on: list[str]) -> PlanManife
     :return: The manifest written.
     """
     manifest = PlanManifest(
-        {
+        content={
             ManifestKey.IDENTIFIER.key: plan_directory.name,
             ManifestKey.ITEMS.key: [
                 {
@@ -222,7 +228,7 @@ def plan_depending_on(plan_directory: Path, depends_on: list[str]) -> PlanManife
         }
     )
     plan_directory.mkdir(parents=True)
-    manifest.write(plan_directory / PlanDocument.MANIFEST)
+    manifest.write(path=plan_directory / PlanDocument.MANIFEST)
     return manifest
 
 
@@ -230,7 +236,7 @@ def dependencies_saved_in(plan_directory: Path) -> list[str]:
     """
     :return: The ``depends_on`` of the single item of the plan saved in *plan_directory*.
     """
-    (item,) = PlanManifest.from_file(plan_directory / PlanDocument.MANIFEST).items
+    (item,) = PlanManifest.from_file(path=plan_directory / PlanDocument.MANIFEST).items
     return item.dependencies
 
 
@@ -244,10 +250,10 @@ def reference_to(plan: PlanManifest, item_identifier: str) -> str:
 def test_staging_drops_other_plans_dependencies_on_the_landed_items(tmp_path):
     plan = LandedItemsPlan.read()
     destination = PlanFiles(
-        tmp_path / plan.manifest.identifier / PlanDocument.MANIFEST,
-        tmp_path / plan.manifest.identifier / PlanDocument.ROADMAP,
+        manifest=tmp_path / plan.manifest.identifier / PlanDocument.MANIFEST,
+        roadmap=tmp_path / plan.manifest.identifier / PlanDocument.ROADMAP,
     )
-    open_item = plan.item_with_status(ItemStatus.IN_PROGRESS)
+    open_item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
     landed_identifiers = sorted(plan.manifest.landed_identifiers)
     dependent_directory = tmp_path / "dependent-plan"
     plan_depending_on(
@@ -261,19 +267,19 @@ def test_staging_drops_other_plans_dependencies_on_the_landed_items(tmp_path):
         ],
     )
     PlanFiles(
-        DatasetLocation.PLAN_WITH_LANDED_ITEMS,
-        DatasetLocation.ROADMAP_OF_STANDING_RULES,
-    ).stage(destination)
+        manifest=DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    ).stage(destination=destination)
     assert dependencies_saved_in(dependent_directory) == [
         reference_to(plan.manifest, open_item.identifier)
     ]
 
 
 def test_staging_a_finished_plan_drops_every_dependency_on_it(tmp_path):
-    plan = PlanManifest.from_file(DatasetLocation.PLAN_ALL_LANDED)
+    plan = PlanManifest.from_file(path=DatasetLocation.PLAN_ALL_LANDED)
     destination = PlanFiles(
-        tmp_path / plan.identifier / PlanDocument.MANIFEST,
-        tmp_path / plan.identifier / PlanDocument.ROADMAP,
+        manifest=tmp_path / plan.identifier / PlanDocument.MANIFEST,
+        roadmap=tmp_path / plan.identifier / PlanDocument.ROADMAP,
     )
     dependent_directory = tmp_path / "dependent-plan"
     plan_depending_on(
@@ -281,8 +287,9 @@ def test_staging_a_finished_plan_drops_every_dependency_on_it(tmp_path):
         [reference_to(plan, item.identifier) for item in plan.items],
     )
     PlanFiles(
-        DatasetLocation.PLAN_ALL_LANDED, DatasetLocation.ROADMAP_OF_STANDING_RULES
-    ).stage(destination)
+        manifest=DatasetLocation.PLAN_ALL_LANDED,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    ).stage(destination=destination)
     assert dependencies_saved_in(dependent_directory) == []
 
 
@@ -291,24 +298,24 @@ def test_staging_saves_an_edit_to_another_item_when_an_unchanged_item_is_over_it
 ):
     saved = saved_plan_with_over_limit_open_item(tmp_path / "saved")
     edited = edited_copy_of(saved, tmp_path / "edited", notes="Waits for review.")
-    assert edited.stage(saved) == StagedPlan.SAVED
-    assert PlanManifest.from_file(saved.manifest) == PlanManifest.from_file(
-        edited.manifest
+    assert edited.stage(destination=saved) == StagedPlan.SAVED
+    assert PlanManifest.from_file(path=saved.manifest) == PlanManifest.from_file(
+        path=edited.manifest
     )
 
 
 def test_staging_refuses_an_item_over_its_limit_that_the_edit_changes(tmp_path):
     saved = saved_plan_with_over_limit_open_item(tmp_path / "saved")
-    stored = PlanManifest.from_file(saved.manifest)
+    stored = PlanManifest.from_file(path=saved.manifest)
     edited = edited_copy_of(
         saved,
         tmp_path / "edited",
         notes="y" * (DocumentMeasure.NOTE_LENGTH.maximum + 1),
     )
     with pytest.raises(DocumentOverLimitError) as raised:
-        edited.stage(saved)
+        edited.stage(destination=saved)
     assert raised.value.document == LimitedDocument.PLAN
-    assert PlanManifest.from_file(saved.manifest) == stored
+    assert PlanManifest.from_file(path=saved.manifest) == stored
 
 
 def test_an_unchanged_item_over_its_limit_is_a_warning_not_a_violation():
@@ -316,15 +323,15 @@ def test_an_unchanged_item_over_its_limit_is_a_warning_not_a_violation():
         notes="x" * (DocumentMeasure.NOTE_LENGTH.maximum + 1)
     )
     roadmap = Roadmap.from_text(
-        DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
+        text=DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
     )
-    plan = Plan(stored, roadmap, stored_manifest=stored)
+    plan = Plan(manifest=stored, roadmap=roadmap, stored_manifest=stored)
     assert plan.violations() == []
     assert plan.warnings() == [
         SizeViolation(
-            DocumentMeasure.NOTE_LENGTH,
-            open_item_location(),
-            DocumentMeasure.NOTE_LENGTH.maximum + 1,
+            measure=DocumentMeasure.NOTE_LENGTH,
+            location=open_item_location(),
+            measured=DocumentMeasure.NOTE_LENGTH.maximum + 1,
         )
     ]
 
@@ -333,20 +340,26 @@ def test_an_item_the_stored_plan_lacks_is_held_to_its_limits():
     measured = DocumentMeasure.NOTE_LENGTH.maximum + 1
     manifest = manifest_with_open_item_fields(notes="x" * measured)
     roadmap = Roadmap.from_text(
-        DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
+        text=DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
     )
-    plan = Plan(manifest, roadmap, stored_manifest=PlanManifest({}))
+    plan = Plan(
+        manifest=manifest, roadmap=roadmap, stored_manifest=PlanManifest(content={})
+    )
     assert plan.warnings() == []
     assert plan.violations() == [
-        SizeViolation(DocumentMeasure.NOTE_LENGTH, open_item_location(), measured)
+        SizeViolation(
+            measure=DocumentMeasure.NOTE_LENGTH,
+            location=open_item_location(),
+            measured=measured,
+        )
     ]
 
 
 def test_a_refused_staging_leaves_other_plans_dependencies_untouched(tmp_path):
     plan = LandedItemsPlan.read()
     destination = PlanFiles(
-        tmp_path / plan.manifest.identifier / PlanDocument.MANIFEST,
-        tmp_path / plan.manifest.identifier / PlanDocument.ROADMAP,
+        manifest=tmp_path / plan.manifest.identifier / PlanDocument.MANIFEST,
+        roadmap=tmp_path / plan.manifest.identifier / PlanDocument.ROADMAP,
     )
     dependent_directory = tmp_path / "dependent-plan"
     references = [
@@ -356,9 +369,9 @@ def test_a_refused_staging_leaves_other_plans_dependencies_untouched(tmp_path):
     plan_depending_on(dependent_directory, references)
     with pytest.raises(DocumentOverLimitError):
         PlanFiles(
-            DatasetLocation.PLAN_WITH_LANDED_ITEMS,
-            DatasetLocation.ROADMAP_WITH_DATED_SECTION,
-        ).stage(destination)
+            manifest=DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+            roadmap=DatasetLocation.ROADMAP_WITH_DATED_SECTION,
+        ).stage(destination=destination)
     assert dependencies_saved_in(dependent_directory) == references
 
 
@@ -373,7 +386,11 @@ def test_notes_one_character_over_the_limit_are_a_violation():
     measured = DocumentMeasure.NOTE_LENGTH.maximum + 1
     manifest = manifest_with_open_item_fields(notes="x" * measured)
     assert manifest_violations(manifest) == [
-        SizeViolation(DocumentMeasure.NOTE_LENGTH, open_item_location(), measured)
+        SizeViolation(
+            measure=DocumentMeasure.NOTE_LENGTH,
+            location=open_item_location(),
+            measured=measured,
+        )
     ]
 
 
@@ -387,7 +404,11 @@ def test_too_many_blockers_are_a_violation():
     measured = DocumentMeasure.BLOCKER_COUNT.maximum + 1
     manifest = manifest_with_open_item_fields(blockers=["waits"] * measured)
     assert manifest_violations(manifest) == [
-        SizeViolation(DocumentMeasure.BLOCKER_COUNT, open_item_location(), measured)
+        SizeViolation(
+            measure=DocumentMeasure.BLOCKER_COUNT,
+            location=open_item_location(),
+            measured=measured,
+        )
     ]
 
 
@@ -395,22 +416,30 @@ def test_a_long_blocker_is_a_violation():
     measured = DocumentMeasure.BLOCKER_LENGTH.maximum + 1
     manifest = manifest_with_open_item_fields(blockers=["x" * measured])
     assert manifest_violations(manifest) == [
-        SizeViolation(DocumentMeasure.BLOCKER_LENGTH, open_item_location(), measured)
+        SizeViolation(
+            measure=DocumentMeasure.BLOCKER_LENGTH,
+            location=open_item_location(),
+            measured=measured,
+        )
     ]
 
 
 def test_too_many_items_are_a_violation():
     plan = LandedItemsPlan.read()
-    template = plan.item_with_status(ItemStatus.NOT_STARTED).content
+    template = plan.item_with_status(status=ItemStatus.NOT_STARTED).content
     measured = DocumentMeasure.ITEM_COUNT.maximum + 1
     items = [
         {**template, ManifestKey.IDENTIFIER.key: f"item-{number}"}
         for number in range(measured)
     ]
-    oversized = PlanManifest({**plan.manifest.content, ManifestKey.ITEMS.key: items})
+    oversized = PlanManifest(
+        content={**plan.manifest.content, ManifestKey.ITEMS.key: items}
+    )
     assert manifest_violations(oversized) == [
         SizeViolation(
-            DocumentMeasure.ITEM_COUNT, WholePartLocation(DocumentPart.PLAN), measured
+            measure=DocumentMeasure.ITEM_COUNT,
+            location=WholePartLocation(part=DocumentPart.PLAN),
+            measured=measured,
         )
     ]
 
@@ -423,9 +452,9 @@ def test_a_roadmap_of_entries_reads_each_entry_whole():
     Every line opening an entry becomes one entry, with no line left over.
     """
     text = DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
-    roadmap = Roadmap.from_text(text)
+    roadmap = Roadmap.from_text(text=text)
     entry_lines = [
-        line for line in text.splitlines() if RoadmapLine.ENTRY.matches(line)
+        line for line in text.splitlines() if RoadmapLine.ENTRY.matches(line=line)
     ]
     assert len(roadmap.entries) == len(entry_lines)
     assert roadmap.violations() == []
@@ -433,14 +462,14 @@ def test_a_roadmap_of_entries_reads_each_entry_whole():
 
 def test_a_continuation_line_joins_the_entry_above_it():
     text = DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
-    roadmap = Roadmap.from_text(text)
+    roadmap = Roadmap.from_text(text=text)
     assert "\n" not in roadmap.entries[-1]
     assert roadmap.entries[-1].endswith(text.splitlines()[-1].strip())
 
 
 def test_a_dated_section_is_refused_as_a_format_violation():
     roadmap = Roadmap.from_text(
-        DatasetLocation.ROADMAP_WITH_DATED_SECTION.read_text(encoding="utf-8")
+        text=DatasetLocation.ROADMAP_WITH_DATED_SECTION.read_text(encoding="utf-8")
     )
     assert [type(violation) for violation in roadmap.violations()] == [
         RoadmapFormatViolation
@@ -449,24 +478,24 @@ def test_a_dated_section_is_refused_as_a_format_violation():
 
 def test_too_many_roadmap_entries_are_a_violation():
     measured = DocumentMeasure.ROADMAP_ENTRY_COUNT.maximum + 1
-    roadmap = Roadmap.from_text("# plan\n" + "- a rule\n" * measured)
+    roadmap = Roadmap.from_text(text="# plan\n" + "- a rule\n" * measured)
     assert roadmap.violations() == [
         SizeViolation(
-            DocumentMeasure.ROADMAP_ENTRY_COUNT,
-            WholePartLocation(DocumentPart.ROADMAP),
-            measured,
+            measure=DocumentMeasure.ROADMAP_ENTRY_COUNT,
+            location=WholePartLocation(part=DocumentPart.ROADMAP),
+            measured=measured,
         )
     ]
 
 
 def test_a_long_roadmap_entry_is_a_violation():
     measured = DocumentMeasure.ROADMAP_ENTRY_LENGTH.maximum + 1
-    roadmap = Roadmap.from_text("# plan\n- " + "x" * measured + "\n")
+    roadmap = Roadmap.from_text(text="# plan\n- " + "x" * measured + "\n")
     assert roadmap.violations() == [
         SizeViolation(
-            DocumentMeasure.ROADMAP_ENTRY_LENGTH,
-            RoadmapEntryLocation(1),
-            measured,
+            measure=DocumentMeasure.ROADMAP_ENTRY_LENGTH,
+            location=RoadmapEntryLocation(entry_number=1),
+            measured=measured,
         )
     ]
 
@@ -493,13 +522,15 @@ def test_standing_rules_over_their_brief_share_are_a_warning_not_a_violation():
     Standing rules that leave a brief too little room are warned about, never refused.
     """
     roadmap = roadmap_over_its_brief_share()
-    plan = Plan(LandedItemsPlan.read().manifest.without_landed_items(), roadmap)
+    plan = Plan(
+        manifest=LandedItemsPlan.read().manifest.without_landed_items(), roadmap=roadmap
+    )
     assert plan.violations() == []
     assert plan.brief_size_violations() == [
         SizeViolation(
-            DocumentMeasure.STANDING_RULES_SIZE,
-            WholePartLocation(DocumentPart.ROADMAP),
-            roadmap.printed_size,
+            measure=DocumentMeasure.STANDING_RULES_SIZE,
+            location=WholePartLocation(part=DocumentPart.ROADMAP),
+            measured=roadmap.printed_size,
         )
     ]
 
@@ -511,17 +542,19 @@ def test_an_item_entry_over_its_brief_share_is_a_warning_not_a_violation():
     manifest = manifest_with_open_item_fields(
         title="x" * DocumentMeasure.ITEM_ENTRY_SIZE.maximum
     )
-    open_item = LandedItemsPlan(manifest).item_with_status(ItemStatus.IN_PROGRESS)
-    roadmap = Roadmap.from_text(
-        DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
+    open_item = LandedItemsPlan(manifest=manifest).item_with_status(
+        status=ItemStatus.IN_PROGRESS
     )
-    plan = Plan(manifest, roadmap)
+    roadmap = Roadmap.from_text(
+        text=DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
+    )
+    plan = Plan(manifest=manifest, roadmap=roadmap)
     assert plan.violations() == []
     assert plan.brief_size_violations() == [
         SizeViolation(
-            DocumentMeasure.ITEM_ENTRY_SIZE,
-            open_item_location(),
-            len(manifest.item_summary(open_item).encode("utf-8")),
+            measure=DocumentMeasure.ITEM_ENTRY_SIZE,
+            location=open_item_location(),
+            measured=len(manifest.item_summary(item=open_item).encode("utf-8")),
         )
     ]
 
@@ -534,9 +567,14 @@ def test_an_unchanged_item_entry_over_its_brief_share_is_not_warned_about():
         title="x" * DocumentMeasure.ITEM_ENTRY_SIZE.maximum
     )
     roadmap = Roadmap.from_text(
-        DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
+        text=DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
     )
-    assert Plan(stored, roadmap, stored_manifest=stored).brief_size_violations() == []
+    assert (
+        Plan(
+            manifest=stored, roadmap=roadmap, stored_manifest=stored
+        ).brief_size_violations()
+        == []
+    )
 
 
 def test_staging_saves_a_plan_over_its_brief_share_and_warns_about_it(tmp_path, capsys):
@@ -545,21 +583,21 @@ def test_staging_saves_a_plan_over_its_brief_share_and_warns_about_it(tmp_path, 
     """
     saved = destination_in(tmp_path / "saved")
     PlanFiles(
-        DatasetLocation.PLAN_WITH_LANDED_ITEMS,
-        DatasetLocation.ROADMAP_OF_STANDING_RULES,
-    ).stage(saved)
+        manifest=DatasetLocation.PLAN_WITH_LANDED_ITEMS,
+        roadmap=DatasetLocation.ROADMAP_OF_STANDING_RULES,
+    ).stage(destination=saved)
     edited = edited_copy_of(
         saved, tmp_path / "edited", title="x" * DocumentMeasure.ITEM_ENTRY_SIZE.maximum
     )
     (warning,) = Plan(
-        PlanManifest.from_file(edited.manifest),
-        Roadmap.from_text(edited.roadmap.read_text(encoding="utf-8")),
-        PlanManifest.from_file(saved.manifest),
+        manifest=PlanManifest.from_file(path=edited.manifest),
+        roadmap=Roadmap.from_text(text=edited.roadmap.read_text(encoding="utf-8")),
+        stored_manifest=PlanManifest.from_file(path=saved.manifest),
     ).brief_size_violations()
 
-    assert edited.stage(saved) == StagedPlan.SAVED
-    assert PlanManifest.from_file(saved.manifest) == PlanManifest.from_file(
-        edited.manifest
+    assert edited.stage(destination=saved) == StagedPlan.SAVED
+    assert PlanManifest.from_file(path=saved.manifest) == PlanManifest.from_file(
+        path=edited.manifest
     )
     assert str(warning) in capsys.readouterr().err
 
@@ -569,7 +607,8 @@ def test_staging_saves_a_plan_over_its_brief_share_and_warns_about_it(tmp_path, 
 
 def test_progress_notes_within_the_limit_have_no_violations():
     assert (
-        ProgressNotes("x" * DocumentMeasure.PROGRESS_LENGTH.maximum).violations() == []
+        ProgressNotes(text="x" * DocumentMeasure.PROGRESS_LENGTH.maximum).violations()
+        == []
     )
 
 
@@ -578,14 +617,14 @@ def test_progress_notes_over_the_limit_are_a_violation(tmp_path):
     progress_path = tmp_path / "progress.md"
     progress_path.write_text("x" * measured, encoding="utf-8")
     with pytest.raises(DocumentOverLimitError) as raised:
-        ProgressNotes.from_file(progress_path).check()
+        ProgressNotes.from_file(path=progress_path).check()
     assert raised.value == DocumentOverLimitError(
-        LimitedDocument.PROGRESS_NOTES,
-        [
+        document=LimitedDocument.PROGRESS_NOTES,
+        violations=[
             SizeViolation(
-                DocumentMeasure.PROGRESS_LENGTH,
-                WholePartLocation(DocumentPart.PROGRESS_NOTES),
-                measured,
+                measure=DocumentMeasure.PROGRESS_LENGTH,
+                location=WholePartLocation(part=DocumentPart.PROGRESS_NOTES),
+                measured=measured,
             )
         ],
     )
@@ -632,7 +671,7 @@ def test_the_command_line_refuses_progress_notes_over_the_limit(
         "x" * (DocumentMeasure.PROGRESS_LENGTH.maximum + 1), encoding="utf-8"
     )
     with pytest.raises(DocumentOverLimitError) as raised:
-        ProgressNotes.from_file(progress_path).check()
+        ProgressNotes.from_file(path=progress_path).check()
 
     status = run_check_progress(monkeypatch, progress_path)
 

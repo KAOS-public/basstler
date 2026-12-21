@@ -38,9 +38,9 @@ def reads_of(trace: StraceTrace) -> SuiteReads:
     """
     :return: The reads recorded from *trace*, for a suite started at the root.
     """
-    reads = SuiteReads(TRACED_ROOT, TRACED_ROOT)
-    for line in TextFile(trace.value).read().splitlines():
-        reads.record(line)
+    reads = SuiteReads(root=TRACED_ROOT, start_directory=TRACED_ROOT)
+    for line in TextFile(path=trace.value).read().splitlines():
+        reads.record(line=line)
     return reads
 
 
@@ -117,7 +117,7 @@ def repository(tmp_path: Path) -> Path:
     A repository ignoring ``*.log``.
     """
     subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
-    TextFile(tmp_path / ".gitignore").write("*.log\n")
+    TextFile(path=tmp_path / ".gitignore").write(text="*.log\n")
     return tmp_path
 
 
@@ -128,7 +128,7 @@ def test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records(
     No change can hold ``run.log`` or ``.git/config``, so they are no reads to declare.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= {
         root / "README.md",
         root / "run.log",
@@ -154,14 +154,14 @@ def test_the_report_counts_the_reads_of_gits_records(repository: Path):
     A suite reading the tree through git would otherwise look as if it read nothing.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= under(
         root,
         WorkspaceLocation.GIT_DIRECTORY / "HEAD",
         WorkspaceLocation.GIT_DIRECTORY / "index",
     )
 
-    report = reads.report(PurePosixPath("packages/hub/tests"), ())
+    report = reads.report(suite=PurePosixPath("packages/hub/tests"), own_areas=())
 
     assert "2 paths in git's own records" in report.splitlines()[2]
 
@@ -172,7 +172,7 @@ def test_the_report_counts_the_reads_outside_the_suites_own_areas(repository: Pa
     ``packages/hub``, whose own read is only counted.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= under(
         root,
         "packages/hub/tests/test_a.py",
@@ -182,7 +182,8 @@ def test_the_report_counts_the_reads_outside_the_suites_own_areas(repository: Pa
     )
 
     report = reads.report(
-        PurePosixPath("packages/hub/tests"), (PurePosixPath("packages/hub"),)
+        suite=PurePosixPath("packages/hub/tests"),
+        own_areas=(PurePosixPath("packages/hub"),),
     )
 
     assert (
@@ -199,10 +200,10 @@ def test_the_reads_outside_are_folded_so_the_summary_stays_short(repository: Pat
     A suite reading thousands of paths would bury the reports after it.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= under(root, "AGENTS.md")
 
-    report = reads.report(PurePosixPath("packages/hub/tests"), ())
+    report = reads.report(suite=PurePosixPath("packages/hub/tests"), own_areas=())
 
     assert (
         report.splitlines()[4].startswith("<details>"),
@@ -217,7 +218,7 @@ def traced() -> bool:
     """
     :return: Whether a tracer follows this process, which keeps it from starting one.
     """
-    status = TextFile(SystemFile.PROCESS_STATUS.value).read().splitlines()
+    status = TextFile(path=SystemFile.PROCESS_STATUS.value).read().splitlines()
     (tracer,) = (line for line in status if line.startswith(TRACER_FIELD))
     return tracer.removeprefix(TRACER_FIELD).strip() != NO_TRACER
 
@@ -230,10 +231,12 @@ def test_a_traced_program_reports_its_status_and_the_files_it_read(repository: P
     """
     ``cat README.md`` run in the repository reads ``README.md`` and passes.
     """
-    TextFile(repository / "README.md").write("read me\n")
-    call = ProgramCall("cat", ("README.md",))
+    TextFile(path=repository / "README.md").write(text="read me\n")
+    call = ProgramCall(program="cat", arguments=("README.md",))
 
-    traced = ReadTracer(repository).run(call, dict(os.environ), repository)
+    traced = ReadTracer(root=repository).run(
+        call=call, variables=dict(os.environ), directory=repository
+    )
 
     assert (traced.exit_status, traced.reads.repository_paths()) == (
         0,

@@ -32,7 +32,7 @@ def fork_with_a_branch(
     :param monkeypatch: Moves the working directory into the fork.
     :return: The same fork.
     """
-    fork_checkout.branch_from(StackBranch.PARENT, UPSTREAM_BASE)
+    fork_checkout.branch_from(name=StackBranch.PARENT, start_point=UPSTREAM_BASE)
     monkeypatch.chdir(fork_checkout.project_root)
     return fork_checkout
 
@@ -51,46 +51,46 @@ def land_upstream(checkout: ForkCheckout, branch: str) -> None:
 
 
 def test_a_branch_the_upstream_lacks_has_not_landed(fork_with_a_branch: ForkCheckout):
-    landed = LandedBranches.from_checkout(make_configuration())
+    landed = LandedBranches.from_checkout(configuration=make_configuration())
 
-    assert not landed.contains(StackBranch.PARENT)
+    assert not landed.contains(name=StackBranch.PARENT)
 
 
 def test_a_branch_the_upstream_carries_has_landed(fork_with_a_branch: ForkCheckout):
     land_upstream(fork_with_a_branch, StackBranch.PARENT)
 
-    assert LandedBranches.from_checkout(make_configuration()).contains(
-        StackBranch.PARENT
+    assert LandedBranches.from_checkout(configuration=make_configuration()).contains(
+        name=StackBranch.PARENT
     )
 
 
 def test_a_branch_the_fork_does_not_have_has_not_landed(
     fork_with_a_branch: ForkCheckout,
 ):
-    landed = LandedBranches.from_checkout(make_configuration())
+    landed = LandedBranches.from_checkout(configuration=make_configuration())
 
-    assert not landed.contains(StackBranch.CHILD)
+    assert not landed.contains(name=StackBranch.CHILD)
 
 
 def test_an_answer_is_what_the_refs_said_when_the_snapshot_was_taken(
     fork_with_a_branch: ForkCheckout,
 ):
-    landed = LandedBranches.from_checkout(make_configuration())
+    landed = LandedBranches.from_checkout(configuration=make_configuration())
 
     land_upstream(fork_with_a_branch, StackBranch.PARENT)
 
-    assert not landed.contains(StackBranch.PARENT)
+    assert not landed.contains(name=StackBranch.PARENT)
 
 
 def test_a_branch_named_with_a_slash_has_landed(
     fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
 ):
-    fork_checkout.branch_from(StackBranch.NAMESPACED, UPSTREAM_BASE)
+    fork_checkout.branch_from(name=StackBranch.NAMESPACED, start_point=UPSTREAM_BASE)
     monkeypatch.chdir(fork_checkout.project_root)
     land_upstream(fork_checkout, StackBranch.NAMESPACED)
 
-    assert LandedBranches.from_checkout(make_configuration()).contains(
-        StackBranch.NAMESPACED
+    assert LandedBranches.from_checkout(configuration=make_configuration()).contains(
+        name=StackBranch.NAMESPACED
     )
 
 
@@ -100,8 +100,12 @@ def test_a_branch_named_with_a_slash_has_landed(
 def test_a_branch_is_contained_by_the_branch_cut_from_it(
     fork_with_a_branch: ForkCheckout,
 ):
-    fork_with_a_branch.branch_from(StackBranch.CHILD, StackBranch.PARENT)
-    is_contained_by = CurrentCheckout.containment_predicate(make_configuration())
+    fork_with_a_branch.branch_from(
+        name=StackBranch.CHILD, start_point=StackBranch.PARENT
+    )
+    is_contained_by = CurrentCheckout.containment_predicate(
+        configuration=make_configuration()
+    )
 
     assert is_contained_by(StackBranch.PARENT, StackBranch.CHILD)
 
@@ -109,8 +113,12 @@ def test_a_branch_is_contained_by_the_branch_cut_from_it(
 def test_a_branch_is_not_contained_by_the_branch_it_was_cut_from(
     fork_with_a_branch: ForkCheckout,
 ):
-    fork_with_a_branch.branch_from(StackBranch.CHILD, StackBranch.PARENT)
-    is_contained_by = CurrentCheckout.containment_predicate(make_configuration())
+    fork_with_a_branch.branch_from(
+        name=StackBranch.CHILD, start_point=StackBranch.PARENT
+    )
+    is_contained_by = CurrentCheckout.containment_predicate(
+        configuration=make_configuration()
+    )
 
     assert not is_contained_by(StackBranch.CHILD, StackBranch.PARENT)
 
@@ -122,13 +130,15 @@ def test_containment_refuses_a_branch_whose_reference_does_not_resolve(
     A reference that was never fetched is not evidence that the commits are elsewhere,
     and answering ``False`` for it would hand a branch back as having lost its base.
     """
-    is_contained_by = CurrentCheckout.containment_predicate(make_configuration())
+    is_contained_by = CurrentCheckout.containment_predicate(
+        configuration=make_configuration()
+    )
 
     with pytest.raises(UnresolvableReferenceError) as refusal:
         is_contained_by(StackBranch.CHILD, StackBranch.PARENT)
 
     assert refusal.value.reference == make_configuration().reference_on_fork(
-        StackBranch.CHILD
+        name=StackBranch.CHILD
     )
 
 
@@ -153,16 +163,21 @@ def test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_
     forget_the_fork_branch(fork_with_a_branch, StackBranch.PARENT)
     configuration = make_configuration()
 
-    CurrentCheckout.fetch(configuration, [StackBranch.PARENT, StackBranch.CHILD])
+    CurrentCheckout.fetch(
+        configuration=configuration, branches=[StackBranch.PARENT, StackBranch.CHILD]
+    )
 
-    assert LandedBranches.from_checkout(configuration).contains(StackBranch.PARENT)
+    assert LandedBranches.from_checkout(configuration=configuration).contains(
+        name=StackBranch.PARENT
+    )
 
 
 def test_refreshing_names_the_branches_the_fork_does_not_have(
     fork_with_a_branch: ForkCheckout,
 ):
     missing = CurrentCheckout.fetch(
-        make_configuration(), [StackBranch.PARENT, StackBranch.CHILD]
+        configuration=make_configuration(),
+        branches=[StackBranch.PARENT, StackBranch.CHILD],
     )
 
     assert missing == ForkRefresh(missing_branches=(StackBranch.CHILD,))
@@ -171,7 +186,9 @@ def test_refreshing_names_the_branches_the_fork_does_not_have(
 def test_refreshing_names_no_branch_when_the_fork_has_them_all(
     fork_with_a_branch: ForkCheckout,
 ):
-    missing = CurrentCheckout.fetch(make_configuration(), [StackBranch.PARENT])
+    missing = CurrentCheckout.fetch(
+        configuration=make_configuration(), branches=[StackBranch.PARENT]
+    )
 
     assert missing == ForkRefresh()
 
@@ -184,7 +201,9 @@ def test_refreshing_fails_when_the_fork_cannot_be_reached(
     )
 
     with pytest.raises(GitCommandFailed):
-        CurrentCheckout.fetch(make_configuration(), [StackBranch.PARENT])
+        CurrentCheckout.fetch(
+            configuration=make_configuration(), branches=[StackBranch.PARENT]
+        )
 
 
 def test_refreshing_fails_when_the_upstream_cannot_be_reached(
@@ -195,7 +214,9 @@ def test_refreshing_fails_when_the_upstream_cannot_be_reached(
     )
 
     with pytest.raises(GitCommandFailed):
-        CurrentCheckout.fetch(make_configuration(), [StackBranch.PARENT])
+        CurrentCheckout.fetch(
+            configuration=make_configuration(), branches=[StackBranch.PARENT]
+        )
 
 
 def test_listing_landed_branches_fails_when_the_upstream_base_was_never_fetched(
@@ -206,4 +227,4 @@ def test_listing_landed_branches_fails_when_the_upstream_base_was_never_fetched(
     )
 
     with pytest.raises(GitCommandFailed):
-        LandedBranches.from_checkout(make_configuration())
+        LandedBranches.from_checkout(configuration=make_configuration())

@@ -37,18 +37,23 @@ from .conftest import (
 
 # %% the request
 
-FORK = Repository("a-reviewer", "project")
+FORK = Repository(owner="a-reviewer", name="project")
 """
 The repository whose workflow marks the files.
 """
 
-REQUEST = MarkViewedRequest(FORK, PullRequestReference(SAMPLE_REPOSITORY, 7))
+REQUEST = MarkViewedRequest(
+    workflow_repository=FORK,
+    pull_request=PullRequestReference(repository=SAMPLE_REPOSITORY, number=7),
+)
 """
 A request for the fork's workflow to mark a pull request of the sample repository.
 """
 
 DEFAULT_BRANCH = (
-    RepositoryDetailsRead(FORK).parse(WORKFLOW_REPOSITORY_DETAILS).default_branch.name
+    RepositoryDetailsRead(repository=FORK)
+    .parse(body=WORKFLOW_REPOSITORY_DETAILS)
+    .default_branch.name
 )
 """
 The branch the stand-in workflow repository reports as its default.
@@ -62,14 +67,14 @@ def test_the_workflow_runs_on_the_default_branch_for_the_pull_request():
     """
     client = WorkflowRepositoryClient()
 
-    REQUEST.send(client)
+    REQUEST.send(client=client)
 
     assert client.sent == [
         MarkViewedDispatch(
-            FORK,
-            WorkflowLocation.MARK_VIEWED,
-            DEFAULT_BRANCH,
-            MarkViewedInputs(
+            repository=FORK,
+            workflow_path=WorkflowLocation.MARK_VIEWED,
+            ref=DEFAULT_BRANCH,
+            inputs=MarkViewedInputs(
                 str(REQUEST.pull_request.number), SAMPLE_REPOSITORY.full_name
             ),
         )
@@ -83,7 +88,10 @@ def test_the_dispatch_sends_the_branch_and_the_inputs():
     """
     inputs = MarkViewedInputs("7", SAMPLE_REPOSITORY.full_name)
     dispatch = MarkViewedDispatch(
-        FORK, WorkflowLocation.MARK_VIEWED, DEFAULT_BRANCH, inputs
+        repository=FORK,
+        workflow_path=WorkflowLocation.MARK_VIEWED,
+        ref=DEFAULT_BRANCH,
+        inputs=inputs,
     )
 
     assert dispatch.to_json() == {"ref": DEFAULT_BRANCH, "inputs": inputs.to_json()}
@@ -93,7 +101,7 @@ def test_the_answer_points_to_the_workflow_s_runs():
     """
     The page returned lists the runs of the workflow in the workflow repository.
     """
-    runs = REQUEST.send(WorkflowRepositoryClient())
+    runs = REQUEST.send(client=WorkflowRepositoryClient())
 
     assert runs == f"{FORK.url}/actions/workflows/{WorkflowLocation.MARK_VIEWED.name}"
 
@@ -106,7 +114,7 @@ def test_an_unreadable_workflow_repository_dispatches_nothing():
     client = WorkflowRepositoryClient(read_refusal=HTTPStatus.NOT_FOUND)
 
     with pytest.raises(MarkViewedWorkflowRefused):
-        REQUEST.send(client)
+        REQUEST.send(client=client)
     assert client.sent == []
 
 
@@ -117,7 +125,7 @@ def test_a_refused_dispatch_is_raised():
     client = WorkflowRepositoryClient(write_refusal=HTTPStatus.NOT_FOUND)
 
     with pytest.raises(MarkViewedWorkflowRefused):
-        REQUEST.send(client)
+        REQUEST.send(client=client)
 
 
 # %% marking by whichever route works
@@ -128,7 +136,7 @@ def sample_triage(sample_changes: PullRequestChanges) -> TriageOutcome:
     """
     :return: The sample pull request, triaged.
     """
-    return PullRequestTriager().triage(sample_changes)
+    return PullRequestTriager().triage(changes=sample_changes)
 
 
 def routes(
@@ -145,19 +153,25 @@ def routes(
     :return: The routes marking the sample's files.
     """
     return ViewedMarkingRoutes(
-        ViewedMarking(writer), REQUEST, client, in_cloud_session, directly
+        marking=ViewedMarking(github=writer),
+        request=REQUEST,
+        client=client,
+        in_cloud_session=in_cloud_session,
+        directly=directly,
     )
 
 
 def test_files_marked_directly_ask_no_workflow(sample_triage: TriageOutcome):
     client = WorkflowRepositoryClient()
-    routes(listing_of(sample_triage), client).mark(sample_triage)
+    routes(listing_of(sample_triage), client).mark(outcome=sample_triage)
     assert client.sent == []
 
 
 def test_a_refused_direct_marking_asks_the_workflow(sample_triage: TriageOutcome):
     client = WorkflowRepositoryClient()
-    routes(RefusingWriter(HTTPStatus.FORBIDDEN), client).mark(sample_triage)
+    routes(RefusingWriter(status=HTTPStatus.FORBIDDEN), client).mark(
+        outcome=sample_triage
+    )
     assert [type(write) for write in client.sent] == [MarkViewedDispatch]
 
 
@@ -166,7 +180,7 @@ def test_a_cloud_session_asks_the_workflow_without_marking_directly(
 ):
     writer = listing_of(sample_triage)
     client = WorkflowRepositoryClient()
-    routes(writer, client, in_cloud_session=True).mark(sample_triage)
+    routes(writer, client, in_cloud_session=True).mark(outcome=sample_triage)
     assert (writer.sent, [type(write) for write in client.sent]) == (
         [],
         [MarkViewedDispatch],
@@ -176,7 +190,9 @@ def test_a_cloud_session_asks_the_workflow_without_marking_directly(
 def test_both_routes_failing_is_raised(sample_triage: TriageOutcome):
     client = WorkflowRepositoryClient(write_refusal=HTTPStatus.NOT_FOUND)
     with pytest.raises(FilesNotMarkedViewed):
-        routes(RefusingWriter(HTTPStatus.FORBIDDEN), client).mark(sample_triage)
+        routes(RefusingWriter(status=HTTPStatus.FORBIDDEN), client).mark(
+            outcome=sample_triage
+        )
 
 
 def test_marking_only_directly_never_asks_the_workflow(
@@ -184,7 +200,7 @@ def test_marking_only_directly_never_asks_the_workflow(
 ):
     client = WorkflowRepositoryClient()
     with pytest.raises(GraphQLErrorsReturned):
-        routes(RefusingWriter(HTTPStatus.FORBIDDEN), client, directly=True).mark(
-            sample_triage
+        routes(RefusingWriter(status=HTTPStatus.FORBIDDEN), client, directly=True).mark(
+            outcome=sample_triage
         )
     assert client.sent == []

@@ -35,7 +35,7 @@ from basstler.program_call import ProgramCall
 from basstler.standard_streams import StandardStreamHandler
 from basstler.suite_reads import ReadTracer
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which prints the command's answer.
 """
@@ -51,7 +51,7 @@ class ProseSuffix(StrEnum):
     MARKDOWN = ".md"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AffectedDistributions:
     """
     The distributions whose tests a set of changed files can make pass or fail.
@@ -74,7 +74,7 @@ class AffectedDistributions:
             )
         }
 
-    def of_changed_files(self, paths: Iterable[PurePosixPath]) -> list[Path]:
+    def of_changed_files(self, *, paths: Iterable[PurePosixPath]) -> list[Path]:
         """
         :param paths: The changed files, relative to the workspace's root.
         :return: The directory of each distribution whose tests they can affect, in
@@ -83,7 +83,7 @@ class AffectedDistributions:
         affected = {
             distribution
             for path in paths
-            for distribution in self.of_changed_file(path)
+            for distribution in self.of_changed_file(path=path)
         }
         return [
             directory
@@ -91,7 +91,7 @@ class AffectedDistributions:
             if distribution in affected
         ]
 
-    def of_changed_file(self, path: PurePosixPath) -> set[Distribution]:
+    def of_changed_file(self, *, path: PurePosixPath) -> set[Distribution]:
         """
         :param path: A changed file, relative to the workspace's root.
         :return: A distribution's own when it changes only its tests, that distribution
@@ -117,23 +117,26 @@ class AffectedDistributions:
         )
         if path.is_relative_to(tests):
             return {owner}
-        return {owner, *self.dependents_of(owner)}
+        return {owner, *self.dependents_of(distribution=owner)}
 
-    def dependents_of(self, distribution: Distribution) -> set[Distribution]:
+    def dependents_of(self, *, distribution: Distribution) -> set[Distribution]:
         """
         :return: Every distribution depending on *distribution*, directly or through
             another, in its requirements or in the ``dev`` group its tests run in.
         """
-        return self.related_to(distribution, rustworkx.ancestors)
+        return self.related_to(distribution=distribution, reachable=rustworkx.ancestors)
 
-    def installed_by(self, distribution: Distribution) -> set[Distribution]:
+    def installed_by(self, *, distribution: Distribution) -> set[Distribution]:
         """
         :return: Every distribution the environment of *distribution*'s tests installs.
         """
-        return self.related_to(distribution, rustworkx.descendants)
+        return self.related_to(
+            distribution=distribution, reachable=rustworkx.descendants
+        )
 
     def related_to(
         self,
+        *,
         distribution: Distribution,
         reachable: Callable[[rustworkx.PyDiGraph, int], set[int]],
     ) -> set[Distribution]:
@@ -220,7 +223,7 @@ class PytestExitStatus(IntEnum):
     NO_TESTS_COLLECTED = 5
 
     @classmethod
-    def passes(cls, status: int) -> bool:
+    def passes(cls, *, status: int) -> bool:
         """
         :return: Whether a run exiting with *status* failed no test and collected one
             at least, or left its shard empty on purpose, which it reports as passed.
@@ -240,7 +243,7 @@ class SuiteRunExitCode(ExitCode):
 # %% the run of every suite
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SuiteEnvironment:
     """
     The virtual environment one distribution's suites run in.
@@ -275,7 +278,7 @@ class SuiteEnvironment:
         return any(self.executables.glob(f"{PlaywrightWord.MODULE}*"))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PytestSuite:
     """
     A directory of tests, run by one pytest process.
@@ -292,7 +295,7 @@ class PytestSuite:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SuiteRun:
     """
     A run of every suite of a workspace, each in its distribution's own environment.
@@ -333,26 +336,30 @@ class SuiteRun:
         """
         return (
             *(
-                PytestSuite(directory / WorkspaceLocation.TESTS, distribution)
+                PytestSuite(
+                    tests=directory / WorkspaceLocation.TESTS, distribution=distribution
+                )
                 for distribution, directory in (
                     self.workspace.distribution_directories.items()
                 )
             ),
             PytestSuite(
-                self.workspace.root / WorkspaceLocation.TEST_SUPPORT,
-                Distribution.META_PACKAGE,
+                tests=self.workspace.root / WorkspaceLocation.TEST_SUPPORT,
+                distribution=Distribution.META_PACKAGE,
             ),
         )
 
-    def environment_of(self, distribution: Distribution) -> SuiteEnvironment:
+    def environment_of(self, *, distribution: Distribution) -> SuiteEnvironment:
         """
         :return: The environment *distribution*'s suites run in.
         """
         return SuiteEnvironment(
-            self.workspace.root / WorkspaceLocation.SUITE_ENVIRONMENTS / distribution
+            directory=self.workspace.root
+            / WorkspaceLocation.SUITE_ENVIRONMENTS
+            / distribution
         )
 
-    def sync_call(self, suite: PytestSuite) -> ProgramCall:
+    def sync_call(self, *, suite: PytestSuite) -> ProgramCall:
         """
         :return: The call installing the suite's distribution and its tests'
             requirements into its environment.
@@ -361,8 +368,8 @@ class SuiteRun:
             () if self.python_version is None else (UvWord.PYTHON, self.python_version)
         )
         return ProgramCall(
-            UvWord.PROGRAM,
-            (
+            program=UvWord.PROGRAM,
+            arguments=(
                 UvWord.SYNC,
                 *self.resolution.value,
                 UvWord.PACKAGE,
@@ -371,7 +378,7 @@ class SuiteRun:
             ),
         )
 
-    def browser_call(self, suite: PytestSuite) -> ProgramCall:
+    def browser_call(self, *, suite: PytestSuite) -> ProgramCall:
         """
         :return: The call installing the browser into the suite's environment.
         """
@@ -381,8 +388,10 @@ class SuiteRun:
             else ()
         )
         return ProgramCall(
-            str(self.environment_of(suite.distribution).interpreter),
-            (
+            program=str(
+                self.environment_of(distribution=suite.distribution).interpreter
+            ),
+            arguments=(
                 PythonWord.MODULE,
                 PlaywrightWord.MODULE,
                 PlaywrightWord.INSTALL,
@@ -391,13 +400,15 @@ class SuiteRun:
             ),
         )
 
-    def pytest_call(self, suite: PytestSuite) -> ProgramCall:
+    def pytest_call(self, *, suite: PytestSuite) -> ProgramCall:
         """
         :return: The call running the suite's tests.
         """
         return ProgramCall(
-            str(self.environment_of(suite.distribution).interpreter),
-            (
+            program=str(
+                self.environment_of(distribution=suite.distribution).interpreter
+            ),
+            arguments=(
                 PythonWord.MODULE,
                 PytestWord.MODULE,
                 str(suite.tests),
@@ -407,13 +418,13 @@ class SuiteRun:
             ),
         )
 
-    def passes(self, suite: PytestSuite) -> bool:
+    def passes(self, *, suite: PytestSuite) -> bool:
         """
         Install the suite's environment and run its tests, showing their output.
 
         :return: Whether the environment installed and no test failed.
         """
-        environment = self.environment_of(suite.distribution)
+        environment = self.environment_of(distribution=suite.distribution)
         variables = {
             **os.environ,
             UvVariable.PROJECT_ENVIRONMENT: str(environment.directory),
@@ -427,40 +438,46 @@ class SuiteRun:
                 )
             ),
         }
-        if subprocess.run(self.sync_call(suite).words, env=variables).returncode:
+        if subprocess.run(self.sync_call(suite=suite).words, env=variables).returncode:
             return False
         if (
             environment.has_playwright
-            and subprocess.run(self.browser_call(suite).words, env=variables).returncode
+            and subprocess.run(
+                self.browser_call(suite=suite).words, env=variables
+            ).returncode
         ):
             return False
-        return PytestExitStatus.passes(self.pytest_status(suite, variables))
+        return PytestExitStatus.passes(
+            status=self.pytest_status(suite=suite, variables=variables)
+        )
 
-    def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:
+    def pytest_status(self, *, suite: PytestSuite, variables: Mapping[str, str]) -> int:
         """
         Run the suite's tests in the environment *variables* make.
 
         :return: The status pytest exited with.
         """
-        return subprocess.run(self.pytest_call(suite).words, env=variables).returncode
+        return subprocess.run(
+            self.pytest_call(suite=suite).words, env=variables
+        ).returncode
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TracedSuiteRun(SuiteRun):
     """
     A run of every suite that records the repository paths each one reads and reports
     them in the GitHub Actions job summary.
     """
 
-    def own_areas(self, suite: PytestSuite) -> tuple[PurePosixPath, ...]:
+    def own_areas(self, *, suite: PytestSuite) -> tuple[PurePosixPath, ...]:
         """
         :return: The directories the suite reads by its nature: its distribution's,
             those of the distributions its tests install, and the shared helpers'.
         """
-        affected = AffectedDistributions(self.workspace)
+        affected = AffectedDistributions(workspace=self.workspace)
         distributions = {
             suite.distribution,
-            *affected.installed_by(suite.distribution),
+            *affected.installed_by(distribution=suite.distribution),
         }
         return (
             *(
@@ -471,14 +488,18 @@ class TracedSuiteRun(SuiteRun):
             PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
         )
 
-    def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:
-        traced = ReadTracer(self.workspace.root).run(
-            self.pytest_call(suite), variables, Path.cwd()
+    def pytest_status(self, *, suite: PytestSuite, variables: Mapping[str, str]) -> int:
+        traced = ReadTracer(root=self.workspace.root).run(
+            call=self.pytest_call(suite=suite),
+            variables=variables,
+            directory=Path.cwd(),
         )
         directory = PurePosixPath(
             suite.tests.relative_to(self.workspace.root).as_posix()
         )
-        report = traced.reads.report(directory, self.own_areas(suite))
+        report = traced.reads.report(
+            suite=directory, own_areas=self.own_areas(suite=suite)
+        )
         logger.info(report)
         append_to_summary(report)
         return traced.exit_status
@@ -501,9 +522,9 @@ def print_affected_directories(*, root: Path = Path()) -> None:
     :param root: The workspace's root, which the names are relative to.
     """
     paths = [PurePosixPath(line.strip()) for line in sys.stdin if line.strip()]
-    directories = AffectedDistributions(Workspace(root.resolve())).of_changed_files(
-        paths
-    )
+    directories = AffectedDistributions(
+        workspace=Workspace(root=root.resolve())
+    ).of_changed_files(paths=paths)
     logger.info(" ".join(f"{directory.as_posix()}/" for directory in directories))
 
 
@@ -528,16 +549,16 @@ def run_suites(
     :param root: The workspace's root.
     """
     run = (TracedSuiteRun if record_reads else SuiteRun)(
-        Workspace(root.resolve()),
-        resolution,
-        python_version,
-        browser_system_dependencies,
-        pytest_arguments,
+        workspace=Workspace(root=root.resolve()),
+        resolution=resolution,
+        python_version=python_version,
+        browser_system_dependencies=browser_system_dependencies,
+        pytest_arguments=pytest_arguments,
     )
     failed = [
         suite.tests.relative_to(run.workspace.root).as_posix()
         for suite in run.suites
-        if not run.passes(suite)
+        if not run.passes(suite=suite)
     ]
     if not failed:
         return

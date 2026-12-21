@@ -96,7 +96,7 @@ class GitWord(StrEnum):
 # %% one call
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TracedCall:
     """
     One system call of a traced process, as ``strace`` writes it.
@@ -131,7 +131,7 @@ class TracedCall:
         if start < 0:
             return None
         end = self.arguments.find(TraceMarker.QUOTE, start + 1)
-        while end > 0 and self.escapes(self.arguments[start + 1 : end]):
+        while end > 0 and self.escapes(text=self.arguments[start + 1 : end]):
             end = self.arguments.find(TraceMarker.QUOTE, end + 1)
         text = self.arguments[start + 1 : end]
         if TraceMarker.ESCAPE not in text:
@@ -140,7 +140,7 @@ class TracedCall:
         return codecs.escape_decode(escaped)[0].decode(errors="surrogateescape")
 
     @staticmethod
-    def escapes(text: str) -> bool:
+    def escapes(*, text: str) -> bool:
         """
         :return: Whether *text* ends in an escape, which makes the quote after it text.
         """
@@ -176,7 +176,7 @@ class TracedCall:
 # %% the reads of one suite
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SuiteReads:
     """
     The paths within a root that the processes of one traced run opened or looked up,
@@ -226,12 +226,12 @@ class SuiteReads:
         """
         return sum(len(paths) for paths in self.unplaced_paths.values())
 
-    def record(self, line: str) -> None:
+    def record(self, *, line: str) -> None:
         """
         Record the path that one line of the trace reads, and the working directory it
         shows.
         """
-        call = self.completed_call(line)
+        call = self.completed_call(line=line)
         if call is None:
             return
         process = call.process_identifier
@@ -240,28 +240,28 @@ class SuiteReads:
         parent_directory = self.working_directories.get(process)
         if call.call_name in ProcessCreation and call.result.strip().isdigit():
             if parent_directory is not None:
-                self.move(int(call.result), parent_directory)
+                self.move(process=int(call.result), directory=parent_directory)
             return
         directory = call.directory_text
         if directory is not None and call.names_working_directory:
-            self.move(process, directory)
+            self.move(process=process, directory=directory)
         path = call.path_text
         if path is None:
             changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR
             if directory is not None and changes_directory and call.succeeded:
-                self.move(process, directory)
+                self.move(process=process, directory=directory)
             return
         directory = directory or self.working_directories.get(process)
         if directory is None and not posixpath.isabs(path):
             self.unplaced_paths.setdefault(process, []).append(path)
             return
         absolute = self.keep(
-            path if directory is None else posixpath.join(directory, path)
+            path=path if directory is None else posixpath.join(directory, path)
         )
         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:
-            self.move(process, absolute)
+            self.move(process=process, directory=absolute)
 
-    def completed_call(self, line: str) -> TracedCall | None:
+    def completed_call(self, *, line: str) -> TracedCall | None:
         """
         :return: The call *line* completes, holding the arguments its unfinished start
             wrote; none for a call's start or a line that is no call.
@@ -277,7 +277,10 @@ class SuiteReads:
             )
             arguments = self.unfinished_arguments.pop(process, "")
             return TracedCall(
-                process, name, arguments, rest.rpartition(TraceMarker.RESULT)[2]
+                process_identifier=process,
+                call_name=name,
+                arguments=arguments,
+                result=rest.rpartition(TraceMarker.RESULT)[2],
             )
         name, parenthesis, rest = written.partition(TraceMarker.ARGUMENTS_START)
         if not parenthesis or not name.isidentifier():
@@ -288,17 +291,22 @@ class SuiteReads:
             )
             return None
         arguments, _, result = rest.rpartition(TraceMarker.RESULT)
-        return TracedCall(process, name, arguments, result)
+        return TracedCall(
+            process_identifier=process,
+            call_name=name,
+            arguments=arguments,
+            result=result,
+        )
 
-    def move(self, process: int, directory: str) -> None:
+    def move(self, *, process: int, directory: str) -> None:
         """
         Set the working directory of *process*, placing the paths it waited for.
         """
         for path in self.unplaced_paths.pop(process, []):
-            self.keep(posixpath.join(directory, path))
+            self.keep(path=posixpath.join(directory, path))
         self.working_directories[process] = directory
 
-    def keep(self, path: str) -> str:
+    def keep(self, *, path: str) -> str:
         """
         Add the absolute *path* to :attr:`paths` when it is within :attr:`root`.
 
@@ -355,7 +363,9 @@ class SuiteReads:
         ignored_paths = {PurePosixPath(path) for path in ignored}
         return [path for path in relative if path not in ignored_paths]
 
-    def report(self, suite: PurePosixPath, own_areas: Iterable[PurePosixPath]) -> str:
+    def report(
+        self, *, suite: PurePosixPath, own_areas: Iterable[PurePosixPath]
+    ) -> str:
         """
         :param suite: The suite's directory, relative to the root.
         :param own_areas: The directories the suite reads by its own nature, whose
@@ -403,7 +413,7 @@ class SuiteReads:
 # %% the traced run
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TracedRun:
     """
     How a traced program exited, and what it read.
@@ -420,7 +430,7 @@ class TracedRun:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReadTracer:
     """
     Runs a program under ``strace``, keeping the paths it reads within one repository.
@@ -432,7 +442,7 @@ class ReadTracer:
     """
 
     def run(
-        self, call: ProgramCall, variables: Mapping[str, str], directory: Path
+        self, *, call: ProgramCall, variables: Mapping[str, str], directory: Path
     ) -> TracedRun:
         """
         :param variables: The environment the program runs in.
@@ -457,7 +467,8 @@ class ReadTracer:
             *call.words,
         )
         reads = SuiteReads(
-            PurePosixPath(self.root.as_posix()), PurePosixPath(directory.as_posix())
+            root=PurePosixPath(self.root.as_posix()),
+            start_directory=PurePosixPath(directory.as_posix()),
         )
         with subprocess.Popen(
             words, env=variables, cwd=directory, pass_fds=(writing_end,)
@@ -465,5 +476,5 @@ class ReadTracer:
             os.close(writing_end)
             with open(reading_end, encoding="utf-8", errors="surrogateescape") as trace:
                 for line in trace:
-                    reads.record(line)
-        return TracedRun(process.returncode, reads)
+                    reads.record(line=line)
+        return TracedRun(exit_status=process.returncode, reads=reads)

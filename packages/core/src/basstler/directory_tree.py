@@ -14,11 +14,11 @@ from pathlib import Path
 # %% the tree
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DirectoryTree:
     """
-    A directory and everything in it, such as a clone whose object files git left
-    read-only, which Windows refuses to delete.
+    A directory and everything in it, such as a clone whose object files git left read-
+    only, which Windows refuses to delete.
     """
 
     root: Path
@@ -33,11 +33,16 @@ class DirectoryTree:
         """
         if not self.root.exists():
             return
-        shutil.rmtree(self.root, onexc=self.remove_writable)
+        shutil.rmtree(
+            self.root,
+            onexc=lambda removal, path, refusal: self.remove_writable(
+                removal=removal, path=path, refusal=refusal
+            ),
+        )
 
     @staticmethod
     def remove_writable(
-        removal: Callable[[str], object], path: str, refusal: BaseException
+        *, removal: Callable[[str], object], path: str, refusal: BaseException
     ) -> None:
         """
         Make *path* and the directory holding it writable, then remove it again.

@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 # %% publishing the site
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NotesRepositoryUnresolvedError(DataclassException, LookupError):
     """
     Raised when the notes remote names no GitHub repository, so there is nothing to
@@ -45,7 +45,7 @@ class NotesRepositoryUnresolvedError(DataclassException, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SiteRepositoryUnreachableError(CommandFailure, DataclassException):
     """
     Raised when GitHub refuses to show the site repository, so whether it exists, and
@@ -61,7 +61,6 @@ class SiteRepositoryUnreachableError(CommandFailure, DataclassException):
     """
     The repository that builds and serves the plan site.
     """
-
     refusal: GitHubCallFailed
     """
     Why GitHub would not show it.
@@ -97,7 +96,7 @@ class PushRefusal(StrEnum):
     """
 
     @classmethod
-    def read_from(cls, error_output: str) -> PushRefusal | None:
+    def read_from(cls, *, error_output: str) -> PushRefusal | None:
         """
         :param error_output: What git printed refusing a push.
         :return: The refusal it reports, ``None`` when it reports none of these.
@@ -134,7 +133,7 @@ class PublicationPushRefusedError(GitCommandFailed):
 
     @classmethod
     def from_push(
-        cls, push: GitCommandResult, notes_remote: str, notes_repository: Repository
+        cls, *, push: GitCommandResult, notes_remote: str, notes_repository: Repository
     ) -> PublicationPushRefusedError:
         """
         :param push: The refused push.
@@ -155,7 +154,7 @@ class PublicationPushRefusedError(GitCommandFailed):
         """
         Why the push was refused, ``None`` when git does not say.
         """
-        return PushRefusal.read_from(self.detail)
+        return PushRefusal.read_from(error_output=self.detail)
 
     def suggest_correction(self) -> str:
         """
@@ -164,7 +163,7 @@ class PublicationPushRefusedError(GitCommandFailed):
         """
         refusals = [self.refusal] if self.refusal else list(PushRefusal)
         fixes = " or ".join(f"`{refusal.fix}`" for refusal in refusals)
-        ssh_url = self.notes_repository.clone_url_under(GitHubAddress.SSH)
+        ssh_url = self.notes_repository.clone_url_under(root=GitHubAddress.SSH)
         return (
             f"run {fixes}, or reach GitHub over SSH: point the notes remote "
             f"'{self.notes_remote}' at {ssh_url}, and publication pushes every "
@@ -175,7 +174,7 @@ class PublicationPushRefusedError(GitCommandFailed):
 # %% reading the hub file
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RegistryUnreadableError(DataclassException):
     """
     Raised when the registry's notes branch cannot be fetched, so the site cannot know
@@ -209,7 +208,7 @@ class RegistryUnreadableError(DataclassException):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NoRegistryNamed(DataclassException, LookupError):
     """
     Raised when a command is given no registry and the checkout it runs in names none.
@@ -227,7 +226,7 @@ class NoRegistryNamed(DataclassException, LookupError):
         return "name the registry with --registry <owner>/<repository>"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RegistryFileMissing(DataclassException, LookupError):
     """
     Raised when the registry's notes lack a file a command needs.
@@ -250,7 +249,7 @@ class RegistryFileMissing(DataclassException, LookupError):
         return f"save {self.path.name} to the notes branch of {self.registry}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlansCheckoutFailedError(DataclassException):
     """
     Raised when a fetched notes branch's plans cannot be written out, so publishing the
@@ -277,7 +276,7 @@ class PlansCheckoutFailedError(DataclassException):
 # %% storing the token
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanSiteUnrecordedError(DataclassException, LookupError):
     """
     Raised when the notes branch records no plan site, so a token has no build to start.
@@ -295,7 +294,7 @@ class PlanSiteUnrecordedError(DataclassException, LookupError):
         return "set the plan site up with /setup-personal-notes"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanSiteTokenNotEnteredError(DataclassException, ValueError):
     """
     Raised when no token was typed at the hidden terminal prompt that asks for it.
@@ -329,7 +328,7 @@ class PlanSiteTokenNotEnteredError(DataclassException, ValueError):
 # %% serving the site on this computer
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UserServiceInstallError(DataclassException):
     """
     Raised when the plan site's user service cannot be installed.
@@ -350,7 +349,7 @@ class UserServiceInstallError(DataclassException):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class LocalSitePortTaken(DataclassException):
     """
     Raised when the port the local plan site is to be served on is already taken.

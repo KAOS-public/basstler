@@ -152,14 +152,14 @@ def fixture_repository(plan_id: str) -> str:
 
     :param plan_id: The plan's id.
     """
-    return PlanManifest(fixture_manifest(plan_id)).default_repository.full_name
+    return PlanManifest(content=fixture_manifest(plan_id)).default_repository.full_name
 
 
 def dataset_plan_repository() -> Repository:
     """
     :return: The repository the dataset plan's work is for.
     """
-    return PlanManifest.from_file(DatasetLocation.PLAN.value).default_repository
+    return PlanManifest.from_file(path=DatasetLocation.PLAN.value).default_repository
 
 
 def fixture_pull_request_number(plan_id: str, item_identifier: str) -> str:
@@ -170,7 +170,7 @@ def fixture_pull_request_number(plan_id: str, item_identifier: str) -> str:
     :param item_identifier: That item's own id.
     """
     return str(
-        PlanManifest(fixture_manifest(plan_id))
-        .item_named(item_identifier)
+        PlanManifest(content=fixture_manifest(plan_id))
+        .item_named(identifier=item_identifier)
         .pull_request_number
     )

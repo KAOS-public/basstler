@@ -44,13 +44,13 @@ def test_the_logged_on_account_is_named_with_its_domain_first():
     The account the environment names is written as Windows names it.
     """
     account = WindowsAccount.from_environment(
-        {
+        environment={
             OperatingSystemVariable.WINDOWS_USER_DOMAIN: "WORKSTATION",
             OperatingSystemVariable.WINDOWS_USER_NAME: "ada",
         }
     )
 
-    assert account == WindowsAccount("ada", "WORKSTATION")
+    assert account == WindowsAccount(login="ada", domain="WORKSTATION")
     assert str(account) == "WORKSTATION\\ada"
 
 
@@ -63,10 +63,12 @@ def service(tmp_path: Path) -> LogonTaskService:
     A task whose command needs quoting, keeping its files under *tmp_path*.
     """
     return LogonTaskService(
-        command=ProgramCall("C:\\an env\\python.exe", ("-m", "module", "a&b", "<tag>")),
+        command=ProgramCall(
+            program="C:\\an env\\python.exe", arguments=("-m", "module", "a&b", "<tag>")
+        ),
         directory=tmp_path / "task",
-        account=WindowsAccount("ada", "WORKSTATION"),
-        release=ReleaseVersion(4, 8, 0),
+        account=WindowsAccount(login="ada", domain="WORKSTATION"),
+        release=ReleaseVersion(major=4, minor=8, patch=0),
     )
 
 
@@ -108,8 +110,8 @@ def test_the_task_ends_with_the_exit_code_of_its_command(service: LogonTaskServi
     serving = replace(
         service,
         command=ProgramCall(
-            sys.executable,
-            (str(DatasetLocation.CONSOLE_PROGRAM_EXITING), str(exit_code)),
+            program=sys.executable,
+            arguments=(str(DatasetLocation.CONSOLE_PROGRAM_EXITING), str(exit_code)),
         ),
     )
     program, arguments = task_action(serving)
@@ -139,7 +141,9 @@ def test_an_account_named_beyond_ascii_is_written_in_ascii_and_reads_back(
     The definition holds no character whose bytes depend on the file's encoding, and
     still names the account as it is spelled.
     """
-    named = replace(service, account=WindowsAccount("Zo\u00eb", "WORKSTATION"))
+    named = replace(
+        service, account=WindowsAccount(login="Zo\u00eb", domain="WORKSTATION")
+    )
 
     definition = named.render()
 
@@ -160,8 +164,8 @@ def test_installing_ends_the_running_task_then_registers_and_runs_it_anew(
     service.install()
 
     named = f"{ScheduledTaskWord.TASK_NAME} {service.task_name}"
-    assert TextFile(service.definition_path).read().strip() == service.render()
-    assert TextFile(schtasks_log).read().splitlines() == [
+    assert TextFile(path=service.definition_path).read().strip() == service.render()
+    assert TextFile(path=schtasks_log).read().splitlines() == [
         " ".join(service.ending_call().arguments),
         f"{ScheduledTaskWord.CREATE} {named} {ScheduledTaskWord.DEFINITION} "
         f"{service.definition_path} {ScheduledTaskWord.REPLACE_EXISTING}",
@@ -238,13 +242,17 @@ def test_the_installed_task_reads_back_as_the_service_that_installed_it(
         OperatingSystemVariable.WINDOWS_USER_NAME: "ada",
     }
     service = LogonTaskService.for_current_user(
-        ProgramCall("C:\\an env\\python.exe", ("-m", "module", "a&b", "<tag>")),
-        ReleaseVersion(4, 8, 0),
-        environment,
+        command=ProgramCall(
+            program="C:\\an env\\python.exe", arguments=("-m", "module", "a&b", "<tag>")
+        ),
+        release=ReleaseVersion(major=4, minor=8, patch=0),
+        environment=environment,
     )
     service.install()
 
-    assert LogonTaskService.installed_for_current_user(environment) == service
+    assert (
+        LogonTaskService.installed_for_current_user(environment=environment) == service
+    )
     assert service.installed_command() == service.command
 
 
@@ -260,7 +268,7 @@ def test_with_no_task_installed_no_service_reads_back(
         OperatingSystemVariable.WINDOWS_USER_NAME: "ada",
     }
 
-    assert LogonTaskService.installed_for_current_user(environment) is None
+    assert LogonTaskService.installed_for_current_user(environment=environment) is None
     assert service.installed_command() is None
 
 

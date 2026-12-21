@@ -62,7 +62,7 @@ class MergedItemsLine(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MergedItemsSummary:
     """
     What recording every plan's merged items did.
@@ -94,7 +94,7 @@ class MergedItemsSummary:
         return line + MergedItemsLine.UNREADABLE.format(repositories=repositories)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MergedItemsInEveryPlan(NotesEdit):
     """
     Records every plan's newly merged items done and saves that plan without its landed
@@ -111,38 +111,45 @@ class MergedItemsInEveryPlan(NotesEdit):
     What the latest :meth:`apply` did.
     """
 
-    def apply(self, root: Path) -> None:
+    def apply(self, *, root: Path) -> None:
         summary = MergedItemsSummary()
         plans_root = root / ProjectLocation.PLANS
         recorded_manifests = {}
         for manifest_path in sorted(plans_root.glob(f"*/{PlanDocument.MANIFEST}")):
-            manifest = PlanManifest.from_file(manifest_path)
+            manifest = PlanManifest.from_file(path=manifest_path)
             summary.unreadable_repositories.update(
                 repository
                 for repository in manifest.repositories
-                if self.pull_request_source.read_failure_of(repository) is not None
+                if self.pull_request_source.read_failure_of(repository=repository)
+                is not None
             )
-            merged_items = MergedItems(manifest, self.pull_request_source)
+            merged_items = MergedItems(
+                manifest=manifest, pull_request_source=self.pull_request_source
+            )
             if merged_items.items:
                 recorded_manifests[manifest_path] = merged_items.recorded_manifest
         self.summary = summary
         if not recorded_manifests:
             return
         for manifest_path, recorded in recorded_manifests.items():
-            recorded.write(manifest_path)
+            recorded.write(path=manifest_path)
             summary.dropped_items.extend(
                 f"{recorded.identifier}/{identifier}"
                 for identifier in sorted(recorded.landed_identifiers)
             )
-            self.save_without_landed_items(manifest_path.parent)
+            self.save_without_landed_items(plan_directory=manifest_path.parent)
         index = root / ProjectLocation.PLAN_BRANCH_INDEX
         index.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(index).write(
-            BranchIndex(root, ProjectLocation.PLANS, PlanDocument.MANIFEST).render()
+        TextFile(path=index).write(
+            text=BranchIndex(
+                scratch_directory=root,
+                plans_directory=ProjectLocation.PLANS,
+                manifest_filename=PlanDocument.MANIFEST,
+            ).render()
         )
 
     @staticmethod
-    def save_without_landed_items(plan_directory: Path) -> None:
+    def save_without_landed_items(*, plan_directory: Path) -> None:
         """
         Save the plan in *plan_directory* again through :meth:`PlanFiles.stage`, which
         leaves out its landed items and removes the plan once none are left.
@@ -150,24 +157,24 @@ class MergedItemsInEveryPlan(NotesEdit):
         :param plan_directory: The plan's own directory on the notes branch.
         """
         destination = PlanFiles(
-            plan_directory / PlanDocument.MANIFEST,
-            plan_directory / PlanDocument.ROADMAP,
+            manifest=plan_directory / PlanDocument.MANIFEST,
+            roadmap=plan_directory / PlanDocument.ROADMAP,
         )
         # stage reads its source while it writes its destination, so it saves a copy.
         with tempfile.TemporaryDirectory() as copy_directory:
             copy = PlanFiles(
-                Path(copy_directory) / PlanDocument.MANIFEST,
-                Path(copy_directory) / PlanDocument.ROADMAP,
+                manifest=Path(copy_directory) / PlanDocument.MANIFEST,
+                roadmap=Path(copy_directory) / PlanDocument.ROADMAP,
             )
             shutil.copyfile(destination.manifest, copy.manifest)
-            TextFile(copy.roadmap).write(
-                TextFile(destination.roadmap).read()
+            TextFile(path=copy.roadmap).write(
+                text=TextFile(path=destination.roadmap).read()
                 if destination.roadmap.exists()
                 else ""
             )
-            copy.stage(destination)
+            copy.stage(destination=destination)
 
-    def record_on_notes_branch(self, project_root: Path, *, push_attempts: int) -> str:
+    def record_on_notes_branch(self, *, project_root: Path, push_attempts: int) -> str:
         """
         Apply this edit to the latest notes branch of *project_root* and push it.
 
@@ -178,8 +185,12 @@ class MergedItemsInEveryPlan(NotesEdit):
         :return: The line saying what was recorded.
         """
         branch = PersonalNotesBranch(
-            location=PersonalNotesLocation.resolve(project_root, os.environ),
-            git=GitCommandRunner(project_root),
+            location=PersonalNotesLocation.resolve(
+                project_root=project_root, environment=os.environ
+            ),
+            git=GitCommandRunner(working_directory=project_root),
         )
-        NotesBranchWriter(branch, push_attempts).write(self, "Record merged plan items")
+        NotesBranchWriter(branch=branch, push_attempts=push_attempts).write(
+            edit=self, message="Record merged plan items"
+        )
         return self.summary.line

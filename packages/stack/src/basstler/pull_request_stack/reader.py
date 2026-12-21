@@ -21,7 +21,7 @@ from basstler.pull_request_stack.model import PullRequestStack, StackedPullReque
 # %% the reader
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PullRequestStackReader:
     """
     Reads the stack a branch or pull request belongs to: the open pull request onto its
@@ -44,18 +44,20 @@ class PullRequestStackReader:
     """
 
     def read_from_pull_request(
-        self, pull_request: PullRequestReference
+        self, *, pull_request: PullRequestReference
     ) -> PullRequestStack:
         """
         :param pull_request: An open pull request of :attr:`repository`.
         :return: The stack it belongs to.
         """
         summary = RestPullRequestSummary.from_json(
-            self.client.get(self.repository.pull_request_path(pull_request.number))
+            data=self.client.get(
+                path=self.repository.pull_request_path(number=pull_request.number)
+            )
         )
-        return self.read_from_branch(summary.head)
+        return self.read_from_branch(branch=summary.head)
 
-    def read_from_branch(self, branch: Branch[Repository]) -> PullRequestStack:
+    def read_from_branch(self, *, branch: Branch[Repository]) -> PullRequestStack:
         """
         :param branch: A branch an open pull request of :attr:`repository` is opened
             from.
@@ -63,24 +65,29 @@ class PullRequestStackReader:
         :raises BranchWithoutOpenPullRequestError: If no open pull request is.
         :raises CyclicBasesError: If following the bases below it reaches a branch twice.
         """
-        opened = self._open_from(branch)
+        opened = self._open_from(branch=branch)
         if opened is None:
-            raise BranchWithoutOpenPullRequestError(branch)
-        bottom = self._with_landed_bases(self._bottom_below(opened))
+            raise BranchWithoutOpenPullRequestError(branch=branch)
+        bottom = self._with_landed_bases(
+            pull_request=self._bottom_below(pull_request=opened)
+        )
         stacked = [bottom]
         others = []
         for pull_request in stacked:
-            for child in self._building_on(pull_request.head):
+            for child in self._building_on(branch=pull_request.head):
                 if child.head.repository != self.repository:
                     others.append(child)
                 else:
-                    stacked.append(self._with_landed_bases(child))
+                    stacked.append(self._with_landed_bases(pull_request=child))
         return PullRequestStack(
-            self.repository, bottom.parent, tuple(stacked), tuple(others)
+            repository=self.repository,
+            root=bottom.parent,
+            pull_requests=tuple(stacked),
+            other_repository_pull_requests=tuple(others),
         )
 
     def _bottom_below(
-        self, pull_request: RestPullRequestSummary
+        self, *, pull_request: RestPullRequestSummary
     ) -> RestPullRequestSummary:
         """
         :param pull_request: An open pull request.
@@ -92,19 +99,19 @@ class PullRequestStackReader:
         branch: Branch[Repository] = pull_request.base
         while branch.name not in visited:
             visited.add(branch.name)
-            opened = self._open_from(branch)
+            opened = self._open_from(branch=branch)
             if opened is not None:
                 bottom = opened
                 branch = opened.base
                 continue
-            landed = self._landed_from(branch)
+            landed = self._landed_from(branch=branch)
             if landed is None:
                 return bottom
             branch = landed.base
-        raise CyclicBasesError(branch)
+        raise CyclicBasesError(branch=branch)
 
     def _with_landed_bases(
-        self, pull_request: RestPullRequestSummary
+        self, *, pull_request: RestPullRequestSummary
     ) -> StackedPullRequest:
         """
         :param pull_request: An open pull request.
@@ -113,8 +120,8 @@ class PullRequestStackReader:
         """
         landed_bases: list[RestPullRequestSummary] = []
         branch: Branch[Repository] = pull_request.base
-        while self._open_from(branch) is None:
-            landed = self._landed_from(branch)
+        while self._open_from(branch=branch) is None:
+            landed = self._landed_from(branch=branch)
             if landed is None:
                 break
             landed_bases.append(landed)
@@ -124,7 +131,7 @@ class PullRequestStackReader:
         )
 
     def _building_on(
-        self, branch: Branch[Repository], visited: frozenset[str] = frozenset()
+        self, *, branch: Branch[Repository], visited: frozenset[str] = frozenset()
     ) -> list[RestPullRequestSummary]:
         """
         :param branch: A branch.
@@ -133,30 +140,41 @@ class PullRequestStackReader:
         :return: The open pull requests onto it, and onto every branch that landed in
             it without an open pull request of its own.
         """
-        building_on = list(self._listing(PullRequestListState.OPEN.path_onto(branch)))
-        for merged in self._listing(PullRequestListState.CLOSED.path_onto(branch)):
+        building_on = list(
+            self._listing(path=PullRequestListState.OPEN.path_onto(base=branch))
+        )
+        for merged in self._listing(
+            path=PullRequestListState.CLOSED.path_onto(base=branch)
+        ):
             head = merged.head
             if (
                 head.repository != self.repository
                 or head.name in visited
-                or self._open_from(head) is not None
+                or self._open_from(branch=head) is not None
             ):
                 continue
-            landed = self._landed_from(head)
+            landed = self._landed_from(branch=head)
             if landed is not None and landed.number == merged.number:
-                building_on += self._building_on(head, visited | {branch.name})
+                building_on += self._building_on(
+                    branch=head, visited=visited | {branch.name}
+                )
         return building_on
 
-    def _open_from(self, branch: Branch[Repository]) -> RestPullRequestSummary | None:
+    def _open_from(
+        self, *, branch: Branch[Repository]
+    ) -> RestPullRequestSummary | None:
         """
         :param branch: A branch of :attr:`repository`.
         :return: The open pull request opened from it, ``None`` when there is none.
         """
         return next(
-            iter(self._listing(PullRequestListState.OPEN.path_from(branch))), None
+            iter(self._listing(path=PullRequestListState.OPEN.path_from(head=branch))),
+            None,
         )
 
-    def _landed_from(self, branch: Branch[Repository]) -> RestPullRequestSummary | None:
+    def _landed_from(
+        self, *, branch: Branch[Repository]
+    ) -> RestPullRequestSummary | None:
         """
         :param branch: A branch of :attr:`repository`.
         :return: The pull request from it that merged last, while the branch is deleted
@@ -165,7 +183,7 @@ class PullRequestStackReader:
         merged = [
             pull_request
             for pull_request in self._listing(
-                PullRequestListState.CLOSED.path_from(branch)
+                path=PullRequestListState.CLOSED.path_from(head=branch)
             )
             if pull_request.merged
         ]
@@ -175,9 +193,9 @@ class PullRequestStackReader:
         if landed is None:
             return None
         references = [
-            GitReference.from_json(entry)
+            GitReference.from_json(data=entry)
             for entry in self.client.get_entries(
-                self.repository.matching_branch_references_path(branch)
+                path=self.repository.matching_branch_references_path(branch=branch)
             )
         ]
         tips = [
@@ -189,14 +207,14 @@ class PullRequestStackReader:
             return None
         return landed
 
-    def _listing(self, path: str) -> list[RestPullRequestSummary]:
+    def _listing(self, *, path: str) -> list[RestPullRequestSummary]:
         """
         :param path: A REST path listing pull requests.
         :return: The pull requests it lists.
         """
         if path not in self.listings:
             self.listings[path] = [
-                RestPullRequestSummary.from_json(entry)
-                for entry in self.client.get_entries(path)
+                RestPullRequestSummary.from_json(data=entry)
+                for entry in self.client.get_entries(path=path)
             ]
         return self.listings[path]

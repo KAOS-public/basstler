@@ -28,7 +28,7 @@ from basstler.review_triage.triage import TriageOutcome
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which the Markdown report prints through.
 """
@@ -42,7 +42,7 @@ class TriageOutput(ABC):
     """
 
     @abstractmethod
-    def publish(self, outcome: TriageOutcome) -> None:
+    def publish(self, *, outcome: TriageOutcome) -> None:
         """
         :param outcome: The triaged pull request.
         """
@@ -60,7 +60,7 @@ class MarkdownReport(TriageOutput, TemplatePage):
     def template(cls) -> str:
         return ReviewTriageLocation.REPORT_TEMPLATE.name
 
-    def render(self, outcome: TriageOutcome) -> str:
+    def render(self, *, outcome: TriageOutcome) -> str:
         """
         :param outcome: The triaged pull request.
         :return: The report.
@@ -69,8 +69,8 @@ class MarkdownReport(TriageOutput, TemplatePage):
             outcome=outcome, declaration_marker=TriageDeclaration.marker
         )
 
-    def publish(self, outcome: TriageOutcome) -> None:
-        logger.info(self.render(outcome))
+    def publish(self, *, outcome: TriageOutcome) -> None:
+        logger.info(self.render(outcome=outcome))
 
 
 # %% marking files viewed
@@ -175,7 +175,7 @@ class ListedFilesAnswer(ValidatedJSONModel):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ViewedMarking(TriageOutput):
     """
     Marks every mechanical file GitHub lists in the pull request viewed, for the account
@@ -191,12 +191,12 @@ class ViewedMarking(TriageOutput):
     The writer the requests are sent through.
     """
 
-    def publish(self, outcome: TriageOutcome) -> None:
-        refusals = self.refusals(outcome)
+    def publish(self, *, outcome: TriageOutcome) -> None:
+        refusals = self.refusals(outcome=outcome)
         if refusals:
-            raise GraphQLErrorsReturned(refusals)
+            raise GraphQLErrorsReturned(messages=refusals)
 
-    def refusals(self, outcome: TriageOutcome) -> tuple[str, ...]:
+    def refusals(self, *, outcome: TriageOutcome) -> tuple[str, ...]:
         """
         Mark the mechanical files GitHub lists viewed, stopping at the first refusal.
 
@@ -204,7 +204,7 @@ class ViewedMarking(TriageOutput):
         :return: What GitHub refused with, empty once every listed file is marked.
         :raises PullRequestHeadMoved: If its head commit is no longer the triaged one.
         """
-        listing = self.listed_paths(outcome)
+        listing = self.listed_paths(outcome=outcome)
         if listing.refusals:
             return listing.refusals
         mechanical = [file.change.path for file in outcome.mechanical_files]
@@ -214,32 +214,37 @@ class ViewedMarking(TriageOutput):
                 "Not marked viewed, as GitHub does not list them in pull request "
                 f"{outcome.pull_request.number}: {', '.join(map(str, unlisted))}"
             )
-        document = TextFile(ReviewTriageLocation.MARK_FILE_AS_VIEWED).read()
+        document = TextFile(path=ReviewTriageLocation.MARK_FILE_AS_VIEWED).read()
         for path in mechanical:
             if path not in listing.result:
                 continue
             variables = ViewedFile(outcome.pull_request.node_identifier, path)
             marking = AttemptedGraphQLRequest.send(
-                self.github, GraphQLRequest(document, variables.to_json())
+                github=self.github,
+                request=GraphQLRequest(document, variables.to_json()),
             )
             if marking.refusals:
                 return marking.refusals
         return ()
 
-    def listed_paths(self, outcome: TriageOutcome) -> AttemptedGraphQLRequest:
+    def listed_paths(self, *, outcome: TriageOutcome) -> AttemptedGraphQLRequest:
         """
         :param outcome: A triaged pull request.
         :return: The paths of every file GitHub lists in it, as a frozen set.
         :raises PullRequestHeadMoved: If its head commit is no longer the triaged one.
         """
         listing = GraphQLListing(
-            TextFile(ReviewTriageLocation.PULL_REQUEST_FILES).read(),
-            lambda result: ListedFilesAnswer.from_json(result).pull_request,
-            {FilesPageVariable.CURSOR: lambda page: page.files.page_info},
-            FilesPageRequest(outcome.pull_request.node_identifier).to_json(),
+            query=TextFile(path=ReviewTriageLocation.PULL_REQUEST_FILES).read(),
+            read_page=lambda result: (
+                ListedFilesAnswer.from_json(data=result).pull_request
+            ),
+            connections={FilesPageVariable.CURSOR: lambda page: page.files.page_info},
+            variables=FilesPageRequest(outcome.pull_request.node_identifier).to_json(),
         )
         attempt = listing.attempt_pages(
-            lambda request: AttemptedGraphQLRequest.send(self.github, request)
+            attempt=lambda request: AttemptedGraphQLRequest.send(
+                github=self.github, request=request
+            )
         )
         if attempt.refusals:
             return AttemptedGraphQLRequest(refusals=attempt.refusals)
@@ -253,10 +258,12 @@ class ViewedMarking(TriageOutput):
         )
         if moved is not None:
             raise PullRequestHeadMoved(
-                outcome.pull_request.number,
-                outcome.pull_request.head.commit,
-                moved.head_commit,
+                number=outcome.pull_request.number,
+                triaged_commit=outcome.pull_request.head.commit,
+                head_commit=moved.head_commit,
             )
         return AttemptedGraphQLRequest(
-            frozenset(file.path for page in attempt.pages for file in page.files.files)
+            result=frozenset(
+                file.path for page in attempt.pages for file in page.files.files
+            )
         )

@@ -52,10 +52,14 @@ def conflicting_feature(checkout: ForkCheckout) -> str:
     :param checkout: The checkout to build them in.
     :return: The file both sides changed.
     """
-    shared_file = checkout.own_file(StackBranch.BASE)
-    checkout.commit_on(StackBranch.BASE, shared_file, "the base's line\n")
-    checkout.branch_from(StackBranch.FEATURE, f"{StackBranch.BASE}~1")
-    checkout.commit_on(StackBranch.FEATURE, shared_file, "the feature's line\n")
+    shared_file = checkout.own_file(branch=StackBranch.BASE)
+    checkout.commit_on(
+        branch=StackBranch.BASE, name=shared_file, content="the base's line\n"
+    )
+    checkout.branch_from(name=StackBranch.FEATURE, start_point=f"{StackBranch.BASE}~1")
+    checkout.commit_on(
+        branch=StackBranch.FEATURE, name=shared_file, content="the feature's line\n"
+    )
     return shared_file
 
 
@@ -64,7 +68,7 @@ def conflicting_feature(checkout: ForkCheckout) -> str:
 
 def test_a_branch_that_merges_cleanly_is_clean(fork_checkout: ForkCheckout):
     checkout = fork_checkout
-    checkout.branch_from(StackBranch.FEATURE, StackBranch.BASE)
+    checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
 
     result = probe(checkout, StackBranch.BASE, StackBranch.FEATURE)
 
@@ -94,20 +98,26 @@ def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):
         probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE).stdout
     )
 
-    assert report["base_commit"] == fork_checkout.commit_on_the_fork(StackBranch.BASE)
+    assert report["base_commit"] == fork_checkout.commit_on_the_fork(
+        branch=StackBranch.BASE
+    )
     assert report["head_commit"] == fork_checkout.commit_on_the_fork(
-        StackBranch.FEATURE
+        branch=StackBranch.FEATURE
     )
 
 
 def test_the_probe_reads_the_remote_rather_than_a_stale_local_copy(
     fork_checkout: ForkCheckout,
 ):
-    fork_checkout.branch_from(StackBranch.FEATURE, StackBranch.BASE)
+    fork_checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
     probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
-    shared_file = fork_checkout.own_file(StackBranch.BASE)
-    fork_checkout.commit_on(StackBranch.FEATURE, shared_file, "the feature's line\n")
-    fork_checkout.commit_on(StackBranch.BASE, shared_file, "the base's line\n")
+    shared_file = fork_checkout.own_file(branch=StackBranch.BASE)
+    fork_checkout.commit_on(
+        branch=StackBranch.FEATURE, name=shared_file, content="the feature's line\n"
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name=shared_file, content="the base's line\n"
+    )
 
     result = probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
 
@@ -155,16 +165,18 @@ def upstream_moved_past_the_fork(checkout: ForkCheckout) -> str:
     :return: The upstream base's new commit.
     """
     checkout.name_the_upstream()
-    shared_file = checkout.own_file(StackBranch.BASE)
-    checkout.branch_from(StackBranch.FEATURE, StackBranch.BASE)
-    checkout.commit_on(StackBranch.FEATURE, shared_file, "the feature's line\n")
+    shared_file = checkout.own_file(branch=StackBranch.BASE)
+    checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
+    checkout.commit_on(
+        branch=StackBranch.FEATURE, name=shared_file, content="the feature's line\n"
+    )
     checkout.run_git(
         "checkout",
         "--quiet",
         "--detach",
         f"{RemoteName.UPSTREAM}/{StackBranch.BASE}",
     )
-    upstream_commit = checkout.commit(shared_file, "the upstream's line\n")
+    upstream_commit = checkout.commit(name=shared_file, content="the upstream's line\n")
     checkout.run_git("push", "--quiet", RemoteName.UPSTREAM, f"HEAD:{StackBranch.BASE}")
     return upstream_commit
 
@@ -192,7 +204,7 @@ def test_without_a_named_upstream_the_base_is_read_from_the_given_remote(
     """
     A project naming no upstream reads its base from the remote it was given.
     """
-    fork_checkout.branch_from(StackBranch.FEATURE, StackBranch.BASE)
+    fork_checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
 
     report = json.loads(
         probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE).stdout

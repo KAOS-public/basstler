@@ -20,7 +20,7 @@ from basstler_testing.constants.paths import DatasetLocation
 # %% one example
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DocstringExample:
     """
     The examples of one docstring, with the namespace of the module they are written in.
@@ -51,7 +51,7 @@ class DocstringExample:
 # %% the examples of a source tree
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SourceTree:
     """
     A directory of importable modules, whose docstrings' examples are collected.
@@ -73,7 +73,7 @@ class SourceTree:
     """
 
     @classmethod
-    def of_distribution(cls, test_file: str) -> SourceTree:
+    def of_distribution(cls, *, test_file: str) -> SourceTree:
         """
         :param test_file: A test module of a distribution, as its ``__file__``.
         :return: The distribution's part of the ``basstler`` package.
@@ -84,7 +84,7 @@ class SourceTree:
             if (directory / "pyproject.toml").is_file()
         )
         source = distribution / WorkspaceLocation.PACKAGE_SOURCE
-        return cls(source, source.name)
+        return cls(directory=source, package=source.name)
 
     @classmethod
     def of_test_support(cls) -> SourceTree:
@@ -92,7 +92,11 @@ class SourceTree:
         :return: The helpers the suites of several distributions share.
         """
         directory = Path(__file__).resolve().parent
-        return cls(directory, directory.name, (DatasetLocation.DIRECTORY,))
+        return cls(
+            directory=directory,
+            package=directory.name,
+            excluded=(DatasetLocation.DIRECTORY,),
+        )
 
     def examples(self) -> list[DocstringExample]:
         """
@@ -102,11 +106,11 @@ class SourceTree:
             example
             for path in sorted(self.directory.rglob("*.py"))
             if not any(path.is_relative_to(excluded) for excluded in self.excluded)
-            and ">>>" in TextFile(path).read()
-            for example in self.examples_in(path)
+            and ">>>" in TextFile(path=path).read()
+            for example in self.examples_in(path=path)
         ]
 
-    def examples_in(self, path: Path) -> Iterator[DocstringExample]:
+    def examples_in(self, *, path: Path) -> Iterator[DocstringExample]:
         """
         :param path: A module below the directory holding at least one example.
         :return: The examples of each of its docstrings, an attribute's included.
@@ -116,12 +120,12 @@ class SourceTree:
         module = importlib.import_module(module_name)
         parser = doctest.DocTestParser()
         for owner, docstring in DocumentedName.all_in(
-            ast.parse(TextFile(path).read()), module_name
+            node=ast.parse(TextFile(path=path).read()), qualified_name=module_name
         ):
             if ">>>" not in docstring.value:
                 continue
             yield DocstringExample(
-                parser.get_doctest(
+                test=parser.get_doctest(
                     docstring.value,
                     dict(vars(module)),
                     owner,
@@ -142,7 +146,7 @@ class DocumentedName:
 
     @classmethod
     def all_in(
-        cls, node: ast.Module | ast.ClassDef | ast.FunctionDef, qualified_name: str
+        cls, *, node: ast.Module | ast.ClassDef | ast.FunctionDef, qualified_name: str
     ) -> Iterator[tuple[str, ast.Constant]]:
         """
         :param node: A module, class or function.
@@ -152,19 +156,21 @@ class DocumentedName:
         body = node.body
         for index, statement in enumerate(body):
             if isinstance(statement, ast.ClassDef | ast.FunctionDef):
-                yield from cls.all_in(statement, f"{qualified_name}.{statement.name}")
+                yield from cls.all_in(
+                    node=statement, qualified_name=f"{qualified_name}.{statement.name}"
+                )
                 continue
-            if not cls.is_docstring(statement):
+            if not cls.is_docstring(statement=statement):
                 continue
             if index == 0:
                 yield qualified_name, statement.value
                 continue
-            target = cls.assigned_name(body[index - 1])
+            target = cls.assigned_name(statement=body[index - 1])
             if target is not None:
                 yield f"{qualified_name}.{target}", statement.value
 
     @staticmethod
-    def is_docstring(statement: ast.stmt) -> bool:
+    def is_docstring(*, statement: ast.stmt) -> bool:
         """
         :return: Whether *statement* is a bare string.
         """
@@ -175,7 +181,7 @@ class DocumentedName:
         )
 
     @staticmethod
-    def assigned_name(statement: ast.stmt) -> str | None:
+    def assigned_name(*, statement: ast.stmt) -> str | None:
         """
         :return: The one name *statement* assigns, or ``None`` when it assigns none.
         """

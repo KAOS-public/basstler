@@ -39,7 +39,9 @@ def affected() -> AffectedDistributions:
     """
     The selection over this repository's own workspace.
     """
-    return AffectedDistributions(Workspace(RepositoryLocation.ROOT.value))
+    return AffectedDistributions(
+        workspace=Workspace(root=RepositoryLocation.ROOT.value)
+    )
 
 
 def file_of(affected: AffectedDistributions, distribution: Distribution, *parts: str):
@@ -62,7 +64,7 @@ def test_a_change_to_a_distributions_code_affects_it_and_every_one_depending_on_
         affected, Distribution.HUB, WorkspaceLocation.PACKAGE_SOURCE.as_posix(), "a.py"
     )
 
-    assert affected.of_changed_files([changed]) == [
+    assert affected.of_changed_files(paths=[changed]) == [
         affected.directories[Distribution.META_PACKAGE],
         affected.directories[Distribution.HUB],
     ]
@@ -78,7 +80,7 @@ def test_a_change_to_a_distributions_tests_affects_only_it(
         affected, Distribution.HUB, WorkspaceLocation.TESTS.as_posix(), "test_a.py"
     )
 
-    assert affected.of_changed_files([changed]) == [
+    assert affected.of_changed_files(paths=[changed]) == [
         affected.directories[Distribution.HUB]
     ]
 
@@ -93,7 +95,7 @@ def test_a_change_to_the_foundation_affects_every_distribution_built_on_it(
         affected, Distribution.CORE, WorkspaceLocation.PACKAGE_SOURCE.as_posix(), "a.py"
     )
 
-    assert affected.of_changed_files([changed]) == [
+    assert affected.of_changed_files(paths=[changed]) == [
         directory
         for distribution, directory in affected.directories.items()
         if distribution is not Distribution.BUILD
@@ -115,7 +117,7 @@ def test_a_change_to_a_distributions_code_affects_every_suite_whose_test_group_i
     )
 
     assert affected.directories[Distribution.META_PACKAGE] in affected.of_changed_files(
-        [changed]
+        paths=[changed]
     )
 
 
@@ -140,7 +142,9 @@ def test_a_shared_file_affects_every_distribution(
     The tests of most distributions read the workflows, the plugin and the shared
     helpers, so a change to any of them runs every distribution's tests.
     """
-    assert affected.of_changed_files([changed]) == list(affected.directories.values())
+    assert affected.of_changed_files(paths=[changed]) == list(
+        affected.directories.values()
+    )
 
 
 @pytest.mark.parametrize(
@@ -158,7 +162,7 @@ def test_prose_outside_the_distributions_affects_none(
     """
     No test runs differently on Windows for a change to documentation.
     """
-    assert affected.of_changed_files([changed]) == []
+    assert affected.of_changed_files(paths=[changed]) == []
 
 
 # %% running every suite
@@ -171,7 +175,7 @@ def suite_run(affected: AffectedDistributions) -> SuiteRun:
     with arguments for pytest.
     """
     return SuiteRun(
-        affected.workspace,
+        workspace=affected.workspace,
         resolution=Resolution.LOWEST_DIRECT,
         python_version="3.12",
         pytest_arguments=("-x",),
@@ -185,7 +189,9 @@ def test_each_distributions_tests_run_in_the_environment_of_that_distribution(
     A suite sees only its distribution and what that distribution lists for it.
     """
     assert suite_run.suites[:-1] == tuple(
-        PytestSuite(directory / WorkspaceLocation.TESTS, distribution)
+        PytestSuite(
+            tests=directory / WorkspaceLocation.TESTS, distribution=distribution
+        )
         for distribution, directory in (
             suite_run.workspace.distribution_directories.items()
         )
@@ -199,8 +205,8 @@ def test_the_shared_helpers_tests_run_in_the_environment_holding_every_distribut
     The helpers serve every distribution's tests, so their own run beside all of them.
     """
     assert suite_run.suites[-1] == PytestSuite(
-        suite_run.workspace.root / WorkspaceLocation.TEST_SUPPORT,
-        Distribution.META_PACKAGE,
+        tests=suite_run.workspace.root / WorkspaceLocation.TEST_SUPPORT,
+        distribution=Distribution.META_PACKAGE,
     )
 
 
@@ -210,9 +216,9 @@ def test_a_suites_environment_installs_its_distribution_as_the_run_resolves_it(
     """
     The oldest Python runs at the lowest versions allowed, so a lower bound is tested.
     """
-    suite = PytestSuite(Path("tests"), Distribution.HUB)
+    suite = PytestSuite(tests=Path("tests"), distribution=Distribution.HUB)
 
-    assert suite_run.sync_call(suite).words == (
+    assert suite_run.sync_call(suite=suite).words == (
         UvWord.PROGRAM,
         UvWord.SYNC,
         *Resolution.LOWEST_DIRECT.value,
@@ -227,10 +233,10 @@ def test_a_suite_runs_in_parallel_with_the_runs_own_arguments(suite_run: SuiteRu
     """
     The arguments reach pytest after the suite's directory, so they can choose a shard.
     """
-    suite = PytestSuite(Path("tests"), Distribution.HUB)
-    interpreter = suite_run.environment_of(Distribution.HUB).interpreter
+    suite = PytestSuite(tests=Path("tests"), distribution=Distribution.HUB)
+    interpreter = suite_run.environment_of(distribution=Distribution.HUB).interpreter
 
-    assert suite_run.pytest_call(suite).words == (
+    assert suite_run.pytest_call(suite=suite).words == (
         str(interpreter),
         PythonWord.MODULE,
         PytestWord.MODULE,
@@ -246,7 +252,7 @@ def test_every_suite_has_an_environment_of_its_own(suite_run: SuiteRun):
     Two suites never share the packages one of them installed.
     """
     environments = {
-        suite_run.environment_of(suite.distribution).directory
+        suite_run.environment_of(distribution=suite.distribution).directory
         for suite in suite_run.suites
     }
 
@@ -268,13 +274,13 @@ def test_a_suite_collecting_no_tests_fails(status, passes):
     The split leaves a shard it emptied on purpose with the status for a pass, so
     nothing collected is a suite with no tests, or a shard that lost its own.
     """
-    assert PytestExitStatus.passes(status) is passes
+    assert PytestExitStatus.passes(status=status) is passes
 
 
 # %% a suite that fails
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CallsFailingOne:
     """
     Stands in for :func:`subprocess.run`: records every call and fails the one whose
@@ -328,7 +334,7 @@ def stub_calls(
     """
     :return: The stand-in now answering every call the suites make.
     """
-    calls = CallsFailingOne(failing)
+    calls = CallsFailingOne(failing=failing)
     monkeypatch.setattr(subprocess, "run", calls)
     return calls
 
@@ -340,10 +346,10 @@ def test_a_failed_install_fails_its_suite_before_its_tests_start(
     """
     Tests that never ran must never read as passed.
     """
-    sync = suite_run.sync_call(hub_suite).words
+    sync = suite_run.sync_call(suite=hub_suite).words
     calls = stub_calls(monkeypatch, sync)
 
-    assert (suite_run.passes(hub_suite), calls.made) == (False, [sync])
+    assert (suite_run.passes(suite=hub_suite), calls.made) == (False, [sync])
 
 
 @pytest.mark.usefixtures("with_playwright")
@@ -353,12 +359,12 @@ def test_a_failed_browser_install_fails_its_suite(
     """
     The page tests cannot run without their browser.
     """
-    browser = suite_run.browser_call(hub_suite).words
+    browser = suite_run.browser_call(suite=hub_suite).words
     calls = stub_calls(monkeypatch, browser)
 
-    assert (suite_run.passes(hub_suite), calls.made) == (
+    assert (suite_run.passes(suite=hub_suite), calls.made) == (
         False,
-        [suite_run.sync_call(hub_suite).words, browser],
+        [suite_run.sync_call(suite=hub_suite).words, browser],
     )
 
 
@@ -372,10 +378,10 @@ def test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary(
     """
     A shard that hides a failed suite would pass the pull request.
     """
-    command_run = SuiteRun(suite_run.workspace)
+    command_run = SuiteRun(workspace=suite_run.workspace)
     summary = tmp_path / "summary.md"
     monkeypatch.setenv(GitHubActionsVariable.STEP_SUMMARY, str(summary))
-    stub_calls(monkeypatch, command_run.pytest_call(hub_suite).words)
+    stub_calls(monkeypatch, command_run.pytest_call(suite=hub_suite).words)
 
     with pytest.raises(SystemExit) as exit_status:
         run_suites(root=command_run.workspace.root)
@@ -383,7 +389,7 @@ def test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary(
     assert exit_status.value.code == SuiteRunExitCode.SUITES_FAILED
     assert (
         hub_suite.tests.relative_to(command_run.workspace.root).as_posix()
-        in TextFile(summary).read()
+        in TextFile(path=summary).read()
     )
 
 
@@ -394,14 +400,14 @@ def test_a_failed_suite_leaves_every_other_suite_to_run(
     """
     One run reports every suite that fails, not only the first.
     """
-    command_run = SuiteRun(suite_run.workspace)
-    calls = stub_calls(monkeypatch, command_run.pytest_call(hub_suite).words)
+    command_run = SuiteRun(workspace=suite_run.workspace)
+    calls = stub_calls(monkeypatch, command_run.pytest_call(suite=hub_suite).words)
 
     with pytest.raises(SystemExit):
         run_suites(root=command_run.workspace.root)
 
     assert [words for words in calls.made if PytestWord.MODULE in words] == [
-        command_run.pytest_call(suite).words for suite in command_run.suites
+        command_run.pytest_call(suite=suite).words for suite in command_run.suites
     ]
 
 
@@ -415,12 +421,12 @@ def test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_
     The git suite reads its own files, the core it installs and the shared helpers by
     its nature.
     """
-    traced_run = TracedSuiteRun(affected.workspace)
+    traced_run = TracedSuiteRun(workspace=affected.workspace)
     (git_suite,) = (
         suite for suite in traced_run.suites if suite.distribution is Distribution.GIT
     )
 
-    assert set(traced_run.own_areas(git_suite)) == {
+    assert set(traced_run.own_areas(suite=git_suite)) == {
         PurePosixPath(affected.directories[Distribution.GIT].as_posix()),
         PurePosixPath(affected.directories[Distribution.CORE].as_posix()),
         PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
@@ -433,7 +439,7 @@ def test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summar
     """
     Each suite's pytest runs under the tracer, and its report follows in the summary.
     """
-    command_run = SuiteRun(suite_run.workspace)
+    command_run = SuiteRun(workspace=suite_run.workspace)
     root = PurePosixPath(command_run.workspace.root.as_posix())
     summary = tmp_path / "summary.md"
     monkeypatch.setenv(GitHubActionsVariable.STEP_SUMMARY, str(summary))
@@ -442,24 +448,29 @@ def test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summar
 
     def trace(_: ReadTracer, call, variables, directory) -> TracedRun:
         traced.append(call.words)
-        return TracedRun(PytestExitStatus.ALL_PASSED, SuiteReads(root, root))
+        return TracedRun(
+            exit_status=PytestExitStatus.ALL_PASSED,
+            reads=SuiteReads(root=root, start_directory=root),
+        )
 
     monkeypatch.setattr(ReadTracer, "run", trace)
 
     run_suites(root=command_run.workspace.root, record_reads=True)
 
     assert traced == [
-        command_run.pytest_call(suite).words for suite in command_run.suites
+        command_run.pytest_call(suite=suite).words for suite in command_run.suites
     ]
     assert [
-        line for line in TextFile(summary).read().splitlines() if line.startswith("#")
+        line
+        for line in TextFile(path=summary).read().splitlines()
+        if line.startswith("#")
     ] == [
-        SuiteReads(root, root)
+        SuiteReads(root=root, start_directory=root)
         .report(
-            PurePosixPath(
+            suite=PurePosixPath(
                 suite.tests.relative_to(command_run.workspace.root).as_posix()
             ),
-            (),
+            own_areas=(),
         )
         .splitlines()[0]
         for suite in command_run.suites

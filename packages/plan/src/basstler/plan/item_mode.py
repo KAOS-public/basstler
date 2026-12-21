@@ -76,7 +76,7 @@ from basstler.shell_configuration import (
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -208,7 +208,7 @@ class PlanItemModeExitCode(ExitCode):
 # %% settings
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModeSetting:
     """
     One mode as it was given, together with what gave it.
@@ -242,7 +242,7 @@ class ModeSetting:
             raise UnknownModeError(setting=self) from None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SettingsFile:
     """
     A modes file, together with the path a refusal about it should name.
@@ -267,7 +267,7 @@ class SettingsFile:
         :return: The parsed settings.
         """
         try:
-            return tomllib.loads(TextFile(self.path).read())
+            return tomllib.loads(TextFile(path=self.path).read())
         except tomllib.TOMLDecodeError as error:
             raise MalformedModeSettingsError(file=self, detail=str(error)) from None
 
@@ -275,7 +275,7 @@ class SettingsFile:
 # %% failures
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ModeError(CommandFailure, DataclassException, ABC):
     """
     Base for every refusal this tool reports, each carrying its own exit status.
@@ -287,7 +287,7 @@ class ModeError(CommandFailure, DataclassException, ABC):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownModeError(ModeError):
     """
     Raised when a mode is named that :class:`ExecutionMode` does not define.
@@ -310,7 +310,7 @@ class UnknownModeError(ModeError):
         return f"Use one of: {', '.join(ExecutionMode)}."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedModeSettingsError(ModeError):
     """
     Raised when a settings file exists but cannot be read as the modes it should hold.
@@ -341,7 +341,7 @@ class MalformedModeSettingsError(ModeError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SettingsWriteRefusedError(ModeError):
     """
     Raised when the personal settings file could not be pushed to the notes branch.
@@ -411,7 +411,7 @@ def personal_settings(project_root: Path) -> dict[str, Any]:
             "git",
             "show",
             FetchedBranchReference.PERSONAL_NOTES.file_at(
-                PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
+                path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
             ),
         ],
         cwd=project_root,
@@ -422,7 +422,7 @@ def personal_settings(project_root: Path) -> dict[str, Any]:
         return {}
     with tempfile.TemporaryDirectory() as scratch_directory:
         scratch_file = Path(scratch_directory) / "personal-plan-item-modes.toml"
-        TextFile(scratch_file).write(shown.stdout)
+        TextFile(path=scratch_file).write(text=shown.stdout)
         return SettingsFile(
             path=scratch_file, origin=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES
         ).read()
@@ -441,7 +441,7 @@ def fetch_notes_branch(project_root: Path) -> bool:
     """
     return (
         ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
-            project_root
+            project_root=project_root
         ).returncode
         == 0
     )
@@ -546,7 +546,7 @@ class Report(ABC):
 # %% resolving
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModeResolution(Report):
     """
     Which mode a skill runs in, and what decided it.
@@ -629,7 +629,7 @@ def resolve_mode(
 # %% writing
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SettingsWriteReport(Report):
     """
     What ``set`` pinned, and where.
@@ -721,11 +721,11 @@ def write_mode(
     pinned = ", ".join(skill.setting_key for skill in requested)
     with tempfile.TemporaryDirectory() as scratch_directory:
         scratch_file = Path(scratch_directory) / "plan-item-modes.toml"
-        TextFile(scratch_file).write(render_settings(modes))
+        TextFile(path=scratch_file).write(text=render_settings(modes))
         written = subprocess.run(
-            Bash.locate(os.environ).command(
-                PluginRoot.locate(os.environ).path_of(
-                    PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT
+            Bash.locate(environment=os.environ).command(
+                PluginRoot.locate(environment=os.environ).path_of(
+                    location=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT
                 ),
                 "--source",
                 str(scratch_file),

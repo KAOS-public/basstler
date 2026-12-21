@@ -129,7 +129,7 @@ The notes branch every repository under test keeps its notes on.
 # %% a notes repository, its site repository and other registered repositories
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PullRequestOpeningClient(ReplayingRestClient, GitHubWriter):
     """
     Answers reads from recordings, and every write with :attr:`opened`, or with
@@ -169,15 +169,15 @@ class PullRequestOpeningClient(ReplayingRestClient, GitHubWriter):
         if path in self.refusals:
             self.calls.append(path)
             return GitHubResponse(
-                None, failure=self.refusals[path], waits=self.refusal_waits
+                body=None, failure=self.refusals[path], waits=self.refusal_waits
             )
-        return super().attempt_get(path)
+        return super().attempt_get(path=path)
 
     def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
         self.writes.append(write)
         if self.failure is not None:
-            return GitHubResponse(None, failure=self.failure)
-        return GitHubResponse(self.opened)
+            return GitHubResponse(body=None, failure=self.failure)
+        return GitHubResponse(body=self.opened)
 
 
 def refusal_of(
@@ -216,7 +216,7 @@ def bare_repository(path: Path) -> Path:
     return path
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Publishing:
     """
     A clone of a notes repository, with the bare repositories it publishes through kept
@@ -237,78 +237,94 @@ class Publishing:
     def notes_repository(self) -> Repository:
         """:return: The repository the clone's ``origin`` points at."""
         return Repository.from_remote_url(
-            self.git(
-                self.checkout.project_root, "remote", "get-url", RemoteName.ORIGIN
+            url=self.git(
+                "remote",
+                "get-url",
+                RemoteName.ORIGIN,
+                directory=self.checkout.project_root,
             ).stdout.strip()
         )
 
     @property
     def site(self) -> SiteRepository:
         """:return: The site repository under the notes repository's owner."""
-        return SiteRepository.default_for(self.notes_repository)
+        return SiteRepository.default_for(notes_repository=self.notes_repository)
 
-    def path_of(self, repository: Repository) -> Path:
+    def path_of(self, *, repository: Repository) -> Path:
         """:return: The bare repository standing in for *repository*."""
         return self.root / repository.owner / f"{repository.name}.git"
 
-    def create(self, repository: Repository, branch: str | None = None) -> None:
+    def create(self, *, repository: Repository, branch: str | None = None) -> None:
         """
         Create *repository*, with one commit on *branch* when one is given.
         """
-        path = bare_repository(self.path_of(repository))
+        path = bare_repository(self.path_of(repository=repository))
         if branch is None:
             return
-        self.git(path, "symbolic-ref", "HEAD", f"refs/heads/{branch}")
-        GitCommandRunner(self.checkout.project_root).run(
+        self.git("symbolic-ref", "HEAD", f"refs/heads/{branch}", directory=path)
+        GitCommandRunner(working_directory=self.checkout.project_root).run(
             "push", "--quiet", path.as_uri(), f"HEAD:refs/heads/{branch}"
         )
 
     def publication(
-        self, runs: PullRequestOpeningClient, in_cloud_session: bool = False
+        self, *, runs: PullRequestOpeningClient, in_cloud_session: bool = False
     ) -> PlanSitePublication:
         """:return: Publishing the notes repository on its site."""
         return PlanSitePublication(
-            GitCommandRunner(self.checkout.project_root),
-            RemoteName.ORIGIN,
-            DispatchWorkflow(self.notes_repository, NOTES_BRANCH, self.site),
-            SiteWorkflow(BRANCH_OR_TAG, self.notes_repository),
-            runs,
+            git=GitCommandRunner(working_directory=self.checkout.project_root),
+            notes_remote=RemoteName.ORIGIN,
+            dispatch_workflow=DispatchWorkflow(
+                notes_repository=self.notes_repository,
+                notes_branch=NOTES_BRANCH,
+                site=self.site,
+            ),
+            site_workflow=SiteWorkflow(
+                branch_or_tag=BRANCH_OR_TAG, registry=self.notes_repository
+            ),
+            github=runs,
             remote_root=self.root.as_uri(),
             in_cloud_session=in_cloud_session,
         )
 
     @staticmethod
-    def git(directory: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
+    def git(*arguments: str, directory: Path) -> subprocess.CompletedProcess[str]:
         """:return: The finished git command, run in *directory*."""
         return subprocess.run(
             ["git", *arguments], cwd=directory, capture_output=True, encoding="utf-8"
         )
 
-    def file(self, repository: Repository, branch: str, path: str) -> str | None:
+    def file(self, *, repository: Repository, branch: str, path: str) -> str | None:
         """:return: The file on *repository*'s *branch*, ``None`` when it has none."""
-        shown = self.git(self.path_of(repository), "show", f"{branch}:{path}")
+        shown = self.git(
+            "show", f"{branch}:{path}", directory=self.path_of(repository=repository)
+        )
         return shown.stdout.rstrip("\n") if shown.returncode == 0 else None
 
-    def tip_on_notes(self, branch: str) -> str:
+    def tip_on_notes(self, *, branch: str) -> str:
         """:return: The tip commit of *branch* on the notes repository."""
         return self.git(
-            self.checkout.fork_path, "rev-parse", f"refs/heads/{branch}"
+            "rev-parse", f"refs/heads/{branch}", directory=self.checkout.fork_path
         ).stdout.strip()
 
-    def parents_on_notes(self, branch: str) -> tuple[str, ...]:
+    def parents_on_notes(self, *, branch: str) -> tuple[str, ...]:
         """:return: The parents of *branch*'s tip on the notes repository."""
-        return GitCommandRunner(self.checkout.fork_path).parents_of(
-            self.tip_on_notes(branch)
+        return GitCommandRunner(working_directory=self.checkout.fork_path).parents_of(
+            commit=self.tip_on_notes(branch=branch)
         )
 
-    def hub_on(self, repository: Repository) -> PlanHub | None:
+    def hub_on(self, *, repository: Repository) -> PlanHub | None:
         """:return: The hub file on *repository*'s notes branch."""
         return PlanHub.from_yaml(
-            self.file(repository, NOTES_BRANCH, SiteProjectLocation.PLAN_HUB.as_posix())
+            text=self.file(
+                repository=repository,
+                branch=NOTES_BRANCH,
+                path=SiteProjectLocation.PLAN_HUB.as_posix(),
+            )
         )
 
     def runs(
         self,
+        *,
         site_listing: DatasetLocation,
         notes_listing: DatasetLocation,
         site_branch: str = PlanSitePublication.initial_branch,
@@ -320,10 +336,10 @@ class Publishing:
         repository under :attr:`root`, the notes repository's open pull requests
         removing the merge workflow from recordings, a missing site repository as GitHub refuses it, and
         opening :attr:`DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST`."""
-        removal = self.merge_workflow_removal_into(notes_default_branch)
+        removal = self.merge_workflow_removal_into(base=notes_default_branch)
         site_refusals = (
             {}
-            if self.path_of(self.site.repository).exists()
+            if self.path_of(repository=self.site.repository).exists()
             else {
                 self.site.repository.api_path: refusal_of(
                     self.site.repository.api_path, HTTPStatus.NOT_FOUND
@@ -331,19 +347,21 @@ class Publishing:
             }
         )
         return PullRequestOpeningClient(
-            {
+            responses={
                 **{
-                    Repository(path.parent.name, path.stem).api_path: json.loads(
+                    Repository(
+                        owner=path.parent.name, name=path.stem
+                    ).api_path: json.loads(
                         DatasetLocation.REPOSITORY_NOT_FORK.read_text(encoding="utf-8")
                     )
                     for path in self.root.glob("*/*.git")
                 },
-                RunListing.path(self.site.repository, site_branch): json.loads(
-                    site_listing.read_text(encoding="utf-8")
-                ),
-                RunListing.path(self.notes_repository, NOTES_BRANCH): json.loads(
-                    notes_listing.read_text(encoding="utf-8")
-                ),
+                RunListing.path(
+                    repository=self.site.repository, branch=site_branch
+                ): json.loads(site_listing.read_text(encoding="utf-8")),
+                RunListing.path(
+                    repository=self.notes_repository, branch=NOTES_BRANCH
+                ): json.loads(notes_listing.read_text(encoding="utf-8")),
                 self.notes_repository.api_path: json.loads(
                     notes_details.read_text(encoding="utf-8")
                 ),
@@ -358,20 +376,23 @@ class Publishing:
             refusals=site_refusals,
         )
 
-    def merge_workflow_removal_into(self, base: str) -> MergeWorkflowRemoval:
+    def merge_workflow_removal_into(self, *, base: str) -> MergeWorkflowRemoval:
         """
         :param base: The notes repository's default branch.
         :return: The merge workflow's removal as proposed into *base*.
         """
         return MergeWorkflowRemoval(
-            Branch(self.notes_repository, base),
-            Branch(self.notes_repository, PlanSitePublication.merge_workflow_branch),
+            base=Branch(repository=self.notes_repository, name=base),
+            head=Branch(
+                repository=self.notes_repository,
+                name=PlanSitePublication.merge_workflow_branch,
+            ),
         )
 
     @property
     def merge_workflow_removal(self) -> MergeWorkflowRemoval:
         """:return: The merge workflow's removal as proposed into ``main``."""
-        return self.merge_workflow_removal_into(UPSTREAM_BASE)
+        return self.merge_workflow_removal_into(base=UPSTREAM_BASE)
 
     def merge_the_removal(self) -> None:
         """
@@ -379,40 +400,41 @@ class Publishing:
         branch, as merging its pull request does.
         """
         self.git(
-            self.checkout.fork_path,
             "branch",
             "--force",
             UPSTREAM_BASE,
             PlanSitePublication.merge_workflow_branch,
+            directory=self.checkout.fork_path,
         )
 
     def fork_runs(self) -> PullRequestOpeningClient:
         """:return: A client answering both run listings with no runs, for a notes
         repository that is a fork."""
         return self.runs(
-            DatasetLocation.WORKFLOW_RUNS_NONE,
-            DatasetLocation.WORKFLOW_RUNS_NONE,
+            site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+            notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
             notes_details=DatasetLocation.REPOSITORY_FORK,
         )
 
     def runs_none(self) -> PullRequestOpeningClient:
         """:return: A client answering both run listings with no runs."""
         return self.runs(
-            DatasetLocation.WORKFLOW_RUNS_NONE, DatasetLocation.WORKFLOW_RUNS_NONE
+            site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+            notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
         )
 
 
 @pytest.fixture
 def publishing(fork_checkout: ForkCheckout, tmp_path: Path) -> Publishing:
     """:return: A notes repository with no site repository yet."""
-    return Publishing(fork_checkout, tmp_path)
+    return Publishing(checkout=fork_checkout, root=tmp_path)
 
 
 @pytest.fixture
 def published(publishing: Publishing) -> Publishing:
     """:return: A notes repository published once on an empty site repository."""
-    publishing.create(publishing.site.repository)
-    publishing.publication(publishing.runs_none()).publish()
+    publishing.create(repository=publishing.site.repository)
+    publishing.publication(runs=publishing.runs_none()).publish()
     return publishing
 
 
@@ -422,7 +444,7 @@ def published(publishing: Publishing) -> Publishing:
 def test_a_missing_site_repository_is_left_to_the_user_and_nothing_is_written(
     publishing,
 ):
-    report = publishing.publication(publishing.runs_none()).publish()
+    report = publishing.publication(runs=publishing.runs_none()).publish()
 
     assert [pending.step for pending in report.pending] == [
         UserStep.CREATE_SITE_REPOSITORY
@@ -439,7 +461,7 @@ def test_a_missing_site_repository_is_reported_with_the_private_notes_read_acces
     """
     runs = private_runs(publishing, secret_refused(publishing, HTTPStatus.NOT_FOUND))
 
-    report = publishing.publication(runs).publish()
+    report = publishing.publication(runs=runs).publish()
 
     assert [pending.step for pending in report.pending] == [
         UserStep.CREATE_SITE_REPOSITORY,
@@ -457,12 +479,12 @@ def test_creating_the_site_repository_warns_what_the_public_site_shows_of_privat
     """
     runs = private_runs(publishing, secret_refused(publishing, HTTPStatus.NOT_FOUND))
 
-    report = publishing.publication(runs).publish()
+    report = publishing.publication(runs=runs).publish()
 
     assert (
         pending_step(report, UserStep.CREATE_SITE_REPOSITORY).warning
         == PrivateRepositoryAccess(
-            publishing.site, (publishing.notes_repository,)
+            site=publishing.site, private_repositories=(publishing.notes_repository,)
         ).pending.warning
     )
 
@@ -485,7 +507,7 @@ def test_a_refused_site_repository_is_not_left_to_the_user_to_create(publishing)
     of asking for it to be created.
     """
     with pytest.raises(SiteRepositoryUnreachableError):
-        publishing.publication(site_refused(publishing)).publish()
+        publishing.publication(runs=site_refused(publishing)).publish()
 
 
 def test_a_refused_site_repository_is_reported_with_github_s_refusal(publishing):
@@ -495,7 +517,7 @@ def test_a_refused_site_repository_is_reported_with_github_s_refusal(publishing)
     runs = site_refused(publishing)
 
     with pytest.raises(SiteRepositoryUnreachableError) as raised:
-        publishing.publication(runs).publish()
+        publishing.publication(runs=runs).publish()
 
     assert raised.value.refusal == runs.refusals[publishing.site.repository.api_path]
 
@@ -504,7 +526,7 @@ def test_a_refused_site_repository_ends_the_command_with_its_exit_status(publish
     """
     The command ends with the status of the error that stopped it.
     """
-    exit_status = publishing.publication(site_refused(publishing)).run()
+    exit_status = publishing.publication(runs=site_refused(publishing)).run()
 
     assert exit_status == SiteRepositoryUnreachableError.exit_code
 
@@ -518,13 +540,13 @@ def publication_access(publishing: Publishing) -> SiteAccess:
     :return: How publication reaches the site repository, and what it runs then.
     """
     return SiteAccess(
-        publishing.site,
-        PUBLICATION_COMMAND,
-        PlanSitePublication.site_attachment_benefit,
+        site=publishing.site,
+        retry_command=PUBLICATION_COMMAND,
+        attachment_benefit=PlanSitePublication.site_attachment_benefit,
     )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FailedSiteRead:
     """
     A failed read of the site repository, as publication met it.
@@ -546,7 +568,7 @@ class FailedSiteRead:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteReadAttempt:
     """
     One way reading the site repository fails, and the fix publication should give.
@@ -569,56 +591,68 @@ class SiteReadCase(Enum):
     """
 
     SESSION_PROXY = SiteReadAttempt(
-        lambda path: refusal_of(
+        refusal_for=lambda path: refusal_of(
             path,
             HTTPStatus.FORBIDDEN,
             DatasetLocation.SESSION_PROXY_REFUSAL.read_text(encoding="utf-8"),
         ),
-        lambda read: RepositoryAttachmentFix(read.access),
+        fix_for=lambda read: RepositoryAttachmentFix(access=read.access),
     )
     """
     The cloud session's proxy refuses it in GitHub's place.
     """
 
     GITHUB_FORBIDS = SiteReadAttempt(
-        lambda path: refusal_of(path, HTTPStatus.FORBIDDEN),
-        lambda read: CredentialAccessFix(read.access, read.in_cloud_session),
+        refusal_for=lambda path: refusal_of(path, HTTPStatus.FORBIDDEN),
+        fix_for=lambda read: CredentialAccessFix(
+            access=read.access, in_cloud_session=read.in_cloud_session
+        ),
     )
     """
     GitHub itself refuses the credential.
     """
 
     SERVER_ERROR = SiteReadAttempt(
-        lambda path: refusal_of(path, HTTPStatus.BAD_GATEWAY),
-        lambda read: GitHubOutageFix((), PUBLICATION_COMMAND),
+        refusal_for=lambda path: refusal_of(path, HTTPStatus.BAD_GATEWAY),
+        fix_for=lambda read: GitHubOutageFix(
+            waits=(), retry_command=PUBLICATION_COMMAND
+        ),
     )
     """
     GitHub answers with a server error.
     """
 
     NO_ANSWER = SiteReadAttempt(
-        lambda path: GitHubUnreachableError(HttpMethod.GET, path, "timed out"),
-        lambda read: GitHubOutageFix((), PUBLICATION_COMMAND),
+        refusal_for=lambda path: GitHubUnreachableError(
+            method=HttpMethod.GET, path=path, reason="timed out"
+        ),
+        fix_for=lambda read: GitHubOutageFix(
+            waits=(), retry_command=PUBLICATION_COMMAND
+        ),
     )
     """
     GitHub does not answer.
     """
 
     CREDENTIAL_REJECTED = SiteReadAttempt(
-        lambda path: refusal_of(
+        refusal_for=lambda path: refusal_of(
             path, HTTPStatus.UNAUTHORIZED, kind=GitHubCredentialRejected
         ),
-        lambda read: RefusalCorrectionFix(read.refusal, PUBLICATION_COMMAND),
+        fix_for=lambda read: RefusalCorrectionFix(
+            refusal=read.refusal, retry_command=PUBLICATION_COMMAND
+        ),
     )
     """
     GitHub rejects the token as invalid or expired.
     """
 
     REPOSITORY_MOVED = SiteReadAttempt(
-        lambda path: refusal_of(
+        refusal_for=lambda path: refusal_of(
             path, HTTPStatus.MOVED_PERMANENTLY, kind=GitHubRepositoryMoved
         ),
-        lambda read: RefusalCorrectionFix(read.refusal, PUBLICATION_COMMAND),
+        fix_for=lambda read: RefusalCorrectionFix(
+            refusal=read.refusal, retry_command=PUBLICATION_COMMAND
+        ),
     )
     """
     GitHub redirects to the repository's new name.
@@ -639,11 +673,13 @@ def test_each_failed_read_of_the_site_repository_gets_the_fix_for_its_cause(
     runs.refusals[path] = case.value.refusal_for(path)
 
     with pytest.raises(SiteRepositoryUnreachableError) as raised:
-        publishing.publication(runs, in_cloud_session).publish()
+        publishing.publication(runs=runs, in_cloud_session=in_cloud_session).publish()
 
     assert raised.value.fix == case.value.fix_for(
         FailedSiteRead(
-            runs.refusals[path], publication_access(publishing), in_cloud_session
+            refusal=runs.refusals[path],
+            access=publication_access(publishing),
+            in_cloud_session=in_cloud_session,
         )
     )
 
@@ -658,9 +694,11 @@ def test_an_unavailable_github_is_fixed_with_the_waits_already_made(publishing):
     runs.refusal_waits = tuple(PlanSitePublication.github_retry_policy.delays())
 
     with pytest.raises(SiteRepositoryUnreachableError) as raised:
-        publishing.publication(runs).publish()
+        publishing.publication(runs=runs).publish()
 
-    assert raised.value.fix == GitHubOutageFix(runs.refusal_waits, PUBLICATION_COMMAND)
+    assert raised.value.fix == GitHubOutageFix(
+        waits=runs.refusal_waits, retry_command=PUBLICATION_COMMAND
+    )
 
 
 def test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create(
@@ -678,7 +716,7 @@ def test_a_site_repository_git_cannot_reach_is_not_left_to_the_user_to_create(
     )
 
     with pytest.raises(GitCommandFailed):
-        publishing.publication(runs).publish()
+        publishing.publication(runs=runs).publish()
 
 
 def test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository(
@@ -689,29 +727,35 @@ def test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository(
     """
     assert (
         published.file(
-            published.site.repository,
-            PlanSitePublication.initial_branch,
-            SiteWorkflow.location.as_posix(),
+            repository=published.site.repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
         )
-        == SiteWorkflow(BRANCH_OR_TAG, published.notes_repository).text
+        == SiteWorkflow(
+            branch_or_tag=BRANCH_OR_TAG, registry=published.notes_repository
+        ).text
     )
 
 
 def test_the_workflow_goes_on_the_site_repository_s_default_branch(publishing):
-    publishing.create(publishing.site.repository, branch="trunk")
+    publishing.create(repository=publishing.site.repository, branch="trunk")
     runs = publishing.runs(
-        DatasetLocation.WORKFLOW_RUNS_NONE,
-        DatasetLocation.WORKFLOW_RUNS_NONE,
+        site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+        notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
         site_branch="trunk",
     )
 
-    publishing.publication(runs).publish()
+    publishing.publication(runs=runs).publish()
 
     assert (
         publishing.file(
-            publishing.site.repository, "trunk", SiteWorkflow.location.as_posix()
+            repository=publishing.site.repository,
+            branch="trunk",
+            path=SiteWorkflow.location.as_posix(),
         )
-        == SiteWorkflow(BRANCH_OR_TAG, publishing.notes_repository).text
+        == SiteWorkflow(
+            branch_or_tag=BRANCH_OR_TAG, registry=publishing.notes_repository
+        ).text
     )
 
 
@@ -719,9 +763,12 @@ def test_the_site_workflow_calls_basstler_s_build_at_its_branch_or_tag():
     """
     The site workflow's build job calls basstler's build at the source it names.
     """
-    workflow = SiteWorkflow(BRANCH_OR_TAG, Repository("an-owner", "a-registry"))
+    workflow = SiteWorkflow(
+        branch_or_tag=BRANCH_OR_TAG,
+        registry=Repository(owner="an-owner", name="a-registry"),
+    )
 
-    job = WorkflowFile.from_yaml(workflow.text).jobs[PlanSiteJob.BUILD]
+    job = WorkflowFile.from_yaml(workflow_text=workflow.text).jobs[PlanSiteJob.BUILD]
 
     assert job.called_workflow == (
         f"{BasstlerSource.REPOSITORY}/{SiteWorkflowLocation.PLAN_SITE_BUILD.as_posix()}"
@@ -733,34 +780,46 @@ def test_a_written_site_workflow_reads_back_as_the_same_workflow():
     """
     A site workflow's text parses back into an equal workflow.
     """
-    workflow = SiteWorkflow(BRANCH_OR_TAG, Repository("an-owner", "a-registry"))
+    workflow = SiteWorkflow(
+        branch_or_tag=BRANCH_OR_TAG,
+        registry=Repository(owner="an-owner", name="a-registry"),
+    )
 
-    assert SiteWorkflow.from_yaml(workflow.text) == workflow
+    assert SiteWorkflow.from_yaml(workflow_text=workflow.text) == workflow
 
 
 @pytest.mark.parametrize(
     ("repository", "expected"),
     [
-        (Repository("An-Owner", "plans"), "https://an-owner.github.io/plans/"),
-        (Repository("An-Owner", "an-owner.github.io"), "https://an-owner.github.io/"),
+        (
+            Repository(owner="An-Owner", name="plans"),
+            "https://an-owner.github.io/plans/",
+        ),
+        (
+            Repository(owner="An-Owner", name="an-owner.github.io"),
+            "https://an-owner.github.io/",
+        ),
     ],
 )
 def test_the_site_is_served_from_the_repository_s_pages_address(repository, expected):
-    assert SiteRepository(repository).site_url == expected
+    assert SiteRepository(repository=repository).site_url == expected
 
 
 @pytest.mark.parametrize(
     "repository",
-    [Repository("an-owner", "plans"), Repository("an-owner", "an-owner.github.io")],
+    [
+        Repository(owner="an-owner", name="plans"),
+        Repository(owner="an-owner", name="an-owner.github.io"),
+    ],
 )
 def test_a_site_address_reads_back_as_the_repository_serving_it(repository):
-    site = SiteRepository(repository)
+    site = SiteRepository(repository=repository)
 
-    assert SiteRepository.from_site_url(site.site_url) == site
+    assert SiteRepository.from_site_url(site_url=site.site_url) == site
 
 
 def test_an_address_off_github_pages_names_no_site_repository():
-    assert SiteRepository.from_site_url("https://plans.example.com/") is None
+    assert SiteRepository.from_site_url(site_url="https://plans.example.com/") is None
 
 
 def test_a_written_dispatch_workflow_reads_back_its_site_repository():
@@ -769,7 +828,10 @@ def test_a_written_dispatch_workflow_reads_back_its_site_repository():
     """
     workflow = a_dispatch_workflow()
 
-    assert SiteRepository.from_dispatch_workflow(workflow.text) == workflow.site
+    assert (
+        SiteRepository.from_dispatch_workflow(workflow_text=workflow.text)
+        == workflow.site
+    )
 
 
 # %% the site the notes branch records
@@ -781,8 +843,11 @@ def notes_branch_of(fork_checkout: ForkCheckout) -> RemoteBranch[GitHubRemote]:
     :return: Its notes branch on ``origin``.
     """
     return RemoteBranch(
-        GitHubRemote(GitCommandRunner(fork_checkout.project_root), RemoteName.ORIGIN),
-        NOTES_BRANCH,
+        repository=GitHubRemote(
+            git=GitCommandRunner(working_directory=fork_checkout.project_root),
+            location=RemoteName.ORIGIN,
+        ),
+        name=NOTES_BRANCH,
     )
 
 
@@ -790,7 +855,9 @@ def test_a_notes_branch_recording_no_site_names_none(fork_checkout):
     """
     A notes branch with neither a dispatch workflow nor a hub file records no site.
     """
-    assert SiteRepository.recorded_on(notes_branch_of(fork_checkout)) is None
+    assert (
+        SiteRepository.recorded_on(notes_branch=notes_branch_of(fork_checkout)) is None
+    )
 
 
 def test_the_site_the_dispatch_workflow_starts_is_the_recorded_one(fork_checkout):
@@ -798,16 +865,17 @@ def test_the_site_the_dispatch_workflow_starts_is_the_recorded_one(fork_checkout
     The dispatch workflow's site repository is the one the notes branch records.
     """
     workflow = DispatchWorkflow(
-        Repository("an-owner", "a-project"),
-        NOTES_BRANCH,
-        SiteRepository(Repository("An-Owner", "a-board")),
+        notes_repository=Repository(owner="an-owner", name="a-project"),
+        notes_branch=NOTES_BRANCH,
+        site=SiteRepository(repository=Repository(owner="An-Owner", name="a-board")),
     )
     notes_branch = notes_branch_of(fork_checkout)
     notes_branch.write(
-        {workflow.location.as_posix(): workflow.text}, "Add the dispatch workflow"
+        files={workflow.location.as_posix(): workflow.text},
+        message="Add the dispatch workflow",
     )
 
-    assert SiteRepository.recorded_on(notes_branch) == workflow.site
+    assert SiteRepository.recorded_on(notes_branch=notes_branch) == workflow.site
 
 
 def test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one(
@@ -816,12 +884,14 @@ def test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one(
     """
     Without a dispatch workflow, the site the hub file names is the recorded one.
     """
-    site = SiteRepository(Repository("an-owner", "a-board"))
+    site = SiteRepository(repository=Repository(owner="an-owner", name="a-board"))
     hub = PlanHub(registry="an-owner/a-project", site_url=site.site_url)
     notes_branch = notes_branch_of(fork_checkout)
-    notes_branch.write({SiteProjectLocation.PLAN_HUB.as_posix(): hub.to_text()}, "List")
+    notes_branch.write(
+        files={SiteProjectLocation.PLAN_HUB.as_posix(): hub.to_text()}, message="List"
+    )
 
-    assert SiteRepository.recorded_on(notes_branch) == site
+    assert SiteRepository.recorded_on(notes_branch=notes_branch) == site
 
 
 # %% the hub file
@@ -830,7 +900,7 @@ def test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one(
 def test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address(
     published,
 ):
-    assert published.hub_on(published.notes_repository) == PlanHub(
+    assert published.hub_on(repository=published.notes_repository) == PlanHub(
         registry=published.notes_repository.full_name,
         repositories=[published.notes_repository.full_name],
         site_url=published.site.site_url,
@@ -840,18 +910,20 @@ def test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address(
 def test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflow(
     published, tmp_path
 ):
-    second = ForkCheckout.create(tmp_path / "second")
-    second_repository = Repository(published.notes_repository.owner, "another")
-    published.create(second_repository)
+    second = ForkCheckout.create(parent_directory=tmp_path / "second")
+    second_repository = Repository(
+        owner=published.notes_repository.owner, name="another"
+    )
+    published.create(repository=second_repository)
     second.run_git(
         "remote",
         "set-url",
         RemoteName.ORIGIN,
-        published.path_of(second_repository).as_uri(),
+        published.path_of(repository=second_repository).as_uri(),
     )
-    second_publishing = Publishing(second, published.root)
+    second_publishing = Publishing(checkout=second, root=published.root)
 
-    second_publishing.publication(second_publishing.runs_none()).publish()
+    second_publishing.publication(runs=second_publishing.runs_none()).publish()
 
     expected = PlanHub(
         registry=published.notes_repository.full_name,
@@ -861,8 +933,8 @@ def test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflo
         ],
         site_url=published.site.site_url,
     )
-    assert published.hub_on(published.notes_repository) == expected
-    assert published.hub_on(second_repository) == expected
+    assert published.hub_on(repository=published.notes_repository) == expected
+    assert published.hub_on(repository=second_repository) == expected
 
 
 # %% the dispatch workflow
@@ -873,11 +945,15 @@ def test_the_notes_branch_gets_the_dispatch_workflow(published):
     The notes branch carries the dispatch workflow written for it.
     """
     assert published.file(
-        published.notes_repository,
-        NOTES_BRANCH,
-        DispatchWorkflow.location.as_posix(),
+        repository=published.notes_repository,
+        branch=NOTES_BRANCH,
+        path=DispatchWorkflow.location.as_posix(),
     ) == (
-        DispatchWorkflow(published.notes_repository, NOTES_BRANCH, published.site).text
+        DispatchWorkflow(
+            notes_repository=published.notes_repository,
+            notes_branch=NOTES_BRANCH,
+            site=published.site,
+        ).text
     )
 
 
@@ -886,37 +962,49 @@ def test_the_dispatch_workflow_runs_on_every_push_to_the_notes_branch():
     The dispatch workflow is triggered by pushes to the notes branch alone.
     """
     workflow = DispatchWorkflow(
-        Repository("an-owner", "a-project"),
-        NOTES_BRANCH,
-        SiteRepository(Repository("an-owner", "plans")),
+        notes_repository=Repository(owner="an-owner", name="a-project"),
+        notes_branch=NOTES_BRANCH,
+        site=SiteRepository(repository=Repository(owner="an-owner", name="plans")),
     )
 
-    assert WorkflowFile.from_yaml(workflow.text).pushed_branches == [NOTES_BRANCH]
+    assert WorkflowFile.from_yaml(workflow_text=workflow.text).pushed_branches == [
+        NOTES_BRANCH
+    ]
 
 
 def test_the_dispatch_workflow_runs_only_in_the_notes_repository():
     """
     The dispatch job is limited to the notes repository, so forks never run it.
     """
-    notes_repository = Repository("an-owner", "a-project")
+    notes_repository = Repository(owner="an-owner", name="a-project")
     workflow = DispatchWorkflow(
-        notes_repository, NOTES_BRANCH, SiteRepository(Repository("an-owner", "plans"))
+        notes_repository=notes_repository,
+        notes_branch=NOTES_BRANCH,
+        site=SiteRepository(repository=Repository(owner="an-owner", name="plans")),
     )
 
-    job = WorkflowFile.from_yaml(workflow.text).jobs[PlanSiteJob.DISPATCH]
+    job = WorkflowFile.from_yaml(workflow_text=workflow.text).jobs[PlanSiteJob.DISPATCH]
 
     assert job.condition == f"github.repository == '{notes_repository.full_name}'"
 
 
 def dispatch_step_of(workflow: DispatchWorkflow) -> WorkflowStep:
     """:return: The one step of *workflow*'s job."""
-    (step,) = WorkflowFile.from_yaml(workflow.text).jobs[PlanSiteJob.DISPATCH].steps
+    (step,) = (
+        WorkflowFile.from_yaml(workflow_text=workflow.text)
+        .jobs[PlanSiteJob.DISPATCH]
+        .steps
+    )
     return step
 
 
 def test_the_dispatch_workflow_starts_the_site_workflow_with_the_token():
-    site = SiteRepository(Repository("an-owner", "plans"))
-    workflow = DispatchWorkflow(Repository("an-owner", "a-project"), NOTES_BRANCH, site)
+    site = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
+    workflow = DispatchWorkflow(
+        notes_repository=Repository(owner="an-owner", name="a-project"),
+        notes_branch=NOTES_BRANCH,
+        site=site,
+    )
 
     step = dispatch_step_of(workflow)
 
@@ -938,7 +1026,7 @@ def test_a_dispatch_without_the_stored_token_fails_with_an_error_saying_how_to_s
     step = dispatch_step_of(workflow)
 
     finished = subprocess.run(
-        Bash.locate(os.environ).command("-c", step.command),
+        Bash.locate(environment=os.environ).command("-c", step.command),
         env={GitHubCredentialVariable.GH_TOKEN: ""},
         capture_output=True,
         encoding="utf-8",
@@ -958,9 +1046,9 @@ def test_a_dispatch_without_the_stored_token_fails_with_an_error_saying_how_to_s
 def a_dispatch_workflow() -> DispatchWorkflow:
     """:return: A dispatch workflow from a notes repository to its site."""
     return DispatchWorkflow(
-        Repository("an-owner", "a-project"),
-        NOTES_BRANCH,
-        SiteRepository(Repository("an-owner", "plans")),
+        notes_repository=Repository(owner="an-owner", name="a-project"),
+        notes_branch=NOTES_BRANCH,
+        site=SiteRepository(repository=Repository(owner="an-owner", name="plans")),
     )
 
 
@@ -972,7 +1060,9 @@ def test_publishing_writes_no_merge_workflow(published):
     location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()
 
     assert [
-        published.file(published.notes_repository, branch, location)
+        published.file(
+            repository=published.notes_repository, branch=branch, path=location
+        )
         for branch in (UPSTREAM_BASE, PlanSitePublication.merge_workflow_branch)
     ] == [None, None]
 
@@ -982,7 +1072,7 @@ def test_the_dispatch_workflow_keeps_to_the_actions_budget(tmp_path):
     path = tmp_path / workflow.location.name
     path.write_text(workflow.text, encoding="utf-8")
 
-    assert ActionsBudget().violations_of(Workflow.at(path)) == ()
+    assert ActionsBudget().violations_of(workflow=Workflow.at(path=path)) == ()
 
 
 # %% removing a merge workflow an earlier release installed
@@ -992,19 +1082,20 @@ def install_merge_workflow(publishing: Publishing) -> Publishing:
     """:return: *publishing*, whose notes repository's default branch now holds the
     merge workflow as an earlier release wrote it."""
     RemoteBranch(
-        GitHubRemote(
-            GitCommandRunner(publishing.checkout.project_root), RemoteName.ORIGIN
+        repository=GitHubRemote(
+            git=GitCommandRunner(working_directory=publishing.checkout.project_root),
+            location=RemoteName.ORIGIN,
         ),
-        UPSTREAM_BASE,
+        name=UPSTREAM_BASE,
     ).write(
-        {
+        files={
             SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix(): (
                 DatasetLocation.FORMER_MERGE_WORKFLOW.read_text(
                     encoding="utf-8"
                 ).rstrip("\n")
             )
         },
-        "Start the plan site build on every merge",
+        message="Start the plan site build on every merge",
     )
     return publishing
 
@@ -1020,16 +1111,16 @@ def test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request(
     installed_merge_workflow,
 ):
     client = installed_merge_workflow.runs_none()
-    publication = installed_merge_workflow.publication(client)
+    publication = installed_merge_workflow.publication(runs=client)
 
     publication.remove_merge_workflow()
 
     assert client.writes == [installed_merge_workflow.merge_workflow_removal.opening]
     assert (
         installed_merge_workflow.file(
-            installed_merge_workflow.notes_repository,
-            publication.merge_workflow_branch,
-            SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix(),
+            repository=installed_merge_workflow.notes_repository,
+            branch=publication.merge_workflow_branch,
+            path=SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix(),
         )
         is None
     )
@@ -1042,12 +1133,12 @@ def test_the_removal_s_branch_starts_from_the_default_branch_s_tip(
     GitHub opens no pull request between branches with no history in common.
     """
     installed_merge_workflow.publication(
-        installed_merge_workflow.runs_none()
+        runs=installed_merge_workflow.runs_none()
     ).remove_merge_workflow()
 
     assert installed_merge_workflow.parents_on_notes(
-        PlanSitePublication.merge_workflow_branch
-    ) == (installed_merge_workflow.tip_on_notes(UPSTREAM_BASE),)
+        branch=PlanSitePublication.merge_workflow_branch
+    ) == (installed_merge_workflow.tip_on_notes(branch=UPSTREAM_BASE),)
 
 
 def test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it(
@@ -1057,51 +1148,51 @@ def test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it(
     An earlier release wrote the merge workflow's branch with no parent.
     """
     publication = installed_merge_workflow.publication(
-        installed_merge_workflow.runs_none()
+        runs=installed_merge_workflow.runs_none()
     )
     RemoteBranch(
-        GitHubRemote(publication.git, RemoteName.ORIGIN),
-        publication.merge_workflow_branch,
+        repository=GitHubRemote(git=publication.git, location=RemoteName.ORIGIN),
+        name=publication.merge_workflow_branch,
     ).write(
-        {
+        files={
             SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix(): (
                 DatasetLocation.FORMER_MERGE_WORKFLOW.read_text(encoding="utf-8")
             )
         },
-        "Start the plan site build on every merge",
+        message="Start the plan site build on every merge",
     )
 
     publication.remove_merge_workflow()
 
     assert installed_merge_workflow.parents_on_notes(
-        publication.merge_workflow_branch
-    ) == (installed_merge_workflow.tip_on_notes(UPSTREAM_BASE),)
+        branch=publication.merge_workflow_branch
+    ) == (installed_merge_workflow.tip_on_notes(branch=UPSTREAM_BASE),)
 
 
 def test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user(
     installed_merge_workflow,
 ):
     pull_request = RestPullRequestSummary.from_json(
-        json.loads(
+        data=json.loads(
             DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST.read_text(encoding="utf-8")
         )
     )
 
     step = installed_merge_workflow.publication(
-        installed_merge_workflow.runs_none()
+        runs=installed_merge_workflow.runs_none()
     ).remove_merge_workflow()
 
-    assert step == MergeWorkflowRemoval.merging(pull_request)
+    assert step == MergeWorkflowRemoval.merging(pull_request=pull_request)
 
 
 def test_an_open_removal_pull_request_is_not_opened_again(installed_merge_workflow):
     client = installed_merge_workflow.runs(
-        DatasetLocation.WORKFLOW_RUNS_NONE,
-        DatasetLocation.WORKFLOW_RUNS_NONE,
+        site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+        notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
         open_pull_requests=(DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST,),
     )
 
-    installed_merge_workflow.publication(client).remove_merge_workflow()
+    installed_merge_workflow.publication(runs=client).remove_merge_workflow()
 
     assert client.writes == []
 
@@ -1110,25 +1201,27 @@ def test_the_removal_follows_the_notes_repository_s_default_branch(
     installed_merge_workflow,
 ):
     notes_path = installed_merge_workflow.checkout.fork_path
-    installed_merge_workflow.git(notes_path, "branch", "trunk", UPSTREAM_BASE)
-    installed_merge_workflow.git(notes_path, "symbolic-ref", "HEAD", "refs/heads/trunk")
+    installed_merge_workflow.git("branch", "trunk", UPSTREAM_BASE, directory=notes_path)
+    installed_merge_workflow.git(
+        "symbolic-ref", "HEAD", "refs/heads/trunk", directory=notes_path
+    )
     client = installed_merge_workflow.runs(
-        DatasetLocation.WORKFLOW_RUNS_NONE,
-        DatasetLocation.WORKFLOW_RUNS_NONE,
+        site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+        notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
         notes_default_branch="trunk",
     )
 
-    installed_merge_workflow.publication(client).remove_merge_workflow()
+    installed_merge_workflow.publication(runs=client).remove_merge_workflow()
 
     assert client.writes == [
-        installed_merge_workflow.merge_workflow_removal_into("trunk").opening
+        installed_merge_workflow.merge_workflow_removal_into(base="trunk").opening
     ]
 
 
 def test_a_default_branch_without_the_merge_workflow_needs_no_removal(published):
     client = published.runs_none()
 
-    step = published.publication(client).remove_merge_workflow()
+    step = published.publication(runs=client).remove_merge_workflow()
 
     assert (step, client.writes) == (None, [])
 
@@ -1137,13 +1230,13 @@ def test_once_the_removal_is_merged_nothing_about_it_is_left(
     installed_merge_workflow,
 ):
     publication = installed_merge_workflow.publication(
-        installed_merge_workflow.runs_none()
+        runs=installed_merge_workflow.runs_none()
     )
     publication.remove_merge_workflow()
     installed_merge_workflow.merge_the_removal()
     client = installed_merge_workflow.runs_none()
 
-    step = installed_merge_workflow.publication(client).remove_merge_workflow()
+    step = installed_merge_workflow.publication(runs=client).remove_merge_workflow()
 
     assert (step, client.writes) == (None, [])
 
@@ -1153,7 +1246,7 @@ def test_a_fork_s_merge_workflow_is_left_as_its_upstream_has_it(
 ):
     client = installed_merge_workflow.fork_runs()
 
-    step = installed_merge_workflow.publication(client).remove_merge_workflow()
+    step = installed_merge_workflow.publication(runs=client).remove_merge_workflow()
 
     assert (step, client.writes) == (None, [])
 
@@ -1162,7 +1255,7 @@ def test_publishing_proposes_removing_an_installed_merge_workflow(
     installed_merge_workflow,
 ):
     report = installed_merge_workflow.publication(
-        installed_merge_workflow.runs_none()
+        runs=installed_merge_workflow.runs_none()
     ).publish()
 
     assert [pending.step for pending in report.pending] == [
@@ -1180,14 +1273,14 @@ def test_a_protected_default_branch_gets_the_removal_on_a_branch_of_its_own(
     The removal never goes onto the default branch directly, so it passes the
     repository's checks like any other change.
     """
-    publishing.create(publishing.site.repository)
-    publishing.publication(publishing.runs_none()).publish()
+    publishing.create(repository=publishing.site.repository)
+    publishing.publication(runs=publishing.runs_none()).publish()
     install_merge_workflow(publishing)
     hook = publishing.checkout.fork_path / "hooks" / "pre-receive"
     shutil.copy(DatasetLocation.PROTECTED_MAIN_HOOK, hook)
     client = publishing.runs_none()
 
-    publishing.publication(client).remove_merge_workflow()
+    publishing.publication(runs=client).remove_merge_workflow()
 
     assert client.writes == [publishing.merge_workflow_removal.opening]
 
@@ -1206,7 +1299,7 @@ def pull_request_failures(
             path=path,
             credential_origin=CredentialProvider.CALLER,
         ),
-        GitHubUnreachableError(HttpMethod.POST, path, NETWORK_DOWN),
+        GitHubUnreachableError(method=HttpMethod.POST, path=path, reason=NETWORK_DOWN),
     ]
 
 
@@ -1227,7 +1320,7 @@ def test_an_unopened_pull_request_leaves_opening_it_to_the_user_with_the_reason(
     notes = installed_merge_workflow.notes_repository
 
     pending = installed_merge_workflow.publication(
-        failed_opening
+        runs=failed_opening
     ).remove_merge_workflow()
 
     assert pending.failure == str(failed_opening.failure)
@@ -1243,7 +1336,7 @@ def test_an_unopened_pull_request_leaves_opening_it_to_the_user_with_the_reason(
 def test_an_unopened_pull_request_s_reason_is_printed_with_its_step(
     installed_merge_workflow, failed_opening
 ):
-    report = installed_merge_workflow.publication(failed_opening).publish()
+    report = installed_merge_workflow.publication(runs=failed_opening).publish()
 
     rendered = report.render()
 
@@ -1257,7 +1350,8 @@ def test_an_unopened_pull_request_s_reason_is_printed_with_its_step(
 # %% refreshing an installed site workflow
 
 FORMER_SITE_WORKFLOW = SiteWorkflow(
-    "v1.2.3", Repository("a-registry-owner", "a-registry")
+    branch_or_tag="v1.2.3",
+    registry=Repository(owner="a-registry-owner", name="a-registry"),
 )
 """
 The branch or tag and registry :attr:`DatasetLocation.FORMER_ADDRESS_SITE_WORKFLOW`
@@ -1270,20 +1364,20 @@ def former_address_site_workflow(published: Publishing) -> Publishing:
     """:return: A site repository whose workflow calls basstler's build where it no
     longer lives."""
     RemoteBranch(
-        GitHubRemote(
-            GitCommandRunner(published.checkout.project_root),
-            published.path_of(published.site.repository).as_uri(),
+        repository=GitHubRemote(
+            git=GitCommandRunner(working_directory=published.checkout.project_root),
+            location=published.path_of(repository=published.site.repository).as_uri(),
         ),
-        PlanSitePublication.initial_branch,
+        name=PlanSitePublication.initial_branch,
     ).write(
-        {
+        files={
             SiteWorkflow.location.as_posix(): (
                 DatasetLocation.FORMER_ADDRESS_SITE_WORKFLOW.read_text(
                     encoding="utf-8"
                 ).rstrip("\n")
             )
         },
-        "Build the plan site",
+        message="Build the plan site",
     )
     return published
 
@@ -1296,35 +1390,39 @@ def test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_w
     build would fail; the branch or tag it runs and its registry stay.
     """
     written = former_address_site_workflow.publication(
-        former_address_site_workflow.runs_none()
+        runs=former_address_site_workflow.runs_none()
     ).refresh_site_workflow()
 
     assert (
         written,
         former_address_site_workflow.file(
-            former_address_site_workflow.site.repository,
-            PlanSitePublication.initial_branch,
-            SiteWorkflow.location.as_posix(),
+            repository=former_address_site_workflow.site.repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
         ),
     ) == (True, FORMER_SITE_WORKFLOW.text)
 
 
 def test_a_current_site_workflow_needs_no_refresh(published):
-    written = published.publication(published.runs_none()).refresh_site_workflow()
+    written = published.publication(runs=published.runs_none()).refresh_site_workflow()
 
     assert written is False
 
 
 def test_a_site_repository_without_the_workflow_is_left_to_publication(publishing):
-    publishing.create(publishing.site.repository)
+    publishing.create(repository=publishing.site.repository)
 
-    written = publishing.publication(publishing.runs_none()).refresh_site_workflow()
+    written = publishing.publication(
+        runs=publishing.runs_none()
+    ).refresh_site_workflow()
 
     assert written is False
 
 
 def test_a_missing_site_repository_is_left_to_publication(publishing):
-    written = publishing.publication(publishing.runs_none()).refresh_site_workflow()
+    written = publishing.publication(
+        runs=publishing.runs_none()
+    ).refresh_site_workflow()
 
     assert written is False
 
@@ -1336,7 +1434,7 @@ def test_a_missing_site_repository_is_left_to_publication(publishing):
 def private_publishing(publishing: Publishing) -> Publishing:
     """:return: A notes repository with an empty site repository, for a test to
     decide which repositories are private."""
-    publishing.create(publishing.site.repository)
+    publishing.create(repository=publishing.site.repository)
     return publishing
 
 
@@ -1351,11 +1449,13 @@ def private_runs(
         repository.
     """
     client = publishing.runs(
-        DatasetLocation.WORKFLOW_RUNS_NONE,
-        DatasetLocation.WORKFLOW_RUNS_NONE,
+        site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+        notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
         notes_details=DatasetLocation.REPOSITORY_PRIVATE,
     )
-    secret_path = PlanSiteSecret.READ_TOKEN.path_on(publishing.site.repository)
+    secret_path = PlanSiteSecret.READ_TOKEN.path_on(
+        repository=publishing.site.repository
+    )
     if secret_refusal is None:
         client.responses[secret_path] = json.loads(
             DatasetLocation.PLAN_SITE_READ_TOKEN_STORED.read_text(encoding="utf-8")
@@ -1372,7 +1472,7 @@ def secret_refused(publishing: Publishing, status: HTTPStatus) -> GitHubRequestF
     :return: The refusal.
     """
     return refusal_of(
-        PlanSiteSecret.READ_TOKEN.path_on(publishing.site.repository), status
+        PlanSiteSecret.READ_TOKEN.path_on(repository=publishing.site.repository), status
     )
 
 
@@ -1386,12 +1486,13 @@ def test_a_private_notes_repository_without_a_read_token_writes_nothing(
         private_publishing, secret_refused(private_publishing, HTTPStatus.NOT_FOUND)
     )
 
-    report = private_publishing.publication(runs).publish()
+    report = private_publishing.publication(runs=runs).publish()
 
     assert report.written == []
     assert report.pending == [
         PrivateRepositoryAccess(
-            private_publishing.site, (private_publishing.notes_repository,)
+            site=private_publishing.site,
+            private_repositories=(private_publishing.notes_repository,),
         ).pending
     ]
 
@@ -1402,15 +1503,19 @@ def test_a_private_notes_repository_with_a_read_token_is_published(
     """
     With the token stored, publishing goes ahead and asks nothing about access.
     """
-    report = private_publishing.publication(private_runs(private_publishing)).publish()
+    report = private_publishing.publication(
+        runs=private_runs(private_publishing)
+    ).publish()
 
     assert (
         private_publishing.file(
-            private_publishing.site.repository,
-            PlanSitePublication.initial_branch,
-            SiteWorkflow.location.as_posix(),
+            repository=private_publishing.site.repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
         )
-        == SiteWorkflow(BRANCH_OR_TAG, private_publishing.notes_repository).text
+        == SiteWorkflow(
+            branch_or_tag=BRANCH_OR_TAG, registry=private_publishing.notes_repository
+        ).text
     )
     assert UserStep.GIVE_BUILD_READ_ACCESS not in [
         pending.step for pending in report.pending
@@ -1426,19 +1531,23 @@ def test_an_unreadable_read_token_is_published_and_left_to_the_user_to_check(
     refusal = secret_refused(private_publishing, HTTPStatus.FORBIDDEN)
     runs = private_runs(private_publishing, refusal)
 
-    report = private_publishing.publication(runs).publish()
+    report = private_publishing.publication(runs=runs).publish()
 
     assert (
         private_publishing.file(
-            private_publishing.site.repository,
-            PlanSitePublication.initial_branch,
-            SiteWorkflow.location.as_posix(),
+            repository=private_publishing.site.repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
         )
-        == SiteWorkflow(BRANCH_OR_TAG, private_publishing.notes_repository).text
+        == SiteWorkflow(
+            branch_or_tag=BRANCH_OR_TAG, registry=private_publishing.notes_repository
+        ).text
     )
     assert (
         PrivateRepositoryAccess(
-            private_publishing.site, (private_publishing.notes_repository,), refusal
+            site=private_publishing.site,
+            private_repositories=(private_publishing.notes_repository,),
+            secret_refusal=refusal,
         ).pending
         in report.pending
     )
@@ -1450,14 +1559,14 @@ def test_a_public_notes_repository_never_reads_the_read_token(published):
     """
     runs = published.runs_none()
 
-    published.publication(runs).publish()
+    published.publication(runs=runs).publish()
 
-    assert PlanSiteSecret.READ_TOKEN.path_on(published.site.repository) not in (
-        runs.calls
-    )
+    assert PlanSiteSecret.READ_TOKEN.path_on(
+        repository=published.site.repository
+    ) not in (runs.calls)
 
 
-WORK_REPOSITORY = Repository("an-organization", "private-work")
+WORK_REPOSITORY = Repository(owner="an-organization", name="private-work")
 """
 A private repository of another owner that a plan's items are on.
 """
@@ -1473,12 +1582,12 @@ def plan_naming(publishing: Publishing, repository: Repository) -> None:
         "items": [{"id": "an-item", "repository": repository.full_name}],
     }
     notes_branch_of(publishing.checkout).write(
-        {
+        files={
             (ProjectLocation.PLANS / "a-plan" / PlanDocument.MANIFEST).as_posix(): (
                 yaml.safe_dump(manifest, sort_keys=False).rstrip("\n")
             )
         },
-        "Save a plan",
+        message="Save a plan",
     )
 
 
@@ -1494,14 +1603,16 @@ def test_a_private_repository_a_plan_names_without_a_read_token_writes_nothing(
         DatasetLocation.REPOSITORY_PRIVATE.read_text(encoding="utf-8")
     )
     runs.refusals[
-        PlanSiteSecret.READ_TOKEN.path_on(private_publishing.site.repository)
+        PlanSiteSecret.READ_TOKEN.path_on(repository=private_publishing.site.repository)
     ] = secret_refused(private_publishing, HTTPStatus.NOT_FOUND)
 
-    report = private_publishing.publication(runs).publish()
+    report = private_publishing.publication(runs=runs).publish()
 
     assert report.written == []
     assert report.pending == [
-        PrivateRepositoryAccess(private_publishing.site, (WORK_REPOSITORY,)).pending
+        PrivateRepositoryAccess(
+            site=private_publishing.site, private_repositories=(WORK_REPOSITORY,)
+        ).pending
     ]
 
 
@@ -1515,22 +1626,24 @@ def registering_beside_private_work(
         publishes with.
     """
     plan_naming(published, WORK_REPOSITORY)
-    second = ForkCheckout.create(tmp_path / "second")
-    second_repository = Repository(published.notes_repository.owner, "another")
-    published.create(second_repository)
+    second = ForkCheckout.create(parent_directory=tmp_path / "second")
+    second_repository = Repository(
+        owner=published.notes_repository.owner, name="another"
+    )
+    published.create(repository=second_repository)
     second.run_git(
         "remote",
         "set-url",
         RemoteName.ORIGIN,
-        published.path_of(second_repository).as_uri(),
+        published.path_of(repository=second_repository).as_uri(),
     )
-    second_publishing = Publishing(second, published.root)
+    second_publishing = Publishing(checkout=second, root=published.root)
     runs = second_publishing.runs_none()
     runs.responses[WORK_REPOSITORY.api_path] = json.loads(
         DatasetLocation.REPOSITORY_PRIVATE.read_text(encoding="utf-8")
     )
     runs.refusals[
-        PlanSiteSecret.READ_TOKEN.path_on(second_publishing.site.repository)
+        PlanSiteSecret.READ_TOKEN.path_on(repository=second_publishing.site.repository)
     ] = secret_refused(second_publishing, HTTPStatus.NOT_FOUND)
     return second_publishing, runs
 
@@ -1544,9 +1657,9 @@ def test_a_private_repository_already_on_the_site_does_not_hold_back_a_registrat
     """
     second_publishing, runs = registering_beside_private_work
 
-    second_publishing.publication(runs).publish()
+    second_publishing.publication(runs=runs).publish()
 
-    hub = second_publishing.hub_on(second_publishing.notes_repository)
+    hub = second_publishing.hub_on(repository=second_publishing.notes_repository)
     assert hub.repositories == [
         hub.registry,
         second_publishing.notes_repository.full_name,
@@ -1558,10 +1671,12 @@ def test_a_private_repository_already_on_the_site_is_left_as_the_read_access_ste
 ):
     second_publishing, runs = registering_beside_private_work
 
-    report = second_publishing.publication(runs).publish()
+    report = second_publishing.publication(runs=runs).publish()
 
     assert (
-        PrivateRepositoryAccess(second_publishing.site, (WORK_REPOSITORY,)).pending
+        PrivateRepositoryAccess(
+            site=second_publishing.site, private_repositories=(WORK_REPOSITORY,)
+        ).pending
         in report.pending
     )
 
@@ -1583,23 +1698,25 @@ def test_a_repository_whose_details_are_refused_is_published_and_left_to_check(
     )
     runs.refusals[WORK_REPOSITORY.api_path] = refusal
     runs.refusals[
-        PlanSiteSecret.READ_TOKEN.path_on(private_publishing.site.repository)
+        PlanSiteSecret.READ_TOKEN.path_on(repository=private_publishing.site.repository)
     ] = secret_refused(private_publishing, HTTPStatus.NOT_FOUND)
 
-    report = private_publishing.publication(runs).publish()
+    report = private_publishing.publication(runs=runs).publish()
 
     assert (
         private_publishing.file(
-            private_publishing.site.repository,
-            PlanSitePublication.initial_branch,
-            SiteWorkflow.location.as_posix(),
+            repository=private_publishing.site.repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
         )
-        == SiteWorkflow(BRANCH_OR_TAG, private_publishing.notes_repository).text
+        == SiteWorkflow(
+            branch_or_tag=BRANCH_OR_TAG, registry=private_publishing.notes_repository
+        ).text
     )
     assert (
         PrivateRepositoryAccess(
-            private_publishing.site,
-            (),
+            site=private_publishing.site,
+            private_repositories=(),
             unreadable_repositories={WORK_REPOSITORY: refusal},
         ).pending
         in report.pending
@@ -1610,9 +1727,13 @@ def test_private_repositories_of_several_owners_need_a_classic_token():
     """
     A fine-grained token reads the repositories of one owner only.
     """
-    site = SiteRepository(Repository("an-owner", "plans"))
+    site = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
     access = PrivateRepositoryAccess(
-        site, (Repository("an-owner", "notes"), WORK_REPOSITORY)
+        site=site,
+        private_repositories=(
+            Repository(owner="an-owner", name="notes"),
+            WORK_REPOSITORY,
+        ),
     )
 
     assert access.pending.browser_steps[0] == (f"Open {NewTokenPage.CLASSIC.url}.")
@@ -1622,9 +1743,13 @@ def test_a_classic_token_is_asked_for_with_a_warning_that_it_can_also_write():
     """
     A classic token has no read-only repository scope, so the step says what it allows.
     """
-    site = SiteRepository(Repository("an-owner", "plans"))
+    site = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
     access = PrivateRepositoryAccess(
-        site, (Repository("an-owner", "notes"), WORK_REPOSITORY)
+        site=site,
+        private_repositories=(
+            Repository(owner="an-owner", name="notes"),
+            WORK_REPOSITORY,
+        ),
     )
 
     assert PrivateRepositoryAccess.classic_token_warning in access.pending.warning
@@ -1634,8 +1759,10 @@ def test_a_fine_grained_token_is_asked_for_without_the_classic_token_warning():
     """
     Private repositories of one owner get a read-only token, which writes nothing.
     """
-    site = SiteRepository(Repository("an-owner", "plans"))
-    access = PrivateRepositoryAccess(site, (Repository("an-owner", "notes"),))
+    site = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
+    access = PrivateRepositoryAccess(
+        site=site, private_repositories=(Repository(owner="an-owner", name="notes"),)
+    )
 
     assert PrivateRepositoryAccess.classic_token_warning not in access.pending.warning
 
@@ -1645,9 +1772,11 @@ def test_the_read_access_step_warns_that_the_public_site_shows_those_repositorie
     The token lets the build put what it reads from the private repositories on a
     public site, so the step names the site and every repository it would expose.
     """
-    site = SiteRepository(Repository("an-owner", "plans"))
-    notes = Repository("an-owner", "notes")
-    access = PrivateRepositoryAccess(site, (notes, WORK_REPOSITORY))
+    site = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
+    notes = Repository(owner="an-owner", name="notes")
+    access = PrivateRepositoryAccess(
+        site=site, private_repositories=(notes, WORK_REPOSITORY)
+    )
 
     warning = access.pending.warning
 
@@ -1661,9 +1790,12 @@ def test_the_site_workflow_passes_the_read_token_to_the_build():
     """
     The site repository's secret reaches the build under the name the build accepts.
     """
-    workflow = SiteWorkflow(BRANCH_OR_TAG, Repository("an-owner", "a-registry"))
+    workflow = SiteWorkflow(
+        branch_or_tag=BRANCH_OR_TAG,
+        registry=Repository(owner="an-owner", name="a-registry"),
+    )
 
-    job = WorkflowFile.from_yaml(workflow.text).jobs[PlanSiteJob.BUILD]
+    job = WorkflowFile.from_yaml(workflow_text=workflow.text).jobs[PlanSiteJob.BUILD]
 
     assert job.secrets == {
         BuildSecret.READ_TOKEN: f"${{{{ secrets.{PlanSiteSecret.READ_TOKEN} }}}}"
@@ -1676,19 +1808,21 @@ def test_the_site_workflow_passes_the_read_token_to_the_build():
 @pytest.fixture
 def published_fork(publishing: Publishing) -> Publishing:
     """:return: A notes repository that is a fork, published once."""
-    publishing.create(publishing.site.repository)
-    publishing.publication(publishing.fork_runs()).publish()
+    publishing.create(repository=publishing.site.repository)
+    publishing.publication(runs=publishing.fork_runs()).publish()
     return publishing
 
 
 def test_a_fork_still_gets_the_dispatch_workflow(published_fork):
     assert published_fork.file(
-        published_fork.notes_repository,
-        NOTES_BRANCH,
-        DispatchWorkflow.location.as_posix(),
+        repository=published_fork.notes_repository,
+        branch=NOTES_BRANCH,
+        path=DispatchWorkflow.location.as_posix(),
     ) == (
         DispatchWorkflow(
-            published_fork.notes_repository, NOTES_BRANCH, published_fork.site
+            notes_repository=published_fork.notes_repository,
+            notes_branch=NOTES_BRANCH,
+            site=published_fork.site,
         ).text
     )
 
@@ -1697,13 +1831,13 @@ def test_a_fork_still_gets_the_dispatch_workflow(published_fork):
 
 
 def test_publishing_again_writes_nothing(published):
-    report = published.publication(published.runs_none()).publish()
+    report = published.publication(runs=published.runs_none()).publish()
 
     assert report.written == []
 
 
 def test_without_successful_runs_pages_and_the_token_are_left_to_the_user(published):
-    report = published.publication(published.runs_none()).publish()
+    report = published.publication(runs=published.runs_none()).publish()
 
     assert [pending.step for pending in report.pending] == [
         UserStep.TURN_ON_PAGES,
@@ -1714,20 +1848,20 @@ def test_without_successful_runs_pages_and_the_token_are_left_to_the_user(publis
 
 def test_once_both_workflows_succeeded_nothing_is_left(published):
     runs = published.runs(
-        DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
-        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
     )
 
-    assert published.publication(runs).publish().complete
+    assert published.publication(runs=runs).publish().complete
 
 
 def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
     runs = published.runs(
-        DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
-        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED,
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED,
     )
 
-    report = published.publication(runs).publish()
+    report = published.publication(runs=runs).publish()
 
     assert [pending.step for pending in report.pending] == [
         UserStep.CREATE_TOKEN,
@@ -1735,7 +1869,7 @@ def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
     ]
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RefusingRestClient(GitHubReader):
     """
     A client for which GitHub refuses every request, as it does for a repository the
@@ -1767,48 +1901,48 @@ def test_runs_that_cannot_be_read_stop_the_publication_before_anything_is_writte
     """
     Unreadable run listings stop publication before any file is written.
     """
-    publishing.create(publishing.site.repository)
+    publishing.create(repository=publishing.site.repository)
 
     with pytest.raises(GitHubRequestFailed):
-        publishing.publication(RefusingRestClient()).publish()
+        publishing.publication(runs=RefusingRestClient()).publish()
 
     assert (
         publishing.file(
-            publishing.notes_repository,
-            NOTES_BRANCH,
-            DispatchWorkflow.location.as_posix(),
+            repository=publishing.notes_repository,
+            branch=NOTES_BRANCH,
+            path=DispatchWorkflow.location.as_posix(),
         )
         is None
     )
     assert (
         publishing.file(
-            publishing.site.repository,
-            PlanSitePublication.initial_branch,
-            SiteWorkflow.location.as_posix(),
+            repository=publishing.site.repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
         )
         is None
     )
 
 
 def test_a_refused_read_ends_the_command_with_the_error_s_own_exit_status(publishing):
-    publishing.create(publishing.site.repository)
+    publishing.create(repository=publishing.site.repository)
 
-    exit_status = publishing.publication(RefusingRestClient()).run()
+    exit_status = publishing.publication(runs=RefusingRestClient()).run()
 
     assert exit_status == GitHubRequestFailed.exit_code
 
 
 def test_a_command_with_steps_left_ends_with_the_incomplete_exit_status(published):
-    assert published.publication(published.runs_none()).run() == 1
+    assert published.publication(runs=published.runs_none()).run() == 1
 
 
 def test_a_command_with_nothing_left_ends_successfully(published):
     runs = published.runs(
-        DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
-        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
     )
 
-    assert published.publication(runs).run() == 0
+    assert published.publication(runs=runs).run() == 0
 
 
 # %% the steps in the browser
@@ -1822,7 +1956,7 @@ def pending_step(report, step: UserStep):
 def test_creating_the_site_repository_points_at_github_s_new_repository_page(
     publishing,
 ):
-    report = publishing.publication(publishing.runs_none()).publish()
+    report = publishing.publication(runs=publishing.runs_none()).publish()
 
     browser_steps = pending_step(report, UserStep.CREATE_SITE_REPOSITORY).browser_steps
 
@@ -1831,7 +1965,7 @@ def test_creating_the_site_repository_points_at_github_s_new_repository_page(
 
 
 def test_turning_on_pages_points_at_the_site_repository_s_pages_settings(published):
-    report = published.publication(published.runs_none()).publish()
+    report = published.publication(runs=published.runs_none()).publish()
 
     browser_steps = pending_step(report, UserStep.TURN_ON_PAGES).browser_steps
 
@@ -1845,7 +1979,7 @@ def test_creating_the_token_walks_through_scoping_it_to_the_site_repository_only
     The token only starts the site's build, so it needs no access to a notes repository,
     and a repository joining the site needs no new token.
     """
-    report = published.publication(published.runs_none()).publish()
+    report = published.publication(runs=published.runs_none()).publish()
 
     browser_steps = pending_step(report, UserStep.CREATE_TOKEN).browser_steps
 
@@ -1856,7 +1990,7 @@ def test_creating_the_token_walks_through_scoping_it_to_the_site_repository_only
 
 
 def test_creating_a_token_has_no_command_line_because_github_offers_none(published):
-    report = published.publication(published.runs_none()).publish()
+    report = published.publication(runs=published.runs_none()).publish()
 
     assert pending_step(report, UserStep.CREATE_TOKEN).line is None
 
@@ -1864,7 +1998,7 @@ def test_creating_a_token_has_no_command_line_because_github_offers_none(publish
 def test_storing_the_token_is_the_command_that_stores_and_proves_it_everywhere(
     published,
 ):
-    report = published.publication(published.runs_none()).publish()
+    report = published.publication(runs=published.runs_none()).publish()
 
     line = pending_step(report, UserStep.STORE_TOKEN).line
 
@@ -1874,7 +2008,7 @@ def test_storing_the_token_is_the_command_that_stores_and_proves_it_everywhere(
 def test_storing_the_token_in_the_browser_opens_each_registered_repository_s_secret_page(
     published,
 ):
-    report = published.publication(published.runs_none()).publish()
+    report = published.publication(runs=published.runs_none()).publish()
 
     text = "\n".join(pending_step(report, UserStep.STORE_TOKEN).browser_steps)
 
@@ -1916,7 +2050,7 @@ def run_cloud_store_command(
     :return: The recorded ``gh`` calls, one ``GH_TOKEN|arguments|standard input`` each.
     """
     report = published.publication(
-        published.runs_none(), in_cloud_session=True
+        runs=published.runs_none(), in_cloud_session=True
     ).publish()
     command = pending_step(report, UserStep.STORE_TOKEN).line
     executables = tmp_path / "bin"
@@ -1939,7 +2073,7 @@ def test_a_cloud_session_s_store_command_runs_without_this_session_s_python(publ
     interpreter does not exist.
     """
     report = published.publication(
-        published.runs_none(), in_cloud_session=True
+        runs=published.runs_none(), in_cloud_session=True
     ).publish()
 
     assert sys.executable not in pending_step(report, UserStep.STORE_TOKEN).line
@@ -1970,7 +2104,7 @@ def test_a_cloud_session_s_store_command_stores_the_token_in_every_registered_re
     """
     calls = run_cloud_store_command(published, tmp_path, monkeypatch)
 
-    registered = published.hub_on(published.notes_repository).repositories
+    registered = published.hub_on(repository=published.notes_repository).repositories
     assert calls[1:] == [
         f"|secret set {PlanSiteSecret.TOKEN} {GitHubCommandLineOption.REPOSITORY} "
         f"{repository}|{TYPED_TOKEN}"
@@ -1999,11 +2133,11 @@ def test_a_failed_dispatch_run_is_linked_from_the_step_it_leaves_to_the_user(
     The step left to the user carries the failed dispatch run that made it necessary.
     """
     runs = published.runs(
-        DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
-        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED,
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED,
     )
 
-    report = published.publication(runs).publish()
+    report = published.publication(runs=runs).publish()
 
     latest_run = pending_step(report, UserStep.STORE_TOKEN).latest_run
     assert latest_run == ListedRun(
@@ -2020,7 +2154,7 @@ def test_without_a_run_no_run_is_linked(published):
     """
     A step whose workflow has not run links no run.
     """
-    report = published.publication(published.runs_none()).publish()
+    report = published.publication(runs=published.runs_none()).publish()
 
     assert pending_step(report, UserStep.STORE_TOKEN).latest_run is None
 
@@ -2029,12 +2163,12 @@ def test_a_rendered_step_shows_the_command_and_then_the_browser_steps(published)
     """
     The command is set in a bash block, so it is copied whole, before the browser steps.
     """
-    report = published.publication(published.runs_none()).publish()
+    report = published.publication(runs=published.runs_none()).publish()
     pending = pending_step(report, UserStep.TURN_ON_PAGES)
 
     assert pending.render() == (
         f"- {pending.step}:\n"
-        + textwrap.indent(CodeBlockLanguage.BASH.fenced(pending.line), "    ")
+        + textwrap.indent(CodeBlockLanguage.BASH.fenced(content=pending.line), "    ")
         + "\n  Or in the browser:\n"
         + "\n".join(
             f"    {number}. {step}"
@@ -2044,7 +2178,7 @@ def test_a_rendered_step_shows_the_command_and_then_the_browser_steps(published)
 
 
 def test_a_rendered_step_without_a_command_says_so_before_the_browser_steps(published):
-    report = published.publication(published.runs_none()).publish()
+    report = published.publication(runs=published.runs_none()).publish()
     pending = pending_step(report, UserStep.CREATE_TOKEN)
 
     assert pending.render().startswith(
@@ -2057,7 +2191,10 @@ def test_a_rendered_step_shows_its_warning_right_under_its_heading():
     A warning is read before the command that would act on it.
     """
     pending = PendingStep(
-        UserStep.GIVE_BUILD_READ_ACCESS, "true", ("Open a page.",), warning="Careful."
+        step=UserStep.GIVE_BUILD_READ_ACCESS,
+        line="true",
+        browser_steps=("Open a page.",),
+        warning="Careful.",
     )
 
     assert pending.render().splitlines()[1] == f"    Warning: {pending.warning}"
@@ -2068,10 +2205,12 @@ def test_a_rendered_step_links_the_latest_run_that_made_it_necessary(published):
     The rendered step links the page of the run that made it necessary.
     """
     runs = published.runs(
-        DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
-        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED,
+        site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
+        notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED,
     )
-    pending = pending_step(published.publication(runs).publish(), UserStep.STORE_TOKEN)
+    pending = pending_step(
+        published.publication(runs=runs).publish(), UserStep.STORE_TOKEN
+    )
 
     assert pending.render().splitlines()[1] == (
         f"  Latest run, {pending.latest_run.outcome}: {pending.latest_run.web_url}"
@@ -2080,7 +2219,7 @@ def test_a_rendered_step_links_the_latest_run_that_made_it_necessary(published):
 
 # %% a refused push
 
-REFUSED_NOTES_REPOSITORY = Repository("an-owner", "notes")
+REFUSED_NOTES_REPOSITORY = Repository(owner="an-owner", name="notes")
 """
 The notes repository of a publication whose push was refused.
 """
@@ -2090,10 +2229,12 @@ The notes repository of a publication whose push was refused.
 def scope_refused(publishing: Publishing) -> Publishing:
     """:return: A notes repository whose site repository refuses every push, as GitHub
     refuses a token without the ``workflow`` scope."""
-    publishing.create(publishing.site.repository)
+    publishing.create(repository=publishing.site.repository)
     shutil.copy(
         DatasetLocation.WORKFLOW_SCOPE_REFUSING_HOOK,
-        publishing.path_of(publishing.site.repository) / "hooks" / "pre-receive",
+        publishing.path_of(repository=publishing.site.repository)
+        / "hooks"
+        / "pre-receive",
     )
     return publishing
 
@@ -2104,7 +2245,7 @@ def refused_push(error_output: DatasetLocation) -> PublicationPushRefusedError:
     :return: The error a publication raises for that refusal.
     """
     return PublicationPushRefusedError.from_push(
-        GitCommandResult(
+        push=GitCommandResult(
             arguments=("push",),
             exit_status=1,
             output="",
@@ -2122,7 +2263,7 @@ def test_a_push_refused_for_the_workflow_scope_is_read_as_that_refusal(
     The site repository's refusal stops publication with the refusal it reports.
     """
     with pytest.raises(PublicationPushRefusedError) as raised:
-        scope_refused.publication(scope_refused.runs_none()).publish()
+        scope_refused.publication(runs=scope_refused.runs_none()).publish()
 
     assert raised.value.refusal is PushRefusal.MISSING_WORKFLOW_SCOPE
 
@@ -2134,7 +2275,7 @@ def test_a_push_refused_for_the_workflow_scope_suggests_adding_the_scope(
     The suggestion names the command that gives ``gh``'s login the scope.
     """
     with pytest.raises(PublicationPushRefusedError) as raised:
-        scope_refused.publication(scope_refused.runs_none()).publish()
+        scope_refused.publication(runs=scope_refused.runs_none()).publish()
 
     assert GitHubCommand.REFRESH_WORKFLOW_SCOPE in raised.value.suggest_correction()
 
@@ -2145,7 +2286,7 @@ def test_a_refused_push_ends_the_command_with_a_failed_git_command_s_exit_status
     """
     Naming the fix keeps the status any failed git command ends with.
     """
-    exit_status = scope_refused.publication(scope_refused.runs_none()).run()
+    exit_status = scope_refused.publication(runs=scope_refused.runs_none()).run()
 
     assert exit_status == GitCommandFailed.exit_code
 
@@ -2197,7 +2338,9 @@ def test_a_refused_push_suggests_reaching_github_over_ssh(error_output):
     """
     correction = refused_push(error_output).suggest_correction()
 
-    assert REFUSED_NOTES_REPOSITORY.clone_url_under(GitHubAddress.SSH) in correction
+    assert (
+        REFUSED_NOTES_REPOSITORY.clone_url_under(root=GitHubAddress.SSH) in correction
+    )
 
 
 # %% the command line
@@ -2216,7 +2359,7 @@ def test_the_command_takes_every_option_it_names(option):
 # %% marking files viewed with the build's token
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnsetUpClient(PullRequestOpeningClient):
     """
     Answers like :class:`PullRequestOpeningClient`, and every path it holds no
@@ -2227,7 +2370,7 @@ class UnsetUpClient(PullRequestOpeningClient):
         if path in self.responses or path in self.refusals:
             return super().attempt_get(path)
         self.calls.append(path)
-        return GitHubResponse(None, failure=refusal_of(path, HTTPStatus.NOT_FOUND))
+        return GitHubResponse(body=None, failure=refusal_of(path, HTTPStatus.NOT_FOUND))
 
 
 def published_marking_viewed(published: Publishing):
@@ -2236,9 +2379,11 @@ def published_marking_viewed(published: Publishing):
     :return: The report of publishing it again, also setting up marking files viewed.
     """
     runs = published.runs_none()
-    client = UnsetUpClient(runs.responses, opened=runs.opened, refusals=runs.refusals)
+    client = UnsetUpClient(
+        responses=runs.responses, opened=runs.opened, refusals=runs.refusals
+    )
     return replace(
-        published.publication(client), mark_viewed_on=published.notes_repository
+        published.publication(runs=client), mark_viewed_on=published.notes_repository
     ).publish()
 
 
@@ -2289,7 +2434,9 @@ def test_a_private_repository_gets_the_local_site_recommended(
     """
     Publishing a private repository recommends serving the plan site locally.
     """
-    report = private_publishing.publication(private_runs(private_publishing)).publish()
+    report = private_publishing.publication(
+        runs=private_runs(private_publishing)
+    ).publish()
 
     assert report.recommendations == [LocalSiteRecommendation.text]
 
@@ -2299,16 +2446,19 @@ def test_public_repositories_get_no_recommendation(private_publishing: Publishin
     Publishing only public repositories recommends nothing.
     """
     runs = private_publishing.runs(
-        DatasetLocation.WORKFLOW_RUNS_NONE, DatasetLocation.WORKFLOW_RUNS_NONE
+        site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+        notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
     )
 
-    assert private_publishing.publication(runs).publish().recommendations == []
+    assert private_publishing.publication(runs=runs).publish().recommendations == []
 
 
 def test_the_report_prints_its_recommendations(private_publishing: Publishing):
     """
     The printed report names each recommendation.
     """
-    report = private_publishing.publication(private_runs(private_publishing)).publish()
+    report = private_publishing.publication(
+        runs=private_runs(private_publishing)
+    ).publish()
 
     assert f"Recommended: {LocalSiteRecommendation.text}" in report.render()

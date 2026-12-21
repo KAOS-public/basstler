@@ -5,7 +5,8 @@ UTF-8.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import inspect
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import override
 
@@ -16,7 +17,7 @@ from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
-from basstler.code_modification.syntax import ExpressionSyntax
+from basstler.code_modification.syntax import CallSyntax, ExpressionSyntax
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
     BehaviourEffect,
@@ -37,8 +38,8 @@ class TextFileFix(CodeFix[Specification]):
     @classproperty
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
-            BehaviourEffect.CHANGED,
-            "Text is read and written as UTF-8 instead of in the locale encoding, and "
+            effect=BehaviourEffect.CHANGED,
+            explanation="Text is read and written as UTF-8 instead of in the locale encoding, and "
             "text is written with its line endings as given instead of translated to "
             "the platform's; nothing changes where the locale encoding is UTF-8 and "
             "the platform ends lines in a line feed.",
@@ -51,22 +52,47 @@ class TextFileFix(CodeFix[Specification]):
         """
         return TextFile
 
-    def replacement(self, specification: Specification) -> libcst.Call:
+    def replacement(self, *, specification: Specification) -> libcst.Call:
         call = libcst.ensure_type(specification.node, libcst.Call)
         path_method = libcst.ensure_type(call.func, libcst.Attribute)
         text_file = libcst.Call(
-            libcst.Name(TextFile.__name__), [libcst.Arg(path_method.value)]
+            libcst.Name(TextFile.__name__),
+            [
+                CallSyntax.keyword_argument(
+                    keyword=self.sole_parameter(function=TextFile),
+                    value=path_method.value,
+                )
+            ],
         )
         method = (
             TextFile.read
             if path_method.attr.value == TextFunction.READ_TEXT
             else TextFile.write
         )
-        text = [libcst.Arg(argument.value) for argument in call.args[:1]]
+        text = [
+            CallSyntax.keyword_argument(
+                keyword=self.sole_parameter(function=TextFile.write),
+                value=argument.value,
+            )
+            for argument in call.args[:1]
+        ]
         return libcst.Call(
             libcst.Attribute(text_file, libcst.Name(method.__name__)),
             text if method is TextFile.write else [],
         )
+
+    @staticmethod
+    def sole_parameter(*, function: Callable[..., object]) -> str:
+        """
+        :param function: A callable taking one keyword-only argument.
+        :return: That argument's name.
+        """
+        (name,) = (
+            parameter.name
+            for parameter in inspect.signature(function).parameters.values()
+            if parameter.kind is inspect.Parameter.KEYWORD_ONLY
+        )
+        return name
 
 
 # %% the pattern
@@ -82,7 +108,7 @@ class UTF8EncodingArgument(CodePattern):
         return matchers.Arg(
             keyword=matchers.Name(TextKeyword.ENCODING),
             value=matchers.MatchIfTrue(
-                lambda value: ExpressionSyntax(value).literal_text == UTF_8
+                lambda value: ExpressionSyntax(expression=value).literal_text == UTF_8
             ),
         )
 
@@ -111,7 +137,7 @@ class TextFileCall(CodePattern):
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TextFileChecker(FixableChecker[Specification]):
     """
     Finds calls of a path's ``read_text`` and ``write_text`` that name no encoding or
@@ -131,7 +157,7 @@ class TextFileChecker(FixableChecker[Specification]):
 
     @override
     def specifications_of_module(
-        self, module: PositionedModule
+        self, *, module: PositionedModule
     ) -> Iterator[Specification]:
-        for occurrence in TextFileCall.found_in(module):
-            yield Specification(occurrence.location, occurrence.node)
+        for occurrence in TextFileCall.found_in(module=module):
+            yield Specification(location=occurrence.location, node=occurrence.node)

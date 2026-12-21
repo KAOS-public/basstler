@@ -38,7 +38,7 @@ class ConstantName(StrEnum):
 # %% expressions
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ExpressionSyntax:
     """
     An expression's syntax tree, and what it says.
@@ -61,7 +61,7 @@ class ExpressionSyntax:
         if isinstance(expression, libcst.Attribute):
             return expression.attr.value
         if isinstance(expression, libcst.Subscript):
-            return ExpressionSyntax(expression.value).final_name
+            return ExpressionSyntax(expression=expression.value).final_name
         return None
 
     @property
@@ -100,7 +100,7 @@ class ExpressionSyntax:
 # %% calls
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CallSyntax:
     """
     A call's syntax tree: the arguments it passes, and the call changed to pass others.
@@ -112,7 +112,7 @@ class CallSyntax:
     """
 
     @staticmethod
-    def keyword_argument(keyword: str, value: libcst.BaseExpression) -> libcst.Arg:
+    def keyword_argument(*, keyword: str, value: libcst.BaseExpression) -> libcst.Arg:
         """
         :return: The argument passing *value* as *keyword*, with no space around its
             ``=``.
@@ -126,7 +126,7 @@ class CallSyntax:
             ),
         )
 
-    def with_argument_appended(self, argument: libcst.Arg) -> libcst.Call:
+    def with_argument_appended(self, *, argument: libcst.Arg) -> libcst.Call:
         """
         :return: The call passing *argument* after its other arguments, laid out as
             they are: where a trailing comma ends them, it ends *argument* instead.
@@ -153,7 +153,7 @@ class CallSyntax:
         )
 
     def with_argument_replaced(
-        self, original: libcst.Arg, replacement: libcst.Arg
+        self, *, original: libcst.Arg, replacement: libcst.Arg
     ) -> libcst.Call:
         """
         :param original: An argument of the call.
@@ -174,7 +174,7 @@ class CallSyntax:
 # %% bodies
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BodySyntax:
     """
     The statements of a module, class or function body, one by one.
@@ -199,11 +199,11 @@ class BodySyntax:
         return tuple(statements)
 
     @staticmethod
-    def is_string(statement: libcst.CSTNode) -> bool:
+    def is_string(*, statement: libcst.CSTNode) -> bool:
         """
         :return: Whether *statement* is a bare string literal.
         """
         return (
             isinstance(statement, libcst.Expr)
-            and ExpressionSyntax(statement.value).literal_text is not None
+            and ExpressionSyntax(expression=statement.value).literal_text is not None
         )

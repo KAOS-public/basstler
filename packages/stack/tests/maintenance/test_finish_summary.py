@@ -74,8 +74,8 @@ def a_titled_stack(
         child, and nothing landed.
     """
     return Stack.build(
-        make_configuration(),
-        [
+        configuration=make_configuration(),
+        pull_requests=[
             a_board_entry(
                 StackPullRequestNumber.PARENT,
                 StackBranch.PARENT,
@@ -91,8 +91,8 @@ def a_titled_stack(
                 upstream_pull_request=child_upstream_pull_request,
             ),
         ],
-        lambda branch: False,
-        lambda candidate, container: False,
+        is_merged=lambda branch: False,
+        is_contained_by=lambda candidate, container: False,
     )
 
 
@@ -106,7 +106,11 @@ def an_outcome(
     :return: The outcome, integrating the branch's parent by merge.
     """
     return BranchOutcome(
-        branch, UPSTREAM_BASE, IntegrationStrategy.MERGE, outcome, **details
+        branch=branch,
+        parent=UPSTREAM_BASE,
+        strategy=IntegrationStrategy.MERGE,
+        outcome=outcome,
+        **details,
     )
 
 
@@ -130,14 +134,14 @@ def section_of(markdown: str, heading: FinishSummaryHeading) -> list[str]:
     :return: The section's lines below its heading, empty when it is absent.
     """
     lines = markdown.splitlines()
-    marker = FinishSummary.heading_line(heading)
+    marker = FinishSummary.heading_line(heading=heading)
     if marker not in lines:
         return []
     start = lines.index(marker) + 1
     following = [
         index
         for index, line in enumerate(lines[start:], start)
-        if line.startswith(FinishSummary.heading_line(""))
+        if line.startswith(FinishSummary.heading_line(heading=""))
     ]
     end = following[0] if following else len(lines)
     return [line for line in lines[start:end] if line]
@@ -148,21 +152,23 @@ def section_of(markdown: str, heading: FinishSummaryHeading) -> list[str]:
 
 def test_a_link_built_this_pass_names_its_number_title_and_branch():
     stack = a_titled_stack()
-    summary = FinishSummary(MaintenanceReport(promoted=(a_promotion(),)), stack)
+    summary = FinishSummary(
+        report=MaintenanceReport(promoted=(a_promotion(),)), stack=stack
+    )
 
     (entry,) = section_of(summary.as_markdown(), FinishSummaryHeading.PENDING_LINKS)
 
     fork = stack.configuration.fork_repository
     assert entry == (
         f"- [#{StackPullRequestNumber.PARENT}]"
-        f"({fork.pull_request_url(StackPullRequestNumber.PARENT)}) "
+        f"({fork.pull_request_url(number=StackPullRequestNumber.PARENT)}) "
         f"{PromotionSampleText.TITLE} - `{StackBranch.PARENT}`"
     )
 
 
 def test_a_link_sent_by_an_earlier_pass_and_not_yet_acted_on_is_listed_again():
     stack = a_titled_stack(child_labels=[GitHubLabel.PROMOTION_LINK_SENT])
-    summary = FinishSummary(MaintenanceReport(), stack)
+    summary = FinishSummary(report=MaintenanceReport(), stack=stack)
 
     (entry,) = section_of(summary.as_markdown(), FinishSummaryHeading.PENDING_LINKS)
 
@@ -177,7 +183,7 @@ def test_no_create_link_is_printed_since_each_description_carries_its_own():
     stack = a_titled_stack(child_labels=[GitHubLabel.PROMOTION_LINK_SENT])
     report = MaintenanceReport(promoted=(a_promotion(body_was_truncated=True),))
 
-    markdown = FinishSummary(report, stack).as_markdown()
+    markdown = FinishSummary(report=report, stack=stack).as_markdown()
 
     assert PromotionSampleText.SECOND_LINK not in markdown
     assert PromotionSampleText.FIRST_LINK not in markdown
@@ -203,18 +209,18 @@ def test_a_link_sent_by_an_earlier_pass_is_listed_without_reading_its_descriptio
         ]
     )
     stack = Stack.build(
-        make_configuration(),
-        list(export.pull_requests),
-        lambda branch: False,
-        lambda candidate, container: False,
+        configuration=make_configuration(),
+        pull_requests=list(export.pull_requests),
+        is_merged=lambda branch: False,
+        is_contained_by=lambda candidate, container: False,
     )
 
-    summary = FinishSummary(MaintenanceReport(), stack)
+    summary = FinishSummary(report=MaintenanceReport(), stack=stack)
 
     (entry,) = section_of(summary.as_markdown(), FinishSummaryHeading.PENDING_LINKS)
 
     (branch,) = stack.branches
-    assert entry == summary.branch_line(branch)
+    assert entry == summary.branch_line(branch=branch)
 
 
 def test_a_link_sent_earlier_that_is_now_in_review_is_not_pending():
@@ -222,7 +228,7 @@ def test_a_link_sent_earlier_that_is_now_in_review_is_not_pending():
         child_labels=[GitHubLabel.PROMOTION_LINK_SENT],
         child_upstream_pull_request=StackPullRequestNumber.UPSTREAM,
     )
-    summary = FinishSummary(MaintenanceReport(), stack)
+    summary = FinishSummary(report=MaintenanceReport(), stack=stack)
 
     assert section_of(summary.as_markdown(), FinishSummaryHeading.PENDING_LINKS) == []
 
@@ -234,14 +240,16 @@ def test_the_pending_links_come_before_everything_else():
         promoted=(a_promotion(),),
     )
 
-    markdown = FinishSummary(report, stack).as_markdown()
+    markdown = FinishSummary(report=report, stack=stack).as_markdown()
 
     headings = [
         line
         for line in markdown.splitlines()
-        if line.startswith(FinishSummary.heading_line(""))
+        if line.startswith(FinishSummary.heading_line(heading=""))
     ]
-    assert headings[0] == FinishSummary.heading_line(FinishSummaryHeading.PENDING_LINKS)
+    assert headings[0] == FinishSummary.heading_line(
+        heading=FinishSummaryHeading.PENDING_LINKS
+    )
 
 
 # %% markdown links
@@ -250,7 +258,8 @@ def test_the_pending_links_come_before_everything_else():
 def test_a_link_target_that_is_neither_a_url_nor_an_anchor_is_refused():
     with pytest.raises(MarkdownLinkTargetError):
         MarkdownLink(
-            "create upstream pull request", f"``{PromotionSampleText.FIRST_LINK}"
+            label="create upstream pull request",
+            target=f"``{PromotionSampleText.FIRST_LINK}",
         )
 
 
@@ -258,7 +267,7 @@ def test_a_link_target_that_is_neither_a_url_nor_an_anchor_is_refused():
     "target", [PromotionSampleText.FIRST_LINK, "#reported-to-their-owners"]
 )
 def test_a_url_or_an_anchor_is_a_link_target(target: str):
-    assert str(MarkdownLink("label", target)) == f"[label]({target})"
+    assert str(MarkdownLink(label="label", target=target)) == f"[label]({target})"
 
 
 # %% what the pass reported, withheld and skipped
@@ -278,7 +287,7 @@ def test_a_reported_branch_names_its_files_the_session_addressed_and_the_comment
     )
 
     (entry,) = section_of(
-        FinishSummary(report, a_titled_stack()).as_markdown(),
+        FinishSummary(report=report, stack=a_titled_stack()).as_markdown(),
         FinishSummaryHeading.REPORTED,
     )
 
@@ -290,35 +299,38 @@ def test_a_reported_branch_names_its_files_the_session_addressed_and_the_comment
 def test_each_upstream_review_refresh_names_its_pull_request():
     report = MaintenanceReport(
         upstream_review_refreshes=(
-            BranchPullRequest(StackBranch.CHILD, StackPullRequestNumber.CHILD),
+            BranchPullRequest(
+                branch=StackBranch.CHILD,
+                pull_request_number=StackPullRequestNumber.CHILD,
+            ),
         )
     )
-    summary = FinishSummary(report, a_titled_stack())
+    summary = FinishSummary(report=report, stack=a_titled_stack())
 
     section = section_of(
         summary.as_markdown(), FinishSummaryHeading.UPSTREAM_REVIEW_REFRESHES
     )
 
     _, child = summary.stack.branches
-    assert section == [summary.branch_line(child)]
+    assert section == [summary.branch_line(branch=child)]
 
 
 def test_each_upstream_pull_request_synchronization_change_names_its_pull_request_and_what_was_done():
     report = MaintenanceReport(
         upstream_pull_request_synchronization_changes=(
             UpstreamPullRequestSynchronizationChange(
-                StackBranch.PARENT,
-                StackPullRequestNumber.PARENT,
-                UpstreamPullRequestSynchronizationAction.LABEL_ADDED,
+                branch=StackBranch.PARENT,
+                pull_request_number=StackPullRequestNumber.PARENT,
+                action=UpstreamPullRequestSynchronizationAction.LABEL_ADDED,
             ),
             UpstreamPullRequestSynchronizationChange(
-                StackBranch.CHILD,
-                StackPullRequestNumber.CHILD,
-                UpstreamPullRequestSynchronizationAction.LABEL_REMOVED,
+                branch=StackBranch.CHILD,
+                pull_request_number=StackPullRequestNumber.CHILD,
+                action=UpstreamPullRequestSynchronizationAction.LABEL_REMOVED,
             ),
         )
     )
-    summary = FinishSummary(report, a_titled_stack())
+    summary = FinishSummary(report=report, stack=a_titled_stack())
 
     section = section_of(
         summary.as_markdown(),
@@ -327,15 +339,15 @@ def test_each_upstream_pull_request_synchronization_change_names_its_pull_reques
 
     parent, child = summary.stack.branches
     assert section == [
-        f"{summary.branch_line(parent)}: {UpstreamPullRequestSynchronizationAction.LABEL_ADDED}",
-        f"{summary.branch_line(child)}: {UpstreamPullRequestSynchronizationAction.LABEL_REMOVED}",
+        f"{summary.branch_line(branch=parent)}: {UpstreamPullRequestSynchronizationAction.LABEL_ADDED}",
+        f"{summary.branch_line(branch=child)}: {UpstreamPullRequestSynchronizationAction.LABEL_REMOVED}",
     ]
 
 
 def test_a_branch_whose_checks_failed_is_listed_as_withheld_from_promotion():
     stack = Stack.build(
-        make_configuration(),
-        [
+        configuration=make_configuration(),
+        pull_requests=[
             a_board_entry(
                 StackPullRequestNumber.PARENT,
                 StackBranch.PARENT,
@@ -343,15 +355,15 @@ def test_a_branch_whose_checks_failed_is_listed_as_withheld_from_promotion():
                 check_state=CombinedCheckState.FAILURE,
             )
         ],
-        lambda branch: False,
-        lambda candidate, container: False,
+        is_merged=lambda branch: False,
+        is_contained_by=lambda candidate, container: False,
     )
-    summary = FinishSummary(MaintenanceReport(), stack)
+    summary = FinishSummary(report=MaintenanceReport(), stack=stack)
 
     section = section_of(summary.as_markdown(), FinishSummaryHeading.FAILING_CHECKS)
 
     assert section == [
-        f"{summary.branch_line(stack.branches[0])}: {CombinedCheckState.FAILURE}"
+        f"{summary.branch_line(branch=stack.branches[0])}: {CombinedCheckState.FAILURE}"
     ]
 
 
@@ -364,7 +376,7 @@ def test_every_withheld_branch_shares_one_line():
     )
 
     section = section_of(
-        FinishSummary(report, a_titled_stack()).as_markdown(),
+        FinishSummary(report=report, stack=a_titled_stack()).as_markdown(),
         FinishSummaryHeading.WITHHELD,
     )
 
@@ -380,7 +392,7 @@ def test_restacked_branches_are_counted_rather_than_listed():
     )
 
     section = section_of(
-        FinishSummary(report, a_titled_stack()).as_markdown(),
+        FinishSummary(report=report, stack=a_titled_stack()).as_markdown(),
         FinishSummaryHeading.RESTACKED,
     )
 
@@ -390,14 +402,16 @@ def test_restacked_branches_are_counted_rather_than_listed():
 def test_a_reparent_still_to_make_names_both_bases():
     stack = a_titled_stack()
     reparent = Reparent(
-        StackBranch.CHILD,
-        StackPullRequestNumber.CHILD,
-        StackBranch.PARENT,
-        UPSTREAM_BASE,
+        branch=StackBranch.CHILD,
+        pull_request_number=StackPullRequestNumber.CHILD,
+        current_base=StackBranch.PARENT,
+        target_base=UPSTREAM_BASE,
     )
 
     (entry,) = section_of(
-        FinishSummary(MaintenanceReport(reparents=(reparent,)), stack).as_markdown(),
+        FinishSummary(
+            report=MaintenanceReport(reparents=(reparent,)), stack=stack
+        ).as_markdown(),
         FinishSummaryHeading.REPARENTS,
     )
 
@@ -407,19 +421,19 @@ def test_a_reparent_still_to_make_names_both_bases():
 def test_a_skipped_pull_request_names_its_reason_and_where_its_head_lives():
     other_fork = PullRequestHeadRepository.ANOTHER_CONTRIBUTORS_FORK.value.full_name
     skipped = SkippedPullRequest(
-        PullRequest(
+        pull_request=PullRequest(
             number=StackPullRequestNumber.ON_ANOTHER_FORK,
             head=StackBranch.ON_ANOTHER_FORK,
             base=StackBranch.PARENT,
             draft=False,
             head_repository=other_fork,
         ),
-        SkipReason.HEAD_ON_ANOTHER_FORK,
+        reason=SkipReason.HEAD_ON_ANOTHER_FORK,
     )
 
     (entry,) = section_of(
         FinishSummary(
-            MaintenanceReport(skipped=(skipped,)), a_titled_stack()
+            report=MaintenanceReport(skipped=(skipped,)), stack=a_titled_stack()
         ).as_markdown(),
         FinishSummaryHeading.SKIPPED,
     )
@@ -434,7 +448,7 @@ def test_the_summary_names_the_branches_the_fork_does_not_have():
     )
 
     (entry,) = section_of(
-        FinishSummary(report, a_titled_stack()).as_markdown(),
+        FinishSummary(report=report, stack=a_titled_stack()).as_markdown(),
         FinishSummaryHeading.NOT_ON_THE_FORK,
     )
 
@@ -445,16 +459,16 @@ def test_a_refused_fast_forward_is_explained():
     explanation = "the fork's base has commits the upstream does not"
     report = MaintenanceReport(
         fast_forward=FastForwardReport(
-            FastForwardOutcome.REFUSED_NOT_FAST_FORWARD,
-            "upstream/main",
-            "origin/main",
-            "a-commit",
-            explanation,
+            outcome=FastForwardOutcome.REFUSED_NOT_FAST_FORWARD,
+            upstream_reference="upstream/main",
+            fork_reference="origin/main",
+            commit="a-commit",
+            explanation=explanation,
         )
     )
 
     section = section_of(
-        FinishSummary(report, a_titled_stack()).as_markdown(),
+        FinishSummary(report=report, stack=a_titled_stack()).as_markdown(),
         FinishSummaryHeading.FORK_BASE,
     )
 
@@ -475,7 +489,7 @@ def test_a_branch_whose_integration_failed_is_listed_with_why():
     )
 
     (entry,) = section_of(
-        FinishSummary(report, a_titled_stack()).as_markdown(),
+        FinishSummary(report=report, stack=a_titled_stack()).as_markdown(),
         FinishSummaryHeading.UNPUBLISHED,
     )
 
@@ -486,7 +500,7 @@ def test_a_branch_whose_integration_failed_is_listed_with_why():
 def test_a_pass_that_did_nothing_still_says_its_status():
     report = MaintenanceReport()
 
-    markdown = FinishSummary(report, a_titled_stack()).as_markdown()
+    markdown = FinishSummary(report=report, stack=a_titled_stack()).as_markdown()
 
     assert markdown.splitlines()[0].endswith(report.exit_code.name_for_a_caller)
 
@@ -500,7 +514,9 @@ def test_a_pass_that_did_nothing_still_says_its_status():
 def test_a_large_pass_prints_a_summary_within_its_budget(board: LargeBoard):
     stack = board.stack()
 
-    markdown = FinishSummary(board.report(stack), stack).as_markdown()
+    markdown = FinishSummary(
+        report=board.report(stack=stack), stack=stack
+    ).as_markdown()
 
     assert len(markdown.encode()) <= OutputBudget.FINISH_SUMMARY
 
@@ -508,7 +524,7 @@ def test_a_large_pass_prints_a_summary_within_its_budget(board: LargeBoard):
 def test_a_section_lists_its_first_entries_and_counts_the_rest():
     board = LargeBoard()
     stack = board.stack()
-    summary = FinishSummary(board.report(stack), stack)
+    summary = FinishSummary(report=board.report(stack=stack), stack=stack)
 
     section = section_of(summary.as_markdown(), FinishSummaryHeading.REPARENTS)
 
@@ -527,10 +543,15 @@ def test_a_conflict_names_its_first_files_and_counts_the_rest():
         reported_at=f"{PromotionSampleText.COMMENT_LINK_PREFIX}1",
     )
     summary = FinishSummary(
-        MaintenanceReport(restacked=(outcome,)), a_titled_stack(), paths_per_branch=2
+        report=MaintenanceReport(restacked=(outcome,)),
+        stack=a_titled_stack(),
+        paths_per_branch=2,
     )
 
-    assert summary.outcome_detail(outcome) == "conflicts in `a.py`, `b.py` and 2 more"
+    assert (
+        summary.outcome_detail(outcome=outcome)
+        == "conflicts in `a.py`, `b.py` and 2 more"
+    )
 
 
 def test_the_status_is_followed_by_what_the_pass_counted():
@@ -538,7 +559,7 @@ def test_the_status_is_followed_by_what_the_pass_counted():
         restacked=(an_outcome(StackBranch.CHILD, RestackOutcome.PUSHED),),
         promoted=(a_promotion(),),
     )
-    summary = FinishSummary(report, a_titled_stack())
+    summary = FinishSummary(report=report, stack=a_titled_stack())
 
     assert summary.as_markdown().splitlines()[1] == summary.counts()
     assert summary.counts() == (f"1 {PassCount.PUSHED}, 1 {PassCount.LINKS_RECORDED}")
@@ -548,7 +569,7 @@ def test_the_summary_names_the_file_holding_the_whole_report(tmp_path: Path):
     full_report = tmp_path / "report.json"
 
     markdown = FinishSummary(
-        MaintenanceReport(), a_titled_stack(), full_report
+        report=MaintenanceReport(), stack=a_titled_stack(), full_report=full_report
     ).as_markdown()
 
     assert markdown.splitlines()[-1] == f"Full report: `{full_report}`"
@@ -564,11 +585,12 @@ def test_a_whole_pass_prints_the_finish_summary(
     maintenance = AlreadyResolvedPass.over(fork_checkout, the_board())
 
     RunReportCommand().run(
-        maintenance, argparse.Namespace(json=False, summaries=None, stacked_on=None)
+        maintenance=maintenance,
+        arguments=argparse.Namespace(json=False, summaries=None, stacked_on=None),
     )
 
     printed = capsys.readouterr().out.splitlines()
-    assert FinishSummary.heading_line(FinishSummaryHeading.RESTACKED) in printed
+    assert FinishSummary.heading_line(heading=FinishSummaryHeading.RESTACKED) in printed
 
 
 def test_a_whole_pass_writes_the_whole_report_to_its_file(
@@ -578,7 +600,7 @@ def test_a_whole_pass_writes_the_whole_report_to_its_file(
     maintenance = AlreadyResolvedPass.over(fork_checkout, the_board())
 
     report = RunReportCommand().perform(
-        maintenance, as_json=False, summaries=PromotionSummaries()
+        maintenance=maintenance, as_json=False, summaries=PromotionSummaries()
     )
 
     assert json.loads(

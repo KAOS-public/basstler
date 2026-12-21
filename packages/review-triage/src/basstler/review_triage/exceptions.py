@@ -28,8 +28,8 @@ class MarkingRoutes:
         Where both routes are described, readable from any terminal.
         """
         return BasstlerProject.repository.file_url(
-            BasstlerProject.default_branch,
-            ReviewTriageRepositoryLocation.README.as_posix(),
+            branch=BasstlerProject.default_branch,
+            file_path=ReviewTriageRepositoryLocation.README.as_posix(),
         )
 
     @classproperty
@@ -52,7 +52,7 @@ class MarkingRoutes:
 # %% errors
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MarkViewedWorkflowRefused(DataclassException):
     """
     Raised when GitHub refuses to start the workflow marking files viewed.
@@ -78,7 +78,7 @@ class MarkViewedWorkflowRefused(DataclassException):
         return MarkingRoutes.instructions
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FilesNotMarkedViewed(DataclassException):
     """
     Raised when neither marking files viewed directly nor through a repository's Actions
@@ -116,7 +116,7 @@ class FilesNotMarkedViewed(DataclassException):
         return MarkingRoutes.instructions
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PullRequestHeadMoved(DataclassException):
     """
     Raised when a pull request's head commit is no longer the one its files were triaged

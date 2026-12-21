@@ -22,29 +22,29 @@ from .recorded_fork import AlreadyResolvedPass
 
 def test_every_verdict_is_counted_and_every_one_but_success_named():
     board = LargeBoard()
-    overview = CheckOverview(board.stack())
+    overview = CheckOverview(stack=board.stack())
 
     lines = overview.as_lines()
 
     assert lines[0] == (
         f"checks on {len(overview.open_branches())} open branches: "
-        f"{len(overview.branches_in(CombinedCheckState.SUCCESS))} {CombinedCheckState.SUCCESS}, "
+        f"{len(overview.branches_in(state=CombinedCheckState.SUCCESS))} {CombinedCheckState.SUCCESS}, "
         f"{board.failing_checks} {CombinedCheckState.FAILURE}, "
         f"{board.pushed} {CombinedCheckState.PENDING}"
     )
     assert lines[1:] == [
-        f"{CombinedCheckState.FAILURE}: {overview.named(CombinedCheckState.FAILURE)}",
-        f"{CombinedCheckState.PENDING}: {overview.named(CombinedCheckState.PENDING)}",
+        f"{CombinedCheckState.FAILURE}: {overview.named(state=CombinedCheckState.FAILURE)}",
+        f"{CombinedCheckState.PENDING}: {overview.named(state=CombinedCheckState.PENDING)}",
     ]
 
 
 def test_a_verdict_names_its_first_branches_and_counts_the_rest():
     board = LargeBoard()
-    overview = CheckOverview(board.stack())
+    overview = CheckOverview(stack=board.stack())
 
-    named = overview.named(CombinedCheckState.FAILURE)
+    named = overview.named(state=CombinedCheckState.FAILURE)
 
-    first = overview.branches_in(CombinedCheckState.FAILURE)[0]
+    first = overview.branches_in(state=CombinedCheckState.FAILURE)[0]
     assert named.startswith(f"#{first.pull_request_number} `{first.name}`")
     assert named.endswith(
         f" and {board.failing_checks - overview.entries_per_state} more"
@@ -55,7 +55,7 @@ def test_a_verdict_names_its_first_branches_and_counts_the_rest():
 def test_the_overview_of_a_large_board_stays_within_the_summary_budget(
     board: LargeBoard,
 ):
-    text = "\n".join(CheckOverview(board.stack()).as_lines())
+    text = "\n".join(CheckOverview(stack=board.stack()).as_lines())
 
     assert len(text.encode()) <= OutputBudget.FINISH_SUMMARY
 
@@ -79,7 +79,7 @@ def test_the_command_names_a_branch_nothing_has_reported_checks_on(
         ],
     )
 
-    ChecksCommand().run(maintenance, argparse.Namespace())
+    ChecksCommand().run(maintenance=maintenance, arguments=argparse.Namespace())
 
     printed = capsys.readouterr().out.splitlines()
     assert printed[-1] == (

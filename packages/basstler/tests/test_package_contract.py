@@ -94,7 +94,7 @@ class ConfiguredInterpreterRunner(ScriptRunner):
     def command(self) -> tuple[str, ...]:
         """:return: bash sourcing the configuration, then handing over to this interpreter."""
         return tuple(
-            Bash.locate(os.environ).command(
+            Bash.locate(environment=os.environ).command(
                 "-c",
                 'source "$0" && exec "$@"',
                 str(SHELL_CONFIGURATION),
@@ -168,7 +168,7 @@ class ContractPattern:
             Anchor.LINE_START,
             CharacterSet.any_of(CharacterRange.ASCII_UPPERCASE_LETTER, "_")
             .one_or_more()
-            .captured_as(DocumentGroup.VARIABLE),
+            .captured_as(group=DocumentGroup.VARIABLE),
             "=",
             DoubleQuoted(
                 RegularExpression.sequence(
@@ -176,7 +176,7 @@ class ContractPattern:
                     RegularExpression.sequence(
                         ".", lowercase_name.one_or_more()
                     ).one_or_more(),
-                ).captured_as(ContractGroup.MODULE_PATH)
+                ).captured_as(group=ContractGroup.MODULE_PATH)
             ),
         ).compiled()
 
@@ -218,7 +218,7 @@ class ContractPattern:
                 f"{BasstlerWorkflowInput.BRANCH_OR_TAG}: ",
             ),
             CharacterClass.NON_WHITESPACE.one_or_more().captured_as(
-                BasstlerWorkflowInput.BRANCH_OR_TAG
+                group=BasstlerWorkflowInput.BRANCH_OR_TAG
             ),
         ).compiled()
 
@@ -237,7 +237,7 @@ class ContractPattern:
                     CharacterRange.ASCII_DIGIT,
                     "_",
                 ).zero_or_more(),
-            ).captured_as(DocumentGroup.VARIABLE),
+            ).captured_as(group=DocumentGroup.VARIABLE),
             "}",
         ).compiled()
 
@@ -257,7 +257,7 @@ def invocation_of(module: PackageModule) -> re.Pattern[str]:
     variables = [
         RegularExpression.sequence(
             "$",
-            RegularExpression.literal("{").optional(),
+            RegularExpression.literal(text="{").optional(),
             variable,
             Anchor.WORD_BOUNDARY,
         )
@@ -269,7 +269,7 @@ def invocation_of(module: PackageModule) -> re.Pattern[str]:
         Separator.WHITESPACE.one_or_more(),
         module.command_path,
         RegularExpression.negative_lookahead(
-            CharacterSet.any_of(CharacterClass.WORD_CHARACTER, ".")
+            piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, ".")
         ),
     )
     return RegularExpression.either(module_run, *variables).compiled()
@@ -298,7 +298,7 @@ def test_a_caller_imports_the_checkouts_own_source_with_no_install():
 
     assert result.returncode == 0, result.stderr
     assert {Path(part) for part in result.stdout.splitlines()} == set(
-        Workspace(PackageLocation.SOURCE_TREE.value).namespace_package.directories
+        Workspace(root=PackageLocation.SOURCE_TREE.value).namespace_package.directories
     )
 
 
@@ -561,7 +561,7 @@ def test_git_bash_passes_a_notes_branch_argument_to_git_as_written(
     excluded for every program they run.
     """
     exclusions = scratch_repository.configuration_output(
-        f"printenv {GitBashVariable.ARGUMENT_CONVERSION_EXCLUSIONS}"
+        command=f"printenv {GitBashVariable.ARGUMENT_CONVERSION_EXCLUSIONS}"
     )
 
     assert any(argument.startswith(prefix) for prefix in exclusions.strip().split(";"))
@@ -578,7 +578,7 @@ def variables_the_configuration_defines() -> frozenset[str]:
     """
     return frozenset(
         subprocess.run(
-            Bash.locate(os.environ).command(
+            Bash.locate(environment=os.environ).command(
                 "-c", 'source "$0" && compgen -v', SHELL_CONFIGURATION
             ),
             cwd=RepositoryLocation.ROOT.value,

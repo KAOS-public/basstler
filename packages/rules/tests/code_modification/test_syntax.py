@@ -29,7 +29,7 @@ def test_the_final_name_is_what_an_expression_refers_to_last():
     """
     A name, an attribute and a subscript each refer to a name; a call's result does not.
     """
-    module = EditablePythonSourceFile(CodeModificationSnippet.CALLED_NAMES).parse()
+    module = EditablePythonSourceFile(path=CodeModificationSnippet.CALLED_NAMES).parse()
     calls = [
         node.value
         for statement in module.body
@@ -38,7 +38,7 @@ def test_the_final_name_is_what_an_expression_refers_to_last():
         if isinstance(node, libcst.Expr) and isinstance(node.value, libcst.Call)
     ]
 
-    assert [ExpressionSyntax(call.func).final_name for call in calls] == [
+    assert [ExpressionSyntax(expression=call.func).final_name for call in calls] == [
         open.__name__,
         Path.read_text.__name__,
         dict.__name__,
@@ -54,12 +54,14 @@ def test_literals_and_constant_names_are_constants():
     Literals and the names bound to constants are constants; a variable and a formatted
     string are not.
     """
-    module = EditablePythonSourceFile(CodeModificationSnippet.EXPRESSIONS).parse()
+    module = EditablePythonSourceFile(path=CodeModificationSnippet.EXPRESSIONS).parse()
     statement = libcst.ensure_type(module.body[-1], libcst.SimpleStatementLine)
     expression = libcst.ensure_type(statement.body[0], libcst.Expr)
     elements = libcst.ensure_type(expression.value, libcst.Tuple).elements
 
-    assert [ExpressionSyntax(element.value).is_constant for element in elements] == [
+    assert [
+        ExpressionSyntax(expression=element.value).is_constant for element in elements
+    ] == [
         True,
         True,
         True,
@@ -85,8 +87,10 @@ class CheckPassing(libcst.CSTTransformer):
         """
         :return: *updated_node* passing ``check=True`` last.
         """
-        return CallSyntax(updated_node).with_argument_appended(
-            CallSyntax.keyword_argument("check", libcst.Name(ConstantName.TRUE))
+        return CallSyntax(call=updated_node).with_argument_appended(
+            argument=CallSyntax.keyword_argument(
+                keyword="check", value=libcst.Name(ConstantName.TRUE)
+            )
         )
 
 
@@ -95,14 +99,16 @@ def test_an_appended_argument_follows_the_layout_of_the_call():
     An argument is appended after the others, on a line of its own where the call puts
     each argument on one, keeping a trailing comma last.
     """
-    module = EditablePythonSourceFile(CodeModificationSnippet.CALL_ARGUMENTS).parse()
+    module = EditablePythonSourceFile(
+        path=CodeModificationSnippet.CALL_ARGUMENTS
+    ).parse()
 
     passed = module.visit(CheckPassing())
 
     assert (
         passed.code
         == EditablePythonSourceFile(
-            CodeModificationSnippet.CALL_ARGUMENTS_WITH_CHECK
+            path=CodeModificationSnippet.CALL_ARGUMENTS_WITH_CHECK
         ).read()
     )
 
@@ -115,7 +121,7 @@ def body() -> BodySyntax:
     :return: The body of the snippet that holds a statement of every kind.
     """
     return BodySyntax(
-        libcst.parse_module(TextFile(CodeModificationSnippet.BODY).read())
+        body=libcst.parse_module(TextFile(path=CodeModificationSnippet.BODY).read())
     )
 
 
@@ -146,7 +152,7 @@ def test_only_a_string_literal_statement_is_a_string():
     strings = [
         (
             libcst.Module([]).code_for_node(statement).strip("; \n"),
-            BodySyntax.is_string(statement),
+            BodySyntax.is_string(statement=statement),
         )
         for statement in body().statements
     ]

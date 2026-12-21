@@ -63,7 +63,7 @@ class DependencyReference(ABC):
         return DependencyReferenceSyntax.REPOSITORY_SEPARATOR
 
     @classmethod
-    def from_text(cls, text: str) -> DependencyReference:
+    def from_text(cls, *, text: str) -> DependencyReference:
         """
         Parse one raw ``depends_on`` entry.
 
@@ -75,8 +75,8 @@ class DependencyReference(ABC):
             cls.repository_separator
         )
         notes_repository = None
-        if repository_separator and Repository.is_full_name(repository_text):
-            notes_repository = Repository.parse(repository_text)
+        if repository_separator and Repository.is_full_name(text=repository_text):
+            notes_repository = Repository.parse(text=repository_text)
         else:
             within_notes = text
         plan_id, separator, named = within_notes.partition(cls.separator)
@@ -98,7 +98,7 @@ class DependencyReference(ABC):
         :return: The ids of the plans other than *plan_identifier* the entries name in
             the notes they are written in.
         """
-        references = (cls.from_text(entry) for entry in entries)
+        references = (cls.from_text(text=entry) for entry in entries)
         return {
             reference.plan_id
             for reference in references
@@ -127,7 +127,7 @@ class DependencyReference(ABC):
         """
 
     @abstractmethod
-    def written_in(self, plan_id: str | None) -> DependencyReference:
+    def written_in(self, *, plan_id: str | None) -> DependencyReference:
         """
         :param plan_id: The plan whose manifest is to write this reference.
         :return: This reference as that manifest writes it: a bare id for an item of
@@ -148,7 +148,9 @@ class DependencyReference(ABC):
         """
         return self.notes_repository is not None
 
-    def in_notes_of(self, notes_repository: Repository | None) -> DependencyReference:
+    def in_notes_of(
+        self, *, notes_repository: Repository | None
+    ) -> DependencyReference:
         """
         :param notes_repository: The repository whose notes this reference was read
             from, or ``None`` for the notes everything else is read from.
@@ -158,7 +160,9 @@ class DependencyReference(ABC):
             return self
         return replace(self, notes_repository=notes_repository)
 
-    def relative_to(self, notes_repository: Repository | None) -> DependencyReference:
+    def relative_to(
+        self, *, notes_repository: Repository | None
+    ) -> DependencyReference:
         """
         :param notes_repository: The repository whose notes are to write this reference.
         :return: This reference as those notes write it: naming no repository when it
@@ -193,21 +197,21 @@ class DependencyReference(ABC):
         """
 
     @abstractmethod
-    def qualified_in(self, plan_id: str) -> DependencyReference:
+    def qualified_in(self, *, plan_id: str) -> DependencyReference:
         """
         :param plan_id: The plan whose manifest wrote this reference.
         :return: This reference naming the plan it reaches into.
         """
 
     @abstractmethod
-    def resolve_in(self, plan: Plan) -> Dependency:
+    def resolve_in(self, *, plan: Plan) -> Dependency:
         """
         :param plan: The plan this reference names.
         :return: What the reference names within it.
         """
 
     @abstractmethod
-    def named_items(self, manifest: PlanManifest) -> list[PlanItem]:
+    def named_items(self, *, manifest: PlanManifest) -> list[PlanItem]:
         """
         :param manifest: The manifest of the plan this reference names.
         :return: Every item the reference names within it, in manifest order.
@@ -233,7 +237,7 @@ class ItemReference(DependencyReference):
             return self.item_identifier
         return f"{self.plan_id}{self.separator}{self.item_identifier}"
 
-    def written_in(self, plan_id: str | None) -> ItemReference:
+    def written_in(self, *, plan_id: str | None) -> ItemReference:
         if self.plan_id != plan_id or self.notes_repository is not None:
             return self
         return ItemReference(item_identifier=self.item_identifier)
@@ -244,19 +248,19 @@ class ItemReference(DependencyReference):
             return [self.item_identifier]
         return [self.plan_id, self.item_identifier]
 
-    def qualified_in(self, plan_id: str) -> ItemReference:
+    def qualified_in(self, *, plan_id: str) -> ItemReference:
         if self.plan_id is not None:
             return self
         return ItemReference(item_identifier=self.item_identifier, plan_id=plan_id)
 
-    def resolve_in(self, plan: Plan) -> Dependency:
+    def resolve_in(self, *, plan: Plan) -> Dependency:
         item = plan.items_by_identifier.get(self.item_identifier)
         if item is None:
             return UnresolvedDependency(reference=self)
         return ItemDependency(reference=self, item=item, plan=plan)
 
-    def named_items(self, manifest: PlanManifest) -> list[PlanItem]:
-        return [manifest.item_named(self.item_identifier)]
+    def named_items(self, *, manifest: PlanManifest) -> list[PlanItem]:
+        return [manifest.item_named(identifier=self.item_identifier)]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -282,29 +286,29 @@ class PlanReference(DependencyReference):
     def text_within_notes(self) -> str:
         if self.notes_repository is not None:
             return self.plan_id
-        return DependencyReferenceSyntax.every_item_of(self.plan_id)
+        return DependencyReferenceSyntax.every_item_of(plan_id=self.plan_id)
 
-    def written_in(self, plan_id: str | None) -> PlanReference:
+    def written_in(self, *, plan_id: str | None) -> PlanReference:
         return self
 
     @property
     def named_parts(self) -> list[str]:
         return [self.plan_id]
 
-    def qualified_in(self, plan_id: str) -> PlanReference:
+    def qualified_in(self, *, plan_id: str) -> PlanReference:
         return self
 
-    def resolve_in(self, plan: Plan) -> Dependency:
+    def resolve_in(self, *, plan: Plan) -> Dependency:
         return PlanDependency(reference=self, plan=plan)
 
-    def named_items(self, manifest: PlanManifest) -> list[PlanItem]:
+    def named_items(self, *, manifest: PlanManifest) -> list[PlanItem]:
         return manifest.items
 
 
 # %% dependencies
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Dependency(ABC):
     """
     The role a plan or an item plays for the item whose ``depends_on`` entry names it.
@@ -406,6 +410,7 @@ class Dependency(ABC):
     @abstractmethod
     def classify_live_state(
         self,
+        *,
         live_pull_requests: LivePullRequests,
     ) -> None:
         """
@@ -416,7 +421,7 @@ class Dependency(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemDependency(Dependency):
     """
     A ``depends_on`` entry that named an item, and the plan holding it.
@@ -438,14 +443,14 @@ class ItemDependency(Dependency):
 
     @property
     def set_aside(self) -> SetAside | None:
-        return self.plan.set_aside_of(self.item)
+        return self.plan.set_aside_of(item=self.item)
 
     @property
     def repository(self) -> Repository:
         """
         The repository this dependency's pull request lives in.
         """
-        return self.plan.repository_of(self.item)
+        return self.plan.repository_of(item=self.item)
 
     @property
     def live_state(self) -> LiveState:
@@ -458,9 +463,9 @@ class ItemDependency(Dependency):
     @property
     def onward_references(self) -> list[DependencyReference]:
         return [
-            DependencyReference.from_text(entry)
-            .qualified_in(self.plan.id)
-            .in_notes_of(self.reference.notes_repository)
+            DependencyReference.from_text(text=entry)
+            .qualified_in(plan_id=self.plan.id)
+            .in_notes_of(notes_repository=self.reference.notes_repository)
             for entry in self.item.depends_on
         ]
 
@@ -468,7 +473,11 @@ class ItemDependency(Dependency):
     def pull_request_references(self) -> list[PullRequestReference]:
         if self.item.pull_request_number is None:
             return []
-        return [PullRequestReference(self.repository, self.item.pull_request_number)]
+        return [
+            PullRequestReference(
+                repository=self.repository, number=self.item.pull_request_number
+            )
+        ]
 
     @property
     def draft_pull_request(self) -> PullRequestReference | None:
@@ -481,20 +490,23 @@ class ItemDependency(Dependency):
             or self.item.is_effectively_done()
         ):
             return None
-        return PullRequestReference(self.repository, self.item.pull_request_number)
+        return PullRequestReference(
+            repository=self.repository, number=self.item.pull_request_number
+        )
 
     def classify_live_state(
         self,
+        *,
         live_pull_requests: LivePullRequests,
     ) -> None:
         self.item.live_state = LiveState.classify(
-            self.item.pull_request_number,
-            self.repository.full_name,
-            live_pull_requests,
+            pull_request_number=self.item.pull_request_number,
+            repository=self.repository.full_name,
+            live_pull_requests=live_pull_requests,
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanDependency(Dependency):
     """
     A ``depends_on`` entry that named every item of another plan.
@@ -546,13 +558,14 @@ class PlanDependency(Dependency):
 
     def classify_live_state(
         self,
+        *,
         live_pull_requests: LivePullRequests,
     ) -> None:
         for dependency in self.item_dependencies:
-            dependency.classify_live_state(live_pull_requests)
+            dependency.classify_live_state(live_pull_requests=live_pull_requests)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DependencyWithoutTarget(Dependency, ABC):
     """
     A ``depends_on`` entry that resolves to no planned work, and so is never ready, in
@@ -585,13 +598,14 @@ class DependencyWithoutTarget(Dependency, ABC):
 
     def classify_live_state(
         self,
+        *,
         live_pull_requests: LivePullRequests,
     ) -> None:
         """See :meth:`Dependency.classify_live_state` - nothing to classify,
         since this entry named no item."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UnresolvedDependency(DependencyWithoutTarget):
     """A ``depends_on`` entry that named nothing - a plan, or an item, that
     doesn't exist.
@@ -601,7 +615,7 @@ class UnresolvedDependency(DependencyWithoutTarget):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UnverifiedDependency(DependencyWithoutTarget):
     """
     A ``depends_on`` entry naming a plan in another repository's notes that could not be
@@ -626,7 +640,7 @@ class RepositoryPlansReader(ABC):
     """
 
     @abstractmethod
-    def read(self, repository: Repository) -> PlanDirectory | None:
+    def read(self, *, repository: Repository) -> PlanDirectory | None:
         """
         :param repository: The repository whose notes hold the plans.
         :return: Its plans, or ``None`` when its notes cannot be read.
@@ -636,7 +650,7 @@ class RepositoryPlansReader(ABC):
 # %% resolution
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanDirectory:
     """
     The directory holding every plan's own ``<plan-id>/`` subdirectory - what a cross-
@@ -677,7 +691,7 @@ class PlanDirectory:
     could not be read.
     """
 
-    def plan(self, plan_id: str | None) -> Plan | None:
+    def plan(self, *, plan_id: str | None) -> Plan | None:
         """
         Look one plan up by id, reading its manifest the first time.
 
@@ -691,7 +705,9 @@ class PlanDirectory:
         manifest_path = self.directory / plan_id / PlanDocument.MANIFEST
         if not manifest_path.is_file():
             return None
-        plan = Plan.from_mapping(yaml.safe_load(TextFile(manifest_path).read()))
+        plan = Plan.from_mapping(
+            data=yaml.safe_load(TextFile(path=manifest_path).read())
+        )
         self.plans_by_id[plan_id] = plan
         return plan
 
@@ -703,7 +719,7 @@ class PlanDirectory:
         """
         references: dict[str, list[ItemReference]] = {}
         for manifest_path in sorted(self.directory.glob(f"*/{PlanDocument.MANIFEST}")):
-            manifest = PlanManifest.from_file(manifest_path)
+            manifest = PlanManifest.from_file(path=manifest_path)
             if not isinstance(manifest.content, dict):
                 continue
             for item in manifest.items:
@@ -716,7 +732,7 @@ class PlanDirectory:
                     )
         return references
 
-    def items_naming(self, reference_text: str) -> list[str]:
+    def items_naming(self, *, reference_text: str) -> list[str]:
         """
         :param reference_text: An entry naming another plan, as a manifest writes it.
         :return: Every item of a plan in the directory whose ``depends_on`` holds it, as
@@ -724,7 +740,7 @@ class PlanDirectory:
         """
         naming = []
         for manifest_path in sorted(self.directory.glob(f"*/{PlanDocument.MANIFEST}")):
-            manifest = PlanManifest.from_file(manifest_path)
+            manifest = PlanManifest.from_file(path=manifest_path)
             if not isinstance(manifest.content, dict):
                 continue
             naming.extend(
@@ -736,7 +752,7 @@ class PlanDirectory:
             )
         return naming
 
-    def plans_of(self, repository: Repository) -> PlanDirectory | None:
+    def plans_of(self, *, repository: Repository) -> PlanDirectory | None:
         """
         :param repository: Another repository whose notes hold plans.
         :return: Its plans, read the first time they are asked for, or ``None`` when its
@@ -744,25 +760,25 @@ class PlanDirectory:
         """
         if repository not in self.plans_by_repository:
             self.plans_by_repository[repository] = (
-                self.other_repositories.read(repository)
+                self.other_repositories.read(repository=repository)
                 if self.other_repositories is not None
                 else None
             )
         return self.plans_by_repository[repository]
 
-    def plan_named(self, reference: DependencyReference) -> Plan | None:
+    def plan_named(self, *, reference: DependencyReference) -> Plan | None:
         """
         :param reference: A reference naming another plan, here or in another
             repository's notes.
         :return: That plan, or ``None`` when its notes do not hold it or cannot be read.
         """
-        local = reference.relative_to(self.repository)
+        local = reference.relative_to(notes_repository=self.repository)
         if local.notes_repository is None:
-            return self.plan(local.plan_id)
-        plans = self.plans_of(local.notes_repository)
-        return plans.plan(local.plan_id) if plans is not None else None
+            return self.plan(plan_id=local.plan_id)
+        plans = self.plans_of(repository=local.notes_repository)
+        return plans.plan(plan_id=local.plan_id) if plans is not None else None
 
-    def resolve(self, reference: DependencyReference) -> Dependency:
+    def resolve(self, *, reference: DependencyReference) -> Dependency:
         """
         Resolve one cross-plan reference to what it names.
 
@@ -772,19 +788,19 @@ class PlanDirectory:
             notes it names cannot be read, an :class:`UnresolvedDependency` when the
             plan, or the item it names within, doesn't exist.
         """
-        local = reference.relative_to(self.repository)
+        local = reference.relative_to(notes_repository=self.repository)
         if (
             local.notes_repository is not None
-            and self.plans_of(local.notes_repository) is None
+            and self.plans_of(repository=local.notes_repository) is None
         ):
             return UnverifiedDependency(reference=local)
-        plan = self.plan_named(local)
+        plan = self.plan_named(reference=local)
         if plan is None:
             return UnresolvedDependency(reference=local)
-        return local.resolve_in(plan)
+        return local.resolve_in(plan=plan)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DependencyResolver:
     """
     Every ``depends_on`` entry one plan writes, resolved to what it names.
@@ -821,9 +837,9 @@ class DependencyResolver:
             for item in self.plan.items
         }
         for item in self.plan.items:
-            self.dependencies_of(item)
+            self.dependencies_of(item=item)
 
-    def resolve(self, dependency_identifier: str) -> Dependency:
+    def resolve(self, *, dependency_identifier: str) -> Dependency:
         """
         Resolve one ``depends_on`` entry to what it names.
 
@@ -836,10 +852,10 @@ class DependencyResolver:
         known = self.dependencies_by_reference.get(dependency_identifier)
         if known is not None:
             return known
-        reference = DependencyReference.from_text(dependency_identifier)
+        reference = DependencyReference.from_text(text=dependency_identifier)
         resolved: Dependency = UnresolvedDependency(reference=reference)
         if reference.names_another_plan and self.plan_directory is not None:
-            resolved = self.plan_directory.resolve(reference)
+            resolved = self.plan_directory.resolve(reference=reference)
         self.dependencies_by_reference[dependency_identifier] = resolved
         return resolved
 
@@ -868,7 +884,10 @@ class DependencyResolver:
                 continue
             pending.extend(
                 depended_on
-                for depended_on in map(self.plan_directory.plan, sorted(named))
+                for depended_on in (
+                    self.plan_directory.plan(plan_id=plan_id)
+                    for plan_id in sorted(named)
+                )
                 if depended_on is not None
             )
         return sorted(found)
@@ -886,16 +905,16 @@ class DependencyResolver:
             )
         )
 
-    def dependencies_of(self, item: Item) -> list[Dependency]:
+    def dependencies_of(self, *, item: Item) -> list[Dependency]:
         """
         Resolve one item's whole ``depends_on``.
 
         :param item: The depending item.
         :return: One dependency per entry, in the order the manifest wrote them.
         """
-        return [self.resolve(entry) for entry in item.depends_on]
+        return [self.resolve(dependency_identifier=entry) for entry in item.depends_on]
 
-    def dependencies_are_ready(self, item: Item) -> bool:
+    def dependencies_are_ready(self, *, item: Item) -> bool:
         """
         :param item: The depending item.
         :return: Whether every dependency of the item is ready to build on; true for an
@@ -903,10 +922,10 @@ class DependencyResolver:
         """
         return all(
             dependency.is_ready_to_unblock_dependents()
-            for dependency in self.dependencies_of(item)
+            for dependency in self.dependencies_of(item=item)
         )
 
-    def handover_waited_on(self, item: Item) -> HandoverRecord | None:
+    def handover_waited_on(self, *, item: Item) -> HandoverRecord | None:
         """
         :param item: The depending item.
         :return: The handover of the first dependency of the item that is not ready and
@@ -915,7 +934,7 @@ class DependencyResolver:
         return next(
             (
                 dependency.set_aside
-                for dependency in self.dependencies_of(item)
+                for dependency in self.dependencies_of(item=item)
                 if isinstance(dependency.set_aside, HandoverRecord)
                 and not dependency.is_ready_to_unblock_dependents()
             ),
@@ -924,6 +943,7 @@ class DependencyResolver:
 
     def classify_live_states(
         self,
+        *,
         live_pull_requests: LivePullRequests,
     ) -> None:
         """
@@ -933,4 +953,4 @@ class DependencyResolver:
         :param live_pull_requests: What was read of the plans' repositories.
         """
         for dependency in self.dependencies_by_reference.values():
-            dependency.classify_live_state(live_pull_requests)
+            dependency.classify_live_state(live_pull_requests=live_pull_requests)

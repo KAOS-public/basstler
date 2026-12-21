@@ -66,19 +66,21 @@ def test_is_complete_when_done_equals_total():
 
 
 def test_the_share_of_an_empty_plan_is_zero():
-    assert summary(done=0, total=0).percentage_of(0) == 0.0
+    assert summary(done=0, total=0).percentage_of(count=0) == 0.0
 
 
 def test_a_share_is_a_fraction_of_total():
-    assert summary(total=4).percentage_of(1) == 25.0
+    assert summary(total=4).percentage_of(count=1) == 25.0
 
 
 def test_the_stage_shares_are_the_started_reviewed_and_done_shares_in_stage_order():
     card = summary(started=3, reviewed=2, done=1, total=4)
     assert card.stage_shares == [
-        StageShare(stage=ProgressStage.STARTED, percentage=card.percentage_of(3)),
-        StageShare(stage=ProgressStage.REVIEWED, percentage=card.percentage_of(2)),
-        StageShare(stage=ProgressStage.DONE, percentage=card.percentage_of(1)),
+        StageShare(stage=ProgressStage.STARTED, percentage=card.percentage_of(count=3)),
+        StageShare(
+            stage=ProgressStage.REVIEWED, percentage=card.percentage_of(count=2)
+        ),
+        StageShare(stage=ProgressStage.DONE, percentage=card.percentage_of(count=1)),
     ]
 
 
@@ -122,13 +124,13 @@ def test_css_class_marks_a_complete_plan():
 
 
 def test_a_plan_s_card_counts_its_items_and_those_that_landed():
-    plan = Plan.from_mapping(minimal_plan(landed_item_count=2))
+    plan = Plan.from_mapping(data=minimal_plan(landed_item_count=2))
 
     card = PlanSummary(
         id=plan.id,
         title=plan.title,
         description=plan.description,
-        counted_items=CountedItem.from_plan(plan),
+        counted_items=CountedItem.from_plan(plan=plan),
     )
 
     assert (card.done, card.total) == (
@@ -142,7 +144,7 @@ def plan_with_a_deferred_item() -> Plan:
     :return: A plan holding a not-started item ``a`` and a deferred item ``b``.
     """
     return Plan.from_mapping(
-        minimal_plan(
+        data=minimal_plan(
             **{
                 ManifestKey.ITEMS.key: [
                     manifest_item("a"),
@@ -158,8 +160,8 @@ def test_a_plan_worked_on_does_not_count_its_items_set_aside():
     A deferred item is not done for now, so it is neither done nor still to do.
     """
     plan = plan_with_a_deferred_item()
-    assert CountedItem.from_plan(plan) == [
-        CountedItem.from_item(item) for item in plan.items_worked_on
+    assert CountedItem.from_plan(plan=plan) == [
+        CountedItem.from_item(item=item) for item in plan.items_worked_on
     ]
 
 
@@ -169,8 +171,8 @@ def test_a_plan_set_aside_as_a_whole_counts_every_item():
     """
     plan = plan_with_a_deferred_item()
     plan.handover_record = HandoverRecord(receiver_login="receiver")
-    assert CountedItem.from_plan(plan) == [
-        CountedItem.from_item(item) for item in plan.items
+    assert CountedItem.from_plan(plan=plan) == [
+        CountedItem.from_item(item=item) for item in plan.items
     ]
 
 
@@ -192,7 +194,10 @@ def repository_with_a_handed_over_plan() -> tuple[
         set_aside=HandoverRecord(receiver_login="receiver"),
     )
     repository = RepositorySummary.over_plans(
-        "owner/repo", "https://example.org/owner/repo/", [kept, handed_over], []
+        name="owner/repo",
+        index_url="https://example.org/owner/repo/",
+        plans=[kept, handed_over],
+        skipped_plans=[],
     )
     return repository, kept, handed_over
 
@@ -216,7 +221,9 @@ def test_an_index_hides_a_handed_over_plan_behind_a_checkbox():
     repository, _, handed_over = repository_with_a_handed_over_plan()
 
     html = RepositoryIndexPage(
-        repository, "https://example.org/", "https://example.org/site.css"
+        repository=repository,
+        hub_url="https://example.org/",
+        stylesheet_url="https://example.org/site.css",
     ).render()
 
     hidden_card = html.split(f"<div {SetAsidePlanAttribute.PLAN} hidden>")[1]
@@ -229,11 +236,16 @@ def test_an_index_without_a_handed_over_plan_has_no_checkbox():
     There is nothing to show, so nothing offers to.
     """
     repository = RepositorySummary.over_plans(
-        "owner/repo", "https://example.org/owner/repo/", [summary()], []
+        name="owner/repo",
+        index_url="https://example.org/owner/repo/",
+        plans=[summary()],
+        skipped_plans=[],
     )
 
     html = RepositoryIndexPage(
-        repository, "https://example.org/", "https://example.org/site.css"
+        repository=repository,
+        hub_url="https://example.org/",
+        stylesheet_url="https://example.org/site.css",
     ).render()
 
     assert SetAsidePlanAttribute.TOGGLE not in html
@@ -244,9 +256,9 @@ def test_a_deferred_plan_is_hidden_like_a_handed_over_one():
     Both are set aside, so the index counts neither and hides both.
     """
     repository = RepositorySummary.over_plans(
-        "owner/repo",
-        "https://example.org/owner/repo/",
-        [summary(), dataclasses.replace(summary(), set_aside=Deferral())],
-        [],
+        name="owner/repo",
+        index_url="https://example.org/owner/repo/",
+        plans=[summary(), dataclasses.replace(summary(), set_aside=Deferral())],
+        skipped_plans=[],
     )
     assert (len(repository.plans_worked_on), len(repository.set_aside_plans)) == (1, 1)

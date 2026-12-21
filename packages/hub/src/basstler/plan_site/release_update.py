@@ -60,7 +60,7 @@ class PluginUpdateCommand(StrEnum):
 # %% the service's own environment
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ServiceEnvironment:
     """
     The Python environment the local site's service runs, which no project's sessions
@@ -74,14 +74,14 @@ class ServiceEnvironment:
 
     @classmethod
     def for_current_user(
-        cls, environment: Mapping[str, str] = os.environ
+        cls, *, environment: Mapping[str, str] = os.environ
     ) -> ServiceEnvironment:
         """
         :param environment: The environment naming the user's directories.
         :return: The service's environment of the user running this.
         """
         return cls(
-            BasstlerHome.for_current_user(environment).directory
+            directory=BasstlerHome.for_current_user(environment=environment).directory
             / BasstlerHomeLocation.SERVICE_ENVIRONMENT
         )
 
@@ -98,7 +98,7 @@ class ServiceEnvironment:
 # %% installing a release and moving the service onto it
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReleaseInstaller:
     """
     Installs a basstler release into the service's environment with ``uv``, then moves
@@ -127,14 +127,14 @@ class ReleaseInstaller:
     """
 
     @staticmethod
-    def find_uv(environment: Mapping[str, str] = os.environ) -> Path | None:
+    def find_uv(*, environment: Mapping[str, str] = os.environ) -> Path | None:
         """
         :param environment: The environment naming the user's directories.
         :return: The ``uv`` on ``PATH``, else the one basstler installed, ``None`` when
             there is neither.
         """
         installed = (
-            BasstlerHome.for_current_user(environment).directory
+            BasstlerHome.for_current_user(environment=environment).directory
             / BasstlerHomeLocation.INSTALLED_UV
         )
         found = shutil.which(UvWord.PROGRAM) or shutil.which(
@@ -145,6 +145,7 @@ class ReleaseInstaller:
     @classmethod
     def for_running_service(
         cls,
+        *,
         service: UserService | None,
         move_arguments: tuple[str, ...],
         environment: Mapping[str, str] = os.environ,
@@ -158,17 +159,17 @@ class ReleaseInstaller:
         """
         if service is None or Path(service.command.program) != Path(sys.executable):
             return None
-        uv = cls.find_uv(environment)
+        uv = cls.find_uv(environment=environment)
         if uv is None:
             return None
         return cls(
-            service,
-            uv,
-            ServiceEnvironment.for_current_user(environment),
-            move_arguments,
+            service=service,
+            uv=uv,
+            environment=ServiceEnvironment.for_current_user(environment=environment),
+            move_arguments=move_arguments,
         )
 
-    def installing_steps(self, release: ReleaseVersion) -> tuple[ProgramCall, ...]:
+    def installing_steps(self, *, release: ReleaseVersion) -> tuple[ProgramCall, ...]:
         """
         :param release: The release to install.
         :return: The calls that, in order, make the environment where it is missing
@@ -177,8 +178,8 @@ class ReleaseInstaller:
         interpreter = str(self.environment.interpreter)
         return (
             ProgramCall(
-                str(self.uv),
-                (
+                program=str(self.uv),
+                arguments=(
                     UvWord.VIRTUAL_ENVIRONMENT,
                     UvWord.ALLOW_EXISTING,
                     UvWord.PYTHON,
@@ -187,8 +188,8 @@ class ReleaseInstaller:
                 ),
             ),
             ProgramCall(
-                str(self.uv),
-                (
+                program=str(self.uv),
+                arguments=(
                     UvWord.PIP,
                     UvWord.INSTALL,
                     UvWord.PYTHON,
@@ -204,15 +205,17 @@ class ReleaseInstaller:
             outlives the service it restarts.
         """
         return self.service.call_outliving_service(
-            ProgramCall(str(self.environment.interpreter), self.move_arguments)
+            command=ProgramCall(
+                program=str(self.environment.interpreter), arguments=self.move_arguments
+            )
         )
 
-    def steps(self, release: ReleaseVersion) -> tuple[ProgramCall, ...]:
+    def steps(self, *, release: ReleaseVersion) -> tuple[ProgramCall, ...]:
         """
         :param release: The release to update to.
         :return: Every call of the update, in the order they run.
         """
-        return (*self.installing_steps(release), self.moving_call())
+        return (*self.installing_steps(release=release), self.moving_call())
 
 
 # %% the update's progress
@@ -244,7 +247,7 @@ class UpdateState(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReleaseUpdate:
     """
     The update to a newer release the site's page asked for, carried out in the
@@ -257,7 +260,9 @@ class ReleaseUpdate:
     """
 
     start_installing: Callable[[Callable[[], None]], None] = field(
-        default_factory=lambda: ReleaseUpdate.start_in_a_thread
+        default_factory=lambda: (
+            lambda update: ReleaseUpdate.start_in_a_thread(update=update)
+        )
     )
     """
     Starts the update without waiting for it to finish.
@@ -285,7 +290,7 @@ class ReleaseUpdate:
     """
 
     @staticmethod
-    def start_in_a_thread(update: Callable[[], None]) -> None:
+    def start_in_a_thread(*, update: Callable[[], None]) -> None:
         """
         Run *update* on a thread of its own, which never keeps the process alive.
         """
@@ -298,7 +303,7 @@ class ReleaseUpdate:
         """
         return self.state in (UpdateState.INSTALLING, UpdateState.RESTARTING)
 
-    def start(self, release: ReleaseVersion) -> None:
+    def start(self, *, release: ReleaseVersion) -> None:
         """
         Update to *release* in the background, unless an update is running already.
         """
@@ -308,13 +313,13 @@ class ReleaseUpdate:
             self.state = UpdateState.INSTALLING
             self.release = release
             self.failure = None
-        self.start_installing(lambda: self.update(release))
+        self.start_installing(lambda: self.update(release=release))
 
-    def update(self, release: ReleaseVersion) -> None:
+    def update(self, *, release: ReleaseVersion) -> None:
         """
         Run every step of the update to *release*, stopping at the first that fails.
         """
-        for step in self.installer.steps(release):
+        for step in self.installer.steps(release=release):
             answer = step.run()
             if answer.returncode != 0:
                 self.failure = (answer.stderr or answer.stdout).strip()

@@ -48,7 +48,7 @@ class BehaviourEffect(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BehaviourDeclaration:
     """
     How a fix changes what the code it fixes does.
@@ -88,7 +88,7 @@ class CodeFix[SpecificationType: Specification](ABC):
         return None
 
     @abstractmethod
-    def replacement(self, specification: SpecificationType) -> libcst.CSTNode:
+    def replacement(self, *, specification: SpecificationType) -> libcst.CSTNode:
         """
         :param specification: A place breaking the fix's rule.
         :return: The node taking the place of the specification's node, which no
@@ -96,7 +96,7 @@ class CodeFix[SpecificationType: Specification](ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CallLackingKeywordArgument(Specification):
     """
     A call that has to pass one more keyword argument.
@@ -133,12 +133,14 @@ class KeywordArgumentFix(CodeFix[CallLackingKeywordArgument], ABC):
         The value passed.
         """
 
-    def replacement(self, specification: CallLackingKeywordArgument) -> libcst.Call:
-        call = CallSyntax(specification.node)
-        argument = CallSyntax.keyword_argument(self.keyword, self.value)
+    def replacement(self, *, specification: CallLackingKeywordArgument) -> libcst.Call:
+        call = CallSyntax(call=specification.node)
+        argument = CallSyntax.keyword_argument(keyword=self.keyword, value=self.value)
         if specification.superseded_argument is None:
-            return call.with_argument_appended(argument)
-        return call.with_argument_replaced(specification.superseded_argument, argument)
+            return call.with_argument_appended(argument=argument)
+        return call.with_argument_replaced(
+            original=specification.superseded_argument, replacement=argument
+        )
 
 
 class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
@@ -162,30 +164,30 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
 
     @abstractmethod
     def specifications_of_module(
-        self, module: PositionedModule
+        self, *, module: PositionedModule
     ) -> Iterator[SpecificationType]:
         """
         :param module: A module to check.
         :return: Every place in it that breaks the rule.
         """
 
-    def checks(self, path: Path) -> bool:
+    def checks(self, *, path: Path) -> bool:
         """
         :param path: A Python source file.
         :return: Whether the checker reports places in it.
         """
         return True
 
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
-        if not self.checks(path):
+    def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
+        if not self.checks(path=path):
             return
-        module = PositionedModule(EditablePythonSourceFile(path).parse())
-        for specification in self.specifications_of_module(module):
+        module = PositionedModule(module=EditablePythonSourceFile(path=path).parse())
+        for specification in self.specifications_of_module(module=module):
             yield CodeRuleViolation(
-                path,
-                specification.location.start.line,
-                specification.location.end.line,
-                f"{self.violation_description}; `{CodeRulesCommand.FIX.invocation}` "
+                path=path,
+                first_line=specification.location.start.line,
+                last_line=specification.location.end.line,
+                description=f"{self.violation_description}; `{CodeRulesCommand.FIX.invocation}` "
                 "fixes it",
             )
 
@@ -193,7 +195,7 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
 # %% fixing a module
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FixablePlace:
     """
     A place breaking a rule, and the fix that removes it.
@@ -215,13 +217,13 @@ class FixablePlace:
         The action making the fix's change at the place.
         """
         return NodeReplacement(
-            self.specification.location,
-            self.specification.node,
-            self.fix.replacement(self.specification),
+            location=self.specification.location,
+            original=self.specification.node,
+            replacement=self.fix.replacement(specification=self.specification),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SourceFixer:
     """
     Applies the fixes of a set of checkers to a module until no checker reports
@@ -234,7 +236,7 @@ class SourceFixer:
     """
 
     def fix_module(
-        self, source_file: EditablePythonSourceFile
+        self, *, source_file: EditablePythonSourceFile
     ) -> AppliedAction[libcst.Module]:
         """
         :param source_file: The module to fix, which is left as it is.
@@ -246,46 +248,48 @@ class SourceFixer:
         inverses: list[Action[libcst.Module]] = []
         imports: list[type] = []
         module = source_file.parse()
-        places = self.places(module, source_file.path)
+        places = self.places(module=module, path=source_file.path)
         while places:
             imports.extend(
                 place.fix.required_import
                 for place in places
                 if place.fix.required_import is not None
             )
-            applied = self.round_of_fixes(places).apply(module)
+            applied = self.round_of_fixes(places=places).apply(target=module)
             module = applied.result
             inverses.append(applied.inverse)
-            remaining = self.places(module, source_file.path)
+            remaining = self.places(module=module, path=source_file.path)
             if len(remaining) >= len(places):
                 raise FixDoesNotConvergeError(
-                    tuple(
+                    lines=tuple(
                         place.specification.location.start.line for place in remaining
                     )
                 )
             places = remaining
         for imported in dict.fromkeys(imports):
-            applied = ImportInsertion(imported).apply(module)
+            applied = ImportInsertion(imported=imported).apply(target=module)
             module = applied.result
             inverses.append(applied.inverse)
-        return AppliedAction(module, ActionPlan(tuple(reversed(inverses))))
+        return AppliedAction(
+            result=module, inverse=ActionPlan(actions=tuple(reversed(inverses)))
+        )
 
-    def places(self, module: libcst.Module, path: Path) -> list[FixablePlace]:
+    def places(self, *, module: libcst.Module, path: Path) -> list[FixablePlace]:
         """
         :param path: The file *module* was parsed from.
         :return: Every place in *module* that one of :attr:`checkers` that checks *path*
             reports.
         """
-        positioned = PositionedModule(module)
+        positioned = PositionedModule(module=module)
         return [
-            FixablePlace(checker.fix, specification)
+            FixablePlace(fix=checker.fix, specification=specification)
             for checker in self.checkers
-            if checker.checks(path)
-            for specification in checker.specifications_of_module(positioned)
+            if checker.checks(path=path)
+            for specification in checker.specifications_of_module(module=positioned)
         ]
 
     @staticmethod
-    def round_of_fixes(places: list[FixablePlace]) -> ActionPlan[libcst.Module]:
+    def round_of_fixes(*, places: list[FixablePlace]) -> ActionPlan[libcst.Module]:
         """
         :param places: Places breaking a rule, some perhaps inside others.
         :return: The fixes of every place that overlaps no place before it, outermost
@@ -303,7 +307,8 @@ class SourceFixer:
             ),
         ):
             if not any(
-                place.specification.overlaps(other.specification) for other in chosen
+                place.specification.overlaps(other=other.specification)
+                for other in chosen
             ):
                 chosen.append(place)
-        return ActionPlan(tuple(place.action for place in reversed(chosen)))
+        return ActionPlan(actions=tuple(place.action for place in reversed(chosen)))

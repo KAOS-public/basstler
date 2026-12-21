@@ -29,8 +29,8 @@ def test_an_access_warning_for_a_repository_not_granted_names_the_read_token(
     status: HTTPStatus,
 ):
     warning = ItemClassifier.access_warning_of(
-        ELSEWHERE_PULL_REQUEST.repository,
-        refusal(ELSEWHERE_PULL_REQUEST.repository, status),
+        repository=ELSEWHERE_PULL_REQUEST.repository,
+        refusal=refusal(ELSEWHERE_PULL_REQUEST.repository, status),
     )
     assert PlanSiteSecret.private_repository_correction in warning
 
@@ -38,7 +38,7 @@ def test_an_access_warning_for_a_repository_not_granted_names_the_read_token(
 def test_an_access_warning_says_why_the_repository_cannot_be_read():
     failure = refusal(ELSEWHERE_PULL_REQUEST.repository, HTTPStatus.NOT_FOUND)
     warning = ItemClassifier.access_warning_of(
-        ELSEWHERE_PULL_REQUEST.repository, failure
+        repository=ELSEWHERE_PULL_REQUEST.repository, refusal=failure
     )
     assert failure.error_message() in warning
 
@@ -52,7 +52,7 @@ def item_on_an_unreadable_repository() -> Item:
         page is rendered with that repository unreadable.
     """
     plan = Plan.from_mapping(
-        PlanSource.from_directory(SitePlan.FIRST.directory).manifest
+        data=PlanSource.from_directory(directory=SitePlan.FIRST.directory).manifest
     )
     PlanPage(
         stylesheet_url=SiteSampleText.SITE_URL,

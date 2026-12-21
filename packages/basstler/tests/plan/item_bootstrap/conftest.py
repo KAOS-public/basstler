@@ -45,19 +45,23 @@ def repository_publishing(
         PlanPluginLocation.PLAN_SAVING_SCRIPT.name,
     )
     scratch_repository.install_package()
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {
-            PlanDocument.MANIFEST.path_within_notes_branch(PLAN_IDENTIFIER): manifest,
-            PlanDocument.ROADMAP.path_within_notes_branch(PLAN_IDENTIFIER): (
-                PLAN_ROADMAP
-            ),
+        files={
+            PlanDocument.MANIFEST.path_within_notes_branch(
+                plan_identifier=PLAN_IDENTIFIER
+            ): manifest,
+            PlanDocument.ROADMAP.path_within_notes_branch(
+                plan_identifier=PLAN_IDENTIFIER
+            ): (PLAN_ROADMAP),
         }
     )
     scratch_repository.resolve_notes_remote_to()
     scratch_repository.serve_origin_as(
-        PlanManifest(yaml.safe_load(manifest)).default_repository.clone_url
+        clone_url=PlanManifest(
+            content=yaml.safe_load(manifest)
+        ).default_repository.clone_url
     )
     return scratch_repository
 
@@ -79,22 +83,25 @@ def untracked_plan_repository(
         issue, on a notes branch the plan site lists, saved to outside a cloud session
         and without starting the site's build.
     """
-    manifest = ManifestText.from_text(PLAN_MANIFEST)
+    manifest = ManifestText.from_text(manifest_text=PLAN_MANIFEST)
     repository = repository_publishing(
         scratch_repository,
         manifest.with_lines_replaced(
-            manifest.top_level_section(ManifestKey.TRACKING_ISSUE.key), []
+            bounds=manifest.top_level_section(key=ManifestKey.TRACKING_ISSUE.key),
+            replacement=[],
         ),
     )
-    repository.replace_package_module(build_start, DatasetLocation.BUILD_START_STUB)
     repository.replace_package_module(
-        basstler.github, DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
+        module=build_start, stand_in=DatasetLocation.BUILD_START_STUB
+    )
+    repository.replace_package_module(
+        module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
     )
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
-    repository.serve_notes_remote_as(SiteRepository.NOTES.value.clone_url)
+    repository.serve_notes_remote_as(clone_url=SiteRepository.NOTES.value.clone_url)
     repository.update_notes_branch_file(
-        SiteProjectLocation.PLAN_HUB,
-        PlanHub(
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=PlanHub(
             registry=str(SiteRepository.NOTES.value),
             site_url=SiteSampleText.SITE_URL.value,
         ).to_text(),

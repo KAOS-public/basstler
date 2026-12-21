@@ -36,14 +36,14 @@ def check_existing_item(repository: ScratchRepository) -> object:
     """
     return ItemCheckRequest(
         plan_identifier=PLAN_IDENTIFIER, item_identifier=EXISTING_ITEM
-    ).check(repository.project_root)
+    ).check(project_root=repository.project_root)
 
 
 def test_a_recorded_branch_that_was_never_published_is_reported_stale(
     bootstrap_repository: ScratchRepository,
 ):
     update_request(values_by_key={ManifestKey.BRANCH: NEW_BRANCH}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     report = check_existing_item(bootstrap_repository)
@@ -58,7 +58,7 @@ def test_an_item_recording_a_published_branch_reports_nothing_stale(
 ):
     publish_new_branch(bootstrap_repository)
     update_request(values_by_key=opened_item_fields()).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     report = check_existing_item(bootstrap_repository)
@@ -77,7 +77,7 @@ def test_a_published_branch_with_no_session_recorded_is_reported_stale(
             ManifestKey.STATUS: ItemStatus.IN_PROGRESS,
             ManifestKey.PULL_REQUEST_NUMBER: PULL_REQUEST_NUMBER,
         }
-    ).update(bootstrap_repository.project_root)
+    ).update(project_root=bootstrap_repository.project_root)
 
     report = check_existing_item(bootstrap_repository)
 
@@ -91,7 +91,7 @@ def test_a_branch_exists_while_the_item_is_still_not_started(
 ):
     publish_new_branch(bootstrap_repository)
     update_request(values_by_key={ManifestKey.BRANCH: NEW_BRANCH}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     report = check_existing_item(bootstrap_repository)
@@ -108,4 +108,4 @@ def test_checking_an_unknown_item_is_refused(bootstrap_repository: ScratchReposi
     with pytest.raises(UnknownItemError):
         ItemCheckRequest(
             plan_identifier=PLAN_IDENTIFIER, item_identifier=NEW_ITEM
-        ).check(bootstrap_repository.project_root)
+        ).check(project_root=bootstrap_repository.project_root)

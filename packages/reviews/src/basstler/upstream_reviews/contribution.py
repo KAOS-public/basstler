@@ -15,7 +15,7 @@ from basstler.session_tool import BuiltInTool, SessionTool
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpstreamReviewsSkill(Skill):
     """
     The ``/upstream-reviews`` skill.

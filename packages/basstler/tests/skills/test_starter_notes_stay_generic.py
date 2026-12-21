@@ -84,7 +84,7 @@ class SectionHeading:
             Anchor.LINE_START,
             cls.prefix,
             Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
-                SectionGroup.TITLE
+                group=SectionGroup.TITLE
             ),
             Anchor.LINE_END,
         ).compiled()
@@ -118,16 +118,16 @@ def test_the_starter_notes_invoke_no_skill_of_the_plugin(skill_name: str):
     """
     name_boundary = CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "-")
     skill_mention = RegularExpression.sequence(
-        RegularExpression.negative_lookbehind(name_boundary),
-        RegularExpression.literal(SlashCommand.PREFIX).optional(),
+        RegularExpression.negative_lookbehind(piece=name_boundary),
+        RegularExpression.literal(text=SlashCommand.PREFIX).optional(),
         skill_name,
-        RegularExpression.negative_lookahead(name_boundary),
+        RegularExpression.negative_lookahead(piece=name_boundary),
     )
     assert skill_mention.compiled().search(STARTER_NOTES) is None
 
 
 def test_the_starter_notes_cite_no_module_of_the_package():
-    assert CitedNames.in_text(STARTER_NOTES).modules == frozenset()
+    assert CitedNames.in_text(text=STARTER_NOTES).modules == frozenset()
 
 
 @pytest.mark.parametrize(

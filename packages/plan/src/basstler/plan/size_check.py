@@ -53,7 +53,7 @@ class PlanSizeCheckField(StrEnum):
 # %% the result
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanSizeCheckResult:
     """
     Whether one plan is already full, as this script reports it.
@@ -74,17 +74,17 @@ class PlanSizeCheckResult:
         """
         :return: Whether adding one more item would break the limit.
         """
-        return not DocumentMeasure.ITEM_COUNT.has_room(self.item_count)
+        return not DocumentMeasure.ITEM_COUNT.has_room(measured=self.item_count)
 
     @classmethod
-    def measure(cls, manifest_path: Path) -> PlanSizeCheckResult:
+    def measure(cls, *, manifest_path: Path) -> PlanSizeCheckResult:
         """
         Count a plan's items and judge them against the item limit.
 
         :param manifest_path: The manifest to measure.
         :return: Whether that plan is already full.
         """
-        manifest = PlanManifest.from_file(manifest_path).without_landed_items()
+        manifest = PlanManifest.from_file(path=manifest_path).without_landed_items()
         return cls(
             item_count=len(manifest.items),
             item_limit=DocumentMeasure.ITEM_COUNT.maximum,
@@ -101,7 +101,7 @@ class PlanSizeCheckResult:
         }
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> PlanSizeCheckResult:
+    def from_json(cls, *, data: dict[str, Any]) -> PlanSizeCheckResult:
         """
         Build a result from this script's own parsed JSON output.
 
@@ -146,7 +146,7 @@ def check(
 
     :param manifest: The manifest to measure.
     """
-    print(json.dumps(PlanSizeCheckResult.measure(manifest).to_json()))
+    print(json.dumps(PlanSizeCheckResult.measure(manifest_path=manifest).to_json()))
 
 
 def main() -> int:

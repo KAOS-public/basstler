@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from basstler.python_module import PythonModule
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnresolvableReferenceError(CommandFailure, DataclassException, LookupError):
     """
     Raised when a git reference a decision depends on names no commit in the checkout.
@@ -46,7 +46,7 @@ class UnresolvableReferenceError(CommandFailure, DataclassException, LookupError
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingStatusLineError(DataclassException, ValueError):
     """
     Raised when an item slated for a status correction has no ``status:`` line in its
@@ -68,7 +68,7 @@ class MissingStatusLineError(DataclassException, ValueError):
 # %% calls to git and GitHub
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ExternalCallFailed(DataclassException, RuntimeError):
     """
     Base for a call to git or GitHub that the caller depended on and did not get.
@@ -97,7 +97,7 @@ class ExternalCallFailed(DataclassException, RuntimeError):
         return ""
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedEmailAddressError(DataclassException, ValueError):
     """
     Raised when text is not an email address in ``local-part@domain`` form.
@@ -115,7 +115,7 @@ class MalformedEmailAddressError(DataclassException, ValueError):
         return "give the address your commits should carry, e.g. you@example.com"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ModuleOutsideRootError(DataclassException, ValueError):
     """
     Raised when a module is named relative to a root that does not hold it.
@@ -138,7 +138,7 @@ class ModuleOutsideRootError(DataclassException, ValueError):
         return f"name a module that starts with {self.root.absolute}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BashNotFoundError(DataclassException, FileNotFoundError):
     """
     Raised when no bash a script can run in is found, the Windows launcher for WSL
@@ -167,7 +167,7 @@ class BashNotFoundError(DataclassException, FileNotFoundError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PluginRootUnsetError(DataclassException, LookupError):
     """
     Raised when no plugin root is exported, so no plugin script can be found.
@@ -185,7 +185,7 @@ class PluginRootUnsetError(DataclassException, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PluginRootNotADirectoryError(DataclassException, NotADirectoryError):
     """
     Raised when the exported plugin root is not a directory.
@@ -232,7 +232,7 @@ class PackageMapInconsistency(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InconsistentPackageMap(DataclassException, ValueError):
     """
     The declared distributions are not layered and acyclic.
@@ -255,7 +255,7 @@ class InconsistentPackageMap(DataclassException, ValueError):
         return "correct the dependencies in the distributions' pyproject.toml files"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UndeclaredDistribution(DataclassException, KeyError):
     """
     A declaration was looked up for a distribution the package map does not declare.
@@ -273,7 +273,7 @@ class UndeclaredDistribution(DataclassException, KeyError):
         return "add its directory under packages or look up a declared one"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DuplicateKeyError(DataclassException, TypeError):
     """
     Raised when two fields of a model read the same key of the object it mirrors.

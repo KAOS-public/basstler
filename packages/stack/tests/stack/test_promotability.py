@@ -115,23 +115,23 @@ def test_the_stack_promotes_exactly_the_branches_its_rule_finds_promotable():
     stack = build(
         [
             PullRequest(
-                1,
-                StackBranch.PARENT,
-                StackBranch.BASE,
+                number=1,
+                head=StackBranch.PARENT,
+                base=StackBranch.BASE,
                 draft=False,
                 head_repository=fork,
             ),
             PullRequest(
-                2,
-                StackBranch.CHILD,
-                StackBranch.PARENT,
+                number=2,
+                head=StackBranch.CHILD,
+                base=StackBranch.PARENT,
                 draft=False,
                 head_repository=fork,
             ),
             PullRequest(
-                3,
-                StackBranch.FEATURE,
-                StackBranch.BASE,
+                number=3,
+                head=StackBranch.FEATURE,
+                base=StackBranch.BASE,
                 draft=True,
                 head_repository=fork,
             ),
@@ -140,7 +140,7 @@ def test_the_stack_promotes_exactly_the_branches_its_rule_finds_promotable():
     assert [branch.name for branch in stack.promotion_order()] == [
         branch.name
         for branch in stack.maintained_branches()
-        if stack.readiness_of(branch).is_promotable
+        if stack.readiness_of(branch=branch).is_promotable
     ]
     assert [branch.name for branch in stack.promotion_order()] == [StackBranch.PARENT]
 
@@ -150,9 +150,12 @@ def test_the_stack_promotes_exactly_the_branches_its_rule_finds_promotable():
 
 def test_the_target_of_a_configuration_names_its_upstream_base_and_fork():
     configuration = make_configuration()
-    assert PromotionTarget.from_configuration(configuration) == PromotionTarget(
+    assert PromotionTarget.from_configuration(
+        configuration=configuration
+    ) == PromotionTarget(
         upstream_base=Branch(
-            configuration.upstream_repository, configuration.upstream_base
+            repository=configuration.upstream_repository,
+            name=configuration.upstream_base,
         ),
         fork=configuration.fork_repository,
     )
@@ -160,12 +163,15 @@ def test_the_target_of_a_configuration_names_its_upstream_base_and_fork():
 
 def test_a_link_built_for_a_target_is_the_link_built_for_its_configuration():
     configuration = make_configuration()
-    target = PromotionTarget.from_configuration(configuration)
+    target = PromotionTarget.from_configuration(configuration=configuration)
     assert PromotionLink.for_target(
-        target, StackBranch.FEATURE, StackSampleText.TITLE, StackSampleText.SHORT_BODY
+        target=target,
+        branch=StackBranch.FEATURE,
+        title=StackSampleText.TITLE,
+        body=StackSampleText.SHORT_BODY,
     ) == PromotionLink.build(
-        configuration,
-        StackBranch.FEATURE,
-        StackSampleText.TITLE,
-        StackSampleText.SHORT_BODY,
+        configuration=configuration,
+        branch=StackBranch.FEATURE,
+        title=StackSampleText.TITLE,
+        body=StackSampleText.SHORT_BODY,
     )

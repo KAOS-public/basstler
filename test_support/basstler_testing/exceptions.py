@@ -14,7 +14,7 @@ from basstler.package_map import Distribution
 # %% the suite's own environment
 
 
-@dataclass
+@dataclass(kw_only=True)
 class IncompleteSuiteEnvironmentError(DataclassException, RuntimeError):
     """
     Raised when a stand-in for the package's environment would run an interpreter that

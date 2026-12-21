@@ -79,6 +79,7 @@ class LiveState(StrEnum):
     @classmethod
     def classify(
         cls,
+        *,
         pull_request_number: int | None,
         repository: str,
         live_pull_requests: LivePullRequests,
@@ -96,7 +97,7 @@ class LiveState(StrEnum):
         """
         if pull_request_number is None:
             return LiveState.NO_PULL_REQUEST
-        if Repository.parse(repository) in live_pull_requests.read_failures:
+        if Repository.parse(text=repository) in live_pull_requests.read_failures:
             return LiveState.REPOSITORY_UNREADABLE
         repository_pull_requests = live_pull_requests.pull_requests_by_repository.get(
             repository, {}
@@ -124,7 +125,7 @@ class MissingMergeTimestampError(ValueError):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PullRequestRecord:
     """
     The live GitHub state of one pull request, as gathered by the skill.
@@ -253,7 +254,7 @@ class PullRequestRecord:
         )
 
     @classmethod
-    def from_mapping(cls, data: dict[str, Any]) -> PullRequestRecord:
+    def from_mapping(cls, *, data: dict[str, Any]) -> PullRequestRecord:
         """
         Build a record from one entry of ``pr_data.json``.
 
@@ -279,22 +280,24 @@ class PullRequestRecord:
             merged_at=datetime.fromisoformat(merged_at) if merged_at else None,
             labels=list(data.get(PullRequestField.LABELS.key) or []),
             upstream_link=PullRequestDescription(
-                data.get(PullRequestField.BODY.key) or ""
+                text=data.get(PullRequestField.BODY.key) or ""
             ).upstream_link,
         )
 
     @classmethod
-    def from_api(cls, api_record: PullRequestAPIRecord) -> PullRequestRecord:
+    def from_api(cls, *, api_record: PullRequestAPIRecord) -> PullRequestRecord:
         """
         Read one pull request object as the REST pulls API answers it.
 
         :param api_record: The pull request, as the API describes it.
         :return: The fields the plan site classifies it by.
         """
-        number = PullRequestField.NUMBER.read(api_record)
+        number = PullRequestField.NUMBER.read(record=api_record)
         record = cls.from_mapping(
-            {
-                pull_request_field.key: pull_request_field.read(api_record, number)
+            data={
+                pull_request_field.key: pull_request_field.read(
+                    record=api_record, number=number
+                )
                 for pull_request_field in (
                     PullRequestField.STATE,
                     PullRequestField.DRAFT,
@@ -304,11 +307,15 @@ class PullRequestRecord:
                 )
             }
         )
-        mergeable_state = PullRequestField.MERGEABLE_STATE.read(api_record, number)
-        reviewer_logins = PullRequestField.REQUESTED_REVIEWERS.read(api_record, number)
+        mergeable_state = PullRequestField.MERGEABLE_STATE.read(
+            record=api_record, number=number
+        )
+        reviewer_logins = PullRequestField.REQUESTED_REVIEWERS.read(
+            record=api_record, number=number
+        )
         changed_lines = [
-            PullRequestField.ADDITIONS.read(api_record, number),
-            PullRequestField.DELETIONS.read(api_record, number),
+            PullRequestField.ADDITIONS.read(record=api_record, number=number),
+            PullRequestField.DELETIONS.read(record=api_record, number=number),
         ]
         return dataclasses.replace(
             record,
@@ -316,20 +323,25 @@ class PullRequestRecord:
                 None if mergeable_state is None else MergeableState(mergeable_state)
             ),
             changed_line_count=None if None in changed_lines else sum(changed_lines),
-            head_commit=PullRequestHead.commit_in(api_record),
-            assignees=PullRequestField.ASSIGNEES.read(api_record, number) or [],
+            head_commit=PullRequestHead.commit_in(record=api_record),
+            assignees=PullRequestField.ASSIGNEES.read(record=api_record, number=number)
+            or [],
             requested_reviewers=(
                 None
                 if reviewer_logins is None
-                else [GitHubAccount(login) for login in reviewer_logins]
+                else [GitHubAccount(login=login) for login in reviewer_logins]
             ),
-            base=PullRequestField.BASE.read(api_record, number),
-            title=PullRequestField.TITLE.read(api_record, number),
-            merges_into_default_branch=cls.merges_into_default_branch_of(api_record),
+            base=PullRequestField.BASE.read(record=api_record, number=number),
+            title=PullRequestField.TITLE.read(record=api_record, number=number),
+            merges_into_default_branch=cls.merges_into_default_branch_of(
+                api_record=api_record
+            ),
         )
 
     @staticmethod
-    def merges_into_default_branch_of(api_record: PullRequestAPIRecord) -> bool | None:
+    def merges_into_default_branch_of(
+        *, api_record: PullRequestAPIRecord
+    ) -> bool | None:
         """
         :param api_record: The pull request, as the API describes it.
         :return: Whether its base is its repository's default branch, ``None`` when the
@@ -368,7 +380,7 @@ class PullRequestRecord:
             and self.mergeable_state is None
         )
 
-    def conflicts_with_base(self, needs_resolution_label: str) -> bool:
+    def conflicts_with_base(self, *, needs_resolution_label: str) -> bool:
         """
         :param needs_resolution_label: The label marking a pull request that conflicts.
         :return: Whether the pull request conflicts with its base: GitHub's verdict
@@ -401,6 +413,7 @@ class PullRequestRecord:
     @classmethod
     def parse_by_repository(
         cls,
+        *,
         raw_pull_request_data: dict[str, Any],
     ) -> PullRequestsByRepository:
         """
@@ -417,7 +430,7 @@ class PullRequestRecord:
         """
         pull_requests_by_repository: PullRequestsByRepository = {}
         for repository, pull_requests in raw_pull_request_data.items():
-            if not Repository.is_full_name(repository) or not isinstance(
+            if not Repository.is_full_name(text=repository) or not isinstance(
                 pull_requests, dict
             ):
                 raise MalformedPullRequestDataError(
@@ -434,7 +447,7 @@ class PullRequestRecord:
                     )
                 try:
                     pull_requests_by_repository[repository][pull_request_number] = (
-                        PullRequestRecord.from_mapping(record)
+                        PullRequestRecord.from_mapping(data=record)
                     )
                 except (KeyError, ValueError) as error:
                     raise MalformedPullRequestDataError(
@@ -455,7 +468,7 @@ PullRequestsByRepository = dict[str, dict[str, PullRequestRecord]]
 # %% what was read of a plan's repositories
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkLineage:
     """
     The repository a fork was forked from, and the default branch of each.
@@ -477,7 +490,7 @@ class ForkLineage:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class LivePullRequests:
     """
     The live state of a plan's pull requests, and the refusal of each repository holding

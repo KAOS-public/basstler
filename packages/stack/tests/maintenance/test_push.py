@@ -26,16 +26,17 @@ def test_the_checked_out_branch_is_published_to_the_same_branch_on_the_fork(
 ):
     a_parent_and_child(fork_checkout)
     fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
-    committed = fork_checkout.commit(FixtureFile.ON_THE_BASE, "a fix\n")
+    committed = fork_checkout.commit(name=FixtureFile.ON_THE_BASE, content="a fix\n")
 
     status = PushCommand().run(
-        AlreadyResolvedPass.over(fork_checkout, the_board()), argparse.Namespace()
+        maintenance=AlreadyResolvedPass.over(fork_checkout, the_board()),
+        arguments=argparse.Namespace(),
     )
 
     assert status is StackExitCode.SUCCESS
-    assert fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.CHILD) == (
-        committed
-    )
+    assert fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+    ) == (committed)
 
 
 # %% a push that must not be made
@@ -52,17 +53,23 @@ def test_a_push_that_would_close_a_child_as_merged_is_refused_and_not_made(
     it was reviewed or landed, so the move check refuses the push.
     """
     a_parent_and_child(fork_checkout)
-    before = fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.PARENT)
+    before = fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.PARENT
+    )
     fork_checkout.run_git("checkout", "--quiet", StackBranch.PARENT)
     fork_checkout.run_git("merge", "--quiet", "--no-edit", StackBranch.CHILD)
 
     status = PushCommand().run(
-        AlreadyResolvedPass.over(fork_checkout, the_board()), argparse.Namespace()
+        maintenance=AlreadyResolvedPass.over(fork_checkout, the_board()),
+        arguments=argparse.Namespace(),
     )
 
     assert status is StackExitCode.MOVE_REFUSED
     assert (
-        fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.PARENT) == before
+        fork_checkout.published_commit(
+            remote=RemoteName.ORIGIN, branch=StackBranch.PARENT
+        )
+        == before
     )
 
 
@@ -77,16 +84,19 @@ def test_a_push_the_fork_rejects_is_a_failed_git_command(fork_checkout: ForkChec
     """
     a_parent_and_child(fork_checkout)
     published = fork_checkout.commit_on(
-        StackBranch.CHILD, FixtureFile.ON_THE_BASE, "pushed elsewhere\n"
+        branch=StackBranch.CHILD,
+        name=FixtureFile.ON_THE_BASE,
+        content="pushed elsewhere\n",
     )
     fork_checkout.run_git("reset", "--quiet", "--hard", "HEAD~1")
-    fork_checkout.commit(FixtureFile.ON_THE_BASE, "a fix made here\n")
+    fork_checkout.commit(name=FixtureFile.ON_THE_BASE, content="a fix made here\n")
 
     with pytest.raises(GitCommandFailed):
         PushCommand().run(
-            AlreadyResolvedPass.over(fork_checkout, the_board()), argparse.Namespace()
+            maintenance=AlreadyResolvedPass.over(fork_checkout, the_board()),
+            arguments=argparse.Namespace(),
         )
 
-    assert fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.CHILD) == (
-        published
-    )
+    assert fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+    ) == (published)

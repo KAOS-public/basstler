@@ -65,19 +65,27 @@ def test_a_second_restack_replaces_the_merge_the_first_one_left(
     fork_checkout: ForkCheckout,
 ):
     a_parent_and_child(fork_checkout)
-    child_s_own = fork_checkout.published_commit("origin", "a-child")
-    fork_checkout.commit_on("a-parent", "a-parent-file", "the parent moved\n")
+    child_s_own = fork_checkout.published_commit(remote="origin", branch="a-child")
+    fork_checkout.commit_on(
+        branch="a-parent", name="a-parent-file", content="the parent moved\n"
+    )
     restack_once(fork_checkout)
-    first_merge = fork_checkout.published_commit("origin", "a-child")
-    parent_tip = fork_checkout.commit_on("a-parent", "a-parent-file", "moved again\n")
+    first_merge = fork_checkout.published_commit(remote="origin", branch="a-child")
+    parent_tip = fork_checkout.commit_on(
+        branch="a-parent", name="a-parent-file", content="moved again\n"
+    )
 
     child = restack_once(fork_checkout)["a-child"]
 
     assert child.outcome == RestackOutcome.PUSHED
     assert merges_between(fork_checkout, "a-parent", "a-child") == 1
-    assert not fork_checkout.git.contains(first_merge, "origin/a-child")
-    assert fork_checkout.git.contains(child_s_own, "origin/a-child")
-    assert fork_checkout.git.contains(parent_tip, "origin/a-child")
+    assert not fork_checkout.git.contains(
+        candidate=first_merge, descendant="origin/a-child"
+    )
+    assert fork_checkout.git.contains(
+        candidate=child_s_own, descendant="origin/a-child"
+    )
+    assert fork_checkout.git.contains(candidate=parent_tip, descendant="origin/a-child")
 
 
 def test_a_child_replaces_its_merge_of_a_parent_whose_own_merge_was_replaced(
@@ -89,9 +97,13 @@ def test_a_child_replaces_its_merge_of_a_parent_whose_own_merge_was_replaced(
     brought in still is.
     """
     a_parent_and_child(fork_checkout)
-    fork_checkout.commit_on(UPSTREAM_BASE, "a-base-file", "the base moved\n")
+    fork_checkout.commit_on(
+        branch=UPSTREAM_BASE, name="a-base-file", content="the base moved\n"
+    )
     restack_once(fork_checkout)
-    fork_checkout.commit_on(UPSTREAM_BASE, "a-base-file", "the base moved again\n")
+    fork_checkout.commit_on(
+        branch=UPSTREAM_BASE, name="a-base-file", content="the base moved again\n"
+    )
 
     outcomes = restack_once(fork_checkout)
 
@@ -108,7 +120,9 @@ def test_a_merge_carrying_a_change_of_its_own_is_kept(fork_checkout: ForkCheckou
     would reproduce.
     """
     a_parent_and_child(fork_checkout)
-    fork_checkout.commit_on("a-parent", "a-parent-file", "the parent moved\n")
+    fork_checkout.commit_on(
+        branch="a-parent", name="a-parent-file", content="the parent moved\n"
+    )
     fork_checkout.run_git("checkout", "--quiet", "a-child")
     fork_checkout.run_git("merge", "--quiet", "--no-commit", "a-parent")
     (fork_checkout.project_root / "a-child-file").write_text(
@@ -117,46 +131,58 @@ def test_a_merge_carrying_a_change_of_its_own_is_kept(fork_checkout: ForkCheckou
     fork_checkout.run_git("commit", "--quiet", "--all", "--no-edit")
     fork_checkout.run_git("push", "--quiet", "origin", "a-child:a-child")
     fork_checkout.run_git("fetch", "--quiet", "origin")
-    own_merge = fork_checkout.published_commit("origin", "a-child")
-    fork_checkout.commit_on("a-parent", "a-parent-file", "moved again\n")
+    own_merge = fork_checkout.published_commit(remote="origin", branch="a-child")
+    fork_checkout.commit_on(
+        branch="a-parent", name="a-parent-file", content="moved again\n"
+    )
 
     child = restack_once(fork_checkout)["a-child"]
 
     assert child.outcome == RestackOutcome.PUSHED
-    assert fork_checkout.git.contains(own_merge, "origin/a-child")
+    assert fork_checkout.git.contains(candidate=own_merge, descendant="origin/a-child")
 
 
 def test_a_merge_of_a_branch_the_parent_does_not_hold_is_kept(
     fork_checkout: ForkCheckout,
 ):
     a_parent_and_child(fork_checkout)
-    sibling_s = fork_checkout.branch_from("a-sibling", UPSTREAM_BASE)
+    sibling_s = fork_checkout.branch_from(name="a-sibling", start_point=UPSTREAM_BASE)
     fork_checkout.run_git("checkout", "--quiet", "a-child")
     fork_checkout.run_git("merge", "--quiet", "--no-edit", "a-sibling")
     fork_checkout.run_git("push", "--quiet", "origin", "a-child:a-child")
     fork_checkout.run_git("fetch", "--quiet", "origin")
-    fork_checkout.commit_on("a-parent", "a-parent-file", "the parent moved\n")
+    fork_checkout.commit_on(
+        branch="a-parent", name="a-parent-file", content="the parent moved\n"
+    )
 
     child = restack_once(fork_checkout)["a-child"]
 
     assert child.outcome == RestackOutcome.PUSHED
-    assert fork_checkout.git.contains(sibling_s, "origin/a-child")
+    assert fork_checkout.git.contains(candidate=sibling_s, descendant="origin/a-child")
 
 
 def test_a_merge_with_work_committed_on_top_of_it_is_kept(
     fork_checkout: ForkCheckout,
 ):
     a_parent_and_child(fork_checkout)
-    fork_checkout.commit_on("a-parent", "a-parent-file", "the parent moved\n")
+    fork_checkout.commit_on(
+        branch="a-parent", name="a-parent-file", content="the parent moved\n"
+    )
     restack_once(fork_checkout)
-    first_merge = fork_checkout.published_commit("origin", "a-child")
-    fork_checkout.commit_on("a-child", "a-later-file", "work after the merge\n")
-    fork_checkout.commit_on("a-parent", "a-parent-file", "moved again\n")
+    first_merge = fork_checkout.published_commit(remote="origin", branch="a-child")
+    fork_checkout.commit_on(
+        branch="a-child", name="a-later-file", content="work after the merge\n"
+    )
+    fork_checkout.commit_on(
+        branch="a-parent", name="a-parent-file", content="moved again\n"
+    )
 
     child = restack_once(fork_checkout)["a-child"]
 
     assert child.outcome == RestackOutcome.PUSHED
-    assert fork_checkout.git.contains(first_merge, "origin/a-child")
+    assert fork_checkout.git.contains(
+        candidate=first_merge, descendant="origin/a-child"
+    )
 
 
 def test_a_replacement_that_conflicts_falls_back_to_merging_onto_the_tip(
@@ -171,18 +197,26 @@ def test_a_replacement_that_conflicts_falls_back_to_merging_onto_the_tip(
     restack into a reported conflict.
     """
     a_parent_and_child(fork_checkout)
-    fork_checkout.commit_on("a-parent", "a-shared-file", "the same change\n")
-    fork_checkout.commit_on("a-child", "a-shared-file", "the same change\n")
+    fork_checkout.commit_on(
+        branch="a-parent", name="a-shared-file", content="the same change\n"
+    )
+    fork_checkout.commit_on(
+        branch="a-child", name="a-shared-file", content="the same change\n"
+    )
     restack_once(fork_checkout)
-    first_merge = fork_checkout.published_commit("origin", "a-child")
-    fork_checkout.commit_on("a-parent", "a-shared-file", "the parent changed it\n")
+    first_merge = fork_checkout.published_commit(remote="origin", branch="a-child")
+    fork_checkout.commit_on(
+        branch="a-parent", name="a-shared-file", content="the parent changed it\n"
+    )
     fork = RecordingPullRequests()
 
     outcomes = restack(a_stack(fork_checkout, the_board()), fork_checkout.git, fork)
 
     child = next(outcome for outcome in outcomes if outcome.branch == "a-child")
     assert child.outcome == RestackOutcome.PUSHED
-    assert fork_checkout.git.contains(first_merge, "origin/a-child")
+    assert fork_checkout.git.contains(
+        candidate=first_merge, descendant="origin/a-child"
+    )
     assert fork.label_writes == []
     assert fork.comments == []
 
@@ -196,25 +230,37 @@ def test_a_conflicting_replacement_falls_back_to_the_next_shallower_one(
     merging onto the first of the two superseded merges does not.
     """
     a_parent_and_child(fork_checkout)
-    fork_checkout.commit_on(StackBranch.PARENT, "a-shared-file", "the same change\n")
-    fork_checkout.commit_on(StackBranch.CHILD, "a-shared-file", "the same change\n")
-    restack_once(fork_checkout)
-    first_merge = fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.CHILD)
     fork_checkout.commit_on(
-        StackBranch.PARENT, "a-shared-file", "the parent changed it\n"
+        branch=StackBranch.PARENT, name="a-shared-file", content="the same change\n"
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.CHILD, name="a-shared-file", content="the same change\n"
     )
     restack_once(fork_checkout)
-    second_merge = fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.CHILD)
-    fork_checkout.commit_on(StackBranch.PARENT, "a-parent-file", "the parent moved\n")
+    first_merge = fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name="a-shared-file",
+        content="the parent changed it\n",
+    )
+    restack_once(fork_checkout)
+    second_merge = fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-parent-file", content="the parent moved\n"
+    )
 
     child = restack_once(fork_checkout)[StackBranch.CHILD]
 
     assert child.outcome == RestackOutcome.PUSHED
     assert fork_checkout.git.contains(
-        first_merge, f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
+        candidate=first_merge, descendant=f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
     )
     assert not fork_checkout.git.contains(
-        second_merge, f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
+        candidate=second_merge, descendant=f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
     )
 
 
@@ -227,12 +273,16 @@ def test_a_reparented_branch_replaces_its_merge_of_the_former_parent(
     the base and the child's own line do not already hold.
     """
     a_parent_and_child(fork_checkout)
-    fork_checkout.commit_on(UPSTREAM_BASE, "a-base-file", "the base moved\n")
+    fork_checkout.commit_on(
+        branch=UPSTREAM_BASE, name="a-base-file", content="the base moved\n"
+    )
     restack_once(fork_checkout)
     merge_of_the_former_parent = fork_checkout.published_commit(
-        RemoteName.ORIGIN, StackBranch.CHILD
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
     )
-    fork_checkout.commit_on(UPSTREAM_BASE, "a-base-file", "the base moved again\n")
+    fork_checkout.commit_on(
+        branch=UPSTREAM_BASE, name="a-base-file", content="the base moved again\n"
+    )
     reparented = [
         a_board_entry(StackPullRequestNumber.CHILD, StackBranch.CHILD, UPSTREAM_BASE)
     ]
@@ -242,13 +292,16 @@ def test_a_reparented_branch_replaces_its_merge_of_the_former_parent(
     assert child.outcome == RestackOutcome.PUSHED
     assert merges_between(fork_checkout, UPSTREAM_BASE, StackBranch.CHILD) == 1
     assert not fork_checkout.git.contains(
-        merge_of_the_former_parent, f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
+        candidate=merge_of_the_former_parent,
+        descendant=f"{RemoteName.ORIGIN}/{StackBranch.CHILD}",
     )
 
 
 def test_a_merge_of_the_parent_made_by_hand_is_kept(fork_checkout: ForkCheckout):
     a_parent_and_child(fork_checkout)
-    fork_checkout.commit_on(StackBranch.PARENT, "a-parent-file", "the parent moved\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-parent-file", content="the parent moved\n"
+    )
     fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
     fork_checkout.run_git("merge", "--quiet", "--no-edit", StackBranch.PARENT)
     fork_checkout.run_git(
@@ -256,15 +309,17 @@ def test_a_merge_of_the_parent_made_by_hand_is_kept(fork_checkout: ForkCheckout)
     )
     fork_checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
     hand_made_merge = fork_checkout.published_commit(
-        RemoteName.ORIGIN, StackBranch.CHILD
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
     )
-    fork_checkout.commit_on(StackBranch.PARENT, "a-parent-file", "moved again\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-parent-file", content="moved again\n"
+    )
 
     child = restack_once(fork_checkout)[StackBranch.CHILD]
 
     assert child.outcome == RestackOutcome.PUSHED
     assert fork_checkout.git.contains(
-        hand_made_merge, f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
+        candidate=hand_made_merge, descendant=f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
     )
 
 
@@ -272,7 +327,9 @@ def test_a_hand_made_merge_reusing_a_restack_message_is_kept(
     fork_checkout: ForkCheckout,
 ):
     a_parent_and_child(fork_checkout)
-    fork_checkout.commit_on(StackBranch.PARENT, "a-parent-file", "the parent moved\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-parent-file", content="the parent moved\n"
+    )
     restack_once(fork_checkout)
     restack_message = fork_checkout.run_git(
         "log",
@@ -280,7 +337,9 @@ def test_a_hand_made_merge_reusing_a_restack_message_is_kept(
         "--format=%B",
         f"{RemoteName.ORIGIN}/{StackBranch.CHILD}",
     )
-    fork_checkout.commit_on(StackBranch.PARENT, "a-parent-file", "moved again\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-parent-file", content="moved again\n"
+    )
     fork_checkout.run_git(
         "checkout",
         "--quiet",
@@ -296,15 +355,17 @@ def test_a_hand_made_merge_reusing_a_restack_message_is_kept(
     )
     fork_checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
     hand_made_merge = fork_checkout.published_commit(
-        RemoteName.ORIGIN, StackBranch.CHILD
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
     )
-    fork_checkout.commit_on(StackBranch.PARENT, "a-parent-file", "and again\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-parent-file", content="and again\n"
+    )
 
     child = restack_once(fork_checkout)[StackBranch.CHILD]
 
     assert child.outcome == RestackOutcome.PUSHED
     assert fork_checkout.git.contains(
-        hand_made_merge, f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
+        candidate=hand_made_merge, descendant=f"{RemoteName.ORIGIN}/{StackBranch.CHILD}"
     )
 
 
@@ -316,20 +377,26 @@ def test_replacing_a_merge_never_overwrites_a_push_the_pass_did_not_see(
     the state a concurrent push leaves this checkout in.
     """
     a_parent_and_child(fork_checkout)
-    fork_checkout.commit_on("a-parent", "a-parent-file", "the parent moved\n")
+    fork_checkout.commit_on(
+        branch="a-parent", name="a-parent-file", content="the parent moved\n"
+    )
     restack_once(fork_checkout)
-    stale = fork_checkout.published_commit("origin", "a-child")
+    stale = fork_checkout.published_commit(remote="origin", branch="a-child")
     fork_checkout.run_git("checkout", "--quiet", "-B", "a-side-line", stale)
-    fork_checkout.commit_on("a-parent", "a-parent-file", "moved again\n")
+    fork_checkout.commit_on(
+        branch="a-parent", name="a-parent-file", content="moved again\n"
+    )
     fork_checkout.run_git("checkout", "--quiet", "a-side-line")
-    somebody_else_s = fork_checkout.commit("a-file-somebody-else-pushed", "not ours\n")
+    somebody_else_s = fork_checkout.commit(
+        name="a-file-somebody-else-pushed", content="not ours\n"
+    )
     fork_checkout.run_git("push", "--quiet", "origin", "a-side-line:a-child")
     fork_checkout.run_git("update-ref", "refs/remotes/origin/a-child", stale)
 
     child = restack_once(fork_checkout)["a-child"]
 
     assert child.outcome == RestackOutcome.PUSH_REJECTED
-    assert fork_checkout.commit_on_the_fork("a-child") == somebody_else_s
+    assert fork_checkout.commit_on_the_fork(branch="a-child") == somebody_else_s
 
 
 def test_replacing_superseded_merges_authorises_rewriting_published_history():
@@ -337,9 +404,9 @@ def test_replacing_superseded_merges_authorises_rewriting_published_history():
     A merge that replaces superseded merges is pushed with a lease.
     """
     replacing = ProposedPush.publishing(
-        make_configuration().fork_remote,
-        "a-branch",
-        IntegrationStrategy.MERGE,
+        remote=make_configuration().fork_remote,
+        branch="a-branch",
+        strategy=IntegrationStrategy.MERGE,
         replaces_superseded_merges=True,
     )
 
@@ -356,17 +423,23 @@ def test_a_branch_on_the_base_keeps_one_merge_of_it_with_no_upstream(
     With no upstream the base moves on the clone's own remote, and each pass that merges
     it in replaces the merge the pass before left.
     """
-    fork_checkout.branch_from(StackBranch.PARENT, UPSTREAM_BASE)
+    fork_checkout.branch_from(name=StackBranch.PARENT, start_point=UPSTREAM_BASE)
     board = the_board()[:1]
     configuration = make_own_remote_configuration()
-    fork_checkout.commit_on(UPSTREAM_BASE, "a-base-file", "the base moved\n")
+    fork_checkout.commit_on(
+        branch=UPSTREAM_BASE, name="a-base-file", content="the base moved\n"
+    )
     restack(
         a_stack(fork_checkout, board, configuration),
         fork_checkout.git,
         RecordingPullRequests(),
     )
-    first_merge = fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.PARENT)
-    base_tip = fork_checkout.commit_on(UPSTREAM_BASE, "a-base-file", "moved again\n")
+    first_merge = fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.PARENT
+    )
+    base_tip = fork_checkout.commit_on(
+        branch=UPSTREAM_BASE, name="a-base-file", content="moved again\n"
+    )
 
     (parent,) = restack(
         a_stack(fork_checkout, board, configuration),
@@ -377,8 +450,8 @@ def test_a_branch_on_the_base_keeps_one_merge_of_it_with_no_upstream(
     assert parent.outcome == RestackOutcome.PUSHED
     assert merges_between(fork_checkout, UPSTREAM_BASE, StackBranch.PARENT) == 1
     assert not fork_checkout.git.contains(
-        first_merge, f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
+        candidate=first_merge, descendant=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
     )
     assert fork_checkout.git.contains(
-        base_tip, f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
+        candidate=base_tip, descendant=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
     )

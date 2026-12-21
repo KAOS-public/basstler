@@ -18,13 +18,13 @@ from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.release_workflow import WorkflowFileKey, release_workflow_file
 from basstler_testing.workflow_definition import Workflow as ParsedWorkflow
 
-SUITE_READS = Workflow.at(RepositoryLocation.SUITE_READS_WORKFLOW.value)
+SUITE_READS = Workflow.at(path=RepositoryLocation.SUITE_READS_WORKFLOW.value)
 """
 The workflow recording what each suite reads.
 """
 
 (RECORD_JOB,) = ParsedWorkflow.read(
-    RepositoryLocation.SUITE_READS_WORKFLOW.value
+    path=RepositoryLocation.SUITE_READS_WORKFLOW.value
 ).jobs.values()
 """
 Its one job, with its steps.
@@ -55,7 +55,7 @@ def test_every_push_to_main_records_the_reads():
     """
     The record is of what was merged, whatever the files changed.
     """
-    push = SUITE_READS.trigger(TriggerEvent.PUSH)
+    push = SUITE_READS.trigger(event=TriggerEvent.PUSH)
 
     assert (push.branches, push.paths) == (frozenset({"main"}), frozenset())
 
@@ -67,9 +67,9 @@ def test_no_release_waits_for_the_record():
     followed = release_workflow_file()[True][TriggerEvent.WORKFLOW_RUN][
         WorkflowFileKey.WORKFLOWS
     ]
-    name = yaml.safe_load(TextFile(RepositoryLocation.SUITE_READS_WORKFLOW).read())[
-        WorkflowFileKey.NAME
-    ]
+    name = yaml.safe_load(
+        TextFile(path=RepositoryLocation.SUITE_READS_WORKFLOW).read()
+    )[WorkflowFileKey.NAME]
 
     assert name not in followed
 
@@ -84,7 +84,9 @@ def test_a_pull_request_changing_the_recording_runs_it(module):
     """
     source = Path(module.__file__).relative_to(RepositoryLocation.ROOT.value)
 
-    assert source.as_posix() in SUITE_READS.trigger(TriggerEvent.PULL_REQUEST).paths
+    assert (
+        source.as_posix() in SUITE_READS.trigger(event=TriggerEvent.PULL_REQUEST).paths
+    )
 
 
 # %% what it runs

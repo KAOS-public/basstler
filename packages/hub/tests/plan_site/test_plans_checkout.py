@@ -40,14 +40,16 @@ def fetched_without_contents(tmp_path: Path, files: dict[Path, str]) -> NotesBra
         is downloaded until it is needed.
     """
     publish_notes(tmp_path / "remotes", REGISTRY, files)
-    remote = GitCommandRunner(Path(REGISTRY.clone_url_under(str(tmp_path / "remotes"))))
+    remote = GitCommandRunner(
+        working_directory=Path(REGISTRY.clone_url_under(root=str(tmp_path / "remotes")))
+    )
     remote.run("config", "uploadpack.allowFilter", "true")
     remote.run("config", "uploadpack.allowAnySHA1InWant", "true")
     return NotesBranch.fetch(
-        REGISTRY,
-        PersonalNotesSetting.BRANCH.default,
-        f"file://{(tmp_path / 'remotes').as_posix()}",
-        tmp_path / "scratch",
+        repository=REGISTRY,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=f"file://{(tmp_path / 'remotes').as_posix()}",
+        scratch=tmp_path / "scratch",
     )
 
 
@@ -68,7 +70,7 @@ def test_one_prefetch_downloads_every_plan_file(tmp_path: Path):
         "ls-tree", "-r", "--format=%(objectname)", NotesBranch.tip
     ).split()
 
-    notes.prefetch(contents)
+    notes.prefetch(contents=contents)
     cut_off(notes)
 
     plans_directory = notes.check_out_plans()
@@ -109,11 +111,13 @@ def test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card(
     )
 
     def refuse(notes: NotesBranch) -> Path:
-        raise PlansCheckoutFailedError(notes.repository, "unable to read sha1 file")
+        raise PlansCheckoutFailedError(
+            repository=notes.repository, error_output="unable to read sha1 file"
+        )
 
     monkeypatch.setattr(NotesBranch, "check_out_plans", refuse)
     summary = HubSite(
-        address=SiteAddress(SiteSampleText.SITE_URL),
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=RecordedPullRequestSource(),
         hub=PlanHub(
             registry=str(REGISTRY),
@@ -122,7 +126,7 @@ def test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card(
         ),
         publication_scope=EveryRepository(),
         remote_root=str(tmp_path / "remotes"),
-    ).build(tmp_path / "site")
+    ).build(output=tmp_path / "site")
 
     [card] = summary.repositories
     assert (

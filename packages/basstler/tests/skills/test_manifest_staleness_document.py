@@ -75,7 +75,7 @@ class ShellConstant(StrEnum):
             / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name
         )
         result = subprocess.run(
-            Bash.locate(os.environ).command(
+            Bash.locate(environment=os.environ).command(
                 "-c", f'source "{configuration}"; printf "%s" "${{{self}}}"'
             ),
             capture_output=True,
@@ -134,7 +134,7 @@ class DocumentPattern:
         return MarkupTag(
             CharacterSet.any_of(CharacterRange.ASCII_LOWERCASE_LETTER, "-")
             .one_or_more()
-            .captured_as(PlaceholderGroup.NAME),
+            .captured_as(group=PlaceholderGroup.NAME),
         ).compiled()
 
     @classproperty
@@ -148,7 +148,7 @@ class DocumentPattern:
         )
         return RegularExpression.sequence(
             f"{ProjectLocation.PLANS.name}/",
-            RegularExpression.negative_lookahead("<"),
+            RegularExpression.negative_lookahead(piece="<"),
             CharacterRange.ASCII_LOWERCASE_LETTER,
             lowercase_hyphenated_words.zero_or_more(),
             "/",

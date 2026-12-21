@@ -68,10 +68,10 @@ def opened_repository(
         from a base it has published, in a session reporting no effort.
     """
     monkeypatch.delenv(ClaudeCodeVariable.EFFORT, raising=False)
-    opener = WorkOpener(bootstrap_repository.project_root)
+    opener = WorkOpener(project_root=bootstrap_repository.project_root)
     bootstrap_repository.run_git("push", "--quiet", opener.remote, ScratchBranch.WORK)
     opener.open(
-        open_request(),
+        request=open_request(),
         pull_request_opener=RecordingPullRequestOpener(number=PULL_REQUEST_NUMBER),
     )
     return bootstrap_repository
@@ -82,7 +82,7 @@ def ledger(opened_repository: ScratchRepository) -> OwedReviewLedger:
     """
     :return: The owed reviews of the opened repository.
     """
-    return OwedReviewLedger(opened_repository.git)
+    return OwedReviewLedger(git=opened_repository.git)
 
 
 @pytest.fixture
@@ -91,15 +91,17 @@ def kickoff_end(opened_repository: ScratchRepository) -> KickoffEnd:
     :return: The end of the opened item's kickoff, in the checkout it was opened in, at
         the default playbook's review efforts.
     """
-    return KickoffEnd(opened_repository.git, KickoffReviewStep().review_efforts)
+    return KickoffEnd(
+        git=opened_repository.git, review_efforts=KickoffReviewStep().review_efforts
+    )
 
 
 def commit_work(repository: ScratchRepository) -> None:
     """
     Commit a change to the checked-out branch, without pushing it.
     """
-    repository.write("implementation.txt", "the item's work")
-    repository.commit_everything("Implement the item")
+    repository.write(relative_path="implementation.txt", content="the item's work")
+    repository.commit_everything(message="Implement the item")
 
 
 def push_work(repository: ScratchRepository) -> None:
@@ -119,7 +121,7 @@ def owed_review(
     return OwedReview(
         NEW_BRANCH,
         ScratchBranch.WORK,
-        WorkOpener(repository.project_root).remote,
+        WorkOpener(project_root=repository.project_root).remote,
         pull_request_number,
     )
 
@@ -129,9 +131,11 @@ def advance_published_base(repository: ScratchRepository) -> None:
     Publish a commit on the base that the checkout's own copy of the base lacks.
     """
     repository.run_git("switch", "--quiet", ScratchBranch.WORK)
-    repository.write("upstream.txt", "work merged into the base meanwhile")
-    repository.commit_everything("Land other work")
-    remote = WorkOpener(repository.project_root).remote
+    repository.write(
+        relative_path="upstream.txt", content="work merged into the base meanwhile"
+    )
+    repository.commit_everything(message="Land other work")
+    remote = WorkOpener(project_root=repository.project_root).remote
     repository.run_git("push", "--quiet", remote, ScratchBranch.WORK)
     repository.run_git("reset", "--quiet", "--hard", "HEAD~1")
     repository.run_git("switch", "--quiet", NEW_BRANCH)
@@ -146,7 +150,7 @@ def test_opening_records_the_review_its_pull_request_is_owed(
     """
     Opening the work records its branch, base and pull request as owing a review.
     """
-    assert ledger.owed_by(NEW_BRANCH) == owed_review(opened_repository)
+    assert ledger.owed_by(branch=NEW_BRANCH) == owed_review(opened_repository)
 
 
 def test_owing_again_replaces_what_the_branch_owed(
@@ -156,8 +160,8 @@ def test_owing_again_replaces_what_the_branch_owed(
     A branch owes at most one review, the one recorded last.
     """
     reopened = owed_review(opened_repository, PULL_REQUEST_NUMBER + 1)
-    ledger.owe(reopened)
-    assert ledger.owed_by(NEW_BRANCH) == reopened
+    ledger.owe(review=reopened)
+    assert ledger.owed_by(branch=NEW_BRANCH) == reopened
 
 
 # %% asking for the review
@@ -191,7 +195,7 @@ def stage_of(ledger: OwedReviewLedger) -> ReviewStage | None:
     """
     :return: How far the opened branch's review has got, ``None`` once it is settled.
     """
-    owed = ledger.owed_by(NEW_BRANCH)
+    owed = ledger.owed_by(branch=NEW_BRANCH)
     return None if owed is None else owed.stage
 
 
@@ -201,7 +205,7 @@ def test_the_pushed_bootstrap_alone_is_not_yet_reviewed(
     """
     The empty bootstrap commit has nothing to review yet.
     """
-    assert (kickoff_end.answer(quiet_turn), stage_of(ledger)) == (
+    assert (kickoff_end.answer(turn=quiet_turn), stage_of(ledger)) == (
         None,
         ReviewStage.OWED,
     )
@@ -216,10 +220,10 @@ def test_pushed_work_is_asked_its_review(
     """
     Work committed and pushed beyond the base keeps the turn going with the review.
     """
-    owed = ledger.owed_by(NEW_BRANCH)
+    owed = ledger.owed_by(branch=NEW_BRANCH)
     finish_work(opened_repository)
-    assert (kickoff_end.answer(quiet_turn), stage_of(ledger)) == (
-        ContinuedTurn(owed.review_request),
+    assert (kickoff_end.answer(turn=quiet_turn), stage_of(ledger)) == (
+        ContinuedTurn(reason=owed.review_request),
         ReviewStage.REQUESTED,
     )
 
@@ -231,12 +235,12 @@ def test_the_stop_hook_run_as_its_module_asks_for_the_review(
     Run as Claude Code runs it, ``python -m``, the turn's end finds the playbook's steps
     and keeps the turn going with the review.
     """
-    owed = ledger.owed_by(NEW_BRANCH)
+    owed = ledger.owed_by(branch=NEW_BRANCH)
     finish_work(opened_repository)
 
     completed = subprocess.run(
         [sys.executable, "-m", basstler.playbook.turn_end.__spec__.name],
-        input=TextFile(DatasetLocation.TURN_AWAITING_NO_SUBAGENT).read(),
+        input=TextFile(path=DatasetLocation.TURN_AWAITING_NO_SUBAGENT).read(),
         capture_output=True,
         encoding="utf-8",
         env={
@@ -246,7 +250,10 @@ def test_the_stop_hook_run_as_its_module_asks_for_the_review(
         check=True,
     )
 
-    assert json.loads(completed.stdout) == ContinuedTurn(owed.review_request).to_json()
+    assert (
+        json.loads(completed.stdout)
+        == ContinuedTurn(reason=owed.review_request).to_json()
+    )
 
 
 def turn_with_transcript(transcript: DatasetLocation) -> EndingTurn:
@@ -268,7 +275,7 @@ def test_the_session_is_handed_its_review_once_the_work_is_pushed(
     """
     Right after pushing, the session reads the review it owes, recorded handed out.
     """
-    owed = ledger.owed_by(NEW_BRANCH)
+    owed = ledger.owed_by(branch=NEW_BRANCH)
     finish_work(opened_repository)
 
     assert (kickoff_end.hand_out(), stage_of(ledger)) == (
@@ -289,7 +296,7 @@ def test_a_handed_out_review_the_session_ran_is_not_asked_again(
     kickoff_end.hand_out()
 
     answer = kickoff_end.answer(
-        turn_with_transcript(DatasetLocation.TRANSCRIPT_REVIEW_RUN)
+        turn=turn_with_transcript(DatasetLocation.TRANSCRIPT_REVIEW_RUN)
     )
 
     assert (answer, stage_of(ledger)) == (None, None)
@@ -303,16 +310,16 @@ def test_a_handed_out_review_the_session_did_not_run_is_asked_for(
     """
     A transcript without the review's run keeps the turn going with the review.
     """
-    owed = ledger.owed_by(NEW_BRANCH)
+    owed = ledger.owed_by(branch=NEW_BRANCH)
     finish_work(opened_repository)
     kickoff_end.hand_out()
 
     answer = kickoff_end.answer(
-        turn_with_transcript(DatasetLocation.TRANSCRIPT_REVIEW_NOT_RUN)
+        turn=turn_with_transcript(DatasetLocation.TRANSCRIPT_REVIEW_NOT_RUN)
     )
 
     assert (answer, stage_of(ledger)) == (
-        ContinuedTurn(owed.review_request),
+        ContinuedTurn(reason=owed.review_request),
         ReviewStage.REQUESTED,
     )
 
@@ -337,7 +344,7 @@ def test_unpushed_work_is_not_yet_reviewed(
     Work committed but not pushed is not finished yet.
     """
     commit_work(opened_repository)
-    assert kickoff_end.answer(quiet_turn) is None
+    assert kickoff_end.answer(turn=quiet_turn) is None
 
 
 def test_uncommitted_work_is_not_yet_reviewed(
@@ -349,8 +356,10 @@ def test_uncommitted_work_is_not_yet_reviewed(
     A working tree with uncommitted changes is not finished yet.
     """
     finish_work(opened_repository)
-    opened_repository.write("implementation.txt", "more work, not committed")
-    assert kickoff_end.answer(quiet_turn) is None
+    opened_repository.write(
+        relative_path="implementation.txt", content="more work, not committed"
+    )
+    assert kickoff_end.answer(turn=quiet_turn) is None
 
 
 def test_untracked_files_do_not_hold_the_review_back(
@@ -362,10 +371,12 @@ def test_untracked_files_do_not_hold_the_review_back(
     """
     A file git does not track is no unfinished work of the item.
     """
-    owed = ledger.owed_by(NEW_BRANCH)
+    owed = ledger.owed_by(branch=NEW_BRANCH)
     finish_work(opened_repository)
-    opened_repository.write("scratch.txt", "left over from a run")
-    assert kickoff_end.answer(quiet_turn) == ContinuedTurn(owed.review_request)
+    opened_repository.write(relative_path="scratch.txt", content="left over from a run")
+    assert kickoff_end.answer(turn=quiet_turn) == ContinuedTurn(
+        reason=owed.review_request
+    )
 
 
 def test_a_base_the_checkout_lacks_is_not_yet_reviewed(
@@ -383,7 +394,7 @@ def test_a_base_the_checkout_lacks_is_not_yet_reviewed(
         "-d",
         f"refs/remotes/{owed_review(opened_repository).base_reference}",
     )
-    assert kickoff_end.answer(quiet_turn) is None
+    assert kickoff_end.answer(turn=quiet_turn) is None
 
 
 def test_a_published_base_merged_in_is_no_work_of_the_item(
@@ -400,7 +411,7 @@ def test_a_published_base_merged_in_is_no_work_of_the_item(
         "merge", "--quiet", "--no-edit", owed_review(opened_repository).base_reference
     )
     push_work(opened_repository)
-    assert kickoff_end.answer(quiet_turn) is None
+    assert kickoff_end.answer(turn=quiet_turn) is None
 
 
 def test_another_branch_checked_out_is_asked_nothing(
@@ -413,7 +424,7 @@ def test_another_branch_checked_out_is_asked_nothing(
     """
     finish_work(opened_repository)
     opened_repository.run_git("switch", "--quiet", "--create", "unrelated-work")
-    assert kickoff_end.answer(quiet_turn) is None
+    assert kickoff_end.answer(turn=quiet_turn) is None
 
 
 # %% the review's effort
@@ -433,12 +444,14 @@ def test_the_review_is_asked_for_at_the_sessions_effort(
     monkeypatch.setenv(ClaudeCodeVariable.EFFORT, ReviewEffort.HIGH)
     finish_work(opened_repository)
 
-    answer = kickoff_end.answer(quiet_turn)
-    owed = ledger.owed_by(NEW_BRANCH)
+    answer = kickoff_end.answer(turn=quiet_turn)
+    owed = ledger.owed_by(branch=NEW_BRANCH)
 
     assert (answer, owed.review_invocation) == (
-        ContinuedTurn(owed.review_request),
-        CodeReviewInvocation(PULL_REQUEST_NUMBER, ReviewEffort.HIGH),
+        ContinuedTurn(reason=owed.review_request),
+        CodeReviewInvocation(
+            pull_request_number=PULL_REQUEST_NUMBER, effort=ReviewEffort.HIGH
+        ),
     )
 
 
@@ -456,11 +469,13 @@ def test_the_review_is_handed_out_at_the_sessions_effort(
     finish_work(opened_repository)
 
     request = kickoff_end.hand_out()
-    owed = ledger.owed_by(NEW_BRANCH)
+    owed = ledger.owed_by(branch=NEW_BRANCH)
 
     assert (request, owed.review_invocation) == (
         owed.review_request,
-        CodeReviewInvocation(PULL_REQUEST_NUMBER, ReviewEffort.HIGH),
+        CodeReviewInvocation(
+            pull_request_number=PULL_REQUEST_NUMBER, effort=ReviewEffort.HIGH
+        ),
     )
 
 
@@ -478,11 +493,11 @@ def test_a_review_run_below_the_effort_handed_out_is_asked_for(
     kickoff_end.hand_out()
 
     answer = kickoff_end.answer(
-        turn_with_transcript(DatasetLocation.TRANSCRIPT_REVIEW_RUN)
+        turn=turn_with_transcript(DatasetLocation.TRANSCRIPT_REVIEW_RUN)
     )
 
     assert (answer, stage_of(ledger)) == (
-        ContinuedTurn(ledger.owed_by(NEW_BRANCH).review_request),
+        ContinuedTurn(reason=ledger.owed_by(branch=NEW_BRANCH).review_request),
         ReviewStage.REQUESTED,
     )
 
@@ -499,11 +514,13 @@ def test_a_playbooks_review_efforts_let_the_review_match_the_sessions_maximum(
     """
     monkeypatch.setenv(ClaudeCodeVariable.EFFORT, ReviewEffort.MAXIMUM)
     finish_work(opened_repository)
-    step = KickoffReviewStep(ReviewEffortBounds(highest=ReviewEffort.MAXIMUM))
+    step = KickoffReviewStep(
+        review_efforts=ReviewEffortBounds(highest=ReviewEffort.MAXIMUM)
+    )
 
-    step.run(opened_repository.project_root, quiet_turn)
+    step.run(project_root=opened_repository.project_root, turn=quiet_turn)
 
-    assert ledger.owed_by(NEW_BRANCH).effort == ReviewEffort.MAXIMUM
+    assert ledger.owed_by(branch=NEW_BRANCH).effort == ReviewEffort.MAXIMUM
 
 
 def hand_out_under(
@@ -515,8 +532,8 @@ def hand_out_under(
     Run the command handing out the review in *repository*, whose playbook module is
     the one of *playbook*.
     """
-    TextFile(repository.project_root / ProjectLocation.PLAYBOOK).write(
-        TextFile(playbook / ProjectLocation.PLAYBOOK).read()
+    TextFile(path=repository.project_root / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(path=playbook / ProjectLocation.PLAYBOOK).read()
     )
     monkeypatch.chdir(repository.project_root)
     request_review()
@@ -536,7 +553,7 @@ def test_the_command_hands_out_the_review_at_the_project_playbooks_efforts(
 
     hand_out_under(opened_repository, PlaybookSnippet.MAXIMUM_REVIEW, monkeypatch)
 
-    owed = ledger.owed_by(NEW_BRANCH)
+    owed = ledger.owed_by(branch=NEW_BRANCH)
     assert (owed.stage, owed.effort) == (ReviewStage.HANDED_OUT, ReviewEffort.MAXIMUM)
 
 
@@ -554,7 +571,7 @@ def test_a_playbook_without_the_kickoff_review_is_handed_it_at_the_default_effor
 
     hand_out_under(opened_repository, PlaybookSnippet.EMPTY, monkeypatch)
 
-    owed = ledger.owed_by(NEW_BRANCH)
+    owed = ledger.owed_by(branch=NEW_BRANCH)
     assert (owed.stage, owed.effort) == (
         ReviewStage.HANDED_OUT,
         KickoffReviewStep().review_efforts.highest,
@@ -574,7 +591,7 @@ def requested(
     :return: The kickoff's end, once it has asked for the review of the pushed work.
     """
     finish_work(opened_repository)
-    kickoff_end.answer(quiet_turn)
+    kickoff_end.answer(turn=quiet_turn)
     return kickoff_end
 
 
@@ -584,7 +601,7 @@ def test_the_later_steps_wait_while_the_review_runs_in_the_background(
     """
     While the review runs as a background agent, the turn ends without the triage.
     """
-    assert (requested.answer(awaiting_turn), stage_of(ledger)) == (
+    assert (requested.answer(turn=awaiting_turn), stage_of(ledger)) == (
         LaterStepsHeld(),
         ReviewStage.REQUESTED,
     )
@@ -599,10 +616,12 @@ def test_a_finished_review_with_its_fixes_pushed_lets_the_later_steps_run(
     """
     Once the review has finished and its fixes are pushed, the review is settled.
     """
-    opened_repository.write("implementation.txt", "the review's fix")
-    opened_repository.commit_everything("Apply the review's fix")
+    opened_repository.write(
+        relative_path="implementation.txt", content="the review's fix"
+    )
+    opened_repository.commit_everything(message="Apply the review's fix")
     push_work(opened_repository)
-    assert (requested.answer(quiet_turn), stage_of(ledger)) == (None, None)
+    assert (requested.answer(turn=quiet_turn), stage_of(ledger)) == (None, None)
 
 
 def test_a_finished_review_with_its_fixes_unpushed_asks_for_them_once(
@@ -615,11 +634,13 @@ def test_a_finished_review_with_its_fixes_unpushed_asks_for_them_once(
     Fixes the review left in the working tree keep the turn going once, to push them,
     and hold the later steps after that until they are pushed.
     """
-    owed = ledger.owed_by(NEW_BRANCH)
-    opened_repository.write("implementation.txt", "the review's fix")
-    answers = (requested.answer(quiet_turn), requested.answer(quiet_turn))
+    owed = ledger.owed_by(branch=NEW_BRANCH)
+    opened_repository.write(
+        relative_path="implementation.txt", content="the review's fix"
+    )
+    answers = (requested.answer(turn=quiet_turn), requested.answer(turn=quiet_turn))
     assert (answers, stage_of(ledger)) == (
-        (ContinuedTurn(owed.fixes_push_request), LaterStepsHeld()),
+        (ContinuedTurn(reason=owed.fixes_push_request), LaterStepsHeld()),
         ReviewStage.FIXES_PUSH_REQUESTED,
     )
 
@@ -633,11 +654,13 @@ def test_the_fixes_pushed_once_asked_for_settle_the_review(
     """
     Pushing the fixes asked for lets the later steps run.
     """
-    opened_repository.write("implementation.txt", "the review's fix")
-    requested.answer(quiet_turn)
-    opened_repository.commit_everything("Apply the review's fix")
+    opened_repository.write(
+        relative_path="implementation.txt", content="the review's fix"
+    )
+    requested.answer(turn=quiet_turn)
+    opened_repository.commit_everything(message="Apply the review's fix")
     push_work(opened_repository)
-    assert (requested.answer(quiet_turn), stage_of(ledger)) == (None, None)
+    assert (requested.answer(turn=quiet_turn), stage_of(ledger)) == (None, None)
 
 
 # %% what the turn's end says
@@ -650,8 +673,8 @@ def test_the_request_names_the_code_review_of_the_pull_request(
     The request runs the code-review skill on the item's pull request.
     """
     assert (
-        CodeReviewInvocation(PULL_REQUEST_NUMBER).command_line
-        in ledger.owed_by(NEW_BRANCH).review_request
+        CodeReviewInvocation(pull_request_number=PULL_REQUEST_NUMBER).command_line
+        in ledger.owed_by(branch=NEW_BRANCH).review_request
     )
 
 
@@ -659,5 +682,5 @@ def test_the_review_is_asked_for_before_the_pushed_work_is_marked_viewed():
     """
     The default playbook ends a turn with the kickoff's review before the triage.
     """
-    steps = TurnEnd(DefaultPlaybook()).ordered_steps
+    steps = TurnEnd(playbook=DefaultPlaybook()).ordered_steps
     assert steps.index(KickoffReviewStep()) < steps.index(MarkViewedStep())

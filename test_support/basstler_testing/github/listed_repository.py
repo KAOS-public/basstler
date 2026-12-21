@@ -40,7 +40,7 @@ class HeadCommit(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ChecksReportedOn(CommitChecks):
     """
     Answers each commit's check verdict from a fixed table rather than from GitHub.
@@ -53,7 +53,7 @@ class ChecksReportedOn(CommitChecks):
     The verdict over each commit's checks; a commit absent here has no checks.
     """
 
-    def check_state(self, commit: str) -> CombinedCheckState:
+    def check_state(self, *, commit: str) -> CombinedCheckState:
         return self.state_by_commit.get(commit, CombinedCheckState.NOT_REPORTED)
 
 
@@ -105,7 +105,7 @@ def an_api_record(
 # %% a repository listing them
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ListedRepository(ChecksReportedOn, PullRequestReader):
     """
     A repository answering its open pull requests and its commits' checks from fixed
@@ -120,7 +120,7 @@ class ListedRepository(ChecksReportedOn, PullRequestReader):
     def open_pull_requests(self) -> list[dict]:
         return list(self.records)
 
-    def pull_request(self, number: int) -> dict:
+    def pull_request(self, *, number: int) -> dict:
         return next(
             record
             for record in self.records

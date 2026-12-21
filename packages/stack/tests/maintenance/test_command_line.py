@@ -83,7 +83,7 @@ def test_a_command_that_omits_its_description_cannot_be_built():
     subclass - so one that never says cannot reach the parser at all.
     """
 
-    @dataclass(frozen=True)
+    @dataclass(frozen=True, kw_only=True)
     class CommandWithoutADescription(MaintenanceCommand):
         def run(self, maintenance, arguments):
             return StackExitCode.SUCCESS
@@ -99,7 +99,7 @@ def test_a_fork_client_that_cannot_make_one_of_the_writes_cannot_be_built():
     is built, rather than when the first conflict needs reporting.
     """
 
-    @dataclass(frozen=True)
+    @dataclass(frozen=True, kw_only=True)
     class ForkThatCannotComment(ForkPullRequests):
         def open_pull_requests(self) -> list[dict]:
             return []
@@ -127,7 +127,7 @@ def test_a_restack_step_that_does_nothing_cannot_be_built():
     would silently pass every branch along to the next step.
     """
 
-    @dataclass(frozen=True)
+    @dataclass(frozen=True, kw_only=True)
     class StepWithoutAnAttempt(RestackStep):
         pass
 
@@ -170,7 +170,7 @@ def test_a_run_needing_a_credential_it_has_not_got_is_its_own_exit_status(
     )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PassCountingItsExports(MaintenancePass):
     """
     A pass whose export is served from memory, counting how often it is asked for.
@@ -191,7 +191,7 @@ class PassCountingItsExports(MaintenancePass):
         :return: The recorded pull requests, counting the export.
         """
         self.exports_made.append(len(self.exports_made) + 1)
-        return BoardExport(self.exported_pull_requests)
+        return BoardExport(pull_requests=self.exported_pull_requests)
 
 
 def test_each_stack_is_derived_from_an_export_made_for_it_never_from_the_board_file(
@@ -317,6 +317,6 @@ def test_a_board_in_a_repository_naming_no_upstream_reads_no_upstream(
     upstream_pull_requests = maintenance.upstream_pull_requests()
 
     assert upstream_pull_requests == UpstreamPullRequests(
-        configuration.fork_repository, {}
+        fork=configuration.fork_repository, pull_request_by_branch={}
     )
     assert MaintenanceNotice.NO_UPSTREAM in capsys.readouterr().err

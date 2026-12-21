@@ -204,7 +204,7 @@ class UserDirectorySpecification:
     The directory when the variable is unset or empty, relative to the home directory.
     """
 
-    def directory(self, environment: Mapping[str, str]) -> Path:
+    def directory(self, *, environment: Mapping[str, str]) -> Path:
         """
         :param environment: The environment that may set :attr:`variable`.
         :return: The directory it names, or its default.

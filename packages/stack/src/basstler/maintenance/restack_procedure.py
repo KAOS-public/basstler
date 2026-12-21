@@ -56,7 +56,7 @@ def restack_steps() -> tuple[RestackStep, ...]:
     )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RestackConcludedNothingError(RuntimeError):
     """
     Raised when no step concluded a branch, which the last step always must.
@@ -94,17 +94,23 @@ def restack(
         branch.
     :return: One outcome per branch in the plan, parent before child.
     """
-    conflict_response = ConflictResponse.chosen_for(stacked_on)
-    with DetachedCheckout.detaching(git), ScratchWorktree.added_to(git) as switching:
+    conflict_response = ConflictResponse.chosen_for(stacked_on=stacked_on)
+    with (
+        DetachedCheckout.detaching(git=git),
+        ScratchWorktree.added_to(git=git) as switching,
+    ):
+        ancestry = BranchAncestry(configuration=stack.configuration, git=switching)
         checks = CommitMoveChecks(
             stack=stack,
             checked_out_branch="",
-            is_ancestor=BranchAncestry(stack.configuration, switching).is_ancestor,
+            is_ancestor=lambda candidate, descendant: ancestry.is_ancestor(
+                candidate=candidate, descendant=descendant
+            ),
         )
         by_name = {branch.name: branch for branch in stack.branches}
         blocking_ancestors: dict[str, str] = {}
         outcomes = []
-        for entry in stack.restack_plan(stacked_on):
+        for entry in stack.restack_plan(stacked_on=stacked_on):
             restacking = BranchUnderRestack(
                 branch=by_name[entry.branch],
                 parent=entry.parent,
@@ -135,17 +141,19 @@ def _restack_branch(
     :raises RestackConcludedNothingError: If no step did."""
     if blocking_ancestor is not None:
         return restacking.concluded(
-            RestackOutcome.BLOCKED_BY_ANCESTOR,
+            outcome=RestackOutcome.BLOCKED_BY_ANCESTOR,
             blocking_ancestor=blocking_ancestor,
             explanation=f"not attempted: `{blocking_ancestor}` below it was left "
             "unpublished this pass",
         )
-    local_before = restacking.git.local_commit(restacking.branch.name)
+    local_before = restacking.git.local_commit(branch=restacking.branch.name)
     for step in restack_steps():
-        outcome = step.attempt(restacking)
+        outcome = step.attempt(restacking=restacking)
         if outcome is None:
             continue
         if outcome.outcome is not RestackOutcome.PUSHED:
-            restacking.git.restore_branch(restacking.branch.name, local_before)
+            restacking.git.restore_branch(
+                branch=restacking.branch.name, commit=local_before
+            )
         return outcome
-    raise RestackConcludedNothingError(restacking.branch.name)
+    raise RestackConcludedNothingError(branch=restacking.branch.name)

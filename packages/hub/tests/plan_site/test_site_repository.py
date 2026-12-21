@@ -11,7 +11,7 @@ from basstler.github.repository import NewTokenPage, Repository
 from basstler.github.token_form import RepositoryPermission, TokenFormParameter
 from basstler.plan_site.site_repository import SiteRepository
 
-SITE = SiteRepository(Repository("an-owner", "plans"))
+SITE = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
 """
 The site repository the token starts the build in.
 """

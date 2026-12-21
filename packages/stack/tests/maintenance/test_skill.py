@@ -59,9 +59,9 @@ def candidate_forks() -> set[Repository]:
         for name in listed
     )
     named = {
-        Repository.from_remote_url(url)
+        Repository.from_remote_url(url=url)
         for url in urls
-        if Repository.names_a_repository(url)
+        if Repository.names_a_repository(url=url)
     }
     return named - upstreams
 

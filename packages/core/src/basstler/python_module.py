@@ -16,7 +16,7 @@ What separates the parts of a dotted name, and marks a relative one when it lead
 """
 
 
-@dataclass(frozen=True, order=True)
+@dataclass(frozen=True, order=True, kw_only=True)
 class PythonModule:
     """
     A module, a package or a subpackage, named by its dotted name, in its absolute form
@@ -36,7 +36,7 @@ class PythonModule:
 
     @classmethod
     def from_dotted_name(
-        cls, dotted_name: str, root: PythonModule | None = None
+        cls, *, dotted_name: str, root: PythonModule | None = None
     ) -> Self:
         """
         :param dotted_name: A module's name without a leading dot; empty for the module
@@ -44,7 +44,9 @@ class PythonModule:
         :param root: The package the name lies below; none for an absolute name.
         :return: The module it names.
         """
-        return cls(tuple(dotted_name.split(SEPARATOR)) if dotted_name else (), root)
+        return cls(
+            parts=tuple(dotted_name.split(SEPARATOR)) if dotted_name else (), root=root
+        )
 
     def __str__(self) -> str:
         return f"{SEPARATOR if self.root else ''}{self.dotted_name}"
@@ -63,7 +65,7 @@ class PythonModule:
         """
         if self.root is None:
             return self
-        return PythonModule((*self.root.absolute.parts, *self.parts))
+        return PythonModule(parts=(*self.root.absolute.parts, *self.parts))
 
     @property
     def path(self) -> Path:
@@ -78,23 +80,23 @@ class PythonModule:
         The outermost package holding the module, which is the first part of its
         absolute form.
         """
-        return type(self)(self.absolute.parts[:1])
+        return type(self)(parts=self.absolute.parts[:1])
 
-    def is_within(self, root: PythonModule) -> bool:
+    def is_within(self, *, root: PythonModule) -> bool:
         """
         :param root: A package, or any module.
         :return: Whether this module is *root* or lies under it, comparing whole parts.
         """
         return self.absolute.parts[: len(root.absolute.parts)] == root.absolute.parts
 
-    def relative_to(self, root: PythonModule) -> Self:
+    def relative_to(self, *, root: PythonModule) -> Self:
         """
         :param root: A package, or any module, that holds this module.
         :return: This module's name below *root*, which it keeps as its root.
         :raises ModuleOutsideRootError: When this module is not within *root*.
         """
-        if not self.is_within(root):
-            raise ModuleOutsideRootError(self, root)
+        if not self.is_within(root=root):
+            raise ModuleOutsideRootError(module=self, root=root)
         return type(self)(
-            self.absolute.parts[len(root.absolute.parts) :], root.absolute
+            parts=self.absolute.parts[len(root.absolute.parts) :], root=root.absolute
         )

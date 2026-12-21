@@ -76,25 +76,25 @@ class GitHubReader(ABC):
     """
 
     @abstractmethod
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         """
         :param path: The resource's path.
         :return: The parsed response.
         """
 
     @abstractmethod
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         """
         :param path: The listing's path, without a page number.
         :return: Each page's parsed response, first page first.
         """
 
-    def get_entries(self, path: str) -> list[dict[str, Any]]:
+    def get_entries(self, *, path: str) -> list[dict[str, Any]]:
         """
         :param path: The path of a listing whose pages are lists.
         :return: Every entry of every page, first page first.
         """
-        return [entry for page in self.get_pages(path) for entry in page]
+        return [entry for page in self.get_pages(path=path) for entry in page]
 
 
 class GitHubAttemptReader(ABC):
@@ -103,7 +103,7 @@ class GitHubAttemptReader(ABC):
     """
 
     @abstractmethod
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         """
         Like :meth:`GitHubReader.get`, but a refusal or a call that got no answer is
         returned on the answer instead of raised.
@@ -144,20 +144,20 @@ class GitHubWriter(ABC):
     """
 
     @abstractmethod
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         """
         Like :meth:`send`, but a refusal or a call that got no answer is returned on the
         answer instead of raised.
         """
 
-    def send(self, write: GitHubWrite) -> Any:
+    def send(self, *, write: GitHubWrite) -> Any:
         """
         :param write: The change to send.
         :return: The parsed response, ``None`` when it has no body.
         :raises GitHubRequestFailed: If the API refuses the write.
         :raises GitHubUnreachableError: If the write gets no answer.
         """
-        return self.attempt_send(write).raise_if_failed()
+        return self.attempt_send(write=write).raise_if_failed()
 
 
 class GitHubAttemptClient(GitHubAttemptReader, GitHubWriter, ABC):
@@ -257,7 +257,7 @@ Every status of the 5xx class, including those past the ones :class:`HTTPStatus`
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RetryPolicy:
     """
     How often, and after how long, a read that GitHub answered with a server error is
@@ -301,7 +301,7 @@ class HasEntityTag:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubResponse(HasEntityTag):
     """
     One answer from the API.
@@ -411,22 +411,22 @@ class ResponseStore(ValidatedJSONModel):
     """
 
     @classmethod
-    def from_file(cls, file: Path) -> ResponseStore:
+    def from_file(cls, *, file: Path) -> ResponseStore:
         """
         :param file: Where :meth:`write_to` wrote a store.
         :return: The store written there, an empty one when there is no such file.
         """
         if not file.exists():
             return cls()
-        return cls.from_json(json.loads(TextFile(file).read()))
+        return cls.from_json(data=json.loads(TextFile(path=file).read()))
 
-    def write_to(self, file: Path) -> None:
+    def write_to(self, *, file: Path) -> None:
         """
         :param file: Where to write the store, replacing what is there.
         """
-        TextFile(file).write(json.dumps(self.to_json()))
+        TextFile(path=file).write(text=json.dumps(self.to_json()))
 
-    def conditional_headers(self, path: str) -> dict[str, str]:
+    def conditional_headers(self, *, path: str) -> dict[str, str]:
         """
         :param path: The path about to be read.
         :return: The header asking GitHub to answer 304 while the stored answer is
@@ -437,7 +437,7 @@ class ResponseStore(ValidatedJSONModel):
             return {}
         return {RequestHeader.IF_NONE_MATCH: stored.entity_tag}
 
-    def answer(self, path: str, response: GitHubResponse) -> GitHubResponse:
+    def answer(self, *, path: str, response: GitHubResponse) -> GitHubResponse:
         """
         Keep a tagged answer, and answer an unchanged read from the store.
 
@@ -450,7 +450,9 @@ class ResponseStore(ValidatedJSONModel):
         if response.unchanged and stored is not None:
             self.unchanged_reads.append(path)
             return GitHubResponse(
-                stored.body, stored.has_next_page, waits=response.waits
+                body=stored.body,
+                has_next_page=stored.has_next_page,
+                waits=response.waits,
             )
         if response.failure is None and response.entity_tag is not None:
             self.responses[path] = StoredResponse(
@@ -506,26 +508,33 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         Where the token the requests authenticate with comes from.
         """
 
-    def get(self, path: str) -> Any:
-        return self.attempt_get(path).raise_if_failed()
+    def get(self, *, path: str) -> Any:
+        return self.attempt_get(path=path).raise_if_failed()
 
-    def attempt_get(self, path: str) -> GitHubResponse:
-        return self._read(path)
+    def attempt_get(self, *, path: str) -> GitHubResponse:
+        return self._read(path=path)
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         pages: list[Any] = []
         for page_number in itertools.count(1):
-            response = self._read(self._page_path(path, page_number))
+            response = self._read(
+                path=self._page_path(path=path, page_number=page_number)
+            )
             pages.append(response.raise_if_failed())
             if not response.has_next_page:
                 break
         return pages
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
-        return self._exchange(write.method, write.path, write.to_json(), {})
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
+        return self._exchange(
+            method=write.method,
+            path=write.path,
+            payload=write.to_json(),
+            conditional_headers={},
+        )
 
     @staticmethod
-    def _page_path(path: str, page_number: int) -> str:
+    def _page_path(*, path: str, page_number: int) -> str:
         """
         :param path: A listing's path.
         :param page_number: The page to ask for, counting from one.
@@ -538,7 +547,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
             parts._replace(query=urllib.parse.urlencode(query, safe=":"))
         )
 
-    def _read(self, path: str) -> GitHubResponse:
+    def _read(self, *, path: str) -> GitHubResponse:
         """
         Read a resource, asking again as :attr:`retry_policy` says while the answer
         :attr:`GitHubResponse.is_worth_asking_again`.
@@ -550,23 +559,34 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         conditional_headers = (
             {}
             if self.response_store is None
-            else self.response_store.conditional_headers(path)
+            else self.response_store.conditional_headers(path=path)
         )
-        response = self._exchange(HttpMethod.GET, path, None, conditional_headers)
+        response = self._exchange(
+            method=HttpMethod.GET,
+            path=path,
+            payload=None,
+            conditional_headers=conditional_headers,
+        )
         waits: list[timedelta] = []
         for delay in self.retry_policy.delays():
             if not response.is_worth_asking_again:
                 break
             time.sleep(delay.total_seconds())
             waits.append(delay)
-            response = self._exchange(HttpMethod.GET, path, None, conditional_headers)
+            response = self._exchange(
+                method=HttpMethod.GET,
+                path=path,
+                payload=None,
+                conditional_headers=conditional_headers,
+            )
         response = replace(response, waits=tuple(waits))
         if self.response_store is None:
             return response
-        return self.response_store.answer(path, response)
+        return self.response_store.answer(path=path, response=response)
 
     def _exchange(
         self,
+        *,
         method: HttpMethod,
         path: str,
         payload: Mapping[str, Any] | None,
@@ -605,13 +625,16 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                 entity_tag = response.headers.get(ResponseHeader.ENTITY_TAG)
         except OSError as error:
             return GitHubResponse(
-                None, failure=GitHubUnreachableError(method, path, str(error))
+                body=None,
+                failure=GitHubUnreachableError(
+                    method=method, path=path, reason=str(error)
+                ),
             )
         if status == HTTPStatus.NOT_MODIFIED:
-            return GitHubResponse(None, unchanged=True)
+            return GitHubResponse(body=None, unchanged=True)
         if status >= HTTPStatus.MULTIPLE_CHOICES:
             return GitHubResponse(
-                None,
+                body=None,
                 failure=GitHubRequestFailed.for_status(
                     status=status,
                     detail=raw_body.decode(errors="replace"),
@@ -621,13 +644,13 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                 ),
             )
         return GitHubResponse(
-            json.loads(raw_body) if raw_body else None,
-            NEXT_PAGE_RELATION in links,
+            body=json.loads(raw_body) if raw_body else None,
+            has_next_page=NEXT_PAGE_RELATION in links,
             entity_tag=entity_tag,
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubRestClient(GitHubHttpClient):
     """
     Requests authenticated with a token.
@@ -647,10 +670,10 @@ class GitHubRestClient(GitHubHttpClient):
             one.
         """
         if self.token:
-            return GitHubCredential(self.token, CredentialProvider.CALLER)
+            return GitHubCredential(token=self.token, origin=CredentialProvider.CALLER)
         variable = GitHubCredentialVariable.first_set()
         if variable is not None:
-            return GitHubCredential(variable.read(), variable)
+            return GitHubCredential(token=variable.read(), origin=variable)
         executable = shutil.which(GitHubExecutable.COMMAND_LINE)
         if executable is None:
             return None
@@ -659,7 +682,9 @@ class GitHubRestClient(GitHubHttpClient):
         )
         if login.returncode != 0 or not login.stdout.strip():
             return None
-        return GitHubCredential(login.stdout.strip(), CredentialProvider.GH_LOGIN)
+        return GitHubCredential(
+            token=login.stdout.strip(), origin=CredentialProvider.GH_LOGIN
+        )
 
     @property
     def credential(self) -> GitHubCredential:
@@ -669,7 +694,9 @@ class GitHubRestClient(GitHubHttpClient):
             environment nor ``gh`` has one.
         """
         if self.found_credential is None:
-            raise GitHubCredentialUnavailableError(tuple(GitHubCredentialVariable))
+            raise GitHubCredentialUnavailableError(
+                variables=tuple(GitHubCredentialVariable)
+            )
         return self.found_credential
 
     @property
@@ -681,7 +708,7 @@ class GitHubRestClient(GitHubHttpClient):
         return self.credential.origin
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UnauthenticatedGitHubRestClient(GitHubHttpClient):
     """
     Requests that send no token, for the endpoints GitHub answers without one.

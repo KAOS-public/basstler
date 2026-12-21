@@ -81,7 +81,7 @@ class BaseOutcome(StrEnum):
         return self in {BaseOutcome.CURRENT, BaseOutcome.FAST_FORWARDED}
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DefaultBranchReport:
     """
     What one catching-up pass did, and what it leaves for the session to do.
@@ -230,7 +230,7 @@ class DefaultBranchReport:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BaseSource:
     """
     Where the base is caught up from, and where the result is published.
@@ -280,7 +280,7 @@ class BaseSource:
         return self.upstream_repository is not None
 
     @classmethod
-    def from_configuration(cls, configuration: Configuration) -> BaseSource:
+    def from_configuration(cls, *, configuration: Configuration) -> BaseSource:
         """
         :param configuration: The resolved stacked-PR configuration.
         :return: The upstream it names, published to the fork after; or, for a project
@@ -299,7 +299,7 @@ class BaseSource:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DefaultBranchSync:
     """
     Catches one clone's copy of the base branch up, and the fork's after it.
@@ -322,7 +322,7 @@ class DefaultBranchSync:
 
     @classmethod
     def catch_up_checkout(
-        cls, project_root: Path, github: GitHubAttemptReader
+        cls, *, project_root: Path, github: GitHubAttemptReader
     ) -> DefaultBranchReport:
         """
         Resolve this checkout's upstream - or, when it names none, its own remote - and
@@ -334,10 +334,16 @@ class DefaultBranchSync:
         :return: What was done.
         """
         try:
-            source = BaseSource.from_configuration(Configuration.load())
-            return cls(source, GitCommandRunner(project_root), github).run()
+            source = BaseSource.from_configuration(configuration=Configuration.load())
+            return cls(
+                source=source,
+                git=GitCommandRunner(working_directory=project_root),
+                github=github,
+            ).run()
         except (CommandFailure, MalformedRepositoryError) as refusal:
-            return DefaultBranchReport(BaseOutcome.NOT_SYNCED, reason=str(refusal))
+            return DefaultBranchReport(
+                outcome=BaseOutcome.NOT_SYNCED, reason=str(refusal)
+            )
 
     @property
     def base_branch(self) -> str:
@@ -361,7 +367,7 @@ class DefaultBranchSync:
         """
         return f"refs/heads/{self.base_branch}"
 
-    def report(self, outcome: BaseOutcome, **details: object) -> DefaultBranchReport:
+    def report(self, *, outcome: BaseOutcome, **details: object) -> DefaultBranchReport:
         """
         :param outcome: What became of the base.
         :param details: The rest of the report's fields.
@@ -382,34 +388,38 @@ class DefaultBranchSync:
         :return: What was done, and what is left for the session to do.
         """
         if not self.git.fetch_branch(
-            self.source.location, self.base_branch, self.source.remote_name
+            location=self.source.location,
+            branch=self.base_branch,
+            tracking_remote=self.source.remote_name,
         ).succeeded:
-            return self.report(BaseOutcome.UPSTREAM_UNREACHABLE)
-        upstream_tip = self.git.commit_at(self.upstream_tracking_reference)
-        local_tip = self.git.commit_or_none(self.local_reference)
+            return self.report(outcome=BaseOutcome.UPSTREAM_UNREACHABLE)
+        upstream_tip = self.git.commit_at(reference=self.upstream_tracking_reference)
+        local_tip = self.git.commit_or_none(reference=self.local_reference)
 
         commits_behind = 0
         if local_tip is not None and local_tip != upstream_tip:
-            if not self.git.contains(local_tip, upstream_tip):
-                return self.report(BaseOutcome.DIVERGED)
+            if not self.git.contains(candidate=local_tip, descendant=upstream_tip):
+                return self.report(outcome=BaseOutcome.DIVERGED)
             commits_behind = int(
                 self.git.run(
                     "rev-list", GitOption.COUNT, f"{local_tip}..{upstream_tip}"
                 )
             )
         if local_tip != upstream_tip and not self.move_local_base(
-            local_tip, upstream_tip
+            local_tip=local_tip, upstream_tip=upstream_tip
         ):
-            return self.report(BaseOutcome.LOCAL_UPDATE_REFUSED)
+            return self.report(outcome=BaseOutcome.LOCAL_UPDATE_REFUSED)
 
         return self.report(
-            BaseOutcome.FAST_FORWARDED if commits_behind else BaseOutcome.CURRENT,
+            outcome=BaseOutcome.FAST_FORWARDED
+            if commits_behind
+            else BaseOutcome.CURRENT,
             commits_behind=commits_behind,
             fork_fast_forward=self.publish_to_fork(),
-            **self.catch_up_checked_out_branch(upstream_tip),
+            **self.catch_up_checked_out_branch(base_tip=upstream_tip),
         )
 
-    def catch_up_checked_out_branch(self, base_tip: str) -> dict[str, object]:
+    def catch_up_checked_out_branch(self, *, base_tip: str) -> dict[str, object]:
         """
         Fast-forward the checked-out branch onto the base when it has no commits of its
         own, and otherwise measure how far behind the base it is.
@@ -426,8 +436,8 @@ class DefaultBranchSync:
         behind = int(self.git.run("rev-list", GitOption.COUNT, f"HEAD..{base_tip}"))
         if not branch or branch == self.base_branch or not behind:
             return {"checked_out_branch_behind": behind}
-        head = self.git.commit_at("HEAD")
-        if self.git.contains(head, base_tip) and (
+        head = self.git.commit_at(reference="HEAD")
+        if self.git.contains(candidate=head, descendant=base_tip) and (
             self.git.attempt(
                 "merge", GitOption.FAST_FORWARD_ONLY, GitOption.QUIET, base_tip
             ).succeeded
@@ -436,13 +446,13 @@ class DefaultBranchSync:
                 "checked_out_branch": branch,
                 "checked_out_branch_fast_forwarded": behind,
                 "dropped_tracking_reference": self.drop_stale_tracking_reference(
-                    branch, head, base_tip
+                    branch=branch, previous_tip=head, base_tip=base_tip
                 ),
             }
         return {"checked_out_branch": branch, "checked_out_branch_behind": behind}
 
     def drop_stale_tracking_reference(
-        self, branch: str, previous_tip: str, base_tip: str
+        self, *, branch: str, previous_tip: str, base_tip: str
     ) -> str:
         """
         Delete the fork's tracking ref of a fast-forwarded branch when it still points
@@ -455,9 +465,9 @@ class DefaultBranchSync:
         :return: The deleted ref, empty when it was kept.
         """
         tracking_reference = f"refs/remotes/{self.source.fork_remote}/{branch}"
-        if self.git.commit_or_none(tracking_reference) != previous_tip:
+        if self.git.commit_or_none(reference=tracking_reference) != previous_tip:
             return ""
-        if not self.git.contains(previous_tip, base_tip):
+        if not self.git.contains(candidate=previous_tip, descendant=base_tip):
             return ""
         listed = self.git.attempt(
             "ls-remote",
@@ -473,7 +483,7 @@ class DefaultBranchSync:
         )
         return tracking_reference if deleted.succeeded else ""
 
-    def move_local_base(self, local_tip: str | None, upstream_tip: str) -> bool:
+    def move_local_base(self, *, local_tip: str | None, upstream_tip: str) -> bool:
         """
         Fast-forward this clone's base onto the upstream's tip.
 
@@ -511,17 +521,18 @@ class DefaultBranchSync:
             return None
         return (
             ForkBaseFastForward(
-                self.git,
-                self.source.fork_remote,
-                self.base_branch,
-                PushVisibilityGuard(
-                    self.github,
-                    self.source.upstream_repository or self.source.fork_repository,
-                    self.source.fork_repository,
+                git=self.git,
+                fork_remote=self.source.fork_remote,
+                base_branch=self.base_branch,
+                visibility=PushVisibilityGuard(
+                    github=self.github,
+                    source=self.source.upstream_repository
+                    or self.source.fork_repository,
+                    target=self.source.fork_repository,
                 ),
-                RefusedPushHandling.REPORTED,
+                refused_push=RefusedPushHandling.REPORTED,
             )
-            .onto(self.upstream_tracking_reference)
+            .onto(upstream_reference=self.upstream_tracking_reference)
             .outcome
         )
 
@@ -534,7 +545,8 @@ def main() -> int:
     """
     print(
         DefaultBranchSync.catch_up_checkout(
-            Path.cwd(), ReaderWithoutCredential.client_from_environment_or_this()
+            project_root=Path.cwd(),
+            github=ReaderWithoutCredential.client_from_environment_or_this(),
         ).render()
     )
     return 0

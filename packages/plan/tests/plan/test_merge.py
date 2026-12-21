@@ -174,7 +174,8 @@ def test_a_roadmap_edit_joins_an_item_edit():
 
 SHARED_IDENTIFIER = "experiment"
 """
-The id of the wave, the track and the item in :attr:`DatasetLocation.SHARED_IDENTIFIER_PLAN`.
+The id of the wave, the track and the item in
+:attr:`DatasetLocation.SHARED_IDENTIFIER_PLAN`.
 """
 
 
@@ -204,7 +205,7 @@ def test_an_item_both_writers_changed_differently_is_refused():
     with pytest.raises(ConcurrentEditError) as refusal:
         merged(session, latest)
 
-    assert refusal.value.parts == (ItemPart(FIRST_ITEM),)
+    assert refusal.value.parts == (ItemPart(item_identifier=FIRST_ITEM),)
 
 
 def test_an_item_both_writers_changed_alike_is_not_a_conflict():
@@ -222,7 +223,7 @@ def test_an_item_the_session_changed_but_another_writer_dropped_is_refused():
     with pytest.raises(ConcurrentEditError) as refusal:
         merged(session, latest)
 
-    assert refusal.value.parts == (ItemPart(FIRST_ITEM),)
+    assert refusal.value.parts == (ItemPart(item_identifier=FIRST_ITEM),)
 
 
 def test_a_plan_field_both_writers_changed_differently_is_refused():
@@ -237,7 +238,7 @@ def test_a_plan_field_both_writers_changed_differently_is_refused():
     with pytest.raises(ConcurrentEditError) as refusal:
         merged(renamed("The session's title"), renamed("Another writer's title"))
 
-    assert refusal.value.parts == (ManifestFieldPart(ManifestKey.TITLE.key),)
+    assert refusal.value.parts == (ManifestFieldPart(key=ManifestKey.TITLE.key),)
 
 
 def test_a_roadmap_both_writers_changed_differently_is_refused():
@@ -278,13 +279,13 @@ def test_a_plan_removed_since_it_was_read_is_refused():
 def test_a_version_reads_back_the_documents_it_wrote(tmp_path: Path):
     version = blocked(read_version(), FIRST_ITEM)
 
-    version.write(tmp_path)
+    version.write(directory=tmp_path)
 
-    assert PlanVersion.from_directory(tmp_path) == version
+    assert PlanVersion.from_directory(directory=tmp_path) == version
 
 
 def test_a_directory_without_the_plan_reads_as_absent(tmp_path: Path):
-    assert PlanVersion.from_directory(tmp_path) == PlanVersion.absent()
+    assert PlanVersion.from_directory(directory=tmp_path) == PlanVersion.absent()
 
 
 # %% the count of landed items, which only the save writes

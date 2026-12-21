@@ -34,17 +34,21 @@ def commit_range(tmp_path: Path) -> CommitRange:
     """
     :return: A base commit and a head commit editing one file and adding another.
     """
-    git = GitCommandRunner(tmp_path)
+    git = GitCommandRunner(working_directory=tmp_path)
     git.run("init", "--quiet")
     git.run("config", "user.name", "Test Author")
     git.run("config", "user.email", "author@example.com")
     base = git.commit_files(
-        None, {str(KEPT): "one\ntwo\nthree\n", str(UNTOUCHED): "same\n"}, "Base"
+        parent=None,
+        files={str(KEPT): "one\ntwo\nthree\n", str(UNTOUCHED): "same\n"},
+        message="Base",
     )
     head = git.commit_files(
-        base, {str(KEPT): "one\nTWO\nthree\n", str(ADDED): "new\n"}, "Head"
+        parent=base,
+        files={str(KEPT): "one\nTWO\nthree\n", str(ADDED): "new\n"},
+        message="Head",
     )
-    return CommitRange(git, base, head)
+    return CommitRange(git=git, base_commit=base, head_commit=head)
 
 
 # %% edited lines
@@ -56,7 +60,7 @@ def test_edited_lines_are_the_removed_and_added_lines_without_hunk_headers(
     """
     A file's edited lines are its removed and added lines, each behind its sign.
     """
-    assert commit_range.edited_lines(KEPT) == ("-two", "+TWO")
+    assert commit_range.edited_lines(path=KEPT) == ("-two", "+TWO")
 
 
 def test_a_file_the_range_leaves_alone_has_no_edited_lines(
@@ -65,7 +69,7 @@ def test_a_file_the_range_leaves_alone_has_no_edited_lines(
     """
     A file both commits hold unchanged has no edited lines.
     """
-    assert commit_range.edited_lines(UNTOUCHED) == ()
+    assert commit_range.edited_lines(path=UNTOUCHED) == ()
 
 
 # %% file versions
@@ -75,9 +79,9 @@ def test_file_versions_read_only_the_paths_asked_for(commit_range: CommitRange):
     """
     Naming paths reads the versions of only those changed files.
     """
-    assert [file.path for file in commit_range.file_versions(frozenset({ADDED}))] == [
-        ADDED
-    ]
+    assert [
+        file.path for file in commit_range.file_versions(paths=frozenset({ADDED}))
+    ] == [ADDED]
 
 
 # %% the trees of both ends
@@ -94,6 +98,6 @@ def test_each_end_of_the_range_holds_its_own_files(
     The base and head trees hold the files of their own commit.
     """
     assert (
-        commit_range.base_tree.holds(path),
-        commit_range.head_tree.holds(path),
+        commit_range.base_tree.holds(path=path),
+        commit_range.head_tree.holds(path=path),
     ) == (in_base, in_head)

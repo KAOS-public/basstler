@@ -19,7 +19,7 @@ from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSe
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which says why a repository's plans could not be read.
 """
@@ -27,7 +27,7 @@ This module's logger, which says why a repository's plans could not be read.
 # %% the reader
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NotesBranchPlansReader(RepositoryPlansReader):
     """
     Fetches another repository's notes branch, with ``gh``'s login lent to git, and
@@ -52,7 +52,7 @@ class NotesBranchPlansReader(RepositoryPlansReader):
 
     @classmethod
     def plan_directory(
-        cls, plans: Path, project_root: Path, scratch: Path
+        cls, *, plans: Path, project_root: Path, scratch: Path
     ) -> PlanDirectory:
         """
         :param plans: The plans of *project_root*'s notes, one directory a plan.
@@ -61,31 +61,36 @@ class NotesBranchPlansReader(RepositoryPlansReader):
         :return: Those plans, reading another repository's off the notes branch the
             clone's own notes are kept on, the first time a reference names it.
         """
-        access = NotesRepositoryAccess.of_clone(project_root, os.environ)
+        access = NotesRepositoryAccess.of_clone(
+            project_root=project_root, environment=os.environ
+        )
         return PlanDirectory(
-            plans,
+            directory=plans,
             repository=access.notes_repository if access is not None else None,
             other_repositories=cls(
-                scratch, PersonalNotesSetting.BRANCH.resolve(project_root, os.environ)
+                scratch=scratch,
+                notes_branch_name=PersonalNotesSetting.BRANCH.resolve(
+                    project_root=project_root, environment=os.environ
+                ),
             ),
         )
 
-    def read(self, repository: Repository) -> PlanDirectory | None:
+    def read(self, *, repository: Repository) -> PlanDirectory | None:
         notes = self.scratch / repository.owner / repository.name
         plans = notes / OtherRepositoryNotesLocation.PLANS
         if plans.is_dir():
-            return PlanDirectory(plans, repository=repository)
-        notes_branch = Branch(repository, self.notes_branch_name)
+            return PlanDirectory(directory=plans, repository=repository)
+        notes_branch = Branch(repository=repository, name=self.notes_branch_name)
         checkout = notes / OtherRepositoryNotesLocation.CLONE
         checkout.mkdir(parents=True, exist_ok=True)
-        git = GitHubLoginLendingRunner(checkout)
+        git = GitHubLoginLendingRunner(working_directory=checkout)
         git.run("init", GitOption.QUIET)
         fetched = git.attempt(
             "fetch",
             GitOption.QUIET,
             GitOption.NO_TAGS,
             GitOption.LATEST_COMMIT_ONLY,
-            repository.clone_url_under(self.remote_root),
+            repository.clone_url_under(root=self.remote_root),
             f"+{notes_branch.reference}:{FetchedBranchReference.PERSONAL_NOTES}",
         )
         if not fetched.succeeded:
@@ -95,5 +100,5 @@ class NotesBranchPlansReader(RepositoryPlansReader):
             )
             return None
         plans.mkdir()
-        ProjectCheckout(checkout).check_out_manifests(plans)
-        return PlanDirectory(plans, repository=repository)
+        ProjectCheckout(project_root=checkout).check_out_manifests(destination=plans)
+        return PlanDirectory(directory=plans, repository=repository)

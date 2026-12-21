@@ -11,14 +11,14 @@ from basstler.command_line import Command
 # %% the name a command is invoked by
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReadBackLogCommand(Command):
     """
     A command whose class name runs to several words.
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Refresh(Command):
     """
     A command whose class name does not end in the word every other one ends in.

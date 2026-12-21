@@ -22,7 +22,7 @@ from basstler.upstream_reviews.action.open_pull_requests import (
 # %% the run
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionRun:
     """
     One run answering the request pushed on its own branch, with the runner's
@@ -49,10 +49,11 @@ class ActionRun:
         :return: The upstream read as the pushed request asks.
         """
         request = OpenPullRequestsRequest.from_json(
-            json.loads(TextFile(self.request_file).read())
+            data=json.loads(TextFile(path=self.request_file).read())
         )
         return OpenPullRequestsAnswer.answering(
-            request, GitHubRepository.from_environment(request.upstream)
+            request=request,
+            upstream=GitHubRepository.from_environment(repository=request.upstream),
         )
 
     def publish_answer(self) -> str:
@@ -64,9 +65,11 @@ class ActionRun:
         """
         answer = self.answer()
         return RemoteBranch(
-            Remote(self.git, self.remote),
-            ActionBranch.for_request(answer.request_identifier),
+            repository=Remote(git=self.git, location=self.remote),
+            name=ActionBranch.for_request(identifier=answer.request_identifier),
         ).write(
-            {ActionFile.RESULT: answer},
-            ActionBranch.request_commit_message("Answer", answer.request_identifier),
+            files={ActionFile.RESULT: answer},
+            message=ActionBranch.request_commit_message(
+                subject="Answer", identifier=answer.request_identifier
+            ),
         )

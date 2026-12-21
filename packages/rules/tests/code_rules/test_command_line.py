@@ -50,7 +50,7 @@ def test_checking_without_paths_checks_the_staged_files(tmp_path, monkeypatch):
     """
     A staged module holding a pattern written as text fails the check run with no paths.
     """
-    NewRepositoryFile(PatternSnippet.HAND_WRITTEN).stage_into(tmp_path)
+    NewRepositoryFile(source=PatternSnippet.HAND_WRITTEN).stage_into(directory=tmp_path)
     monkeypatch.chdir(tmp_path)
 
     assert check() == CodeRulesExitCode.CHANGES_NEEDED
@@ -67,7 +67,7 @@ def example() -> FixExample:
     """
     return next(
         example
-        for example in FixExample.all_of(LocaleEncodingChecker())
+        for example in FixExample.all_of(checker=LocaleEncodingChecker())
         if example.directory.name == "subprocess-text-switch"
     )
 
@@ -118,7 +118,7 @@ def instructions(tmp_path, monkeypatch) -> AgentsInstructions:
     :return: The ``AGENTS.md`` of an empty directory, made the working directory.
     """
     monkeypatch.chdir(tmp_path)
-    return AgentsInstructions.of_repository(tmp_path)
+    return AgentsInstructions.of_repository(repository_root=tmp_path)
 
 
 def test_generating_writes_a_missing_file(instructions):

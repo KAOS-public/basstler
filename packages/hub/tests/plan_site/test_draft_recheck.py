@@ -29,7 +29,7 @@ from basstler_testing.recorded_pull_requests import RecordedPullRequestSource
 from .test_build_site import NOTES_REPOSITORY, page_of
 
 SECOND_PLAN = Plan.from_mapping(
-    PlanSource.from_directory(SitePlan.SECOND.directory).manifest
+    data=PlanSource.from_directory(directory=SitePlan.SECOND.directory).manifest
 )
 """
 The plan whose one not-started item depends on the first plan's draft pull request.
@@ -58,7 +58,7 @@ def start_action_of_held_back_item() -> StartNowAction:
 def test_a_chip_waiting_on_a_draft_names_that_pull_request_s_api_address(
     site: RepositorySite, tmp_path: Path
 ):
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     assert (
         f'{DraftRecheckAttribute.PULL_REQUEST}="{OPEN_PULL_REQUEST.api_url}"'
         in page_of(tmp_path, SitePlan.SECOND)
@@ -73,7 +73,7 @@ def test_a_chip_on_a_dependency_ready_for_review_names_no_pull_request(
     pull_request_source.records[OPEN_PULL_REQUEST] = PullRequestRecord(
         state=RestPullRequestState.OPEN, draft=False
     )
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     assert f'{DraftRecheckAttribute.PULL_REQUEST}="' not in page_of(
         tmp_path, SitePlan.SECOND
     )
@@ -82,7 +82,7 @@ def test_a_chip_on_a_dependency_ready_for_review_names_no_pull_request(
 def test_an_item_held_back_only_by_a_draft_carries_its_start_action_hidden(
     site: RepositorySite, tmp_path: Path
 ):
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     page = page_of(tmp_path, SitePlan.SECOND)
     assert f"hidden {DraftRecheckAttribute.START_ACTION}>" in page
     assert start_action_of_held_back_item().command in page
@@ -94,7 +94,7 @@ def test_an_item_held_back_by_a_dependency_without_a_draft_carries_no_start_acti
     tmp_path: Path,
 ):
     del pull_request_source.records[OPEN_PULL_REQUEST]
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     assert start_action_of_held_back_item().command not in page_of(
         tmp_path, SitePlan.SECOND
     )
@@ -169,7 +169,7 @@ def test_a_dependency_no_longer_draft_makes_its_dependent_startable(
     tmp_path: Path,
     now: dict[PullRequestField, Any],
 ):
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     open_second_plan_page(
         browser_page, tmp_path, HTTPStatus.OK, api_pull_request(OPEN_PULL_REQUEST, now)
     )
@@ -180,7 +180,7 @@ def test_a_dependency_no_longer_draft_makes_its_dependent_startable(
 def test_a_dependency_still_draft_keeps_its_dependent_held_back(
     site: RepositorySite, browser_page: Page, tmp_path: Path
 ):
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     still_draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
     open_second_plan_page(browser_page, tmp_path, HTTPStatus.OK, still_draft)
     expect(held_back_chip(browser_page)).to_have_class("chip chip-unmet")
@@ -190,7 +190,7 @@ def test_a_dependency_still_draft_keeps_its_dependent_held_back(
 def test_a_pull_request_github_does_not_show_keeps_its_dependent_held_back(
     site: RepositorySite, browser_page: Page, tmp_path: Path
 ):
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     open_second_plan_page(browser_page, tmp_path, HTTPStatus.NOT_FOUND, {})
     expect(held_back_chip(browser_page)).to_have_class("chip chip-unmet")
     expect(held_back_start_action(browser_page)).to_be_hidden()

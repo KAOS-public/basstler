@@ -30,9 +30,9 @@ def a_board(*branches: tuple[str, str]) -> list[PullRequest]:
     """
     return [
         PullRequest(
-            number,
-            head,
-            base,
+            number=number,
+            head=head,
+            base=base,
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -60,8 +60,8 @@ def test_a_parent_still_on_the_board_is_left_alone():
         )
     )
 
-    assert stack.effective_parent(the_branch(stack, StackBranch.CHILD)) == (
-        EffectiveParent(StackBranch.PARENT, ParentSituation.TRACKED)
+    assert stack.effective_parent(branch=the_branch(stack, StackBranch.CHILD)) == (
+        EffectiveParent(branch=StackBranch.PARENT, situation=ParentSituation.TRACKED)
     )
 
 
@@ -71,8 +71,8 @@ def test_a_parent_that_landed_upstream_sends_its_child_to_the_upstream_base():
         merged={StackBranch.LANDED_ELSEWHERE},
     )
 
-    assert stack.effective_parent(stack.branches[0]) == EffectiveParent(
-        StackBranch.BASE, ParentSituation.LANDED
+    assert stack.effective_parent(branch=stack.branches[0]) == EffectiveParent(
+        branch=StackBranch.BASE, situation=ParentSituation.LANDED
     )
 
 
@@ -85,16 +85,18 @@ def test_a_parent_that_merged_into_another_open_branch_sends_its_child_there():
         carried_by={StackBranch.PARENT: StackBranch.GRANDPARENT},
     )
 
-    assert stack.effective_parent(the_branch(stack, StackBranch.CHILD)) == (
-        EffectiveParent(StackBranch.GRANDPARENT, ParentSituation.IN_ANOTHER_BRANCH)
+    assert stack.effective_parent(branch=the_branch(stack, StackBranch.CHILD)) == (
+        EffectiveParent(
+            branch=StackBranch.GRANDPARENT, situation=ParentSituation.IN_ANOTHER_BRANCH
+        )
     )
 
 
 def test_a_parent_whose_commits_reached_nothing_is_gone():
     stack = build(a_board((StackBranch.CHILD, StackBranch.UNLANDED_ELSEWHERE)))
 
-    assert stack.effective_parent(stack.branches[0]) == EffectiveParent(
-        StackBranch.UNLANDED_ELSEWHERE, ParentSituation.GONE
+    assert stack.effective_parent(branch=stack.branches[0]) == EffectiveParent(
+        branch=StackBranch.UNLANDED_ELSEWHERE, situation=ParentSituation.GONE
     )
 
 
@@ -112,7 +114,7 @@ def test_a_branch_stacked_on_the_one_being_placed_does_not_carry_its_parent():
     )
 
     assert (
-        stack.effective_parent(the_branch(stack, StackBranch.CHILD)).situation
+        stack.effective_parent(branch=the_branch(stack, StackBranch.CHILD)).situation
         is ParentSituation.GONE
     )
 
@@ -128,7 +130,7 @@ def test_a_branch_that_does_not_contain_the_parent_is_not_chosen_to_carry_it():
     )
 
     assert (
-        stack.effective_parent(the_branch(stack, StackBranch.CHILD)).branch
+        stack.effective_parent(branch=the_branch(stack, StackBranch.CHILD)).branch
         == StackBranch.GRANDPARENT
     )
 
@@ -149,8 +151,10 @@ def test_a_grandparent_the_child_also_merged_into_is_still_where_its_parent_went
         },
     )
 
-    assert stack.effective_parent(the_branch(stack, StackBranch.CHILD)) == (
-        EffectiveParent(StackBranch.GRANDPARENT, ParentSituation.IN_ANOTHER_BRANCH)
+    assert stack.effective_parent(branch=the_branch(stack, StackBranch.CHILD)) == (
+        EffectiveParent(
+            branch=StackBranch.GRANDPARENT, situation=ParentSituation.IN_ANOTHER_BRANCH
+        )
     )
 
 

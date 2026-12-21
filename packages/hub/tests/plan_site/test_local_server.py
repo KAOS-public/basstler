@@ -74,9 +74,9 @@ def server(numbered_build: NumberedBuild, tmp_path: Path) -> Iterator[LocalSiteS
     :return: A server on a free port, answering on a thread of its own.
     """
     server = LocalSiteServer(
-        LocalSite(
-            numbered_build,
-            tmp_path,
+        site=LocalSite(
+            site_build=numbered_build,
+            directory=tmp_path,
             clock=SettableClock(),
             start_rebuild=run_at_once,
         ),
@@ -241,7 +241,7 @@ def test_a_head_request_reads_the_build_never_the_working_directory(
     file outside it is described.
     """
     outside = tmp_path_factory.mktemp("outside")
-    TextFile(outside / "secret.txt").write("not the site's")
+    TextFile(path=outside / "secret.txt").write(text="not the site's")
     monkeypatch.chdir(outside)
     request(server)
 
@@ -253,14 +253,14 @@ def test_a_head_request_reads_the_build_never_the_working_directory(
 # %% reading GitHub for the pages
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordedGitHub(GitHubAttemptReader):
     """
     Answers every read with :attr:`answer`, keeping each path read.
     """
 
     answer: GitHubResponse = field(
-        default_factory=lambda: GitHubResponse({"number": 7, "state": "open"})
+        default_factory=lambda: GitHubResponse(body={"number": 7, "state": "open"})
     )
     """
     What every read is answered with.
@@ -292,8 +292,11 @@ def reading_server(
     :return: A server reading GitHub through :func:`github`, on a free port.
     """
     server = LocalSiteServer(
-        LocalSite(
-            numbered_build, tmp_path, clock=SettableClock(), start_rebuild=run_at_once
+        site=LocalSite(
+            site_build=numbered_build,
+            directory=tmp_path,
+            clock=SettableClock(),
+            start_rebuild=run_at_once,
         ),
         port=0,
         github=github,
@@ -313,13 +316,15 @@ def test_a_pull_request_is_read_from_github_for_the_page(
     A page's read of one pull request is answered with what GitHub answers the server,
     so a private repository's state is as current as a public one's.
     """
-    pull_request = PullRequestReference(Repository("owner", "private"), 7)
-    path = f"/{LocalSiteServer.github_api_path}/{pull_request.repository.pull_request_path(7)}"
+    pull_request = PullRequestReference(
+        repository=Repository(owner="owner", name="private"), number=7
+    )
+    path = f"/{LocalSiteServer.github_api_path}/{pull_request.repository.pull_request_path(number=7)}"
 
     status, body, _ = request(reading_server, path=path)
 
     assert (status, json.loads(body)) == (HTTPStatus.OK, github.answer.body)
-    assert github.paths == [pull_request.repository.pull_request_path(7)]
+    assert github.paths == [pull_request.repository.pull_request_path(number=7)]
 
 
 def test_a_listing_is_read_with_only_the_listing_parameters(
@@ -329,7 +334,7 @@ def test_a_listing_is_read_with_only_the_listing_parameters(
     A page's read of a repository's pull requests passes on only which state, how many
     and which page; any other parameter is dropped.
     """
-    repository = Repository("owner", "private")
+    repository = Repository(owner="owner", name="private")
     query = urlencode(
         {
             ListingParameter.STATE: PullRequestListState.ALL.state_parameter_value,
@@ -368,18 +373,18 @@ def test_a_read_github_refuses_is_refused_the_same_way(
     A pull request GitHub will not show is answered with GitHub's own status.
     """
     github.answer = GitHubResponse(
-        None,
+        body=None,
         failure=GitHubRequestFailed.for_status(
-            HTTPStatus.NOT_FOUND,
-            "Not Found",
-            HttpMethod.GET,
-            "repos/owner/private/pulls/7",
-            GitHubCredentialVariable.GH_TOKEN,
+            status=HTTPStatus.NOT_FOUND,
+            detail="Not Found",
+            method=HttpMethod.GET,
+            path="repos/owner/private/pulls/7",
+            credential_origin=GitHubCredentialVariable.GH_TOKEN,
         ),
     )
     path = (
         f"/{LocalSiteServer.github_api_path}/"
-        f"{Repository('owner', 'private').pull_request_path(7)}"
+        f"{Repository(owner='owner', name='private').pull_request_path(number=7)}"
     )
 
     assert request(reading_server, path=path)[0] == HTTPStatus.NOT_FOUND
@@ -395,12 +400,18 @@ def test_a_page_names_a_newer_release_than_the_one_serving_it(
     A viewer learns from the page itself that the site runs an older release.
     """
     notice = ReleaseNotice(
-        ReleaseVersion(4, 7, 0), FixedReleases(None, "", ReleaseVersion(4, 8, 0))
+        served_release=ReleaseVersion(major=4, minor=7, patch=0),
+        published=FixedReleases(
+            git=None, remote="", newest=ReleaseVersion(major=4, minor=8, patch=0)
+        ),
     )
     notice.check()
     server = LocalSiteServer(
-        LocalSite(
-            numbered_build, tmp_path, clock=SettableClock(), start_rebuild=run_at_once
+        site=LocalSite(
+            site_build=numbered_build,
+            directory=tmp_path,
+            clock=SettableClock(),
+            start_rebuild=run_at_once,
         ),
         port=0,
         release_notice=notice,
@@ -424,9 +435,9 @@ def test_the_build_status_opens_the_page_body_so_it_covers_nothing():
     """
     The status is the first thing in the page's body, above the content and in its flow.
     """
-    page = BuiltPage("<html><body><main>plans</main></body></html>")
+    page = BuiltPage(markup="<html><body><main>plans</main></body></html>")
 
-    assert page.with_build_status("<form>status</form>") == (
+    assert page.with_build_status(build_status="<form>status</form>") == (
         "<html><body><form>status</form><main>plans</main></body></html>"
     )
 
@@ -435,15 +446,15 @@ def test_the_build_status_opens_a_page_without_a_body_tag():
     """
     A page without a body tag starts with the status.
     """
-    assert BuiltPage("plans").with_build_status("<form>status</form>") == (
-        "<form>status</form>plans"
-    )
+    assert BuiltPage(markup="plans").with_build_status(
+        build_status="<form>status</form>"
+    ) == ("<form>status</form>plans")
 
 
 # %% updating to a newer release from the page
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UpdatingSite:
     """
     A server telling of a newer release, whose page may update the site to it.
@@ -472,16 +483,21 @@ def serve_with_newer_release(
     """
     plugin_record = tmp_path / BasstlerHomeFile.SESSION_PLUGIN
     if session_plugin is not None:
-        session_plugin.write(plugin_record)
+        session_plugin.write(path=plugin_record)
     notice = ReleaseNotice(
-        ReleaseVersion(4, 7, 0),
-        FixedReleases(None, "", ReleaseVersion(4, 8, 0)),
+        served_release=ReleaseVersion(major=4, minor=7, patch=0),
+        published=FixedReleases(
+            git=None, remote="", newest=ReleaseVersion(major=4, minor=8, patch=0)
+        ),
         plugin_record=plugin_record,
     )
     notice.check()
     return LocalSiteServer(
-        LocalSite(
-            numbered_build, tmp_path, clock=SettableClock(), start_rebuild=run_at_once
+        site=LocalSite(
+            site_build=numbered_build,
+            directory=tmp_path,
+            clock=SettableClock(),
+            start_rebuild=run_at_once,
         ),
         port=0,
         release_notice=notice,
@@ -511,19 +527,21 @@ def updating_site(
     """
     started: list[Callable[[], None]] = []
     update = ReleaseUpdate(
-        ReleaseInstaller(
-            SystemdUserService(
-                ProgramCall(sys.executable), tmp_path / "units", search_path=""
+        installer=ReleaseInstaller(
+            service=SystemdUserService(
+                command=ProgramCall(program=sys.executable),
+                unit_directory=tmp_path / "units",
+                search_path="",
             ),
-            tmp_path / "uv",
-            ServiceEnvironment(tmp_path / "plan-site"),
-            (),
+            uv=tmp_path / "uv",
+            environment=ServiceEnvironment(directory=tmp_path / "plan-site"),
+            move_arguments=(),
         ),
         start_installing=started.append,
     )
     server = serve_with_newer_release(numbered_build, tmp_path, update)
     with answering(server):
-        yield UpdatingSite(server, started)
+        yield UpdatingSite(server=server, started=started)
 
 
 def post_update(
@@ -578,7 +596,7 @@ def test_posting_the_update_with_the_token_starts_it_and_returns_to_the_page(
     The update starts in the background, and the browser goes back to its page.
     """
     server = updating_site.server
-    origin = LocalSiteServer.url_on_port(server.server_port)
+    origin = LocalSiteServer.url_on_port(port=server.server_port)
 
     status, headers = post_update(server, server.form_token, origin)
 
@@ -595,7 +613,7 @@ def test_the_page_says_the_update_is_installing(updating_site: UpdatingSite):
     """
     server = updating_site.server
     post_update(
-        server, server.form_token, LocalSiteServer.url_on_port(server.server_port)
+        server, server.form_token, LocalSiteServer.url_on_port(port=server.server_port)
     )
 
     _, body, _ = request(server)
@@ -620,7 +638,7 @@ def test_an_update_post_not_from_the_page_is_refused(
     nothing.
     """
     server = updating_site.server
-    own_origin = LocalSiteServer.url_on_port(server.server_port).rstrip("/")
+    own_origin = LocalSiteServer.url_on_port(port=server.server_port).rstrip("/")
 
     status, _ = post_update(
         server,
@@ -640,7 +658,9 @@ def test_a_site_that_cannot_update_itself_refuses_the_update_and_offers_none(
     with answering(serve_with_newer_release(numbered_build, tmp_path, None)) as server:
         _, body, _ = request(server)
         status, _ = post_update(
-            server, server.form_token, LocalSiteServer.url_on_port(server.server_port)
+            server,
+            server.form_token,
+            LocalSiteServer.url_on_port(port=server.server_port),
         )
 
     assert LocalSiteServer.release_update_path not in body
@@ -654,13 +674,15 @@ def test_the_page_shows_why_an_update_failed(
     A failed step's output is shown, and the button offered again.
     """
     update = ReleaseUpdate(
-        ReleaseInstaller(
-            SystemdUserService(
-                ProgramCall(sys.executable), tmp_path / "units", search_path=""
+        installer=ReleaseInstaller(
+            service=SystemdUserService(
+                command=ProgramCall(program=sys.executable),
+                unit_directory=tmp_path / "units",
+                search_path="",
             ),
-            tmp_path / "missing-uv",
-            ServiceEnvironment(tmp_path / "plan-site"),
-            (),
+            uv=tmp_path / "missing-uv",
+            environment=ServiceEnvironment(directory=tmp_path / "plan-site"),
+            move_arguments=(),
         ),
         start_installing=run_at_once,
     )
@@ -683,13 +705,15 @@ def updatable_release_update(tmp_path: Path) -> ReleaseUpdate:
     :return: An update that is offered, holding what it starts.
     """
     return ReleaseUpdate(
-        ReleaseInstaller(
-            SystemdUserService(
-                ProgramCall(sys.executable), tmp_path / "units", search_path=""
+        installer=ReleaseInstaller(
+            service=SystemdUserService(
+                command=ProgramCall(program=sys.executable),
+                unit_directory=tmp_path / "units",
+                search_path="",
             ),
-            tmp_path / "uv",
-            ServiceEnvironment(tmp_path / "plan-site"),
-            (),
+            uv=tmp_path / "uv",
+            environment=ServiceEnvironment(directory=tmp_path / "plan-site"),
+            move_arguments=(),
         ),
         start_installing=lambda update: None,
     )
@@ -697,7 +721,11 @@ def updatable_release_update(tmp_path: Path) -> ReleaseUpdate:
 
 @pytest.mark.parametrize(
     ("plugin_release", "says_behind"),
-    [(ReleaseVersion(4, 6, 0), True), (ReleaseVersion(4, 7, 0), False), (None, False)],
+    [
+        (ReleaseVersion(major=4, minor=6, patch=0), True),
+        (ReleaseVersion(major=4, minor=7, patch=0), False),
+        (None, False),
+    ],
     ids=["older", "same", "no release"],
 )
 def test_a_page_says_when_the_sessions_plugin_runs_an_older_release_than_the_site(
@@ -737,7 +765,7 @@ def test_the_plugin_is_told_to_update_the_way_its_source_updates(
     """
     Each kind of plugin installation gets the step that updates it.
     """
-    plugin = SessionPluginRecord(source, ReleaseVersion(4, 6, 0))
+    plugin = SessionPluginRecord(source, ReleaseVersion(major=4, minor=6, patch=0))
     server = serve_with_newer_release(numbered_build, tmp_path, None, plugin)
     with answering(server):
         _, body, _ = request(server)
@@ -751,7 +779,9 @@ def test_an_account_copy_is_not_told_to_run_marketplace_commands(
     """
     Commands of a marketplace would not reach the copy the account syncs.
     """
-    plugin = SessionPluginRecord(PluginSource.ACCOUNT_COPY, ReleaseVersion(4, 7, 0))
+    plugin = SessionPluginRecord(
+        PluginSource.ACCOUNT_COPY, ReleaseVersion(major=4, minor=7, patch=0)
+    )
     server = serve_with_newer_release(numbered_build, tmp_path, None, plugin)
     with answering(server):
         _, body, _ = request(server)
@@ -765,7 +795,9 @@ def test_the_update_button_warns_before_moving_the_site_past_the_plugin(
     """
     Updating to a release newer than the sessions' plugin asks to confirm first.
     """
-    plugin = SessionPluginRecord(PluginSource.MARKETPLACE, ReleaseVersion(4, 7, 0))
+    plugin = SessionPluginRecord(
+        PluginSource.MARKETPLACE, ReleaseVersion(major=4, minor=7, patch=0)
+    )
     server = serve_with_newer_release(
         numbered_build, tmp_path, updatable_release_update(tmp_path), plugin
     )
@@ -782,7 +814,9 @@ def test_the_update_button_asks_nothing_when_the_plugin_has_the_release(
     """
     A plugin already on the newer release is not left behind by the update.
     """
-    plugin = SessionPluginRecord(PluginSource.MARKETPLACE, ReleaseVersion(4, 8, 0))
+    plugin = SessionPluginRecord(
+        PluginSource.MARKETPLACE, ReleaseVersion(major=4, minor=8, patch=0)
+    )
     server = serve_with_newer_release(
         numbered_build, tmp_path, updatable_release_update(tmp_path), plugin
     )

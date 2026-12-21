@@ -10,7 +10,7 @@ from basstler.github.repository_attachment import RepositoryAttachment
 from basstler.session_tool import BuiltInTool, CloudSessionTool
 
 ATTACHMENT = RepositoryAttachment(
-    Repository.parse("an-owner/a-repository"),
+    repository=Repository.parse(text="an-owner/a-repository"),
     retry_command="run-it-again",
     benefit="the stand-in benefit",
 )

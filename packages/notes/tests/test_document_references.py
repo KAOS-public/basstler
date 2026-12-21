@@ -47,8 +47,9 @@ def retired_in_installed_major_release() -> dict[str, Retirement]:
 def test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them():
     notes = DatasetLocation.NOTES_CITING_RETIRED_NAMES.read_text(encoding="utf-8")
 
-    stale = CitedNames.in_text(notes).stale(
-        ShippedModules.installed(), retired_in_installed_major_release()
+    stale = CitedNames.in_text(text=notes).stale(
+        shipped=ShippedModules.installed(),
+        retirements=retired_in_installed_major_release(),
     )
 
     assert [reference.cited for reference in stale] == [
@@ -64,14 +65,16 @@ def test_a_retired_skill_is_reported_with_what_replaced_it():
 
     retirements = retired_in_installed_major_release()
 
-    stale = CitedNames.in_text(notes).stale(ShippedModules.installed(), retirements)
+    stale = CitedNames.in_text(text=notes).stale(
+        shipped=ShippedModules.installed(), retirements=retirements
+    )
 
     assert stale[0].replacement == retirements[SKILL_NOTES_CITE].replacement
 
 
 def test_the_next_major_release_no_longer_reports_a_retired_skill():
     notes = CitedNames.in_text(
-        DatasetLocation.NOTES_CITING_RETIRED_NAMES.read_text(encoding="utf-8")
+        text=DatasetLocation.NOTES_CITING_RETIRED_NAMES.read_text(encoding="utf-8")
     )
     installed = ShippedModules.installed()
     retirements = retired_in_installed_major_release()
@@ -79,17 +82,20 @@ def test_the_next_major_release_no_longer_reports_a_retired_skill():
         installed, major_version=retirements[SKILL_NOTES_CITE].major_version + 1
     )
 
-    reported = [reference.cited for reference in notes.stale(next_major, retirements)]
+    reported = [
+        reference.cited
+        for reference in notes.stale(shipped=next_major, retirements=retirements)
+    ]
 
     assert reported == [
         reference.cited
-        for reference in notes.stale(installed, retirements)
+        for reference in notes.stale(shipped=installed, retirements=retirements)
         if reference.cited != f"/{SKILL_NOTES_CITE}"
     ]
 
 
 def test_a_module_nothing_replaces_has_no_replacement():
-    assert ShippedModules.installed().replacement_for("no_such_module") is None
+    assert ShippedModules.installed().replacement_for(cited="no_such_module") is None
 
 
 # %% this repository's own documents

@@ -48,7 +48,7 @@ class WorkflowRun(ValidatedJSONModel):
 # %% the jobs it ran
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RunJob(JSONModel):
     """
     One job of a workflow run.
@@ -65,11 +65,14 @@ class RunJob(JSONModel):
     """
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> RunJob:
-        return cls(data["name"], CheckOutcome.from_conclusion(data["conclusion"]))
+    def from_json(cls, *, data: dict[str, Any]) -> RunJob:
+        return cls(
+            name=data["name"],
+            outcome=CheckOutcome.from_conclusion(conclusion=data["conclusion"]),
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RunJobPage(JSONModel):
     """
     The jobs one workflow run lists, as many as one page holds.
@@ -88,20 +91,20 @@ class RunJobPage(JSONModel):
         return 100
 
     @classmethod
-    def path(cls, repository: Repository, run: int) -> str:
+    def path(cls, *, repository: Repository, run: int) -> str:
         """
         :param repository: The repository the run ran in.
         :param run: The run's own number.
         :return: The REST path listing its jobs.
         """
         return (
-            f"{repository.workflow_run_path(run)}/jobs"
+            f"{repository.workflow_run_path(run=run)}/jobs"
             f"?per_page={cls.maximum_jobs_per_page}"
         )
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> RunJobPage:
-        return cls([RunJob.from_json(job) for job in data["jobs"]])
+    def from_json(cls, *, data: dict[str, Any]) -> RunJobPage:
+        return cls(jobs=[RunJob.from_json(data=job) for job in data["jobs"]])
 
 
 # %% starting a run
@@ -123,4 +126,4 @@ class WorkflowDispatch(RepositoryWorkflow, RepositoryWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.workflow_dispatch_path(self.workflow_path)
+        return self.repository.workflow_dispatch_path(workflow=self.workflow_path)

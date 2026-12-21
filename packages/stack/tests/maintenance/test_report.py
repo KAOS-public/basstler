@@ -66,18 +66,18 @@ from .recorded_fork import (
 def test_the_report_serialises_every_command_s_outcome(fork_checkout: ForkCheckout):
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT,
-        fork_checkout.own_file(StackBranch.PARENT),
-        "the parent moved\n",
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
     )
     stack = a_stack(fork_checkout, the_board())
 
     report = MaintenanceReport.of_pass(
-        stack,
-        fast_forward(
+        stack=stack,
+        fast_forward_report=fast_forward(
             make_configuration(), fork_checkout.git, client_seeing_a_public_upstream()
         ),
-        restack(stack, fork_checkout.git, RecordingPullRequests()),
+        restacked=restack(stack, fork_checkout.git, RecordingPullRequests()),
     )
     document = json.loads(report.as_json())
 
@@ -105,7 +105,8 @@ def test_a_whole_pass_leaves_no_board_behind(fork_checkout: ForkCheckout):
     maintenance.board.write_text("{}", encoding="utf-8")
 
     RunReportCommand().run(
-        maintenance, argparse.Namespace(json=True, summaries=None, stacked_on=None)
+        maintenance=maintenance,
+        arguments=argparse.Namespace(json=True, summaries=None, stacked_on=None),
     )
 
     assert not maintenance.board.exists()
@@ -142,27 +143,34 @@ def test_loading_the_stack_still_refreshes_the_fork_s_own_branches(
     fork remote does not have, which would leave every other branch stale.
     """
     a_parent_and_child(fork_checkout)
-    stale = fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.PARENT)
+    stale = fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.PARENT
+    )
     moved = fork_checkout.commit_on(
-        StackBranch.PARENT, fork_checkout.own_file(StackBranch.PARENT), "moved\n"
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="moved\n",
     )
     fork_checkout.run_git(
         "update-ref", f"refs/remotes/{RemoteName.ORIGIN}/{StackBranch.PARENT}", stale
     )
     board = BoardExport(
-        tuple(
+        pull_requests=tuple(
             a_board_with_a_head_outside_the_fork(
                 PullRequestHeadRepository.ANOTHER_CONTRIBUTORS_FORK.value
             )
         )
-    ).write(fork_checkout.project_root / StackStateLocation.BOARD.name)
+    ).write(path=fork_checkout.project_root / StackStateLocation.BOARD.name)
     monkeypatch.setattr(Configuration, "load", make_configuration)
     monkeypatch.chdir(fork_checkout.project_root)
 
-    Stack.load(board)
+    Stack.load(board=board)
 
     assert (
-        fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.PARENT) == moved
+        fork_checkout.published_commit(
+            remote=RemoteName.ORIGIN, branch=StackBranch.PARENT
+        )
+        == moved
     )
 
 
@@ -183,7 +191,8 @@ def test_a_pass_over_a_head_on_another_fork_finishes_rather_than_failing_on_git(
     )
 
     status = RunReportCommand().run(
-        maintenance, argparse.Namespace(json=True, summaries=None, stacked_on=None)
+        maintenance=maintenance,
+        arguments=argparse.Namespace(json=True, summaries=None, stacked_on=None),
     )
 
     assert status == StackExitCode.SUCCESS
@@ -200,15 +209,19 @@ def test_loading_the_stack_fetches_a_base_no_open_pull_request_has_as_its_head(
     based on a long-lived branch: the restack asked git about ``origin/<base>``, which no
     fetch had brought in.
     """
-    published = fork_checkout.branch_from(StackBranch.LONG_LIVED_BASE, UPSTREAM_BASE)
-    fork_checkout.branch_from(StackBranch.PARENT, StackBranch.LONG_LIVED_BASE)
+    published = fork_checkout.branch_from(
+        name=StackBranch.LONG_LIVED_BASE, start_point=UPSTREAM_BASE
+    )
+    fork_checkout.branch_from(
+        name=StackBranch.PARENT, start_point=StackBranch.LONG_LIVED_BASE
+    )
     fork_checkout.run_git(
         "update-ref",
         "-d",
         f"refs/remotes/{RemoteName.ORIGIN}/{StackBranch.LONG_LIVED_BASE}",
     )
     board = BoardExport(
-        (
+        pull_requests=(
             PullRequest(
                 number=StackPullRequestNumber.PARENT,
                 head=StackBranch.PARENT,
@@ -217,14 +230,16 @@ def test_loading_the_stack_fetches_a_base_no_open_pull_request_has_as_its_head(
                 head_repository=PullRequestHeadRepository.FORK.value.full_name,
             ),
         )
-    ).write(fork_checkout.project_root / StackStateLocation.BOARD.name)
+    ).write(path=fork_checkout.project_root / StackStateLocation.BOARD.name)
     monkeypatch.setattr(Configuration, "load", make_configuration)
     monkeypatch.chdir(fork_checkout.project_root)
 
-    Stack.load(board)
+    Stack.load(board=board)
 
     assert (
-        fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.LONG_LIVED_BASE)
+        fork_checkout.published_commit(
+            remote=RemoteName.ORIGIN, branch=StackBranch.LONG_LIVED_BASE
+        )
         == published
     )
 
@@ -232,9 +247,9 @@ def test_loading_the_stack_fetches_a_base_no_open_pull_request_has_as_its_head(
 def test_loading_the_stack_names_a_base_the_fork_does_not_have(
     fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
 ):
-    fork_checkout.branch_from(StackBranch.PARENT, UPSTREAM_BASE)
+    fork_checkout.branch_from(name=StackBranch.PARENT, start_point=UPSTREAM_BASE)
     board = BoardExport(
-        (
+        pull_requests=(
             PullRequest(
                 number=StackPullRequestNumber.PARENT,
                 head=StackBranch.PARENT,
@@ -243,11 +258,11 @@ def test_loading_the_stack_names_a_base_the_fork_does_not_have(
                 head_repository=PullRequestHeadRepository.FORK.value.full_name,
             ),
         )
-    ).write(fork_checkout.project_root / StackStateLocation.BOARD.name)
+    ).write(path=fork_checkout.project_root / StackStateLocation.BOARD.name)
     monkeypatch.setattr(Configuration, "load", make_configuration)
     monkeypatch.chdir(fork_checkout.project_root)
 
-    stack = Stack.load(board)
+    stack = Stack.load(board=board)
 
     assert stack.fork_refresh == ForkRefresh(
         missing_branches=(StackBranch.LONG_LIVED_BASE,)
@@ -256,14 +271,16 @@ def test_loading_the_stack_names_a_base_the_fork_does_not_have(
 
 def test_the_report_carries_the_branches_the_fork_does_not_have():
     stack = Stack.build(
-        make_configuration(),
-        [],
-        lambda branch: False,
-        lambda candidate, container: False,
+        configuration=make_configuration(),
+        pull_requests=[],
+        is_merged=lambda branch: False,
+        is_contained_by=lambda candidate, container: False,
         fork_refresh=ForkRefresh(missing_branches=(StackBranch.LONG_LIVED_BASE,)),
     )
 
-    report = MaintenanceReport.of_pass(stack, None, [])
+    report = MaintenanceReport.of_pass(
+        stack=stack, fast_forward_report=None, restacked=[]
+    )
 
     assert report.fork_refresh == stack.fork_refresh
 
@@ -288,12 +305,12 @@ def test_the_summary_warns_about_each_branch_the_fork_does_not_have(
 def test_comparing_against_a_reference_git_cannot_resolve_names_that_reference(
     fork_checkout: ForkCheckout,
 ):
-    fork_checkout.branch_from(StackBranch.PARENT, UPSTREAM_BASE)
+    fork_checkout.branch_from(name=StackBranch.PARENT, start_point=UPSTREAM_BASE)
     missing = f"{RemoteName.ORIGIN}/{StackBranch.LONG_LIVED_BASE}"
 
     with pytest.raises(UnresolvableReferenceError) as raised:
         fork_checkout.git.adds_only_merges(
-            f"{RemoteName.ORIGIN}/{StackBranch.PARENT}", missing
+            missing, candidate=f"{RemoteName.ORIGIN}/{StackBranch.PARENT}"
         )
 
     assert raised.value.reference == missing
@@ -318,11 +335,13 @@ def test_a_head_outside_the_fork_is_reported_as_skipped_with_its_reason(
     maintenance = AlreadyResolvedPass.over(fork_checkout, board)
 
     report = RunReportCommand().perform(
-        maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
     )
     document = json.loads(report.as_json())
 
-    assert document["skipped"] == [asdict(SkippedPullRequest(board[-1], reason))]
+    assert document["skipped"] == [
+        asdict(SkippedPullRequest(pull_request=board[-1], reason=reason))
+    ]
     assert StackBranch.ON_ANOTHER_FORK not in {
         entry["branch"] for entry in document["restacked"]
     }
@@ -346,7 +365,7 @@ def test_a_head_outside_the_fork_is_never_promoted_labelled_or_commented_on(
     )
 
     report = RunReportCommand().perform(
-        maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
     )
 
     fork = maintenance.recorded_fork
@@ -370,7 +389,7 @@ def test_a_head_outside_the_fork_is_summarised_as_skipped_with_its_reason(
     )
 
     RunReportCommand().perform(
-        maintenance, as_json=False, summaries=PromotionSummaries()
+        maintenance=maintenance, as_json=False, summaries=PromotionSummaries()
     )
 
     summary = capsys.readouterr().out.splitlines()
@@ -394,11 +413,17 @@ def a_report(
     """
     return MaintenanceReport(
         fast_forward=FastForwardReport(
-            fast_forward_outcome, "upstream/main", "origin/main", "a-commit"
+            outcome=fast_forward_outcome,
+            upstream_reference="upstream/main",
+            fork_reference="origin/main",
+            commit="a-commit",
         ),
         restacked=(
             BranchOutcome(
-                "a-branch", "main", IntegrationStrategy.MERGE, restack_outcome
+                branch="a-branch",
+                parent="main",
+                strategy=IntegrationStrategy.MERGE,
+                outcome=restack_outcome,
             ),
         ),
         promoted=(),

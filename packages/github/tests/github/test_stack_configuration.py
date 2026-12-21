@@ -93,7 +93,7 @@ def test_the_upstream_is_the_one_the_project_names(tmp_path: Path):
     )
 
     assert configuration.upstream_repository() == Repository.parse(
-        tomllib.loads(
+        text=tomllib.loads(
             ConfigurationLocation.PROJECT_CONFIGURATION.read_text(encoding="utf-8")
         )[StackSetting.UPSTREAM_REPOSITORY]
     )

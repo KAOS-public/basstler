@@ -49,7 +49,7 @@ from basstler_testing.github.pull_request_samples import PromotionSampleText
 # %% reporting a branch back to its owner
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedLabelWrite:
     """
     One label set written to a pull request.
@@ -66,7 +66,7 @@ class RecordedLabelWrite:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedComment:
     """
     One comment posted on a pull request.
@@ -83,7 +83,7 @@ class RecordedComment:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedDescription:
     """
     One description written to a pull request.
@@ -100,7 +100,7 @@ class RecordedDescription:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordingPullRequests(ForkPullRequests):
     """
     Stands in for the fork, recording every write instead of making it.
@@ -183,7 +183,9 @@ class RecordingPullRequests(ForkPullRequests):
         :param number: The pull request to write.
         :param labels: The complete label set to write.
         """
-        self.label_writes.append(RecordedLabelWrite(number, tuple(labels)))
+        self.label_writes.append(
+            RecordedLabelWrite(pull_request_number=number, labels=tuple(labels))
+        )
 
     def add_comment(self, number: int, post: GitHubPost) -> str:
         """
@@ -191,7 +193,9 @@ class RecordingPullRequests(ForkPullRequests):
         :param post: The comment.
         :return: A stand-in for the comment's URL.
         """
-        self.comments.append(RecordedComment(number, post.markdown))
+        self.comments.append(
+            RecordedComment(pull_request_number=number, body=post.markdown)
+        )
         return f"{PromotionSampleText.COMMENT_LINK_PREFIX}{len(self.comments)}"
 
     def set_description(self, number: int, body: str) -> None:
@@ -199,7 +203,9 @@ class RecordingPullRequests(ForkPullRequests):
         :param number: The pull request to write.
         :param body: The new description.
         """
-        self.description_writes.append(RecordedDescription(number, body))
+        self.description_writes.append(
+            RecordedDescription(pull_request_number=number, body=body)
+        )
         self.descriptions[number] = body
 
     def close_pull_request(self, number: int) -> None:
@@ -209,7 +215,7 @@ class RecordingPullRequests(ForkPullRequests):
         self.closed.append(number)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestsWatchingTheCaller(RecordingPullRequests):
     """
     Reads the invoking checkout at the one moment a pass is provably mid-restack.
@@ -238,7 +244,7 @@ class PullRequestsWatchingTheCaller(RecordingPullRequests):
         super().replace_labels(number, labels)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReportingRefused(RuntimeError):
     """
     Raised instead of writing to the fork, to abandon a pass where it stands.
@@ -251,7 +257,7 @@ class ReportingRefused(RuntimeError):
         return "the fork refused the write"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestsRefusingToReport(RecordingPullRequests):
     """
     A fork whose label writes raise, so a pass dies part-way through a branch.
@@ -269,7 +275,7 @@ class PullRequestsRefusingToReport(RecordingPullRequests):
 # %% following up on closed pull requests
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordingFollowUp(LandedClosingFollowUp):
     """
     A follow-up to closing that records each call instead of doing any work.
@@ -293,7 +299,7 @@ class RecordingFollowUp(LandedClosingFollowUp):
 # %% the command line a caller acts on the exit status of
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AlreadyResolvedPass(MaintenancePass):
     """
     A pass whose stack and fork are handed to it, so a whole run can be performed

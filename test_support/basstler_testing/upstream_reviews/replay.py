@@ -51,7 +51,7 @@ class RecordedResponse(StrEnum):
             (RECORDED_RESPONSE_DIRECTORY / f"{self}.json").read_text(encoding="utf-8")
         )
 
-    def recorded(self, upstream: Repository) -> ReviewThreadsPageResult:
+    def recorded(self, *, upstream: Repository) -> ReviewThreadsPageResult:
         """
         Read this pull request page through the same model the production code uses.
 
@@ -61,10 +61,12 @@ class RecordedResponse(StrEnum):
         :param upstream: The repository the page was recorded from.
         :return: The recorded page.
         """
-        return ReviewThreadsPageResult.from_json(self.load(), HasRepository(upstream))
+        return ReviewThreadsPageResult.from_json(
+            data=self.load(), read=HasRepository(repository=upstream)
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedCall:
     """
     One query the reader executed, kept so a test can assert on it.
@@ -81,7 +83,7 @@ class RecordedCall:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReplayingClient(GraphQLClient):
     """
     A client that returns queued responses instead of calling GitHub.
@@ -100,7 +102,7 @@ class ReplayingClient(GraphQLClient):
     Every call the reader executed, oldest first.
     """
 
-    def execute(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
+    def execute(self, *, query: str, variables: dict[str, Any]) -> dict[str, Any]:
         """
         Return the next queued data.
 
@@ -108,7 +110,7 @@ class ReplayingClient(GraphQLClient):
         :param variables: The GraphQL variables, recorded for assertions.
         :return: The next queued data.
         """
-        self.calls.append(RecordedCall(query, variables))
+        self.calls.append(RecordedCall(query=query, variables=variables))
         return self.responses.pop(0)
 
 
@@ -125,7 +127,7 @@ class RecordedJobLog(StrEnum):
         return (RECORDED_RESPONSE_DIRECTORY / f"{self}.log").read_text(encoding="utf-8")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedFailedJobCall:
     """
     One job log the reader asked for, kept so a test can assert on it.
@@ -142,7 +144,7 @@ class RecordedFailedJobCall:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReplayingJobOutputReader(JobOutputReader):
     """
     A failed-job reader that answers from recorded logs and annotations instead of
@@ -167,12 +169,16 @@ class ReplayingJobOutputReader(JobOutputReader):
     Every log read that was asked for, oldest first.
     """
 
-    def read_job_log(self, repository: Repository, job_identifier: int) -> str | None:
-        self.calls.append(RecordedFailedJobCall(repository, job_identifier))
+    def read_job_log(
+        self, *, repository: Repository, job_identifier: int
+    ) -> str | None:
+        self.calls.append(
+            RecordedFailedJobCall(repository=repository, job_identifier=job_identifier)
+        )
         return self.logs.get(job_identifier)
 
     def read_check_annotations(
-        self, repository: Repository, job_identifier: int
+        self, *, repository: Repository, job_identifier: int
     ) -> list[CheckRunAnnotation] | None:
         return self.annotations.get(job_identifier)
 
@@ -211,7 +217,7 @@ class RecordedRestResponse(StrEnum):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReplayingRestClient(GitHubReader, GitHubAttemptReader):
     """
     A REST client that answers each path from a recorded response instead of calling
@@ -230,7 +236,7 @@ class ReplayingRestClient(GitHubReader, GitHubAttemptReader):
     Every path asked for, oldest first.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         """
         :param path: The REST path, recorded for assertions.
         :return: The response recorded for it.
@@ -238,7 +244,7 @@ class ReplayingRestClient(GitHubReader, GitHubAttemptReader):
         self.calls.append(path)
         return self.responses[path]
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         """
         :param path: The REST path, recorded for assertions.
         :return: The pages recorded for it.
@@ -246,9 +252,9 @@ class ReplayingRestClient(GitHubReader, GitHubAttemptReader):
         self.calls.append(path)
         return self.responses[path]
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         """
         :param path: The REST path, recorded for assertions.
         :return: The response recorded for it, as an answer that succeeded.
         """
-        return GitHubResponse(self.get(path))
+        return GitHubResponse(body=self.get(path=path))

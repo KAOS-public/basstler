@@ -433,7 +433,7 @@ def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
     :return: The rendered line.
     """
     result = subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             'source "$1"; shift; "$@"',
             "_",

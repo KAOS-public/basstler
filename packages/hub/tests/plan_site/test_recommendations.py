@@ -76,7 +76,7 @@ NOTES_REPOSITORY = SiteRepository.NOTES.value
 The repository whose notes hold the dataset's plans, the hub file and the policy.
 """
 
-POLICY_TEXT = TextFile(PriorityPolicyFile.RANKING.value).read()
+POLICY_TEXT = TextFile(path=PriorityPolicyFile.RANKING.value).read()
 """
 A policy giving daily slots to every task source the ranking has.
 """
@@ -98,9 +98,9 @@ item waits on.
 """
 
 UNASSIGNED_ISSUE, ASSIGNED_ISSUE = (
-    AuthoredIssue.from_json(issue)
+    AuthoredIssue.from_json(data=issue)
     for issue in json.loads(
-        TextFile(RecordedRankedWorkAnswer.OPEN_ISSUES.value).read()
+        TextFile(path=RecordedRankedWorkAnswer.OPEN_ISSUES.value).read()
     )[:2]
 )
 """
@@ -110,8 +110,10 @@ to another account.
 
 [PRIVATE_ITEM_TITLE] = [
     item.title
-    for source in PlanSource.every_plan_in(DatasetLocation.SITE_PRIVATE_PLANS.value)
-    for item in Plan.from_mapping(source.manifest).items
+    for source in PlanSource.every_plan_in(
+        plans_directory=DatasetLocation.SITE_PRIVATE_PLANS.value
+    )
+    for item in Plan.from_mapping(data=source.manifest).items
 ]
 """
 The title of the private repository's one item, which is ready to start.
@@ -125,7 +127,7 @@ def dataset_plans() -> dict[Path, str]:
     :return: The dataset's plans files, by their path inside the plans directory.
     """
     return {
-        path.relative_to(DatasetLocation.SITE_PLANS.value): TextFile(path).read()
+        path.relative_to(DatasetLocation.SITE_PLANS.value): TextFile(path=path).read()
         for path in DatasetLocation.SITE_PLANS.value.rglob("*")
         if path.is_file()
     }
@@ -174,15 +176,15 @@ def hub_site_over(
     :param pull_request_source: The live state of the plans' pull requests.
     :return: The site over the registry, ranking by its policy.
     """
-    hub = PlanHub.from_registry(NOTES_REPOSITORY, str(remote_root))
+    hub = PlanHub.from_registry(registry=NOTES_REPOSITORY, remote_root=str(remote_root))
     return HubSite(
-        address=SiteAddress(hub.site_url),
+        address=SiteAddress(site_url=hub.site_url),
         pull_request_source=pull_request_source,
         hub=hub,
         publication_scope=EveryRepository(),
         remote_root=str(remote_root),
         priority_policy=HubSite.read_priority_policy(
-            NOTES_REPOSITORY, str(remote_root)
+            registry=NOTES_REPOSITORY, remote_root=str(remote_root)
         ),
     )
 
@@ -193,7 +195,7 @@ def published_recommendations(site_directory: Path) -> Recommendations:
     :return: The ranking it publishes, read back from its file.
     """
     return Recommendations.from_json(
-        json.loads(TextFile(site_directory / SiteFile.RECOMMENDATIONS).read())
+        data=json.loads(TextFile(path=site_directory / SiteFile.RECOMMENDATIONS).read())
     )
 
 
@@ -224,7 +226,7 @@ def built_site(hub_site: HubSite, tmp_path: Path) -> Path:
     The directory :func:`hub_site` was built into.
     """
     output = tmp_path / "site"
-    hub_site.build(output)
+    hub_site.build(output=output)
     return output
 
 
@@ -233,7 +235,7 @@ def built(hub_site: HubSite, tmp_path: Path) -> SiteSummary:
     """
     The summary of :func:`hub_site` built into a directory of its own.
     """
-    return hub_site.build(tmp_path / "summarised-site")
+    return hub_site.build(output=tmp_path / "summarised-site")
 
 
 @pytest.fixture
@@ -251,15 +253,22 @@ def test_the_registrys_policy_is_read_from_its_notes(registry_remotes: Path):
     """
     The policy is the one the notes' file holds.
     """
-    policy = HubSite.read_priority_policy(NOTES_REPOSITORY, str(registry_remotes))
-    assert policy == PriorityPolicy.from_yaml(POLICY_TEXT)
+    policy = HubSite.read_priority_policy(
+        registry=NOTES_REPOSITORY, remote_root=str(registry_remotes)
+    )
+    assert policy == PriorityPolicy.from_yaml(text=POLICY_TEXT)
 
 
 def test_a_registry_without_a_policy_file_has_no_policy(dataset_remotes: Path):
     """
     The dataset's notes hold plans and no policy.
     """
-    assert HubSite.read_priority_policy(NOTES_REPOSITORY, str(dataset_remotes)) is None
+    assert (
+        HubSite.read_priority_policy(
+            registry=NOTES_REPOSITORY, remote_root=str(dataset_remotes)
+        )
+        is None
+    )
 
 
 # %% the published ranking
@@ -290,7 +299,9 @@ def test_a_plan_items_task_links_its_card_and_gives_the_cards_command(
     action = plan.page.cards_by_identifier[OPEN_ITEM.identifier].action
     assert (task.page_url, task.action_label, task.command) == (
         hub_site.address.item_url(
-            NOTES_REPOSITORY, SitePlan.FIRST, OPEN_ITEM.identifier
+            repository=NOTES_REPOSITORY,
+            plan_identifier=SitePlan.FIRST,
+            item_identifier=OPEN_ITEM.identifier,
         ),
         action.label,
         action.command,
@@ -316,13 +327,13 @@ def test_a_stage_of_an_item_whose_status_still_says_not_started_gives_the_resolv
     site = hub_site_over(
         publish_registry(tmp_path / "remotes", plans), pull_request_source
     )
-    site.build(tmp_path / "site")
+    site.build(output=tmp_path / "site")
 
     (task,) = published_recommendations(tmp_path / "site").tasks
     action = ResolveAction(
-        ResolveLabel.RESOLVE,
-        SitePlan.FIRST,
-        OPEN_ITEM.identifier,
+        label=ResolveLabel.RESOLVE,
+        plan_id=SitePlan.FIRST,
+        item_identifier=OPEN_ITEM.identifier,
         difficulty=OPEN_ITEM.difficulty,
     )
     assert (task.action_label, task.command) == (action.label, action.command)
@@ -344,11 +355,13 @@ def test_a_task_links_the_page_its_plan_is_published_under(
     site = hub_site_over(
         publish_registry(tmp_path / "remotes", plans), pull_request_source
     )
-    site.build(tmp_path / "site")
+    site.build(output=tmp_path / "site")
 
     (task,) = published_recommendations(tmp_path / "site").tasks
     assert task.page_url == site.address.item_url(
-        NOTES_REPOSITORY, directory_name, OPEN_ITEM.identifier
+        repository=NOTES_REPOSITORY,
+        plan_identifier=directory_name,
+        item_identifier=OPEN_ITEM.identifier,
     )
 
 
@@ -427,7 +440,7 @@ def test_the_queue_of_each_choice_of_day_is_published(
     """
     The published days are the ranker's choices, the diverse day first.
     """
-    choices = WorkRanker(PriorityPolicy.from_yaml(POLICY_TEXT)).day_choices
+    choices = WorkRanker(policy=PriorityPolicy.from_yaml(text=POLICY_TEXT)).day_choices
     assert [(day.basis, day.label) for day in recommendations.day_queues] == [
         (choice.basis, choice.label) for choice in choices
     ]
@@ -444,7 +457,7 @@ def test_the_days_point_budget_is_the_policys(recommendations: Recommendations):
     """
     The budget is read from the policy the build ranked by.
     """
-    policy = PriorityPolicy.from_yaml(POLICY_TEXT)
+    policy = PriorityPolicy.from_yaml(text=POLICY_TEXT)
     assert (
         recommendations.maximum_point_budget_for_the_day
         == policy.daily_queue.maximum_point_budget_for_the_day
@@ -482,7 +495,7 @@ def test_the_ranking_carries_the_policys_awaiting_review_limit(
     """
     The limit is read from the policy the build ranked by.
     """
-    policy = PriorityPolicy.from_yaml(POLICY_TEXT)
+    policy = PriorityPolicy.from_yaml(text=POLICY_TEXT)
     assert recommendations.awaiting_review_limit == policy.awaiting_review_limit
 
 
@@ -607,7 +620,7 @@ def test_the_hub_shows_every_task_with_why_it_is_actionable_and_its_command(
     """
     Each task's title, why the owner can act on it and its command are on the hub.
     """
-    page = TextFile(built_site / SiteFile.PAGE).read()
+    page = TextFile(path=built_site / SiteFile.PAGE).read()
     expected = [
         text
         for task in recommendations.tasks
@@ -621,7 +634,7 @@ def test_the_hub_lists_the_waiting_work_with_what_it_waits_on(built_site: Path):
     """
     The assigned issue is linked beside its reason.
     """
-    page = TextFile(built_site / SiteFile.PAGE).read()
+    page = TextFile(path=built_site / SiteFile.PAGE).read()
     assert f'href="{ASSIGNED_ISSUE.url}"' in page
     assert WaitingReason.ASSIGNEE.value in page
 
@@ -640,9 +653,11 @@ def test_the_hub_shows_a_finding_with_how_to_fix_it(
         tasks=(dataclasses.replace(recommendations.tasks[1], findings=(finding,)),),
     )
     page = HubPage(
-        built,
-        STYLESHEET_URL,
-        ranking_panel=RankingPanel(with_finding, RANKING_FILE_URL),
+        site=built,
+        stylesheet_url=STYLESHEET_URL,
+        ranking_panel=RankingPanel(
+            recommendations=with_finding, file_url=RANKING_FILE_URL
+        ),
     ).render()
     assert finding.message in page
     assert finding.correction in page
@@ -654,7 +669,7 @@ def test_the_hub_reads_the_ranking_from_its_file_on_the_site(
     """
     The page's script fetches the file the build wrote beside it.
     """
-    page = TextFile(built_site / SiteFile.PAGE).read()
+    page = TextFile(path=built_site / SiteFile.PAGE).read()
     assert json.dumps(hub_site.recommendations_url) in page
 
 
@@ -673,10 +688,13 @@ def test_builds_at_different_times_of_the_same_ranking_have_the_same_digest(
     """
     later = dataclasses.replace(hub_site, built_at=datetime(2030, 1, 1, tzinfo=UTC))
 
-    hub_site.build(tmp_path / "first")
-    later.build(tmp_path / "second")
+    hub_site.build(output=tmp_path / "first")
+    later.build(output=tmp_path / "second")
 
-    assert SiteDigest(tmp_path / "first").value == SiteDigest(tmp_path / "second").value
+    assert (
+        SiteDigest(site_directory=tmp_path / "first").value
+        == SiteDigest(site_directory=tmp_path / "second").value
+    )
 
 
 def test_a_build_without_a_policy_publishes_no_ranking(
@@ -692,9 +710,11 @@ def test_a_build_without_a_policy_publishes_no_ranking(
         hub=hub_site.hub,
         publication_scope=EveryRepository(),
         remote_root=str(registry_remotes),
-    ).build(output)
+    ).build(output=output)
     assert not (output / SiteFile.RECOMMENDATIONS).exists()
-    assert hub_site.recommendations_url not in TextFile(output / SiteFile.PAGE).read()
+    assert (
+        hub_site.recommendations_url not in TextFile(path=output / SiteFile.PAGE).read()
+    )
 
 
 # %% the local site and private repositories
@@ -707,7 +727,7 @@ def test_the_local_selection_reads_the_registrys_policy(registry_remotes: Path):
     selection = RepositorySelection(
         registry=NOTES_REPOSITORY, remote_root=str(registry_remotes)
     )
-    assert selection.priority_policy() == PriorityPolicy.from_yaml(POLICY_TEXT)
+    assert selection.priority_policy() == PriorityPolicy.from_yaml(text=POLICY_TEXT)
 
 
 def test_a_local_selection_without_a_registry_has_no_policy():
@@ -733,7 +753,7 @@ def private_registry_remotes(tmp_path: Path) -> Path:
         remote_root,
         SiteRepository.PRIVATE.value,
         {
-            path.relative_to(private_plans): TextFile(path).read()
+            path.relative_to(private_plans): TextFile(path=path).read()
             for path in private_plans.rglob("*")
             if path.is_file()
         },
@@ -755,7 +775,7 @@ def test_the_local_site_ranks_the_work_of_private_repositories(
     )
     build_local_site(
         selection,
-        SiteAddress(SiteSampleText.SITE_URL.value),
+        SiteAddress(site_url=SiteSampleText.SITE_URL.value),
         RecordedPullRequestSource(),
         output,
         priority_policy=selection.priority_policy(),
@@ -776,13 +796,13 @@ def test_the_public_site_never_ranks_the_work_of_a_private_repository(
     site = dataclasses.replace(
         hub_site_over(private_registry_remotes, pull_request_source),
         publication_scope=PublicRepositoriesOnly(
-            visibility_client(
+            github=visibility_client(
                 public=[NOTES_REPOSITORY], private=[SiteRepository.PRIVATE.value]
             )
         ),
     )
-    site.build(tmp_path / "site")
-    ranking = TextFile(tmp_path / "site" / SiteFile.RECOMMENDATIONS).read()
+    site.build(output=tmp_path / "site")
+    ranking = TextFile(path=tmp_path / "site" / SiteFile.RECOMMENDATIONS).read()
     assert PRIVATE_ITEM_TITLE not in ranking
 
 
@@ -805,7 +825,7 @@ The size of a phone's screen held upright, in CSS pixels.
 # %% the hub in the browser
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ServedSite:
     """
     The built site served at its address, its ranking's file answered as a test sets it,
@@ -834,9 +854,9 @@ class ServedSite:
     """
 
     def __post_init__(self) -> None:
-        self.page.route("**/*", self.answer)
+        self.page.route("**/*", lambda route: self.answer(route=route))
 
-    def answer(self, route: Route) -> None:
+    def answer(self, *, route: Route) -> None:
         """
         Answer one request the page makes.
         """
@@ -866,7 +886,7 @@ class ServedSite:
         content_type, _ = mimetypes.guess_type(path.name)
         route.fulfill(content_type=content_type, body=path.read_bytes())
 
-    def open(self, fragment: str = "") -> None:
+    def open(self, *, fragment: str = "") -> None:
         """
         Open the hub, with *fragment* as its address's fragment.
         """
@@ -877,8 +897,10 @@ def write_hub(site_directory: Path, summary: SiteSummary, panel: RankingPanel) -
     """
     Write the hub page showing *panel* over the built site's own hub.
     """
-    TextFile(site_directory / SiteFile.PAGE).write(
-        HubPage(summary, STYLESHEET_URL, ranking_panel=panel).render()
+    TextFile(path=site_directory / SiteFile.PAGE).write(
+        text=HubPage(
+            site=summary, stylesheet_url=STYLESHEET_URL, ranking_panel=panel
+        ).render()
     )
 
 
@@ -901,7 +923,7 @@ def served(browser_page: Page, built_site: Path) -> ServedSite:
     """
     The built site served at its address.
     """
-    return ServedSite(browser_page, built_site)
+    return ServedSite(page=browser_page, site_directory=built_site)
 
 
 # %% the day's tasks
@@ -1004,7 +1026,11 @@ def test_new_work_asks_to_finish_or_park_one_first_over_the_limit(
         waiting=waiting_for(WaitingReason.REVIEW),
         awaiting_review_limit=0,
     )
-    write_hub(built_site, built, RankingPanel(over_limit, RANKING_FILE_URL))
+    write_hub(
+        built_site,
+        built,
+        RankingPanel(recommendations=over_limit, file_url=RANKING_FILE_URL),
+    )
     served.open()
     buttons = served.page.locator(
         f"[{RankingPanelAttribute.TAB_PANEL}='{HubTab.RECOMMENDED}'] "
@@ -1046,7 +1072,7 @@ def test_the_tasks_to_fix_fold_into_one_line_above_the_ranked_list(
     """
     However many tasks carry a finding, the list of them starts folded, naming how many.
     """
-    served.open(f"#{HubTab.RECOMMENDED}")
+    served.open(fragment=f"#{HubTab.RECOMMENDED}")
     tasks_to_fix = served.page.locator(".tasks-to-fix")
     expect(tasks_to_fix).not_to_have_attribute("open", "")
     expect(tasks_to_fix.locator("summary")).to_have_text(
@@ -1059,7 +1085,7 @@ def test_an_address_naming_the_recommended_tab_opens_it(served: ServedSite):
     """
     The repositories are hidden behind it.
     """
-    served.open(f"#{HubTab.RECOMMENDED}")
+    served.open(fragment=f"#{HubTab.RECOMMENDED}")
     expect(
         served.page.locator(
             f"[{RankingPanelAttribute.TAB_PANEL}='{HubTab.RECOMMENDED}']"
@@ -1116,8 +1142,8 @@ def test_refresh_waits_for_a_newer_ranking_then_shows_it(
         built_site,
         built,
         RankingPanel(
-            recommendations,
-            RANKING_FILE_URL,
+            recommendations=recommendations,
+            file_url=RANKING_FILE_URL,
             recheck_after_period=timedelta(milliseconds=50),
         ),
     )
@@ -1137,8 +1163,8 @@ def test_refresh_says_when_no_newer_ranking_came(
     The file keeps the ranking the page shows past the longest wait.
     """
     panel = RankingPanel(
-        recommendations,
-        RANKING_FILE_URL,
+        recommendations=recommendations,
+        file_url=RANKING_FILE_URL,
         recheck_after_period=timedelta(milliseconds=50),
         longest_wait_time=timedelta(milliseconds=300),
     )
@@ -1160,14 +1186,18 @@ def test_refresh_on_the_local_site_asks_its_server_to_build_anew(
     """
     hub = built_site / SiteFile.PAGE
     build_status = TemplatePage.render_named_template(
-        SiteTemplate.LOCAL_BUILD_STATUS.name,
+        template_name=SiteTemplate.LOCAL_BUILD_STATUS.name,
         built_at=None,
         failure=None,
         rebuilding=False,
         release_notice=None,
         local_build_attribute=LocalBuildAttribute,
     )
-    TextFile(hub).write(BuiltPage(TextFile(hub).read()).with_build_status(build_status))
+    TextFile(path=hub).write(
+        text=BuiltPage(markup=TextFile(path=hub).read()).with_build_status(
+            build_status=build_status
+        )
+    )
     served.rankings = [recommendations]
     served.open()
     served.page.locator(f"[{RankingPanelAttribute.REFRESH}]").click()
@@ -1189,7 +1219,7 @@ def test_the_day_comes_first_and_nothing_overflows_at_phone_width(
     today = served.page.locator(".today").bounding_box()
     tabs = served.page.locator(".hub-tabs").bounding_box()
     assert today["y"] + today["height"] <= tabs["y"]
-    assert served.page.evaluate(TextFile(PAGE_FITS_ITS_WIDTH).read())
+    assert served.page.evaluate(TextFile(path=PAGE_FITS_ITS_WIDTH).read())
 
 
 def test_a_hub_site_without_a_policy_has_no_panel(
@@ -1199,6 +1229,6 @@ def test_a_hub_site_without_a_policy_has_no_panel(
     The hub shows only its repositories.
     """
     output = tmp_path / "site-without-ranking"
-    dataclasses.replace(hub_site, priority_policy=None).build(output)
-    ServedSite(browser_page, output).open()
+    dataclasses.replace(hub_site, priority_policy=None).build(output=output)
+    ServedSite(page=browser_page, site_directory=output).open()
     expect(browser_page.locator(".today")).to_have_count(0)

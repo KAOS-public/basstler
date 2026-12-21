@@ -29,7 +29,7 @@ TESTS_WORKFLOW = "tests.yml"
 RELEASE_WORKFLOW = "release.yml"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CannedResponseClient(GitHubReader):
     """
     A client that answers a REST path from a table instead of calling GitHub.
@@ -77,7 +77,12 @@ def measure(
     :return: The report measured through a canned client.
     """
     return UsageReport.measure(
-        CannedResponseClient(runs_by_workflow, jobs_per_run), REPOSITORY, budget, NOW
+        client=CannedResponseClient(
+            runs_by_workflow=runs_by_workflow, jobs_per_run=jobs_per_run
+        ),
+        repository=REPOSITORY,
+        budget=budget,
+        now=NOW,
     )
 
 
@@ -96,9 +101,11 @@ def test_counts_runs_and_jobs_per_workflow_across_pages() -> None:
 
 
 def test_asks_only_for_runs_created_in_the_last_day() -> None:
-    client = CannedResponseClient({TESTS_WORKFLOW: 1})
+    client = CannedResponseClient(runs_by_workflow={TESTS_WORKFLOW: 1})
 
-    UsageReport.measure(client, REPOSITORY, ActionsBudget(), NOW)
+    UsageReport.measure(
+        client=client, repository=REPOSITORY, budget=ActionsBudget(), now=NOW
+    )
 
     window_start = (NOW - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     assert client.requested_paths[0].startswith(f"{REPOSITORY.api_path}/actions/runs?")

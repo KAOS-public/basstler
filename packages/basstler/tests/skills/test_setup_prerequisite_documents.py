@@ -96,7 +96,7 @@ class GateGroup(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkillDocument:
     """
     One markdown document belonging to a skill, read for the instructions it gives.
@@ -113,7 +113,7 @@ class SkillDocument:
     """
 
     @classmethod
-    def read_from(cls, path: Path) -> SkillDocument:
+    def read_from(cls, *, path: Path) -> SkillDocument:
         """
         Read one document.
 
@@ -160,7 +160,7 @@ class SkillDocument:
                 RegularExpression.either(*VerbEnding).optional(),
                 Separator.WHITESPACE.one_or_more(),
                 to_run.optional(),
-                RegularExpression.literal("`").optional(),
+                RegularExpression.literal(text="`").optional(),
                 SkillCommand.SETUP_PERSONAL_NOTES,
             )
             .case_insensitive()
@@ -178,7 +178,7 @@ def skill_documents() -> list[SkillDocument]:
     :return: The documents.
     """
     return [
-        SkillDocument.read_from(path)
+        SkillDocument.read_from(path=path)
         for path in sorted(
             (RepositoryLocation.PLUGIN / SkillDirectory.DIRECTORY).rglob("*.md")
         )
@@ -232,7 +232,7 @@ class GateCommand:
             Separator.SPACE,
             CharacterSet.any_of(CharacterRange.ASCII_LOWERCASE_LETTER, "-")
             .one_or_more()
-            .captured_as(GateGroup.SKILL),
+            .captured_as(group=GateGroup.SKILL),
         ).compiled()
 
 

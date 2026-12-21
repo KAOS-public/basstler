@@ -77,7 +77,7 @@ class GitHubLabel(StrEnum):
     later pass does not rebuild it.
     """
 
-    def creation_command(self, repository: Repository) -> str:
+    def creation_command(self, *, repository: Repository) -> str:
         """
         The ``gh`` command that creates this label.
 

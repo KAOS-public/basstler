@@ -77,7 +77,7 @@ class StackSetting(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingUpstreamRepositoryError(CommandFailure, LookupError):
     """
     Raised when neither the project nor anything above it names the upstream repository.
@@ -112,7 +112,7 @@ class MissingUpstreamRepositoryError(CommandFailure, LookupError):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CommittedStackConfiguration:
     """
     The shipped defaults with a project's own committed settings layered on top.
@@ -139,9 +139,9 @@ class CommittedStackConfiguration:
         """
         :return: The shipped values, with every key the project sets replaced by its own.
         """
-        values = tomllib.loads(TextFile(self.shipped).read())
+        values = tomllib.loads(TextFile(path=self.shipped).read())
         if self.project_file.is_file():
-            values.update(tomllib.loads(TextFile(self.project_file).read()))
+            values.update(tomllib.loads(TextFile(path=self.project_file).read()))
         return values
 
     def upstream_repository(self) -> Repository:
@@ -149,10 +149,10 @@ class CommittedStackConfiguration:
         :return: The repository the project's pull requests are reviewed on.
         :raises MissingUpstreamRepositoryError: If the project names none.
         """
-        return self.upstream_repository_in(self.values())
+        return self.upstream_repository_in(values=self.values())
 
     def upstream_repository_in(
-        self, values: dict[str, Any], personal_file: Path | None = None
+        self, *, values: dict[str, Any], personal_file: Path | None = None
     ) -> Repository:
         """
         :param values: Layered stack settings, of which this project's are a layer.
@@ -161,13 +161,15 @@ class CommittedStackConfiguration:
         :return: The upstream repository the settings name.
         :raises MissingUpstreamRepositoryError: If they name none.
         """
-        upstream_repository = self.named_upstream_repository(values)
+        upstream_repository = self.named_upstream_repository(values=values)
         if upstream_repository is None:
-            raise MissingUpstreamRepositoryError(self.project_file, personal_file)
+            raise MissingUpstreamRepositoryError(
+                project_file=self.project_file, personal_file=personal_file
+            )
         return upstream_repository
 
     @staticmethod
-    def named_upstream_repository(values: dict[str, Any]) -> Repository | None:
+    def named_upstream_repository(*, values: dict[str, Any]) -> Repository | None:
         """
         :param values: Layered stack settings.
         :return: The upstream repository they name, or ``None`` for a project that is
@@ -175,4 +177,4 @@ class CommittedStackConfiguration:
         """
         if StackSetting.UPSTREAM_REPOSITORY not in values:
             return None
-        return Repository.parse(values[StackSetting.UPSTREAM_REPOSITORY])
+        return Repository.parse(text=values[StackSetting.UPSTREAM_REPOSITORY])

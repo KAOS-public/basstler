@@ -31,9 +31,11 @@ def test_session_start_reports_the_catching_up_and_still_starts(
     )
     repository.install_package()
     repository.install_package_environment()
-    upstream_tip = forked.advance_upstream(2)
+    upstream_tip = forked.advance_upstream(commit_count=2)
 
-    result = repository.run_hook_script(PluginLocation.SESSION_START_SCRIPT.name)
+    result = repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
 
     assert result.returncode == 0, result.stderr
     assert forked.local_default_branch_tip() == upstream_tip
@@ -41,12 +43,12 @@ def test_session_start_reports_the_catching_up_and_still_starts(
     assert (
         line
         == DefaultBranchReport(
-            BaseOutcome.FAST_FORWARDED,
+            outcome=BaseOutcome.FAST_FORWARDED,
             base_branch=DEFAULT_BRANCH,
             upstream=forked.upstream.repository.full_name,
             commits_behind=2,
         ).outcome_line
     )
     assert summary_value(result.stdout, SummaryLine.PLAN_STATE_SHA).startswith(
-        forked.commit_at(f"refs/heads/{ScratchBranch.PERSONAL_NOTES}")
+        forked.commit_at(reference=f"refs/heads/{ScratchBranch.PERSONAL_NOTES}")
     )

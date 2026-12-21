@@ -14,7 +14,7 @@ from basstler.locations import PluginLocation
 # %% the personal-notes branch
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NotesBranchMissingError(DataclassException, RuntimeError):
     """
     Raised when no remote tried holds the personal-notes branch.
@@ -40,7 +40,7 @@ class NotesBranchMissingError(DataclassException, RuntimeError):
         return f"run {PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.path_under_exported_root} first"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NotesPushRejectedError(DataclassException, RuntimeError):
     """
     Raised when the remote rejected every push of a write to the personal-notes branch.
@@ -63,7 +63,7 @@ class NotesPushRejectedError(DataclassException, RuntimeError):
         return "check that this credential may push to the branch, then run it again"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnsafeNotesPathError(DataclassException, ValueError):
     """
     Raised when a path to write on the personal-notes branch could leave it.

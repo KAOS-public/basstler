@@ -109,9 +109,9 @@ def test_landing_a_root_that_no_open_pull_request_describes_still_reparents():
     orphaned = build(
         [
             PullRequest(
-                2,
-                StackBranch.ENGINE_UI,
-                StackBranch.ENGINE,
+                number=2,
+                head=StackBranch.ENGINE_UI,
+                base=StackBranch.ENGINE,
                 draft=True,
                 head_repository=StackRepository.FORK.value.full_name,
             )
@@ -126,7 +126,7 @@ def test_landing_a_root_that_no_open_pull_request_describes_still_reparents():
             strategy=IntegrationStrategy.MERGE,
         )
     ]
-    assert orphaned.has_landed_upstream(StackBranch.ENGINE)
+    assert orphaned.has_landed_upstream(branch_name=StackBranch.ENGINE)
 
 
 def test_a_stack_lands_bottom_up_over_successive_runs():

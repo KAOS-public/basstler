@@ -27,7 +27,7 @@ from basstler.git.command_options import GitOption
 # %% violations
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CodeRuleViolation:
     """
     One place in a source file that breaks a rule.
@@ -53,7 +53,7 @@ class CodeRuleViolation:
     What is wrong and how to fix it, as one sentence fragment.
     """
 
-    def touches(self, lines: set[int]) -> bool:
+    def touches(self, *, lines: set[int]) -> bool:
         """
         :param lines: Line numbers in the file.
         :return: Whether any of them falls within the offending code.
@@ -99,7 +99,7 @@ class CodeRuleChecker(ABC):
         return CheckedFile.PYTHON_SOURCE
 
     @abstractmethod
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
+    def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         """
         :param path: A file of the kind :attr:`checked_file` names.
         :return: Every place in it that breaks the rule.
@@ -130,7 +130,7 @@ class DiffHeaderGroup(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StagedLines:
     """
     The lines a commit being prepared adds or changes.
@@ -141,7 +141,7 @@ class StagedLines:
     The repository the commit is prepared in.
     """
 
-    def of(self, path: Path) -> set[int]:
+    def of(self, *, path: Path) -> set[int]:
         """
         :param path: A file in the repository.
         :return: The line numbers, in the staged file, that the staged change adds or
@@ -166,20 +166,24 @@ class StagedLines:
             Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more(),
             " b/",
             Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
-                DiffHeaderGroup.STAGED_FILE
+                group=DiffHeaderGroup.STAGED_FILE
             ),
             Anchor.LINE_END,
         )
         line_count = RegularExpression.sequence(
             Separator.COMMA,
-            CharacterClass.DIGIT.one_or_more().captured_as(DiffHeaderGroup.LINE_COUNT),
+            CharacterClass.DIGIT.one_or_more().captured_as(
+                group=DiffHeaderGroup.LINE_COUNT
+            ),
         )
         block_header = RegularExpression.sequence(
             Anchor.LINE_START,
             "@@ -",
             CharacterClass.NON_WHITESPACE.one_or_more(),
             " +",
-            CharacterClass.DIGIT.one_or_more().captured_as(DiffHeaderGroup.FIRST_LINE),
+            CharacterClass.DIGIT.one_or_more().captured_as(
+                group=DiffHeaderGroup.FIRST_LINE
+            ),
             line_count.optional(),
             " @@",
         )
@@ -225,7 +229,7 @@ class StagedLines:
 # %% checking files
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CheckerSuite:
     """
     Runs a set of checkers over a set of files.
@@ -241,20 +245,20 @@ class CheckerSuite:
     The staged change whose code alone is checked, ``None`` to check all of it.
     """
 
-    def violations(self, paths: Sequence[Path]) -> list[CodeRuleViolation]:
+    def violations(self, *, paths: Sequence[Path]) -> list[CodeRuleViolation]:
         """
         :param paths: The files to check, each by the checkers reading its kind.
         :return: Their violations, file by file, top to bottom.
         """
         violations: list[CodeRuleViolation] = []
         for path in paths:
-            changed = None if self.staged is None else self.staged.of(path)
+            changed = None if self.staged is None else self.staged.of(path=path)
             found = [
                 violation
                 for checker in self.checkers
                 if path.match(checker.checked_file)
-                for violation in checker.violations(path)
-                if changed is None or violation.touches(changed)
+                for violation in checker.violations(path=path)
+                if changed is None or violation.touches(lines=changed)
             ]
             violations.extend(sorted(found, key=lambda violation: violation.first_line))
         return violations

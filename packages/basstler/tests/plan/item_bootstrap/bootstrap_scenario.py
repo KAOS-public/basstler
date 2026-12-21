@@ -169,13 +169,13 @@ def manifest_line(manifest_key: ManifestKey, value: Any) -> str:
     :param value: The value it carries.
     :return: The rendered line.
     """
-    return manifest_key.render(value)
+    return manifest_key.render(value=value)
 
 
 # %% mimics
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordingPullRequestOpener(PullRequestOpener):
     """
     Stands in for the GitHub pull request endpoint, recording what it was asked to
@@ -197,10 +197,12 @@ class RecordingPullRequestOpener(PullRequestOpener):
         Record *pull_request* and hand back a pull request as GitHub would.
         """
         self.requests.append(pull_request)
-        return PullRequestReference(pull_request.base.repository, self.number)
+        return PullRequestReference(
+            repository=pull_request.base.repository, number=self.number
+        )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RefusingPullRequestOpener(PullRequestOpener):
     """
     Stands in for a GitHub endpoint that refuses the creation.
@@ -230,11 +232,12 @@ def published_plan(repository: ScratchRepository) -> dict[PlanDocument, str]:
     :return: Each document's content.
     """
     checkout = repository.project_root.parent / "published-plan-checkout"
-    DirectoryTree(checkout).remove()
-    repository.clone_notes_branch(checkout)
+    DirectoryTree(root=checkout).remove()
+    repository.clone_notes_branch(destination=checkout)
     return {
         document: (
-            checkout / document.path_within_notes_branch(PLAN_IDENTIFIER)
+            checkout
+            / document.path_within_notes_branch(plan_identifier=PLAN_IDENTIFIER)
         ).read_text(encoding="utf-8")
         for document in PlanDocument
     }
@@ -324,7 +327,7 @@ def publish_the_branch_index(repository: ScratchRepository) -> None:
 
     :param repository: The scratch repository to save within.
     """
-    update_request().update(repository.project_root)
+    update_request().update(project_root=repository.project_root)
 
 
 def publish_new_branch(repository: ScratchRepository) -> None:
@@ -347,7 +350,7 @@ def entry_wrapping_across(unbreakable: str) -> str:
     :param unbreakable: The token that has to survive the wrap intact.
     :return: The blocker's text.
     """
-    indentation = ManifestText.from_text(PLAN_MANIFEST).item_indentation()
+    indentation = ManifestText.from_text(manifest_text=PLAN_MANIFEST).item_indentation()
     body_width = Prose.line_width - len(indentation.nested + ItemLayout.NESTING_STEP)
     lead = "word "
     return (
@@ -391,6 +394,8 @@ def the_length_violation_of(entry: str) -> SizeViolation:
     """
     return SizeViolation(
         measure=DocumentMeasure.ROADMAP_ENTRY_LENGTH,
-        location=RoadmapEntryLocation(len(Roadmap.from_text(PLAN_ROADMAP).entries) + 1),
+        location=RoadmapEntryLocation(
+            entry_number=len(Roadmap.from_text(text=PLAN_ROADMAP).entries) + 1
+        ),
         measured=len(entry),
     )

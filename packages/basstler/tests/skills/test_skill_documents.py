@@ -139,14 +139,16 @@ class SkillDocumentPattern:
         """
         return RegularExpression.sequence(
             Anchor.LINE_START,
-            Separator.SPACE.zero_or_more().captured_as(BashBlockGroup.INDENTATION),
+            Separator.SPACE.zero_or_more().captured_as(
+                group=BashBlockGroup.INDENTATION
+            ),
             CodeFence(
                 CodeBlockLanguage.BASH,
                 Wildcard.ANY_CHARACTER.zero_or_more(shortest=True).captured_as(
-                    BashBlockGroup.COMMANDS
+                    group=BashBlockGroup.COMMANDS
                 ),
                 Anchor.LINE_START,
-                RegularExpression.backreference(BashBlockGroup.INDENTATION),
+                RegularExpression.backreference(group=BashBlockGroup.INDENTATION),
             ),
         ).compiled()
 
@@ -159,10 +161,10 @@ class SkillDocumentPattern:
         """
         return RegularExpression.sequence(
             RegularExpression.negative_lookbehind(
-                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, '/$"{}-')
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, '/$"{}-')
             ),
             "python",
-            RegularExpression.literal("3").optional(),
+            RegularExpression.literal(text="3").optional(),
             f" -m {PackageLocation.DIRECTORY.name}",
             Anchor.WORD_BOUNDARY,
         ).compiled()
@@ -175,7 +177,7 @@ class SkillDocumentPattern:
         """
         return RegularExpression.sequence(
             RegularExpression.negative_lookbehind(
-                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, ".~-")
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, ".~-")
             ),
             "/tmp/",
         ).compiled()
@@ -193,7 +195,7 @@ class SkillDocumentPattern:
             ).zero_or_more(shortest=True),
             "description: ",
             Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.zero_or_more().captured_as(
-                FrontMatterGroup.DESCRIPTION
+                group=FrontMatterGroup.DESCRIPTION
             ),
             "\n",
         ).compiled()
@@ -254,7 +256,7 @@ def document_identifier(document: Path) -> str:
 # %% the shell configuration
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ShellConfiguration:
     """
     The variables sourcing the plugin's shell configuration defines, which is what a
@@ -283,7 +285,7 @@ class ShellConfiguration:
             / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name
         )
         result = subprocess.run(
-            Bash.locate(os.environ).command(
+            Bash.locate(environment=os.environ).command(
                 "-c",
                 f'source "{configuration}" >/dev/null 2>&1; '
                 'for name in $(compgen -v); do printf "%s\\0%s\\0" "$name" "${!name}"; done',
@@ -294,7 +296,7 @@ class ShellConfiguration:
             cwd=RepositoryLocation.ROOT,
         )
         functions = subprocess.run(
-            Bash.locate(os.environ).command(
+            Bash.locate(environment=os.environ).command(
                 "-c",
                 f'source "{configuration}" >/dev/null 2>&1; compgen -A function',
             ),
@@ -309,7 +311,7 @@ class ShellConfiguration:
             functions=frozenset(functions.stdout.split()),
         )
 
-    def names_used_by(self, commands: str) -> set[str]:
+    def names_used_by(self, *, commands: str) -> set[str]:
         """
         :param commands: The commands of one bash block.
         :return: Every variable and function of the configuration they use, apart from
@@ -394,7 +396,7 @@ def test_every_bash_block_sources_the_configuration_it_uses(
     runs with every configuration name empty.
     """
     unsourced = [
-        shell_configuration.names_used_by(commands)
+        shell_configuration.names_used_by(commands=commands)
         for commands in bash_blocks(document)
         if PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name not in commands
     ]
@@ -467,7 +469,7 @@ def test_the_resolve_skill_links_the_pull_request_rules() -> None:
     The pull-request rules hold only while a skill linking them runs; a resolve reads
     them through the skill it extends, whose directory sits beside its own.
     """
-    reading = SkillReading(SkillDirectory.PLAN_ITEM_RESOLVE)
+    reading = SkillReading(directory=SkillDirectory.PLAN_ITEM_RESOLVE)
     pull_request_rules = Path(
         os.path.relpath(
             RepositoryLocation.PLUGIN / SkillDirectory.PULL_REQUEST_RULES_DOCUMENT,

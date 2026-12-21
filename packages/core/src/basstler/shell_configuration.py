@@ -40,7 +40,7 @@ class FetchedBranchReference(StrEnum):
     shell configuration's ``PERSONAL_NOTES_REFERENCE``.
     """
 
-    def file_at(self, path: str | PurePath) -> str:
+    def file_at(self, *, path: str | PurePath) -> str:
         """
         :param path: A file's path relative to the branch's root.
         :return: The git object name of that file on the fetched branch, its path
@@ -128,7 +128,7 @@ class ShellConfigurationFunction(StrEnum):
     """
 
     def run(
-        self, project_root: Path | None = None, *arguments: str
+        self, *arguments: str, project_root: Path | None = None
     ) -> subprocess.CompletedProcess[str]:
         """
         Source the shell configuration and call this function.
@@ -138,11 +138,11 @@ class ShellConfigurationFunction(StrEnum):
         :param arguments: The arguments to call the function with.
         :return: The completed process, with output captured as text.
         """
-        configuration = PluginRoot.locate(os.environ).path_of(
-            PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT
+        configuration = PluginRoot.locate(environment=os.environ).path_of(
+            location=PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT
         )
         return subprocess.run(
-            Bash.locate(os.environ).command(
+            Bash.locate(environment=os.environ).command(
                 "-c",
                 f'source "{configuration}" && {self} "$@"',
                 PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
@@ -215,7 +215,7 @@ class PersonalNotesSettingSpecification:
     pointer names.
     """
 
-    def resolve(self, project_root: Path, environment: Mapping[str, str]) -> str:
+    def resolve(self, *, project_root: Path, environment: Mapping[str, str]) -> str:
         """
         Read this setting's value as the hooks themselves would.
 
@@ -229,9 +229,9 @@ class PersonalNotesSettingSpecification:
         variable = environment.get(self.environment_variable)
         if variable:
             return variable
-        return self.recorded_pointer_value(project_root) or self.default
+        return self.recorded_pointer_value(project_root=project_root) or self.default
 
-    def recorded_pointer_value(self, project_root: Path) -> str | None:
+    def recorded_pointer_value(self, *, project_root: Path) -> str | None:
         """
         :param project_root: The clone session start followed the pointer in.
         :return: The value session start last recorded from the pointer, or ``None``
@@ -247,7 +247,7 @@ class PersonalNotesSettingSpecification:
         record = Path(common_directory) / self.pointer_record
         if not record.is_file():
             return None
-        return TextFile(record).read().strip() or None
+        return TextFile(path=record).read().strip() or None
 
 
 class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):

@@ -93,8 +93,8 @@ class UTF8EncodingFix(KeywordArgumentFix):
     @classproperty
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
-            BehaviourEffect.CHANGED,
-            "Text is read and written as UTF-8 instead of in the locale encoding; "
+            effect=BehaviourEffect.CHANGED,
+            explanation="Text is read and written as UTF-8 instead of in the locale encoding; "
             "nothing changes where the locale encoding is UTF-8.",
         )
 
@@ -133,7 +133,7 @@ class ConstantPositionalArgument(CodePattern):
             keyword=None,
             star="",
             value=matchers.MatchIfTrue(
-                lambda value: ExpressionSyntax(value).is_constant
+                lambda value: ExpressionSyntax(expression=value).is_constant
             ),
         )
 
@@ -178,7 +178,8 @@ class BinaryModeArgument(CodePattern):
         return matchers.Arg(
             value=matchers.MatchIfTrue(
                 lambda value: (
-                    BINARY_MODE in (ExpressionSyntax(value).literal_text or "")
+                    BINARY_MODE
+                    in (ExpressionSyntax(expression=value).literal_text or "")
                 )
             )
         )
@@ -281,7 +282,7 @@ class LocaleTextCall(CodePattern):
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     """
     Finds calls reading or writing text without naming its encoding: file reads and
@@ -301,15 +302,17 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
 
     @override
     def specifications_of_module(
-        self, module: PositionedModule
+        self, *, module: PositionedModule
     ) -> Iterator[CallLackingKeywordArgument]:
-        for occurrence in LocaleTextCall.found_in(module):
+        for occurrence in LocaleTextCall.found_in(module=module):
             call = libcst.ensure_type(occurrence.node, libcst.Call)
-            if BinaryOpen.matches(call, module.metadata):
+            if BinaryOpen.matches(node=call, metadata=module.metadata):
                 continue
-            captured = LocaleTextCall.captures(call, module.metadata)
+            captured = LocaleTextCall.captures(node=call, metadata=module.metadata)
             yield CallLackingKeywordArgument(
-                occurrence.location,
-                call,
-                captured.get(SubprocessTextSwitch.saved_switch_name),
+                location=occurrence.location,
+                node=call,
+                superseded_argument=captured.get(
+                    SubprocessTextSwitch.saved_switch_name
+                ),
             )

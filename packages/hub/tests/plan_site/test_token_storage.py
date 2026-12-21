@@ -27,17 +27,17 @@ from basstler.plan_site.workflows import PlanSiteSecret
 
 from .site_answering_client import SiteAnsweringClient
 
-SITE = SiteRepository(Repository("an-owner", "plans"))
+SITE = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
 """
 The site repository whose build the token starts.
 """
 
-FIRST = Repository("an-owner", "a-repository")
+FIRST = Repository(owner="an-owner", name="a-repository")
 """
 The first repository the token is stored in.
 """
 
-SECOND = Repository("an-owner", "another-repository")
+SECOND = Repository(owner="an-owner", name="another-repository")
 """
 The second repository the token is stored in.
 """
@@ -50,7 +50,7 @@ The token stored.
 # %% mimics
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordingSecretStore(SecretStore):
     """
     Records every secret it is given, refusing the repositories in :attr:`refusals`.
@@ -73,7 +73,7 @@ class RecordingSecretStore(SecretStore):
         return refusal
 
 
-@dataclass
+@dataclass(kw_only=True)
 class TerminalInput(io.StringIO):
     """
     Standard input that reports whether a terminal is attached.
@@ -106,10 +106,12 @@ def test_the_token_is_proven_by_starting_the_site_s_build_with_it():
     """
     client = SiteAnsweringClient()
 
-    report = TokenStorage(TOKEN, SITE, RecordingSecretStore()).store([FIRST], client)
+    report = TokenStorage(token=TOKEN, site=SITE, secrets=RecordingSecretStore()).store(
+        repositories=[FIRST], client=client
+    )
 
     reference_client = SiteAnsweringClient()
-    expected = BuildStart.attempt(SITE, reference_client)
+    expected = BuildStart.attempt(site=SITE, client=reference_client)
     assert (report.build_start, client.writes) == (expected, reference_client.writes)
     assert report.build_start.started
 
@@ -120,8 +122,9 @@ def test_a_token_that_cannot_start_the_build_is_stored_nowhere():
     """
     secrets = RecordingSecretStore()
 
-    report = TokenStorage(TOKEN, SITE, secrets).store(
-        [FIRST, SECOND], SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
+    report = TokenStorage(token=TOKEN, site=SITE, secrets=secrets).store(
+        repositories=[FIRST, SECOND],
+        client=SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN),
     )
 
     assert (secrets.stored, report.results, report.succeeded) == ([], [], False)
@@ -131,8 +134,8 @@ def test_a_token_that_cannot_start_the_build_links_the_token_form():
     """
     A refused token's report links the form that creates it again.
     """
-    report = TokenStorage(TOKEN, SITE, RecordingSecretStore()).store(
-        [FIRST], SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
+    report = TokenStorage(token=TOKEN, site=SITE, secrets=RecordingSecretStore()).store(
+        repositories=[FIRST], client=SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
     )
 
     (line,) = report.describe()
@@ -148,7 +151,9 @@ def test_a_proven_token_is_stored_in_every_repository_given():
     """
     secrets = RecordingSecretStore()
 
-    TokenStorage(TOKEN, SITE, secrets).store([FIRST, SECOND], SiteAnsweringClient())
+    TokenStorage(token=TOKEN, site=SITE, secrets=secrets).store(
+        repositories=[FIRST, SECOND], client=SiteAnsweringClient()
+    )
 
     assert secrets.stored == [
         (FIRST, PlanSiteSecret.TOKEN, TOKEN),
@@ -162,12 +167,15 @@ def test_a_refused_store_is_reported_and_fails_the_report():
     """
     refusal = "HTTP 403"
 
-    report = TokenStorage(TOKEN, SITE, RecordingSecretStore({FIRST: refusal})).store(
-        [FIRST, SECOND], SiteAnsweringClient()
-    )
+    report = TokenStorage(
+        token=TOKEN, site=SITE, secrets=RecordingSecretStore(refusals={FIRST: refusal})
+    ).store(repositories=[FIRST, SECOND], client=SiteAnsweringClient())
 
     assert (report.results, report.succeeded) == (
-        [StorageResult(FIRST, refusal), StorageResult(SECOND)],
+        [
+            StorageResult(repository=FIRST, refusal=refusal),
+            StorageResult(repository=SECOND),
+        ],
         False,
     )
 
@@ -176,11 +184,13 @@ def test_a_proven_token_stored_everywhere_succeeds():
     """
     A proven token every repository stores makes the report succeed.
     """
-    report = TokenStorage(TOKEN, SITE, RecordingSecretStore()).store(
-        [FIRST], SiteAnsweringClient()
+    report = TokenStorage(token=TOKEN, site=SITE, secrets=RecordingSecretStore()).store(
+        repositories=[FIRST], client=SiteAnsweringClient()
     )
 
-    assert report == StorageReport(report.build_start, [StorageResult(FIRST)])
+    assert report == StorageReport(
+        build_start=report.build_start, results=[StorageResult(repository=FIRST)]
+    )
     assert report.succeeded
 
 
@@ -188,7 +198,9 @@ def test_the_token_is_kept_out_of_the_storage_s_representation():
     """
     The token never shows in a traceback or log line that prints the storage.
     """
-    assert TOKEN not in repr(TokenStorage(TOKEN, SITE, RecordingSecretStore()))
+    assert TOKEN not in repr(
+        TokenStorage(token=TOKEN, site=SITE, secrets=RecordingSecretStore())
+    )
 
 
 def test_a_missing_command_line_client_is_reported_as_the_refusal():
@@ -197,8 +209,8 @@ def test_a_missing_command_line_client_is_reported_as_the_refusal():
     """
     executable = "no-such-github-command-line"
 
-    refusal = GitHubCommandLineSecretStore(executable).store(
-        FIRST, PlanSiteSecret.TOKEN, TOKEN
+    refusal = GitHubCommandLineSecretStore(executable=executable).store(
+        repository=FIRST, secret=PlanSiteSecret.TOKEN, value=TOKEN
     )
 
     assert refusal == f"{executable} is not installed"
@@ -218,7 +230,7 @@ def test_the_token_is_not_read_without_a_terminal(monkeypatch):
         PlanSiteSecret.TOKEN.read_value()
 
     assert raised.value == PlanSiteTokenNotEnteredError(
-        PlanSiteSecret.TOKEN, terminal=False
+        secret=PlanSiteSecret.TOKEN, terminal=False
     )
 
 
@@ -234,7 +246,7 @@ def test_an_empty_token_is_refused(monkeypatch):
         PlanSiteSecret.TOKEN.read_value()
 
     assert raised.value == PlanSiteTokenNotEnteredError(
-        PlanSiteSecret.TOKEN, terminal=True
+        secret=PlanSiteSecret.TOKEN, terminal=True
     )
 
 

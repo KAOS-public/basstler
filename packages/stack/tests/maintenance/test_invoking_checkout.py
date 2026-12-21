@@ -65,11 +65,11 @@ def a_stack_cut_before_the_tooling_landed(fork_checkout: ForkCheckout) -> Path:
     fork_checkout.run_git("checkout", "--quiet", UPSTREAM_BASE)
     tooling = fork_checkout.project_root / TOOLING_PATH
     tooling.parent.mkdir(parents=True)
-    fork_checkout.commit(TOOLING_PATH, TOOLING_CONTENT)
+    fork_checkout.commit(name=TOOLING_PATH, content=TOOLING_CONTENT)
     fork_checkout.commit_on(
-        StackBranch.PARENT,
-        fork_checkout.own_file(StackBranch.PARENT),
-        "the parent moved\n",
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
     )
     fork_checkout.run_git("checkout", "--quiet", UPSTREAM_BASE)
     return tooling
@@ -113,12 +113,14 @@ def test_a_restack_publishes_a_branch_the_caller_is_sitting_on(
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT,
-        fork_checkout.own_file(StackBranch.PARENT),
-        "the parent moved\n",
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
     )
     fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
-    before = fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.CHILD)
+    before = fork_checkout.published_commit(
+        remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+    )
 
     outcomes = restack(
         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()
@@ -127,7 +129,10 @@ def test_a_restack_publishes_a_branch_the_caller_is_sitting_on(
     child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
     assert child.outcome == RestackOutcome.PUSHED
     assert (
-        fork_checkout.published_commit(RemoteName.ORIGIN, StackBranch.CHILD) != before
+        fork_checkout.published_commit(
+            remote=RemoteName.ORIGIN, branch=StackBranch.CHILD
+        )
+        != before
     )
 
 
@@ -138,10 +143,14 @@ def test_the_caller_holds_no_branch_while_a_restack_runs(fork_checkout: ForkChec
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT, FixtureFile.CONTESTED, "the parent's version\n"
+        branch=StackBranch.PARENT,
+        name=FixtureFile.CONTESTED,
+        content="the parent's version\n",
     )
     fork_checkout.commit_on(
-        StackBranch.CHILD, FixtureFile.CONTESTED, "the child's version\n"
+        branch=StackBranch.CHILD,
+        name=FixtureFile.CONTESTED,
+        content="the child's version\n",
     )
     fork = PullRequestsWatchingTheCaller(caller=fork_checkout.git)
 
@@ -155,9 +164,9 @@ def test_a_restack_gives_back_the_branch_the_caller_lent_it(
 ):
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT,
-        fork_checkout.own_file(StackBranch.PARENT),
-        "the parent moved\n",
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
     )
     fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
 
@@ -192,10 +201,14 @@ def test_a_restack_that_raises_still_takes_its_worktree_with_it(
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
-        StackBranch.PARENT, FixtureFile.CONTESTED, "the parent's version\n"
+        branch=StackBranch.PARENT,
+        name=FixtureFile.CONTESTED,
+        content="the parent's version\n",
     )
     fork_checkout.commit_on(
-        StackBranch.CHILD, FixtureFile.CONTESTED, "the child's version\n"
+        branch=StackBranch.CHILD,
+        name=FixtureFile.CONTESTED,
+        content="the child's version\n",
     )
 
     with pytest.raises(ReportingRefused):

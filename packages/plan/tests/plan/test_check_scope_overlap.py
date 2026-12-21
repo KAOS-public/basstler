@@ -57,7 +57,7 @@ A path that exists on the base already - the fold test's negative case.
 """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CandidateScratchRepository:
     """
     A scratch repository with a base branch and two candidate branches: one touching
@@ -67,30 +67,30 @@ class CandidateScratchRepository:
     repository: ScratchRepository
 
     @classmethod
-    def create(cls, parent_directory: Path) -> CandidateScratchRepository:
+    def create(cls, *, parent_directory: Path) -> CandidateScratchRepository:
         """
         Build the repository, its base branch, and both candidate branches.
 
         :param parent_directory: Where to put it, typically pytest's temporary directory.
         :return: The prepared repository.
         """
-        repository = ScratchRepository.create(parent_directory)
+        repository = ScratchRepository.create(parent_directory=parent_directory)
         repository.run_git("checkout", "--quiet", "-b", BASE_BRANCH)
-        repository.write(EXISTING_PATH, "already here\n")
-        repository.commit_everything("base")
+        repository.write(relative_path=EXISTING_PATH, content="already here\n")
+        repository.commit_everything(message="base")
 
         repository.run_git("checkout", "--quiet", "-b", "overlapping")
-        repository.write(NEW_SKILL_PATH, "the new skill\n")
-        repository.write("shared/helper.py", "helper\n")
-        repository.commit_everything("introduce the new skill")
+        repository.write(relative_path=NEW_SKILL_PATH, content="the new skill\n")
+        repository.write(relative_path="shared/helper.py", content="helper\n")
+        repository.commit_everything(message="introduce the new skill")
 
         repository.run_git("checkout", "--quiet", BASE_BRANCH)
         repository.run_git("checkout", "--quiet", "-b", "unrelated")
-        repository.write("docs/something-else.md", "unrelated\n")
-        repository.commit_everything("unrelated work")
+        repository.write(relative_path="docs/something-else.md", content="unrelated\n")
+        repository.commit_everything(message="unrelated work")
 
         repository.run_git("checkout", "--quiet", BASE_BRANCH)
-        return cls(repository)
+        return cls(repository=repository)
 
     @property
     def project_root(self) -> Path:
@@ -99,15 +99,15 @@ class CandidateScratchRepository:
         """
         return self.repository.project_root
 
-    def commit_to_base(self, relative_path: str) -> None:
+    def commit_to_base(self, *, relative_path: str) -> None:
         """
         Add a file to the base branch after the candidates already branched off it.
 
         :param relative_path: The file to add, relative to the project root.
         """
         self.repository.run_git("checkout", "--quiet", BASE_BRANCH)
-        self.repository.write(relative_path, "landed later\n")
-        self.repository.commit_everything("later work on the base")
+        self.repository.write(relative_path=relative_path, content="landed later\n")
+        self.repository.commit_everything(message="later work on the base")
 
 
 @pytest.fixture
@@ -115,7 +115,7 @@ def candidate_repository(tmp_path: Path) -> CandidateScratchRepository:
     """
     A scratch repository with a base branch and both candidate branches.
     """
-    return CandidateScratchRepository.create(tmp_path)
+    return CandidateScratchRepository.create(parent_directory=tmp_path)
 
 
 # %% the fold test - does the base already have these paths?
@@ -137,7 +137,7 @@ def test_path_missing_from_base_is_reported_and_present_one_is_not(
 def test_directory_on_base_is_not_reported_absent(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
-    candidate_repository.commit_to_base(f"{EXISTING_DIRECTORY}/module.py")
+    candidate_repository.commit_to_base(relative_path=f"{EXISTING_DIRECTORY}/module.py")
 
     report = build_scope_report(
         candidate_repository.project_root,
@@ -159,7 +159,7 @@ def test_candidate_touching_a_requested_path_reports_it_as_shared(
         candidate_repository.project_root,
         BASE_BRANCH,
         [NEW_SKILL_PATH],
-        [Candidate("the parent", "overlapping")],
+        [Candidate(label="the parent", branch="overlapping")],
     )
 
     assert [overlap.shared_paths for overlap in report.candidates] == [[NEW_SKILL_PATH]]
@@ -172,7 +172,7 @@ def test_candidate_changing_a_file_in_a_requested_directory_reports_it_as_shared
         candidate_repository.project_root,
         BASE_BRANCH,
         [PurePosixPath(NEW_SKILL_PATH).parent.as_posix()],
-        [Candidate("the parent", "overlapping")],
+        [Candidate(label="the parent", branch="overlapping")],
     )
 
     assert [overlap.shared_paths for overlap in report.candidates] == [[NEW_SKILL_PATH]]
@@ -185,7 +185,7 @@ def test_candidate_touching_nothing_requested_still_reports_its_changed_paths(
         candidate_repository.project_root,
         BASE_BRANCH,
         [NEW_SKILL_PATH],
-        [Candidate("elsewhere", "unrelated")],
+        [Candidate(label="elsewhere", branch="unrelated")],
     )
     overlap = report.candidates[0]
 
@@ -196,13 +196,13 @@ def test_candidate_touching_nothing_requested_still_reports_its_changed_paths(
 def test_changed_paths_exclude_commits_added_to_the_base_after_branching(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
-    candidate_repository.commit_to_base("landed-after-branching.md")
+    candidate_repository.commit_to_base(relative_path="landed-after-branching.md")
 
     report = build_scope_report(
         candidate_repository.project_root,
         BASE_BRANCH,
         [NEW_SKILL_PATH],
-        [Candidate("the parent", "overlapping")],
+        [Candidate(label="the parent", branch="overlapping")],
     )
 
     assert report.candidates[0].changed_paths == [NEW_SKILL_PATH, "shared/helper.py"]
@@ -231,7 +231,7 @@ def test_unresolvable_candidate_branch_raises(
             candidate_repository.project_root,
             BASE_BRANCH,
             [NEW_SKILL_PATH],
-            [Candidate("missing", "no-such-candidate")],
+            [Candidate(label="missing", branch="no-such-candidate")],
         )
 
 

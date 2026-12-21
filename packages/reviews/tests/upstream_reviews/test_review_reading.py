@@ -37,7 +37,7 @@ def skill_document(skill: SkillDirectory) -> str:
     :param skill: The skill to read.
     :return: What a session following the skill reads: its instructions and its base's.
     """
-    return SkillReading(skill).text
+    return SkillReading(directory=skill).text
 
 
 def promotion_label() -> str:
@@ -77,7 +77,7 @@ def upstream_reviews_invocation() -> str:
             "name:",
             Separator.WHITESPACE.zero_or_more(),
             CharacterClass.NON_WHITESPACE.one_or_more().captured_as(
-                FrontMatterGroup.NAME
+                group=FrontMatterGroup.NAME
             ),
             Separator.WHITESPACE.zero_or_more(),
             Anchor.LINE_END,

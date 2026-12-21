@@ -33,14 +33,16 @@ class TreeRemovalCall(CodePattern):
     @classproperty
     def matcher(cls) -> matchers.Call:
         return matchers.Call(
-            func=ReferenceTo(f"{shutil.__name__}.{shutil.rmtree.__name__}").matcher
+            func=ReferenceTo(
+                qualified_name=f"{shutil.__name__}.{shutil.rmtree.__name__}"
+            ).matcher
         )
 
 
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TreeRemovalChecker(SyntaxTreeChecker):
     """
     Finds calls to :func:`shutil.rmtree` outside :mod:`basstler.directory_tree`; they
@@ -49,16 +51,16 @@ class TreeRemovalChecker(SyntaxTreeChecker):
 
     @override
     def violations_of_module(
-        self, path: Path, module: PositionedModule
+        self, *, path: Path, module: PositionedModule
     ) -> Iterator[CodeRuleViolation]:
         if path.resolve() == Path(directory_tree.__file__).resolve():
             return
-        for occurrence in TreeRemovalCall.found_in(module):
+        for occurrence in TreeRemovalCall.found_in(module=module):
             yield CodeRuleViolation(
-                path,
-                occurrence.location.start.line,
-                occurrence.location.end.line,
-                f"removes a directory with {shutil.__name__}."
+                path=path,
+                first_line=occurrence.location.start.line,
+                last_line=occurrence.location.end.line,
+                description=f"removes a directory with {shutil.__name__}."
                 f"{shutil.rmtree.__name__}, which stops at a read-only entry; call "
                 f"{DirectoryTree.__name__}(...).{DirectoryTree.remove.__name__}()",
             )

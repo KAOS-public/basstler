@@ -17,7 +17,7 @@ from basstler.python_source_file import PythonSourceFile
 # %% playbooks
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Playbook:
     """
     The components a project runs basstler with, in order.
@@ -33,7 +33,7 @@ class Playbook:
         :param components: Components to add after those the playbook holds.
         :return: A playbook holding both.
         """
-        return Playbook((*self.components, *components))
+        return Playbook(components=(*self.components, *components))
 
     def without_components(self, *components: PlaybookComponent) -> Playbook:
         """
@@ -43,9 +43,9 @@ class Playbook:
         """
         for component in components:
             if component not in self.components:
-                raise ComponentNotInPlaybook(component)
+                raise ComponentNotInPlaybook(component=component)
         return Playbook(
-            tuple(
+            components=tuple(
                 component
                 for component in self.components
                 if component not in components
@@ -53,7 +53,7 @@ class Playbook:
         )
 
     def components_of[ComponentType: PlaybookComponent](
-        self, kind: type[ComponentType]
+        self, *, kind: type[ComponentType]
     ) -> tuple[ComponentType, ...]:
         """
         :param kind: A component kind.
@@ -64,7 +64,7 @@ class Playbook:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DefaultPlaybook(Playbook):
     """
     The playbook of every installed distribution's contribution.
@@ -93,7 +93,7 @@ class PlaybookFileVariable(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlaybookFile:
     """
     The module at a project's root that declares the project's own playbook.
@@ -120,8 +120,10 @@ class PlaybookFile:
         """
         if not self.path.is_file():
             return DefaultPlaybook()
-        module = PythonSourceFile(self.path).load_module()
+        module = PythonSourceFile(path=self.path).load_module()
         playbook = vars(module).get(PlaybookFileVariable.PLAYBOOK)
         if not isinstance(playbook, Playbook):
-            raise PlaybookNotDeclared(self.path, PlaybookFileVariable.PLAYBOOK)
+            raise PlaybookNotDeclared(
+                path=self.path, variable=PlaybookFileVariable.PLAYBOOK
+            )
         return playbook

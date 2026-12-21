@@ -46,7 +46,7 @@ from basstler.maintenance.upstream_read_route import UpstreamReadRoute
 from basstler.stack.settings import Configuration
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -71,7 +71,7 @@ def _argument_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     for command in MaintenanceCommand.every_command():
         command.declare_arguments(
-            subparsers.add_parser(command.invoked_as, help=command.description)
+            parser=subparsers.add_parser(command.invoked_as, help=command.description)
         )
     return parser
 
@@ -111,11 +111,11 @@ def _dispatch() -> ExitCode:
         maintenance = MaintenancePass(
             configuration=Configuration.load(),
             git=git,
-            board=git.repository_state_path(StackStateLocation.BOARD),
+            board=git.repository_state_path(location=StackStateLocation.BOARD),
             upstream_read=UpstreamReadRoute(arguments.upstream_read),
             closing_follow_ups=LandedClosingFollowUps.installed(),
         )
-        return requested.run(maintenance, arguments)
+        return requested.run(maintenance=maintenance, arguments=arguments)
     except CommandFailure as error:
         logger.error(f"{error}")
         return error.exit_code

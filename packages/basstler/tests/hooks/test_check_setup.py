@@ -83,11 +83,11 @@ def check_setup_repository(scratch_repository: ScratchRepository) -> ScratchRepo
     scratch_repository.install_package()
 
     scratch_repository.write_setup_prerequisites()
-    scratch_repository.write("CLAUDE.local.md", "notes\n")
+    scratch_repository.write(relative_path="CLAUDE.local.md", content="notes\n")
 
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {
+        files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "my notes\n",
             ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file(),
         }
@@ -123,13 +123,13 @@ def run_check_setup(
         ]
     )
     return SetupReport.from_completed_process(
-        repository.run_hook_script(
-            SetupPluginLocation.SETUP_CHECK_SCRIPT.name,
+        process=repository.run_hook_script(
             *arguments,
             *only_arguments,
             **environment_overrides,
+            script_name=SetupPluginLocation.SETUP_CHECK_SCRIPT.name,
         ),
-        requested_checks,
+        requested_checks=requested_checks,
     )
 
 
@@ -174,7 +174,7 @@ def test_reports_every_check_it_documents_when_the_notes_branch_is_missing(
     check_setup_repository: ScratchRepository, tmp_path: Path
 ):
     check_setup_repository.resolve_notes_remote_to(
-        initialize_bare_repository(tmp_path / "empty-remote.git")
+        remote=initialize_bare_repository(tmp_path / "empty-remote.git")
     )
 
     report = run_check_setup(check_setup_repository)
@@ -189,7 +189,7 @@ def test_reports_a_missing_notes_branch_and_the_remotes_it_tried(
     check_setup_repository: ScratchRepository, tmp_path: Path
 ):
     empty_remote = initialize_bare_repository(tmp_path / "empty-remote.git")
-    check_setup_repository.resolve_notes_remote_to(empty_remote)
+    check_setup_repository.resolve_notes_remote_to(remote=empty_remote)
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
@@ -201,7 +201,7 @@ def test_does_not_check_for_the_notes_file_when_its_branch_is_missing(
     check_setup_repository: ScratchRepository, tmp_path: Path
 ):
     check_setup_repository.resolve_notes_remote_to(
-        initialize_bare_repository(tmp_path / "empty-remote.git")
+        remote=initialize_bare_repository(tmp_path / "empty-remote.git")
     )
 
     report = run_check_setup(check_setup_repository)
@@ -241,7 +241,8 @@ def test_a_listed_repository_without_the_dispatch_workflow_names_the_site_it_is_
 ):
     site_url = "https://an-owner.github.io/plans/"
     check_setup_repository.update_notes_branch_file(
-        SiteProjectLocation.PLAN_HUB, f"{HubFileKey.SITE_URL}: {site_url}\n"
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=f"{HubFileKey.SITE_URL}: {site_url}\n",
     )
 
     report = run_check_setup(check_setup_repository)
@@ -256,7 +257,8 @@ def test_a_dispatch_workflow_whose_runs_cannot_be_read_is_not_verified(
     check_setup_repository: ScratchRepository,
 ):
     check_setup_repository.update_notes_branch_file(
-        SiteWorkflowLocation.PLAN_SITE_DISPATCH, "name: Plan site dispatch\n"
+        relative_path=SiteWorkflowLocation.PLAN_SITE_DISPATCH,
+        content="name: Plan site dispatch\n",
     )
 
     report = run_check_setup(check_setup_repository)
@@ -281,7 +283,7 @@ def with_notes_access_stub(
     :param stub: The module whose output replaces the notes access command's.
     :return: The same repository.
     """
-    repository.replace_package_module(access, stub)
+    repository.replace_package_module(module=access, stand_in=stub)
     return repository
 
 
@@ -325,10 +327,10 @@ def with_build_start_stub(
     :return: The same repository.
     """
     repository.update_notes_branch_file(
-        SiteProjectLocation.PLAN_HUB,
-        f"{HubFileKey.SITE_URL}: https://an-owner.github.io/plans/\n",
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=f"{HubFileKey.SITE_URL}: https://an-owner.github.io/plans/\n",
     )
-    repository.replace_package_module(build_start, stub)
+    repository.replace_package_module(module=build_start, stand_in=stub)
     return repository
 
 
@@ -425,9 +427,10 @@ def with_dispatch_check_stub(
     :return: The same repository.
     """
     repository.update_notes_branch_file(
-        SiteWorkflowLocation.PLAN_SITE_DISPATCH, "name: Plan site dispatch\n"
+        relative_path=SiteWorkflowLocation.PLAN_SITE_DISPATCH,
+        content="name: Plan site dispatch\n",
     )
-    repository.replace_package_module(dispatch_check, stub)
+    repository.replace_package_module(module=dispatch_check, stand_in=stub)
     return repository
 
 
@@ -473,7 +476,10 @@ def test_every_other_repository_on_the_plan_site_gets_a_row_of_its_own(
 
     assert report.results[SetupCheck.PLAN_SITE].status == CheckStatus.OK
     assert report.repository_results == [
-        CheckResult(CheckStatus.INFORMATIONAL, "another repository's latest run failed")
+        CheckResult(
+            status=CheckStatus.INFORMATIONAL,
+            detail="another repository's latest run failed",
+        )
     ]
 
 
@@ -503,7 +509,9 @@ def test_the_dispatch_workflow_path_matches_the_shell_configuration(
     check_setup_repository: ScratchRepository,
 ):
     assert (
-        check_setup_repository.configuration_value("PLAN_SITE_DISPATCH_WORKFLOW_PATH")
+        check_setup_repository.configuration_value(
+            variable_name="PLAN_SITE_DISPATCH_WORKFLOW_PATH"
+        )
         == Path(SiteWorkflowLocation.PLAN_SITE_DISPATCH).as_posix()
     )
 
@@ -542,7 +550,7 @@ def test_a_package_of_another_release_than_the_plugin_s_is_mismatched(
     accepts, so the pair being two releases is a status of its own, failing the run.
     """
     check_setup_repository.detach_plugin_from_checkout()
-    check_setup_repository.release_plugin_as("0.0.1")
+    check_setup_repository.release_plugin_as(version="0.0.1")
 
     report = run_check_setup(check_setup_repository)
 
@@ -572,7 +580,7 @@ def test_a_package_of_the_plugin_s_release_passes(
     """
     check_setup_repository.detach_plugin_from_checkout()
     check_setup_repository.release_plugin_as(
-        version(PackageLocation.DIRECTORY.value.name)
+        version=version(PackageLocation.DIRECTORY.value.name)
     )
 
     report = run_check_setup(
@@ -627,9 +635,9 @@ def test_reports_whether_claude_code_shows_the_feature_tips(
     )
 
     expected = FeatureTipsSetup(
-        settings_directory / ClaudeCodeStateLocation.USER_SETTINGS,
-        SetupUserDataLocation.FEATURE_TIPS.under_data_directory(
-            {UserDirectoryVariable.DATA_HOME.variable: str(data_directory)}
+        user_settings=settings_directory / ClaudeCodeStateLocation.USER_SETTINGS,
+        tips_file=SetupUserDataLocation.FEATURE_TIPS.under_data_directory(
+            environment={UserDirectoryVariable.DATA_HOME.variable: str(data_directory)}
         ),
     ).status()
     assert report.results[SetupCheck.FEATURE_TIPS] == expected
@@ -652,7 +660,9 @@ def test_reports_a_recorded_identity_that_matches_this_clone(
 def test_reports_a_notes_branch_that_records_no_identity(
     check_setup_repository: ScratchRepository,
 ):
-    check_setup_repository.remove_from_notes_branch(ProjectLocation.GIT_IDENTITY)
+    check_setup_repository.remove_from_notes_branch(
+        relative_path=ProjectLocation.GIT_IDENTITY
+    )
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
@@ -696,7 +706,7 @@ def test_does_not_check_the_identity_when_the_notes_branch_is_missing(
     check_setup_repository: ScratchRepository, tmp_path: Path
 ):
     check_setup_repository.resolve_notes_remote_to(
-        initialize_bare_repository(tmp_path / "empty-remote.git")
+        remote=initialize_bare_repository(tmp_path / "empty-remote.git")
     )
 
     report = run_check_setup(check_setup_repository)
@@ -735,11 +745,15 @@ def test_reports_a_notes_remote_resolved_from_origin_s_pointer(
     repository = check_setup_repository
     repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
     record = Path(
-        repository.configuration_value(ConfigurationVariable.NOTES_REPOSITORY_RECORD)
+        repository.configuration_value(
+            variable_name=ConfigurationVariable.NOTES_REPOSITORY_RECORD
+        )
     )
     record.parent.mkdir(parents=True, exist_ok=True)
-    TextFile(record).write(f"{repository.notes_remote_path}\n")
-    source = repository.configuration_value(ConfigurationVariable.NOTES_REMOTE_SOURCE)
+    TextFile(path=record).write(text=f"{repository.notes_remote_path}\n")
+    source = repository.configuration_value(
+        variable_name=ConfigurationVariable.NOTES_REMOTE_SOURCE
+    )
 
     report = run_check_setup(repository)
 
@@ -774,7 +788,7 @@ def test_reports_which_tooling_files_the_plugin_is_missing(
     assert report.results[SetupCheck.TOOLING_FILES].status == CheckStatus.NEEDS_SETUP
     assert (
         BashPath(
-            check_setup_repository.plugin_root / SetupPrerequisiteFile.PLAN_SCHEMA
+            path=check_setup_repository.plugin_root / SetupPrerequisiteFile.PLAN_SCHEMA
         ).text
         in report.results[SetupCheck.TOOLING_FILES].detail
     )
@@ -803,7 +817,7 @@ def test_reports_a_session_start_hook_that_is_not_registered(
 def test_reports_a_claude_local_md_that_is_not_gitignored(
     check_setup_repository: ScratchRepository,
 ):
-    check_setup_repository.write(".gitignore", "something-else\n")
+    check_setup_repository.write(relative_path=".gitignore", content="something-else\n")
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
@@ -827,7 +841,7 @@ def test_reports_declared_dependencies_that_are_not_installed(
         encoding="utf-8",
     )
     installed, uninstalled = ProjectDeclaration.read(
-        DatasetLocation.PARTLY_INSTALLED_PROJECT
+        path=DatasetLocation.PARTLY_INSTALLED_PROJECT
     ).dependencies
 
     report = run_check_setup(check_setup_repository)
@@ -868,7 +882,11 @@ def mark_an_install_in_progress(repository: ScratchRepository, process_id: int) 
     :param repository: A fixture-built scratch repository.
     :param process_id: The process the marker names as the installer.
     """
-    marker = Path(repository.configuration_value(ConfigurationVariable.INSTALL_MARKER))
+    marker = Path(
+        repository.configuration_value(
+            variable_name=ConfigurationVariable.INSTALL_MARKER
+        )
+    )
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text(f"{process_id}\n", encoding="utf-8")
 
@@ -905,7 +923,7 @@ def test_waiting_for_an_install_still_running_gives_up_after_its_timeout(
     mark_an_install_in_progress(check_setup_repository, running_shell_process_id)
 
     status = check_setup_repository.configuration_output(
-        "wait_for_basstler_install 0; printf '%s' \"$?\""
+        command="wait_for_basstler_install 0; printf '%s' \"$?\""
     )
 
     assert status == "1"
@@ -919,7 +937,7 @@ def test_waiting_for_an_install_that_ended_returns_at_once(
     mark_an_install_in_progress(check_setup_repository, finished.pid)
 
     status = check_setup_repository.configuration_output(
-        "wait_for_basstler_install 0; printf '%s' \"$?\""
+        command="wait_for_basstler_install 0; printf '%s' \"$?\""
     )
 
     assert status == "0"
@@ -991,7 +1009,7 @@ def test_run_outside_a_repository_names_the_directory_on_stderr(
     """
     result = run_check_setup_outside(check_setup_repository, outside_any_repository)
 
-    assert BashPath(outside_any_repository.resolve()).text in result.stderr
+    assert BashPath(path=outside_any_repository.resolve()).text in result.stderr
 
 
 # %% reporting only the requested checks
@@ -1012,8 +1030,10 @@ def test_a_failing_unrequested_check_does_not_fail_the_requested_one(
     dispatch_needing_setup: ScratchRepository,
 ):
     dispatch_needing_setup.write(
-        ProjectLocation.PROJECT_STACK_CONFIGURATION,
-        DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION.read_text(encoding="utf-8"),
+        relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
+        content=DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION.read_text(
+            encoding="utf-8"
+        ),
     )
 
     report = run_check_setup(
@@ -1039,7 +1059,9 @@ def test_every_documented_check_can_be_requested(
 
 def test_an_unknown_check_is_a_usage_error(check_setup_repository: ScratchRepository):
     result = check_setup_repository.run_hook_script(
-        SetupPluginLocation.SETUP_CHECK_SCRIPT.name, OnlyFlag.ONLY, "no_such_check"
+        OnlyFlag.ONLY,
+        "no_such_check",
+        script_name=SetupPluginLocation.SETUP_CHECK_SCRIPT.name,
     )
 
     assert result.returncode == SetupCheckExitCode.USAGE
@@ -1059,7 +1081,7 @@ def gate_script(repository: ScratchRepository) -> SetupCheckScript:
         environment=repository.runner_environment(
             **{ConfigurationVariable.REPOSITORY_URL: str(repository.project_root)}
         ),
-        plugin_root=PluginRoot(repository.plugin_root),
+        plugin_root=PluginRoot(directory=repository.plugin_root),
     )
 
 
@@ -1081,11 +1103,13 @@ def test_a_gate_reports_exactly_the_checks_its_skill_needs(
     A gate prints a row for each check its skill needs, and for no other.
     """
     check_setup_repository.write(
-        ProjectLocation.PROJECT_STACK_CONFIGURATION,
-        DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION.read_text(encoding="utf-8"),
+        relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
+        content=DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION.read_text(
+            encoding="utf-8"
+        ),
     )
 
-    report = skill.gate(gate_script(check_setup_repository))
+    report = skill.gate(script=gate_script(check_setup_repository))
 
     assert set(report.results) == skill.required_checks
 
@@ -1097,7 +1121,7 @@ def test_a_plan_site_needing_setup_does_not_stop_a_planning_skill(
     """
     The row that sent every skill into the setup no longer gates a planning skill.
     """
-    report = skill.gate(gate_script(dispatch_needing_setup))
+    report = skill.gate(script=gate_script(dispatch_needing_setup))
 
     assert report.exit_code is SetupCheckExitCode.SUCCESS
 
@@ -1109,11 +1133,13 @@ def test_a_plan_site_needing_setup_does_not_stop_reading_upstream_reviews(
     Nor does it gate reading upstream reviews, once an upstream is named.
     """
     dispatch_needing_setup.write(
-        ProjectLocation.PROJECT_STACK_CONFIGURATION,
-        DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION.read_text(encoding="utf-8"),
+        relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
+        content=DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION.read_text(
+            encoding="utf-8"
+        ),
     )
 
-    report = UpstreamReviews.gate(gate_script(dispatch_needing_setup))
+    report = UpstreamReviews.gate(script=gate_script(dispatch_needing_setup))
 
     assert report.exit_code is SetupCheckExitCode.SUCCESS
 
@@ -1124,7 +1150,7 @@ def test_reading_upstream_reviews_stops_without_a_named_upstream(
     """
     Reading upstream reviews needs an upstream named, so its gate requires one.
     """
-    report = UpstreamReviews.gate(gate_script(check_setup_repository))
+    report = UpstreamReviews.gate(script=gate_script(check_setup_repository))
 
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert report.results[SetupCheck.STACK_UPSTREAM].status == CheckStatus.NEEDS_SETUP
@@ -1137,7 +1163,7 @@ def test_a_planning_skill_needs_no_named_upstream(
     """
     A planning skill runs in a project that names no upstream.
     """
-    report = skill.gate(gate_script(check_setup_repository))
+    report = skill.gate(script=gate_script(check_setup_repository))
 
     assert report.exit_code is SetupCheckExitCode.SUCCESS
 
@@ -1152,10 +1178,10 @@ def test_every_skill_stops_without_the_notes_branch(
     Every gated skill reads the notes branch, so a missing one stops each.
     """
     check_setup_repository.resolve_notes_remote_to(
-        initialize_bare_repository(tmp_path / "empty-remote.git")
+        remote=initialize_bare_repository(tmp_path / "empty-remote.git")
     )
 
-    report = skill.gate(gate_script(check_setup_repository))
+    report = skill.gate(script=gate_script(check_setup_repository))
 
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert report.results[SetupCheck.NOTES_BRANCH].status == CheckStatus.NEEDS_SETUP

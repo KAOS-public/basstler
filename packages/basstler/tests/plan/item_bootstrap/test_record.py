@@ -83,8 +83,8 @@ def test_recording_appends_the_roadmap_entry_without_rewriting_the_roadmap(
     roadmap = published_plan(bootstrap_repository)[PlanDocument.ROADMAP]
     assert roadmap == record_request(
         bootstrap_repository, roadmap_entry=entry
-    ).roadmap_after(PLAN_ROADMAP)
-    assert Roadmap.from_text(roadmap).entries[-1] == " ".join(entry.split())
+    ).roadmap_after(roadmap_text=PLAN_ROADMAP)
+    assert Roadmap.from_text(text=roadmap).entries[-1] == " ".join(entry.split())
 
 
 def test_recording_without_a_roadmap_entry_leaves_the_roadmap_untouched(
@@ -145,7 +145,7 @@ def test_recording_a_new_item_appends_it_to_the_manifest(
     manifest = published_plan(bootstrap_repository)[PlanDocument.MANIFEST]
     assert manifest.startswith(PLAN_MANIFEST)
     assert manifest.endswith(
-        ManifestKey.IDENTIFIER.render(NEW_ITEM, opening_the_item=True)
+        ManifestKey.IDENTIFIER.render(value=NEW_ITEM, opening_the_item=True)
         + manifest_line(ManifestKey.TITLE, "A brand new item")
         + manifest_line(ManifestKey.BRANCH, None)
         + manifest_line(ManifestKey.TRACK, "a-track")
@@ -209,7 +209,7 @@ def test_recording_a_new_item_writes_its_sources(
         sources_to_add=[ITEM_SOURCE],
     ).record(project_root=bootstrap_repository.project_root)
 
-    item = PlanItem(published_items(bootstrap_repository)[NEW_ITEM])
+    item = PlanItem(content=published_items(bootstrap_repository)[NEW_ITEM])
     assert item.sources == [ITEM_SOURCE]
 
 
@@ -220,7 +220,7 @@ def test_recording_an_existing_item_sets_its_sources(
         project_root=bootstrap_repository.project_root
     )
 
-    item = PlanItem(published_items(bootstrap_repository)[EXISTING_ITEM])
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
     assert item.sources == [ITEM_SOURCE]
 
 
@@ -235,7 +235,7 @@ def test_recording_without_sources_leaves_the_items_sources(
         project_root=bootstrap_repository.project_root
     )
 
-    item = PlanItem(published_items(bootstrap_repository)[EXISTING_ITEM])
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
     assert item.sources == [ITEM_SOURCE]
 
 

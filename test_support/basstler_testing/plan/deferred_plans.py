@@ -85,7 +85,7 @@ class DeferredDependencyPlan(StrEnum):
     The plan holding :class:`WaitingPlanItem`.
     """
 
-    def reference(self, item_identifier: str) -> ItemReference:
+    def reference(self, *, item_identifier: str) -> ItemReference:
         """
         :param item_identifier: An item of this plan.
         :return: That item, as ``<plan-id>/<item-id>``.
@@ -97,7 +97,7 @@ class DeferredDependencyPlan(StrEnum):
         """
         This plan, as its manifest declares it.
         """
-        return deferred_dependency_plan_directory().plan(self.value)
+        return deferred_dependency_plan_directory().plan(plan_id=self.value)
 
     @property
     def manifest(self) -> Path:
@@ -115,4 +115,4 @@ def deferred_dependency_plan_directory() -> PlanDirectory:
     """
     :return: A fresh reading of :attr:`DatasetLocation.DEFERRED_DEPENDENCY_PLANS`.
     """
-    return PlanDirectory(DatasetLocation.DEFERRED_DEPENDENCY_PLANS)
+    return PlanDirectory(directory=DatasetLocation.DEFERRED_DEPENDENCY_PLANS)

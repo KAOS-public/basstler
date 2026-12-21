@@ -80,7 +80,7 @@ def test_an_unknown_status_is_still_refused():
 @pytest.fixture
 def other_plan() -> PlanManifest:
     return PlanManifest.from_file(
-        DatasetLocation.PLANS / FixturePlanId.OTHER / PlanDocument.MANIFEST
+        path=DatasetLocation.PLANS / FixturePlanId.OTHER / PlanDocument.MANIFEST
     )
 
 
@@ -89,36 +89,42 @@ def test_a_manifest_read_from_yaml_text_equals_the_one_read_from_its_file(other_
     Parsing a manifest's text gives what reading its file gives.
     """
     path = DatasetLocation.PLANS / FixturePlanId.OTHER / PlanDocument.MANIFEST
-    assert PlanManifest.from_yaml(path.read_text(encoding="utf-8")) == other_plan
+    assert PlanManifest.from_yaml(text=path.read_text(encoding="utf-8")) == other_plan
 
 
 def test_an_empty_yaml_text_is_an_empty_manifest():
     """
     An empty ``plan.yaml`` parses to a manifest with no keys.
     """
-    assert PlanManifest.from_yaml("") == PlanManifest({})
+    assert PlanManifest.from_yaml(text="") == PlanManifest(content={})
 
 
 def test_the_default_repository_is_parsed_into_a_repository(other_plan):
     declared = fixture_manifest(FixturePlanId.OTHER)[ManifestKey.DEFAULT_REPOSITORY.key]
-    assert other_plan.default_repository == Repository.parse(declared)
+    assert other_plan.default_repository == Repository.parse(text=declared)
 
 
 def test_an_items_pull_request_number_is_the_number_the_manifest_declares(other_plan):
     declared = fixture_item(FixturePlanId.OTHER, ForeignItemId.READY)[
         ManifestKey.PULL_REQUEST_NUMBER.key
     ]
-    assert other_plan.item_named(ForeignItemId.READY).pull_request_number == declared
+    assert (
+        other_plan.item_named(identifier=ForeignItemId.READY).pull_request_number
+        == declared
+    )
 
 
 def test_an_item_without_a_pull_request_has_no_pull_request_number(other_plan):
-    assert other_plan.item_named(ForeignItemId.NOT_STARTED).pull_request_number is None
+    assert (
+        other_plan.item_named(identifier=ForeignItemId.NOT_STARTED).pull_request_number
+        is None
+    )
 
 
 @pytest.fixture
 def first_plan() -> PlanManifest:
     return PlanManifest.from_file(
-        DatasetLocation.SITE_PLANS / "first-plan" / PlanDocument.MANIFEST
+        path=DatasetLocation.SITE_PLANS / "first-plan" / PlanDocument.MANIFEST
     )
 
 
@@ -128,25 +134,25 @@ def test_an_items_branch_is_the_branch_the_manifest_declares(first_plan):
         for entry in first_plan.content[ManifestKey.ITEMS.key]
         if entry[ManifestKey.IDENTIFIER.key] == "open-item"
     ]
-    assert [first_plan.item_named("open-item").branch] == declared
+    assert [first_plan.item_named(identifier="open-item").branch] == declared
 
 
 def test_an_item_naming_no_repository_uses_the_default_repository(first_plan):
-    item = first_plan.item_named("open-item")
-    assert first_plan.repository_of(item) == first_plan.default_repository
+    item = first_plan.item_named(identifier="open-item")
+    assert first_plan.repository_of(item=item) == first_plan.default_repository
 
 
 def test_an_item_naming_its_own_repository_uses_it(first_plan):
-    item = first_plan.item_named("elsewhere-item")
+    item = first_plan.item_named(identifier="elsewhere-item")
     declared = item.content[ManifestKey.REPOSITORY.key]
-    assert first_plan.repository_of(item) == Repository.parse(declared)
+    assert first_plan.repository_of(item=item) == Repository.parse(text=declared)
 
 
 def test_an_item_without_an_id_is_identified_by_its_branch():
     """
     ``plan-schema.md``: an item's id defaults to its branch.
     """
-    item = PlanItem({ManifestKey.BRANCH.key: "a-branch"})
+    item = PlanItem(content={ManifestKey.BRANCH.key: "a-branch"})
 
     assert item.identifier == item.branch
 
@@ -160,7 +166,7 @@ def landed_plan(**overrides: Any) -> PlanManifest:
     :return: A plan with one landed item and one not started.
     """
     return PlanManifest(
-        minimal_plan(
+        content=minimal_plan(
             items=[
                 manifest_item("landed", status=ItemStatus.DONE.value),
                 manifest_item("open"),
@@ -187,7 +193,7 @@ def test_dropping_landed_items_adds_to_the_items_landed_before():
 
 
 def test_a_plan_with_nothing_landed_is_left_as_it_is():
-    manifest = PlanManifest(minimal_plan())
+    manifest = PlanManifest(content=minimal_plan())
 
     assert manifest.without_landed_items() == manifest
 
@@ -204,7 +210,7 @@ def test_a_plan_document_path_is_slash_separated_on_windows(document, monkeypatc
     windows_plans = PureWindowsPath(*ProjectLocation.PLANS.parts)
     monkeypatch.setattr(model, "ProjectLocation", SimpleNamespace(PLANS=windows_plans))
 
-    assert document.path_within_notes_branch(PLAN_IDENTIFIER) == (
+    assert document.path_within_notes_branch(plan_identifier=PLAN_IDENTIFIER) == (
         f"{ProjectLocation.PLANS.as_posix()}/{PLAN_IDENTIFIER}/{document}"
     )
 
@@ -217,7 +223,7 @@ def test_a_manifest_lists_the_items_whose_difficulty_was_never_judged():
     An item holding only a recorded model counts as judged.
     """
     manifest = PlanManifest(
-        minimal_plan(
+        content=minimal_plan(
             items=[
                 manifest_item("unjudged", difficulty=None),
                 manifest_item("judged", difficulty=ItemDifficulty.DESIGN.value),
@@ -240,10 +246,14 @@ def test_a_plan_item_reads_a_recorded_model_as_its_difficulty():
     An item saved before items had a difficulty still has one.
     """
     item = PlanItem(
-        manifest_item("a", difficulty=None, recommended_model=ModelAlias.SONNET.value)
+        content=manifest_item(
+            "a", difficulty=None, recommended_model=ModelAlias.SONNET.value
+        )
     )
 
-    assert item.difficulty is ItemDifficulty.from_recommended_model(ModelAlias.SONNET)
+    assert item.difficulty is ItemDifficulty.from_recommended_model(
+        recommended_model=ModelAlias.SONNET
+    )
 
 
 # %% a file of sources
@@ -251,22 +261,24 @@ def test_a_plan_item_reads_a_recorded_model_as_its_difficulty():
 
 def test_a_sources_file_reads_as_the_sources_it_lists(tmp_path: Path):
     path = tmp_path / "sources.yaml"
-    TextFile(path).write(
-        yaml.safe_dump([ITEM_SOURCE.manifest_entry, ANOTHER_SOURCE.manifest_entry])
+    TextFile(path=path).write(
+        text=yaml.safe_dump([ITEM_SOURCE.manifest_entry, ANOTHER_SOURCE.manifest_entry])
     )
 
-    assert ReferenceSource.read_list(path) == [ITEM_SOURCE, ANOTHER_SOURCE]
+    assert ReferenceSource.read_list(path=path) == [ITEM_SOURCE, ANOTHER_SOURCE]
 
 
 def test_a_sources_file_spelling_a_key_otherwise_than_csl_is_refused(tmp_path: Path):
     unreadable = yaml.safe_load(
-        TextFile(DatasetLocation.UNREADABLE_ITEM_SOURCES).read()
+        TextFile(path=DatasetLocation.UNREADABLE_ITEM_SOURCES).read()
     )
     path = tmp_path / "sources.yaml"
-    TextFile(path).write(yaml.safe_dump([unreadable["the address in lower case"]]))
+    TextFile(path=path).write(
+        text=yaml.safe_dump([unreadable["the address in lower case"]])
+    )
 
     with pytest.raises(pydantic.ValidationError) as refusal:
-        ReferenceSource.read_list(path)
+        ReferenceSource.read_list(path=path)
 
     address_key = ReferenceSource.__pydantic_fields__["web_url"].alias
     assert {(error["type"], error["loc"][-1]) for error in refusal.value.errors()} == {

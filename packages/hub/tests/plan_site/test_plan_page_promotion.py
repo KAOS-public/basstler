@@ -34,13 +34,13 @@ from .plan_page_builders import STYLESHEET_URL, item
 # %% a fork with one item
 
 
-FORK = Repository("a-fork-owner", "a-fork")
+FORK = Repository(owner="a-fork-owner", name="a-fork")
 """
 The repository the plan's pull requests are in, a fork.
 """
 
 LINEAGE = ForkLineage(
-    upstream_repository=Repository("an-upstream-owner", "a-project"),
+    upstream_repository=Repository(owner="an-upstream-owner", name="a-project"),
     upstream_default_branch="trunk",
     fork_default_branch="main",
 )
@@ -95,7 +95,7 @@ def a_page(
         plan=plan,
         roadmap_text="",
         live_pull_requests=LivePullRequests(
-            {str(FORK): {"1": record}},
+            pull_requests_by_repository={str(FORK): {"1": record}},
             fork_lineages={str(FORK): LINEAGE} if lineages is None else lineages,
         ),
     )
@@ -119,15 +119,18 @@ def test_a_promotable_item_links_to_the_prefilled_upstream_form():
     assert (
         promotion.url
         == PromotionLink.for_target(
-            PromotionTarget(
+            target=PromotionTarget(
                 upstream_base=Branch(
-                    LINEAGE.upstream_repository, LINEAGE.upstream_default_branch
+                    repository=LINEAGE.upstream_repository,
+                    name=LINEAGE.upstream_default_branch,
                 ),
                 fork=FORK,
             ),
-            "a",
-            "A title",
-            PromotionSummary().upstream_description(FORK.pull_request_url(1)),
+            branch="a",
+            title="A title",
+            body=PromotionSummary().upstream_description(
+                fork_pull_request_url=FORK.pull_request_url(number=1)
+            ),
         ).url
     )
     assert promotion.blockers == []

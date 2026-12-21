@@ -21,7 +21,7 @@ from basstler.orchestration.delegation import (
 )
 from basstler.orchestration.exceptions import MalformedDelegationText
 
-ORCHESTRATOR = CloudSession("session_01orchestrator")
+ORCHESTRATOR = CloudSession(identifier="session_01orchestrator")
 """
 The orchestrator session the user delegated to.
 """
@@ -38,7 +38,10 @@ def test_the_delegation_names_the_orchestrator_session():
     """
     The text names the session whose messages carry the user's authority.
     """
-    assert ORCHESTRATOR.identifier in Delegation(ORCHESTRATOR).system_prompt_text
+    assert (
+        ORCHESTRATOR.identifier
+        in Delegation(orchestrator=ORCHESTRATOR).system_prompt_text
+    )
 
 
 @pytest.mark.parametrize("request_", list(DelegatedRequest), ids=str)
@@ -48,7 +51,7 @@ def test_the_delegation_lists_each_request_the_orchestrator_may_make(
     """
     Every request the orchestrator may make without the user is listed.
     """
-    assert f"- {request_}\n" in Delegation(ORCHESTRATOR).system_prompt_text
+    assert f"- {request_}\n" in Delegation(orchestrator=ORCHESTRATOR).system_prompt_text
 
 
 @pytest.mark.parametrize("request_", list(ForbiddenRequest), ids=str)
@@ -58,7 +61,7 @@ def test_the_delegation_lists_each_request_no_message_may_make(
     """
     Every request no message may make is listed.
     """
-    assert f"- {request_}\n" in Delegation(ORCHESTRATOR).system_prompt_text
+    assert f"- {request_}\n" in Delegation(orchestrator=ORCHESTRATOR).system_prompt_text
 
 
 @pytest.mark.parametrize("decision", list(ReservedDecision), ids=str)
@@ -68,14 +71,17 @@ def test_the_delegation_lists_each_built_in_reserved_decision(
     """
     Every decision reserved to the user is listed, with no project entry given.
     """
-    assert f"- {decision}\n" in Delegation(ORCHESTRATOR).system_prompt_text
+    assert f"- {decision}\n" in Delegation(orchestrator=ORCHESTRATOR).system_prompt_text
 
 
 def test_the_delegation_lists_a_project_s_own_reserved_decision():
     """
     A decision the project reserves is listed beside the built-in ones.
     """
-    delegation = Delegation(ORCHESTRATOR, (PROJECT_RESERVED_DECISION,))
+    delegation = Delegation(
+        orchestrator=ORCHESTRATOR,
+        project_reserved_decisions=(PROJECT_RESERVED_DECISION,),
+    )
 
     assert delegation.reserved_decisions == (
         *ReservedDecision,
@@ -91,14 +97,16 @@ def test_a_delegation_is_for_production_unless_told_otherwise():
     """
     A caller naming no mode gets the stricter one.
     """
-    assert Delegation(ORCHESTRATOR).mode is OrchestrationMode.PRODUCTION
+    assert Delegation(orchestrator=ORCHESTRATOR).mode is OrchestrationMode.PRODUCTION
 
 
 def test_in_production_the_orchestrator_takes_no_reserved_decision():
     """
     In production every built-in decision stays the user's.
     """
-    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.PRODUCTION)
+    delegation = Delegation(
+        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.PRODUCTION
+    )
 
     assert (delegation.reserved_decisions, delegation.orchestrator_decisions) == (
         tuple(ReservedDecision),
@@ -110,7 +118,9 @@ def test_in_an_experiment_merging_is_left_to_the_orchestrator():
     """
     In an experiment the orchestrator merges and marks ready itself.
     """
-    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT)
+    delegation = Delegation(
+        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
+    )
 
     assert ReservedDecision.MERGE_OR_MARK_READY not in delegation.reserved_decisions
     assert delegation.orchestrator_decisions == (ReservedDecision.MERGE_OR_MARK_READY,)
@@ -131,7 +141,9 @@ def test_in_an_experiment_every_other_decision_stays_reserved(
     """
     An experiment leaves the user every built-in decision but merging.
     """
-    delegation = Delegation(ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT)
+    delegation = Delegation(
+        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
+    )
 
     assert decision in delegation.reserved_decisions
     assert f"  - {decision}\n" in delegation.system_prompt_text
@@ -142,7 +154,7 @@ def test_in_an_experiment_the_child_is_told_merging_is_the_orchestrator_s():
     The child reads the merge decision as the orchestrator's, not as missing.
     """
     text = Delegation(
-        ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
+        orchestrator=ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
     ).system_prompt_text
 
     assert f"- {ReservedDecision.MERGE_OR_MARK_READY}\n" in text
@@ -155,7 +167,7 @@ def test_no_message_may_ask_a_child_to_approve_or_merge_in_any_mode(
     """
     The requests no message may make hold in every mode.
     """
-    text = Delegation(ORCHESTRATOR, mode=mode).system_prompt_text
+    text = Delegation(orchestrator=ORCHESTRATOR, mode=mode).system_prompt_text
 
     assert f"- {ForbiddenRequest.APPROVE_OR_MERGE}\n" in text
 
@@ -169,7 +181,7 @@ def test_a_cloud_session_takes_a_session_identifier():
     """
     identifier = "session_018wfiv5KgpiDbAg2aDFn9sj"
 
-    assert CloudSession(identifier).identifier == identifier
+    assert CloudSession(identifier=identifier).identifier == identifier
 
 
 @pytest.mark.parametrize(
@@ -186,7 +198,7 @@ def test_a_cloud_session_refuses_text_of_another_shape(identifier: str):
     Text that is not a session id is refused.
     """
     with pytest.raises(MalformedDelegationText):
-        CloudSession(identifier)
+        CloudSession(identifier=identifier)
 
 
 @pytest.mark.parametrize(
@@ -202,7 +214,7 @@ def test_a_project_reserved_decision_of_other_than_one_line_is_refused(decision:
     A project's reserved decision is one line, so it cannot add a paragraph.
     """
     with pytest.raises(MalformedDelegationText):
-        Delegation(ORCHESTRATOR, (decision,))
+        Delegation(orchestrator=ORCHESTRATOR, project_reserved_decisions=(decision,))
 
 
 def test_the_command_refuses_a_malformed_session_identifier():
@@ -235,7 +247,8 @@ def test_the_command_prints_the_delegation(capsys: pytest.CaptureFixture[str]):
     assert (status, capsys.readouterr().out.strip()) == (
         OrchestrationExitCode.SUCCESS,
         Delegation(
-            ORCHESTRATOR, (PROJECT_RESERVED_DECISION,)
+            orchestrator=ORCHESTRATOR,
+            project_reserved_decisions=(PROJECT_RESERVED_DECISION,),
         ).system_prompt_text.strip(),
     )
 
@@ -251,6 +264,6 @@ def test_the_command_prints_the_delegation_of_the_mode_given(
     assert (
         capsys.readouterr().out.strip()
         == Delegation(
-            ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
+            orchestrator=ORCHESTRATOR, mode=OrchestrationMode.EXPERIMENT
         ).system_prompt_text.strip()
     )

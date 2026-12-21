@@ -105,7 +105,7 @@ class InstalledLogonTask(ServedCommand, ValidatedJSONModel):
 # %% the account
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WindowsAccount(Account):
     """
     A user's account on a Windows computer or in its domain.
@@ -117,14 +117,14 @@ class WindowsAccount(Account):
     """
 
     @classmethod
-    def from_environment(cls, environment: Mapping[str, str]) -> WindowsAccount:
+    def from_environment(cls, *, environment: Mapping[str, str]) -> WindowsAccount:
         """
         :param environment: The environment of a process the account runs.
         :return: The account that environment names as logged on.
         """
         return cls(
-            environment[OperatingSystemVariable.WINDOWS_USER_NAME],
-            environment[OperatingSystemVariable.WINDOWS_USER_DOMAIN],
+            login=environment[OperatingSystemVariable.WINDOWS_USER_NAME],
+            domain=environment[OperatingSystemVariable.WINDOWS_USER_DOMAIN],
         )
 
     def __str__(self) -> str:
@@ -137,7 +137,7 @@ class WindowsAccount(Account):
 # %% the task
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LogonTaskService(UserService):
     """
     A Task Scheduler task running the command, without a window, from the time the user
@@ -164,19 +164,20 @@ class LogonTaskService(UserService):
         return "schtasks"
 
     @staticmethod
-    def user_directory(environment: Mapping[str, str]) -> Path:
+    def user_directory(*, environment: Mapping[str, str]) -> Path:
         """
         :param environment: The environment naming the user's directories.
         :return: Where that user's task keeps its files.
         """
         return (
-            UserDirectoryVariable.CONFIGURATION_HOME.directory(environment)
+            UserDirectoryVariable.CONFIGURATION_HOME.directory(environment=environment)
             / LogonTaskLocation.DIRECTORY
         )
 
     @classmethod
     def for_current_user(
         cls,
+        *,
         command: ProgramCall,
         release: ReleaseVersion | None = None,
         environment: Mapping[str, str] = os.environ,
@@ -186,24 +187,24 @@ class LogonTaskService(UserService):
             configuration directory.
         """
         return cls(
-            command,
-            cls.user_directory(environment),
-            WindowsAccount.from_environment(environment),
+            command=command,
+            directory=cls.user_directory(environment=environment),
+            account=WindowsAccount.from_environment(environment=environment),
             release=release,
         )
 
     @classmethod
     def installed_for_current_user(
-        cls, environment: Mapping[str, str] = os.environ
+        cls, *, environment: Mapping[str, str] = os.environ
     ) -> Self | None:
-        directory = cls.user_directory(environment)
-        installed = cls.read_record(directory / LogonTaskLocation.RECORD)
+        directory = cls.user_directory(environment=environment)
+        installed = cls.read_record(record_path=directory / LogonTaskLocation.RECORD)
         if installed is None:
             return None
         return cls(
-            installed.command,
-            directory,
-            WindowsAccount.from_environment(environment),
+            command=installed.command,
+            directory=directory,
+            account=WindowsAccount.from_environment(environment=environment),
             release=installed.release,
         )
 
@@ -229,17 +230,17 @@ class LogonTaskService(UserService):
             ends with the command's exit code.
         """
         windowless = ProgramCall(
-            str(
+            program=str(
                 Path(self.command.program).with_name(WindowlessInterpreterWord.PROGRAM)
             ),
-            (
+            arguments=(
                 WindowlessInterpreterWord.MODULE,
                 hidden_console.__name__,
                 *self.command.words,
             ),
         )
         definition = TemplatePage.render_named_template(
-            SiteTemplate.LOGON_TASK.name,
+            template_name=SiteTemplate.LOGON_TASK.name,
             account=self.account,
             program=windowless.program,
             arguments=subprocess.list2cmdline(windowless.arguments),
@@ -247,17 +248,19 @@ class LogonTaskService(UserService):
         return definition.encode("ascii", "xmlcharrefreplace").decode("ascii")
 
     @staticmethod
-    def read_record(record_path: Path) -> InstalledLogonTask | None:
+    def read_record(*, record_path: Path) -> InstalledLogonTask | None:
         """
         :param record_path: Where a task's record is, if one was installed.
         :return: What that task was installed with, ``None`` when none was installed.
         """
         if not record_path.is_file():
             return None
-        return InstalledLogonTask.from_json(json.loads(TextFile(record_path).read()))
+        return InstalledLogonTask.from_json(
+            data=json.loads(TextFile(path=record_path).read())
+        )
 
     def installed_command(self) -> ProgramCall | None:
-        installed = self.read_record(self.record_path)
+        installed = self.read_record(record_path=self.record_path)
         return None if installed is None else installed.command
 
     def running_query(self) -> ProgramCall:
@@ -271,7 +274,7 @@ class LogonTaskService(UserService):
             ScheduledTaskWord.NO_HEADER,
         )
 
-    def answers_running(self, answer: subprocess.CompletedProcess[str]) -> bool:
+    def answers_running(self, *, answer: subprocess.CompletedProcess[str]) -> bool:
         return answer.returncode == 0 and any(
             row[QueriedTaskColumn.LAST_RESULT] == TASK_IS_RUNNING
             for row in csv.reader(answer.stdout.splitlines())
@@ -280,9 +283,11 @@ class LogonTaskService(UserService):
 
     def write_definition(self) -> None:
         self.directory.mkdir(parents=True, exist_ok=True)
-        TextFile(self.definition_path).write(f"{self.render()}\n")
-        TextFile(self.record_path).write(
-            json.dumps(InstalledLogonTask(self.command, release=self.release).to_json())
+        TextFile(path=self.definition_path).write(text=f"{self.render()}\n")
+        TextFile(path=self.record_path).write(
+            text=json.dumps(
+                InstalledLogonTask(command=self.command, release=self.release).to_json()
+            )
         )
 
     def ending_call(self) -> ProgramCall:
@@ -291,8 +296,8 @@ class LogonTaskService(UserService):
             every process it started, which ``schtasks /End`` leaves running.
         """
         return ProgramCall(
-            PowerShellWord.PROGRAM,
-            (
+            program=PowerShellWord.PROGRAM,
+            arguments=(
                 PowerShellWord.NO_PROFILE,
                 PowerShellWord.NON_INTERACTIVE,
                 PowerShellWord.EXECUTION_POLICY,
@@ -318,8 +323,12 @@ class LogonTaskService(UserService):
             self.controller_call(ScheduledTaskWord.RUN, *named),
         )
 
-    def call_outliving_service(self, command: ProgramCall) -> ProgramCall:
+    def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:
         return ProgramCall(
-            command.program,
-            (WindowlessInterpreterWord.MODULE, detached_start.__name__, *command.words),
+            program=command.program,
+            arguments=(
+                WindowlessInterpreterWord.MODULE,
+                detached_start.__name__,
+                *command.words,
+            ),
         )

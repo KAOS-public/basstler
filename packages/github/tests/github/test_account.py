@@ -21,4 +21,9 @@ from basstler.github.account import GitHubAccount
     ],
 )
 def test_an_account_is_the_same_one_in_any_letter_case(login, is_same):
-    assert GitHubAccount("the-owner").is_same_account(GitHubAccount(login)) is is_same
+    assert (
+        GitHubAccount(login="the-owner").is_same_account(
+            other=GitHubAccount(login=login)
+        )
+        is is_same
+    )

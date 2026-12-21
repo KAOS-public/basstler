@@ -85,7 +85,7 @@ def pull_request_path(reference: PullRequestReference) -> str:
     :param reference: The pull request to read.
     :return: The path it is read from on its own.
     """
-    return f"/{reference.repository.pull_request_path(reference.number)}"
+    return f"/{reference.repository.pull_request_path(number=reference.number)}"
 
 
 def refusal(repository: Repository, status: HTTPStatus) -> GitHubRequestFailed:

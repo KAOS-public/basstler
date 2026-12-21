@@ -31,12 +31,12 @@ READ_AT = datetime(2026, 8, 6, 12, tzinfo=UTC)
 When the recorded pull request is taken to have been read.
 """
 
-PUBLIC_NOTES = Repository("an-owner", "public-notes")
+PUBLIC_NOTES = Repository(owner="an-owner", name="public-notes")
 """
 A public repository keeping the notes of another.
 """
 
-PRIVATE_NOTES = Repository("an-owner", "private-notes")
+PRIVATE_NOTES = Repository(owner="an-owner", name="private-notes")
 """
 A private repository keeping the notes of another.
 """
@@ -48,9 +48,11 @@ def record() -> PullRequestReviewRecord:
     The recorded pull request's review threads, read at :data:`READ_AT`.
     """
     return PullRequestReviewRecord.from_threads(
-        PULL_REQUEST,
-        make_reader(pull_request_responses()).read_review_threads(NUMBER),
-        READ_AT,
+        pull_request=PULL_REQUEST,
+        threads=make_reader(pull_request_responses()).read_review_threads(
+            pull_request_number=NUMBER
+        ),
+        read_at=READ_AT,
     )
 
 
@@ -61,10 +63,10 @@ def test_a_saved_record_reads_back_from_the_notes(notes, record):
     """
     A record pushed to the notes branch is read back once fetched.
     """
-    notes.save(ReviewCommentWrite(records=(record,)))
+    notes.save(write=ReviewCommentWrite(records=(record,)))
     notes.branch.fetch()
 
-    assert notes.saved(record.pull_request.number) == record
+    assert notes.saved(number=record.pull_request.number) == record
 
 
 def test_saving_a_pull_request_again_replaces_its_record(notes, record):
@@ -77,28 +79,28 @@ def test_saving_a_pull_request_again_replaces_its_record(notes, record):
         threads=record.threads,
     )
 
-    notes.save(ReviewCommentWrite(records=(record,)))
-    notes.save(ReviewCommentWrite(records=(read_again,)))
+    notes.save(write=ReviewCommentWrite(records=(record,)))
+    notes.save(write=ReviewCommentWrite(records=(read_again,)))
     notes.branch.fetch()
 
-    assert notes.saved(record.pull_request.number) == read_again
+    assert notes.saved(number=record.pull_request.number) == read_again
 
 
 def test_a_pull_request_never_saved_has_no_record(notes, record):
     """
     Only the pull requests saved have a record.
     """
-    notes.save(ReviewCommentWrite(records=(record,)))
+    notes.save(write=ReviewCommentWrite(records=(record,)))
     notes.branch.fetch()
 
-    assert notes.saved(record.pull_request.number + 1) is None
+    assert notes.saved(number=record.pull_request.number + 1) is None
 
 
 def test_the_last_collection_reads_back_from_the_notes(notes):
     """
     A collection's time pushed to the notes branch is read back once fetched.
     """
-    notes.save(ReviewCommentWrite(collected_at=READ_AT))
+    notes.save(write=ReviewCommentWrite(collected_at=READ_AT))
     notes.branch.fetch()
 
     assert notes.last_collection() == READ_AT
@@ -120,15 +122,15 @@ def test_comments_of_another_repository_are_refused(notes, record):
     """
     A repository's notes keep only the comments written in it.
     """
-    other = Repository("another-owner", "another-repository")
+    other = Repository(owner="another-owner", name="another-repository")
     foreign = PullRequestReviewRecord(
-        pull_request=PullRequestReference(other, NUMBER),
+        pull_request=PullRequestReference(repository=other, number=NUMBER),
         read_at=record.read_at,
         threads=record.threads,
     )
 
     with pytest.raises(CommentsOutsideTheirNotesError):
-        notes.save(ReviewCommentWrite(records=(foreign,)))
+        notes.save(write=ReviewCommentWrite(records=(foreign,)))
 
 
 @pytest.mark.parametrize(
@@ -153,11 +155,13 @@ def test_notes_the_comments_may_reach_are_their_repository_s(
     Comments reach the repository's own notes, and any notes of a public one.
     """
     github = visibility_client(public=[*public, PUBLIC_NOTES], private=private)
-    access = NotesRepositoryAccess(notes_repository, UPSTREAM)
-
-    assert ReviewCommentNotes.for_access(access, notes_branch, github) == (
-        ReviewCommentNotes(UPSTREAM, notes_branch)
+    access = NotesRepositoryAccess(
+        notes_repository=notes_repository, checkout_repository=UPSTREAM
     )
+
+    assert ReviewCommentNotes.for_access(
+        access=access, branch=notes_branch, github=github
+    ) == (ReviewCommentNotes(repository=UPSTREAM, branch=notes_branch))
 
 
 @pytest.mark.parametrize(
@@ -175,7 +179,9 @@ def test_comments_that_may_be_private_never_reach_notes_that_may_be_public(
     Visibility GitHub does not report counts against saving.
     """
     github = visibility_client(public=[PUBLIC_NOTES], private=private)
-    access = NotesRepositoryAccess(notes_repository, UPSTREAM)
+    access = NotesRepositoryAccess(
+        notes_repository=notes_repository, checkout_repository=UPSTREAM
+    )
 
     with pytest.raises(PrivateCommentsInPublicNotesError):
-        ReviewCommentNotes.for_access(access, notes_branch, github)
+        ReviewCommentNotes.for_access(access=access, branch=notes_branch, github=github)

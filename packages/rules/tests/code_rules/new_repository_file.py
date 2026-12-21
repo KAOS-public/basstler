@@ -14,7 +14,7 @@ from basstler.git.commands import GitCommandRunner
 # %% the repository
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NewRepositoryFile:
     """
     A file copied into a new repository.
@@ -30,25 +30,25 @@ class NewRepositoryFile:
     The file's name in the repository.
     """
 
-    def stage_into(self, directory: Path) -> Path:
+    def stage_into(self, *, directory: Path) -> Path:
         """
         :param directory: An empty directory, made a repository.
         :return: The staged file's path in it.
         """
-        git = GitCommandRunner(directory)
+        git = GitCommandRunner(working_directory=directory)
         git.run("init", "--quiet")
         path = directory / self.name
         shutil.copy(self.source, path)
         git.run("add", self.name)
         return path
 
-    def commit_into(self, directory: Path) -> Path:
+    def commit_into(self, *, directory: Path) -> Path:
         """
         :param directory: An empty directory, made a repository.
         :return: The committed file's path in it.
         """
-        path = self.stage_into(directory)
-        git = GitCommandRunner(directory)
+        path = self.stage_into(directory=directory)
+        git = GitCommandRunner(working_directory=directory)
         git.run("config", "user.name", "Tester")
         git.run("config", "user.email", "tester@example.com")
         git.run("commit", "--quiet", "-m", "Add")

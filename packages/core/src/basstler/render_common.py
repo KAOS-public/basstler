@@ -89,15 +89,15 @@ class HeadingShift(IntEnum):
             str(level) for level in range(1, HeadingShift.DEEPEST_LEVEL + 1)
         )
         return MarkupTag(
-            RegularExpression.literal("/")
+            RegularExpression.literal(text="/")
             .optional()
-            .captured_as(HeadingTagGroup.CLOSING_MARK),
+            .captured_as(group=HeadingTagGroup.CLOSING_MARK),
             "h",
-            CharacterSet.any_of(levels).captured_as(HeadingTagGroup.LEVEL),
+            CharacterSet.any_of(levels).captured_as(group=HeadingTagGroup.LEVEL),
         ).compiled()
 
     @classmethod
-    def shifted(cls, heading_tag_match: re.Match[str]) -> str:
+    def shifted(cls, *, heading_tag_match: re.Match[str]) -> str:
         """
         Shift one heading tag match down by :attr:`LEVELS`, capped at
         :attr:`DEEPEST_LEVEL`.
@@ -128,7 +128,9 @@ def create_template_environment() -> jinja2.Environment:
     :return: A configured, ready-to-use Jinja2 environment.
     """
     environment = jinja2.Environment(
-        loader=jinja2.FileSystemLoader(INSTALLED_PACKAGE.every(ShippedPath.TEMPLATES)),
+        loader=jinja2.FileSystemLoader(
+            INSTALLED_PACKAGE.every(path=ShippedPath.TEMPLATES)
+        ),
         autoescape=jinja2.select_autoescape(["html"]),
         trim_blocks=True,
         lstrip_blocks=True,
@@ -161,10 +163,10 @@ class TemplatePage(ABC):
         :param context: The values the template substitutes, by name.
         :return: The page's rendered HTML.
         """
-        return self.render_named_template(self.template, **context)
+        return self.render_named_template(template_name=self.template, **context)
 
     @staticmethod
-    def render_named_template(template_name: str, **context: Any) -> str:
+    def render_named_template(*, template_name: str, **context: Any) -> str:
         """
         :param template_name: The file name of a template in
             :attr:`~basstler.locations.ShippedPath.TEMPLATES` of a distribution.
@@ -197,7 +199,12 @@ def render_markdown_to_html(markdown_text: str) -> str:
         markdown_text, extensions=["tables", "fenced_code"]
     )
     sanitized_html_text = nh3.clean(html_text, link_rel=None)
-    return HeadingShift.tag_pattern().sub(HeadingShift.shifted, sanitized_html_text)
+    return HeadingShift.tag_pattern().sub(
+        lambda heading_tag_match: HeadingShift.shifted(
+            heading_tag_match=heading_tag_match
+        ),
+        sanitized_html_text,
+    )
 
 
 def sanitize_http_url(url: str | None) -> str | None:

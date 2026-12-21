@@ -57,19 +57,27 @@ def test_classified_live_state_is_closed_unmerged_for_a_closed_unlabeled_pull_re
     }
     assert (
         LiveState.classify(
-            1, "owner/repo", LivePullRequests(pull_requests_by_repository)
+            pull_request_number=1,
+            repository="owner/repo",
+            live_pull_requests=LivePullRequests(
+                pull_requests_by_repository=pull_requests_by_repository
+            ),
         )
         is LiveState.CLOSED_UNMERGED
     )
 
 
 def test_classified_live_state_is_repository_unreadable_on_a_repository_not_read():
-    repository = Repository("owner", "repo")
+    repository = Repository(owner="owner", name="repo")
     live_pull_requests = LivePullRequests(
         read_failures={repository: refusal(repository, HTTPStatus.NOT_FOUND)}
     )
     assert (
-        LiveState.classify(1, str(repository), live_pull_requests)
+        LiveState.classify(
+            pull_request_number=1,
+            repository=str(repository),
+            live_pull_requests=live_pull_requests,
+        )
         is LiveState.REPOSITORY_UNREADABLE
     )
 
@@ -125,18 +133,25 @@ def test_a_conflict_is_githubs_verdict_and_the_label_while_that_is_unread(
     record = PullRequestRecord(
         state=RestPullRequestState.OPEN, mergeable_state=mergeable_state, labels=labels
     )
-    assert record.conflicts_with_base(StackLabel.NEEDS_RESOLUTION.value) is conflicts
+    assert (
+        record.conflicts_with_base(
+            needs_resolution_label=StackLabel.NEEDS_RESOLUTION.value
+        )
+        is conflicts
+    )
 
 
 # %% PullRequestRecord.from_mapping - the linked upstream pull request
 
 
 def test_from_mapping_reads_the_upstream_pull_request_its_description_links():
-    link = UpstreamPullRequestLink(Repository("an-upstream-owner", "a-project"), 7)
-    body = PullRequestDescription("Prose.").with_upstream_link(link)
+    link = UpstreamPullRequestLink(
+        repository=Repository(owner="an-upstream-owner", name="a-project"), number=7
+    )
+    body = PullRequestDescription(text="Prose.").with_upstream_link(link=link)
 
     record = PullRequestRecord.from_mapping(
-        {
+        data={
             PullRequestField.STATE.key: RestPullRequestState.OPEN,
             PullRequestField.BODY.key: body,
         }
@@ -148,7 +163,7 @@ def test_from_mapping_reads_the_upstream_pull_request_its_description_links():
 def test_from_mapping_links_no_upstream_pull_request_without_a_description():
     assert (
         PullRequestRecord.from_mapping(
-            {PullRequestField.STATE.key: RestPullRequestState.OPEN}
+            data={PullRequestField.STATE.key: RestPullRequestState.OPEN}
         ).upstream_link
         is None
     )
@@ -163,13 +178,13 @@ def test_from_mapping_rejects_a_closed_entry_without_a_merge_timestamp():
     # reports every merged pull request as closed-unmerged.
     with pytest.raises(MissingMergeTimestampError):
         PullRequestRecord.from_mapping(
-            {"state": "closed", "draft": False, "labels": ["bug"]}
+            data={"state": "closed", "draft": False, "labels": ["bug"]}
         )
 
 
 def test_from_mapping_accepts_a_closed_entry_whose_merge_timestamp_is_null():
     record = PullRequestRecord.from_mapping(
-        {"state": "closed", "draft": False, "merged_at": None, "labels": ["bug"]}
+        data={"state": "closed", "draft": False, "merged_at": None, "labels": ["bug"]}
     )
     assert record == PullRequestRecord(
         state=RestPullRequestState.CLOSED, labels=["bug"]
@@ -177,7 +192,7 @@ def test_from_mapping_accepts_a_closed_entry_whose_merge_timestamp_is_null():
 
 
 def test_from_mapping_accepts_an_open_entry_without_a_merge_timestamp():
-    record = PullRequestRecord.from_mapping({"state": "open", "draft": True})
+    record = PullRequestRecord.from_mapping(data={"state": "open", "draft": True})
     assert record == PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
 
 
@@ -231,7 +246,7 @@ def test_identified_labels_empty_when_no_labels():
 
 def test_pull_request_data_parsing_parses_every_repository_and_number():
     pull_requests_by_repository = PullRequestRecord.parse_by_repository(
-        {"owner/repo": {"1": {"state": "open", "draft": True}}}
+        raw_pull_request_data={"owner/repo": {"1": {"state": "open", "draft": True}}}
     )
     assert pull_requests_by_repository["owner/repo"]["1"] == PullRequestRecord(
         state=RestPullRequestState.OPEN, draft=True
@@ -240,27 +255,31 @@ def test_pull_request_data_parsing_parses_every_repository_and_number():
 
 def test_pull_request_data_parsing_reports_repository_and_number_for_a_missing_state():
     with pytest.raises(MalformedPullRequestDataError, match="owner/repo#1"):
-        PullRequestRecord.parse_by_repository({"owner/repo": {"1": {"draft": True}}})
+        PullRequestRecord.parse_by_repository(
+            raw_pull_request_data={"owner/repo": {"1": {"draft": True}}}
+        )
 
 
 def test_pull_request_data_parsing_reports_repository_and_number_for_an_invalid_state():
     with pytest.raises(MalformedPullRequestDataError, match="owner/repo#7"):
         PullRequestRecord.parse_by_repository(
-            {"owner/repo": {"7": {"state": "sideways"}}}
+            raw_pull_request_data={"owner/repo": {"7": {"state": "sideways"}}}
         )
 
 
 def test_pull_request_data_parsing_reports_repository_and_number_for_a_closed_entry_without_a_merge_timestamp():
     with pytest.raises(MalformedPullRequestDataError, match="owner/repo#103"):
         PullRequestRecord.parse_by_repository(
-            {"owner/repo": {"103": {"state": "closed", "draft": False}}}
+            raw_pull_request_data={
+                "owner/repo": {"103": {"state": "closed", "draft": False}}
+            }
         )
 
 
 def test_pull_request_data_parsing_rejects_data_without_its_repository_level():
     with pytest.raises(MalformedPullRequestDataError):
         PullRequestRecord.parse_by_repository(
-            json.loads(
+            raw_pull_request_data=json.loads(
                 DatasetLocation.PULL_REQUEST_DATA_KEYED_BY_NUMBER.value.read_text(
                     encoding="utf-8"
                 )
@@ -270,7 +289,9 @@ def test_pull_request_data_parsing_rejects_data_without_its_repository_level():
 
 def test_pull_request_data_parsing_rejects_an_entry_that_is_not_a_mapping():
     with pytest.raises(MalformedPullRequestDataError, match="owner/repo#1"):
-        PullRequestRecord.parse_by_repository({"owner/repo": {"1": "open"}})
+        PullRequestRecord.parse_by_repository(
+            raw_pull_request_data={"owner/repo": {"1": "open"}}
+        )
 
 
 # %% reading a pull request from the GitHub API
@@ -279,7 +300,7 @@ def test_pull_request_data_parsing_rejects_an_entry_that_is_not_a_mapping():
 def test_from_api_reads_label_names():
     labels = [GitHubLabel.BUG.value, GitHubLabel.MERGED.value]
     record = PullRequestRecord.from_api(
-        api_pull_request(
+        api_record=api_pull_request(
             MERGED_PULL_REQUEST,
             {PullRequestField.LABELS: [{"name": label} for label in labels]},
         )
@@ -290,7 +311,7 @@ def test_from_api_reads_label_names():
 def test_from_api_reads_the_base_and_title():
     base, title = "a-parent", "A title"
     record = PullRequestRecord.from_api(
-        api_pull_request(
+        api_record=api_pull_request(
             OPEN_PULL_REQUEST,
             {PullRequestField.BASE: {"ref": base}, PullRequestField.TITLE: title},
         )
@@ -329,7 +350,7 @@ def test_from_api_reads_whether_the_base_is_the_default_branch(
     A base whose repository is not described leaves it unknown.
     """
     record = PullRequestRecord.from_api(
-        api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.BASE: base})
+        api_record=api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.BASE: base})
     )
     assert record.merges_into_default_branch is merges_into_default_branch
 
@@ -337,7 +358,7 @@ def test_from_api_reads_whether_the_base_is_the_default_branch(
 def test_from_api_reads_a_merge():
     merged_at = "2026-10-01T12:00:00+00:00"
     record = PullRequestRecord.from_api(
-        api_pull_request(
+        api_record=api_pull_request(
             MERGED_PULL_REQUEST,
             {
                 PullRequestField.STATE: RestPullRequestState.CLOSED.value,
@@ -352,7 +373,7 @@ def test_from_api_reads_a_merge():
 def test_from_api_reads_the_head_commit():
     commit = SiteSampleText.HEAD_COMMIT.value
     record = PullRequestRecord.from_api(
-        api_pull_request(
+        api_record=api_pull_request(
             OPEN_PULL_REQUEST,
             {PullRequestField.HEAD: {PullRequestHeadKey.COMMIT: commit}},
         )
@@ -362,7 +383,9 @@ def test_from_api_reads_the_head_commit():
 
 def test_from_api_without_a_head_reads_no_head_commit():
     assert (
-        PullRequestRecord.from_api(api_pull_request(OPEN_PULL_REQUEST)).head_commit
+        PullRequestRecord.from_api(
+            api_record=api_pull_request(OPEN_PULL_REQUEST)
+        ).head_commit
         is None
     )
 
@@ -370,7 +393,7 @@ def test_from_api_without_a_head_reads_no_head_commit():
 def test_from_api_reads_the_assignee_logins():
     logins = [SiteSampleText.ASSIGNEE.value]
     record = PullRequestRecord.from_api(
-        api_pull_request(
+        api_record=api_pull_request(
             OPEN_PULL_REQUEST,
             {
                 PullRequestField.ASSIGNEES: [

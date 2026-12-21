@@ -28,7 +28,7 @@ from basstler.plan_site.site_repository import SiteRepository
 
 from .site_answering_client import SITE_DETAILS, SiteAnsweringClient
 
-SITE = SiteRepository(Repository.parse("an-owner/plans"))
+SITE = SiteRepository(repository=Repository.parse(text="an-owner/plans"))
 """
 The site repository whose build is started.
 """
@@ -47,15 +47,15 @@ def test_the_build_is_dispatched_on_the_site_s_default_branch():
     """
     client = SiteAnsweringClient()
 
-    attempt = BuildStart.attempt(SITE, client)
+    attempt = BuildStart.attempt(site=SITE, client=client)
 
     assert attempt.started
     assert client.writes == [
         WorkflowDispatch(
-            SITE.repository,
-            WorkflowLocation.PLAN_SITE,
-            RepositoryDetailsRead(SITE.repository)
-            .parse(SITE_DETAILS)
+            repository=SITE.repository,
+            workflow_path=WorkflowLocation.PLAN_SITE,
+            ref=RepositoryDetailsRead(repository=SITE.repository)
+            .parse(body=SITE_DETAILS)
             .default_branch.name,
         )
     ]
@@ -67,7 +67,7 @@ def test_a_refused_site_repository_dispatches_nothing():
     """
     client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
 
-    attempt = BuildStart.attempt(SITE, client)
+    attempt = BuildStart.attempt(site=SITE, client=client)
 
     assert not attempt.started
     assert client.writes == []
@@ -80,7 +80,9 @@ def test_a_cloud_session_is_told_to_attach_the_site_repository_and_ask_if_refuse
     """
     client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
 
-    description = BuildStart.attempt(SITE, client).describe(in_cloud_session=True)
+    description = BuildStart.attempt(site=SITE, client=client).describe(
+        in_cloud_session=True
+    )
 
     assert CloudSessionTool.ATTACH_REPOSITORY in description
     assert BuiltInTool.ASK_USER in description
@@ -93,7 +95,9 @@ def test_a_local_session_is_not_told_to_attach_a_repository():
     """
     client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
 
-    description = BuildStart.attempt(SITE, client).describe(in_cloud_session=False)
+    description = BuildStart.attempt(site=SITE, client=client).describe(
+        in_cloud_session=False
+    )
 
     assert CloudSessionTool.ATTACH_REPOSITORY not in description
     assert GitHubCommand.LOG_IN in description
@@ -105,7 +109,7 @@ def test_a_refused_site_repository_is_reported():
     """
     client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
 
-    attempt = BuildStart.attempt(SITE, client)
+    attempt = BuildStart.attempt(site=SITE, client=client)
 
     assert attempt.response.failure.error_message() in attempt.describe(
         in_cloud_session=False
@@ -118,10 +122,12 @@ def test_a_local_session_is_shown_the_command_in_a_bash_block_of_its_own():
     """
     client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
 
-    description = BuildStart.attempt(SITE, client).describe(in_cloud_session=False)
+    description = BuildStart.attempt(site=SITE, client=client).describe(
+        in_cloud_session=False
+    )
 
     assert description.endswith(
-        "\n" + CodeBlockLanguage.BASH.fenced(GitHubCommand.LOG_IN)
+        "\n" + CodeBlockLanguage.BASH.fenced(content=GitHubCommand.LOG_IN)
     )
 
 
@@ -135,7 +141,9 @@ def test_a_build_that_did_not_start_names_the_command_that_starts_it_again(
     """
     client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
 
-    description = BuildStart.attempt(SITE, client).describe(in_cloud_session)
+    description = BuildStart.attempt(site=SITE, client=client).describe(
+        in_cloud_session=in_cloud_session
+    )
 
     assert BUILD_START_COMMAND in description
 
@@ -147,9 +155,9 @@ def test_the_remedy_names_the_command_to_run_once_the_site_is_reached(
     """
     The remedy ends with the command it was given, not always the build start.
     """
-    access = SiteAccess(SITE, retry_command=ANOTHER_COMMAND)
+    access = SiteAccess(site=SITE, retry_command=ANOTHER_COMMAND)
 
-    assert ANOTHER_COMMAND in access.remedy(in_cloud_session)
+    assert ANOTHER_COMMAND in access.remedy(in_cloud_session=in_cloud_session)
 
 
 def test_the_retry_command_runs_this_module():
@@ -160,15 +168,20 @@ def test_the_retry_command_runs_this_module():
 
 
 def test_a_session_that_can_read_the_site_repository_is_told_nothing():
-    assert SiteAccess(SITE).missing_access(SiteAnsweringClient(), True) is None
+    assert (
+        SiteAccess(site=SITE).missing_access(
+            client=SiteAnsweringClient(), in_cloud_session=True
+        )
+        is None
+    )
 
 
 def test_a_cloud_session_that_cannot_read_the_site_repository_is_told_to_attach_it():
     client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
 
-    missing = SiteAccess(SITE).missing_access(client, in_cloud_session=True)
+    missing = SiteAccess(site=SITE).missing_access(client=client, in_cloud_session=True)
 
-    assert missing.endswith(SiteAccess(SITE).remedy(in_cloud_session=True))
+    assert missing.endswith(SiteAccess(site=SITE).remedy(in_cloud_session=True))
 
 
 # %% after a maintenance pass

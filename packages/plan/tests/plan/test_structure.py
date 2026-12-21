@@ -25,13 +25,13 @@ from basstler_testing.manifest_builders import ITEM_SOURCE, manifest_item, minim
 
 def test_plan_indexes_its_items_by_identifier():
     plan = Plan.from_mapping(
-        minimal_plan(items=[manifest_item("a"), manifest_item("b")])
+        data=minimal_plan(items=[manifest_item("a"), manifest_item("b")])
     )
     assert plan.items_by_identifier == {item.identifier: item for item in plan.items}
 
 
 def test_item_from_mapping_accepts_an_item_with_no_branch():
-    item_instance = Item.from_mapping(manifest_item("a", branch=None))
+    item_instance = Item.from_mapping(data=manifest_item("a", branch=None))
     assert item_instance.branch is None
     assert item_instance.identifier == "a"
 
@@ -48,18 +48,20 @@ def test_item_from_mapping_blocks_an_item_on_a_malformed_experiment(
     blocker after the item's own, and as no questions.
     """
     item_instance = Item.from_mapping(
-        manifest_item("a", experiment=experiment, blockers=own_blockers)
+        data=manifest_item("a", experiment=experiment, blockers=own_blockers)
     )
 
     assert item_instance.blockers == [
         *own_blockers,
-        MalformedExperiment.from_experiment(experiment, "a").item_blocker,
+        MalformedExperiment.from_experiment(
+            experiment=experiment, item_identifier="a"
+        ).item_blocker,
     ]
     assert item_instance.experiment_questions == []
 
 
 def test_plan_from_mapping_reads_a_malformed_plan_experiment_as_no_questions():
-    plan = Plan.from_mapping(minimal_plan(experiment=True))
+    plan = Plan.from_mapping(data=minimal_plan(experiment=True))
 
     assert plan.experiment_questions == []
 
@@ -69,7 +71,9 @@ def test_item_from_mapping_reads_the_difficulty(difficulty: ItemDifficulty):
     """
     Each of the five levels is read as itself.
     """
-    item_instance = Item.from_mapping(manifest_item("a", difficulty=difficulty.value))
+    item_instance = Item.from_mapping(
+        data=manifest_item("a", difficulty=difficulty.value)
+    )
     assert item_instance.difficulty is difficulty
 
 
@@ -79,9 +83,11 @@ def test_item_from_mapping_reads_a_recorded_model_as_its_difficulty(alias: Model
     An item saved before items had a difficulty reads as the level its model stood for.
     """
     item_instance = Item.from_mapping(
-        manifest_item("a", difficulty=None, recommended_model=alias.value)
+        data=manifest_item("a", difficulty=None, recommended_model=alias.value)
     )
-    assert item_instance.difficulty is ItemDifficulty.from_recommended_model(alias)
+    assert item_instance.difficulty is ItemDifficulty.from_recommended_model(
+        recommended_model=alias
+    )
 
 
 def test_item_from_mapping_prefers_the_difficulty_to_a_recorded_model():
@@ -89,7 +95,7 @@ def test_item_from_mapping_prefers_the_difficulty_to_a_recorded_model():
     A judged difficulty replaces the reading of the model the item still holds.
     """
     item_instance = Item.from_mapping(
-        manifest_item(
+        data=manifest_item(
             "a",
             difficulty=ItemDifficulty.INTRICATE.value,
             recommended_model=ModelAlias.HAIKU.value,
@@ -102,7 +108,9 @@ def test_item_from_mapping_has_no_difficulty_unless_the_manifest_names_one():
     """
     Nothing fills in a default for an item that was never judged.
     """
-    assert Item.from_mapping(manifest_item("a", difficulty=None)).difficulty is None
+    assert (
+        Item.from_mapping(data=manifest_item("a", difficulty=None)).difficulty is None
+    )
 
 
 # %% Item - precomputed template values
@@ -192,7 +200,7 @@ def test_plan_repository_url():
 
 def test_plan_from_mapping_reads_optional_wave_description():
     plan = Plan.from_mapping(
-        minimal_plan(
+        data=minimal_plan(
             waves=[
                 {
                     ManifestKey.IDENTIFIER.key: "wave-1",
@@ -206,13 +214,13 @@ def test_plan_from_mapping_reads_optional_wave_description():
 
 
 def test_plan_from_mapping_defaults_missing_wave_description_to_none():
-    plan = Plan.from_mapping(minimal_plan())
+    plan = Plan.from_mapping(data=minimal_plan())
     assert plan.waves[0].description is None
 
 
 def test_plan_from_mapping_ignores_an_unexpected_wave_key_instead_of_crashing():
     plan = Plan.from_mapping(
-        minimal_plan(
+        data=minimal_plan(
             waves=[
                 {
                     ManifestKey.IDENTIFIER.key: "wave-1",
@@ -227,7 +235,7 @@ def test_plan_from_mapping_ignores_an_unexpected_wave_key_instead_of_crashing():
 
 def test_plan_from_mapping_ignores_an_unexpected_track_key_instead_of_crashing():
     plan = Plan.from_mapping(
-        minimal_plan(
+        data=minimal_plan(
             tracks=[
                 {
                     ManifestKey.IDENTIFIER.key: "track-1",
@@ -243,7 +251,7 @@ def test_plan_from_mapping_ignores_an_unexpected_track_key_instead_of_crashing()
 
 def test_item_from_mapping_keeps_an_http_session_url():
     plan = Plan.from_mapping(
-        minimal_plan(
+        data=minimal_plan(
             items=[manifest_item("a", session="https://claude.ai/code/session/abc")]
         )
     )
@@ -252,14 +260,14 @@ def test_item_from_mapping_keeps_an_http_session_url():
 
 def test_item_from_mapping_rejects_a_non_http_session_url():
     plan = Plan.from_mapping(
-        minimal_plan(items=[manifest_item("a", session="javascript:alert(1)")])
+        data=minimal_plan(items=[manifest_item("a", session="javascript:alert(1)")])
     )
     assert plan.items[0].session is None
 
 
 def test_item_from_mapping_reads_required_and_optional_fields():
     item_instance = Item.from_mapping(
-        manifest_item(
+        data=manifest_item(
             "a",
             title="Item A",
             status=ItemStatus.IN_PROGRESS.value,
@@ -283,7 +291,7 @@ def test_item_from_mapping_reads_required_and_optional_fields():
 
 
 def test_item_from_mapping_defaults_every_optional_field_when_omitted():
-    item_instance = Item.from_mapping(manifest_item("a", id=None, title="Item A"))
+    item_instance = Item.from_mapping(data=manifest_item("a", id=None, title="Item A"))
     assert item_instance.id is None
     assert item_instance.pull_request_number is None
     assert item_instance.repository is None
@@ -296,7 +304,7 @@ def test_item_from_mapping_defaults_every_optional_field_when_omitted():
 
 def test_item_from_mapping_reads_the_sources():
     item_instance = Item.from_mapping(
-        manifest_item("a", sources=[ITEM_SOURCE.to_json()])
+        data=manifest_item("a", sources=[ITEM_SOURCE.to_json()])
     )
     assert item_instance.sources == [ITEM_SOURCE]
 
@@ -353,27 +361,29 @@ def test_an_item_whose_pull_request_never_left_draft_is_not_reviewed(
 
 def test_plan_from_mapping_reads_the_questions_the_plan_is_an_experiment_on():
     questions = experiment_plan_questions()
-    plan = Plan.from_mapping(minimal_plan(**{ManifestKey.EXPERIMENT.key: questions}))
+    plan = Plan.from_mapping(
+        data=minimal_plan(**{ManifestKey.EXPERIMENT.key: questions})
+    )
     assert (plan.experiment_questions, plan.is_experiment) == (questions, True)
 
 
 def test_plan_from_mapping_is_no_experiment_unless_the_manifest_marks_it():
-    plan = Plan.from_mapping(minimal_plan())
+    plan = Plan.from_mapping(data=minimal_plan())
     assert (plan.experiment_questions, plan.is_experiment) == ([], False)
 
 
 def test_item_from_mapping_reads_the_questions_the_item_is_an_experiment_on():
     questions = experiment_plan_questions()
-    item = Item.from_mapping(manifest_item("a", experiment=questions))
+    item = Item.from_mapping(data=manifest_item("a", experiment=questions))
     assert (item.experiment_questions, item.is_experiment) == (questions, True)
 
 
 def test_item_from_mapping_reads_whether_the_item_is_a_verdict():
-    assert Item.from_mapping(manifest_item("a", verdict=True)).is_verdict
+    assert Item.from_mapping(data=manifest_item("a", verdict=True)).is_verdict
 
 
 def test_item_from_mapping_is_neither_experiment_nor_verdict_unless_marked():
-    plain_item = Item.from_mapping(manifest_item("a"))
+    plain_item = Item.from_mapping(data=manifest_item("a"))
     assert (plain_item.is_experiment, plain_item.is_verdict) == (False, False)
 
 
@@ -382,8 +392,8 @@ def test_item_from_mapping_is_neither_experiment_nor_verdict_unless_marked():
 
 def test_an_item_without_its_own_repository_lives_in_the_plan_default():
     plan = plan_holding([item_in_live_state("a", LiveState.NO_PULL_REQUEST)])
-    assert plan.repository_of(plan.items[0]) == Repository.parse(
-        plan.default_repository
+    assert plan.repository_of(item=plan.items[0]) == Repository.parse(
+        text=plan.default_repository
     )
 
 
@@ -391,7 +401,9 @@ def test_an_item_naming_its_own_repository_lives_there():
     own_item = item_in_live_state("a", LiveState.NO_PULL_REQUEST)
     own_item.repository = "elsewhere/repo"
     plan = plan_holding([own_item])
-    assert plan.repository_of(own_item) == Repository.parse(own_item.repository)
+    assert plan.repository_of(item=own_item) == Repository.parse(
+        text=own_item.repository
+    )
 
 
 # %% a whole plan as a dependency
@@ -556,7 +568,7 @@ def test_plan_from_mapping_reads_to_whom_the_plan_was_handed_over():
         pull_request_url="https://github.com/receiver/repo/pull/31",
     )
     plan = Plan.from_mapping(
-        minimal_plan(**{ManifestKey.HANDED_OVER.key: record.manifest_entry})
+        data=minimal_plan(**{ManifestKey.HANDED_OVER.key: record.manifest_entry})
     )
     assert (plan.handover_record, plan.set_aside) == (record, record)
 
@@ -567,7 +579,7 @@ def test_plan_from_mapping_reads_a_handover_without_a_pull_request():
     """
     record = HandoverRecord(receiver_login="receiver")
     plan = Plan.from_mapping(
-        minimal_plan(**{ManifestKey.HANDED_OVER.key: record.manifest_entry})
+        data=minimal_plan(**{ManifestKey.HANDED_OVER.key: record.manifest_entry})
     )
     assert plan.handover_record == record
 
@@ -576,7 +588,7 @@ def test_a_plan_is_not_handed_over_unless_the_manifest_says_so():
     """
     A plan without ``handed_over`` is its owner's.
     """
-    plan = Plan.from_mapping(minimal_plan())
+    plan = Plan.from_mapping(data=minimal_plan())
     assert (plan.handover_record, plan.set_aside) == (None, None)
 
 
@@ -584,7 +596,9 @@ def test_plan_from_mapping_reads_a_malformed_handover_record_as_none():
     """
     The validator reports it; a reader that skips validation reads the plan as kept.
     """
-    plan = Plan.from_mapping(minimal_plan(**{ManifestKey.HANDED_OVER.key: "receiver"}))
+    plan = Plan.from_mapping(
+        data=minimal_plan(**{ManifestKey.HANDED_OVER.key: "receiver"})
+    )
     assert plan.handover_record is None
 
 
@@ -607,7 +621,7 @@ def test_every_item_of_a_handed_over_plan_is_set_aside_by_its_handover():
         [item_in_live_state("a", LiveState.OPEN_DRAFT), deferred_item("b")]
     )
     plan.handover_record = HandoverRecord(receiver_login="receiver")
-    assert [plan.set_aside_of(item) for item in plan.items] == [
+    assert [plan.set_aside_of(item=item) for item in plan.items] == [
         plan.handover_record,
         plan.handover_record,
     ]
@@ -620,7 +634,7 @@ def test_only_the_deferred_items_of_a_kept_plan_are_set_aside():
     plan = plan_holding(
         [item_in_live_state("a", LiveState.OPEN_DRAFT), deferred_item("b")]
     )
-    assert [plan.set_aside_of(item) for item in plan.items] == [None, Deferral()]
+    assert [plan.set_aside_of(item=item) for item in plan.items] == [None, Deferral()]
 
 
 @pytest.mark.parametrize(

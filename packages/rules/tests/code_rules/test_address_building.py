@@ -21,7 +21,7 @@ def reported_lines(path) -> list[int]:
         violation.first_line
         for violation in HandBuiltAddressChecker(
             package_directory=path.parent
-        ).violations(path)
+        ).violations(path=path)
     ]
 
 
@@ -39,4 +39,6 @@ def test_the_module_building_the_addresses_is_not_reported():
 
 
 def test_a_source_outside_the_package_is_not_reported():
-    assert list(HandBuiltAddressChecker().violations(AddressSnippet.HAND_BUILT)) == []
+    assert (
+        list(HandBuiltAddressChecker().violations(path=AddressSnippet.HAND_BUILT)) == []
+    )

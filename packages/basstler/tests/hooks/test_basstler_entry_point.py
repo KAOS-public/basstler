@@ -68,7 +68,7 @@ def run_entry_point(
     :return: The finished basstler.sh.
     """
     return repository.run_hook_script(
-        PluginLocation.ENTRY_POINT_SCRIPT.name, *arguments, **environment
+        *arguments, **environment, script_name=PluginLocation.ENTRY_POINT_SCRIPT.name
     )
 
 
@@ -78,7 +78,9 @@ def installed_source_file(repository: ScratchRepository) -> Path:
     :return: The file recording what the environment's package was installed from.
     """
     return Path(
-        repository.configuration_value(ConfigurationVariable.INSTALLED_SOURCE_FILE)
+        repository.configuration_value(
+            variable_name=ConfigurationVariable.INSTALLED_SOURCE_FILE
+        )
     )
 
 
@@ -87,7 +89,9 @@ def install_lock(repository: ScratchRepository) -> Path:
     :param repository: The fixture-built scratch repository.
     :return: The directory held while the package is installed.
     """
-    return Path(repository.configuration_value(ConfigurationVariable.INSTALL_LOCK))
+    return Path(
+        repository.configuration_value(variable_name=ConfigurationVariable.INSTALL_LOCK)
+    )
 
 
 def hold_install_lock(repository: ScratchRepository, holder: int) -> Path:
@@ -117,8 +121,10 @@ def uv_stub_path(stub_bin: ExecutableStubDirectory, tmp_path: Path) -> str:
     :param tmp_path: pytest's per-test temporary directory.
     :return: A ``PATH`` finding the ``uv`` stub ahead of any real ``uv``.
     """
-    stub_bin.install(PackageManager.UV)
-    return stub_bin.ahead_of(path_hiding_executables(tmp_path, PackageManager.UV))
+    stub_bin.install(executable_name=PackageManager.UV)
+    return stub_bin.ahead_of(
+        search_path=path_hiding_executables(tmp_path, PackageManager.UV)
+    )
 
 
 # %% a ready package
@@ -246,7 +252,7 @@ def test_an_install_still_running_is_waited_for_rather_than_repeated(
     source_file.unlink()
     lock = install_lock(entry_point_repository)
     running_install = subprocess.Popen(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             'printf "%s\n" "$$"; sleep 1; printf "%s" "$1" > "$2"; rm -rf "$3"',
             "running-install",
@@ -300,7 +306,7 @@ def test_a_failed_install_is_one_line_naming_what_to_run(
     )
 
     source = entry_point_repository.configuration_output(
-        ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE
+        command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE
     ).strip()
     assert result.returncode == 1
     assert result.stdout == ""
@@ -327,6 +333,8 @@ def test_an_install_held_by_a_live_process_past_the_wait_is_one_line_naming_the_
     assert result.returncode == 1
     (line,) = result.stderr.splitlines()
     assert (
-        entry_point_repository.configuration_value(ConfigurationVariable.INSTALL_LOCK)
+        entry_point_repository.configuration_value(
+            variable_name=ConfigurationVariable.INSTALL_LOCK
+        )
         in line
     )

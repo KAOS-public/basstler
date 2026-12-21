@@ -66,7 +66,7 @@ from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 from basstler.upstream_reviews.action.branch import ActionBranch, ActionInstallation
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -160,15 +160,15 @@ def resolve_repository(project_root: Path, notes_remote: str) -> Repository | No
     for candidate in (remote_url, notes_remote):
         if candidate is None:
             continue
-        if Host.GITHUB in candidate and Repository.names_a_repository(candidate):
-            return Repository.from_remote_url(candidate)
+        if Host.GITHUB in candidate and Repository.names_a_repository(url=candidate):
+            return Repository.from_remote_url(url=candidate)
     return None
 
 
 # %% the steps themselves
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkLabels(HasRepository, SetupStep):
     """
     Creating the labels this tooling reads and applies, in the user's fork.
@@ -196,7 +196,9 @@ class ForkLabels(HasRepository, SetupStep):
 
     def instructions(self) -> list[str]:
         """See :meth:`SetupStep.instructions`."""
-        commands = [label.creation_command(self.repository) for label in GitHubLabel]
+        commands = [
+            label.creation_command(repository=self.repository) for label in GitHubLabel
+        ]
         return [
             f"By hand: {self.labels_url}",
             "Or, if you have the gh CLI:",
@@ -204,7 +206,7 @@ class ForkLabels(HasRepository, SetupStep):
         ]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryAccess(HasRepository, SetupStep):
     """
     Giving Claude access to the repository sessions read and open pull requests
@@ -237,7 +239,7 @@ class RepositoryAccess(HasRepository, SetupStep):
         ]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkActions(HasRepository, SetupStep):
     """
     Switching Actions on in a fork, where ``/upstream-reviews``' Action runs.
@@ -266,7 +268,7 @@ class ForkActions(HasRepository, SetupStep):
         ]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PersistentVariables(SetupStep):
     """
     Carrying the personal-notes settings into environments that clone fresh every
@@ -286,7 +288,7 @@ class PersistentVariables(SetupStep):
         return "#"
 
     @classmethod
-    def quoted_if_needed(cls, value: str) -> str:
+    def quoted_if_needed(cls, *, value: str) -> str:
         """
         Quote a variable's value when leaving it bare would truncate it.
 
@@ -303,7 +305,7 @@ class PersistentVariables(SetupStep):
 
     @classmethod
     def resolve(
-        cls, project_root: Path, environment: Mapping[str, str]
+        cls, *, project_root: Path, environment: Mapping[str, str]
     ) -> PersistentVariables:
         """
         Work out which settings this clone has moved off their defaults.
@@ -314,10 +316,10 @@ class PersistentVariables(SetupStep):
         """
         lines = []
         for setting in PersonalNotesSetting:
-            value = setting.resolve(project_root, environment)
+            value = setting.resolve(project_root=project_root, environment=environment)
             if value != setting.default:
                 lines.append(
-                    f"{setting.environment_variable}={cls.quoted_if_needed(value)}"
+                    f"{setting.environment_variable}={cls.quoted_if_needed(value=value)}"
                 )
         return cls(variable_lines=tuple(lines))
 
@@ -348,7 +350,7 @@ class PersistentVariables(SetupStep):
 # %% the steps this distribution contributes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkSetupSteps(SetupSteps):
     """
     The steps the fork a repository checkout points at, and its own settings, leave to
@@ -357,24 +359,26 @@ class ForkSetupSteps(SetupSteps):
     """
 
     def steps_for_repository_checkout(
-        self, repository_checkout: RepositoryCheckout
+        self, *, repository_checkout: RepositoryCheckout
     ) -> tuple[SetupStep, ...]:
         notes_remote = PersonalNotesSetting.REMOTE.resolve(
-            repository_checkout.working_tree, repository_checkout.environment
+            project_root=repository_checkout.working_tree,
+            environment=repository_checkout.environment,
         )
         repository = resolve_repository(repository_checkout.working_tree, notes_remote)
         steps: list[SetupStep] = []
         if repository is not None:
             steps.extend(
                 [
-                    ForkLabels(repository),
-                    RepositoryAccess(repository),
-                    ForkActions(repository),
+                    ForkLabels(repository=repository),
+                    RepositoryAccess(repository=repository),
+                    ForkActions(repository=repository),
                 ]
             )
         steps.append(
             PersistentVariables.resolve(
-                repository_checkout.working_tree, repository_checkout.environment
+                project_root=repository_checkout.working_tree,
+                environment=repository_checkout.environment,
             )
         )
         return tuple(steps)
@@ -383,7 +387,7 @@ class ForkSetupSteps(SetupSteps):
 # %% the steps a script performs
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PersonalNotesWriteRefusedError(RuntimeError):
     """
     Raised when the personal-notes writer would not push a file.
@@ -399,7 +403,7 @@ class PersonalNotesWriteRefusedError(RuntimeError):
         return f"could not save to the personal-notes branch: {self.detail}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PersonalUpstream(HasRepository):
     """
     Naming the project's upstream in the user's personal ``stack.toml``, so a project
@@ -425,7 +429,7 @@ class PersonalUpstream(HasRepository):
             RegularExpression.either(Separator.LINE_BREAK, Anchor.LINE_END),
         ).compiled()
 
-    def written_over(self, existing: str) -> str:
+    def written_over(self, *, existing: str) -> str:
         """
         Name the upstream in a personal ``stack.toml``, keeping every other setting.
 
@@ -441,13 +445,13 @@ class PersonalUpstream(HasRepository):
         )
 
     @staticmethod
-    def existing(project_root: Path) -> str:
+    def existing(*, project_root: Path) -> str:
         """
         :param project_root: The clone to fetch the personal-notes branch from.
         :return: The personal ``stack.toml`` on that branch, empty when there is none.
         """
         fetched = ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH.run(
-            project_root
+            project_root=project_root
         )
         if fetched.returncode != 0:
             return ""
@@ -456,7 +460,7 @@ class PersonalUpstream(HasRepository):
                 "git",
                 "show",
                 FetchedBranchReference.PERSONAL_NOTES.file_at(
-                    ProjectLocation.PERSONAL_STACK_CONFIGURATION
+                    path=ProjectLocation.PERSONAL_STACK_CONFIGURATION
                 ),
             ],
             cwd=project_root,
@@ -465,7 +469,7 @@ class PersonalUpstream(HasRepository):
         )
         return shown.stdout if shown.returncode == 0 else ""
 
-    def save(self, project_root: Path) -> None:
+    def save(self, *, project_root: Path) -> None:
         """
         Push the personal ``stack.toml`` naming this upstream to the notes branch.
 
@@ -474,11 +478,15 @@ class PersonalUpstream(HasRepository):
         """
         with tempfile.TemporaryDirectory() as scratch_directory:
             scratch_file = Path(scratch_directory) / "stack.toml"
-            TextFile(scratch_file).write(self.written_over(self.existing(project_root)))
+            TextFile(path=scratch_file).write(
+                text=self.written_over(
+                    existing=self.existing(project_root=project_root)
+                )
+            )
             written = subprocess.run(
-                Bash.locate(os.environ).command(
-                    PluginRoot.locate(os.environ).path_of(
-                        PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT
+                Bash.locate(environment=os.environ).command(
+                    PluginRoot.locate(environment=os.environ).path_of(
+                        location=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT
                     ),
                     "--source",
                     str(scratch_file),
@@ -493,7 +501,7 @@ class PersonalUpstream(HasRepository):
             )
         if written.returncode != 0:
             raise PersonalNotesWriteRefusedError(
-                written.stderr.strip() or "the notes writer reported no detail"
+                detail=written.stderr.strip() or "the notes writer reported no detail"
             )
 
 
@@ -547,7 +555,7 @@ def _parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     )
     configure_upstream.add_argument(
         SetupCommandOption.REPOSITORY,
-        type=Repository.parse,
+        type=lambda text: Repository.parse(text=text),
         required=True,
         help="the owner/name repository the project's pull requests are reviewed on",
     )
@@ -576,7 +584,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     if arguments.command == SetupCommand.CONFIGURE_UPSTREAM:
         try:
-            PersonalUpstream(arguments.repository).save(project_root)
+            PersonalUpstream(repository=arguments.repository).save(
+                project_root=project_root
+            )
         except PersonalNotesWriteRefusedError as failure:
             logger.error(failure)
             return 1
@@ -587,12 +597,19 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
     if arguments.command == SetupCommand.INSTALL_UPSTREAM_REVIEWS_ACTION:
-        remote = PersonalNotesSetting.REMOTE.resolve(project_root, os.environ)
+        remote = PersonalNotesSetting.REMOTE.resolve(
+            project_root=project_root, environment=os.environ
+        )
         branch = RemoteBranch(
-            GitHubRemote(GitCommandRunner(project_root), remote), ActionBranch.NAME
+            repository=GitHubRemote(
+                git=GitCommandRunner(working_directory=project_root), location=remote
+            ),
+            name=ActionBranch.NAME,
         )
         try:
-            changed = ActionInstallation(arguments.branch_or_tag).install(branch)
+            changed = ActionInstallation(branch_or_tag=arguments.branch_or_tag).install(
+                branch=branch
+            )
         except GitCommandFailed as failure:
             logger.error(failure)
             return 1
@@ -602,7 +619,10 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
     checklist = SetupChecklist.from_repository_checkout(
-        PlaybookFile(project_root).read(), RepositoryCheckout(project_root, os.environ)
+        playbook=PlaybookFile(project_root=project_root).read(),
+        repository_checkout=RepositoryCheckout(
+            working_tree=project_root, environment=os.environ
+        ),
     )
     logger.info(checklist.render())
     return 0

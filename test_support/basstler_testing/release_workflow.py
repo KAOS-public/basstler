@@ -72,7 +72,7 @@ def release_workflow_file() -> dict[Any, Any]:
     """
     :return: The release workflow as YAML loads it, which reads the ``on`` key as ``True``.
     """
-    return yaml.safe_load(TextFile(RepositoryLocation.RELEASE_WORKFLOW).read())
+    return yaml.safe_load(TextFile(path=RepositoryLocation.RELEASE_WORKFLOW).read())
 
 
 # %% the branches a release moves

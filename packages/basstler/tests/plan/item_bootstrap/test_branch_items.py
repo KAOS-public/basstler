@@ -38,7 +38,7 @@ def test_resolving_a_branch_names_the_plan_that_tracks_it(
     publish_the_branch_index(bootstrap_repository)
 
     resolution = BranchReport.of_branch(
-        second_item_branch(), bootstrap_repository.project_root
+        branch=second_item_branch(), project_root=bootstrap_repository.project_root
     )
 
     assert resolution.plan_identifier == PLAN_IDENTIFIER
@@ -51,7 +51,7 @@ def test_resolving_reports_the_status_and_blockers_the_item_records(
     publish_the_branch_index(bootstrap_repository)
 
     resolution = BranchReport.of_branch(
-        second_item_branch(), bootstrap_repository.project_root
+        branch=second_item_branch(), project_root=bootstrap_repository.project_root
     )
 
     recorded = item_named(PLAN_MANIFEST, SECOND_ITEM)
@@ -65,7 +65,7 @@ def test_a_branch_no_plan_claims_is_reported_rather_than_refused(
     publish_the_branch_index(bootstrap_repository)
 
     resolution = BranchReport.of_branch(
-        NO_PLANS_BRANCH, bootstrap_repository.project_root
+        branch=NO_PLANS_BRANCH, project_root=bootstrap_repository.project_root
     )
 
     assert resolution.plan_identifier is None
@@ -93,7 +93,7 @@ def block_second_items_branch(
     :return: What blocking the underway item's branch wrote.
     """
     return OwnedBlocker(branch=second_item_branch(), owner=OWNER, reason=reason).write(
-        repository.project_root
+        project_root=repository.project_root
     )
 
 
@@ -103,7 +103,9 @@ def unblock_branch(repository: ScratchRepository, branch: str) -> BranchReport:
     :param branch: The branch to withdraw :data:`OWNER`'s blocker from.
     :return: What withdrawing it wrote.
     """
-    return OwnedBlocker(branch=branch, owner=OWNER).write(repository.project_root)
+    return OwnedBlocker(branch=branch, owner=OWNER).write(
+        project_root=repository.project_root
+    )
 
 
 def hand_write_blocker_on_second_item(repository: ScratchRepository) -> None:
@@ -115,7 +117,7 @@ def hand_write_blocker_on_second_item(repository: ScratchRepository) -> None:
     update_request(
         item_identifier=SECOND_ITEM,
         values_by_key={ManifestKey.BLOCKERS: [HAND_WRITTEN_BLOCKER]},
-    ).update(repository.project_root)
+    ).update(project_root=repository.project_root)
 
 
 def test_blocking_keeps_a_blocker_somebody_else_wrote(

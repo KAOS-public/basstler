@@ -52,14 +52,15 @@ def malformed_experiment() -> MalformedExperiment:
     """
     manifest = yaml.safe_load(
         TextFile(
-            DatasetLocation.SITE_PLANS_OLD_EXPERIMENT.value
+            path=DatasetLocation.SITE_PLANS_OLD_EXPERIMENT.value
             / OldExperimentSitePlan.OLD_EXPERIMENT
             / PlanDocument.MANIFEST
         ).read()
     )
     (item,) = manifest[ManifestKey.ITEMS.key]
     problem = MalformedExperiment.from_experiment(
-        item[ManifestKey.EXPERIMENT.key], item[ManifestKey.IDENTIFIER.key]
+        experiment=item[ManifestKey.EXPERIMENT.key],
+        item_identifier=item[ManifestKey.IDENTIFIER.key],
     )
     assert problem is not None
     return problem
@@ -79,20 +80,20 @@ def old_experiment_site(
         NOTES_REPOSITORY,
         {
             path.relative_to(DatasetLocation.SITE_PLANS_OLD_EXPERIMENT.value): TextFile(
-                path
+                path=path
             ).read()
             for path in DatasetLocation.SITE_PLANS_OLD_EXPERIMENT.value.rglob("*")
             if path.is_file()
         },
     )
     notes = NotesBranch.fetch(
-        NOTES_REPOSITORY,
-        PersonalNotesSetting.BRANCH.default,
-        str(remotes),
-        tmp_path_factory.mktemp("scratch"),
+        repository=NOTES_REPOSITORY,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=str(remotes),
+        scratch=tmp_path_factory.mktemp("scratch"),
     )
     return RepositorySite(
-        address=SiteAddress(SiteSampleText.SITE_URL),
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=pull_request_source,
         notes=notes,
     )
@@ -107,7 +108,7 @@ def test_every_plan_is_built_beside_an_old_experiment(
     """
     A plan depending on the old experiment's item, which reads that plan, is built too.
     """
-    repository = old_experiment_site.build(tmp_path)
+    repository = old_experiment_site.build(output=tmp_path)
 
     assert sorted(summary.id for summary in repository.plans) == sorted(
         OldExperimentSitePlan
@@ -117,10 +118,10 @@ def test_every_plan_is_built_beside_an_old_experiment(
 def test_the_old_experiment_item_shows_the_problem_as_its_blocker(
     old_experiment_site: RepositorySite, tmp_path: Path
 ):
-    old_experiment_site.build(tmp_path)
+    old_experiment_site.build(output=tmp_path)
 
     page = TextFile(
-        tmp_path
+        path=tmp_path
         / str(NOTES_REPOSITORY)
         / OldExperimentSitePlan.OLD_EXPERIMENT
         / SiteFile.PAGE
@@ -134,7 +135,7 @@ def test_the_build_reports_the_old_experiment(
     tmp_path: Path,
     capsys: pytest.CaptureFixture,
 ):
-    old_experiment_site.build(tmp_path)
+    old_experiment_site.build(output=tmp_path)
 
     assert (
         f"{NOTES_REPOSITORY}/{OldExperimentSitePlan.OLD_EXPERIMENT}: "

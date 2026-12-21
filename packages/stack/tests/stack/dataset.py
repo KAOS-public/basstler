@@ -28,37 +28,37 @@ class StackRepository(Enum):
     The repositories the stack suites' checkouts and configurations name.
     """
 
-    FORK = Repository("a-fork-owner", "a-fork")
+    FORK = Repository(owner="a-fork-owner", name="a-fork")
     """
     The fork a scratch checkout's remote points at.
     """
 
-    SOMEBODY_ELSES_FORK = Repository("someone-else", "their-fork")
+    SOMEBODY_ELSES_FORK = Repository(owner="someone-else", name="their-fork")
     """
     A fork other than the one the configuration names.
     """
 
-    SAME_NAMED_FORK = Repository("a-fork-owner", "a-project")
+    SAME_NAMED_FORK = Repository(owner="a-fork-owner", name="a-project")
     """
     A fork named like the upstream it was forked from.
     """
 
-    ANOTHER_OWNERS_FORK = Repository("another-owner", "a-project")
+    ANOTHER_OWNERS_FORK = Repository(owner="another-owner", name="a-project")
     """
     A second fork of the upstream, beside :attr:`SAME_NAMED_FORK`.
     """
 
-    UPSTREAM = Repository("an-upstream-owner", "a-project")
+    UPSTREAM = Repository(owner="an-upstream-owner", name="a-project")
     """
     The upstream every fork here is forked from.
     """
 
-    NOTES = Repository("a-fork-owner", "a-notes")
+    NOTES = Repository(owner="a-fork-owner", name="a-notes")
     """
     A separate repository holding only notes branches, never a fork of the upstream.
     """
 
-    DIFFERENT_UPSTREAM = Repository("a-different-upstream", "a-project")
+    DIFFERENT_UPSTREAM = Repository(owner="a-different-upstream", name="a-project")
     """
     An upstream named on the command line in place of the committed one.
     """
@@ -189,10 +189,10 @@ def build(
         return False
 
     return Stack.build(
-        make_configuration(),
-        pull_requests,
-        lambda name: name in merged,
-        is_contained_by,
+        configuration=make_configuration(),
+        pull_requests=pull_requests,
+        is_merged=lambda name: name in merged,
+        is_contained_by=is_contained_by,
     )
 
 
@@ -235,9 +235,9 @@ def a_deep_stack_beside_an_independent_branch(
     aside = [(StackBranch.PARSER, StackBranch.BASE)]
     pull_requests = [
         PullRequest(
-            number,
-            name,
-            parent,
+            number=number,
+            head=name,
+            base=parent,
             draft=name not in approved,
             labels=[StackLabel.NEEDS_RESOLUTION] if name in withheld else [],
             upstream_pull_request=(

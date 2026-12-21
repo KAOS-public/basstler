@@ -38,7 +38,7 @@ def write_plan(
     ] * landed_item_count
     manifest_path = tmp_path / "plan.yaml"
     PlanManifest(
-        {
+        content={
             ManifestKey.IDENTIFIER.key: "a-plan",
             ManifestKey.ITEMS.key: [
                 {
@@ -48,7 +48,7 @@ def write_plan(
                 for number, status in enumerate(statuses)
             ],
         }
-    ).write(manifest_path)
+    ).write(path=manifest_path)
     return manifest_path
 
 
@@ -68,7 +68,7 @@ def run_check(monkeypatch, capsys, manifest_path: Path) -> PlanSizeCheckResult:
     )
     exit_code = main()
     assert exit_code == 0
-    return PlanSizeCheckResult.from_json(json.loads(capsys.readouterr().out))
+    return PlanSizeCheckResult.from_json(data=json.loads(capsys.readouterr().out))
 
 
 # %% fullness
@@ -111,5 +111,5 @@ def test_reports_the_measured_count_against_the_limit(tmp_path, monkeypatch, cap
 
 def test_a_measure_has_room_only_below_its_maximum():
     maximum = DocumentMeasure.ITEM_COUNT.maximum
-    assert DocumentMeasure.ITEM_COUNT.has_room(maximum - 1)
-    assert not DocumentMeasure.ITEM_COUNT.has_room(maximum)
+    assert DocumentMeasure.ITEM_COUNT.has_room(measured=maximum - 1)
+    assert not DocumentMeasure.ITEM_COUNT.has_room(measured=maximum)

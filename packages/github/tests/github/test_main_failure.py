@@ -37,7 +37,7 @@ from basstler_testing.github.recorded_client import RecordedGitHubClient
 REPOSITORY = Repository(owner="owner", name="project")
 RUN_ID = 42
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
-RUN_JOBS_PATH = RunJobPage.path(REPOSITORY, RUN_ID)
+RUN_JOBS_PATH = RunJobPage.path(repository=REPOSITORY, run=RUN_ID)
 
 
 def recorded(location: DatasetLocation) -> Any:
@@ -57,7 +57,7 @@ def client_listing(*issues: DatasetLocation) -> IssueOpeningClient:
     return IssueOpeningClient(
         opened_issue=recorded(DatasetLocation.MAIN_FAILURE_OPENED_ISSUE),
         responses={
-            MainFailureTracker(REPOSITORY).open_issues_path: [
+            MainFailureTracker(repository=REPOSITORY).open_issues_path: [
                 recorded(issue) for issue in issues
             ],
             RUN_JOBS_PATH: recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS),
@@ -72,7 +72,9 @@ def finished_run(outcome: CheckOutcome) -> FinishedRun:
         :func:`client_listing`.
     """
     return FinishedRun.read(
-        REPOSITORY, WorkflowRun(RUN_ID, COMMIT, outcome), client_listing()
+        repository=REPOSITORY,
+        workflow_run=WorkflowRun(RUN_ID, COMMIT, outcome),
+        github=client_listing(),
     )
 
 
@@ -80,7 +82,7 @@ def open_issue() -> Issue:
     """
     :return: The issue the recorded listing holds.
     """
-    return Issue.from_json(recorded(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE))
+    return Issue.from_json(data=recorded(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE))
 
 
 def comment_on(issue: Issue, run: FinishedRun) -> IssueComment:
@@ -89,7 +91,7 @@ def comment_on(issue: Issue, run: FinishedRun) -> IssueComment:
     :param run: The run the comment describes.
     :return: The write posting the comment.
     """
-    return IssueComment(REPOSITORY, issue.number, run.describe())
+    return IssueComment(repository=REPOSITORY, number=issue.number, body=run.describe())
 
 
 # %% what a run concludes
@@ -107,11 +109,13 @@ def comment_on(issue: Issue, run: FinishedRun) -> IssueComment:
     ],
 )
 def test_an_outcome_decides_what_the_run_says_about_main(outcome, verdict):
-    assert main_failure.TestsRunVerdict.from_run_check(outcome) is verdict
+    assert main_failure.TestsRunVerdict.from_run_check(outcome=outcome) is verdict
 
 
 def test_a_failed_run_names_the_jobs_that_failed_or_timed_out():
-    jobs = RunJobPage.from_json(recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS)).jobs
+    jobs = RunJobPage.from_json(
+        data=recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS)
+    ).jobs
 
     run = finished_run(CheckOutcome.FAILURE)
 
@@ -120,9 +124,11 @@ def test_a_failed_run_names_the_jobs_that_failed_or_timed_out():
 
 def test_a_passed_run_reads_no_jobs():
     run = FinishedRun.read(
-        REPOSITORY,
-        WorkflowRun(RUN_ID, COMMIT, CheckOutcome.SUCCESS),
-        RecordedGitHubClient(),
+        repository=REPOSITORY,
+        workflow_run=WorkflowRun(
+            id=RUN_ID, head_sha=COMMIT, conclusion=CheckOutcome.SUCCESS
+        ),
+        github=RecordedGitHubClient(),
     )
 
     assert run.failed_jobs == ()
@@ -137,19 +143,19 @@ def test_the_first_failure_opens_the_issue():
     """
     client = client_listing()
     run = finished_run(CheckOutcome.FAILURE)
-    issue = MainFailureTracker(REPOSITORY)
+    issue = MainFailureTracker(repository=REPOSITORY)
 
-    recorded_issue = issue.record(run, client)
+    recorded_issue = issue.record(run=run, github=client)
 
     assert recorded_issue == Issue.from_json(
-        recorded(DatasetLocation.MAIN_FAILURE_OPENED_ISSUE)
+        data=recorded(DatasetLocation.MAIN_FAILURE_OPENED_ISSUE)
     )
     assert client.writes == [
         NewIssue(
-            REPOSITORY,
-            issue.title,
-            run.describe(),
-            [GitHubLabel.BUG, GitHubLabel.MAIN_RED],
+            repository=REPOSITORY,
+            title=issue.title,
+            body=run.describe(),
+            labels=[GitHubLabel.BUG, GitHubLabel.MAIN_RED],
         )
     ]
 
@@ -158,7 +164,9 @@ def test_a_later_failure_comments_on_the_open_issue():
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
     run = finished_run(CheckOutcome.FAILURE)
 
-    recorded_issue = MainFailureTracker(REPOSITORY).record(run, client)
+    recorded_issue = MainFailureTracker(repository=REPOSITORY).record(
+        run=run, github=client
+    )
 
     assert recorded_issue == open_issue()
     assert client.writes == [comment_on(open_issue(), run)]
@@ -170,18 +178,22 @@ def test_a_pass_closes_the_open_issue():
     """
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
 
-    MainFailureTracker(REPOSITORY).record(finished_run(CheckOutcome.SUCCESS), client)
+    MainFailureTracker(repository=REPOSITORY).record(
+        run=finished_run(CheckOutcome.SUCCESS), github=client
+    )
 
     assert client.writes[-1] == IssueClosing(
-        REPOSITORY, open_issue().number, ClosingReason.COMPLETED
+        repository=REPOSITORY,
+        number=open_issue().number,
+        state_reason=ClosingReason.COMPLETED,
     )
 
 
 def test_a_pass_with_no_open_issue_writes_nothing():
     client = client_listing()
 
-    recorded_issue = MainFailureTracker(REPOSITORY).record(
-        finished_run(CheckOutcome.SUCCESS), client
+    recorded_issue = MainFailureTracker(repository=REPOSITORY).record(
+        run=finished_run(CheckOutcome.SUCCESS), github=client
     )
 
     assert recorded_issue is None
@@ -192,8 +204,8 @@ def test_a_pass_with_no_open_issue_writes_nothing():
 def test_an_undecided_run_leaves_the_open_issue_alone(conclusion):
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
 
-    recorded_issue = MainFailureTracker(REPOSITORY).record(
-        finished_run(conclusion), client
+    recorded_issue = MainFailureTracker(repository=REPOSITORY).record(
+        run=finished_run(conclusion), github=client
     )
 
     assert recorded_issue is None
@@ -206,11 +218,17 @@ def test_an_undecided_run_leaves_the_open_issue_alone(conclusion):
 def test_the_open_issue_is_read_from_the_listing():
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
 
-    assert MainFailureTracker(REPOSITORY).open_issue(client) == open_issue()
+    assert (
+        MainFailureTracker(repository=REPOSITORY).open_issue(github=client)
+        == open_issue()
+    )
 
 
 def test_no_open_issue_while_the_tests_pass():
-    assert MainFailureTracker(REPOSITORY).open_issue(client_listing()) is None
+    assert (
+        MainFailureTracker(repository=REPOSITORY).open_issue(github=client_listing())
+        is None
+    )
 
 
 # %% the workflow recording each run

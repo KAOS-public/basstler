@@ -18,7 +18,7 @@ from basstler.json_model import JSONSerializable
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which warns of a fetch that failed.
 """
@@ -31,7 +31,7 @@ What a file is written from: its text, or a JSON object or a value written as on
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
     """
     One branch of one remote, read and written without touching the working tree.
@@ -69,7 +69,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         if not self.exists():
             return None
         self.fetch_attempt().raise_if_failed()
-        return self.repository.git.commit_at(self.local_reference)
+        return self.repository.git.commit_at(reference=self.local_reference)
 
     def fetch_if_reachable(self) -> str | None:
         """
@@ -87,7 +87,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
                 f"{fetched.error_output}"
             )
             return None
-        return self.repository.git.commit_at(self.local_reference)
+        return self.repository.git.commit_at(reference=self.local_reference)
 
     def fetch_attempt(self) -> GitCommandResult:
         """
@@ -103,16 +103,16 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             f"+{self.reference}:{self.local_reference}",
         )
 
-    def read_latest(self, path: str | Path) -> str | None:
+    def read_latest(self, *, path: str | Path) -> str | None:
         """
         :param path: The file's path from the branch's root.
         :return: Its text at the branch's current tip without the final newline, or
             ``None`` when the remote has no such branch or the branch no such file.
         """
         tip = self.fetch()
-        return self.repository.git.file_at(tip, path) if tip else None
+        return self.repository.git.file_at(commit=tip, path=path) if tip else None
 
-    def read_every_latest(self, directory: str | Path, file_name: str) -> list[str]:
+    def read_every_latest(self, *, directory: str | Path, file_name: str) -> list[str]:
         """
         :param directory: A directory from the branch's root.
         :param file_name: The name of the files to read.
@@ -124,13 +124,13 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         if tip is None:
             return []
         return [
-            self.repository.git.file_at(tip, path)
-            for path in sorted(self.repository.git.paths_at(tip, directory))
+            self.repository.git.file_at(commit=tip, path=path)
+            for path in sorted(self.repository.git.paths_at(directory, commit=tip))
             if path.name == file_name
         ]
 
     def attempt_write(
-        self, files: Mapping[str, FileContent], message: str, attempts: int = 3
+        self, *, files: Mapping[str, FileContent], message: str, attempts: int = 3
     ) -> FileWrite:
         """
         Commit files onto the branch's latest tip and push them, again on top of another
@@ -142,16 +142,19 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         :return: The last commit and its push, failed when every attempt was refused.
         """
         for _ in range(attempts):
-            commit = self.commit_on(self.fetch(), files, message)
+            commit = self.commit_on(parent=self.fetch(), files=files, message=message)
             pushed = self.repository.git.push(
-                ProposedPush(self.repository.location, f"{commit}:{self.reference}")
+                proposed=ProposedPush(
+                    remote=self.repository.location,
+                    refspec=f"{commit}:{self.reference}",
+                )
             )
             if pushed.succeeded:
                 break
-        return FileWrite(commit, pushed)
+        return FileWrite(commit=commit, push=pushed)
 
     def write(
-        self, files: Mapping[str, FileContent], message: str, attempts: int = 3
+        self, *, files: Mapping[str, FileContent], message: str, attempts: int = 3
     ) -> str:
         """
         Like :meth:`attempt_write`, but a refused push is an error.
@@ -159,12 +162,13 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         :return: The pushed commit.
         :raises GitCommandFailed: If the last push is refused too.
         """
-        written = self.attempt_write(files, message, attempts)
+        written = self.attempt_write(files=files, message=message, attempts=attempts)
         written.push.raise_if_failed()
         return written.commit
 
     def attempt_create(
         self,
+        *,
         parent: str,
         files: Mapping[str, FileContent],
         message: str,
@@ -179,16 +183,22 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         :param removed_paths: The parent's files the commit leaves out, by path.
         :return: The commit and its push, failed when the remote refused it.
         """
-        commit = self.commit_on(parent, files, message, removed_paths)
+        commit = self.commit_on(
+            parent=parent, files=files, message=message, removed_paths=removed_paths
+        )
         return FileWrite(
-            commit,
-            self.repository.git.push(
-                ProposedPush(self.repository.location, f"{commit}:{self.reference}")
+            commit=commit,
+            push=self.repository.git.push(
+                proposed=ProposedPush(
+                    remote=self.repository.location,
+                    refspec=f"{commit}:{self.reference}",
+                )
             ),
         )
 
     def create(
         self,
+        *,
         parent: str,
         files: Mapping[str, FileContent],
         message: str,
@@ -200,12 +210,15 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         :return: The pushed commit.
         :raises GitCommandFailed: If the remote refuses the push.
         """
-        written = self.attempt_create(parent, files, message, removed_paths)
+        written = self.attempt_create(
+            parent=parent, files=files, message=message, removed_paths=removed_paths
+        )
         written.push.raise_if_failed()
         return written.commit
 
     def commit_on(
         self,
+        *,
         parent: str | None,
         files: Mapping[str, FileContent],
         message: str,
@@ -228,7 +241,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
                 content = json.dumps(content, indent=2)
             texts[path] = content
         return self.repository.git.commit_files(
-            parent, texts, message, removed_paths=removed_paths
+            parent=parent, files=texts, message=message, removed_paths=removed_paths
         )
 
     def delete(self) -> GitCommandResult:
@@ -238,11 +251,13 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         :return: The push deleting it, failed when the remote refused it.
         """
         return self.repository.git.push(
-            ProposedPush(self.repository.location, f":{self.reference}")
+            proposed=ProposedPush(
+                remote=self.repository.location, refspec=f":{self.reference}"
+            )
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileWrite:
     """
     One commit of files onto a branch, and its push.

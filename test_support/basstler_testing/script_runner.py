@@ -58,7 +58,7 @@ class ScriptRunner(ABC):
     def command(self) -> tuple[str, ...]:
         """:return: What to run, before the arguments of any particular call."""
 
-    def environment(self, overrides: Mapping[str, str]) -> dict[str, str]:
+    def environment(self, *, overrides: Mapping[str, str]) -> dict[str, str]:
         """
         :param overrides: Variables this call sets.
         :return: This process's own environment, minus what
@@ -86,7 +86,7 @@ class ScriptRunner(ABC):
             cwd=self.project_root,
             capture_output=True,
             encoding="utf-8",
-            env=self.environment(environment_overrides),
+            env=self.environment(overrides=environment_overrides),
         )
 
 
@@ -127,7 +127,7 @@ class BashScriptRunner(ScriptRunner):
     @property
     def command(self) -> tuple[str, ...]:
         """:return: bash, running that script."""
-        return tuple(Bash.locate(os.environ).command(str(self.script_path)))
+        return tuple(Bash.locate(environment=os.environ).command(str(self.script_path)))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -144,7 +144,9 @@ class BashCommandRunner(ScriptRunner):
     @property
     def command(self) -> tuple[str, ...]:
         """:return: bash, exiting at the script's first failing command."""
-        return tuple(Bash.locate(os.environ).command("-e", "-c", self.script))
+        return tuple(
+            Bash.locate(environment=os.environ).command("-e", "-c", self.script)
+        )
 
 
 def configuration_value(variable_name: str) -> str:
@@ -154,7 +156,7 @@ def configuration_value(variable_name: str) -> str:
         from the repository root.
     """
     return subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             'source "$0" && printf "%s" "${!1}"',
             RepositoryLocation.HOOKS

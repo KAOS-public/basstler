@@ -39,7 +39,7 @@ The concrete command type one tool's commands are found as.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Command(HyphenatedClassName, ABC):
     """
     One operation a command-line tool offers.
@@ -72,7 +72,7 @@ class Command(HyphenatedClassName, ABC):
         The name it is invoked by on the command line: its class name in lower case,
         words joined by hyphens, without a trailing ``Command``.
         """
-        return cls.hyphenated_class_name(Command.__name__)
+        return cls.hyphenated_class_name(suffix=Command.__name__)
 
     @classproperty
     @abstractmethod
@@ -81,7 +81,7 @@ class Command(HyphenatedClassName, ABC):
         What it does, as ``--help`` puts it.
         """
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
         """
         Declare this command's own flags.
 

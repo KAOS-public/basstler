@@ -61,18 +61,18 @@ class BasstlerProject:
         The repository basstler is developed in, whose reusable workflows users' callers
         run.
         """
-        return cls._source_repository(Distribution.GITHUB)
+        return cls._source_repository(distribution=Distribution.GITHUB)
 
     @classproperty
     def default_branch(cls) -> Branch[Repository]:
         """
         The branch of :attr:`repository` that holds what is developed next.
         """
-        return Branch(cls.repository, "main")
+        return Branch(repository=cls.repository, name="main")
 
     @staticmethod
     @functools.cache
-    def _source_repository(distribution: Distribution) -> Repository:
+    def _source_repository(*, distribution: Distribution) -> Repository:
         """
         :param distribution: The installed distribution whose metadata is read.
         :return: The repository its ``Project-URL`` labels as the source.
@@ -82,5 +82,7 @@ class BasstlerProject:
         for entry in entries:
             label, _, url = entry.partition(", ")
             if label == ProjectUrlLabel.SOURCE:
-                return Repository.from_remote_url(url)
-        raise BasstlerSourceUnknown(distribution, tuple(entries))
+                return Repository.from_remote_url(url=url)
+        raise BasstlerSourceUnknown(
+            distribution=distribution, project_urls=tuple(entries)
+        )

@@ -27,13 +27,13 @@ from basstler.github.states import RestPullRequestState
 from basstler.locations import FileSuffix
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BranchPullRequests:
     """
     Which of a repository's own branches have an open pull request, and which have only
@@ -52,7 +52,7 @@ class BranchPullRequests:
 
     @classmethod
     def from_pull_requests(
-        cls, pull_requests: list[PullRequestRecord], repository: Repository
+        cls, *, pull_requests: list[PullRequestRecord], repository: Repository
     ) -> BranchPullRequests:
         """
         :param pull_requests: Every pull request of the repository, in any state.
@@ -80,7 +80,7 @@ class BranchPullRequests:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProgressNotesDirectory:
     """
     The directory holding one progress-notes file per branch, named after the branch.
@@ -102,6 +102,7 @@ class ProgressNotesDirectory:
 
     def remove_finished(
         self,
+        *,
         pull_requests: BranchPullRequests,
         kept_branch: str,
     ) -> list[str]:
@@ -127,7 +128,7 @@ class ProgressNotesDirectory:
 # %% pruning against the remote
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PruningSkipped(DataclassException, ABC):
     """
     Raised when a prune cannot judge any branch, so it removes nothing.
@@ -146,7 +147,7 @@ class PruningSkipped(DataclassException, ABC):
         """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NoGitHubCredentialError(PruningSkipped):
     """
     Raised when no GitHub token is set, so the branches' pull requests cannot be listed.
@@ -165,7 +166,7 @@ class NoGitHubCredentialError(PruningSkipped):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnreadableRemoteError(PruningSkipped):
     """
     Raised when the remote's URL cannot be read as a GitHub repository, so its pull
@@ -190,7 +191,7 @@ class UnreadableRemoteError(PruningSkipped):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProgressNotesPruning:
     """
     One prune of a progress-notes directory against a checkout's remote.
@@ -227,14 +228,18 @@ class ProgressNotesPruning:
         if token is None:
             raise NoGitHubCredentialError()
         url = self.git.attempt("remote", "get-url", self.remote)
-        if not (url.succeeded and Repository.names_a_repository(url.output)):
+        if not (url.succeeded and Repository.names_a_repository(url=url.output)):
             raise UnreadableRemoteError(remote=self.remote)
-        repository = Repository.from_remote_url(url.output)
+        repository = Repository.from_remote_url(url=url.output)
         pull_requests = BranchPullRequests.from_pull_requests(
-            GitHubRepository(repository, GitHubRestClient(token)).all_pull_requests(),
-            repository,
+            pull_requests=GitHubRepository(
+                repository=repository, client=GitHubRestClient(token=token)
+            ).all_pull_requests(),
+            repository=repository,
         )
-        return self.directory.remove_finished(pull_requests, self.kept_branch)
+        return self.directory.remove_finished(
+            pull_requests=pull_requests, kept_branch=self.kept_branch
+        )
 
 
 # %% command line
@@ -330,9 +335,9 @@ def main() -> int:
     try:
         removed = ProgressNotesPruning(
             directory=ProgressNotesDirectory(
-                arguments[ProgressNotesArgument.DIRECTORY]
+                path=arguments[ProgressNotesArgument.DIRECTORY]
             ),
-            git=GitCommandRunner(Path.cwd()),
+            git=GitCommandRunner(working_directory=Path.cwd()),
             remote=arguments[ProgressNotesArgument.REMOTE],
             kept_branch=arguments[ProgressNotesArgument.KEEP],
         ).run()

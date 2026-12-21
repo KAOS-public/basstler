@@ -57,7 +57,7 @@ def test_prefers_the_bash_claude_code_is_configured_with(tmp_path: Path):
         ClaudeCodeVariable.GIT_BASH_PATH: str(configured),
         OperatingSystemVariable.EXECUTABLE_SEARCH_PATH: search_path(on_path),
     }
-    assert Bash.locate(environment) == Bash(configured)
+    assert Bash.locate(environment=environment) == Bash(executable=configured)
 
 
 def test_takes_the_first_bash_on_the_search_path(tmp_path: Path):
@@ -69,7 +69,7 @@ def test_takes_the_first_bash_on_the_search_path(tmp_path: Path):
             first.parent, second
         )
     }
-    assert Bash.locate(environment) == Bash(first)
+    assert Bash.locate(environment=environment) == Bash(executable=first)
 
 
 def test_passes_over_the_launcher_in_the_windows_directory_for_git_bash(
@@ -87,7 +87,7 @@ def test_passes_over_the_launcher_in_the_windows_directory_for_git_bash(
             launcher_directory, git.parent
         ),
     }
-    assert Bash.locate(environment) == Bash(git_bash)
+    assert Bash.locate(environment=environment) == Bash(executable=git_bash)
 
 
 # %% no usable bash
@@ -101,14 +101,14 @@ def test_refuses_when_only_the_windows_launcher_is_found(tmp_path: Path):
         OperatingSystemVariable.EXECUTABLE_SEARCH_PATH: search_path(launcher.parent),
     }
     with pytest.raises(BashNotFoundError) as raised:
-        Bash.locate(environment)
+        Bash.locate(environment=environment)
     assert raised.value.passed_over == [launcher]
 
 
 def test_refuses_when_no_bash_is_found(tmp_path: Path):
     environment = {OperatingSystemVariable.EXECUTABLE_SEARCH_PATH: str(tmp_path)}
     with pytest.raises(BashNotFoundError) as raised:
-        Bash.locate(environment)
+        Bash.locate(environment=environment)
     assert raised.value.passed_over == []
 
 
@@ -116,7 +116,7 @@ def test_refuses_when_no_bash_is_found(tmp_path: Path):
 
 
 def test_runs_its_arguments_in_the_located_bash(tmp_path: Path):
-    bash = Bash(tmp_path / LocatedProgram.BASH)
+    bash = Bash(executable=tmp_path / LocatedProgram.BASH)
     script = tmp_path / "script.sh"
     assert bash.command(script, "--flag") == [
         str(bash.executable),

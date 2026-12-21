@@ -32,7 +32,7 @@ class PluginManifestKey(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PluginManifest:
     """
     The parts of a ``plugin.json`` the suites read.
@@ -44,7 +44,7 @@ class PluginManifest:
     """
 
     @classmethod
-    def read(cls, path: Path) -> PluginManifest:
+    def read(cls, *, path: Path) -> PluginManifest:
         """
         :param path: A ``plugin.json``.
         :return: Its name.
@@ -59,7 +59,7 @@ class PluginManifest:
         """
         :return: This repository's own plugin manifest.
         """
-        return cls.read(RepositoryLocation.PLUGIN_MANIFEST)
+        return cls.read(path=RepositoryLocation.PLUGIN_MANIFEST)
 
 
 class MarketplaceKey(StrEnum):
@@ -88,7 +88,7 @@ class MarketplaceKey(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PluginSource:
     """
     Where a marketplace serves its one plugin from: a GitHub repository at a ref.

@@ -53,7 +53,7 @@ from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 from basstler.git.command_options import GitOption
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -101,7 +101,7 @@ class HubFileKey(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteAddress:
     """
     The address a plan site is served from, and the address of every page on it.
@@ -124,23 +124,23 @@ class SiteAddress:
         """
         return f"{self.site_url.rstrip('/')}/"
 
-    def repository_url(self, repository: Repository | str) -> str:
+    def repository_url(self, *, repository: Repository | str) -> str:
         """
         :param repository: The repository, as ``owner/repo``.
         :return: The address of that repository's index of plans.
         """
         return f"{self.hub_url}{repository}/"
 
-    def plan_url(self, repository: Repository | str, plan_identifier: str) -> str:
+    def plan_url(self, *, repository: Repository | str, plan_identifier: str) -> str:
         """
         :param repository: The repository whose notes hold the plan.
         :param plan_identifier: The plan's directory name.
         :return: The address the plan's page is served from.
         """
-        return f"{self.repository_url(repository)}{plan_identifier}/"
+        return f"{self.repository_url(repository=repository)}{plan_identifier}/"
 
     def plan_file_url(
-        self, repository: Repository | str, plan_identifier: str, file: Path
+        self, *, repository: Repository | str, plan_identifier: str, file: Path
     ) -> str:
         """
         :param repository: The repository whose notes hold the plan.
@@ -148,10 +148,11 @@ class SiteAddress:
         :param file: A file the build writes beside the plan's page.
         :return: The address that file is served from.
         """
-        return f"{self.plan_url(repository, plan_identifier)}{file.as_posix()}"
+        return f"{self.plan_url(repository=repository, plan_identifier=plan_identifier)}{file.as_posix()}"
 
     def item_url(
         self,
+        *,
         repository: Repository | str,
         plan_identifier: str,
         item_identifier: str,
@@ -163,12 +164,12 @@ class SiteAddress:
         :return: The address of the item's card on its plan's page.
         """
         return (
-            f"{self.plan_url(repository, plan_identifier)}"
-            f"#{Item.anchor_of(item_identifier)}"
+            f"{self.plan_url(repository=repository, plan_identifier=plan_identifier)}"
+            f"#{Item.anchor_of(identifier=item_identifier)}"
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanHub:
     """
     The hub file's content.
@@ -209,7 +210,7 @@ class PlanHub:
         )
 
     @classmethod
-    def from_mapping(cls, data: dict[str, Any]) -> PlanHub:
+    def from_mapping(cls, *, data: dict[str, Any]) -> PlanHub:
         """
         :param data: The parsed hub file.
         :return: The hub it describes.
@@ -223,25 +224,27 @@ class PlanHub:
         )
 
     @classmethod
-    def from_yaml(cls, text: str | None) -> PlanHub | None:
+    def from_yaml(cls, *, text: str | None) -> PlanHub | None:
         """
         :param text: The hub file's content, which may be absent.
         :return: The hub, or ``None`` when there is no file or it is empty.
         """
         data = yaml.safe_load(text) if text else None
-        return cls.from_mapping(data) if data else None
+        return cls.from_mapping(data=data) if data else None
 
     @classmethod
-    def load(cls, path: Path) -> PlanHub | None:
+    def load(cls, *, path: Path) -> PlanHub | None:
         """
         :param path: The hub file, which may not exist.
         :return: The hub, or ``None`` when the file is absent or empty.
         """
-        return cls.from_yaml(TextFile(path).read()) if path.is_file() else None
+        return (
+            cls.from_yaml(text=TextFile(path=path).read()) if path.is_file() else None
+        )
 
     @classmethod
     def from_registry(
-        cls, registry: Repository, remote_root: str = GitHubAddress.WEB
+        cls, *, registry: Repository, remote_root: str = GitHubAddress.WEB
     ) -> PlanHub | None:
         """
         Read the hub file off the registry's notes branch.
@@ -254,8 +257,10 @@ class PlanHub:
             fetched.
         """
         return cls.from_yaml(
-            NotesBranch.read_registry_file(
-                registry, SiteProjectLocation.PLAN_HUB, remote_root
+            text=NotesBranch.read_registry_file(
+                registry=registry,
+                path=SiteProjectLocation.PLAN_HUB,
+                remote_root=remote_root,
             )
         )
 
@@ -274,6 +279,7 @@ class PlanHub:
     @classmethod
     def published_repositories(
         cls,
+        *,
         notes_branch: RemoteBranch,
         notes_repository: Repository,
         remote_root: str = GitHubAddress.WEB,
@@ -287,17 +293,22 @@ class PlanHub:
             file lists.
         """
         # Only the registry's copy lists every repository; this one names the registry.
-        own_copy = cls.from_yaml(notes_branch.read_latest(SiteProjectLocation.PLAN_HUB))
+        own_copy = cls.from_yaml(
+            text=notes_branch.read_latest(path=SiteProjectLocation.PLAN_HUB)
+        )
         if own_copy is None:
             return [notes_repository]
         hub = (
-            cls.from_registry(Repository.parse(own_copy.registry), remote_root)
+            cls.from_registry(
+                registry=Repository.parse(text=own_copy.registry),
+                remote_root=remote_root,
+            )
             or own_copy
         )
-        listed = [Repository.parse(name) for name in hub.repositories]
+        listed = [Repository.parse(text=name) for name in hub.repositories]
         return list(dict.fromkeys([notes_repository, *listed]))
 
-    def register(self, repository: str) -> bool:
+    def register(self, *, repository: str) -> bool:
         """
         :param repository: The ``owner/repo`` to list.
         :return: Whether it was not listed before.
@@ -308,7 +319,7 @@ class PlanHub:
         return True
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanHistory:
     """
     When a plan was created and last changed on its notes branch.
@@ -325,7 +336,7 @@ class PlanHistory:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NotesBranch(HasRepository):
     """
     One listed repository's notes branch, fetched into a scratch repository.
@@ -362,6 +373,7 @@ class NotesBranch(HasRepository):
     @classmethod
     def fetch(
         cls,
+        *,
         repository: Repository,
         branch: str,
         remote_root: str,
@@ -376,9 +388,11 @@ class NotesBranch(HasRepository):
         :return: The fetched branch, or ``None`` when it cannot be fetched.
         """
         scratch.mkdir(parents=True, exist_ok=True)
-        git = GitHubLoginLendingRunner(scratch)
+        git = GitHubLoginLendingRunner(working_directory=scratch)
         git.run("init", GitOption.QUIET)
-        git.run("remote", "add", cls.remote, repository.clone_url_under(remote_root))
+        git.run(
+            "remote", "add", cls.remote, repository.clone_url_under(root=remote_root)
+        )
         # The whole history without old file contents dates each plan; checking a file
         # out downloads its content from the remote when it is needed.
         fetched = git.attempt(
@@ -394,18 +408,18 @@ class NotesBranch(HasRepository):
                 f"{PlanSiteSecret.private_repository_correction}"
             )
             return None
-        return cls(repository, git)
+        return cls(repository=repository, git=git)
 
-    def read(self, path: Path) -> str | None:
+    def read(self, *, path: Path) -> str | None:
         """
         :param path: A file's path relative to the branch's root.
         :return: The file's content, or ``None`` when the branch has no such file.
         """
-        return self.git.file_at(self.tip, path)
+        return self.git.file_at(commit=self.tip, path=path)
 
     @classmethod
     def read_registry_file(
-        cls, registry: Repository, path: Path, remote_root: str = GitHubAddress.WEB
+        cls, *, registry: Repository, path: Path, remote_root: str = GitHubAddress.WEB
     ) -> str | None:
         """
         :param registry: The repository whose notes hold the file.
@@ -419,16 +433,21 @@ class NotesBranch(HasRepository):
         """
         notes_branch = PersonalNotesSetting.BRANCH.default
         with tempfile.TemporaryDirectory() as scratch:
-            notes = cls.fetch(registry, notes_branch, remote_root, Path(scratch))
+            notes = cls.fetch(
+                repository=registry,
+                branch=notes_branch,
+                remote_root=remote_root,
+                scratch=Path(scratch),
+            )
             if notes is None:
                 raise RegistryUnreadableError(
-                    registry,
-                    notes_branch,
-                    PlanSiteSecret.private_repository_correction,
+                    registry=registry,
+                    notes_branch=notes_branch,
+                    private_repository_correction=PlanSiteSecret.private_repository_correction,
                 )
-            return notes.read(path)
+            return notes.read(path=path)
 
-    def history_of(self, plan_directory_name: str) -> PlanHistory | None:
+    def history_of(self, *, plan_directory_name: str) -> PlanHistory | None:
         """
         :param plan_directory_name: A plan's directory under the plans directory.
         :return: When the branch first and last changed it, ``None`` when it never did.
@@ -443,7 +462,8 @@ class NotesBranch(HasRepository):
         if not dates:
             return None
         return PlanHistory(
-            datetime.fromisoformat(dates[-1]), datetime.fromisoformat(dates[0])
+            created_at=datetime.fromisoformat(dates[-1]),
+            modified_at=datetime.fromisoformat(dates[0]),
         )
 
     def check_out_plans(self) -> Path:
@@ -464,19 +484,19 @@ class NotesBranch(HasRepository):
             plans,
         ).split()
         if contents:
-            self.prefetch(contents)
+            self.prefetch(contents=contents)
             checked_out = self.git.attempt(
                 "checkout", self.tip, GitOption.END_OF_OPTIONS, plans
             )
             if not checked_out.succeeded:
                 raise PlansCheckoutFailedError(
-                    self.repository, checked_out.error_output
+                    repository=self.repository, error_output=checked_out.error_output
                 )
         plans_directory = self.git.working_directory / ProjectLocation.PLANS
         plans_directory.mkdir(parents=True, exist_ok=True)
         return plans_directory
 
-    def prefetch(self, contents: list[str]) -> None:
+    def prefetch(self, *, contents: list[str]) -> None:
         """
         Download file contents the filtered fetch left out, a batch a request, leaving
         the fetched branch's tip where it is. A batch that fails is left for the
@@ -532,17 +552,27 @@ def print_page_url(arguments: argparse.Namespace) -> int:
     :param arguments: The parsed ``page-url`` arguments.
     :return: The exit status: 1 when the hub file names no site.
     """
-    hub = PlanHub.load(arguments.hub)
+    hub = PlanHub.load(path=arguments.hub)
     if hub is None or not hub.site_url:
         logger.error(f"{arguments.hub} names no plan site.")
         return 1
-    site = SiteAddress(hub.site_url)
+    site = SiteAddress(site_url=hub.site_url)
     if arguments.plan is None:
-        logger.info(site.repository_url(arguments.repository))
+        logger.info(site.repository_url(repository=arguments.repository))
     elif arguments.item is None:
-        logger.info(site.plan_url(arguments.repository, arguments.plan))
+        logger.info(
+            site.plan_url(
+                repository=arguments.repository, plan_identifier=arguments.plan
+            )
+        )
     else:
-        logger.info(site.item_url(arguments.repository, arguments.plan, arguments.item))
+        logger.info(
+            site.item_url(
+                repository=arguments.repository,
+                plan_identifier=arguments.plan,
+                item_identifier=arguments.item,
+            )
+        )
     return 0
 
 
@@ -553,18 +583,18 @@ def register_repository(arguments: argparse.Namespace) -> int:
     :param arguments: The parsed ``register`` arguments.
     :return: The exit status.
     """
-    hub = PlanHub.load(arguments.hub)
+    hub = PlanHub.load(path=arguments.hub)
     created = hub is None
     if created:
         hub = PlanHub(
             registry=arguments.registry or arguments.repository,
             site_url=arguments.site_url,
         )
-    changed = hub.register(arguments.repository) or created
+    changed = hub.register(repository=arguments.repository) or created
     if arguments.site_url and hub.site_url != arguments.site_url:
         hub.site_url = arguments.site_url
         changed = True
-    TextFile(arguments.output).write(hub.to_text())
+    TextFile(path=arguments.output).write(text=hub.to_text())
     logger.info(json.dumps({"changed": changed}))
     return 0
 

@@ -32,7 +32,7 @@ def before() -> SourceTree:
     """
     :return: The package whose tests import its helper and a sibling.
     """
-    return SourceTree.of_directory(RelocationTree.BEFORE)
+    return SourceTree.of_directory(root=RelocationTree.BEFORE)
 
 
 HELPER = Path("project/helper.py")
@@ -53,7 +53,11 @@ def test_a_moved_file_keeps_its_content_at_its_new_path(before):
     """
     The file is gone from where it was and holds the same bytes where it went.
     """
-    moved = FileMove(HELPER, Path("helper.py")).apply(before).result
+    moved = (
+        FileMove(source=HELPER, destination=Path("helper.py"))
+        .apply(target=before)
+        .result
+    )
 
     assert (HELPER in moved.files, moved.files[Path("helper.py")]) == (
         False,
@@ -66,7 +70,9 @@ def test_a_move_of_a_missing_file_is_refused(before):
     A move names a file the tree must hold.
     """
     with pytest.raises(FileActionTargetError) as raised:
-        FileMove(Path("missing.py"), Path("helper.py")).apply(before)
+        FileMove(source=Path("missing.py"), destination=Path("helper.py")).apply(
+            target=before
+        )
 
     assert raised.value.expectation is FileExpectation.PRESENT
 
@@ -76,7 +82,7 @@ def test_a_move_onto_an_existing_file_is_refused(before):
     A move never overwrites a file.
     """
     with pytest.raises(FileActionTargetError) as raised:
-        FileMove(HELPER, SIBLING).apply(before)
+        FileMove(source=HELPER, destination=SIBLING).apply(target=before)
 
     assert raised.value.expectation is FileExpectation.ABSENT
 
@@ -88,9 +94,9 @@ def test_a_creation_is_undone_by_deleting_the_file(before):
     """
     Creating a file and applying the inverse gives back the tree created in.
     """
-    applied = FileCreation(Path("new.py"), b"").apply(before)
+    applied = FileCreation(path=Path("new.py"), content=b"").apply(target=before)
 
-    assert applied.inverse.apply(applied.result).result == before
+    assert applied.inverse.apply(target=applied.result).result == before
 
 
 def test_a_deletion_of_other_content_is_refused(before):
@@ -98,7 +104,7 @@ def test_a_deletion_of_other_content_is_refused(before):
     A deletion names the content it removes, so its inverse can create it again.
     """
     with pytest.raises(FileActionTargetError) as raised:
-        FileDeletion(HELPER, b"other").apply(before)
+        FileDeletion(path=HELPER, content=b"other").apply(target=before)
 
     assert raised.value.expectation is FileExpectation.CONTENT
 
@@ -111,21 +117,25 @@ def test_a_tree_written_over_another_is_what_the_directory_holds(before, tmp_pat
     Writing the relocated tree over the original leaves the directory holding exactly
     the relocated tree.
     """
-    before.write(tmp_path, SourceTree({}))
-    moved = FileMove(HELPER, Path("helper.py")).apply(before).result
+    before.write(root=tmp_path, previous=SourceTree(files={}))
+    moved = (
+        FileMove(source=HELPER, destination=Path("helper.py"))
+        .apply(target=before)
+        .result
+    )
 
-    moved.write(tmp_path, before)
+    moved.write(root=tmp_path, previous=before)
 
-    assert SourceTree.of_directory(tmp_path) == moved
+    assert SourceTree.of_directory(root=tmp_path) == moved
 
 
 def test_a_directory_a_write_empties_is_removed(before, tmp_path):
     """
     Writing the empty tree over one leaves no directory behind.
     """
-    before.write(tmp_path, SourceTree({}))
+    before.write(root=tmp_path, previous=SourceTree(files={}))
 
-    SourceTree({}).write(tmp_path, before)
+    SourceTree(files={}).write(root=tmp_path, previous=before)
 
     assert list(tmp_path.iterdir()) == []
 
@@ -136,13 +146,17 @@ def test_a_moved_executable_stays_executable_on_disk(tmp_path):
     A file's executable bit travels with it, so a moved script still runs.
     """
     script = Path("run.sh")
-    tree = SourceTree({script: b""}, frozenset({script}))
-    tree.write(tmp_path, SourceTree({}))
-    moved = FileMove(script, Path("bin") / script).apply(tree).result
+    tree = SourceTree(files={script: b""}, executable=frozenset({script}))
+    tree.write(root=tmp_path, previous=SourceTree(files={}))
+    moved = (
+        FileMove(source=script, destination=Path("bin") / script)
+        .apply(target=tree)
+        .result
+    )
 
-    moved.write(tmp_path, tree)
+    moved.write(root=tmp_path, previous=tree)
 
-    assert SourceTree.of_directory(tmp_path).executable == frozenset(
+    assert SourceTree.of_directory(root=tmp_path).executable == frozenset(
         {Path("bin") / script}
     )
 
@@ -152,8 +166,8 @@ def test_a_deleted_executable_is_created_executable_again(tmp_path):
     Undoing a deletion restores the file's executable bit along with its content.
     """
     script = Path("run.sh")
-    tree = SourceTree({script: b""}, frozenset({script}))
+    tree = SourceTree(files={script: b""}, executable=frozenset({script}))
 
-    applied = FileDeletion(script, b"").apply(tree)
+    applied = FileDeletion(path=script, content=b"").apply(target=tree)
 
-    assert applied.inverse.apply(applied.result).result == tree
+    assert applied.inverse.apply(target=applied.result).result == tree

@@ -75,10 +75,12 @@ def test_a_landed_pull_request_is_closed(parent_landed: ForkCheckout):
     fork = RecordingPullRequests()
     stack = a_stack(parent_landed, the_board())
 
-    closed = LandedPullRequestClosing(stack, fork).apply()
+    closed = LandedPullRequestClosing(stack=stack, fork=fork).apply()
 
     assert closed == (
-        ClosedAsLanded(StackBranch.PARENT, StackPullRequestNumber.PARENT),
+        ClosedAsLanded(
+            branch=StackBranch.PARENT, pull_request_number=StackPullRequestNumber.PARENT
+        ),
     )
     assert fork.closed == [StackPullRequestNumber.PARENT]
 
@@ -87,7 +89,7 @@ def test_a_landed_pull_request_is_not_labelled(parent_landed: ForkCheckout):
     fork = RecordingPullRequests()
     stack = a_stack(parent_landed, the_board())
 
-    LandedPullRequestClosing(stack, fork).apply()
+    LandedPullRequestClosing(stack=stack, fork=fork).apply()
 
     assert fork.label_writes == []
 
@@ -98,7 +100,7 @@ def test_a_landed_pull_request_is_commented_on_with_its_branch_and_the_base(
     fork = RecordingPullRequests()
     stack = a_stack(parent_landed, the_board())
 
-    LandedPullRequestClosing(stack, fork).apply()
+    LandedPullRequestClosing(stack=stack, fork=fork).apply()
 
     (comment,) = fork.comments
     assert comment.pull_request_number == StackPullRequestNumber.PARENT
@@ -111,7 +113,7 @@ def test_a_pull_request_that_has_not_landed_is_left_open(fork_checkout: ForkChec
     fork = RecordingPullRequests()
     stack = a_stack(fork_checkout, the_board())
 
-    closed = LandedPullRequestClosing(stack, fork).apply()
+    closed = LandedPullRequestClosing(stack=stack, fork=fork).apply()
 
     assert closed == ()
     assert fork.closed == []
@@ -132,7 +134,7 @@ def test_a_branch_with_no_commits_of_its_own_is_left_open(
     fork = RecordingPullRequests()
     stack = a_stack(fork_checkout, the_board()[:1])
 
-    closed = LandedPullRequestClosing(stack, fork).apply()
+    closed = LandedPullRequestClosing(stack=stack, fork=fork).apply()
 
     assert closed == ()
     assert fork.closed == []
@@ -148,7 +150,7 @@ def test_a_pull_request_whose_base_the_fork_no_longer_has_is_left_open_and_warne
     fork = RecordingPullRequests()
     stack = a_stack(parent_landed, the_board()[1:])
 
-    closed = LandedPullRequestClosing(stack, fork).apply()
+    closed = LandedPullRequestClosing(stack=stack, fork=fork).apply()
 
     assert closed == ()
     assert fork.closed == []
@@ -178,11 +180,13 @@ def test_a_whole_pass_closes_the_landed_pull_request(
     maintenance = AlreadyResolvedPass.over(child_landed, the_board()[1:])
 
     report = RunReportCommand().perform(
-        maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
     )
 
     assert report.closed_as_landed == (
-        ClosedAsLanded(StackBranch.CHILD, StackPullRequestNumber.CHILD),
+        ClosedAsLanded(
+            branch=StackBranch.CHILD, pull_request_number=StackPullRequestNumber.CHILD
+        ),
     )
     assert report.landed == ()
 
@@ -194,11 +198,11 @@ def test_a_pass_that_closes_nothing_runs_no_follow_up(
     follow_up = RecordingFollowUp()
     maintenance = replace(
         AlreadyResolvedPass.over(fork_checkout, the_board()),
-        closing_follow_ups=LandedClosingFollowUps((follow_up,)),
+        closing_follow_ups=LandedClosingFollowUps(follow_ups=(follow_up,)),
     )
 
     report = RunReportCommand().perform(
-        maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
     )
 
     assert follow_up.calls == []
@@ -211,11 +215,11 @@ def test_a_pass_runs_each_follow_up_with_what_it_closed(
     follow_up = RecordingFollowUp()
     maintenance = replace(
         AlreadyResolvedPass.over(child_landed, the_board()[1:]),
-        closing_follow_ups=LandedClosingFollowUps((follow_up,)),
+        closing_follow_ups=LandedClosingFollowUps(follow_ups=(follow_up,)),
     )
 
     report = RunReportCommand().perform(
-        maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
     )
 
     assert follow_up.calls == [report.closed_as_landed]
@@ -228,13 +232,15 @@ def test_the_summary_lists_what_was_closed_and_what_each_follow_up_did(
     follow_up = RecordingFollowUp()
     maintenance = replace(
         AlreadyResolvedPass.over(child_landed, the_board()[1:]),
-        closing_follow_ups=LandedClosingFollowUps((follow_up,)),
+        closing_follow_ups=LandedClosingFollowUps(follow_ups=(follow_up,)),
     )
     report = RunReportCommand().perform(
-        maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
     )
 
-    summary = FinishSummary(report, maintenance.resolved_stack).as_markdown()
+    summary = FinishSummary(
+        report=report, stack=maintenance.resolved_stack
+    ).as_markdown()
 
     (entry,) = section_of(summary, FinishSummaryHeading.CLOSED_AS_LANDED)
     assert f"`{StackBranch.CHILD}`" in entry

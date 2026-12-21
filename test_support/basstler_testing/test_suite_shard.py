@@ -1,5 +1,6 @@
 """
-Tests for :mod:`basstler_testing.suite_shard`: splitting the suite between parallel runs.
+Tests for :mod:`basstler_testing.suite_shard`: splitting the suite between parallel
+runs.
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ def test_every_test_runs_in_exactly_one_shard():
     shards = [SuiteShard(index=index, count=4) for index in range(4)]
 
     holders = [
-        sum(shard.holds(identifier) for shard in shards)
+        sum(shard.holds(test_identifier=identifier) for shard in shards)
         for identifier in TEST_IDENTIFIERS
     ]
 
@@ -45,7 +46,9 @@ def test_every_test_runs_in_exactly_one_shard():
 def test_the_whole_suite_is_one_shard():
     shard = SuiteShard(index=0, count=1)
 
-    assert all(shard.holds(identifier) for identifier in TEST_IDENTIFIERS)
+    assert all(
+        shard.holds(test_identifier=identifier) for identifier in TEST_IDENTIFIERS
+    )
 
 
 def test_a_test_falls_in_the_same_shard_in_every_process():
@@ -54,7 +57,9 @@ def test_a_test_falls_in_the_same_shard_in_every_process():
     agree, though each process hashes strings with a seed of its own.
     """
     shard = SuiteShard(index=1, count=4)
-    held_here = [shard.holds(identifier) for identifier in TEST_IDENTIFIERS]
+    held_here = [
+        shard.holds(test_identifier=identifier) for identifier in TEST_IDENTIFIERS
+    ]
 
     held_in_another_process = subprocess.run(
         [sys.executable, "-m", SUITE_SHARD_HOLDINGS_MODULE],
@@ -73,7 +78,7 @@ def test_the_shards_take_shares_of_the_suite_near_an_even_split():
     shards = [SuiteShard(index=index, count=4) for index in range(4)]
 
     sizes = [
-        sum(shard.holds(identifier) for identifier in TEST_IDENTIFIERS)
+        sum(shard.holds(test_identifier=identifier) for identifier in TEST_IDENTIFIERS)
         for shard in shards
     ]
 

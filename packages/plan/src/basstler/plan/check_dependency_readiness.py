@@ -31,7 +31,7 @@ class ReadinessField(StrEnum):
     IS_READY = "is_ready"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DependencyReadiness:
     """
     One ``depends_on`` entry, and whether it is safe to build on.
@@ -59,6 +59,7 @@ class DependencyReadiness:
     @classmethod
     def of_item(
         cls,
+        *,
         plan: Plan,
         item_identifier: str,
         live_pull_requests: LivePullRequests,
@@ -82,5 +83,8 @@ class DependencyReadiness:
             raise UnknownItemError(f"no item {item_identifier!r} in plan {plan.id!r}")
 
         resolver = DependencyResolver(plan=plan, plan_directory=plan_directory)
-        resolver.classify_live_states(live_pull_requests)
-        return [cls(dependency) for dependency in resolver.dependencies_of(item)]
+        resolver.classify_live_states(live_pull_requests=live_pull_requests)
+        return [
+            cls(dependency=dependency)
+            for dependency in resolver.dependencies_of(item=item)
+        ]

@@ -23,13 +23,15 @@ class GitHubTemplate(PathEnumeration):
     """
 
     SHARED_TOKEN_STORE_COMMAND = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "shared_token_store_command.sh"
+        path=ShippedPath.TEMPLATES / "shared_token_store_command.sh"
     )
     """
     The command storing one token, read once at a hidden prompt, as several secrets.
     """
 
-    POST = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "github_post.md.jinja")
+    POST = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.TEMPLATES / "github_post.md.jinja"
+    )
     """
     The Markdown of every post basstler writes on GitHub: its marker, then its sections.
     """
@@ -40,7 +42,7 @@ class GitHubPackageLocation(PackageFile):
     The files the github distribution ships.
     """
 
-    QUERIES = INSTALLED_PACKAGE.shipped(Path("github") / "queries")
+    QUERIES = INSTALLED_PACKAGE.shipped(path=Path("github") / "queries")
     """
     The GraphQL documents the upstream review reader sends.
     """

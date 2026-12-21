@@ -15,7 +15,7 @@ from basstler.github.repository import PullRequestReference
 from basstler.plan.model import ItemStatus, PlanItem, PlanManifest
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -23,7 +23,7 @@ This module's logger, which is also what its command prints through.
 # %% merged items
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergedItems:
     """
     The items of one plan whose pull requests GitHub reports merged, though the plan
@@ -51,8 +51,9 @@ class MergedItems:
             if item.status is ItemStatus.DONE or item.pull_request_number is None:
                 continue
             record = self.pull_request_source.pull_request(
-                PullRequestReference(
-                    self.manifest.repository_of(item), item.pull_request_number
+                reference=PullRequestReference(
+                    repository=self.manifest.repository_of(item=item),
+                    number=item.pull_request_number,
                 )
             )
             if record is not None and record.was_merged:
@@ -64,11 +65,13 @@ class MergedItems:
         """
         :return: The manifest with every merged item's status set to done.
         """
-        return self.manifest.with_items_done({item.identifier for item in self.items})
+        return self.manifest.with_items_done(
+            identifiers={item.identifier for item in self.items}
+        )
 
     @classmethod
     def record(
-        cls, manifest_path: Path, pull_request_source: PullRequestSource
+        cls, *, manifest_path: Path, pull_request_source: PullRequestSource
     ) -> ExitCode:
         """
         Set the status of every merged item of the manifest at *manifest_path* to done,
@@ -79,7 +82,10 @@ class MergedItems:
         :return: :attr:`ManifestToolsExitCode.SUCCESS`, or the status of the failed
             read.
         """
-        merged_items = cls(PlanManifest.from_file(manifest_path), pull_request_source)
+        merged_items = cls(
+            manifest=PlanManifest.from_file(path=manifest_path),
+            pull_request_source=pull_request_source,
+        )
         try:
             items = merged_items.items
         except CommandFailure as failure:
@@ -87,7 +93,7 @@ class MergedItems:
             return failure.exit_code
         if not items:
             return ManifestToolsExitCode.SUCCESS
-        merged_items.recorded_manifest.write(manifest_path)
+        merged_items.recorded_manifest.write(path=manifest_path)
         for item in items:
             logger.info(
                 f"{item.identifier}: pull request #{item.pull_request_number} merged, "

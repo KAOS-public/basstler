@@ -17,13 +17,13 @@ from ..constants.paths import DatasetLocation
 # %% the plan as read, and the edits made to it
 
 
-PLAN_IDENTIFIER = PlanManifest.from_file(DatasetLocation.BOOTSTRAP_PLAN).identifier
+PLAN_IDENTIFIER = PlanManifest.from_file(path=DatasetLocation.BOOTSTRAP_PLAN).identifier
 """
 The id the fixture plan carries.
 """
 
 PLAN_REPOSITORY = PlanManifest.from_file(
-    DatasetLocation.BOOTSTRAP_PLAN
+    path=DatasetLocation.BOOTSTRAP_PLAN
 ).default_repository
 """
 The repository the fixture plan's work is for, from whose checkout it is saved.
@@ -60,8 +60,12 @@ def with_item_fields(
     :return: *version* with the item's fields set, its roadmap untouched.
     """
     return PlanVersion(
-        manifest_text=ManifestText.from_text(version.manifest_text).with_item_fields(
-            PLAN_IDENTIFIER, item_identifier, values_by_key
+        manifest_text=ManifestText.from_text(
+            manifest_text=version.manifest_text
+        ).with_item_fields(
+            plan_identifier=PLAN_IDENTIFIER,
+            item_identifier=item_identifier,
+            values_by_key=values_by_key,
         ),
         roadmap_text=version.roadmap_text,
     )
@@ -90,9 +94,9 @@ def with_added_item(version: PlanVersion) -> PlanVersion:
     :return: *version* with :attr:`DatasetLocation.MERGE_NEW_ITEM` appended.
     """
     return PlanVersion(
-        manifest_text=ManifestText.from_text(version.manifest_text).with_item(
-            DatasetLocation.MERGE_NEW_ITEM.read_text(encoding="utf-8")
-        ),
+        manifest_text=ManifestText.from_text(
+            manifest_text=version.manifest_text
+        ).with_item(block=DatasetLocation.MERGE_NEW_ITEM.read_text(encoding="utf-8")),
         roadmap_text=version.roadmap_text,
     )
 
@@ -101,8 +105,10 @@ def without_item(version: PlanVersion, item_identifier: str) -> PlanVersion:
     """
     :return: *version* with the item's block removed, as a save drops a landed item.
     """
-    manifest = ManifestText.from_text(version.manifest_text)
-    start, end = manifest.locate_item_block(PLAN_IDENTIFIER, item_identifier)
+    manifest = ManifestText.from_text(manifest_text=version.manifest_text)
+    start, end = manifest.locate_item_block(
+        plan_identifier=PLAN_IDENTIFIER, item_identifier=item_identifier
+    )
     return PlanVersion(
         manifest_text="\n".join(manifest.lines[:start] + manifest.lines[end:]),
         roadmap_text=version.roadmap_text,

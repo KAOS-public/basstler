@@ -8,11 +8,11 @@ from basstler.playbook.feature_hint import FeatureHint
 from basstler.playbook.playbook import Playbook
 
 BASSTLER_PLAYBOOK = Playbook(
-    (
+    components=(
         FeatureHint(
-            "item-mode", "/plan-item-mode plan makes kickoff show a plan first."
+            feature="item-mode", usage="/plan-item-mode plan makes kickoff show a plan first."
         ),
-        FeatureHint("upstream-reviews", "/upstream-reviews reports upstream CI."),
+        FeatureHint(feature="upstream-reviews", usage="/upstream-reviews reports upstream CI."),
     )
 )
 """

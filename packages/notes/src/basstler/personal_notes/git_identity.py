@@ -29,7 +29,7 @@ from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.personal_notes.branch import PersonalNotesLocation
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -71,13 +71,15 @@ class GitIdentityRecord:
             when the notes are on a GitHub repository, whose owner a login is compared
             with.
         """
-        git = GitCommandRunner(project_root)
-        notes_remote = PersonalNotesLocation.resolve(project_root, environment).remote
-        notes_url = git.configured_remote_url(notes_remote) or notes_remote
-        if not Repository.names_a_repository(notes_url):
+        git = GitCommandRunner(working_directory=project_root)
+        notes_remote = PersonalNotesLocation.resolve(
+            project_root=project_root, environment=environment
+        ).remote
+        notes_url = git.configured_remote_url(remote=notes_remote) or notes_remote
+        if not Repository.names_a_repository(url=notes_url):
             return cls(notes_repository=None, login=None)
-        notes_repository = Repository.from_remote_url(notes_url)
-        account = client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))
+        notes_repository = Repository.from_remote_url(url=notes_url)
+        account = client.attempt_get(path=str(GitHubPath.AUTHENTICATED_USER))
         login = (
             None if account.failure is not None else account.body[AccountField.LOGIN]
         )

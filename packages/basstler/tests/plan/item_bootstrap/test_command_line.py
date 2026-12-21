@@ -130,7 +130,7 @@ def test_the_record_subcommand_writes_a_recommended_model_as_the_difficulty_it_s
     assert result.returncode == 0, result.stderr
     assert published_items(bootstrap_repository)[EXISTING_ITEM][
         ManifestKey.DIFFICULTY.key
-    ] == ItemDifficulty.from_recommended_model(ModelAlias.OPUS)
+    ] == ItemDifficulty.from_recommended_model(recommended_model=ModelAlias.OPUS)
 
 
 def test_the_record_subcommand_refuses_a_difficulty_together_with_a_recommended_model(
@@ -186,7 +186,8 @@ def test_the_record_subcommand_writes_the_sources_a_file_lists(
     bootstrap_repository: ScratchRepository,
 ):
     sources = bootstrap_repository.write(
-        "sources.yaml", yaml.safe_dump([ITEM_SOURCE.manifest_entry])
+        relative_path="sources.yaml",
+        content=yaml.safe_dump([ITEM_SOURCE.manifest_entry]),
     )
 
     result = run_bootstrap(
@@ -195,7 +196,7 @@ def test_the_record_subcommand_writes_the_sources_a_file_lists(
     )
 
     assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
-    item = PlanItem(published_items(bootstrap_repository)[EXISTING_ITEM])
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
     assert item.sources == [ITEM_SOURCE]
 
 
@@ -247,7 +248,9 @@ def test_the_command_line_prints_why_the_plan_save_refused(
 def test_the_update_subcommand_writes_a_note_from_a_file(
     bootstrap_repository: ScratchRepository,
 ):
-    note = bootstrap_repository.write("note.md", "What the run found.\n")
+    note = bootstrap_repository.write(
+        relative_path="note.md", content="What the run found.\n"
+    )
 
     result = run_bootstrap(
         bootstrap_repository,
@@ -272,7 +275,8 @@ def test_the_update_subcommand_writes_the_sources_a_file_lists(
     bootstrap_repository: ScratchRepository,
 ):
     sources = bootstrap_repository.write(
-        "sources.yaml", yaml.safe_dump([ITEM_SOURCE.manifest_entry])
+        relative_path="sources.yaml",
+        content=yaml.safe_dump([ITEM_SOURCE.manifest_entry]),
     )
 
     result = run_bootstrap(
@@ -287,15 +291,17 @@ def test_the_update_subcommand_writes_the_sources_a_file_lists(
     )
 
     assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
-    item = PlanItem(published_items(bootstrap_repository)[EXISTING_ITEM])
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
     assert item.sources == [ITEM_SOURCE]
 
 
 def test_replacing_a_note_and_extending_it_cannot_be_asked_for_at_once(
     bootstrap_repository: ScratchRepository,
 ):
-    note = bootstrap_repository.write("note.md", "Replaces it.\n")
-    addition = bootstrap_repository.write("addition.md", "Extends it.\n")
+    note = bootstrap_repository.write(relative_path="note.md", content="Replaces it.\n")
+    addition = bootstrap_repository.write(
+        relative_path="addition.md", content="Extends it.\n"
+    )
 
     result = run_bootstrap(
         bootstrap_repository,
@@ -318,7 +324,7 @@ def test_the_check_subcommand_exits_stale_and_names_the_field(
     bootstrap_repository: ScratchRepository,
 ):
     update_request(values_by_key={ManifestKey.BRANCH: NEW_BRANCH}).update(
-        bootstrap_repository.project_root
+        project_root=bootstrap_repository.project_root
     )
 
     result = run_bootstrap(
@@ -357,7 +363,9 @@ def test_the_block_subcommand_exits_on_a_branch_that_belongs_to_no_plan(
     bootstrap_repository: ScratchRepository,
 ):
     publish_the_branch_index(bootstrap_repository)
-    reason = bootstrap_repository.write("reasons/conflict.md", CONFLICT_REASON)
+    reason = bootstrap_repository.write(
+        relative_path="reasons/conflict.md", content=CONFLICT_REASON
+    )
 
     result = run_bootstrap(
         bootstrap_repository,

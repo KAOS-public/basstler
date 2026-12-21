@@ -28,7 +28,7 @@ CONFIGURATION_PATH = REPOSITORY_ROOT / "pyproject.toml"
 logger = logging.getLogger(__name__)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FileFormattingOutcome:
     """
     The result of formatting a single file.

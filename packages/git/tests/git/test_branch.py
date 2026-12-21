@@ -13,7 +13,7 @@ from basstler.git.repository import GitRepository
 # %% a repository the branch belongs to
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FixedAddressRepository(GitRepository):
     """
     A repository fetched from one address given up front.
@@ -29,7 +29,7 @@ class FixedAddressRepository(GitRepository):
         return self.address
 
 
-REPOSITORY = FixedAddressRepository("https://example.com/project.git")
+REPOSITORY = FixedAddressRepository(address="https://example.com/project.git")
 """
 The repository every branch in these tests belongs to.
 """
@@ -39,20 +39,25 @@ The repository every branch in these tests belongs to.
 
 
 def test_reference_is_the_branch_under_the_heads_namespace() -> None:
-    assert Branch(REPOSITORY, "feature/x").reference == "refs/heads/feature/x"
+    assert (
+        Branch(repository=REPOSITORY, name="feature/x").reference
+        == "refs/heads/feature/x"
+    )
 
 
 # %% the repository a branch belongs to
 
 
 def test_a_branch_holds_the_repository_it_belongs_to() -> None:
-    assert Branch(REPOSITORY, "main").repository == REPOSITORY
+    assert Branch(repository=REPOSITORY, name="main").repository == REPOSITORY
 
 
 def test_branches_of_the_same_name_in_two_repositories_differ() -> None:
-    other = FixedAddressRepository("https://example.com/fork.git")
+    other = FixedAddressRepository(address="https://example.com/fork.git")
 
-    assert Branch(REPOSITORY, "main") != Branch(other, "main")
+    assert Branch(repository=REPOSITORY, name="main") != Branch(
+        repository=other, name="main"
+    )
 
 
 # %% the branches that are one

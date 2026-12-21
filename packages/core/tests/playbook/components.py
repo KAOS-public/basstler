@@ -16,7 +16,7 @@ from basstler.session_tool import BuiltInTool, SessionTool
 # %% components of two kinds
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LabelledComponent(PlaybookComponent):
     """
     A component of one kind, told apart by its label.
@@ -28,7 +28,7 @@ class LabelledComponent(PlaybookComponent):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OtherKindComponent(PlaybookComponent):
     """
     A component of a second kind.
@@ -50,7 +50,7 @@ class EarlierContribution(PackageContribution):
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
-        return (LabelledComponent("earlier"), OtherKindComponent("earlier"))
+        return (LabelledComponent(label="earlier"), OtherKindComponent(label="earlier"))
 
 
 class LaterContribution(PackageContribution):
@@ -60,13 +60,13 @@ class LaterContribution(PackageContribution):
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
-        return (LabelledComponent("later"),)
+        return (LabelledComponent(label="later"),)
 
 
 # %% setup steps
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TitledStep(SetupStep):
     """
     A setup step whose title is given.
@@ -89,7 +89,7 @@ class TitledStep(SetupStep):
         return ["Do it."]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StepsNamingTheCheckout(SetupSteps):
     """
     Setup steps titled after the repository checkout they are worked out for.
@@ -103,13 +103,17 @@ class StepsNamingTheCheckout(SetupSteps):
     def steps_for_repository_checkout(
         self, repository_checkout: RepositoryCheckout
     ) -> tuple[SetupStep, ...]:
-        return (TitledStep(f"{self.prefix} {repository_checkout.working_tree.name}"),)
+        return (
+            TitledStep(
+                step_title=f"{self.prefix} {repository_checkout.working_tree.name}"
+            ),
+        )
 
 
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DeclaredSkill(Skill):
     """
     The skill the dataset plugin ships a body for.
@@ -124,7 +128,7 @@ class DeclaredSkill(Skill):
         return (BuiltInTool.RUN_SHELL_COMMAND, BuiltInTool.READ_FILE)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UnshippedSkill(Skill):
     """
     A skill the dataset plugin ships no instructions for.
@@ -139,7 +143,7 @@ class UnshippedSkill(Skill):
         return ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CheckCIStatusSkill(Skill):
     """
     A skill whose class name holds an acronym.
@@ -157,7 +161,7 @@ class CheckCIStatusSkill(Skill):
 # %% skills extending one another
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProcedureSkill(Skill):
     """
     A skill whose body is divided into numbered steps, which other skills extend.
@@ -176,7 +180,7 @@ class ProcedureSkill(Skill):
         return (ProcedureStep.GATHERING, ProcedureStep.CARRYING_OUT)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepeatedStepProcedureSkill(Skill):
     """
     A skill declaring carrying the work out as two of its steps.
@@ -199,7 +203,7 @@ class RepeatedStepProcedureSkill(Skill):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MiscountedProcedureSkill(Skill):
     """
     A skill declaring more steps than its body is divided into.
@@ -222,7 +226,7 @@ class MiscountedProcedureSkill(Skill):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ExtensionSkill(ProcedureSkill):
     """
     A skill adding to the first step of :class:`ProcedureSkill`.
@@ -237,7 +241,7 @@ class ExtensionSkill(ProcedureSkill):
         return (BuiltInTool.EDIT_FILE,)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MisplacedExtensionSkill(ProcedureSkill):
     """
     A skill adding to a step :class:`ProcedureSkill` does not have.
@@ -248,7 +252,7 @@ class MisplacedExtensionSkill(ProcedureSkill):
         return "Use when a test needs an extension naming a step its base lacks."
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReplacingExtensionSkill(ProcedureSkill):
     """
     A skill with a section replacing a step of :class:`ProcedureSkill` instead of adding
@@ -260,7 +264,7 @@ class ReplacingExtensionSkill(ProcedureSkill):
         return "Use when a test needs an extension replacing a step of its base."
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ExtensionOfExtensionSkill(ExtensionSkill):
     """
     A skill extending :class:`ExtensionSkill`, itself an extension.
@@ -274,7 +278,7 @@ class ExtensionOfExtensionSkill(ExtensionSkill):
 # %% parts skills mix in
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReviewPart(SkillPart):
     """
     A part adding a review to the step that carries the work out.
@@ -289,7 +293,7 @@ class ReviewPart(SkillPart):
         return (ProcedureStep.CARRYING_OUT,)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanningReviewPart(SkillPart):
     """
     A part adding to a step :class:`ProcedureSkill` lacks.
@@ -304,7 +308,7 @@ class PlanningReviewPart(SkillPart):
         return (ProcedureStep.PLANNING,)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MissectionedPart(SkillPart):
     """
     A part whose document heads its one section with another step than it adds to.
@@ -319,7 +323,7 @@ class MissectionedPart(SkillPart):
         return (ProcedureStep.CARRYING_OUT,)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NoStepPart(SkillPart):
     """
     A part adding to no step, so no skill mixing it in links it.
@@ -334,7 +338,7 @@ class NoStepPart(SkillPart):
         return ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReviewedExtensionSkill(ProcedureSkill, ReviewPart):
     """
     A skill extending :class:`ProcedureSkill` and mixing in :class:`ReviewPart`.
@@ -345,7 +349,7 @@ class ReviewedExtensionSkill(ProcedureSkill, ReviewPart):
         return "Use when a test needs an extension mixing in a part."
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ExtensionOfReviewedExtensionSkill(ReviewedExtensionSkill):
     """
     A skill extending :class:`ReviewedExtensionSkill`, mixing in no part of its own.
@@ -356,7 +360,7 @@ class ExtensionOfReviewedExtensionSkill(ReviewedExtensionSkill):
         return "Use when a test needs an extension of a skill mixing in a part."
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FaultyPartsExtensionSkill(ProcedureSkill, PlanningReviewPart, MissectionedPart):
     """
     A skill mixing in a part at a step its root lacks and a part whose document is
@@ -368,7 +372,7 @@ class FaultyPartsExtensionSkill(ProcedureSkill, PlanningReviewPart, Missectioned
         return "Use when a test needs an extension mixing in faulty parts."
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NoStepExtensionSkill(ProcedureSkill, NoStepPart):
     """
     A skill mixing in :class:`NoStepPart`.

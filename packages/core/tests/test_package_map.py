@@ -40,7 +40,7 @@ def package_map() -> PackageMap:
     """
     :return: The map this checkout's distributions declare.
     """
-    return Workspace(PackageLocation.SOURCE_TREE.value).package_map
+    return Workspace(root=PackageLocation.SOURCE_TREE.value).package_map
 
 
 def test_every_module_of_the_package_is_claimed(package_map):
@@ -51,7 +51,7 @@ def test_every_module_of_the_package_is_claimed(package_map):
     unclaimed = [
         module.name
         for module in package_modules()
-        if package_map.claiming(module.name) is None
+        if package_map.claiming(module=module.name) is None
     ]
 
     assert unclaimed == []
@@ -62,20 +62,27 @@ def test_a_distribution_ships_its_part_and_lists_what_its_metadata_requires():
     The lower distribution of the dataset's workspace ships ``low`` and lists nothing;
     the higher one ships ``high`` and lists the lower one.
     """
-    package_map = Workspace(PackageBoundarySnippet.DIRECTORY.value).package_map
+    package_map = Workspace(root=PackageBoundarySnippet.DIRECTORY.value).package_map
 
     assert package_map.declarations == (
         DistributionDeclaration(
-            Distribution.GIT, Distribution.GIT.layer, ("high",), (Distribution.CORE,)
+            distribution=Distribution.GIT,
+            layer=Distribution.GIT.layer,
+            modules=("high",),
+            dependencies=(Distribution.CORE,),
         ),
-        DistributionDeclaration(Distribution.CORE, Distribution.CORE.layer, ("low",)),
+        DistributionDeclaration(
+            distribution=Distribution.CORE,
+            layer=Distribution.CORE.layer,
+            modules=("low",),
+        ),
     )
 
 
 # %% what each distribution's tests need
 
 
-WORKSPACE = Workspace(PackageLocation.SOURCE_TREE.value)
+WORKSPACE = Workspace(root=PackageLocation.SOURCE_TREE.value)
 """
 This checkout's workspace.
 """
@@ -123,7 +130,7 @@ def test_a_distributions_tests_need_no_distribution_it_does_not_require(
         for name in (
             REQUIREMENT_NAME.match(specifier).group()
             for specifier in DevelopmentRequirements.read(
-                directory
+                directory=directory
             ).dependency_groups.development
         )
         if name in names
@@ -139,7 +146,7 @@ def library_package_map() -> PackageMap:
     :return: The map of the dataset's workspace, whose lower distribution requires
         ``pydantic``.
     """
-    return Workspace(ThirdPartyImportSnippet.DIRECTORY.value).package_map
+    return Workspace(root=ThirdPartyImportSnippet.DIRECTORY.value).package_map
 
 
 def test_a_distribution_lists_the_libraries_its_metadata_requires(library_package_map):
@@ -159,9 +166,9 @@ def test_a_distribution_requires_the_libraries_of_the_distributions_it_lists(
     """
     The higher distribution lists no library, yet needs the lower one's.
     """
-    assert library_package_map.libraries_required_by_distribution(Distribution.GIT) == {
-        "pydantic"
-    }
+    assert library_package_map.libraries_required_by_distribution(
+        distribution=Distribution.GIT
+    ) == {"pydantic"}
 
 
 # %% looking up a declaration
@@ -182,7 +189,11 @@ def test_an_undeclared_distribution_is_not_in_the_map():
     A lookup of a distribution nothing declares finds no declaration.
     """
     package_map = PackageMap(
-        (DistributionDeclaration(Distribution.CORE, Layer.CORE, ("core",)),)
+        declarations=(
+            DistributionDeclaration(
+                distribution=Distribution.CORE, layer=Layer.CORE, modules=("core",)
+            ),
+        )
     )
 
     assert package_map.get(Distribution.GIT) is None
@@ -194,7 +205,11 @@ def test_a_lookup_of_an_undeclared_distribution_names_it():
     it.
     """
     package_map = PackageMap(
-        (DistributionDeclaration(Distribution.CORE, Layer.CORE, ("core",)),)
+        declarations=(
+            DistributionDeclaration(
+                distribution=Distribution.CORE, layer=Layer.CORE, modules=("core",)
+            ),
+        )
     )
 
     with pytest.raises(UndeclaredDistribution) as raised:
@@ -211,12 +226,16 @@ def test_the_most_specific_claim_wins():
     A module named by one declaration, inside a subpackage another declares, belongs to
     the first.
     """
-    subpackage = DistributionDeclaration(Distribution.STACK, Layer.CORE, ("tools",))
-    module = DistributionDeclaration(Distribution.GIT, Layer.CORE, ("tools.git",))
-    package_map = PackageMap((subpackage, module))
+    subpackage = DistributionDeclaration(
+        distribution=Distribution.STACK, layer=Layer.CORE, modules=("tools",)
+    )
+    module = DistributionDeclaration(
+        distribution=Distribution.GIT, layer=Layer.CORE, modules=("tools.git",)
+    )
+    package_map = PackageMap(declarations=(subpackage, module))
 
-    assert package_map.claiming("tools.git.commands") is module
-    assert package_map.claiming("tools.other") is subpackage
+    assert package_map.claiming(module="tools.git.commands") is module
+    assert package_map.claiming(module="tools.other") is subpackage
 
 
 def test_a_name_sharing_only_a_prefix_is_not_claimed():
@@ -224,10 +243,14 @@ def test_a_name_sharing_only_a_prefix_is_not_claimed():
     Claiming ``tools`` claims ``tools.git`` but not ``toolset``.
     """
     package_map = PackageMap(
-        (DistributionDeclaration(Distribution.CORE, Layer.CORE, ("tools",)),)
+        declarations=(
+            DistributionDeclaration(
+                distribution=Distribution.CORE, layer=Layer.CORE, modules=("tools",)
+            ),
+        )
     )
 
-    assert package_map.claiming("toolset") is None
+    assert package_map.claiming(module="toolset") is None
 
 
 # %% inconsistencies
@@ -239,11 +262,18 @@ def test_a_dependency_on_a_higher_layer_is_refused():
     """
     with pytest.raises(InconsistentPackageMap) as raised:
         PackageMap(
-            (
+            declarations=(
                 DistributionDeclaration(
-                    Distribution.CORE, Layer.CORE, ("low",), (Distribution.GITHUB,)
+                    distribution=Distribution.CORE,
+                    layer=Layer.CORE,
+                    modules=("low",),
+                    dependencies=(Distribution.GITHUB,),
                 ),
-                DistributionDeclaration(Distribution.GITHUB, Layer.GITHUB, ("high",)),
+                DistributionDeclaration(
+                    distribution=Distribution.GITHUB,
+                    layer=Layer.GITHUB,
+                    modules=("high",),
+                ),
             )
         )
 
@@ -258,15 +288,18 @@ def test_a_cycle_within_a_layer_is_refused():
     """
     with pytest.raises(InconsistentPackageMap) as raised:
         PackageMap(
-            (
+            declarations=(
                 DistributionDeclaration(
-                    Distribution.GIT, Layer.LOCAL_TOOLS, ("git",), (Distribution.RULES,)
+                    distribution=Distribution.GIT,
+                    layer=Layer.LOCAL_TOOLS,
+                    modules=("git",),
+                    dependencies=(Distribution.RULES,),
                 ),
                 DistributionDeclaration(
-                    Distribution.RULES,
-                    Layer.LOCAL_TOOLS,
-                    ("rules",),
-                    (Distribution.GIT,),
+                    distribution=Distribution.RULES,
+                    layer=Layer.LOCAL_TOOLS,
+                    modules=("rules",),
+                    dependencies=(Distribution.GIT,),
                 ),
             )
         )
@@ -280,9 +313,12 @@ def test_a_dependency_on_an_undeclared_distribution_is_refused():
     """
     with pytest.raises(InconsistentPackageMap) as raised:
         PackageMap(
-            (
+            declarations=(
                 DistributionDeclaration(
-                    Distribution.GIT, Layer.LOCAL_TOOLS, ("git",), (Distribution.CORE,)
+                    distribution=Distribution.GIT,
+                    layer=Layer.LOCAL_TOOLS,
+                    modules=("git",),
+                    dependencies=(Distribution.CORE,),
                 ),
             )
         )
@@ -298,10 +334,16 @@ def test_a_module_claimed_twice_is_refused():
     """
     with pytest.raises(InconsistentPackageMap) as raised:
         PackageMap(
-            (
-                DistributionDeclaration(Distribution.CORE, Layer.CORE, ("shared",)),
+            declarations=(
                 DistributionDeclaration(
-                    Distribution.GIT, Layer.LOCAL_TOOLS, ("shared",)
+                    distribution=Distribution.CORE,
+                    layer=Layer.CORE,
+                    modules=("shared",),
+                ),
+                DistributionDeclaration(
+                    distribution=Distribution.GIT,
+                    layer=Layer.LOCAL_TOOLS,
+                    modules=("shared",),
                 ),
             )
         )

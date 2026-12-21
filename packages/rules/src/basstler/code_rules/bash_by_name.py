@@ -36,7 +36,8 @@ class BashCommandLine(CodePattern):
             matchers.Element(
                 value=matchers.MatchIfTrue(
                     lambda value: (
-                        ExpressionSyntax(value).literal_text == LocatedProgram.BASH
+                        ExpressionSyntax(expression=value).literal_text
+                        == LocatedProgram.BASH
                     )
                 )
             ),
@@ -77,7 +78,7 @@ class BashStarted(CodePattern):
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BashByNameChecker(SyntaxTreeChecker):
     """
     Finds command lines whose program is bash given by its name, which Windows resolves
@@ -86,18 +87,18 @@ class BashByNameChecker(SyntaxTreeChecker):
 
     @override
     def violations_of_module(
-        self, path: Path, module: PositionedModule
+        self, *, path: Path, module: PositionedModule
     ) -> Iterator[CodeRuleViolation]:
-        for occurrence in BashStarted.found_in(module):
-            command = BashStarted.captures(occurrence.node, module.metadata)[
-                BashStarted.saved_command_name
-            ]
+        for occurrence in BashStarted.found_in(module=module):
+            command = BashStarted.captures(
+                node=occurrence.node, metadata=module.metadata
+            )[BashStarted.saved_command_name]
             location = module.positions[libcst.ensure_type(command, libcst.CSTNode)]
             yield CodeRuleViolation(
-                path,
-                location.start.line,
-                location.end.line,
-                f"starts {LocatedProgram.BASH} by its name, which Windows resolves to "
+                path=path,
+                first_line=location.start.line,
+                last_line=location.end.line,
+                description=f"starts {LocatedProgram.BASH} by its name, which Windows resolves to "
                 f"WSL's launcher; build the command with {Bash.__name__}.locate(...)"
                 f".{Bash.command.__name__}(...)",
             )

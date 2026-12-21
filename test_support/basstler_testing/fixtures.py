@@ -45,8 +45,10 @@ def python3_directory(tmp_path_factory: pytest.TempPathFactory) -> Path | None:
     interpreter_directory = Path(sys.executable).parent
     if shutil.which(InterpreterName.PYTHON3, path=str(interpreter_directory)):
         return None
-    stubs = ExecutableStubDirectory.create(tmp_path_factory.mktemp("suite-interpreter"))
-    stubs.install(InterpreterName.PYTHON3)
+    stubs = ExecutableStubDirectory.create(
+        parent=tmp_path_factory.mktemp("suite-interpreter")
+    )
+    stubs.install(executable_name=InterpreterName.PYTHON3)
     return stubs.path
 
 
@@ -97,7 +99,9 @@ def running_shell_process_id() -> Iterator[int]:
     :return: The id of a bash process that stays alive until the test ends.
     """
     process = subprocess.Popen(
-        Bash.locate(os.environ).command("-c", 'printf "%s\n" "$$"; exec sleep 600'),
+        Bash.locate(environment=os.environ).command(
+            "-c", 'printf "%s\n" "$$"; exec sleep 600'
+        ),
         stdout=subprocess.PIPE,
         encoding="utf-8",
     )
@@ -120,4 +124,4 @@ def stub_bin(tmp_path: Path) -> ExecutableStubDirectory:
     :param tmp_path: pytest's per-test temporary directory.
     :return: The stub directory.
     """
-    return ExecutableStubDirectory.create(tmp_path)
+    return ExecutableStubDirectory.create(parent=tmp_path)

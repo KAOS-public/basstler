@@ -57,14 +57,14 @@ from basstler_testing.upstream_reviews.replay import ReplayingRestClient
 
 # %% the item read live
 
-MANIFEST = PlanManifest.from_file(DatasetLocation.BRIEF_PLAN)
+MANIFEST = PlanManifest.from_file(path=DatasetLocation.BRIEF_PLAN)
 """
 The plan the read item belongs to.
 """
 
 ITEM = PlanItem(
-    {
-        **MANIFEST.item_named("briefed-item").content,
+    content={
+        **MANIFEST.item_named(identifier="briefed-item").content,
         ManifestKey.REPOSITORY.key: str(UPSTREAM),
         ManifestKey.PULL_REQUEST_NUMBER.key: NUMBER,
     }
@@ -74,7 +74,7 @@ The item read, whose pull request is the recorded one.
 """
 
 TRACKING_ISSUE_COMMENTS_PATH = MANIFEST.default_repository.issue_comments_path(
-    MANIFEST.content[ManifestKey.TRACKING_ISSUE.key]
+    number=MANIFEST.content[ManifestKey.TRACKING_ISSUE.key]
 )
 """
 Where the plan's tracking-issue comments are listed.
@@ -97,7 +97,7 @@ The refusal of a repository the token is not granted.
 """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FixedConflicts(ConflictSource):
     """
     Conflicts answered from a fixed list, noting every merge asked about.
@@ -132,7 +132,9 @@ def comment(body: str, created_at: str) -> dict[str, Any]:
     :param created_at: When it was posted.
     :return: The comment as GitHub lists it.
     """
-    return PostedIssueComment(body, "a-maintainer", created_at).to_json()
+    return PostedIssueComment(
+        body=body, author_login="a-maintainer", created_at=created_at
+    ).to_json()
 
 
 def sources(
@@ -156,7 +158,10 @@ def sources(
             records={PULL_REQUEST: OPEN_PULL_REQUEST} if records is None else records
         ),
         client=ReplayingRestClient(
-            {**pull_request_responses(), TRACKING_ISSUE_COMMENTS_PATH: [comments or []]}
+            responses={
+                **pull_request_responses(),
+                TRACKING_ISSUE_COMMENTS_PATH: [comments or []],
+            }
         ),
         conflicts=conflicts or FixedConflicts(),
         reads_review_state=reads_review_state,
@@ -169,7 +174,9 @@ def read(item: PlanItem = ITEM, **source_options: Any) -> ItemLiveState:
     :param source_options: What :func:`sources` is given.
     :return: The item's live state.
     """
-    return ItemLiveState.read(MANIFEST, item, sources(**source_options))
+    return ItemLiveState.read(
+        manifest=MANIFEST, item=item, sources=sources(**source_options)
+    )
 
 
 # %% the sources read from
@@ -180,7 +187,7 @@ def test_the_sources_leave_pull_requests_check_states_unread(tmp_path: Path):
     Readiness needs no check state, and the item's own checks are read with its review
     state, so no pull request's checks are read on their own.
     """
-    sources = LiveStateSources.from_environment(tmp_path)
+    sources = LiveStateSources.from_environment(project_root=tmp_path)
 
     assert sources.pull_requests.reads_check_states is False
 
@@ -189,7 +196,7 @@ def test_the_sources_read_each_pull_request_on_its_own(tmp_path: Path):
     """
     The brief reads only the pull requests the item names, never a whole repository's.
     """
-    sources = LiveStateSources.from_environment(tmp_path)
+    sources = LiveStateSources.from_environment(project_root=tmp_path)
 
     assert sources.pull_requests.lists_pull_requests is False
 
@@ -201,7 +208,7 @@ def test_a_section_that_found_nothing_is_clean():
     """
     A section with no findings comes to clean.
     """
-    assert CheckedSection([], findings_need_attention=True).verdict is (
+    assert CheckedSection(findings=[], findings_need_attention=True).verdict is (
         BriefVerdict.CLEAN
     )
 
@@ -210,7 +217,7 @@ def test_a_section_that_found_something_to_act_on_needs_attention():
     """
     A finding to act on makes the section need attention.
     """
-    assert CheckedSection(["a.py"], findings_need_attention=True).verdict is (
+    assert CheckedSection(findings=["a.py"], findings_need_attention=True).verdict is (
         BriefVerdict.NEEDS_ATTENTION
     )
 
@@ -219,9 +226,9 @@ def test_a_section_that_found_only_something_to_know_is_clean():
     """
     Findings that are only to know leave the section clean.
     """
-    assert CheckedSection(["a comment"], findings_need_attention=False).verdict is (
-        BriefVerdict.CLEAN
-    )
+    assert CheckedSection(
+        findings=["a comment"], findings_need_attention=False
+    ).verdict is (BriefVerdict.CLEAN)
 
 
 def test_a_section_shows_its_first_findings_and_counts_the_rest():
@@ -231,9 +238,11 @@ def test_a_section_shows_its_first_findings_and_counts_the_rest():
     shown_count = CheckedSection.maximum_shown_findings
     findings = [f"finding {number}" for number in range(shown_count + 2)]
 
-    shown = CheckedSection(findings, findings_need_attention=True).to_json()
+    shown = CheckedSection(findings=findings, findings_need_attention=True).to_json()
 
-    assert shown == {"found": [*findings[:shown_count], CheckedSection.hidden_count(2)]}
+    assert shown == {
+        "found": [*findings[:shown_count], CheckedSection.hidden_count(hidden=2)]
+    }
 
 
 def test_a_finding_is_shown_as_its_first_line_cut_short():
@@ -241,7 +250,7 @@ def test_a_finding_is_shown_as_its_first_line_cut_short():
     A finding is shown as its first line, cut to the limit.
     """
     section = CheckedSection(
-        ["x" * (CheckedSection.maximum_finding_length + 10) + "\nsecond line"],
+        findings=["x" * (CheckedSection.maximum_finding_length + 10) + "\nsecond line"],
         findings_need_attention=True,
     )
 
@@ -254,7 +263,7 @@ def test_an_unchecked_section_says_why():
     """
     An unchecked section prints its reason.
     """
-    section = UncheckedSection(UncheckedReason.NO_TRACKING_ISSUE)
+    section = UncheckedSection(reason=UncheckedReason.NO_TRACKING_ISSUE)
 
     assert section.to_json() == {"not_checked": UncheckedReason.NO_TRACKING_ISSUE}
 
@@ -267,11 +276,15 @@ def test_the_verdict_is_never_clean_while_a_section_is_unchecked():
     One unchecked section keeps an otherwise clean verdict from clean.
     """
     live_state = ItemLiveState(
-        pull_request=PullRequestStanding(None, LiveState.NO_PULL_REQUEST),
+        pull_request=PullRequestStanding(
+            reference=None, state=LiveState.NO_PULL_REQUEST
+        ),
         readings={
-            LiveStateKey.CHECKS: CheckedSection([], findings_need_attention=True),
+            LiveStateKey.CHECKS: CheckedSection(
+                findings=[], findings_need_attention=True
+            ),
             LiveStateKey.UPSTREAM: UncheckedSection(
-                UncheckedReason.UPSTREAM_NOT_MIRRORED
+                reason=UncheckedReason.UPSTREAM_NOT_MIRRORED
             ),
         },
     )
@@ -284,11 +297,15 @@ def test_the_verdict_needs_attention_when_any_section_found_something_to_act_on(
     A finding to act on outweighs an unchecked section.
     """
     live_state = ItemLiveState(
-        pull_request=PullRequestStanding(None, LiveState.NO_PULL_REQUEST),
+        pull_request=PullRequestStanding(
+            reference=None, state=LiveState.NO_PULL_REQUEST
+        ),
         readings={
-            LiveStateKey.CONFLICTS: CheckedSection(["a.py"], True),
+            LiveStateKey.CONFLICTS: CheckedSection(
+                findings=["a.py"], findings_need_attention=True
+            ),
             LiveStateKey.UPSTREAM: UncheckedSection(
-                UncheckedReason.UPSTREAM_NOT_MIRRORED
+                reason=UncheckedReason.UPSTREAM_NOT_MIRRORED
             ),
         },
     )
@@ -301,8 +318,14 @@ def test_every_section_checked_and_empty_is_clean():
     Every section checked with nothing found is clean.
     """
     live_state = ItemLiveState(
-        pull_request=PullRequestStanding(None, LiveState.NO_PULL_REQUEST),
-        readings={LiveStateKey.CONFLICTS: CheckedSection([], True)},
+        pull_request=PullRequestStanding(
+            reference=None, state=LiveState.NO_PULL_REQUEST
+        ),
+        readings={
+            LiveStateKey.CONFLICTS: CheckedSection(
+                findings=[], findings_need_attention=True
+            )
+        },
     )
 
     assert live_state.verdict is BriefVerdict.CLEAN
@@ -316,7 +339,7 @@ def test_an_item_without_a_pull_request_has_its_pull_request_sections_unchecked(
     An item with no pull request has nothing on one to read.
     """
     item = PlanItem(
-        {
+        content={
             key: value
             for key, value in ITEM.content.items()
             if key != ManifestKey.PULL_REQUEST_NUMBER.key
@@ -338,7 +361,7 @@ def test_an_item_without_a_pull_request_has_its_pull_request_sections_unchecked(
             LiveStateKey.UNRESOLVED_THREADS,
             LiveStateKey.CONFLICTS,
         ),
-        UncheckedSection.for_pull_request_state(LiveState.NO_PULL_REQUEST),
+        UncheckedSection.for_pull_request_state(live_state=LiveState.NO_PULL_REQUEST),
     )
 
 
@@ -353,7 +376,7 @@ def test_a_merged_pull_request_has_nothing_to_check():
     readings = read(records={PULL_REQUEST: merged}).readings
 
     assert readings[LiveStateKey.CONFLICTS] == UncheckedSection.for_pull_request_state(
-        LiveState.MERGED
+        live_state=LiveState.MERGED
     )
 
 
@@ -366,7 +389,7 @@ def test_an_unreadable_repository_is_named_with_its_refusal():
     ).readings
 
     assert readings[LiveStateKey.CHECKS] == UncheckedSection.unreadable(
-        UPSTREAM, REFUSAL
+        repository=UPSTREAM, failure=REFUSAL
     )
 
 
@@ -389,7 +412,7 @@ def test_the_live_state_says_where_the_pull_request_stands():
     live_state = read()
 
     assert live_state.pull_request == PullRequestStanding(
-        PULL_REQUEST, LiveState.OPEN_READY
+        reference=PULL_REQUEST, state=LiveState.OPEN_READY
     )
 
 
@@ -400,10 +423,15 @@ def test_the_checks_holding_the_pull_request_back_are_listed():
     """
     The recorded pull request's checks that hold it back are listed.
     """
-    snapshot = make_reader(pull_request_responses()).read_current_state(NUMBER)
+    snapshot = make_reader(pull_request_responses()).read_current_state(
+        pull_request_number=NUMBER
+    )
 
     assert read().readings[LiveStateKey.CHECKS] == CheckedSection(
-        [ChecksSection.describe(check) for check in snapshot.checks.holding_back],
+        findings=[
+            ChecksSection.describe(check=check)
+            for check in snapshot.checks.holding_back
+        ],
         findings_need_attention=True,
     )
 
@@ -412,11 +440,13 @@ def test_only_unresolved_threads_are_listed():
     """
     Resolved threads are left out.
     """
-    snapshot = make_reader(pull_request_responses()).read_current_state(NUMBER)
+    snapshot = make_reader(pull_request_responses()).read_current_state(
+        pull_request_number=NUMBER
+    )
 
     assert read().readings[LiveStateKey.UNRESOLVED_THREADS] == CheckedSection(
-        [
-            UnresolvedThreadsSection.describe(thread)
+        findings=[
+            UnresolvedThreadsSection.describe(thread=thread)
             for thread in snapshot.unresolved_threads
         ],
         findings_need_attention=True,
@@ -430,7 +460,9 @@ def test_review_state_outside_a_cloud_session_is_unchecked(key: LiveStateKey):
     """
     readings = read(reads_review_state=False).readings
 
-    assert readings[key] == UncheckedSection(UncheckedReason.OUTSIDE_CLOUD_SESSION)
+    assert readings[key] == UncheckedSection(
+        reason=UncheckedReason.OUTSIDE_CLOUD_SESSION
+    )
 
 
 def test_conflicts_are_read_outside_a_cloud_session():
@@ -439,7 +471,9 @@ def test_conflicts_are_read_outside_a_cloud_session():
     """
     readings = read(reads_review_state=False).readings
 
-    assert readings[LiveStateKey.CONFLICTS] == CheckedSection([], True)
+    assert readings[LiveStateKey.CONFLICTS] == CheckedSection(
+        findings=[], findings_need_attention=True
+    )
 
 
 # %% conflicts
@@ -454,7 +488,7 @@ def test_the_conflicting_paths_are_listed():
     readings = read(conflicts=conflicts).readings
 
     assert readings[LiveStateKey.CONFLICTS] == CheckedSection(
-        list(conflicts.paths), True
+        findings=list(conflicts.paths), findings_need_attention=True
     )
 
 
@@ -480,7 +514,7 @@ def test_a_pull_request_without_a_known_base_has_its_conflicts_unchecked():
     ).readings
 
     assert readings[LiveStateKey.CONFLICTS] == UncheckedSection(
-        UncheckedReason.BRANCHES_UNKNOWN
+        reason=UncheckedReason.BRANCHES_UNKNOWN
     )
 
 
@@ -490,14 +524,20 @@ def test_a_merge_probe_names_the_paths_both_branches_changed(
     """
     The git-backed source reports the paths both branches rewrote.
     """
-    shared_file = fork_checkout.own_file(StackBranch.BASE)
-    fork_checkout.commit_on(StackBranch.BASE, shared_file, "the base's line\n")
-    fork_checkout.branch_from(StackBranch.FEATURE, f"{StackBranch.BASE}~1")
-    fork_checkout.commit_on(StackBranch.FEATURE, shared_file, "the feature's line\n")
+    shared_file = fork_checkout.own_file(branch=StackBranch.BASE)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name=shared_file, content="the base's line\n"
+    )
+    fork_checkout.branch_from(
+        name=StackBranch.FEATURE, start_point=f"{StackBranch.BASE}~1"
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.FEATURE, name=shared_file, content="the feature's line\n"
+    )
 
     paths = MergeProbeConflicts(
-        fork_checkout.project_root, RemoteName.ORIGIN
-    ).conflicting_paths(StackBranch.BASE, StackBranch.FEATURE)
+        project_root=fork_checkout.project_root, remote=RemoteName.ORIGIN
+    ).conflicting_paths(base=StackBranch.BASE, head=StackBranch.FEATURE)
 
     assert paths == (shared_file,)
 
@@ -511,7 +551,7 @@ def test_a_pull_request_on_another_repository_has_its_conflicts_unchecked():
     readings = read(conflicts=conflicts).readings
 
     assert readings[LiveStateKey.CONFLICTS] == UncheckedSection(
-        UncheckedReason.REPOSITORY_NOT_CHECKED_OUT
+        reason=UncheckedReason.REPOSITORY_NOT_CHECKED_OUT
     )
 
 
@@ -525,21 +565,29 @@ def test_a_merge_probe_merges_only_the_branches_of_its_remotes_repository(
     """
     The git-backed source probes the repository its remote names, and no other.
     """
-    scratch_repository.add_remote(RemoteName.ORIGIN, remote_repository.clone_url)
+    scratch_repository.add_remote(
+        name=RemoteName.ORIGIN, url=remote_repository.clone_url
+    )
 
-    source = MergeProbeConflicts(scratch_repository.project_root, RemoteName.ORIGIN)
+    source = MergeProbeConflicts(
+        project_root=scratch_repository.project_root, remote=RemoteName.ORIGIN
+    )
 
-    assert source.probes(UPSTREAM) is probes
+    assert source.probes(repository=UPSTREAM) is probes
 
 
 def test_a_thread_without_comments_is_described_by_its_location():
     """
     A thread whose comments were not read is still listed, by where it is.
     """
-    thread = make_reader(pull_request_responses()).read_current_state(NUMBER).threads[0]
+    thread = (
+        make_reader(pull_request_responses())
+        .read_current_state(pull_request_number=NUMBER)
+        .threads[0]
+    )
     bare = replace(thread, comments=[])
 
-    assert UnresolvedThreadsSection.describe(bare) == thread.location
+    assert UnresolvedThreadsSection.describe(thread=bare) == thread.location
 
 
 # %% tracking-issue comments
@@ -559,7 +607,7 @@ def test_a_comment_names_the_item_only_by_its_whole_id(body: str, names_the_item
     """
     An id inside a longer name does not name the item.
     """
-    pattern = TrackingIssueMentionsSection.naming(ITEM.identifier).compiled()
+    pattern = TrackingIssueMentionsSection.naming(identifier=ITEM.identifier).compiled()
 
     assert (pattern.search(body) is not None) is names_the_item
 
@@ -575,8 +623,10 @@ def test_the_comments_naming_the_item_are_listed_newest_first():
     readings = read(comments=[older, unrelated, newer]).readings
 
     assert readings[LiveStateKey.TRACKING_ISSUE_MENTIONS] == CheckedSection(
-        [
-            TrackingIssueMentionsSection.describe(PostedIssueComment.from_json(entry))
+        findings=[
+            TrackingIssueMentionsSection.describe(
+                comment=PostedIssueComment.from_json(data=entry)
+            )
             for entry in (newer, older)
         ],
         findings_need_attention=False,
@@ -588,18 +638,18 @@ def test_a_plan_without_a_tracking_issue_has_no_comments_checked():
     A plan without a tracking issue has no comments to read.
     """
     manifest = PlanManifest(
-        {
+        content={
             key: value
             for key, value in MANIFEST.content.items()
             if key != ManifestKey.TRACKING_ISSUE.key
         }
     )
 
-    live_state = ItemLiveState.read(manifest, ITEM, sources())
+    live_state = ItemLiveState.read(manifest=manifest, item=ITEM, sources=sources())
 
     assert live_state.readings[
         LiveStateKey.TRACKING_ISSUE_MENTIONS
-    ] == UncheckedSection(UncheckedReason.NO_TRACKING_ISSUE)
+    ] == UncheckedSection(reason=UncheckedReason.NO_TRACKING_ISSUE)
 
 
 # %% the upstream
@@ -609,7 +659,9 @@ def test_a_repository_that_is_no_fork_has_no_upstream_to_check():
     """
     A repository that is no fork has no upstream, which is clean.
     """
-    assert read().readings[LiveStateKey.UPSTREAM] == CheckedSection([], True)
+    assert read().readings[LiveStateKey.UPSTREAM] == CheckedSection(
+        findings=[], findings_need_attention=True
+    )
 
 
 def test_a_forks_upstream_is_unchecked_until_it_is_mirrored():
@@ -619,14 +671,18 @@ def test_a_forks_upstream_is_unchecked_until_it_is_mirrored():
     pull_requests = RecordedPullRequestSource(
         records={PULL_REQUEST: OPEN_PULL_REQUEST},
         fork_lineages={
-            UPSTREAM: ForkLineage(Repository("upstream-owner", "repo"), "main", "main")
+            UPSTREAM: ForkLineage(
+                upstream_repository=Repository(owner="upstream-owner", name="repo"),
+                upstream_default_branch="main",
+                fork_default_branch="main",
+            )
         },
     )
 
     readings = read(pull_requests=pull_requests).readings
 
     assert readings[LiveStateKey.UPSTREAM] == UncheckedSection(
-        UncheckedReason.UPSTREAM_NOT_MIRRORED
+        reason=UncheckedReason.UPSTREAM_NOT_MIRRORED
     )
 
 

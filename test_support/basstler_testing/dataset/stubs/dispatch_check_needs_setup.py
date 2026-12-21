@@ -7,4 +7,4 @@ from __future__ import annotations
 
 from basstler.setup.report import CheckResult, CheckStatus
 
-print(CheckResult(CheckStatus.NEEDS_SETUP, "the latest dispatch run failed").fields)
+print(CheckResult(status=CheckStatus.NEEDS_SETUP, detail="the latest dispatch run failed").fields)

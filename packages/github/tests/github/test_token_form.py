@@ -23,10 +23,10 @@ from basstler.github.repository import Repository
 # %% the filled-in form
 
 FORM = FineGrainedTokenForm(
-    "a token",
-    "what it is for",
-    "an-owner",
-    {RepositoryPermission.PULL_REQUESTS: PermissionLevel.WRITE},
+    name="a token",
+    description="what it is for",
+    resource_owner="an-owner",
+    permissions={RepositoryPermission.PULL_REQUESTS: PermissionLevel.WRITE},
 )
 """
 A form with every field and one permission filled in.
@@ -62,36 +62,36 @@ class SecretOfAJob(ActionsSecret):
     """
 
 
-SITE = Repository("an-owner", "site")
+SITE = Repository(owner="an-owner", name="site")
 """
 A repository whose Actions one job starts.
 """
 
-NOTES = Repository("an-owner", "notes")
+NOTES = Repository(owner="an-owner", name="notes")
 """
 The repository storing the token, whose pull requests another job reads.
 """
 
 BUILD = TokenUse(
-    "starts the build",
-    (SITE,),
-    {RepositoryPermission.ACTIONS: PermissionLevel.WRITE},
-    SecretOfAJob.BUILD,
-    (NOTES,),
+    purpose="starts the build",
+    repositories=(SITE,),
+    permissions={RepositoryPermission.ACTIONS: PermissionLevel.WRITE},
+    secret=SecretOfAJob.BUILD,
+    stored_on=(NOTES,),
 )
 """
 A job starting a workflow on one repository.
 """
 
 REVIEW = TokenUse(
-    "reads pull requests",
-    (NOTES,),
-    {
+    purpose="reads pull requests",
+    repositories=(NOTES,),
+    permissions={
         RepositoryPermission.PULL_REQUESTS: PermissionLevel.WRITE,
         RepositoryPermission.CONTENTS: PermissionLevel.READ,
     },
-    SecretOfAJob.REVIEW,
-    (NOTES,),
+    secret=SecretOfAJob.REVIEW,
+    stored_on=(NOTES,),
 )
 """
 A job on the same owner's repositories as :data:`BUILD`.
@@ -99,14 +99,18 @@ A job on the same owner's repositories as :data:`BUILD`.
 
 
 def test_a_job_on_another_owner_s_repositories_is_not_joined():
-    elsewhere = replace(REVIEW, repositories=(Repository("someone-else", "notes"),))
-    assert SharedToken.from_requested_use("a token", BUILD, (elsewhere,)).uses == (
-        BUILD,
+    elsewhere = replace(
+        REVIEW, repositories=(Repository(owner="someone-else", name="notes"),)
     )
+    assert SharedToken.from_requested_use(
+        name="a token", requested_use=BUILD, candidate_uses=(elsewhere,)
+    ).uses == (BUILD,)
 
 
 def test_the_joined_token_grants_every_job_s_permissions():
-    token = SharedToken.from_requested_use("a token", BUILD, (REVIEW,))
+    token = SharedToken.from_requested_use(
+        name="a token", requested_use=BUILD, candidate_uses=(REVIEW,)
+    )
     assert token.form.permissions == BUILD.permissions | REVIEW.permissions
 
 
@@ -114,19 +118,25 @@ def test_a_permission_two_jobs_need_gets_the_broader_level():
     writer = replace(
         BUILD, permissions={RepositoryPermission.CONTENTS: PermissionLevel.WRITE}
     )
-    token = SharedToken.from_requested_use("a token", REVIEW, (writer,))
+    token = SharedToken.from_requested_use(
+        name="a token", requested_use=REVIEW, candidate_uses=(writer,)
+    )
     assert token.form.permissions[RepositoryPermission.CONTENTS] == (
         PermissionLevel.WRITE
     )
 
 
 def test_the_joined_token_reaches_each_job_s_repository_once():
-    token = SharedToken.from_requested_use("a token", BUILD, (REVIEW,))
+    token = SharedToken.from_requested_use(
+        name="a token", requested_use=BUILD, candidate_uses=(REVIEW,)
+    )
     assert token.repositories == [SITE, NOTES]
 
 
 def test_the_joined_token_is_stored_as_every_job_s_secret():
-    token = SharedToken.from_requested_use("a token", BUILD, (REVIEW,))
+    token = SharedToken.from_requested_use(
+        name="a token", requested_use=BUILD, candidate_uses=(REVIEW,)
+    )
     assert token.secrets == [
         StoredSecret(repository=NOTES, secret=BUILD.secret),
         StoredSecret(repository=NOTES, secret=REVIEW.secret),
@@ -134,7 +144,9 @@ def test_the_joined_token_is_stored_as_every_job_s_secret():
 
 
 def test_a_token_stored_as_several_secrets_is_asked_for_once():
-    command = SharedToken.from_requested_use("a token", BUILD, (REVIEW,)).store_command
+    command = SharedToken.from_requested_use(
+        name="a token", requested_use=BUILD, candidate_uses=(REVIEW,)
+    ).store_command
     assert (command.count("read -rsp"), command.count("gh secret set")) == (1, 2)
 
 
@@ -142,6 +154,6 @@ def test_a_token_stored_as_one_secret_is_stored_by_one_gh_command_prompting_for_
     """
     ``gh secret set`` asks for the value itself, so no shell prompt wraps it.
     """
-    assert SharedToken.from_requested_use("a token", BUILD, ()).store_command == (
-        f"gh secret set {BUILD.secret} --repo {NOTES.full_name}"
-    )
+    assert SharedToken.from_requested_use(
+        name="a token", requested_use=BUILD, candidate_uses=()
+    ).store_command == (f"gh secret set {BUILD.secret} --repo {NOTES.full_name}")

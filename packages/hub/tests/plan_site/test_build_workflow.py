@@ -77,7 +77,7 @@ def build_workflow() -> Workflow:
     """
     The parsed reusable build workflow.
     """
-    return Workflow.read(RepositoryLocation.PLAN_SITE_BUILD_WORKFLOW)
+    return Workflow.read(path=RepositoryLocation.PLAN_SITE_BUILD_WORKFLOW)
 
 
 # %% the build
@@ -95,17 +95,20 @@ def test_the_build_compares_the_built_site_s_digest_with_the_published_one(
     """
     build = build_workflow.jobs[PlanSiteBuildJob.BUILD]
     (site_changed,) = build.outputs.values()
-    compare = build.step_identified_as(site_changed.step_identifier)
+    compare = build.step_identified_as(identifier=site_changed.step_identifier)
     assert SiteFile.DIGEST.as_posix() in compare.command
 
 
 def test_the_build_uploads_and_deploys_only_a_changed_site(build_workflow: Workflow):
     build = build_workflow.jobs[PlanSiteBuildJob.BUILD]
     ((output_name, site_changed),) = build.outputs.items()
-    assert build.step_using(PagesAction.UPLOAD).condition == site_changed.true_condition
+    assert (
+        build.step_using(action=PagesAction.UPLOAD).condition
+        == site_changed.true_condition
+    )
     assert (
         build_workflow.jobs[PlanSiteBuildJob.DEPLOY].condition
-        == build.output(output_name).true_condition
+        == build.output(output_name=output_name).true_condition
     )
 
 
@@ -132,7 +135,7 @@ def test_the_build_reads_the_notes_with_the_read_token_when_one_is_passed(
     The build reads with the passed token, else with the site repository's own.
     """
     build = build_workflow.jobs[PlanSiteBuildJob.BUILD].step_identified_as(
-        BuildStep.BUILD
+        identifier=BuildStep.BUILD
     )
 
     assert build.environment == {
@@ -147,7 +150,7 @@ def test_git_fetches_the_notes_with_the_build_s_credential(build_workflow: Workf
     Git authenticates through ``gh`` before the build fetches any notes branch.
     """
     build = build_workflow.jobs[PlanSiteBuildJob.BUILD].step_identified_as(
-        BuildStep.BUILD
+        identifier=BuildStep.BUILD
     )
 
     assert build.command.splitlines()[0] == "gh auth setup-git"
@@ -163,14 +166,14 @@ def test_the_build_reads_github_with_the_answers_the_previous_build_stored(
     The store the cache restores is the one the build reads with and the cache saves.
     """
     build = build_workflow.jobs[PlanSiteBuildJob.BUILD]
-    restore = build.step_using(CacheAction.RESTORE)
-    save = build.step_using(CacheAction.SAVE)
+    restore = build.step_using(action=CacheAction.RESTORE)
+    save = build.step_using(action=CacheAction.SAVE)
     store_file = restore.inputs[CacheInput.PATH]
 
     assert save.inputs[CacheInput.PATH] == store_file
     assert (
         f'--response-store "{store_file}"'
-        in build.step_identified_as(BuildStep.BUILD).command
+        in build.step_identified_as(identifier=BuildStep.BUILD).command
     )
 
 
@@ -181,8 +184,8 @@ def test_each_build_saves_its_answers_under_a_key_the_next_build_restores(
     Each run saves under a key of its own, which the next run finds by its prefix.
     """
     build = build_workflow.jobs[PlanSiteBuildJob.BUILD]
-    restore = build.step_using(CacheAction.RESTORE)
-    save = build.step_using(CacheAction.SAVE)
+    restore = build.step_using(action=CacheAction.RESTORE)
+    save = build.step_using(action=CacheAction.SAVE)
     key = f"${{{{ env.{BuildVariable.RESPONSE_STORE_KEY} }}}}"
 
     assert restore.inputs[CacheInput.KEY] == key

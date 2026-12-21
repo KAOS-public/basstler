@@ -67,7 +67,7 @@ class ExpressionLiteral(StrEnum):
 # %% expressions
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StepOutputReference:
     """
     An expression reading one output of one step of the same job.
@@ -84,7 +84,7 @@ class StepOutputReference:
     """
 
     @classmethod
-    def from_expression(cls, expression: str) -> StepOutputReference:
+    def from_expression(cls, *, expression: str) -> StepOutputReference:
         """
         :param expression: ``${{ steps.<id>.outputs.<name> }}``.
         :return: The step and output it reads.
@@ -95,7 +95,7 @@ class StepOutputReference:
             .strip()
         )
         _, step_identifier, _, output_name = inner.split(".")
-        return cls(step_identifier, output_name)
+        return cls(step_identifier=step_identifier, output_name=output_name)
 
     @property
     def true_condition(self) -> str:
@@ -108,7 +108,7 @@ class StepOutputReference:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class JobOutputReference:
     """
     An expression reading one output of a job the reading job needs.
@@ -138,7 +138,7 @@ class JobOutputReference:
 # %% workflow parts
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkflowStep:
     """
     One step of a job.
@@ -175,23 +175,23 @@ class WorkflowStep:
     """
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> WorkflowStep:
+    def from_json(cls, *, data: dict[str, Any]) -> WorkflowStep:
         """
         :param data: The step as the workflow file writes it.
         :return: The parsed step.
         """
         uses = data.get(WorkflowKey.USES)
         return cls(
-            data.get(WorkflowKey.IDENTIFIER),
-            uses.partition(ActionVersionSeparator.AT)[0] if uses else None,
-            data.get(WorkflowKey.RUN),
-            data.get(WorkflowKey.CONDITION),
-            data.get(WorkflowKey.ENVIRONMENT, {}),
-            data.get(WorkflowKey.INPUTS, {}),
+            identifier=data.get(WorkflowKey.IDENTIFIER),
+            action=uses.partition(ActionVersionSeparator.AT)[0] if uses else None,
+            command=data.get(WorkflowKey.RUN),
+            condition=data.get(WorkflowKey.CONDITION),
+            environment=data.get(WorkflowKey.ENVIRONMENT, {}),
+            inputs=data.get(WorkflowKey.INPUTS, {}),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkflowJob:
     """
     One job of a workflow.
@@ -229,27 +229,30 @@ class WorkflowJob:
     """
 
     @classmethod
-    def from_json(cls, name: str, data: dict[str, Any]) -> WorkflowJob:
+    def from_json(cls, *, name: str, data: dict[str, Any]) -> WorkflowJob:
         """
         :param name: Its key under ``jobs``.
         :param data: The job as the workflow file writes it.
         :return: The parsed job.
         """
         return cls(
-            name,
-            [WorkflowStep.from_json(step) for step in data.get(WorkflowKey.STEPS, [])],
-            {
-                output_name: StepOutputReference.from_expression(expression)
+            name=name,
+            steps=[
+                WorkflowStep.from_json(data=step)
+                for step in data.get(WorkflowKey.STEPS, [])
+            ],
+            outputs={
+                output_name: StepOutputReference.from_expression(expression=expression)
                 for output_name, expression in data.get(WorkflowKey.OUTPUTS, {}).items()
             },
-            data.get(WorkflowKey.CONDITION),
-            data.get(WorkflowKey.ENVIRONMENT, {}),
-            data.get(WorkflowKey.STRATEGY, {})
+            condition=data.get(WorkflowKey.CONDITION),
+            environment=data.get(WorkflowKey.ENVIRONMENT, {}),
+            matrix_includes=data.get(WorkflowKey.STRATEGY, {})
             .get(WorkflowKey.MATRIX, {})
             .get(WorkflowKey.INCLUDE, []),
         )
 
-    def step_using(self, action: str) -> WorkflowStep:
+    def step_using(self, *, action: str) -> WorkflowStep:
         """
         :param action: An action, without its version.
         :return: The one step that uses it.
@@ -257,7 +260,7 @@ class WorkflowJob:
         (step,) = (step for step in self.steps if step.action == action)
         return step
 
-    def step_identified_as(self, identifier: str) -> WorkflowStep:
+    def step_identified_as(self, *, identifier: str) -> WorkflowStep:
         """
         :param identifier: A step's ``id``.
         :return: That step.
@@ -265,15 +268,15 @@ class WorkflowJob:
         (step,) = (step for step in self.steps if step.identifier == identifier)
         return step
 
-    def output(self, output_name: str) -> JobOutputReference:
+    def output(self, *, output_name: str) -> JobOutputReference:
         """
         :param output_name: An output this job declares.
         :return: The expression a job needing this one reads it with.
         """
-        return JobOutputReference(self.name, output_name)
+        return JobOutputReference(job_name=self.name, output_name=output_name)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Concurrency:
     """
     How runs sharing a group wait for each other.
@@ -290,17 +293,18 @@ class Concurrency:
     """
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> Concurrency:
+    def from_json(cls, *, data: dict[str, Any]) -> Concurrency:
         """
         :param data: The ``concurrency`` mapping.
         :return: The parsed setting.
         """
         return cls(
-            data[WorkflowKey.GROUP], data.get(WorkflowKey.CANCEL_IN_PROGRESS, False)
+            group=data[WorkflowKey.GROUP],
+            cancel_in_progress=data.get(WorkflowKey.CANCEL_IN_PROGRESS, False),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Workflow:
     """
     A workflow file.
@@ -328,7 +332,7 @@ class Workflow:
     """
 
     @classmethod
-    def from_json(cls, data: dict[Any, Any]) -> Workflow:
+    def from_json(cls, *, data: dict[Any, Any]) -> Workflow:
         """
         :param data: The workflow file as YAML loads it, which reads the ``on`` key as
             ``True``.
@@ -337,22 +341,24 @@ class Workflow:
         concurrency = data.get(WorkflowKey.CONCURRENCY)
         call = data[True].get(TriggerEvent.WORKFLOW_CALL) or {}
         return cls(
-            set(data[True]),
-            {
-                name: WorkflowJob.from_json(name, job)
+            triggers=set(data[True]),
+            jobs={
+                name: WorkflowJob.from_json(name=name, data=job)
                 for name, job in data[WorkflowKey.JOBS].items()
             },
-            Concurrency.from_json(concurrency) if concurrency else None,
-            {
+            concurrency=Concurrency.from_json(data=concurrency)
+            if concurrency
+            else None,
+            called_secrets={
                 name: declaration.get(WorkflowKey.REQUIRED, False)
                 for name, declaration in call.get(WorkflowKey.SECRETS, {}).items()
             },
         )
 
     @classmethod
-    def read(cls, path: Path) -> Workflow:
+    def read(cls, *, path: Path) -> Workflow:
         """
         :param path: A workflow file.
         :return: The parsed workflow.
         """
-        return cls.from_json(yaml.safe_load(path.read_text(encoding="utf-8")))
+        return cls.from_json(data=yaml.safe_load(path.read_text(encoding="utf-8")))

@@ -28,7 +28,7 @@ class ViolationMarker(StrEnum):
 # %% the snippet
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MarkedSnippet:
     """
     A snippet that shows, line by line, what its checker is expected to report.
@@ -52,8 +52,10 @@ class MarkedSnippet:
             if line.endswith(ViolationMarker.COMMENT)
         ]
 
-    def reported_lines(self, checker: CodeRuleChecker) -> list[int]:
+    def reported_lines(self, *, checker: CodeRuleChecker) -> list[int]:
         """
         :return: The first line of each violation *checker* reports in the snippet.
         """
-        return [violation.first_line for violation in checker.violations(self.path)]
+        return [
+            violation.first_line for violation in checker.violations(path=self.path)
+        ]

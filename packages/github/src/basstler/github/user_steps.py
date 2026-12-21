@@ -51,7 +51,7 @@ class UserStep(ABC):
 # %% repository settings
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AllowActions(HasRepository, UserStep):
     """
     Allowing a repository to run Actions.
@@ -79,7 +79,7 @@ class AllowActions(HasRepository, UserStep):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EnableWorkflow(RepositoryWorkflow, HasRepository, UserStep):
     """
     Enabling one disabled workflow of a repository.
@@ -92,7 +92,7 @@ class EnableWorkflow(RepositoryWorkflow, HasRepository, UserStep):
     @property
     def browser_steps(self) -> tuple[str, ...]:
         return (
-            f"Open {self.repository.workflow_page_url(self.workflow_path)}.",
+            f"Open {self.repository.workflow_page_url(workflow=self.workflow_path)}.",
             "Click Enable workflow.",
         )
 
@@ -100,7 +100,7 @@ class EnableWorkflow(RepositoryWorkflow, HasRepository, UserStep):
 # %% pull requests
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergePullRequest(UserStep):
     """
     Reviewing and merging an open pull request.
@@ -125,7 +125,7 @@ class MergePullRequest(UserStep):
         return (f"Open {self.page_url}.", "Review it, then merge it.")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OpenPullRequestFromForm(MergePullRequest):
     """
     Opening a pull request from its filled-in form, then merging it.
@@ -146,7 +146,7 @@ class OpenPullRequestFromForm(MergePullRequest):
 # %% forks
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SyncFork(UserStep):
     """
     Bringing a fork's default branch up to date with its parent's.

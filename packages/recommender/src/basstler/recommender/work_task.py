@@ -82,7 +82,7 @@ class PullRequestStage(SpecificityRankedAlternative, ABC):
 
     @classmethod
     @abstractmethod
-    def is_due_on(cls, record: PullRequestRecord) -> bool:
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
         """
         :param record: An open pull request.
         :return: Whether the pull request is at the stage.
@@ -109,7 +109,7 @@ class ReadyToMerge(PullRequestStage):
         return True
 
     @classmethod
-    def is_due_on(cls, record: PullRequestRecord) -> bool:
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
         return (
             not record.draft
             and record.check_state is CombinedCheckState.SUCCESS
@@ -133,7 +133,7 @@ class DraftToReview(PullRequestStage):
         return ReadyToMerge
 
     @classmethod
-    def is_due_on(cls, record: PullRequestRecord) -> bool:
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
         return record.draft
 
 
@@ -151,7 +151,7 @@ class ThreadsUnresolved(PullRequestStage):
         return DraftToReview
 
     @classmethod
-    def is_due_on(cls, record: PullRequestRecord) -> bool:
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
         return bool(record.unresolved_review_thread_count)
 
 
@@ -169,7 +169,7 @@ class ChecksFailed(PullRequestStage):
         return ThreadsUnresolved
 
     @classmethod
-    def is_due_on(cls, record: PullRequestRecord) -> bool:
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
         return record.check_state is not None and record.check_state.failed
 
 
@@ -187,16 +187,18 @@ class ConflictsWithBase(PullRequestStage):
         return ChecksFailed
 
     @classmethod
-    def is_due_on(cls, record: PullRequestRecord) -> bool:
+    def is_due_on(cls, *, record: PullRequestRecord) -> bool:
         return record.conflicts_with_base(
-            CommittedStackConfiguration().values()[StackSetting.NEEDS_RESOLUTION_LABEL]
+            needs_resolution_label=CommittedStackConfiguration().values()[
+                StackSetting.NEEDS_RESOLUTION_LABEL
+            ]
         )
 
 
 # %% tasks
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkTask(HasRepository, HyphenatedClassName, ABC):
     """
     One thing the owner can do now, in the repository whose notes or issues hold it.
@@ -213,7 +215,7 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
         """
         The name a slot of the policy's daily queue gives the tasks of this class.
         """
-        return cls.hyphenated_class_name("Task")
+        return cls.hyphenated_class_name(suffix="Task")
 
     @classproperty
     @abstractmethod
@@ -272,14 +274,14 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
         """
 
     @abstractmethod
-    def size_bucket_in(self, policy: PriorityPolicy) -> SizeBucket | None:
+    def size_bucket_in(self, *, policy: PriorityPolicy) -> SizeBucket | None:
         """
         :param policy: The policy whose size buckets the task falls in.
         :return: The bucket holding the task's work, ``None`` when nothing sizes it.
         """
 
     @abstractmethod
-    def findings_in(self, policy: PriorityPolicy) -> tuple[DataclassException, ...]:
+    def findings_in(self, *, policy: PriorityPolicy) -> tuple[DataclassException, ...]:
         """
         :param policy: The policy the task is ranked by.
         :return: What the owner should fix about the task for the policy to rank it
@@ -287,7 +289,7 @@ class WorkTask(HasRepository, HyphenatedClassName, ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanItemTask(WorkTask, ABC):
     """
     A task on one plan item, which holds its live pull request state.
@@ -315,31 +317,31 @@ class PlanItemTask(WorkTask, ABC):
     def focus_area_names(self) -> tuple[str, ...]:
         return tuple(self.item.focus)
 
-    def size_bucket_in(self, policy: PriorityPolicy) -> SizeBucket | None:
+    def size_bucket_in(self, *, policy: PriorityPolicy) -> SizeBucket | None:
         """
         :return: The bucket holding the lines the item's pull request changes; while
             those are unread, the bucket the item's own estimate names.
         """
         record = self.item.pull_request_record
         if record is None or record.changed_line_count is None:
-            return policy.size_bucket_named(self.item.size_estimate)
-        return policy.size_bucket_holding(record.changed_line_count)
+            return policy.size_bucket_named(bucket_name=self.item.size_estimate)
+        return policy.size_bucket_holding(changed_line_count=record.changed_line_count)
 
-    def findings_in(self, policy: PriorityPolicy) -> tuple[DataclassException, ...]:
+    def findings_in(self, *, policy: PriorityPolicy) -> tuple[DataclassException, ...]:
         """
         :return: Each focus area the item serves that the policy does not declare, or
             that it serves none, then a kind the item lacks, then a size it lacks or
             names no bucket with.
         """
         return (
-            *policy.undeclared_focus_of_item(self.item),
-            *self._focus_findings_in(policy),
+            *policy.undeclared_focus_of_item(item=self.item),
+            *self._focus_findings_in(policy=policy),
             *self._kind_findings(),
-            *self._size_findings_in(policy),
+            *self._size_findings_in(policy=policy),
         )
 
     def _focus_findings_in(
-        self, policy: PriorityPolicy
+        self, *, policy: PriorityPolicy
     ) -> tuple[ItemServesNoFocusArea, ...]:
         """
         :param policy: The policy declaring the focus areas.
@@ -347,7 +349,12 @@ class PlanItemTask(WorkTask, ABC):
         """
         if self.item.focus or not policy.focus_areas:
             return ()
-        return (ItemServesNoFocusArea(self.item.identifier, policy.focus_area_names),)
+        return (
+            ItemServesNoFocusArea(
+                item_identifier=self.item.identifier,
+                focus_area_names=policy.focus_area_names,
+            ),
+        )
 
     def _kind_findings(self) -> tuple[ItemLacksRankingKey, ...]:
         """
@@ -357,34 +364,40 @@ class PlanItemTask(WorkTask, ABC):
             return ()
         return (
             ItemLacksRankingKey(
-                self.item.identifier, ManifestKey.KIND, tuple(WorkKind)
+                item_identifier=self.item.identifier,
+                key=ManifestKey.KIND,
+                accepted_values=tuple(WorkKind),
             ),
         )
 
     def _size_findings_in(
-        self, policy: PriorityPolicy
+        self, *, policy: PriorityPolicy
     ) -> tuple[ItemLacksRankingKey | UnknownManifestValue, ...]:
         """
         :param policy: The policy whose size buckets size the item.
         :return: A finding when nothing sizes the item, or its estimate names no bucket.
         """
-        if self.size_bucket_in(policy) is not None:
+        if self.size_bucket_in(policy=policy) is not None:
             return ()
         estimate = self.item.size_estimate
         if estimate is not None:
             return (
-                UnknownManifestValue(ManifestKey.SIZE, estimate, self.item.identifier),
+                UnknownManifestValue(
+                    key=ManifestKey.SIZE,
+                    value=estimate,
+                    item_identifier=self.item.identifier,
+                ),
             )
         return (
             ItemLacksRankingKey(
-                self.item.identifier,
-                ManifestKey.SIZE,
-                tuple(bucket.name for bucket in policy.size_buckets),
+                item_identifier=self.item.identifier,
+                key=ManifestKey.SIZE,
+                accepted_values=tuple(bucket.name for bucket in policy.size_buckets),
             ),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StartableItemTask(PlanItemTask):
     """
     Starting a plan item nothing holds back.
@@ -399,7 +412,7 @@ class StartableItemTask(PlanItemTask):
         return "not started, and everything it depends on is ready to build on"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestStageTask(PlanItemTask):
     """
     Moving a plan item's open pull request past the stage it needs its owner at.
@@ -441,7 +454,7 @@ class PullRequestStageTask(PlanItemTask):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class IssueTask(WorkTask):
     """
     Taking an open issue that nobody else is assigned to, ranked as a bug.
@@ -472,10 +485,10 @@ class IssueTask(WorkTask):
             f"{assigned}"
         )
 
-    def size_bucket_in(self, policy: PriorityPolicy) -> SizeBucket | None:
+    def size_bucket_in(self, *, policy: PriorityPolicy) -> SizeBucket | None:
         return None
 
-    def findings_in(self, policy: PriorityPolicy) -> tuple[DataclassException, ...]:
+    def findings_in(self, *, policy: PriorityPolicy) -> tuple[DataclassException, ...]:
         return ()
 
 
@@ -519,7 +532,7 @@ class WaitingReason(StrEnum):
     """
 
     @classmethod
-    def of_item(cls, item: Item) -> WaitingReason:
+    def of_item(cls, *, item: Item) -> WaitingReason:
         """
         :param item: A plan item whose open pull request is at no
             :class:`PullRequestStage`.
@@ -527,10 +540,10 @@ class WaitingReason(StrEnum):
         """
         if item.is_experiment:
             return cls.EXPERIMENT
-        return cls.of_pull_request(item.pull_request_record)
+        return cls.of_pull_request(record=item.pull_request_record)
 
     @classmethod
-    def of_pull_request(cls, record: PullRequestRecord) -> WaitingReason:
+    def of_pull_request(cls, *, record: PullRequestRecord) -> WaitingReason:
         """
         :param record: An open pull request at no :class:`PullRequestStage`.
         :return: What it waits on.

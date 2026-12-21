@@ -36,12 +36,12 @@ class Example(StrEnum):
     BRANCH = "some-branch"
 
 
-UPSTREAM = Repository(Example.UPSTREAM_OWNER, Example.UPSTREAM_NAME)
-ROUTE = UpstreamRestRoute(UPSTREAM)
+UPSTREAM = Repository(owner=Example.UPSTREAM_OWNER, name=Example.UPSTREAM_NAME)
+ROUTE = UpstreamRestRoute(repository=UPSTREAM)
 NUMBER = 513
-PULL_REQUEST = PullRequestReference(UPSTREAM, NUMBER)
+PULL_REQUEST = PullRequestReference(repository=UPSTREAM, number=NUMBER)
 HEAD_SHA = RestPullRequestSummary.from_json(
-    RecordedRestResponse.PULL_REQUEST.load()
+    data=RecordedRestResponse.PULL_REQUEST.load()
 ).head.commit
 
 
@@ -58,12 +58,14 @@ def pull_request_responses(
     :return: The responses.
     """
     return {
-        ROUTE.pull_request(NUMBER): RecordedRestResponse.PULL_REQUEST.load(),
-        ROUTE.reviews(NUMBER): RecordedRestResponse.REVIEWS.load(),
-        ROUTE.review_comments(NUMBER): RecordedRestResponse.REVIEW_COMMENTS.load(),
-        ROUTE.review_threads(NUMBER): RecordedRestResponse.REVIEW_THREADS.load(),
-        ROUTE.check_runs(HEAD_SHA): check_runs.load(),
-        ROUTE.commit_status(HEAD_SHA): status.load(),
+        ROUTE.pull_request(number=NUMBER): RecordedRestResponse.PULL_REQUEST.load(),
+        ROUTE.reviews(number=NUMBER): RecordedRestResponse.REVIEWS.load(),
+        ROUTE.review_comments(
+            number=NUMBER
+        ): RecordedRestResponse.REVIEW_COMMENTS.load(),
+        ROUTE.review_threads(number=NUMBER): RecordedRestResponse.REVIEW_THREADS.load(),
+        ROUTE.check_runs(sha=HEAD_SHA): check_runs.load(),
+        ROUTE.commit_status(sha=HEAD_SHA): status.load(),
     }
 
 
@@ -73,7 +75,9 @@ def make_reader(responses: dict[str, object]) -> RestPullRequestReader:
     :return: A REST reader over them, for the recorded upstream and fork.
     """
     return RestPullRequestReader(
-        ReplayingRestClient(responses), UPSTREAM, Example.FORK_OWNER
+        client=ReplayingRestClient(responses=responses),
+        upstream_repository=UPSTREAM,
+        fork_owner=Example.FORK_OWNER,
     )
 
 
@@ -83,14 +87,14 @@ def graphql_reader() -> UpstreamPullRequestReader:
         upstream and fork.
     """
     return UpstreamPullRequestReader(
-        ReplayingClient(
-            [
+        client=ReplayingClient(
+            responses=[
                 RecordedResponse.PULL_REQUEST_PAGE_ONE.load(),
                 RecordedResponse.PULL_REQUEST_PAGE_TWO.load(),
             ]
         ),
-        UPSTREAM,
-        Example.FORK_OWNER,
+        upstream_repository=UPSTREAM,
+        fork_owner=Example.FORK_OWNER,
     )
 
 
@@ -98,4 +102,4 @@ def read_over_graphql() -> UpstreamPullRequestSnapshot:
     """
     :return: The recorded pull request, as the GraphQL reader reads its recorded pages.
     """
-    return graphql_reader().read_current_state(NUMBER)
+    return graphql_reader().read_current_state(pull_request_number=NUMBER)

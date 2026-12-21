@@ -52,9 +52,9 @@ def test_a_mechanical_change_is_reported_with_its_kinds(
     the kinds of change it consists of.
     """
     change = sample.change()
-    assert FileTriager(old_name_renamed).triage(change) == MechanicalFile(
-        change, frozenset(kinds)
-    )
+    assert FileTriager(renames=old_name_renamed).triage(
+        change=change
+    ) == MechanicalFile(change=change, kinds=frozenset(kinds))
 
 
 @pytest.mark.parametrize(
@@ -74,7 +74,9 @@ def test_a_change_of_meaning_needs_review(
     review, renames or not.
     """
     change = sample.change()
-    assert FileTriager(old_name_renamed).triage(change) == FileNeedingReview(change)
+    assert FileTriager(renames=old_name_renamed).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
 
 
 def test_a_rename_the_pull_request_does_not_make_needs_review():
@@ -83,7 +85,9 @@ def test_a_rename_the_pull_request_does_not_make_needs_review():
     throughout.
     """
     change = FileSample.IDENTIFIER_RENAMED.change()
-    assert FileTriager(RenameMap()).triage(change) == FileNeedingReview(change)
+    assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+        change=change
+    )
 
 
 # %% whole files
@@ -98,8 +102,8 @@ def test_an_unchanged_moved_file_is_mechanical():
         head_text=FileSample.BEHAVIOUR_CHANGED.change().base_text,
         previous_path=PurePosixPath("old/sample.py"),
     )
-    assert FileTriager(RenameMap()).triage(change) == MechanicalFile(
-        change, frozenset({MechanicalChange.MOVE})
+    assert FileTriager(renames=RenameMap()).triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.MOVE})
     )
 
 
@@ -108,7 +112,7 @@ def test_an_unchanged_moved_file_is_mechanical():
     [
         replace(FileSample.BEHAVIOUR_CHANGED.change(), base_text=None),
         replace(FileSample.BEHAVIOUR_CHANGED.change(), head_text=None),
-        FileVersions(PurePosixPath("logo.png"), is_binary=True),
+        FileVersions(path=PurePosixPath("logo.png"), is_binary=True),
         replace(
             FileSample.DOCUMENTATION_RENAMED.change(), path=PurePosixPath("sample.yaml")
         ),
@@ -120,7 +124,9 @@ def test_a_file_no_judgment_proves_mechanical_needs_review(change: FileVersions)
     An added, deleted or binary file, or a changed file of a type nothing judges, needs
     review.
     """
-    assert FileTriager(RenameMap()).triage(change) == FileNeedingReview(change)
+    assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+        change=change
+    )
 
 
 # %% extending the triage
@@ -156,8 +162,9 @@ def test_an_extension_judgment_decides_the_files_it_applies_to():
         FileSample.BEHAVIOUR_CHANGED.change(), path=PurePosixPath("generated/sample.py")
     )
     triager = FileTriager(
-        RenameMap(), (GeneratedFileJudgment(), PythonComparison(), ProseComparison())
+        renames=RenameMap(),
+        judgments=(GeneratedFileJudgment(), PythonComparison(), ProseComparison()),
     )
-    assert triager.triage(change) == MechanicalFile(
-        change, frozenset({GeneratedChange.GENERATED})
+    assert triager.triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({GeneratedChange.GENERATED})
     )

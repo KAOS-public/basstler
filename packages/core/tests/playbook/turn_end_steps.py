@@ -19,7 +19,7 @@ from basstler.playbook.turn_end import (
 # %% steps of each phase
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordingStep(TurnEndStep):
     """
     A step answering what it is given, and recording its label each time it runs.
@@ -47,7 +47,7 @@ class RecordingStep(TurnEndStep):
         return self.answer
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ChangingStep(RecordingStep):
     """
     A step that may change the work.
@@ -58,7 +58,7 @@ class ChangingStep(RecordingStep):
         return TurnEndPhase.CHANGE_THE_WORK
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PushedWorkStep(RecordingStep):
     """
     A step acting on the pushed work.

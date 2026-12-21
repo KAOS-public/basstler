@@ -86,12 +86,12 @@ from basstler_testing.plan.other_repository_notes import (
 
 
 def test_validation_accepts_a_well_formed_manifest():
-    PlanValidator(minimal_plan()).validate()  # must not raise
+    PlanValidator(manifest=minimal_plan()).validate()  # must not raise
 
 
 def test_validation_rejects_wrong_schema_version():
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(schema_version=2)).validate()
+        PlanValidator(manifest=minimal_plan(schema_version=2)).validate()
     assert isinstance(error.value.problems[0], InvalidSchemaVersion)
     assert error.value.problems[0].actual_value == 2
 
@@ -101,12 +101,18 @@ def test_validation_rejects_a_landed_item_count_that_is_not_a_whole_number(
     landed_item_count,
 ):
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(landed_item_count=landed_item_count)).validate()
-    assert error.value.problems == [InvalidLandedItemCount(landed_item_count)]
+        PlanValidator(
+            manifest=minimal_plan(landed_item_count=landed_item_count)
+        ).validate()
+    assert error.value.problems == [
+        InvalidLandedItemCount(actual_value=landed_item_count)
+    ]
 
 
 def test_validation_accepts_a_landed_item_count():
-    PlanValidator(minimal_plan(landed_item_count=2)).validate()  # must not raise
+    PlanValidator(
+        manifest=minimal_plan(landed_item_count=2)
+    ).validate()  # must not raise
 
 
 def test_validation_rejects_duplicate_item_ids():
@@ -115,17 +121,17 @@ def test_validation_rejects_duplicate_item_ids():
         manifest_item("a", title="A again", branch="a2"),
     ]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
     duplicate_problems = [
         p for p in error.value.problems if isinstance(p, DuplicateItemId)
     ]
-    assert duplicate_problems == [DuplicateItemId(["a"])]
+    assert duplicate_problems == [DuplicateItemId(duplicate_identifiers=["a"])]
 
 
 def test_validation_rejects_unknown_track():
     items = [manifest_item("a", track="no-such-track")]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
     assert any(isinstance(problem, UnknownTrack) for problem in error.value.problems)
 
 
@@ -138,14 +144,14 @@ def test_validation_rejects_unknown_wave():
         }
     ]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(tracks=tracks)).validate()
+        PlanValidator(manifest=minimal_plan(tracks=tracks)).validate()
     assert any(isinstance(problem, UnknownWave) for problem in error.value.problems)
 
 
 def test_validation_rejects_unknown_depends_on():
     items = [manifest_item("a", depends_on=["ghost"])]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
     assert any(
         isinstance(problem, UnknownDependency) for problem in error.value.problems
     )
@@ -156,7 +162,7 @@ def test_validation_rejects_depends_on_that_is_not_a_list():
     # not silently misinterpreted as a list of one-character dependencies.
     items = [manifest_item("a", depends_on="b")]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
     assert any(
         isinstance(problem, InvalidDependsOn) for problem in error.value.problems
     )
@@ -167,14 +173,14 @@ def test_validation_rejects_blockers_that_is_not_a_list():
     # not silently misinterpreted as one blocker per character.
     items = [manifest_item("a", blockers="some prose describing the blocker")]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
     assert any(isinstance(problem, InvalidBlockers) for problem in error.value.problems)
 
 
 def test_validation_rejects_external_dependencies_that_is_not_a_list():
     items = [manifest_item("a", external_dependencies="other-plan/some-item")]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
     assert any(
         isinstance(problem, InvalidExternalDependencies)
         for problem in error.value.problems
@@ -184,7 +190,7 @@ def test_validation_rejects_external_dependencies_that_is_not_a_list():
 def test_validation_rejects_an_external_dependency_that_is_not_a_record():
     items = [manifest_item("a", external_dependencies=["other-plan/some-item"])]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
     assert any(
         isinstance(problem, InvalidExternalDependencies)
         for problem in error.value.problems
@@ -200,14 +206,14 @@ def test_validation_accepts_external_dependencies_that_resolve_to_nothing():
     )
     items = [manifest_item("a", external_dependencies=[record.content])]
 
-    PlanValidator(minimal_plan(items=items)).validate()
+    PlanValidator(manifest=minimal_plan(items=items)).validate()
 
 
 # %% sources
 
 
 UNREADABLE_SOURCES: dict[str, Any] = yaml.safe_load(
-    TextFile(DatasetLocation.UNREADABLE_ITEM_SOURCES).read()
+    TextFile(path=DatasetLocation.UNREADABLE_ITEM_SOURCES).read()
 )
 """
 Entries of an item's ``sources`` that are no CSL item of a web page, by what is wrong
@@ -218,15 +224,15 @@ with each.
 def test_validation_accepts_an_item_with_sources():
     items = [manifest_item("a", sources=[ITEM_SOURCE.to_json()])]
 
-    assert PlanValidator(minimal_plan(items=items)).problems == []
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == []
 
 
 def test_validation_rejects_sources_that_is_not_a_list():
     source = ITEM_SOURCE.to_json()
     items = [manifest_item("a", sources=source)]
 
-    assert PlanValidator(minimal_plan(items=items)).problems == [
-        InvalidSources("a", source)
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == [
+        InvalidSources(item_identifier="a", actual=source)
     ]
 
 
@@ -236,22 +242,22 @@ def test_validation_rejects_sources_that_is_not_a_list():
 def test_validation_rejects_a_source_that_is_no_csl_item_of_a_web_page(entry: Any):
     items = [manifest_item("a", sources=[ITEM_SOURCE.to_json(), entry])]
 
-    assert PlanValidator(minimal_plan(items=items)).problems == [
-        InvalidSources("a", entry)
+    assert PlanValidator(manifest=minimal_plan(items=items)).problems == [
+        InvalidSources(item_identifier="a", actual=entry)
     ]
 
 
 def test_validation_rejects_unknown_status():
     items = [manifest_item("a", status="in-review")]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
     assert any(isinstance(problem, UnknownStatus) for problem in error.value.problems)
 
 
 def test_validation_rejects_a_recommended_model_that_is_no_alias():
     items = [manifest_item("a", recommended_model="claude-opus-5")]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
     assert any(
         isinstance(problem, UnknownRecommendedModel) for problem in error.value.problems
     )
@@ -262,9 +268,11 @@ def test_validation_rejects_a_difficulty_that_is_no_level():
     A difficulty outside the five levels is a problem on any item, new or saved.
     """
     items = [manifest_item("a", difficulty="hard")]
-    validator = PlanValidator(minimal_plan(items=items))
+    validator = PlanValidator(manifest=minimal_plan(items=items))
     assert validator.problems == [
-        UnknownManifestValue(ManifestKey.DIFFICULTY, "hard", item_identifier="a")
+        UnknownManifestValue(
+            key=ManifestKey.DIFFICULTY, value="hard", item_identifier="a"
+        )
     ]
 
 
@@ -273,7 +281,7 @@ def test_validation_accepts_an_item_with_no_difficulty():
     Without the saved plan to compare with, no item is known to be new.
     """
     items = [manifest_item("a", difficulty=None)]
-    PlanValidator(minimal_plan(items=items)).validate()
+    PlanValidator(manifest=minimal_plan(items=items)).validate()
 
 
 def test_a_save_requires_a_difficulty_on_an_item_the_saved_plan_lacks():
@@ -285,7 +293,7 @@ def test_a_save_requires_a_difficulty_on_an_item_the_saved_plan_lacks():
         manifest_item("new", difficulty=None),
     ]
     validator = PlanValidator(
-        minimal_plan(items=items), saved_item_identifiers=frozenset({"old"})
+        manifest=minimal_plan(items=items), saved_item_identifiers=frozenset({"old"})
     )
     assert validator.problems == [MissingDifficulty(item_identifier="new")]
 
@@ -299,7 +307,7 @@ def test_a_save_of_a_plan_not_saved_before_requires_a_difficulty_on_every_item()
         manifest_item("b", difficulty=None),
     ]
     validator = PlanValidator(
-        minimal_plan(items=items), saved_item_identifiers=frozenset()
+        manifest=minimal_plan(items=items), saved_item_identifiers=frozenset()
     )
     assert validator.problems == [
         MissingDifficulty(item_identifier="a"),
@@ -319,7 +327,7 @@ def test_a_save_accepts_a_new_item_that_records_a_model_in_place_of_a_difficulty
         manifest_item("new", difficulty=None, recommended_model=recommended_model.value)
     ]
     PlanValidator(
-        minimal_plan(items=items), saved_item_identifiers=frozenset()
+        manifest=minimal_plan(items=items), saved_item_identifiers=frozenset()
     ).validate()
 
 
@@ -330,7 +338,7 @@ def test_a_save_accepts_a_new_item_of_every_difficulty(difficulty):
     """
     items = [manifest_item("new", difficulty=difficulty.value)]
     PlanValidator(
-        minimal_plan(items=items), saved_item_identifiers=frozenset()
+        manifest=minimal_plan(items=items), saved_item_identifiers=frozenset()
     ).validate()
 
 
@@ -342,7 +350,7 @@ def test_validation_accepts_every_alias_an_item_recorded_before(recommended_mode
     items = [
         manifest_item("a", difficulty=None, recommended_model=recommended_model.value)
     ]
-    PlanValidator(minimal_plan(items=items)).validate()
+    PlanValidator(manifest=minimal_plan(items=items)).validate()
 
 
 @pytest.mark.parametrize("status", ["in_progress", ItemStatus.IN_PROGRESS.value])
@@ -361,12 +369,12 @@ def test_validation_accepts_a_status_in_either_spelling(status):
             "recommended_model": ModelAlias.SONNET.value,
         }
     ]
-    PlanValidator(minimal_plan(items=items)).validate()
+    PlanValidator(manifest=minimal_plan(items=items)).validate()
 
 
 def test_validation_collects_every_problem_not_just_the_first():
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(schema_version=2, tracks=[])).validate()
+        PlanValidator(manifest=minimal_plan(schema_version=2, tracks=[])).validate()
     problem_types = {type(problem) for problem in error.value.problems}
     assert InvalidSchemaVersion in problem_types
     assert UnknownTrack in problem_types
@@ -374,7 +382,7 @@ def test_validation_collects_every_problem_not_just_the_first():
 
 def test_plan_validation_error_message_joins_every_problem_description():
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(schema_version=2)).validate()
+        PlanValidator(manifest=minimal_plan(schema_version=2)).validate()
     assert str(error.value) == "schema_version must be 1, got 2"
 
 
@@ -383,30 +391,32 @@ def test_validation_rejects_an_empty_manifest_instead_of_crashing():
     # report this as a PlanValidationError, not crash with an AttributeError
     # from calling .get() on None.
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(None).validate()
+        PlanValidator(manifest=None).validate()
     assert isinstance(error.value.problems[0], InvalidManifestRoot)
     assert error.value.problems[0].actual_value is None
 
 
 def test_validation_rejects_a_non_mapping_manifest_instead_of_crashing():
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(["not", "a", "mapping"]).validate()
+        PlanValidator(manifest=["not", "a", "mapping"]).validate()
     assert isinstance(error.value.problems[0], InvalidManifestRoot)
 
 
 def test_problems_of_a_well_formed_manifest_is_empty():
-    assert PlanValidator(minimal_plan()).problems == []
+    assert PlanValidator(manifest=minimal_plan()).problems == []
 
 
 def test_problems_lists_what_validate_raises():
-    validator = PlanValidator(minimal_plan(schema_version=2, tracks=[]))
+    validator = PlanValidator(manifest=minimal_plan(schema_version=2, tracks=[]))
     with pytest.raises(PlanValidationError) as error:
         validator.validate()
     assert validator.problems == error.value.problems
 
 
 def test_problems_of_a_non_mapping_manifest_is_its_invalid_root():
-    assert PlanValidator(None).problems == [InvalidManifestRoot(None)]
+    assert PlanValidator(manifest=None).problems == [
+        InvalidManifestRoot(actual_value=None)
+    ]
 
 
 def test_validation_rejects_a_same_track_dependency_cycle():
@@ -419,15 +429,15 @@ def test_validation_rejects_a_same_track_dependency_cycle():
         manifest_item("b", depends_on=["a"]),
     ]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
-    assert error.value.problems == [DependencyCycle(["a", "b", "a"])]
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
+    assert error.value.problems == [DependencyCycle(cycle_identifiers=["a", "b", "a"])]
 
 
 def test_validation_rejects_an_item_depending_on_itself():
     items = [manifest_item("a", depends_on=["a"])]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
-    assert error.value.problems == [DependencyCycle(["a", "a"])]
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
+    assert error.value.problems == [DependencyCycle(cycle_identifiers=["a", "a"])]
 
 
 def test_validation_reports_a_cycle_from_its_earliest_listed_item():
@@ -439,8 +449,10 @@ def test_validation_reports_a_cycle_from_its_earliest_listed_item():
         manifest_item("c", depends_on=["b"]),
     ]
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(minimal_plan(items=items)).validate()
-    assert error.value.problems == [DependencyCycle(["a", "c", "b", "a"])]
+        PlanValidator(manifest=minimal_plan(items=items)).validate()
+    assert error.value.problems == [
+        DependencyCycle(cycle_identifiers=["a", "c", "b", "a"])
+    ]
 
 
 def test_validation_accepts_a_dependency_chain_without_a_cycle():
@@ -449,7 +461,7 @@ def test_validation_accepts_a_dependency_chain_without_a_cycle():
         manifest_item("b", depends_on=["a"]),
         manifest_item("c", depends_on=["a", "b"]),
     ]
-    PlanValidator(minimal_plan(items=items)).validate()  # must not raise
+    PlanValidator(manifest=minimal_plan(items=items)).validate()  # must not raise
 
 
 # %% cross-plan references - validation
@@ -470,22 +482,25 @@ def plan_depending_on(dependency_text: str) -> dict[str, Any]:
 
 def test_validation_accepts_a_reference_into_another_plan():
     PlanValidator(
-        plan_depending_on(foreign_reference(ForeignItemId.READY)),
-        PlanDirectory(DatasetLocation.PLANS),
+        manifest=plan_depending_on(foreign_reference(ForeignItemId.READY)),
+        plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
     ).validate()
 
 
 def test_validation_rejects_an_unknown_plan():
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan_depending_on(
+            manifest=plan_depending_on(
                 foreign_reference(ForeignItemId.READY, FixturePlanId.ABSENT)
             ),
-            PlanDirectory(DatasetLocation.PLANS),
+            plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         ).validate()
     assert error.value.problems == [
         UnknownDependencyPlan(
-            "a", foreign_reference(ForeignItemId.READY, FixturePlanId.ABSENT)
+            item_identifier="a",
+            dependency_identifier=foreign_reference(
+                ForeignItemId.READY, FixturePlanId.ABSENT
+            ),
         )
     ]
 
@@ -493,11 +508,14 @@ def test_validation_rejects_an_unknown_plan():
 def test_validation_rejects_an_unknown_item_in_a_known_plan():
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan_depending_on(foreign_reference(ForeignItemId.ABSENT)),
-            PlanDirectory(DatasetLocation.PLANS),
+            manifest=plan_depending_on(foreign_reference(ForeignItemId.ABSENT)),
+            plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         ).validate()
     assert error.value.problems == [
-        UnknownDependency("a", foreign_reference(ForeignItemId.ABSENT))
+        UnknownDependency(
+            item_identifier="a",
+            dependency_identifier=foreign_reference(ForeignItemId.ABSENT),
+        )
     ]
 
 
@@ -514,8 +532,12 @@ def test_validation_rejects_a_reference_to_the_plans_own_id():
         ]
     )
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(plan, PlanDirectory(DatasetLocation.PLANS)).validate()
-    assert error.value.problems == [SelfPlanReference("b", own_reference)]
+        PlanValidator(
+            manifest=plan, plan_directory=PlanDirectory(directory=DatasetLocation.PLANS)
+        ).validate()
+    assert error.value.problems == [
+        SelfPlanReference(item_identifier="b", dependency_identifier=own_reference)
+    ]
 
 
 def test_validation_rejects_a_malformed_reference():
@@ -524,10 +546,14 @@ def test_validation_rejects_a_malformed_reference():
     )
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan_depending_on(malformed),
-            PlanDirectory(DatasetLocation.PLANS),
+            manifest=plan_depending_on(malformed),
+            plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         ).validate()
-    assert error.value.problems == [MalformedDependencyReference("a", malformed)]
+    assert error.value.problems == [
+        MalformedDependencyReference(
+            item_identifier="a", dependency_identifier=malformed
+        )
+    ]
 
 
 def test_validation_rejects_a_cross_plan_reference_with_no_plans_directory():
@@ -535,8 +561,10 @@ def test_validation_rejects_a_cross_plan_reference_with_no_plans_directory():
     # remove, so an unresolvable reference is refused instead.
     reference = foreign_reference(ForeignItemId.READY)
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(plan_depending_on(reference)).validate()
-    assert error.value.problems == [MissingPlanDirectory("a", reference)]
+        PlanValidator(manifest=plan_depending_on(reference)).validate()
+    assert error.value.problems == [
+        MissingPlanDirectory(item_identifier="a", dependency_identifier=reference)
+    ]
 
 
 def test_validation_rejects_a_cycle_that_runs_through_another_plan():
@@ -545,10 +573,12 @@ def test_validation_rejects_a_cycle_that_runs_through_another_plan():
     reference = foreign_reference(ForeignItemId.DEPENDING_BACK)
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan_depending_on(reference),
-            PlanDirectory(DatasetLocation.PLANS),
+            manifest=plan_depending_on(reference),
+            plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         ).validate()
-    assert error.value.problems == [DependencyCycle(["a", reference, "a"])]
+    assert error.value.problems == [
+        DependencyCycle(cycle_identifiers=["a", reference, "a"])
+    ]
 
 
 # %% a whole plan as a dependency
@@ -556,8 +586,8 @@ def test_validation_rejects_a_cycle_that_runs_through_another_plan():
 
 def test_validation_accepts_a_reference_to_every_item_of_another_plan():
     PlanValidator(
-        plan_depending_on(whole_plan_reference()),
-        PlanDirectory(DatasetLocation.PLANS),
+        manifest=plan_depending_on(whole_plan_reference()),
+        plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
     ).validate()
 
 
@@ -565,25 +595,33 @@ def test_validation_rejects_every_item_of_an_unknown_plan():
     reference = whole_plan_reference(FixturePlanId.ABSENT)
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan_depending_on(reference), PlanDirectory(DatasetLocation.PLANS)
+            manifest=plan_depending_on(reference),
+            plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         ).validate()
-    assert error.value.problems == [UnknownDependencyPlan("a", reference)]
+    assert error.value.problems == [
+        UnknownDependencyPlan(item_identifier="a", dependency_identifier=reference)
+    ]
 
 
 def test_validation_rejects_an_item_depending_on_its_own_plan():
     reference = whole_plan_reference(PLAN_UNDER_TEST_ID)
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan_depending_on(reference), PlanDirectory(DatasetLocation.PLANS)
+            manifest=plan_depending_on(reference),
+            plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         ).validate()
-    assert error.value.problems == [ItemDependsOnOwnPlan("a", reference)]
+    assert error.value.problems == [
+        ItemDependsOnOwnPlan(item_identifier="a", dependency_identifier=reference)
+    ]
 
 
 def test_validation_rejects_a_whole_plan_reference_with_no_plans_directory():
     reference = whole_plan_reference()
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(plan_depending_on(reference)).validate()
-    assert error.value.problems == [MissingPlanDirectory("a", reference)]
+        PlanValidator(manifest=plan_depending_on(reference)).validate()
+    assert error.value.problems == [
+        MissingPlanDirectory(item_identifier="a", dependency_identifier=reference)
+    ]
 
 
 def test_validation_rejects_a_cycle_that_runs_through_a_whole_plan():
@@ -594,11 +632,17 @@ def test_validation_rejects_a_cycle_that_runs_through_a_whole_plan():
     reference = whole_plan_reference(FixturePlanId.OTHER)
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan_depending_on(reference), PlanDirectory(DatasetLocation.PLANS)
+            manifest=plan_depending_on(reference),
+            plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         ).validate()
     assert error.value.problems == [
         DependencyCycle(
-            ["a", reference, foreign_reference(ForeignItemId.DEPENDING_BACK), "a"]
+            cycle_identifiers=[
+                "a",
+                reference,
+                foreign_reference(ForeignItemId.DEPENDING_BACK),
+                "a",
+            ]
         )
     ]
 
@@ -613,7 +657,7 @@ def test_validation_accepts_a_verdict_on_an_experiment_item_of_its_own_plan():
             manifest_item("decision", verdict=True, depends_on=["trial"]),
         ]
     )
-    PlanValidator(plan).validate()
+    PlanValidator(manifest=plan).validate()
 
 
 @pytest.mark.parametrize(
@@ -631,7 +675,9 @@ def test_validation_accepts_a_verdict_on_an_experiment_in_another_plan(
             manifest_item("a", verdict=True, depends_on=[experiment_reference]),
         ]
     )
-    PlanValidator(plan, PlanDirectory(DatasetLocation.PLANS)).validate()
+    PlanValidator(
+        manifest=plan, plan_directory=PlanDirectory(directory=DatasetLocation.PLANS)
+    ).validate()
 
 
 @pytest.mark.parametrize(
@@ -665,9 +711,10 @@ def test_validation_rejects_a_verdict_depending_on_no_experiment(
 ):
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            minimal_plan(items=items), PlanDirectory(DatasetLocation.PLANS)
+            manifest=minimal_plan(items=items),
+            plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         ).validate()
-    assert error.value.problems == [VerdictWithoutExperiment("a")]
+    assert error.value.problems == [VerdictWithoutExperiment(item_identifier="a")]
 
 
 def test_validation_rejects_a_verdict_depending_on_a_plan_that_is_no_experiment(
@@ -677,22 +724,24 @@ def test_validation_rejects_a_verdict_depending_on_a_plan_that_is_no_experiment(
     del unmarked[ManifestKey.EXPERIMENT.key]
     manifest_path = tmp_path / FixturePlanId.EXPERIMENT / PlanDocument.MANIFEST
     manifest_path.parent.mkdir()
-    PlanManifest(unmarked).write(manifest_path)
+    PlanManifest(content=unmarked).write(path=manifest_path)
     plan = minimal_plan(
         items=[manifest_item("a", verdict=True, depends_on=[whole_plan_reference()])]
     )
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(plan, PlanDirectory(tmp_path)).validate()
-    assert error.value.problems == [VerdictWithoutExperiment("a")]
+        PlanValidator(
+            manifest=plan, plan_directory=PlanDirectory(directory=tmp_path)
+        ).validate()
+    assert error.value.problems == [VerdictWithoutExperiment(item_identifier="a")]
 
 
 def test_validation_rejects_an_item_verdict_mark_that_is_no_boolean():
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            minimal_plan(items=[manifest_item("a", verdict="yes")])
+            manifest=minimal_plan(items=[manifest_item("a", verdict="yes")])
         ).validate()
     assert error.value.problems == [
-        UnknownManifestValue(ManifestKey.VERDICT, "yes", "a")
+        UnknownManifestValue(key=ManifestKey.VERDICT, value="yes", item_identifier="a")
     ]
 
 
@@ -715,9 +764,9 @@ def test_validation_names_what_is_wrong_with_an_item_experiment(
 ):
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            minimal_plan(items=[manifest_item("a", experiment=experiment)])
+            manifest=minimal_plan(items=[manifest_item("a", experiment=experiment)])
         ).validate()
-    assert error.value.problems == [problem(experiment, "a")]
+    assert error.value.problems == [problem(value=experiment, item_identifier="a")]
 
 
 @pytest.mark.parametrize(("experiment", "problem"), MALFORMED_EXPERIMENTS)
@@ -726,19 +775,24 @@ def test_validation_names_what_is_wrong_with_a_plan_experiment(
 ):
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            minimal_plan(**{ManifestKey.EXPERIMENT.key: experiment})
+            manifest=minimal_plan(**{ManifestKey.EXPERIMENT.key: experiment})
         ).validate()
-    assert error.value.problems == [problem(experiment, None)]
+    assert error.value.problems == [problem(value=experiment, item_identifier=None)]
 
 
 def test_an_experiment_listing_its_questions_has_no_problem():
-    assert MalformedExperiment.from_experiment(experiment_plan_questions(), "a") is None
+    assert (
+        MalformedExperiment.from_experiment(
+            experiment=experiment_plan_questions(), item_identifier="a"
+        )
+        is None
+    )
 
 
 def test_a_validation_error_suggests_how_to_fix_each_of_its_problems():
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            minimal_plan(
+            manifest=minimal_plan(
                 items=[
                     manifest_item("a", experiment=True),
                     manifest_item("b", experiment=[]),
@@ -758,14 +812,16 @@ def test_validation_rejects_a_plan_saved_from_another_repositorys_checkout():
     A plan is saved only from a checkout of the repository its work is for.
     """
     plan = minimal_plan()
-    checkout_repository = Repository("another-owner", "another-repository")
+    checkout_repository = Repository(owner="another-owner", name="another-repository")
     with pytest.raises(PlanValidationError) as error:
-        PlanValidator(plan, checkout_repository=checkout_repository).validate()
+        PlanValidator(manifest=plan, checkout_repository=checkout_repository).validate()
     assert error.value.problems == [
         PlanInAnotherRepository(
-            PLAN_UNDER_TEST_ID,
-            Repository.parse(plan[ManifestKey.DEFAULT_REPOSITORY.key]),
-            checkout_repository,
+            plan_identifier=PLAN_UNDER_TEST_ID,
+            default_repository=Repository.parse(
+                text=plan[ManifestKey.DEFAULT_REPOSITORY.key]
+            ),
+            checkout_repository=checkout_repository,
         )
     ]
 
@@ -776,9 +832,9 @@ def test_validation_accepts_a_plan_saved_from_its_own_repository_in_any_letter_c
     """
     plan = minimal_plan()
     checkout_repository = Repository.parse(
-        plan[ManifestKey.DEFAULT_REPOSITORY.key].upper()
+        text=plan[ManifestKey.DEFAULT_REPOSITORY.key].upper()
     )
-    PlanValidator(plan, checkout_repository=checkout_repository).validate()
+    PlanValidator(manifest=plan, checkout_repository=checkout_repository).validate()
 
 
 # %% one item per branch
@@ -791,9 +847,12 @@ def test_validation_rejects_two_items_of_one_plan_naming_one_branch():
     ]
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            minimal_plan(items=items), PlanDirectory(DatasetLocation.PLANS)
+            manifest=minimal_plan(items=items),
+            plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         ).validate()
-    assert error.value.problems == [SharedBranch("shared", ["a", "b"])]
+    assert error.value.problems == [
+        SharedBranch(branch="shared", claiming_items=["a", "b"])
+    ]
 
 
 def test_validation_rejects_a_branch_an_item_of_another_plan_names():
@@ -802,10 +861,14 @@ def test_validation_rejects_a_branch_an_item_of_another_plan_names():
     items = [manifest_item("a", branch=branch)]
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            minimal_plan(items=items), PlanDirectory(DatasetLocation.PLANS)
+            manifest=minimal_plan(items=items),
+            plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
         ).validate()
     assert error.value.problems == [
-        SharedBranch(branch, ["a", foreign_reference(ForeignItemId.NOT_STARTED)])
+        SharedBranch(
+            branch=branch,
+            claiming_items=["a", foreign_reference(ForeignItemId.NOT_STARTED)],
+        )
     ]
 
 
@@ -817,7 +880,9 @@ def test_validation_accepts_a_branch_the_saved_copy_of_the_same_plan_names(tmp_p
     saved_copy = tmp_path / PLAN_UNDER_TEST_ID / PlanDocument.MANIFEST
     saved_copy.parent.mkdir()
     saved_copy.write_text(yaml.safe_dump(plan), encoding="utf-8")
-    PlanValidator(plan, PlanDirectory(tmp_path)).validate()
+    PlanValidator(
+        manifest=plan, plan_directory=PlanDirectory(directory=tmp_path)
+    ).validate()
 
 
 def test_a_sibling_plan_that_is_no_mapping_does_not_stop_the_branch_check(tmp_path):
@@ -825,7 +890,9 @@ def test_a_sibling_plan_that_is_no_mapping_does_not_stop_the_branch_check(tmp_pa
     sibling.parent.mkdir()
     sibling.write_text("- not a plan\n", encoding="utf-8")
 
-    PlanValidator(minimal_plan(), PlanDirectory(tmp_path)).validate()
+    PlanValidator(
+        manifest=minimal_plan(), plan_directory=PlanDirectory(directory=tmp_path)
+    ).validate()
 
 
 # %% a plan handed over to someone else
@@ -852,9 +919,9 @@ def test_validation_rejects_a_handover_record_it_cannot_read(handed_over: Any):
     """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            minimal_plan(**{ManifestKey.HANDED_OVER.key: handed_over})
+            manifest=minimal_plan(**{ManifestKey.HANDED_OVER.key: handed_over})
         ).validate()
-    assert error.value.problems == [MalformedHandoverRecord(handed_over)]
+    assert error.value.problems == [MalformedHandoverRecord(value=handed_over)]
 
 
 def test_validation_accepts_a_handover_record():
@@ -866,7 +933,7 @@ def test_validation_accepts_a_handover_record():
         pull_request_url="https://github.com/receiver/repo/pull/31",
     )
     PlanValidator(
-        minimal_plan(**{ManifestKey.HANDED_OVER.key: record.manifest_entry})
+        manifest=minimal_plan(**{ManifestKey.HANDED_OVER.key: record.manifest_entry})
     ).validate()  # must not raise
 
 
@@ -879,8 +946,10 @@ def test_validation_accepts_an_item_in_another_repositorys_notes(tmp_path: Path)
     """
     publish_fixture_plans(tmp_path / "remotes")
     PlanValidator(
-        plan_depending_on(item_in_other_repository(ForeignItemId.READY).text),
-        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+        manifest=plan_depending_on(item_in_other_repository(ForeignItemId.READY).text),
+        plan_directory=plans_reading_other_repositories(
+            tmp_path / "remotes", tmp_path / "scratch"
+        ),
     ).validate()
 
 
@@ -892,8 +961,10 @@ def test_validation_accepts_a_whole_plan_in_another_repositorys_notes(
     """
     publish_fixture_plans(tmp_path / "remotes")
     PlanValidator(
-        plan_depending_on(plan_in_other_repository().text),
-        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+        manifest=plan_depending_on(plan_in_other_repository().text),
+        plan_directory=plans_reading_other_repositories(
+            tmp_path / "remotes", tmp_path / "scratch"
+        ),
     ).validate()
 
 
@@ -907,8 +978,10 @@ def test_validation_accepts_a_reference_into_notes_that_cannot_be_read(
         ForeignItemId.READY, notes_repository=NotesRepository.UNREADABLE
     )
     PlanValidator(
-        plan_depending_on(reference.text),
-        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+        manifest=plan_depending_on(reference.text),
+        plan_directory=plans_reading_other_repositories(
+            tmp_path / "remotes", tmp_path / "scratch"
+        ),
     ).validate()
 
 
@@ -922,12 +995,14 @@ def test_validation_rejects_an_unknown_item_in_another_repositorys_notes(
     reference = item_in_other_repository(ForeignItemId.ABSENT).text
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan_depending_on(reference),
-            plans_reading_other_repositories(
+            manifest=plan_depending_on(reference),
+            plan_directory=plans_reading_other_repositories(
                 tmp_path / "remotes", tmp_path / "scratch"
             ),
         ).validate()
-    assert error.value.problems == [UnknownDependency("a", reference)]
+    assert error.value.problems == [
+        UnknownDependency(item_identifier="a", dependency_identifier=reference)
+    ]
 
 
 def test_validation_rejects_an_unknown_plan_in_another_repositorys_notes(
@@ -940,12 +1015,14 @@ def test_validation_rejects_an_unknown_plan_in_another_repositorys_notes(
     reference = plan_in_other_repository(FixturePlanId.ABSENT).text
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan_depending_on(reference),
-            plans_reading_other_repositories(
+            manifest=plan_depending_on(reference),
+            plan_directory=plans_reading_other_repositories(
                 tmp_path / "remotes", tmp_path / "scratch"
             ),
         ).validate()
-    assert error.value.problems == [UnknownDependencyPlan("a", reference)]
+    assert error.value.problems == [
+        UnknownDependencyPlan(item_identifier="a", dependency_identifier=reference)
+    ]
 
 
 def test_validation_rejects_this_plan_named_through_its_own_repository(
@@ -962,12 +1039,14 @@ def test_validation_rejects_this_plan_named_through_its_own_repository(
     )
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan,
-            plans_reading_other_repositories(
+            manifest=plan,
+            plan_directory=plans_reading_other_repositories(
                 tmp_path / "remotes", tmp_path / "scratch"
             ),
         ).validate()
-    assert error.value.problems == [SelfPlanReference("b", reference)]
+    assert error.value.problems == [
+        SelfPlanReference(item_identifier="b", dependency_identifier=reference)
+    ]
 
 
 def test_validation_rejects_a_cycle_that_runs_through_another_repository(
@@ -990,12 +1069,14 @@ def test_validation_rejects_a_cycle_that_runs_through_another_repository(
     reference = item_in_other_repository(ForeignItemId.DEPENDING_BACK).text
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
-            plan_depending_on(reference),
-            plans_reading_other_repositories(
+            manifest=plan_depending_on(reference),
+            plan_directory=plans_reading_other_repositories(
                 tmp_path / "remotes", tmp_path / "scratch"
             ),
         ).validate()
-    assert error.value.problems == [DependencyCycle(["a", reference, "a"])]
+    assert error.value.problems == [
+        DependencyCycle(cycle_identifiers=["a", reference, "a"])
+    ]
 
 
 def test_validation_tells_a_plan_of_another_repository_from_one_of_its_own(
@@ -1007,6 +1088,10 @@ def test_validation_tells_a_plan_of_another_repository_from_one_of_its_own(
     """
     publish_fixture_plans(tmp_path / "remotes")
     PlanValidator(
-        plan_depending_on(item_in_other_repository(ForeignItemId.DEPENDING_BACK).text),
-        plans_reading_other_repositories(tmp_path / "remotes", tmp_path / "scratch"),
+        manifest=plan_depending_on(
+            item_in_other_repository(ForeignItemId.DEPENDING_BACK).text
+        ),
+        plan_directory=plans_reading_other_repositories(
+            tmp_path / "remotes", tmp_path / "scratch"
+        ),
     ).validate()

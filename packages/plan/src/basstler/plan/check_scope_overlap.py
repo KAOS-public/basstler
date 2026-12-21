@@ -44,7 +44,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -89,7 +89,7 @@ class ReportKey(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownBranchError(CommandFailure, ValueError):
     """
     Raised when a requested base or candidate branch doesn't resolve in the repository.
@@ -113,7 +113,7 @@ class UnknownBranchError(CommandFailure, ValueError):
         return f"git {self.git_command} failed: {self.result_stderr}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedCandidateError(CommandFailure, ValueError):
     """
     Raised when a ``--candidate`` argument isn't in ``<label>=<branch>`` form.
@@ -140,7 +140,7 @@ class MalformedCandidateError(CommandFailure, ValueError):
 # %% inputs and results
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Candidate:
     """
     An unlanded branch the work might already belong to.
@@ -165,7 +165,7 @@ class Candidate:
         return "="
 
     @classmethod
-    def parse(cls, argument: str) -> Candidate:
+    def parse(cls, *, argument: str) -> Candidate:
         """
         Build a candidate from a ``<label>=<branch>`` command line argument.
 
@@ -176,11 +176,14 @@ class Candidate:
         """
         label, separator, branch = argument.partition(cls.separator)
         if not separator or not label.strip() or not branch.strip():
-            raise MalformedCandidateError(f"'<label>{cls.separator}<branch>'", argument)
-        return cls(label.strip(), branch.strip())
+            raise MalformedCandidateError(
+                expected_candidate=f"'<label>{cls.separator}<branch>'",
+                wrong_candidate=argument,
+            )
+        return cls(label=label.strip(), branch=branch.strip())
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CandidateOverlap:
     """
     What one candidate branch changes, and how much of that the work would touch too.
@@ -213,7 +216,7 @@ class CandidateOverlap:
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RequestedPath:
     """
     A path the work touches: one file, or a directory with every file below it.
@@ -224,7 +227,7 @@ class RequestedPath:
     The path as requested, relative to the repository root.
     """
 
-    def covers(self, file: str) -> bool:
+    def covers(self, *, file: str) -> bool:
         """
         :param file: A file's path, relative to the repository root.
         :return: Whether the file is this path or lies below it.
@@ -232,7 +235,7 @@ class RequestedPath:
         return PurePosixPath(file).is_relative_to(self.path.rstrip("/"))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ScopeReport:
     """
     The full evidence for one scope decision.
@@ -277,7 +280,10 @@ def run_git(repository_path: Path, *arguments: str) -> str:
         encoding="utf-8",
     )
     if result.returncode != 0:
-        raise UnknownBranchError(f"git {' '.join(arguments)}", result.stderr.strip())
+        raise UnknownBranchError(
+            git_command=f"git {' '.join(arguments)}",
+            result_stderr=result.stderr.strip(),
+        )
     return result.stdout.rstrip("\n")
 
 
@@ -293,17 +299,18 @@ def paths_present_on(
     :raises UnknownBranchError: If *branch* doesn't resolve.
     :return: The subset of *paths* that exist there.
     """
-    git = GitCommandRunner(repository_path)
-    commit = git.commit_or_none(branch)
+    git = GitCommandRunner(working_directory=repository_path)
+    commit = git.commit_or_none(reference=branch)
     if commit is None:
         raise UnknownBranchError(
-            f"git rev-parse --verify {branch}", f"{branch!r} names no commit"
+            git_command=f"git rev-parse --verify {branch}",
+            result_stderr=f"{branch!r} names no commit",
         )
-    found = [file.as_posix() for file in git.paths_at(commit, *paths)]
+    found = [file.as_posix() for file in git.paths_at(*paths, commit=commit)]
     return {
         path
         for path in paths
-        if any(RequestedPath(path).covers(file) for file in found)
+        if any(RequestedPath(path=path).covers(file=file) for file in found)
     }
 
 
@@ -349,7 +356,7 @@ def build_scope_report(
     :return: The assembled report.
     """
     present = paths_present_on(repository_path, base_branch, paths)
-    requested = [RequestedPath(path) for path in paths]
+    requested = [RequestedPath(path=path) for path in paths]
     overlaps = []
     for candidate in candidates:
         changed = changed_paths_since_base(
@@ -357,16 +364,19 @@ def build_scope_report(
         )
         overlaps.append(
             CandidateOverlap(
-                candidate,
-                [
+                candidate=candidate,
+                shared_paths=[
                     file
                     for file in changed
-                    if any(path.covers(file) for path in requested)
+                    if any(path.covers(file=file) for path in requested)
                 ],
-                changed,
+                changed_paths=changed,
             )
         )
-    return ScopeReport([path for path in paths if path not in present], overlaps)
+    return ScopeReport(
+        paths_absent_from_base=[path for path in paths if path not in present],
+        candidates=overlaps,
+    )
 
 
 class ScopeOverlapOption(StrEnum):
@@ -429,7 +439,7 @@ def check(
         repository,
         base,
         paths,
-        [Candidate.parse(candidate) for candidate in candidates],
+        [Candidate.parse(argument=candidate) for candidate in candidates],
     )
     logger.info(json.dumps(report.as_json()))
     return ScopeOverlapExitCode.SUCCESS

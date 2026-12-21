@@ -19,7 +19,7 @@ from basstler.code_modification.source_tree import SourceTree
 # %% moving, creating and deleting files
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileMove(Action[SourceTree]):
     """
     Moves one file to a path no file of the tree holds.
@@ -35,22 +35,28 @@ class FileMove(Action[SourceTree]):
     Where it goes, relative to the tree's root.
     """
 
-    def apply(self, target: SourceTree) -> AppliedAction[SourceTree]:
+    def apply(self, *, target: SourceTree) -> AppliedAction[SourceTree]:
         if self.source not in target.files:
-            raise FileActionTargetError(self.source, FileExpectation.PRESENT)
+            raise FileActionTargetError(
+                path=self.source, expectation=FileExpectation.PRESENT
+            )
         if self.destination in target.files:
-            raise FileActionTargetError(self.destination, FileExpectation.ABSENT)
+            raise FileActionTargetError(
+                path=self.destination, expectation=FileExpectation.ABSENT
+            )
         return AppliedAction(
-            target.with_files(
-                {self.destination: target.files[self.source]},
-                (self.source,),
-                (self.destination,) if self.source in target.executable else (),
+            result=target.with_files(
+                added={self.destination: target.files[self.source]},
+                removed=(self.source,),
+                executable=(self.destination,)
+                if self.source in target.executable
+                else (),
             ),
-            FileMove(self.destination, self.source),
+            inverse=FileMove(source=self.destination, destination=self.source),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileCreation(Action[SourceTree]):
     """
     Creates one file at a path no file of the tree holds.
@@ -71,20 +77,22 @@ class FileCreation(Action[SourceTree]):
     Whether the file is executable.
     """
 
-    def apply(self, target: SourceTree) -> AppliedAction[SourceTree]:
+    def apply(self, *, target: SourceTree) -> AppliedAction[SourceTree]:
         if self.path in target.files:
-            raise FileActionTargetError(self.path, FileExpectation.ABSENT)
+            raise FileActionTargetError(
+                path=self.path, expectation=FileExpectation.ABSENT
+            )
         return AppliedAction(
-            target.with_files(
-                {self.path: self.content},
-                (),
-                (self.path,) if self.is_executable else (),
+            result=target.with_files(
+                added={self.path: self.content},
+                removed=(),
+                executable=(self.path,) if self.is_executable else (),
             ),
-            FileDeletion(self.path, self.content),
+            inverse=FileDeletion(path=self.path, content=self.content),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileDeletion(Action[SourceTree]):
     """
     Deletes one file holding exactly the content named.
@@ -100,19 +108,25 @@ class FileDeletion(Action[SourceTree]):
     What the file must hold, and what the inverse creates it with again.
     """
 
-    def apply(self, target: SourceTree) -> AppliedAction[SourceTree]:
+    def apply(self, *, target: SourceTree) -> AppliedAction[SourceTree]:
         if target.files.get(self.path) != self.content:
-            raise FileActionTargetError(self.path, FileExpectation.CONTENT)
+            raise FileActionTargetError(
+                path=self.path, expectation=FileExpectation.CONTENT
+            )
         return AppliedAction(
-            target.with_files({}, (self.path,)),
-            FileCreation(self.path, self.content, self.path in target.executable),
+            result=target.with_files(added={}, removed=(self.path,)),
+            inverse=FileCreation(
+                path=self.path,
+                content=self.content,
+                is_executable=self.path in target.executable,
+            ),
         )
 
 
 # %% changing a module of the tree
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModuleEdit(Action[SourceTree]):
     """
     Applies an action to one Python module of the tree.
@@ -128,14 +142,16 @@ class ModuleEdit(Action[SourceTree]):
     The change made to it.
     """
 
-    def apply(self, target: SourceTree) -> AppliedAction[SourceTree]:
+    def apply(self, *, target: SourceTree) -> AppliedAction[SourceTree]:
         if self.path not in target.files:
-            raise FileActionTargetError(self.path, FileExpectation.PRESENT)
+            raise FileActionTargetError(
+                path=self.path, expectation=FileExpectation.PRESENT
+            )
         module = libcst.parse_module(target.files[self.path].decode(encoding="utf-8"))
-        applied = self.action.apply(module)
+        applied = self.action.apply(target=module)
         return AppliedAction(
-            target.with_files(
-                {self.path: applied.result.code.encode(encoding="utf-8")}
+            result=target.with_files(
+                added={self.path: applied.result.code.encode(encoding="utf-8")}
             ),
-            ModuleEdit(self.path, applied.inverse),
+            inverse=ModuleEdit(path=self.path, action=applied.inverse),
         )

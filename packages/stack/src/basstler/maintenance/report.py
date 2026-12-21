@@ -22,7 +22,7 @@ from basstler.stack.checkout import ForkRefresh
 from basstler.stack.model import Reparent, SkippedPullRequest, Stack
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -60,7 +60,7 @@ class MaintenanceReportKey(StrEnum):
 # %% the report a caller renders or emits
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MaintenanceReport:
     """
     Everything one pass did, and the one thing it leaves for its caller.
@@ -146,6 +146,7 @@ class MaintenanceReport:
     @classmethod
     def of_pass(
         cls,
+        *,
         stack: Stack,
         fast_forward_report: FastForwardReport | None,
         restacked: Sequence[BranchOutcome],

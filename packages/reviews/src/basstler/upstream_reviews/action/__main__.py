@@ -38,7 +38,7 @@ from basstler.upstream_reviews.action.branch import (
 )
 from basstler.upstream_reviews.action.run import ActionRun
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -124,21 +124,28 @@ def main(argv: list[str] | None = None) -> int:
     """
     arguments = _parse_arguments(argv)
     try:
-        git = GitCommandRunner(arguments.project_root)
+        git = GitCommandRunner(working_directory=arguments.project_root)
         if arguments.command == ActionCommand.RUN:
-            ActionRun(arguments.request, git, arguments.remote).publish_answer()
-            AbandonedRequests(git, arguments.remote).delete()
+            ActionRun(
+                request_file=arguments.request, git=git, remote=arguments.remote
+            ).publish_answer()
+            AbandonedRequests(git=git, remote=arguments.remote).delete()
             return 0
-        branch = RemoteBranch(GitHubRemote(git, arguments.remote), ActionBranch.NAME)
+        branch = RemoteBranch(
+            repository=GitHubRemote(git=git, location=arguments.remote),
+            name=ActionBranch.NAME,
+        )
         if arguments.command == ActionCommand.INSTALL:
-            installation = ActionInstallation(arguments.branch_or_tag)
-            changed = installation.install(branch)
+            installation = ActionInstallation(branch_or_tag=arguments.branch_or_tag)
+            changed = installation.install(branch=branch)
             logger.info(
                 f"{ActionBranch.NAME} on {branch.repository.description} "
                 f"{'now runs' if changed else 'already runs'} basstler {arguments.branch_or_tag}"
             )
             return 0
-        state, installed = ActionInstallation(arguments.branch_or_tag).state(branch)
+        state, installed = ActionInstallation(
+            branch_or_tag=arguments.branch_or_tag
+        ).state(branch=branch)
         logger.info(f"{state} {installed}" if installed else state)
     except GitCommandFailed as failure:
         logger.error(failure)

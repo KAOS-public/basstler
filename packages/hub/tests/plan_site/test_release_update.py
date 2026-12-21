@@ -29,7 +29,7 @@ from basstler.setup.environment import SetupBasstlerVariable
 
 # %% the installer
 
-NEWER_RELEASE = ReleaseVersion(6, 7, 0)
+NEWER_RELEASE = ReleaseVersion(major=6, minor=7, patch=0)
 """
 The release the tests update to.
 """
@@ -45,7 +45,10 @@ def running_service(tmp_path: Path) -> SystemdUserService:
     :return: A service whose command runs this test's interpreter.
     """
     return SystemdUserService(
-        ProgramCall(sys.executable, ("-m", "basstler.plan_site.local_commands")),
+        command=ProgramCall(
+            program=sys.executable,
+            arguments=("-m", "basstler.plan_site.local_commands"),
+        ),
         unit_directory=tmp_path / "units",
         search_path="/usr/bin",
     )
@@ -57,10 +60,10 @@ def installer(tmp_path: Path) -> ReleaseInstaller:
     An installer of the service this test's interpreter runs, with a ``uv`` of its own.
     """
     return ReleaseInstaller(
-        running_service(tmp_path),
-        tmp_path / "uv",
-        ServiceEnvironment(tmp_path / "plan-site"),
-        MOVE_ARGUMENTS,
+        service=running_service(tmp_path),
+        uv=tmp_path / "uv",
+        environment=ServiceEnvironment(directory=tmp_path / "plan-site"),
+        move_arguments=MOVE_ARGUMENTS,
     )
 
 
@@ -71,7 +74,7 @@ def test_installing_makes_the_environment_then_installs_the_release_into_it(
     The environment is made from this interpreter where it is missing, and the release
     of the meta package is installed into it.
     """
-    making, installing = installer.installing_steps(NEWER_RELEASE)
+    making, installing = installer.installing_steps(release=NEWER_RELEASE)
 
     assert making.words == (
         str(installer.uv),
@@ -98,10 +101,12 @@ def test_the_service_is_moved_last_by_a_call_that_outlives_it(
     After installing, the environment's interpreter moves the service, started so that
     the restart it causes does not end it.
     """
-    *_, moving = installer.steps(NEWER_RELEASE)
+    *_, moving = installer.steps(release=NEWER_RELEASE)
 
     assert moving == installer.service.call_outliving_service(
-        ProgramCall(str(installer.environment.interpreter), MOVE_ARGUMENTS)
+        command=ProgramCall(
+            program=str(installer.environment.interpreter), arguments=MOVE_ARGUMENTS
+        )
     )
 
 
@@ -109,9 +114,9 @@ def test_a_systemd_service_starts_the_call_as_a_unit_of_its_own(tmp_path: Path):
     """
     ``systemd-run`` starts the call outside the service's unit, which a restart ends.
     """
-    command = ProgramCall("/env/python", MOVE_ARGUMENTS)
+    command = ProgramCall(program="/env/python", arguments=MOVE_ARGUMENTS)
 
-    outliving = running_service(tmp_path).call_outliving_service(command)
+    outliving = running_service(tmp_path).call_outliving_service(command=command)
 
     assert outliving.words == (
         SystemdRunWord.PROGRAM,
@@ -130,13 +135,13 @@ def test_a_logon_task_starts_the_call_through_a_process_that_ends_at_once(
     ending the task's process tree misses it.
     """
     service = LogonTaskService(
-        ProgramCall("C:/site/python.exe"),
-        tmp_path,
-        WindowsAccount("someone", "COMPUTER"),
+        command=ProgramCall(program="C:/site/python.exe"),
+        directory=tmp_path,
+        account=WindowsAccount(login="someone", domain="COMPUTER"),
     )
-    command = ProgramCall("C:/env/python.exe", MOVE_ARGUMENTS)
+    command = ProgramCall(program="C:/env/python.exe", arguments=MOVE_ARGUMENTS)
 
-    outliving = service.call_outliving_service(command)
+    outliving = service.call_outliving_service(command=command)
 
     assert outliving.words == (
         command.program,
@@ -153,7 +158,12 @@ def test_a_process_that_is_no_installed_service_cannot_update_itself():
     """
     With no service installed, there is nothing to move onto a newer release.
     """
-    assert ReleaseInstaller.for_running_service(None, MOVE_ARGUMENTS) is None
+    assert (
+        ReleaseInstaller.for_running_service(
+            service=None, move_arguments=MOVE_ARGUMENTS
+        )
+        is None
+    )
 
 
 def test_a_process_other_than_the_installed_service_cannot_update_it(tmp_path: Path):
@@ -162,12 +172,17 @@ def test_a_process_other_than_the_installed_service_cannot_update_it(tmp_path: P
     interpreter, alone.
     """
     service = SystemdUserService(
-        ProgramCall(str(tmp_path / "other" / "python")),
+        command=ProgramCall(program=str(tmp_path / "other" / "python")),
         unit_directory=tmp_path,
         search_path="",
     )
 
-    assert ReleaseInstaller.for_running_service(service, MOVE_ARGUMENTS) is None
+    assert (
+        ReleaseInstaller.for_running_service(
+            service=service, move_arguments=MOVE_ARGUMENTS
+        )
+        is None
+    )
 
 
 def test_the_service_cannot_update_itself_without_a_uv(
@@ -180,7 +195,9 @@ def test_the_service_cannot_update_itself_without_a_uv(
     environment = {SetupBasstlerVariable.HOME: str(tmp_path / "home")}
 
     installer = ReleaseInstaller.for_running_service(
-        running_service(tmp_path), MOVE_ARGUMENTS, environment
+        service=running_service(tmp_path),
+        move_arguments=MOVE_ARGUMENTS,
+        environment=environment,
     )
 
     assert installer is None
@@ -202,21 +219,25 @@ def test_the_service_installs_with_the_uv_basstler_installed(
     environment = {SetupBasstlerVariable.HOME: str(home)}
 
     installer = ReleaseInstaller.for_running_service(
-        running_service(tmp_path), MOVE_ARGUMENTS, environment
+        service=running_service(tmp_path),
+        move_arguments=MOVE_ARGUMENTS,
+        environment=environment,
     )
 
     assert installer == ReleaseInstaller(
-        running_service(tmp_path),
-        uv,
-        ServiceEnvironment(home / BasstlerHomeLocation.SERVICE_ENVIRONMENT),
-        MOVE_ARGUMENTS,
+        service=running_service(tmp_path),
+        uv=uv,
+        environment=ServiceEnvironment(
+            directory=home / BasstlerHomeLocation.SERVICE_ENVIRONMENT
+        ),
+        move_arguments=MOVE_ARGUMENTS,
     )
 
 
 # %% the update's progress
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class InstallerOfPythonCalls(ReleaseInstaller):
     """
     An installer whose steps are Python one-liners ending with the given exit codes,
@@ -231,8 +252,8 @@ class InstallerOfPythonCalls(ReleaseInstaller):
     def steps(self, release: ReleaseVersion) -> tuple[ProgramCall, ...]:
         return tuple(
             ProgramCall(
-                sys.executable,
-                (
+                program=sys.executable,
+                arguments=(
                     "-c",
                     "import pathlib, sys; "
                     f"pathlib.Path(sys.argv[1]).touch(); "
@@ -256,11 +277,11 @@ def python_call_update(tmp_path: Path, *exit_codes: int) -> ReleaseUpdate:
     :return: An update whose steps end with *exit_codes*, run at once when started.
     """
     return ReleaseUpdate(
-        InstallerOfPythonCalls(
-            running_service(tmp_path),
-            tmp_path / "uv",
-            ServiceEnvironment(tmp_path / "plan-site"),
-            MOVE_ARGUMENTS,
+        installer=InstallerOfPythonCalls(
+            service=running_service(tmp_path),
+            uv=tmp_path / "uv",
+            environment=ServiceEnvironment(directory=tmp_path / "plan-site"),
+            move_arguments=MOVE_ARGUMENTS,
             exit_codes=exit_codes,
         ),
         start_installing=lambda update: update(),
@@ -273,7 +294,7 @@ def test_an_update_whose_every_step_succeeds_restarts_the_service(tmp_path: Path
     """
     update = python_call_update(tmp_path, 0, 0, 0)
 
-    update.start(NEWER_RELEASE)
+    update.start(release=NEWER_RELEASE)
 
     assert (update.state, update.release, update.failure) == (
         UpdateState.RESTARTING,
@@ -288,7 +309,7 @@ def test_a_failing_step_stops_the_update_with_what_it_said(tmp_path: Path):
     """
     update = python_call_update(tmp_path, 0, 1, 0)
 
-    update.start(NEWER_RELEASE)
+    update.start(release=NEWER_RELEASE)
 
     assert (update.state, update.failure) == (UpdateState.FAILED, "step 1 said so")
     assert not update.installer.ran_marker(2).exists()
@@ -300,11 +321,12 @@ def test_an_update_already_running_is_not_started_again(tmp_path: Path):
     """
     started: list[object] = []
     update = ReleaseUpdate(
-        python_call_update(tmp_path).installer, start_installing=started.append
+        installer=python_call_update(tmp_path).installer,
+        start_installing=started.append,
     )
 
-    update.start(NEWER_RELEASE)
-    update.start(NEWER_RELEASE)
+    update.start(release=NEWER_RELEASE)
+    update.start(release=NEWER_RELEASE)
 
     assert (len(started), update.state) == (1, UpdateState.INSTALLING)
 
@@ -314,16 +336,16 @@ def test_a_failed_update_can_be_started_again(tmp_path: Path):
     After a failure, the page's button tries again.
     """
     update = python_call_update(tmp_path, 1)
-    update.start(NEWER_RELEASE)
+    update.start(release=NEWER_RELEASE)
 
     update.installer = InstallerOfPythonCalls(
-        running_service(tmp_path),
-        tmp_path / "uv",
-        ServiceEnvironment(tmp_path / "plan-site"),
-        MOVE_ARGUMENTS,
+        service=running_service(tmp_path),
+        uv=tmp_path / "uv",
+        environment=ServiceEnvironment(directory=tmp_path / "plan-site"),
+        move_arguments=MOVE_ARGUMENTS,
         exit_codes=(0,),
     )
-    update.start(NEWER_RELEASE)
+    update.start(release=NEWER_RELEASE)
 
     assert (update.state, update.failure) == (UpdateState.RESTARTING, None)
 
@@ -338,11 +360,15 @@ def test_a_detached_start_runs_its_command_without_waiting_for_it(tmp_path: Path
     """
     marker = tmp_path / "ran"
     command = ProgramCall(
-        sys.executable,
-        ("-c", "import pathlib, sys; pathlib.Path(sys.argv[1]).touch()", str(marker)),
+        program=sys.executable,
+        arguments=(
+            "-c",
+            "import pathlib, sys; pathlib.Path(sys.argv[1]).touch()",
+            str(marker),
+        ),
     )
 
-    detached_start.DetachedStart(command).start()
+    detached_start.DetachedStart(command=command).start()
 
     deadline = time.monotonic() + 30
     while not marker.exists() and time.monotonic() < deadline:

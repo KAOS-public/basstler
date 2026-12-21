@@ -35,6 +35,6 @@ def documents_holding_an_item_without_an_id() -> PlanDocuments:
 def test_an_item_with_no_id_is_found_by_its_branch():
     documents = documents_holding_an_item_without_an_id()
 
-    item = documents.item(BRANCH_WITHOUT_ITEM_ID)
+    item = documents.item(item_identifier=BRANCH_WITHOUT_ITEM_ID)
 
     assert item[ManifestKey.BRANCH.key] == BRANCH_WITHOUT_ITEM_ID

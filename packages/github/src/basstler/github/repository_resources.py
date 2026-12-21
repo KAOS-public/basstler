@@ -25,7 +25,7 @@ class TypeBinding:
     """
 
     @classmethod
-    def bound_type_argument(cls, generic_base: type) -> type[Any]:
+    def bound_type_argument(cls, *, generic_base: type) -> type[Any]:
         """
         :param generic_base: The generic class whose parameter is bound.
         :return: The type this class binds it to, directly or through a base.
@@ -44,7 +44,7 @@ class TypeBinding:
 # %% reading a resource
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ResourceReading[ResourceType: ValidatedJSONModel]:
     """
     GitHub's answer to one read, with the resource parsed when it was served.
@@ -61,7 +61,7 @@ class ResourceReading[ResourceType: ValidatedJSONModel]:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryRead[ResourceType: ValidatedJSONModel](HasRepository, TypeBinding, ABC):
     """
     A read of one REST resource of a repository, bound to the model the resource parses
@@ -80,24 +80,26 @@ class RepositoryRead[ResourceType: ValidatedJSONModel](HasRepository, TypeBindin
         """
         The model this read is bound to.
         """
-        return cls.bound_type_argument(RepositoryRead)
+        return cls.bound_type_argument(generic_base=RepositoryRead)
 
-    def parse(self, body: Any) -> ResourceType:
+    def parse(self, *, body: Any) -> ResourceType:
         """
         :param body: GitHub's answer, served.
         :return: The resource it describes.
         """
-        return self.resource_type.from_json(body, self)
+        return self.resource_type.from_json(data=body, read=self)
 
-    def attempt(self, client: GitHubAttemptReader) -> ResourceReading[ResourceType]:
+    def attempt(self, *, client: GitHubAttemptReader) -> ResourceReading[ResourceType]:
         """
         :param client: Reads the repository.
         :return: GitHub's answer, with the resource parsed when it was served.
         """
-        response = client.attempt_get(self.path)
+        response = client.attempt_get(path=self.path)
         if response.failure is not None:
-            return ResourceReading(response, None)
-        return ResourceReading(response, self.parse(response.body))
+            return ResourceReading(response=response, resource=None)
+        return ResourceReading(
+            response=response, resource=self.parse(body=response.body)
+        )
 
 
 # %% writing a resource
@@ -116,7 +118,7 @@ class ResourceWrite[ResourceType: ValidatedJSONModel](
         """
         The model of the resource this write changes.
         """
-        return cls.bound_type_argument(ResourceWrite)
+        return cls.bound_type_argument(generic_base=ResourceWrite)
 
 
 class SettingWrite[ResourceType: ValidatedJSONModel](ResourceWrite[ResourceType], ABC):

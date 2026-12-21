@@ -104,8 +104,8 @@ def install_plan_updates_since(repository: ScratchRepository) -> None:
         PluginLocation.PLAN_UPDATES_SINCE_SCRIPT.name,
     )
     repository.install_package()
-    repository.write("README.md", "scratch repo\n")
-    repository.commit_everything("initial commit")
+    repository.write(relative_path="README.md", content="scratch repo\n")
+    repository.commit_everything(message="initial commit")
 
 
 @pytest.fixture
@@ -119,7 +119,7 @@ def scratch_repo(scratch_repository: ScratchRepository) -> ScratchRepository:
     """
     install_plan_updates_since(scratch_repository)
     scratch_repository.publish_notes_branch(
-        {ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
     )
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
@@ -148,7 +148,7 @@ def write_plan_commit(
     checkout = (
         repository.project_root.parent / f"seed-checkout-{message.replace(' ', '-')}"
     )
-    DirectoryTree(checkout).remove()
+    DirectoryTree(root=checkout).remove()
     _run_git(
         "clone",
         "--quiet",
@@ -168,7 +168,7 @@ def write_plan_commit(
     _run_git("commit", "--quiet", "-m", message, cwd=checkout)
     _run_git("push", "--quiet", "origin", ScratchBranch.PERSONAL_NOTES, cwd=checkout)
     sha = _run_git("rev-parse", "HEAD", cwd=checkout).stdout.strip()
-    DirectoryTree(checkout).remove()
+    DirectoryTree(root=checkout).remove()
     return sha
 
 
@@ -279,7 +279,7 @@ def test_uses_the_recorded_stamp_when_since_is_omitted(scratch_repo: ScratchRepo
         scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
     )
     stamp = scratch_repo.git.repository_state_path(
-        RepositoryStateLocation.PLAN_STATE_SYNC_STAMP
+        location=RepositoryStateLocation.PLAN_STATE_SYNC_STAMP
     )
     stamp.parent.mkdir(parents=True)
     stamp.write_text(f"{sha_before}\n", encoding="utf-8")
@@ -303,7 +303,7 @@ def test_stamp_is_updated_after_running(scratch_repo: ScratchRepository):
     )
     assert result.returncode == 0, result.stderr
     stamp = scratch_repo.git.repository_state_path(
-        RepositoryStateLocation.PLAN_STATE_SYNC_STAMP
+        location=RepositoryStateLocation.PLAN_STATE_SYNC_STAMP
     )
     assert stamp.read_text(encoding="utf-8").strip() == sha
     assert not (
@@ -357,7 +357,7 @@ def test_tracking_issue_without_default_repository_fails_clearly(
 def test_prints_tracking_issue_comments_via_the_gh_backend(
     scratch_repo: ScratchRepository, stub_bin: ExecutableStubDirectory, tmp_path: Path
 ):
-    stub_bin.install(GitHubExecutable.COMMAND_LINE)
+    stub_bin.install(executable_name=GitHubExecutable.COMMAND_LINE)
     sha = write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_WITH_TRACKING_ISSUE, PLAN_ROADMAP, "v1"
     )
@@ -393,7 +393,7 @@ def test_prints_tracking_issue_comments_via_the_gh_backend(
 def test_prints_tracking_issue_comments_via_the_curl_fallback(
     scratch_repo: ScratchRepository, stub_bin: ExecutableStubDirectory, tmp_path: Path
 ):
-    stub_bin.install(GitHubExecutable.CURL)
+    stub_bin.install(executable_name=GitHubExecutable.CURL)
     sha = write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_WITH_TRACKING_ISSUE, PLAN_ROADMAP, "v1"
     )
@@ -411,7 +411,7 @@ def test_prints_tracking_issue_comments_via_the_curl_fallback(
         sha,
         env={
             SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
-                hidden_gh_path
+                search_path=hidden_gh_path
             ),
             "GH_TOKEN": "a-token",
             "STUB_CURL_ISSUE_COMMENTS_JSON": comments_json,

@@ -74,7 +74,7 @@ def hub_site(
     The whole site over the dataset's notes repository.
     """
     return HubSite(
-        address=SiteAddress(SiteSampleText.SITE_URL),
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=pull_request_source,
         hub=PlanHub(
             registry=str(NOTES_REPOSITORY),
@@ -91,7 +91,7 @@ def built(hub_site: HubSite, tmp_path: Path) -> SiteSummary:
     """
     The site built into *tmp_path*, as its summary.
     """
-    return hub_site.build(tmp_path)
+    return hub_site.build(output=tmp_path)
 
 
 # %% opening a page
@@ -320,7 +320,9 @@ def test_a_pull_request_on_a_later_page_is_read_from_it(
     built: SiteSummary, browser_page: Page, tmp_path: Path
 ):
     newer = [
-        api_pull_request(PullRequestReference(OPEN_PULL_REQUEST.repository, number))
+        api_pull_request(
+            PullRequestReference(repository=OPEN_PULL_REQUEST.repository, number=number)
+        )
         for number in range(
             OPEN_PULL_REQUEST.number + MAXIMUM_PULL_REQUESTS_PER_PAGE,
             OPEN_PULL_REQUEST.number,
@@ -385,7 +387,8 @@ def test_the_script_writes_a_share_as_the_build_does(
     browser_page: Page, percentage: float, decimal_places: int
 ):
     script = TemplatePage.render_named_template(
-        SiteTemplate.LIVE_PROGRESS_SCRIPT.name, vocabulary=HubPageVocabulary()
+        template_name=SiteTemplate.LIVE_PROGRESS_SCRIPT.name,
+        vocabulary=HubPageVocabulary(),
     )
     browser_page.add_script_tag(content=script)
 

@@ -81,10 +81,10 @@ def upstream_repository(scratch_repository: ScratchRepository) -> ScratchReposit
     """
     scratch_repository.install_hook_scripts(*BASH_ENTRY_POINTS)
     scratch_repository.install_package()
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {ProjectLocation.PERSONAL_NOTES_DOCUMENT: "notes\n"}
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "notes\n"}
     )
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
@@ -119,7 +119,7 @@ def published_stack_settings(
     :param tmp_path: Somewhere to check the notes branch out into.
     :return: The parsed settings.
     """
-    checkout = repository.clone_notes_branch(tmp_path / "published")
+    checkout = repository.clone_notes_branch(destination=tmp_path / "published")
     return tomllib.loads(
         (checkout / ProjectLocation.PERSONAL_STACK_CONFIGURATION).read_text(
             encoding="utf-8"
@@ -141,9 +141,9 @@ def upstream_row(
     :return: What the check reported for that row.
     """
     finished = repository.run_hook_script(
-        SetupPluginLocation.SETUP_CHECK_SCRIPT.value.name, *arguments
+        *arguments, script_name=SetupPluginLocation.SETUP_CHECK_SCRIPT.value.name
     )
-    return SetupReport.from_completed_process(finished).results[row]
+    return SetupReport.from_completed_process(process=finished).results[row]
 
 
 # %% the step
@@ -164,8 +164,8 @@ def test_naming_an_upstream_again_replaces_it_and_keeps_every_other_setting(
     upstream_repository: ScratchRepository, tmp_path: Path
 ):
     upstream_repository.update_notes_branch_file(
-        ProjectLocation.PERSONAL_STACK_CONFIGURATION,
-        f'{StackSetting.UPSTREAM_REPOSITORY} = "{UpstreamSample.PREVIOUS_UPSTREAM}"\n'
+        relative_path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
+        content=f'{StackSetting.UPSTREAM_REPOSITORY} = "{UpstreamSample.PREVIOUS_UPSTREAM}"\n'
         f"{UpstreamSample.OTHER_SETTING}",
     )
 
@@ -183,7 +183,9 @@ def test_a_value_naming_no_repository_is_refused_and_nothing_is_saved(
     finished = configure_upstream(upstream_repository, UpstreamSample.MALFORMED)
 
     assert finished.returncode != 0
-    checkout = upstream_repository.clone_notes_branch(tmp_path / "published")
+    checkout = upstream_repository.clone_notes_branch(
+        destination=tmp_path / "published"
+    )
     assert not (checkout / ProjectLocation.PERSONAL_STACK_CONFIGURATION).exists()
 
 
@@ -225,8 +227,8 @@ def test_an_upstream_the_project_commits_passes_the_check(
     upstream_repository: ScratchRepository,
 ):
     upstream_repository.write(
-        ProjectLocation.PROJECT_STACK_CONFIGURATION,
-        f'{StackSetting.UPSTREAM_REPOSITORY} = "{UpstreamSample.UPSTREAM}"\n',
+        relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
+        content=f'{StackSetting.UPSTREAM_REPOSITORY} = "{UpstreamSample.UPSTREAM}"\n',
     )
 
     result = upstream_row(upstream_repository, REQUIRE_UPSTREAM)
@@ -311,7 +313,8 @@ def test_the_recorded_identity_is_read_after_the_action_check_fetched_its_branch
     upstream_repository: ScratchRepository,
 ):
     upstream_repository.update_notes_branch_file(
-        ProjectLocation.GIT_IDENTITY, SCRATCH_IDENTITY.as_git_config_file()
+        relative_path=ProjectLocation.GIT_IDENTITY,
+        content=SCRATCH_IDENTITY.as_git_config_file(),
     )
     configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
     install_action(upstream_repository, "v0.0.1")

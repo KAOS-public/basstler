@@ -586,7 +586,7 @@ class ErrorsRules(Section):
     )
 
     SUBCLASS_THE_BASE_EXCEPTION = (
-        f"Custom exceptions subclass {CodeReference(DataclassException).path}, "
+        f"Custom exceptions subclass {CodeReference(target=DataclassException).path}, "
         "implementing its `error_message` and `suggest_correction`"
     )
 
@@ -617,7 +617,7 @@ class ConstantsAndClassLevelValuesRules(Section):
 
     PER_SUBCLASS_VALUES_AS_CLASSPROPERTIES = (
         "A value each subclass declares for itself is a "
-        f"{CodeReference(classproperty).path}"
+        f"{CodeReference(target=classproperty).path}"
     )
 
     NO_MUTABLE_MODULE_STATE = (
@@ -729,13 +729,13 @@ class StructuredDataRules(Section):
 
     PATTERNS_FROM_NAMED_PARTS = (
         "A regular expression reads as a sentence of what each part means, composed "
-        f"with {CodeReference(RegularExpression).path}: a delimiter or keyword the "
+        f"with {CodeReference(target=RegularExpression).path}: a delimiter or keyword the "
         "matched input holds as written is written as text, adjacent pieces joined "
         "into one string or f-string; pattern syntax - a character class, a repeat, a "
         "lookaround - is a named part; a separator standing as a piece of its own is "
-        f"a {CodeReference(Separator).path} member; text between two delimiters - "
+        f"a {CodeReference(target=Separator).path} member; text between two delimiters - "
         "quotes, a tag, an HTML comment, a code fence - is a "
-        f"{CodeReference(EnclosedPattern).path}; and a group's name is an enum member"
+        f"{CodeReference(target=EnclosedPattern).path}; and a group's name is an enum member"
     )
 
     PATTERN_ALTERNATIVES_AS_ENUMS = (
@@ -747,7 +747,7 @@ class StructuredDataRules(Section):
 
     NO_PATTERN_TEXT = (
         "Never write a regular expression as pattern text: only "
-        f"{CodeReference(regular_expression).path} "
+        f"{CodeReference(target=regular_expression).path} "
         "calls the functions of `re` that take one",
         (),
         HandWrittenPatternChecker(),
@@ -759,7 +759,7 @@ class StructuredDataRules(Section):
     )
 
     PATH_ENUMS_SUBCLASS_PATH_ENUMERATION = (
-        f"A path enum subclasses {CodeReference(PathEnumeration).path}, so every "
+        f"A path enum subclasses {CodeReference(target=PathEnumeration).path}, so every "
         "path derived from a member is a plain `Path`; its members' `name` is the "
         "path's last component, so read the member name as `_name_`"
     )

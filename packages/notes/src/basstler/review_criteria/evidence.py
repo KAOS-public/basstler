@@ -44,7 +44,7 @@ class CommentLink(HasRepository, HasWebUrl):
     """
 
     @classmethod
-    def from_url(cls, url: str) -> CommentLink:
+    def from_url(cls, *, url: str) -> CommentLink:
         """
         :param url: A link to a comment.
         :return: The comment it links to.
@@ -56,7 +56,7 @@ class CommentLink(HasRepository, HasWebUrl):
             "/"
         )
         name, _, _ = within_owner.partition("/")
-        repository = Repository(owner, name)
+        repository = Repository(owner=owner, name=name)
         number = page.rpartition("/")[2]
         comment_number = next(
             (
@@ -71,11 +71,11 @@ class CommentLink(HasRepository, HasWebUrl):
             or not number.isdecimal()
             or page
             not in (
-                repository.pull_request_url(int(number)),
-                repository.issue_url(int(number)),
+                repository.pull_request_url(number=int(number)),
+                repository.issue_url(number=int(number)),
             )
         ):
-            raise MalformedCommentLinkError(url)
+            raise MalformedCommentLinkError(web_url=url)
         return cls(repository=repository, web_url=url)
 
 
@@ -87,8 +87,8 @@ class CommentUrl(WireForm[CommentLink]):
     A comment written as its link.
     """
 
-    def read(self, value: Any, read: HasRepository | None) -> CommentLink:
-        return CommentLink.from_url(value)
+    def read(self, *, value: Any, read: HasRepository | None) -> CommentLink:
+        return CommentLink.from_url(url=value)
 
-    def write(self, owned: CommentLink) -> str:
+    def write(self, *, owned: CommentLink) -> str:
         return owned.web_url

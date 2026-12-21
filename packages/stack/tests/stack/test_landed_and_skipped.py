@@ -32,9 +32,9 @@ def test_restack_plan_reparents_child_of_a_landed_parent_with_no_open_pull_reque
     # must still be reparented onto that base rather than left on the landed branch.
     pull_requests = [
         PullRequest(
-            2,
-            StackBranch.CHILD,
-            StackBranch.LANDED_ELSEWHERE,
+            number=2,
+            head=StackBranch.CHILD,
+            base=StackBranch.LANDED_ELSEWHERE,
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -54,9 +54,9 @@ def test_ready_child_blocked_when_its_only_parent_is_an_unlanded_off_board_branc
     # the child is not promotable even though no PR describes the parent.
     pull_requests = [
         PullRequest(
-            2,
-            StackBranch.CHILD,
-            StackBranch.UNLANDED_ELSEWHERE,
+            number=2,
+            head=StackBranch.CHILD,
+            base=StackBranch.UNLANDED_ELSEWHERE,
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -67,9 +67,9 @@ def test_ready_child_blocked_when_its_only_parent_is_an_unlanded_off_board_branc
 def test_ready_child_promotable_when_its_off_board_parent_has_landed():
     pull_requests = [
         PullRequest(
-            2,
-            StackBranch.CHILD,
-            StackBranch.LANDED_ELSEWHERE,
+            number=2,
+            head=StackBranch.CHILD,
+            base=StackBranch.LANDED_ELSEWHERE,
             draft=False,
             head_repository=StackRepository.FORK.value.full_name,
         )
@@ -93,9 +93,9 @@ def a_pull_request_with_its_head_in(
     :return: A ready pull request open on the fork.
     """
     return PullRequest(
-        2,
-        StackBranch.CHILD,
-        base,
+        number=2,
+        head=StackBranch.CHILD,
+        base=base,
         draft=False,
         head_repository=head_repository,
     )
@@ -127,7 +127,7 @@ def test_a_branch_whose_head_is_not_on_the_fork_is_skipped_with_its_reason(
     stack = build([pull_request])
 
     assert stack.branches[0].skipped_pull_request == SkippedPullRequest(
-        pull_request, reason
+        pull_request=pull_request, reason=reason
     )
 
 
@@ -177,9 +177,9 @@ def test_a_head_outside_the_fork_is_still_reparented_once_its_base_has_landed(
 
 def test_only_heads_outside_the_fork_are_listed_as_skipped():
     on_the_fork = PullRequest(
-        1,
-        StackBranch.PARENT,
-        StackBranch.BASE,
+        number=1,
+        head=StackBranch.PARENT,
+        base=StackBranch.BASE,
         draft=False,
         head_repository=StackRepository.FORK.value.full_name,
     )
@@ -189,7 +189,11 @@ def test_only_heads_outside_the_fork_are_listed_as_skipped():
 
     skipped = build([on_the_fork, elsewhere]).skipped_pull_requests()
 
-    assert skipped == [SkippedPullRequest(elsewhere, SkipReason.HEAD_ON_ANOTHER_FORK)]
+    assert skipped == [
+        SkippedPullRequest(
+            pull_request=elsewhere, reason=SkipReason.HEAD_ON_ANOTHER_FORK
+        )
+    ]
 
 
 # %% landed parents
@@ -220,9 +224,9 @@ def test_a_child_of_a_landed_parent_with_no_open_pull_request_is_still_named():
     orphaned = build(
         [
             PullRequest(
-                2,
-                StackBranch.ENGINE_UI,
-                StackBranch.ENGINE,
+                number=2,
+                head=StackBranch.ENGINE_UI,
+                base=StackBranch.ENGINE,
                 draft=True,
                 head_repository=StackRepository.FORK.value.full_name,
             )

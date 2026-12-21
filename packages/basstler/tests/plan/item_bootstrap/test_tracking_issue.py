@@ -29,26 +29,28 @@ from .bootstrap_scenario import PLAN_IDENTIFIER, PLAN_MANIFEST, published_plan
 
 # %% opening the issue
 
-PLAN_REPOSITORY = PlanManifest(yaml.safe_load(PLAN_MANIFEST)).default_repository
+PLAN_REPOSITORY = PlanManifest(content=yaml.safe_load(PLAN_MANIFEST)).default_repository
 """
 The fixture plan's repository.
 """
 
-PLAN_PAGE = SiteAddress(SiteSampleText.SITE_URL.value).plan_url(
-    SiteRepository.NOTES.value, PLAN_IDENTIFIER
+PLAN_PAGE = SiteAddress(site_url=SiteSampleText.SITE_URL.value).plan_url(
+    repository=SiteRepository.NOTES.value, plan_identifier=PLAN_IDENTIFIER
 )
 """
 The plan's page on the site the fixture's hub file names.
 """
 
 TRACKING_ISSUE = NewPlanTrackingIssue.for_plan(
-    PLAN_REPOSITORY, PLAN_IDENTIFIER, PLAN_PAGE
+    repository=PLAN_REPOSITORY, plan_identifier=PLAN_IDENTIFIER, plan_address=PLAN_PAGE
 )
 """
 The tracking issue the fixture plan is to be given.
 """
 
-OPENED_ISSUE = json.loads(TextFile(DatasetLocation.PLAN_TRACKING_OPENED_ISSUE).read())
+OPENED_ISSUE = json.loads(
+    TextFile(path=DatasetLocation.PLAN_TRACKING_OPENED_ISSUE).read()
+)
 """
 The issue GitHub answers the opening with.
 """
@@ -75,7 +77,9 @@ def test_opening_sends_the_issue_linking_the_plan_page(
     client = opening_client()
 
     NewPlanTrackingIssue.open_and_record(
-        PLAN_IDENTIFIER, client, untracked_plan_repository.project_root
+        plan_identifier=PLAN_IDENTIFIER,
+        github=client,
+        project_root=untracked_plan_repository.project_root,
     )
 
     assert client.writes == [TRACKING_ISSUE]
@@ -88,13 +92,15 @@ def test_opening_records_the_issue_number_on_the_notes_branch(
     The opened issue's number is the plan's tracking issue on the notes branch.
     """
     opened = NewPlanTrackingIssue.open_and_record(
-        PLAN_IDENTIFIER, opening_client(), untracked_plan_repository.project_root
+        plan_identifier=PLAN_IDENTIFIER,
+        github=opening_client(),
+        project_root=untracked_plan_repository.project_root,
     )
 
     published = yaml.safe_load(
         published_plan(untracked_plan_repository)[PlanDocument.MANIFEST]
     )
-    assert opened == Issue.from_json(OPENED_ISSUE)
+    assert opened == Issue.from_json(data=OPENED_ISSUE)
     assert published[ManifestKey.TRACKING_ISSUE.key] == opened.number
 
 
@@ -108,7 +114,9 @@ def test_a_plan_with_a_tracking_issue_is_refused_before_anything_is_sent(
 
     with pytest.raises(TrackingIssueAlreadyRecordedError):
         NewPlanTrackingIssue.open_and_record(
-            PLAN_IDENTIFIER, client, bootstrap_repository.project_root
+            plan_identifier=PLAN_IDENTIFIER,
+            github=client,
+            project_root=bootstrap_repository.project_root,
         )
 
     assert client.writes == []
@@ -121,20 +129,26 @@ def test_a_plan_without_a_page_links_its_manifest_on_the_notes_branch(
     A plan the plan site has no page for, as a private repository's, links its manifest
     on the notes branch instead.
     """
-    untracked_plan_repository.update_notes_branch_file(SiteProjectLocation.PLAN_HUB, "")
+    untracked_plan_repository.update_notes_branch_file(
+        relative_path=SiteProjectLocation.PLAN_HUB, content=""
+    )
     client = opening_client()
 
     NewPlanTrackingIssue.open_and_record(
-        PLAN_IDENTIFIER, client, untracked_plan_repository.project_root
+        plan_identifier=PLAN_IDENTIFIER,
+        github=client,
+        project_root=untracked_plan_repository.project_root,
     )
 
     notes_repository = SiteRepository.NOTES.value
     notes_branch = PersonalNotesLocation.resolve(
-        untracked_plan_repository.project_root, os.environ
+        project_root=untracked_plan_repository.project_root, environment=os.environ
     ).branch
     assert client.writes[0].body.plan_address == notes_repository.file_url(
-        Branch(notes_repository, notes_branch),
-        PlanDocument.MANIFEST.path_within_notes_branch(PLAN_IDENTIFIER),
+        branch=Branch(repository=notes_repository, name=notes_branch),
+        file_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=PLAN_IDENTIFIER
+        ),
     )
 
 
@@ -144,13 +158,17 @@ def test_a_plan_with_nowhere_to_link_is_refused_before_anything_is_sent(
     """
     With no page and a notes remote naming no GitHub repository, nothing is opened.
     """
-    untracked_plan_repository.update_notes_branch_file(SiteProjectLocation.PLAN_HUB, "")
+    untracked_plan_repository.update_notes_branch_file(
+        relative_path=SiteProjectLocation.PLAN_HUB, content=""
+    )
     untracked_plan_repository.resolve_notes_remote_to()
     client = opening_client()
 
     with pytest.raises(PlanAddressUnavailableError):
         NewPlanTrackingIssue.open_and_record(
-            PLAN_IDENTIFIER, client, untracked_plan_repository.project_root
+            plan_identifier=PLAN_IDENTIFIER,
+            github=client,
+            project_root=untracked_plan_repository.project_root,
         )
 
     assert client.writes == []

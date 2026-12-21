@@ -56,7 +56,7 @@ class ActionBranch(StrEnum):
     """
 
     @classmethod
-    def for_refresh(cls, fork_pull_request: PullRequestReference) -> str:
+    def for_refresh(cls, *, fork_pull_request: PullRequestReference) -> str:
         """
         :param fork_pull_request: A fork pull request.
         :return: The branch whose pushes refresh that pull request's mirror.
@@ -64,7 +64,7 @@ class ActionBranch(StrEnum):
         return f"{cls.REFRESHES}/{fork_pull_request.number}"
 
     @classmethod
-    def for_request(cls, identifier: str) -> str:
+    def for_request(cls, *, identifier: str) -> str:
         """
         :param identifier: A request's identifier.
         :return: The branch carrying that request and its result.
@@ -72,7 +72,7 @@ class ActionBranch(StrEnum):
         return f"{cls.REQUESTS}/{identifier}"
 
     @staticmethod
-    def request_commit_message(subject: str, identifier: str) -> str:
+    def request_commit_message(*, subject: str, identifier: str) -> str:
         """
         :param subject: What the commit does.
         :param identifier: The request whose branch the commit is on.
@@ -167,7 +167,7 @@ class InstallationState(StrEnum):
     CURRENT = "current"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionInstallation:
     """
     The Action as one basstler release writes it.
@@ -194,7 +194,7 @@ class ActionInstallation:
             f"{BasstlerWorkflowInput.BRANCH_OR_TAG}:",
             Separator.WHITESPACE.zero_or_more(),
             CharacterClass.NON_WHITESPACE.one_or_more().captured_as(
-                BasstlerWorkflowInput.BRANCH_OR_TAG
+                group=BasstlerWorkflowInput.BRANCH_OR_TAG
             ),
             Separator.WHITESPACE.zero_or_more(),
             Anchor.LINE_END,
@@ -238,7 +238,7 @@ class ActionInstallation:
             ),
         }
 
-    def state(self, branch: RemoteBranch) -> tuple[InstallationState, str | None]:
+    def state(self, *, branch: RemoteBranch) -> tuple[InstallationState, str | None]:
         """
         :param branch: The fork's branch.
         :return: How it compares, and the branch or tag it runs when it is installed at
@@ -246,28 +246,32 @@ class ActionInstallation:
         """
         tip = branch.fetch()
         workflow = (
-            branch.repository.git.file_at(tip, ActionFile.WORKFLOW) if tip else None
+            branch.repository.git.file_at(commit=tip, path=ActionFile.WORKFLOW)
+            if tip
+            else None
         )
         if workflow is None:
             return InstallationState.MISSING, None
         match = self.branch_or_tag_line.search(workflow)
         installed = match[BasstlerWorkflowInput.BRANCH_OR_TAG] if match else None
         written = {
-            path: branch.repository.git.file_at(tip, path) for path in self.files
+            path: branch.repository.git.file_at(commit=tip, path=path)
+            for path in self.files
         }
         if written == self.files:
             return InstallationState.CURRENT, installed
         return InstallationState.STALE, installed
 
-    def install(self, branch: RemoteBranch) -> bool:
+    def install(self, *, branch: RemoteBranch) -> bool:
         """
         :param branch: The fork's branch.
         :return: Whether anything had to be pushed.
         """
-        if self.state(branch)[0] is InstallationState.CURRENT:
+        if self.state(branch=branch)[0] is InstallationState.CURRENT:
             return False
         branch.write(
-            self.files, f"Run basstler {self.branch_or_tag}'s upstream-reviews Action"
+            files=self.files,
+            message=f"Run basstler {self.branch_or_tag}'s upstream-reviews Action",
         )
         return True
 
@@ -275,7 +279,7 @@ class ActionInstallation:
 # %% pruning
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AbandonedRequests:
     """
     The request branches on the fork that no read waits for any more.
@@ -305,11 +309,11 @@ class AbandonedRequests:
         """
         local = f"{RemoteBranch.local_reference_prefix}/{ActionBranch.REQUESTS}"
         self.git.fetch(
-            self.remote,
             GitOption.NO_TAGS,
             GitOption.NO_WRITE_FETCH_HEAD,
             GitOption.PRUNE,
             f"+{Branch.namespace}/{ActionBranch.REQUESTS}/*:{local}/*",
+            remote=self.remote,
         )
         listed = self.git.run(
             "for-each-ref", GitOption.COMMIT_TIME_AND_REFERENCE_FORMAT, local
@@ -324,7 +328,7 @@ class AbandonedRequests:
             identifier
             for identifier in old
             if self.git.trailer_value(
-                f"{local}/{identifier}", CommitTrailer.ACTION_REQUEST
+                commit=f"{local}/{identifier}", trailer=CommitTrailer.ACTION_REQUEST
             )
             == identifier
         ]
@@ -339,6 +343,7 @@ class AbandonedRequests:
         identifiers = self.identifiers()
         for identifier in identifiers:
             RemoteBranch(
-                Remote(self.git, self.remote), ActionBranch.for_request(identifier)
+                repository=Remote(git=self.git, location=self.remote),
+                name=ActionBranch.for_request(identifier=identifier),
             ).delete().raise_if_failed()
         return identifiers

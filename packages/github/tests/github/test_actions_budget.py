@@ -42,7 +42,7 @@ def budget() -> ActionsBudget:
     """
     :return: The dataset's budget.
     """
-    return ActionsBudget.from_file(DatasetLocation.ACTIONS_BUDGET / "budget.py")
+    return ActionsBudget.from_file(path=DatasetLocation.ACTIONS_BUDGET / "budget.py")
 
 
 def dataset_workflow(file_name: str) -> Workflow:
@@ -50,7 +50,7 @@ def dataset_workflow(file_name: str) -> Workflow:
     :param file_name: The workflow's file name in the dataset.
     :return: The parsed workflow.
     """
-    return Workflow.at(DatasetLocation.ACTIONS_BUDGET_WORKFLOWS / file_name)
+    return Workflow.at(path=DatasetLocation.ACTIONS_BUDGET_WORKFLOWS / file_name)
 
 
 def every_dataset_workflow() -> tuple[Workflow, ...]:
@@ -58,7 +58,7 @@ def every_dataset_workflow() -> tuple[Workflow, ...]:
     :return: Every workflow in the dataset, in file name order.
     """
     return tuple(
-        Workflow.at(path)
+        Workflow.at(path=path)
         for path in sorted(DatasetLocation.ACTIONS_BUDGET_WORKFLOWS.glob("*.yml"))
     )
 
@@ -94,7 +94,7 @@ def test_a_trigger_reads_the_path_filters_it_names():
     paths = ["plugin/hooks/**", "pyproject.toml"]
 
     trigger = Trigger.from_workflow(
-        TriggerEvent.PULL_REQUEST, {WorkflowKey.PATHS: paths}
+        event=TriggerEvent.PULL_REQUEST, filters={WorkflowKey.PATHS: paths}
     )
 
     assert trigger.paths == frozenset(paths)
@@ -175,7 +175,7 @@ def test_a_workflow_keeping_to_the_budget_has_no_violations(
     queue; a heavy workflow whose own limit the budget raises; and a push the budget
     lets a fork run.
     """
-    assert budget.violations_of(dataset_workflow(file_name)) == ()
+    assert budget.violations_of(workflow=dataset_workflow(file_name)) == ()
 
 
 # %% workflows that break it
@@ -184,7 +184,7 @@ def test_a_workflow_keeping_to_the_budget_has_no_violations(
 def test_a_scheduled_workflow_is_reported(budget: ActionsBudget):
     workflow = dataset_workflow("scheduled.yml")
 
-    assert budget.violations_of(workflow) == (
+    assert budget.violations_of(workflow=workflow) == (
         ScheduledWorkflow(workflow=workflow.file_name),
     )
 
@@ -194,7 +194,7 @@ def test_a_pull_request_workflow_running_on_every_push_must_cancel(
 ):
     workflow = dataset_workflow("uncancelled-pull-request.yml")
 
-    assert budget.violations_of(workflow) == (
+    assert budget.violations_of(workflow=workflow) == (
         MissingPullRequestCancellation(workflow=workflow.file_name),
     )
 
@@ -203,7 +203,7 @@ def test_a_job_without_a_timeout_is_reported(budget: ActionsBudget):
     workflow = dataset_workflow("missing-timeout.yml")
     (job,) = workflow.jobs
 
-    assert budget.violations_of(workflow) == (
+    assert budget.violations_of(workflow=workflow) == (
         MissingJobTimeout(workflow=workflow.file_name, job=job.identifier),
     )
 
@@ -212,12 +212,14 @@ def test_a_job_timeout_above_the_ceiling_is_reported(budget: ActionsBudget):
     workflow = dataset_workflow("timeout-over-ceiling.yml")
     (job,) = workflow.jobs
 
-    assert budget.violations_of(workflow) == (
+    assert budget.violations_of(workflow=workflow) == (
         JobTimeoutOverCeiling(
             workflow=workflow.file_name,
             job=job.identifier,
             timeout_minutes=job.timeout_minutes,
-            ceiling_minutes=budget.limits_of(workflow.file_name).job_timeout_minutes,
+            ceiling_minutes=budget.limits_of(
+                file_name=workflow.file_name
+            ).job_timeout_minutes,
         ),
     )
 
@@ -230,7 +232,7 @@ def test_a_first_job_without_the_fork_guard_is_reported(budget: ActionsBudget):
     workflow = dataset_workflow("unguarded-push.yml")
     (first_job,) = workflow.first_jobs
 
-    assert budget.violations_of(workflow) == (
+    assert budget.violations_of(workflow=workflow) == (
         MissingForkGuard(
             workflow=workflow.file_name,
             job=first_job.identifier,
@@ -240,14 +242,17 @@ def test_a_first_job_without_the_fork_guard_is_reported(budget: ActionsBudget):
 
 
 def test_a_first_job_pinned_to_one_repository_skips_forks(budget: ActionsBudget):
-    assert budget.violations_of(dataset_workflow("repository-pinned-push.yml")) == ()
+    assert (
+        budget.violations_of(workflow=dataset_workflow("repository-pinned-push.yml"))
+        == ()
+    )
 
 
 def test_a_repository_pin_with_an_alternative_is_no_fork_guard(budget: ActionsBudget):
     workflow = dataset_workflow("repository-pin-bypassed-push.yml")
     (first_job,) = workflow.first_jobs
 
-    assert budget.violations_of(workflow) == (
+    assert budget.violations_of(workflow=workflow) == (
         MissingForkGuard(
             workflow=workflow.file_name,
             job=first_job.identifier,
@@ -261,7 +266,7 @@ def test_a_pull_request_target_workflow_running_on_every_push_must_cancel(
 ):
     workflow = dataset_workflow("uncancelled-pull-request-target.yml")
 
-    assert budget.violations_of(workflow) == (
+    assert budget.violations_of(workflow=workflow) == (
         MissingPullRequestCancellation(workflow=workflow.file_name),
     )
 
@@ -270,7 +275,7 @@ def test_a_first_job_without_a_label_check_is_reported(budget: ActionsBudget):
     workflow = dataset_workflow("unguarded-label.yml")
     (first_job,) = workflow.first_jobs
 
-    assert budget.violations_of(workflow) == (
+    assert budget.violations_of(workflow=workflow) == (
         MissingLabelGuard(workflow=workflow.file_name, job=first_job.identifier),
     )
 
@@ -284,11 +289,11 @@ def test_a_workflow_running_too_many_jobs_on_every_push_is_reported(
     """
     workflow = dataset_workflow(file_name)
 
-    assert budget.violations_of(workflow) == (
+    assert budget.violations_of(workflow=workflow) == (
         TooManyJobsOnEveryPush(
             workflow=workflow.file_name,
             jobs=workflow.jobs_per_run,
-            ceiling=budget.limits_of(workflow.file_name).jobs_per_push_run,
+            ceiling=budget.limits_of(file_name=workflow.file_name).jobs_per_push_run,
         ),
     )
 
@@ -298,7 +303,7 @@ def test_a_workflow_running_on_every_push_must_have_countable_jobs(
 ):
     workflow = dataset_workflow("computed-matrix.yml")
 
-    assert budget.violations_of(workflow) == (
+    assert budget.violations_of(workflow=workflow) == (
         UncountableJobs(workflow=workflow.file_name),
     )
 
@@ -307,14 +312,14 @@ def test_a_workflow_running_on_every_push_must_have_countable_jobs(
 
 
 def test_a_workflow_the_file_does_not_name_gets_the_defaults(budget: ActionsBudget):
-    assert budget.limits_of("conforming.yml") == budget.defaults
+    assert budget.limits_of(file_name="conforming.yml") == budget.defaults
 
 
 def test_a_budget_file_without_the_budget_function_is_reported():
     path = DatasetLocation.ACTIONS_BUDGET / "without-budget-function.py"
 
     with pytest.raises(MissingBudgetFunction) as raised:
-        ActionsBudget.from_file(path)
+        ActionsBudget.from_file(path=path)
 
     assert raised.value == MissingBudgetFunction(
         path=path, function=BudgetDefinition.FUNCTION
@@ -328,7 +333,7 @@ def test_an_override_naming_no_workflow_is_reported(budget: ActionsBudget):
     workflow_files = {workflow.file_name for workflow in every_dataset_workflow()}
     (missing,) = set(budget.overrides) - workflow_files
 
-    assert budget.overrides_without_workflow(every_dataset_workflow()) == (
+    assert budget.overrides_without_workflow(workflows=every_dataset_workflow()) == (
         OverrideWithoutWorkflow(workflow=missing),
     )
 
@@ -336,9 +341,9 @@ def test_an_override_naming_no_workflow_is_reported(budget: ActionsBudget):
 def test_a_written_budget_reads_back_equal(budget: ActionsBudget, tmp_path: Path):
     path = tmp_path / "budget.py"
 
-    budget.write(path)
+    budget.write(path=path)
 
-    assert ActionsBudget.from_file(path) == budget
+    assert ActionsBudget.from_file(path=path) == budget
 
 
 def test_writing_never_replaces_an_existing_budget(
@@ -349,10 +354,10 @@ def test_writing_never_replaces_an_existing_budget(
     workflows do at that moment.
     """
     path = tmp_path / "budget.py"
-    budget.write(path)
+    budget.write(path=path)
 
     with pytest.raises(BudgetFileExists):
-        budget.write(path)
+        budget.write(path=path)
 
 
 @pytest.mark.parametrize(
@@ -367,16 +372,18 @@ def test_writing_never_replaces_an_existing_budget(
 def test_a_baseline_raises_each_limit_a_workflow_needs(
     budget: ActionsBudget, file_name: str
 ):
-    baseline = ActionsBudget.baseline_for(every_dataset_workflow(), budget.defaults)
+    baseline = ActionsBudget.baseline_for(
+        workflows=every_dataset_workflow(), defaults=budget.defaults
+    )
 
-    assert baseline.violations_of(dataset_workflow(file_name)) == ()
+    assert baseline.violations_of(workflow=dataset_workflow(file_name)) == ()
 
 
 def test_a_baseline_names_only_the_workflows_the_defaults_do_not_fit(
     budget: ActionsBudget,
 ):
     baseline = ActionsBudget.baseline_for(
-        (dataset_workflow("conforming.yml"),), budget.defaults
+        workflows=(dataset_workflow("conforming.yml"),), defaults=budget.defaults
     )
 
     assert baseline.overrides == {}
@@ -395,13 +402,13 @@ def test_every_repository_workflow_keeps_to_the_repository_budget(workflow: Work
     The enforcement: a branch carrying a workflow that breaks a rule fails here once it
     merges the branch carrying this test.
     """
-    assert ActionsBudget.load().violations_of(workflow) == ()
+    assert ActionsBudget.load().violations_of(workflow=workflow) == ()
 
 
 def test_every_repository_override_names_a_workflow():
     assert (
         ActionsBudget.load().overrides_without_workflow(
-            Workflow.every_workflow_in_the_repository()
+            workflows=Workflow.every_workflow_in_the_repository()
         )
         == ()
     )

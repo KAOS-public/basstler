@@ -85,7 +85,9 @@ def test_render_shows_placeholder_for_a_track_with_no_items():
 
 
 def test_render_links_the_upstream_pull_request_on_the_item_card():
-    link = UpstreamPullRequestLink(Repository("an-upstream-owner", "a-project"), 7)
+    link = UpstreamPullRequestLink(
+        repository=Repository(owner="an-upstream-owner", name="a-project"), number=7
+    )
     renderer = a_renderer_carding_one_item(
         PullRequestRecord(
             state=RestPullRequestState.OPEN, draft=True, upstream_link=link.url
@@ -127,7 +129,9 @@ def test_render_shows_pull_request_link_when_item_has_one():
         stylesheet_url=STYLESHEET_URL,
         plan=plan,
         roadmap_text="",
-        live_pull_requests=LivePullRequests(pull_requests_by_repository),
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository=pull_requests_by_repository
+        ),
     )
     output = renderer.render().html
     assert 'href="https://github.com/owner/repo/pull/5"' in output
@@ -157,7 +161,9 @@ def test_render_shows_ready_to_review_section_last_in_the_sidebar():
         stylesheet_url=STYLESHEET_URL,
         plan=plan,
         roadmap_text="",
-        live_pull_requests=LivePullRequests(pull_requests_by_repository),
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository=pull_requests_by_repository
+        ),
     )
     output = renderer.render().html
     assert output.index("Ready to review") > output.index("Ready to start")
@@ -280,7 +286,7 @@ def test_only_the_card_of_an_item_set_aside_carries_the_set_aside_class(
     """
     output = page_carding(item("a", status))
     assert (
-        f'class="item {Item.status_css_class(status)} {ItemCard.set_aside_css_class}"'
+        f'class="item {Item.status_css_class(status=status)} {ItemCard.set_aside_css_class}"'
         in output
     ) is set_aside
 
@@ -368,7 +374,9 @@ def test_render_links_a_drift_sidebar_entry_to_its_item_card():
         stylesheet_url=STYLESHEET_URL,
         plan=plan,
         roadmap_text="",
-        live_pull_requests=LivePullRequests(pull_requests_by_repository),
+        live_pull_requests=LivePullRequests(
+            pull_requests_by_repository=pull_requests_by_repository
+        ),
     )
     output = renderer.render().html
     assert 'href="#item-a"' in output
@@ -403,7 +411,7 @@ def test_track_lists_each_item_after_the_same_track_item_it_depends_on():
     middle = item("c", ItemStatus.NOT_STARTED, depends_on=["a"])
     track = Track(id="track-1", name="Track One", wave="wave-1")
 
-    section = TrackSection.of_track(track, [last, first, middle])
+    section = TrackSection.of_track(track=track, track_items=[last, first, middle])
 
     assert section.items == [first, middle, last]
 
@@ -416,6 +424,6 @@ def test_an_item_depending_only_on_another_plan_starts_its_own_chain():
     )
     track = Track(id="track-1", name="Track One", wave="wave-1")
 
-    section = TrackSection.of_track(track, [foreign_dependent])
+    section = TrackSection.of_track(track=track, track_items=[foreign_dependent])
 
     assert section.items == [foreign_dependent]

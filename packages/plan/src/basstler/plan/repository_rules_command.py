@@ -15,7 +15,7 @@ from basstler.plan.repository_rules import RepositoryRule, RepositoryRules
 from basstler.plan.repository_rules_store import RepositoryRulesStore
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -52,7 +52,10 @@ def show_rules() -> RepositoryRulesExitCode:
     Print the repository's rules as the rules file holds them.
     """
     logger.info(
-        RepositoryRulesStore.from_project_root(Path.cwd()).read().render().rstrip("\n")
+        RepositoryRulesStore.from_project_root(project_root=Path.cwd())
+        .read()
+        .render()
+        .rstrip("\n")
     )
     return RepositoryRulesExitCode.SUCCESS
 
@@ -65,10 +68,12 @@ def set_rule(identifier: str, text: str) -> RepositoryRulesExitCode:
     :param identifier: The rule's short name.
     :param text: What the rule says.
     """
-    store = RepositoryRulesStore.from_project_root(Path.cwd())
+    store = RepositoryRulesStore.from_project_root(project_root=Path.cwd())
     store.write(
-        store.read().with_rule(RepositoryRule(identifier=identifier, text=text)),
-        f"Set repository rule {identifier}",
+        document=store.read().with_rule(
+            rule=RepositoryRule(identifier=identifier, text=text)
+        ),
+        message=f"Set repository rule {identifier}",
     )
     return RepositoryRulesExitCode.SUCCESS
 
@@ -82,11 +87,11 @@ def import_rules(file: ExistingFile) -> RepositoryRulesExitCode:
     :raises pydantic.ValidationError: If the file does not hold valid rules; nothing is
         pushed.
     """
-    imported = RepositoryRules.from_file(file)
-    store = RepositoryRulesStore.from_project_root(Path.cwd())
+    imported = RepositoryRules.from_file(path=file)
+    store = RepositoryRulesStore.from_project_root(project_root=Path.cwd())
     store.write(
-        store.read().with_rules(imported),
-        f"Set repository rules {', '.join(imported.identifiers)}",
+        document=store.read().with_rules(rules=imported),
+        message=f"Set repository rules {', '.join(imported.identifiers)}",
     )
     return RepositoryRulesExitCode.SUCCESS
 
@@ -98,10 +103,13 @@ def remove_rule(identifier: str) -> RepositoryRulesExitCode:
 
     :param identifier: The id of the rule to remove.
     """
-    store = RepositoryRulesStore.from_project_root(Path.cwd())
+    store = RepositoryRulesStore.from_project_root(project_root=Path.cwd())
     rules = store.read()
     if identifier not in rules.identifiers:
         logger.error(f"the repository has no rule {identifier!r}")
         return RepositoryRulesExitCode.UNKNOWN_RULE
-    store.write(rules.without(identifier), f"Remove repository rule {identifier}")
+    store.write(
+        document=rules.without(identifier=identifier),
+        message=f"Remove repository rule {identifier}",
+    )
     return RepositoryRulesExitCode.SUCCESS

@@ -70,7 +70,8 @@ def test_the_promotion_link_goes_into_the_description_and_the_branch_is_labelled
     assert PromotionSampleText.SUMMARY in written.body
     assert fork.label_writes == [
         RecordedLabelWrite(
-            StackPullRequestNumber.PARENT, (GitHubLabel.PROMOTION_LINK_SENT,)
+            pull_request_number=StackPullRequestNumber.PARENT,
+            labels=(GitHubLabel.PROMOTION_LINK_SENT,),
         )
     ]
 
@@ -129,8 +130,8 @@ def test_the_promotion_label_write_keeps_a_label_added_since_the_board_was_taken
 
     assert fork.label_writes == [
         RecordedLabelWrite(
-            StackPullRequestNumber.PARENT,
-            (StackLabel.SOMEBODY_ELSES, GitHubLabel.PROMOTION_LINK_SENT),
+            pull_request_number=StackPullRequestNumber.PARENT,
+            labels=(StackLabel.SOMEBODY_ELSES, GitHubLabel.PROMOTION_LINK_SENT),
         )
     ]
 
@@ -156,7 +157,8 @@ def test_a_promoted_branch_that_reached_review_has_its_link_label_removed(
     assert cleared == (StackBranch.PARENT,)
     assert fork.label_writes == [
         RecordedLabelWrite(
-            StackPullRequestNumber.PARENT, (make_configuration().in_review_label,)
+            pull_request_number=StackPullRequestNumber.PARENT,
+            labels=(make_configuration().in_review_label,),
         )
     ]
 
@@ -170,7 +172,7 @@ def link_back_to(pull_request_number: int) -> str:
     :return: The line every prefilled description ends with.
     """
     fork_url = make_configuration().fork_repository.pull_request_url(
-        pull_request_number
+        number=pull_request_number
     )
     return f"{MaintenanceText.FULL_DETAIL} {fork_url}"
 
@@ -194,8 +196,10 @@ def test_the_upstream_pull_request_opens_with_the_written_points_and_the_link_ba
     fork_checkout: ForkCheckout,
 ):
     a_parent_and_child(fork_checkout)
-    summaries = PromotionSummaries.read_from(DatasetLocation.PROMOTION_SUMMARIES.value)
-    summary = summaries.for_pull_request(StackPullRequestNumber.PARENT)
+    summaries = PromotionSummaries.read_from(
+        path=DatasetLocation.PROMOTION_SUMMARIES.value
+    )
+    summary = summaries.for_pull_request(number=StackPullRequestNumber.PARENT)
 
     promoted = promote(
         a_stack(fork_checkout, the_board()), a_parent_with_a_description(), summaries
@@ -212,7 +216,9 @@ def test_a_written_title_replaces_the_fork_title_upstream(
     fork_checkout: ForkCheckout,
 ):
     a_parent_and_child(fork_checkout)
-    summaries = PromotionSummaries.read_from(DatasetLocation.PROMOTION_SUMMARIES.value)
+    summaries = PromotionSummaries.read_from(
+        path=DatasetLocation.PROMOTION_SUMMARIES.value
+    )
 
     promoted = promote(
         a_stack(fork_checkout, the_board()), a_parent_with_a_description(), summaries
@@ -220,7 +226,7 @@ def test_a_written_title_replaces_the_fork_title_upstream(
 
     assert (
         prefilled(promoted[0].url, PullRequestFormParameter.TITLE)
-        == summaries.for_pull_request(StackPullRequestNumber.PARENT).title
+        == summaries.for_pull_request(number=StackPullRequestNumber.PARENT).title
     )
 
 
@@ -249,15 +255,18 @@ def test_a_branch_nobody_wrote_for_opens_with_only_its_title_and_the_link_back(
 
 
 def test_an_empty_entry_reads_as_no_summary():
-    summaries = PromotionSummaries.read_from(DatasetLocation.PROMOTION_SUMMARIES.value)
+    summaries = PromotionSummaries.read_from(
+        path=DatasetLocation.PROMOTION_SUMMARIES.value
+    )
 
     assert (
-        summaries.for_pull_request(StackPullRequestNumber.CHILD) == PromotionSummary()
+        summaries.for_pull_request(number=StackPullRequestNumber.CHILD)
+        == PromotionSummary()
     )
 
 
 def test_no_summaries_document_reads_as_none_written():
-    assert PromotionSummaries.read_from(None) == PromotionSummaries()
+    assert PromotionSummaries.read_from(path=None) == PromotionSummaries()
 
 
 def test_a_whole_pass_promotes_with_the_summaries_it_was_given(
@@ -268,18 +277,20 @@ def test_a_whole_pass_promotes_with_the_summaries_it_was_given(
     summaries_document = DatasetLocation.PROMOTION_SUMMARIES.value
 
     RunReportCommand().run(
-        maintenance,
-        argparse.Namespace(json=True, summaries=summaries_document, stacked_on=None),
+        maintenance=maintenance,
+        arguments=argparse.Namespace(
+            json=True, summaries=summaries_document, stacked_on=None
+        ),
     )
 
     written = maintenance.recorded_fork.description_writes[0]
-    recorded_link = PullRequestDescription(written.body).section(
-        MaintenanceText.PROMOTION_HEADING
+    recorded_link = PullRequestDescription(text=written.body).section(
+        heading=MaintenanceText.PROMOTION_HEADING
     )
     assert (
         prefilled(recorded_link, PullRequestFormParameter.TITLE)
-        == PromotionSummaries.read_from(summaries_document)
-        .for_pull_request(written.pull_request_number)
+        == PromotionSummaries.read_from(path=summaries_document)
+        .for_pull_request(number=written.pull_request_number)
         .title
     )
 

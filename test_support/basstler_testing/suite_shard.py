@@ -35,7 +35,7 @@ class SuiteShardOption(StrEnum):
 # %% the shard
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SuiteShard:
     """
     One of :attr:`count` shards of the suite; every test falls in exactly one.
@@ -59,7 +59,7 @@ class SuiteShard:
             )
 
     @classmethod
-    def from_options(cls, config: pytest.Config) -> SuiteShard:
+    def from_options(cls, *, config: pytest.Config) -> SuiteShard:
         """
         :param config: The run's configuration.
         :return: The shard its options choose, the whole suite when they choose none.
@@ -69,7 +69,7 @@ class SuiteShard:
             count=config.getoption(SuiteShardOption.COUNT),
         )
 
-    def holds(self, test_identifier: str) -> bool:
+    def holds(self, *, test_identifier: str) -> bool:
         """
         :param test_identifier: A test's node id.
         :return: Whether the test falls in this shard, the same in every process.
@@ -109,9 +109,9 @@ def pytest_collection_modifyitems(
     :param config: The run's configuration.
     :param items: The collected tests, narrowed in place.
     """
-    shard = SuiteShard.from_options(config)
-    held = [item for item in items if shard.holds(item.nodeid)]
-    left_out = [item for item in items if not shard.holds(item.nodeid)]
+    shard = SuiteShard.from_options(config=config)
+    held = [item for item in items if shard.holds(test_identifier=item.nodeid)]
+    left_out = [item for item in items if not shard.holds(test_identifier=item.nodeid)]
     if left_out:
         config.hook.pytest_deselected(items=left_out)
         items[:] = held

@@ -224,7 +224,7 @@ def test_a_card_says_why_its_item_is_set_aside(handed_over: bool):
         renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
     cards = renderer.render().cards_by_identifier
     assert [cards[identifier].set_aside for identifier in "ab"] == [
-        renderer.plan.set_aside_of(renderer.plan.items_by_identifier[identifier])
+        renderer.plan.set_aside_of(item=renderer.plan.items_by_identifier[identifier])
         for identifier in "ab"
     ]
 

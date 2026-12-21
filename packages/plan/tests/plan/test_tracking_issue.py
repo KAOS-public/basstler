@@ -46,7 +46,9 @@ PLAN_PAGE = "https://example.invalid/stack-board/an-owner/a-repository/test-plan
 The address of the plan's page on the plan site.
 """
 
-TRACKING_ISSUE = NewPlanTrackingIssue.for_plan(REPOSITORY, PLAN_IDENTIFIER, PLAN_PAGE)
+TRACKING_ISSUE = NewPlanTrackingIssue.for_plan(
+    repository=REPOSITORY, plan_identifier=PLAN_IDENTIFIER, plan_address=PLAN_PAGE
+)
 """
 The plan's tracking issue, not yet opened.
 """
@@ -58,16 +60,18 @@ def test_the_post_reads_back_from_its_markdown():
     """
     post = TRACKING_ISSUE.body
 
-    assert PlanTrackingPost.from_markdown(post.markdown) == post
+    assert PlanTrackingPost.from_markdown(markdown=post.markdown) == post
 
 
-PLAN_CHANGE = PlanChange.between(read_version(), blocked(read_version(), FIRST_ITEM))
+PLAN_CHANGE = PlanChange.between(
+    before=read_version(), after=blocked(read_version(), FIRST_ITEM)
+)
 """
 A change to the fixture plan: one item blocked.
 """
 
 CHANGE_POST = PlanChangePost.for_change(
-    PLAN_CHANGE, "The owner agreed to it in the review of #1."
+    change=PLAN_CHANGE, reason="The owner agreed to it in the review of #1."
 )
 """
 The post announcing :data:`PLAN_CHANGE`.
@@ -79,7 +83,7 @@ def test_a_change_post_reads_back_from_its_markdown():
     A post announcing a change to the plan renders to Markdown and parses back to the
     same post.
     """
-    assert PlanChangePost.from_markdown(CHANGE_POST.markdown) == CHANGE_POST
+    assert PlanChangePost.from_markdown(markdown=CHANGE_POST.markdown) == CHANGE_POST
 
 
 def test_a_change_post_lists_the_change():
@@ -115,7 +119,9 @@ def test_the_issue_carries_the_tracking_label():
 
 # %% finding or opening the issue
 
-OPEN_ISSUES = json.loads(TextFile(DatasetLocation.PLAN_TRACKING_OPEN_ISSUES).read())
+OPEN_ISSUES = json.loads(
+    TextFile(path=DatasetLocation.PLAN_TRACKING_OPEN_ISSUES).read()
+)
 """
 The open tracking issues of two plans, one of them :data:`PLAN_IDENTIFIER`.
 """
@@ -128,7 +134,7 @@ def client_listing(listed: list[Any]) -> IssueOpeningClient:
     """
     return IssueOpeningClient(
         opened_issue=json.loads(
-            TextFile(DatasetLocation.PLAN_TRACKING_OPENED_ISSUE).read()
+            TextFile(path=DatasetLocation.PLAN_TRACKING_OPENED_ISSUE).read()
         ),
         pages={TRACKING_ISSUE.open_issues_path: [listed]},
     )
@@ -140,11 +146,11 @@ def test_an_open_issue_of_the_plan_is_taken_rather_than_a_second_opened():
     """
     client = client_listing(OPEN_ISSUES)
 
-    found = TRACKING_ISSUE.existing_or_opened(client)
+    found = TRACKING_ISSUE.existing_or_opened(github=client)
 
     assert found == next(
         issue
-        for issue in map(Issue.from_json, OPEN_ISSUES)
+        for issue in (Issue.from_json(data=entry) for entry in OPEN_ISSUES)
         if issue.title == TRACKING_ISSUE.title
     )
     assert client.writes == []
@@ -157,23 +163,23 @@ def test_another_plan_issue_does_not_stop_the_opening():
     others = [
         entry
         for entry in OPEN_ISSUES
-        if Issue.from_json(entry).title != TRACKING_ISSUE.title
+        if Issue.from_json(data=entry).title != TRACKING_ISSUE.title
     ]
     client = client_listing(others)
 
-    TRACKING_ISSUE.existing_or_opened(client)
+    TRACKING_ISSUE.existing_or_opened(github=client)
 
     assert client.writes == [TRACKING_ISSUE]
 
 
 # %% setting a top-level field
 
-UNTRACKED_MANIFEST = TextFile(DatasetLocation.PLAN).read()
+UNTRACKED_MANIFEST = TextFile(path=DatasetLocation.PLAN).read()
 """
 A manifest with no tracking issue.
 """
 
-TRACKED_MANIFEST = TextFile(DatasetLocation.BOOTSTRAP_PLAN).read()
+TRACKED_MANIFEST = TextFile(path=DatasetLocation.BOOTSTRAP_PLAN).read()
 """
 A manifest that records a tracking issue.
 """
@@ -188,9 +194,11 @@ def test_an_unset_field_is_inserted_after_the_key_it_follows():
     """
     A key the manifest lacks lands right after the key it is to follow.
     """
-    patched = ManifestText.from_text(UNTRACKED_MANIFEST).with_top_level_field(
-        ManifestKey.TRACKING_ISSUE,
-        ISSUE_NUMBER,
+    patched = ManifestText.from_text(
+        manifest_text=UNTRACKED_MANIFEST
+    ).with_top_level_field(
+        manifest_key=ManifestKey.TRACKING_ISSUE,
+        value=ISSUE_NUMBER,
         following=ManifestKey.DEFAULT_REPOSITORY,
     )
 
@@ -204,13 +212,15 @@ def test_an_unset_field_leaves_every_other_line_as_it_was():
     """
     Inserting a key adds its one line and changes no other.
     """
-    patched = ManifestText.from_text(UNTRACKED_MANIFEST).with_top_level_field(
-        ManifestKey.TRACKING_ISSUE,
-        ISSUE_NUMBER,
+    patched = ManifestText.from_text(
+        manifest_text=UNTRACKED_MANIFEST
+    ).with_top_level_field(
+        manifest_key=ManifestKey.TRACKING_ISSUE,
+        value=ISSUE_NUMBER,
         following=ManifestKey.DEFAULT_REPOSITORY,
     )
 
-    inserted = ManifestKey.TRACKING_ISSUE.render_scalar(ISSUE_NUMBER)
+    inserted = ManifestKey.TRACKING_ISSUE.render_scalar(value=ISSUE_NUMBER)
     remaining = patched.split("\n")
     remaining.remove(inserted)
     assert remaining == UNTRACKED_MANIFEST.split("\n")
@@ -220,9 +230,11 @@ def test_a_set_field_is_replaced_rather_than_repeated():
     """
     A key the manifest sets gets the new value on its one line.
     """
-    patched = ManifestText.from_text(TRACKED_MANIFEST).with_top_level_field(
-        ManifestKey.TRACKING_ISSUE,
-        ISSUE_NUMBER,
+    patched = ManifestText.from_text(
+        manifest_text=TRACKED_MANIFEST
+    ).with_top_level_field(
+        manifest_key=ManifestKey.TRACKING_ISSUE,
+        value=ISSUE_NUMBER,
         following=ManifestKey.DEFAULT_REPOSITORY,
     )
 
@@ -234,17 +246,18 @@ def test_a_missing_key_to_follow_is_named():
     """
     A manifest without the key the new line is to follow is refused, naming that key.
     """
-    untracked = ManifestText.from_text(UNTRACKED_MANIFEST)
+    untracked = ManifestText.from_text(manifest_text=UNTRACKED_MANIFEST)
     without_repository = ManifestText.from_text(
-        untracked.with_lines_replaced(
-            untracked.top_level_section(ManifestKey.DEFAULT_REPOSITORY.key), []
+        manifest_text=untracked.with_lines_replaced(
+            bounds=untracked.top_level_section(key=ManifestKey.DEFAULT_REPOSITORY.key),
+            replacement=[],
         )
     )
 
     with pytest.raises(TopLevelKeyMissingError) as refusal:
         without_repository.with_top_level_field(
-            ManifestKey.TRACKING_ISSUE,
-            ISSUE_NUMBER,
+            manifest_key=ManifestKey.TRACKING_ISSUE,
+            value=ISSUE_NUMBER,
             following=ManifestKey.DEFAULT_REPOSITORY,
         )
 

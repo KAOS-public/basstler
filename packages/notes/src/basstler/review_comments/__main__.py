@@ -27,7 +27,7 @@ from basstler.review_comments.records import PullRequestReviewRecord
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.readers import ReadSource
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -48,7 +48,9 @@ def clone_notes(github: GitHubRestClient) -> ReviewCommentNotes:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    return ReviewCommentNotes.of_clone(project_root, os.environ, github)
+    return ReviewCommentNotes.of_clone(
+        project_root=project_root, environment=os.environ, github=github
+    )
 
 
 @app.default
@@ -65,10 +67,12 @@ def collect() -> StackExitCode:
         return StackExitCode.SUCCESS
     notes = clone_notes(github)
     collected = ReviewCommentCollection(
-        notes,
-        ReadSource.detect().reader(notes.repository, notes.repository.owner),
-        github,
-    ).collect(datetime.now(UTC))
+        notes=notes,
+        pull_request_source=ReadSource.detect().reader(
+            upstream_repository=notes.repository, fork_owner=notes.repository.owner
+        ),
+        github=github,
+    ).collect(now=datetime.now(UTC))
     if collected is None:
         logger.info("Review comments were not collected: there are no personal notes.")
         return StackExitCode.SUCCESS
@@ -90,13 +94,17 @@ def save(*, pull_request: int) -> StackExitCode:
     :return: :attr:`StackExitCode.SUCCESS`.
     """
     notes = clone_notes(GitHubRestClient())
-    reader = ReadSource.detect().reader(notes.repository, notes.repository.owner)
-    record = PullRequestReviewRecord.from_threads(
-        PullRequestReference(notes.repository, pull_request),
-        reader.read_review_threads(pull_request),
-        datetime.now(UTC),
+    reader = ReadSource.detect().reader(
+        upstream_repository=notes.repository, fork_owner=notes.repository.owner
     )
-    notes.save(ReviewCommentWrite(records=(record,)))
+    record = PullRequestReviewRecord.from_threads(
+        pull_request=PullRequestReference(
+            repository=notes.repository, number=pull_request
+        ),
+        threads=reader.read_review_threads(pull_request_number=pull_request),
+        read_at=datetime.now(UTC),
+    )
+    notes.save(write=ReviewCommentWrite(records=(record,)))
     logger.info(json.dumps(record.to_json(), indent=2))
     return StackExitCode.SUCCESS
 

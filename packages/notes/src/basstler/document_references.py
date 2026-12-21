@@ -36,7 +36,7 @@ from basstler.slash_command import SlashCommand
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -60,7 +60,7 @@ class CitationGroup(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Retirement:
     """
     What replaced a retired skill, and the major release that retired it.
@@ -98,7 +98,7 @@ class RetiredSkill(Enum):
         return {skill.invoked_as.removeprefix("/"): skill.value for skill in cls}
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StaleReference:
     """
     One name a document cites that this release does not ship.
@@ -124,7 +124,7 @@ class StaleReference:
 # %% what the package ships
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ShippedModules:
     """
     Every module and subpackage of the installed package, named below the package.
@@ -145,8 +145,8 @@ class ShippedModules:
     def installed(cls) -> ShippedModules:
         """:return: The modules and major release of the package this runs from."""
         return cls(
-            frozenset(module.name for module in package_modules()),
-            int(version(Distribution.NOTES).partition(".")[0]),
+            modules=frozenset(module.name for module in package_modules()),
+            major_version=int(version(Distribution.NOTES).partition(".")[0]),
         )
 
     @property
@@ -160,7 +160,7 @@ class ShippedModules:
             for end in range(1, len(parts))
         )
 
-    def ships(self, cited: str) -> bool:
+    def ships(self, *, cited: str) -> bool:
         """
         :param cited: A dotted name below the package, its classes already removed.
         :return: Whether it is a module or subpackage, or a function of a module.
@@ -170,7 +170,7 @@ class ShippedModules:
             cited in self.modules or cited in self.subpackages or parent in self.modules
         )
 
-    def replacement_for(self, cited: str) -> str | None:
+    def replacement_for(self, *, cited: str) -> str | None:
         """
         :param cited: A dotted name below the package that :meth:`ships` refuses.
         :return: The import path of the one module it moved to - the same name with its
@@ -194,7 +194,7 @@ class ShippedModules:
 # %% reading a document
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CitedNames:
     """
     The package's modules and the slash commands one document cites.
@@ -263,10 +263,10 @@ class CitedNames:
         """
         return RegularExpression.sequence(
             RegularExpression.negative_lookbehind(
-                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "./-")
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "./-")
             ),
             RegularExpression.negative_lookahead(
-                RegularExpression.sequence(
+                piece=RegularExpression.sequence(
                     PluginLocation.ENTRY_POINT_SCRIPT.name, Anchor.WORD_BOUNDARY
                 )
             ),
@@ -274,8 +274,8 @@ class CitedNames:
             RegularExpression.sequence(
                 cls.identifier,
                 RegularExpression.sequence(".", cls.identifier).zero_or_more(),
-            ).captured_as(CitationGroup.CITED_NAME),
-            RegularExpression.negative_lookahead(cls.name_continuation),
+            ).captured_as(group=CitationGroup.CITED_NAME),
+            RegularExpression.negative_lookahead(piece=cls.name_continuation),
         ).compiled()
 
     @classproperty
@@ -291,7 +291,7 @@ class CitedNames:
             f"{WorkspaceLocation.PACKAGE_SOURCE.as_posix()}/",
             CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/")
             .one_or_more()
-            .captured_as(CitationGroup.CITED_NAME),
+            .captured_as(group=CitationGroup.CITED_NAME),
             ".py",
             Anchor.WORD_BOUNDARY,
         ).compiled()
@@ -309,15 +309,15 @@ class CitedNames:
         []
         """
         return RegularExpression.sequence(
-            RegularExpression.lookbehind(CharacterSet.any_of('/"`')),
+            RegularExpression.lookbehind(piece=CharacterSet.any_of('/"`')),
             PluginLocation.ENTRY_POINT_SCRIPT.name,
-            RegularExpression.literal('"').optional(),
+            RegularExpression.literal(text='"').optional(),
             Separator.WHITESPACE.one_or_more(),
             RegularExpression.sequence(
                 cls.module_name,
                 RegularExpression.sequence(".", cls.module_name).zero_or_more(),
-            ).captured_as(CitationGroup.CITED_NAME),
-            RegularExpression.negative_lookahead(cls.name_continuation),
+            ).captured_as(group=CitationGroup.CITED_NAME),
+            RegularExpression.negative_lookahead(piece=cls.name_continuation),
         ).compiled()
 
     @classproperty
@@ -334,7 +334,7 @@ class CitedNames:
         ).one_or_more()
         return RegularExpression.sequence(
             RegularExpression.negative_lookbehind(
-                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/.")
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/.")
             ),
             SlashCommand.PREFIX,
             RegularExpression.sequence(
@@ -343,14 +343,14 @@ class CitedNames:
                     CharacterRange.ASCII_LOWERCASE_LETTER, CharacterRange.ASCII_DIGIT
                 ).zero_or_more(),
                 RegularExpression.sequence("-", skill_name_word).one_or_more(),
-            ).captured_as(CitationGroup.CITED_NAME),
+            ).captured_as(group=CitationGroup.CITED_NAME),
             RegularExpression.negative_lookahead(
-                CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/-")
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/-")
             ),
         ).compiled()
 
     @classmethod
-    def in_text(cls, text: str) -> CitedNames:
+    def in_text(cls, *, text: str) -> CitedNames:
         """:param text: A document's text.
         :return: The names it cites."""
         dotted = {
@@ -370,6 +370,7 @@ class CitedNames:
 
     def stale(
         self,
+        *,
         shipped: ShippedModules,
         retirements: Mapping[str, Retirement] = MappingProxyType(
             RetiredSkill.retirements()
@@ -388,18 +389,18 @@ class CitedNames:
             if retirement.major_version >= shipped.major_version
         }
         skills = [
-            StaleReference(f"/{name}", retired[name].replacement)
+            StaleReference(cited=f"/{name}", replacement=retired[name].replacement)
             for name in sorted(self.skills & retired.keys())
         ]
         modules = []
         for name in sorted(self.modules):
-            if shipped.ships(name):
+            if shipped.ships(cited=name):
                 continue
-            moved_to = shipped.replacement_for(name)
+            moved_to = shipped.replacement_for(cited=name)
             modules.append(
                 StaleReference(
-                    f"{PACKAGE_NAME}.{name}",
-                    None if moved_to is None else f"now {moved_to}",
+                    cited=f"{PACKAGE_NAME}.{name}",
+                    replacement=None if moved_to is None else f"now {moved_to}",
                 )
             )
         return skills + modules
@@ -423,7 +424,9 @@ def report_stale_references(*documents: Path) -> int:
     """
     shipped = ShippedModules.installed()
     for document in documents:
-        for reference in CitedNames.in_text(TextFile(document).read()).stale(shipped):
+        for reference in CitedNames.in_text(text=TextFile(path=document).read()).stale(
+            shipped=shipped
+        ):
             logger.info(reference.as_line())
     return 0
 
