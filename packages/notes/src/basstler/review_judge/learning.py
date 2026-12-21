@@ -134,6 +134,18 @@ class LearnedProposals:
         self._ensure_names_differ(self.criteria)
         self._ensure_names_differ(self.decision_kinds)
 
+    def without_lesson(self, comments: Sequence[OwnerComment]) -> list[CommentLink]:
+        """
+        :param comments: The comments learned from.
+        :return: Those no proposal cites, in their order.
+        """
+        cited = {
+            link
+            for proposal in (*self.criteria, *self.decision_kinds)
+            for link in proposal.evidence
+        }
+        return [comment.link for comment in comments if comment.link not in cited]
+
     @classmethod
     def _ensure_names_differ(cls, proposals: Sequence[Proposal]) -> None:
         """

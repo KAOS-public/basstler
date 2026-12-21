@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import Annotated
 
 import yaml
 
@@ -18,6 +19,7 @@ from basstler.locations import PathEnumeration, ProjectFile
 from basstler.review_criteria.catalogue import CatalogueEntry, Criterion
 from basstler.review_criteria.catalogue import CriterionCatalogue, EvidencedEntry
 from basstler.review_criteria.decision_kinds import DecisionKind, DecisionKindCatalogue
+from basstler.review_criteria.evidence import CommentLink, CommentUrl
 from basstler.review_judge.exceptions import (
     EvidenceOfAnotherRepositoryError,
     StoreInsideRepositoryError,
@@ -81,6 +83,11 @@ class StoreLocation(PathEnumeration):
     How the owner reviews in one repository, as a model sees it.
     """
 
+    COMMENTS_WITHOUT_LESSON = Path("comments-without-lesson.yaml")
+    """
+    The comments of one repository no proposal cites, for the owner to look at.
+    """
+
     GATE_PROPOSALS = Path("gate-proposals.yaml")
     """
     The checks, tests and fixes a model proposes for one repository's criteria.
@@ -94,6 +101,17 @@ class StoreLocation(PathEnumeration):
     COMPARISONS = Path("comparisons")
     """
     One comparison with the owner's review per pull request of a repository.
+    """
+
+
+class CitedComment(ValidatedJSONModel):
+    """
+    One comment in a list of comments.
+    """
+
+    comment: Annotated[CommentLink, CommentUrl()]
+    """
+    The comment.
     """
 
 
@@ -254,6 +272,14 @@ class RepositorySet(ConfirmedSet, HasRepository):
         :param habits: How the owner is now seen to review.
         """
         self.stored_list(StoreLocation.HABITS, ReviewingHabits).write([habits])
+
+    def replace_comments_without_lesson(self, links: Sequence[CommentLink]) -> None:
+        """
+        :param links: The comments nothing was learned from.
+        """
+        self.stored_list(StoreLocation.COMMENTS_WITHOUT_LESSON, CitedComment).write(
+            [CitedComment(link) for link in links]
+        )
 
     def replace_proposals(
         self,

@@ -209,10 +209,13 @@ def learn(*, options: JudgeOptions = THE_USERS_STORE) -> JudgeExitCode:
     )
     repository_set.replace_proposals(learned.criteria, learned.decision_kinds)
     repository_set.replace_habits(learned.habits)
+    without_lesson = learned.without_lesson(clone.comments)
+    repository_set.replace_comments_without_lesson(without_lesson)
     logger.info(
         f"Proposed {len(learned.criteria)} criteria and {len(learned.decision_kinds)} "
         f"decision kinds from {len(clone.comments)} comments, all unconfirmed, in "
-        f"{repository_set.directory}"
+        f"{repository_set.directory}. {len(without_lesson)} comments taught nothing: "
+        f"see {StoreLocation.COMMENTS_WITHOUT_LESSON}."
     )
     return JudgeExitCode.SUCCESS
 
