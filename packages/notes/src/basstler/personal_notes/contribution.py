@@ -11,6 +11,7 @@ import basstler.setup.feature_tips
 
 from basstler.class_property import classproperty
 from basstler.locations import PluginLocation
+from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.plugin import (
@@ -19,6 +20,7 @@ from basstler.playbook.plugin import (
     SessionStartHook,
 )
 from basstler.playbook.skill import Skill
+from basstler.review_judge.command_line import judge_app
 from basstler.session_tool import BuiltInTool, GitHubTool, SessionTool
 from basstler.setup.steps import ForkSetupSteps
 
@@ -67,8 +69,8 @@ class SetupPersonalNotesSkill(Skill):
 class NotesContribution(PackageContribution):
     """
     The session-start hooks that load the personal notes, write the new features' tips
-    and collect the review comments, the notes' setup skill and the setup steps left to
-    the user.
+    and collect the review comments, the notes' setup skill, the setup steps left to the
+    user and the ``basstler judge`` commands.
     """
 
     @classproperty
@@ -79,4 +81,5 @@ class NotesContribution(PackageContribution):
             SessionStartHook(PackageModuleCommand(basstler.setup.feature_tips)),
             SessionStartHook(PackageModuleCommand(basstler.review_comments)),
             ForkSetupSteps(),
+            CommandGroup(judge_app),
         )
