@@ -184,6 +184,11 @@ class GitHubActionsVariable(GitHubActionsRunnerVariable):
     The runner's variables several distributions read.
     """
 
+    ACTIONS = "GITHUB_ACTIONS"
+    """
+    :attr:`EnvironmentFlag.TRUE` in every step GitHub Actions runs.
+    """
+
     STEP_SUMMARY = "GITHUB_STEP_SUMMARY"
     """
     The file a step appends its Markdown job summary to.

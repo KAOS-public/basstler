@@ -159,8 +159,10 @@ On a pull request, CI runs only the suites its changes can affect:
 `--changed-since HEAD^1` lists the changed files, and a suite runs when one is in its own
 areas or its declared reads, or when it reads through git. A change to `uv.lock`, a
 `pyproject.toml`, `test_support`, `.github` or `scripts` runs every suite, and so does the
-label `full-tests` (it applies from the next push). The run's summary names each suite run
-or skipped, and why. A push to `main` always runs every suite.
+label `full-tests` (it applies from the next push). A changed file no suite has in its own
+areas or its declared reads runs no suite (`--unread-file runs-no-suite`); a suite reading
+such a file has to declare it. The run's summary names each suite run or skipped, and why.
+A push to `main` always runs every suite.
 
 The hook tests run `python3`, so each environment comes first on the path, and the plan
 page's script is tested in the headless Chromium Playwright installs. `ruff check`
