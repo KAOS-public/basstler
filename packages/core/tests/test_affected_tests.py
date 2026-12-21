@@ -4,7 +4,10 @@ Tests for choosing the distributions whose tests a change can affect.
 
 from __future__ import annotations
 
+import os
+import py_compile
 import subprocess
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
@@ -34,6 +37,7 @@ from basstler.environment import EnvironmentFlag, GitHubActionsVariable, PythonV
 from basstler.text_file import TextFile
 from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
+from basstler.program_call import ProgramCall
 from basstler.suite_reads import (
     DeclaredReads,
     ReadTracer,
@@ -43,6 +47,7 @@ from basstler.suite_reads import (
 )
 
 from basstler_testing.constants.paths import RepositoryLocation
+from basstler_testing.process_tracing import CANNOT_TRACE
 
 
 @pytest.fixture(scope="module")
@@ -525,6 +530,61 @@ def test_a_traced_suite_writes_no_bytecode(
     assert variables[PythonVariable.NO_BYTECODE] == EnvironmentFlag.TRUE
 
 
+def test_a_traced_suite_finds_no_bytecode_cached_before_it(
+    suite_run: SuiteRun,
+    hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+):
+    """
+    Bytecode left by an earlier run sits beside its source; the suite looks for it in a
+    directory of its own, which holds none.
+    """
+    root = PurePosixPath(suite_run.workspace.root.as_posix())
+    cache_contents: list[list[Path]] = []
+
+    def trace(_: ReadTracer, call, variables, directory) -> TracedRun:
+        cache = Path(variables[PythonVariable.BYTECODE_DIRECTORY])
+        cache_contents.append(list(cache.iterdir()))
+        return TracedRun(PytestExitStatus.ALL_PASSED, SuiteReads(root, root))
+
+    monkeypatch.setattr(ReadTracer, "run", trace)
+    run = TracedSuiteRun(suite_run.workspace, record_directory=tmp_path)
+
+    run.pytest_status(hub_suite, {})
+
+    assert cache_contents == [[]]
+
+
+@pytest.mark.skipif(CANNOT_TRACE, reason="this run cannot start a tracer")
+def test_a_package_whose_bytecode_is_cached_is_recorded_as_read(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    """
+    ``import package`` with ``package/__pycache__`` holding its bytecode would only look
+    ``package/__init__.py`` up, which reads as a tool's probe; the suite opens it.
+    """
+    repository = tmp_path / "repository"
+    (repository / "package").mkdir(parents=True)
+    subprocess.run(["git", "init", "--quiet", str(repository)], check=True)
+    source = repository / "package" / "__init__.py"
+    TextFile(source).write("VALUE = 1\n")
+    py_compile.compile(str(source), doraise=True)
+    suite = PytestSuite(repository / WorkspaceLocation.TESTS, Distribution.HUB)
+    run = TracedSuiteRun(Workspace(repository), record_directory=tmp_path)
+    monkeypatch.setattr(
+        TracedSuiteRun,
+        "pytest_call",
+        lambda *_: ProgramCall(sys.executable, ("-c", "import package")),
+    )
+    monkeypatch.chdir(repository)
+
+    run.pytest_status(suite, dict(os.environ))
+
+    (record,) = (SuiteRecord.read(path) for path in tmp_path.glob("*.json"))
+    assert PurePosixPath("package/__init__.py") in record.repository_paths
+
+
 # %% joining the records of the shards
 
 
@@ -819,6 +879,36 @@ def test_a_file_no_suite_reads_runs_every_suite_unless_told_otherwise(
     assert (selection.chosen_suites == suite_run.suites) == runs_every_suite
 
 
+def test_by_default_a_file_no_suite_reads_runs_every_suite(suite_run: SuiteRun):
+    """
+    Without a choice, a read the record missed cannot skip a suite.
+    """
+    selection = SuiteSelection(suite_run, (PurePosixPath("never-read.md"),))
+
+    assert selection.chosen_suites == suite_run.suites
+
+
+def test_a_run_choosing_from_the_changes_by_default_runs_every_suite_for_an_unread_file(
+    suite_run: SuiteRun, monkeypatch: pytest.MonkeyPatch, summary: Path
+):
+    """
+    The command, given no choice, runs every suite for ``never-read.md``.
+    """
+    command_run = SuiteRun(suite_run.workspace)
+    monkeypatch.setattr(
+        SuiteSelection,
+        "changed_files_since",
+        staticmethod(lambda revision, root: (PurePosixPath("never-read.md"),)),
+    )
+    calls = stub_calls(monkeypatch, failing=())
+
+    run_suites(root=command_run.workspace.root, changed_since="HEAD^1")
+
+    assert [words for words in calls.made if PytestWord.MODULE in words] == [
+        command_run.pytest_call(suite).words for suite in command_run.suites
+    ]
+
+
 def test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each(
     suite_run: SuiteRun, monkeypatch: pytest.MonkeyPatch, summary: Path
 ):
@@ -852,34 +942,37 @@ def test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports
 
 def test_the_files_changed_since_a_revision_are_listed_by_git(tmp_path: Path):
     """
-    A commit adding ``docs/a.md`` and ``two words.md`` on top of the first lists both.
+    On top of a commit holding ``old.md`` and ``gone.md``, a commit renaming ``old.md``
+    to ``new.md``, deleting ``gone.md`` and adding ``docs/a.md`` and ``two words.md``
+    lists every one of them, a rename as both its paths.
     """
 
     def git(*words: str) -> None:
-        subprocess.run(["git", *words], cwd=tmp_path, check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-c", "user.name=a", "-c", "user.email=a@b", *words],
+            cwd=tmp_path,
+            check=True,
+            capture_output=True,
+        )
 
     git("init", "--quiet")
-    git(
-        "-c",
-        "user.name=a",
-        "-c",
-        "user.email=a@b",
-        "commit",
-        "--quiet",
-        "--allow-empty",
-        "-m",
-        "first",
-    )
+    TextFile(tmp_path / "old.md").write("a text long enough to be found renamed\n")
+    TextFile(tmp_path / "gone.md").write("removed\n")
+    git("add", ".")
+    git("commit", "--quiet", "-m", "first")
+    git("mv", "old.md", "new.md")
+    git("rm", "--quiet", "gone.md")
     (tmp_path / "docs").mkdir()
     TextFile(tmp_path / "docs" / "a.md").write("a\n")
     TextFile(tmp_path / "two words.md").write("b\n")
     git("add", ".")
-    git(
-        "-c", "user.name=a", "-c", "user.email=a@b", "commit", "--quiet", "-m", "second"
-    )
+    git("commit", "--quiet", "-m", "second")
 
     assert SuiteSelection.changed_files_since("HEAD^1", tmp_path) == (
         PurePosixPath("docs/a.md"),
+        PurePosixPath("gone.md"),
+        PurePosixPath("new.md"),
+        PurePosixPath("old.md"),
         PurePosixPath("two words.md"),
     )
 
