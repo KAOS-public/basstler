@@ -228,6 +228,11 @@ class WorkflowJob:
     empty when it lists none.
     """
 
+    inputs: dict[str, str]
+    """
+    The inputs it passes the workflow it calls, by input; none when it calls none.
+    """
+
     @classmethod
     def from_json(cls, name: str, data: dict[str, Any]) -> WorkflowJob:
         """
@@ -247,6 +252,7 @@ class WorkflowJob:
             data.get(WorkflowKey.STRATEGY, {})
             .get(WorkflowKey.MATRIX, {})
             .get(WorkflowKey.INCLUDE, []),
+            data.get(WorkflowKey.INPUTS, {}),
         )
 
     def step_using(self, action: str) -> WorkflowStep:
