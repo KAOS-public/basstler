@@ -23,6 +23,7 @@ from basstler.locations import (
     PluginLocation,
     ProjectLocation,
 )
+from basstler.setup import dependencies
 from basstler.setup.feature_tips import FeatureTipsSetup
 from basstler.setup.locations import SetupPluginLocation, SetupUserDataLocation
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
@@ -839,6 +840,25 @@ def test_reports_declared_dependencies_that_are_not_installed(
     )
     assert uninstalled in detail
     assert installed not in detail
+
+
+def test_missing_dependencies_in_windows_lines_are_one_row(
+    check_setup_repository: ScratchRepository,
+):
+    """
+    Python on Windows ends each requirement it prints with a carriage return, which must
+    not split the missing ones into rows the report cannot read.
+    """
+    check_setup_repository.replace_package_module(
+        dependencies, DatasetLocation.DEPENDENCIES_MISSING_WINDOWS_LINES_STUB
+    )
+
+    report = run_check_setup(check_setup_repository)
+
+    assert (
+        report.results[SetupCheck.PACKAGE_DEPENDENCIES].status
+        == CheckStatus.NEEDS_SETUP
+    )
 
 
 def test_reports_a_declaration_it_cannot_read_rather_than_nothing_missing(

@@ -147,6 +147,25 @@ every pytest: CI adds `-p basstler_testing.suite_shard --shard-index <i> --shard
 to run one of its shards, and `--resolution lowest-direct` installs the lowest versions
 the requirements allow, as CI does on the oldest Python (it rewrites `uv.lock`).
 
+A distribution whose tests read files outside its own directory, the directories of the
+distributions it installs and `test_support` declares them in its `pyproject.toml`, under
+`[tool.basstler.suite-reads]`: `paths` lists each file or directory (a directory covers
+everything under it), and `git = true` says the tests read the repository through git.
+`test_support` declares its own in the root `pyproject.toml`. The `Suite reads` workflow
+records what each suite reads on every push to `main` and names any read no declaration
+covers.
+
+On a pull request, CI runs only the suites its changes can affect:
+`--changed-since HEAD^1` lists the changed files, and a suite runs when one is in its own
+areas or its declared reads, or when it reads through git. A change to `uv.lock`, a
+`pyproject.toml`, `test_support`, `.github` or `scripts` runs every suite, and so does the
+label `full-tests` (it applies from the next push). A changed file no suite has in its own
+areas or its declared reads runs no suite (`--unread-file runs-no-suite`); a suite reading
+such a file has to declare it. The run's summary names each suite run or skipped, and why.
+Windows chooses the same way once the pull request is ready for review, and runs nothing
+when only Markdown outside `packages` and `test_support` changed. A push to `main` always
+runs every suite, on both.
+
 The hook tests run `python3`, so each environment comes first on the path, and the plan
 page's script is tested in the headless Chromium Playwright installs. `ruff check`
 enforces the mechanical code rules, configured in `pyproject.toml`. Python is formatted
