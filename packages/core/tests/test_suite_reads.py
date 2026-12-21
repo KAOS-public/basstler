@@ -13,7 +13,7 @@ import pytest
 
 from basstler.locations import WorkspaceLocation
 from basstler.program_call import ProgramCall
-from basstler.suite_reads import ReadTracer, SuiteReads, SuiteRecord
+from basstler.suite_reads import DeclaredReads, ReadTracer, SuiteReads, SuiteRecord
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import StraceTrace, SystemFile
@@ -34,11 +34,14 @@ What :data:`TRACER_FIELD` holds for a process no tracer follows.
 """
 
 
-def reads_of(trace: StraceTrace) -> SuiteReads:
+def reads_of(
+    trace: StraceTrace, argument_words: frozenset[str] = frozenset()
+) -> SuiteReads:
     """
+    :param argument_words: The words the traced program was called with.
     :return: The reads recorded from *trace*, for a suite started at the root.
     """
-    reads = SuiteReads(TRACED_ROOT, TRACED_ROOT)
+    reads = SuiteReads(TRACED_ROOT, TRACED_ROOT, argument_words)
     for line in TextFile(trace.value).read().splitlines():
         reads.record(line)
     return reads
@@ -177,7 +180,7 @@ def test_the_report_counts_the_reads_of_gits_records(repository: Path):
 
     report = reads.record_of(
         PurePosixPath("packages/hub/tests"), ran_every_test=True
-    ).report(())
+    ).report((), DeclaredReads())
 
     assert "2 paths in git's own records" in report.splitlines()[2]
 
@@ -199,7 +202,7 @@ def test_the_report_counts_the_reads_outside_the_suites_own_areas(repository: Pa
 
     report = reads.record_of(
         PurePosixPath("packages/hub/tests"), ran_every_test=True
-    ).report((PurePosixPath("packages/hub"),))
+    ).report((PurePosixPath("packages/hub"),), DeclaredReads())
 
     assert (
         report.splitlines()[2],
@@ -220,12 +223,148 @@ def test_the_reads_outside_are_folded_so_the_summary_stays_short(repository: Pat
 
     report = reads.record_of(
         PurePosixPath("packages/hub/tests"), ran_every_test=True
-    ).report(())
+    ).report((), DeclaredReads())
 
     assert (
         report.splitlines()[4].startswith("<details>"),
         report.split()[-1],
     ) == (True, "</details>")
+
+
+# %% the lookups tools make whatever a suite reads
+
+
+def test_the_lookups_tools_make_are_told_apart_from_the_suites_reads():
+    """
+    Each line of the trace beside whether it is a tool's probe:
+
+    - ``openat AGENTS.md``: no, it was opened, though the scan also looked it up
+    - ``AGENTS.md/pyvenv.cfg``, ``docs/pyvenv.cfg``, ``docs/conda-meta/history``: yes,
+      the environment scan
+    - ``docs``: yes, an entry the scan looked up
+    - ``packages/.pytest.ini``: yes, pytest's configuration search
+    - ``auto``: yes, a word pytest was called with
+    - ``HEAD..0123abcd``: yes, a revision range git checks is no path
+    - ``pytest-cache-files-ab12cd34`` and a file in it: yes, pytest's cache
+    - ``plugin/skills/a/SKILL.md``: no, a lookup of a file the suite needs
+    - ``/workspace``: yes, the root itself
+    """
+    reads = reads_of(StraceTrace.TOOL_PROBES, frozenset({"auto"}))
+
+    assert reads.tool_probes == under(
+        TRACED_ROOT,
+        "AGENTS.md/pyvenv.cfg",
+        "docs",
+        "docs/pyvenv.cfg",
+        "docs/conda-meta/history",
+        "packages/.pytest.ini",
+        "auto",
+        "HEAD..0123abcd",
+        "pytest-cache-files-ab12cd34",
+        "pytest-cache-files-ab12cd34/README.md",
+        ".",
+    )
+
+
+def test_the_record_holds_no_probe(repository: Path):
+    """
+    The scan's lookups of ``docs`` and of git's records are no reads to declare;
+    ``README.md``, which a test opened, is.
+    """
+    root = PurePosixPath(repository.as_posix())
+    reads = SuiteReads(root, root)
+    reads.paths |= under(
+        root,
+        "README.md",
+        "docs",
+        "docs/pyvenv.cfg",
+        ".git",
+        ".git/pyvenv.cfg",
+        ".git/conda-meta/history",
+    )
+    reads.opened_texts.add(str(root / "README.md"))
+
+    record = reads.record_of(PurePosixPath("packages/hub/tests"), ran_every_test=True)
+
+    assert (record.repository_paths, record.git_record_paths) == (
+        frozenset({PurePosixPath("README.md")}),
+        frozenset(),
+    )
+
+
+# %% what a suite declares it reads
+
+
+HUB_SUITE = PurePosixPath("packages/hub/tests")
+"""
+The suite of the records these tests check against declarations.
+"""
+
+
+def record_reading(*paths: str, git_record_paths: frozenset = frozenset()):
+    """
+    :return: A record of the hub suite having read *paths*.
+    """
+    return SuiteRecord(
+        HUB_SUITE,
+        frozenset(map(PurePosixPath, paths)),
+        git_record_paths,
+        0,
+        True,
+    )
+
+
+def test_a_read_outside_every_declared_path_and_own_area_is_undeclared():
+    """
+    With ``plugin/skills`` and ``AGENTS.md`` declared and ``packages/hub`` its own:
+
+    - ``plugin/skills/a/SKILL.md``: declared, under a declared directory
+    - ``AGENTS.md``: declared
+    - ``packages/hub/tests/test_a.py``: its own
+    - ``plugin/hooks/hooks.json``: undeclared
+    - ``docs/index.md``: undeclared
+    """
+    declared = DeclaredReads(
+        (PurePosixPath("plugin/skills"), PurePosixPath("AGENTS.md"))
+    )
+    record = record_reading(
+        "plugin/skills/a/SKILL.md",
+        "AGENTS.md",
+        "packages/hub/tests/test_a.py",
+        "plugin/hooks/hooks.json",
+        "docs/index.md",
+    )
+
+    assert declared.undeclared_paths(record, (PurePosixPath("packages/hub"),)) == [
+        PurePosixPath("docs/index.md"),
+        PurePosixPath("plugin/hooks/hooks.json"),
+    ]
+
+
+@pytest.mark.parametrize(("declares_git", "undeclared"), [(False, True), (True, False)])
+def test_a_read_through_git_is_undeclared_unless_the_suite_declares_it(
+    declares_git, undeclared
+):
+    """
+    ``.git/HEAD`` is how a suite reads the repository's history.
+    """
+    record = record_reading(git_record_paths=frozenset({PurePosixPath(".git/HEAD")}))
+
+    assert DeclaredReads(git=declares_git).reads_git_undeclared(record) == undeclared
+
+
+def test_the_report_lists_each_undeclared_read(repository: Path):
+    """
+    ``docs/index.md`` is outside what the suite declares, ``AGENTS.md`` is not.
+    """
+    record = record_reading("docs/index.md", "AGENTS.md")
+    declared = DeclaredReads((PurePosixPath("AGENTS.md"),))
+
+    report = record.report((), declared)
+
+    assert [line for line in report.splitlines() if line.startswith("- `")] == [
+        "- `docs/index.md`"
+    ]
 
 
 # %% the record of one suite, joined over the shards that ran it
@@ -328,13 +467,18 @@ def traced() -> bool:
     return tracer.removeprefix(TRACER_FIELD).strip() != NO_TRACER
 
 
-@pytest.mark.skipif(
+CANNOT_TRACE = (
     shutil.which("strace") is None
     or not SystemFile.PROCESS_STATUS.value.exists()
-    or traced(),
-    reason="strace is not installed, the system shows no process status, or this run "
-    "is traced already",
+    or traced()
 )
+"""
+Whether this run cannot start a tracer: none is installed, the system shows no process
+status, or this run is traced already.
+"""
+
+
+@pytest.mark.skipif(CANNOT_TRACE, reason="this run cannot start a tracer")
 def test_a_traced_program_reports_its_status_and_the_files_it_read(repository: Path):
     """
     ``cat README.md`` run in the repository reads ``README.md`` and passes.
@@ -348,3 +492,15 @@ def test_a_traced_program_reports_its_status_and_the_files_it_read(repository: P
         0,
         [PurePosixPath("README.md")],
     )
+
+
+@pytest.mark.skipif(CANNOT_TRACE, reason="this run cannot start a tracer")
+def test_a_word_the_traced_program_was_called_with_is_a_probe(repository: Path):
+    """
+    ``stat auto`` looks up ``auto`` only because it was given the word.
+    """
+    call = ProgramCall("stat", ("auto",))
+
+    traced = ReadTracer(repository).run(call, dict(os.environ), repository)
+
+    assert PurePosixPath(repository.as_posix(), "auto") in traced.reads.tool_probes

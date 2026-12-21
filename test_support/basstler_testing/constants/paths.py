@@ -1552,6 +1552,17 @@ class PackageBoundarySnippet(PathEnumeration):
     """
 
 
+class SuiteReadsDeclarationSnippet(PathEnumeration):
+    """
+    A workspace whose root and one distribution declare what their suites read.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "suite-reads-declarations"
+    """
+    The workspace's root.
+    """
+
+
 class ThirdPartyImportSnippet(PathEnumeration):
     """
     A workspace of two distributions, the lower one requiring ``pydantic``, whose
@@ -1778,6 +1789,13 @@ class StraceTrace(PathEnumeration):
     SPLIT_CALL = DIRECTORY / "split-call.trace"
     """
     A call another process's call interrupts, written as its start and its end.
+    """
+
+    TOOL_PROBES = DIRECTORY / "tool-probes.trace"
+    """
+    The lookups tools make whatever a suite reads - an environment scan, pytest's
+    configuration search and its arguments, a revision range, pytest's cache - beside
+    an opened file the scan also looked up, and one real lookup.
     """
 
 
