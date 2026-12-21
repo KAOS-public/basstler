@@ -1,0 +1,1315 @@
+{
+ "$defs": {
+  "Annotation": {
+   "description": "The type a value is annotated with.",
+   "properties": {
+    "basis": {
+     "const": "derived",
+     "default": "derived",
+     "title": "Basis",
+     "type": "string"
+    },
+    "references": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/DerivedReference"
+       },
+       {
+        "$ref": "#/$defs/UnknownReference"
+       }
+      ]
+     },
+     "title": "References",
+     "type": "array"
+    },
+    "text": {
+     "title": "Text",
+     "type": "string"
+    }
+   },
+   "required": [
+    "text",
+    "references"
+   ],
+   "title": "Annotation",
+   "type": "object"
+  },
+  "Attribute": {
+   "description": "One attribute a class declares itself, other than its methods.",
+   "properties": {
+    "dataclass_field": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DataclassFieldOptions"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "declared_type": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Annotation"
+      },
+      {
+       "$ref": "#/$defs/MissingAnnotation"
+      }
+     ],
+     "title": "Declared Type"
+    },
+    "docstring": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Docstring"
+    },
+    "line": {
+     "title": "Line",
+     "type": "integer"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "place": {
+     "$ref": "#/$defs/AttributePlace"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Value"
+    }
+   },
+   "required": [
+    "name",
+    "place",
+    "line",
+    "declared_type",
+    "value",
+    "docstring",
+    "dataclass_field"
+   ],
+   "title": "Attribute",
+   "type": "object"
+  },
+  "AttributePlace": {
+   "description": "Where a class declares an attribute.",
+   "enum": [
+    "class body",
+    "method body"
+   ],
+   "title": "AttributePlace",
+   "type": "string"
+  },
+  "Basis": {
+   "description": "How a fact of the catalogue is known.",
+   "enum": [
+    "derived",
+    "unknown"
+   ],
+   "title": "Basis",
+   "type": "string"
+  },
+  "ChangeStatus": {
+   "description": "What the head commit does to a definition.",
+   "enum": [
+    "added",
+    "removed",
+    "changed",
+    "undecided"
+   ],
+   "title": "ChangeStatus",
+   "type": "string"
+  },
+  "ClassDefinition": {
+   "description": "A class.",
+   "properties": {
+    "attributes": {
+     "items": {
+      "$ref": "#/$defs/Attribute"
+     },
+     "title": "Attributes",
+     "type": "array"
+    },
+    "bases": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/DerivedReference"
+       },
+       {
+        "$ref": "#/$defs/UnknownReference"
+       }
+      ]
+     },
+     "title": "Bases",
+     "type": "array"
+    },
+    "body_hash": {
+     "title": "Body Hash",
+     "type": "string"
+    },
+    "dataclass_options": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DataclassOptions"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "decorators": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/DerivedReference"
+       },
+       {
+        "$ref": "#/$defs/UnknownReference"
+       }
+      ]
+     },
+     "title": "Decorators",
+     "type": "array"
+    },
+    "docstring": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Docstring"
+    },
+    "file": {
+     "format": "path",
+     "title": "File",
+     "type": "string"
+    },
+    "keywords": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Keywords",
+     "type": "array"
+    },
+    "kind": {
+     "const": "class",
+     "default": "class",
+     "title": "Kind",
+     "type": "string"
+    },
+    "lines": {
+     "$ref": "#/$defs/LineSpan"
+    },
+    "module": {
+     "title": "Module",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "occurrence": {
+     "title": "Occurrence",
+     "type": "integer"
+    },
+    "owner": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Owner"
+    },
+    "qualified_name": {
+     "title": "Qualified Name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "qualified_name",
+    "module",
+    "owner",
+    "occurrence",
+    "file",
+    "lines",
+    "docstring",
+    "body_hash",
+    "decorators",
+    "bases",
+    "keywords",
+    "dataclass_options",
+    "attributes"
+   ],
+   "title": "ClassDefinition",
+   "type": "object"
+  },
+  "CommitDocument": {
+   "description": "Every definition of one commit.",
+   "properties": {
+    "commit": {
+     "$ref": "#/$defs/CommitSummary"
+    },
+    "contents": {
+     "const": "commit",
+     "title": "Contents",
+     "type": "string"
+    },
+    "definitions": {
+     "items": {
+      "discriminator": {
+       "mapping": {
+        "class": "#/$defs/ClassDefinition",
+        "function": "#/$defs/FunctionDefinition",
+        "method": "#/$defs/FunctionDefinition",
+        "module": "#/$defs/ModuleDefinition",
+        "module value": "#/$defs/ValueDefinition",
+        "type parameter": "#/$defs/ValueDefinition"
+       },
+       "propertyName": "kind"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/$defs/ModuleDefinition"
+       },
+       {
+        "$ref": "#/$defs/ClassDefinition"
+       },
+       {
+        "$ref": "#/$defs/FunctionDefinition"
+       },
+       {
+        "$ref": "#/$defs/ValueDefinition"
+       }
+      ]
+     },
+     "title": "Definitions",
+     "type": "array"
+    },
+    "format": {
+     "title": "Format",
+     "type": "string"
+    },
+    "format_version": {
+     "title": "Format Version",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "format",
+    "format_version",
+    "contents",
+    "commit",
+    "definitions"
+   ],
+   "title": "CommitDocument",
+   "type": "object"
+  },
+  "CommitSummary": {
+   "description": "Which commit was read, and how much of it is unknown.",
+   "properties": {
+    "commit": {
+     "title": "Commit",
+     "type": "string"
+    },
+    "definition_counts": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "propertyNames": {
+      "$ref": "#/$defs/DefinitionKind"
+     },
+     "title": "Definition Counts",
+     "type": "object"
+    },
+    "reference_counts": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "propertyNames": {
+      "$ref": "#/$defs/Basis"
+     },
+     "title": "Reference Counts",
+     "type": "object"
+    },
+    "unknown_counts": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "propertyNames": {
+      "$ref": "#/$defs/UnknownReason"
+     },
+     "title": "Unknown Counts",
+     "type": "object"
+    },
+    "unreadable_files": {
+     "items": {
+      "$ref": "#/$defs/UnreadableFile"
+     },
+     "title": "Unreadable Files",
+     "type": "array"
+    }
+   },
+   "required": [
+    "commit",
+    "definition_counts",
+    "reference_counts",
+    "unknown_counts",
+    "unreadable_files"
+   ],
+   "title": "CommitSummary",
+   "type": "object"
+  },
+  "ComparisonDocument": {
+   "description": "The definitions two commits hold differently, with those around them.",
+   "properties": {
+    "base": {
+     "$ref": "#/$defs/CommitSummary"
+    },
+    "changes": {
+     "items": {
+      "$ref": "#/$defs/DefinitionChange"
+     },
+     "title": "Changes",
+     "type": "array"
+    },
+    "contents": {
+     "const": "comparison",
+     "title": "Contents",
+     "type": "string"
+    },
+    "format": {
+     "title": "Format",
+     "type": "string"
+    },
+    "format_version": {
+     "title": "Format Version",
+     "type": "integer"
+    },
+    "head": {
+     "$ref": "#/$defs/CommitSummary"
+    },
+    "related": {
+     "items": {
+      "discriminator": {
+       "mapping": {
+        "class": "#/$defs/ClassDefinition",
+        "function": "#/$defs/FunctionDefinition",
+        "method": "#/$defs/FunctionDefinition",
+        "module": "#/$defs/ModuleDefinition",
+        "module value": "#/$defs/ValueDefinition",
+        "type parameter": "#/$defs/ValueDefinition"
+       },
+       "propertyName": "kind"
+      },
+      "oneOf": [
+       {
+        "$ref": "#/$defs/ModuleDefinition"
+       },
+       {
+        "$ref": "#/$defs/ClassDefinition"
+       },
+       {
+        "$ref": "#/$defs/FunctionDefinition"
+       },
+       {
+        "$ref": "#/$defs/ValueDefinition"
+       }
+      ]
+     },
+     "title": "Related",
+     "type": "array"
+    }
+   },
+   "required": [
+    "format",
+    "format_version",
+    "contents",
+    "base",
+    "head",
+    "changes",
+    "related"
+   ],
+   "title": "ComparisonDocument",
+   "type": "object"
+  },
+  "DataclassFieldOptions": {
+   "description": "How a dataclass's generated initializer takes one field.",
+   "properties": {
+    "is_initialized": {
+     "$ref": "#/$defs/StaticTruth"
+    },
+    "is_keyword_only": {
+     "$ref": "#/$defs/StaticTruth"
+    }
+   },
+   "required": [
+    "is_initialized",
+    "is_keyword_only"
+   ],
+   "title": "DataclassFieldOptions",
+   "type": "object"
+  },
+  "DataclassOptions": {
+   "description": "What a class passes to the standard dataclass decorator.",
+   "properties": {
+    "generates_initializer": {
+     "$ref": "#/$defs/StaticTruth"
+    },
+    "is_frozen": {
+     "$ref": "#/$defs/StaticTruth"
+    },
+    "is_keyword_only": {
+     "$ref": "#/$defs/StaticTruth"
+    }
+   },
+   "required": [
+    "is_frozen",
+    "is_keyword_only",
+    "generates_initializer"
+   ],
+   "title": "DataclassOptions",
+   "type": "object"
+  },
+  "DefinitionChange": {
+   "description": "One definition the two commits hold differently.",
+   "properties": {
+    "base": {
+     "anyOf": [
+      {
+       "discriminator": {
+        "mapping": {
+         "class": "#/$defs/ClassDefinition",
+         "function": "#/$defs/FunctionDefinition",
+         "method": "#/$defs/FunctionDefinition",
+         "module": "#/$defs/ModuleDefinition",
+         "module value": "#/$defs/ValueDefinition",
+         "type parameter": "#/$defs/ValueDefinition"
+        },
+        "propertyName": "kind"
+       },
+       "oneOf": [
+        {
+         "$ref": "#/$defs/ModuleDefinition"
+        },
+        {
+         "$ref": "#/$defs/ClassDefinition"
+        },
+        {
+         "$ref": "#/$defs/FunctionDefinition"
+        },
+        {
+         "$ref": "#/$defs/ValueDefinition"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Base"
+    },
+    "changed_parts": {
+     "items": {
+      "$ref": "#/$defs/DefinitionPart"
+     },
+     "title": "Changed Parts",
+     "type": "array"
+    },
+    "head": {
+     "anyOf": [
+      {
+       "discriminator": {
+        "mapping": {
+         "class": "#/$defs/ClassDefinition",
+         "function": "#/$defs/FunctionDefinition",
+         "method": "#/$defs/FunctionDefinition",
+         "module": "#/$defs/ModuleDefinition",
+         "module value": "#/$defs/ValueDefinition",
+         "type parameter": "#/$defs/ValueDefinition"
+        },
+        "propertyName": "kind"
+       },
+       "oneOf": [
+        {
+         "$ref": "#/$defs/ModuleDefinition"
+        },
+        {
+         "$ref": "#/$defs/ClassDefinition"
+        },
+        {
+         "$ref": "#/$defs/FunctionDefinition"
+        },
+        {
+         "$ref": "#/$defs/ValueDefinition"
+        }
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Head"
+    },
+    "kind": {
+     "$ref": "#/$defs/DefinitionKind"
+    },
+    "match": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DefinitionMatch"
+      },
+      {
+       "$ref": "#/$defs/MissingMatch"
+      }
+     ],
+     "title": "Match"
+    },
+    "qualified_name": {
+     "title": "Qualified Name",
+     "type": "string"
+    },
+    "status": {
+     "$ref": "#/$defs/ChangeStatus"
+    }
+   },
+   "required": [
+    "qualified_name",
+    "kind",
+    "status",
+    "match",
+    "changed_parts",
+    "base",
+    "head"
+   ],
+   "title": "DefinitionChange",
+   "type": "object"
+  },
+  "DefinitionKind": {
+   "description": "What a definition defines.",
+   "enum": [
+    "module",
+    "class",
+    "function",
+    "method",
+    "module value",
+    "type parameter"
+   ],
+   "title": "DefinitionKind",
+   "type": "string"
+  },
+  "DefinitionMatch": {
+   "description": "How a definition was found in both commits.",
+   "properties": {
+    "basis": {
+     "const": "derived",
+     "default": "derived",
+     "title": "Basis",
+     "type": "string"
+    },
+    "rule": {
+     "$ref": "#/$defs/MatchRule"
+    }
+   },
+   "required": [
+    "rule"
+   ],
+   "title": "DefinitionMatch",
+   "type": "object"
+  },
+  "DefinitionPart": {
+   "description": "A part of a definition two commits may hold differently.",
+   "enum": [
+    "kind",
+    "file",
+    "body",
+    "documentation",
+    "signature",
+    "decorators",
+    "bases",
+    "attributes",
+    "declared type",
+    "imports",
+    "referenced definitions"
+   ],
+   "title": "DefinitionPart",
+   "type": "string"
+  },
+  "DerivedReference": {
+   "description": "A reference whose definition the source decides.",
+   "properties": {
+    "basis": {
+     "const": "derived",
+     "default": "derived",
+     "title": "Basis",
+     "type": "string"
+    },
+    "file": {
+     "anyOf": [
+      {
+       "format": "path",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "File"
+    },
+    "name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Name"
+    },
+    "qualified_name": {
+     "title": "Qualified Name",
+     "type": "string"
+    },
+    "text": {
+     "title": "Text",
+     "type": "string"
+    }
+   },
+   "required": [
+    "text",
+    "name",
+    "qualified_name"
+   ],
+   "title": "DerivedReference",
+   "type": "object"
+  },
+  "FunctionDefinition": {
+   "description": "A function or method.",
+   "properties": {
+    "body_hash": {
+     "title": "Body Hash",
+     "type": "string"
+    },
+    "decorators": {
+     "items": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/DerivedReference"
+       },
+       {
+        "$ref": "#/$defs/UnknownReference"
+       }
+      ]
+     },
+     "title": "Decorators",
+     "type": "array"
+    },
+    "docstring": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Docstring"
+    },
+    "file": {
+     "format": "path",
+     "title": "File",
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "function",
+      "method"
+     ],
+     "title": "Kind",
+     "type": "string"
+    },
+    "lines": {
+     "$ref": "#/$defs/LineSpan"
+    },
+    "module": {
+     "title": "Module",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "occurrence": {
+     "title": "Occurrence",
+     "type": "integer"
+    },
+    "owner": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Owner"
+    },
+    "qualified_name": {
+     "title": "Qualified Name",
+     "type": "string"
+    },
+    "returns_its_argument": {
+     "title": "Returns Its Argument",
+     "type": "boolean"
+    },
+    "signature": {
+     "$ref": "#/$defs/Signature"
+    }
+   },
+   "required": [
+    "name",
+    "qualified_name",
+    "module",
+    "owner",
+    "occurrence",
+    "file",
+    "lines",
+    "docstring",
+    "body_hash",
+    "kind",
+    "decorators",
+    "signature",
+    "returns_its_argument"
+   ],
+   "title": "FunctionDefinition",
+   "type": "object"
+  },
+  "Import": {
+   "description": "One name an import statement binds.",
+   "properties": {
+    "bound_name": {
+     "title": "Bound Name",
+     "type": "string"
+    },
+    "reference": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DerivedReference"
+      },
+      {
+       "$ref": "#/$defs/UnknownReference"
+      }
+     ],
+     "title": "Reference"
+    }
+   },
+   "required": [
+    "bound_name",
+    "reference"
+   ],
+   "title": "Import",
+   "type": "object"
+  },
+  "LineSpan": {
+   "description": "Consecutive lines of a file, counted from one, both ends included.",
+   "properties": {
+    "first": {
+     "title": "First",
+     "type": "integer"
+    },
+    "last": {
+     "title": "Last",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "first",
+    "last"
+   ],
+   "title": "LineSpan",
+   "type": "object"
+  },
+  "MatchRule": {
+   "description": "Why a definition of the base commit is taken for one of the head commit.",
+   "enum": [
+    "same qualified name and file",
+    "same qualified name"
+   ],
+   "title": "MatchRule",
+   "type": "string"
+  },
+  "MissingAnnotation": {
+   "description": "The type of a value the source does not annotate.",
+   "properties": {
+    "basis": {
+     "const": "unknown",
+     "default": "unknown",
+     "title": "Basis",
+     "type": "string"
+    },
+    "reason": {
+     "const": "not annotated",
+     "default": "not annotated",
+     "title": "Reason",
+     "type": "string"
+    }
+   },
+   "title": "MissingAnnotation",
+   "type": "object"
+  },
+  "MissingMatch": {
+   "description": "That a definition was found in one commit only.",
+   "properties": {
+    "basis": {
+     "const": "unknown",
+     "default": "unknown",
+     "title": "Basis",
+     "type": "string"
+    },
+    "reason": {
+     "$ref": "#/$defs/UnmatchedReason"
+    }
+   },
+   "required": [
+    "reason"
+   ],
+   "title": "MissingMatch",
+   "type": "object"
+  },
+  "ModuleDefinition": {
+   "description": "A Python file as the module it is imported as.",
+   "properties": {
+    "body_hash": {
+     "title": "Body Hash",
+     "type": "string"
+    },
+    "docstring": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Docstring"
+    },
+    "file": {
+     "format": "path",
+     "title": "File",
+     "type": "string"
+    },
+    "import_root": {
+     "anyOf": [
+      {
+       "format": "path",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Import Root"
+    },
+    "imports": {
+     "items": {
+      "$ref": "#/$defs/Import"
+     },
+     "title": "Imports",
+     "type": "array"
+    },
+    "kind": {
+     "const": "module",
+     "default": "module",
+     "title": "Kind",
+     "type": "string"
+    },
+    "lines": {
+     "$ref": "#/$defs/LineSpan"
+    },
+    "module": {
+     "title": "Module",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "name_basis": {
+     "$ref": "#/$defs/Basis"
+    },
+    "occurrence": {
+     "title": "Occurrence",
+     "type": "integer"
+    },
+    "owner": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Owner"
+    },
+    "qualified_name": {
+     "title": "Qualified Name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "qualified_name",
+    "module",
+    "owner",
+    "occurrence",
+    "file",
+    "lines",
+    "docstring",
+    "body_hash",
+    "import_root",
+    "name_basis",
+    "imports"
+   ],
+   "title": "ModuleDefinition",
+   "type": "object"
+  },
+  "Parameter": {
+   "description": "One parameter of a function.",
+   "properties": {
+    "declared_type": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Annotation"
+      },
+      {
+       "$ref": "#/$defs/MissingAnnotation"
+      }
+     ],
+     "title": "Declared Type"
+    },
+    "default": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Default"
+    },
+    "is_receiver": {
+     "title": "Is Receiver",
+     "type": "boolean"
+    },
+    "kind": {
+     "$ref": "#/$defs/ParameterKind"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "kind",
+    "declared_type",
+    "default",
+    "is_receiver"
+   ],
+   "title": "Parameter",
+   "type": "object"
+  },
+  "ParameterKind": {
+   "description": "How an argument reaches a parameter.",
+   "enum": [
+    "positional only",
+    "positional or keyword",
+    "remaining positional",
+    "keyword only",
+    "remaining keyword"
+   ],
+   "title": "ParameterKind",
+   "type": "string"
+  },
+  "Signature": {
+   "description": "What a function takes and returns.",
+   "properties": {
+    "is_asynchronous": {
+     "title": "Is Asynchronous",
+     "type": "boolean"
+    },
+    "parameters": {
+     "items": {
+      "$ref": "#/$defs/Parameter"
+     },
+     "title": "Parameters",
+     "type": "array"
+    },
+    "returned_type": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Annotation"
+      },
+      {
+       "$ref": "#/$defs/MissingAnnotation"
+      }
+     ],
+     "title": "Returned Type"
+    }
+   },
+   "required": [
+    "parameters",
+    "returned_type",
+    "is_asynchronous"
+   ],
+   "title": "Signature",
+   "type": "object"
+  },
+  "StaticTruth": {
+   "description": "Whether something holds, as far as the source alone decides it.",
+   "enum": [
+    "yes",
+    "no",
+    "unknown"
+   ],
+   "title": "StaticTruth",
+   "type": "string"
+  },
+  "UnknownReason": {
+   "description": "Why reading the source alone leaves a fact unknown.",
+   "enum": [
+    "not annotated",
+    "not a name",
+    "unparsable text",
+    "name not bound",
+    "several bindings",
+    "wildcard import",
+    "value without record",
+    "attribute of value",
+    "member not found",
+    "module not found",
+    "several modules",
+    "undeclared import root",
+    "unreadable module"
+   ],
+   "title": "UnknownReason",
+   "type": "string"
+  },
+  "UnknownReference": {
+   "description": "A reference whose definition the source alone does not decide.",
+   "properties": {
+    "basis": {
+     "const": "unknown",
+     "default": "unknown",
+     "title": "Basis",
+     "type": "string"
+    },
+    "name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Name"
+    },
+    "reason": {
+     "$ref": "#/$defs/UnknownReason"
+    },
+    "text": {
+     "title": "Text",
+     "type": "string"
+    }
+   },
+   "required": [
+    "text",
+    "name",
+    "reason"
+   ],
+   "title": "UnknownReference",
+   "type": "object"
+  },
+  "UnmatchedReason": {
+   "description": "Why a definition has no counterpart in the other commit.",
+   "enum": [
+    "name in one commit",
+    "several candidates",
+    "unreadable file"
+   ],
+   "title": "UnmatchedReason",
+   "type": "string"
+  },
+  "UnreadableFile": {
+   "description": "A Python file of the commit whose definitions are unknown.",
+   "properties": {
+    "file": {
+     "format": "path",
+     "title": "File",
+     "type": "string"
+    },
+    "reason": {
+     "$ref": "#/$defs/UnreadableFileReason"
+    }
+   },
+   "required": [
+    "file",
+    "reason"
+   ],
+   "title": "UnreadableFile",
+   "type": "object"
+  },
+  "UnreadableFileReason": {
+   "description": "Why a file's definitions are not in the catalogue.",
+   "enum": [
+    "not UTF-8",
+    "not valid Python"
+   ],
+   "title": "UnreadableFileReason",
+   "type": "string"
+  },
+  "ValueDefinition": {
+   "description": "A name bound to a value: a module's constant or alias, or a type parameter.",
+   "properties": {
+    "body_hash": {
+     "title": "Body Hash",
+     "type": "string"
+    },
+    "declared_type": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Annotation"
+      },
+      {
+       "$ref": "#/$defs/MissingAnnotation"
+      }
+     ],
+     "title": "Declared Type"
+    },
+    "docstring": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Docstring"
+    },
+    "file": {
+     "format": "path",
+     "title": "File",
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "module value",
+      "type parameter"
+     ],
+     "title": "Kind",
+     "type": "string"
+    },
+    "lines": {
+     "$ref": "#/$defs/LineSpan"
+    },
+    "module": {
+     "title": "Module",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "occurrence": {
+     "title": "Occurrence",
+     "type": "integer"
+    },
+    "owner": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Owner"
+    },
+    "qualified_name": {
+     "title": "Qualified Name",
+     "type": "string"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Value"
+    }
+   },
+   "required": [
+    "name",
+    "qualified_name",
+    "module",
+    "owner",
+    "occurrence",
+    "file",
+    "lines",
+    "docstring",
+    "body_hash",
+    "kind",
+    "declared_type",
+    "value"
+   ],
+   "title": "ValueDefinition",
+   "type": "object"
+  }
+ },
+ "discriminator": {
+  "mapping": {
+   "commit": "#/$defs/CommitDocument",
+   "comparison": "#/$defs/ComparisonDocument"
+  },
+  "propertyName": "contents"
+ },
+ "oneOf": [
+  {
+   "$ref": "#/$defs/CommitDocument"
+  },
+  {
+   "$ref": "#/$defs/ComparisonDocument"
+  }
+ ]
+}
