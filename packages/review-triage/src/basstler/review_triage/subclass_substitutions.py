@@ -5,14 +5,21 @@ down from them, as renames a file may follow.
 
 from __future__ import annotations
 
-import ast
 from collections.abc import Iterator
 from dataclasses import dataclass
+from functools import cached_property
 
 from basstler.class_property import classproperty
+from basstler.code_catalogue.definitions import (
+    AnyDefinition,
+    ClassDefinition,
+    DefinitionKind,
+    DefinitionPart,
+)
 from basstler.git.commit_range import FileVersions
 from basstler.github.pull_request_changes import PullRequestChanges
 from basstler.review_triage.commit_tree import CommitModules
+from basstler.review_triage.definitions import FileDefinitions
 from basstler.review_triage.python_source import PythonSource
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
@@ -26,33 +33,49 @@ from basstler.locations import FileSuffix
 
 
 @dataclass(frozen=True)
+class ClassInFile:
+    """
+    A class, with the file whose records hold its members.
+    """
+
+    definition: ClassDefinition
+    """
+    The class.
+    """
+
+    file_definitions: FileDefinitions
+    """
+    Every definition of its file.
+    """
+
+    @cached_property
+    def members(self) -> tuple[AnyDefinition, ...]:
+        """
+        The methods and classes its body defines.
+        """
+        return self.file_definitions.members_of(self.definition)
+
+
+@dataclass(frozen=True)
 class ClassVersions:
     """
     A class the pull request keeps, as its base and head commits define it.
     """
 
-    module: str
-    """
-    The dotted path of the module defining it in the base commit.
-    """
-
-    base: ast.ClassDef
+    base: ClassInFile
     """
     The class in the base commit.
     """
 
-    head: ast.ClassDef
+    head: ClassInFile
     """
     The class in the head commit.
     """
 
     @classmethod
-    def from_module(
-        cls, change: FileVersions, module: str, name: str
-    ) -> ClassVersions | None:
+    def from_module(cls, change: FileVersions, name: str) -> ClassVersions | None:
         """
         :param change: A module both commits hold.
-        :param module: Its dotted path in the base commit.
         :param name: A class's name.
         :return: The class's versions, ``None`` when either commit's module defines
             no top-level class of that name.
@@ -60,44 +83,43 @@ class ClassVersions:
         base, head = (
             next(
                 (
-                    statement
-                    for statement in PythonSource(text or "").tree.body
-                    if isinstance(statement, ast.ClassDef) and statement.name == name
+                    ClassInFile(definition, file_definitions)
+                    for definition in file_definitions.top_level_classes
+                    if definition.name == name
                 ),
                 None,
             )
-            for text in (change.base_text, change.head_text)
+            for file_definitions in (
+                FileDefinitions.from_text(text or "", change.path)
+                for text in (change.base_text, change.head_text)
+            )
         )
         if base is None or head is None:
             return None
-        return cls(module, base, head)
+        return cls(base, head)
 
-    def is_substituted_by(self, subclass: ast.ClassDef) -> bool:
+    def is_substituted_by(self, subclass: ClassInFile) -> bool:
         """
         :param subclass: A class the head commit adds, deriving from this one alone.
         :return: Whether it is decorated as this class is, and holds nothing but
-            members this class held unchanged in the base commit and no longer holds.
+            methods this class held unchanged in the base commit and no longer holds.
         """
-        if ast.dump(ast.Module(subclass.decorator_list, [])) != ast.dump(
-            ast.Module(self.base.decorator_list, [])
+        decorators, base_decorators = (
+            definition.parts[DefinitionPart.DECORATORS]
+            for definition in (subclass.definition, self.base.definition)
+        )
+        if (
+            decorators != base_decorators
+            or not subclass.definition.holds_only_definitions
         ):
             return False
-        base_members = {ast.dump(member) for member in self.base.body}
-        head_names = {
-            member.name
-            for member in self.head.body
-            if isinstance(member, ast.FunctionDef | ast.AsyncFunctionDef)
-        }
-        members = [
-            member
-            for member in subclass.body
-            if not PythonSource.is_documentation(member)
-        ]
-        return bool(members) and all(
-            isinstance(member, ast.FunctionDef | ast.AsyncFunctionDef)
+        base_members = [member.parts for member in self.base.members]
+        head_names = {member.name for member in self.head.members}
+        return bool(subclass.members) and all(
+            member.kind is DefinitionKind.METHOD
             and member.name not in head_names
-            and ast.dump(member) in base_members
-            for member in members
+            and member.parts in base_members
+            for member in subclass.members
         )
 
 
@@ -107,7 +129,7 @@ class SubclassCandidate:
     A class the head commit adds deriving from one imported class alone.
     """
 
-    subclass: ast.ClassDef
+    subclass: ClassInFile
     """
     The added class.
     """
@@ -165,10 +187,10 @@ class SubclassSubstitutionDetection(RenameSource):
         for candidate in candidates:
             module, _, name = candidate.class_path.rpartition(DOTTED_NAME_SEPARATOR)
             change = kept_modules.get(module)
-            versions = change and ClassVersions.from_module(change, module, name)
+            versions = change and ClassVersions.from_module(change, name)
             if versions is None or not versions.is_substituted_by(candidate.subclass):
                 continue
-            renames.append(Rename(name, candidate.subclass.name, self))
+            renames.append(Rename(name, candidate.subclass.definition.name, self))
             renames.append(Rename(candidate.class_path, candidate.subclass_path, self))
         return RenameDecisions(tuple(renames))
 
@@ -187,20 +209,19 @@ class SubclassSubstitutionDetection(RenameSource):
             if change.base_text is not None
             else frozenset()
         )
-        for subclass in head.tree.body:
+        definitions = FileDefinitions.from_text(head.text, change.path)
+        for subclass in definitions.top_level_classes:
             if (
-                not isinstance(subclass, ast.ClassDef)
-                or subclass.name in base_names
+                subclass.name in base_names
                 or subclass.keywords
                 or len(subclass.bases) != 1
-                or not isinstance(subclass.bases[0], ast.Name)
             ):
                 continue
-            sources = head.import_bindings.sources_of(subclass.bases[0].id)
+            sources = head.import_bindings.sources_of(subclass.bases[0].text)
             if len(sources) != 1:
                 continue
             yield SubclassCandidate(
-                subclass,
+                ClassInFile(subclass, definitions),
                 next(iter(sources)),
                 f"{CommitModules(changes.commits.head_tree).module_path(change.path)}"
                 f"{DOTTED_NAME_SEPARATOR}{subclass.name}",
