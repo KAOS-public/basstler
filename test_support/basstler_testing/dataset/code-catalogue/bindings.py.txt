@@ -1,0 +1,27 @@
+from os.path import *
+
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib
+
+for loop_variable in ():
+    pass
+
+Alias = int
+
+
+class Names:
+    twice_bound: tomllib.Loader
+    from_a_wildcard: PathLike
+    a_loop_variable: loop_variable
+    an_attribute_of_a_value: Alias.real
+    missing_member: Holder.missing
+    computed: (lambda: int)()
+
+    class int: ...
+
+    hidden_builtin: int
+
+
+class Holder: ...

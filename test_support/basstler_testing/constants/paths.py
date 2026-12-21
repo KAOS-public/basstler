@@ -1228,9 +1228,19 @@ class CodeCatalogueSample(PathEnumeration):
     :attr:`BASE_TREE` with one definition changed in each way a comparison names.
     """
 
+    WORKSPACE = DIRECTORY / "workspace"
+    """
+    The project files of a workspace, one of them under the import root of another.
+    """
+
     UNPARSABLE = DIRECTORY / "unparsable.py.txt"
     """
     A module that is not valid Python.
+    """
+
+    BINDINGS = DIRECTORY / "bindings.py.txt"
+    """
+    A class with an attribute annotated in each way the source does not decide.
     """
 
     CONDITIONAL = DIRECTORY / "conditional.py"
