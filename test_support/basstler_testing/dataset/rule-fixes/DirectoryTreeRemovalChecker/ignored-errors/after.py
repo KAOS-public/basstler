@@ -9,4 +9,4 @@ from pathlib import Path
 from basstler.directory_tree import DirectoryTree
 
 shutil.copytree(Path("template"), Path("clone"))
-DirectoryTree(Path("clone"), ignore_errors=True).remove()
+DirectoryTree(Path("clone"), ignore_non_permission_errors=True).remove()

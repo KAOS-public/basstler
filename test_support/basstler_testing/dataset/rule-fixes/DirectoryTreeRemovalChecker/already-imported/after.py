@@ -17,6 +17,6 @@ def clean(clone: Path, scratch: Path) -> None:
     shutil.copytree(scratch, clone)
     DirectoryTree(
         clone,
-        ignore_errors=False,
+        ignore_non_permission_errors=False,
     ).remove()
     DirectoryTree(scratch).remove()

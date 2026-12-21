@@ -20,15 +20,14 @@ from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.references import ReferenceTo
-from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_modification.specification import Specification
-from basstler.code_rules.checker import CodeRuleViolation
-from basstler.code_rules.commands import CodeRulesCommand
+from basstler.code_modification.symbolic_expression import SymbolicExpression
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
     BehaviourEffect,
     CodeFix,
     FixableChecker,
+    UnfixablePlace,
 )
 from basstler.directory_tree import DirectoryTree
 
@@ -46,9 +45,25 @@ class RemovalKeyword(StrEnum):
     """
 
 
+class DirectoryTreeKeyword(StrEnum):
+    """
+    The field of :class:`DirectoryTree` the fix passes.
+    """
+
+    IGNORE_NON_PERMISSION_ERRORS = "ignore_non_permission_errors"
+    """
+    Takes the value of :attr:`RemovalKeyword.IGNORE_ERRORS`.
+    """
+
+
 class TreeRemovalCall(CodePattern):
     """
     A call to :func:`shutil.rmtree`, whichever way the file imports it.
+
+        >>> TreeRemovalCall.sources_in("import shutil as files; files.rmtree(clone)")
+        ['files.rmtree(clone)']
+        >>> TreeRemovalCall.sources_in("filesystem.rmtree(clone)")
+        []
     """
 
     @classproperty
@@ -62,6 +77,12 @@ class ReplaceableTreeRemovalCall(CodePattern):
     """
     A call to :func:`shutil.rmtree` passing the directory by position and nothing else
     but ``ignore_errors``, which is all :class:`DirectoryTree` can take over.
+
+        >>> pattern = ReplaceableTreeRemovalCall
+        >>> pattern.sources_in("import shutil; shutil.rmtree(a, ignore_errors=True)")
+        ['shutil.rmtree(a, ignore_errors=True)']
+        >>> pattern.sources_in("import shutil; shutil.rmtree(a, onexc=handler)")
+        []
     """
 
     @classproperty
@@ -98,21 +119,26 @@ class DirectoryTreeFix(CodeFix[Specification]):
     def required_imports(self, specification: Specification) -> tuple[type, ...]:
         return (DirectoryTree,)
 
-    def replacement(self, specification: Specification) -> libcst.Call:
-        call = libcst.ensure_type(specification.node, libcst.Call)
-        tree = call.with_changes(func=libcst.Name(DirectoryTree.__name__))
-        return libcst.Call(
-            func=libcst.Attribute(
-                value=tree, attr=libcst.Name(DirectoryTree.remove.__name__)
+    def replacement(self, specification: Specification) -> libcst.BaseExpression:
+        removal = libcst.ensure_type(specification.node, libcst.Call)
+        path, *ignored = removal.args
+        renamed = [
+            argument.with_changes(
+                keyword=libcst.Name(DirectoryTreeKeyword.IGNORE_NON_PERMISSION_ERRORS)
             )
+            for argument in ignored
+        ]
+        tree = SymbolicExpression.naming(DirectoryTree).called_as_in(
+            removal.with_changes(args=[path, *renamed])
         )
+        return tree.remove().syntax_tree
 
 
 # %% the check
 
 
 @dataclass(frozen=True)
-class TreeRemovalChecker(FixableChecker[Specification]):
+class DirectoryTreeRemovalChecker(FixableChecker[Specification]):
     """
     Finds calls to :func:`shutil.rmtree` outside :mod:`basstler.directory_tree`; they
     stop at the read-only object files git leaves on Windows.
@@ -145,23 +171,11 @@ class TreeRemovalChecker(FixableChecker[Specification]):
             yield Specification(occurrence.location, occurrence.node)
 
     @override
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
-        """
-        Also reports the calls passing more than the fix takes over, which no fix
-        covers; :meth:`FixableChecker.violations`.
-        """
-        yield from super().violations(path)
-        if not self.checks(path):
-            return
-        module = PositionedModule(EditablePythonSourceFile(path).parse())
+    def unfixable_places(self, module: PositionedModule) -> Iterator[UnfixablePlace]:
         for occurrence in TreeRemovalCall.found_in(module):
-            if ReplaceableTreeRemovalCall.matches(occurrence.node, module.metadata):
-                continue
-            yield CodeRuleViolation(
-                path,
-                occurrence.location.start.line,
-                occurrence.location.end.line,
-                f"{self.violation_description}; it passes more than the directory "
-                f"and {RemovalKeyword.IGNORE_ERRORS}, so "
-                f"`{CodeRulesCommand.FIX.invocation}` leaves it",
-            )
+            if not ReplaceableTreeRemovalCall.matches(occurrence.node, module.metadata):
+                yield UnfixablePlace(
+                    occurrence.location,
+                    "it passes more than the directory and "
+                    f"{RemovalKeyword.IGNORE_ERRORS}",
+                )

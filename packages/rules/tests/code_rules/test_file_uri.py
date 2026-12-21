@@ -10,6 +10,8 @@ from basstler.code_rules.file_uri import FileUriChecker
 
 from basstler_testing.constants.paths import FileUriSnippet
 
+from .marked_snippet import MarkedSnippet
+
 # %% file URLs
 
 
@@ -17,8 +19,11 @@ def test_a_path_put_after_the_file_scheme_is_reported():
     """
     Each formatted string that is ``file://`` followed by one path is reported.
     """
-    violations = FileUriChecker().violations(FileUriSnippet.PATH_AFTER_SCHEME)
-    assert [violation.first_line for violation in violations] == [10, 11]
+    snippet = MarkedSnippet(FileUriSnippet.PATH_AFTER_SCHEME)
+    assert snippet.reported_code(FileUriChecker()) == [
+        'url = f"file://{repository}"',
+        'nested_url = str(f"file://{repository.parent}")',
+    ]
 
 
 def test_other_urls_are_not_reported():

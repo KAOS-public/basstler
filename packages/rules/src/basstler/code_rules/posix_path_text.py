@@ -6,25 +6,26 @@ Finds paths turned into text with :class:`str`, an f-string field or
 
 from __future__ import annotations
 
-import importlib.util
 import os
 import pathlib
+from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from enum import Enum, auto
-from functools import cached_property
 from pathlib import Path, PurePath
 from typing import override
 
 import libcst
+from krrood.patterns.specificity_ranking import SpecificityRule, concrete_subclasses
 from libcst import matchers
 from libcst.helpers import get_full_name_for_node
 
 from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
-from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_modification.specification import Specification
+from basstler.code_modification.subclass_names import SubclassNameFinder
+from basstler.code_modification.symbolic_expression import SymbolicExpression
+from basstler.code_rules.plain_interpolation import PlainInterpolation
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
     BehaviourEffect,
@@ -61,186 +62,155 @@ PARENT_ATTRIBUTE = "parent"
 The attribute of a path holding the path of its directory.
 """
 
-# %% the path enumerations a module binds
+# %% the expressions giving a path
 
 
-@dataclass(frozen=True)
-class ModuleSource:
+class PathExpression(SpecificityRule, ABC):
     """
-    A Python source file of an importable package, read without importing it.
-    """
-
-    path: Path
-    """
-    The file.
+    A shape of expression that certainly gives a path; each subclass is one shape.
     """
 
-    @cached_property
-    def module(self) -> libcst.Module:
+    @classmethod
+    @abstractmethod
+    def applies(
+        cls, *, expression: libcst.BaseExpression, enumeration_names: frozenset[str]
+    ) -> bool:
         """
-        The file's syntax tree.
+        :param expression: An expression of a module.
+        :param enumeration_names: The names the module binds to a
+            :class:`~basstler.locations.PathEnumeration` subclass.
+        :return: Whether *expression* has this shape.
         """
-        return EditablePythonSourceFile(self.path).parse()
 
-    @staticmethod
-    def of_module(dotted_name: str) -> ModuleSource | None:
+    @classmethod
+    def describes(
+        cls, expression: libcst.BaseExpression, enumeration_names: frozenset[str]
+    ) -> bool:
         """
-        :param dotted_name: The absolute name of a module.
-        :return: Its source, ``None`` unless it is a source file inside a package
-            importable here.
+        :return: Whether *expression* has any of the shapes, as :meth:`applies` tells.
+
+        >>> def gives_path(source: str) -> bool:
+        ...     expression = libcst.parse_expression(source)
+        ...     return PathExpression.describes(expression, frozenset({"Location"}))
+        >>> [gives_path(source) for source in ("Location.NOTES", "Path(name) / name",
+        ...     "Location.NOTES.parent", "Path(name).resolve()")]
+        [True, True, True, True]
+        >>> [gives_path(source) for source in ("name", "name / name", "Location")]
+        [False, False, False]
         """
-        package, *submodules = dotted_name.split(".")
-        if not submodules:
-            return None
-        specification = importlib.util.find_spec(package)
-        if specification is None or not specification.submodule_search_locations:
-            return None
-        for location in specification.submodule_search_locations:
-            base = Path(location).joinpath(*submodules)
-            for candidate in (base.with_suffix(".py"), base / "__init__.py"):
-                if candidate.is_file():
-                    return ModuleSource(candidate)
-        return None
+        shape = cls.most_applicable(
+            expression=expression, enumeration_names=enumeration_names
+        )
+        return shape is not None
 
 
-@dataclass(frozen=True)
-class PathEnumerationFinder:
+class EnumeratedPath(PathExpression):
     """
-    Finds the names a module binds to a :class:`~basstler.locations.PathEnumeration`
-    subclass it defines or imports by absolute name, reading each module once.
-    """
-
-    found: dict[str, frozenset[str]] = field(default_factory=dict, compare=False)
-    """
-    The names found in each module read, by the module's absolute name.
+    A member of a path enumeration.
     """
 
-    def names_in(self, module: libcst.Module) -> frozenset[str]:
-        """
-        :return: The names *module* binds to a path enumeration class.
-        """
-        names: set[str] = set()
-        for statement in module.body:
-            if isinstance(statement, libcst.ClassDef):
-                if any(
-                    get_full_name_for_node(base.value)
-                    in {PathEnumeration.__name__, *names}
-                    for base in statement.bases
-                ):
-                    names.add(statement.name.value)
-                continue
-            if isinstance(statement, libcst.SimpleStatementLine):
-                for small in statement.body:
-                    if isinstance(small, libcst.ImportFrom):
-                        names |= self.imported_names(small)
-        return frozenset(names)
-
-    def imported_names(self, statement: libcst.ImportFrom) -> set[str]:
-        """
-        :return: The names *statement* binds to a path enumeration class; none for a
-            relative or star import.
-        """
-        if (
-            statement.relative
-            or statement.module is None
-            or isinstance(statement.names, libcst.ImportStar)
-        ):
-            return set()
-        dotted_name = get_full_name_for_node(statement.module)
-        if dotted_name not in self.found:
-            self.found[dotted_name] = frozenset()
-            source = ModuleSource.of_module(dotted_name)
-            if source is not None:
-                self.found[dotted_name] = self.names_in(source.module)
-        return {
-            alias.evaluated_alias or alias.evaluated_name
-            for alias in statement.names
-            if alias.evaluated_name in self.found[dotted_name]
-        }
+    @classmethod
+    def applies(
+        cls, *, expression: libcst.BaseExpression, enumeration_names: frozenset[str]
+    ) -> bool:
+        return (
+            isinstance(expression, libcst.Attribute)
+            and expression.attr.value != PARENT_ATTRIBUTE
+            and get_full_name_for_node(expression.value) in enumeration_names
+        )
 
 
-@dataclass(frozen=True)
-class PathExpressions:
+class ConstructedPath(PathExpression):
     """
-    Tells the expressions of one module that certainly give a path.
+    A call of a :mod:`pathlib` class.
     """
 
-    enumeration_names: frozenset[str]
-    """
-    The names the module binds to a path enumeration class.
-    """
-
-    def gives_path(self, expression: libcst.BaseExpression) -> bool:
-        """
-        :return: Whether *expression* is a member of a path enumeration, a call of a
-            :mod:`pathlib` class, or built from a path by ``/``, its parent or one of
-            :data:`PATH_METHODS`.
-        """
-        if isinstance(expression, libcst.BinaryOperation):
-            return isinstance(expression.operator, libcst.Divide) and self.gives_path(
-                expression.left
-            )
-        if isinstance(expression, libcst.Attribute):
-            if expression.attr.value == PARENT_ATTRIBUTE:
-                return self.gives_path(expression.value)
-            return get_full_name_for_node(expression.value) in self.enumeration_names
-        if not isinstance(expression, libcst.Call):
-            return False
-        function = expression.func
-        if isinstance(function, libcst.Attribute) and (
-            function.attr.value in PATH_METHODS
-        ):
-            return self.gives_path(function.value)
-        return get_full_name_for_node(function) in {
+    @classmethod
+    def applies(
+        cls, *, expression: libcst.BaseExpression, enumeration_names: frozenset[str]
+    ) -> bool:
+        return isinstance(expression, libcst.Call) and get_full_name_for_node(
+            expression.func
+        ) in {
             *PATH_CLASSES,
             *(f"{pathlib.__name__}.{name}" for name in PATH_CLASSES),
         }
 
 
-# %% the places
-
-
-class PathTextShape(Enum):
+class JoinedPath(PathExpression):
     """
-    How a place turns a path into text.
+    A path with ``/`` and more after it.
     """
 
-    STRING_CONVERSION = auto()
-    """
-    It passes the path to :class:`str`.
-    """
-
-    FORMATTED_FIELD = auto()
-    """
-    It interpolates the path in an f-string field.
-    """
-
-    RELATIVE_PATH = auto()
-    """
-    It computes a relative path with :func:`os.path.relpath`, which returns text.
-    """
+    @classmethod
+    def applies(
+        cls, *, expression: libcst.BaseExpression, enumeration_names: frozenset[str]
+    ) -> bool:
+        return (
+            isinstance(expression, libcst.BinaryOperation)
+            and isinstance(expression.operator, libcst.Divide)
+            and PathExpression.describes(expression.left, enumeration_names)
+        )
 
 
-@dataclass(frozen=True)
-class PathText(Specification):
+class ParentOfPath(PathExpression):
     """
-    A place turning a path into text.
-    """
-
-    path: libcst.BaseExpression
-    """
-    The expression giving the path, or the :func:`os.path.relpath` call.
+    The parent of a path.
     """
 
-    shape: PathTextShape
+    @classmethod
+    def applies(
+        cls, *, expression: libcst.BaseExpression, enumeration_names: frozenset[str]
+    ) -> bool:
+        return (
+            isinstance(expression, libcst.Attribute)
+            and expression.attr.value == PARENT_ATTRIBUTE
+            and PathExpression.describes(expression.value, enumeration_names)
+        )
+
+
+class DerivedPath(PathExpression):
     """
-    How the place turns the path into text.
+    A call of one of :data:`PATH_METHODS` on a path.
     """
+
+    @classmethod
+    def applies(
+        cls, *, expression: libcst.BaseExpression, enumeration_names: frozenset[str]
+    ) -> bool:
+        return (
+            isinstance(expression, libcst.Call)
+            and isinstance(expression.func, libcst.Attribute)
+            and expression.func.attr.value in PATH_METHODS
+            and PathExpression.describes(expression.func.value, enumeration_names)
+        )
+
+
+# %% the patterns
+
+
+class StringConversion(CodePattern):
+    """
+    A call of :class:`str` on one value.
+
+        >>> StringConversion.sources_in("str(path); str(data, 'ascii'); str(*parts)")
+        ['str(path)']
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.Call:
+        return matchers.Call(
+            func=matchers.Name(str.__name__),
+            args=[matchers.Arg(keyword=None, star="")],
+        )
 
 
 class RelativePathCall(CodePattern):
     """
     A call of :func:`os.path.relpath`.
+
+        >>> RelativePathCall.sources_in("os.path.relpath(page, root); relpath(page)")
+        ['os.path.relpath(page, root)']
     """
 
     @classproperty
@@ -257,6 +227,9 @@ class RelativePathCall(CodePattern):
 class WrappedRelativePath(CodePattern):
     """
     A :mod:`pathlib` class called on the text :func:`os.path.relpath` returns.
+
+        >>> WrappedRelativePath.sources_in("Path(os.path.relpath(page)); Path(page)")
+        ['Path(os.path.relpath(page))']
     """
 
     @classproperty
@@ -269,76 +242,128 @@ class WrappedRelativePath(CodePattern):
         )
 
 
-@dataclass
-class PathTextFinder(libcst.CSTVisitor):
+# %% the places
+
+
+@dataclass(frozen=True)
+class PathText(Specification, ABC):
     """
-    Collects the places of a module that turn a path into text.
+    A place turning a path into text; each subclass is one way to.
     """
 
-    module: PositionedModule
-    """
-    The module visited.
-    """
-
-    paths: PathExpressions
-    """
-    What gives a path in the module.
-    """
-
-    found: list[PathText] = field(default_factory=list)
-    """
-    Each place, in the order of the source.
-    """
-
-    wrapped: set[libcst.Call] = field(default_factory=set)
-    """
-    The :func:`os.path.relpath` calls already turned back into a path.
-    """
-
-    @override
-    def visit_Call(self, node: libcst.Call) -> None:
+    @classmethod
+    @abstractmethod
+    def found_in(
+        cls, module: PositionedModule, enumeration_names: frozenset[str]
+    ) -> Iterator[PathText]:
         """
-        Collect a :class:`str` call on a path, or an unwrapped relative path.
+        :param enumeration_names: The names *module* binds to a
+            :class:`~basstler.locations.PathEnumeration` subclass.
+        :return: Every place in *module* turning a path into text this way.
         """
-        if WrappedRelativePath.matches(node):
-            self.wrapped.add(libcst.ensure_type(node.args[0].value, libcst.Call))
-        if RelativePathCall.matches(node) and node not in self.wrapped:
-            self.collect(node, node, PathTextShape.RELATIVE_PATH)
-            return
-        if (
-            get_full_name_for_node(node.func) == str.__name__
-            and len(node.args) == 1
-            and node.args[0].keyword is None
-            and not node.args[0].star
-            and self.paths.gives_path(node.args[0].value)
-        ):
-            self.collect(node, node.args[0].value, PathTextShape.STRING_CONVERSION)
 
-    @override
-    def visit_FormattedStringExpression(
-        self, node: libcst.FormattedStringExpression
-    ) -> None:
+    @property
+    def required_imports(self) -> tuple[type, ...]:
         """
-        Collect an f-string field interpolating a path as it is.
+        The classes :attr:`posix_text` needs imported.
         """
-        if (
-            node.conversion is None
-            and node.format_spec is None
-            and node.equal is None
-            and self.paths.gives_path(node.expression)
-        ):
-            self.collect(node, node.expression, PathTextShape.FORMATTED_FIELD)
+        return ()
 
-    def collect(
-        self,
-        node: libcst.CSTNode,
-        path: libcst.BaseExpression,
-        shape: PathTextShape,
-    ) -> None:
+    @property
+    @abstractmethod
+    def posix_text(self) -> libcst.CSTNode:
         """
-        Keep the place *node* turning *path* into text as *shape* says.
+        The code taking the place of :attr:`node` that gives the path as POSIX text.
         """
-        self.found.append(PathText(self.module.positions[node], node, path, shape))
+
+
+@dataclass(frozen=True)
+class ConvertedPath(PathText):
+    """
+    A path passed to :class:`str`.
+    """
+
+    node: libcst.Call
+    """
+    The call of :class:`str`.
+    """
+
+    @classmethod
+    def found_in(
+        cls, module: PositionedModule, enumeration_names: frozenset[str]
+    ) -> Iterator[ConvertedPath]:
+        for occurrence in StringConversion.found_in(module):
+            conversion = libcst.ensure_type(occurrence.node, libcst.Call)
+            if PathExpression.describes(conversion.args[0].value, enumeration_names):
+                yield cls(occurrence.location, conversion)
+
+    @property
+    def posix_text(self) -> libcst.BaseExpression:
+        return SymbolicExpression(self.node.args[0].value).as_posix().syntax_tree
+
+
+@dataclass(frozen=True)
+class InterpolatedPath(PathText):
+    """
+    A path interpolated in an f-string field.
+    """
+
+    node: libcst.FormattedStringExpression
+    """
+    The field.
+    """
+
+    @classmethod
+    def found_in(
+        cls, module: PositionedModule, enumeration_names: frozenset[str]
+    ) -> Iterator[InterpolatedPath]:
+        for occurrence in PlainInterpolation.found_in(module):
+            interpolation = libcst.ensure_type(
+                occurrence.node, libcst.FormattedStringExpression
+            )
+            if PathExpression.describes(interpolation.expression, enumeration_names):
+                yield cls(occurrence.location, interpolation)
+
+    @property
+    def posix_text(self) -> libcst.FormattedStringExpression:
+        path = SymbolicExpression(self.node.expression)
+        return self.node.with_changes(expression=path.as_posix().syntax_tree)
+
+
+@dataclass(frozen=True)
+class RelativePathText(PathText):
+    """
+    A relative path computed by :func:`os.path.relpath`, which returns text, and not
+    turned back into a path.
+    """
+
+    node: libcst.Call
+    """
+    The call of :func:`os.path.relpath`.
+    """
+
+    @classmethod
+    def found_in(
+        cls, module: PositionedModule, enumeration_names: frozenset[str]
+    ) -> Iterator[RelativePathText]:
+        wrapped = {
+            libcst.ensure_type(occurrence.node, libcst.Call).args[0].value
+            for occurrence in WrappedRelativePath.found_in(module)
+        }
+        for occurrence in RelativePathCall.found_in(module):
+            if occurrence.node not in wrapped:
+                yield cls(
+                    occurrence.location,
+                    libcst.ensure_type(occurrence.node, libcst.Call),
+                )
+
+    @property
+    def required_imports(self) -> tuple[type, ...]:
+        return (Path,)
+
+    @property
+    def posix_text(self) -> libcst.BaseExpression:
+        return SymbolicExpression.naming(Path)(self.node).as_posix().syntax_tree
 
 
 # %% the fix
@@ -358,24 +383,10 @@ class AsPosixFix(CodeFix[PathText]):
         )
 
     def required_imports(self, specification: PathText) -> tuple[type, ...]:
-        if specification.shape is PathTextShape.RELATIVE_PATH:
-            return (Path,)
-        return ()
+        return specification.required_imports
 
     def replacement(self, specification: PathText) -> libcst.CSTNode:
-        path = specification.path
-        if specification.shape is PathTextShape.RELATIVE_PATH:
-            path = libcst.Call(libcst.Name(Path.__name__), [libcst.Arg(path)])
-        elif isinstance(path, libcst.BinaryOperation) and not path.lpar:
-            path = path.with_changes(
-                lpar=[libcst.LeftParen()], rpar=[libcst.RightParen()]
-            )
-        text = libcst.Call(
-            libcst.Attribute(path, libcst.Name(PurePath.as_posix.__name__))
-        )
-        if specification.shape is PathTextShape.FORMATTED_FIELD:
-            return specification.node.with_changes(expression=text)
-        return text
+        return specification.posix_text
 
 
 # %% the check
@@ -384,15 +395,16 @@ class AsPosixFix(CodeFix[PathText]):
 @dataclass(frozen=True)
 class PosixPathTextChecker(FixableChecker[PathText]):
     """
-    Finds paths turned into text other than by :meth:`pathlib.PurePath.as_posix`,
-    where the path is one the module's own code shows is a path.
+    Finds paths turned into text other than by :meth:`pathlib.PurePath.as_posix`, where
+    the path is one the module's own code shows is a path.
     """
 
-    enumerations: PathEnumerationFinder = field(
-        default_factory=PathEnumerationFinder, compare=False
+    enumerations: SubclassNameFinder = field(
+        default_factory=lambda: SubclassNameFinder(PathEnumeration), compare=False
     )
     """
-    Finds the path enumeration classes each module binds.
+    Finds the path enumeration classes each module binds, reading each module it imports
+    from once however many files are checked.
     """
 
     @classproperty
@@ -408,8 +420,6 @@ class PosixPathTextChecker(FixableChecker[PathText]):
 
     @override
     def specifications_of_module(self, module: PositionedModule) -> Iterator[PathText]:
-        finder = PathTextFinder(
-            module, PathExpressions(self.enumerations.names_in(module.module))
-        )
-        module.module.visit(finder)
-        yield from finder.found
+        enumeration_names = self.enumerations.names_in(module.module)
+        for way in concrete_subclasses(PathText):
+            yield from way.found_in(module, enumeration_names)

@@ -26,7 +26,7 @@ class DirectoryTree:
     The directory at the top of the tree.
     """
 
-    ignore_errors: bool = False
+    ignore_non_permission_errors: bool = False
     """
     Whether an entry that refuses removal for a reason other than being read-only is
     left in place instead of raising.
@@ -50,10 +50,10 @@ class DirectoryTree:
         :param removal: The function that refused to remove *path*.
         :param path: The entry it refused.
         :param refusal: Why it refused; raised again unless it is a permission error or
-            :attr:`ignore_errors` is set.
+            :attr:`ignore_non_permission_errors` is set.
         """
         if not isinstance(refusal, PermissionError):
-            if self.ignore_errors:
+            if self.ignore_non_permission_errors:
                 return
             raise refusal
         writable = stat.S_IRWXU

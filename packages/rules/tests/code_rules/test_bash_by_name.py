@@ -5,19 +5,13 @@ its name, which Windows resolves to WSL's launcher instead of Git Bash.
 
 from __future__ import annotations
 
-from pathlib import Path
+import pytest
 
-
-from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.source_file import EditablePythonSourceFile
-from basstler.code_rules.bash_by_name import BashByNameChecker, BashEnvironment
+from basstler.code_rules.bash_by_name import BashByNameChecker
 from basstler.code_rules.checker import CheckerSuite
-
-from basstler_testing.constants.paths import (
-    BashByNameSnippet,
-    RuleFixExample,
-    RuleFixExampleFile,
-)
+from basstler.code_rules.fixes import SourceFixer
+from basstler_testing.constants.paths import BashByNameSnippet
 
 from .marked_snippet import MarkedSnippet
 
@@ -56,38 +50,26 @@ def test_the_located_bash_and_a_tuple_of_names_are_not_reported():
     assert snippet.reported_lines(BashByNameChecker()) == snippet.marked_lines
 
 
-# %% the environment bash is located in
+# %% what the fix leaves
 
 
-def located_environments(path: Path) -> list[BashEnvironment]:
+@pytest.mark.parametrize(
+    "snippet",
+    [BashByNameSnippet.UNNAMED_ENVIRONMENT, BashByNameSnippet.RETURNED_COMMAND],
+    ids=lambda snippet: snippet.stem,
+)
+def test_a_command_in_an_environment_the_code_does_not_name_is_left(snippet):
     """
-    :return: The environment the fix locates bash in, for each command line in *path*.
+    Where no name says which environment bash runs in, the command is reported and the
+    fix changes nothing, rather than guess one.
     """
-    module = PositionedModule(EditablePythonSourceFile(path).parse())
-    return [
-        command.environment
-        for command in BashByNameChecker().specifications_of_module(module)
-    ]
+    marked = MarkedSnippet(snippet)
+    source_file = EditablePythonSourceFile(snippet)
 
+    fixed = SourceFixer((BashByNameChecker(),)).fix_module(source_file)
 
-def test_a_command_with_no_environment_in_scope_locates_bash_in_the_process():
-    """
-    Outside a function with an environment parameter, bash is located in the process's
-    environment.
-    """
-    assert located_environments(BashByNameSnippet.SUBPROCESS_CALL) == [
-        BashEnvironment.PROCESS_ENVIRONMENT
-    ]
-
-
-def test_a_command_with_an_environment_parameter_locates_bash_in_it():
-    """
-    In a function with an environment parameter, bash is located in that environment.
-    """
-    example = RuleFixExample.DIRECTORY / BashByNameChecker.__name__ / "subprocess-call"
-    assert located_environments(example / RuleFixExampleFile.BEFORE) == [
-        BashEnvironment.ENVIRONMENT_PARAMETER
-    ]
+    assert marked.reported_lines(BashByNameChecker()) == marked.marked_lines
+    assert fixed.result.code == source_file.read()
 
 
 # %% this repository

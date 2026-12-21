@@ -7,8 +7,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Iterator
-from dataclasses import dataclass, field
-from enum import StrEnum
+from dataclasses import dataclass
 from types import ModuleType
 from typing import override
 
@@ -20,53 +19,31 @@ from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
+from basstler.code_modification.symbolic_expression import SymbolicExpression
 from basstler.code_modification.syntax import ExpressionSyntax
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
     BehaviourEffect,
     CodeFix,
     FixableChecker,
+    UnfixablePlace,
 )
 from basstler.code_rules.subprocess_function import SubprocessFunction
 
+ENVIRONMENT_KEYWORD = "env"
+"""
+The keyword every :mod:`subprocess` function takes its environment by.
+"""
+
 # %% the patterns
-
-
-class BashEnvironment(StrEnum):
-    """
-    The environment the fix locates bash in, as the code naming it.
-    """
-
-    ENVIRONMENT_PARAMETER = "environment"
-    """
-    The parameter of the function around the command line, where it has one.
-    """
-
-    PROCESS_ENVIRONMENT = "os.environ"
-    """
-    The environment of the process, where the function has no environment parameter.
-    """
-
-    @property
-    def expression(self) -> libcst.BaseExpression:
-        """
-        The code naming the environment.
-        """
-        return libcst.parse_expression(self.value)
-
-    @property
-    def required_modules(self) -> tuple[ModuleType, ...]:
-        """
-        The modules the code naming the environment needs imported.
-        """
-        if self is BashEnvironment.PROCESS_ENVIRONMENT:
-            return (os,)
-        return ()
 
 
 class BashCommandLine(CodePattern):
     """
     A list or tuple whose first element is the bare name of bash.
+
+        >>> BashCommandLine.sources_in("[['bash', script], ('bash',), ['sh', 'bash']]")
+        ["['bash', script]", "('bash',)"]
     """
 
     @classproperty
@@ -86,37 +63,98 @@ class BashCommandLine(CodePattern):
         )
 
 
-class BashStarted(CodePattern):
+class ReturnedBashCommand(CodePattern):
     """
-    A call to a :mod:`subprocess` function, or a return, that hands on a command line
-    starting bash by its name; the command line is saved as :attr:`saved_command_name`.
+    A return of a command line starting bash by its name.
+
+        >>> ReturnedBashCommand.sources_in("def command(): return ['bash', script]")
+        ["return ['bash', script]"]
     """
 
     @classproperty
-    def saved_command_name(cls) -> str:
-        """
-        The name the command line is saved under when the pattern matches.
-        """
-        return "command"
+    def matcher(cls) -> matchers.Return:
+        return matchers.Return(value=BashCommandLine.matcher)
+
+
+class BashRun(CodePattern):
+    """
+    A call to a :mod:`subprocess` function running a command line that starts bash by
+    its name.
+
+        >>> BashRun.sources_in("import subprocess; subprocess.run(['bash', script])")
+        ["subprocess.run(['bash', script])"]
+        >>> BashRun.sources_in("print(['bash', script])")
+        []
+    """
 
     @classproperty
-    def matcher(cls) -> matchers.OneOf:
-        command = matchers.SaveMatchedNode(
-            BashCommandLine.matcher, cls.saved_command_name
+    def matcher(cls) -> matchers.Call:
+        return matchers.Call(
+            func=SubprocessFunction.matcher,
+            args=[
+                matchers.Arg(value=BashCommandLine.matcher),
+                matchers.ZeroOrMore(),
+            ],
         )
-        return matchers.OneOf(
-            matchers.Return(value=command),
-            matchers.Call(
-                func=SubprocessFunction.matcher,
-                args=[matchers.Arg(value=command), matchers.ZeroOrMore()],
+
+
+class NamedEnvironmentArgument(CodePattern):
+    """
+    The argument passing a :mod:`subprocess` function its environment by a name, which
+    the fix can write a second time.
+
+        >>> NamedEnvironmentArgument.sources_in("run(a, env=self.variables, cwd=b)")
+        ['env=self.variables, ']
+        >>> NamedEnvironmentArgument.sources_in("run(a, env=dict(variables))")
+        []
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.Arg:
+        return matchers.Arg(
+            keyword=matchers.Name(ENVIRONMENT_KEYWORD),
+            value=matchers.MatchIfTrue(
+                lambda value: ExpressionSyntax(value).is_dotted_name
             ),
         )
+
+
+class BashRunInKnownEnvironment(CodePattern):
+    """
+    A :class:`BashRun` that passes its environment by a name, or shows it passes none.
+
+        >>> start = "import subprocess; subprocess.run(['bash'], "
+        >>> [len(BashRunInKnownEnvironment.sources_in(f"{start}{rest})"))
+        ...     for rest in ("check=True", "env=variables", "env={}", "**options")]
+        [1, 1, 0, 0]
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.Call:
+        other_keyword = matchers.Arg(
+            keyword=matchers.AllOf(
+                matchers.Name(),
+                matchers.DoesNotMatch(matchers.Name(ENVIRONMENT_KEYWORD)),
+            )
+        )
+        return matchers.Call(
+            func=BashRun.matcher.func,
+            args=[
+                matchers.Arg(value=BashCommandLine.matcher),
+                matchers.ZeroOrMore(
+                    matchers.OneOf(NamedEnvironmentArgument.matcher, other_keyword)
+                ),
+            ],
+        )
+
+
+# %% the places
 
 
 @dataclass(frozen=True)
 class StartedCommandLine(Specification):
     """
-    A command line starting bash by its name, and the environment to locate bash in.
+    A command line starting bash by its name, and the environment it runs in.
     """
 
     node: libcst.List | libcst.Tuple
@@ -124,85 +162,28 @@ class StartedCommandLine(Specification):
     The command line.
     """
 
-    environment: BashEnvironment
+    environment: libcst.BaseExpression | None
     """
-    The environment the fix locates bash in.
-    """
-
-
-@dataclass
-class CommandLineFinder(libcst.CSTVisitor):
-    """
-    Collects the command lines a module starts bash by its name with.
+    The environment the call passes; ``None`` where bash inherits the process's.
     """
 
-    module: PositionedModule
-    """
-    The module visited.
-    """
-
-    found: list[StartedCommandLine] = field(default_factory=list)
-    """
-    Each command line, in the order of the source.
-    """
-
-    scopes: list[bool] = field(default_factory=list)
-    """
-    For each function being visited, whether it has an environment parameter.
-    """
-
-    @override
-    def visit_FunctionDef(self, node: libcst.FunctionDef) -> None:
+    @classmethod
+    def of_run(cls, run: libcst.Call, module: PositionedModule) -> StartedCommandLine:
         """
-        Enter the function's scope, noting whether it has an environment parameter.
+        :param run: A :class:`BashRunInKnownEnvironment` in *module*.
+        :return: The command line it runs.
         """
-        self.scopes.append(
-            any(
-                parameter.name.value == BashEnvironment.ENVIRONMENT_PARAMETER
-                for parameter in node.params.params
-            )
+        command, *options = run.args
+        environment = next(
+            (
+                option.value
+                for option in options
+                if NamedEnvironmentArgument.matches(option)
+                and not ExpressionSyntax(option.value).is_constant
+            ),
+            None,
         )
-
-    @override
-    def leave_FunctionDef(self, original_node: libcst.FunctionDef) -> None:
-        """
-        Leave the function's scope.
-        """
-        self.scopes.pop()
-
-    @override
-    def visit_Call(self, node: libcst.Call) -> None:
-        """
-        Collect the command line a :mod:`subprocess` function runs.
-        """
-        self.collect(node)
-
-    @override
-    def visit_Return(self, node: libcst.Return) -> None:
-        """
-        Collect the command line a function returns.
-        """
-        self.collect(node)
-
-    def collect(self, node: libcst.CSTNode) -> None:
-        """
-        Keep the command line *node* hands on when it starts bash by its name.
-        """
-        captures = BashStarted.captures(node, self.module.metadata)
-        if captures is None:
-            return
-        command = libcst.ensure_type(
-            captures[BashStarted.saved_command_name], libcst.List | libcst.Tuple
-        )
-        self.found.append(
-            StartedCommandLine(
-                self.module.positions[command],
-                command,
-                BashEnvironment.ENVIRONMENT_PARAMETER
-                if self.scopes and self.scopes[-1]
-                else BashEnvironment.PROCESS_ENVIRONMENT,
-            )
-        )
+        return cls(module.positions[command.value], command.value, environment)
 
 
 # %% the fix
@@ -211,7 +192,7 @@ class CommandLineFinder(libcst.CSTVisitor):
 class LocatedBashFix(CodeFix[StartedCommandLine]):
     """
     Builds the command line with the bash :class:`basstler.bash.Bash` locates in the
-    environment, as a tuple where it was one.
+    environment the command runs in.
     """
 
     @classproperty
@@ -226,36 +207,24 @@ class LocatedBashFix(CodeFix[StartedCommandLine]):
     def required_imports(
         self, specification: StartedCommandLine
     ) -> tuple[type | ModuleType, ...]:
-        return (*specification.environment.required_modules, Bash)
+        return (Bash,) if specification.environment is not None else (os, Bash)
 
-    def replacement(self, specification: StartedCommandLine) -> libcst.Call:
-        command = specification.node
+    def replacement(self, specification: StartedCommandLine) -> libcst.BaseExpression:
+        environment = (
+            SymbolicExpression.naming(os).environ.syntax_tree
+            if specification.environment is None
+            else specification.environment.deep_clone()
+        )
         arguments = [
             libcst.Arg(
                 value=element.value,
                 star="*" if isinstance(element, libcst.StarredElement) else "",
                 comma=element.comma,
             )
-            for element in command.elements[1:]
+            for element in specification.node.elements[1:]
         ]
-        locate = libcst.Call(
-            func=libcst.Attribute(
-                value=libcst.Name(Bash.__name__),
-                attr=libcst.Name(Bash.locate.__name__),
-            ),
-            args=[libcst.Arg(specification.environment.expression)],
-        )
-        command_line = libcst.Call(
-            func=libcst.Attribute(
-                value=locate, attr=libcst.Name(Bash.command.__name__)
-            ),
-            args=arguments,
-        )
-        if isinstance(command, libcst.List):
-            return command_line
-        return libcst.Call(
-            func=libcst.Name(tuple.__name__), args=[libcst.Arg(command_line)]
-        )
+        bash = SymbolicExpression.naming(Bash).locate(environment)
+        return bash.command(*arguments).syntax_tree
 
 
 # %% the check
@@ -284,6 +253,19 @@ class BashByNameChecker(FixableChecker[StartedCommandLine]):
     def specifications_of_module(
         self, module: PositionedModule
     ) -> Iterator[StartedCommandLine]:
-        finder = CommandLineFinder(module)
-        module.module.visit(finder)
-        yield from finder.found
+        for occurrence in BashRunInKnownEnvironment.found_in(module):
+            yield StartedCommandLine.of_run(
+                libcst.ensure_type(occurrence.node, libcst.Call), module
+            )
+
+    @override
+    def unfixable_places(self, module: PositionedModule) -> Iterator[UnfixablePlace]:
+        for occurrence in BashRun.found_in(module):
+            if not BashRunInKnownEnvironment.matches(occurrence.node, module.metadata):
+                yield UnfixablePlace(
+                    occurrence.location, "the call does not name its environment"
+                )
+        for occurrence in ReturnedBashCommand.found_in(module):
+            yield UnfixablePlace(
+                occurrence.location, "whoever runs it chooses its environment"
+            )

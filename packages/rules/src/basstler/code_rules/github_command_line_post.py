@@ -63,6 +63,9 @@ class GitHubCommandLinePost(StrEnum):
 class CommandLineSequence(CodePattern):
     """
     A list or a tuple, the shapes a command line is written in.
+
+        >>> CommandLineSequence.sources_in("run(['gh', 'issue'], {1, 2})")
+        ["['gh', 'issue']"]
     """
 
     @classproperty

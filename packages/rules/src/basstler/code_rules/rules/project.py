@@ -9,6 +9,7 @@ from typing import override
 from basstler import environment, locations, package_map
 from basstler.bash import Bash
 from basstler.class_property import classproperty
+from basstler.code_modification.patterns import CodePattern
 from basstler.code_rules import rules
 from basstler.code_rules.bash_by_name import BashByNameChecker
 from basstler.code_rules.checker import CodeRuleChecker
@@ -23,10 +24,11 @@ from basstler.code_rules.github_command_line_post import GitHubCommandLinePostCh
 from basstler.code_rules.locale_encoding import LocaleEncodingChecker
 from basstler.code_rules.home_variable import HomeVariableChecker
 from basstler.code_rules.package_boundaries import PackageBoundaryChecker
+from basstler.code_rules.pattern_examples import PatternExampleChecker
 from basstler.code_rules.posix_path_text import PosixPathTextChecker
 from basstler.code_rules.rule import CodeReference, Section
 from basstler.code_rules.text_file_usage import TextFileChecker
-from basstler.code_rules.tree_removal import TreeRemovalChecker
+from basstler.code_rules.tree_removal import DirectoryTreeRemovalChecker
 from basstler.directory_tree import DirectoryTree
 from basstler.locations import PluginLocation, SkillLocation, BasstlerRepositoryLocation
 from basstler.playbook.contribution import (
@@ -199,7 +201,7 @@ class PortabilityRules(Section):
         "`shutil.rmtree`: Windows refuses to delete the read-only object files git "
         "leaves in a clone",
         (),
-        TreeRemovalChecker(),
+        DirectoryTreeRemovalChecker(),
     )
 
     MOVE_THE_HOME_DIRECTORY_BY_PATCHING_PATH_HOME = (
@@ -272,6 +274,14 @@ class AgentInstructionsRules(Section):
         "`test_support/basstler_testing/dataset/rule-fixes/<checker class>/"
         "<example>/`, which the suite tests, and apply it with "
         f"`{CodeRulesCommand.FIX.invocation}`, never by hand"
+    )
+
+    SHOW_WHAT_A_PATTERN_MATCHES = (
+        f"The docstring of every {CodeReference(CodePattern).path} shows, as a "
+        "doctest the suite runs, code it matches, and close to it code it does not "
+        "where that is not plain",
+        (),
+        PatternExampleChecker(),
     )
 
 

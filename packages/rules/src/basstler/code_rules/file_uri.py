@@ -15,6 +15,8 @@ import libcst
 from basstler.class_property import classproperty
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
+from basstler.code_modification.symbolic_expression import SymbolicExpression
+from basstler.code_rules.plain_interpolation import PlainInterpolation
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
     BehaviourEffect,
@@ -53,7 +55,7 @@ class PathAfterFileScheme(Specification):
 class AsUriFix(CodeFix[PathAfterFileScheme]):
     """
     Replaces the formatted string with a call of :meth:`pathlib.PurePath.as_uri` on its
-    path, parenthesised where the path is no primary expression.
+    path.
     """
 
     @classproperty
@@ -66,17 +68,7 @@ class AsUriFix(CodeFix[PathAfterFileScheme]):
         )
 
     def replacement(self, specification: PathAfterFileScheme) -> libcst.CSTNode:
-        path = specification.path
-        is_primary = isinstance(
-            path, libcst.Name | libcst.Attribute | libcst.Call | libcst.Subscript
-        )
-        if not is_primary and not path.lpar:
-            path = path.with_changes(
-                lpar=[libcst.LeftParen()], rpar=[libcst.RightParen()]
-            )
-        return libcst.Call(
-            libcst.Attribute(path, libcst.Name(PurePath.as_uri.__name__))
-        )
+        return SymbolicExpression(specification.path).as_uri().syntax_tree
 
 
 # %% the check
@@ -133,12 +125,8 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
             FILE_SCHEME
         ):
             return None
-        if not isinstance(replacement, libcst.FormattedStringExpression):
+        if not PlainInterpolation.matches(replacement):
             return None
-        if (
-            replacement.conversion is not None
-            or replacement.format_spec is not None
-            or replacement.equal is not None
-        ):
-            return None
-        return replacement.expression
+        return libcst.ensure_type(
+            replacement, libcst.FormattedStringExpression
+        ).expression

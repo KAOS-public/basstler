@@ -57,3 +57,14 @@ class MarkedSnippet:
         :return: The first line of each violation *checker* reports in the snippet.
         """
         return [violation.first_line for violation in checker.violations(self.path)]
+
+    def reported_code(self, checker: CodeRuleChecker) -> list[str]:
+        """
+        :return: The code of each violation *checker* reports in the snippet, as whole
+            lines without their indentation.
+        """
+        lines = self.path.read_text(encoding="utf-8").splitlines()
+        return [
+            "\n".join(lines[violation.first_line - 1 : violation.last_line]).strip()
+            for violation in checker.violations(self.path)
+        ]

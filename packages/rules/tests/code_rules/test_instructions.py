@@ -18,6 +18,7 @@ from basstler.code_rules.rule_module import RuleModule
 from basstler.code_rules.rules import code_quality
 from basstler.code_rules.rules.code_quality import DocumentationRules
 from basstler.code_rules.rules.project import (
+    AgentInstructionsRules,
     PackageAndPluginRules,
     PortabilityRules,
     TemplatedPostsRules,
@@ -121,6 +122,7 @@ def test_the_checkers_are_those_of_the_checked_rules():
         PortabilityRules.REMOVE_TREES_THROUGH_DIRECTORY_TREE.checker,
         PortabilityRules.MOVE_THE_HOME_DIRECTORY_BY_PATCHING_PATH_HOME.checker,
         TemplatedPostsRules.NEVER_POST_THROUGH_THE_COMMAND_LINE.checker,
+        AgentInstructionsRules.SHOW_WHAT_A_PATTERN_MATCHES.checker,
     )
 
 

@@ -13,6 +13,7 @@ from pathlib import Path
 from types import ModuleType
 
 import libcst
+from libcst.metadata import CodeRange
 
 from basstler.class_property import classproperty
 from basstler.code_modification.actions import (
@@ -144,9 +145,27 @@ class KeywordArgumentFix(CodeFix[CallLackingKeywordArgument], ABC):
         return call.with_argument_replaced(specification.superseded_argument, argument)
 
 
+@dataclass(frozen=True)
+class UnfixablePlace:
+    """
+    A place breaking a rule that its fix leaves to a person.
+    """
+
+    location: CodeRange
+    """
+    The code range of the offending code.
+    """
+
+    reason: str
+    """
+    Why the fix leaves it, as one clause.
+    """
+
+
 class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
     """
-    A checker each place it reports specifies the change its fix makes there.
+    A checker whose fix changes the places it reports, but for the ones it leaves to a
+    person.
     """
 
     @classproperty
@@ -169,8 +188,15 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
     ) -> Iterator[SpecificationType]:
         """
         :param module: A module to check.
-        :return: Every place in it that breaks the rule.
+        :return: Every place in it that breaks the rule and that the fix removes.
         """
+
+    def unfixable_places(self, module: PositionedModule) -> Iterator[UnfixablePlace]:
+        """
+        :param module: A module to check.
+        :return: Every place in it that breaks the rule and that the fix leaves.
+        """
+        yield from ()
 
     def checks(self, path: Path) -> bool:
         """
@@ -190,6 +216,14 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
                 specification.location.end.line,
                 f"{self.violation_description}; `{CodeRulesCommand.FIX.invocation}` "
                 "fixes it",
+            )
+        for place in self.unfixable_places(module):
+            yield CodeRuleViolation(
+                path,
+                place.location.start.line,
+                place.location.end.line,
+                f"{self.violation_description}; {place.reason}, so "
+                f"`{CodeRulesCommand.FIX.invocation}` leaves it",
             )
 
 

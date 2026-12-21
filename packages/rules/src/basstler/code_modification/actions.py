@@ -5,7 +5,7 @@ composing them.
 
 from __future__ import annotations
 
-import importlib
+import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from itertools import takewhile
@@ -165,7 +165,7 @@ class ImportInsertion(ModuleTransformation):
         )
         if not public or len(public) == len(components):
             return imported.__module__
-        public_module = importlib.import_module(".".join(public))
+        public_module = sys.modules[".".join(public)]
         if public_module.__dict__.get(imported.__name__) is not imported:
             return imported.__module__
         return public_module.__name__

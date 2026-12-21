@@ -1207,6 +1207,12 @@ class BashByNameSnippet(PathEnumeration):
     names, marked as violations.
     """
 
+    UNNAMED_ENVIRONMENT = DIRECTORY / "unnamed-environment.py"
+    """
+    A call building its environment in place and one unpacking its options, marked as
+    violations the fix leaves.
+    """
+
 
 class CodeModificationSnippet(PathEnumeration):
     """
@@ -1521,7 +1527,7 @@ class FileUriSnippet(PathEnumeration):
 
     PATH_AFTER_SCHEME = DIRECTORY / "path-after-scheme.py"
     """
-    Two file URLs built by putting a path after ``file://``, on lines 10 and 11.
+    Two file URLs built by putting a path after ``file://``.
     """
 
     OTHER_URLS = DIRECTORY / "other-urls.py"
@@ -1560,7 +1566,24 @@ class TreeRemovalSnippet(PathEnumeration):
 
     HANDLED_RMTREE = DIRECTORY / "handled-rmtree.py"
     """
-    A call to :func:`shutil.rmtree` with an error handler, on line 17.
+    A call to :func:`shutil.rmtree` with an error handler.
+    """
+
+
+class PatternExampleSnippet(PathEnumeration):
+    """
+    Source files the check for code patterns showing no example reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "pattern-examples"
+    """
+    The directory holding them.
+    """
+
+    PATTERNS = DIRECTORY / "patterns.py"
+    """
+    A pattern with an example, one without, marked as a violation, and a class that is
+    no pattern.
     """
 
 
