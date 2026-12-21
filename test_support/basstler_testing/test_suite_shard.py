@@ -258,10 +258,16 @@ def test_without_recorded_durations_the_shards_split_the_suite_by_count():
     assert [len(share) for share in shares] == [len(TEST_IDENTIFIERS) // 4] * 4
 
 
-def test_a_test_with_no_recorded_duration_weighs_the_median_of_those_recorded():
-    durations = RecordedDurations({"quick": 1.0, "middle": 3.0, "slow": 10.0})
+def test_tests_that_took_no_measurable_time_are_split_by_count():
+    """
+    A test weighing nothing never fills the shard taking it, so one shard would take
+    them all.
+    """
+    instant = RecordedDurations({identifier: 0.0 for identifier in TEST_IDENTIFIERS})
 
-    assert durations.seconds_of("new") == durations.seconds["middle"]
+    shares = balanced_shares(TEST_IDENTIFIERS, instant)
+
+    assert [len(share) for share in shares] == [len(TEST_IDENTIFIERS) // 4] * 4
 
 
 # %% recording and reading durations in a run

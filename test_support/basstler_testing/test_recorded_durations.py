@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from .constants.paths import RepositoryLocation
-from .recorded_durations import RecordedDurations
+from .recorded_durations import QUICK_TEST_SECONDS, RecordedDurations
 
 RECORDED_DURATIONS_MODULE = "basstler_testing.recorded_durations"
 """
@@ -37,9 +37,30 @@ def test_a_later_record_of_a_test_replaces_the_earlier_one():
     )
 
 
-def test_the_command_joins_the_records_of_the_shards_into_one(tmp_path: Path):
+@pytest.mark.parametrize("seconds", [{}, {"suite.py::test_case": 0.0}], ids=str)
+def test_a_test_with_no_record_or_a_quicker_one_weighs_as_a_quick_test(seconds):
+    assert (
+        RecordedDurations(seconds).seconds_of("suite.py::test_case")
+        == QUICK_TEST_SECONDS
+    )
+
+
+def test_the_slow_tests_of_a_record_leave_the_quick_ones_out():
+    record = RecordedDurations(
+        {
+            "suite.py::test_slow": QUICK_TEST_SECONDS,
+            "suite.py::test_quick": QUICK_TEST_SECONDS / 2,
+        }
+    )
+
+    assert record.slow_tests() == RecordedDurations(
+        {"suite.py::test_slow": QUICK_TEST_SECONDS}
+    )
+
+
+def test_the_command_joins_the_slow_tests_of_the_shards_into_one_record(tmp_path: Path):
     shards = [
-        RecordedDurations({"suite.py::test_first": 1.0}),
+        RecordedDurations({"suite.py::test_first": 1.0, "suite.py::test_quick": 0.0}),
         RecordedDurations({"suite.py::test_second": 2.0}),
     ]
     inputs = [tmp_path / f"shard-{index}.json" for index in range(len(shards))]
@@ -59,7 +80,9 @@ def test_the_command_joins_the_records_of_the_shards_into_one(tmp_path: Path):
         check=True,
     )
 
-    assert RecordedDurations.read(joined) == shards[0].merged_with(shards[1])
+    assert (
+        RecordedDurations.read(joined) == shards[0].merged_with(shards[1]).slow_tests()
+    )
 
 
 @pytest.mark.parametrize(
