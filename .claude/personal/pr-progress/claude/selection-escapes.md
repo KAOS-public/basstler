@@ -8,5 +8,5 @@
 - Judge must-fix at 7d364d3f: non-raising paged reads, a continue-on-error escapes step writing a file the record reads, tests for the degrade paths and wiring. Windows run 50872988516.
 
 ### Next
-- Read CI on 7d364d3f; report to the orchestrator.
+- 7d364d3f green (Linux 8/8, Windows run 50872988516 4/4), reported. Wait for the orchestrator.
 <!-- END-PR-PROGRESS -->
