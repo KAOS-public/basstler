@@ -55,7 +55,7 @@ class PluginManifest:
         )
 
     @classmethod
-    def of_this_plugin(cls) -> PluginManifest:
+    def from_this_plugin(cls) -> PluginManifest:
         """
         :return: This repository's own plugin manifest.
         """
@@ -105,7 +105,7 @@ class PluginSource:
     """
 
     @classmethod
-    def of_this_marketplace(cls) -> PluginSource:
+    def from_this_marketplace(cls) -> PluginSource:
         """
         :return: Where this repository's marketplace serves the plugin from.
         """

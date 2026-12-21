@@ -251,7 +251,7 @@ class FinishSummary:
         """
         return {branch.name: branch for branch in self.stack.branches}
 
-    def as_markdown(self) -> str:
+    def to_markdown(self) -> str:
         """
         :return: The status, then every section that has something in it, in the order
             of :class:`FinishSummaryHeading`.

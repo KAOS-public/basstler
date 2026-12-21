@@ -140,9 +140,7 @@ class ManifestText:
             None,
         )
 
-    def with_lines_replaced(
-        self, *, bounds: tuple[int, int], replacement: list[str]
-    ) -> str:
+    def replace_lines(self, *, bounds: tuple[int, int], replacement: list[str]) -> str:
         """
         :param bounds: The half-open line range to replace.
         :param replacement: The lines to put in its place; empty removes the range.
@@ -151,7 +149,7 @@ class ManifestText:
         start, end = bounds
         return "\n".join(self.lines[:start] + replacement + self.lines[end:])
 
-    def with_top_level_field(
+    def set_top_level_field(
         self, *, manifest_key: ManifestKey, value: Any, following: ManifestKey
     ) -> str:
         """
@@ -169,19 +167,15 @@ class ManifestText:
         existing = self.top_level_section(key=manifest_key.key)
         if existing is not None:
             start, _ = existing
-            return self.with_lines_replaced(
-                bounds=(start, start + 1), replacement=[line]
-            )
+            return self.replace_lines(bounds=(start, start + 1), replacement=[line])
         preceding = self.top_level_section(key=following.key)
         if preceding is None:
             raise TopLevelKeyMissingError(missing_key=following)
         start, end = preceding
         insertion = self.last_populated_line(start=start, end=end) + 1
-        return self.with_lines_replaced(
-            bounds=(insertion, insertion), replacement=[line]
-        )
+        return self.replace_lines(bounds=(insertion, insertion), replacement=[line])
 
-    def with_empty_items_written_out(self) -> str:
+    def write_out_empty_items(self) -> str:
         """
         :return: The manifest text, where a bare ``items:`` key that no item block
             follows is written ``items: []``, which reads as no items and not as
@@ -194,7 +188,7 @@ class ManifestText:
         is_bare_key = self.lines[start].strip() == f"{ManifestKey.ITEMS.key}:"
         if not is_bare_key or any(line.strip() for line in self.lines[start + 1 : end]):
             return self.text
-        return self.with_lines_replaced(
+        return self.replace_lines(
             bounds=(start, start + 1), replacement=[f"{ManifestKey.ITEMS.key}: []"]
         )
 
@@ -237,7 +231,7 @@ class ManifestText:
             default=start,
         )
 
-    def with_item_fields(
+    def set_item_fields(
         self,
         *,
         plan_identifier: str,
@@ -369,7 +363,7 @@ class ManifestText:
             return BlockScalarStyle.LITERAL
         return BlockScalarStyle.FOLDED
 
-    def with_item(self, *, block: str) -> str:
+    def add_item(self, *, block: str) -> str:
         """
         Add a rendered item block after the manifest's last item.
 

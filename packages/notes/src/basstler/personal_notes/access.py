@@ -50,7 +50,7 @@ class NotesRepositoryAccess:
     """
 
     @classmethod
-    def of_clone(
+    def from_clone(
         cls,
         *,
         project_root: Path,
@@ -137,7 +137,7 @@ def check_access(*, retry: str) -> StackExitCode:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    access = NotesRepositoryAccess.of_clone(
+    access = NotesRepositoryAccess.from_clone(
         project_root=project_root, environment=os.environ
     )
     if access is None:

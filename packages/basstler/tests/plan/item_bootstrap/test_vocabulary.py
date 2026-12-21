@@ -82,7 +82,7 @@ def test_patching_a_field_matches_the_items_own_indentation_rather_than_a_fixed_
     """
     patched = ManifestText.from_text(
         manifest_text=NARROWLY_INDENTED_MANIFEST
-    ).with_item_fields(
+    ).set_item_fields(
         plan_identifier="narrow-plan",
         item_identifier="an-item",
         values_by_key={ManifestKey.STATUS: ItemStatus.IN_PROGRESS.value},
@@ -109,7 +109,7 @@ def test_a_new_item_matches_the_existing_items_indentation_rather_than_a_fixed_o
     )
     manifest = ManifestText.from_text(manifest_text=NARROWLY_INDENTED_MANIFEST)
 
-    extended = manifest.with_item(
+    extended = manifest.add_item(
         block=request.render_new_item(indentation=manifest.item_indentation())
     )
 

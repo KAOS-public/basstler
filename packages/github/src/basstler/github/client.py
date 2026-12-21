@@ -635,7 +635,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         if status >= HTTPStatus.MULTIPLE_CHOICES:
             return GitHubResponse(
                 body=None,
-                failure=GitHubRequestFailed.for_status(
+                failure=GitHubRequestFailed.from_status(
                     status=status,
                     detail=raw_body.decode(errors="replace"),
                     method=method,

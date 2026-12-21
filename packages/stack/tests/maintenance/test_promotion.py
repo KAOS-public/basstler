@@ -199,7 +199,7 @@ def test_the_upstream_pull_request_opens_with_the_written_points_and_the_link_ba
     summaries = PromotionSummaries.read_from(
         path=DatasetLocation.PROMOTION_SUMMARIES.value
     )
-    summary = summaries.for_pull_request(number=StackPullRequestNumber.PARENT)
+    summary = summaries.find_pull_request_summary(number=StackPullRequestNumber.PARENT)
 
     promoted = promote(
         a_stack(fork_checkout, the_board()), a_parent_with_a_description(), summaries
@@ -226,7 +226,9 @@ def test_a_written_title_replaces_the_fork_title_upstream(
 
     assert (
         prefilled(promoted[0].url, PullRequestFormParameter.TITLE)
-        == summaries.for_pull_request(number=StackPullRequestNumber.PARENT).title
+        == summaries.find_pull_request_summary(
+            number=StackPullRequestNumber.PARENT
+        ).title
     )
 
 
@@ -260,7 +262,7 @@ def test_an_empty_entry_reads_as_no_summary():
     )
 
     assert (
-        summaries.for_pull_request(number=StackPullRequestNumber.CHILD)
+        summaries.find_pull_request_summary(number=StackPullRequestNumber.CHILD)
         == PromotionSummary()
     )
 
@@ -290,7 +292,7 @@ def test_a_whole_pass_promotes_with_the_summaries_it_was_given(
     assert (
         prefilled(recorded_link, PullRequestFormParameter.TITLE)
         == PromotionSummaries.read_from(path=summaries_document)
-        .for_pull_request(number=written.pull_request_number)
+        .find_pull_request_summary(number=written.pull_request_number)
         .title
     )
 

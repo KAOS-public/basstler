@@ -73,7 +73,7 @@ class ServiceEnvironment:
     """
 
     @classmethod
-    def for_current_user(
+    def from_current_user(
         cls, *, environment: Mapping[str, str] = os.environ
     ) -> ServiceEnvironment:
         """
@@ -81,7 +81,7 @@ class ServiceEnvironment:
         :return: The service's environment of the user running this.
         """
         return cls(
-            directory=BasstlerHome.for_current_user(environment=environment).directory
+            directory=BasstlerHome.from_current_user(environment=environment).directory
             / BasstlerHomeLocation.SERVICE_ENVIRONMENT
         )
 
@@ -134,7 +134,7 @@ class ReleaseInstaller:
             there is neither.
         """
         installed = (
-            BasstlerHome.for_current_user(environment=environment).directory
+            BasstlerHome.from_current_user(environment=environment).directory
             / BasstlerHomeLocation.INSTALLED_UV
         )
         found = shutil.which(UvWord.PROGRAM) or shutil.which(
@@ -143,7 +143,7 @@ class ReleaseInstaller:
         return None if found is None else Path(found)
 
     @classmethod
-    def for_running_service(
+    def from_running_service(
         cls,
         *,
         service: UserService | None,
@@ -165,7 +165,7 @@ class ReleaseInstaller:
         return cls(
             service=service,
             uv=uv,
-            environment=ServiceEnvironment.for_current_user(environment=environment),
+            environment=ServiceEnvironment.from_current_user(environment=environment),
             move_arguments=move_arguments,
         )
 

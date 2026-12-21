@@ -65,7 +65,7 @@ def test_an_item_whose_pull_request_merged_is_recorded_done(plan: LandedItemsPla
         manifest=plan.manifest, pull_request_source=source
     ).recorded_manifest
 
-    assert recorded == plan.manifest.with_items_done(
+    assert recorded == plan.manifest.mark_items_done(
         identifiers={in_progress.identifier}
     )
     assert (
@@ -125,7 +125,7 @@ def test_recording_writes_the_items_recorded_done(
     status = MergedItems.record(manifest_path=manifest_path, pull_request_source=source)
 
     assert status == ManifestToolsExitCode.SUCCESS
-    assert PlanManifest.from_file(path=manifest_path) == plan.manifest.with_items_done(
+    assert PlanManifest.from_file(path=manifest_path) == plan.manifest.mark_items_done(
         identifiers={in_progress.identifier}
     )
 
@@ -211,7 +211,7 @@ def test_every_plan_drops_its_merged_items_as_a_save_would(
 
     assert (
         PlanManifest.from_file(path=manifest_path)
-        == plan.manifest.with_items_done(
+        == plan.manifest.mark_items_done(
             identifiers={in_progress.identifier}
         ).without_landed_items()
     )

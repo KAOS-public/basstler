@@ -65,7 +65,7 @@ def an_upstream() -> ListedRepository:
 
 
 def test_a_sent_request_names_its_kind_and_reads_back_as_itself():
-    sent = a_request().as_sent()
+    sent = a_request().to_sent_json()
 
     assert ActionRequest.kind_of(data=sent) is ActionRequestKind.OPEN_PULL_REQUESTS
     assert OpenPullRequestsRequest.from_json(data=sent) == a_request()
@@ -108,7 +108,7 @@ def test_the_run_commits_its_answer_onto_the_request_s_branch(
     read = ActionRead(branch=fork.branch, request=a_request())
     read.send()
     request_file = tmp_path / ActionFile.REQUEST
-    request_file.write_text(json.dumps(a_request().as_sent()), encoding="utf-8")
+    request_file.write_text(json.dumps(a_request().to_sent_json()), encoding="utf-8")
 
     status = main(
         [
@@ -139,7 +139,7 @@ def test_the_run_deletes_abandoned_requests_after_answering(
     read = ActionRead(branch=fork.branch, request=a_request())
     read.send()
     request_file = tmp_path / ActionFile.REQUEST
-    request_file.write_text(json.dumps(a_request().as_sent()), encoding="utf-8")
+    request_file.write_text(json.dumps(a_request().to_sent_json()), encoding="utf-8")
 
     main(
         [

@@ -204,7 +204,7 @@ class CandidateOverlap:
     Every path this candidate changes, relative to its merge base with the base branch.
     """
 
-    def as_json(self) -> dict[str, Any]:
+    def to_json(self) -> dict[str, Any]:
         """
         Render the overlap in the output shape documented in the module docstring.
         """
@@ -251,13 +251,13 @@ class ScopeReport:
     One entry per requested candidate, in the order they were given.
     """
 
-    def as_json(self) -> dict[str, Any]:
+    def to_json(self) -> dict[str, Any]:
         """
         Render the report in the output shape documented in the module docstring.
         """
         return {
             ReportKey.PATHS_ABSENT_FROM_BASE: self.paths_absent_from_base,
-            ReportKey.CANDIDATES: [overlap.as_json() for overlap in self.candidates],
+            ReportKey.CANDIDATES: [overlap.to_json() for overlap in self.candidates],
         }
 
 
@@ -441,7 +441,7 @@ def check(
         paths,
         [Candidate.parse(argument=candidate) for candidate in candidates],
     )
-    logger.info(json.dumps(report.as_json()))
+    logger.info(json.dumps(report.to_json()))
     return ScopeOverlapExitCode.SUCCESS
 
 

@@ -73,7 +73,7 @@ def check(
     """
     staged = StagedLines(git=GitCommandRunner(working_directory=Path.cwd()))
     checker_suite = CheckerSuite(
-        checkers=ProjectCodeRules.of_project(project_root=Path.cwd()).checkers,
+        checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).checkers,
         staged=None if all_lines else staged,
     )
     violations = checker_suite.violations(paths=paths or staged.files)
@@ -93,7 +93,7 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
     :param paths: The Python files to fix.
     """
     fixer = SourceFixer(
-        checkers=ProjectCodeRules.of_project(project_root=Path.cwd()).fixable_checkers
+        checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).fixable_checkers
     )
     fixed_sources = {
         source_file: fixer.fix_module(source_file=source_file).result.code
@@ -153,7 +153,7 @@ def generate_agents_instructions(*, verify: bool = False) -> CodeRulesExitCode:
 
     :param verify: Only report whether the file is current, writing nothing.
     """
-    instructions = AgentsInstructions.of_repository(repository_root=Path.cwd())
+    instructions = AgentsInstructions.from_repository(repository_root=Path.cwd())
     if instructions.is_current():
         return CodeRulesExitCode.SUCCESS
     if verify:

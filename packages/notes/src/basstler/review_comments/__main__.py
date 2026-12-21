@@ -48,7 +48,7 @@ def clone_notes(github: GitHubRestClient) -> ReviewCommentNotes:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    return ReviewCommentNotes.of_clone(
+    return ReviewCommentNotes.from_clone(
         project_root=project_root, environment=os.environ, github=github
     )
 

@@ -126,7 +126,7 @@ def test_the_installed_unit_reads_back_as_the_service_that_installed_it(
         UserDirectoryVariable.CONFIGURATION_HOME.variable: str(tmp_path / "config"),
         OperatingSystemVariable.EXECUTABLE_SEARCH_PATH: "/an env/bin:/usr/bin",
     }
-    service = SystemdUserService.for_current_user(
+    service = SystemdUserService.from_current_user(
         command=ProgramCall(
             program="/an env/python", arguments=("-m", "module", "100%", "$HOME")
         ),

@@ -120,7 +120,7 @@ class SessionPluginRecord(ValidatedJSONModel):
         :return: Where the record is kept.
         """
         return (
-            BasstlerHome.for_current_user(environment=environment).directory
+            BasstlerHome.from_current_user(environment=environment).directory
             / BasstlerHomeFile.SESSION_PLUGIN
         )
 

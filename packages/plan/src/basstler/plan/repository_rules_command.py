@@ -70,7 +70,7 @@ def set_rule(identifier: str, text: str) -> RepositoryRulesExitCode:
     """
     store = RepositoryRulesStore.from_project_root(project_root=Path.cwd())
     store.write(
-        document=store.read().with_rule(
+        document=store.read().add_rule(
             rule=RepositoryRule(identifier=identifier, text=text)
         ),
         message=f"Set repository rule {identifier}",
@@ -90,7 +90,7 @@ def import_rules(file: ExistingFile) -> RepositoryRulesExitCode:
     imported = RepositoryRules.from_file(path=file)
     store = RepositoryRulesStore.from_project_root(project_root=Path.cwd())
     store.write(
-        document=store.read().with_rules(rules=imported),
+        document=store.read().add_rules(rules=imported),
         message=f"Set repository rules {', '.join(imported.identifiers)}",
     )
     return RepositoryRulesExitCode.SUCCESS

@@ -311,7 +311,7 @@ class ResolveCommand(BootstrapCommand):
         parser.add_argument("--branch", required=True)
 
     def run(self, *, arguments: argparse.Namespace, project_root: Path) -> BranchReport:
-        return BranchReport.of_branch(
+        return BranchReport.from_branch(
             branch=arguments.branch, project_root=project_root
         )
 

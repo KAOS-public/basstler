@@ -217,7 +217,7 @@ def test_a_summary_written_for_every_listed_pull_request_is_what_each_opens_with
     )
 
     report = RunReportCommand().perform(
-        maintenance=maintenance, as_json=True, summaries=summaries
+        maintenance=maintenance, print_json=True, summaries=summaries
     )
 
     configuration = maintenance.configuration
@@ -288,7 +288,7 @@ def test_a_pass_scoped_to_a_branch_promotes_nothing_off_its_stack(
 
     report = RunReportCommand().perform(
         maintenance=maintenance,
-        as_json=True,
+        print_json=True,
         summaries=PromotionSummaries(by_pull_request_number={}),
         stacked_on=StackBranch.CHILD,
     )

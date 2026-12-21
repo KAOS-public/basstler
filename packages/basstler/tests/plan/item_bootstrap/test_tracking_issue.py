@@ -41,7 +41,7 @@ PLAN_PAGE = SiteAddress(site_url=SiteSampleText.SITE_URL.value).plan_url(
 The plan's page on the site the fixture's hub file names.
 """
 
-TRACKING_ISSUE = NewPlanTrackingIssue.for_plan(
+TRACKING_ISSUE = NewPlanTrackingIssue.from_plan(
     repository=PLAN_REPOSITORY, plan_identifier=PLAN_IDENTIFIER, plan_address=PLAN_PAGE
 )
 """

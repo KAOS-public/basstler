@@ -52,7 +52,7 @@ class UserService(ServedCommand, ABC):
 
     @classmethod
     @abstractmethod
-    def for_current_user(
+    def from_current_user(
         cls,
         *,
         command: ProgramCall,
@@ -238,7 +238,7 @@ class SystemdUserService(UserService):
         )
 
     @classmethod
-    def for_current_user(
+    def from_current_user(
         cls,
         *,
         command: ProgramCall,

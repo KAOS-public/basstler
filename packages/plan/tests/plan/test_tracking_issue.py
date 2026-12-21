@@ -46,7 +46,7 @@ PLAN_PAGE = "https://example.invalid/stack-board/an-owner/a-repository/test-plan
 The address of the plan's page on the plan site.
 """
 
-TRACKING_ISSUE = NewPlanTrackingIssue.for_plan(
+TRACKING_ISSUE = NewPlanTrackingIssue.from_plan(
     repository=REPOSITORY, plan_identifier=PLAN_IDENTIFIER, plan_address=PLAN_PAGE
 )
 """
@@ -70,7 +70,7 @@ PLAN_CHANGE = PlanChange.between(
 A change to the fixture plan: one item blocked.
 """
 
-CHANGE_POST = PlanChangePost.for_change(
+CHANGE_POST = PlanChangePost.from_change(
     change=PLAN_CHANGE, reason="The owner agreed to it in the review of #1."
 )
 """
@@ -196,7 +196,7 @@ def test_an_unset_field_is_inserted_after_the_key_it_follows():
     """
     patched = ManifestText.from_text(
         manifest_text=UNTRACKED_MANIFEST
-    ).with_top_level_field(
+    ).set_top_level_field(
         manifest_key=ManifestKey.TRACKING_ISSUE,
         value=ISSUE_NUMBER,
         following=ManifestKey.DEFAULT_REPOSITORY,
@@ -214,7 +214,7 @@ def test_an_unset_field_leaves_every_other_line_as_it_was():
     """
     patched = ManifestText.from_text(
         manifest_text=UNTRACKED_MANIFEST
-    ).with_top_level_field(
+    ).set_top_level_field(
         manifest_key=ManifestKey.TRACKING_ISSUE,
         value=ISSUE_NUMBER,
         following=ManifestKey.DEFAULT_REPOSITORY,
@@ -232,7 +232,7 @@ def test_a_set_field_is_replaced_rather_than_repeated():
     """
     patched = ManifestText.from_text(
         manifest_text=TRACKED_MANIFEST
-    ).with_top_level_field(
+    ).set_top_level_field(
         manifest_key=ManifestKey.TRACKING_ISSUE,
         value=ISSUE_NUMBER,
         following=ManifestKey.DEFAULT_REPOSITORY,
@@ -248,14 +248,14 @@ def test_a_missing_key_to_follow_is_named():
     """
     untracked = ManifestText.from_text(manifest_text=UNTRACKED_MANIFEST)
     without_repository = ManifestText.from_text(
-        manifest_text=untracked.with_lines_replaced(
+        manifest_text=untracked.replace_lines(
             bounds=untracked.top_level_section(key=ManifestKey.DEFAULT_REPOSITORY.key),
             replacement=[],
         )
     )
 
     with pytest.raises(TopLevelKeyMissingError) as refusal:
-        without_repository.with_top_level_field(
+        without_repository.set_top_level_field(
             manifest_key=ManifestKey.TRACKING_ISSUE,
             value=ISSUE_NUMBER,
             following=ManifestKey.DEFAULT_REPOSITORY,

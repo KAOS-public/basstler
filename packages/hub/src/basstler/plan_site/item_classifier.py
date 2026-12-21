@@ -91,7 +91,7 @@ class ItemClassifier(HasPublishedPlanPages):
             card = ItemCard(
                 item=item,
                 dependency_chips=[
-                    DependencyChip.of(
+                    DependencyChip.from_dependency(
                         dependency=dependency,
                         published_plan_pages=self.published_plan_pages,
                     )
@@ -146,7 +146,7 @@ class ItemClassifier(HasPublishedPlanPages):
             item=item, record=record, lineage=lineage
         ).blockers
         fork = self.plan.repository_of(item=item)
-        link = PromotionLink.for_target(
+        link = PromotionLink.from_target(
             target=PromotionTarget(
                 upstream_base=Branch(
                     repository=lineage.upstream_repository,

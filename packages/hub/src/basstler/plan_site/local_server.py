@@ -90,7 +90,7 @@ class BuiltPage:
     The page's HTML.
     """
 
-    def with_build_status(self, *, build_status: str) -> str:
+    def add_build_status(self, *, build_status: str) -> str:
         """
         :param build_status: The markup saying how current the build is.
         :return: The page with *build_status* first in its body, so it covers nothing.
@@ -576,7 +576,7 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
             local_build_attribute=LocalBuildAttribute,
         )
         encoded = (
-            BuiltPage(markup=page).with_build_status(build_status=build_status).encode()
+            BuiltPage(markup=page).add_build_status(build_status=build_status).encode()
         )
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")

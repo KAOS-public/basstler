@@ -56,7 +56,7 @@ class ActionBranch(StrEnum):
     """
 
     @classmethod
-    def for_refresh(cls, *, fork_pull_request: PullRequestReference) -> str:
+    def name_refresh_branch(cls, *, fork_pull_request: PullRequestReference) -> str:
         """
         :param fork_pull_request: A fork pull request.
         :return: The branch whose pushes refresh that pull request's mirror.
@@ -64,7 +64,7 @@ class ActionBranch(StrEnum):
         return f"{cls.REFRESHES}/{fork_pull_request.number}"
 
     @classmethod
-    def for_request(cls, *, identifier: str) -> str:
+    def name_request_branch(cls, *, identifier: str) -> str:
         """
         :param identifier: A request's identifier.
         :return: The branch carrying that request and its result.
@@ -344,6 +344,6 @@ class AbandonedRequests:
         for identifier in identifiers:
             RemoteBranch(
                 repository=Remote(git=self.git, location=self.remote),
-                name=ActionBranch.for_request(identifier=identifier),
+                name=ActionBranch.name_request_branch(identifier=identifier),
             ).delete().raise_if_failed()
         return identifiers

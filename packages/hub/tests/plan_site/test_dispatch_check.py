@@ -115,7 +115,7 @@ def runs_refused(repository: Repository, status: HTTPStatus) -> GitHubResponse:
     """
     return GitHubResponse(
         body=None,
-        failure=GitHubRequestFailed.for_status(
+        failure=GitHubRequestFailed.from_status(
             status=status,
             detail="",
             method=HttpMethod.GET,
@@ -764,7 +764,7 @@ def test_a_refusal_with_a_multi_line_body_is_reported_on_one_line():
     """
     A refusal whose body spans several lines still fits one report row.
     """
-    failure = GitHubRequestFailed.for_status(
+    failure = GitHubRequestFailed.from_status(
         status=HTTPStatus.FORBIDDEN,
         detail="first line\nsecond line",
         method=HttpMethod.GET,

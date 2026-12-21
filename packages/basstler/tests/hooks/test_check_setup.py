@@ -89,7 +89,7 @@ def check_setup_repository(scratch_repository: ScratchRepository) -> ScratchRepo
     scratch_repository.publish_notes_branch(
         files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "my notes\n",
-            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file(),
+            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
         }
     )
     scratch_repository.resolve_notes_remote_to()
@@ -273,7 +273,7 @@ def test_a_dispatch_workflow_whose_runs_cannot_be_read_is_not_verified(
 # %% the notes repository
 
 
-def with_notes_access_stub(
+def add_notes_access_stub(
     repository: ScratchRepository, stub: DatasetLocation
 ) -> ScratchRepository:
     """
@@ -290,7 +290,7 @@ def with_notes_access_stub(
 def test_a_notes_repository_the_session_cannot_reach_needs_setup(
     check_setup_repository: ScratchRepository,
 ):
-    with_notes_access_stub(check_setup_repository, DatasetLocation.NOTES_ACCESS_STUB)
+    add_notes_access_stub(check_setup_repository, DatasetLocation.NOTES_ACCESS_STUB)
 
     report = run_check_setup(check_setup_repository)
 
@@ -303,7 +303,7 @@ def test_a_notes_repository_the_session_cannot_reach_needs_setup(
 def test_a_notes_repository_the_session_reaches_passes(
     check_setup_repository: ScratchRepository,
 ):
-    with_notes_access_stub(
+    add_notes_access_stub(
         check_setup_repository, DatasetLocation.NOTES_ACCESS_REACHED_STUB
     )
 
@@ -315,7 +315,7 @@ def test_a_notes_repository_the_session_reaches_passes(
 # %% the plan site access
 
 
-def with_build_start_stub(
+def add_build_start_stub(
     repository: ScratchRepository, stub: DatasetLocation
 ) -> ScratchRepository:
     """
@@ -341,7 +341,7 @@ def test_a_build_start_answer_in_windows_lines_is_one_row(
     Python on Windows ends each line it prints with a carriage return, which must not
     split the answer into rows the report cannot read.
     """
-    with_build_start_stub(
+    add_build_start_stub(
         check_setup_repository,
         DatasetLocation.BUILD_START_NEEDS_ACCESS_WINDOWS_LINES_STUB,
     )
@@ -356,7 +356,7 @@ def test_a_build_start_answer_in_windows_lines_is_one_row(
 def test_a_cloud_session_that_cannot_start_the_build_needs_setup(
     check_setup_repository: ScratchRepository,
 ):
-    with_build_start_stub(
+    add_build_start_stub(
         check_setup_repository, DatasetLocation.BUILD_START_NEEDS_ACCESS_STUB
     )
 
@@ -374,7 +374,7 @@ def test_a_cloud_session_that_cannot_start_the_build_needs_setup(
 def test_a_cloud_session_that_can_start_the_build_passes(
     check_setup_repository: ScratchRepository,
 ):
-    with_build_start_stub(
+    add_build_start_stub(
         check_setup_repository, DatasetLocation.BUILD_START_HAS_ACCESS_STUB
     )
 
@@ -388,7 +388,7 @@ def test_a_cloud_session_that_can_start_the_build_passes(
 def test_a_local_session_that_cannot_start_the_build_gets_the_issue_and_the_fix(
     check_setup_repository: ScratchRepository,
 ):
-    with_build_start_stub(
+    add_build_start_stub(
         check_setup_repository, DatasetLocation.BUILD_START_NEEDS_ACCESS_STUB
     )
 
@@ -412,7 +412,7 @@ def test_a_clone_no_plan_site_lists_reports_the_access_check_as_context(
     )
 
 
-def with_dispatch_check_stub(
+def add_dispatch_check_stub(
     repository: ScratchRepository, stub: DatasetLocation
 ) -> ScratchRepository:
     """
@@ -441,7 +441,7 @@ def dispatch_needing_setup(
     """
     The scratch repository whose dispatch check reports that it needs setup.
     """
-    return with_dispatch_check_stub(
+    return add_dispatch_check_stub(
         check_setup_repository, DatasetLocation.DISPATCH_CHECK_NEEDS_SETUP_STUB
     )
 
@@ -454,7 +454,7 @@ def dispatch_with_other_repository(
     The scratch repository whose dispatch check reports its own repository as starting
     the build and a second repository as informational.
     """
-    return with_dispatch_check_stub(
+    return add_dispatch_check_stub(
         check_setup_repository,
         DatasetLocation.DISPATCH_CHECK_WITH_OTHER_REPOSITORY_STUB,
     )

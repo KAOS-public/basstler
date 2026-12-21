@@ -349,7 +349,7 @@ def check_move(
     :param destination: The branch they would land on.
     :param destination_remote: The remote holding the destination.
     """
-    return CommitMoveChecks.of_checkout(stack=derived_stack()).print_verdict(
+    return CommitMoveChecks.from_checkout(stack=derived_stack()).print_verdict(
         move=ProposedCommitMove(
             action=action,
             source=source,

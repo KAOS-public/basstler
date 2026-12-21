@@ -270,7 +270,7 @@ class RequirementSource(ABC):
         )
 
     @staticmethod
-    def for_this_package() -> RequirementSource:
+    def from_this_package() -> RequirementSource:
         """
         :return: The checkout's workspace where the package runs from one, else the
             installed ``basstler`` distribution.
@@ -466,7 +466,7 @@ def main() -> DependencyExitCode:
     declaration_path = parser.parse_args().declaration
     try:
         if declaration_path is None:
-            source = RequirementSource.for_this_package()
+            source = RequirementSource.from_this_package()
         elif declaration_path.is_file():
             source = DependencyDeclaration(path=declaration_path)
         else:

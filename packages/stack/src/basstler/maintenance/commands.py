@@ -295,7 +295,7 @@ class BoardCommand(MaintenanceCommand):
         :return: The process exit code."""
         export = maintenance.export_board()
         if not arguments.write:
-            logger.info(export.as_json())
+            logger.info(export.to_json_text())
             return StackExitCode.SUCCESS
         written_to = export.write(path=maintenance.board)
         logger.info(f"{len(export.pull_requests)} open pull request(s) -> {written_to}")
@@ -582,7 +582,7 @@ class ChecksCommand(MaintenanceCommand):
         :param arguments: The parsed command line.
         :return: The process exit code."""
         logger.info(
-            "\n".join(CheckOverview(stack=maintenance.fresh_stack()).as_lines())
+            "\n".join(CheckOverview(stack=maintenance.fresh_stack()).to_lines())
         )
         maintenance.board.unlink(missing_ok=True)
         return StackExitCode.SUCCESS
@@ -622,7 +622,7 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
         """
         return self.perform(
             maintenance=maintenance,
-            as_json=arguments.json,
+            print_json=arguments.json,
             summaries=PromotionSummaries.read_from(path=arguments.summaries),
             stacked_on=arguments.stacked_on,
         ).exit_code
@@ -631,7 +631,7 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
         self,
         *,
         maintenance: MaintenancePass,
-        as_json: bool,
+        print_json: bool,
         summaries: PromotionSummaries,
         stacked_on: str | None = None,
     ) -> MaintenanceReport:
@@ -648,7 +648,7 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
         pushes is read by the next.
 
         :param maintenance: What this run has resolved.
-        :param as_json: Whether to print the machine-readable document rather than the
+        :param print_json: Whether to print the machine-readable document rather than the
             finish summary.
         :param summaries: What each upstream pull request opens with, where anybody wrote
             it.
@@ -676,7 +676,7 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
             pull_requests=selection.restacked(outcomes=restacked)
             + selection.contributed(changes=synchronization)
         )
-        report = MaintenanceReport.of_pass(
+        report = MaintenanceReport.from_pass(
             stack=stack,
             fast_forward_report=fast_forward_report,
             restacked=restacked,
@@ -688,14 +688,14 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
             upstream_review_refreshes=upstream_review_refreshes,
         )
         maintenance.board.unlink(missing_ok=True)
-        TextFile(path=maintenance.full_report).write(text=report.as_json() + "\n")
-        if as_json:
-            logger.info(report.as_json())
+        TextFile(path=maintenance.full_report).write(text=report.to_json_text() + "\n")
+        if print_json:
+            logger.info(report.to_json_text())
             return report
         logger.info(
             FinishSummary(
                 report=report, stack=stack, full_report=maintenance.full_report
-            ).as_markdown()
+            ).to_markdown()
         )
         return report
 

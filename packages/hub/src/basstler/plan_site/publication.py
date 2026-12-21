@@ -343,7 +343,7 @@ class PlanSitePublication:
             raise SiteRepositoryUnreachableError(
                 site_repository=site.repository,
                 refusal=read.failure,
-                fix=SiteReadFix.for_failed_read(
+                fix=SiteReadFix.from_failed_read(
                     read=read, access=access, in_cloud_session=self.in_cloud_session
                 ),
             )

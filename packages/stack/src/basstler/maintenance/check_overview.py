@@ -49,7 +49,7 @@ class CheckOverview:
             branch for branch in self.open_branches() if branch.check_state == state
         ]
 
-    def as_lines(self) -> list[str]:
+    def to_lines(self) -> list[str]:
         """
         :return: One line counting every verdict, then one line per verdict other than
             success naming its branches.

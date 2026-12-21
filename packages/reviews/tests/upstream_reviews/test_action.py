@@ -265,12 +265,12 @@ class Fork:
             repository=GitHubRemote(
                 git=GitCommandRunner(working_directory=self.clone), location="origin"
             ),
-            name=ActionBranch.for_request(identifier=identifier),
+            name=ActionBranch.name_request_branch(identifier=identifier),
         )
 
     def request_files(self, *, identifier: str = REQUEST_IDENTIFIER) -> dict[str, str]:
         """:return: Every file on the request's branch, by path."""
-        branch = ActionBranch.for_request(identifier=identifier)
+        branch = ActionBranch.name_request_branch(identifier=identifier)
         names = git(self.remote, "ls-tree", "-r", "--name-only", branch).split()
         return {name: git(self.remote, "show", f"{branch}:{name}") for name in names}
 
@@ -627,7 +627,7 @@ def test_the_runs_are_listed_on_the_request_s_branch_alone(fork):
     with pytest.raises(ActionRunNotStarted):
         read.wait(timeout=60, commit=commit)
 
-    request_branch = ActionBranch.for_request(identifier=REQUEST_IDENTIFIER)
+    request_branch = ActionBranch.name_request_branch(identifier=REQUEST_IDENTIFIER)
     assert runs.paths == [RunListing.path(repository=FORK, branch=request_branch)]
 
 
@@ -707,7 +707,7 @@ def test_the_marketplace_serves_the_plugin_from_the_plugin_release_branch():
     """
     The marketplace serves the plugin from the branch the release moves the plugin to.
     """
-    source = PluginSource.of_this_marketplace()
+    source = PluginSource.from_this_marketplace()
 
     assert source == PluginSource(
         repository=BasstlerSource.REPOSITORY, ref=plugin_release_branch()

@@ -79,7 +79,7 @@ class ActionRequest(JSONModel, ABC):
     def to_json(self) -> dict[str, Any]:
         """:return: The request's own fields."""
 
-    def as_sent(self) -> dict[str, Any]:
+    def to_sent_json(self) -> dict[str, Any]:
         """:return: The request as pushed: its fields and its kind."""
         return {ActionRequestKey.KIND: self.kind, **self.to_json()}
 

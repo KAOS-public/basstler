@@ -64,7 +64,7 @@ def test_a_change_to_a_distributions_code_affects_it_and_every_one_depending_on_
         affected, Distribution.HUB, WorkspaceLocation.PACKAGE_SOURCE.as_posix(), "a.py"
     )
 
-    assert affected.of_changed_files(paths=[changed]) == [
+    assert affected.find_affected_directories(paths=[changed]) == [
         affected.directories[Distribution.META_PACKAGE],
         affected.directories[Distribution.HUB],
     ]
@@ -80,7 +80,7 @@ def test_a_change_to_a_distributions_tests_affects_only_it(
         affected, Distribution.HUB, WorkspaceLocation.TESTS.as_posix(), "test_a.py"
     )
 
-    assert affected.of_changed_files(paths=[changed]) == [
+    assert affected.find_affected_directories(paths=[changed]) == [
         affected.directories[Distribution.HUB]
     ]
 
@@ -95,7 +95,7 @@ def test_a_change_to_the_foundation_affects_every_distribution_built_on_it(
         affected, Distribution.CORE, WorkspaceLocation.PACKAGE_SOURCE.as_posix(), "a.py"
     )
 
-    assert affected.of_changed_files(paths=[changed]) == [
+    assert affected.find_affected_directories(paths=[changed]) == [
         directory
         for distribution, directory in affected.directories.items()
         if distribution is not Distribution.BUILD
@@ -116,9 +116,9 @@ def test_a_change_to_a_distributions_code_affects_every_suite_whose_test_group_i
         "a.py",
     )
 
-    assert affected.directories[Distribution.META_PACKAGE] in affected.of_changed_files(
-        paths=[changed]
-    )
+    assert affected.directories[
+        Distribution.META_PACKAGE
+    ] in affected.find_affected_directories(paths=[changed])
 
 
 # %% files outside the distributions
@@ -142,7 +142,7 @@ def test_a_shared_file_affects_every_distribution(
     The tests of most distributions read the workflows, the plugin and the shared
     helpers, so a change to any of them runs every distribution's tests.
     """
-    assert affected.of_changed_files(paths=[changed]) == list(
+    assert affected.find_affected_directories(paths=[changed]) == list(
         affected.directories.values()
     )
 
@@ -162,7 +162,7 @@ def test_prose_outside_the_distributions_affects_none(
     """
     No test runs differently on Windows for a change to documentation.
     """
-    assert affected.of_changed_files(paths=[changed]) == []
+    assert affected.find_affected_directories(paths=[changed]) == []
 
 
 # %% running every suite
@@ -321,7 +321,7 @@ def hub_suite(suite_run: SuiteRun) -> PytestSuite:
 
 
 @pytest.fixture
-def with_playwright(monkeypatch: pytest.MonkeyPatch) -> None:
+def fake_installed_playwright(monkeypatch: pytest.MonkeyPatch) -> None:
     """
     Every suite's environment holds Playwright, whatever is installed.
     """
@@ -339,7 +339,7 @@ def stub_calls(
     return calls
 
 
-@pytest.mark.usefixtures("with_playwright")
+@pytest.mark.usefixtures("fake_installed_playwright")
 def test_a_failed_install_fails_its_suite_before_its_tests_start(
     suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
 ):
@@ -352,7 +352,7 @@ def test_a_failed_install_fails_its_suite_before_its_tests_start(
     assert (suite_run.passes(suite=hub_suite), calls.made) == (False, [sync])
 
 
-@pytest.mark.usefixtures("with_playwright")
+@pytest.mark.usefixtures("fake_installed_playwright")
 def test_a_failed_browser_install_fails_its_suite(
     suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
 ):
@@ -368,7 +368,7 @@ def test_a_failed_browser_install_fails_its_suite(
     )
 
 
-@pytest.mark.usefixtures("with_playwright")
+@pytest.mark.usefixtures("fake_installed_playwright")
 def test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary(
     suite_run: SuiteRun,
     hub_suite: PytestSuite,
@@ -393,7 +393,7 @@ def test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary(
     )
 
 
-@pytest.mark.usefixtures("with_playwright")
+@pytest.mark.usefixtures("fake_installed_playwright")
 def test_a_failed_suite_leaves_every_other_suite_to_run(
     suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
 ):

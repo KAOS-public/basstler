@@ -36,7 +36,7 @@ class NextSteps:
     """
 
     @classmethod
-    def of_plan(cls, *, plan: Plan, dependencies: DependencyResolver) -> NextSteps:
+    def from_plan(cls, *, plan: Plan, dependencies: DependencyResolver) -> NextSteps:
         """
         :param plan: A plan whose items' live state is filled in.
         :param dependencies: The resolver of the plan's dependencies.
@@ -107,7 +107,7 @@ class PlanOverview:
     """
 
     @classmethod
-    def of_plan(cls, *, plan: Plan, next_steps: NextSteps) -> PlanOverview:
+    def from_plan(cls, *, plan: Plan, next_steps: NextSteps) -> PlanOverview:
         """
         :param plan: A plan whose items' live state is filled in.
         :param next_steps: The plan's next steps.

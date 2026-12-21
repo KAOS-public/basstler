@@ -109,7 +109,7 @@ def test_sets_the_repository_local_identity_from_the_notes_branch(
     git_identity_repository: ScratchRepository,
 ):
     publish_notes_branch(
-        git_identity_repository, RECORDED_IDENTITY.as_git_config_file()
+        git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
     git_identity_repository.clear_local_git_identity()
 
@@ -121,7 +121,7 @@ def test_sets_the_repository_local_identity_from_the_notes_branch(
 
 def test_reports_the_identity_it_set(git_identity_repository: ScratchRepository):
     publish_notes_branch(
-        git_identity_repository, RECORDED_IDENTITY.as_git_config_file()
+        git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
     git_identity_repository.clear_local_git_identity()
 
@@ -142,7 +142,7 @@ def test_leaves_an_identity_the_clone_already_has_untouched(
     git_identity_repository: ScratchRepository,
 ):
     publish_notes_branch(
-        git_identity_repository, RECORDED_IDENTITY.as_git_config_file()
+        git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
 
     result = run_session_start(git_identity_repository)
@@ -155,7 +155,7 @@ def test_reports_the_identity_it_left_alone(
     git_identity_repository: ScratchRepository,
 ):
     publish_notes_branch(
-        git_identity_repository, RECORDED_IDENTITY.as_git_config_file()
+        git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
 
     result = run_session_start(git_identity_repository)
@@ -309,7 +309,7 @@ def test_reads_the_recorded_identity_after_another_fetch_moved_fetch_head(
     git_identity_repository: ScratchRepository,
 ):
     publish_notes_branch(
-        git_identity_repository, RECORDED_IDENTITY.as_git_config_file()
+        git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
     git_identity_repository.run_git(
         "push",
@@ -366,8 +366,8 @@ def test_a_colleague_s_session_takes_their_own_identity_not_the_owner_s(
     colleague_repository.publish_notes_branch(
         files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
-            ProjectLocation.GIT_IDENTITY: RECORDED_IDENTITY.as_git_config_file(),
-            COLLEAGUE_IDENTITY_PATH: COLLEAGUE_IDENTITY.as_git_config_file(),
+            ProjectLocation.GIT_IDENTITY: RECORDED_IDENTITY.to_git_config_file(),
+            COLLEAGUE_IDENTITY_PATH: COLLEAGUE_IDENTITY.to_git_config_file(),
         }
     )
     colleague_repository.clear_local_git_identity()
@@ -381,7 +381,7 @@ def test_a_colleague_s_session_takes_their_own_identity_not_the_owner_s(
 def test_a_colleague_without_a_recorded_identity_is_given_none(
     colleague_repository: ScratchRepository,
 ):
-    publish_notes_branch(colleague_repository, RECORDED_IDENTITY.as_git_config_file())
+    publish_notes_branch(colleague_repository, RECORDED_IDENTITY.to_git_config_file())
     colleague_repository.clear_local_git_identity()
 
     result = run_session_start(colleague_repository)
@@ -393,7 +393,7 @@ def test_a_colleague_without_a_recorded_identity_is_given_none(
 def test_a_colleague_records_their_identity_beside_the_owner_s(
     colleague_repository: ScratchRepository, tmp_path
 ):
-    publish_notes_branch(colleague_repository, RECORDED_IDENTITY.as_git_config_file())
+    publish_notes_branch(colleague_repository, RECORDED_IDENTITY.to_git_config_file())
 
     result = colleague_repository.run_hook_script(
         "--name",

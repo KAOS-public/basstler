@@ -503,7 +503,7 @@ class PluginRelease:
             "subtree",
             "split",
             GitOption.QUIET,
-            GitOption.PREFIX.with_value(value=str(BasstlerRepositoryLocation.PLUGIN)),
+            GitOption.PREFIX.join_value(value=str(BasstlerRepositoryLocation.PLUGIN)),
             "HEAD",
         )
         manifest_path = ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin

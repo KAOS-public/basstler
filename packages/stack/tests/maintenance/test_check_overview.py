@@ -24,7 +24,7 @@ def test_every_verdict_is_counted_and_every_one_but_success_named():
     board = LargeBoard()
     overview = CheckOverview(stack=board.stack())
 
-    lines = overview.as_lines()
+    lines = overview.to_lines()
 
     assert lines[0] == (
         f"checks on {len(overview.open_branches())} open branches: "
@@ -55,7 +55,7 @@ def test_a_verdict_names_its_first_branches_and_counts_the_rest():
 def test_the_overview_of_a_large_board_stays_within_the_summary_budget(
     board: LargeBoard,
 ):
-    text = "\n".join(CheckOverview(stack=board.stack()).as_lines())
+    text = "\n".join(CheckOverview(stack=board.stack()).to_lines())
 
     assert len(text.encode()) <= OutputBudget.FINISH_SUMMARY
 

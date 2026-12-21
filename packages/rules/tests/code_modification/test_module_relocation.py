@@ -24,7 +24,7 @@ def before() -> SourceTree:
     """
     :return: The package whose tests import its helper and a sibling.
     """
-    return SourceTree.of_directory(root=RelocationTree.BEFORE)
+    return SourceTree.from_directory(root=RelocationTree.BEFORE)
 
 
 TREE_ROOT = ImportRoots(directories=(Path(),))
@@ -68,7 +68,7 @@ def test_an_import_of_a_moved_module_names_it_where_it_is_now(before):
     The relative import of the helper no longer resolves once the helper moves, so it
     imports the helper by its new name; nothing else changes.
     """
-    assert HELPER_MOVE.apply(target=before).result == SourceTree.of_directory(
+    assert HELPER_MOVE.apply(target=before).result == SourceTree.from_directory(
         root=RelocationTree.HELPER_MOVED
     )
 
@@ -78,7 +78,7 @@ def test_modules_moved_together_keep_their_relative_imports(before):
     The import of the sibling moved along stays relative; the import of the helper left
     behind names it absolutely.
     """
-    assert TESTS_MOVE.apply(target=before).result == SourceTree.of_directory(
+    assert TESTS_MOVE.apply(target=before).result == SourceTree.from_directory(
         root=RelocationTree.TESTS_MOVED
     )
 
@@ -99,7 +99,7 @@ def test_a_dotted_import_of_a_moved_module_is_refused():
     ``import project.helper`` binds the name ``project``, which no rewrite of the
     statement alone keeps, so the relocation refuses to make it.
     """
-    tree = SourceTree.of_directory(root=RelocationTree.DOTTED_IMPORT)
+    tree = SourceTree.from_directory(root=RelocationTree.DOTTED_IMPORT)
 
     with pytest.raises(UnrewritableImportError):
         HELPER_MOVE.apply(target=tree)

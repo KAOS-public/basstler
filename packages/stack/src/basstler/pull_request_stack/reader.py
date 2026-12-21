@@ -68,7 +68,7 @@ class PullRequestStackReader:
         opened = self._open_from(branch=branch)
         if opened is None:
             raise BranchWithoutOpenPullRequestError(branch=branch)
-        bottom = self._with_landed_bases(
+        bottom = self._attach_landed_bases(
             pull_request=self._bottom_below(pull_request=opened)
         )
         stacked = [bottom]
@@ -78,7 +78,7 @@ class PullRequestStackReader:
                 if child.head.repository != self.repository:
                     others.append(child)
                 else:
-                    stacked.append(self._with_landed_bases(pull_request=child))
+                    stacked.append(self._attach_landed_bases(pull_request=child))
         return PullRequestStack(
             repository=self.repository,
             root=bottom.parent,
@@ -110,7 +110,7 @@ class PullRequestStackReader:
             branch = landed.base
         raise CyclicBasesError(branch=branch)
 
-    def _with_landed_bases(
+    def _attach_landed_bases(
         self, *, pull_request: RestPullRequestSummary
     ) -> StackedPullRequest:
         """

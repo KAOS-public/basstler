@@ -94,7 +94,7 @@ def refusal(repository: Repository, status: HTTPStatus) -> GitHubRequestFailed:
     :param status: The status GitHub answers with.
     :return: The refused read of its details.
     """
-    return GitHubRequestFailed.for_status(
+    return GitHubRequestFailed.from_status(
         status=status,
         detail="",
         method=HttpMethod.GET,

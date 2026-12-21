@@ -361,7 +361,7 @@ def test_an_item_without_a_pull_request_has_its_pull_request_sections_unchecked(
             LiveStateKey.UNRESOLVED_THREADS,
             LiveStateKey.CONFLICTS,
         ),
-        UncheckedSection.for_pull_request_state(live_state=LiveState.NO_PULL_REQUEST),
+        UncheckedSection.from_pull_request_state(live_state=LiveState.NO_PULL_REQUEST),
     )
 
 
@@ -375,7 +375,7 @@ def test_a_merged_pull_request_has_nothing_to_check():
 
     readings = read(records={PULL_REQUEST: merged}).readings
 
-    assert readings[LiveStateKey.CONFLICTS] == UncheckedSection.for_pull_request_state(
+    assert readings[LiveStateKey.CONFLICTS] == UncheckedSection.from_pull_request_state(
         live_state=LiveState.MERGED
     )
 

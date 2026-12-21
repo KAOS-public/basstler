@@ -28,7 +28,7 @@ class Playbook:
     Each component in force, in the order its kind's consumer uses them.
     """
 
-    def with_components(self, *components: PlaybookComponent) -> Playbook:
+    def add_components(self, *components: PlaybookComponent) -> Playbook:
         """
         :param components: Components to add after those the playbook holds.
         :return: A playbook holding both.

@@ -136,13 +136,13 @@ class PlanRepositories:
     """
 
     @classmethod
-    def of_clone(cls, *, project_root: Path) -> PlanRepositories:
+    def from_clone(cls, *, project_root: Path) -> PlanRepositories:
         """
         :param project_root: The clone whose settings and notes branch to read.
         :return: The repositories its notes record.
         """
         site = recorded_site()
-        notes = NotesRepositoryAccess.of_clone(
+        notes = NotesRepositoryAccess.from_clone(
             project_root=project_root, environment=os.environ
         )
         return cls(
@@ -189,7 +189,7 @@ def answer_hook() -> StackExitCode:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    answer = PlanRepositories.of_clone(project_root=project_root).permit(call=call)
+    answer = PlanRepositories.from_clone(project_root=project_root).permit(call=call)
     if answer is not None:
         sys.stdout.write(json.dumps(answer.to_json()))
     return StackExitCode.SUCCESS

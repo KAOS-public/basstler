@@ -73,7 +73,7 @@ class SourceTree:
     """
 
     @classmethod
-    def of_distribution(cls, *, test_file: str) -> SourceTree:
+    def from_distribution(cls, *, test_file: str) -> SourceTree:
         """
         :param test_file: A test module of a distribution, as its ``__file__``.
         :return: The distribution's part of the ``basstler`` package.
@@ -87,7 +87,7 @@ class SourceTree:
         return cls(directory=source, package=source.name)
 
     @classmethod
-    def of_test_support(cls) -> SourceTree:
+    def from_test_support(cls) -> SourceTree:
         """
         :return: The helpers the suites of several distributions share.
         """

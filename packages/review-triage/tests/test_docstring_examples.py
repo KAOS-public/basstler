@@ -10,7 +10,7 @@ from basstler_testing.docstring_examples import DocstringExample, SourceTree
 
 
 @pytest.mark.parametrize(
-    "example", SourceTree.of_distribution(test_file=__file__).examples(), ids=str
+    "example", SourceTree.from_distribution(test_file=__file__).examples(), ids=str
 )
 def test_a_docstring_example_gives_the_output_it_shows(example: DocstringExample):
     """

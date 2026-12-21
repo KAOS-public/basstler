@@ -104,7 +104,7 @@ class CommitMoveChecks:
     contained in the second; injected so the checks are testable without git."""
 
     @classmethod
-    def of_checkout(cls, *, stack: Stack) -> CommitMoveChecks:
+    def from_checkout(cls, *, stack: Stack) -> CommitMoveChecks:
         """:param stack: The stack the branches belong to.
         :return: The checks against the branch this checkout has checked out."""
         return cls(

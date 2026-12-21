@@ -74,7 +74,9 @@ class AffectedDistributions:
             )
         }
 
-    def of_changed_files(self, *, paths: Iterable[PurePosixPath]) -> list[Path]:
+    def find_affected_directories(
+        self, *, paths: Iterable[PurePosixPath]
+    ) -> list[Path]:
         """
         :param paths: The changed files, relative to the workspace's root.
         :return: The directory of each distribution whose tests they can affect, in
@@ -83,7 +85,7 @@ class AffectedDistributions:
         affected = {
             distribution
             for path in paths
-            for distribution in self.of_changed_file(path=path)
+            for distribution in self.find_affected_distributions(path=path)
         }
         return [
             directory
@@ -91,7 +93,7 @@ class AffectedDistributions:
             if distribution in affected
         ]
 
-    def of_changed_file(self, *, path: PurePosixPath) -> set[Distribution]:
+    def find_affected_distributions(self, *, path: PurePosixPath) -> set[Distribution]:
         """
         :param path: A changed file, relative to the workspace's root.
         :return: A distribution's own when it changes only its tests, that distribution
@@ -524,7 +526,7 @@ def print_affected_directories(*, root: Path = Path()) -> None:
     paths = [PurePosixPath(line.strip()) for line in sys.stdin if line.strip()]
     directories = AffectedDistributions(
         workspace=Workspace(root=root.resolve())
-    ).of_changed_files(paths=paths)
+    ).find_affected_directories(paths=paths)
     logger.info(" ".join(f"{directory.as_posix()}/" for directory in directories))
 
 

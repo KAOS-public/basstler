@@ -47,7 +47,7 @@ def show_scale() -> ModelScaleExitCode:
     Print your scale, with the model and effort it chooses for each difficulty: the one
     you picked, else the notes branch's default.
     """
-    store = ModelScaleStore.for_session(
+    store = ModelScaleStore.from_session(
         project_root=Path.cwd(), client=GitHubRestClient()
     )
     logger.info(store.read_in_force().scale.describe())
@@ -63,7 +63,7 @@ def set_scale(scale: ModelScale) -> ModelScaleExitCode:
 
     :param scale: The scale to pick: ``max`` on a Claude Max subscription.
     """
-    store = ModelScaleStore.for_session(
+    store = ModelScaleStore.from_session(
         project_root=Path.cwd(), client=GitHubRestClient()
     )
     store.write(

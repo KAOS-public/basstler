@@ -55,7 +55,7 @@ def test_a_checkout_requires_what_its_declarations_reach_from_the_command_tree()
 
     assert {
         requirement.distribution_name
-        for requirement in RequirementSource.for_this_package().requirements()
+        for requirement in RequirementSource.from_this_package().requirements()
         if requirement.is_basstler_distribution
     } == {distribution.value for distribution in reached}
 

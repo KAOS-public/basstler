@@ -50,7 +50,7 @@ def read_version() -> PlanVersion:
     )
 
 
-def with_item_fields(
+def set_item_fields(
     version: PlanVersion, item_identifier: str, values_by_key: dict[ManifestKey, Any]
 ) -> PlanVersion:
     """
@@ -62,7 +62,7 @@ def with_item_fields(
     return PlanVersion(
         manifest_text=ManifestText.from_text(
             manifest_text=version.manifest_text
-        ).with_item_fields(
+        ).set_item_fields(
             plan_identifier=PLAN_IDENTIFIER,
             item_identifier=item_identifier,
             values_by_key=values_by_key,
@@ -75,7 +75,7 @@ def blocked(version: PlanVersion, item_identifier: str) -> PlanVersion:
     """
     :return: *version* with the item marked blocked.
     """
-    return with_item_fields(
+    return set_item_fields(
         version, item_identifier, {ManifestKey.STATUS: ItemStatus.BLOCKED}
     )
 
@@ -84,19 +84,19 @@ def deferred(version: PlanVersion, item_identifier: str) -> PlanVersion:
     """
     :return: *version* with the item marked deferred.
     """
-    return with_item_fields(
+    return set_item_fields(
         version, item_identifier, {ManifestKey.STATUS: ItemStatus.DEFERRED}
     )
 
 
-def with_added_item(version: PlanVersion) -> PlanVersion:
+def add_new_item(version: PlanVersion) -> PlanVersion:
     """
     :return: *version* with :attr:`DatasetLocation.MERGE_NEW_ITEM` appended.
     """
     return PlanVersion(
         manifest_text=ManifestText.from_text(
             manifest_text=version.manifest_text
-        ).with_item(block=DatasetLocation.MERGE_NEW_ITEM.read_text(encoding="utf-8")),
+        ).add_item(block=DatasetLocation.MERGE_NEW_ITEM.read_text(encoding="utf-8")),
         roadmap_text=version.roadmap_text,
     )
 
@@ -115,7 +115,7 @@ def without_item(version: PlanVersion, item_identifier: str) -> PlanVersion:
     )
 
 
-def with_roadmap(version: PlanVersion, roadmap: Path) -> PlanVersion:
+def set_roadmap(version: PlanVersion, roadmap: Path) -> PlanVersion:
     """
     :return: *version* with its roadmap replaced by *roadmap*'s text.
     """

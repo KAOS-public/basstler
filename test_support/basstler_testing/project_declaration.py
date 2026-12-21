@@ -119,13 +119,13 @@ class ProjectDeclaration:
         )
 
     @classmethod
-    def of_this_package(cls) -> ProjectDeclaration:
+    def from_this_package(cls) -> ProjectDeclaration:
         """
         :return: The package's own ``[project]`` table, read straight from its source.
         """
         return cls.read(path=PackageLocation.META_PACKAGE_METADATA.value)
 
-    def as_toml(self) -> str:
+    def to_toml(self) -> str:
         """
         :return: A ``pyproject.toml`` holding this table's name, dependencies and
             interpreter requirement.
@@ -175,7 +175,7 @@ class HatchVersionSource:
         )
 
     @classmethod
-    def of_this_package(cls) -> HatchVersionSource:
+    def from_this_package(cls) -> HatchVersionSource:
         """
         :return: The package's own version source, read straight from its source.
         """

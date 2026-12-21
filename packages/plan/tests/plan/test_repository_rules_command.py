@@ -80,7 +80,7 @@ class TestEditingRulesOnTheNotesBranch:
 
         assert (status, published_rules(rules_repository)) == (
             RepositoryRulesExitCode.SUCCESS,
-            STARTING_RULES.with_rule(rule=added),
+            STARTING_RULES.add_rule(rule=added),
         )
 
     def test_a_removed_rule_is_pushed(self, *, rules_repository: ScratchRepository):
@@ -115,7 +115,7 @@ class TestEditingRulesOnTheNotesBranch:
 
         assert (status, published_rules(rules_repository)) == (
             RepositoryRulesExitCode.SUCCESS,
-            STARTING_RULES.with_rules(rules=imported),
+            STARTING_RULES.add_rules(rules=imported),
         )
 
     def test_an_invalid_import_changes_nothing(

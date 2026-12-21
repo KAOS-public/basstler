@@ -118,7 +118,7 @@ def test_a_promotable_item_links_to_the_prefilled_upstream_form():
     promotion = promotion_of_first_item(page)
     assert (
         promotion.url
-        == PromotionLink.for_target(
+        == PromotionLink.from_target(
             target=PromotionTarget(
                 upstream_base=Branch(
                     repository=LINEAGE.upstream_repository,

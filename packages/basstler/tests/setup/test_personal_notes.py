@@ -138,7 +138,7 @@ class GitHubAnsweringFromMemory(GitHubClient):
         self.present_labels.add(RepositoryLabel.from_json(data=write.to_json()).name)
         return GitHubResponse(body=write.to_json())
 
-    def as_repository(self) -> GitHubRepository:
+    def to_repository(self) -> GitHubRepository:
         """
         :return: The repository client the setup is handed, calling through this one.
         """
@@ -211,7 +211,7 @@ def setup_for(
                 *arguments,
             ]
         ),
-        github=None if github is None else github.as_repository(),
+        github=None if github is None else github.to_repository(),
         plugin_root=PluginRoot(directory=repository.plugin_root),
     )
 
@@ -252,7 +252,7 @@ def labels_setup(
         request=SetupRequest.from_arguments(
             arguments=[SetupOption.REMOTE, CREDENTIAL_OWNER.full_name, *arguments]
         ),
-        github=github.as_repository(),
+        github=github.to_repository(),
         plugin_root=PluginRoot(directory=RepositoryLocation.PLUGIN.value),
     )
 

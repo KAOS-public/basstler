@@ -374,7 +374,7 @@ def test_a_read_github_refuses_is_refused_the_same_way(
     """
     github.answer = GitHubResponse(
         body=None,
-        failure=GitHubRequestFailed.for_status(
+        failure=GitHubRequestFailed.from_status(
             status=HTTPStatus.NOT_FOUND,
             detail="Not Found",
             method=HttpMethod.GET,
@@ -437,7 +437,7 @@ def test_the_build_status_opens_the_page_body_so_it_covers_nothing():
     """
     page = BuiltPage(markup="<html><body><main>plans</main></body></html>")
 
-    assert page.with_build_status(build_status="<form>status</form>") == (
+    assert page.add_build_status(build_status="<form>status</form>") == (
         "<html><body><form>status</form><main>plans</main></body></html>"
     )
 
@@ -446,7 +446,7 @@ def test_the_build_status_opens_a_page_without_a_body_tag():
     """
     A page without a body tag starts with the status.
     """
-    assert BuiltPage(markup="plans").with_build_status(
+    assert BuiltPage(markup="plans").add_build_status(
         build_status="<form>status</form>"
     ) == ("<form>status</form>plans")
 

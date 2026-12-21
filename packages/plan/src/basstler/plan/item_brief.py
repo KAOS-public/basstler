@@ -195,7 +195,7 @@ class ItemBrief:
                 manifest=manifest.content, plan_directory=plan_directory
             ).validate()
             plan = Plan.from_mapping(data=manifest.content)
-            dependencies = DependencyReadiness.of_item(
+            dependencies = DependencyReadiness.from_item(
                 plan=plan,
                 item_identifier=item.identifier,
                 live_pull_requests=sources.pull_requests.live_pull_requests_of(

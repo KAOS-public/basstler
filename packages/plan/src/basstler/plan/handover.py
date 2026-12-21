@@ -117,7 +117,7 @@ class HandoverPlan:
             recorded as an external dependency instead, described as it stands now.
         """
         items = [
-            item.with_dependencies_made_external(
+            item.make_dependencies_external(
                 external={
                     dependency: [
                         ExternalDependency.from_item(plan=plan, item=named_item)
@@ -211,7 +211,7 @@ class HandoverPlan:
             roadmap_text=self.roadmap_text,
         )
 
-    def with_pull_requests(self, *, numbers: Mapping[str, int]) -> HandoverPlan:
+    def record_pull_requests(self, *, numbers: Mapping[str, int]) -> HandoverPlan:
         """
         :param numbers: A pull request on the plan's default repository for some of its
             items, by item id.
@@ -559,7 +559,7 @@ class PlanHandover:
         }
         if self.repository_rules.rules:
             changes[store.document_path] = (
-                store.read().with_rules(rules=self.repository_rules).render()
+                store.read().add_rules(rules=self.repository_rules).render()
             )
         NotesBranchWriter(branch=store.branch).write(
             edit=NotesFileChanges(changes=changes),

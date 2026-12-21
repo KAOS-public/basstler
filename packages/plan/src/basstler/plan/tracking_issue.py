@@ -65,7 +65,7 @@ class PlanChangePost(GitHubPost):
     """
 
     @classmethod
-    def for_change(cls, *, change: PlanChange, reason: str) -> PlanChangePost:
+    def from_change(cls, *, change: PlanChange, reason: str) -> PlanChangePost:
         """
         :param change: The parts of the plan that changed.
         :param reason: Why the plan changed, and who agreed to it.
@@ -84,7 +84,7 @@ class NewPlanTrackingIssue(NewIssue):
     """
 
     @classmethod
-    def for_plan(
+    def from_plan(
         cls, *, repository: Repository, plan_identifier: str, plan_address: str
     ) -> NewPlanTrackingIssue:
         """
@@ -161,7 +161,7 @@ class NewPlanTrackingIssue(NewIssue):
             raise TrackingIssueAlreadyRecordedError(
                 plan_identifier=plan_identifier, tracking_issue=recorded
             )
-        issue = cls.for_plan(
+        issue = cls.from_plan(
             repository=manifest.default_repository,
             plan_identifier=plan_identifier,
             plan_address=ProjectCheckout(project_root=project_root).plan_address(
@@ -171,7 +171,7 @@ class NewPlanTrackingIssue(NewIssue):
         documents.save(
             manifest_text=ManifestText.from_text(
                 manifest_text=documents.manifest_text
-            ).with_top_level_field(
+            ).set_top_level_field(
                 manifest_key=ManifestKey.TRACKING_ISSUE,
                 value=issue.number,
                 following=ManifestKey.DEFAULT_REPOSITORY,

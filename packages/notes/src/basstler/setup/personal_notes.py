@@ -232,7 +232,7 @@ class PersonalNotesSetup:
         return "Initialize personal notes from the starter template"
 
     @classmethod
-    def for_clone(
+    def from_clone(
         cls,
         *,
         project_root: Path,
@@ -486,7 +486,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    setup = PersonalNotesSetup.for_clone(
+    setup = PersonalNotesSetup.from_clone(
         project_root=project_root, environment=os.environ, request=request
     )
     try:

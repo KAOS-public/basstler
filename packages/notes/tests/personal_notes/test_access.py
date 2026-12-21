@@ -145,7 +145,7 @@ def test_the_repositories_are_read_from_the_configured_urls(
     scratch_repository.serve_origin_as(clone_url=CHECKOUT.clone_url)
     scratch_repository.serve_notes_remote_as(clone_url=SEPARATE_NOTES.clone_url)
 
-    access = NotesRepositoryAccess.of_clone(
+    access = NotesRepositoryAccess.from_clone(
         project_root=scratch_repository.project_root, environment={}
     )
 
@@ -165,7 +165,7 @@ def test_a_notes_remote_naming_no_repository_has_no_access_to_check(
     scratch_repository.resolve_notes_remote_to()
 
     assert (
-        NotesRepositoryAccess.of_clone(
+        NotesRepositoryAccess.from_clone(
             project_root=scratch_repository.project_root, environment={}
         )
         is None

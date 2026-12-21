@@ -100,7 +100,7 @@ class BoardExport:
             upstream_link=description.upstream_link,
         )
 
-    def as_json(self) -> str:
+    def to_json_text(self) -> str:
         """:return: The export, in the document :meth:`basstler.stack.model.PullRequest.read_board` parses."""
         return json.dumps(
             {BoardKey.PULL_REQUESTS: [asdict(entry) for entry in self.pull_requests]},
@@ -115,5 +115,5 @@ class BoardExport:
         :return: The path written to.
         """
         path.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=path).write(text=self.as_json() + "\n")
+        TextFile(path=path).write(text=self.to_json_text() + "\n")
         return path

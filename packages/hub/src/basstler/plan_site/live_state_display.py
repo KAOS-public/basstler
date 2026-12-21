@@ -65,7 +65,8 @@ class LiveStateDisplay:
         """
         return {
             state: ChipDisplay(
-                label=state.display_label, tone=ChipTone.of_live_state(live_state=state)
+                label=state.display_label,
+                tone=ChipTone.from_live_state(live_state=state),
             )
             for state in LiveState
         }
@@ -78,7 +79,7 @@ class LiveStateDisplay:
         return {
             status: ItemStatusDisplay(
                 label=status.value.capitalize(),
-                tone=ChipTone.of_status(status=status),
+                tone=ChipTone.from_status(status=status),
                 status=status,
                 css_class=Item.status_css_class(status=status),
             )

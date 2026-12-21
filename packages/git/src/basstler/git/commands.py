@@ -589,7 +589,7 @@ class GitCommandRunner:
         return self.run(
             "log",
             GitOption.ONE_COMMIT,
-            GitOption.FORMAT.with_value(value=f"%(trailers:key={trailer},valueonly)"),
+            GitOption.FORMAT.join_value(value=f"%(trailers:key={trailer},valueonly)"),
             commit,
         )
 

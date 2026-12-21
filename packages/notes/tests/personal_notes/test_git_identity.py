@@ -125,7 +125,7 @@ def test_the_session_s_login_and_notes_repository_are_read(
     scratch_repository.serve_notes_remote_as(clone_url=SHARED_NOTES.clone_url)
     client = AccountReadingClient(login=COLLEAGUE)
 
-    record = GitIdentityRecord.of_session(
+    record = GitIdentityRecord.from_session(
         project_root=scratch_repository.project_root, environment={}, client=client
     )
 
@@ -142,7 +142,7 @@ def test_github_is_not_asked_whose_session_it_is_for_notes_off_github(
     """
     client = AccountReadingClient(login=COLLEAGUE)
 
-    record = GitIdentityRecord.of_session(
+    record = GitIdentityRecord.from_session(
         project_root=scratch_repository.project_root, environment={}, client=client
     )
 
@@ -158,7 +158,7 @@ def test_a_refused_account_read_leaves_the_login_unknown(
     """
     scratch_repository.serve_notes_remote_as(clone_url=SHARED_NOTES.clone_url)
 
-    record = GitIdentityRecord.of_session(
+    record = GitIdentityRecord.from_session(
         project_root=scratch_repository.project_root,
         environment={},
         client=AccountReadingClient(login=None),

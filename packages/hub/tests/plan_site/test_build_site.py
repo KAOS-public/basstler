@@ -367,7 +367,7 @@ def test_a_plan_page_shows_the_ci_and_assignees_of_an_open_pull_request(
     )
     site.build(output=tmp_path)
     page = page_of(tmp_path, SitePlan.FIRST)
-    assert f'class="chip {ChipTone.of_check_state(check_state=check_state)}"' in page
+    assert f'class="chip {ChipTone.from_check_state(check_state=check_state)}"' in page
     assert f"@{SiteSampleText.ASSIGNEE}" in page
 
 

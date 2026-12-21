@@ -90,7 +90,7 @@ def child_refresh_branch(fork_checkout: ForkCheckout) -> str:
     fork = AlreadyResolvedPass.over(
         fork_checkout, the_board()
     ).configuration.fork_repository
-    return ActionBranch.for_refresh(
+    return ActionBranch.name_refresh_branch(
         fork_pull_request=PullRequestReference(
             repository=fork, number=CHILD.pull_request_number
         )

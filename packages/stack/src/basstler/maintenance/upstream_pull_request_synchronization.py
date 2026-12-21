@@ -190,7 +190,7 @@ class UpstreamPullRequestSynchronization(ForkPullRequestAction):
         if self.link_in_step(linked_url=description.upstream_link, link=link):
             return None
         self.fork.set_description(
-            number=number, body=description.with_upstream_link(link=link)
+            number=number, body=description.add_upstream_link(link=link)
         )
         if link is None:
             return UpstreamPullRequestSynchronizationAction.LINK_REMOVED

@@ -53,7 +53,7 @@ def a_linked_description() -> str:
     """
     :return: A parent description already linking its upstream pull request.
     """
-    return PullRequestDescription(text=PromotionSampleText.PROSE).with_upstream_link(
+    return PullRequestDescription(text=PromotionSampleText.PROSE).add_upstream_link(
         link=the_upstream_link()
     )
 
@@ -259,7 +259,7 @@ def test_a_branch_whose_upstream_pull_request_closed_loses_its_link(
     assert fork.description_writes == [
         RecordedDescription(
             pull_request_number=StackPullRequestNumber.PARENT,
-            body=PullRequestDescription(text=a_linked_description()).with_upstream_link(
+            body=PullRequestDescription(text=a_linked_description()).add_upstream_link(
                 link=None
             ),
         )

@@ -27,9 +27,9 @@ from basstler_testing.plan.concurrent_edits import (
     blocked,
     deferred,
     read_version,
-    with_added_item,
-    with_item_fields,
-    with_roadmap,
+    add_new_item,
+    set_item_fields,
+    set_roadmap,
     without_item,
 )
 
@@ -78,12 +78,12 @@ def test_an_untouched_session_keeps_what_the_other_writer_saved():
 
 
 def test_an_item_the_session_added_joins_the_other_writer_s_edit():
-    session = with_added_item(read_version())
+    session = add_new_item(read_version())
     latest = deferred(read_version(), SECOND_ITEM)
 
     result = merged(session, latest)
 
-    assert parsed_items(result) == parsed_items(with_added_item(latest))
+    assert parsed_items(result) == parsed_items(add_new_item(latest))
 
 
 def test_an_item_the_other_writer_dropped_stays_dropped():
@@ -161,10 +161,10 @@ def test_a_plan_field_the_session_changed_joins_an_item_edit():
 
 
 def test_a_roadmap_edit_joins_an_item_edit():
-    session = with_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
+    session = set_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
     latest = deferred(read_version(), SECOND_ITEM)
 
-    assert merged(session, latest) == with_roadmap(
+    assert merged(session, latest) == set_roadmap(
         latest, DatasetLocation.ROADMAP_WITH_SESSION_RULE
     )
 
@@ -186,7 +186,7 @@ def test_an_item_edit_sharing_its_id_with_a_wave_and_a_track_leaves_them_untouch
         ),
         roadmap_text=read_version().roadmap_text,
     )
-    session = with_item_fields(
+    session = set_item_fields(
         read, SHARED_IDENTIFIER, {ManifestKey.STATUS: ItemStatus.BLOCKED}
     )
 
@@ -242,8 +242,8 @@ def test_a_plan_field_both_writers_changed_differently_is_refused():
 
 
 def test_a_roadmap_both_writers_changed_differently_is_refused():
-    session = with_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
-    latest = with_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_CONCURRENT_RULE)
+    session = set_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
+    latest = set_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_CONCURRENT_RULE)
 
     with pytest.raises(ConcurrentEditError) as refusal:
         merged(session, latest)
@@ -291,7 +291,7 @@ def test_a_directory_without_the_plan_reads_as_absent(tmp_path: Path):
 # %% the count of landed items, which only the save writes
 
 
-def with_landed_item_count(version: PlanVersion, count: int) -> PlanVersion:
+def set_landed_item_count(version: PlanVersion, count: int) -> PlanVersion:
     """
     :return: *version* recording *count* landed items, as a save writes it.
     """
@@ -308,8 +308,8 @@ def with_landed_item_count(version: PlanVersion, count: int) -> PlanVersion:
 
 
 def test_the_landed_item_count_is_the_latest_writer_s_whatever_the_session_holds():
-    session = with_landed_item_count(blocked(read_version(), FIRST_ITEM), 1)
-    latest = with_landed_item_count(read_version(), 2)
+    session = set_landed_item_count(blocked(read_version(), FIRST_ITEM), 1)
+    latest = set_landed_item_count(read_version(), 2)
 
     result = merged(session, latest)
 

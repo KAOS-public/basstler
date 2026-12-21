@@ -532,7 +532,7 @@ class WaitingReason(StrEnum):
     """
 
     @classmethod
-    def of_item(cls, *, item: Item) -> WaitingReason:
+    def from_item(cls, *, item: Item) -> WaitingReason:
         """
         :param item: A plan item whose open pull request is at no
             :class:`PullRequestStage`.
@@ -540,10 +540,10 @@ class WaitingReason(StrEnum):
         """
         if item.is_experiment:
             return cls.EXPERIMENT
-        return cls.of_pull_request(record=item.pull_request_record)
+        return cls.from_pull_request(record=item.pull_request_record)
 
     @classmethod
-    def of_pull_request(cls, *, record: PullRequestRecord) -> WaitingReason:
+    def from_pull_request(cls, *, record: PullRequestRecord) -> WaitingReason:
         """
         :param record: An open pull request at no :class:`PullRequestStage`.
         :return: What it waits on.

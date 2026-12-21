@@ -94,7 +94,7 @@ class BranchReport(OperationReport):
     """
 
     @classmethod
-    def of_branch(cls, *, branch: str, project_root: Path) -> BranchReport:
+    def from_branch(cls, *, branch: str, project_root: Path) -> BranchReport:
         """
         Find the plan and the item a branch belongs to.
 
@@ -185,7 +185,7 @@ class OwnedBlocker:
         :param project_root: The repository to run within.
         :return: What was written.
         """
-        resolution = BranchReport.of_branch(
+        resolution = BranchReport.from_branch(
             branch=self.branch, project_root=project_root
         )
         item = resolution.item

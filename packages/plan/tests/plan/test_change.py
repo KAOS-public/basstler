@@ -12,9 +12,9 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.plan.concurrent_edits import (
     FIRST_ITEM,
     read_version,
-    with_added_item,
-    with_item_fields,
-    with_roadmap,
+    add_new_item,
+    set_item_fields,
+    set_roadmap,
     without_item,
 )
 
@@ -26,7 +26,7 @@ def test_an_unchanged_plan_has_no_part_changes():
 
 
 def test_an_edited_item_names_the_fields_that_changed():
-    edited = with_item_fields(
+    edited = set_item_fields(
         read_version(),
         FIRST_ITEM,
         {ManifestKey.STATUS: ItemStatus.BLOCKED, ManifestKey.NOTES: "New notes."},
@@ -44,7 +44,7 @@ def test_an_edited_item_names_the_fields_that_changed():
 
 
 def test_an_added_item_is_added_without_fields():
-    added = with_added_item(read_version())
+    added = add_new_item(read_version())
     (new_item,) = set(added.items_by_identifier) - set(
         read_version().items_by_identifier
     )
@@ -69,7 +69,7 @@ def test_a_removed_item_is_removed():
 
 
 def test_a_rewritten_roadmap_is_changed():
-    rewritten = with_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
+    rewritten = set_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
 
     change = PlanChange.between(before=read_version(), after=rewritten)
 

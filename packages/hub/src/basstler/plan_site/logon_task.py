@@ -175,7 +175,7 @@ class LogonTaskService(UserService):
         )
 
     @classmethod
-    def for_current_user(
+    def from_current_user(
         cls,
         *,
         command: ProgramCall,

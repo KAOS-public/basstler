@@ -300,7 +300,7 @@ def publish_and_run(
     repository.publish_notes_branch(
         files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
-            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file(),
+            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
             **(notes_branch_files or {}),
         }
     )
@@ -360,7 +360,7 @@ def test_a_session_with_no_personal_notes_still_loads_the_session_rules(
     The session rules do not depend on the user having written any notes.
     """
     session_start_repository.publish_notes_branch(
-        files={ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file()}
+        files={ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file()}
     )
     result = run_session_start(session_start_repository)
     assert result.returncode == 0, result.stderr
@@ -405,7 +405,7 @@ def test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed(
         SummaryMessage.CITED_NAMES_STALE, str(len(stale))
     )
     for reference in stale:
-        assert f"    {reference.as_line()}" in result.stdout.splitlines()
+        assert f"    {reference.to_line()}" in result.stdout.splitlines()
 
 
 # %% someone who uses neither plans nor personal notes
@@ -505,7 +505,7 @@ def pointing_origin(session_start_repository: ScratchRepository) -> ScratchRepos
     repository.publish_notes_branch(
         files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: POINTED_NOTES,
-            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file(),
+            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
         }
     )
     point_origin_at(repository, str(repository.notes_remote_path))
@@ -1056,7 +1056,7 @@ def test_a_merged_item_of_the_loaded_plan_is_recorded_done_and_dropped(
     )
     assert (
         saved
-        == tracked_plan.manifest.with_items_done(
+        == tracked_plan.manifest.mark_items_done(
             identifiers={in_progress.identifier}
         ).without_landed_items()
     )
@@ -1101,7 +1101,7 @@ def test_a_merged_item_of_a_plan_no_branch_here_tracks_is_recorded_done_and_drop
     )
     assert (
         saved
-        == tracked_plan.manifest.with_items_done(
+        == tracked_plan.manifest.mark_items_done(
             identifiers={in_progress.identifier}
         ).without_landed_items()
     )
@@ -1343,7 +1343,7 @@ def package_source(repository: ScratchRepository) -> str:
     ).strip()
 
 
-SUPPORTED_PYTHON = ProjectDeclaration.of_this_package().requires_python
+SUPPORTED_PYTHON = ProjectDeclaration.from_this_package().requires_python
 """
 The interpreters the package supports, as its metadata states them and so as the
 environment has to be asked for.
@@ -1369,9 +1369,9 @@ def require_the_uninstallable(repository: ScratchRepository) -> None:
     """
     declaration_file(repository).write_text(
         ProjectDeclaration(
-            name=ProjectDeclaration.of_this_package().name,
+            name=ProjectDeclaration.from_this_package().name,
             dependencies=(UNINSTALLABLE_REQUIREMENT,),
-        ).as_toml(),
+        ).to_toml(),
         encoding="utf-8",
     )
 
@@ -1709,7 +1709,7 @@ def test_a_released_plugin_installs_the_package_at_its_own_release(
     ).strip()
 
     assert source == (
-        f"{PluginManifest.of_this_plugin().name} @ "
+        f"{PluginManifest.from_this_plugin().name} @ "
         f"git+{tagged_release_repository}@{SampleReleaseTag.OLDER}"
     )
 

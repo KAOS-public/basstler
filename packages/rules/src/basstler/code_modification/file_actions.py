@@ -45,7 +45,7 @@ class FileMove(Action[SourceTree]):
                 path=self.destination, expectation=FileExpectation.ABSENT
             )
         return AppliedAction(
-            result=target.with_files(
+            result=target.change_files(
                 added={self.destination: target.files[self.source]},
                 removed=(self.source,),
                 executable=(self.destination,)
@@ -83,7 +83,7 @@ class FileCreation(Action[SourceTree]):
                 path=self.path, expectation=FileExpectation.ABSENT
             )
         return AppliedAction(
-            result=target.with_files(
+            result=target.change_files(
                 added={self.path: self.content},
                 removed=(),
                 executable=(self.path,) if self.is_executable else (),
@@ -114,7 +114,7 @@ class FileDeletion(Action[SourceTree]):
                 path=self.path, expectation=FileExpectation.CONTENT
             )
         return AppliedAction(
-            result=target.with_files(added={}, removed=(self.path,)),
+            result=target.change_files(added={}, removed=(self.path,)),
             inverse=FileCreation(
                 path=self.path,
                 content=self.content,
@@ -150,7 +150,7 @@ class ModuleEdit(Action[SourceTree]):
         module = libcst.parse_module(target.files[self.path].decode(encoding="utf-8"))
         applied = self.action.apply(target=module)
         return AppliedAction(
-            result=target.with_files(
+            result=target.change_files(
                 added={self.path: applied.result.code.encode(encoding="utf-8")}
             ),
             inverse=ModuleEdit(path=self.path, action=applied.inverse),

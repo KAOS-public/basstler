@@ -207,7 +207,7 @@ class RemoteResolution:
         )
 
     @classmethod
-    def of_checkout(
+    def from_checkout(
         cls,
         *,
         path: Path = PackageLocation.STACK_CONFIGURATION.value,
@@ -390,7 +390,7 @@ class Configuration:
         )
         if upstream_repository is None:
             return cls.following_own_remote(values=values)
-        resolution = RemoteResolution.of_checkout(
+        resolution = RemoteResolution.from_checkout(
             path=path,
             fork_repository=fork_repository,
             upstream_repository=upstream_repository,

@@ -180,7 +180,7 @@ def test_a_whole_pass_closes_the_landed_pull_request(
     maintenance = AlreadyResolvedPass.over(child_landed, the_board()[1:])
 
     report = RunReportCommand().perform(
-        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, print_json=True, summaries=PromotionSummaries()
     )
 
     assert report.closed_as_landed == (
@@ -202,7 +202,7 @@ def test_a_pass_that_closes_nothing_runs_no_follow_up(
     )
 
     report = RunReportCommand().perform(
-        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, print_json=True, summaries=PromotionSummaries()
     )
 
     assert follow_up.calls == []
@@ -219,7 +219,7 @@ def test_a_pass_runs_each_follow_up_with_what_it_closed(
     )
 
     report = RunReportCommand().perform(
-        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, print_json=True, summaries=PromotionSummaries()
     )
 
     assert follow_up.calls == [report.closed_as_landed]
@@ -235,12 +235,12 @@ def test_the_summary_lists_what_was_closed_and_what_each_follow_up_did(
         closing_follow_ups=LandedClosingFollowUps(follow_ups=(follow_up,)),
     )
     report = RunReportCommand().perform(
-        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, print_json=True, summaries=PromotionSummaries()
     )
 
     summary = FinishSummary(
         report=report, stack=maintenance.resolved_stack
-    ).as_markdown()
+    ).to_markdown()
 
     (entry,) = section_of(summary, FinishSummaryHeading.CLOSED_AS_LANDED)
     assert f"`{StackBranch.CHILD}`" in entry

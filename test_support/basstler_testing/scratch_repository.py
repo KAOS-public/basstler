@@ -184,7 +184,7 @@ class GitIdentity:
     The value of ``user.email``.
     """
 
-    def as_git_config_file(self) -> str:
+    def to_git_config_file(self) -> str:
         """
         Render this identity in the git-config format the hooks read it back from.
 
@@ -584,7 +584,7 @@ class ScratchRepository:
         :param version: The version the manifest names, without the tag's ``v``.
         """
         manifest = {
-            PluginManifestKey.NAME: PluginManifest.of_this_plugin().name,
+            PluginManifestKey.NAME: PluginManifest.from_this_plugin().name,
             PluginManifestKey.VERSION: version,
         }
         manifest_path = self.plugin_root / SetupPrerequisiteFile.PLUGIN_MANIFEST

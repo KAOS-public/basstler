@@ -35,7 +35,7 @@ class SiteReadFix(ABC):
         """
 
     @classmethod
-    def for_failed_read(
+    def from_failed_read(
         cls, *, read: GitHubResponse, access: SiteAccess, in_cloud_session: bool
     ) -> SiteReadFix:
         """

@@ -32,7 +32,7 @@ def before() -> SourceTree:
     """
     :return: The package whose tests import its helper and a sibling.
     """
-    return SourceTree.of_directory(root=RelocationTree.BEFORE)
+    return SourceTree.from_directory(root=RelocationTree.BEFORE)
 
 
 HELPER = Path("project/helper.py")
@@ -126,7 +126,7 @@ def test_a_tree_written_over_another_is_what_the_directory_holds(before, tmp_pat
 
     moved.write(root=tmp_path, previous=before)
 
-    assert SourceTree.of_directory(root=tmp_path) == moved
+    assert SourceTree.from_directory(root=tmp_path) == moved
 
 
 def test_a_directory_a_write_empties_is_removed(before, tmp_path):
@@ -156,7 +156,7 @@ def test_a_moved_executable_stays_executable_on_disk(tmp_path):
 
     moved.write(root=tmp_path, previous=tree)
 
-    assert SourceTree.of_directory(root=tmp_path).executable == frozenset(
+    assert SourceTree.from_directory(root=tmp_path).executable == frozenset(
         {Path("bin") / script}
     )
 

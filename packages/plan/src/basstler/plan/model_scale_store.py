@@ -35,14 +35,14 @@ class ModelScaleStore(NotesDocumentStore[ModelScaleSetting]):
         return PurePosixPath(ProjectLocation.MODEL_SCALE)
 
     @classmethod
-    def for_session(cls, *, project_root: Path, client: GitHubAttemptClient) -> Self:
+    def from_session(cls, *, project_root: Path, client: GitHubAttemptClient) -> Self:
         """
         :param project_root: The clone whose settings say where the notes are.
         :param client: Asks GitHub whose credential the session holds.
         :return: The store of the account the session works as; the branch's default
             store when GitHub does not say who that is.
         """
-        record = GitIdentityRecord.of_session(
+        record = GitIdentityRecord.from_session(
             project_root=project_root, environment=os.environ, client=client
         )
         branch = cls.from_project_root(project_root=project_root).branch

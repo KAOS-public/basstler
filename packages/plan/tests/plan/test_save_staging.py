@@ -145,7 +145,7 @@ def test_a_save_drops_an_item_whose_pull_request_merged(
 
     merged_item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
     assert PlanManifest.from_file(path=saved_manifest(save)) == (
-        plan.manifest.with_items_done(
+        plan.manifest.mark_items_done(
             identifiers={merged_item.identifier}
         ).without_landed_items()
     )

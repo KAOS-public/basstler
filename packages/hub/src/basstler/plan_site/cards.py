@@ -206,7 +206,7 @@ class DependencyChip:
         return " · "
 
     @classmethod
-    def of(
+    def from_dependency(
         cls, *, dependency: Dependency, published_plan_pages: PublishedPlanPages | None
     ) -> DependencyChip:
         """Build the chip for a dependency, resolved or not.
@@ -218,10 +218,10 @@ class DependencyChip:
         if isinstance(dependency, DependencyWithoutTarget):
             return cls.unresolved(dependency=dependency)
         if isinstance(dependency, PlanDependency):
-            return cls.of_plan_dependency(
+            return cls.from_plan_dependency(
                 dependency=dependency, published_plan_pages=published_plan_pages
             )
-        return cls.of_dependency(
+        return cls.from_item_dependency(
             dependency=dependency, published_plan_pages=published_plan_pages
         )
 
@@ -235,7 +235,7 @@ class DependencyChip:
         return cls(dependency=dependency, tooltip=dependency.reference.text)
 
     @classmethod
-    def of_plan_dependency(
+    def from_plan_dependency(
         cls,
         *,
         dependency: PlanDependency,
@@ -261,7 +261,7 @@ class DependencyChip:
         )
 
     @classmethod
-    def of_dependency(
+    def from_item_dependency(
         cls,
         *,
         dependency: ItemDependency,
@@ -568,7 +568,7 @@ class TrackSection:
         return self.track.description or "No tracked items."
 
     @classmethod
-    def of_track(cls, *, track: Track, track_items: list[Item]) -> TrackSection:
+    def from_track(cls, *, track: Track, track_items: list[Item]) -> TrackSection:
         """
         :param track: The track.
         :param track_items: The track's items, in manifest order.

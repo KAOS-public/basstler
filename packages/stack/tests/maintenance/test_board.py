@@ -218,8 +218,8 @@ def test_the_export_reads_the_title():
 def test_the_export_carries_the_description_without_the_sections_a_pass_writes():
     promoted = PullRequestDescription(
         text=PromotionSampleText.PROSE
-    ).with_promotion_link(url=PromotionSampleText.FIRST_LINK)
-    body = PullRequestDescription(text=promoted).with_upstream_link(
+    ).add_promotion_link(url=PromotionSampleText.FIRST_LINK)
+    body = PullRequestDescription(text=promoted).add_upstream_link(
         link=UpstreamPullRequestLink(
             repository=make_configuration().upstream_repository,
             number=StackPullRequestNumber.UPSTREAM,
@@ -236,7 +236,7 @@ def test_the_export_reads_the_linked_upstream_pull_request():
         repository=make_configuration().upstream_repository,
         number=StackPullRequestNumber.UPSTREAM,
     )
-    body = PullRequestDescription(text=PromotionSampleText.PROSE).with_upstream_link(
+    body = PullRequestDescription(text=PromotionSampleText.PROSE).add_upstream_link(
         link=link
     )
 

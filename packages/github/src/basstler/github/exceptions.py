@@ -85,7 +85,7 @@ class GitHubRequestFailed(GitHubCallFailed, ExternalCallFailed):
     """
 
     @classmethod
-    def for_status(
+    def from_status(
         cls,
         *,
         status: int,

@@ -169,7 +169,7 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
                 work.repository,
                 item.title,
                 item.pull_request_reference.url,
-                WaitingReason.of_item(item=item),
+                WaitingReason.from_item(item=item),
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on

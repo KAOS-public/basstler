@@ -76,14 +76,14 @@ class TestEditingRules:
     def test_a_new_rule_is_appended(self, *, rules: RepositoryRules):
         added = RepositoryRule(identifier="secure", text="Least privilege.")
 
-        assert rules.with_rule(rule=added).rules == [FIRST_RULE, SECOND_RULE, added]
+        assert rules.add_rule(rule=added).rules == [FIRST_RULE, SECOND_RULE, added]
 
     def test_a_rule_with_a_known_id_is_replaced_in_place(
         self, *, rules: RepositoryRules
     ):
         reworded = RepositoryRule(identifier=FIRST_RULE.identifier, text="Reworded.")
 
-        assert rules.with_rule(rule=reworded).rules == [reworded, SECOND_RULE]
+        assert rules.add_rule(rule=reworded).rules == [reworded, SECOND_RULE]
 
     def test_a_removed_rule_is_gone(self, *, rules: RepositoryRules):
         assert rules.without(identifier=FIRST_RULE.identifier).rules == [SECOND_RULE]
@@ -100,4 +100,4 @@ class TestEditingRules:
             path=DatasetLocation.REPOSITORY_RULES_IMPORT
         )
 
-        assert rules.with_rules(rules=imported).rules == [FIRST_RULE, *imported.rules]
+        assert rules.add_rules(rules=imported).rules == [FIRST_RULE, *imported.rules]

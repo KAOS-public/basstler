@@ -99,7 +99,9 @@ class EntryPointInvocation:
     """
 
     @classmethod
-    def of_environment(cls, *, environment: Mapping[str, str]) -> EntryPointInvocation:
+    def from_environment(
+        cls, *, environment: Mapping[str, str]
+    ) -> EntryPointInvocation:
         """
         :param environment: The environment the hook runs in.
         :return: The invocation of the plugin that environment exports.
@@ -299,7 +301,7 @@ def answer_hook() -> StackExitCode:
     :return: :attr:`StackExitCode.SUCCESS`, also when nothing is printed.
     """
     call = ShellCall.from_json(data=json.loads(sys.stdin.read()))
-    answer = EntryPointInvocation.of_environment(environment=os.environ).permit(
+    answer = EntryPointInvocation.from_environment(environment=os.environ).permit(
         call=call
     )
     if answer is not None:

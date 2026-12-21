@@ -137,8 +137,8 @@ class KeywordArgumentFix(CodeFix[CallLackingKeywordArgument], ABC):
         call = CallSyntax(call=specification.node)
         argument = CallSyntax.keyword_argument(keyword=self.keyword, value=self.value)
         if specification.superseded_argument is None:
-            return call.with_argument_appended(argument=argument)
-        return call.with_argument_replaced(
+            return call.append_argument(argument=argument)
+        return call.replace_argument(
             original=specification.superseded_argument, replacement=argument
         )
 

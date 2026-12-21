@@ -147,7 +147,7 @@ class ReviewCommentNotes(HasRepository):
     """
 
     @classmethod
-    def of_clone(
+    def from_clone(
         cls,
         *,
         project_root: Path,
@@ -160,9 +160,9 @@ class ReviewCommentNotes(HasRepository):
         :param github: Reads who can read the repository and its notes repository.
         :return: The clone's own repository's comments, on its personal-notes branch.
         :raises CheckoutRepositoryUnknownError: If the clone names no GitHub repository.
-        :raises PrivateCommentsInPublicNotesError: See :meth:`for_access`.
+        :raises PrivateCommentsInPublicNotesError: See :meth:`from_access`.
         """
-        access = NotesRepositoryAccess.of_clone(
+        access = NotesRepositoryAccess.from_clone(
             project_root=project_root, environment=environment
         )
         if access is None:
@@ -173,10 +173,10 @@ class ReviewCommentNotes(HasRepository):
             ),
             git=GitCommandRunner(working_directory=project_root),
         )
-        return cls.for_access(access=access, branch=branch, github=github)
+        return cls.from_access(access=access, branch=branch, github=github)
 
     @classmethod
-    def for_access(
+    def from_access(
         cls,
         *,
         access: NotesRepositoryAccess,

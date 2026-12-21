@@ -114,7 +114,9 @@ class UnderwayWork:
         return ContinuedHandover(
             handover=PlanHandover(
                 plans=tuple(
-                    plan.moved_to_repository(repository=repository).with_pull_requests(
+                    plan.moved_to_repository(
+                        repository=repository
+                    ).record_pull_requests(
                         numbers={
                             continuation.original.item.item_identifier: (
                                 continuation.continued.number

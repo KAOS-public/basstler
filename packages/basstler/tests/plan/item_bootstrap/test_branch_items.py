@@ -37,7 +37,7 @@ def test_resolving_a_branch_names_the_plan_that_tracks_it(
 ):
     publish_the_branch_index(bootstrap_repository)
 
-    resolution = BranchReport.of_branch(
+    resolution = BranchReport.from_branch(
         branch=second_item_branch(), project_root=bootstrap_repository.project_root
     )
 
@@ -50,7 +50,7 @@ def test_resolving_reports_the_status_and_blockers_the_item_records(
 ):
     publish_the_branch_index(bootstrap_repository)
 
-    resolution = BranchReport.of_branch(
+    resolution = BranchReport.from_branch(
         branch=second_item_branch(), project_root=bootstrap_repository.project_root
     )
 
@@ -64,7 +64,7 @@ def test_a_branch_no_plan_claims_is_reported_rather_than_refused(
 ):
     publish_the_branch_index(bootstrap_repository)
 
-    resolution = BranchReport.of_branch(
+    resolution = BranchReport.from_branch(
         branch=NO_PLANS_BRANCH, project_root=bootstrap_repository.project_root
     )
 

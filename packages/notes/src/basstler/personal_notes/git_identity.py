@@ -56,7 +56,7 @@ class GitIdentityRecord:
     """
 
     @classmethod
-    def of_session(
+    def from_session(
         cls,
         *,
         project_root: Path,
@@ -129,7 +129,7 @@ def print_git_identity_path() -> StackExitCode:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    record = GitIdentityRecord.of_session(
+    record = GitIdentityRecord.from_session(
         project_root=project_root, environment=os.environ, client=GitHubRestClient()
     )
     logger.info(str(record.path))

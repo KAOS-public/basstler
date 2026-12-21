@@ -156,7 +156,7 @@ class ProjectCheckout:
         ).stdout.strip()
         if page:
             return page
-        access = NotesRepositoryAccess.of_clone(
+        access = NotesRepositoryAccess.from_clone(
             project_root=self.project_root, environment=os.environ
         )
         if access is None:

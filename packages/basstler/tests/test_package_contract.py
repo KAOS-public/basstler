@@ -308,7 +308,7 @@ def test_the_build_reads_its_version_from_the_release_tag():
     rather than from a file a merge would then have to commit; a source with no history
     still builds.
     """
-    version_source = HatchVersionSource.of_this_package()
+    version_source = HatchVersionSource.from_this_package()
 
     assert version_source.source == "vcs"
     assert version_source.fallback_version is not None
@@ -520,7 +520,7 @@ def test_the_shell_asks_for_the_interpreters_the_package_supports():
     """
     assert (
         configuration_value(ConfigurationVariable.PYTHON_REQUIREMENT)
-        == ProjectDeclaration.of_this_package().requires_python
+        == ProjectDeclaration.from_this_package().requires_python
     )
 
 

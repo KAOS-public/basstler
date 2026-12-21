@@ -159,7 +159,7 @@ def test_notes_the_comments_may_reach_are_their_repository_s(
         notes_repository=notes_repository, checkout_repository=UPSTREAM
     )
 
-    assert ReviewCommentNotes.for_access(
+    assert ReviewCommentNotes.from_access(
         access=access, branch=notes_branch, github=github
     ) == (ReviewCommentNotes(repository=UPSTREAM, branch=notes_branch))
 
@@ -184,4 +184,6 @@ def test_comments_that_may_be_private_never_reach_notes_that_may_be_public(
     )
 
     with pytest.raises(PrivateCommentsInPublicNotesError):
-        ReviewCommentNotes.for_access(access=access, branch=notes_branch, github=github)
+        ReviewCommentNotes.from_access(
+            access=access, branch=notes_branch, github=github
+        )

@@ -42,9 +42,9 @@ def test_a_second_promotion_replaces_the_link_rather_than_appending_another():
     """
     first = PullRequestDescription(
         text=f"{PromotionSampleText.PROSE}\n"
-    ).with_promotion_link(url=PromotionSampleText.FIRST_LINK)
+    ).add_promotion_link(url=PromotionSampleText.FIRST_LINK)
 
-    second = PullRequestDescription(text=first).with_promotion_link(
+    second = PullRequestDescription(text=first).add_promotion_link(
         url=PromotionSampleText.SECOND_LINK
     )
 
@@ -68,7 +68,7 @@ def an_upstream_link() -> UpstreamPullRequestLink:
 
 def test_the_upstream_pull_request_read_back_is_the_one_written():
     link = an_upstream_link()
-    written = PullRequestDescription(text=PromotionSampleText.PROSE).with_upstream_link(
+    written = PullRequestDescription(text=PromotionSampleText.PROSE).add_upstream_link(
         link=link
     )
 
@@ -78,7 +78,7 @@ def test_the_upstream_pull_request_read_back_is_the_one_written():
 def test_the_upstream_pull_request_is_written_as_a_hyperlink():
     link = an_upstream_link()
 
-    written = PullRequestDescription(text=PromotionSampleText.PROSE).with_upstream_link(
+    written = PullRequestDescription(text=PromotionSampleText.PROSE).add_upstream_link(
         link=link
     )
 
@@ -90,11 +90,11 @@ def test_a_description_with_no_upstream_section_yields_no_link():
 
 
 def test_removing_the_upstream_link_drops_its_section():
-    linked = PullRequestDescription(text=PromotionSampleText.PROSE).with_upstream_link(
+    linked = PullRequestDescription(text=PromotionSampleText.PROSE).add_upstream_link(
         link=an_upstream_link()
     )
 
-    unlinked = PullRequestDescription(text=linked).with_upstream_link(link=None)
+    unlinked = PullRequestDescription(text=linked).add_upstream_link(link=None)
 
     assert unlinked.rstrip() == PromotionSampleText.PROSE
 
@@ -102,13 +102,13 @@ def test_removing_the_upstream_link_drops_its_section():
 def test_the_upstream_section_and_the_promotion_section_keep_each_other():
     promoted = PullRequestDescription(
         text=PromotionSampleText.PROSE
-    ).with_promotion_link(url=PromotionSampleText.FIRST_LINK)
-    linked = PullRequestDescription(text=promoted).with_upstream_link(
+    ).add_promotion_link(url=PromotionSampleText.FIRST_LINK)
+    linked = PullRequestDescription(text=promoted).add_upstream_link(
         link=an_upstream_link()
     )
 
     promoted_again = PullRequestDescription(
-        text=PullRequestDescription(text=linked).with_promotion_link(
+        text=PullRequestDescription(text=linked).add_promotion_link(
             url=PromotionSampleText.SECOND_LINK
         )
     )
@@ -122,7 +122,7 @@ def test_the_upstream_section_and_the_promotion_section_keep_each_other():
 def test_a_heading_of_the_description_s_own_that_starts_like_the_promotion_heading_is_kept():
     prose = DatasetLocation.DESCRIPTION_WITH_PROMOTION_PROSE.read_text(encoding="utf-8")
 
-    written = PullRequestDescription(text=prose).with_promotion_link(
+    written = PullRequestDescription(text=prose).add_promotion_link(
         url=PromotionSampleText.FIRST_LINK
     )
 

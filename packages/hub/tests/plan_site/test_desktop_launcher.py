@@ -39,7 +39,7 @@ def test_installing_writes_the_entry_where_the_desktop_reads_applications(
     The entry is written to the user's own applications directory, under
     ``XDG_DATA_HOME``.
     """
-    launcher = DesktopLauncher.for_current_user(
+    launcher = DesktopLauncher.from_current_user(
         url=SITE_URL,
         environment={UserDirectoryVariable.DATA_HOME.variable: str(tmp_path)},
     )
@@ -58,7 +58,7 @@ def test_without_a_data_directory_set_the_entry_goes_under_the_home_directory(
     With ``XDG_DATA_HOME`` unset, the desktop reads applications from
     ``~/.local/share``.
     """
-    launcher = DesktopLauncher.for_current_user(url=SITE_URL, environment={})
+    launcher = DesktopLauncher.from_current_user(url=SITE_URL, environment={})
 
     assert launcher.application_directory == (
         home_directory / ".local" / "share" / LauncherLocation.APPLICATIONS
@@ -86,7 +86,7 @@ def test_installing_writes_the_shortcut_where_the_start_menu_lists_it_by_name(
     The shortcut is written to the user's own Start Menu programs, under ``APPDATA``, in
     a file named as the Start Menu lists it.
     """
-    shortcut = StartMenuShortcut.for_current_user(
+    shortcut = StartMenuShortcut.from_current_user(
         url=SITE_URL,
         environment={
             UserDirectoryVariable.ROAMING_APPLICATION_DATA.variable: str(tmp_path)

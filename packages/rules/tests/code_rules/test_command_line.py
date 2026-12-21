@@ -118,7 +118,7 @@ def instructions(tmp_path, monkeypatch) -> AgentsInstructions:
     :return: The ``AGENTS.md`` of an empty directory, made the working directory.
     """
     monkeypatch.chdir(tmp_path)
-    return AgentsInstructions.of_repository(repository_root=tmp_path)
+    return AgentsInstructions.from_repository(repository_root=tmp_path)
 
 
 def test_generating_writes_a_missing_file(instructions):

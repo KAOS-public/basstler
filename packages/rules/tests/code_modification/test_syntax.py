@@ -87,7 +87,7 @@ class CheckPassing(libcst.CSTTransformer):
         """
         :return: *updated_node* passing ``check=True`` last.
         """
-        return CallSyntax(call=updated_node).with_argument_appended(
+        return CallSyntax(call=updated_node).append_argument(
             argument=CallSyntax.keyword_argument(
                 keyword="check", value=libcst.Name(ConstantName.TRUE)
             )

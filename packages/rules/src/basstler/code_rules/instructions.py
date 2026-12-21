@@ -35,7 +35,7 @@ class AgentsInstructions:
     """
 
     @classmethod
-    def of_repository(cls, *, repository_root: Path) -> AgentsInstructions:
+    def from_repository(cls, *, repository_root: Path) -> AgentsInstructions:
         """
         :param repository_root: The directory holding the repository's ``AGENTS.md``.
         :return: The file listing the sections of the code rulesets the repository's
@@ -43,7 +43,9 @@ class AgentsInstructions:
         """
         return cls(
             repository_root=repository_root,
-            sections=ProjectCodeRules.of_project(project_root=repository_root).sections,
+            sections=ProjectCodeRules.from_project(
+                project_root=repository_root
+            ).sections,
         )
 
     @property

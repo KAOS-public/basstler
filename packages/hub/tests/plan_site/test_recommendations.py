@@ -1194,7 +1194,7 @@ def test_refresh_on_the_local_site_asks_its_server_to_build_anew(
         local_build_attribute=LocalBuildAttribute,
     )
     TextFile(path=hub).write(
-        text=BuiltPage(markup=TextFile(path=hub).read()).with_build_status(
+        text=BuiltPage(markup=TextFile(path=hub).read()).add_build_status(
             build_status=build_status
         )
     )

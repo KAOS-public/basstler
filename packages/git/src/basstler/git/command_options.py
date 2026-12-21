@@ -445,7 +445,7 @@ class GitOption(StrEnum):
     status.
     """
 
-    def with_value(self, *, value: str) -> str:
+    def join_value(self, *, value: str) -> str:
         """
         :param value: The option's value.
         :return: The option and its value as one argument.

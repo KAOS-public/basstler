@@ -286,7 +286,7 @@ def refresh_files(
     fork: Fork, fork_pull_request: PullRequestReference
 ) -> dict[str, str]:
     """:return: Every file on the pull request's refresh branch, by path."""
-    branch = ActionBranch.for_refresh(fork_pull_request=fork_pull_request)
+    branch = ActionBranch.name_refresh_branch(fork_pull_request=fork_pull_request)
     names = git(fork.remote, "ls-tree", "-r", "--name-only", branch).split()
     return {name: git(fork.remote, "show", f"{branch}:{name}") for name in names}
 
@@ -310,7 +310,7 @@ def test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows(f
         FORK_PULL_REQUEST: git(
             fork.remote,
             "rev-parse",
-            ActionBranch.for_refresh(fork_pull_request=FORK_PULL_REQUEST),
+            ActionBranch.name_refresh_branch(fork_pull_request=FORK_PULL_REQUEST),
         )
     }
 
@@ -340,7 +340,7 @@ def test_a_new_refresh_replaces_one_still_on_the_branch(fork, monkeypatch):
         git(
             fork.remote,
             "rev-parse",
-            ActionBranch.for_refresh(fork_pull_request=FORK_PULL_REQUEST),
+            ActionBranch.name_refresh_branch(fork_pull_request=FORK_PULL_REQUEST),
         )
         == second[FORK_PULL_REQUEST]
     )
@@ -359,8 +359,8 @@ def test_each_pull_request_is_refreshed_once_on_a_branch_of_its_own(fork):
 
     assert list(pushed) == [FORK_PULL_REQUEST, OTHER_FORK_PULL_REQUEST]
     assert {
-        ActionBranch.for_refresh(fork_pull_request=FORK_PULL_REQUEST),
-        ActionBranch.for_refresh(fork_pull_request=OTHER_FORK_PULL_REQUEST),
+        ActionBranch.name_refresh_branch(fork_pull_request=FORK_PULL_REQUEST),
+        ActionBranch.name_refresh_branch(fork_pull_request=OTHER_FORK_PULL_REQUEST),
     } <= set(fork.branches())
 
 
@@ -382,7 +382,7 @@ def test_an_action_installed_before_the_mirror_is_sent_no_refresh(fork):
 
     assert refreshes(fork).send(fork_pull_requests=[FORK_PULL_REQUEST]) == {}
     assert (
-        ActionBranch.for_refresh(fork_pull_request=FORK_PULL_REQUEST)
+        ActionBranch.name_refresh_branch(fork_pull_request=FORK_PULL_REQUEST)
         not in fork.branches()
     )
 

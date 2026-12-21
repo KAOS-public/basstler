@@ -39,7 +39,7 @@ from .bootstrap_scenario import (
 def test_patching_an_item_written_indentless_reads_back_the_fields_it_wrote():
     patched = ManifestText.from_text(
         manifest_text=INDENTLESS_PLAN_MANIFEST
-    ).with_item_fields(
+    ).set_item_fields(
         plan_identifier=PLAN_IDENTIFIER,
         item_identifier=EXISTING_ITEM,
         values_by_key=opened_item_fields(),
@@ -54,7 +54,7 @@ def test_patching_an_item_written_indentless_reads_back_the_fields_it_wrote():
 def test_patching_an_item_written_indentless_leaves_the_other_items_alone():
     patched = ManifestText.from_text(
         manifest_text=INDENTLESS_PLAN_MANIFEST
-    ).with_item_fields(
+    ).set_item_fields(
         plan_identifier=PLAN_IDENTIFIER,
         item_identifier=EXISTING_ITEM,
         values_by_key=opened_item_fields(),

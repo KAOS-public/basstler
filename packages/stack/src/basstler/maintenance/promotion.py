@@ -131,7 +131,7 @@ class PromotionSummaries:
             }
         )
 
-    def for_pull_request(self, *, number: int) -> PromotionSummary:
+    def find_pull_request_summary(self, *, number: int) -> PromotionSummary:
         """
         :param number: A fork pull request.
         :return: Its summary, empty when nobody wrote one.
@@ -193,7 +193,7 @@ def promote(
                 PullRequestField.BODY.read(record=pull_request, number=number) or ""
             )
         )
-        summary = summaries.for_pull_request(number=number)
+        summary = summaries.find_pull_request_summary(number=number)
         link = PromotionLink.build(
             configuration=stack.configuration,
             branch=branch.name,
@@ -210,7 +210,7 @@ def promote(
         )
         fork.set_description(
             number=number,
-            body=description.with_promotion_link(url=link.url),
+            body=description.add_promotion_link(url=link.url),
         )
         fork.replace_labels(
             number=number,

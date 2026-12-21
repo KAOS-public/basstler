@@ -149,11 +149,11 @@ class ItemRecordRequest(HasSourcesToAdd, HasDifficulty):
         manifest = ManifestText.from_text(manifest_text=documents.manifest_text)
         created_item = not documents.has_item(item_identifier=self.item_identifier)
         if created_item:
-            manifest_text = manifest.with_item(
+            manifest_text = manifest.add_item(
                 block=self.render_new_item(indentation=manifest.item_indentation())
             )
         else:
-            manifest_text = manifest.with_item_fields(
+            manifest_text = manifest.set_item_fields(
                 plan_identifier=self.plan_identifier,
                 item_identifier=self.item_identifier,
                 values_by_key={

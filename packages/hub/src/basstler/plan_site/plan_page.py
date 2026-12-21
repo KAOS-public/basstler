@@ -153,8 +153,8 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
             dependencies=self.dependencies,
             published_plan_pages=self.published_plan_pages,
         ).classify()
-        next_steps = NextSteps.of_plan(plan=self.plan, dependencies=self.dependencies)
-        overview = PlanOverview.of_plan(plan=self.plan, next_steps=next_steps)
+        next_steps = NextSteps.from_plan(plan=self.plan, dependencies=self.dependencies)
+        overview = PlanOverview.from_plan(plan=self.plan, next_steps=next_steps)
         handover_button = HandoverButton(
             plan_identifiers=(
                 self.plan.id,
@@ -207,7 +207,7 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
             WaveSection(
                 wave=wave,
                 tracks=[
-                    TrackSection.of_track(
+                    TrackSection.from_track(
                         track=track, track_items=items_by_track.get(track.id, [])
                     )
                     for track in self.plan.tracks

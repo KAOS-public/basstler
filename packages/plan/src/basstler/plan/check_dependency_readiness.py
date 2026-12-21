@@ -57,7 +57,7 @@ class DependencyReadiness:
         }
 
     @classmethod
-    def of_item(
+    def from_item(
         cls,
         *,
         plan: Plan,

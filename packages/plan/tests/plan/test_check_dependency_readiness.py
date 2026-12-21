@@ -105,7 +105,7 @@ def reported(
 def test_raises_for_an_unknown_item():
     plan = make_plan([item("a", ItemStatus.NOT_STARTED)])
     with pytest.raises(UnknownItemError, match="ghost"):
-        DependencyReadiness.of_item(
+        DependencyReadiness.from_item(
             plan=plan, item_identifier="ghost", live_pull_requests=LivePullRequests()
         )
 
@@ -113,7 +113,7 @@ def test_raises_for_an_unknown_item():
 def test_empty_list_for_an_item_with_no_dependencies():
     plan = make_plan([item("a", ItemStatus.NOT_STARTED)])
     assert (
-        DependencyReadiness.of_item(
+        DependencyReadiness.from_item(
             plan=plan, item_identifier="a", live_pull_requests=LivePullRequests()
         )
         == []
@@ -127,7 +127,7 @@ def test_done_dependency_is_ready():
             item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
         ]
     )
-    results = DependencyReadiness.of_item(
+    results = DependencyReadiness.from_item(
         plan=plan, item_identifier="b", live_pull_requests=LivePullRequests()
     )
     assert [readiness.to_json() for readiness in results] == [
@@ -152,7 +152,7 @@ def test_open_ready_dependency_is_ready():
             item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
         ]
     )
-    results = DependencyReadiness.of_item(
+    results = DependencyReadiness.from_item(
         plan=plan,
         item_identifier="b",
         live_pull_requests=LivePullRequests(
@@ -177,7 +177,7 @@ def test_dependency_on_a_repository_not_read_is_reported_unreadable_and_not_read
         ]
     )
     repository = Repository.parse(text=plan.default_repository)
-    results = DependencyReadiness.of_item(
+    results = DependencyReadiness.from_item(
         plan=plan,
         item_identifier="b",
         live_pull_requests=LivePullRequests(
@@ -206,7 +206,7 @@ def test_open_draft_dependency_is_not_ready():
             item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
         ]
     )
-    results = DependencyReadiness.of_item(
+    results = DependencyReadiness.from_item(
         plan=plan,
         item_identifier="b",
         live_pull_requests=LivePullRequests(
@@ -225,7 +225,7 @@ def test_open_draft_dependency_is_not_ready():
 
 def test_unresolvable_dependency_identifier_is_reported_not_ready():
     plan = make_plan([item("b", ItemStatus.NOT_STARTED, depends_on=["ghost"])])
-    results = DependencyReadiness.of_item(
+    results = DependencyReadiness.from_item(
         plan=plan, item_identifier="b", live_pull_requests=LivePullRequests()
     )
     assert [readiness.to_json() for readiness in results] == [
@@ -241,7 +241,7 @@ def test_multiple_dependencies_reported_in_order():
             item("c", ItemStatus.NOT_STARTED, depends_on=["b", "a"]),
         ]
     )
-    results = DependencyReadiness.of_item(
+    results = DependencyReadiness.from_item(
         plan=plan, item_identifier="c", live_pull_requests=LivePullRequests()
     )
     assert [readiness.dependency.reference.text for readiness in results] == ["b", "a"]
@@ -259,7 +259,7 @@ def test_foreign_dependency_is_read_against_its_own_plans_repository():
     # rather than open_ready.
     reference = foreign_reference(ForeignItemId.READY)
     plan = make_plan([item("b", ItemStatus.NOT_STARTED, depends_on=[reference])])
-    results = DependencyReadiness.of_item(
+    results = DependencyReadiness.from_item(
         plan=plan,
         item_identifier="b",
         live_pull_requests=LivePullRequests(
@@ -289,7 +289,7 @@ def test_foreign_dependency_is_not_ready_without_a_plans_directory():
     # Nothing can resolve it, and an unresolvable dependency is never ready.
     reference = foreign_reference(ForeignItemId.READY)
     plan = make_plan([item("b", ItemStatus.NOT_STARTED, depends_on=[reference])])
-    results = DependencyReadiness.of_item(
+    results = DependencyReadiness.from_item(
         plan=plan, item_identifier="b", live_pull_requests=LivePullRequests()
     )
     assert [readiness.to_json() for readiness in results] == [
@@ -308,7 +308,7 @@ def test_a_dependency_in_notes_that_cannot_be_read_is_not_ready(tmp_path: Path):
         ForeignItemId.DONE, notes_repository=NotesRepository.UNREADABLE
     )
     plan = make_plan([item("a", ItemStatus.NOT_STARTED, depends_on=[reference.text])])
-    readiness = DependencyReadiness.of_item(
+    readiness = DependencyReadiness.from_item(
         plan=plan,
         item_identifier="a",
         live_pull_requests=LivePullRequests(),
@@ -328,7 +328,7 @@ def test_a_landed_dependency_in_another_repositorys_notes_is_ready(tmp_path: Pat
     publish_fixture_plans(tmp_path / "remotes")
     reference = item_in_other_repository(ForeignItemId.DONE)
     plan = make_plan([item("a", ItemStatus.NOT_STARTED, depends_on=[reference.text])])
-    readiness = DependencyReadiness.of_item(
+    readiness = DependencyReadiness.from_item(
         plan=plan,
         item_identifier="a",
         live_pull_requests=LivePullRequests(),

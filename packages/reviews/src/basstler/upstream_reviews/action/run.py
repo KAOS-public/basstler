@@ -66,7 +66,7 @@ class ActionRun:
         answer = self.answer()
         return RemoteBranch(
             repository=Remote(git=self.git, location=self.remote),
-            name=ActionBranch.for_request(identifier=answer.request_identifier),
+            name=ActionBranch.name_request_branch(identifier=answer.request_identifier),
         ).write(
             files={ActionFile.RESULT: answer},
             message=ActionBranch.request_commit_message(

@@ -86,7 +86,7 @@ def untracked_plan_repository(
     manifest = ManifestText.from_text(manifest_text=PLAN_MANIFEST)
     repository = repository_publishing(
         scratch_repository,
-        manifest.with_lines_replaced(
+        manifest.replace_lines(
             bounds=manifest.top_level_section(key=ManifestKey.TRACKING_ISSUE.key),
             replacement=[],
         ),

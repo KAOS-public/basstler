@@ -91,7 +91,7 @@ class Desktop(LoginIntegration, Enum):
     """
 
     @classmethod
-    def of_this_computer(cls) -> Desktop:
+    def from_this_computer(cls) -> Desktop:
         """
         :return: The desktop of the computer this runs on.
         """
@@ -271,7 +271,7 @@ class ServeSettings:
             or self.from_service_command(command=installed).port == self.port
         )
 
-    def with_checkout_registry(self) -> ServeSettings:
+    def add_checkout_registry(self) -> ServeSettings:
         """
         :return: These settings, naming the current checkout's registry when none was
             given.
@@ -307,7 +307,7 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
         given.
     :raises LocalSitePortTaken: If another server listens on its port.
     """
-    settings = (settings or ServeSettings()).with_checkout_registry()
+    settings = (settings or ServeSettings()).add_checkout_registry()
     if LocalSiteServer.port_is_taken(port=settings.port):
         raise LocalSitePortTaken(port=settings.port)
     build = local_build.SubprocessSiteBuild(
@@ -334,8 +334,8 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
         plugin_record=SessionPluginRecord.path_for_current_user(),
     )
     threading.Thread(target=notice.keep_checking, daemon=True).start()
-    installer = ReleaseInstaller.for_running_service(
-        service=Desktop.of_this_computer().service_kind.installed_for_current_user(),
+    installer = ReleaseInstaller.from_running_service(
+        service=Desktop.from_this_computer().service_kind.installed_for_current_user(),
         move_arguments=(
             *ServeSettings.module_options(),
             LocalSiteCommand.UPDATE_SERVICE,
@@ -369,9 +369,9 @@ def install_service(
     :raises LocalSitePortTaken: If a server other than the installed service listens on
         its port.
     """
-    settings = (settings or ServeSettings()).with_checkout_registry()
-    desktop = Desktop.of_this_computer()
-    service = desktop.service_kind.for_current_user(
+    settings = (settings or ServeSettings()).add_checkout_registry()
+    desktop = Desktop.from_this_computer()
+    service = desktop.service_kind.from_current_user(
         command=settings.service_command(),
         release=ReleaseVersion.installed(distribution=Distribution.HUB),
     )
@@ -381,7 +381,7 @@ def install_service(
         raise LocalSitePortTaken(port=settings.port)
     service.install()
     url = LocalSiteServer.url_on_port(port=settings.port)
-    launcher = desktop.launcher_kind.for_current_user(url=url)
+    launcher = desktop.launcher_kind.from_current_user(url=url)
     launcher.install()
     logger.info(
         f"Installed the service; the plan site is served at {url}. Open it from your "
@@ -401,7 +401,7 @@ def update_service() -> None:
         port, so the service moved would find it taken.
     """
     release = ReleaseVersion.installed(distribution=Distribution.HUB)
-    installed = Desktop.of_this_computer().service_kind.installed_for_current_user()
+    installed = Desktop.from_this_computer().service_kind.installed_for_current_user()
     if (
         release is None
         or installed is None

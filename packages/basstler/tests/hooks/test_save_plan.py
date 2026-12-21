@@ -169,9 +169,9 @@ def test_refuses_when_a_declared_dependency_is_not_installed(
     """
     declaration_file(save_plan_repository).write_text(
         ProjectDeclaration(
-            name=ProjectDeclaration.of_this_package().name,
+            name=ProjectDeclaration.from_this_package().name,
             dependencies=(UNINSTALLABLE_REQUIREMENT,),
-        ).as_toml(),
+        ).to_toml(),
         encoding="utf-8",
     )
 
@@ -581,7 +581,7 @@ def test_a_save_drops_an_item_github_reports_merged(
     )
     assert (
         saved
-        == plan.manifest.with_items_done(
+        == plan.manifest.mark_items_done(
             identifiers={in_progress.identifier}
         ).without_landed_items()
     )

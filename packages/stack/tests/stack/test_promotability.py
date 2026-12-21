@@ -164,7 +164,7 @@ def test_the_target_of_a_configuration_names_its_upstream_base_and_fork():
 def test_a_link_built_for_a_target_is_the_link_built_for_its_configuration():
     configuration = make_configuration()
     target = PromotionTarget.from_configuration(configuration=configuration)
-    assert PromotionLink.for_target(
+    assert PromotionLink.from_target(
         target=target,
         branch=StackBranch.FEATURE,
         title=StackSampleText.TITLE,

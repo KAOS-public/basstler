@@ -314,7 +314,7 @@ def test_the_recorded_identity_is_read_after_the_action_check_fetched_its_branch
 ):
     upstream_repository.update_notes_branch_file(
         relative_path=ProjectLocation.GIT_IDENTITY,
-        content=SCRATCH_IDENTITY.as_git_config_file(),
+        content=SCRATCH_IDENTITY.to_git_config_file(),
     )
     configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
     install_action(upstream_repository, "v0.0.1")

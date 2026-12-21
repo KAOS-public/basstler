@@ -211,7 +211,7 @@ def test_the_command_line_prints_one_specifier_per_missing_requirement():
     assert result.returncode == 0, result.stderr
     assert result.stdout.split() == [
         dependency.specifier
-        for dependency in RequirementSource.for_this_package().missing()
+        for dependency in RequirementSource.from_this_package().missing()
     ]
 
 

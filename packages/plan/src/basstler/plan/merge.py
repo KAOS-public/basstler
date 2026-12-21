@@ -233,7 +233,7 @@ class ManifestFieldPart(PlanPart):
         if onto_section is None:
             onto_section = (len(onto_text.lines), len(onto_text.lines))
         return PlanVersion(
-            manifest_text=onto_text.with_lines_replaced(
+            manifest_text=onto_text.replace_lines(
                 bounds=onto_section, replacement=section_lines
             ),
             roadmap_text=onto.roadmap_text,
@@ -290,15 +290,13 @@ class ItemPart(PlanPart):
         onto_block = onto_text.item_block_named(item_identifier=self.item_identifier)
         if session_block is None:
             manifest_text = ManifestText.from_text(
-                manifest_text=onto_text.with_lines_replaced(
-                    bounds=onto_block, replacement=[]
-                )
-            ).with_empty_items_written_out()
+                manifest_text=onto_text.replace_lines(bounds=onto_block, replacement=[])
+            ).write_out_empty_items()
         elif onto_block is None:
             block = "\n".join(session_text.lines[session_block[0] : session_block[1]])
-            manifest_text = onto_text.with_item(block=block.rstrip("\n") + "\n")
+            manifest_text = onto_text.add_item(block=block.rstrip("\n") + "\n")
         else:
-            manifest_text = onto_text.with_lines_replaced(
+            manifest_text = onto_text.replace_lines(
                 bounds=onto_block,
                 replacement=session_text.lines[session_block[0] : session_block[1]],
             )

@@ -28,7 +28,7 @@ class BasstlerHome:
     """
 
     @classmethod
-    def for_current_user(
+    def from_current_user(
         cls, *, environment: Mapping[str, str] = os.environ
     ) -> BasstlerHome:
         """

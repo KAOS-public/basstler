@@ -41,7 +41,7 @@ def notes_saving_repository(scratch_repository: ScratchRepository) -> ScratchRep
     scratch_repository.write(relative_path="README.md", content="scratch repo\n")
     scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        files={ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file()}
+        files={ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file()}
     )
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository

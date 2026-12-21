@@ -61,7 +61,7 @@ def _argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--upstream-read",
         choices=list(UpstreamReadRoute),
-        default=UpstreamReadRoute.for_this_session(),
+        default=UpstreamReadRoute.from_this_session(),
         help=(
             "read the upstream's open pull requests with this session's own "
             "credential, or through the fork's upstream-reviews Action - the default "

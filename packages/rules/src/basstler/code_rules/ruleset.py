@@ -43,7 +43,7 @@ class ProjectCodeRules:
     """
 
     @classmethod
-    def of_project(cls, *, project_root: Path) -> ProjectCodeRules:
+    def from_project(cls, *, project_root: Path) -> ProjectCodeRules:
         """
         :param project_root: The project's root.
         :return: The code rulesets of the playbook the project runs basstler with.

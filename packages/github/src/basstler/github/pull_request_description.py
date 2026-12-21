@@ -72,18 +72,18 @@ class PullRequestDescription:
         )
         prose = self.text
         for heading in sections:
-            prose = PullRequestDescription(text=prose).with_section(
+            prose = PullRequestDescription(text=prose).add_section(
                 heading=heading, content=None
             )
         return prose.strip()
 
-    def with_promotion_link(self, *, url: str) -> str:
+    def add_promotion_link(self, *, url: str) -> str:
         """
         :param url: The link to record.
         :return: The description with *url* as its promotion section, replacing any
             section already there.
         """
-        return self.with_section(heading=MaintenanceText.PROMOTION_HEADING, content=url)
+        return self.add_section(heading=MaintenanceText.PROMOTION_HEADING, content=url)
 
     @property
     def upstream_link(self) -> str | None:
@@ -95,14 +95,14 @@ class PullRequestDescription:
             text=self.section(heading=MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING)
         )
 
-    def with_upstream_link(self, *, link: UpstreamPullRequestLink | None) -> str:
+    def add_upstream_link(self, *, link: UpstreamPullRequestLink | None) -> str:
         """
         :param link: The upstream pull request to link, ``None`` when there is none.
         :return: The description with *link* as its upstream pull request section,
             replacing any section already there, or without that section when *link*
             is ``None``.
         """
-        return self.with_section(
+        return self.add_section(
             heading=MaintenanceText.UPSTREAM_PULL_REQUEST_HEADING,
             content=None if link is None else link.markdown,
         )
@@ -116,7 +116,7 @@ class PullRequestDescription:
         _, content, _ = self._partition(heading=heading)
         return content
 
-    def with_section(self, *, heading: MaintenanceText, content: str | None) -> str:
+    def add_section(self, *, heading: MaintenanceText, content: str | None) -> str:
         """
         :param heading: The heading the section opens with.
         :param content: What the section holds, ``None`` to drop the section.

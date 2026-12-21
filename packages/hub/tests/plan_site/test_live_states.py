@@ -144,7 +144,7 @@ def test_a_pull_request_marked_ready_shows_ready(
         f"#{OPEN_PULL_REQUEST.number} · {LiveState.OPEN_READY.display_label}"
     )
     expect(chip).to_have_class(
-        f"chip {ChipTone.of_live_state(live_state=LiveState.OPEN_READY)}"
+        f"chip {ChipTone.from_live_state(live_state=LiveState.OPEN_READY)}"
     )
 
 

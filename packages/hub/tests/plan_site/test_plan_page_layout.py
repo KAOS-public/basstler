@@ -411,7 +411,7 @@ def test_track_lists_each_item_after_the_same_track_item_it_depends_on():
     middle = item("c", ItemStatus.NOT_STARTED, depends_on=["a"])
     track = Track(id="track-1", name="Track One", wave="wave-1")
 
-    section = TrackSection.of_track(track=track, track_items=[last, first, middle])
+    section = TrackSection.from_track(track=track, track_items=[last, first, middle])
 
     assert section.items == [first, middle, last]
 
@@ -424,6 +424,6 @@ def test_an_item_depending_only_on_another_plan_starts_its_own_chain():
     )
     track = Track(id="track-1", name="Track One", wave="wave-1")
 
-    section = TrackSection.of_track(track=track, track_items=[foreign_dependent])
+    section = TrackSection.from_track(track=track, track_items=[foreign_dependent])
 
     assert section.items == [foreign_dependent]

@@ -116,7 +116,7 @@ class ItemUpdateRequest(HasSourcesToAdd):
             values_by_key[ManifestKey.NOTES] = recorded.extended_by(
                 addition=self.notes_to_append
             )
-        manifest_text = manifest.with_item_fields(
+        manifest_text = manifest.set_item_fields(
             plan_identifier=self.plan_identifier,
             item_identifier=self.item_identifier,
             values_by_key=values_by_key,

@@ -114,7 +114,7 @@ class StaleReference:
     What to cite or do instead, ``None`` when nothing shipped takes its place.
     """
 
-    def as_line(self) -> str:
+    def to_line(self) -> str:
         """:return: The reference and its replacement, as one line."""
         if self.replacement is None:
             return f"{self.cited}: not shipped, and nothing replaces it"
@@ -427,7 +427,7 @@ def report_stale_references(*documents: Path) -> int:
         for reference in CitedNames.in_text(text=TextFile(path=document).read()).stale(
             shipped=shipped
         ):
-            logger.info(reference.as_line())
+            logger.info(reference.to_line())
     return 0
 
 

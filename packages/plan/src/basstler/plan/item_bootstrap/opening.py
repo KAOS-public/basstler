@@ -262,7 +262,7 @@ class WorkOpener:
 
         manifest_text = ManifestText.from_text(
             manifest_text=documents.manifest_text
-        ).with_item_fields(
+        ).set_item_fields(
             plan_identifier=request.plan_identifier,
             item_identifier=request.item_identifier,
             values_by_key={

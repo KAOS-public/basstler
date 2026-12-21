@@ -148,7 +148,7 @@ def test_from_mapping_reads_the_upstream_pull_request_its_description_links():
     link = UpstreamPullRequestLink(
         repository=Repository(owner="an-upstream-owner", name="a-project"), number=7
     )
-    body = PullRequestDescription(text="Prose.").with_upstream_link(link=link)
+    body = PullRequestDescription(text="Prose.").add_upstream_link(link=link)
 
     record = PullRequestRecord.from_mapping(
         data={

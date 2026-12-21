@@ -43,7 +43,7 @@ class UpstreamReviewRefreshLine(StrEnum):
 
 class MaintenanceReportKey(StrEnum):
     """
-    The keys :meth:`MaintenanceReport.as_json` adds beside the report's own fields.
+    The keys :meth:`MaintenanceReport.to_json_text` adds beside the report's own fields.
     """
 
     STATUS = "status"
@@ -144,7 +144,7 @@ class MaintenanceReport:
     """
 
     @classmethod
-    def of_pass(
+    def from_pass(
         cls,
         *,
         stack: Stack,
@@ -198,7 +198,7 @@ class MaintenanceReport:
             fork_refresh=stack.fork_refresh,
         )
 
-    def as_json(self) -> str:
+    def to_json_text(self) -> str:
         """:return: The report as one machine-readable document."""
         status = self.exit_code
         return json.dumps(

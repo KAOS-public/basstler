@@ -44,7 +44,7 @@ def test_with_components_adds_them_after_the_components_held():
     """
     added = LabelledComponent(label="added")
 
-    assert Playbook(components=(FIRST, SECOND)).with_components(added) == Playbook(
+    assert Playbook(components=(FIRST, SECOND)).add_components(added) == Playbook(
         components=(FIRST, SECOND, added)
     )
 

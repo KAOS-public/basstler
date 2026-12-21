@@ -61,7 +61,7 @@ class NotesBranchPlansReader(RepositoryPlansReader):
         :return: Those plans, reading another repository's off the notes branch the
             clone's own notes are kept on, the first time a reference names it.
         """
-        access = NotesRepositoryAccess.of_clone(
+        access = NotesRepositoryAccess.from_clone(
             project_root=project_root, environment=os.environ
         )
         return PlanDirectory(

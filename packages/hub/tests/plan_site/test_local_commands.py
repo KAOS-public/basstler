@@ -113,7 +113,7 @@ def test_installing_the_service_also_installs_the_launcher(
 
     install_service(settings=settings)
 
-    launcher = DesktopLauncher.for_current_user(
+    launcher = DesktopLauncher.from_current_user(
         url=LocalSiteServer.url_on_port(port=settings.port)
     )
     assert TextFile(path=launcher.entry_path).read() == f"{launcher.render()}\n"
@@ -243,7 +243,7 @@ def test_a_service_of_this_release_is_left_running(
     """
     A service already on this release is not restarted.
     """
-    SystemdUserService.for_current_user(
+    SystemdUserService.from_current_user(
         command=ServeSettings(port=9000).service_command(), release=session_release
     ).install()
     calls = TextFile(path=systemctl_log).read()
@@ -275,7 +275,7 @@ def windows_desktop(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Desktop:
         on and its directories under *tmp_path*.
     """
     monkeypatch.setattr(
-        Desktop, "of_this_computer", classmethod(lambda cls: cls.WINDOWS)
+        Desktop, "from_this_computer", classmethod(lambda cls: cls.WINDOWS)
     )
     monkeypatch.setenv(OperatingSystemVariable.WINDOWS_USER_DOMAIN, "WORKSTATION")
     monkeypatch.setenv(OperatingSystemVariable.WINDOWS_USER_NAME, "ada")
@@ -307,7 +307,7 @@ def test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcu
     assert TextFile(path=schtasks_log).read().splitlines()[-1] == (
         f"{ScheduledTaskWord.RUN} {ScheduledTaskWord.TASK_NAME} {installed.task_name}"
     )
-    shortcut = StartMenuShortcut.for_current_user(
+    shortcut = StartMenuShortcut.from_current_user(
         url=LocalSiteServer.url_on_port(port=settings.port)
     )
     assert TextFile(path=shortcut.entry_path).read() == f"{shortcut.render()}\n"
@@ -324,7 +324,7 @@ def test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings
     settings = ServeSettings(
         port=9000, registry=Repository.parse(text="owner/registry")
     )
-    older = LogonTaskService.for_current_user(
+    older = LogonTaskService.from_current_user(
         command=replace(settings.service_command(), program="C:\\gone\\python.exe"),
         release=ReleaseVersion(major=4, minor=7, patch=0),
     )
@@ -353,7 +353,7 @@ def test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so(
     with socket.socket() as holder:
         holder.bind((LocalSiteServer.loopback_address, 0))
         holder.listen()
-        older = LogonTaskService.for_current_user(
+        older = LogonTaskService.from_current_user(
             command=ServeSettings(port=holder.getsockname()[1]).service_command(),
             release=ReleaseVersion(major=4, minor=7, patch=0),
         )

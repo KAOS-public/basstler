@@ -647,7 +647,7 @@ def report_dispatch() -> int:
             if RepositoryVisibility.read_from(github=client, repository=repository)
             is RepositoryVisibility.PRIVATE
         ],
-        installed_local_site=Desktop.of_this_computer().service_kind.installed_for_current_user(),
+        installed_local_site=Desktop.from_this_computer().service_kind.installed_for_current_user(),
     )
     for row in check.rows():
         logger.info(row.fields)

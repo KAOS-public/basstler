@@ -343,7 +343,7 @@ def test_basstler_home_is_in_the_user_data_directory_where_no_variable_names_it(
     """
     environment = {UserDirectoryVariable.DATA_HOME.variable: str(tmp_path)}
 
-    assert BasstlerHome.for_current_user(environment=environment).directory == (
+    assert BasstlerHome.from_current_user(environment=environment).directory == (
         tmp_path / BasstlerHomeFile.HOME_UNDER_DATA
     )
 

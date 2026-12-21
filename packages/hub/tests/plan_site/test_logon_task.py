@@ -241,7 +241,7 @@ def test_the_installed_task_reads_back_as_the_service_that_installed_it(
         OperatingSystemVariable.WINDOWS_USER_DOMAIN: "WORKSTATION",
         OperatingSystemVariable.WINDOWS_USER_NAME: "ada",
     }
-    service = LogonTaskService.for_current_user(
+    service = LogonTaskService.from_current_user(
         command=ProgramCall(
             program="C:\\an env\\python.exe", arguments=("-m", "module", "a&b", "<tag>")
         ),

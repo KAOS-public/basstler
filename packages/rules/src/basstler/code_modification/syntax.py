@@ -126,7 +126,7 @@ class CallSyntax:
             ),
         )
 
-    def with_argument_appended(self, *, argument: libcst.Arg) -> libcst.Call:
+    def append_argument(self, *, argument: libcst.Arg) -> libcst.Call:
         """
         :return: The call passing *argument* after its other arguments, laid out as
             they are: where a trailing comma ends them, it ends *argument* instead.
@@ -152,7 +152,7 @@ class CallSyntax:
             ]
         )
 
-    def with_argument_replaced(
+    def replace_argument(
         self, *, original: libcst.Arg, replacement: libcst.Arg
     ) -> libcst.Call:
         """

@@ -45,7 +45,7 @@ class SourceTree:
         )
 
     @classmethod
-    def of_directory(cls, *, root: Path) -> SourceTree:
+    def from_directory(cls, *, root: Path) -> SourceTree:
         """
         :param root: A directory.
         :return: The tree of every file under *root*.
@@ -57,7 +57,7 @@ class SourceTree:
             ),
         )
 
-    def with_files(
+    def change_files(
         self,
         *,
         added: Mapping[Path, bytes],

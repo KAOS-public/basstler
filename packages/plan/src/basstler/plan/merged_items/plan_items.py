@@ -65,7 +65,7 @@ class MergedItems:
         """
         :return: The manifest with every merged item's status set to done.
         """
-        return self.manifest.with_items_done(
+        return self.manifest.mark_items_done(
             identifiers={item.identifier for item in self.items}
         )
 

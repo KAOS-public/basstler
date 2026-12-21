@@ -72,14 +72,14 @@ def test_the_report_serialises_every_command_s_outcome(fork_checkout: ForkChecko
     )
     stack = a_stack(fork_checkout, the_board())
 
-    report = MaintenanceReport.of_pass(
+    report = MaintenanceReport.from_pass(
         stack=stack,
         fast_forward_report=fast_forward(
             make_configuration(), fork_checkout.git, client_seeing_a_public_upstream()
         ),
         restacked=restack(stack, fork_checkout.git, RecordingPullRequests()),
     )
-    document = json.loads(report.as_json())
+    document = json.loads(report.to_json_text())
 
     assert document["fast_forward"]["outcome"] == FastForwardOutcome.ALREADY_CURRENT
     assert {entry["branch"] for entry in document["restacked"]} == {
@@ -278,7 +278,7 @@ def test_the_report_carries_the_branches_the_fork_does_not_have():
         fork_refresh=ForkRefresh(missing_branches=(StackBranch.LONG_LIVED_BASE,)),
     )
 
-    report = MaintenanceReport.of_pass(
+    report = MaintenanceReport.from_pass(
         stack=stack, fast_forward_report=None, restacked=[]
     )
 
@@ -335,9 +335,9 @@ def test_a_head_outside_the_fork_is_reported_as_skipped_with_its_reason(
     maintenance = AlreadyResolvedPass.over(fork_checkout, board)
 
     report = RunReportCommand().perform(
-        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, print_json=True, summaries=PromotionSummaries()
     )
-    document = json.loads(report.as_json())
+    document = json.loads(report.to_json_text())
 
     assert document["skipped"] == [
         asdict(SkippedPullRequest(pull_request=board[-1], reason=reason))
@@ -365,7 +365,7 @@ def test_a_head_outside_the_fork_is_never_promoted_labelled_or_commented_on(
     )
 
     report = RunReportCommand().perform(
-        maintenance=maintenance, as_json=True, summaries=PromotionSummaries()
+        maintenance=maintenance, print_json=True, summaries=PromotionSummaries()
     )
 
     fork = maintenance.recorded_fork
@@ -389,7 +389,7 @@ def test_a_head_outside_the_fork_is_summarised_as_skipped_with_its_reason(
     )
 
     RunReportCommand().perform(
-        maintenance=maintenance, as_json=False, summaries=PromotionSummaries()
+        maintenance=maintenance, print_json=False, summaries=PromotionSummaries()
     )
 
     summary = capsys.readouterr().out.splitlines()
@@ -492,7 +492,9 @@ def test_the_report_carries_what_its_status_means(fork_checkout: ForkCheckout):
     A scheduled run reads this document rather than the process status, so the meaning
     has to be in it - mapping an integer back to a meaning is a step it should not have.
     """
-    document = json.loads(a_report(restack_outcome=RestackOutcome.CONFLICT).as_json())
+    document = json.loads(
+        a_report(restack_outcome=RestackOutcome.CONFLICT).to_json_text()
+    )
 
     assert (
         document[MaintenanceReportKey.STATUS]

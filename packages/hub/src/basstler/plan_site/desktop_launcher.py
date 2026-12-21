@@ -53,7 +53,7 @@ class SiteLauncher(ABC):
 
     @classmethod
     @abstractmethod
-    def for_current_user(
+    def from_current_user(
         cls, *, url: str, environment: Mapping[str, str] = os.environ
     ) -> Self:
         """
@@ -98,7 +98,7 @@ class DesktopLauncher(SiteLauncher):
         return SiteTemplate.LAUNCHER
 
     @classmethod
-    def for_current_user(
+    def from_current_user(
         cls, *, url: str, environment: Mapping[str, str] = os.environ
     ) -> Self:
         return cls(
@@ -128,7 +128,7 @@ class StartMenuShortcut(SiteLauncher):
         return SiteTemplate.START_MENU_SHORTCUT
 
     @classmethod
-    def for_current_user(
+    def from_current_user(
         cls, *, url: str, environment: Mapping[str, str] = os.environ
     ) -> Self:
         return cls(

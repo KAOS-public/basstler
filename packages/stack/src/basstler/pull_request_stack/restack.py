@@ -518,7 +518,7 @@ class StackRestack:
             GitOption.QUIET,
             GitOption.ATOMIC,
             *(
-                GitOption.FORCE_WITH_LEASE.with_value(
+                GitOption.FORCE_WITH_LEASE.join_value(
                     value=f"{head.name}:{self.published[head].object_hash}"
                 )
                 for head in moved

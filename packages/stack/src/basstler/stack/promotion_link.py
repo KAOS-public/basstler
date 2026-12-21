@@ -103,7 +103,7 @@ class PromotionLink(PrefilledPullRequestLink):
         :return: The link, flagged if the body was shortened.
         :raises MissingUpstreamRepositoryError: If the project names no upstream.
         """
-        return cls.for_target(
+        return cls.from_target(
             target=PromotionTarget.from_configuration(configuration=configuration),
             branch=branch,
             title=title,
@@ -111,7 +111,7 @@ class PromotionLink(PrefilledPullRequestLink):
         )
 
     @classmethod
-    def for_target(
+    def from_target(
         cls, *, target: PromotionTarget, branch: str, title: str, body: str
     ) -> PromotionLink:
         """

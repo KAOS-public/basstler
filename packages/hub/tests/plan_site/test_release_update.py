@@ -159,7 +159,7 @@ def test_a_process_that_is_no_installed_service_cannot_update_itself():
     With no service installed, there is nothing to move onto a newer release.
     """
     assert (
-        ReleaseInstaller.for_running_service(
+        ReleaseInstaller.from_running_service(
             service=None, move_arguments=MOVE_ARGUMENTS
         )
         is None
@@ -178,7 +178,7 @@ def test_a_process_other_than_the_installed_service_cannot_update_it(tmp_path: P
     )
 
     assert (
-        ReleaseInstaller.for_running_service(
+        ReleaseInstaller.from_running_service(
             service=service, move_arguments=MOVE_ARGUMENTS
         )
         is None
@@ -194,7 +194,7 @@ def test_the_service_cannot_update_itself_without_a_uv(
     monkeypatch.setenv("PATH", str(tmp_path / "empty"))
     environment = {SetupBasstlerVariable.HOME: str(tmp_path / "home")}
 
-    installer = ReleaseInstaller.for_running_service(
+    installer = ReleaseInstaller.from_running_service(
         service=running_service(tmp_path),
         move_arguments=MOVE_ARGUMENTS,
         environment=environment,
@@ -218,7 +218,7 @@ def test_the_service_installs_with_the_uv_basstler_installed(
     uv.touch(mode=0o755)
     environment = {SetupBasstlerVariable.HOME: str(home)}
 
-    installer = ReleaseInstaller.for_running_service(
+    installer = ReleaseInstaller.from_running_service(
         service=running_service(tmp_path),
         move_arguments=MOVE_ARGUMENTS,
         environment=environment,

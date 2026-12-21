@@ -71,7 +71,7 @@ class ActionRead:
         """
         return RemoteBranch(
             repository=self.branch.repository,
-            name=ActionBranch.for_request(identifier=self.request.identifier),
+            name=ActionBranch.name_request_branch(identifier=self.request.identifier),
         )
 
     def send(self) -> str:
@@ -86,7 +86,7 @@ class ActionRead:
             raise ActionNotInstalled(remote=self.branch.repository.location)
         return self.request_branch.create(
             parent=installed,
-            files={ActionFile.REQUEST: self.request.as_sent()},
+            files={ActionFile.REQUEST: self.request.to_sent_json()},
             message=ActionBranch.request_commit_message(
                 subject=f"Request {self.request.kind}",
                 identifier=self.request.identifier,

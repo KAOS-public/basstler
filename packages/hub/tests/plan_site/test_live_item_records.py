@@ -216,7 +216,7 @@ def test_a_manifest_github_does_not_show_is_answered_with_the_build_s_records(
     """
     notes_github.answer = GitHubResponse(
         body=None,
-        failure=GitHubRequestFailed.for_status(
+        failure=GitHubRequestFailed.from_status(
             status=HTTPStatus.NOT_FOUND,
             detail="Not Found",
             method=HttpMethod.GET,

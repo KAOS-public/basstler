@@ -68,7 +68,7 @@ class RepositoryRules(NotesDocument):
         """
         return tuple(rule.identifier for rule in self.rules)
 
-    def with_rule(self, *, rule: RepositoryRule) -> RepositoryRules:
+    def add_rule(self, *, rule: RepositoryRule) -> RepositoryRules:
         """
         :param rule: The rule to add, or to put in place of the one with its id.
         :return: These rules with it, keeping the replaced rule's position.
@@ -82,13 +82,13 @@ class RepositoryRules(NotesDocument):
             ]
         )
 
-    def with_rules(self, *, rules: RepositoryRules) -> RepositoryRules:
+    def add_rules(self, *, rules: RepositoryRules) -> RepositoryRules:
         """
-        :param rules: The rules to set, each as :meth:`with_rule` sets one.
+        :param rules: The rules to set, each as :meth:`add_rule` sets one.
         :return: These rules with all of them, in their order.
         """
         return reduce(
-            lambda merged, rule: merged.with_rule(rule=rule), rules.rules, self
+            lambda merged, rule: merged.add_rule(rule=rule), rules.rules, self
         )
 
     def without(self, *, identifier: str) -> RepositoryRules:

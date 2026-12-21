@@ -1079,7 +1079,7 @@ class PlanItem:
             for entry in self.content.get(ManifestKey.EXTERNAL_DEPENDENCIES.key) or []
         ]
 
-    def with_dependencies_made_external(
+    def make_dependencies_external(
         self, *, external: Mapping[str, list[ExternalDependency]]
     ) -> PlanItem:
         """
@@ -1337,7 +1337,7 @@ class PlanManifest:
             }
         )
 
-    def with_items_done(self, *, identifiers: set[str]) -> PlanManifest:
+    def mark_items_done(self, *, identifiers: set[str]) -> PlanManifest:
         """
         :param identifiers: The ids of the items whose work has landed.
         :return: This manifest with each of those items' status set to done.

@@ -126,7 +126,7 @@ def test_the_repository_agents_file_is_generated_from_its_rules():
     """
     The committed ``AGENTS.md`` is what the rules generate.
     """
-    assert AgentsInstructions.of_repository(
+    assert AgentsInstructions.from_repository(
         repository_root=RepositoryLocation.ROOT
     ).is_current()
 
@@ -166,7 +166,7 @@ def test_writing_replaces_the_file_with_the_rules(tmp_path: Path):
     """
     Writing makes a stale ``AGENTS.md`` current.
     """
-    instructions = AgentsInstructions.of_repository(repository_root=tmp_path)
+    instructions = AgentsInstructions.from_repository(repository_root=tmp_path)
     instructions.path.write_text("stale", encoding="utf-8")
 
     instructions.write()

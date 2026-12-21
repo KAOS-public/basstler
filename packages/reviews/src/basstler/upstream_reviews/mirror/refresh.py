@@ -127,7 +127,7 @@ class MirrorRefreshes:
         """
         return RemoteBranch(
             repository=self.action_branch.repository,
-            name=ActionBranch.for_refresh(fork_pull_request=fork_pull_request),
+            name=ActionBranch.name_refresh_branch(fork_pull_request=fork_pull_request),
         )
 
     def commit_refresh(
