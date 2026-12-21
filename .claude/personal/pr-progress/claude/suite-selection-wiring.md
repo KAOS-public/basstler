@@ -8,5 +8,5 @@
 - Pushed ba089778 (main 02b561d merged), draft #519, Windows run 50862857643. Judge round expected (turns skipping on).
 
 ### Next
-- Read CI on ba089778: the shards' summary should say every suite runs (a `.github` change). Report number, head, Windows run id; fix the judge's must-fix if any.
+- Reported green at ba089778 to the orchestrator; wait for the judge, fix any must-fix, merge main, push, start Windows, report.
 <!-- END-PR-PROGRESS -->
