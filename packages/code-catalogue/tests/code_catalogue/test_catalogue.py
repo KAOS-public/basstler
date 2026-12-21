@@ -1,0 +1,358 @@
+"""
+Tests for the catalogue of a commit's definitions.
+"""
+
+from __future__ import annotations
+
+import ast
+from pathlib import PurePosixPath
+
+import pytest
+
+from basstler.code_catalogue.catalogue import UnreadableFile, UnreadableFileReason
+from basstler.code_catalogue.definitions import (
+    AttributePlace,
+    ClassDefinition,
+    DataclassFieldOptions,
+    DataclassOptions,
+    DefinitionKind,
+    FunctionDefinition,
+    ModuleDefinition,
+    ParameterKind,
+    StaticTruth,
+)
+from basstler.code_catalogue.module_paths import ModulePath
+from basstler.code_catalogue.python_source import ParsedSource
+from basstler.code_catalogue.reader import DefinitionReader
+from basstler.code_catalogue.references import (
+    Annotation,
+    Basis,
+    DerivedReference,
+    MissingAnnotation,
+    UnknownReason,
+    UnknownReference,
+)
+from basstler.code_catalogue.syntax_hash import NormalisedCode
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import CodeCatalogueSample
+
+from .samples import CatalogueLookup, SampleFile
+
+# %% which definitions
+
+
+def test_every_definition_is_listed_as_written_after_its_module(base: CatalogueLookup):
+    """
+    A file's module comes first, then each definition at any depth, by kind and
+    qualified name.
+    """
+    listed = [
+        (definition.kind, definition.qualified_name, definition.occurrence)
+        for definition in base.catalogue.definitions
+        if definition.file == SampleFile.AREAS.path
+    ]
+    assert listed == [
+        (DefinitionKind.MODULE, "shapes.areas", 1),
+        (DefinitionKind.MODULE_VALUE, "shapes.areas.Corners", 1),
+        (DefinitionKind.CLASS, "shapes.areas.Corner", 1),
+        (DefinitionKind.CLASS, "shapes.areas.Shape", 1),
+        (DefinitionKind.METHOD, "shapes.areas.Shape.area", 1),
+        (DefinitionKind.METHOD, "shapes.areas.Shape.grown", 1),
+        (DefinitionKind.CLASS, "shapes.areas.Polygon", 1),
+        (DefinitionKind.METHOD, "shapes.areas.Polygon.__post_init__", 1),
+        (DefinitionKind.METHOD, "shapes.areas.Polygon.area", 1),
+        (DefinitionKind.CLASS, "shapes.areas.Square", 1),
+        (DefinitionKind.METHOD, "shapes.areas.Square.owner", 1),
+        (DefinitionKind.METHOD, "shapes.areas.Square.owner", 2),
+        (DefinitionKind.FUNCTION, "shapes.areas.identity", 1),
+        (DefinitionKind.FUNCTION, "shapes.areas.largest", 1),
+        (DefinitionKind.TYPE_PARAMETER, "shapes.areas.largest.S", 1),
+        (DefinitionKind.FUNCTION, "shapes.areas.largest.<locals>.area_of", 1),
+    ]
+
+
+def test_a_file_that_does_not_parse_is_named_as_unreadable(base: CatalogueLookup):
+    """
+    Its definitions are missing, and the catalogue says which file and why.
+    """
+    assert base.catalogue.unreadable_files == (
+        UnreadableFile(SampleFile.UNPARSABLE.path, UnreadableFileReason.NOT_PYTHON),
+    )
+
+
+@pytest.mark.parametrize(
+    ("qualified_name", "import_root", "name_basis"),
+    [
+        ("shapes", PurePosixPath("src"), Basis.DERIVED),
+        ("shapes.areas", PurePosixPath("src"), Basis.DERIVED),
+        ("report", None, Basis.UNKNOWN),
+    ],
+)
+def test_a_module_says_whether_a_project_file_decides_its_path(
+    base: CatalogueLookup,
+    qualified_name: str,
+    import_root: PurePosixPath | None,
+    name_basis: Basis,
+):
+    """
+    A module under a declared import root is known by the path it is imported by; a
+    script outside one only by its own name.
+    """
+    module = base.one(qualified_name)
+    assert isinstance(module, ModuleDefinition)
+    assert (module.import_root, module.name_basis) == (import_root, name_basis)
+
+
+def test_the_lines_of_a_definition_hold_its_decorators_and_a_value_its_documentation(
+    base: CatalogueLookup,
+):
+    """
+    The source found at the lines starts with the first decorator, or ends with the
+    string documenting the value.
+    """
+    source = TextFile(CodeCatalogueSample.BASE_TREE / SampleFile.AREAS).read()
+    decorated, documented = (
+        source.splitlines()[lines.first - 1 : lines.last]
+        for lines in (
+            base.one("shapes.areas.Corner").lines,
+            base.one("shapes.areas.Corners").lines,
+        )
+    )
+    assert decorated[0] == "@dataclass(frozen=True)"
+    assert documented == [
+        'Corners = tuple["Corner", ...]',
+        '"""',
+        "The corners of a figure.",
+        '"""',
+    ]
+
+
+# %% signatures
+
+
+def test_a_signature_lists_each_parameter_with_how_it_is_passed(base: CatalogueLookup):
+    """
+    Every parameter keeps its kind, default and whether it takes the instance.
+    """
+    assert [
+        (parameter.name, parameter.kind, parameter.default, parameter.is_receiver)
+        for parameter in base.parameters("shapes.areas.Shape.grown")
+    ] == [
+        ("self", ParameterKind.POSITIONAL_ONLY, None, True),
+        ("factor", ParameterKind.POSITIONAL_ONLY, None, False),
+        ("offsets", ParameterKind.REMAINING_POSITIONAL, None, False),
+        ("about", ParameterKind.KEYWORD_ONLY, "None", False),
+    ]
+
+
+def test_an_annotation_names_the_types_in_it_and_a_missing_one_is_unknown(
+    base: CatalogueLookup,
+):
+    """
+    Each side of a union is followed to its definition; an unannotated parameter's type
+    is unknown.
+    """
+    _, _, offsets, about = base.parameters("shapes.areas.Shape.grown")
+    assert offsets.declared_type == MissingAnnotation()
+    assert about.declared_type == Annotation(
+        "Corner | None",
+        (
+            DerivedReference(
+                "Corner", "Corner", "shapes.areas.Corner", SampleFile.AREAS.path
+            ),
+        ),
+    )
+
+
+def test_a_type_parameter_is_what_its_name_refers_to(base: CatalogueLookup):
+    """
+    An annotation naming a type parameter refers to that parameter, within the function
+    declaring it as well as in one it holds.
+    """
+    parameter = base.one("shapes.areas.largest.S")
+    (shapes, _) = base.parameters("shapes.areas.largest")
+    (shape,) = base.parameters("shapes.areas.largest.<locals>.area_of")
+    for declared_type in (shapes.declared_type, shape.declared_type):
+        assert declared_type.references == (
+            DerivedReference("S", "S", parameter.qualified_name, parameter.file),
+        )
+
+
+# %% classes
+
+
+def test_a_dataclass_records_its_options_and_how_its_initializer_takes_each_field(
+    base: CatalogueLookup,
+):
+    """
+    A field configured out of the initializer and a class variable are told from the
+    fields it takes.
+    """
+    polygon = base.one("shapes.areas.Polygon")
+    assert isinstance(polygon, ClassDefinition)
+    assert polygon.dataclass_options == DataclassOptions(
+        is_frozen=StaticTruth.NO,
+        is_keyword_only=StaticTruth.YES,
+        generates_initializer=StaticTruth.YES,
+    )
+    assert {
+        attribute.name: attribute.dataclass_field
+        for attribute in polygon.attributes
+        if attribute.name in ("corners", "fill", "known")
+    } == {
+        "corners": DataclassFieldOptions(StaticTruth.YES, StaticTruth.YES),
+        "fill": DataclassFieldOptions(StaticTruth.NO, StaticTruth.YES),
+        "known": None,
+    }
+
+
+def test_an_attribute_keeps_its_documentation_and_value(base: CatalogueLookup):
+    """
+    The string below an attribute documents it.
+    """
+    colour = base.attribute("shapes.areas.Polygon", "colour")
+    assert (colour.docstring, colour.value) == (
+        "What it is filled with.",
+        "Colour.RED",
+    )
+
+
+def test_attributes_a_method_assigns_on_the_instance_are_listed(base: CatalogueLookup):
+    """
+    An annotated one has its type; one without annotation is listed with an unknown
+    type.
+    """
+    cached_area = base.attribute("shapes.areas.Polygon", "cached_area")
+    label = base.attribute("shapes.areas.Polygon", "label")
+    assert cached_area.place is label.place is AttributePlace.METHOD_BODY
+    assert cached_area.declared_type == Annotation(
+        "float", (DerivedReference("float", "float", "builtins.float"),)
+    )
+    assert label.declared_type == MissingAnnotation()
+
+
+def test_what_literal_and_annotated_list_is_no_type(base: CatalogueLookup):
+    """
+    The values of ``Literal`` and the metadata of ``Annotated`` are left out.
+    """
+    assert {
+        name: [
+            reference.qualified_name
+            for reference in base.attribute(
+                "shapes.areas.Polygon", name
+            ).declared_type.references
+        ]
+        for name in ("side", "weights")
+    } == {
+        "side": ["typing.Literal"],
+        "weights": ["typing.Annotated", "numpy.ndarray"],
+    }
+
+
+# %% references
+
+
+@pytest.mark.parametrize(
+    ("text", "referred_to", "file"),
+    [
+        ("shapes.Shape", "shapes.areas.Shape", SampleFile.AREAS),
+        ("shapes.areas.Corner", "shapes.areas.Corner", SampleFile.AREAS),
+    ],
+)
+def test_a_name_reexported_by_a_package_refers_to_its_definition(
+    base: CatalogueLookup, text: str, referred_to: str, file: SampleFile
+):
+    """
+    A dotted name read through a package is followed to where it is defined.
+    """
+    references = base.one("report.Titled").references
+    assert next(
+        reference for reference in references if reference.text == text
+    ) == DerivedReference(text, referred_to.rpartition(".")[2], referred_to, file.path)
+
+
+def test_a_reference_the_source_does_not_decide_says_why(base: CatalogueLookup):
+    """
+    A module the commit lacks, one that does not parse, an attribute of a property and a
+    computed base are all unknown, each for its own reason.
+    """
+    getter, setter = base.every("shapes.areas.Square.owner")
+    assert isinstance(getter, FunctionDefinition)
+    assert isinstance(setter, FunctionDefinition)
+    computed_base = base.one("report.Titled").references[1]
+    assert {
+        reference.text: (reference.basis, reference.reason)
+        for reference in (
+            *getter.signature.returned_type.references,
+            *setter.decorators,
+            computed_base,
+        )
+        if isinstance(reference, UnknownReference)
+    } == {
+        "Absent": (Basis.UNKNOWN, UnknownReason.MODULE_NOT_FOUND),
+        "Conflicted": (Basis.UNKNOWN, UnknownReason.UNREADABLE_MODULE),
+        "owner.setter": (Basis.UNKNOWN, UnknownReason.ATTRIBUTE_OF_VALUE),
+        "namedtuple('Titles', 'title')": (Basis.UNKNOWN, UnknownReason.NOT_A_NAME),
+    }
+
+
+def test_an_annotation_written_as_a_string_is_read_as_the_types_it_names():
+    """
+    A string that is an expression names its types; one that is none is unknown.
+    """
+    file = PurePosixPath("quoted.py")
+    reader = DefinitionReader(
+        ParsedSource(TextFile(CodeCatalogueSample.QUOTED).read()),
+        file,
+        ModulePath("quoted", None),
+    )
+    _, tree = reader.definitions()
+    assert isinstance(tree, ClassDefinition)
+    parent, label = tree.attributes
+    assert parent.declared_type.references == (
+        DerivedReference("Tree", "Tree", tree.qualified_name, file),
+    )
+    assert label.declared_type.references == (
+        UnknownReference("'not a type'", None, UnknownReason.UNPARSABLE_TEXT),
+    )
+
+
+# %% the hash of a body
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "is_same"),
+    [
+        ("x = f(1)", "x = f( 1 )  # why", True),
+        ("'''old'''\nx = 1", "'''new'''\nx = 1", True),
+        ("x = 1", "x = 1\n'''documented'''", True),
+        ("x = 1", "x = 2", False),
+        ("x = 1", "x = '1'", False),
+        ("x = [1, [2]]", "x = [1, 2, []]", False),
+        ("x = y.a", "x = y.b", False),
+    ],
+)
+def test_a_hash_changes_only_with_the_code(first: str, second: str, is_same: bool):
+    """
+    Formatting, comments and documentation leave the hash as it is; any change of the
+    code changes it.
+    """
+    hashes = [
+        NormalisedCode.from_nodes(ast.parse(code).body).hash for code in (first, second)
+    ]
+    assert (hashes[0] == hashes[1]) is is_same
+
+
+def test_only_an_undecorated_function_returning_its_argument_is_an_identity(
+    base: CatalogueLookup,
+):
+    """
+    Its documentation does not matter.
+    """
+    assert [
+        definition.qualified_name
+        for definition in base.catalogue.definitions
+        if isinstance(definition, FunctionDefinition)
+        and definition.returns_its_argument
+    ] == ["shapes.areas.identity"]

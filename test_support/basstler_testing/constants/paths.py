@@ -1208,6 +1208,38 @@ class BashByNameSnippet(PathEnumeration):
     """
 
 
+class CodeCatalogueSample(PathEnumeration):
+    """
+    Source files the code catalogue tests read.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "code-catalogue"
+    """
+    The directory holding them.
+    """
+
+    BASE_TREE = DIRECTORY / "base"
+    """
+    A project of a declared import root and a script outside it.
+    """
+
+    HEAD_TREE = DIRECTORY / "head"
+    """
+    :attr:`BASE_TREE` with one definition changed in each way a comparison names.
+    """
+
+    UNPARSABLE = DIRECTORY / "unparsable.py.txt"
+    """
+    A module that is not valid Python.
+    """
+
+    QUOTED = DIRECTORY / "quoted.py.txt"
+    """
+    A class with an attribute annotated by a string naming a type and one annotated by a
+    string that is no expression.
+    """
+
+
 class CodeModificationSnippet(PathEnumeration):
     """
     Source files the code modification tests change.

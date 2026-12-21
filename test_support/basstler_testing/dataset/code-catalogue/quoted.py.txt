@@ -1,0 +1,3 @@
+class Tree:
+    parent: "Tree | None" = None
+    label: "not a type"
