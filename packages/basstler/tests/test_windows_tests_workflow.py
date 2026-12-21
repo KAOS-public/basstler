@@ -15,7 +15,9 @@ from basstler.github.workflows import (
     Workflow,
 )
 
-from basstler_testing import workflow_definition
+import pytest
+
+from basstler_testing import suite_shard, workflow_definition
 from basstler_testing.constants.paths import RepositoryLocation
 
 WINDOWS_TESTS = Workflow.at(RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value)
@@ -209,6 +211,61 @@ def test_the_suite_skips_a_draft_pull_request():
             SUITE_JOB,
         )
     ] == [True, True]
+
+
+# %% the command every shard runs
+
+
+SELECTION_INPUT = "${{ inputs.selection }}"
+"""
+The words choosing the suites a change can affect, which the caller passes; none runs
+every suite.
+"""
+
+
+def shard_command() -> str:
+    """
+    :return: The shell a Windows shard runs the suites with.
+    """
+    (command,) = (
+        step.command
+        for step in WINDOWS_SUITE_JOB.steps
+        if step.command and affected_tests.__name__ in step.command
+    )
+    return command
+
+
+def test_a_windows_shard_runs_the_suites_with_the_command_linux_runs():
+    """
+    Each suite in an environment of its own, the shared helpers' own tests among them;
+    and a suite collecting no test fails, as on Linux, while a shard the split left
+    empty passes.
+    """
+    assert f"python -m {affected_tests.__name__} run" in shard_command()
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        f"-p {suite_shard.__name__}",
+        f'{suite_shard.SuiteShardOption.INDEX} "${{{{ strategy.job-index }}}}"',
+        f'{suite_shard.SuiteShardOption.COUNT} "${{{{ strategy.job-total }}}}"',
+    ],
+)
+def test_each_windows_shard_runs_only_its_share_of_every_suite(fragment):
+    """
+    The shard's index and the count come from the matrix, so the two never disagree.
+    """
+    assert fragment in shard_command()
+
+
+def test_a_windows_shard_passes_the_callers_choice_before_pytests_arguments():
+    """
+    After ``--`` the words would reach pytest.
+    """
+    command = shard_command()
+
+    assert command.index(SELECTION_INPUT) < command.index(" -- ")
 
 
 # %% speed
