@@ -9,6 +9,7 @@ from abc import abstractmethod
 from datetime import datetime
 from enum import StrEnum
 
+from basstler.json_model import ValidatedJSONModel
 from basstler.review_criteria.catalogue import (
     CatalogueEntry,
     Criterion,
@@ -44,6 +45,26 @@ class ConfirmationStatus(StrEnum):
     UNCONFIRMED = "unconfirmed"
     """
     A model's opinion, which the owner has not confirmed.
+    """
+
+
+# %% how the owner reviews
+
+
+class ReviewingHabits(ValidatedJSONModel):
+    """
+    How the owner reviews, whatever the comment is about: where in a change comments
+    fall, and how they are written.
+    """
+
+    statements: tuple[str, ...]
+    """
+    One habit each, in a sentence.
+    """
+
+    status: ConfirmationStatus
+    """
+    Marks them as an opinion wherever they are read.
     """
 
 

@@ -19,6 +19,14 @@ For each decision the change takes or leaves open that is of a kind listed below
 
 In `sensitive_areas`, list which of these the change touches: `hooks`, `stored formats` (files or records read back later), `defaults`, `permissions` (what a session or a user may do), `session start`.
 
+{% if brief.habits %}
+# How the owner reviews
+
+{% for habit in brief.habits %}
+- {{ habit }}
+{% endfor %}
+
+{% endif %}
 # The owner's criteria
 {% for criterion in brief.criteria %}
 

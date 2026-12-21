@@ -1,0 +1,14 @@
+# {{ title }}
+
+## Comments the owner might write
+{% for candidate in comments %}
+
+{{ loop.index }}. {{ candidate.criterion }} ({{ candidate.likelihood }}), `{{ candidate.path }}`: `{{ candidate.code | trim }}`
+   {{ candidate.text }}
+{% endfor %}
+
+## Decisions the owner might want to take
+{% for candidate in decisions %}
+
+{{ loop.index }}. {{ candidate.decision_kind }}: {{ candidate.point }}
+{% endfor %}

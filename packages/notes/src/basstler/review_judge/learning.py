@@ -25,6 +25,7 @@ from basstler.review_judge.proposals import (
     CriterionProposal,
     DecisionKindProposal,
     Proposal,
+    ReviewingHabits,
 )
 
 # %% the model's answer
@@ -96,6 +97,11 @@ class CatalogueDraft(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     The kinds of choice the owner wants to take.
     """
 
+    habits: tuple[str, ...]
+    """
+    How the owner reviews, each in one sentence.
+    """
+
 
 # %% learning
 
@@ -114,6 +120,11 @@ class LearnedProposals:
     decision_kinds: tuple[DecisionKindProposal, ...]
     """
     The decision kinds proposed.
+    """
+
+    habits: ReviewingHabits
+    """
+    How the owner reviews.
     """
 
     def __post_init__(self) -> None:
@@ -198,4 +209,5 @@ class CatalogueLearner:
                 )
                 for entry in draft.decision_kinds
             ),
+            ReviewingHabits(draft.habits, ConfirmationStatus.UNCONFIRMED),
         )

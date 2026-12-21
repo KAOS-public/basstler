@@ -148,6 +148,7 @@ class Backtest:
         if not repository_set.criterion_proposals:
             learned = CatalogueLearner(self.model).learn(self.reviews.learned_from)
             repository_set.replace_proposals(learned.criteria, learned.decision_kinds)
+            repository_set.replace_habits(learned.habits)
         return JudgeBrief.from_store(
             self.store, self.repository, self.reviews.learned_from
         )
@@ -186,16 +187,14 @@ class Backtest:
         kept = log.comparison(pull_request.number)
         if kept is not None:
             return kept
+        reviewed = self.reviewed.first_reviewed(pull_request, comments)
         judgement = log.judgement(pull_request.number)
         if judgement is None:
-            change = self.changes.read(
-                pull_request,
-                self.reviewed.first_reviewed_commit(pull_request, comments),
-            )
+            change = self.changes.read(pull_request, reviewed.commit)
             judgement = Judge(self.model, self.changes, brief).judge(change, now)
             log.keep_judgement(judgement)
         comparison = ReviewComparer(self.model).compare(
-            judgement, comments, self.reviewed.decision_records(pull_request)
+            judgement, reviewed.comments, self.reviewed.decision_records(pull_request)
         )
         log.keep_comparison(comparison)
         return comparison

@@ -208,6 +208,7 @@ def learn(*, options: JudgeOptions = THE_USERS_STORE) -> JudgeExitCode:
         ],
     )
     repository_set.replace_proposals(learned.criteria, learned.decision_kinds)
+    repository_set.replace_habits(learned.habits)
     logger.info(
         f"Proposed {len(learned.criteria)} criteria and {len(learned.decision_kinds)} "
         f"decision kinds from {len(clone.comments)} comments, all unconfirmed, in "

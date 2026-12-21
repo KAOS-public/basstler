@@ -39,6 +39,11 @@ class GitOutputMarker(StrEnum):
     Separates the counts and the path of a ``--numstat`` entry.
     """
 
+    FILE_DIFFERENCE_HEADER = "diff --git "
+    """
+    Opens the diff of each file.
+    """
+
     HUNK_HEADER = "@@"
     """
     Opens each hunk of a unified diff.

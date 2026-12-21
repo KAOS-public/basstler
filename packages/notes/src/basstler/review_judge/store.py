@@ -28,6 +28,7 @@ from basstler.review_judge.proposals import (
     CriterionProposal,
     DecisionKindProposal,
     Proposal,
+    ReviewingHabits,
 )
 from basstler.setup.basstler_home import BasstlerHome
 from basstler.text_file import TextFile
@@ -73,6 +74,11 @@ class StoreLocation(PathEnumeration):
     DECISION_KIND_PROPOSALS = Path("decision-kind-proposals.yaml")
     """
     The decision kinds a model proposes from one repository's comments.
+    """
+
+    HABITS = Path("reviewing-habits.yaml")
+    """
+    How the owner reviews in one repository, as a model sees it.
     """
 
     GATE_PROPOSALS = Path("gate-proposals.yaml")
@@ -231,6 +237,23 @@ class RepositorySet(ConfirmedSet, HasRepository):
         Everything proposed and not yet confirmed.
         """
         return (*self.criterion_proposals, *self.decision_kind_proposals)
+
+    @property
+    def habits(self) -> tuple[str, ...]:
+        """
+        How the owner reviews in the repository, one sentence each.
+        """
+        return tuple(
+            statement
+            for habits in self.stored_list(StoreLocation.HABITS, ReviewingHabits).read()
+            for statement in habits.statements
+        )
+
+    def replace_habits(self, habits: ReviewingHabits) -> None:
+        """
+        :param habits: How the owner is now seen to review.
+        """
+        self.stored_list(StoreLocation.HABITS, ReviewingHabits).write([habits])
 
     def replace_proposals(
         self,

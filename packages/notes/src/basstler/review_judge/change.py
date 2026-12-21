@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from basstler.git.command_options import GitOption
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.commit import GitCommit
 from basstler.github.client import GitHubReader
 from basstler.github.repository import PullRequestReference
@@ -45,10 +45,29 @@ class PullRequestChange:
     The commit judged.
     """
 
-    difference: str
+    file_differences: tuple[str, ...]
     """
-    The unified diff from where the pull request branched off to :attr:`commit`.
+    The unified diff of each changed file, from where the pull request branched off to
+    :attr:`commit`.
     """
+
+    def parts(self, character_limit: int) -> tuple[str, ...]:
+        """
+        >>> change = PullRequestChange(None, "", None, ("aa", "b", "cccc", "d"))
+        >>> change.parts(3)
+        ('aa\\nb', 'cccc', 'd')
+
+        :param character_limit: How long one part may be; a file longer than that is a
+            part of its own.
+        :return: The whole diff in parts of whole files, in order.
+        """
+        parts: list[str] = []
+        for difference in self.file_differences:
+            if parts and len(parts[-1]) + len(difference) <= character_limit:
+                parts[-1] = f"{parts[-1]}\n{difference}"
+            else:
+                parts.append(difference)
+        return tuple(parts)
 
 
 # %% reading it
@@ -98,14 +117,27 @@ class ChangeReader:
             pull_request,
             summary.title,
             judged,
-            self.git.run(
-                "diff",
-                GitOption.NO_COLOR,
-                GitOption.NO_EXTERNAL_DIFF,
-                GitOption.FIND_RENAMES,
-                branched_off_at,
-                judged.object_hash,
-            ),
+            self._file_differences(branched_off_at, judged.object_hash),
+        )
+
+    def _file_differences(self, base: str, head: str) -> tuple[str, ...]:
+        """
+        :param base: The commit a change starts from.
+        :param head: The commit it ends at.
+        :return: The unified diff of each file changed between them.
+        """
+        difference = self.git.run(
+            "diff",
+            GitOption.NO_COLOR,
+            GitOption.NO_EXTERNAL_DIFF,
+            GitOption.FIND_RENAMES,
+            base,
+            head,
+        )
+        header = GitOutputMarker.FILE_DIFFERENCE_HEADER
+        return tuple(
+            f"{header}{file_difference}".rstrip()
+            for file_difference in f"\n{difference}".split(f"\n{header}")[1:]
         )
 
     @contextmanager

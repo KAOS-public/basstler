@@ -179,28 +179,25 @@ class Comparison(ValidatedJSONModel):
     What became of each decision the owner took.
     """
 
-    predicted_comment_count: int
+    raised: frozenset[int]
     """
-    How many comments the judge predicted.
+    The numbers of everything the judge predicted.
     """
 
-    predicted_decision_count: int
+    picked: frozenset[int]
     """
-    How many decisions the judge predicted.
+    The numbers of the short list.
     """
 
     @property
-    def needless_numbers(self) -> tuple[int, ...]:
+    def near(self) -> frozenset[int]:
         """
-        The numbers of the predictions nothing the owner wrote or decided is near to.
+        The numbers of the predictions something the owner wrote or decided is near to.
         """
-        near = {match.prediction_number for match in (*self.comments, *self.decisions)}
-        return tuple(
-            number
-            for number in range(
-                1, self.predicted_comment_count + self.predicted_decision_count + 1
-            )
-            if number not in near
+        return frozenset(
+            match.prediction_number
+            for match in (*self.comments, *self.decisions)
+            if match.prediction_number is not None
         )
 
 
@@ -269,8 +266,8 @@ class ReviewComparer:
                 )
             ),
             decisions=draft.decisions,
-            predicted_comment_count=len(judgement.comments),
-            predicted_decision_count=len(judgement.decisions),
+            raised=judgement.prediction_numbers,
+            picked=judgement.picked_numbers,
         )
 
 
@@ -288,7 +285,7 @@ class ReviewTally:
     The pull requests counted.
     """
 
-    def comment_count(
+    def comments(
         self, closeness: Closeness | None = None, is_prompted: bool | None = None
     ) -> int:
         """
@@ -304,7 +301,7 @@ class ReviewTally:
             for outcome in comparison.comments
         )
 
-    def decision_count(self, closeness: Closeness | None = None) -> int:
+    def decisions(self, closeness: Closeness | None = None) -> int:
         """
         :param closeness: Count only decisions the nearest prediction came this close
             to.
@@ -317,21 +314,47 @@ class ReviewTally:
         )
 
     @property
-    def prediction_count(self) -> int:
+    def comments_caught_by_picks(self) -> int:
         """
-        How many comments and decisions the judge predicted.
+        How many of the owner's comments the short list caught.
         """
         return sum(
-            comparison.predicted_comment_count + comparison.predicted_decision_count
+            outcome.is_caught and outcome.prediction_number in comparison.picked
             for comparison in self.comparisons
+            for outcome in comparison.comments
         )
 
     @property
-    def needless_count(self) -> int:
+    def raised(self) -> int:
+        """
+        How many comments and decisions the judge predicted.
+        """
+        return sum(len(comparison.raised) for comparison in self.comparisons)
+
+    @property
+    def raised_needlessly(self) -> int:
         """
         How many of them nothing the owner wrote or decided is near to.
         """
-        return sum(len(comparison.needless_numbers) for comparison in self.comparisons)
+        return sum(
+            len(comparison.raised - comparison.near) for comparison in self.comparisons
+        )
+
+    @property
+    def picked(self) -> int:
+        """
+        How many of them are on the short lists.
+        """
+        return sum(len(comparison.picked) for comparison in self.comparisons)
+
+    @property
+    def picked_needlessly(self) -> int:
+        """
+        How many of the short lists' nothing the owner wrote or decided is near to.
+        """
+        return sum(
+            len(comparison.picked - comparison.near) for comparison in self.comparisons
+        )
 
 
 @dataclass(frozen=True)

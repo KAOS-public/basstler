@@ -1,10 +1,10 @@
 {% macro row(name, tally) %}
-| {{ name }} | {{ tally.comparisons | length }} | {{ tally.comment_count() }} | {{ tally.comment_count(closeness.SAME_POINT) }} | {{ tally.comment_count(closeness.SAME_CONCERN_ELSEWHERE) }} | {{ tally.comment_count(closeness.NONE) }} | {{ tally.decision_count(closeness.SAME_POINT) }} of {{ tally.decision_count() }} | {{ tally.needless_count }} of {{ tally.prediction_count }} |
+| {{ name }} | {{ tally.comparisons | length }} | {{ tally.comments() }} | {{ tally.comments_caught_by_picks }} | {{ tally.comments(closeness.SAME_POINT) }} | {{ tally.comments(closeness.SAME_CONCERN_ELSEWHERE) }} | {{ tally.comments(closeness.NONE) }} | {{ tally.decisions(closeness.SAME_POINT) }} of {{ tally.decisions() }} | {{ tally.picked_needlessly }} of {{ tally.picked }} | {{ tally.raised_needlessly }} of {{ tally.raised }} |
 {% endmacro %}
 ## {{ report.repository.full_name }}
 
-| Kind of change | Pull requests | Owner's comments | Caught | Missed, concern raised elsewhere | Missed | Decisions caught | Raised without need |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kind of change | Pull requests | Owner's comments | Caught by the short list | Caught by everything raised | Missed, but the concern was raised elsewhere | Missed | Decisions caught | Short list raised without need | Everything raised without need |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 {{ row("**All**", report.total) -}}
 {% for area, tally in report.by_area.items() %}
 {{ row(area or "no sensitive area", tally) -}}
@@ -12,19 +12,21 @@
 
 A pull request touching several sensitive areas is counted under each.
 
-| Who worded the comment | Comments | Caught |
+| Who worded the comment | Comments | Caught by everything raised |
 | --- | --- | --- |
-| The owner | {{ report.total.comment_count(is_prompted=False) }} | {{ report.total.comment_count(closeness.SAME_POINT, False) }} |
-| The review page, which the owner agreed with | {{ report.total.comment_count(is_prompted=True) }} | {{ report.total.comment_count(closeness.SAME_POINT, True) }} |
+| The owner | {{ report.total.comments(is_prompted=False) }} | {{ report.total.comments(closeness.SAME_POINT, False) }} |
+| The review page, which the owner agreed with | {{ report.total.comments(is_prompted=True) }} | {{ report.total.comments(closeness.SAME_POINT, True) }} |
+{% macro prediction(comparison, outcome) %}
+{% if outcome.prediction_number %}, prediction {{ outcome.prediction_number }}{% if outcome.prediction_number in comparison.picked %} on the short list{% endif %}{% endif %}
+{% endmacro %}
 {% for comparison in report.total.comparisons %}
 
 ### #{{ comparison.pull_request.number }}
 
 {% for outcome in comparison.comments %}
-- {{ "Caught" if outcome.is_caught else "Missed" }} ({{ outcome.closeness }}{% if outcome.prediction_number %}, prediction {{ outcome.prediction_number }}{% endif %}): {{ outcome.comment.web_url }} - {{ outcome.reason }}
+- {{ "Caught" if outcome.is_caught else "Missed" }} ({{ outcome.closeness }}{{ prediction(comparison, outcome) }}): {{ outcome.comment.web_url }} - {{ outcome.reason }}
 {% endfor %}
 {% for outcome in comparison.decisions %}
-- Decision {{ "caught" if outcome.is_caught else "missed" }} ({{ outcome.closeness }}{% if outcome.prediction_number %}, prediction {{ outcome.prediction_number }}{% endif %}): {{ outcome.decision }} - {{ outcome.reason }}
+- Decision {{ "caught" if outcome.is_caught else "missed" }} ({{ outcome.closeness }}{{ prediction(comparison, outcome) }}): {{ outcome.decision }} - {{ outcome.reason }}
 {% endfor %}
-- Raised without need: {{ comparison.needless_numbers | join(", ") or "none" }}
 {% endfor %}

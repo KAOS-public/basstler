@@ -5,10 +5,12 @@ Predicting what the owner would write and want to decide on a pull request.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from enum import StrEnum
 from functools import partial
+from pathlib import Path
 from typing import Annotated, Self
 
 from pydantic import ConfigDict, Field
@@ -103,6 +105,11 @@ class JudgeBrief:
     The kinds of decision to look for.
     """
 
+    habits: tuple[str, ...] = ()
+    """
+    How the owner reviews, one sentence each.
+    """
+
     @classmethod
     def from_store(
         cls,
@@ -145,6 +152,7 @@ class JudgeBrief:
                     ),
                 )
             ),
+            repository_set.habits,
         )
 
 
@@ -268,6 +276,64 @@ class JudgementDraft(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
                 )
 
 
+@dataclass(frozen=True)
+class PickedFirst[PredictionType]:
+    """
+    Predictions of one kind, those picked for the owner before the rest.
+    """
+
+    predictions: tuple[PredictionType, ...]
+    """
+    Every prediction.
+    """
+
+    picked_count: int
+    """
+    How many of the first ones were picked.
+    """
+
+
+class SelectionDraft(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
+    """
+    The predictions picked out of the candidates, by their numbers.
+    """
+
+    comment_numbers: tuple[int, ...]
+    """
+    The comments the owner would write, the most likely first.
+    """
+
+    decision_numbers: tuple[int, ...]
+    """
+    The decisions the owner would want to take, the most important first.
+    """
+
+    @staticmethod
+    def picked_first[PredictionType](
+        numbers: Sequence[int], candidates: Sequence[PredictionType], limit: int
+    ) -> PickedFirst[PredictionType]:
+        """
+        >>> SelectionDraft.picked_first([3, 1, 3, 2], ["a", "b", "c", "d"], limit=2)
+        PickedFirst(predictions=('c', 'a', 'b', 'd'), picked_count=2)
+
+        :param numbers: The candidates picked, counted from one, the likeliest first.
+        :param candidates: The candidates.
+        :param limit: How many to pick at most.
+        :return: Every candidate, the picked ones first.
+        :raises UnknownAnswerReferenceError: If a number is no candidate's.
+        """
+        picked = tuple(dict.fromkeys(numbers))[:limit]
+        for number in picked:
+            if not 1 <= number <= len(candidates):
+                raise UnknownAnswerReferenceError(str(number), "candidate")
+        rest = (
+            number for number in range(1, len(candidates) + 1) if number not in picked
+        )
+        return PickedFirst(
+            tuple(candidates[number - 1] for number in (*picked, *rest)), len(picked)
+        )
+
+
 class Judgement(JudgementDraft):
     """
     What the judge predicted for one pull request, kept to compare with the review.
@@ -295,12 +361,105 @@ class Judgement(JudgementDraft):
     When it was judged.
     """
 
+    picked_comment_count: int
+    """
+    How many of the first comments are the short list the owner most likely writes.
+    """
+
+    picked_decision_count: int
+    """
+    How many of the first decisions are the short list the owner most wants to take.
+    """
+
+    @property
+    def prediction_numbers(self) -> frozenset[int]:
+        """
+        The numbers of its predictions: comments from one, then decisions.
+        """
+        return frozenset(range(1, len(self.comments) + len(self.decisions) + 1))
+
+    @property
+    def picked_numbers(self) -> frozenset[int]:
+        """
+        The numbers of the predictions on the short list.
+        """
+        first_decision = len(self.comments) + 1
+        return frozenset(range(1, self.picked_comment_count + 1)) | frozenset(
+            range(first_decision, first_decision + self.picked_decision_count)
+        )
+
     @property
     def report(self) -> str:
         """
         The judgement as Markdown.
         """
         return JudgeTemplate.JUDGEMENT_REPORT.render(judgement=self)
+
+
+# %% picking the likely ones
+
+
+@dataclass(frozen=True)
+class PredictionSelector:
+    """
+    Picks, out of everything the owner might write, what the owner most likely will.
+    """
+
+    model: LanguageModel
+    """
+    Picks them.
+    """
+
+    brief: JudgeBrief
+    """
+    What the owner judges by, and how often each concern was raised.
+    """
+
+    comment_limit: int = 20
+    """
+    How many comments to pick at most.
+    """
+
+    decision_limit: int = 4
+    """
+    How many decisions to pick at most.
+    """
+
+    def select(self, candidates: Judgement) -> Judgement:
+        """
+        :param candidates: Everything predicted for a pull request.
+        :return: The judgement with the predictions picked put first.
+        :raises UnknownAnswerReferenceError: If the model picks what is no candidate.
+        """
+        draft = self.model.answer(
+            ModelQuestion(
+                f"picking the predictions for #{candidates.pull_request.number}",
+                JudgeTemplate.SELECTION_INSTRUCTIONS.render(
+                    brief=self.brief,
+                    comment_limit=self.comment_limit,
+                    decision_limit=self.decision_limit,
+                ),
+                JudgeTemplate.CANDIDATES.render(
+                    title=candidates.title,
+                    comments=candidates.comments,
+                    decisions=candidates.decisions,
+                ),
+                SelectionDraft,
+            )
+        )
+        comments = draft.picked_first(
+            draft.comment_numbers, candidates.comments, self.comment_limit
+        )
+        decisions = draft.picked_first(
+            draft.decision_numbers, candidates.decisions, self.decision_limit
+        )
+        return replace(
+            candidates,
+            comments=comments.predictions,
+            decisions=decisions.predictions,
+            picked_comment_count=comments.picked_count,
+            picked_decision_count=decisions.picked_count,
+        )
 
 
 # %% judging
@@ -327,6 +486,16 @@ class Judge:
     What to judge by.
     """
 
+    part_character_limit: int = field(default=25_000, kw_only=True)
+    """
+    How much of the diff the model reads for one answer.
+    """
+
+    parts_at_once: int = field(default=4, kw_only=True)
+    """
+    How many parts of one change are read side by side.
+    """
+
     def judge(self, change: PullRequestChange, now: datetime) -> Judgement:
         """
         :param change: The change to judge.
@@ -335,23 +504,53 @@ class Judge:
         :raises UnknownAnswerReferenceError: If a prediction names no entry of
             :attr:`brief`.
         """
-        with self.changes.files_at(change.commit) as files:
-            draft = self.model.answer(
-                ModelQuestion(
-                    f"judging #{change.pull_request.number}",
-                    JudgeTemplate.PREDICTION_INSTRUCTIONS.render(brief=self.brief),
-                    JudgeTemplate.CHANGE.render(change=change),
-                    JudgementDraft,
-                    files,
+        with (
+            self.changes.files_at(change.commit) as files,
+            ThreadPoolExecutor(self.parts_at_once) as executor,
+        ):
+            drafts = list(
+                executor.map(
+                    partial(self._judge_part, change, files),
+                    change.parts(self.part_character_limit),
                 )
             )
-        draft.ensure_names_are_of(self.brief)
-        return Judgement(
-            comments=draft.comments,
-            decisions=draft.decisions,
-            sensitive_areas=draft.sensitive_areas,
+        candidates = Judgement(
+            comments=tuple(comment for draft in drafts for comment in draft.comments),
+            decisions=tuple(
+                decision for draft in drafts for decision in draft.decisions
+            ),
+            sensitive_areas=tuple(
+                area
+                for area in SensitiveArea
+                if any(area in draft.sensitive_areas for draft in drafts)
+            ),
             pull_request=change.pull_request,
             title=change.title,
             commit_hash=change.commit.object_hash,
             judged_at=now,
+            picked_comment_count=0,
+            picked_decision_count=0,
         )
+        return PredictionSelector(self.model, self.brief).select(candidates)
+
+    def _judge_part(
+        self, change: PullRequestChange, files: Path, part: str
+    ) -> JudgementDraft:
+        """
+        :param change: The change judged.
+        :param files: The directory holding the files of its commit.
+        :param part: The part of its diff to judge.
+        :return: What the owner is expected to write and want to decide on that part.
+        :raises UnknownAnswerReferenceError: See :meth:`judge`.
+        """
+        draft = self.model.answer(
+            ModelQuestion(
+                f"judging #{change.pull_request.number}",
+                JudgeTemplate.PREDICTION_INSTRUCTIONS.render(brief=self.brief),
+                JudgeTemplate.CHANGE.render(change=change, part=part),
+                JudgementDraft,
+                files,
+            )
+        )
+        draft.ensure_names_are_of(self.brief)
+        return draft

@@ -31,6 +31,23 @@ class CommentedCommit(RestResponse, HasWebUrl):
 
 
 @dataclass(frozen=True)
+class ReviewedCommit:
+    """
+    One commit the owner reviewed.
+    """
+
+    commit: GitCommit
+    """
+    The commit.
+    """
+
+    comments: tuple[OwnerComment, ...]
+    """
+    What the owner wrote looking at it, leaving out what was written at later commits.
+    """
+
+
+@dataclass(frozen=True)
 class ReviewedPullRequestReader:
     """
     Reads what the threads of a review leave out.
@@ -51,9 +68,9 @@ class ReviewedPullRequestReader:
     How a post recording decisions the owner took opens.
     """
 
-    def first_reviewed_commit(
+    def first_reviewed(
         self, pull_request: PullRequestReference, comments: Sequence[OwnerComment]
-    ) -> GitCommit:
+    ) -> ReviewedCommit:
         """
         :param pull_request: The pull request reviewed.
         :param comments: The owner's comments on it, at least one, oldest first.
@@ -70,7 +87,15 @@ class ReviewedPullRequestReader:
                 ),
             )
         }
-        return GitCommit(commits[comments[0].link.web_url])
+        first = commits[comments[0].link.web_url]
+        return ReviewedCommit(
+            GitCommit(first),
+            tuple(
+                comment
+                for comment in comments
+                if commits[comment.link.web_url] == first
+            ),
+        )
 
     def decision_records(self, pull_request: PullRequestReference) -> tuple[str, ...]:
         """

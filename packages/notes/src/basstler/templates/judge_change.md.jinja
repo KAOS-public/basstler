@@ -1,5 +1,9 @@
 # {{ change.title }}
 
+{% if part | length < change.file_differences | join | length %}
+This is one part of the diff; the other files the change touches are judged apart.
+
+{% endif %}
 ~~~~diff
-{{ change.difference }}
+{{ part }}
 ~~~~
