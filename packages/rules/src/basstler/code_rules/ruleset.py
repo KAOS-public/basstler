@@ -10,7 +10,9 @@ from pathlib import Path
 from basstler.code_rules.checker import CodeRuleChecker
 from basstler.code_rules.fixes import FixableChecker
 from basstler.code_rules.rule import Section
+from basstler.code_rules.exceptions import UnknownSourceRuleError
 from basstler.code_rules.rule_module import RuleModule
+from basstler.code_rules.source_checker import SourceChecker
 from basstler.playbook.playbook import PlaybookFile
 from basstler.playbook.ruleset import Ruleset
 
@@ -78,3 +80,23 @@ class ProjectCodeRules:
             for ruleset in self.rulesets
             for checker in ruleset.rule_module.fixable_checkers
         )
+
+    def source_checkers(
+        self, rule_names: list[str] | None = None
+    ) -> tuple[SourceChecker, ...]:
+        """
+        :param rule_names: The :attr:`SourceChecker.rule_name` of each rule wanted; none
+            for every rule.
+        :return: Those among :attr:`checkers` that decide from one file's source.
+        :raises UnknownSourceRuleError: If a name is no such rule's.
+        """
+        by_rule_name = {
+            checker.rule_name: checker
+            for checker in self.checkers
+            if isinstance(checker, SourceChecker)
+        }
+        wanted = rule_names or list(by_rule_name)
+        unknown = tuple(name for name in wanted if name not in by_rule_name)
+        if unknown:
+            raise UnknownSourceRuleError(unknown, tuple(by_rule_name))
+        return tuple(by_rule_name[name] for name in wanted)

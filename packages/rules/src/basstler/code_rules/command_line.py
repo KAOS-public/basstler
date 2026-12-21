@@ -19,6 +19,7 @@ from basstler.code_rules.package_boundaries import (
     PackageBoundaryChecker,
 )
 from basstler.code_rules.ruleset import ProjectCodeRules
+from basstler.code_rules.survey import RepositorySurvey
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.code_rules.locations import CodeRulesProjectLocation
@@ -80,6 +81,26 @@ def check(
         logger.error(violation.render())
     if violations:
         return CodeRulesExitCode.CHANGES_NEEDED
+    return CodeRulesExitCode.SUCCESS
+
+
+@code_rules_app.command(name=CodeRulesCommand.SURVEY)
+def survey(
+    repository: Path, *, rule: list[str] | None = None, findings: Path | None = None
+) -> CodeRulesExitCode:
+    """
+    Count what each rule decided from one file's source finds in every Python file git
+    tracks in *repository*, running none of its code.
+
+    :param repository: The repository's root, or a directory in it.
+    :param rule: The rules to count, every such rule when none are given.
+    :param findings: The file the findings are written to, one JSON object a line.
+    """
+    checkers = ProjectCodeRules.of_project(Path.cwd()).source_checkers(rule)
+    result = RepositorySurvey(repository.resolve(), checkers).run()
+    logger.info(result.render())
+    if findings is not None:
+        result.write_findings(findings)
     return CodeRulesExitCode.SUCCESS
 
 

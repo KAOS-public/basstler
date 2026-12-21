@@ -22,6 +22,10 @@ class CodeRulesCommand(BasstlerCommand):
     """
     Report the code that breaks a rule a checker enforces.
     """
+    SURVEY = "survey"
+    """
+    Count what the source checkers find in a whole repository.
+    """
     FIX = "fix"
     """
     Apply the fix of every rule that has one.

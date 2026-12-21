@@ -32,3 +32,26 @@ class FixDoesNotConvergeError(DataclassException, RuntimeError):
             "A fix whose replacement still breaks its rule needs correcting; its "
             "examples' tests show which."
         )
+
+
+@dataclass
+class UnknownSourceRuleError(DataclassException, ValueError):
+    """
+    Raised when a rule is asked for by a name no source checker has.
+    """
+
+    unknown_names: tuple[str, ...]
+    """
+    The names no rule has.
+    """
+
+    rule_names: tuple[str, ...]
+    """
+    The names of the rules there are.
+    """
+
+    def error_message(self) -> str:
+        return f"no source rule is named {', '.join(self.unknown_names)}"
+
+    def suggest_correction(self) -> str:
+        return f"Choose from {', '.join(self.rule_names)}."
