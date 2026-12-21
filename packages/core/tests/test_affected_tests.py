@@ -20,8 +20,10 @@ from basstler.affected_tests import (
     Resolution,
     SuiteEnvironment,
     SuiteRun,
+    ChoiceRule,
     ReadsJoinExitCode,
     SuiteRunExitCode,
+    SuiteSelection,
     TracedSuiteRun,
     UvWord,
     join_reads,
@@ -708,3 +710,164 @@ def test_a_shard_that_left_no_records_loses_every_suite(
             if line.startswith("#")
         ],
     ) == (ReadsJoinExitCode.RECORDS_LOST, [])
+
+
+# %% choosing the suites a change can affect
+
+
+def suite_of(run: SuiteRun, directory: str) -> PytestSuite:
+    """
+    :return: The suite of *run* whose tests are in *directory*.
+    """
+    (suite,) = (
+        suite
+        for suite in run.suites
+        if run.suite_directory(suite) == PurePosixPath(directory)
+    )
+    return suite
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        "uv.lock",
+        "packages/hub/pyproject.toml",
+        "test_support/basstler_testing/fixtures.py",
+        ".github/workflows/tests.yml",
+        "scripts/format_docstrings.py",
+    ],
+)
+def test_a_file_every_suite_runs_with_runs_every_suite(
+    suite_run: SuiteRun, changed: str
+):
+    """
+    The lock, a ``pyproject.toml``, the shared helpers, the workflows and the scripts
+    change how every suite installs or runs.
+    """
+    selection = SuiteSelection(suite_run, (PurePosixPath(changed),))
+
+    assert selection.chosen_suites == suite_run.suites
+
+
+@pytest.mark.parametrize("changed_files", [None, ()], ids=["unlisted", "none"])
+def test_no_list_of_changed_files_runs_every_suite(suite_run: SuiteRun, changed_files):
+    """
+    When git could not list the changed files, or listed none, nothing is skipped.
+    """
+    selection = SuiteSelection(suite_run, changed_files)
+
+    assert selection.chosen_suites == suite_run.suites
+
+
+@pytest.mark.parametrize(
+    ("suite", "changed", "rule"),
+    [
+        (
+            "packages/hub/tests",
+            "packages/hub/src/basstler/plan_site/page.py",
+            ChoiceRule.OWN_AREA,
+        ),
+        ("packages/hub/tests", "packages/hub/tests/test_page.py", ChoiceRule.OWN_AREA),
+        (
+            "packages/basstler/tests",
+            "packages/hub/tests/test_page.py",
+            ChoiceRule.OWN_AREA,
+        ),
+        ("packages/git/tests", "packages/hub/src/basstler/plan_site/page.py", None),
+        ("packages/hub/tests", "plugin/skills/a/SKILL.md", ChoiceRule.DECLARED_READ),
+        ("packages/hub/tests", "docs/index.md", None),
+        ("test_support", "docs/index.md", ChoiceRule.DECLARED_READ),
+        ("packages/rules/tests", "docs/index.md", ChoiceRule.READS_THROUGH_GIT),
+    ],
+)
+def test_a_suite_runs_for_a_change_to_what_it_reads(
+    suite_run: SuiteRun, suite: str, changed: str, rule
+):
+    """
+    Each suite beside a changed file and why it runs, or ``None`` when it is skipped:
+
+    - the hub suite for its own code and tests, and the basstler suite, which installs
+      the hub, for the hub's tests
+    - not the git suite for the hub's code: its environment does not install the hub
+    - the hub suite for a skill, which it declares reading, and not for a page of the
+      documentation, which it does not
+    - the shared helpers' suite for the documentation, which it declares reading
+    - the rules suite for anything, as it reads the repository through git
+    """
+    choice = SuiteSelection(suite_run, (PurePosixPath(changed),)).choice_of(
+        suite_of(suite_run, suite)
+    )
+
+    assert choice.rule == rule
+
+
+def test_a_run_choosing_from_the_changes_runs_only_the_chosen_suites_and_reports_each(
+    suite_run: SuiteRun, monkeypatch: pytest.MonkeyPatch, summary: Path
+):
+    """
+    A change to a page of the documentation runs the suites declaring it or reading
+    through git; the summary has a row for every suite, run or skipped.
+    """
+    command_run = SuiteRun(suite_run.workspace)
+    changed = (PurePosixPath("docs/index.md"),)
+    monkeypatch.setattr(
+        SuiteSelection,
+        "changed_files_since",
+        staticmethod(lambda revision, root: changed),
+    )
+    calls = stub_calls(monkeypatch, failing=())
+    selection = SuiteSelection(command_run, changed)
+
+    run_suites(root=command_run.workspace.root, changed_since="HEAD^1")
+
+    rows = [
+        line for line in TextFile(summary).read().splitlines() if line.startswith("| `")
+    ]
+    assert (
+        [words for words in calls.made if PytestWord.MODULE in words],
+        len(rows),
+    ) == (
+        [command_run.pytest_call(suite).words for suite in selection.chosen_suites],
+        len(command_run.suites),
+    )
+
+
+def test_the_files_changed_since_a_revision_are_listed_by_git(tmp_path: Path):
+    """
+    A commit adding ``docs/a.md`` and ``two words.md`` on top of the first lists both.
+    """
+
+    def git(*words: str) -> None:
+        subprocess.run(["git", *words], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "--quiet")
+    git(
+        "-c",
+        "user.name=a",
+        "-c",
+        "user.email=a@b",
+        "commit",
+        "--quiet",
+        "--allow-empty",
+        "-m",
+        "first",
+    )
+    (tmp_path / "docs").mkdir()
+    TextFile(tmp_path / "docs" / "a.md").write("a\n")
+    TextFile(tmp_path / "two words.md").write("b\n")
+    git("add", ".")
+    git(
+        "-c", "user.name=a", "-c", "user.email=a@b", "commit", "--quiet", "-m", "second"
+    )
+
+    assert SuiteSelection.changed_files_since("HEAD^1", tmp_path) == (
+        PurePosixPath("docs/a.md"),
+        PurePosixPath("two words.md"),
+    )
+
+
+def test_a_revision_git_cannot_read_lists_no_files(tmp_path: Path):
+    """
+    Outside a repository, the selection cannot tell what changed.
+    """
+    assert SuiteSelection.changed_files_since("HEAD^1", tmp_path) is None
