@@ -320,6 +320,13 @@ class GitCommandRunner:
         )
         return Path(common_directory) / location
 
+    @property
+    def is_shallow(self) -> bool:
+        """
+        Whether the clone's history was cut short, so two commits may seem unrelated.
+        """
+        return self.run("rev-parse", GitOption.IS_SHALLOW) == "true"
+
     def fetch(self, remote: str, *references: str) -> None:
         """
         Refresh what this checkout knows about a remote.

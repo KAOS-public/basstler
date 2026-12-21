@@ -167,6 +167,11 @@ class GitOption(StrEnum):
     Prints a reference's full name instead of its object.
     """
 
+    FULL_HISTORY = "--unshallow"
+    """
+    Fetches the history a shallow clone left out.
+    """
+
     GET = "--get"
     """
     Prints the value of the configuration key named.
@@ -185,6 +190,11 @@ class GitOption(StrEnum):
     IS_ANCESTOR = "--is-ancestor"
     """
     Answers in the exit status whether the first commit is contained in the second.
+    """
+
+    IS_SHALLOW = "--is-shallow-repository"
+    """
+    Prints whether the clone's history was cut short.
     """
 
     LATEST_COMMIT_ONLY = "--depth=1"

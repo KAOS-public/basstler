@@ -88,9 +88,11 @@ class Proposal(EvidencedEntry):
     """
 
     @abstractmethod
-    def confirmed(self, at: datetime) -> CatalogueEntry:
+    def confirmed(self, at: datetime, question: str | None = None) -> CatalogueEntry:
         """
         :param at: When the owner confirmed it.
+        :param question: The owner's own wording of what it asks, ``None`` to keep the
+            proposed one.
         :return: The entry the owner's catalogue keeps for it.
         """
 
@@ -100,12 +102,12 @@ class CriterionProposal(CriterionWording, Proposal):
     A question a model proposes a judge asks.
     """
 
-    def confirmed(self, at: datetime) -> Criterion:
+    def confirmed(self, at: datetime, question: str | None = None) -> Criterion:
         return Criterion(
             name=self.name,
             evidence=self.evidence,
             confirmed_at=at,
-            question=self.question,
+            question=question or self.question,
             passes_when=self.passes_when,
             applies_when=self.applies_when,
         )
@@ -116,11 +118,11 @@ class DecisionKindProposal(DecisionKindWording, Proposal):
     A kind of decision a model proposes the owner takes.
     """
 
-    def confirmed(self, at: datetime) -> DecisionKind:
+    def confirmed(self, at: datetime, question: str | None = None) -> DecisionKind:
         return DecisionKind(
             name=self.name,
             evidence=self.evidence,
             confirmed_at=at,
-            recognised_by=self.recognised_by,
+            recognised_by=question or self.recognised_by,
             settled_by=self.settled_by,
         )

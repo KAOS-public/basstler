@@ -372,7 +372,12 @@ class JudgeStore:
         )
 
     def confirm(
-        self, repository: Repository, name: str, reach: CatalogueReach, at: datetime
+        self,
+        repository: Repository,
+        name: str,
+        reach: CatalogueReach,
+        at: datetime,
+        question: str | None = None,
     ) -> CatalogueEntry:
         """
         Move a proposal into the set of the reach the owner chose.
@@ -381,6 +386,8 @@ class JudgeStore:
         :param name: The proposal's name.
         :param reach: The reach the owner chose.
         :param at: When the owner confirmed it.
+        :param question: The owner's own wording of what it asks, ``None`` to keep the
+            proposed one.
         :return: The confirmed entry.
         :raises UnknownProposalError: If the repository has no such proposal.
         """
@@ -389,7 +396,7 @@ class JudgeStore:
         proposal = next((entry for entry in proposals if entry.name == name), None)
         if proposal is None:
             raise UnknownProposalError(name, tuple(entry.name for entry in proposals))
-        entry = proposal.confirmed(at)
+        entry = proposal.confirmed(at, question)
         chosen = self.general if reach is CatalogueReach.GENERAL else repository_set
         chosen.add(entry)
         repository_set.replace_proposals(

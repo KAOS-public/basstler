@@ -58,7 +58,7 @@ class ClosestPrediction(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
 
     prediction_number: int | None
     """
-    Its number, comments first and then decisions, ``None`` when none came near.
+    Its number, ``None`` when none came near.
     """
 
     reason: str
@@ -179,25 +179,21 @@ class Comparison(ValidatedJSONModel):
     What became of each decision the owner took.
     """
 
-    raised: frozenset[int]
+    raised: int
     """
-    The numbers of everything the judge predicted.
-    """
-
-    picked: frozenset[int]
-    """
-    The numbers of the short list.
+    How many points the judge raised.
     """
 
-    @property
-    def near(self) -> frozenset[int]:
+    def points_matched(self, *closeness: Closeness) -> frozenset[int]:
         """
-        The numbers of the predictions something the owner wrote or decided is near to.
+        :param closeness: How close a match has to be to count.
+        :return: The numbers of the points matched that closely by something the owner
+            wrote or decided.
         """
         return frozenset(
             match.prediction_number
             for match in (*self.comments, *self.decisions)
-            if match.prediction_number is not None
+            if match.prediction_number is not None and match.closeness in closeness
         )
 
 
@@ -247,9 +243,7 @@ class ReviewComparer:
                 ComparisonDraft,
             )
         )
-        draft.ensure_complete(
-            len(comments), len(judgement.comments) + len(judgement.decisions)
-        )
+        draft.ensure_complete(len(comments), len(judgement.points))
         return Comparison(
             pull_request=judgement.pull_request,
             sensitive_areas=judgement.sensitive_areas,
@@ -266,8 +260,7 @@ class ReviewComparer:
                 )
             ),
             decisions=draft.decisions,
-            raised=judgement.prediction_numbers,
-            picked=judgement.picked_numbers,
+            raised=len(judgement.points),
         )
 
 
@@ -314,46 +307,35 @@ class ReviewTally:
         )
 
     @property
-    def comments_caught_by_picks(self) -> int:
+    def raised(self) -> int:
         """
-        How many of the owner's comments the short list caught.
+        How many points the judge raised.
+        """
+        return sum(comparison.raised for comparison in self.comparisons)
+
+    @property
+    def raised_as_the_owner_did(self) -> int:
+        """
+        How many of them the owner raised or decided too.
         """
         return sum(
-            outcome.is_caught and outcome.prediction_number in comparison.picked
+            len(comparison.points_matched(Closeness.SAME_POINT))
             for comparison in self.comparisons
-            for outcome in comparison.comments
         )
 
     @property
-    def raised(self) -> int:
-        """
-        How many comments and decisions the judge predicted.
-        """
-        return sum(len(comparison.raised) for comparison in self.comparisons)
-
-    @property
-    def raised_needlessly(self) -> int:
+    def raised_alone(self) -> int:
         """
         How many of them nothing the owner wrote or decided is near to.
         """
         return sum(
-            len(comparison.raised - comparison.near) for comparison in self.comparisons
-        )
-
-    @property
-    def picked(self) -> int:
-        """
-        How many of them are on the short lists.
-        """
-        return sum(len(comparison.picked) for comparison in self.comparisons)
-
-    @property
-    def picked_needlessly(self) -> int:
-        """
-        How many of the short lists' nothing the owner wrote or decided is near to.
-        """
-        return sum(
-            len(comparison.picked - comparison.near) for comparison in self.comparisons
+            comparison.raised
+            - len(
+                comparison.points_matched(
+                    Closeness.SAME_POINT, Closeness.SAME_CONCERN_ELSEWHERE
+                )
+            )
+            for comparison in self.comparisons
         )
 
 

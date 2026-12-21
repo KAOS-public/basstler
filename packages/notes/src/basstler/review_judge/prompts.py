@@ -35,14 +35,14 @@ class JudgeTemplate(StrEnum):
     A pull request's change.
     """
 
-    SELECTION_INSTRUCTIONS = "judge_select.md.jinja"
+    CHECKING_INSTRUCTIONS = "judge_check.md.jinja"
     """
-    How the predictions the owner is most likely to make are picked.
+    How the few points worth raising are checked and picked.
     """
 
     CANDIDATES = "judge_candidates.md.jinja"
     """
-    The predictions to pick from, numbered.
+    The comments and decisions to pick from.
     """
 
     COMPARISON_INSTRUCTIONS = "judge_compare.md.jinja"

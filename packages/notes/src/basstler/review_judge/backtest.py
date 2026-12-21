@@ -139,6 +139,12 @@ class Backtest:
     How many pull requests are judged side by side.
     """
 
+    stand_in_count: int = field(default=10, kw_only=True)
+    """
+    How many of the proposals with the most evidence stand in for the criteria the owner
+    would have confirmed.
+    """
+
     def learn(self) -> JudgeBrief:
         """
         :return: What the judge judges by once it learned from the older reviews; kept
@@ -149,8 +155,16 @@ class Backtest:
             learned = CatalogueLearner(self.model).learn(self.reviews.learned_from)
             repository_set.replace_proposals(learned.criteria, learned.decision_kinds)
             repository_set.replace_habits(learned.habits)
+        by_evidence = sorted(
+            repository_set.criterion_proposals,
+            key=lambda proposal: len(proposal.evidence),
+            reverse=True,
+        )
         return JudgeBrief.from_store(
-            self.store, self.repository, self.reviews.learned_from
+            self.store,
+            self.repository,
+            self.reviews.learned_from,
+            [proposal.name for proposal in by_evidence[: self.stand_in_count]],
         )
 
     def run(self, brief: JudgeBrief, now: datetime) -> list[Comparison]:

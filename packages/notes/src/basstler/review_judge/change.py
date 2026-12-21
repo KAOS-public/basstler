@@ -109,6 +109,8 @@ class ChangeReader:
             )
         )
         judged = commit or GitCommit(summary.head.commit)
+        if self.git.is_shallow:
+            self.git.run("fetch", GitOption.QUIET, GitOption.FULL_HISTORY, self.remote)
         self.git.fetch(self.remote, judged.object_hash, summary.base.commit)
         branched_off_at = self.git.run(
             "merge-base", summary.base.commit, judged.object_hash

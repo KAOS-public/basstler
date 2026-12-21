@@ -167,10 +167,16 @@ class NothingLearnedError(CommandFailure, DataclassException, LookupError):
     """
 
     def error_message(self) -> str:
-        return f"{self.store} holds no criteria for {self.repository.full_name}."
+        return (
+            f"{self.store} holds no confirmed criterion for "
+            f"{self.repository.full_name}."
+        )
 
     def suggest_correction(self) -> str:
-        return "Run the learn command first, or name the store that holds them."
+        return (
+            "Confirm a proposed criterion, name one to judge by unconfirmed, or run "
+            "the learn command first."
+        )
 
 
 @dataclass

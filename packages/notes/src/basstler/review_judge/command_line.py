@@ -229,20 +229,23 @@ def learn(*, options: JudgeOptions = THE_USERS_STORE) -> JudgeExitCode:
 def predict(
     pull_request_number: int,
     *,
+    unconfirmed: tuple[str, ...] = (),
     options: JudgeOptions = THE_USERS_STORE,
 ) -> JudgeExitCode:
     """
-    Print the comments the owner would write on a pull request and the decisions the
-    owner would want to take, and keep them to compare with the review.
+    Print the few points the owner's confirmed criteria raise on a pull request, and
+    keep them to compare with the review.
 
     :param pull_request_number: The pull request to judge.
+    :param unconfirmed: The name of a proposed criterion to judge by as if the owner had
+        confirmed it; repeatable.
     :param options: The store and the model.
     :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
     """
     clone = JudgedClone.of_session()
     pull_request = clone.pull_request(pull_request_number)
     brief = JudgeBrief.from_store(
-        options.judge_store, pull_request.repository, clone.comments
+        options.judge_store, pull_request.repository, clone.comments, unconfirmed
     )
     judgement = Judge(options.language_model, clone.changes, brief).judge(
         clone.changes.read(pull_request), datetime.now(UTC)
@@ -327,7 +330,12 @@ def propose_gates(
     store = options.judge_store
     repository_set = store.of_repository(clone.notes.repository)
     gates = GateProposer(options.language_model).propose(
-        JudgeBrief.from_store(store, clone.notes.repository, clone.comments),
+        JudgeBrief.from_store(
+            store,
+            clone.notes.repository,
+            clone.comments,
+            [proposal.name for proposal in repository_set.proposals],
+        ),
         clone.written_rules(),
     )
     repository_set.stored_list(StoreLocation.GATE_PROPOSALS, GateProposal).write(gates)
@@ -341,6 +349,7 @@ def confirm(
     name: str,
     *,
     reach: CatalogueReach,
+    question: str | None = None,
     options: JudgeOptions = THE_USERS_STORE,
 ) -> JudgeExitCode:
     """
@@ -349,11 +358,12 @@ def confirm(
     :param name: The proposal's name.
     :param reach: Whether the owner wants it asked of this repository only, or of every
         one.
+    :param question: The owner's own wording of what it asks, when it was reworded.
     :param options: The store and the model.
     :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
     """
     repository = JudgedClone.of_session().notes.repository
-    options.judge_store.confirm(repository, name, reach, datetime.now(UTC))
+    options.judge_store.confirm(repository, name, reach, datetime.now(UTC), question)
     logger.info(f"Confirmed {name} ({reach}).")
     return JudgeExitCode.SUCCESS
 

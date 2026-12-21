@@ -1,23 +1,18 @@
-# Predicted comments
-{% for predicted in judgement.comments %}
+# The judge's points
+{% for point in judgement.points %}
 
 ## Prediction {{ loop.index }}
 
-`{{ predicted.path }}`: `{{ predicted.code }}`
-
-{{ predicted.text }}
+{% for place in point.places %}
+- `{{ place.path }}`: `{{ place.code | trim }}`
 {% endfor %}
 
-# Predicted decisions
-{% for predicted in judgement.decisions %}
+{{ point.text }}
 
-## Prediction {{ judgement.comments | length + loop.index }}
+{{ point.reason }}
+{% else %}
 
-{{ predicted.point }}
-
-{% for option in predicted.options %}
-- {{ option }}
-{% endfor %}
+None.
 {% endfor %}
 
 # The owner's comments

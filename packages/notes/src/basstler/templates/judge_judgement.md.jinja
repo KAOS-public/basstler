@@ -2,21 +2,19 @@
 
 {{ judgement.pull_request.url }} at `{{ judgement.commit_hash[:8] }}`. A prediction, not a review: it decides nothing and is not posted.
 
-Sensitive areas: {{ judgement.sensitive_areas | join(", ") or "none" }}
+Judged by: {{ judgement.judged_by | join(", ") }}. Sensitive areas: {{ judgement.sensitive_areas | join(", ") or "none" }}.
+{% for point in judgement.points %}
 
-## Comments the owner would most likely write ({{ judgement.picked_comment_count }} of {{ judgement.comments | length }} raised)
-{% for comment in judgement.comments[:judgement.picked_comment_count] %}
+## {{ loop.index }}. {{ point.entry }} (chance {{ point.chance_in_ten }} in 10)
 
-{{ loop.index }}. **{{ comment.criterion }}** ({{ comment.likelihood }}), `{{ comment.path }}`
-   `{{ comment.code | trim }}`
-   {{ comment.text }}
+{% for place in point.places %}
+- `{{ place.path }}`: `{{ place.code | trim }}`
 {% endfor %}
 
-## Decisions the owner would most want to take ({{ judgement.picked_decision_count }} of {{ judgement.decisions | length }} raised)
-{% for decision in judgement.decisions[:judgement.picked_decision_count] %}
+{{ point.text }}
 
-{{ judgement.comments | length + loop.index }}. **{{ decision.decision_kind }}**: {{ decision.point }}
-{% for option in decision.options %}
-   - {{ option }}
-{% endfor %}
+Why: {{ point.reason }}
+{% else %}
+
+Nothing to raise.
 {% endfor %}

@@ -4,9 +4,9 @@ Predicting what the owner would write and want to decide on a pull request.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from functools import partial
@@ -28,6 +28,7 @@ from basstler.review_judge.change import ChangeReader, PullRequestChange
 from basstler.review_judge.exceptions import (
     NothingLearnedError,
     UnknownAnswerReferenceError,
+    UnknownProposalError,
 )
 from basstler.review_judge.language_model import LanguageModel, ModelQuestion
 from basstler.review_judge.owner_comments import OwnerComment
@@ -110,24 +111,42 @@ class JudgeBrief:
     How the owner reviews, one sentence each.
     """
 
+    def ensure_holds(self, names: Iterable[str]) -> None:
+        """
+        :param names: The entries a model says it judged by.
+        :raises UnknownAnswerReferenceError: If one is no entry of this brief.
+        """
+        known = {entry.name for entry in (*self.criteria, *self.decision_kinds)}
+        for name in names:
+            if name not in known:
+                raise UnknownAnswerReferenceError(name, "criterion or decision kind")
+
     @classmethod
     def from_store(
         cls,
         store: JudgeStore,
         repository: Repository,
         comments: Sequence[OwnerComment],
+        unconfirmed_names: Collection[str] = (),
         example_count: int = 3,
     ) -> Self:
         """
         :param store: What was learned.
         :param repository: The repository judged.
         :param comments: The owner's comments on that repository, the only ones quoted.
+        :param unconfirmed_names: The proposals to judge by as if the owner had
+            confirmed them.
         :param example_count: How many comments to quote for one entry.
-        :return: The general set, the repository's own and its proposals, unconfirmed
-            ones included since the judge decides nothing.
+        :return: What the owner confirmed for every repository and for this one, and the
+            proposals named.
+        :raises UnknownProposalError: If a name is no proposal's.
         :raises NothingLearnedError: If there is no criterion among them.
         """
         repository_set = store.of_repository(repository)
+        proposal_names = tuple(entry.name for entry in repository_set.proposals)
+        for name in unconfirmed_names:
+            if name not in proposal_names:
+                raise UnknownProposalError(name, proposal_names)
         brief_entry = partial(
             BriefEntry.from_entry,
             texts={comment.link.web_url: comment.text for comment in comments},
@@ -136,7 +155,11 @@ class JudgeBrief:
         criteria = (
             *store.general.criteria.effective_entries(),
             *repository_set.criteria.effective_entries(),
-            *repository_set.criterion_proposals,
+            *(
+                proposal
+                for proposal in repository_set.criterion_proposals
+                if proposal.name in unconfirmed_names
+            ),
         )
         if not criteria:
             raise NothingLearnedError(repository, store.root)
@@ -148,7 +171,11 @@ class JudgeBrief:
                     (
                         *store.general.decision_kinds.effective_entries(),
                         *repository_set.decision_kinds.effective_entries(),
-                        *repository_set.decision_kind_proposals,
+                        *(
+                            proposal
+                            for proposal in repository_set.decision_kind_proposals
+                            if proposal.name in unconfirmed_names
+                        ),
                     ),
                 )
             ),
@@ -259,84 +286,98 @@ class JudgementDraft(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     The sensitive areas the change touches.
     """
 
+    @classmethod
+    def joining(cls, drafts: Sequence[Self]) -> Self:
+        """
+        :param drafts: What was said of each part of a change.
+        :return: What was said of the whole change, each sensitive area once.
+        """
+        return cls(
+            comments=tuple(comment for draft in drafts for comment in draft.comments),
+            decisions=tuple(
+                decision for draft in drafts for decision in draft.decisions
+            ),
+            sensitive_areas=tuple(
+                area
+                for area in SensitiveArea
+                if any(area in draft.sensitive_areas for draft in drafts)
+            ),
+        )
+
     def ensure_names_are_of(self, brief: JudgeBrief) -> None:
         """
         :param brief: What the judge was told.
         :raises UnknownAnswerReferenceError: If a prediction names no entry of it.
         """
-        criteria = {criterion.name for criterion in brief.criteria}
-        kinds = {kind.name for kind in brief.decision_kinds}
-        for comment in self.comments:
-            if comment.criterion not in criteria:
-                raise UnknownAnswerReferenceError(comment.criterion, "criterion")
-        for decision in self.decisions:
-            if decision.decision_kind not in kinds:
-                raise UnknownAnswerReferenceError(
-                    decision.decision_kind, "decision kind"
-                )
+        brief.ensure_holds(comment.criterion for comment in self.comments)
+        brief.ensure_holds(decision.decision_kind for decision in self.decisions)
 
 
-@dataclass(frozen=True)
-class PickedFirst[PredictionType]:
+# %% what the judge raises
+
+
+class PlaceInChange(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
-    Predictions of one kind, those picked for the owner before the rest.
+    One line of a change.
     """
 
-    predictions: tuple[PredictionType, ...]
+    path: str
     """
-    Every prediction.
+    The file.
     """
 
-    picked_count: int
+    code: str
     """
-    How many of the first ones were picked.
+    The line, as the change leaves it.
     """
 
 
-class SelectionDraft(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
+class RaisedPoint(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
-    The predictions picked out of the candidates, by their numbers.
-    """
-
-    comment_numbers: tuple[int, ...]
-    """
-    The comments the owner would write, the most likely first.
+    One way the change breaks a criterion, or one decision the owner would want to take.
     """
 
-    decision_numbers: tuple[int, ...]
+    entry: str
     """
-    The decisions the owner would want to take, the most important first.
+    The name of the criterion or decision kind it rests on.
     """
 
-    @staticmethod
-    def picked_first[PredictionType](
-        numbers: Sequence[int], candidates: Sequence[PredictionType], limit: int
-    ) -> PickedFirst[PredictionType]:
-        """
-        >>> SelectionDraft.picked_first([3, 1, 3, 2], ["a", "b", "c", "d"], limit=2)
-        PickedFirst(predictions=('c', 'a', 'b', 'd'), picked_count=2)
-
-        :param numbers: The candidates picked, counted from one, the likeliest first.
-        :param candidates: The candidates.
-        :param limit: How many to pick at most.
-        :return: Every candidate, the picked ones first.
-        :raises UnknownAnswerReferenceError: If a number is no candidate's.
-        """
-        picked = tuple(dict.fromkeys(numbers))[:limit]
-        for number in picked:
-            if not 1 <= number <= len(candidates):
-                raise UnknownAnswerReferenceError(str(number), "candidate")
-        rest = (
-            number for number in range(1, len(candidates) + 1) if number not in picked
-        )
-        return PickedFirst(
-            tuple(candidates[number - 1] for number in (*picked, *rest)), len(picked)
-        )
-
-
-class Judgement(JudgementDraft):
+    places: Annotated[tuple[PlaceInChange, ...], Field(min_length=1)]
     """
-    What the judge predicted for one pull request, kept to compare with the review.
+    Every place with this problem and this fix, the clearest first.
+    """
+
+    text: str
+    """
+    What the author should change, or what the owner is asked to decide.
+    """
+
+    reason: str
+    """
+    Why these places break the criterion, as found in the files.
+    """
+
+    chance_in_ten: Annotated[int, Field(ge=0, le=10)]
+    """
+    In how many of ten reviews like this one the owner would raise it, as the model
+    judges.
+    """
+
+
+class PointsDraft(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
+    """
+    The points the model is sure of.
+    """
+
+    points: tuple[RaisedPoint, ...]
+    """
+    The points, the surest first; none when there is nothing to raise.
+    """
+
+
+class Judgement(ValidatedJSONModel):
+    """
+    What the judge raises on one pull request, kept to compare with the review.
     """
 
     pull_request: Annotated[
@@ -361,32 +402,25 @@ class Judgement(JudgementDraft):
     When it was judged.
     """
 
-    picked_comment_count: int
+    judged_by: tuple[str, ...]
     """
-    How many of the first comments are the short list the owner most likely writes.
-    """
-
-    picked_decision_count: int
-    """
-    How many of the first decisions are the short list the owner most wants to take.
+    The names of the entries it was judged by.
     """
 
-    @property
-    def prediction_numbers(self) -> frozenset[int]:
-        """
-        The numbers of its predictions: comments from one, then decisions.
-        """
-        return frozenset(range(1, len(self.comments) + len(self.decisions) + 1))
+    sensitive_areas: tuple[SensitiveArea, ...]
+    """
+    The sensitive areas the change touches.
+    """
 
-    @property
-    def picked_numbers(self) -> frozenset[int]:
-        """
-        The numbers of the predictions on the short list.
-        """
-        first_decision = len(self.comments) + 1
-        return frozenset(range(1, self.picked_comment_count + 1)) | frozenset(
-            range(first_decision, first_decision + self.picked_decision_count)
-        )
+    points: tuple[RaisedPoint, ...]
+    """
+    What is raised, the surest first.
+    """
+
+    candidate_count: int
+    """
+    How many comments and decisions were considered.
+    """
 
     @property
     def report(self) -> str:
@@ -396,18 +430,16 @@ class Judgement(JudgementDraft):
         return JudgeTemplate.JUDGEMENT_REPORT.render(judgement=self)
 
 
-# %% picking the likely ones
-
-
 @dataclass(frozen=True)
-class PredictionSelector:
+class PointChecker:
     """
-    Picks, out of everything the owner might write, what the owner most likely will.
+    Keeps, out of everything the owner might write, the few points that hold when looked
+    up in the files.
     """
 
     model: LanguageModel
     """
-    Picks them.
+    Looks them up.
     """
 
     brief: JudgeBrief
@@ -415,51 +447,51 @@ class PredictionSelector:
     What the owner judges by, and how often each concern was raised.
     """
 
-    comment_limit: int = 20
+    point_limit: int = 5
     """
-    How many comments to pick at most.
-    """
-
-    decision_limit: int = 4
-    """
-    How many decisions to pick at most.
+    How many points to raise at most.
     """
 
-    def select(self, candidates: Judgement) -> Judgement:
+    least_chance_in_ten: int = 0
+    """
+    The least :attr:`RaisedPoint.chance_in_ten` a point is raised with.
+    """
+
+    def check(
+        self, change: PullRequestChange, candidates: JudgementDraft, files: Path
+    ) -> tuple[RaisedPoint, ...]:
         """
-        :param candidates: Everything predicted for a pull request.
-        :return: The judgement with the predictions picked put first.
-        :raises UnknownAnswerReferenceError: If the model picks what is no candidate.
+        :param change: The change judged.
+        :param candidates: Everything the owner might write on it.
+        :param files: The directory holding the files of its commit.
+        :return: The points to raise, the surest first, none without a candidate.
+        :raises UnknownAnswerReferenceError: If a point rests on no entry of
+            :attr:`brief`.
         """
+        if not candidates.comments and not candidates.decisions:
+            return ()
         draft = self.model.answer(
             ModelQuestion(
-                f"picking the predictions for #{candidates.pull_request.number}",
-                JudgeTemplate.SELECTION_INSTRUCTIONS.render(
-                    brief=self.brief,
-                    comment_limit=self.comment_limit,
-                    decision_limit=self.decision_limit,
+                f"checking the points for #{change.pull_request.number}",
+                JudgeTemplate.CHECKING_INSTRUCTIONS.render(
+                    brief=self.brief, point_limit=self.point_limit
                 ),
                 JudgeTemplate.CANDIDATES.render(
-                    title=candidates.title,
+                    title=change.title,
                     comments=candidates.comments,
                     decisions=candidates.decisions,
                 ),
-                SelectionDraft,
+                PointsDraft,
+                files,
             )
         )
-        comments = draft.picked_first(
-            draft.comment_numbers, candidates.comments, self.comment_limit
+        self.brief.ensure_holds(point.entry for point in draft.points)
+        sure = (
+            point
+            for point in draft.points
+            if point.chance_in_ten >= self.least_chance_in_ten
         )
-        decisions = draft.picked_first(
-            draft.decision_numbers, candidates.decisions, self.decision_limit
-        )
-        return replace(
-            candidates,
-            comments=comments.predictions,
-            decisions=decisions.predictions,
-            picked_comment_count=comments.picked_count,
-            picked_decision_count=decisions.picked_count,
-        )
+        return tuple(sure)[: self.point_limit]
 
 
 # %% judging
@@ -491,6 +523,16 @@ class Judge:
     How much of the diff the model reads for one answer.
     """
 
+    point_limit: int = field(default=5, kw_only=True)
+    """
+    How many points to raise at most.
+    """
+
+    least_chance_in_ten: int = field(default=0, kw_only=True)
+    """
+    The least chance of the owner raising it that a point is raised with.
+    """
+
     parts_at_once: int = field(default=4, kw_only=True)
     """
     How many parts of one change are read side by side.
@@ -500,7 +542,7 @@ class Judge:
         """
         :param change: The change to judge.
         :param now: When it is judged.
-        :return: What the owner is expected to write and want to decide.
+        :return: The points to raise, if any.
         :raises UnknownAnswerReferenceError: If a prediction names no entry of
             :attr:`brief`.
         """
@@ -514,24 +556,23 @@ class Judge:
                     change.parts(self.part_character_limit),
                 )
             )
-        candidates = Judgement(
-            comments=tuple(comment for draft in drafts for comment in draft.comments),
-            decisions=tuple(
-                decision for draft in drafts for decision in draft.decisions
-            ),
-            sensitive_areas=tuple(
-                area
-                for area in SensitiveArea
-                if any(area in draft.sensitive_areas for draft in drafts)
-            ),
+            candidates = JudgementDraft.joining(drafts)
+            points = PointChecker(
+                self.model, self.brief, self.point_limit, self.least_chance_in_ten
+            ).check(change, candidates, files)
+        return Judgement(
             pull_request=change.pull_request,
             title=change.title,
             commit_hash=change.commit.object_hash,
             judged_at=now,
-            picked_comment_count=0,
-            picked_decision_count=0,
+            judged_by=tuple(
+                entry.name
+                for entry in (*self.brief.criteria, *self.brief.decision_kinds)
+            ),
+            sensitive_areas=candidates.sensitive_areas,
+            points=points,
+            candidate_count=len(candidates.comments) + len(candidates.decisions),
         )
-        return PredictionSelector(self.model, self.brief).select(candidates)
 
     def _judge_part(
         self, change: PullRequestChange, files: Path, part: str
