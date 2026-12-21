@@ -94,6 +94,13 @@ class GitWord(StrEnum):
     PROGRAM = "git"
     CHECK_IGNORE = "check-ignore"
     STANDARD_INPUT = "--stdin"
+    NUL_SEPARATED = "-z"
+
+
+PATH_SEPARATOR = "\0"
+"""
+What separates the paths git reads and writes with :attr:`GitWord.NUL_SEPARATED`.
+"""
 
 
 # %% one call
@@ -349,13 +356,18 @@ class SuiteReads:
             if path.relative_to(self.root) not in git_records
         )
         ignored = subprocess.run(
-            (GitWord.PROGRAM, GitWord.CHECK_IGNORE, GitWord.STANDARD_INPUT),
-            input="".join(f"{path}\n" for path in relative),
+            (
+                GitWord.PROGRAM,
+                GitWord.CHECK_IGNORE,
+                GitWord.STANDARD_INPUT,
+                GitWord.NUL_SEPARATED,
+            ),
+            input="".join(f"{path}{PATH_SEPARATOR}" for path in relative),
             cwd=self.root,
             capture_output=True,
             encoding="utf-8",
-        ).stdout.splitlines()
-        ignored_paths = {PurePosixPath(path) for path in ignored}
+        ).stdout.split(PATH_SEPARATOR)
+        ignored_paths = {PurePosixPath(path) for path in ignored if path}
         return [path for path in relative if path not in ignored_paths]
 
     def record_of(self, suite: PurePosixPath, ran_every_test: bool) -> SuiteRecord:
