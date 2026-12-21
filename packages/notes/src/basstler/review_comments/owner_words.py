@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
+from krrood.patterns.interface import Interface
+
 from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubReader
 from basstler.github.constants import ClaudeCodeSessionLink
@@ -37,6 +39,34 @@ class SessionLink(StrEnum):
 # %% the words
 
 
+class WrittenWords(Interface):
+    """
+    Words posted on GitHub, by a person or by a session under that person's login.
+    """
+
+    text: str
+    """
+    The words, as written.
+    """
+
+    @property
+    def says_something(self) -> bool:
+        """
+        Whether the text holds more than blank space.
+        """
+        return bool(self.text.strip())
+
+    @property
+    def is_written_by_session(self) -> bool:
+        """
+        Whether a session wrote them: the text holds a :class:`SessionLink` or opens
+        with a post marker.
+        """
+        return any(link in self.text for link in SessionLink) or GitHubPost.is_marked(
+            self.text
+        )
+
+
 class PullRequestWordsSource(StrEnum):
     """
     Where on a pull request some words were written.
@@ -47,7 +77,7 @@ class PullRequestWordsSource(StrEnum):
 
 
 @dataclass(frozen=True)
-class PullRequestWords:
+class PullRequestWords(WrittenWords):
     """
     Something written on a pull request, outside its review threads.
     """
@@ -76,23 +106,6 @@ class PullRequestWords:
     """
     When they were written.
     """
-
-    @property
-    def says_something(self) -> bool:
-        """
-        Whether the text holds more than blank space.
-        """
-        return bool(self.text.strip())
-
-    @property
-    def is_written_by_session(self) -> bool:
-        """
-        Whether a session wrote them: the text holds a :class:`SessionLink` or opens
-        with a post marker.
-        """
-        return any(link in self.text for link in SessionLink) or GitHubPost.is_marked(
-            self.text
-        )
 
 
 # %% the reader
