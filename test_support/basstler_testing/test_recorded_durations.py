@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from .constants.paths import RepositoryLocation
 from .recorded_durations import RecordedDurations
 
@@ -58,3 +60,18 @@ def test_the_command_joins_the_records_of_the_shards_into_one(tmp_path: Path):
     )
 
     assert RecordedDurations.read(joined) == shards[0].merged_with(shards[1])
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        RepositoryLocation.LINUX_TEST_DURATIONS,
+        RepositoryLocation.WINDOWS_TEST_DURATIONS,
+    ],
+    ids=lambda record: record.name,
+)
+def test_the_committed_durations_of_each_runner_read(record: RepositoryLocation):
+    """
+    A shard refuses to start when the record it balances by does not read.
+    """
+    assert isinstance(RecordedDurations.read(record.value), RecordedDurations)
