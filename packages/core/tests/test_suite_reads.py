@@ -13,7 +13,7 @@ import pytest
 
 from basstler.locations import WorkspaceLocation
 from basstler.program_call import ProgramCall
-from basstler.suite_reads import ReadTracer, SuiteReads
+from basstler.suite_reads import ReadTracer, SuiteReads, SuiteRecord
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import StraceTrace, SystemFile
@@ -161,7 +161,7 @@ def test_the_report_counts_the_reads_of_gits_records(repository: Path):
         WorkspaceLocation.GIT_DIRECTORY / "index",
     )
 
-    report = reads.report(PurePosixPath("packages/hub/tests"), ())
+    report = reads.record_of(PurePosixPath("packages/hub/tests")).report(())
 
     assert "2 paths in git's own records" in report.splitlines()[2]
 
@@ -181,8 +181,8 @@ def test_the_report_counts_the_reads_outside_the_suites_own_areas(repository: Pa
         "AGENTS.md",
     )
 
-    report = reads.report(
-        PurePosixPath("packages/hub/tests"), (PurePosixPath("packages/hub"),)
+    report = reads.record_of(PurePosixPath("packages/hub/tests")).report(
+        (PurePosixPath("packages/hub"),)
     )
 
     assert (
@@ -202,12 +202,79 @@ def test_the_reads_outside_are_folded_so_the_summary_stays_short(repository: Pat
     reads = SuiteReads(root, root)
     reads.paths |= under(root, "AGENTS.md")
 
-    report = reads.report(PurePosixPath("packages/hub/tests"), ())
+    report = reads.record_of(PurePosixPath("packages/hub/tests")).report(())
 
     assert (
         report.splitlines()[4].startswith("<details>"),
         report.split()[-1],
     ) == (True, "</details>")
+
+
+# %% the record of one suite, joined over the shards that ran it
+
+
+def test_a_record_holds_the_repository_paths_and_the_reads_through_git(
+    repository: Path,
+):
+    """
+    ``README.md`` is a repository path, ``.git/HEAD`` a read of git's own records, and
+    ``run.log`` neither.
+    """
+    root = PurePosixPath(repository.as_posix())
+    reads = SuiteReads(root, root)
+    reads.paths |= under(
+        root, "README.md", "run.log", WorkspaceLocation.GIT_DIRECTORY / "HEAD"
+    )
+
+    record = reads.record_of(PurePosixPath("packages/hub/tests"))
+
+    assert (record.repository_paths, record.git_record_paths) == (
+        frozenset(reads.repository_paths()),
+        frozenset(reads.git_record_paths),
+    )
+
+
+def test_the_records_of_two_shards_join_into_the_reads_of_both():
+    """
+    Shard 0 read ``README.md`` and ``.git/HEAD``, shard 1 ``README.md`` and
+    ``AGENTS.md`` and left one path unplaced; the suite read all three.
+    """
+    suite = PurePosixPath("packages/hub/tests")
+    first = SuiteRecord(
+        suite,
+        frozenset({PurePosixPath("README.md")}),
+        frozenset({PurePosixPath(".git/HEAD")}),
+        0,
+    )
+    second = SuiteRecord(
+        suite,
+        frozenset({PurePosixPath("README.md"), PurePosixPath("AGENTS.md")}),
+        frozenset(),
+        1,
+    )
+
+    assert first.merged_with(second) == SuiteRecord(
+        suite,
+        frozenset({PurePosixPath("README.md"), PurePosixPath("AGENTS.md")}),
+        frozenset({PurePosixPath(".git/HEAD")}),
+        1,
+    )
+
+
+def test_a_record_written_into_a_directory_reads_back_the_same(tmp_path: Path):
+    """
+    A shard writes its records for the run that joins them.
+    """
+    record = SuiteRecord(
+        PurePosixPath("packages/hub/tests"),
+        frozenset({PurePosixPath("README.md")}),
+        frozenset({PurePosixPath(".git/HEAD")}),
+        2,
+    )
+
+    record.write(tmp_path)
+
+    assert [SuiteRecord.read(path) for path in tmp_path.iterdir()] == [record]
 
 
 # %% a traced run
