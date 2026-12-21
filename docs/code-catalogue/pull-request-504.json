@@ -65,6 +65,7 @@
     "module": "basstler.git.command_options",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/command_options.py",
     "lines": {
      "first": 1,
@@ -105,6 +106,7 @@
     "module": "basstler.git.command_options",
     "owner": "basstler.git.command_options",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/command_options.py",
     "lines": {
      "first": 12,
@@ -1165,6 +1167,7 @@
     "module": "basstler.git.command_options",
     "owner": "basstler.git.command_options.GitOption",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/command_options.py",
     "lines": {
      "first": 448,
@@ -1241,6 +1244,7 @@
     "module": "basstler.git.commands",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 1,
@@ -1450,6 +1454,7 @@
     "module": "basstler.git.commands",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 1,
@@ -1700,6 +1705,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 32,
@@ -1788,6 +1794,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 59,
@@ -1852,6 +1859,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 172,
@@ -1984,6 +1992,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 235,
@@ -2048,6 +2057,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 307,
@@ -2124,6 +2134,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 246,
@@ -2199,6 +2210,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 318,
@@ -2286,6 +2298,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 255,
@@ -2388,6 +2401,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 327,
@@ -2502,6 +2516,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 274,
@@ -2566,6 +2581,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 346,
@@ -2642,6 +2658,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 283,
@@ -2706,6 +2723,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 355,
@@ -2782,6 +2800,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 294,
@@ -2846,6 +2865,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 368,
@@ -2922,6 +2942,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 301,
@@ -2997,6 +3018,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 377,
@@ -3084,6 +3106,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 324,
@@ -3181,6 +3204,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 400,
@@ -3290,6 +3314,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 344,
@@ -3458,6 +3483,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 420,
@@ -3638,6 +3664,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 391,
@@ -3709,6 +3736,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 469,
@@ -3792,6 +3820,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 403,
@@ -3875,6 +3904,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 483,
@@ -3969,6 +3999,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 494,
@@ -4083,6 +4114,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 414,
@@ -4166,6 +4198,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 535,
@@ -4261,6 +4294,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 435,
@@ -4336,6 +4370,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 556,
@@ -4423,6 +4458,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 444,
@@ -4468,6 +4504,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 567,
@@ -4525,6 +4562,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 448,
@@ -4608,6 +4646,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 571,
@@ -4703,6 +4742,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 455,
@@ -4786,6 +4826,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 580,
@@ -4881,6 +4922,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 473,
@@ -4937,6 +4979,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 598,
@@ -5005,6 +5048,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 483,
@@ -5057,6 +5101,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 609,
@@ -5121,6 +5166,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 488,
@@ -5185,6 +5231,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 614,
@@ -5261,6 +5308,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 500,
@@ -5344,6 +5392,7 @@
     "module": "basstler.git.commands",
     "owner": "basstler.git.commands.GitCommandRunner",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commands.py",
     "lines": {
      "first": 626,
@@ -5439,6 +5488,7 @@
     "module": "basstler.git.commit_range",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_range.py",
     "lines": {
      "first": 1,
@@ -5498,6 +5548,7 @@
     "module": "basstler.git.commit_range",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_range.py",
     "lines": {
      "first": 1,
@@ -5608,6 +5659,7 @@
     "module": "basstler.git.commit_range",
     "owner": "basstler.git.commit_range.CommitRange",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_range.py",
     "lines": {
      "first": 98,
@@ -5672,6 +5724,7 @@
     "module": "basstler.git.commit_range",
     "owner": "basstler.git.commit_range.CommitRange",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_range.py",
     "lines": {
      "first": 105,
@@ -5737,6 +5790,7 @@
     "module": "basstler.git.commit_range",
     "owner": "basstler.git.commit_range.CommitRange",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_range.py",
     "lines": {
      "first": 95,
@@ -5789,6 +5843,7 @@
     "module": "basstler.git.commit_range",
     "owner": "basstler.git.commit_range.CommitRange",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_range.py",
     "lines": {
      "first": 112,
@@ -5852,6 +5907,7 @@
     "module": "basstler.git.commit_range",
     "owner": "basstler.git.commit_range.CommitRange",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_range.py",
     "lines": {
      "first": 149,
@@ -5937,6 +5993,7 @@
     "module": "basstler.git.commit_range",
     "owner": "basstler.git.commit_range.CommitRange",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_range.py",
     "lines": {
      "first": 130,
@@ -5989,6 +6046,7 @@
     "module": "basstler.git.commit_range",
     "owner": "basstler.git.commit_range.CommitRange",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_range.py",
     "lines": {
      "first": 180,
@@ -6079,6 +6137,7 @@
     "module": "basstler.git.commit_tree",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_tree.py",
     "lines": {
      "first": 1,
@@ -6138,6 +6197,7 @@
     "module": "basstler.git.commit_tree",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_tree.py",
     "lines": {
      "first": 1,
@@ -6229,6 +6289,7 @@
     "module": "basstler.git.commit_tree",
     "owner": "basstler.git.commit_tree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_tree.py",
     "lines": {
      "first": 32,
@@ -6310,6 +6371,7 @@
     "module": "basstler.git.commit_tree",
     "owner": "basstler.git.commit_tree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_tree.py",
     "lines": {
      "first": 34,
@@ -6402,6 +6464,7 @@
     "module": "basstler.git.commit_tree",
     "owner": "basstler.git.commit_tree.CommitTree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_tree.py",
     "lines": {
      "first": 50,
@@ -6474,6 +6537,7 @@
     "module": "basstler.git.commit_tree",
     "owner": "basstler.git.commit_tree.CommitTree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_tree.py",
     "lines": {
      "first": 48,
@@ -6534,6 +6598,7 @@
     "module": "basstler.git.commit_tree",
     "owner": "basstler.git.commit_tree.CommitTree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_tree.py",
     "lines": {
      "first": 59,
@@ -6606,6 +6671,7 @@
     "module": "basstler.git.commit_tree",
     "owner": "basstler.git.commit_tree.CommitTree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_tree.py",
     "lines": {
      "first": 61,
@@ -6670,6 +6736,7 @@
     "module": "basstler.git.commit_tree",
     "owner": "basstler.git.commit_tree.CommitTree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_tree.py",
     "lines": {
      "first": 70,
@@ -6745,6 +6812,7 @@
     "module": "basstler.git.commit_tree",
     "owner": "basstler.git.commit_tree.CommitTree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/commit_tree.py",
     "lines": {
      "first": 92,
@@ -6821,6 +6889,7 @@
     "module": "basstler.git.remote_branch",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/remote_branch.py",
     "lines": {
      "first": 1,
@@ -6970,6 +7039,7 @@
     "module": "basstler.git.remote_branch",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/remote_branch.py",
     "lines": {
      "first": 1,
@@ -7141,6 +7211,7 @@
     "module": "basstler.git.remote_branch",
     "owner": "basstler.git.remote_branch.RemoteBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/remote_branch.py",
     "lines": {
      "first": 54,
@@ -7186,6 +7257,7 @@
     "module": "basstler.git.remote_branch",
     "owner": "basstler.git.remote_branch.RemoteBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/remote_branch.py",
     "lines": {
      "first": 55,
@@ -7243,6 +7315,7 @@
     "module": "basstler.git.remote_branch",
     "owner": "basstler.git.remote_branch.RemoteBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/remote_branch.py",
     "lines": {
      "first": 91,
@@ -7288,6 +7361,7 @@
     "module": "basstler.git.remote_branch",
     "owner": "basstler.git.remote_branch.RemoteBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/remote_branch.py",
     "lines": {
      "first": 92,
@@ -7345,6 +7419,7 @@
     "module": "basstler.git.worktree",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/worktree.py",
     "lines": {
      "first": 1,
@@ -7474,6 +7549,7 @@
     "module": "basstler.git.worktree",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/worktree.py",
     "lines": {
      "first": 1,
@@ -7625,6 +7701,7 @@
     "module": "basstler.git.worktree",
     "owner": "basstler.git.worktree.DetachedCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/worktree.py",
     "lines": {
      "first": 86,
@@ -7670,6 +7747,7 @@
     "module": "basstler.git.worktree",
     "owner": "basstler.git.worktree.DetachedCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/worktree.py",
     "lines": {
      "first": 87,
@@ -7727,6 +7805,7 @@
     "module": "basstler.git.worktree",
     "owner": "basstler.git.worktree.DetachedCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/worktree.py",
     "lines": {
      "first": 94,
@@ -7779,6 +7858,7 @@
     "module": "basstler.git.worktree",
     "owner": "basstler.git.worktree.DetachedCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/worktree.py",
     "lines": {
      "first": 95,
@@ -7843,6 +7923,7 @@
     "module": "basstler.git.worktree",
     "owner": "basstler.git.worktree.ScratchWorktree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/worktree.py",
     "lines": {
      "first": 116,
@@ -7915,6 +7996,7 @@
     "module": "basstler.git.worktree",
     "owner": "basstler.git.worktree.ScratchWorktree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/worktree.py",
     "lines": {
      "first": 117,
@@ -7999,6 +8081,7 @@
     "module": "basstler.git.worktree",
     "owner": "basstler.git.worktree.ScratchWorktree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/worktree.py",
     "lines": {
      "first": 133,
@@ -8051,6 +8134,7 @@
     "module": "basstler.git.worktree",
     "owner": "basstler.git.worktree.ScratchWorktree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/src/basstler/git/worktree.py",
     "lines": {
      "first": 134,
@@ -8114,6 +8198,7 @@
     "module": "tests.git.test_command_options",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_command_options.py",
     "lines": {
      "first": 1,
@@ -8154,6 +8239,7 @@
     "module": "tests.git.test_command_options",
     "owner": "tests.git.test_command_options",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_command_options.py",
     "lines": {
      "first": 12,
@@ -8190,6 +8276,7 @@
     "module": "tests.git.test_commands",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commands.py",
     "lines": {
      "first": 1,
@@ -8270,6 +8357,7 @@
     "module": "tests.git.test_commands",
     "owner": "tests.git.test_commands",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commands.py",
     "lines": {
      "first": 18,
@@ -8327,6 +8415,7 @@
     "module": "tests.git.test_commands",
     "owner": "tests.git.test_commands",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commands.py",
     "lines": {
      "first": 36,
@@ -8384,6 +8473,7 @@
     "module": "tests.git.test_commit_range",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commit_range.py",
     "lines": {
      "first": 1,
@@ -8464,6 +8554,7 @@
     "module": "tests.git.test_commit_range",
     "owner": "tests.git.test_commit_range",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commit_range.py",
     "lines": {
      "first": 16,
@@ -8495,6 +8586,7 @@
     "module": "tests.git.test_commit_range",
     "owner": "tests.git.test_commit_range",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commit_range.py",
     "lines": {
      "first": 21,
@@ -8526,6 +8618,7 @@
     "module": "tests.git.test_commit_range",
     "owner": "tests.git.test_commit_range",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commit_range.py",
     "lines": {
      "first": 26,
@@ -8557,6 +8650,7 @@
     "module": "tests.git.test_commit_range",
     "owner": "tests.git.test_commit_range",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commit_range.py",
     "lines": {
      "first": 32,
@@ -8630,6 +8724,7 @@
     "module": "tests.git.test_commit_range",
     "owner": "tests.git.test_commit_range",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commit_range.py",
     "lines": {
      "first": 53,
@@ -8686,6 +8781,7 @@
     "module": "tests.git.test_commit_range",
     "owner": "tests.git.test_commit_range",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commit_range.py",
     "lines": {
      "first": 62,
@@ -8742,6 +8838,7 @@
     "module": "tests.git.test_commit_range",
     "owner": "tests.git.test_commit_range",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commit_range.py",
     "lines": {
      "first": 74,
@@ -8798,6 +8895,7 @@
     "module": "tests.git.test_commit_range",
     "owner": "tests.git.test_commit_range",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/git/tests/git/test_commit_range.py",
     "lines": {
      "first": 86,
@@ -8920,6 +9018,7 @@
     "module": "basstler.github.release_version",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 1,
@@ -9129,6 +9228,7 @@
     "module": "basstler.github.release_version",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 1,
@@ -9360,6 +9460,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.PublishedReleases",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 319,
@@ -9405,6 +9506,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.PublishedReleases",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 320,
@@ -9462,6 +9564,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.PublishedReleases",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 327,
@@ -9507,6 +9610,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.PublishedReleases",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 330,
@@ -9564,6 +9668,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.Release",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 401,
@@ -9609,6 +9714,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.Release",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 406,
@@ -9666,6 +9772,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.Release",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 409,
@@ -9711,6 +9818,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.Release",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 414,
@@ -9768,6 +9876,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.Release",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 416,
@@ -9832,6 +9941,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.Release",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 425,
@@ -9908,6 +10018,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.Release",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 423,
@@ -9960,6 +10071,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.Release",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 434,
@@ -10024,6 +10136,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.PluginRelease",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 480,
@@ -10069,6 +10182,7 @@
     "module": "basstler.github.release_version",
     "owner": "basstler.github.release_version.PluginRelease",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/release_version.py",
     "lines": {
      "first": 493,
@@ -10126,6 +10240,7 @@
     "module": "basstler.github.repository",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/repository.py",
     "lines": {
      "first": 1,
@@ -10245,6 +10360,7 @@
     "module": "basstler.github.repository",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/repository.py",
     "lines": {
      "first": 1,
@@ -10386,6 +10502,7 @@
     "module": "basstler.github.repository",
     "owner": "basstler.github.repository.Repository",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/repository.py",
     "lines": {
      "first": 152,
@@ -10477,6 +10594,7 @@
     "module": "basstler.github.repository",
     "owner": "basstler.github.repository.Repository",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/github/src/basstler/github/repository.py",
     "lines": {
      "first": 153,
@@ -10580,6 +10698,7 @@
     "module": "basstler.plan_site.hub",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/hub.py",
     "lines": {
      "first": 1,
@@ -10869,6 +10988,7 @@
     "module": "basstler.plan_site.hub",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/hub.py",
     "lines": {
      "first": 1,
@@ -11180,6 +11300,7 @@
     "module": "basstler.plan_site.hub",
     "owner": "basstler.plan_site.hub.NotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/hub.py",
     "lines": {
      "first": 361,
@@ -11309,6 +11430,7 @@
     "module": "basstler.plan_site.hub",
     "owner": "basstler.plan_site.hub.NotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/hub.py",
     "lines": {
      "first": 362,
@@ -11450,6 +11572,7 @@
     "module": "basstler.plan_site.hub",
     "owner": "basstler.plan_site.hub.NotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/hub.py",
     "lines": {
      "first": 426,
@@ -11514,6 +11637,7 @@
     "module": "basstler.plan_site.hub",
     "owner": "basstler.plan_site.hub.NotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/hub.py",
     "lines": {
      "first": 431,
@@ -11590,6 +11714,7 @@
     "module": "basstler.plan_site.hub",
     "owner": "basstler.plan_site.hub.NotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/hub.py",
     "lines": {
      "first": 444,
@@ -11635,6 +11760,7 @@
     "module": "basstler.plan_site.hub",
     "owner": "basstler.plan_site.hub.NotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/hub.py",
     "lines": {
      "first": 449,
@@ -11692,6 +11818,7 @@
     "module": "basstler.plan_site.hub",
     "owner": "basstler.plan_site.hub.NotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/hub.py",
     "lines": {
      "first": 467,
@@ -11755,6 +11882,7 @@
     "module": "basstler.plan_site.hub",
     "owner": "basstler.plan_site.hub.NotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/hub.py",
     "lines": {
      "first": 479,
@@ -11830,6 +11958,7 @@
     "module": "basstler.plan_site.local_commands",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/local_commands.py",
     "lines": {
      "first": 1,
@@ -12319,6 +12448,7 @@
     "module": "basstler.plan_site.local_commands",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/local_commands.py",
     "lines": {
      "first": 1,
@@ -12830,6 +12960,7 @@
     "module": "basstler.plan_site.local_commands",
     "owner": "basstler.plan_site.local_commands.ServeSettings",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/local_commands.py",
     "lines": {
      "first": 169,
@@ -12892,6 +13023,7 @@
     "module": "basstler.plan_site.local_commands",
     "owner": "basstler.plan_site.local_commands.ServeSettings",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/local_commands.py",
     "lines": {
      "first": 170,
@@ -12966,6 +13098,7 @@
     "module": "basstler.plan_site.publication",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/publication.py",
     "lines": {
      "first": 1,
@@ -13585,6 +13718,7 @@
     "module": "basstler.plan_site.publication",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/publication.py",
     "lines": {
      "first": 1,
@@ -14226,6 +14360,7 @@
     "module": "basstler.plan_site.publication",
     "owner": "basstler.plan_site.publication.PlanSitePublication",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/publication.py",
     "lines": {
      "first": 304,
@@ -14297,6 +14432,7 @@
     "module": "basstler.plan_site.publication",
     "owner": "basstler.plan_site.publication.PlanSitePublication",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/hub/src/basstler/plan_site/publication.py",
     "lines": {
      "first": 305,
@@ -14380,6 +14516,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 1,
@@ -14579,6 +14716,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 1,
@@ -14800,6 +14938,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": "basstler.personal_notes.branch.PersonalNotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 93,
@@ -14852,6 +14991,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": "basstler.personal_notes.branch.PersonalNotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 94,
@@ -14916,6 +15056,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": "basstler.personal_notes.branch.PersonalNotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 107,
@@ -14961,6 +15102,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": "basstler.personal_notes.branch.PersonalNotesBranch",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 111,
@@ -15018,6 +15160,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": "basstler.personal_notes.branch.ScratchWorktree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 177,
@@ -15063,6 +15206,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": "basstler.personal_notes.branch.ScratchWorktree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 181,
@@ -15120,6 +15264,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": "basstler.personal_notes.branch.ScratchWorktree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 192,
@@ -15221,6 +15366,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": "basstler.personal_notes.branch.ScratchWorktree",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 196,
@@ -15334,6 +15480,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": "basstler.personal_notes.branch.NotesBranchWriter",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 269,
@@ -15417,6 +15564,7 @@
     "module": "basstler.personal_notes.branch",
     "owner": "basstler.personal_notes.branch.NotesBranchWriter",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/notes/src/basstler/personal_notes/branch.py",
     "lines": {
      "first": 273,
@@ -15512,6 +15660,7 @@
     "module": "basstler.plan.check_scope_overlap",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/check_scope_overlap.py",
     "lines": {
      "first": 1,
@@ -15711,6 +15860,7 @@
     "module": "basstler.plan.check_scope_overlap",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/check_scope_overlap.py",
     "lines": {
      "first": 1,
@@ -15932,6 +16082,7 @@
     "module": "basstler.plan.check_scope_overlap",
     "owner": "basstler.plan.check_scope_overlap",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/check_scope_overlap.py",
     "lines": {
      "first": 309,
@@ -16031,6 +16182,7 @@
     "module": "basstler.plan.check_scope_overlap",
     "owner": "basstler.plan.check_scope_overlap",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/check_scope_overlap.py",
     "lines": {
      "first": 310,
@@ -16142,6 +16294,7 @@
     "module": "basstler.plan.handover_continuation",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_continuation.py",
     "lines": {
      "first": 1,
@@ -16351,6 +16504,7 @@
     "module": "basstler.plan.handover_continuation",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_continuation.py",
     "lines": {
      "first": 1,
@@ -16582,6 +16736,7 @@
     "module": "basstler.plan.handover_continuation",
     "owner": "basstler.plan.handover_continuation.UnderwayWork",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_continuation.py",
     "lines": {
      "first": 175,
@@ -16664,6 +16819,7 @@
     "module": "basstler.plan.handover_continuation",
     "owner": "basstler.plan.handover_continuation.UnderwayWork",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_continuation.py",
     "lines": {
      "first": 176,
@@ -16758,6 +16914,7 @@
     "module": "basstler.plan.handover_originals",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_originals.py",
     "lines": {
      "first": 1,
@@ -16947,6 +17104,7 @@
     "module": "basstler.plan.handover_originals",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_originals.py",
     "lines": {
      "first": 1,
@@ -17158,6 +17316,7 @@
     "module": "basstler.plan.handover_originals",
     "owner": "basstler.plan.handover_originals.SenderOriginalPullRequests",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_originals.py",
     "lines": {
      "first": 196,
@@ -17203,6 +17362,7 @@
     "module": "basstler.plan.handover_originals",
     "owner": "basstler.plan.handover_originals.SenderOriginalPullRequests",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_originals.py",
     "lines": {
      "first": 197,
@@ -17260,6 +17420,7 @@
     "module": "basstler.plan.handover_pull_request",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_pull_request.py",
     "lines": {
      "first": 1,
@@ -17579,6 +17740,7 @@
     "module": "basstler.plan.handover_pull_request",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_pull_request.py",
     "lines": {
      "first": 1,
@@ -17920,6 +18082,7 @@
     "module": "basstler.plan.handover_pull_request",
     "owner": "basstler.plan.handover_pull_request.HandoverOffer",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_pull_request.py",
     "lines": {
      "first": 196,
@@ -17984,6 +18147,7 @@
     "module": "basstler.plan.handover_pull_request",
     "owner": "basstler.plan.handover_pull_request.HandoverOffer",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_pull_request.py",
     "lines": {
      "first": 197,
@@ -18060,6 +18224,7 @@
     "module": "basstler.plan.handover_pull_request",
     "owner": "basstler.plan.handover_pull_request.HandoverPullRequest",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_pull_request.py",
     "lines": {
      "first": 264,
@@ -18124,6 +18289,7 @@
     "module": "basstler.plan.handover_pull_request",
     "owner": "basstler.plan.handover_pull_request.HandoverPullRequest",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/handover_pull_request.py",
     "lines": {
      "first": 265,
@@ -18200,6 +18366,7 @@
     "module": "basstler.plan.item_bootstrap.documents",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "lines": {
      "first": 1,
@@ -18549,6 +18716,7 @@
     "module": "basstler.plan.item_bootstrap.documents",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "lines": {
      "first": 1,
@@ -18920,6 +19088,7 @@
     "module": "basstler.plan.item_bootstrap.documents",
     "owner": "basstler.plan.item_bootstrap.documents.ProjectCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "lines": {
      "first": 97,
@@ -19003,6 +19172,7 @@
     "module": "basstler.plan.item_bootstrap.documents",
     "owner": "basstler.plan.item_bootstrap.documents.ProjectCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "lines": {
      "first": 98,
@@ -19098,6 +19268,7 @@
     "module": "basstler.plan.item_bootstrap.documents",
     "owner": "basstler.plan.item_bootstrap.documents.ProjectCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "lines": {
      "first": 105,
@@ -19169,6 +19340,7 @@
     "module": "basstler.plan.item_bootstrap.documents",
     "owner": "basstler.plan.item_bootstrap.documents.ProjectCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
     "lines": {
      "first": 106,
@@ -19252,6 +19424,7 @@
     "module": "basstler.plan.item_bootstrap.opening",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
     "lines": {
      "first": 1,
@@ -19511,6 +19684,7 @@
     "module": "basstler.plan.item_bootstrap.opening",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
     "lines": {
      "first": 1,
@@ -19792,6 +19966,7 @@
     "module": "basstler.plan.item_bootstrap.opening",
     "owner": "basstler.plan.item_bootstrap.opening.WorkOpener",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
     "lines": {
      "first": 179,
@@ -19848,6 +20023,7 @@
     "module": "basstler.plan.item_bootstrap.opening",
     "owner": "basstler.plan.item_bootstrap.opening.WorkOpener",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
     "lines": {
      "first": 180,
@@ -19916,6 +20092,7 @@
     "module": "basstler.plan.kickoff_review",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/kickoff_review.py",
     "lines": {
      "first": 1,
@@ -20175,6 +20352,7 @@
     "module": "basstler.plan.kickoff_review",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/kickoff_review.py",
     "lines": {
      "first": 1,
@@ -20456,6 +20634,7 @@
     "module": "basstler.plan.kickoff_review",
     "owner": "basstler.plan.kickoff_review.KickoffEnd",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/kickoff_review.py",
     "lines": {
      "first": 285,
@@ -20501,6 +20680,7 @@
     "module": "basstler.plan.kickoff_review",
     "owner": "basstler.plan.kickoff_review.KickoffEnd",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/kickoff_review.py",
     "lines": {
      "first": 286,
@@ -20558,6 +20738,7 @@
     "module": "basstler.plan.kickoff_review",
     "owner": "basstler.plan.kickoff_review.KickoffEnd",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/kickoff_review.py",
     "lines": {
      "first": 293,
@@ -20622,6 +20803,7 @@
     "module": "basstler.plan.kickoff_review",
     "owner": "basstler.plan.kickoff_review.KickoffEnd",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/kickoff_review.py",
     "lines": {
      "first": 294,
@@ -20698,6 +20880,7 @@
     "module": "basstler.plan.notes_document",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/notes_document.py",
     "lines": {
      "first": 1,
@@ -20907,6 +21090,7 @@
     "module": "basstler.plan.notes_document",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/notes_document.py",
     "lines": {
      "first": 1,
@@ -21138,6 +21322,7 @@
     "module": "basstler.plan.notes_document",
     "owner": "basstler.plan.notes_document.NotesDocumentStore",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/notes_document.py",
     "lines": {
      "first": 109,
@@ -21183,6 +21368,7 @@
     "module": "basstler.plan.notes_document",
     "owner": "basstler.plan.notes_document.NotesDocumentStore",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/notes_document.py",
     "lines": {
      "first": 110,
@@ -21240,6 +21426,7 @@
     "module": "basstler.plan.other_repository_plans",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/other_repository_plans.py",
     "lines": {
      "first": 1,
@@ -21409,6 +21596,7 @@
     "module": "basstler.plan.other_repository_plans",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/other_repository_plans.py",
     "lines": {
      "first": 1,
@@ -21600,6 +21788,7 @@
     "module": "basstler.plan.other_repository_plans",
     "owner": "basstler.plan.other_repository_plans.NotesBranchPlansReader",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/other_repository_plans.py",
     "lines": {
      "first": 72,
@@ -21664,6 +21853,7 @@
     "module": "basstler.plan.other_repository_plans",
     "owner": "basstler.plan.other_repository_plans.NotesBranchPlansReader",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/plan/src/basstler/plan/other_repository_plans.py",
     "lines": {
      "first": 73,
@@ -21740,6 +21930,7 @@
     "module": "basstler.upstream_reviews.action.branch",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/reviews/src/basstler/upstream_reviews/action/branch.py",
     "lines": {
      "first": 1,
@@ -21979,6 +22170,7 @@
     "module": "basstler.upstream_reviews.action.branch",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/reviews/src/basstler/upstream_reviews/action/branch.py",
     "lines": {
      "first": 1,
@@ -22240,6 +22432,7 @@
     "module": "basstler.upstream_reviews.action.branch",
     "owner": "basstler.upstream_reviews.action.branch.AbandonedRequests",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/reviews/src/basstler/upstream_reviews/action/branch.py",
     "lines": {
      "first": 299,
@@ -22292,6 +22485,7 @@
     "module": "basstler.upstream_reviews.action.branch",
     "owner": "basstler.upstream_reviews.action.branch.AbandonedRequests",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/reviews/src/basstler/upstream_reviews/action/branch.py",
     "lines": {
      "first": 300,
@@ -22356,6 +22550,7 @@
     "module": "basstler.code_rules.checker",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/checker.py",
     "lines": {
      "first": 1,
@@ -22545,6 +22740,7 @@
     "module": "basstler.code_rules.checker",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/checker.py",
     "lines": {
      "first": 1,
@@ -22756,6 +22952,7 @@
     "module": "basstler.code_rules.checker",
     "owner": "basstler.code_rules.checker.StagedLines",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/checker.py",
     "lines": {
      "first": 194,
@@ -22830,6 +23027,7 @@
     "module": "basstler.code_rules.checker",
     "owner": "basstler.code_rules.checker.StagedLines",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/checker.py",
     "lines": {
      "first": 195,
@@ -22916,6 +23114,7 @@
     "module": "basstler.code_rules.package_boundaries",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
     "lines": {
      "first": 1,
@@ -23265,6 +23464,7 @@
     "module": "basstler.code_rules.package_boundaries",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
     "lines": {
      "first": 1,
@@ -23636,6 +23836,7 @@
     "module": "basstler.code_rules.package_boundaries",
     "owner": "basstler.code_rules.package_boundaries.PackageBoundaryChecker",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
     "lines": {
      "first": 391,
@@ -23719,6 +23920,7 @@
     "module": "basstler.code_rules.package_boundaries",
     "owner": "basstler.code_rules.package_boundaries.PackageBoundaryChecker",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
     "lines": {
      "first": 392,
@@ -23814,6 +24016,7 @@
     "module": "basstler.code_rules.package_boundaries",
     "owner": "basstler.code_rules.package_boundaries.PackageAtCommit",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
     "lines": {
      "first": 589,
@@ -23859,6 +24062,7 @@
     "module": "basstler.code_rules.package_boundaries",
     "owner": "basstler.code_rules.package_boundaries.PackageAtCommit",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
     "lines": {
      "first": 590,
@@ -23916,6 +24120,7 @@
     "module": "basstler.code_rules.package_boundaries",
     "owner": "basstler.code_rules.package_boundaries.PackageAtCommit",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
     "lines": {
      "first": 608,
@@ -24017,6 +24222,7 @@
     "module": "basstler.code_rules.package_boundaries",
     "owner": "basstler.code_rules.package_boundaries.PackageAtCommit",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
     "lines": {
      "first": 614,
@@ -24130,6 +24336,7 @@
     "module": "basstler.maintenance.default_branch_sync",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "lines": {
      "first": 1,
@@ -24299,6 +24506,7 @@
     "module": "basstler.maintenance.default_branch_sync",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "lines": {
      "first": 1,
@@ -24490,6 +24698,7 @@
     "module": "basstler.maintenance.default_branch_sync",
     "owner": "basstler.maintenance.default_branch_sync.DefaultBranchSync",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "lines": {
      "first": 377,
@@ -24535,6 +24744,7 @@
     "module": "basstler.maintenance.default_branch_sync",
     "owner": "basstler.maintenance.default_branch_sync.DefaultBranchSync",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "lines": {
      "first": 378,
@@ -24592,6 +24802,7 @@
     "module": "basstler.maintenance.default_branch_sync",
     "owner": "basstler.maintenance.default_branch_sync.DefaultBranchSync",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "lines": {
      "first": 409,
@@ -24670,6 +24881,7 @@
     "module": "basstler.maintenance.default_branch_sync",
     "owner": "basstler.maintenance.default_branch_sync.DefaultBranchSync",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "lines": {
      "first": 412,
@@ -24760,6 +24972,7 @@
     "module": "basstler.maintenance.default_branch_sync",
     "owner": "basstler.maintenance.default_branch_sync.DefaultBranchSync",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "lines": {
      "first": 439,
@@ -24862,6 +25075,7 @@
     "module": "basstler.maintenance.default_branch_sync",
     "owner": "basstler.maintenance.default_branch_sync.DefaultBranchSync",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "lines": {
      "first": 444,
@@ -24976,6 +25190,7 @@
     "module": "basstler.maintenance.default_branch_sync",
     "owner": "basstler.maintenance.default_branch_sync.DefaultBranchSync",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "lines": {
      "first": 469,
@@ -25059,6 +25274,7 @@
     "module": "basstler.maintenance.default_branch_sync",
     "owner": "basstler.maintenance.default_branch_sync.DefaultBranchSync",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
     "lines": {
      "first": 476,
@@ -25154,6 +25370,7 @@
     "module": "basstler.maintenance.promotion_context",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/promotion_context.py",
     "lines": {
      "first": 1,
@@ -25273,6 +25490,7 @@
     "module": "basstler.maintenance.promotion_context",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/promotion_context.py",
     "lines": {
      "first": 1,
@@ -25414,6 +25632,7 @@
     "module": "basstler.maintenance.promotion_context",
     "owner": "basstler.maintenance.promotion_context.PromotionContextReader",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/promotion_context.py",
     "lines": {
      "first": 184,
@@ -25478,6 +25697,7 @@
     "module": "basstler.maintenance.promotion_context",
     "owner": "basstler.maintenance.promotion_context.PromotionContextReader",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/maintenance/promotion_context.py",
     "lines": {
      "first": 185,
@@ -25554,6 +25774,7 @@
     "module": "basstler.pull_request_stack.restack",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
     "lines": {
      "first": 1,
@@ -25783,6 +26004,7 @@
     "module": "basstler.pull_request_stack.restack",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
     "lines": {
      "first": 1,
@@ -26034,6 +26256,7 @@
     "module": "basstler.pull_request_stack.restack",
     "owner": "basstler.pull_request_stack.restack.StackRestack",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
     "lines": {
      "first": 278,
@@ -26071,6 +26294,7 @@
     "module": "basstler.pull_request_stack.restack",
     "owner": "basstler.pull_request_stack.restack.StackRestack",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
     "lines": {
      "first": 279,
@@ -26120,6 +26344,7 @@
     "module": "basstler.pull_request_stack.restack",
     "owner": "basstler.pull_request_stack.restack.StackRestack",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
     "lines": {
      "first": 392,
@@ -26203,6 +26428,7 @@
     "module": "basstler.pull_request_stack.restack",
     "owner": "basstler.pull_request_stack.restack.StackRestack",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
     "lines": {
      "first": 393,
@@ -26298,6 +26524,7 @@
     "module": "basstler.pull_request_stack.restack",
     "owner": "basstler.pull_request_stack.restack.StackRestack",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
     "lines": {
      "first": 429,
@@ -26357,6 +26584,7 @@
     "module": "basstler.pull_request_stack.restack",
     "owner": "basstler.pull_request_stack.restack.StackRestack",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
     "lines": {
      "first": 430,
@@ -26428,6 +26656,7 @@
     "module": "basstler.pull_request_stack.restack",
     "owner": "basstler.pull_request_stack.restack.StackRestack",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
     "lines": {
      "first": 487,
@@ -26465,6 +26694,7 @@
     "module": "basstler.pull_request_stack.restack",
     "owner": "basstler.pull_request_stack.restack.StackRestack",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
     "lines": {
      "first": 488,
@@ -26514,6 +26744,7 @@
     "module": "basstler.stack.checkout",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 1,
@@ -26633,6 +26864,7 @@
     "module": "basstler.stack.checkout",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 1,
@@ -26766,6 +26998,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 23,
@@ -27107,6 +27340,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 24,
@@ -27326,6 +27560,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 159,
@@ -27392,6 +27627,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 242,
@@ -27464,6 +27700,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 172,
@@ -27548,6 +27785,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 283,
@@ -27672,6 +27910,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 211,
@@ -27808,6 +28047,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 313,
@@ -27901,6 +28141,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 241,
@@ -28006,6 +28247,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout.ancestry_predicate",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 322,
@@ -28079,6 +28321,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout.ancestry_predicate",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 250,
@@ -28164,6 +28407,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 332,
@@ -28257,6 +28501,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 260,
@@ -28362,6 +28607,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout.containment_predicate",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 343,
@@ -28435,6 +28681,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout.containment_predicate",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 271,
@@ -28520,6 +28767,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 353,
@@ -28611,6 +28859,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.CurrentCheckout",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 281,
@@ -28714,6 +28963,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.LandedBranches",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 391,
@@ -28786,6 +29036,7 @@
     "module": "basstler.stack.checkout",
     "owner": "basstler.stack.checkout.LandedBranches",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/checkout.py",
     "lines": {
      "first": 319,
@@ -28870,6 +29121,7 @@
     "module": "basstler.stack.commit_move",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/commit_move.py",
     "lines": {
      "first": 1,
@@ -28989,6 +29241,7 @@
     "module": "basstler.stack.commit_move",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/commit_move.py",
     "lines": {
      "first": 1,
@@ -29130,6 +29383,7 @@
     "module": "basstler.stack.commit_move",
     "owner": "basstler.stack.commit_move.CommitMoveChecks",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/commit_move.py",
     "lines": {
      "first": 105,
@@ -29202,6 +29456,7 @@
     "module": "basstler.stack.commit_move",
     "owner": "basstler.stack.commit_move.CommitMoveChecks",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/commit_move.py",
     "lines": {
      "first": 106,
@@ -29286,6 +29541,7 @@
     "module": "basstler.stack.merge_probe",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/merge_probe.py",
     "lines": {
      "first": 1,
@@ -29425,6 +29681,7 @@
     "module": "basstler.stack.merge_probe",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/merge_probe.py",
     "lines": {
      "first": 1,
@@ -29584,6 +29841,7 @@
     "module": "basstler.stack.merge_probe",
     "owner": "basstler.stack.merge_probe",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/merge_probe.py",
     "lines": {
      "first": 46,
@@ -29650,6 +29908,7 @@
     "module": "basstler.stack.merge_probe",
     "owner": "basstler.stack.merge_probe.MergeProbe",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/merge_probe.py",
     "lines": {
      "first": 153,
@@ -29714,6 +29973,7 @@
     "module": "basstler.stack.merge_probe",
     "owner": "basstler.stack.merge_probe.MergeProbe",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/merge_probe.py",
     "lines": {
      "first": 139,
@@ -29790,6 +30050,7 @@
     "module": "basstler.stack.report",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/report.py",
     "lines": {
      "first": 1,
@@ -29929,6 +30190,7 @@
     "module": "basstler.stack.report",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/report.py",
     "lines": {
      "first": 1,
@@ -30090,6 +30352,7 @@
     "module": "basstler.stack.report",
     "owner": "basstler.stack.report.StackReport",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/report.py",
     "lines": {
      "first": 161,
@@ -30127,6 +30390,7 @@
     "module": "basstler.stack.report",
     "owner": "basstler.stack.report.StackReport",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/report.py",
     "lines": {
      "first": 163,
@@ -30176,6 +30440,7 @@
     "module": "basstler.stack.settings",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/settings.py",
     "lines": {
      "first": 1,
@@ -30385,6 +30650,7 @@
     "module": "basstler.stack.settings",
     "owner": null,
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/settings.py",
     "lines": {
      "first": 1,
@@ -30616,6 +30882,7 @@
     "module": "basstler.stack.settings",
     "owner": "basstler.stack.settings.LayeredStackSettings",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/settings.py",
     "lines": {
      "first": 86,
@@ -30672,6 +30939,7 @@
     "module": "basstler.stack.settings",
     "owner": "basstler.stack.settings.LayeredStackSettings",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "packages/stack/src/basstler/stack/settings.py",
     "lines": {
      "first": 87,
@@ -30742,6 +31010,7 @@
     "module": "basstler_testing.constants.paths",
     "owner": "basstler_testing.constants.paths",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "test_support/basstler_testing/constants/paths.py",
     "lines": {
      "first": 105,
@@ -32151,6 +32420,7 @@
     "module": "basstler_testing.constants.paths",
     "owner": "basstler_testing.constants.paths",
     "occurrence": 1,
+    "is_conditional": false,
     "file": "test_support/basstler_testing/constants/paths.py",
     "lines": {
      "first": 105,
@@ -33575,6 +33845,7 @@
    "module": "basstler.exit_codes",
    "owner": "basstler.exit_codes",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/core/src/basstler/exit_codes.py",
    "lines": {
     "first": 28,
@@ -33603,6 +33874,7 @@
    "module": "basstler.locations",
    "owner": "basstler.locations",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/core/src/basstler/locations.py",
    "lines": {
     "first": 19,
@@ -33638,6 +33910,7 @@
    "module": "basstler.locations",
    "owner": "basstler.locations",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/core/src/basstler/locations.py",
    "lines": {
     "first": 215,
@@ -33666,6 +33939,7 @@
    "module": "basstler.git.branch",
    "owner": "basstler.git.branch",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/branch.py",
    "lines": {
     "first": 15,
@@ -33747,6 +34021,7 @@
    "module": "basstler.git.commands",
    "owner": "basstler.git.commands",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/commands.py",
    "lines": {
     "first": 129,
@@ -33883,6 +34158,7 @@
    "module": "basstler.git.commands",
    "owner": "basstler.git.commands",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/commands.py",
    "lines": {
     "first": 199,
@@ -33988,6 +34264,7 @@
    "module": "basstler.git.commands",
    "owner": "basstler.git.commands",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/commands.py",
    "lines": {
     "first": 252,
@@ -34045,6 +34322,7 @@
    "module": "basstler.git.commands",
    "owner": "basstler.git.commands",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/commands.py",
    "lines": {
     "first": 697,
@@ -34110,6 +34388,7 @@
    "module": "basstler.git.commands",
    "owner": "basstler.git.commands",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/commands.py",
    "lines": {
     "first": 725,
@@ -34163,6 +34442,7 @@
    "module": "basstler.git.commit",
    "owner": "basstler.git.commit",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/commit.py",
    "lines": {
     "first": 12,
@@ -34220,6 +34500,7 @@
    "module": "basstler.git.commit_range",
    "owner": "basstler.git.commit_range",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/commit_range.py",
    "lines": {
     "first": 18,
@@ -34373,6 +34654,7 @@
    "module": "basstler.git.commit_range",
    "owner": "basstler.git.commit_range",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/commit_range.py",
    "lines": {
     "first": 57,
@@ -34462,6 +34744,7 @@
    "module": "basstler.git.commit_range",
    "owner": "basstler.git.commit_range",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/commit_range.py",
    "lines": {
     "first": 77,
@@ -34567,6 +34850,7 @@
    "module": "basstler.git.remote_branch",
    "owner": "basstler.git.remote_branch",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/remote_branch.py",
    "lines": {
     "first": 34,
@@ -34607,6 +34891,7 @@
    "module": "basstler.git.worktree",
    "owner": "basstler.git.worktree",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/worktree.py",
    "lines": {
     "first": 64,
@@ -34679,6 +34964,7 @@
    "module": "basstler.git.worktree",
    "owner": "basstler.git.worktree",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/git/src/basstler/git/worktree.py",
    "lines": {
     "first": 104,
@@ -34744,6 +35030,7 @@
    "module": "basstler.github.client",
    "owner": "basstler.github.client",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/github/src/basstler/github/client.py",
    "lines": {
     "first": 169,
@@ -34786,6 +35073,7 @@
    "module": "basstler.github.release_version",
    "owner": "basstler.github.release_version",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/github/src/basstler/github/release_version.py",
    "lines": {
     "first": 208,
@@ -34891,6 +35179,7 @@
    "module": "basstler.github.release_version",
    "owner": "basstler.github.release_version",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/github/src/basstler/github/release_version.py",
    "lines": {
     "first": 304,
@@ -34972,6 +35261,7 @@
    "module": "basstler.github.release_version",
    "owner": "basstler.github.release_version",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/github/src/basstler/github/release_version.py",
    "lines": {
     "first": 376,
@@ -35029,6 +35319,7 @@
    "module": "basstler.github.release_version",
    "owner": "basstler.github.release_version",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/github/src/basstler/github/release_version.py",
    "lines": {
     "first": 470,
@@ -35134,6 +35425,7 @@
    "module": "basstler.github.remote",
    "owner": "basstler.github.remote",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/github/src/basstler/github/remote.py",
    "lines": {
     "first": 15,
@@ -35174,6 +35466,7 @@
    "module": "basstler.github.repository",
    "owner": "basstler.github.repository",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/github/src/basstler/github/repository.py",
    "lines": {
     "first": 108,
@@ -35263,6 +35556,7 @@
    "module": "basstler.github.repository",
    "owner": "basstler.github.repository",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/github/src/basstler/github/repository.py",
    "lines": {
     "first": 550,
@@ -35303,6 +35597,7 @@
    "module": "basstler.plan_site.hub",
    "owner": "basstler.plan_site.hub",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/hub/src/basstler/plan_site/hub.py",
    "lines": {
     "first": 311,
@@ -35384,6 +35679,7 @@
    "module": "basstler.plan_site.hub",
    "owner": "basstler.plan_site.hub",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/hub/src/basstler/plan_site/hub.py",
    "lines": {
     "first": 328,
@@ -35449,6 +35745,7 @@
    "module": "basstler.plan_site.local_commands",
    "owner": "basstler.plan_site.local_commands",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/hub/src/basstler/plan_site/local_commands.py",
    "lines": {
     "first": 141,
@@ -35585,6 +35882,7 @@
    "module": "basstler.plan_site.publication",
    "owner": "basstler.plan_site.publication",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/hub/src/basstler/plan_site/publication.py",
    "lines": {
     "first": 213,
@@ -35906,6 +36204,7 @@
    "module": "basstler.personal_notes.branch",
    "owner": "basstler.personal_notes.branch",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/notes/src/basstler/personal_notes/branch.py",
    "lines": {
     "first": 78,
@@ -35987,6 +36286,7 @@
    "module": "basstler.personal_notes.branch",
    "owner": "basstler.personal_notes.branch",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/notes/src/basstler/personal_notes/branch.py",
    "lines": {
     "first": 148,
@@ -36040,6 +36340,7 @@
    "module": "basstler.personal_notes.branch",
    "owner": "basstler.personal_notes.branch",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/notes/src/basstler/personal_notes/branch.py",
    "lines": {
     "first": 164,
@@ -36121,6 +36422,7 @@
    "module": "basstler.personal_notes.branch",
    "owner": "basstler.personal_notes.branch",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/notes/src/basstler/personal_notes/branch.py",
    "lines": {
     "first": 209,
@@ -36149,6 +36451,7 @@
    "module": "basstler.personal_notes.branch",
    "owner": "basstler.personal_notes.branch",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/notes/src/basstler/personal_notes/branch.py",
    "lines": {
     "first": 256,
@@ -36230,6 +36533,7 @@
    "module": "basstler.plan.dependencies",
    "owner": "basstler.plan.dependencies",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/dependencies.py",
    "lines": {
     "first": 639,
@@ -36411,6 +36715,7 @@
    "module": "basstler.plan.handover",
    "owner": "basstler.plan.handover",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/handover.py",
    "lines": {
     "first": 275,
@@ -36537,6 +36842,7 @@
    "module": "basstler.plan.handover_continuation",
    "owner": "basstler.plan.handover_continuation",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/handover_continuation.py",
    "lines": {
     "first": 69,
@@ -36642,6 +36948,7 @@
    "module": "basstler.plan.handover_originals",
    "owner": "basstler.plan.handover_originals",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/handover_originals.py",
    "lines": {
     "first": 104,
@@ -36737,6 +37044,7 @@
    "module": "basstler.plan.handover_originals",
    "owner": "basstler.plan.handover_originals",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/handover_originals.py",
    "lines": {
     "first": 125,
@@ -36890,6 +37198,7 @@
    "module": "basstler.plan.handover_pull_request",
    "owner": "basstler.plan.handover_pull_request",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/handover_pull_request.py",
    "lines": {
     "first": 109,
@@ -37050,6 +37359,7 @@
    "module": "basstler.plan.handover_pull_request",
    "owner": "basstler.plan.handover_pull_request",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/handover_pull_request.py",
    "lines": {
     "first": 251,
@@ -37090,6 +37400,7 @@
    "module": "basstler.plan.item_bootstrap.documents",
    "owner": "basstler.plan.item_bootstrap.documents",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
    "lines": {
     "first": 52,
@@ -37147,6 +37458,7 @@
    "module": "basstler.plan.item_bootstrap.opening",
    "owner": "basstler.plan.item_bootstrap.opening",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
    "lines": {
     "first": 107,
@@ -37372,6 +37684,7 @@
    "module": "basstler.plan.item_bootstrap.opening",
    "owner": "basstler.plan.item_bootstrap.opening",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
    "lines": {
     "first": 163,
@@ -37453,6 +37766,7 @@
    "module": "basstler.plan.kickoff_review",
    "owner": "basstler.plan.kickoff_review",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/kickoff_review.py",
    "lines": {
     "first": 76,
@@ -37608,6 +37922,7 @@
    "module": "basstler.plan.kickoff_review",
    "owner": "basstler.plan.kickoff_review",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/kickoff_review.py",
    "lines": {
     "first": 198,
@@ -37689,6 +38004,7 @@
    "module": "basstler.plan.notes_document",
    "owner": "basstler.plan.notes_document",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/notes_document.py",
    "lines": {
     "first": 72,
@@ -37761,6 +38077,7 @@
    "module": "basstler.plan.other_repository_plans",
    "owner": "basstler.plan.other_repository_plans",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/plan/src/basstler/plan/other_repository_plans.py",
    "lines": {
     "first": 30,
@@ -37874,6 +38191,7 @@
    "module": "basstler.upstream_reviews.action.branch",
    "owner": "basstler.upstream_reviews.action.branch",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/reviews/src/basstler/upstream_reviews/action/branch.py",
    "lines": {
     "first": 278,
@@ -37979,6 +38297,7 @@
    "module": "basstler.code_rules.checker",
    "owner": "basstler.code_rules.checker",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/rules/src/basstler/code_rules/checker.py",
    "lines": {
     "first": 133,
@@ -38036,6 +38355,7 @@
    "module": "basstler.code_rules.package_boundaries",
    "owner": "basstler.code_rules.package_boundaries",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
    "lines": {
     "first": 135,
@@ -38107,6 +38427,7 @@
    "module": "basstler.code_rules.package_boundaries",
    "owner": "basstler.code_rules.package_boundaries",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
    "lines": {
     "first": 308,
@@ -38196,6 +38517,7 @@
    "module": "basstler.code_rules.package_boundaries",
    "owner": "basstler.code_rules.package_boundaries",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/rules/src/basstler/code_rules/package_boundaries.py",
    "lines": {
     "first": 564,
@@ -38325,6 +38647,7 @@
    "module": "basstler.maintenance.default_branch_sync",
    "owner": "basstler.maintenance.default_branch_sync",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
    "lines": {
     "first": 84,
@@ -38622,6 +38945,7 @@
    "module": "basstler.maintenance.default_branch_sync",
    "owner": "basstler.maintenance.default_branch_sync",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
    "lines": {
     "first": 302,
@@ -38727,6 +39051,7 @@
    "module": "basstler.maintenance.promotion_context",
    "owner": "basstler.maintenance.promotion_context",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/maintenance/promotion_context.py",
    "lines": {
     "first": 75,
@@ -38959,6 +39284,7 @@
    "module": "basstler.maintenance.promotion_context",
    "owner": "basstler.maintenance.promotion_context",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/maintenance/promotion_context.py",
    "lines": {
     "first": 123,
@@ -39136,6 +39462,7 @@
    "module": "basstler.pull_request_stack.restack",
    "owner": "basstler.pull_request_stack.restack",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
    "lines": {
     "first": 147,
@@ -39248,6 +39575,7 @@
    "module": "basstler.pull_request_stack.restack",
    "owner": "basstler.pull_request_stack.restack",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
    "lines": {
     "first": 169,
@@ -39336,6 +39664,7 @@
    "module": "basstler.pull_request_stack.restack",
    "owner": "basstler.pull_request_stack.restack",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/pull_request_stack/restack.py",
    "lines": {
     "first": 200,
@@ -39621,6 +39950,7 @@
    "module": "basstler.stack.checkout",
    "owner": "basstler.stack.checkout",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/stack/checkout.py",
    "lines": {
     "first": 123,
@@ -39653,6 +39983,7 @@
    "module": "basstler.stack.checkout",
    "owner": "basstler.stack.checkout",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/stack/checkout.py",
    "lines": {
     "first": 303,
@@ -39741,6 +40072,7 @@
    "module": "basstler.stack.commit_move",
    "owner": "basstler.stack.commit_move",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/stack/commit_move.py",
    "lines": {
     "first": 88,
@@ -39867,6 +40199,7 @@
    "module": "basstler.stack.merge_probe",
    "owner": "basstler.stack.merge_probe",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/stack/merge_probe.py",
    "lines": {
     "first": 51,
@@ -40027,6 +40360,7 @@
    "module": "basstler.stack.merge_probe",
    "owner": "basstler.stack.merge_probe",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/stack/merge_probe.py",
    "lines": {
     "first": 112,
@@ -40156,6 +40490,7 @@
    "module": "basstler.stack.model",
    "owner": "basstler.stack.model",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/stack/model.py",
    "lines": {
     "first": 137,
@@ -40492,6 +40827,7 @@
    "module": "basstler.stack.model",
    "owner": "basstler.stack.model",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/stack/model.py",
    "lines": {
     "first": 306,
@@ -40687,6 +41023,7 @@
    "module": "basstler.stack.report",
    "owner": "basstler.stack.report",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/stack/report.py",
    "lines": {
     "first": 124,
@@ -40744,6 +41081,7 @@
    "module": "basstler.stack.settings",
    "owner": "basstler.stack.settings",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/stack/settings.py",
    "lines": {
     "first": 69,
@@ -40801,6 +41139,7 @@
    "module": "basstler.stack.settings",
    "owner": "basstler.stack.settings",
    "occurrence": 1,
+   "is_conditional": false,
    "file": "packages/stack/src/basstler/stack/settings.py",
    "lines": {
     "first": 286,
@@ -41050,6 +41389,7 @@
    "module": "basstler_testing.constants.paths",
    "owner": null,
    "occurrence": 1,
+   "is_conditional": false,
    "file": "test_support/basstler_testing/constants/paths.py",
    "lines": {
     "first": 1,

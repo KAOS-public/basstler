@@ -36,6 +36,13 @@ Without `--output` the document is printed. For a pull request, give the merge b
   `X | None` may be `null`, `PurePosixPath` is a string from the repository's root,
   `Literal[...]` is always the value named.
 
+## A sample
+
+[`code-catalogue/pull-request-504.json`](code-catalogue/pull-request-504.json) compares
+the two ends of pull request 504 of basstler, and
+[`code-catalogue/schema.json`](code-catalogue/schema.json) is the schema of both
+documents.
+
 ## What is not in it
 
 - What the code of a body refers to or calls. The body is only hashed.
@@ -133,7 +140,7 @@ One parameter of a function.
 |---|---|---|
 | `name` | `str` | The parameter's name. |
 | `kind` | `ParameterKind` | How an argument reaches it. |
-| `declared_type` | `DeclaredType` | What it is annotated with. |
+| `declared_type` | `DeclaredType` | What it is annotated with; a receiver without an annotation is not counted among the unknown types. |
 | `default` | `str \| None` | Its default as written, `None` when it has none. |
 | `is_receiver` | `bool` | Whether it is the first parameter of a method that is not static, taking the instance or class the method is called on. |
 

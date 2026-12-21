@@ -202,6 +202,10 @@
      "title": "File",
      "type": "string"
     },
+    "is_conditional": {
+     "title": "Is Conditional",
+     "type": "boolean"
+    },
     "keywords": {
      "items": {
       "type": "string"
@@ -252,6 +256,7 @@
     "module",
     "owner",
     "occurrence",
+    "is_conditional",
     "file",
     "lines",
     "docstring",
@@ -651,6 +656,7 @@
     "attributes",
     "declared type",
     "imports",
+    "condition",
     "referenced definitions"
    ],
    "title": "DefinitionPart",
@@ -743,6 +749,10 @@
      "title": "File",
      "type": "string"
     },
+    "is_conditional": {
+     "title": "Is Conditional",
+     "type": "boolean"
+    },
     "kind": {
      "enum": [
       "function",
@@ -795,6 +805,7 @@
     "module",
     "owner",
     "occurrence",
+    "is_conditional",
     "file",
     "lines",
     "docstring",
@@ -941,6 +952,10 @@
      "title": "Imports",
      "type": "array"
     },
+    "is_conditional": {
+     "title": "Is Conditional",
+     "type": "boolean"
+    },
     "kind": {
      "const": "module",
      "default": "module",
@@ -987,6 +1002,7 @@
     "module",
     "owner",
     "occurrence",
+    "is_conditional",
     "file",
     "lines",
     "docstring",
@@ -1229,6 +1245,10 @@
      "title": "File",
      "type": "string"
     },
+    "is_conditional": {
+     "title": "Is Conditional",
+     "type": "boolean"
+    },
     "kind": {
      "enum": [
       "module value",
@@ -1285,6 +1305,7 @@
     "module",
     "owner",
     "occurrence",
+    "is_conditional",
     "file",
     "lines",
     "docstring",

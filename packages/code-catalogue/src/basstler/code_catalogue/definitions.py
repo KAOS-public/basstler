@@ -215,7 +215,8 @@ class Parameter(ValidatedJSONModel):
 
     declared_type: DeclaredType
     """
-    What it is annotated with.
+    What it is annotated with; a receiver without an annotation is not counted among
+    the unknown types.
     """
 
     default: str | None
