@@ -1,6 +1,6 @@
 {
   "number": 485,
-  "read_at": "2026-12-21T22:39:55.934734Z",
+  "read_at": "2026-12-21T23:40:31.354889Z",
   "threads": {
     "5008469529": {
       "id": "5008469529",
@@ -62,7 +62,7 @@
     },
     "5008469551": {
       "id": "5008469551",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/rules/src/basstler/code_rules/tree_removal.py",
       "line": null,
@@ -120,7 +120,7 @@
     },
     "5008469576": {
       "id": "5008469576",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/core/src/basstler/directory_tree.py",
       "line": 36,
@@ -207,7 +207,7 @@
     },
     "5008469601": {
       "id": "5008469601",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/rules/src/basstler/code_rules/tree_removal.py",
       "line": 116,
@@ -236,7 +236,7 @@
     },
     "5008469607": {
       "id": "5008469607",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/rules/src/basstler/code_rules/tree_removal.py",
       "line": 148,
@@ -265,7 +265,7 @@
     },
     "5008469616": {
       "id": "5008469616",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": false,
       "path": "packages/rules/src/basstler/code_rules/tree_removal.py",
       "line": 173,
@@ -439,7 +439,7 @@
     },
     "5008469666": {
       "id": "5008469666",
-      "isResolved": false,
+      "isResolved": true,
       "isOutdated": true,
       "path": "packages/rules/src/basstler/code_rules/posix_path_text.py",
       "line": null,
