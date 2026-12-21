@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 import sysconfig
+import tempfile
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from functools import cached_property, reduce
@@ -511,14 +512,20 @@ class TracedSuiteRun(SuiteRun):
 
     def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:
         """
-        :param variables: The suite's environment, to which the run adds that no
-            bytecode is cached, so every import of a source opens it.
+        :param variables: The suite's environment, to which the run adds that bytecode
+            is looked for in an empty directory and never written, so every import of a
+            source opens it.
         """
-        traced = ReadTracer(self.workspace.root).run(
-            self.pytest_call(suite),
-            {**variables, PythonVariable.NO_BYTECODE: EnvironmentFlag.TRUE},
-            Path.cwd(),
-        )
+        with tempfile.TemporaryDirectory() as bytecode_directory:
+            traced = ReadTracer(self.workspace.root).run(
+                self.pytest_call(suite),
+                {
+                    **variables,
+                    PythonVariable.NO_BYTECODE: EnvironmentFlag.TRUE,
+                    PythonVariable.BYTECODE_DIRECTORY: bytecode_directory,
+                },
+                Path.cwd(),
+            )
         traced.reads.record_of(
             self.suite_directory(suite),
             PytestExitStatus.ran_every_test(traced.exit_status),
@@ -607,12 +614,12 @@ class UnreadFile(Enum):
     What a changed file no suite has in its own areas or declared reads runs.
     """
 
-    RUNS_EVERY_SUITE = "every-suite"
+    RUNS_EVERY_SUITE = "runs-every-suite"
     """
     Every suite, as a read missing from the record cannot be ruled out.
     """
 
-    RUNS_NO_SUITE = "no-suite"
+    RUNS_NO_SUITE = "runs-no-suite"
     """
     No suite, as the record shows none reads it.
     """

@@ -96,6 +96,12 @@ class PythonVariable(EnvironmentVariable):
     Set to anything, keeps an interpreter from caching the bytecode of what it imports.
     """
 
+    BYTECODE_DIRECTORY = "PYTHONPYCACHEPREFIX"
+    """
+    The directory an interpreter keeps and looks for cached bytecode in, instead of a
+    ``__pycache__`` beside each source.
+    """
+
 
 class UvVariable(EnvironmentVariable):
     """
