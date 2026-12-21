@@ -420,13 +420,14 @@ def test_a_suites_own_areas_are_its_distribution_what_its_tests_install_and_the_
     affected: AffectedDistributions,
 ):
     """
-    The git suite reads its own files, the core it installs and the shared helpers by
-    its nature.
+    The git suite reads its own files, the core it installs, the shared helpers and the
+    workspace's ``pyproject.toml``, which configures its pytest, by its nature.
     """
     assert set(affected.own_areas(Distribution.GIT)) == {
         PurePosixPath(affected.directories[Distribution.GIT].as_posix()),
         PurePosixPath(affected.directories[Distribution.CORE].as_posix()),
         PurePosixPath(WorkspaceLocation.TEST_SUPPORT.as_posix()),
+        PurePosixPath(WorkspaceLocation.METADATA.as_posix()),
     }
 
 

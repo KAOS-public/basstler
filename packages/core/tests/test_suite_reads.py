@@ -246,6 +246,8 @@ def test_the_lookups_tools_make_are_told_apart_from_the_suites_reads():
       configuration search
     - ``packages``: yes, a directory that search looked in
     - ``auto``: yes, a word pytest was called with
+    - ``2``: yes, a number a test gave a child process as an option's value
+    - ``.pdbrc``: yes, the debugger's settings, which no call could open
     - ``HEAD..0123abcd``: yes, a revision range git checks is no path
     - ``pytest-cache-files-ab12cd34`` and a file in it: yes, pytest's cache
     - ``plugin/skills/a/SKILL.md``: no, a lookup of a file the suite needs
@@ -263,6 +265,8 @@ def test_the_lookups_tools_make_are_told_apart_from_the_suites_reads():
         "packages/.pytest.ini",
         "packages/pyproject.toml",
         "auto",
+        "2",
+        ".pdbrc",
         "HEAD..0123abcd",
         "pytest-cache-files-ab12cd34",
         "pytest-cache-files-ab12cd34/README.md",
@@ -315,6 +319,17 @@ def record_reading(*paths: str, git_record_paths: frozenset = frozenset()):
         git_record_paths,
         0,
         True,
+    )
+
+
+def test_a_directory_holding_an_own_area_is_no_undeclared_read():
+    """
+    ``packages`` holds ``packages/hub``, so the suite reaches its own files through it.
+    """
+    record = record_reading("packages", "packages/hub/tests/test_a.py")
+
+    assert (
+        DeclaredReads().undeclared_paths(record, (PurePosixPath("packages/hub"),)) == []
     )
 
 
