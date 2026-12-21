@@ -5,6 +5,7 @@ Finds names that say how a thing works or when it runs instead of what it is.
 from __future__ import annotations
 
 import ast
+import functools
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
@@ -72,21 +73,34 @@ class MechanismWordNameChecker(SourceChecker):
     """
     Reports each function, class, field and parameter named with a
     :class:`MechanismWord`, unless a base class may have chosen the name.
+
+    A test names the subject it tests, a function wrapping another as
+    :func:`functools.wraps` does is named so by convention, and a parameter or field
+    named after its type is as good as that type's name.
     """
 
     @override
     def violations_of_module(self, module: ModuleSource) -> Iterator[CodeRuleViolation]:
         for function in module.functions:
-            if function.signature_is_its_own:
+            if (
+                function.signature_is_its_own
+                and not function.is_run_by_pytest
+                and not function.is_decorated_with(functools.wraps)
+            ):
                 yield from self.violations_of_signature(function)
         for definition in module.classes:
-            yield from self.violations_of(module, definition.node, definition.node.name)
+            name = definition.node.name
+            if not name.startswith("Test"):
+                yield from self.violations_of(module, definition.node, name)
             for statement in definition.node.body:
                 if (
                     isinstance(statement, ast.AnnAssign)
                     and isinstance(statement.target, ast.Name)
                     and definition.is_resolved
                     and not definition.inherits(statement.target.id)
+                    and not self.is_named_after_its_type(
+                        statement.target.id, statement.annotation
+                    )
                 ):
                     yield from self.violations_of(
                         module, statement.target, statement.target.id
@@ -99,11 +113,26 @@ class MechanismWordNameChecker(SourceChecker):
         :param function: A function whose signature is its own.
         :return: A violation for its name and for each parameter's, where it says how.
         """
-        yield from self.violations_of(
-            function.module, function.node, function.node.name
-        )
+        yield from self.violations_of(function.module, function.node, function.name)
         for parameter in function.parameters:
-            yield from self.violations_of(function.module, parameter, parameter.arg)
+            if not self.is_named_after_its_type(parameter.arg, parameter.annotation):
+                yield from self.violations_of(function.module, parameter, parameter.arg)
+
+    @staticmethod
+    def is_named_after_its_type(identifier: str, annotation: ast.expr | None) -> bool:
+        """
+        :param identifier: The name of a parameter or field.
+        :param annotation: Its annotation.
+        :return: Whether a class the annotation names is spelled in the same words.
+        """
+        if annotation is None:
+            return False
+        words = IdentifierWords.split(identifier)
+        return len(words) > 1 and any(
+            IdentifierWords.split(node.id) == words
+            for node in ast.walk(annotation)
+            if isinstance(node, ast.Name)
+        )
 
     @staticmethod
     def violations_of(
