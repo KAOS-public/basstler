@@ -7,4 +7,4 @@
 - CRLF fix, 30-min timeout (green at 66a6710e). Judge must-fix: whole-package checks moved to the basstler suite with a guard (fc11a179), description corrected.
 
 ### Next
-- Read Windows run 50887873049 and Linux Tests on fc11a179 (core+basstler counts); report to the orchestrator. Wire Q2 when the answer comes.
+- Reported green at fc11a179 (Windows 50887873049; core+basstler 2045 on both). Wait for judge and Q2.
