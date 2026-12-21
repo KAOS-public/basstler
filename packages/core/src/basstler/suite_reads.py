@@ -53,6 +53,55 @@ class ProcessCreation(StrEnum):
     VFORK = "vfork"
 
 
+class ContentCall(StrEnum):
+    """
+    The file calls that read what a path holds, rather than only looking it up.
+    """
+
+    OPEN = "open"
+    OPEN_AT = "openat"
+    OPEN_AT_WITH_RESOLVE = "openat2"
+    CREATE = "creat"
+    EXECUTE = "execve"
+    EXECUTE_AT = "execveat"
+    READ_LINK = "readlink"
+    READ_LINK_AT = "readlinkat"
+
+
+class ProbedName(StrEnum):
+    """
+    The names tools look up in every directory they search, whatever a suite reads.
+    """
+
+    VIRTUAL_ENVIRONMENT = "pyvenv.cfg"
+    CONDA_ENVIRONMENT = "conda-meta"
+    PACKAGE = "__init__.py"
+    PYTEST_PLUGINS = "conftest.py"
+    PYTEST_INI = "pytest.ini"
+    HIDDEN_PYTEST_INI = ".pytest.ini"
+    PYTEST_TOML = "pytest.toml"
+    HIDDEN_PYTEST_TOML = ".pytest.toml"
+    TOX_INI = "tox.ini"
+    SETUP_CFG = "setup.cfg"
+    DEBUGGER_SETTINGS = ".pdbrc"
+
+
+class ProbeMark(StrEnum):
+    """
+    The texts that mark a path as one a tool made up rather than one a suite reads.
+    """
+
+    PYTEST_CACHE = "pytest-cache-files-"
+    """
+    The start of the directory pytest writes its cache in before renaming it.
+    """
+
+    REVISION_RANGE = ".."
+    """
+    What separates the ends of a revision range, which git checks is no path.
+    """
+
+
 class DirectoryChange(StrEnum):
     """
     The calls that move a process to another working directory.
@@ -203,9 +252,19 @@ class SuiteReads:
     The working directory the first traced process starts in.
     """
 
+    argument_words: frozenset[str] = frozenset()
+    """
+    The words the traced program was called with, which tools look up as paths.
+    """
+
     paths: set[PurePosixPath] = field(default_factory=set)
     """
     Every path read within :attr:`root`, absolute.
+    """
+
+    opened_texts: set[str] = field(default_factory=set)
+    """
+    The text of each of :attr:`paths` a call read what it holds, not only looked up.
     """
 
     kept_texts: set[str] = field(default_factory=set)
@@ -268,6 +327,8 @@ class SuiteReads:
         absolute = self.keep(
             path if directory is None else posixpath.join(directory, path)
         )
+        if call.call_name in ContentCall:
+            self.opened_texts.add(absolute)
         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:
             self.move(process, absolute)
 
@@ -305,7 +366,7 @@ class SuiteReads:
         Set the working directory of *process*, placing the paths it waited for.
         """
         for path in self.unplaced_paths.pop(process, []):
-            self.keep(posixpath.join(directory, path))
+            self.opened_texts.add(self.keep(posixpath.join(directory, path)))
         self.working_directories[process] = directory
 
     def keep(self, path: str) -> str:
@@ -331,30 +392,64 @@ class SuiteReads:
         return f"{self.root}{posixpath.sep}"
 
     @property
+    def tool_probes(self) -> set[PurePosixPath]:
+        """
+        Each of :attr:`paths` a tool looked up whatever the suite reads: a name it
+        searches every directory for, an entry an environment scan looked up, a word
+        the program was called with, a revision range, pytest's cache, and the root.
+        """
+        looked_up = {path for path in self.paths if str(path) not in self.opened_texts}
+        return {path for path in self.paths if self.is_tool_probe(path, looked_up)}
+
+    def is_tool_probe(self, path: PurePosixPath, looked_up: set[PurePosixPath]) -> bool:
+        """
+        :param looked_up: The paths no call opened.
+        :return: Whether *path* is one of :attr:`tool_probes`; a path opened is one
+            only within pytest's cache.
+        """
+        parts = path.relative_to(self.root).parts
+        if not parts or any(part.startswith(ProbeMark.PYTEST_CACHE) for part in parts):
+            return True
+        if path not in looked_up:
+            return False
+        return (
+            any(
+                part in ProbedName or ProbeMark.REVISION_RANGE in part for part in parts
+            )
+            or (len(parts) == 1 and path.name in self.argument_words)
+            or path / ProbedName.VIRTUAL_ENVIRONMENT in looked_up
+        )
+
+    @property
+    def read_paths(self) -> list[PurePosixPath]:
+        """
+        Each of :attr:`paths` but the :attr:`tool_probes`, relative to the root, in
+        order.
+        """
+        probes = self.tool_probes
+        return sorted(
+            path.relative_to(self.root) for path in self.paths if path not in probes
+        )
+
+    @property
     def git_record_paths(self) -> list[PurePosixPath]:
         """
-        Each path read in git's own records of the repository, through which a suite
-        reads tracked files and commits, relative to the root, in order.
+        Each of :attr:`read_paths` in git's own records of the repository, through which
+        a suite reads tracked files and commits.
         """
-        return sorted(
-            path.relative_to(self.root)
-            for path in self.paths
-            if path.relative_to(self.root).is_relative_to(
-                WorkspaceLocation.GIT_DIRECTORY.as_posix()
-            )
-        )
+        return [
+            path
+            for path in self.read_paths
+            if path.is_relative_to(WorkspaceLocation.GIT_DIRECTORY.as_posix())
+        ]
 
     def repository_paths(self) -> list[PurePosixPath]:
         """
-        :return: Each path read that a change to the repository can hold - outside git's
-            own records and what it ignores - relative to the root, in order.
+        :return: Each of :attr:`read_paths` that a change to the repository can hold -
+            outside git's own records and what it ignores.
         """
         git_records = set(self.git_record_paths)
-        relative = sorted(
-            path.relative_to(self.root)
-            for path in self.paths
-            if path.relative_to(self.root) not in git_records
-        )
+        relative = [path for path in self.read_paths if path not in git_records]
         ignored = subprocess.run(
             (
                 GitWord.PROGRAM,
@@ -457,11 +552,15 @@ class SuiteRecord(ValidatedJSONModel):
             ran_every_test=self.ran_every_test and other.ran_every_test,
         )
 
-    def report(self, own_areas: Iterable[PurePosixPath]) -> str:
+    def report(
+        self, own_areas: Iterable[PurePosixPath], declared: DeclaredReads
+    ) -> str:
         """
         :param own_areas: The directories the suite reads by its own nature, whose
             paths are only counted.
-        :return: The paths read outside *own_areas*, by directory, in Markdown.
+        :param declared: What the suite declares it reads besides.
+        :return: The paths read outside *own_areas*, by directory, and those *declared*
+            does not cover, in Markdown.
         """
         paths = sorted(self.repository_paths)
         own = tuple(own_areas)
@@ -497,8 +596,86 @@ class SuiteRecord(ValidatedJSONModel):
             *(f"| `{entry}` | {entries[entry]} |" for entry in sorted(entries)),
             "",
             "</details>",
+            *self.undeclared_report(own, declared),
         ]
         return "\n".join(lines) + "\n\n"
+
+    def undeclared_report(
+        self, own_areas: tuple[PurePosixPath, ...], declared: DeclaredReads
+    ) -> list[str]:
+        """
+        :return: The lines naming what the suite read that *declared* does not cover,
+            none when it covers everything.
+        """
+        if not declared.leaves_undeclared(self, own_areas):
+            return []
+        undeclared = declared.undeclared_paths(self, own_areas)
+        git = (
+            " It reads through git, which it does not declare."
+            if declared.reads_git_undeclared(self)
+            else ""
+        )
+        return [
+            "",
+            f"Undeclared: {len(undeclared)} paths no declaration covers.{git}",
+            "",
+            "<details><summary>The undeclared paths</summary>",
+            "",
+            *(f"- `{path}`" for path in undeclared),
+            "",
+            "</details>",
+        ]
+
+
+class DeclaredReads(ValidatedJSONModel):
+    """
+    What a suite declares it reads in the repository besides its own areas, as its
+    ``pyproject.toml`` states it under ``[tool.basstler.suite-reads]``.
+    """
+
+    paths: tuple[PurePosixPath, ...] = ()
+    """
+    Each file or directory read, relative to the root; a directory covers everything
+    under it.
+    """
+
+    git: bool = False
+    """
+    Whether the suite reads the repository through git: its history, or its tracked
+    files at a commit.
+    """
+
+    def undeclared_paths(
+        self, record: SuiteRecord, own_areas: tuple[PurePosixPath, ...]
+    ) -> list[PurePosixPath]:
+        """
+        :param own_areas: The directories the suite reads by its own nature.
+        :return: Each repository path *record* holds outside *own_areas* and
+            :attr:`paths`, in order.
+        """
+        covering = (*own_areas, *self.paths)
+        return sorted(
+            path
+            for path in record.repository_paths
+            if not any(path.is_relative_to(area) for area in covering)
+        )
+
+    def reads_git_undeclared(self, record: SuiteRecord) -> bool:
+        """
+        :return: Whether *record* reads through git although :attr:`git` says not.
+        """
+        return bool(record.git_record_paths) and not self.git
+
+    def leaves_undeclared(
+        self, record: SuiteRecord, own_areas: tuple[PurePosixPath, ...]
+    ) -> bool:
+        """
+        :return: Whether *record* holds a read this declaration and *own_areas* do not
+            cover.
+        """
+        return bool(self.undeclared_paths(record, own_areas)) or (
+            self.reads_git_undeclared(record)
+        )
 
 
 # %% the traced run
@@ -558,7 +735,9 @@ class ReadTracer:
             *call.words,
         )
         reads = SuiteReads(
-            PurePosixPath(self.root.as_posix()), PurePosixPath(directory.as_posix())
+            PurePosixPath(self.root.as_posix()),
+            PurePosixPath(directory.as_posix()),
+            frozenset(call.words),
         )
         with subprocess.Popen(
             words, env=variables, cwd=directory, pass_fds=(writing_end,)

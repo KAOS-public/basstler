@@ -34,7 +34,7 @@ from basstler.locations import WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
 from basstler.program_call import ProgramCall
 from basstler.standard_streams import StandardStreamHandler
-from basstler.suite_reads import ReadTracer, RecordSuffix, SuiteRecord
+from basstler.suite_reads import DeclaredReads, ReadTracer, RecordSuffix, SuiteRecord
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -384,6 +384,16 @@ class SuiteRun:
         """
         return PurePosixPath(suite.tests.relative_to(self.workspace.root).as_posix())
 
+    def declared_reads_of(self, suite: PytestSuite) -> DeclaredReads:
+        """
+        :return: What *suite* declares it reads besides its own areas: the shared
+            helpers' tests in the workspace's root ``pyproject.toml``, every other suite
+            in its distribution's.
+        """
+        if suite.tests == self.workspace.root / WorkspaceLocation.TEST_SUPPORT:
+            return self.workspace.test_support_declared_reads
+        return self.workspace.package_map[suite.distribution].declared_reads
+
     def environment_of(self, distribution: Distribution) -> SuiteEnvironment:
         """
         :return: The environment *distribution*'s suites run in.
@@ -623,8 +633,8 @@ def run_suites(
 def join_reads(directory: Path, *, shard_count: int, root: Path = Path()) -> None:
     """
     Report what each suite read, joined from the records of every shard, here and in the
-    GitHub Actions job summary, and exit with a failure naming each suite whose reads a
-    missing record lost.
+    GitHub Actions job summary, name each suite reading what it does not declare, and
+    exit with a failure naming each suite whose reads a missing record lost.
 
     :param directory: The directory holding each shard's directory of records.
     :param shard_count: How many shards the recording ran as.
@@ -634,14 +644,27 @@ def join_reads(directory: Path, *, shard_count: int, root: Path = Path()) -> Non
     affected = AffectedDistributions(run.workspace)
     shards = RecordedShards(directory, shard_count)
     lost = []
+    undeclared = []
     for suite in run.suites:
+        named = f"`{run.suite_directory(suite)}`"
         record = shards.joined_record(run.suite_directory(suite))
         if record is None:
-            lost.append(f"`{run.suite_directory(suite)}`")
+            lost.append(named)
             continue
-        report = record.report(affected.own_areas(suite.distribution))
+        own_areas = affected.own_areas(suite.distribution)
+        declared = run.declared_reads_of(suite)
+        if declared.leaves_undeclared(record, own_areas):
+            undeclared.append(named)
+        report = record.report(own_areas, declared)
         logger.info(report)
         append_to_summary(report)
+    if undeclared:
+        report = (
+            "Reads no `[tool.basstler.suite-reads]` declares, by: "
+            f"{' '.join(undeclared)}"
+        )
+        logger.warning(report)
+        append_to_summary(f"{report}\n")
     if not lost:
         return
     report = (

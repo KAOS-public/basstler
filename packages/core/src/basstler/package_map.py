@@ -25,6 +25,8 @@ from basstler.exceptions import (
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import NamespacePackage, WorkspaceLocation
 from basstler.regular_expression import CharacterRange, CharacterSet, RegularExpression
+from basstler.suite_reads import DeclaredReads
+from basstler.text_file import TextFile
 
 # %% layers and distributions
 
@@ -221,6 +223,11 @@ class DistributionDeclaration:
     The distributions its ``dev`` group installs for its tests besides its own.
     """
 
+    declared_reads: DeclaredReads = DeclaredReads()
+    """
+    What its tests read in the repository besides their own areas.
+    """
+
     @classmethod
     def read(cls, directory: Path) -> DistributionDeclaration:
         """
@@ -258,6 +265,7 @@ class DistributionDeclaration:
                 for name in metadata.development_requirement_names
                 if name in names
             ),
+            metadata.tool.basstler.suite_reads,
         )
 
     def claim_length(self, module: str) -> int:
@@ -486,6 +494,17 @@ class HatchSettings(ValidatedJSONModel):
     """
 
 
+class BasstlerSettings(ValidatedJSONModel):
+    """
+    What a ``pyproject.toml`` states for basstler's own tools.
+    """
+
+    suite_reads: Annotated[DeclaredReads, Field(alias="suite-reads")] = DeclaredReads()
+    """
+    What the tests it holds read in the repository besides their own areas.
+    """
+
+
 class ToolSettings(ValidatedJSONModel):
     """
     The settings of the tools a distribution is built with.
@@ -494,6 +513,22 @@ class ToolSettings(ValidatedJSONModel):
     hatch: HatchSettings = HatchSettings()
     """
     Its hatch settings.
+    """
+
+    basstler: BasstlerSettings = BasstlerSettings()
+    """
+    Its settings for basstler's own tools.
+    """
+
+
+class WorkspaceMetadata(ValidatedJSONModel):
+    """
+    The workspace's root ``pyproject.toml``, which is no distribution's.
+    """
+
+    tool: ToolSettings = ToolSettings()
+    """
+    Its ``[tool]`` table.
     """
 
 
@@ -619,6 +654,17 @@ class Workspace:
                 for directory in self.package_directories
             )
         )
+
+    @cached_property
+    def test_support_declared_reads(self) -> DeclaredReads:
+        """
+        What the shared test helpers' own tests read besides their own area, as the
+        root ``pyproject.toml`` declares it.
+        """
+        metadata = WorkspaceMetadata.from_json(
+            tomllib.loads(TextFile(self.root / WorkspaceLocation.METADATA).read())
+        )
+        return metadata.tool.basstler.suite_reads
 
     @cached_property
     def distribution_directories(self) -> dict[Distribution, Path]:
