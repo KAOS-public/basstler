@@ -1,44 +1,12 @@
 #!/usr/bin/env python3
 """
-Resolve how a plan-item skill starts an item: by asking, by planning, or on its own.
-
-``plan-item-kickoff`` and ``plan-item-resolve`` both gather their context and then hand
-the user a plan to approve. That gate is worth keeping where a plan genuinely needs a
-decision; what is wrong is that it is unconditional, so it costs the same round trip on
-an item whose notes and roadmap section already settle every design call.
-
-Three modes, one of which only decides who picks:
-
-``plan``
-    Present the plan and stop until it is approved.
-
-``auto``
-    Draft the plan, record it, and implement it without asking. The planning phase still
-    happens and is still written down; it stops blocking. The default.
-
-``ask``
-    Put the choice to the user, with the skill's own recommendation.
-
-Precedence is invocation argument > personal setting > committed default, so one run can
-depart from the setting without changing it. What each mode obliges a skill to do is
-``plan-item-mode/execution-modes.md``'s to say; this module only answers which one is in
-force.
-
-Prints a one-line JSON report led by ``status`` and ``exit_code``, so a caller acting on
-the document never has to decode an integer back into a meaning.
+Resolve how a plan-item skill starts an item: by asking (``ask``), by presenting a plan
+and waiting for approval (``plan``), or on its own (``auto``, the default). An argument
+outranks the personal setting, which outranks the committed default.
 
 .. note::
    An absent personal settings file, or an unreachable notes branch, resolves to the
-   committed default rather than failing: someone who has never set personal notes up
-   still gets a working skill. A setting that is *present but unreadable* - a value
-   outside the enum, or TOML that will not parse - is refused instead. A silent fall back
-   there would be indistinguishable from the setting having worked, and the point of the
-   setting is that the user does not have to watch a run to know what it will do.
-
-.. note::
-   ``resolve-personal-notes-config.sh`` is the one path spelled literally here. It is the
-   bootstrap seam every script and skill in this system sources to find every other path:
-   something has to name it before anything can ask it where things are.
+   committed default; a setting that is present but unreadable is refused.
 """
 
 from __future__ import annotations
@@ -279,11 +247,6 @@ class SettingsFile:
 class ModeError(CommandFailure, DataclassException, ABC):
     """
     Base for every refusal this tool reports, each carrying its own exit status.
-
-    Where one of these translates a library exception - ``ValueError`` from an enum,
-    ``TOMLDecodeError`` from a parse - the refusal is raised ``from None``: everything the
-    original said is already folded into these fields, so chaining it would print a second
-    traceback saying the same thing in the library's words instead of ours.
     """
 
 
@@ -519,14 +482,6 @@ class ReportKey(StrEnum):
 class Report(ABC):
     """
     What an operation prints, and the status it exits with.
-
-    Declared rather than left to a convention each report is trusted to have followed,
-    since ``main`` prints and exits through this pair without knowing which operation
-    produced it.
-
-    ``to_json`` is the name and signature
-    :class:`krrood.adapters.json_serializer.SubclassJSONSerializer` gives the same
-    operation, so a report can inherit it wherever that dependency becomes available.
     """
 
     @property

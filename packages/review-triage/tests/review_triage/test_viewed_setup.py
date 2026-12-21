@@ -178,6 +178,7 @@ def sent_of(client: PathAnsweringClient, kind: type[GitHubWrite]) -> list[GitHub
 
 
 def test_a_set_up_fork_is_left_alone():
+    """A set up fork is left alone."""
     client = answers()
     setup = MarkViewedSetup(workflow_repository=FORK)
     setup.run(client=client)
@@ -217,6 +218,7 @@ def fork_proposal_answers(**overrides: Any) -> PathAnsweringClient:
 
 
 def test_a_fork_s_default_branch_is_never_written():
+    """A fork s default branch is never written."""
     client = fork_proposal_answers()
     MarkViewedSetup(workflow_repository=FORK).run(client=client)
     assert [
@@ -227,6 +229,7 @@ def test_a_fork_s_default_branch_is_never_written():
 
 
 def test_a_fork_s_workflow_is_proposed_to_its_parent_from_a_fork_branch():
+    """A fork s workflow is proposed to its parent from a fork branch."""
     client = fork_proposal_answers()
     setup = MarkViewedSetup(workflow_repository=FORK)
     setup.run(client=client)
@@ -245,6 +248,7 @@ def test_a_fork_s_workflow_is_proposed_to_its_parent_from_a_fork_branch():
 
 
 def test_a_fork_s_proposal_branch_starts_at_its_parent_s_default_branch():
+    """A fork s proposal branch starts at its parent s default branch."""
     client = fork_proposal_answers()
     MarkViewedSetup(workflow_repository=FORK).run(client=client)
     assert sent_of(client, NewBranch) == [
@@ -257,6 +261,7 @@ def test_a_fork_s_proposal_branch_starts_at_its_parent_s_default_branch():
 
 
 def test_a_fork_s_proposal_leaves_only_its_merge():
+    """A fork s proposal leaves only its merge."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     setup.run(client=fork_proposal_answers())
     assert setup.user_steps == [
@@ -282,6 +287,7 @@ def merged_upstream_answers(**overrides: Any) -> PathAnsweringClient:
 
 
 def test_a_fork_whose_parent_holds_the_workflow_is_fast_forwarded_to_it():
+    """A fork whose parent holds the workflow is fast forwarded to it."""
     client = merged_upstream_answers()
     MarkViewedSetup(workflow_repository=FORK).run(client=client)
     assert sent_of(client, ForkFastForward) == [
@@ -292,6 +298,7 @@ def test_a_fork_whose_parent_holds_the_workflow_is_fast_forwarded_to_it():
 
 
 def test_a_fast_forwarded_fork_has_its_workflow_enabled():
+    """A fast forwarded fork has its workflow enabled."""
     client = merged_upstream_answers(WORKFLOW={"state": "disabled_fork"})
     MarkViewedSetup(workflow_repository=FORK).run(client=client)
     assert sent_of(client, WorkflowEnabling) == [
@@ -300,6 +307,7 @@ def test_a_fast_forwarded_fork_has_its_workflow_enabled():
 
 
 def test_a_refused_fast_forward_leaves_the_sync_to_the_user():
+    """A refused fast forward leaves the sync to the user."""
     client = merged_upstream_answers()
     client.write_refusal = HTTPStatus.UNPROCESSABLE_ENTITY
     setup = MarkViewedSetup(workflow_repository=FORK)
@@ -308,6 +316,7 @@ def test_a_refused_fast_forward_leaves_the_sync_to_the_user():
 
 
 def test_a_fork_holding_another_version_gets_it_proposed_not_replaced():
+    """A fork holding another version gets it proposed not replaced."""
     client = fork_proposal_answers(
         WORKFLOW_FILE=installed_workflow(MarkViewedSetup(workflow_repository=FORK)),
         WORKFLOW=None,
@@ -351,6 +360,7 @@ def unforked_answers(**overrides: Any) -> PathAnsweringClient:
 
 
 def test_a_repository_that_is_no_fork_gets_a_pull_request_adding_the_workflow():
+    """A repository that is no fork gets a pull request adding the workflow."""
     client = unforked_answers()
     setup = MarkViewedSetup(workflow_repository=FORK)
     setup.run(client=client)
@@ -381,12 +391,14 @@ def test_a_repository_that_is_no_fork_gets_a_pull_request_adding_the_workflow():
 
 
 def test_merging_the_proposal_is_the_step_left():
+    """Merging the proposal is the step left."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     setup.run(client=unforked_answers())
     assert setup.user_steps[0].browser_steps[0] == f"Open {PROPOSAL['html_url']}."
 
 
 def test_an_open_proposal_is_not_opened_again():
+    """An open proposal is not opened again."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     proposal = setup.workflow_proposal(
         details=RepositoryDetailsRead(repository=FORK).parse(
@@ -403,6 +415,7 @@ def test_an_open_proposal_is_not_opened_again():
 
 
 def test_a_proposal_branch_holding_another_version_is_updated():
+    """A proposal branch holding another version is updated."""
     setup = MarkViewedSetup(workflow_repository=FORK, branch_or_tag=ANOTHER_RELEASE)
     client = unforked_answers(
         PROPOSAL_BRANCH=branch_at_base(WORKFLOW_PROPOSAL_BRANCH),
@@ -416,6 +429,7 @@ def test_a_proposal_branch_holding_another_version_is_updated():
 
 
 def test_a_refused_proposal_is_reported_as_refused():
+    """A refused proposal is reported as refused."""
     client = unforked_answers()
     client.write_refusal = HTTPStatus.FORBIDDEN
     setup = MarkViewedSetup(workflow_repository=FORK)
@@ -424,6 +438,7 @@ def test_a_refused_proposal_is_reported_as_refused():
 
 
 def test_a_refused_proposal_leaves_no_file_to_commit_by_hand():
+    """A refused proposal leaves no file to commit by hand."""
     client = unforked_answers(
         WORKFLOW_FILE=installed_workflow(MarkViewedSetup(workflow_repository=FORK))
     )
@@ -434,12 +449,14 @@ def test_a_refused_proposal_leaves_no_file_to_commit_by_hand():
 
 
 def test_actions_turned_off_are_turned_on():
+    """Actions turned off are turned on."""
     client = answers(ACTIONS={"enabled": False})
     MarkViewedSetup(workflow_repository=FORK).run(client=client)
     assert client.sent == [ActionsEnabling(repository=FORK)]
 
 
 def test_a_disabled_workflow_is_enabled():
+    """A disabled workflow is enabled."""
     client = answers(WORKFLOW={"state": "disabled_fork"})
     MarkViewedSetup(workflow_repository=FORK).run(client=client)
     assert client.sent == [
@@ -448,6 +465,7 @@ def test_a_disabled_workflow_is_enabled():
 
 
 def test_a_refused_setting_leaves_its_manual_step():
+    """A refused setting leaves its manual step."""
     client = answers(ACTIONS={"enabled": False})
     client.write_refusal = HTTPStatus.FORBIDDEN
     setup = MarkViewedSetup(workflow_repository=FORK)
@@ -456,6 +474,7 @@ def test_a_refused_setting_leaves_its_manual_step():
 
 
 def test_a_missing_secret_leaves_creating_and_storing_the_token():
+    """A missing secret leaves creating and storing the token."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     setup.run(client=answers(SECRET=None))
     create, store = setup.user_steps
@@ -467,6 +486,7 @@ def test_a_missing_secret_leaves_creating_and_storing_the_token():
 
 
 def test_an_unreadable_repository_is_raised():
+    """An unreadable repository is raised."""
     client = PathAnsweringClient()
     with pytest.raises(MarkViewedWorkflowRefused):
         MarkViewedSetup(workflow_repository=FORK).run(client=client)
@@ -486,6 +506,7 @@ def test_the_report_names_every_step_left_as_written():
 
 
 def test_the_settings_of_a_repository_that_is_no_fork_are_left_to_the_user():
+    """The settings of a repository that is no fork are left to the user."""
     client = answers(
         ACTIONS={"enabled": False}, WORKFLOW={"state": "disabled_manually"}
     )
@@ -502,6 +523,7 @@ def test_the_settings_of_a_repository_that_is_no_fork_are_left_to_the_user():
 
 
 def test_unreadable_actions_settings_are_never_changed_or_called_off():
+    """Unreadable actions settings are never changed or called off."""
     client = answers(ACTIONS=None)
     setup = MarkViewedSetup(workflow_repository=FORK)
     setup.run(client=client)
@@ -513,6 +535,7 @@ def test_unreadable_actions_settings_are_never_changed_or_called_off():
 
 
 def test_an_unreadable_secret_is_reported_unread_with_the_token_steps_left():
+    """An unreadable secret is reported unread with the token steps left."""
     client = answers()
     client.forbidden.add(Resource.SECRET)
     setup = MarkViewedSetup(workflow_repository=FORK)
@@ -597,6 +620,7 @@ def shared_use(owner: str) -> TokenUse:
 
 
 def test_a_job_on_the_pull_requests_owner_shares_the_token():
+    """A job on the pull requests owner shares the token."""
     other = shared_use(UPSTREAM.owner)
     setup = MarkViewedSetup(workflow_repository=FORK, shared_uses=(other,))
     setup.run(client=answers(SECRET=None))
@@ -609,6 +633,7 @@ def test_a_job_on_the_pull_requests_owner_shares_the_token():
 
 
 def test_a_job_on_another_owner_s_repositories_gets_a_token_of_its_own():
+    """A job on another owner s repositories gets a token of its own."""
     setup = MarkViewedSetup(
         workflow_repository=FORK, shared_uses=(shared_use("someone-else"),)
     )
@@ -620,6 +645,7 @@ def test_a_job_on_another_owner_s_repositories_gets_a_token_of_its_own():
 
 
 def test_a_secret_that_may_be_stored_already_says_its_token_steps_may_be_skipped():
+    """A secret that may be stored already says its token steps may be skipped."""
     client = answers()
     client.forbidden.add(Resource.SECRET)
     unread = MarkViewedSetup(workflow_repository=FORK)
@@ -631,12 +657,14 @@ def test_a_secret_that_may_be_stored_already_says_its_token_steps_may_be_skipped
 
 
 def test_a_token_left_to_the_user_is_reported_as_left():
+    """A token left to the user is reported as left."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     setup.run(client=answers(SECRET=None))
     assert setup.token_left
 
 
 def test_a_stored_token_is_not_reported_as_left():
+    """A stored token is not reported as left."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     setup.run(client=answers())
     assert not setup.token_left
@@ -702,6 +730,7 @@ def carried_workflow(
 
 
 def test_an_open_pull_request_carrying_the_workflow_is_reported_and_nothing_written():
+    """An open pull request carrying the workflow is reported and nothing written."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     client = carried_workflow(
         setup, STAND_IN_DEFAULT_BRANCH.name, setup.caller_workflow
@@ -714,6 +743,7 @@ def test_an_open_pull_request_carrying_the_workflow_is_reported_and_nothing_writ
 
 
 def test_a_pull_request_carrying_another_version_is_not_taken_for_it():
+    """A pull request carrying another version is not taken for it."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     client = carried_workflow(setup, STAND_IN_DEFAULT_BRANCH.name, "another workflow\n")
     setup.run(client=client)
@@ -721,6 +751,7 @@ def test_a_pull_request_carrying_another_version_is_not_taken_for_it():
 
 
 def test_a_carrying_pull_request_on_another_base_says_what_it_merges_into():
+    """A carrying pull request on another base says what it merges into."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     client = carried_workflow(setup, "a-stacked-base", setup.caller_workflow)
     setup.run(client=client)
@@ -732,6 +763,7 @@ def test_a_carrying_pull_request_on_another_base_says_what_it_merges_into():
 
 
 def test_a_refused_pull_request_gets_the_form_with_everything_filled_in():
+    """A refused pull request gets the form with everything filled in."""
     client = unforked_answers()
     client.refused_writes.add(FORK.pull_requests_path)
     setup = MarkViewedSetup(workflow_repository=FORK)
@@ -749,6 +781,7 @@ def test_a_refused_pull_request_gets_the_form_with_everything_filled_in():
 
 
 def test_of_two_stacked_pull_requests_carrying_the_workflow_the_lower_is_reported():
+    """Of two stacked pull requests carrying the workflow the lower is reported."""
     setup = MarkViewedSetup(workflow_repository=FORK)
     client = carried_workflow(setup, "a-stacked-base", setup.caller_workflow)
     lower = carrying_pull_request("a-stacked-base")

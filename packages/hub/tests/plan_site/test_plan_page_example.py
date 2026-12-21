@@ -27,6 +27,10 @@ from .plan_page_builders import (
 
 
 def _render_example_plan() -> RenderedPlanPage:
+    """
+    :return: The example plan's page, rendered from its manifest and recorded pull
+    requests.
+    """
     plan_mapping = yaml.safe_load(
         (EXAMPLE_DIRECTORY / "plan.yaml").read_text(encoding="utf-8")
     )
@@ -49,6 +53,9 @@ def _render_example_plan() -> RenderedPlanPage:
 
 
 def test_example_plan_passes_the_same_validation_plan_create_must_satisfy():
+    """
+    Example plan passes the same validation plan create must satisfy.
+    """
     plan_mapping = yaml.safe_load(
         (EXAMPLE_DIRECTORY / "plan.yaml").read_text(encoding="utf-8")
     )

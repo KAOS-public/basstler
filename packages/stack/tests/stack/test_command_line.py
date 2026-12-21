@@ -74,6 +74,9 @@ def run_stack(
 
 
 def test_an_unknown_command_is_a_usage_error(offline_checkout: ScratchRepository):
+    """
+    An unknown command is a usage error.
+    """
     assert (
         run_stack(offline_checkout, StackSampleText.UNKNOWN_COMMAND).returncode
         == StackExitCode.USAGE
@@ -109,6 +112,9 @@ def test_a_label_write_prints_the_complete_set_one_label_per_line(
 def test_a_contradictory_label_write_is_refused_rather_than_guessed_at(
     offline_checkout: ScratchRepository,
 ):
+    """
+    A contradictory label write is refused rather than guessed at.
+    """
     result = run_stack(
         offline_checkout,
         Command.LABELS,
@@ -166,6 +172,9 @@ def test_a_project_naming_no_upstream_resolves_its_own_remote(
 def test_a_project_naming_no_upstream_without_its_own_remote_says_so_by_status(
     offline_checkout: ScratchRepository,
 ):
+    """
+    A project naming no upstream without its own remote says so by status.
+    """
     a_checkout_naming_no_upstream(offline_checkout)
     offline_checkout.add_remote(
         name=RemoteName.MINE, url=StackRepository.FORK.value.clone_url
@@ -179,6 +188,9 @@ def test_a_project_naming_no_upstream_without_its_own_remote_says_so_by_status(
 def test_a_readable_checkout_with_no_board_reports_the_missing_board_instead(
     offline_checkout: ScratchRepository,
 ):
+    """
+    A readable checkout with no board reports the missing board instead.
+    """
     offline_checkout.add_remote(
         name=RemoteName.MINE, url=StackRepository.FORK.value.clone_url
     )
@@ -229,6 +241,9 @@ def test_a_named_fork_and_upstream_are_used_where_inference_would_have_refused(
 def test_a_fork_that_is_not_owner_and_name_is_a_usage_error(
     offline_checkout: ScratchRepository,
 ):
+    """
+    A fork that is not owner and name is a usage error.
+    """
     result = run_stack(
         offline_checkout,
         Command.CONFIGURATION,
@@ -242,6 +257,9 @@ def test_a_fork_that_is_not_owner_and_name_is_a_usage_error(
 def test_a_promotion_link_is_built_from_the_resolved_repositories(
     offline_checkout: ScratchRepository,
 ):
+    """
+    A promotion link is built from the resolved repositories.
+    """
     offline_checkout.add_remote(
         name=RemoteName.MINE, url=StackRepository.FORK.value.clone_url
     )
@@ -270,6 +288,9 @@ def test_a_promotion_link_is_built_from_the_resolved_repositories(
 
 
 def test_status_rows_start_each_cell_where_its_heading_starts():
+    """
+    Status rows start each cell where its heading starts.
+    """
     columns = list(StatusColumn)
     heading = StatusColumn.line(*columns)
     row = StatusColumn.line(*range(len(columns)))
@@ -295,6 +316,9 @@ def a_ready_branch_whose_checks_failed() -> PullRequest:
 def test_the_status_table_shows_the_verdict_over_each_branch_s_checks(
     capsys: pytest.CaptureFixture[str],
 ):
+    """
+    The status table shows the verdict over each branch s checks.
+    """
     StackReport(stack=build([a_ready_branch_whose_checks_failed()])).print_status()
 
     heading = StatusColumn.line(*StatusColumn)
@@ -315,6 +339,9 @@ def test_the_status_table_shows_the_verdict_over_each_branch_s_checks(
 def test_a_branch_withheld_for_its_checks_is_named_with_their_verdict(
     capsys: pytest.CaptureFixture[str],
 ):
+    """
+    A branch withheld for its checks is named with their verdict.
+    """
     StackReport(stack=build([a_ready_branch_whose_checks_failed()])).print_next()
 
     printed = capsys.readouterr().out

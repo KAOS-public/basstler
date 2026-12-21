@@ -1,24 +1,13 @@
 #!/usr/bin/env python3
 """
-The plan hub: every repository whose personal-notes branch holds plans, served as one site.
-
-Each repository keeps its own plans. The hub file names the site they are published on,
-the registry repository whose copy lists every repository, and that list. Every
-registered repository's notes carry a copy, so a session anywhere knows the site and its
-own place in it without reading another repository, under any account.
+The plan hub: every repository whose personal-notes branch holds plans, served as one
+site, the hub file naming the site, the registry repository and the repositories.
 
 Usage:
     python3 -m basstler.plan_site.hub register --hub <hub.yaml> --repository <owner/repo> \\
         [--registry <owner/repo>] [--site-url <url>] --output <out>
     python3 -m basstler.plan_site.hub page-url --hub <hub.yaml> --repository <owner/repo> \\
         [--plan <plan-id> [--item <item-id>]]
-
-``register`` adds a repository to the hub file, creating the file (with this repository
-as its own registry, unless one is named) when absent. It prints
-``{"changed": true|false}``; push the output only when it changed.
-
-``page-url`` prints the address of a repository's page on the site, of one of its plans,
-or of one item's card on that plan's page. It fails when the hub file names no site.
 """
 
 from __future__ import annotations

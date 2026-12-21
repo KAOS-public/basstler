@@ -290,6 +290,7 @@ class ReleaseVersion:
         return f"{self.tag_prefix}{self}"
 
     def __str__(self) -> str:
+        """:return: The version as ``major.minor.patch``."""
         return f"{self.major}.{self.minor}.{self.patch}"
 
 

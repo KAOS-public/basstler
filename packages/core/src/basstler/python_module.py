@@ -49,6 +49,9 @@ class PythonModule:
         )
 
     def __str__(self) -> str:
+        """
+        :return: The dotted name, led by a dot when the module is relative to a root.
+        """
         return f"{SEPARATOR if self.root else ''}{self.dotted_name}"
 
     @property

@@ -1,12 +1,7 @@
 """
 The Actions budget: the rules basstler holds every workflow of a repository to, within
-limits the repository sets.
-
-The workflow files are the only statement of what each workflow does. The repository's
-budget file, a Python module defining :attr:`BudgetDefinition.FUNCTION`, holds only what they cannot
-say: the limits every workflow is held to, and the workflows whose own limits differ. A
-workflow the budget does not name is held to the defaults, so a new workflow needs no
-entry before it is checked.
+limits the repository's budget file sets, a workflow it does not name being held to the
+defaults.
 """
 
 from __future__ import annotations

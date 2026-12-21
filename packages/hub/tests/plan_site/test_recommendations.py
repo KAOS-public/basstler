@@ -964,6 +964,9 @@ def choose_day(served: ServedSite, day: DayQueue) -> None:
 def test_choosing_another_day_shows_its_queue_at_once(
     served: ServedSite, recommendations: Recommendations
 ):
+    """
+    Choosing another day shows its queue at once.
+    """
     day = another_day_than_the_first(recommendations)
     served.open()
     choose_day(served, day)
@@ -986,6 +989,9 @@ def test_why_a_pull_requests_task_is_actionable_links_its_pull_request(
 def test_the_chosen_day_is_kept_when_the_hub_is_opened_again(
     served: ServedSite, recommendations: Recommendations
 ):
+    """
+    The chosen day is kept when the hub is opened again.
+    """
     day = another_day_than_the_first(recommendations)
     served.open()
     choose_day(served, day)

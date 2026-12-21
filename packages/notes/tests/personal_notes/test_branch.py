@@ -78,6 +78,7 @@ def notes_commit_count(repository: ScratchRepository) -> int:
 
 
 def test_the_location_reads_the_configured_remote(notes_repository):
+    """The location reads the configured remote."""
     location = PersonalNotesLocation.resolve(
         project_root=notes_repository.project_root, environment={}
     )
@@ -92,12 +93,14 @@ def test_the_location_reads_the_configured_remote(notes_repository):
 
 
 def test_fetching_reports_the_configured_remote(notes_repository):
+    """Fetching reports the configured remote."""
     assert notes_branch(notes_repository).fetch() == str(
         notes_repository.notes_remote_path
     )
 
 
 def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
+    """Fetching falls back to the current branchs upstream."""
     empty_remote = initialize_bare_repository(
         notes_repository.project_root.parent / "empty.git"
     )
@@ -114,6 +117,7 @@ def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
 
 
 def test_fetching_a_missing_branch_names_every_remote_tried(notes_repository):
+    """Fetching a missing branch names every remote tried."""
     empty_remote = initialize_bare_repository(
         notes_repository.project_root.parent / "empty.git"
     )
@@ -156,6 +160,7 @@ def test_writing_ignores_the_projects_commit_hooks(notes_repository):
 
 
 def test_writing_unchanged_content_pushes_nothing(notes_repository):
+    """Writing unchanged content pushes nothing."""
     commits_before = notes_commit_count(notes_repository)
     writer = NotesBranchWriter(branch=notes_branch(notes_repository))
     outcome = writer.write(
@@ -178,6 +183,7 @@ def test_writing_none_removes_the_path(notes_repository):
 
 
 def test_writing_leaves_no_worktree_behind(notes_repository):
+    """Writing leaves no worktree behind."""
     worktrees_before = notes_repository.run_git("worktree", "list").stdout
     NotesBranchWriter(branch=notes_branch(notes_repository)).write(
         edit=NotesFileChanges(changes={NOTES_FILE: "- another rule\n"}),
@@ -190,6 +196,7 @@ def test_writing_leaves_no_worktree_behind(notes_repository):
     "path", [PurePosixPath("/etc/passwd"), PurePosixPath(".claude/../outside.md")]
 )
 def test_writing_outside_the_branch_is_refused(notes_repository, path):
+    """Writing outside the branch is refused."""
     commits_before = notes_commit_count(notes_repository)
     writer = NotesBranchWriter(branch=notes_branch(notes_repository))
     with pytest.raises(UnsafeNotesPathError):
@@ -238,6 +245,7 @@ class RacedEdit(NotesEdit):
 
 
 def test_a_rejected_push_is_applied_again_to_the_branch_it_lost_to(notes_repository):
+    """A rejected push is applied again to the branch it lost to."""
     edit = RacedEdit(repository=notes_repository, raced_applications=1)
     writer = NotesBranchWriter(branch=notes_branch(notes_repository), push_attempts=2)
 
@@ -254,6 +262,7 @@ def test_a_rejected_push_is_applied_again_to_the_branch_it_lost_to(notes_reposit
 
 
 def test_a_push_rejected_every_time_is_refused(notes_repository):
+    """A push rejected every time is refused."""
     edit = RacedEdit(repository=notes_repository, raced_applications=2)
     writer = NotesBranchWriter(branch=notes_branch(notes_repository), push_attempts=2)
 

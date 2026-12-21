@@ -251,32 +251,38 @@ def test_an_extension_naming_a_step_its_root_lacks_is_reported_with_that_step():
 
 
 def test_an_extension_section_replacing_a_step_is_reported():
+    """An extension section replacing a step is reported."""
     assert EXTENDING_PLUGIN_FILES.non_additive_headings == {
         ReplacingExtensionSkill(): ("## Instead of step 2: a plan",)
     }
 
 
 def test_a_skill_declaring_more_steps_than_its_body_numbers_is_reported():
+    """A skill declaring more steps than its body numbers is reported."""
     assert EXTENDING_PLUGIN_FILES.skills_misnumbering_their_steps == (
         MiscountedProcedureSkill(),
     )
 
 
 def test_a_skill_declaring_one_step_twice_is_reported():
+    """A skill declaring one step twice is reported."""
     assert EXTENDING_PLUGIN_FILES.skills_repeating_a_step == (
         RepeatedStepProcedureSkill(),
     )
 
 
 def test_a_part_adding_to_a_step_the_root_lacks_is_reported():
+    """A part adding to a step the root lacks is reported."""
     assert EXTENDING_PLUGIN_FILES.parts_at_missing_steps == {
         FaultyPartsExtensionSkill(): (PlanningReviewPart,)
     }
 
 
 def test_a_part_whose_document_is_not_divided_into_its_steps_is_reported():
+    """A part whose document is not divided into its steps is reported."""
     assert EXTENDING_PLUGIN_FILES.missectioned_parts == (MissectionedPart,)
 
 
 def test_a_part_adding_to_no_step_is_reported():
+    """A part adding to no step is reported."""
     assert EXTENDING_PLUGIN_FILES.parts_adding_to_no_step == (NoStepPart,)

@@ -67,6 +67,9 @@ def conflicting_feature(checkout: ForkCheckout) -> str:
 
 
 def test_a_branch_that_merges_cleanly_is_clean(fork_checkout: ForkCheckout):
+    """
+    A branch that merges cleanly is clean.
+    """
     checkout = fork_checkout
     checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
 
@@ -81,6 +84,9 @@ def test_a_branch_that_merges_cleanly_is_clean(fork_checkout: ForkCheckout):
 def test_a_conflicting_branch_names_every_conflicting_path(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A conflicting branch names every conflicting path.
+    """
     shared_file = conflicting_feature(fork_checkout)
 
     result = probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
@@ -92,6 +98,9 @@ def test_a_conflicting_branch_names_every_conflicting_path(
 
 
 def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):
+    """
+    The probe reports the commits it merged.
+    """
     conflicting_feature(fork_checkout)
 
     report = json.loads(
@@ -109,6 +118,9 @@ def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):
 def test_the_probe_reads_the_remote_rather_than_a_stale_local_copy(
     fork_checkout: ForkCheckout,
 ):
+    """
+    The probe reads the remote rather than a stale local copy.
+    """
     fork_checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)
     probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
     shared_file = fork_checkout.own_file(branch=StackBranch.BASE)
@@ -125,6 +137,9 @@ def test_the_probe_reads_the_remote_rather_than_a_stale_local_copy(
 
 
 def test_two_probes_of_the_same_state_report_the_same(fork_checkout: ForkCheckout):
+    """
+    Two probes of the same state report the same.
+    """
     conflicting_feature(fork_checkout)
 
     first = probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
@@ -136,6 +151,9 @@ def test_two_probes_of_the_same_state_report_the_same(fork_checkout: ForkCheckou
 def test_a_branch_the_remote_does_not_have_is_a_failed_git_command(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch the remote does not have is a failed git command.
+    """
     result = probe(fork_checkout, StackBranch.BASE, StackBranch.LANDED)
 
     assert result.returncode == StackExitCode.GIT_COMMAND_FAILED

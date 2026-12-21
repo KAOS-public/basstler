@@ -80,6 +80,9 @@ def test_a_job_on_the_site_owner_s_repositories_is_stored_with_the_build_s_token
 
 
 def test_the_shared_token_s_form_asks_for_both_jobs_permissions():
+    """
+    The shared token s form asks for both jobs permissions.
+    """
     form_step = steps(SITE.repository.owner).pending(step=UserStep.CREATE_TOKEN)
     assert [
         f"{permission}={PermissionLevel.WRITE}" in form_step.browser_steps[0]

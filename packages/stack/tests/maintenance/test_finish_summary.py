@@ -151,6 +151,9 @@ def section_of(markdown: str, heading: FinishSummaryHeading) -> list[str]:
 
 
 def test_a_link_built_this_pass_names_its_number_title_and_branch():
+    """
+    A link built this pass names its number title and branch.
+    """
     stack = a_titled_stack()
     summary = FinishSummary(
         report=MaintenanceReport(promoted=(a_promotion(),)), stack=stack
@@ -167,6 +170,9 @@ def test_a_link_built_this_pass_names_its_number_title_and_branch():
 
 
 def test_a_link_sent_by_an_earlier_pass_and_not_yet_acted_on_is_listed_again():
+    """
+    A link sent by an earlier pass and not yet acted on is listed again.
+    """
     stack = a_titled_stack(child_labels=[GitHubLabel.PROMOTION_LINK_SENT])
     summary = FinishSummary(report=MaintenanceReport(), stack=stack)
 
@@ -224,6 +230,9 @@ def test_a_link_sent_by_an_earlier_pass_is_listed_without_reading_its_descriptio
 
 
 def test_a_link_sent_earlier_that_is_now_in_review_is_not_pending():
+    """
+    A link sent earlier that is now in review is not pending.
+    """
     stack = a_titled_stack(
         child_labels=[GitHubLabel.PROMOTION_LINK_SENT],
         child_upstream_pull_request=StackPullRequestNumber.UPSTREAM,
@@ -234,6 +243,9 @@ def test_a_link_sent_earlier_that_is_now_in_review_is_not_pending():
 
 
 def test_the_pending_links_come_before_everything_else():
+    """
+    The pending links come before everything else.
+    """
     stack = a_titled_stack()
     report = MaintenanceReport(
         restacked=(an_outcome(StackBranch.CHILD, RestackOutcome.PUSHED),),
@@ -256,6 +268,9 @@ def test_the_pending_links_come_before_everything_else():
 
 
 def test_a_link_target_that_is_neither_a_url_nor_an_anchor_is_refused():
+    """
+    A link target that is neither a url nor an anchor is refused.
+    """
     with pytest.raises(MarkdownLinkTargetError):
         MarkdownLink(
             label="create upstream pull request",
@@ -267,6 +282,9 @@ def test_a_link_target_that_is_neither_a_url_nor_an_anchor_is_refused():
     "target", [PromotionSampleText.FIRST_LINK, "#reported-to-their-owners"]
 )
 def test_a_url_or_an_anchor_is_a_link_target(target: str):
+    """
+    A url or an anchor is a link target.
+    """
     assert str(MarkdownLink(label="label", target=target)) == f"[label]({target})"
 
 
@@ -274,6 +292,9 @@ def test_a_url_or_an_anchor_is_a_link_target(target: str):
 
 
 def test_a_reported_branch_names_its_files_the_session_addressed_and_the_comment():
+    """
+    A reported branch names its files the session addressed and the comment.
+    """
     comment = f"{PromotionSampleText.COMMENT_LINK_PREFIX}1"
     report = MaintenanceReport(
         restacked=(
@@ -297,6 +318,9 @@ def test_a_reported_branch_names_its_files_the_session_addressed_and_the_comment
 
 
 def test_each_upstream_review_refresh_names_its_pull_request():
+    """
+    Each upstream review refresh names its pull request.
+    """
     report = MaintenanceReport(
         upstream_review_refreshes=(
             BranchPullRequest(
@@ -316,6 +340,10 @@ def test_each_upstream_review_refresh_names_its_pull_request():
 
 
 def test_each_upstream_pull_request_synchronization_change_names_its_pull_request_and_what_was_done():
+    """
+    Each upstream pull request synchronization change names its pull request and what
+    was done.
+    """
     report = MaintenanceReport(
         upstream_pull_request_synchronization_changes=(
             UpstreamPullRequestSynchronizationChange(
@@ -345,6 +373,9 @@ def test_each_upstream_pull_request_synchronization_change_names_its_pull_reques
 
 
 def test_a_branch_whose_checks_failed_is_listed_as_withheld_from_promotion():
+    """
+    A branch whose checks failed is listed as withheld from promotion.
+    """
     stack = Stack.build(
         configuration=make_configuration(),
         pull_requests=[
@@ -368,6 +399,9 @@ def test_a_branch_whose_checks_failed_is_listed_as_withheld_from_promotion():
 
 
 def test_every_withheld_branch_shares_one_line():
+    """
+    Every withheld branch shares one line.
+    """
     report = MaintenanceReport(
         restacked=(
             an_outcome(StackBranch.PARENT, RestackOutcome.WITHHELD),
@@ -384,6 +418,9 @@ def test_every_withheld_branch_shares_one_line():
 
 
 def test_restacked_branches_are_counted_rather_than_listed():
+    """
+    Restacked branches are counted rather than listed.
+    """
     report = MaintenanceReport(
         restacked=(
             an_outcome(StackBranch.PARENT, RestackOutcome.UP_TO_DATE),
@@ -400,6 +437,9 @@ def test_restacked_branches_are_counted_rather_than_listed():
 
 
 def test_a_reparent_still_to_make_names_both_bases():
+    """
+    A reparent still to make names both bases.
+    """
     stack = a_titled_stack()
     reparent = Reparent(
         branch=StackBranch.CHILD,
@@ -419,6 +459,9 @@ def test_a_reparent_still_to_make_names_both_bases():
 
 
 def test_a_skipped_pull_request_names_its_reason_and_where_its_head_lives():
+    """
+    A skipped pull request names its reason and where its head lives.
+    """
     other_fork = PullRequestHeadRepository.ANOTHER_CONTRIBUTORS_FORK.value.full_name
     skipped = SkippedPullRequest(
         pull_request=PullRequest(
@@ -443,6 +486,9 @@ def test_a_skipped_pull_request_names_its_reason_and_where_its_head_lives():
 
 
 def test_the_summary_names_the_branches_the_fork_does_not_have():
+    """
+    The summary names the branches the fork does not have.
+    """
     report = MaintenanceReport(
         fork_refresh=ForkRefresh(missing_branches=(StackBranch.LONG_LIVED_BASE,))
     )
@@ -456,6 +502,9 @@ def test_the_summary_names_the_branches_the_fork_does_not_have():
 
 
 def test_a_refused_fast_forward_is_explained():
+    """
+    A refused fast forward is explained.
+    """
     explanation = "the fork's base has commits the upstream does not"
     report = MaintenanceReport(
         fast_forward=FastForwardReport(
@@ -477,6 +526,9 @@ def test_a_refused_fast_forward_is_explained():
 
 
 def test_a_branch_whose_integration_failed_is_listed_with_why():
+    """
+    A branch whose integration failed is listed with why.
+    """
     explanation = "fatal: refusing to merge unrelated histories"
     report = MaintenanceReport(
         restacked=(
@@ -498,6 +550,9 @@ def test_a_branch_whose_integration_failed_is_listed_with_why():
 
 
 def test_a_pass_that_did_nothing_still_says_its_status():
+    """
+    A pass that did nothing still says its status.
+    """
     report = MaintenanceReport()
 
     markdown = FinishSummary(report=report, stack=a_titled_stack()).to_markdown()
@@ -512,6 +567,9 @@ def test_a_pass_that_did_nothing_still_says_its_status():
     "board", [LargeBoard(), LargeBoard().doubled(), LargeBoard().doubled().doubled()]
 )
 def test_a_large_pass_prints_a_summary_within_its_budget(board: LargeBoard):
+    """
+    A large pass prints a summary within its budget.
+    """
     stack = board.stack()
 
     markdown = FinishSummary(
@@ -522,6 +580,9 @@ def test_a_large_pass_prints_a_summary_within_its_budget(board: LargeBoard):
 
 
 def test_a_section_lists_its_first_entries_and_counts_the_rest():
+    """
+    A section lists its first entries and counts the rest.
+    """
     board = LargeBoard()
     stack = board.stack()
     summary = FinishSummary(report=board.report(stack=stack), stack=stack)
@@ -535,6 +596,9 @@ def test_a_section_lists_its_first_entries_and_counts_the_rest():
 
 
 def test_a_conflict_names_its_first_files_and_counts_the_rest():
+    """
+    A conflict names its first files and counts the rest.
+    """
     paths = ("a.py", "b.py", "c.py", "d.py")
     outcome = an_outcome(
         StackBranch.CHILD,
@@ -555,6 +619,9 @@ def test_a_conflict_names_its_first_files_and_counts_the_rest():
 
 
 def test_the_status_is_followed_by_what_the_pass_counted():
+    """
+    The status is followed by what the pass counted.
+    """
     report = MaintenanceReport(
         restacked=(an_outcome(StackBranch.CHILD, RestackOutcome.PUSHED),),
         promoted=(a_promotion(),),
@@ -566,6 +633,9 @@ def test_the_status_is_followed_by_what_the_pass_counted():
 
 
 def test_the_summary_names_the_file_holding_the_whole_report(tmp_path: Path):
+    """
+    The summary names the file holding the whole report.
+    """
     full_report = tmp_path / "report.json"
 
     markdown = FinishSummary(
@@ -581,6 +651,9 @@ def test_the_summary_names_the_file_holding_the_whole_report(tmp_path: Path):
 def test_a_whole_pass_prints_the_finish_summary(
     fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
 ):
+    """
+    A whole pass prints the finish summary.
+    """
     a_parent_and_child(fork_checkout)
     maintenance = AlreadyResolvedPass.over(fork_checkout, the_board())
 
@@ -596,6 +669,9 @@ def test_a_whole_pass_prints_the_finish_summary(
 def test_a_whole_pass_writes_the_whole_report_to_its_file(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A whole pass writes the whole report to its file.
+    """
     a_parent_and_child(fork_checkout)
     maintenance = AlreadyResolvedPass.over(fork_checkout, the_board())
 

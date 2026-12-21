@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
 """
-Install the fork's own Action branch, and answer the requests pushed from it.
-
-The fork carries :attr:`ActionBranch.NAME`, sharing no history with its other branches
-and holding only the workflows calling basstler's reusable ones and a README. Stack
-maintenance pushes a branch of its own from it under :attr:`ActionBranch.REQUESTS`,
-carrying a request for the upstream's open pull requests; the push starts a run, which
-commits its answer onto that branch and deletes requests no read waits for any more.
+Install the fork's own Action branch, :attr:`ActionBranch.NAME`, and answer the
+requests stack maintenance pushes from it under :attr:`ActionBranch.REQUESTS`.
 
 Commands::
 

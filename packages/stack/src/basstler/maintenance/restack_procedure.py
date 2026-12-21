@@ -37,12 +37,6 @@ def restack_steps() -> tuple[RestackStep, ...]:
     """
     Every step a branch is put through, in the order that is the procedure.
 
-    Unlike :meth:`basstler.maintenance.commands.MaintenanceCommand.every_command`, these are
-    listed rather than found from their own subclasses: a branch is published only once
-    its move has been checked, so this order is a decision about what a pass does, not
-    bookkeeping. Stating it here keeps it where it is read, rather than making it a
-    consequence of where the classes happen to be defined.
-
     :return: The steps, in the order a branch is put through them.
     """
     return (

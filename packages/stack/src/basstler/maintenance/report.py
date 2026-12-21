@@ -63,14 +63,8 @@ class MaintenanceReportKey(StrEnum):
 @dataclass(frozen=True, kw_only=True)
 class MaintenanceReport:
     """
-    Everything one pass did, and the one thing it leaves for its caller.
-
-    ``reparents`` is that one thing: retargeting a base is the single write GitHub
-    refuses to the credential this runs on, so it is reported rather than performed.
-
-    Every field defaults to nothing done, so a single command reports the part of the
-    pass it performed through the same object - and therefore through the same exit
-    status - as a whole pass does.
+    Everything one pass did, every field defaulting to nothing done, and :attr:`reparents`,
+    the one write left to its caller.
     """
 
     fast_forward: FastForwardReport | None = None

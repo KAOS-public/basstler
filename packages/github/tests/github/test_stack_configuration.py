@@ -65,6 +65,9 @@ def test_the_shipped_defaults_name_no_repository():
 
 
 def test_the_projects_settings_outrank_the_shipped_defaults(tmp_path: Path):
+    """
+    The projects settings outrank the shipped defaults.
+    """
     configuration = CommittedStackConfiguration(
         shipped=ConfigurationLocation.SHIPPED_CONFIGURATION,
         project_root=project_committing(
@@ -85,6 +88,9 @@ def test_the_projects_settings_outrank_the_shipped_defaults(tmp_path: Path):
 
 
 def test_the_upstream_is_the_one_the_project_names(tmp_path: Path):
+    """
+    The upstream is the one the project names.
+    """
     configuration = CommittedStackConfiguration(
         shipped=ConfigurationLocation.SHIPPED_CONFIGURATION,
         project_root=project_committing(
@@ -100,6 +106,9 @@ def test_the_upstream_is_the_one_the_project_names(tmp_path: Path):
 
 
 def test_a_project_without_settings_runs_on_the_shipped_defaults(tmp_path: Path):
+    """
+    A project without settings runs on the shipped defaults.
+    """
     configuration = CommittedStackConfiguration(
         shipped=ConfigurationLocation.SHIPPED_CONFIGURATION, project_root=tmp_path
     )

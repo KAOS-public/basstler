@@ -72,9 +72,15 @@ def open_first_plan_page(
     """
 
     def answer(reference: PullRequestReference):
+        """
+        :return: A route handler answering with *reference*'s recorded pull request.
+        """
         status, pull_request = answers[reference]
 
         def fulfil(route: Route) -> None:
+            """
+            Answer the request with the recorded status and pull request.
+            """
             route.fulfill(
                 status=status,
                 headers={"Access-Control-Allow-Origin": "*"},
@@ -134,6 +140,9 @@ def status_count(page: Page, status: ItemStatus):
 def test_a_pull_request_marked_ready_shows_ready(
     site: RepositorySite, browser_page: Page, tmp_path: Path
 ):
+    """
+    A pull request marked ready shows ready.
+    """
     site.build(output=tmp_path)
     ready = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: False})
 
@@ -151,6 +160,9 @@ def test_a_pull_request_marked_ready_shows_ready(
 def test_a_pull_request_merged_since_the_build_marks_its_item_done(
     site: RepositorySite, browser_page: Page, tmp_path: Path
 ):
+    """
+    A pull request merged since the build marks its item done.
+    """
     site.build(output=tmp_path)
     merged = api_pull_request(OPEN_PULL_REQUEST, MERGED_NOW)
     built = Path(tmp_path / str(NOTES_REPOSITORY) / SitePlan.FIRST / SiteFile.PAGE)
@@ -173,6 +185,9 @@ def test_a_pull_request_merged_since_the_build_marks_its_item_done(
 def test_a_pull_request_closed_unmerged_shows_closed(
     site: RepositorySite, browser_page: Page, tmp_path: Path
 ):
+    """
+    A pull request closed unmerged shows closed.
+    """
     site.build(output=tmp_path)
     closed = api_pull_request(
         OPEN_PULL_REQUEST, {PullRequestField.STATE: RestPullRequestState.CLOSED.value}
@@ -191,6 +206,9 @@ def test_a_pull_request_closed_unmerged_shows_closed(
 def test_a_page_github_answered_in_full_says_it_is_live(
     site: RepositorySite, browser_page: Page, tmp_path: Path
 ):
+    """
+    A page github answered in full says it is live.
+    """
     site.build(output=tmp_path)
     draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
     opened_at = datetime(2031, 2, 3, 4, 5, 6, tzinfo=UTC)
@@ -208,6 +226,9 @@ def test_a_page_github_answered_in_full_says_it_is_live(
 def test_a_page_github_refused_says_it_shows_the_build(
     site: RepositorySite, browser_page: Page, tmp_path: Path
 ):
+    """
+    A page github refused says it shows the build.
+    """
     site.build(output=tmp_path)
 
     open_first_plan_page(

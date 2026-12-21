@@ -41,6 +41,9 @@ A repository resource of a repository that is no fork.
 
 
 def test_a_branch_named_by_text_belongs_to_the_repository_read():
+    """
+    A branch named by text belongs to the repository read.
+    """
     details = RepositoryDetailsRead(repository=REPOSITORY).parse(body=DETAILS)
 
     assert details.default_branch == Branch(
@@ -49,6 +52,9 @@ def test_a_branch_named_by_text_belongs_to_the_repository_read():
 
 
 def test_a_branch_named_by_text_outside_a_read_has_no_repository():
+    """
+    A branch named by text outside a read has no repository.
+    """
     with pytest.raises(ValidationError) as raised:
         RepositoryDetails.from_json(data=DETAILS)
 
@@ -56,6 +62,9 @@ def test_a_branch_named_by_text_outside_a_read_has_no_repository():
 
 
 def test_a_branch_named_by_text_is_written_as_its_name():
+    """
+    A branch named by text is written as its name.
+    """
     details = RepositoryDetailsRead(repository=REPOSITORY).parse(body=DETAILS)
 
     assert details.to_json()["default_branch"] == details.default_branch.name
@@ -65,6 +74,9 @@ def test_a_branch_named_by_text_is_written_as_its_name():
 
 
 def test_a_fork_s_parent_default_branch_belongs_to_the_parent():
+    """
+    A fork s parent default branch belongs to the parent.
+    """
     details = RepositoryDetailsRead(repository=FORK).parse(
         body={
             **DETAILS,
@@ -77,6 +89,9 @@ def test_a_fork_s_parent_default_branch_belongs_to_the_parent():
 
 
 def test_a_pull_request_end_belongs_to_the_repository_its_payload_names():
+    """
+    A pull request end belongs to the repository its payload names.
+    """
     end = PullRequestEndForm().read(
         value={
             "ref": "topic",
@@ -90,6 +105,9 @@ def test_a_pull_request_end_belongs_to_the_repository_its_payload_names():
 
 
 def test_a_pull_request_end_whose_repository_was_deleted_cannot_be_read():
+    """
+    A pull request end whose repository was deleted cannot be read.
+    """
     with pytest.raises(RepositoryUnknown):
         PullRequestEndForm().read(
             value={"ref": "topic", "sha": "a-commit", "repo": None}, read=None
@@ -97,6 +115,9 @@ def test_a_pull_request_end_whose_repository_was_deleted_cannot_be_read():
 
 
 def test_a_pull_request_end_is_written_back_as_it_was_read():
+    """
+    A pull request end is written back as it was read.
+    """
     end = PullRequestEnd(repository=FORK, name="topic", commit="a-commit")
     form = PullRequestEndForm()
 

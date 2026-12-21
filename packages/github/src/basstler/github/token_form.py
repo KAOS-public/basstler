@@ -358,4 +358,5 @@ class StoreToken(TokenStep):
 
     @property
     def command(self) -> str | None:
+        """:attr:`UserStep.command`: the command storing the token."""
         return self.token.store_command

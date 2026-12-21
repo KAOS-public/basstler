@@ -58,22 +58,37 @@ def summary(
 
 
 def test_is_complete_requires_at_least_one_item():
+    """
+    Is complete requires at least one item.
+    """
     assert not summary(done=0, total=0).is_complete
 
 
 def test_is_complete_when_done_equals_total():
+    """
+    Is complete when done equals total.
+    """
     assert summary(done=4, total=4).is_complete
 
 
 def test_the_share_of_an_empty_plan_is_zero():
+    """
+    The share of an empty plan is zero.
+    """
     assert summary(done=0, total=0).percentage_of(count=0) == 0.0
 
 
 def test_a_share_is_a_fraction_of_total():
+    """
+    A share is a fraction of total.
+    """
     assert summary(total=4).percentage_of(count=1) == 25.0
 
 
 def test_the_stage_shares_are_the_started_reviewed_and_done_shares_in_stage_order():
+    """
+    The stage shares are the started reviewed and done shares in stage order.
+    """
     card = summary(started=3, reviewed=2, done=1, total=4)
     assert card.stage_shares == [
         StageShare(stage=ProgressStage.STARTED, percentage=card.percentage_of(count=3)),
@@ -85,38 +100,62 @@ def test_the_stage_shares_are_the_started_reviewed_and_done_shares_in_stage_orde
 
 
 def test_the_stage_shares_label_joins_the_started_and_reviewed_shares():
+    """
+    The stage shares label joins the started and reviewed shares.
+    """
     card = summary(started=3, reviewed=2, done=1, total=4)
     started, reviewed, _ = card.stage_shares
     assert card.stage_shares_label == f"{started.label} · {reviewed.label}"
 
 
 def test_an_empty_plan_has_no_stage_shares_label():
+    """
+    An empty plan has no stage shares label.
+    """
     assert summary(done=0, total=0).stage_shares_label is None
 
 
 def test_a_stage_share_label_is_a_whole_percentage_and_its_stage():
+    """
+    A stage share label is a whole percentage and its stage.
+    """
     share = StageShare(stage=ProgressStage.STARTED, percentage=40.0)
     assert share.label == f"40% {ProgressStage.STARTED}"
 
 
 def test_progress_label_for_empty_plan():
+    """
+    Progress label for empty plan.
+    """
     assert summary(done=0, total=0).progress_label == "no items yet"
 
 
 def test_progress_label_shows_done_over_total():
+    """
+    Progress label shows done over total.
+    """
     assert summary(done=1, total=4).progress_label == "1 / 4 done"
 
 
 def test_a_stage_share_width_is_formatted_to_one_decimal_place():
+    """
+    A stage share width is formatted to one decimal place.
+    """
     share = StageShare(stage=ProgressStage.DONE, percentage=100 / 3)
     assert share.width == "33.3%"
 
 
 def test_css_class_is_plain_for_an_incomplete_plan():
+    """
+    Css class is plain for an incomplete plan.
+    """
     assert summary(done=1, total=4).css_class == "plan-card"
 
 
 def test_css_class_marks_a_complete_plan():
+    """
+    Css class marks a complete plan.
+    """
     assert summary(done=4, total=4).css_class == "plan-card complete"
 
 
@@ -124,6 +163,9 @@ def test_css_class_marks_a_complete_plan():
 
 
 def test_a_plan_s_card_counts_its_items_and_those_that_landed():
+    """
+    A plan s card counts its items and those that landed.
+    """
     plan = Plan.from_mapping(data=minimal_plan(landed_item_count=2))
 
     card = PlanSummary(

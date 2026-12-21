@@ -677,6 +677,9 @@ def day_queue_of(ranked: RankedWork, choice) -> QueueOfTheDay:
 
 
 def test_the_day_is_offered_diverse_then_by_each_focus_area_then_by_each_kind():
+    """
+    The day is offered diverse then by each focus area then by each kind.
+    """
     policy, ranked = ranked_over_three_focus_areas()
     assert [queue.choice for queue in ranked.day_queues] == [
         DiverseDay(weekly_targets=policy.weekly_targets),
@@ -721,6 +724,9 @@ def test_a_diverse_day_over_tasks_serving_no_area_keeps_the_ranking_order():
 
 
 def test_a_day_of_one_focus_area_holds_only_the_tasks_serving_it():
+    """
+    A day of one focus area holds only the tasks serving it.
+    """
     policy, ranked = ranked_over_three_focus_areas()
     tooling = policy.focus_areas[1].name
     assert identifiers_in(
@@ -732,6 +738,9 @@ def test_a_day_of_one_focus_area_holds_only_the_tasks_serving_it():
 
 
 def test_a_day_of_one_kind_holds_only_the_tasks_of_that_kind():
+    """
+    A day of one kind holds only the tasks of that kind.
+    """
     policy, ranked = ranked_over_three_focus_areas()
     assert identifiers_in(
         day_queue_of(ranked, DayOfOneKind(kind=WorkKind.FEATURE))

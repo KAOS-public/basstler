@@ -162,12 +162,18 @@ def routes(
 
 
 def test_files_marked_directly_ask_no_workflow(sample_triage: TriageOutcome):
+    """
+    Files marked directly ask no workflow.
+    """
     client = WorkflowRepositoryClient()
     routes(listing_of(sample_triage), client).mark(outcome=sample_triage)
     assert client.sent == []
 
 
 def test_a_refused_direct_marking_asks_the_workflow(sample_triage: TriageOutcome):
+    """
+    A refused direct marking asks the workflow.
+    """
     client = WorkflowRepositoryClient()
     routes(RefusingWriter(status=HTTPStatus.FORBIDDEN), client).mark(
         outcome=sample_triage
@@ -178,6 +184,9 @@ def test_a_refused_direct_marking_asks_the_workflow(sample_triage: TriageOutcome
 def test_a_cloud_session_asks_the_workflow_without_marking_directly(
     sample_triage: TriageOutcome,
 ):
+    """
+    A cloud session asks the workflow without marking directly.
+    """
     writer = listing_of(sample_triage)
     client = WorkflowRepositoryClient()
     routes(writer, client, in_cloud_session=True).mark(outcome=sample_triage)
@@ -188,6 +197,9 @@ def test_a_cloud_session_asks_the_workflow_without_marking_directly(
 
 
 def test_both_routes_failing_is_raised(sample_triage: TriageOutcome):
+    """
+    Both routes failing is raised.
+    """
     client = WorkflowRepositoryClient(write_refusal=HTTPStatus.NOT_FOUND)
     with pytest.raises(FilesNotMarkedViewed):
         routes(RefusingWriter(status=HTTPStatus.FORBIDDEN), client).mark(
@@ -198,6 +210,9 @@ def test_both_routes_failing_is_raised(sample_triage: TriageOutcome):
 def test_marking_only_directly_never_asks_the_workflow(
     sample_triage: TriageOutcome,
 ):
+    """
+    Marking only directly never asks the workflow.
+    """
     client = WorkflowRepositoryClient()
     with pytest.raises(GraphQLErrorsReturned):
         routes(RefusingWriter(status=HTTPStatus.FORBIDDEN), client, directly=True).mark(

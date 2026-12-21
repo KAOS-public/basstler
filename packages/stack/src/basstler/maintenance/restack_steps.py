@@ -186,12 +186,8 @@ class BranchOutcome:
 @dataclass(frozen=True, kw_only=True)
 class ConflictResponse(ABC):
     """
-    What becomes of a branch whose parent could not be integrated cleanly.
-
-    The collision itself is never resolved by a pass - that is a change to somebody's
-    branch, made by whoever is in a position to judge which side is right. Who that is
-    depends on why the pass is running, which is what the members of this family differ
-    on.
+    What becomes of a branch whose parent could not be integrated cleanly, which a pass
+    never resolves itself.
     """
 
     @classmethod
@@ -232,12 +228,8 @@ class ConflictResponse(ABC):
 @dataclass(frozen=True, kw_only=True)
 class TellTheBranchOwner(ConflictResponse):
     """
-    Labels the branch and comments on its pull request.
-
-    What an unattended pass over the whole board owes a branch it had to leave alone:
-    nobody is watching the run, so a report reaching only its summary reaches nobody.
-    The label is what makes the next pass withhold the branch rather than re-report the
-    same collision.
+    Labels the branch and comments on its pull request, the label making the next pass
+    withhold the branch rather than report the same collision again.
     """
 
     def answer(
@@ -473,17 +465,9 @@ class BranchUnderRestack:
 @dataclass(frozen=True, kw_only=True)
 class SupersededMerges:
     """
-    The merges at a branch's tip that a restack made and that only brought in what the
-    branch is about to hold anyway.
-
-    Every restack merges the parent's moved tip in, so a branch waiting through many
-    passes would collect one merge per pass. A merge is superseded when a restack made it,
-    the parent and the branch's own line beneath it together hold every change it brought
-    in, and its content is exactly what merging its two parents produces - so it carries
-    no work of its own, and merging the parent's current tip into the commit beneath it
-    reproduces everything it held. A restack's merge carries both
-    :class:`CommitTrailer` trailers, the commit one naming the parent commit it merged in;
-    a merge a person made, even one reusing a restack's message, is never superseded.
+    The merges at a branch's tip a restack made, carrying both :class:`CommitTrailer`
+    trailers, whose content merging their two parents reproduces and that bring in nothing
+    the parent and the branch's own line do not hold.
     """
 
     git: GitCommandRunner
@@ -542,12 +526,8 @@ class SupersededMerges:
 @dataclass(frozen=True, kw_only=True)
 class RestackStep(ABC):
     """
-    One step of a branch's restack.
-
-    A step either concludes the branch - returning the outcome its owner acts on - or
-    returns nothing and lets the next step run. Adding a step is writing a subclass and
-    placing it in :func:`basstler.maintenance.restack_procedure.restack_steps`, whose order is
-    the procedure.
+    One step of a branch's restack, which either concludes the branch with an outcome or
+    returns nothing to let the next step run.
     """
 
     @abstractmethod
@@ -595,12 +575,8 @@ class WithholdBranchStillConflicting(RestackStep):
 @dataclass(frozen=True, kw_only=True)
 class ReportAParentThatIsGone(RestackStep):
     """
-    Hands back a branch whose base no longer leads anywhere.
-
-    A base whose own pull request closed without merging leaves its child unable to
-    reach the upstream at all, and no rule can say what should replace it - the work that
-    superseded it is the owner's to name. Merging it every pass would only keep building
-    on a branch nobody is going to land.
+    Hands back a branch whose base's pull request closed without merging, for its owner to
+    name what replaces it.
     """
 
     def attempt(self, *, restacking: BranchUnderRestack) -> BranchOutcome | None:

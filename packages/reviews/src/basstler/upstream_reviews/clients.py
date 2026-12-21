@@ -75,14 +75,11 @@ class GraphQLClient(ABC):
 @dataclass(kw_only=True)
 class GitHubCommandLineClient(GraphQLClient, JobOutputReader):
     """
-    A client that shells out to ``gh api`` for GraphQL and what failed jobs left.
+    A client that shells out to ``gh api`` for GraphQL and what failed jobs left, ``gh``
+    being authenticated by the runner or the session.
 
     .. note:: A runner's own token reads only its own repository's job logs, so another
         repository's log is refused, even where that repository is public.
-
-    A runner ships ``gh`` and authenticates it from ``GITHUB_TOKEN``, and a Claude Code
-    session's proxy authenticates it for the repositories the session has attached, so
-    this holds no credential handling of its own.
     """
 
     executable: str = GitHubExecutable.COMMAND_LINE

@@ -30,6 +30,9 @@ The repository every read and write here is for.
 
 
 def test_a_read_parses_the_served_resource_into_its_bound_model():
+    """
+    A read parses the served resource into its bound model.
+    """
     client = PathAnsweringClient(
         answers={REPOSITORY.actions_permissions_path: {"enabled": True}}
     )
@@ -38,6 +41,9 @@ def test_a_read_parses_the_served_resource_into_its_bound_model():
 
 
 def test_a_refused_read_parses_nothing_and_keeps_github_s_refusal():
+    """
+    A refused read parses nothing and keeps github s refusal.
+    """
     client = PathAnsweringClient(forbidden={REPOSITORY.actions_permissions_path})
     reading = ActionsPermissionsRead(repository=REPOSITORY).attempt(client=client)
     assert (reading.resource, reading.response.failure.status) == (
@@ -50,6 +56,9 @@ def test_a_refused_read_parses_nothing_and_keeps_github_s_refusal():
 
 
 def test_each_setting_write_names_the_setting_it_changes():
+    """
+    Each setting write names the setting it changes.
+    """
     assert (ActionsEnabling.resource_type, WorkflowEnabling.resource_type) == (
         ActionsPermissions,
         WorkflowDetails,
@@ -57,6 +66,9 @@ def test_each_setting_write_names_the_setting_it_changes():
 
 
 def test_each_setting_write_is_taken_by_hand_as_its_own_user_step():
+    """
+    Each setting write is taken by hand as its own user step.
+    """
     assert (
         ActionsEnabling(repository=REPOSITORY).manual_step,
         WorkflowEnabling(

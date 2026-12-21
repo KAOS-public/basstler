@@ -1,10 +1,6 @@
 """
-The finish summary a whole pass prints: what it left for its developer, in markdown.
-
-Its size is bounded whatever the size of the stack: every section lists at most a fixed
-number of entries and every conflict a fixed number of files, and the rest is counted. The
-whole report is written to a file beside it, and every conflict and failing check is
-already in a comment on its pull request.
+The finish summary a whole pass prints: what it left for its developer, in markdown, of
+a bounded size whatever the size of the stack.
 """
 
 from __future__ import annotations

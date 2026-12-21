@@ -47,6 +47,8 @@ def rules() -> RepositoryRules:
 
 
 class TestReadingRules:
+    """Reading the repository's rules from their file."""
+
     def test_the_file_is_read_in_order(self, *, rules: RepositoryRules):
         assert rules.rules == [FIRST_RULE, SECOND_RULE]
 

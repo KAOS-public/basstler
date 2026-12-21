@@ -70,12 +70,18 @@ A comment holding another kind of post.
 
 
 def test_the_comment_found_is_the_one_holding_the_post_kind():
+    """
+    The comment found is the one holding the post kind.
+    """
     found = STICKY.find(github=commented(OTHER_KIND, EARLIER_POST))
 
     assert found.identifier == EARLIER_POST["id"]
 
 
 def test_without_a_comment_of_the_kind_none_is_found():
+    """
+    Without a comment of the kind none is found.
+    """
     assert STICKY.find(github=commented(OTHER_KIND)) is None
 
 
@@ -83,6 +89,9 @@ def test_without_a_comment_of_the_kind_none_is_found():
 
 
 def test_the_first_publication_posts_a_comment():
+    """
+    The first publication posts a comment.
+    """
     client = commented(OTHER_KIND)
 
     STICKY.publish(github=client, post=POST)
@@ -93,6 +102,9 @@ def test_the_first_publication_posts_a_comment():
 
 
 def test_a_later_publication_edits_the_comment_in_place():
+    """
+    A later publication edits the comment in place.
+    """
     client = commented(OTHER_KIND, EARLIER_POST)
 
     STICKY.publish(github=client, post=POST)

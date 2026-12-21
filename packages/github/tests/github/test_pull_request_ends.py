@@ -31,6 +31,9 @@ A branch of a fork, proposed to the repository's ``main``.
 
 
 def test_the_ends_compare_their_head_with_their_base():
+    """
+    The ends compare their head with their base.
+    """
     assert ENDS.compare_url == REPOSITORY.compare_url(base=ENDS.base, head=ENDS.head)
 
 
@@ -38,6 +41,9 @@ def test_the_ends_compare_their_head_with_their_base():
 
 
 def test_the_listing_between_the_ends_filters_on_both():
+    """
+    The listing between the ends filters on both.
+    """
     address = urlsplit(PullRequestListState.OPEN.path_between(ends=ENDS))
     query = parse_qs(address.query)
     assert (
@@ -52,6 +58,9 @@ def test_the_listing_between_the_ends_filters_on_both():
 
 
 def test_a_listing_on_a_repository_filters_only_on_the_state():
+    """
+    A listing on a repository filters only on the state.
+    """
     query = parse_qs(
         urlsplit(PullRequestListState.OPEN.path_on(repository=REPOSITORY)).query
     )

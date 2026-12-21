@@ -85,6 +85,9 @@ class PersonalModelScaleStore(ModelScaleStore):
 
     @property
     def document_path(self) -> PurePosixPath:
+        """
+        :attr:`ModelScaleStore.document_path`: the scale file of :attr:`login`.
+        """
         return PurePosixPath(
             ProjectLocation.PERSONAL_MODEL_SCALES
         ) / ModelScaleSetting.personal_file_name(login=self.login)

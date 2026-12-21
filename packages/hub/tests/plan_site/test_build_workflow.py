@@ -84,6 +84,9 @@ def build_workflow() -> Workflow:
 
 
 def test_the_build_is_a_reusable_workflow(build_workflow: Workflow):
+    """
+    The build is a reusable workflow.
+    """
     assert TriggerEvent.WORKFLOW_CALL in build_workflow.triggers
 
 
@@ -100,6 +103,9 @@ def test_the_build_compares_the_built_site_s_digest_with_the_published_one(
 
 
 def test_the_build_uploads_and_deploys_only_a_changed_site(build_workflow: Workflow):
+    """
+    The build uploads and deploys only a changed site.
+    """
     build = build_workflow.jobs[PlanSiteBuildJob.BUILD]
     ((output_name, site_changed),) = build.outputs.items()
     assert (
@@ -115,6 +121,9 @@ def test_the_build_uploads_and_deploys_only_a_changed_site(build_workflow: Workf
 def test_a_build_waits_for_the_running_one_instead_of_cancelling_it(
     build_workflow: Workflow,
 ):
+    """
+    A build waits for the running one instead of cancelling it.
+    """
     assert build_workflow.concurrency.cancel_in_progress is False
 
 

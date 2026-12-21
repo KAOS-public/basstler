@@ -148,6 +148,9 @@ def test_a_plan_detached_from_a_plan_it_depends_on_as_a_whole_records_every_item
 def test_a_dependency_on_every_item_of_another_plan_links_that_plans_section(
     dataset_handover: PlanHandover,
 ):
+    """
+    A dependency on every item of another plan links that plans section.
+    """
     upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
     downstream = plan_named(dataset_handover, HandedOverPlan.DOWNSTREAM)
 

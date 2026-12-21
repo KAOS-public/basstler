@@ -233,6 +233,9 @@ def test_a_card_says_why_its_item_is_set_aside(handed_over: bool):
 
 
 def test_render_shows_start_now_button_for_a_not_started_item():
+    """
+    Render shows start now button for a not started item.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",
@@ -254,6 +257,9 @@ def test_render_shows_start_now_button_for_a_not_started_item():
 
 
 def test_render_shows_resolve_resume_reconsider_buttons_for_underway_items():
+    """
+    Render shows resolve resume reconsider buttons for underway items.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",
@@ -283,6 +289,9 @@ def test_render_shows_resolve_resume_reconsider_buttons_for_underway_items():
 
 
 def test_render_omits_action_button_for_a_done_item():
+    """
+    Render omits action button for a done item.
+    """
     plan = Plan(
         id=PLAN_UNDER_TEST_ID,
         title="Test Plan",

@@ -140,4 +140,7 @@ WRITTEN_BODIES: list[tuple[GitHubWrite, dict[str, Any]]] = [
 def test_a_write_sends_its_own_fields_without_its_target(
     write: GitHubWrite, body: dict[str, Any]
 ):
+    """
+    A write sends its own fields without its target.
+    """
     assert write.to_json() == body

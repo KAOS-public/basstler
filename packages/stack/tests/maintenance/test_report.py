@@ -64,6 +64,9 @@ from .recorded_fork import (
 
 
 def test_the_report_serialises_every_command_s_outcome(fork_checkout: ForkCheckout):
+    """
+    The report serialises every command s outcome.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
         branch=StackBranch.PARENT,
@@ -93,12 +96,8 @@ def test_the_report_serialises_every_command_s_outcome(fork_checkout: ForkChecko
 
 def test_a_whole_pass_leaves_no_board_behind(fork_checkout: ForkCheckout):
     """
-    A board is a snapshot of one moment's open pull requests, and a later run reading a
-    stale one is worse than one finding none - so a pass that has finished with it
-    removes it, and the next pass starts by exporting a fresh one.
-
-    The board is the one the pass was given, in the scratch checkout, so the run touches
-    no board outside it.
+    A pass that has finished with the board it was given removes it, so the next pass
+    exports a fresh one.
     """
     a_parent_and_child(fork_checkout)
     maintenance = AlreadyResolvedPass.over(fork_checkout, the_board())
@@ -247,6 +246,9 @@ def test_loading_the_stack_fetches_a_base_no_open_pull_request_has_as_its_head(
 def test_loading_the_stack_names_a_base_the_fork_does_not_have(
     fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
 ):
+    """
+    Loading the stack names a base the fork does not have.
+    """
     fork_checkout.branch_from(name=StackBranch.PARENT, start_point=UPSTREAM_BASE)
     board = BoardExport(
         pull_requests=(
@@ -270,6 +272,9 @@ def test_loading_the_stack_names_a_base_the_fork_does_not_have(
 
 
 def test_the_report_carries_the_branches_the_fork_does_not_have():
+    """
+    The report carries the branches the fork does not have.
+    """
     stack = Stack.build(
         configuration=make_configuration(),
         pull_requests=[],
@@ -288,6 +293,9 @@ def test_the_report_carries_the_branches_the_fork_does_not_have():
 def test_the_summary_warns_about_each_branch_the_fork_does_not_have(
     caplog: pytest.LogCaptureFixture,
 ):
+    """
+    The summary warns about each branch the fork does not have.
+    """
     report = MaintenanceReport(
         fork_refresh=ForkRefresh(missing_branches=(StackBranch.LONG_LIVED_BASE,))
     )
@@ -305,6 +313,9 @@ def test_the_summary_warns_about_each_branch_the_fork_does_not_have(
 def test_comparing_against_a_reference_git_cannot_resolve_names_that_reference(
     fork_checkout: ForkCheckout,
 ):
+    """
+    Comparing against a reference git cannot resolve names that reference.
+    """
     fork_checkout.branch_from(name=StackBranch.PARENT, start_point=UPSTREAM_BASE)
     missing = f"{RemoteName.ORIGIN}/{StackBranch.LONG_LIVED_BASE}"
 
@@ -330,6 +341,9 @@ def test_comparing_against_a_reference_git_cannot_resolve_names_that_reference(
 def test_a_head_outside_the_fork_is_reported_as_skipped_with_its_reason(
     fork_checkout: ForkCheckout, head_repository: Repository | None, reason: SkipReason
 ):
+    """
+    A head outside the fork is reported as skipped with its reason.
+    """
     a_parent_and_child(fork_checkout)
     board = a_board_with_a_head_outside_the_fork(head_repository)
     maintenance = AlreadyResolvedPass.over(fork_checkout, board)
@@ -380,6 +394,9 @@ def test_a_head_outside_the_fork_is_never_promoted_labelled_or_commented_on(
 def test_a_head_outside_the_fork_is_summarised_as_skipped_with_its_reason(
     fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
 ):
+    """
+    A head outside the fork is summarised as skipped with its reason.
+    """
     a_parent_and_child(fork_checkout)
     maintenance = AlreadyResolvedPass.over(
         fork_checkout,
@@ -435,6 +452,9 @@ def a_report(
 
 
 def test_a_pass_that_published_everything_is_a_success():
+    """
+    A pass that published everything is a success.
+    """
     assert a_report().exit_code == StackExitCode.SUCCESS
     assert (
         a_report(restack_outcome=RestackOutcome.UP_TO_DATE).exit_code

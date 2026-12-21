@@ -115,15 +115,8 @@ class HeadingShift(IntEnum):
 
 def create_template_environment() -> jinja2.Environment:
     """
-    Build the Jinja2 environment every template renders through.
-
-    Autoescaping is on for every value substituted into an HTML template - the
-    one deliberately unescaped value either script ever passes in
-    (already-rendered roadmap markdown HTML) is marked with Jinja2's
-    ``| safe`` filter at its point of use in the template itself, rather
-    than disabling escaping globally and trusting every call site to
-    remember to escape by hand. A template of any other format is rendered as
-    written.
+    Build the Jinja2 environment every template renders through, autoescaping every
+    value substituted into an HTML template.
 
     :return: A configured, ready-to-use Jinja2 environment.
     """
@@ -179,15 +172,8 @@ class TemplatePage(ABC):
 
 def render_markdown_to_html(markdown_text: str) -> str:
     """
-    Render GitHub-flavored markdown (headings, lists, code, tables) to HTML.
-
-    Delegates to the ``markdown`` library (with its ``tables`` and
-    ``fenced_code`` extensions) rather than a hand-rolled parser, then
-    sanitizes the result with ``nh3`` - the ``markdown`` library passes raw
-    HTML embedded in its source through unchanged, and this function's
-    output is later marked ``| safe`` and embedded directly into a published
-    page, so a ``<script>`` tag or an event-handler attribute in a
-    contributor-authored ``roadmap.md`` must not survive to here.
+    Render GitHub-flavored markdown (headings, lists, code, tables) to HTML, sanitized
+    so no script or event handler in the source survives.
 
     :param markdown_text: The raw markdown source (typically a plan's
         ``roadmap.md``).

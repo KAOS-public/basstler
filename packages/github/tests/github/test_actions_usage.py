@@ -90,6 +90,9 @@ def measure(
 
 
 def test_counts_runs_and_jobs_per_workflow_across_pages() -> None:
+    """
+    Counts runs and jobs per workflow across pages.
+    """
     report = measure({TESTS_WORKFLOW: 3, RELEASE_WORKFLOW: 1}, ActionsBudget())
 
     assert report.usages == (
@@ -101,6 +104,9 @@ def test_counts_runs_and_jobs_per_workflow_across_pages() -> None:
 
 
 def test_asks_only_for_runs_created_in_the_last_day() -> None:
+    """
+    Asks only for runs created in the last day.
+    """
     client = CannedResponseClient(runs_by_workflow={TESTS_WORKFLOW: 1})
 
     UsageReport.measure(
@@ -128,6 +134,9 @@ def test_asks_only_for_runs_created_in_the_last_day() -> None:
 def test_level_follows_the_runs_against_the_ceiling(
     runs: int, level: UsageLevel
 ) -> None:
+    """
+    Level follows the runs against the ceiling.
+    """
     budget = ActionsBudget(defaults=WorkflowLimits(runs_per_day=10))
 
     report = measure({TESTS_WORKFLOW: runs}, budget)
@@ -136,6 +145,9 @@ def test_level_follows_the_runs_against_the_ceiling(
 
 
 def test_level_follows_the_jobs_when_they_are_the_nearer_ceiling() -> None:
+    """
+    Level follows the jobs when they are the nearer ceiling.
+    """
     budget = ActionsBudget(defaults=WorkflowLimits(runs_per_day=100, jobs_per_day=10))
 
     report = measure({TESTS_WORKFLOW: 5}, budget, jobs_per_run=2)
@@ -144,12 +156,18 @@ def test_level_follows_the_jobs_when_they_are_the_nearer_ceiling() -> None:
 
 
 def test_a_workflow_without_ceilings_is_never_flagged() -> None:
+    """
+    A workflow without ceilings is never flagged.
+    """
     report = measure({TESTS_WORKFLOW: 10_000}, ActionsBudget())
 
     assert report.usages[0].level == UsageLevel.WITHIN_BUDGET
 
 
 def test_an_override_sets_its_own_ceiling() -> None:
+    """
+    An override sets its own ceiling.
+    """
     budget = ActionsBudget(
         defaults=WorkflowLimits(runs_per_day=100),
         overrides={TESTS_WORKFLOW: WorkflowLimits(runs_per_day=2)},
@@ -167,6 +185,9 @@ def test_an_override_sets_its_own_ceiling() -> None:
 
 
 def test_report_is_over_budget_when_any_workflow_is() -> None:
+    """
+    Report is over budget when any workflow is.
+    """
     budget = ActionsBudget(defaults=WorkflowLimits(runs_per_day=2))
 
     assert measure({TESTS_WORKFLOW: 2}, budget).is_over_budget
@@ -174,6 +195,9 @@ def test_report_is_over_budget_when_any_workflow_is() -> None:
 
 
 def test_warnings_name_only_the_workflows_that_are_flagged() -> None:
+    """
+    Warnings name only the workflows that are flagged.
+    """
     budget = ActionsBudget(defaults=WorkflowLimits(runs_per_day=10))
 
     report = measure({TESTS_WORKFLOW: 9, RELEASE_WORKFLOW: 1}, budget)
@@ -182,6 +206,9 @@ def test_warnings_name_only_the_workflows_that_are_flagged() -> None:
 
 
 def test_flagged_usage_states_the_counts_and_the_ceiling() -> None:
+    """
+    Flagged usage states the counts and the ceiling.
+    """
     budget = ActionsBudget(defaults=WorkflowLimits(runs_per_day=10))
 
     usage = measure({TESTS_WORKFLOW: 9}, budget).usages[0]
@@ -193,6 +220,9 @@ def test_flagged_usage_states_the_counts_and_the_ceiling() -> None:
 
 
 def test_annotation_is_a_workflow_warning_only_when_flagged() -> None:
+    """
+    Annotation is a workflow warning only when flagged.
+    """
     budget = ActionsBudget(defaults=WorkflowLimits(runs_per_day=10))
 
     report = measure({TESTS_WORKFLOW: 9, RELEASE_WORKFLOW: 1}, budget)
@@ -203,6 +233,9 @@ def test_annotation_is_a_workflow_warning_only_when_flagged() -> None:
 
 
 def test_markdown_lists_every_workflow_with_its_counts_and_level() -> None:
+    """
+    Markdown lists every workflow with its counts and level.
+    """
     budget = ActionsBudget(defaults=WorkflowLimits(runs_per_day=10))
 
     markdown = measure({TESTS_WORKFLOW: 9}, budget).markdown()
@@ -216,6 +249,9 @@ def test_markdown_lists_every_workflow_with_its_counts_and_level() -> None:
 
 
 def test_a_budget_has_daily_ceilings_when_any_limits_set_one() -> None:
+    """
+    A budget has daily ceilings when any limits set one.
+    """
     assert not ActionsBudget().has_daily_ceilings
     assert ActionsBudget(defaults=WorkflowLimits(jobs_per_day=5)).has_daily_ceilings
     assert ActionsBudget(

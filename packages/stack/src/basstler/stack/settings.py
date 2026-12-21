@@ -1,11 +1,6 @@
 """
 Which settings a checkout runs on, and which of its remotes are the fork and the
 upstream.
-
-``stack.toml`` carries the shipped defaults (label names, the base branch); the
-project's committed ``.claude/basstler/stack.toml`` names its upstream, and a
-``.claude/personal/stack.toml`` on the personal-notes branch, if present, layers per-
-user overrides on top of both.
 """
 
 from __future__ import annotations
@@ -366,17 +361,10 @@ class Configuration:
         upstream_repository: Repository | None = None,
     ) -> Configuration:
         """
-        Parse the layered configuration.
-
-        Values from the shipped *path* are the defaults; the project's committed
-        ``.claude/basstler/stack.toml`` overrides them, and any key present in
-        ``.claude/personal/stack.toml`` on the personal-notes branch overrides both, so
-        a user's own remotes/labels never have to be hand-edited into a checked-in file.
-        A repository passed here outranks all three, so a caller that has been told
-        which repository is which never has one inferred for it.
-
-        A project that names no upstream follows its own remote instead, see
-        :meth:`following_own_remote`.
+        Parse the layered configuration: the shipped *path*, then the project's committed
+        ``.claude/basstler/stack.toml``, then the personal-notes ``.claude/personal/stack.toml``,
+        then the repositories passed here. A project naming no upstream follows its own remote,
+        see :meth:`following_own_remote`.
 
         :param path: The shipped defaults file.
         :param fork_repository: The fork, when the caller already knows it.

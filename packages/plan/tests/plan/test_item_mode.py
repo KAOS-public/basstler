@@ -1,11 +1,6 @@
 """
-Tests for basstler.plan.item_mode, which resolves how a plan-item skill starts an item.
-
-Run against the local scratch repository fixture rather than a real notes branch, so
-nothing here needs network access or credentials.
-
-Every path and key asserted on comes from the module that owns it, so a test cannot pin
-a second, independently-drifting copy of the settings file's own vocabulary.
+Tests for basstler.plan.item_mode, which resolves how a plan-item skill starts an item,
+against a local scratch repository.
 """
 
 from __future__ import annotations
@@ -299,6 +294,9 @@ def test_a_usage_error_exits_with_the_status_the_enum_reserves_for_it(
 
 
 def test_each_refusal_carries_its_own_exit_code():
+    """
+    Each refusal carries its own exit code.
+    """
     codes = {
         UnknownModeError: PlanItemModeExitCode.UNKNOWN_MODE,
         MalformedModeSettingsError: PlanItemModeExitCode.MALFORMED_MODE_SETTINGS,
@@ -308,6 +306,9 @@ def test_each_refusal_carries_its_own_exit_code():
 
 
 def test_a_refusal_composes_its_message_from_its_own_fields():
+    """
+    A refusal composes its message from its own fields.
+    """
     refusal = UnknownModeError(
         setting=ModeSetting(key=PlanItemSkill.KICKOFF.setting_key, value="go")
     )

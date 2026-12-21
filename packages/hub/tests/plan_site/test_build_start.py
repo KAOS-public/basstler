@@ -161,6 +161,9 @@ def test_the_remedy_names_the_command_to_run_once_the_site_is_reached(
 
 
 def test_the_retry_command_runs_this_module():
+    """
+    The retry command runs this module.
+    """
     assert BUILD_START_COMMAND.endswith(f"-m {basstler.plan_site.build_start.__name__}")
 
 
@@ -168,6 +171,9 @@ def test_the_retry_command_runs_this_module():
 
 
 def test_a_session_that_can_read_the_site_repository_is_told_nothing():
+    """
+    A session that can read the site repository is told nothing.
+    """
     assert (
         SiteAccess(site=SITE).missing_access(
             client=SiteAnsweringClient(), in_cloud_session=True
@@ -177,6 +183,9 @@ def test_a_session_that_can_read_the_site_repository_is_told_nothing():
 
 
 def test_a_cloud_session_that_cannot_read_the_site_repository_is_told_to_attach_it():
+    """
+    A cloud session that cannot read the site repository is told to attach it.
+    """
     client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
 
     missing = SiteAccess(site=SITE).missing_access(client=client, in_cloud_session=True)
@@ -188,4 +197,7 @@ def test_a_cloud_session_that_cannot_read_the_site_repository_is_told_to_attach_
 
 
 def test_the_plan_site_rebuild_is_installed_as_a_follow_up_to_closing():
+    """
+    The plan site rebuild is installed as a follow up to closing.
+    """
     assert PlanSiteRebuild() in LandedClosingFollowUps.installed().follow_ups

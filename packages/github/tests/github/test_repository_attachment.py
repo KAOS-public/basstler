@@ -22,6 +22,9 @@ The attachment every test renders.
 
 
 def test_the_session_is_told_to_attach_the_repository_with_push_access():
+    """
+    The session is told to attach the repository with push access.
+    """
     instruction = ATTACHMENT.instruction()
 
     assert CloudSessionTool.ATTACH_REPOSITORY in instruction
@@ -30,6 +33,9 @@ def test_the_session_is_told_to_attach_the_repository_with_push_access():
 
 
 def test_a_refused_attach_is_put_to_the_user_with_attaching_recommended():
+    """
+    A refused attach is put to the user with attaching recommended.
+    """
     instruction = ATTACHMENT.instruction()
 
     assert BuiltInTool.ASK_USER in instruction
@@ -38,6 +44,9 @@ def test_a_refused_attach_is_put_to_the_user_with_attaching_recommended():
 
 
 def test_the_command_to_run_once_attached_is_named():
+    """
+    The command to run once attached is named.
+    """
     assert ATTACHMENT.retry_command in ATTACHMENT.instruction()
 
 

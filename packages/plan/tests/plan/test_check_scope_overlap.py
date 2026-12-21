@@ -65,6 +65,7 @@ class CandidateScratchRepository:
     """
 
     repository: ScratchRepository
+    """The scratch repository holding the base and both candidate branches."""
 
     @classmethod
     def create(cls, *, parent_directory: Path) -> CandidateScratchRepository:
@@ -124,6 +125,7 @@ def candidate_repository(tmp_path: Path) -> CandidateScratchRepository:
 def test_path_missing_from_base_is_reported_and_present_one_is_not(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
+    """Path missing from base is reported and present one is not."""
     report = build_scope_report(
         candidate_repository.project_root,
         BASE_BRANCH,
@@ -137,6 +139,7 @@ def test_path_missing_from_base_is_reported_and_present_one_is_not(
 def test_directory_on_base_is_not_reported_absent(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
+    """Directory on base is not reported absent."""
     candidate_repository.commit_to_base(relative_path=f"{EXISTING_DIRECTORY}/module.py")
 
     report = build_scope_report(
@@ -155,6 +158,7 @@ def test_directory_on_base_is_not_reported_absent(
 def test_candidate_touching_a_requested_path_reports_it_as_shared(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
+    """Candidate touching a requested path reports it as shared."""
     report = build_scope_report(
         candidate_repository.project_root,
         BASE_BRANCH,
@@ -168,6 +172,7 @@ def test_candidate_touching_a_requested_path_reports_it_as_shared(
 def test_candidate_changing_a_file_in_a_requested_directory_reports_it_as_shared(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
+    """Candidate changing a file in a requested directory reports it as shared."""
     report = build_scope_report(
         candidate_repository.project_root,
         BASE_BRANCH,
@@ -181,6 +186,7 @@ def test_candidate_changing_a_file_in_a_requested_directory_reports_it_as_shared
 def test_candidate_touching_nothing_requested_still_reports_its_changed_paths(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
+    """Candidate touching nothing requested still reports its changed paths."""
     report = build_scope_report(
         candidate_repository.project_root,
         BASE_BRANCH,
@@ -196,6 +202,7 @@ def test_candidate_touching_nothing_requested_still_reports_its_changed_paths(
 def test_changed_paths_exclude_commits_added_to_the_base_after_branching(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
+    """Changed paths exclude commits added to the base after branching."""
     candidate_repository.commit_to_base(relative_path="landed-after-branching.md")
 
     report = build_scope_report(
@@ -214,6 +221,7 @@ def test_changed_paths_exclude_commits_added_to_the_base_after_branching(
 def test_unresolvable_base_branch_raises(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
+    """Unresolvable base branch raises."""
     with pytest.raises(UnknownBranchError):
         build_scope_report(
             candidate_repository.project_root,
@@ -226,6 +234,7 @@ def test_unresolvable_base_branch_raises(
 def test_unresolvable_candidate_branch_raises(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
+    """Unresolvable candidate branch raises."""
     with pytest.raises(UnknownBranchError):
         build_scope_report(
             candidate_repository.project_root,
@@ -260,6 +269,7 @@ def test_the_report_key_names_are_the_documented_wire_format() -> None:
 def test_command_line_prints_the_report_as_json(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
+    """Command line prints the report as json."""
     result = subprocess.run(
         [
             sys.executable,
@@ -298,6 +308,7 @@ def test_command_line_prints_the_report_as_json(
 def test_command_line_reports_an_unresolvable_branch_as_a_failure(
     candidate_repository: CandidateScratchRepository,
 ) -> None:
+    """Command line reports an unresolvable branch as a failure."""
     result = subprocess.run(
         [
             sys.executable,

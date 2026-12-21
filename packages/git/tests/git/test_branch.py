@@ -39,6 +39,9 @@ The repository every branch in these tests belongs to.
 
 
 def test_reference_is_the_branch_under_the_heads_namespace() -> None:
+    """
+    Reference is the branch under the heads namespace.
+    """
     assert (
         Branch(repository=REPOSITORY, name="feature/x").reference
         == "refs/heads/feature/x"
@@ -49,10 +52,16 @@ def test_reference_is_the_branch_under_the_heads_namespace() -> None:
 
 
 def test_a_branch_holds_the_repository_it_belongs_to() -> None:
+    """
+    A branch holds the repository it belongs to.
+    """
     assert Branch(repository=REPOSITORY, name="main").repository == REPOSITORY
 
 
 def test_branches_of_the_same_name_in_two_repositories_differ() -> None:
+    """
+    Branches of the same name in two repositories differ.
+    """
     other = FixedAddressRepository(address="https://example.com/fork.git")
 
     assert Branch(repository=REPOSITORY, name="main") != Branch(
@@ -64,4 +73,7 @@ def test_branches_of_the_same_name_in_two_repositories_differ() -> None:
 
 
 def test_a_remote_branch_is_a_branch() -> None:
+    """
+    A remote branch is a branch.
+    """
     assert issubclass(RemoteBranch, Branch)

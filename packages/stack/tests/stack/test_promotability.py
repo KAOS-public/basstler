@@ -31,6 +31,9 @@ def a_promotable_branch() -> PromotionReadiness:
 
 
 def test_a_branch_nothing_holds_back_is_promotable():
+    """
+    A branch nothing holds back is promotable.
+    """
     readiness = a_promotable_branch()
     assert readiness.blockers == []
     assert readiness.is_promotable
@@ -45,6 +48,9 @@ def test_a_branch_nothing_holds_back_is_promotable():
     ],
 )
 def test_a_status_other_than_ready_blocks_promotion(status, blocker):
+    """
+    A status other than ready blocks promotion.
+    """
     readiness = PromotionReadiness(
         status=status, parent_landed=True, withheld=False, checks_failed=False
     )
@@ -53,6 +59,9 @@ def test_a_status_other_than_ready_blocks_promotion(status, blocker):
 
 
 def test_a_parent_that_has_not_landed_blocks_promotion():
+    """
+    A parent that has not landed blocks promotion.
+    """
     readiness = PromotionReadiness(
         status=BranchStatus.READY,
         parent_landed=False,
@@ -63,6 +72,9 @@ def test_a_parent_that_has_not_landed_blocks_promotion():
 
 
 def test_a_withheld_branch_is_blocked():
+    """
+    A withheld branch is blocked.
+    """
     readiness = PromotionReadiness(
         status=BranchStatus.READY,
         parent_landed=True,
@@ -73,6 +85,9 @@ def test_a_withheld_branch_is_blocked():
 
 
 def test_failed_checks_block_promotion():
+    """
+    Failed checks block promotion.
+    """
     readiness = PromotionReadiness(
         status=BranchStatus.READY,
         parent_landed=True,
@@ -83,6 +98,9 @@ def test_failed_checks_block_promotion():
 
 
 def test_a_branch_in_review_is_blocked_by_that_alone():
+    """
+    A branch in review is blocked by that alone.
+    """
     readiness = PromotionReadiness(
         status=BranchStatus.IN_REVIEW,
         parent_landed=False,
@@ -93,6 +111,9 @@ def test_a_branch_in_review_is_blocked_by_that_alone():
 
 
 def test_every_blocker_is_listed_in_declaration_order():
+    """
+    Every blocker is listed in declaration order.
+    """
     readiness = PromotionReadiness(
         status=BranchStatus.DRAFT,
         parent_landed=False,
@@ -111,6 +132,9 @@ def test_every_blocker_is_listed_in_declaration_order():
 
 
 def test_the_stack_promotes_exactly_the_branches_its_rule_finds_promotable():
+    """
+    The stack promotes exactly the branches its rule finds promotable.
+    """
     fork = StackRepository.FORK.value.full_name
     stack = build(
         [
@@ -149,6 +173,9 @@ def test_the_stack_promotes_exactly_the_branches_its_rule_finds_promotable():
 
 
 def test_the_target_of_a_configuration_names_its_upstream_base_and_fork():
+    """
+    The target of a configuration names its upstream base and fork.
+    """
     configuration = make_configuration()
     assert PromotionTarget.from_configuration(
         configuration=configuration
@@ -162,6 +189,9 @@ def test_the_target_of_a_configuration_names_its_upstream_base_and_fork():
 
 
 def test_a_link_built_for_a_target_is_the_link_built_for_its_configuration():
+    """
+    A link built for a target is the link built for its configuration.
+    """
     configuration = make_configuration()
     target = PromotionTarget.from_configuration(configuration=configuration)
     assert PromotionLink.from_target(

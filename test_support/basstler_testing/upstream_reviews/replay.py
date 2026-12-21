@@ -1,10 +1,6 @@
 """
 Replaying the recorded GraphQL and REST responses and job logs the upstream-reviews
-suites read.
-
-The reader is exercised against responses captured from a real pull request rather than
-against GitHub, so the suite needs no network access and no upstream pull request of its
-own.
+suites read, captured from a real pull request.
 """
 
 from __future__ import annotations

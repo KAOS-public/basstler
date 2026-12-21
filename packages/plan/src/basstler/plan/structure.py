@@ -457,25 +457,19 @@ class Item(PlannedWork):
         return self.status is ItemStatus.DEFERRED
 
     def is_ready_to_unblock_dependents(self) -> bool:
-        """Whether a dependent item can safely start stacking its own branch
-        on this one: done, merged, or its pull request is open and out of draft (ready
-        for review). Stacking on a same-track dependency is this repo's
-        normal workflow well before that dependency merges - a still-open
-        draft is the one state that isn't safe to build on top of, since it
-        can still see heavy rework."""
+        """
+        Whether a dependent item can stack its own branch on this one: done, merged, or its
+        pull request open and out of draft.
+        """
         return self.is_effectively_done() or self.live_state is LiveState.OPEN_READY
 
     def is_ready_for_dependent_review(self) -> bool:
         """
-        Whether a dependent's pull request is worth reviewing yet: this item's own pull
-        request exists and has reached review, whether it is still open or has already
-        landed. Having no pull request at all is the one state that makes a dependent
-        premature to review.
+        Whether a dependent's pull request is worth reviewing yet: this item's own pull request
+        exists and has reached review, open or landed.
 
-        ..note:: Deliberately weaker than :meth:`is_ready_to_unblock_dependents`,
-            which additionally requires being out of draft: building a branch on
-            a dependency that can still see heavy rework is unsafe, while merely
-            reviewing the branch above it is not.
+        .. note:: Weaker than :meth:`is_ready_to_unblock_dependents`, which also requires
+            being out of draft.
         """
         return self.has_open_pull_request or self.is_effectively_done()
 

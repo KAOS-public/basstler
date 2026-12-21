@@ -243,6 +243,7 @@ def test_the_latest_release_is_the_highest_tag_the_commit_contains(released_chec
 
 
 def test_there_is_no_latest_release_before_the_first(tmp_path):
+    """There is no latest release before the first."""
     repository = ScratchRepository.create(parent_directory=tmp_path)
     repository.write(relative_path=ReleaseSampleFile.PACKAGE_MODULE, content="")
     repository.commit_everything(message="First")
@@ -272,6 +273,7 @@ def test_the_unreleased_commits_are_the_first_parent_line_since_the_latest_relea
 
 
 def test_nothing_changed_since_the_latest_release_releases_nothing(released_checkout):
+    """Nothing changed since the latest release releases nothing."""
     assert release_of(released_checkout).plan(merged=()) is None
 
 
@@ -319,6 +321,7 @@ def test_any_change_is_released_as_the_next_patch(released_checkout, changed_fil
     ],
 )
 def test_a_labelled_pull_request_releases_its_part(released_checkout, labels, expected):
+    """A labelled pull request releases its part."""
     change_and_commit(released_checkout, ReleaseSampleFile.PACKAGE_MODULE)
 
     planned = release_of(released_checkout).plan(merged=(merged(1, *labels),))
@@ -343,6 +346,7 @@ def test_several_merged_pull_requests_release_the_most_significant_part(
 
 
 def test_the_first_release_is_the_first_version(tmp_path):
+    """The first release is the first version."""
     repository = ScratchRepository.create(parent_directory=tmp_path)
     repository.write(relative_path=ReleaseSampleFile.PACKAGE_MODULE, content="")
     repository.commit_everything(message="First")
@@ -353,6 +357,7 @@ def test_the_first_release_is_the_first_version(tmp_path):
 
 
 def test_a_planned_release_prints_its_tag():
+    """A planned release prints its tag."""
     planned = PlannedRelease(version=version(ReleaseSampleVersion.NEXT_PATCH))
 
     assert planned.output_lines() == f"tag=v{ReleaseSampleVersion.NEXT_PATCH}"
@@ -386,10 +391,12 @@ def test_a_pull_request_reached_by_several_commits_is_read_once(tmp_path):
 
 @pytest.mark.parametrize("part", list(VersionPart), ids=str)
 def test_a_part_s_own_label_releases_it(part):
+    """A part s own label releases it."""
     assert PullRequestLabel(part.label).part is part
 
 
 def test_any_other_label_releases_a_patch():
+    """Any other label releases a patch."""
     assert PullRequestLabel(ReleaseSampleLabel.UNRELATED).part is VersionPart.PATCH
 
 
@@ -433,6 +440,7 @@ class ReleaseGate(StrEnum):
 
 
 def test_the_release_runs_when_a_tests_run_on_main_completes():
+    """The release runs when a tests run on main completes."""
     workflow = DeclaredWorkflow.at(path=RepositoryLocation.RELEASE_WORKFLOW)
     tests_name = yaml.safe_load(
         RepositoryLocation.TESTS_WORKFLOW.read_text(encoding="utf-8")
@@ -454,12 +462,14 @@ def test_the_release_runs_when_a_tests_run_on_main_completes():
     "clause", [ReleaseGate.TESTS_PASSED, ReleaseGate.PUSHED], ids=str
 )
 def test_the_release_job_runs_only_after_the_tests_of_a_push_passed(clause):
+    """The release job runs only after the tests of a push passed."""
     (job,) = DeclaredWorkflow.at(path=RepositoryLocation.RELEASE_WORKFLOW).jobs
 
     assert clause in job.condition
 
 
 def test_the_release_checks_out_the_commit_the_tests_ran_on():
+    """The release checks out the commit the tests ran on."""
     (job,) = release_workflow_file()[WorkflowKey.JOBS].values()
     checkout = job[WorkflowFileKey.STEPS][0]
 
@@ -469,6 +479,7 @@ def test_the_release_checks_out_the_commit_the_tests_ran_on():
 
 
 def test_a_push_runs_the_tests_whatever_the_budget():
+    """A push runs the tests whatever the budget."""
     (test_job,) = (
         job
         for job in DeclaredWorkflow.at(path=RepositoryLocation.TESTS_WORKFLOW).jobs
@@ -744,6 +755,7 @@ def test_a_later_release_moves_the_plugin_release_branch_forward(
 def test_the_release_step_does_nothing_when_nothing_changed(
     published_checkout, release_step_files
 ):
+    """The release step does nothing when nothing changed."""
     result = run_release_step(
         published_checkout.runner.working_directory, release_step_files
     )
@@ -765,9 +777,11 @@ def test_the_release_step_does_nothing_when_nothing_changed(
     ],
 )
 def test_a_version_bumps_by_the_part_named(part, expected):
+    """A version bumps by the part named."""
     assert version(ReleaseSampleVersion.RELEASED).bumped(part=part) == version(expected)
 
 
 def test_a_version_that_is_not_three_numbers_is_refused_with_a_correction():
+    """A version that is not three numbers is refused with a correction."""
     with pytest.raises(MalformedVersion, match="Suggestion: "):
         ReleaseVersion.parse(text=f"v{ReleaseSampleVersion.RELEASED}")

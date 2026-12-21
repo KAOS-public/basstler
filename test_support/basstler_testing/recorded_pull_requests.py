@@ -90,9 +90,15 @@ class RecordedPullRequestSource(PullRequestSource):
         )
 
     def read_failure_of(self, *, repository: Repository) -> GitHubCallFailed | None:
+        """
+        :meth:`PullRequestSource.read_failure_of`, answered from :attr:`read_failures`.
+        """
         return self.read_failures.get(repository)
 
     def fork_lineage_of(self, *, repository: Repository) -> ForkLineage | None:
+        """
+        :meth:`PullRequestSource.fork_lineage_of`, answered from :attr:`fork_lineages`.
+        """
         return self.fork_lineages.get(repository)
 
     def open_issues(self, *, repository: Repository) -> list[AuthoredIssue]:

@@ -36,6 +36,9 @@ The fields of a repository's resource every answer carries.
 def test_the_account_s_role_is_read_as_its_access_to_the_contents(
     role: dict[str, bool], access: PermissionLevel | None
 ):
+    """
+    The account s role is read as its access to the contents.
+    """
     details = RepositoryDetailsRead(repository=REPOSITORY).parse(
         body={**REPOSITORY_RESOURCE, "permissions": role}
     )
@@ -44,6 +47,9 @@ def test_the_account_s_role_is_read_as_its_access_to_the_contents(
 
 
 def test_an_anonymous_answer_grants_no_access():
+    """
+    An anonymous answer grants no access.
+    """
     assert (
         RepositoryDetailsRead(repository=REPOSITORY)
         .parse(body=REPOSITORY_RESOURCE)

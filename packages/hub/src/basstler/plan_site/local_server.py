@@ -152,6 +152,7 @@ class LocalSiteServer(ThreadingHTTPServer):
     """
 
     def __post_init__(self) -> None:
+        """Bind the server to :attr:`loopback_address` and :attr:`port`."""
         super().__init__((self.loopback_address, self.port), LocalSiteRequestHandler)
 
     @override
@@ -358,6 +359,9 @@ class LocalSiteRequestHandler(SimpleHTTPRequestHandler):
     """
 
     def __post_init__(self) -> None:
+        """
+        Answer the request, as :class:`SimpleHTTPRequestHandler`'s constructor does.
+        """
         # Files are served only from the current build, which each request names.
         super().__init__(self.request, self.client_address, self.server, directory=None)
 

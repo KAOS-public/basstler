@@ -102,17 +102,20 @@ def session_reading(
 def test_the_open_pull_request_of_the_checked_out_branch_is_to_be_marked(
     session: SessionPullRequest,
 ):
+    """The open pull request of the checked out branch is to be marked."""
     assert session.unmarked().number == pull_request_at("a" * 40)["number"]
 
 
 def test_a_branch_without_an_open_pull_request_marks_nothing(
     scratch_repository: ScratchRepository, session: SessionPullRequest
 ):
+    """A branch without an open pull request marks nothing."""
     scratch_repository.run_git("switch", "--detach")
     assert session.unmarked() is None
 
 
 def test_a_head_already_marked_is_not_marked_again(session: SessionPullRequest):
+    """A head already marked is not marked again."""
     session.record_marked(pull_request=session.unmarked())
     assert session.unmarked() is None
 
@@ -120,6 +123,7 @@ def test_a_head_already_marked_is_not_marked_again(session: SessionPullRequest):
 def test_a_head_pushed_since_is_marked_again(
     scratch_repository: ScratchRepository, session: SessionPullRequest
 ):
+    """A head pushed since is marked again."""
     session.record_marked(pull_request=session.unmarked())
     pushed = session_reading(scratch_repository, "b" * 40)
     assert pushed.unmarked().head.commit == "b" * 40
@@ -128,6 +132,7 @@ def test_a_head_pushed_since_is_marked_again(
 def test_the_mark_is_kept_where_the_checkout_keeps_its_scratch_state(
     scratch_repository: ScratchRepository, session: SessionPullRequest
 ):
+    """The mark is kept where the checkout keeps its scratch state."""
     session.record_marked(pull_request=session.unmarked())
     assert session.stamp.parent == scratch_repository.git.repository_state_path(
         location=RepositoryStateLocation.DIRECTORY

@@ -122,15 +122,8 @@ class PullRequestFieldSpecification:
 
 class PullRequestField(PullRequestFieldSpecification, Enum):
     """
-    Every pull-request field this executor reads, and how to read it.
-
-    Each member *is* a specification, so nothing outside this enum knows that ``head``
-    arrives nested while ``draft`` does not, or which fields a board cannot be derived
-    without.
-
-    A member is written as the specification it carries, and :meth:`__init__` unpacks it
-    onto the member itself - so ``PullRequestField.HEAD.key`` reads directly and the
-    member is a :class:`PullRequestFieldSpecification` in its own right.
+    Every pull-request field this executor reads, and how to read it, each member being the
+    :class:`PullRequestFieldSpecification` its value is unpacked into.
     """
 
     def __init__(self, specification: PullRequestFieldSpecification) -> None:

@@ -190,6 +190,9 @@ class PullRequestResolveSkill(Skill):
 
     @classproperty
     def steps(cls) -> tuple[ProcedureStep, ...]:
+        """
+        :attr:`Skill.steps`: gathering, choosing the mode, planning and carrying out.
+        """
         return (
             ProcedureStep.GATHERING,
             ProcedureStep.MODE,
@@ -239,6 +242,9 @@ class PlanItemResolveSkill(
 
     @classproperty
     def description(cls) -> str:
+        """
+        :attr:`PullRequestResolveSkill.description`, for an item of a plan.
+        """
         return (
             "Resolve what stalls an underway plan item - conflicts, CI, review "
             "threads, tracking-issue discussion - on its existing branch, per the"
@@ -250,6 +256,9 @@ class PlanItemResolveSkill(
 
     @classproperty
     def added_tools(cls) -> tuple[SessionTool, ...]:
+        """
+        :attr:`PullRequestResolveSkill.added_tools`: none beyond the base skill's.
+        """
         return ()
 
 

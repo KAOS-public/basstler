@@ -156,6 +156,10 @@ class OpenCommand(BootstrapCommand):
         return "Create the item's branch and draft pull request"
 
     def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the item to open, its branch, base and
+        session, and its pull request.
+        """
         parser.add_argument("--plan", required=True)
         parser.add_argument("--item", required=True)
         parser.add_argument("--branch", required=True)
@@ -283,6 +287,10 @@ class CheckCommand(BootstrapCommand):
         return "Report which recorded fields local git contradicts"
 
     def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the item to check and the remote to check it
+        on.
+        """
         parser.add_argument("--plan", required=True)
         parser.add_argument("--item", required=True)
         parser.add_argument("--remote", default="origin")
@@ -308,6 +316,9 @@ class ResolveCommand(BootstrapCommand):
         return "Name the plan and item a branch belongs to"
 
     def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the branch to resolve.
+        """
         parser.add_argument("--branch", required=True)
 
     def run(self, *, arguments: argparse.Namespace, project_root: Path) -> BranchReport:
@@ -327,6 +338,10 @@ class BlockCommand(BootstrapCommand):
         return "Record your own blocker on the item a branch carries"
 
     def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the branch, the blocker's owner and its
+        reason.
+        """
         parser.add_argument("--branch", required=True)
         parser.add_argument("--owner", required=True)
         parser.add_argument(
@@ -355,6 +370,9 @@ class UnblockCommand(BootstrapCommand):
         return "Clear your own blocker from the item a branch carries"
 
     def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the branch and the owner of its blocker.
+        """
         parser.add_argument("--branch", required=True)
         parser.add_argument("--owner", required=True)
 

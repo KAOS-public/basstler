@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
 """
 Report whether a plan is already full, before ``/add-plan-item`` or ``/plan-create``
-writes into or as it.
-
-Counts a manifest's items the way ``save-plan.sh`` does - landed items pruned first -
-and judges the count against :attr:`basstler.plan.size_limits.DocumentMeasure.ITEM_COUNT`. A plan already
-at that limit is full: one more item and the save is refused. Unlike the save, this never
-refuses anything - it only answers the question a skill has to ask *before* a save is
-even attempted, so the routing decision (grow this plan, or open a new one) can be made
-before writing anything doomed to be refused later.
+writes into it: counted as ``save-plan.sh`` counts, against
+:attr:`basstler.plan.size_limits.DocumentMeasure.ITEM_COUNT`, refusing nothing.
 """
 
 from __future__ import annotations

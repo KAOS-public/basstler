@@ -75,6 +75,9 @@ def run_check(monkeypatch, capsys, manifest_path: Path) -> PlanSizeCheckResult:
 
 
 def test_a_plan_with_room_for_one_more_item_is_not_full(tmp_path, monkeypatch, capsys):
+    """
+    A plan with room for one more item is not full.
+    """
     manifest_path = write_plan(tmp_path, DocumentMeasure.ITEM_COUNT.maximum - 1)
     result = run_check(monkeypatch, capsys, manifest_path)
     assert result.is_full is False
@@ -83,6 +86,9 @@ def test_a_plan_with_room_for_one_more_item_is_not_full(tmp_path, monkeypatch, c
 def test_a_plan_at_the_item_limit_is_full_since_one_more_would_be_refused(
     tmp_path, monkeypatch, capsys
 ):
+    """
+    A plan at the item limit is full since one more would be refused.
+    """
     manifest_path = write_plan(tmp_path, DocumentMeasure.ITEM_COUNT.maximum)
     result = run_check(monkeypatch, capsys, manifest_path)
     assert result.is_full is True
@@ -91,6 +97,9 @@ def test_a_plan_at_the_item_limit_is_full_since_one_more_would_be_refused(
 def test_landed_items_are_not_counted_since_a_save_prunes_them(
     tmp_path, monkeypatch, capsys
 ):
+    """
+    Landed items are not counted since a save prunes them.
+    """
     manifest_path = write_plan(
         tmp_path, DocumentMeasure.ITEM_COUNT.maximum - 1, landed_item_count=3
     )
@@ -100,6 +109,9 @@ def test_landed_items_are_not_counted_since_a_save_prunes_them(
 
 
 def test_reports_the_measured_count_against_the_limit(tmp_path, monkeypatch, capsys):
+    """
+    Reports the measured count against the limit.
+    """
     manifest_path = write_plan(tmp_path, 4)
     result = run_check(monkeypatch, capsys, manifest_path)
     assert result.item_count == 4
@@ -110,6 +122,9 @@ def test_reports_the_measured_count_against_the_limit(tmp_path, monkeypatch, cap
 
 
 def test_a_measure_has_room_only_below_its_maximum():
+    """
+    A measure has room only below its maximum.
+    """
     maximum = DocumentMeasure.ITEM_COUNT.maximum
     assert DocumentMeasure.ITEM_COUNT.has_room(measured=maximum - 1)
     assert not DocumentMeasure.ITEM_COUNT.has_room(measured=maximum)

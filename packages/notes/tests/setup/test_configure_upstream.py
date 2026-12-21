@@ -1,11 +1,7 @@
 """
-Tests for naming a project's upstream in the user's own personal-notes ``stack.toml``,
-and for check-setup.sh's row reporting whether one is named.
-
-``/upstream-reviews`` and ``/stacked-pr-maintenance`` are the only callers needing an
-upstream, so the row only fails a check made on their behalf; every other check reports
-it as context. Run against a scratch project with a local bare repository standing in
-for the personal-notes remote.
+Tests for naming a project's upstream in the user's personal-notes ``stack.toml``, and
+for check-setup.sh's row reporting it, which fails only a check made for a caller that
+needs an upstream.
 """
 
 from __future__ import annotations
@@ -152,6 +148,7 @@ def upstream_row(
 def test_the_upstream_is_saved_to_the_personal_stack_file(
     upstream_repository: ScratchRepository, tmp_path: Path
 ):
+    """The upstream is saved to the personal stack file."""
     finished = configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
 
     assert finished.returncode == 0, finished.stderr
@@ -163,6 +160,7 @@ def test_the_upstream_is_saved_to_the_personal_stack_file(
 def test_naming_an_upstream_again_replaces_it_and_keeps_every_other_setting(
     upstream_repository: ScratchRepository, tmp_path: Path
 ):
+    """Naming an upstream again replaces it and keeps every other setting."""
     upstream_repository.update_notes_branch_file(
         relative_path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
         content=f'{StackSetting.UPSTREAM_REPOSITORY} = "{UpstreamSample.PREVIOUS_UPSTREAM}"\n'
@@ -180,6 +178,7 @@ def test_naming_an_upstream_again_replaces_it_and_keeps_every_other_setting(
 def test_a_value_naming_no_repository_is_refused_and_nothing_is_saved(
     upstream_repository: ScratchRepository, tmp_path: Path
 ):
+    """A value naming no repository is refused and nothing is saved."""
     finished = configure_upstream(upstream_repository, UpstreamSample.MALFORMED)
 
     assert finished.returncode != 0
@@ -206,6 +205,7 @@ def test_an_unnamed_upstream_is_context_for_a_check_that_does_not_need_one(
 def test_an_unnamed_upstream_needs_setup_for_a_check_that_needs_one(
     upstream_repository: ScratchRepository,
 ):
+    """An unnamed upstream needs setup for a check that needs one."""
     result = upstream_row(upstream_repository, REQUIRE_UPSTREAM)
 
     assert result.status == CheckStatus.NEEDS_SETUP
@@ -215,6 +215,7 @@ def test_an_unnamed_upstream_needs_setup_for_a_check_that_needs_one(
 def test_an_upstream_the_step_saved_passes_the_check(
     upstream_repository: ScratchRepository,
 ):
+    """An upstream the step saved passes the check."""
     configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
 
     result = upstream_row(upstream_repository, REQUIRE_UPSTREAM)
@@ -226,6 +227,7 @@ def test_an_upstream_the_step_saved_passes_the_check(
 def test_an_upstream_the_project_commits_passes_the_check(
     upstream_repository: ScratchRepository,
 ):
+    """An upstream the project commits passes the check."""
     upstream_repository.write(
         relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
         content=f'{StackSetting.UPSTREAM_REPOSITORY} = "{UpstreamSample.UPSTREAM}"\n',
@@ -265,6 +267,7 @@ def plugin_release(detail: str) -> str:
 def test_the_action_is_not_checked_without_an_upstream(
     upstream_repository: ScratchRepository,
 ):
+    """The action is not checked without an upstream."""
     result = upstream_row(upstream_repository, row=SetupCheck.UPSTREAM_REVIEWS_ACTION)
 
     assert result.status == CheckStatus.INFORMATIONAL
@@ -273,6 +276,7 @@ def test_the_action_is_not_checked_without_an_upstream(
 def test_an_action_not_installed_is_context_naming_the_step(
     upstream_repository: ScratchRepository,
 ):
+    """An action not installed is context naming the step."""
     configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
 
     result = upstream_row(upstream_repository, row=SetupCheck.UPSTREAM_REVIEWS_ACTION)
@@ -284,6 +288,7 @@ def test_an_action_not_installed_is_context_naming_the_step(
 def test_an_action_the_step_installed_passes_the_check(
     upstream_repository: ScratchRepository,
 ):
+    """An action the step installed passes the check."""
     configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
     uninstalled = upstream_row(
         upstream_repository, row=SetupCheck.UPSTREAM_REVIEWS_ACTION
@@ -300,6 +305,7 @@ def test_an_action_the_step_installed_passes_the_check(
 def test_an_action_at_another_release_needs_setup(
     upstream_repository: ScratchRepository,
 ):
+    """An action at another release needs setup."""
     configure_upstream(upstream_repository, UpstreamSample.UPSTREAM)
     install_action(upstream_repository, "v0.0.1")
 
@@ -312,6 +318,7 @@ def test_an_action_at_another_release_needs_setup(
 def test_the_recorded_identity_is_read_after_the_action_check_fetched_its_branch(
     upstream_repository: ScratchRepository,
 ):
+    """The recorded identity is read after the action check fetched its branch."""
     upstream_repository.update_notes_branch_file(
         relative_path=ProjectLocation.GIT_IDENTITY,
         content=SCRATCH_IDENTITY.to_git_config_file(),

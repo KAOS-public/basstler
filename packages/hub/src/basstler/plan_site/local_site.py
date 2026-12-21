@@ -268,6 +268,7 @@ class LocalSite:
     """
 
     def __post_init__(self) -> None:
+        """Start idle, with no rebuild running."""
         self.idle.set()
 
     @property

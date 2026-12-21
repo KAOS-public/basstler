@@ -64,6 +64,9 @@ def test_an_information_record_is_printed_bare_on_standard_output(capsys):
 
 
 def test_an_error_record_is_printed_bare_on_standard_error(capsys):
+    """
+    An error record is printed bare on standard error.
+    """
     StandardStreamHandler.logger_for(module_name=MODULE_NAME).error(
         LoggedMessage.FAILURE
     )

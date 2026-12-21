@@ -70,6 +70,9 @@ def _committed_configuration_path(scratch_repository: ScratchRepository) -> Path
 def test_load_configuration_uses_committed_defaults_when_no_personal_notes_branch(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    Load configuration uses committed defaults when no personal notes branch.
+    """
     configuration_path = _committed_configuration_path(scratch_repository)
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)
@@ -82,6 +85,9 @@ def test_load_configuration_uses_committed_defaults_when_no_personal_notes_branc
 def test_load_configuration_layers_personal_notes_override_on_top_of_defaults(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    Load configuration layers personal notes override on top of defaults.
+    """
     configuration_path = _committed_configuration_path(scratch_repository)
     scratch_repository.publish_notes_branch(
         files={
@@ -102,6 +108,9 @@ def test_load_configuration_layers_personal_notes_override_on_top_of_defaults(
 def test_load_configuration_ignores_personal_notes_branch_without_a_stack_file(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    Load configuration ignores personal notes branch without a stack file.
+    """
     configuration_path = _committed_configuration_path(scratch_repository)
     scratch_repository.publish_notes_branch(
         files={StackSampleText.UNRELATED_FILE: StackSampleText.UNRELATED_CONTENT}
@@ -185,6 +194,10 @@ def resolve(
     fork_repository: Repository | None = None,
     notes_repository: Repository | None = None,
 ):
+    """
+    :return: The remotes resolved from *remote_urls*, given the fork and notes
+    repositories.
+    """
     return RemoteResolution.resolve(
         remote_urls=remote_urls,
         upstream_repository=StackRepository.UPSTREAM.value,
@@ -214,6 +227,9 @@ def test_the_fork_is_the_remote_that_is_not_the_upstream():
 
 
 def test_the_fork_resolves_the_same_when_origin_happens_to_be_the_fork():
+    """
+    The fork resolves the same when origin happens to be the fork.
+    """
     resolution = resolve(
         {
             RemoteName.ORIGIN: StackRepository.SAME_NAMED_FORK.value.clone_url,
@@ -241,6 +257,9 @@ def test_the_fork_resolves_from_a_checkout_that_has_only_the_fork():
 
 
 def test_a_checkout_without_an_upstream_remote_fetches_the_upstream_by_url():
+    """
+    A checkout without an upstream remote fetches the upstream by url.
+    """
     resolution = resolve(
         {RemoteName.ORIGIN: StackRepository.SAME_NAMED_FORK.value.clone_url}
     )
@@ -250,6 +269,9 @@ def test_a_checkout_without_an_upstream_remote_fetches_the_upstream_by_url():
 
 
 def test_a_checkout_with_an_upstream_remote_fetches_the_upstream_through_it():
+    """
+    A checkout with an upstream remote fetches the upstream through it.
+    """
     resolution = resolve(
         {
             RemoteName.ORIGIN: StackRepository.SAME_NAMED_FORK.value.clone_url,
@@ -285,6 +307,9 @@ def test_a_separate_notes_repository_is_never_taken_as_the_fork():
 
 
 def test_a_separate_notes_repository_does_not_make_the_fork_ambiguous():
+    """
+    A separate notes repository does not make the fork ambiguous.
+    """
     resolution = resolve(
         {
             RemoteName.ORIGIN: StackRepository.UPSTREAM.value.clone_url,
@@ -300,6 +325,9 @@ def test_a_separate_notes_repository_does_not_make_the_fork_ambiguous():
 
 
 def test_two_possible_forks_are_rejected_rather_than_guessed():
+    """
+    Two possible forks are rejected rather than guessed.
+    """
     with pytest.raises(AmbiguousForkRemoteError):
         resolve(
             {
@@ -310,6 +338,9 @@ def test_two_possible_forks_are_rejected_rather_than_guessed():
 
 
 def test_configuration_disambiguates_two_possible_forks():
+    """
+    Configuration disambiguates two possible forks.
+    """
     resolution = resolve(
         {
             RemoteName.MINE: StackRepository.SAME_NAMED_FORK.value.clone_url,
@@ -461,6 +492,9 @@ def test_a_project_naming_no_upstream_follows_its_own_remote(
 def test_a_project_naming_no_upstream_and_lacking_its_own_remote_is_refused(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    A project naming no upstream and lacking its own remote is refused.
+    """
     configuration_path = _shipped_configuration_path(scratch_repository)
     scratch_repository.add_remote(
         name=RemoteName.MINE, url=StackRepository.FORK.value.clone_url
@@ -475,6 +509,9 @@ def test_a_project_naming_no_upstream_and_lacking_its_own_remote_is_refused(
 def test_a_named_upstream_replaces_the_committed_default(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    A named upstream replaces the committed default.
+    """
     configuration_path = _committed_configuration_path(scratch_repository)
     scratch_repository.resolve_notes_remote_to()
     monkeypatch.chdir(scratch_repository.project_root)

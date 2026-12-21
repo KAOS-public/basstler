@@ -718,11 +718,9 @@ class PlanFiles:
 
     def stage(self, *, destination: PlanFiles) -> StagedPlan:
         """
-        Write the plan, without its landed items, to *destination*; a plan with no
-        items left is finished, and its directory is deleted instead. A manifest with
-        nothing landed is copied unchanged. An item the save leaves as it is already
-        saved at *destination* is not refused for breaking a limit, nor is a plan that
-        takes too much of an item's brief; both are warned about.
+        Write the plan, without its landed items, to *destination*, or delete its directory
+        when no item is left; an item already saved unchanged, and a plan taking too much of an
+        item's brief, are warned about rather than refused.
 
         :param destination: Where the plan is saved; both files share one directory.
         :raises DocumentOverLimitError: If the pruned plan breaks a limit, other than

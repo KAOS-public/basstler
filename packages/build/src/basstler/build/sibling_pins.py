@@ -24,9 +24,6 @@ class SiblingPinsHook(MetadataHookInterface):
     requirement of a distribution of the hook's ``family`` pinned to the version being
     built.
 
-    A distribution lists the hook as ``[tool.hatch.metadata.hooks.basstler-sibling-pins]``
-    and names ``dependencies`` in ``project.dynamic``.
-
     .. warning::
         Every published source distribution builds with the newest release of this hook:
         never remove or rename a setting, and give every new one a default.

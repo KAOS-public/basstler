@@ -306,6 +306,9 @@ class GitHubPullRequestSource(PullRequestSource):
         return failure
 
     def fork_lineage_of(self, *, repository: Repository) -> ForkLineage | None:
+        """
+        :meth:`PullRequestSource.fork_lineage_of`, read from the repository's details.
+        """
         if self.read_failure_of(repository=repository) is not None:
             return None
         return (
@@ -317,6 +320,10 @@ class GitHubPullRequestSource(PullRequestSource):
     def upstream_pull_requests_of(
         self, *, fork: Repository, lineage: ForkLineage
     ) -> dict[str, int]:
+        """
+        :meth:`PullRequestSource.upstream_pull_requests_of`, empty unless
+        :attr:`reads_upstream_pull_requests`.
+        """
         if not self.reads_upstream_pull_requests:
             return {}
         return PullRequestHead.numbers_by_branch(

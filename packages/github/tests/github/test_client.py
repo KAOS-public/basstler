@@ -81,12 +81,16 @@ class StubEnvironmentVariable(StrEnum):
 
 @pytest.fixture
 def api_server():
+    """
+    Serve a recording stand-in for the API while the test runs.
+    """
     with RecordingApiServer().serving() as server:
         yield server
 
 
 @pytest.fixture
 def client(api_server):
+    """:return: A client of :func:`api_server`, authenticated with the test token."""
     return GitHubRestClient(token=TOKEN, api_root=api_server.root)
 
 
@@ -94,6 +98,9 @@ def client(api_server):
 
 
 def test_a_read_authenticates_with_the_token_and_returns_the_body(api_server, client):
+    """
+    A read authenticates with the token and returns the body.
+    """
     body = {"login": "example-login"}
     api_server.responses["GET /user"] = CannedResponse(body=body)
 
@@ -109,6 +116,9 @@ def test_a_read_authenticates_with_the_token_and_returns_the_body(api_server, cl
 
 
 def test_a_path_without_a_leading_slash_reads_the_same_resource(api_server, client):
+    """
+    A path without a leading slash reads the same resource.
+    """
     body = {"number": 7}
     api_server.responses[
         str(RequestLine.get(target=f"/{REPOSITORY.pull_request_path(number=7)}"))
@@ -120,6 +130,9 @@ def test_a_path_without_a_leading_slash_reads_the_same_resource(api_server, clie
 def test_paging_asks_for_each_page_by_number_until_no_next_page_is_linked(
     api_server, client
 ):
+    """
+    Paging asks for each page by number until no next page is linked.
+    """
     first, second = [{"number": 1}, {"number": 2}], [{"number": 3}]
     api_server.responses[str(LISTING.page(number=1))] = CannedResponse(
         body=first, next_page_link=True
@@ -136,6 +149,9 @@ def test_paging_asks_for_each_page_by_number_until_no_next_page_is_linked(
 def test_paging_a_path_with_no_query_adds_the_page_as_the_only_parameter(
     api_server, client
 ):
+    """
+    Paging a path with no query adds the page as the only parameter.
+    """
     page = {"total_count": 0, "check_runs": []}
     api_server.responses["GET /repos/o/r/commits/abc/check-runs?page=1"] = (
         CannedResponse(body=page)
@@ -289,6 +305,9 @@ def test_a_response_store_whose_file_is_missing_starts_empty(tmp_path):
 
 
 def test_a_write_sends_its_payload_and_returns_the_body(api_server, client):
+    """
+    A write sends its payload and returns the body.
+    """
     created = {"html_url": "https://github.com/o/r/pull/1#issuecomment-1"}
     api_server.responses[str(COMMENTS)] = CannedResponse(
         body=created, status=HTTPStatus.CREATED
@@ -313,6 +332,9 @@ def test_a_write_is_sent_with_its_own_method_to_its_own_path(api_server, client)
 
 
 def test_a_write_answered_with_no_content_returns_none(api_server, client):
+    """
+    A write answered with no content returns none.
+    """
     replacement = LabelReplacement(repository=REPOSITORY, number=1, labels=[])
     api_server.responses[f"{replacement.method} /{replacement.path}"] = CannedResponse(
         body=None, status=HTTPStatus.NO_CONTENT
@@ -337,6 +359,9 @@ def quick_client(api_server):
 
 
 def test_a_read_answered_with_a_server_error_is_asked_again(api_server, quick_client):
+    """
+    A read answered with a server error is asked again.
+    """
     body = {"state": "pending"}
     api_server.queued_responses[str(USER)] = [CannedResponse.bad_gateway()]
     api_server.responses[str(USER)] = CannedResponse(body=body)
@@ -346,6 +371,9 @@ def test_a_read_answered_with_a_server_error_is_asked_again(api_server, quick_cl
 
 
 def test_a_page_answered_with_a_server_error_is_asked_again(api_server, quick_client):
+    """
+    A page answered with a server error is asked again.
+    """
     page = [{"number": 1}]
     first_page = LISTING.page(number=1)
     api_server.queued_responses[str(first_page)] = [CannedResponse.bad_gateway()]
@@ -357,6 +385,9 @@ def test_a_page_answered_with_a_server_error_is_asked_again(api_server, quick_cl
 def test_a_read_that_keeps_failing_is_asked_again_only_as_often_as_the_policy_allows(
     api_server, quick_client
 ):
+    """
+    A read that keeps failing is asked again only as often as the policy allows.
+    """
     api_server.responses[str(USER)] = CannedResponse.bad_gateway()
 
     with pytest.raises(GitHubRequestFailed) as refused:
@@ -389,6 +420,9 @@ def test_a_read_answered_at_once_reports_no_wait(api_server, quick_client):
 def test_a_refusal_that_is_not_a_server_error_is_not_asked_again(
     api_server, quick_client
 ):
+    """
+    A refusal that is not a server error is not asked again.
+    """
     with pytest.raises(GitHubRequestFailed):
         quick_client.get(path=MISSING_PULL_REQUEST_PATH)
 
@@ -398,6 +432,9 @@ def test_a_refusal_that_is_not_a_server_error_is_not_asked_again(
 def test_a_write_answered_with_a_server_error_is_not_sent_again(
     api_server, quick_client
 ):
+    """
+    A write answered with a server error is not sent again.
+    """
     api_server.responses[str(COMMENTS)] = CannedResponse.bad_gateway()
 
     response = quick_client.attempt_send(write=COMMENT)
@@ -466,6 +503,9 @@ def dropping_client(
 
 
 def test_a_read_that_gets_no_answer_is_asked_again(api_server):
+    """
+    A read that gets no answer is asked again.
+    """
     body = {"login": "someone"}
     api_server.responses[str(USER)] = CannedResponse(body=body)
     client = dropping_client(api_server, unanswered_call_count=1)
@@ -475,6 +515,9 @@ def test_a_read_that_gets_no_answer_is_asked_again(api_server):
 
 
 def test_a_page_that_gets_no_answer_is_asked_again(api_server):
+    """
+    A page that gets no answer is asked again.
+    """
     page = [{"number": 1}]
     api_server.responses[str(LISTING.page(number=1))] = CannedResponse(body=page)
 
@@ -486,6 +529,9 @@ def test_a_page_that_gets_no_answer_is_asked_again(api_server):
 def test_a_read_that_never_gets_an_answer_is_asked_again_only_as_often_as_allowed(
     api_server,
 ):
+    """
+    A read that never gets an answer is asked again only as often as allowed.
+    """
     client = dropping_client(api_server, unanswered_call_count=100)
 
     with pytest.raises(GitHubUnreachableError):
@@ -495,6 +541,9 @@ def test_a_read_that_never_gets_an_answer_is_asked_again_only_as_often_as_allowe
 
 
 def test_a_write_that_gets_no_answer_is_not_sent_again(api_server):
+    """
+    A write that gets no answer is not sent again.
+    """
     client = dropping_client(api_server, unanswered_call_count=1)
 
     response = client.attempt_send(write=COMMENT)
@@ -504,6 +553,9 @@ def test_a_write_that_gets_no_answer_is_not_sent_again(api_server):
 
 
 def test_the_wait_between_attempts_grows_by_the_policys_factor():
+    """
+    The wait between attempts grows by the policys factor.
+    """
     policy = RetryPolicy(retries=3, first_delay=timedelta(seconds=1), delay_factor=2.0)
 
     assert policy.delays() == [
@@ -517,6 +569,9 @@ def test_the_wait_between_attempts_grows_by_the_policys_factor():
 
 
 def test_a_refused_call_raises_with_its_status_and_request_line(api_server, client):
+    """
+    A refused call raises with its status and request line.
+    """
     with pytest.raises(GitHubRequestFailed) as refused:
         client.get(path=MISSING_PULL_REQUEST_PATH)
 
@@ -563,6 +618,9 @@ def test_a_rejected_credential_is_its_own_failure(api_server, client):
 
 
 def test_a_read_of_a_moved_repository_raises_that_it_moved(api_server, client):
+    """
+    A read of a moved repository raises that it moved.
+    """
     api_server.responses[str(LISTING)] = MOVED
 
     with pytest.raises(GitHubRepositoryMoved):
@@ -570,6 +628,9 @@ def test_a_read_of_a_moved_repository_raises_that_it_moved(api_server, client):
 
 
 def test_a_listing_of_a_moved_repository_raises_that_it_moved(api_server, client):
+    """
+    A listing of a moved repository raises that it moved.
+    """
     api_server.responses[str(LISTING.page(number=1))] = MOVED
 
     with pytest.raises(GitHubRepositoryMoved):
@@ -630,6 +691,9 @@ def test_a_rejected_token_from_a_variable_suggests_setting_that_variable(
 
 
 def test_a_write_that_gets_no_answer_carries_why_instead_of_raising():
+    """
+    A write that gets no answer carries why instead of raising.
+    """
     with RecordingApiServer().serving() as stopped_server:
         root = stopped_server.root
     client = GitHubRestClient(token=TOKEN, api_root=root)
@@ -644,6 +708,9 @@ def test_a_write_that_gets_no_answer_carries_why_instead_of_raising():
 
 
 def test_a_read_that_gets_no_answer_raises():
+    """
+    A read that gets no answer raises.
+    """
     with RecordingApiServer().serving() as stopped_server:
         root = stopped_server.root
 
@@ -653,6 +720,9 @@ def test_a_read_that_gets_no_answer_raises():
 
 @pytest.fixture
 def no_token_variables(monkeypatch):
+    """
+    Unset every variable a GitHub token is read from.
+    """
     for variable in GitHubCredentialVariable:
         monkeypatch.delenv(variable, raising=False)
 
@@ -689,6 +759,9 @@ def test_with_no_token_variable_the_credential_comes_from_gh(
 def test_with_no_token_variable_and_gh_logged_out_there_is_no_credential(
     monkeypatch, no_token_variables, stub_bin
 ):
+    """
+    With no token variable and gh logged out there is no credential.
+    """
     stub_bin.install(executable_name=GitHubExecutable.COMMAND_LINE)
     monkeypatch.setenv(SearchPathVariable.EXECUTABLE_SEARCH_PATH, str(stub_bin.path))
     monkeypatch.delenv(StubEnvironmentVariable.AUTH_TOKEN, raising=False)
@@ -700,6 +773,9 @@ def test_with_no_token_variable_and_gh_logged_out_there_is_no_credential(
 def test_with_no_token_variable_and_no_gh_there_is_no_credential(
     monkeypatch, no_token_variables, tmp_path
 ):
+    """
+    With no token variable and no gh there is no credential.
+    """
     monkeypatch.setenv(SearchPathVariable.EXECUTABLE_SEARCH_PATH, str(tmp_path))
 
     with pytest.raises(GitHubCredentialUnavailableError):
@@ -709,6 +785,9 @@ def test_with_no_token_variable_and_no_gh_there_is_no_credential(
 def test_a_client_is_built_with_no_credential_and_asks_for_one_at_its_first_request(
     monkeypatch, no_token_variables, tmp_path, api_server
 ):
+    """
+    A client is built with no credential and asks for one at its first request.
+    """
     monkeypatch.setenv(SearchPathVariable.EXECUTABLE_SEARCH_PATH, str(tmp_path))
     client = GitHubRestClient(api_root=api_server.root)
 

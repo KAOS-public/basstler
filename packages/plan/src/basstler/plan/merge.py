@@ -272,6 +272,10 @@ class ItemPart(PlanPart):
     def changed_fields(
         self, *, before: PlanVersion, after: PlanVersion
     ) -> tuple[str, ...]:
+        """
+        :meth:`PlanPart.changed_fields`: the item's keys whose values differ, none while
+        either version lacks the item.
+        """
         old, new = self.value_in(version=before), self.value_in(version=after)
         if old is Absence.ABSENT or new is Absence.ABSENT:
             return ()

@@ -142,6 +142,7 @@ class StackSampleText(StrEnum):
 
 
 def make_configuration() -> Configuration:
+    """:return: The configuration every stack of the dataset runs on."""
     return Configuration(
         in_review_label=StackLabel.IN_REVIEW,
         rebase_label=StackLabel.REBASE,
@@ -171,6 +172,7 @@ def build(
     merged_into = carried_by or {}
 
     def is_contained_by(candidate: str, container: str) -> bool:
+        """:return: Whether *candidate* lies on *container*'s chain of bases."""
         reached: set[str] = set()
         reachable = [container]
         while reachable:

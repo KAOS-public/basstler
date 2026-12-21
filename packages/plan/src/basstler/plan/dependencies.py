@@ -653,13 +653,9 @@ class RepositoryPlansReader(ABC):
 @dataclass(kw_only=True)
 class PlanDirectory:
     """
-    The directory holding every plan's own ``<plan-id>/`` subdirectory - what a cross-
-    plan ``depends_on`` entry resolves against.
-
-    A manifest is read the first time a reference names its plan, and never
-    otherwise: a plan that nothing here depends on is exactly as expensive as
-    a plan that isn't in the directory at all, which is what keeps one plan's
-    page from pulling in every other plan's contents.
+    The directory holding every plan's own ``<plan-id>/`` subdirectory, which a cross-
+    plan ``depends_on`` entry resolves against, reading a manifest only once a reference
+    names its plan.
     """
 
     directory: Path
@@ -828,6 +824,9 @@ class DependencyResolver:
     """
 
     def __post_init__(self) -> None:
+        """
+        Index each item of the plan as a dependency, by its id.
+        """
         self.dependencies_by_reference = {
             item.identifier: ItemDependency(
                 reference=ItemReference(item_identifier=item.identifier),

@@ -21,6 +21,9 @@ from .recorded_fork import AlreadyResolvedPass
 
 
 def test_every_verdict_is_counted_and_every_one_but_success_named():
+    """
+    Every verdict is counted and every one but success named.
+    """
     board = LargeBoard()
     overview = CheckOverview(stack=board.stack())
 
@@ -39,6 +42,9 @@ def test_every_verdict_is_counted_and_every_one_but_success_named():
 
 
 def test_a_verdict_names_its_first_branches_and_counts_the_rest():
+    """
+    A verdict names its first branches and counts the rest.
+    """
     board = LargeBoard()
     overview = CheckOverview(stack=board.stack())
 
@@ -55,6 +61,9 @@ def test_a_verdict_names_its_first_branches_and_counts_the_rest():
 def test_the_overview_of_a_large_board_stays_within_the_summary_budget(
     board: LargeBoard,
 ):
+    """
+    The overview of a large board stays within the summary budget.
+    """
     text = "\n".join(CheckOverview(stack=board.stack()).to_lines())
 
     assert len(text.encode()) <= OutputBudget.FINISH_SUMMARY
@@ -63,6 +72,9 @@ def test_the_overview_of_a_large_board_stays_within_the_summary_budget(
 def test_the_command_names_a_branch_nothing_has_reported_checks_on(
     fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
 ):
+    """
+    The command names a branch nothing has reported checks on.
+    """
     a_parent_and_child(fork_checkout)
     maintenance = AlreadyResolvedPass.over(
         fork_checkout,

@@ -246,6 +246,9 @@ class ErrorResponsePassThrough(urllib.request.HTTPErrorProcessor):
     def http_response(
         self, request: urllib.request.Request, response: HTTPResponse
     ) -> HTTPResponse:
+        """
+        :meth:`HTTPErrorProcessor.http_response`, handing back every response unraised.
+        """
         return response
 
     https_response = http_response

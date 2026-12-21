@@ -70,6 +70,9 @@ def test_a_manifest_written_with_underscores_still_reads(underscore_spelling, st
 
 
 def test_an_unknown_status_is_still_refused():
+    """
+    An unknown status is still refused.
+    """
     with pytest.raises(ValueError):
         ItemStatus("in-review")
 
@@ -79,6 +82,7 @@ def test_an_unknown_status_is_still_refused():
 
 @pytest.fixture
 def other_plan() -> PlanManifest:
+    """:return: The manifest of the fixture plan :attr:`FixturePlanId.OTHER`."""
     return PlanManifest.from_file(
         path=DatasetLocation.PLANS / FixturePlanId.OTHER / PlanDocument.MANIFEST
     )
@@ -100,11 +104,17 @@ def test_an_empty_yaml_text_is_an_empty_manifest():
 
 
 def test_the_default_repository_is_parsed_into_a_repository(other_plan):
+    """
+    The default repository is parsed into a repository.
+    """
     declared = fixture_manifest(FixturePlanId.OTHER)[ManifestKey.DEFAULT_REPOSITORY.key]
     assert other_plan.default_repository == Repository.parse(text=declared)
 
 
 def test_an_items_pull_request_number_is_the_number_the_manifest_declares(other_plan):
+    """
+    An items pull request number is the number the manifest declares.
+    """
     declared = fixture_item(FixturePlanId.OTHER, ForeignItemId.READY)[
         ManifestKey.PULL_REQUEST_NUMBER.key
     ]
@@ -115,6 +125,9 @@ def test_an_items_pull_request_number_is_the_number_the_manifest_declares(other_
 
 
 def test_an_item_without_a_pull_request_has_no_pull_request_number(other_plan):
+    """
+    An item without a pull request has no pull request number.
+    """
     assert (
         other_plan.item_named(identifier=ForeignItemId.NOT_STARTED).pull_request_number
         is None
@@ -123,12 +136,16 @@ def test_an_item_without_a_pull_request_has_no_pull_request_number(other_plan):
 
 @pytest.fixture
 def first_plan() -> PlanManifest:
+    """:return: The manifest of the site's first plan."""
     return PlanManifest.from_file(
         path=DatasetLocation.SITE_PLANS / "first-plan" / PlanDocument.MANIFEST
     )
 
 
 def test_an_items_branch_is_the_branch_the_manifest_declares(first_plan):
+    """
+    An items branch is the branch the manifest declares.
+    """
     declared = [
         entry[ManifestKey.BRANCH.key]
         for entry in first_plan.content[ManifestKey.ITEMS.key]
@@ -138,11 +155,17 @@ def test_an_items_branch_is_the_branch_the_manifest_declares(first_plan):
 
 
 def test_an_item_naming_no_repository_uses_the_default_repository(first_plan):
+    """
+    An item naming no repository uses the default repository.
+    """
     item = first_plan.item_named(identifier="open-item")
     assert first_plan.repository_of(item=item) == first_plan.default_repository
 
 
 def test_an_item_naming_its_own_repository_uses_it(first_plan):
+    """
+    An item naming its own repository uses it.
+    """
     item = first_plan.item_named(identifier="elsewhere-item")
     declared = item.content[ManifestKey.REPOSITORY.key]
     assert first_plan.repository_of(item=item) == Repository.parse(text=declared)
@@ -177,6 +200,9 @@ def landed_plan(**overrides: Any) -> PlanManifest:
 
 
 def test_dropping_landed_items_counts_them():
+    """
+    Dropping landed items counts them.
+    """
     manifest = landed_plan()
 
     assert manifest.without_landed_items().landed_item_count == len(
@@ -185,6 +211,9 @@ def test_dropping_landed_items_counts_them():
 
 
 def test_dropping_landed_items_adds_to_the_items_landed_before():
+    """
+    Dropping landed items adds to the items landed before.
+    """
     manifest = landed_plan(landed_item_count=3)
 
     assert manifest.without_landed_items().landed_item_count == 3 + len(
@@ -193,6 +222,9 @@ def test_dropping_landed_items_adds_to_the_items_landed_before():
 
 
 def test_a_plan_with_nothing_landed_is_left_as_it_is():
+    """
+    A plan with nothing landed is left as it is.
+    """
     manifest = PlanManifest(content=minimal_plan())
 
     assert manifest.without_landed_items() == manifest
@@ -260,6 +292,9 @@ def test_a_plan_item_reads_a_recorded_model_as_its_difficulty():
 
 
 def test_a_sources_file_reads_as_the_sources_it_lists(tmp_path: Path):
+    """
+    A sources file reads as the sources it lists.
+    """
     path = tmp_path / "sources.yaml"
     TextFile(path=path).write(
         text=yaml.safe_dump([ITEM_SOURCE.manifest_entry, ANOTHER_SOURCE.manifest_entry])
@@ -269,6 +304,9 @@ def test_a_sources_file_reads_as_the_sources_it_lists(tmp_path: Path):
 
 
 def test_a_sources_file_spelling_a_key_otherwise_than_csl_is_refused(tmp_path: Path):
+    """
+    A sources file spelling a key otherwise than csl is refused.
+    """
     unreadable = yaml.safe_load(
         TextFile(path=DatasetLocation.UNREADABLE_ITEM_SOURCES).read()
     )

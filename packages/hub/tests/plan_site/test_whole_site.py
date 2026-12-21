@@ -100,6 +100,9 @@ def test_the_site_publishes_the_hub_every_index_and_every_valid_plan(built_site:
 def test_the_hub_names_the_plan_and_the_repository_the_build_left_out(
     built_site: Path,
 ):
+    """
+    The hub names the plan and the repository the build left out.
+    """
     hub_page = (built_site / SiteFile.PAGE).read_text(encoding="utf-8")
     assert f"{SiteRepository.NOTES.value}/{SitePlan.BROKEN}" in hub_page
     assert str(SiteRepository.MISSING.value) in hub_page
@@ -111,6 +114,9 @@ def test_the_hub_names_the_plan_and_the_repository_the_build_left_out(
 def test_the_build_fails_when_the_registry_cannot_be_read(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
+    """
+    The build fails when the registry cannot be read.
+    """
     arguments = [
         "plan_site",
         f"--registry={SiteRepository.MISSING.value}",

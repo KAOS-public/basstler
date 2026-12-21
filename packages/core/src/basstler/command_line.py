@@ -1,10 +1,6 @@
 """
-One command of a command-line tool, and how a tool finds every one of its commands.
-
-A command owns its own name, its own flags and its own work, so adding one is writing a
-subclass: :meth:`Command.every_command` finds it, and nothing else has to be told it
-exists. What a command is handed to run and what it answers with differ per tool, so each
-tool's own base declares ``run``.
+One command of a command-line tool, and how a tool finds every one of its commands: a
+command is a subclass, which :meth:`Command.every_command` finds.
 """
 
 from __future__ import annotations
@@ -42,14 +38,8 @@ The concrete command type one tool's commands are found as.
 @dataclass(frozen=True, kw_only=True)
 class Command(HyphenatedClassName, ABC):
     """
-    One operation a command-line tool offers.
-
-    The name and the description belong to the class rather than to an instance - the
-    parser reads them to build the command line before anything is constructed - so they
-    are :class:`basstler.class_property.classproperty` members. The name follows from the
-    class name; the description is abstract, and :meth:`every_command` builds every
-    subclass, so a command that cannot say what it does is refused as its tool is
-    imported.
+    One operation a command-line tool offers, whose name follows from its class name and
+    whose description each subclass declares.
     """
 
     @classmethod

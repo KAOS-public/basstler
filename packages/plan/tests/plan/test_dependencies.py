@@ -56,12 +56,18 @@ from basstler_testing.plan.first_plan import (
 
 
 def test_dependency_reference_reads_a_bare_item_id():
+    """
+    Dependency reference reads a bare item id.
+    """
     reference = DependencyReference.from_text(text="a")
     assert reference == ItemReference(item_identifier="a")
     assert reference.names_another_plan is False
 
 
 def test_dependency_reference_reads_a_plan_qualified_id():
+    """
+    Dependency reference reads a plan qualified id.
+    """
     reference = DependencyReference.from_text(
         text=foreign_reference(ForeignItemId.READY)
     )
@@ -72,6 +78,9 @@ def test_dependency_reference_reads_a_plan_qualified_id():
 
 
 def test_dependency_reference_reads_every_item_of_another_plan():
+    """
+    Dependency reference reads every item of another plan.
+    """
     reference = DependencyReference.from_text(text=whole_plan_reference())
     assert reference == PlanReference(plan_id=FixturePlanId.EXPERIMENT)
     assert reference.names_another_plan is True
@@ -86,10 +95,16 @@ def test_dependency_reference_reads_every_item_of_another_plan():
     ],
 )
 def test_dependency_reference_text_round_trips(reference: DependencyReference):
+    """
+    Dependency reference text round trips.
+    """
     assert DependencyReference.from_text(text=reference.text) == reference
 
 
 def test_dependency_reference_is_malformed_with_a_second_separator():
+    """
+    Dependency reference is malformed with a second separator.
+    """
     # A third segment would have to mean something - a plan inside a plan - and
     # it means nothing, so it is refused rather than read as part of an id.
     reference = DependencyReference.from_text(
@@ -109,6 +124,9 @@ def test_dependency_reference_is_malformed_with_a_second_separator():
     ],
 )
 def test_dependency_reference_is_malformed_with_an_empty_half(text: str):
+    """
+    Dependency reference is malformed with an empty half.
+    """
     assert DependencyReference.from_text(text=text).is_well_formed is False
 
 
@@ -116,6 +134,9 @@ def test_dependency_reference_is_malformed_with_an_empty_half(text: str):
 
 
 def test_plan_directory_reads_one_plans_manifest_by_id():
+    """
+    Plan directory reads one plans manifest by id.
+    """
     directory = PlanDirectory(directory=DatasetLocation.PLANS)
     plan = directory.plan(plan_id=FixturePlanId.OTHER)
     manifest = fixture_manifest(FixturePlanId.OTHER)
@@ -124,6 +145,9 @@ def test_plan_directory_reads_one_plans_manifest_by_id():
 
 
 def test_plan_directory_reads_no_manifest_nothing_has_named():
+    """
+    Plan directory reads no manifest nothing has named.
+    """
     # One plan's page pulling in every other plan's contents is what the
     # per-plan size budget exists to prevent, so a plan nothing references is
     # never opened.
@@ -133,6 +157,9 @@ def test_plan_directory_reads_no_manifest_nothing_has_named():
 
 
 def test_plan_directory_resolves_an_item_by_reference():
+    """
+    Plan directory resolves an item by reference.
+    """
     directory = PlanDirectory(directory=DatasetLocation.PLANS)
     resolved = directory.resolve(
         reference=DependencyReference.from_text(
@@ -154,6 +181,9 @@ def test_plan_directory_resolves_an_item_by_reference():
     ],
 )
 def test_plan_directory_does_not_resolve_an_unknown_reference(text: str):
+    """
+    Plan directory does not resolve an unknown reference.
+    """
     directory = PlanDirectory(directory=DatasetLocation.PLANS)
     resolved = directory.resolve(reference=DependencyReference.from_text(text=text))
     assert resolved == UnresolvedDependency(
@@ -162,6 +192,9 @@ def test_plan_directory_does_not_resolve_an_unknown_reference(text: str):
 
 
 def test_plan_directory_resolves_every_item_of_a_plan_by_reference():
+    """
+    Plan directory resolves every item of a plan by reference.
+    """
     directory = PlanDirectory(directory=DatasetLocation.PLANS)
     resolved = directory.resolve(
         reference=PlanReference(plan_id=FixturePlanId.EXPERIMENT)
@@ -173,6 +206,9 @@ def test_plan_directory_resolves_every_item_of_a_plan_by_reference():
 
 
 def test_plan_directory_does_not_resolve_every_item_of_an_unknown_plan():
+    """
+    Plan directory does not resolve every item of an unknown plan.
+    """
     directory = PlanDirectory(directory=DatasetLocation.PLANS)
     reference = PlanReference(plan_id=FixturePlanId.ABSENT)
     assert directory.resolve(reference=reference) == UnresolvedDependency(
@@ -215,6 +251,9 @@ def test_a_plan_dependency_leads_on_to_every_item_of_its_plan():
 def test_a_dependency_names_an_experiment_only_when_its_target_is_marked_one(
     text: str, names_experiment: bool
 ):
+    """
+    A dependency names an experiment only when its target is marked one.
+    """
     resolved = PlanDirectory(directory=DatasetLocation.PLANS).resolve(
         reference=DependencyReference.from_text(text=text)
     )

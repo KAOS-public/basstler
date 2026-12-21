@@ -379,6 +379,9 @@ class SystemdUserService(UserService):
         )
 
     def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:
+        """
+        :return: *command*, run as a transient user unit that outlives this session.
+        """
         return ProgramCall(
             program=SystemdRunWord.PROGRAM,
             arguments=(

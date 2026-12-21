@@ -2,11 +2,7 @@
 A pull request's live GitHub state, as ``pr_data.json`` records it, and the state an
 item is classified into from it.
 
-pr_data.json shape: {"<owner>/<repo>": {"<pr_number>": {"state": "open"| "closed",
-"draft": bool, "merged_at": str|null, "labels": [str, ...], "body": str|null}}} - one entry per pull
-request number referenced by any item. A closed entry must carry merged_at explicitly,
-null included; omitting it is rejected rather than read as unmerged. See pr-data-
-fetching.md for how a session should gather it.
+pr-data-fetching.md gives the file's shape and how a session gathers it.
 """
 
 from __future__ import annotations
@@ -145,19 +141,9 @@ class PullRequestRecord:
 
     labels: list[str] = field(default_factory=list)
     """
-    The pull request's raw GitHub labels, exactly as GitHub reports them.
-
-    Kept as ``list[str]`` rather than ``list[GitHubLabel]``: a real pull request can carry
-    labels this codebase has no reason to know about (other.
-
-    automation's own labels, GitHub's defaults), so this field must tolerate
-    anything - see :attr:`identified_labels` for the subset this codebase
-    actually recognizes. Needed because :attr:`merged_at` alone misses a real
-    case in this repo's history: a pull request merged out-of-band (its
-    branch pushed directly, then the pull request closed by hand rather than
-    through GitHub's merge button) never gets ``merged_at`` set, so the
-    closer manually adds the :attr:`GitHubLabel.MERGED` label to record
-    what actually happened - see :meth:`was_merged`.
+    The pull request's raw GitHub labels, including ones this codebase does not know;
+    :attr:`identified_labels` holds those it recognizes, such as the
+    :attr:`GitHubLabel.MERGED` label :meth:`was_merged` reads.
     """
 
     upstream_link: str | None = None
@@ -252,12 +238,8 @@ class PullRequestRecord:
     @classmethod
     def from_mapping(cls, *, data: dict[str, Any]) -> PullRequestRecord:
         """
-        Build a record from one entry of ``pr_data.json``.
-
-        A closed entry must carry ``merged_at`` explicitly, ``null`` included: a
-        gatherer that never requested the field would otherwise be indistinguishable
-        from GitHub reporting no merge, silently turning every merged pull request into
-        a closed-unmerged one.
+        Build a record from one entry of ``pr_data.json``, whose closed entry must carry
+        ``merged_at``, ``null`` included.
 
         :raises MissingMergeTimestampError: If a closed entry omits ``merged_at``.
         """

@@ -1,10 +1,6 @@
 """
-Calls into the plugin's shell configuration, ``resolve-personal-notes-config.sh``.
-
-The shell configuration is where the personal-notes remote and branch precedence is
-decided. A module that needs one of its answers sources it and calls its function,
-rather than re-deriving the precedence, so the module and the hook scripts can never
-disagree. This is the one place that does so.
+Calls into the plugin's shell configuration, ``resolve-personal-notes-config.sh``, which
+decides where the personal-notes remote and branch are.
 """
 
 from __future__ import annotations
@@ -253,10 +249,7 @@ class PersonalNotesSettingSpecification:
 class PersonalNotesSetting(PersonalNotesSettingSpecification, Enum):
     """
     The three settings that decide where personal notes live, in the order the printed
-    variable list uses them.
-
-    Each member *is* a specification, so a setting's own key, variable and default are
-    reached directly and no caller holds a parallel list of them.
+    variable list uses them, each member being its own specification.
 
     .. note::
        Both :meth:`__new__` and :meth:`__init__` are needed: the enum machinery builds a

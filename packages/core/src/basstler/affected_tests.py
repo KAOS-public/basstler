@@ -491,6 +491,9 @@ class TracedSuiteRun(SuiteRun):
         )
 
     def pytest_status(self, *, suite: PytestSuite, variables: Mapping[str, str]) -> int:
+        """
+        :meth:`SuiteRun.pytest_status`, reporting the files the suite read while it ran.
+        """
         traced = ReadTracer(root=self.workspace.root).run(
             call=self.pytest_call(suite=suite),
             variables=variables,

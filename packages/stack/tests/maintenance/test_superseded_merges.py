@@ -64,6 +64,9 @@ def merges_between(fork_checkout: ForkCheckout, parent: str, branch: str) -> int
 def test_a_second_restack_replaces_the_merge_the_first_one_left(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A second restack replaces the merge the first one left.
+    """
     a_parent_and_child(fork_checkout)
     child_s_own = fork_checkout.published_commit(remote="origin", branch="a-child")
     fork_checkout.commit_on(
@@ -145,6 +148,9 @@ def test_a_merge_carrying_a_change_of_its_own_is_kept(fork_checkout: ForkCheckou
 def test_a_merge_of_a_branch_the_parent_does_not_hold_is_kept(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A merge of a branch the parent does not hold is kept.
+    """
     a_parent_and_child(fork_checkout)
     sibling_s = fork_checkout.branch_from(name="a-sibling", start_point=UPSTREAM_BASE)
     fork_checkout.run_git("checkout", "--quiet", "a-child")
@@ -164,6 +170,9 @@ def test_a_merge_of_a_branch_the_parent_does_not_hold_is_kept(
 def test_a_merge_with_work_committed_on_top_of_it_is_kept(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A merge with work committed on top of it is kept.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
         branch="a-parent", name="a-parent-file", content="the parent moved\n"
@@ -189,12 +198,8 @@ def test_a_replacement_that_conflicts_falls_back_to_merging_onto_the_tip(
     fork_checkout: ForkCheckout,
 ):
     """
-    The branch and its parent made the same change, so the earlier merge was clean; the
-    parent then changed that line again. Merging onto the earlier merge sees only.
-
-    the parent's second change, while merging onto the branch's own commit sees both
-    sides change one line differently - replacing the merge must not turn a clean
-    restack into a reported conflict.
+    Replacing an earlier merge falls back to merging onto the tip when merging onto the
+    branch's own commit would conflict where the restack did not.
     """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
@@ -298,6 +303,9 @@ def test_a_reparented_branch_replaces_its_merge_of_the_former_parent(
 
 
 def test_a_merge_of_the_parent_made_by_hand_is_kept(fork_checkout: ForkCheckout):
+    """
+    A merge of the parent made by hand is kept.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
         branch=StackBranch.PARENT, name="a-parent-file", content="the parent moved\n"
@@ -326,6 +334,9 @@ def test_a_merge_of_the_parent_made_by_hand_is_kept(fork_checkout: ForkCheckout)
 def test_a_hand_made_merge_reusing_a_restack_message_is_kept(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A hand made merge reusing a restack message is kept.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
         branch=StackBranch.PARENT, name="a-parent-file", content="the parent moved\n"

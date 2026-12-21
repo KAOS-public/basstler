@@ -102,6 +102,7 @@ def saved_progress(
 
 
 def test_progress_within_the_limit_is_saved(progress_repository: ScratchRepository):
+    """Progress within the limit is saved."""
     progress = "- Next: write the tests.\n"
     result = save_progress(progress_repository, progress)
     assert result.returncode == 0, result.stderr
@@ -111,6 +112,7 @@ def test_progress_within_the_limit_is_saved(progress_repository: ScratchReposito
 def test_progress_over_the_limit_is_refused_and_not_pushed(
     progress_repository: ScratchRepository,
 ):
+    """Progress over the limit is refused and not pushed."""
     result = save_progress(
         progress_repository, "x" * (DocumentMeasure.PROGRESS_LENGTH.maximum + 1) + "\n"
     )
@@ -151,6 +153,7 @@ def test_a_named_branch_s_progress_is_saved_under_that_branch(
 def test_a_named_branch_takes_the_progress_section_without_a_source(
     progress_repository: ScratchRepository,
 ):
+    """A named branch takes the progress section without a source."""
     progress = "- Next: write the tests.\n"
     progress_repository.write(
         relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS,

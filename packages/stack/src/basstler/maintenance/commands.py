@@ -636,16 +636,8 @@ class RunReportCommand(StackScopeArgument, MaintenanceCommand):
         stacked_on: str | None = None,
     ) -> MaintenanceReport:
         """
-        Export the board, perform every step of the pass, write the whole report and
-        print its summary, then discard the board.
-
-        The board is a snapshot of one moment's open pull requests, and a stale one read
-        by a later run is worse than none at all - so a whole pass begins by exporting
-        one and ends without it.
-
-        The checks on the board are those on each branch's tip as the pass found it, so
-        what an earlier pass pushed has finished being checked by now; what this pass
-        pushes is read by the next.
+        Export the board, perform every step of the pass, write the whole report and print its
+        summary, then discard the board, which a later run must not read stale.
 
         :param maintenance: What this run has resolved.
         :param print_json: Whether to print the machine-readable document rather than the

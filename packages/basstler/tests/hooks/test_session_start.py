@@ -1,14 +1,7 @@
 """
-Integration tests for session-start.sh's summary report.
-
-Cover the three guards the report exists for: naming which situation a branch with no
-plan item is actually in, surfacing check-setup.sh's verdict rather than leaving it to be
-remembered, and installing the package's dependencies so nothing downstream has to run
-without them. All three stay invisible to anyone who uses neither plans nor personal
-notes.
-
-Run against a scratch project root with a local bare repository standing in for the
-personal-notes remote - no network access or real personal-notes branch involved.
+Integration tests for session-start.sh's summary report: which situation a branch with
+no plan item is in, check-setup.sh's verdict, and installing the package's dependencies.
+A local bare repository stands in for the personal-notes remote.
 """
 
 from __future__ import annotations
@@ -283,13 +276,8 @@ def publish_and_run(
     environment: Mapping[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """
-    Publish everything a set up notes branch carries, plus *notes_branch_files*, then
-    run session-start.sh against it.
-
-    The recorded git identity is the one this repository already commits with, so the
-    baseline these tests assert against is a clone with nothing left to set up - what
-    the git identity round trip itself does is
-    ``hooks/test_git_identity_sync.py``'s subject, not this module's.
+    Publish everything a set up notes branch carries, plus *notes_branch_files*, then run
+    session-start.sh against it, with this repository's own git identity recorded.
 
     :param repository: The fixture-built scratch repository.
     :param notes_branch_files: Extra file contents, keyed by path relative to the
@@ -378,6 +366,7 @@ def test_a_session_with_no_personal_notes_still_loads_the_session_rules(
 def test_notes_naming_only_shipped_modules_and_skills_are_reported_current(
     session_start_repository: ScratchRepository,
 ):
+    """Notes naming only shipped modules and skills are reported current."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -414,6 +403,7 @@ def test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed(
 def test_reports_nothing_when_no_notes_branch_exists(
     session_start_repository: ScratchRepository,
 ):
+    """Reports nothing when no notes branch exists."""
     session_start_repository.run_git("checkout", "--quiet", "-b", ScratchBranch.WORK)
 
     result = run_session_start(session_start_repository)
@@ -448,6 +438,7 @@ def unreachable_notes_repository(
 def test_a_notes_repository_it_cannot_reach_is_reported_under_the_notes_line(
     unreachable_notes_repository: ScratchRepository,
 ):
+    """A notes repository it cannot reach is reported under the notes line."""
     result = publish_and_run(unreachable_notes_repository)
 
     assert result.returncode == 0, result.stderr
@@ -723,6 +714,7 @@ def test_a_pointer_removed_from_origin_returns_the_notes_to_origin(
 def test_reports_no_plans_when_none_are_tracked(
     session_start_repository: ScratchRepository,
 ):
+    """Reports no plans when none are tracked."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -734,6 +726,7 @@ def test_reports_no_plans_when_none_are_tracked(
 def test_names_the_missing_item_when_other_plans_are_tracked(
     session_start_repository: ScratchRepository,
 ):
+    """Names the missing item when other plans are tracked."""
     result = publish_and_run(
         session_start_repository,
         {
@@ -756,6 +749,7 @@ def test_names_the_missing_item_when_other_plans_are_tracked(
 def test_reports_the_plan_that_tracks_this_branch(
     session_start_repository: ScratchRepository,
 ):
+    """Reports the plan that tracks this branch."""
     result = publish_and_run(
         session_start_repository,
         {
@@ -775,6 +769,7 @@ def test_reports_the_plan_that_tracks_this_branch(
 def test_reports_a_tracked_plan_that_has_no_tracking_issue(
     session_start_repository: ScratchRepository,
 ):
+    """Reports a tracked plan that has no tracking issue."""
     result = publish_and_run(
         session_start_repository,
         {
@@ -794,6 +789,7 @@ def test_reports_a_tracked_plan_that_has_no_tracking_issue(
 def test_reports_a_tracked_branch_whose_manifest_is_missing(
     session_start_repository: ScratchRepository,
 ):
+    """Reports a tracked branch whose manifest is missing."""
     result = publish_and_run(
         session_start_repository,
         {
@@ -818,6 +814,7 @@ def test_reports_a_tracked_branch_whose_manifest_is_missing(
 def test_reports_recommended_models_as_not_applicable_when_no_plan_tracks_the_branch(
     session_start_repository: ScratchRepository,
 ):
+    """Reports recommended models as not applicable when no plan tracks the branch."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -850,6 +847,7 @@ def test_reports_every_item_of_the_tracked_plan_as_having_a_recommended_model(
     tracked_plan: LandedItemsPlan,
     tmp_path: Path,
 ):
+    """Reports every item of the tracked plan as having a recommended model."""
     result = publish_tracked_plan_and_run(
         session_start_repository, tracked_plan.manifest, tmp_path
     )
@@ -975,6 +973,7 @@ def test_a_tracked_branch_loads_only_its_own_item(
     tracked_plan: LandedItemsPlan,
     tmp_path: Path,
 ):
+    """A tracked branch loads only its own item."""
     claude_local = run_on_tracked_branch(
         session_start_repository, tracked_plan.manifest, tmp_path
     )
@@ -991,6 +990,7 @@ def test_a_tracked_branch_loads_the_plan_s_standing_rules(
     tracked_plan: LandedItemsPlan,
     tmp_path: Path,
 ):
+    """A tracked branch loads the plan s standing rules."""
     claude_local = run_on_tracked_branch(
         session_start_repository, tracked_plan.manifest, tmp_path
     )
@@ -1112,6 +1112,7 @@ def test_plans_with_nothing_landed_are_left_as_they_were(
     tracked_plan: LandedItemsPlan,
     tmp_path: Path,
 ):
+    """Plans with nothing landed are left as they were."""
     unlanded = PlanManifest(
         content={
             **tracked_plan.manifest.content,
@@ -1166,6 +1167,7 @@ def test_unread_pull_requests_are_reported_and_leave_the_plan_as_it_was(
 def test_the_every_plan_subcommand_matches_the_shell_configuration(
     session_start_repository: ScratchRepository,
 ):
+    """The every plan subcommand matches the shell configuration."""
     assert session_start_repository.configuration_value(
         variable_name="PLAN_MERGED_ITEMS_EVERY_PLAN_COMMAND"
     ) == str(MergedItemsCommand.EVERY_PLAN)
@@ -1174,6 +1176,7 @@ def test_the_every_plan_subcommand_matches_the_shell_configuration(
 def test_reports_merged_items_as_not_applicable_when_the_notes_hold_no_plans(
     session_start_repository: ScratchRepository,
 ):
+    """Reports merged items as not applicable when the notes hold no plans."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -1185,6 +1188,7 @@ def test_reports_merged_items_as_not_applicable_when_the_notes_hold_no_plans(
 def test_reports_plan_as_not_applicable_on_the_default_branch(
     session_start_repository: ScratchRepository,
 ):
+    """Reports plan as not applicable on the default branch."""
     session_start_repository.publish_notes_branch(
         files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
@@ -1207,6 +1211,7 @@ def test_reports_plan_as_not_applicable_on_the_default_branch(
 def test_reports_plan_as_not_applicable_on_the_notes_branch(
     session_start_repository: ScratchRepository,
 ):
+    """Reports plan as not applicable on the notes branch."""
     session_start_repository.publish_notes_branch(
         files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
@@ -1234,6 +1239,7 @@ def test_reports_plan_as_not_applicable_on_the_notes_branch(
 def test_reports_setup_as_ok_when_every_check_passes(
     session_start_repository: ScratchRepository,
 ):
+    """Reports setup as ok when every check passes."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -1254,6 +1260,7 @@ def unregister_the_session_start_hook(repository: ScratchRepository) -> None:
 def test_names_every_check_that_needs_setup(
     session_start_repository: ScratchRepository,
 ):
+    """Names every check that needs setup."""
     unregister_the_session_start_hook(session_start_repository)
 
     result = publish_and_run(session_start_repository)
@@ -1275,6 +1282,7 @@ def test_names_every_check_that_needs_setup(
 def test_names_every_check_that_could_not_be_verified(
     session_start_repository: ScratchRepository,
 ):
+    """Names every check that could not be verified."""
     result = publish_and_run(
         session_start_repository,
         {SiteWorkflowLocation.PLAN_SITE_DISPATCH: "name: Plan site dispatch\n"},
@@ -1302,6 +1310,7 @@ def test_names_every_check_that_could_not_be_verified(
 def test_a_failing_setup_check_does_not_fail_the_hook(
     session_start_repository: ScratchRepository,
 ):
+    """A failing setup check does not fail the hook."""
     unregister_the_session_start_hook(session_start_repository)
 
     result = publish_and_run(session_start_repository)
@@ -1351,12 +1360,8 @@ environment has to be asked for.
 
 UNINSTALLABLE_REQUIREMENT = "basstler-no-such-distribution>=1"
 """
-A distribution nothing can have installed, so the run has something to install.
-
-Its own name says why it is here, which matters because a real name that happened to be
-installed on the machine running the suite would make the test pass without exercising
-anything. The version bound is part of it: what the summary names is the specifier, not
-the bare name.
+A distribution no machine has installed, with a version bound, so the run has something
+to install and the summary names its specifier.
 """
 
 
@@ -2553,6 +2558,7 @@ HUB_FILE = (
 def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
     session_start_repository: ScratchRepository,
 ):
+    """Reports no hub when the notes branch has no hub file."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -2564,6 +2570,7 @@ def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
 def test_links_a_tracked_branch_to_its_plan_on_the_site(
     session_start_repository: ScratchRepository,
 ):
+    """Links a tracked branch to its plan on the site."""
     result = publish_and_run(
         session_start_repository,
         {
@@ -2661,6 +2668,7 @@ def test_says_the_pull_request_that_removes_the_merge_workflow(
 def test_says_nothing_of_the_merge_workflow_when_none_is_installed(
     session_start_repository: ScratchRepository,
 ):
+    """Says nothing of the merge workflow when none is installed."""
     result = publish_hub_and_run(session_start_repository, {})
 
     assert result.returncode == 0, result.stderr
@@ -2670,6 +2678,7 @@ def test_says_nothing_of_the_merge_workflow_when_none_is_installed(
 def test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails(
     session_start_repository: ScratchRepository,
 ):
+    """Says how to remove the merge workflow by hand when the check fails."""
     failure = "GitHub refused the read"
 
     result = publish_hub_and_run(
@@ -2713,6 +2722,7 @@ def test_says_the_site_workflow_was_brought_up_to_date(
 def test_says_nothing_of_the_site_workflow_when_it_is_current(
     session_start_repository: ScratchRepository,
 ):
+    """Says nothing of the site workflow when it is current."""
     result = publish_hub_and_run(session_start_repository, {})
 
     assert result.returncode == 0, result.stderr
@@ -2722,6 +2732,7 @@ def test_says_nothing_of_the_site_workflow_when_it_is_current(
 def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
     session_start_repository: ScratchRepository,
 ):
+    """Says how to check the site workflow by hand when the check fails."""
     failure = "GitHub refused the read"
 
     result = publish_hub_and_run(
@@ -2888,6 +2899,7 @@ def test_reports_no_workflow_near_a_ceiling_where_the_budget_sets_none(
 def test_reports_usage_as_not_checked_where_the_repository_is_unknown(
     session_start_repository: ScratchRepository,
 ):
+    """Reports usage as not checked where the repository is unknown."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -2902,6 +2914,7 @@ def test_reports_usage_as_not_checked_where_the_repository_is_unknown(
 def test_reports_main_s_tests_as_not_checked_where_the_repository_is_unknown(
     session_start_repository: ScratchRepository,
 ):
+    """Reports main s tests as not checked where the repository is unknown."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -2984,6 +2997,7 @@ def test_each_project_has_an_environment_of_its_own(
 def test_worktrees_of_one_project_share_its_environment(
     session_start_repository: ScratchRepository,
 ):
+    """Worktrees of one project share its environment."""
     worktree = session_start_repository.project_root.parent / "worktree"
     session_start_repository.run_git("worktree", "add", "--quiet", str(worktree))
 
@@ -3015,6 +3029,7 @@ def test_a_session_keeps_its_environment_in_another_repository(
 def test_tells_the_session_which_environment_runs_the_package(
     session_start_repository: ScratchRepository, tmp_path: Path
 ):
+    """Tells the session which environment runs the package."""
     environment_file = tmp_path / "session-environment"
 
     publish_and_run(
@@ -3039,6 +3054,7 @@ def test_tells_the_session_which_environment_runs_the_package(
 def test_removes_the_environment_of_a_project_that_is_gone(
     session_start_repository: ScratchRepository,
 ):
+    """Removes the environment of a project that is gone."""
     project = other_project(session_start_repository)
     abandoned = environment_of(session_start_repository, project)
     abandoned_as_the_shell_names_it = configuration_value_in(
@@ -3058,6 +3074,7 @@ def test_removes_the_environment_of_a_project_that_is_gone(
 def test_keeps_the_environment_of_a_project_that_still_exists(
     session_start_repository: ScratchRepository,
 ):
+    """Keeps the environment of a project that still exists."""
     kept = environment_of(
         session_start_repository, other_project(session_start_repository)
     )
@@ -3075,6 +3092,7 @@ def test_keeps_the_environment_of_a_project_that_still_exists(
 def test_keeps_the_environment_a_live_install_holds(
     session_start_repository: ScratchRepository, running_shell_process_id: int
 ):
+    """Keeps the environment a live install holds."""
     project = other_project(session_start_repository)
     installing = environment_of(session_start_repository, project)
     marker = Path(
@@ -3119,16 +3137,8 @@ def test_never_removes_the_environment_the_session_runs(
 
 def test_every_summary_message_renders_something():
     """
-    Check that every message this module can name resolves to a shell function that
-    prints something.
-
-    Deliberately not an assertion about the wording: every other assertion here renders
-    its expectation from session-start-messages.sh, so a reword moves both sides at once
-    and none of them fail. What is still worth catching is a member naming a function
-    that does not exist, or one that prints nothing - neither of which survives here.
-
-    Three placeholder arguments cover the widest message; a shell function ignores the
-    ones it does not read.
+    Every message this module names resolves to a shell function that prints something,
+    given three placeholder arguments.
     """
     for message in SummaryMessage:
         assert summary_message(message, "first", "second", "third").strip() != ""

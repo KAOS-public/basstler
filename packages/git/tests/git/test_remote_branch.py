@@ -80,6 +80,9 @@ class CountedPears(JSONSerializable):
 
 
 def test_a_missing_branch_does_not_exist_and_has_no_tip(fork_checkout):
+    """
+    A missing branch does not exist and has no tip.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
 
     assert not branch.exists()
@@ -87,6 +90,9 @@ def test_a_missing_branch_does_not_exist_and_has_no_tip(fork_checkout):
 
 
 def test_a_reachable_branch_is_fetched_to_its_tip(fork_checkout):
+    """
+    A reachable branch is fetched to its tip.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"a/file.txt": "content"}, message="Write a file")
 
@@ -94,6 +100,9 @@ def test_a_reachable_branch_is_fetched_to_its_tip(fork_checkout):
 
 
 def test_a_missing_branch_is_not_fetched_without_a_warning(fork_checkout, caplog):
+    """
+    A missing branch is not fetched without a warning.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
 
     assert branch.fetch_if_reachable() is None
@@ -101,6 +110,9 @@ def test_a_missing_branch_is_not_fetched_without_a_warning(fork_checkout, caplog
 
 
 def test_a_fetch_that_fails_is_raised(fork_checkout):
+    """
+    A fetch that fails is raised.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"a/file.txt": "content"}, message="Write a file")
     fork_checkout.lock_reference(reference=branch.local_reference)
@@ -112,6 +124,9 @@ def test_a_fetch_that_fails_is_raised(fork_checkout):
 def test_a_fetch_that_fails_is_warned_about_where_the_branch_is_only_wanted_if_reachable(
     fork_checkout, caplog
 ):
+    """
+    A fetch that fails is warned about where the branch is only wanted if reachable.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"a/file.txt": "content"}, message="Write a file")
     fork_checkout.lock_reference(reference=branch.local_reference)
@@ -122,6 +137,9 @@ def test_a_fetch_that_fails_is_warned_about_where_the_branch_is_only_wanted_if_r
 
 
 def test_writing_creates_the_named_branch_with_the_given_file(fork_checkout):
+    """
+    Writing creates the named branch with the given file.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
 
     branch.write(files={"a/file.txt": "content"}, message="Write a file")
@@ -131,6 +149,9 @@ def test_writing_creates_the_named_branch_with_the_given_file(fork_checkout):
 
 
 def test_a_json_object_is_written_as_its_json_text(fork_checkout):
+    """
+    A json object is written as its json text.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
 
     branch.write(files={"counted.json": {"apples": 3}}, message="Write a JSON object")
@@ -141,6 +162,9 @@ def test_a_json_object_is_written_as_its_json_text(fork_checkout):
 
 
 def test_a_value_convertible_to_json_is_written_as_its_json_text(fork_checkout):
+    """
+    A value convertible to json is written as its json text.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
 
     branch.write(files={"counted.json": CountedPears(pears=2)}, message="Write a value")
@@ -152,6 +176,9 @@ def test_a_value_convertible_to_json_is_written_as_its_json_text(fork_checkout):
 
 
 def test_a_model_is_written_as_its_json_text(fork_checkout):
+    """
+    A model is written as its json text.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
 
     branch.write(
@@ -165,6 +192,9 @@ def test_a_model_is_written_as_its_json_text(fork_checkout):
 
 
 def test_a_branch_created_on_a_commit_holds_a_model_as_its_json_text(fork_checkout):
+    """
+    A branch created on a commit holds a model as its json text.
+    """
     parent = branch_on_fork(fork_checkout, "notes/parent")
     parent.write(files={"first.txt": "one"}, message="First")
     branch = branch_on_fork(fork_checkout, "notes/someone")
@@ -182,6 +212,9 @@ def test_a_branch_created_on_a_commit_holds_a_model_as_its_json_text(fork_checko
 
 
 def test_a_branch_created_on_a_commit_leaves_out_the_files_it_removes(fork_checkout):
+    """
+    A branch created on a commit leaves out the files it removes.
+    """
     parent = branch_on_fork(fork_checkout, "notes/parent")
     parent.write(files={"kept.txt": "kept", "removed.txt": "removed"}, message="First")
     branch = branch_on_fork(fork_checkout, "notes/someone")
@@ -199,6 +232,9 @@ def test_a_branch_created_on_a_commit_leaves_out_the_files_it_removes(fork_check
 
 
 def test_writing_keeps_the_files_already_on_the_branch(fork_checkout):
+    """
+    Writing keeps the files already on the branch.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"first.txt": "one"}, message="First")
 
@@ -210,6 +246,9 @@ def test_writing_keeps_the_files_already_on_the_branch(fork_checkout):
 
 
 def test_a_file_the_branch_lacks_reads_as_none(fork_checkout):
+    """
+    A file the branch lacks reads as none.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"first.txt": "one"}, message="First")
 
@@ -219,6 +258,9 @@ def test_a_file_the_branch_lacks_reads_as_none(fork_checkout):
 
 
 def test_a_commit_s_paths_are_every_file_it_holds_in_path_order(fork_checkout):
+    """
+    A commit s paths are every file it holds in path order.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"top.txt": "top", "plans/a/plan.yaml": "a"}, message="First")
 
@@ -229,6 +271,9 @@ def test_a_commit_s_paths_are_every_file_it_holds_in_path_order(fork_checkout):
 
 
 def test_a_commit_s_paths_under_a_directory_leave_out_the_rest(fork_checkout):
+    """
+    A commit s paths under a directory leave out the rest.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"top.txt": "top", "plans/a/plan.yaml": "a"}, message="First")
 
@@ -238,6 +283,9 @@ def test_a_commit_s_paths_under_a_directory_leave_out_the_rest(fork_checkout):
 
 
 def test_listing_the_paths_of_a_missing_commit_fails(fork_checkout):
+    """
+    Listing the paths of a missing commit fails.
+    """
     git = GitCommandRunner(working_directory=fork_checkout.project_root)
 
     with pytest.raises(GitCommandFailed):
@@ -245,6 +293,9 @@ def test_listing_the_paths_of_a_missing_commit_fails(fork_checkout):
 
 
 def test_two_branches_of_one_remote_are_kept_apart(fork_checkout):
+    """
+    Two branches of one remote are kept apart.
+    """
     first = branch_on_fork(fork_checkout, "first")
     second = branch_on_fork(fork_checkout, "second")
     first.write(files={"file.txt": "first"}, message="First")
@@ -269,6 +320,9 @@ def test_the_branch_s_url_is_its_remote_s_url(fork_checkout):
 
 
 def test_the_latest_file_is_read_from_the_remote_s_current_tip(fork_checkout):
+    """
+    The latest file is read from the remote s current tip.
+    """
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write(files={"file.txt": "first"}, message="First")
     branch.write(files={"file.txt": "second"}, message="Second")
@@ -277,6 +331,9 @@ def test_the_latest_file_is_read_from_the_remote_s_current_tip(fork_checkout):
 
 
 def test_a_missing_branch_reads_no_latest_file(fork_checkout):
+    """
+    A missing branch reads no latest file.
+    """
     assert (
         branch_on_fork(fork_checkout, "notes/someone").read_latest(path="file.txt")
         is None

@@ -1,11 +1,6 @@
 """
 The stack itself: the fork's pull requests, the branches they describe, and what the
-stack derives from them.
-
-The dependency tree is each fork pull request's base branch (base = parent). A branch is
-``draft`` or ``ready`` by its pull request's draft flag, ``in-review`` while an upstream
-pull request opened from it is open, and ``merged`` once git finds it contained in
-``<upstream_remote>/<upstream_base>``.
+stack derives from them, each pull request's base branch being its parent.
 """
 
 from __future__ import annotations
@@ -489,6 +484,9 @@ class Stack:
         seen: set[str] = set()
 
         def visit(branch: StackBranch) -> None:
+            """
+            Append *branch* to the order once, after the branches it is stacked on.
+            """
             if branch.name in seen:
                 return
             seen.add(branch.name)
@@ -550,14 +548,9 @@ class Stack:
         )
 
     def parent_landed(self, *, branch: StackBranch) -> bool:
-        """Whether a branch's parent has merged into its base, so it can promote.
-
-        A parent still in review does not count: the upstream pull request is compared
-        against the upstream base, so it would carry the parent's commits too.
-
-        A parent no open fork pull request describes is not on the board, so git ancestry
-        is the only evidence available for it - and absence from the board is not itself
-        evidence of a root branch.
+        """
+        Whether a branch's parent has merged into its base, so it can promote, judged by git
+        ancestry for a parent no open fork pull request describes.
 
         :param branch: The branch to check.
         :return: Whether the branch's parent has landed.
@@ -598,12 +591,10 @@ class Stack:
         )
 
     def promotion_order(self) -> list[StackBranch]:
-        """The branches to submit to the upstream next, in dependency order.
-
-        A branch is a candidate when it is approved (``ready``), its parent has landed, it
-        has not been withheld pending conflict resolution, and its checks have not failed.
-        Every such branch promotes together - there is no admission cap or per-stack slot
-        limit. A project with no upstream promotes nothing.
+        """
+        The branches to submit to the upstream next: every approved branch whose parent has
+        landed, not withheld and with no failed check. A project with no upstream promotes
+        nothing.
 
         :return: The promotable branches, in dependency order.
         """
@@ -642,21 +633,10 @@ class Stack:
         ]
 
     def restack_plan(self, *, stacked_on: str | None = None) -> list[RestackPlanEntry]:
-        """The bottom-up restack plan the ``restack`` workflow consumes as its arguments.
-
-        One entry per branch not yet ``merged``, in parent-before-child order. In-review
-        branches are included so they pick up a moved parent; their ``merge`` strategy never
-        rewrites their own commits, only replaces the merges earlier restacks left, so an
-        open review keeps its history.
-
-        When a branch's parent has **merged** into the upstream, its commits are already in
-        the base, so the child is reparented onto the upstream base: the restack rebases it
-        there and it stops depending on a landed (and about-to-be-closed) branch. The
-        maintenance skill mirrors this by retargeting the child pull request's base to the upstream base on
-        GitHub. This holds however the parent landed - including when its own pull request
-        was closed rather than merged, leaving the board with no entry for it at all.
-
-        Naming a branch in *stacked_on* limits the plan to that branch's own subtree.
+        """
+        The bottom-up restack plan: one entry per branch not yet merged, parent before child, a
+        branch whose parent has landed being reparented onto the upstream base. Naming a branch
+        in *stacked_on* limits the plan to its own subtree.
 
         :param stacked_on: The branch whose subtree to plan, or ``None`` for every branch.
         :return: The restack plan, one entry per planned branch.

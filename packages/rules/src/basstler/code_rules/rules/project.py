@@ -56,6 +56,9 @@ class PackageAndPluginRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`ProjectRules`.
+        """
         return ProjectRules
 
     MODULES_IN_THE_PACKAGE = (
@@ -151,6 +154,9 @@ class PortabilityRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`ProjectRules`.
+        """
         return ProjectRules
 
     START_BASH_THROUGH_ITS_LOCATOR = (
@@ -233,6 +239,9 @@ class AgentInstructionsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`ProjectRules`.
+        """
         return ProjectRules
 
     GENERATE_THE_AGENTS_FILE = (
@@ -266,6 +275,9 @@ class ReleasesRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`ProjectRules`.
+        """
         return ProjectRules
 
     VERSION_FROM_THE_TAG = (

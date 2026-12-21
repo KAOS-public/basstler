@@ -1,18 +1,8 @@
 #!/usr/bin/env python3
-"""Stacked pull request helper for the fork-staging / upstream-review workflow.
-
-GitHub is the single source of truth. The stack is **not** declared in a ledger: it is read from a
-``board.json`` export of the fork's pull requests, combined with plain ``git``:
-
-  * dependency tree = each fork pull request's **base branch** (base = parent);
-  * ``draft`` <-> ``ready`` = the fork pull request's draft flag;
-  * ``in-review`` = an upstream pull request opened from the branch is open, recorded on the board by the export;
-  * ``merged`` = the branch is an ancestor of ``<upstream_remote>/<upstream_base>``.
-
-``stack.toml`` carries the shipped defaults (label names, the base branch); the project's committed
-``.claude/basstler/stack.toml`` names its upstream, and a ``.claude/personal/stack.toml`` on the
-personal-notes branch, if present, layers per-user overrides on top of both (see
-:meth:`basstler.stack.settings.Configuration.load`).
+"""
+Stacked pull request helper for the fork-staging / upstream-review workflow, reading the
+stack from a ``board.json`` export of the fork's pull requests and plain ``git``, each
+pull request's base branch being its parent.
 
 Commands (run from the repo root; ``--help`` on any of them for its flags)::
 
@@ -28,14 +18,6 @@ Commands (run from the repo root; ``--help`` on any of them for its flags)::
     python -m basstler.stack promotion-link # the upstream compare-and-create URL for a branch
     python -m basstler.stack reparents      # children whose base has landed, and the base they need
     python -m basstler.stack landed         # open fork pull requests whose branch has landed
-
-The last five exist so the steps most easily got wrong by hand are computed rather than recalled: a
-label write replaces the whole set, a push whose two sides name different branches moves the wrong
-commits, an unencoded compare URL loses its prefill, and a landed parent is decided by git ancestry
-rather than by pull-request state. ``landed`` reports only. GitHub closes a pull request as merged
-by itself only when its head reaches its own base: the upstream's merge does that for a pull
-request based on the base branch, never for one stacked on another branch, which stays open
-and is what ``landed`` lists.
 """
 
 from __future__ import annotations

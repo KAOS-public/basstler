@@ -40,6 +40,9 @@ from .dataset import (
 
 
 def test_merged_wins_over_everything():
+    """
+    Merged wins over everything.
+    """
     assert (
         BranchStatus.derive(draft=True, merged=True, in_review=True)
         == BranchStatus.MERGED
@@ -47,6 +50,9 @@ def test_merged_wins_over_everything():
 
 
 def test_in_review_beats_draft_flag():
+    """
+    In review beats draft flag.
+    """
     assert (
         BranchStatus.derive(draft=True, merged=False, in_review=True)
         == BranchStatus.IN_REVIEW
@@ -54,6 +60,9 @@ def test_in_review_beats_draft_flag():
 
 
 def test_undrafted_is_ready():
+    """
+    Undrafted is ready.
+    """
     assert (
         BranchStatus.derive(draft=False, merged=False, in_review=False)
         == BranchStatus.READY
@@ -61,6 +70,9 @@ def test_undrafted_is_ready():
 
 
 def test_drafted_is_draft():
+    """
+    Drafted is draft.
+    """
     assert (
         BranchStatus.derive(draft=True, merged=False, in_review=False)
         == BranchStatus.DRAFT
@@ -71,6 +83,9 @@ def test_drafted_is_draft():
 
 
 def test_in_review_derived_from_the_open_upstream_pull_request():
+    """
+    In review derived from the open upstream pull request.
+    """
     stack = build(
         [
             PullRequest(
@@ -87,6 +102,9 @@ def test_in_review_derived_from_the_open_upstream_pull_request():
 
 
 def test_a_stale_in_review_label_without_an_upstream_pull_request_is_not_in_review():
+    """
+    A stale in review label without an upstream pull request is not in review.
+    """
     stack = build(
         [
             PullRequest(
@@ -103,6 +121,9 @@ def test_a_stale_in_review_label_without_an_upstream_pull_request_is_not_in_revi
 
 
 def test_merged_derived_from_predicate_not_labels():
+    """
+    Merged derived from predicate not labels.
+    """
     stack = build(
         [
             PullRequest(
@@ -120,6 +141,9 @@ def test_merged_derived_from_predicate_not_labels():
 
 
 def test_rebase_label_sets_strategy():
+    """
+    Rebase label sets strategy.
+    """
     stack = build(
         [
             PullRequest(
@@ -152,6 +176,9 @@ def test_rebase_label_sets_strategy():
 
 
 def test_order_places_parent_before_child():
+    """
+    Order places parent before child.
+    """
     pull_requests = [
         PullRequest(
             number=3,
@@ -176,6 +203,9 @@ def test_order_places_parent_before_child():
 
 
 def test_promotes_ready_root():
+    """
+    Promotes ready root.
+    """
     pull_requests = [
         PullRequest(
             number=11,
@@ -191,6 +221,9 @@ def test_promotes_ready_root():
 
 
 def test_nothing_promotes_when_all_draft():
+    """
+    Nothing promotes when all draft.
+    """
     pull_requests = [
         PullRequest(
             number=5,
@@ -204,6 +237,9 @@ def test_nothing_promotes_when_all_draft():
 
 
 def test_ready_child_blocked_until_parent_lands():
+    """
+    Ready child blocked until parent lands.
+    """
     pull_requests = [
         PullRequest(
             number=1,
@@ -224,6 +260,9 @@ def test_ready_child_blocked_until_parent_lands():
 
 
 def test_child_blocked_while_parent_is_only_in_review():
+    """
+    Child blocked while parent is only in review.
+    """
     pull_requests = [
         PullRequest(
             number=1,
@@ -245,6 +284,9 @@ def test_child_blocked_while_parent_is_only_in_review():
 
 
 def test_child_promotable_once_parent_merged():
+    """
+    Child promotable once parent merged.
+    """
     pull_requests = [
         PullRequest(
             number=1,
@@ -266,6 +308,9 @@ def test_child_promotable_once_parent_merged():
 
 
 def test_promotion_order_includes_every_ready_unblocked_branch_in_dependency_order():
+    """
+    Promotion order includes every ready unblocked branch in dependency order.
+    """
     # two independent ready roots plus one ready child whose own parent has not yet
     # reached review - all ready roots promote together (no cap), the blocked child does
     # not.
@@ -297,6 +342,9 @@ def test_promotion_order_includes_every_ready_unblocked_branch_in_dependency_ord
 
 
 def test_promotion_order_withholds_a_branch_delegated_for_conflict_resolution():
+    """
+    Promotion order withholds a branch delegated for conflict resolution.
+    """
     # a branch a maintenance pass delegated (needs-resolution) is stuck mid-restack, so it must
     # not be promoted even though it is otherwise ready and unblocked.
     pull_requests = [
@@ -321,6 +369,9 @@ def test_promotion_order_withholds_a_branch_delegated_for_conflict_resolution():
 
 
 def test_check_state_and_session_carried_onto_branch():
+    """
+    Check state and session carried onto branch.
+    """
     stack = build(
         [
             PullRequest(
@@ -354,6 +405,9 @@ def a_ready_branch_whose_checks_reached(check_state: CombinedCheckState) -> Pull
 
 
 def test_failing_checks_withhold_a_branch_from_promotion():
+    """
+    Failing checks withhold a branch from promotion.
+    """
     stack = build(
         [
             a_ready_branch_whose_checks_reached(state)
@@ -364,6 +418,9 @@ def test_failing_checks_withhold_a_branch_from_promotion():
 
 
 def test_checks_that_have_not_failed_leave_a_branch_promotable():
+    """
+    Checks that have not failed leave a branch promotable.
+    """
     for state in (
         CombinedCheckState.NOT_REPORTED,
         CombinedCheckState.SUCCESS,
@@ -377,6 +434,9 @@ def test_checks_that_have_not_failed_leave_a_branch_promotable():
 
 
 def test_only_branches_promotion_would_otherwise_take_count_as_held_by_their_checks():
+    """
+    Only branches promotion would otherwise take count as held by their checks.
+    """
     stack = build(
         [
             a_ready_branch_whose_checks_reached(CombinedCheckState.FAILURE),
@@ -410,6 +470,9 @@ def test_only_branches_promotion_would_otherwise_take_count_as_held_by_their_che
 def test_the_board_reads_the_check_state_back_as_its_verdict(
     tmp_path: Path, state: CombinedCheckState
 ):
+    """
+    The board reads the check state back as its verdict.
+    """
     written = a_ready_branch_whose_checks_reached(state)
     board = tmp_path / StackStateLocation.BOARD.name
     board.write_text(
@@ -423,6 +486,9 @@ def test_the_board_reads_the_check_state_back_as_its_verdict(
 
 
 def test_restack_plan_excludes_merged_only():
+    """
+    Restack plan excludes merged only.
+    """
     pull_requests = [
         PullRequest(
             number=1,
@@ -457,6 +523,9 @@ def test_restack_plan_excludes_merged_only():
 
 
 def test_restack_plan_carries_parent_and_strategy():
+    """
+    Restack plan carries parent and strategy.
+    """
     pull_requests = [
         PullRequest(
             number=2,
@@ -478,6 +547,9 @@ def test_restack_plan_carries_parent_and_strategy():
 
 
 def test_restack_plan_reparents_child_of_merged_parent_onto_base():
+    """
+    Restack plan reparents child of merged parent onto base.
+    """
     # parent merged into main -> its commits are in the base, so the child is reparented
     # onto main (the maintenance skill mirrors this by retargeting the child PR's base on GitHub).
     pull_requests = [
@@ -520,6 +592,7 @@ def a_three_deep_stack(
     configuration = make_configuration()
 
     def pull_request(number: int, branch: StackBranch, parent: str) -> PullRequest:
+        """:return: The draft pull request *number*, of *branch* onto *parent*."""
         return PullRequest(
             number=number,
             head=branch,
@@ -541,6 +614,9 @@ def a_three_deep_stack(
 
 
 def test_every_branch_along_the_chain_is_stacked_on_the_named_one():
+    """
+    Every branch along the chain is stacked on the named one.
+    """
     stacked = a_three_deep_stack().branches_stacked_on(branch_name=StackBranch.PARENT)
     assert [branch.name for branch in stacked] == [
         StackBranch.CHILD,
@@ -549,16 +625,25 @@ def test_every_branch_along_the_chain_is_stacked_on_the_named_one():
 
 
 def test_the_named_branch_is_not_stacked_on_itself():
+    """
+    The named branch is not stacked on itself.
+    """
     stacked = a_three_deep_stack().branches_stacked_on(branch_name=StackBranch.PARENT)
     assert StackBranch.PARENT not in [branch.name for branch in stacked]
 
 
 def test_a_branch_on_another_parent_is_not_stacked_on_the_named_one():
+    """
+    A branch on another parent is not stacked on the named one.
+    """
     stacked = a_three_deep_stack().branches_stacked_on(branch_name=StackBranch.PARENT)
     assert StackBranch.OFF_THE_CHAIN not in [branch.name for branch in stacked]
 
 
 def test_a_branch_with_nothing_above_it_has_nothing_stacked_on_it():
+    """
+    A branch with nothing above it has nothing stacked on it.
+    """
     assert (
         a_three_deep_stack().branches_stacked_on(branch_name=StackBranch.GRANDCHILD)
         == []
@@ -566,6 +651,9 @@ def test_a_branch_with_nothing_above_it_has_nothing_stacked_on_it():
 
 
 def test_a_chain_is_stacked_only_up_to_the_branch_that_has_landed():
+    """
+    A chain is stacked only up to the branch that has landed.
+    """
     # A merged branch has nothing to take from the branch below it, and whatever sits on
     # it is no longer reached from below either: its parent has landed, so what it needs
     # is a reparent onto the upstream base, which a whole-board pass owns.
@@ -578,6 +666,9 @@ def test_a_chain_is_stacked_only_up_to_the_branch_that_has_landed():
 
 
 def test_a_named_subtree_plans_only_what_is_stacked_on_it():
+    """
+    A named subtree plans only what is stacked on it.
+    """
     plan = a_three_deep_stack().restack_plan(stacked_on=StackBranch.PARENT)
     assert plan == [
         RestackPlanEntry(
@@ -594,6 +685,9 @@ def test_a_named_subtree_plans_only_what_is_stacked_on_it():
 
 
 def test_naming_no_subtree_plans_the_whole_board():
+    """
+    Naming no subtree plans the whole board.
+    """
     plan = a_three_deep_stack().restack_plan()
     assert [entry.branch for entry in plan] == [
         StackBranch.PARENT,
@@ -604,6 +698,9 @@ def test_naming_no_subtree_plans_the_whole_board():
 
 
 def test_a_subtree_carries_each_branch_own_integration_strategy():
+    """
+    A subtree carries each branch own integration strategy.
+    """
     stack = a_three_deep_stack(rebasing={StackBranch.CHILD})
 
     plan = stack.restack_plan(stacked_on=StackBranch.PARENT)
@@ -629,6 +726,9 @@ def scoped_branch_names(stack: Stack, branch_name: str) -> list[str]:
 
 
 def test_scoping_to_a_middle_branch_keeps_what_it_is_stacked_on_and_what_is_stacked_on_it():
+    """
+    Scoping to a middle branch keeps what it is stacked on and what is stacked on it.
+    """
     assert scoped_branch_names(a_three_deep_stack(), StackBranch.CHILD) == [
         StackBranch.PARENT,
         StackBranch.CHILD,
@@ -637,12 +737,18 @@ def test_scoping_to_a_middle_branch_keeps_what_it_is_stacked_on_and_what_is_stac
 
 
 def test_scoping_to_a_branch_leaves_out_a_branch_on_another_chain():
+    """
+    Scoping to a branch leaves out a branch on another chain.
+    """
     assert scoped_branch_names(a_three_deep_stack(), StackBranch.OFF_THE_CHAIN) == [
         StackBranch.OFF_THE_CHAIN
     ]
 
 
 def test_a_scoped_stack_reparents_only_its_own_branches():
+    """
+    A scoped stack reparents only its own branches.
+    """
     stack = a_three_deep_stack(merged={StackBranch.PARENT})
 
     reparents = stack.scoped_to(branch_name=StackBranch.GRANDCHILD).reparents()
@@ -651,10 +757,16 @@ def test_a_scoped_stack_reparents_only_its_own_branches():
 
 
 def test_scoping_to_a_branch_no_pull_request_names_keeps_nothing():
+    """
+    Scoping to a branch no pull request names keeps nothing.
+    """
     assert scoped_branch_names(a_three_deep_stack(), StackBranch.OFF_BOARD_PARENT) == []
 
 
 def test_scoping_to_the_upstream_base_is_refused():
+    """
+    Scoping to the upstream base is refused.
+    """
     stack = a_three_deep_stack()
 
     with pytest.raises(BaseBranchScopeError):
@@ -662,6 +774,9 @@ def test_scoping_to_the_upstream_base_is_refused():
 
 
 def test_scoping_to_no_branch_keeps_the_whole_stack():
+    """
+    Scoping to no branch keeps the whole stack.
+    """
     stack = a_three_deep_stack()
 
     assert stack.scoped_to(branch_name=None) == stack

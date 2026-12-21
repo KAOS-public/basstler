@@ -50,6 +50,9 @@ def search_path(*directories: Path) -> str:
 
 
 def test_prefers_the_bash_claude_code_is_configured_with(tmp_path: Path):
+    """
+    Prefers the bash claude code is configured with.
+    """
     configured = executable(tmp_path / "configured", LocatedProgram.BASH)
     on_path = tmp_path / "on-path"
     executable(on_path, LocatedProgram.BASH)
@@ -61,6 +64,9 @@ def test_prefers_the_bash_claude_code_is_configured_with(tmp_path: Path):
 
 
 def test_takes_the_first_bash_on_the_search_path(tmp_path: Path):
+    """
+    Takes the first bash on the search path.
+    """
     first = executable(tmp_path / "first", LocatedProgram.BASH)
     second = tmp_path / "second"
     executable(second, LocatedProgram.BASH)
@@ -75,6 +81,9 @@ def test_takes_the_first_bash_on_the_search_path(tmp_path: Path):
 def test_passes_over_the_launcher_in_the_windows_directory_for_git_bash(
     tmp_path: Path,
 ):
+    """
+    Passes over the launcher in the windows directory for git bash.
+    """
     windows = tmp_path / "Windows"
     launcher_directory = windows / "System32"
     executable(launcher_directory, LocatedProgram.BASH)
@@ -94,6 +103,9 @@ def test_passes_over_the_launcher_in_the_windows_directory_for_git_bash(
 
 
 def test_refuses_when_only_the_windows_launcher_is_found(tmp_path: Path):
+    """
+    Refuses when only the windows launcher is found.
+    """
     windows = tmp_path / "Windows"
     launcher = executable(windows / "System32", LocatedProgram.BASH)
     environment = {
@@ -106,6 +118,9 @@ def test_refuses_when_only_the_windows_launcher_is_found(tmp_path: Path):
 
 
 def test_refuses_when_no_bash_is_found(tmp_path: Path):
+    """
+    Refuses when no bash is found.
+    """
     environment = {OperatingSystemVariable.EXECUTABLE_SEARCH_PATH: str(tmp_path)}
     with pytest.raises(BashNotFoundError) as raised:
         Bash.locate(environment=environment)
@@ -116,6 +131,9 @@ def test_refuses_when_no_bash_is_found(tmp_path: Path):
 
 
 def test_runs_its_arguments_in_the_located_bash(tmp_path: Path):
+    """
+    Runs its arguments in the located bash.
+    """
     bash = Bash(executable=tmp_path / LocatedProgram.BASH)
     script = tmp_path / "script.sh"
     assert bash.command(script, "--flag") == [

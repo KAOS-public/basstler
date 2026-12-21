@@ -118,6 +118,10 @@ class GitCommandFailed(CommandFailure, ExternalCallFailed):
         return f"git {' '.join(self.arguments)}"
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ExternalCallFailed.suggest_correction`, pointing a refused remote command
+        at the session's credential.
+        """
         if self.arguments and self.arguments[0] in set(RemoteSubcommand):
             return (
                 f"check that the remote is reachable with this session's credential, "
@@ -253,12 +257,7 @@ class ProposedPush:
 @dataclass(frozen=True, kw_only=True)
 class GitCommandRunner:
     """
-    Runs git in one checkout, reporting failures rather than swallowing them.
-
-    ``stack/checkout.py`` reads git through a helper that returns an empty string when a command
-    fails. That is right for derivation, where a missing ref simply means "no answer",
-    and wrong here: a push that silently did nothing would be indistinguishable from one
-    that worked.
+    Runs git in one checkout, raising when a command fails.
     """
 
     working_directory: Path

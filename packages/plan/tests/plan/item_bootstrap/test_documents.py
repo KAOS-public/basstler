@@ -18,6 +18,7 @@ The personal-notes commit the documents claim to have been read at.
 
 
 def documents_holding_an_item_without_an_id() -> PlanDocuments:
+    """:return: Plan documents whose one item names a branch but no id."""
     manifest_text = (
         f"{ManifestKey.IDENTIFIER.key}: some-plan\n"
         f"{ManifestKey.ITEMS.key}:\n"
@@ -33,6 +34,9 @@ def documents_holding_an_item_without_an_id() -> PlanDocuments:
 
 
 def test_an_item_with_no_id_is_found_by_its_branch():
+    """
+    An item with no id is found by its branch.
+    """
     documents = documents_holding_an_item_without_an_id()
 
     item = documents.item(item_identifier=BRANCH_WITHOUT_ITEM_ID)

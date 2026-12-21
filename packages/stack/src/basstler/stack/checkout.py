@@ -248,6 +248,10 @@ class CurrentCheckout:
         """
 
         def is_ancestor(candidate: str, descendant: str) -> bool:
+            """
+            :return: Whether *candidate*, as the fork has it, is an ancestor of
+            *descendant*.
+            """
             return cls.succeeds(
                 GitArgument.MERGE_BASE,
                 GitOption.IS_ANCESTOR,
@@ -269,6 +273,10 @@ class CurrentCheckout:
         """
 
         def is_contained_by(candidate: str, container: str) -> bool:
+            """
+            :return: Whether *candidate*'s tip on the fork is an ancestor of
+            *container*'s.
+            """
             return cls.succeeds(
                 GitArgument.MERGE_BASE,
                 GitOption.IS_ANCESTOR,

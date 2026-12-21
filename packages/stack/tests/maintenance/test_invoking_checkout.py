@@ -52,11 +52,7 @@ What the stand-in tooling file holds, so its survival can be asserted by value.
 def a_stack_cut_before_the_tooling_landed(fork_checkout: ForkCheckout) -> Path:
     """
     Publish the two-branch stack, add the tooling to the base alone, and move the parent
-    so the child has something to restack.
-
-    Branching first is what most of a real stack looks like - the branches were cut
-    before the tooling landed, so their trees do not carry it - and it leaves the
-    checkout on the base, holding a file neither branch has.
+    so the child has something to restack, leaving the checkout on the base.
 
     :param fork_checkout: The checkout to build the stack in.
     :return: The tooling file in the working tree.
@@ -78,6 +74,9 @@ def a_stack_cut_before_the_tooling_landed(fork_checkout: ForkCheckout) -> Path:
 def test_a_restack_leaves_the_invoking_checkout_on_its_own_branch(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A restack leaves the invoking checkout on its own branch.
+    """
     a_stack_cut_before_the_tooling_landed(fork_checkout)
 
     restack(
@@ -162,6 +161,9 @@ def test_the_caller_holds_no_branch_while_a_restack_runs(fork_checkout: ForkChec
 def test_a_restack_gives_back_the_branch_the_caller_lent_it(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A restack gives back the branch the caller lent it.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
         branch=StackBranch.PARENT,
@@ -178,6 +180,9 @@ def test_a_restack_gives_back_the_branch_the_caller_lent_it(
 
 
 def test_a_restack_leaves_no_worktree_of_its_own_behind(fork_checkout: ForkCheckout):
+    """
+    A restack leaves no worktree of its own behind.
+    """
     a_stack_cut_before_the_tooling_landed(fork_checkout)
 
     restack(

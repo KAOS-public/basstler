@@ -1,14 +1,6 @@
 """
-Reading session-start.sh's summary report back in a test.
-
-The hook's report is its only observable output, so more than one test module asserts
-against it; both halves of doing so live here rather than being written out again in
-each of them - parsing a line out of the report, and rendering the line the report is
-expected to carry from the same definitions the hook prints it from.
-
-.. note::
-   Rendering an expectation rather than restating it means a reword moves both sides at
-   once, so wording is deliberately not what these tests pin.
+Reading session-start.sh's summary report back in a test: parsing a line out of it, and
+rendering the line expected from the definitions the hook prints it from.
 """
 
 from __future__ import annotations
@@ -131,10 +123,6 @@ class SummaryMessage(StrEnum):
     """
     The situations session-start.sh reports, each carrying the session-start-messages.sh
     function that renders its line.
-
-    Named for the situation rather than for that function: a test reads as the case it
-    exercises, while the shell file keeps grouping its own definitions by which summary
-    line they belong to.
     """
 
     NOTES_REPOSITORY_FOLLOWED = "notes_repository_line_followed"

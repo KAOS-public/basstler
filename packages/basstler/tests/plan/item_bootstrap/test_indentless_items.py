@@ -37,6 +37,9 @@ from .bootstrap_scenario import (
 
 
 def test_patching_an_item_written_indentless_reads_back_the_fields_it_wrote():
+    """
+    Patching an item written indentless reads back the fields it wrote.
+    """
     patched = ManifestText.from_text(
         manifest_text=INDENTLESS_PLAN_MANIFEST
     ).set_item_fields(
@@ -52,6 +55,9 @@ def test_patching_an_item_written_indentless_reads_back_the_fields_it_wrote():
 
 
 def test_patching_an_item_written_indentless_leaves_the_other_items_alone():
+    """
+    Patching an item written indentless leaves the other items alone.
+    """
     patched = ManifestText.from_text(
         manifest_text=INDENTLESS_PLAN_MANIFEST
     ).set_item_fields(
@@ -106,6 +112,9 @@ def test_replacing_written_out_dependencies_replaces_their_entries(
 def test_opening_an_item_written_indentless_publishes_the_fields_it_wrote(
     indentless_plan_repository: ScratchRepository,
 ):
+    """
+    Opening an item written indentless publishes the fields it wrote.
+    """
     WorkOpener(project_root=indentless_plan_repository.project_root).open(
         request=open_request(),
         pull_request_opener=RecordingPullRequestOpener(number=PULL_REQUEST_NUMBER),
@@ -120,6 +129,9 @@ def test_opening_an_item_written_indentless_publishes_the_fields_it_wrote(
 def test_recording_a_new_item_in_an_indentless_plan_publishes_it(
     indentless_plan_repository: ScratchRepository,
 ):
+    """
+    Recording a new item in an indentless plan publishes it.
+    """
     record_request(
         indentless_plan_repository,
         item_identifier=NEW_ITEM,

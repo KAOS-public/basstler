@@ -26,8 +26,14 @@ class Refresh(Command):
 
 
 def test_a_command_is_invoked_by_its_class_name_in_hyphenated_lower_case_without_its_ending():
+    """
+    A command is invoked by its class name in hyphenated lower case without its ending.
+    """
     assert ReadBackLogCommand.invoked_as == "read-back-log"
 
 
 def test_a_class_name_without_the_command_ending_is_kept_whole():
+    """
+    A class name without the command ending is kept whole.
+    """
     assert Refresh.invoked_as == "refresh"

@@ -294,6 +294,9 @@ class DayOfOneFocusArea(DayQueueChoice):
         return self.focus_area_name
 
     def admits(self, *, ranked: RankedTask) -> bool:
+        """
+        :meth:`DayQueueChoice.admits`: a task serving the day's focus area.
+        """
         return self.focus_area_name in ranked.focus_area_names
 
 
@@ -317,6 +320,9 @@ class DayOfOneKind(DayQueueChoice):
         return self.kind.value
 
     def admits(self, *, ranked: RankedTask) -> bool:
+        """
+        :meth:`DayQueueChoice.admits`: a task of the day's kind.
+        """
         return ranked.kind is self.kind
 
 

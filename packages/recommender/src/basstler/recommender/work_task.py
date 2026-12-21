@@ -106,6 +106,10 @@ class ReadyToMerge(PullRequestStage):
 
     @classproperty
     def takes_no_effort(cls) -> bool:
+        """
+        :attr:`PullRequestStage.takes_no_effort`: merging a ready pull request takes
+        none.
+        """
         return True
 
     @classmethod
@@ -315,6 +319,9 @@ class PlanItemTask(WorkTask, ABC):
 
     @property
     def focus_area_names(self) -> tuple[str, ...]:
+        """
+        :attr:`WorkTask.focus_area_names`: the areas the item serves.
+        """
         return tuple(self.item.focus)
 
     def size_bucket_in(self, *, policy: PriorityPolicy) -> SizeBucket | None:
@@ -444,6 +451,9 @@ class PullRequestStageTask(PlanItemTask):
 
     @property
     def pull_request_url(self) -> str | None:
+        """
+        :attr:`WorkTask.pull_request_url`: the item's pull request.
+        """
         return self.item.pull_request_reference.url
 
     @property

@@ -54,6 +54,9 @@ from .recorded_fork import (
 
 
 def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):
+    """
+    The fork base is fast forwarded to the upstream.
+    """
     fork_checkout.run_git("checkout", "--quiet", UPSTREAM_BASE)
     advanced = fork_checkout.commit(name="another-file", content="upstream moved\n")
     fork_checkout.run_git("push", "--quiet", RemoteName.UPSTREAM, UPSTREAM_BASE)
@@ -105,6 +108,9 @@ def test_the_fork_base_is_fast_forwarded_from_an_upstream_with_no_remote(
 def test_a_fork_base_already_level_with_the_upstream_is_left_alone(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A fork base already level with the upstream is left alone.
+    """
     report = fast_forward(
         make_configuration(), fork_checkout.git, client_seeing_a_public_upstream()
     )
@@ -145,6 +151,9 @@ def test_a_non_fast_forward_is_refused_and_the_fork_base_is_untouched(
 
 
 def test_a_refused_push_of_the_fork_base_stops_the_pass(fork_checkout: ForkCheckout):
+    """
+    A refused push of the fork base stops the pass.
+    """
     fork_checkout.run_git("checkout", "--quiet", UPSTREAM_BASE)
     fork_checkout.commit(name="another-file", content="upstream moved\n")
     fork_checkout.run_git("push", "--quiet", RemoteName.UPSTREAM, UPSTREAM_BASE)
@@ -186,6 +195,9 @@ def an_unrelated_history_on(fork_checkout: ForkCheckout, branch: str) -> None:
 def test_a_branch_whose_parent_has_not_moved_is_reported_up_to_date(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch whose parent has not moved is reported up to date.
+    """
     a_parent_and_child(fork_checkout)
 
     outcomes = restack(
@@ -201,6 +213,9 @@ def test_a_branch_whose_parent_has_not_moved_is_reported_up_to_date(
 def test_a_branch_whose_parent_moved_is_integrated_and_pushed(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch whose parent moved is integrated and pushed.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
         branch=StackBranch.PARENT,
@@ -227,6 +242,9 @@ def test_a_branch_whose_parent_moved_is_integrated_and_pushed(
 def test_a_conflicting_integration_pushes_nothing_and_names_the_files(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A conflicting integration pushes nothing and names the files.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
         branch=StackBranch.PARENT,
@@ -334,6 +352,9 @@ def test_a_branch_left_unpublished_is_left_where_it_was_locally(
 def test_a_branch_with_no_local_copy_gets_none_from_an_unpublished_restack(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch with no local copy gets none from an unpublished restack.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
         branch=StackBranch.PARENT,
@@ -599,6 +620,9 @@ def the_deeper_board() -> list[PullRequest]:
 def test_naming_a_branch_restacks_everything_stacked_on_it(
     fork_checkout: ForkCheckout,
 ):
+    """
+    Naming a branch restacks everything stacked on it.
+    """
     a_stack_three_deep(fork_checkout)
     fork_checkout.commit_on(
         branch=StackBranch.PARENT,
@@ -630,6 +654,9 @@ def test_naming_a_branch_restacks_everything_stacked_on_it(
 def test_naming_a_branch_leaves_the_rest_of_the_board_where_it_was(
     fork_checkout: ForkCheckout,
 ):
+    """
+    Naming a branch leaves the rest of the board where it was.
+    """
     a_stack_three_deep(fork_checkout)
     fork_checkout.commit_on(
         branch=UPSTREAM_BASE, name=FixtureFile.ON_THE_BASE, content="the base moved\n"
@@ -804,6 +831,9 @@ def test_a_branch_whose_base_reached_nothing_is_handed_back_to_its_owner(
 def test_the_comment_on_a_branch_whose_base_reached_nothing_names_the_base_and_session(
     fork_checkout: ForkCheckout,
 ):
+    """
+    The comment on a branch whose base reached nothing names the base and session.
+    """
     an_abandoned_base_and_its_child(fork_checkout)
     fork = RecordingPullRequests()
 
@@ -822,6 +852,9 @@ def test_the_comment_on_a_branch_whose_base_reached_nothing_names_the_base_and_s
 def test_a_branch_whose_base_reached_nothing_publishes_nothing(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch whose base reached nothing publishes nothing.
+    """
     an_abandoned_base_and_its_child(fork_checkout)
     published = fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD)
 
@@ -860,6 +893,9 @@ def test_a_branch_already_handed_back_for_a_gone_base_is_not_reported_again(
 def test_naming_a_subtree_leaves_a_gone_base_to_the_caller(
     fork_checkout: ForkCheckout,
 ):
+    """
+    Naming a subtree leaves a gone base to the caller.
+    """
     an_abandoned_base_and_its_child(fork_checkout)
     fork = RecordingPullRequests()
 
@@ -877,6 +913,9 @@ def test_naming_a_subtree_leaves_a_gone_base_to_the_caller(
 
 
 def test_naming_a_subtree_leaves_its_collisions_to_the_caller():
+    """
+    Naming a subtree leaves its collisions to the caller.
+    """
     assert (
         type(ConflictResponse.chosen_for(stacked_on=StackBranch.PARENT))
         is LeaveItToTheCaller
@@ -884,6 +923,9 @@ def test_naming_a_subtree_leaves_its_collisions_to_the_caller():
 
 
 def test_a_whole_board_pass_tells_the_branch_owner_of_its_collisions():
+    """
+    A whole board pass tells the branch owner of its collisions.
+    """
     assert type(ConflictResponse.chosen_for(stacked_on=None)) is TellTheBranchOwner
 
 

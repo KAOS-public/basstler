@@ -1,14 +1,6 @@
 """
-Contract test over the skill documents that send a session to the setup prerequisite
-check.
-
-The rule they share is stated once, in prerequisite-check.md: a skill whose setup check
-fails runs ``/setup-personal-notes`` rather than asking whether to. A document that
-instructs an offer instead contradicts it, and nothing else catches that - a branch that
-forks the instruction into a new document of its own conflicts with no existing file, so
-the contradiction arrives silently at merge time.
-
-Filesystem only: no network, no credentials, no scratch repository.
+Tests that no skill document contradicts prerequisite-check.md by offering
+``/setup-personal-notes`` instead of running it when the setup check fails.
 """
 
 from __future__ import annotations
@@ -139,13 +131,8 @@ class SkillDocument:
     @staticmethod
     def offer_pattern() -> re.Pattern[str]:
         """
-        The instruction shape the no-ask rule replaced: a verb of offering or proposing,
-        governing the setup command directly.
-
-        Deliberately narrow - it is aimed at the sentence that was copied from document to
-        document (``offer `/setup-personal-notes```), not at every possible paraphrase of
-        asking, and it must not fire on prose *about* the rule, which discusses offering
-        and asking at length.
+        An instruction offering or proposing the setup command, such as ``offer
+        `/setup-personal-notes```, which must not match prose about the rule itself.
         """
         to_run = RegularExpression.sequence(
             "to",

@@ -62,6 +62,10 @@ class WireForm[ValueType](ABC):
         )
 
         def read_field(value: Any, information: ValidationInfo) -> ValueType | None:
+            """
+            :return: *value* read from its wire form, or unchanged when it is ``None``
+            or already of the value type.
+            """
             if value is None or isinstance(value, value_types):
                 return value
             return self.read(value=value, read=information.context)

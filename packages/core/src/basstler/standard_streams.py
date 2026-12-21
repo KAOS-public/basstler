@@ -17,12 +17,8 @@ from typing import TextIO
 @dataclass(eq=False, kw_only=True)
 class StandardStreamHandler(logging.Handler):
     """
-    Writes each record's bare message to standard output, or to standard error from a
-    warning upward.
-
-    The stream is looked up when a record is written rather than when the handler is
-    made, so a record goes wherever ``sys.stdout`` or ``sys.stderr`` points at that
-    moment.
+    Writes each record's bare message to the standard output, or to the standard error
+    from a warning upward, whichever stream ``sys`` names when the record is written.
 
     .. note:: Compared by identity, as every handler is, so that the logging module can
         tell two of them apart.
@@ -34,6 +30,9 @@ class StandardStreamHandler(logging.Handler):
     """
 
     def __post_init__(self) -> None:
+        """
+        Set the handler up, formatting each record with :attr:`message_format`.
+        """
         super().__init__()
         self.setFormatter(logging.Formatter(self.message_format))
 

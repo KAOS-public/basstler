@@ -20,6 +20,9 @@ The site repository the token starts the build in.
 
 
 def test_the_token_form_asks_for_actions_write_under_the_site_owner_only():
+    """
+    The token form asks for actions write under the site owner only.
+    """
     address = urlsplit(SITE.token_form_url())
 
     fields = parse_qs(address.query)

@@ -447,6 +447,9 @@ def test_a_run_recording_reads_traces_every_suite_and_reports_each_in_the_summar
     traced: list[tuple[str, ...]] = []
 
     def trace(_: ReadTracer, call, variables, directory) -> TracedRun:
+        """
+        Stand in for :meth:`ReadTracer.run`: record the call and answer a passing run.
+        """
         traced.append(call.words)
         return TracedRun(
             exit_status=PytestExitStatus.ALL_PASSED,

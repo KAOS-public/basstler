@@ -51,16 +51,19 @@ def published(tmp_path: Path) -> PublishedReleases:
 def test_the_latest_release_is_the_highest_version_not_the_last_tag_alphabetically(
     published: PublishedReleases,
 ):
+    """The latest release is the highest version not the last tag alphabetically."""
     assert published.latest() == ReleaseVersion(major=1, minor=10, patch=0)
 
 
 def test_a_repository_without_releases_has_no_latest_release(tmp_path: Path):
+    """A repository without releases has no latest release."""
     git = GitCommandRunner(working_directory=tmp_path)
     git.run("init", "--quiet")
     assert PublishedReleases(git=git, remote=str(tmp_path)).latest() is None
 
 
 def test_the_latest_release_reachable_is_the_latest_one(published: PublishedReleases):
+    """The latest release reachable is the latest one."""
     assert published.latest_if_reachable() == published.latest()
 
 
@@ -91,6 +94,7 @@ def test_an_unreachable_repository_names_no_latest_release(tmp_path: Path):
 def test_an_installed_release_is_behind_only_when_an_older_release(
     published: PublishedReleases, installed: ReleaseVersion | None, behind: bool
 ):
+    """An installed release is behind only when an older release."""
     assert published.is_ahead_of(installed=installed) is behind
 
 
@@ -110,6 +114,7 @@ def test_the_installed_release_is_read_from_the_package_version(
     installed_version: str,
     release: ReleaseVersion | None,
 ):
+    """The installed release is read from the package version."""
     monkeypatch.setattr(
         importlib.metadata, "version", lambda distribution: installed_version
     )

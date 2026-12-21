@@ -58,11 +58,7 @@ def package_environment_of_the_suite(
 ) -> None:
     """
     Give every test an empty package home, user directories of its own and the suite's
-    interpreter as ``python3``.
-
-    A hook then runs the package this suite imports, as in CI, and never reads or
-    removes the package environments, systemd units or desktop entries of the machine
-    running the suite.
+    interpreter as ``python3``, so a hook never touches the machine's own.
 
     :param tmp_path: pytest's per-test temporary directory.
     :param monkeypatch: Sets the variables for this test only.

@@ -69,17 +69,26 @@ def write_manifest(
 
 
 def test_reads_the_id_field(tmp_path):
+    """
+    Reads the id field.
+    """
     manifest_path = write_manifest(tmp_path, "rdr-refactor")
     assert PlanManifest(path=manifest_path).identifier == "rdr-refactor"
 
 
 def test_defaults_to_empty_string_when_id_is_missing(tmp_path):
+    """
+    Defaults to empty string when id is missing.
+    """
     manifest_path = tmp_path / PlanDocument.MANIFEST
     manifest_path.write_text("title: No id here\n", encoding="utf-8")
     assert PlanManifest(path=manifest_path).identifier == ""
 
 
 def test_raises_when_id_is_coerced_to_a_boolean(tmp_path):
+    """
+    Raises when id is coerced to a boolean.
+    """
     manifest_path = write_manifest(tmp_path, "no")
     with pytest.raises(YamlBooleanCoercionError, match="'id'"):
         PlanManifest(path=manifest_path).identifier
@@ -89,6 +98,9 @@ def test_raises_when_id_is_coerced_to_a_boolean(tmp_path):
 
 
 def _write_plan(plans_directory: Path, plan_id: str, items_yaml: str) -> None:
+    """
+    Write the plan.yaml of *plan_id*, holding *items_yaml*, under *plans_directory*.
+    """
     plan_directory = plans_directory / plan_id
     plan_directory.mkdir(parents=True)
     (plan_directory / PlanDocument.MANIFEST).write_text(
@@ -97,6 +109,9 @@ def _write_plan(plans_directory: Path, plan_id: str, items_yaml: str) -> None:
 
 
 def test_indexes_every_item_branch(tmp_path):
+    """
+    Indexes every item branch.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(
         plans_directory,
@@ -112,6 +127,9 @@ def test_indexes_every_item_branch(tmp_path):
 
 
 def test_skips_items_with_no_branch(tmp_path):
+    """
+    Skips items with no branch.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(plans_directory, "plan-a", "  - title: no branch here\n")
     assert (
@@ -125,6 +143,9 @@ def test_skips_items_with_no_branch(tmp_path):
 
 
 def test_empty_when_no_plans_exist(tmp_path):
+    """
+    Empty when no plans exist.
+    """
     (tmp_path / "plans").mkdir()
     assert (
         BranchIndex(
@@ -137,6 +158,9 @@ def test_empty_when_no_plans_exist(tmp_path):
 
 
 def test_first_plan_wins_on_a_duplicate_branch(tmp_path):
+    """
+    First plan wins on a duplicate branch.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(plans_directory, "plan-a", "  - branch: shared\n")
     _write_plan(plans_directory, "plan-b", "  - branch: shared\n")
@@ -150,6 +174,9 @@ def test_first_plan_wins_on_a_duplicate_branch(tmp_path):
 
 
 def test_warns_on_stderr_when_a_duplicate_branch_is_dropped(tmp_path, capsys):
+    """
+    Warns on stderr when a duplicate branch is dropped.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(plans_directory, "plan-a", "  - branch: shared\n")
     _write_plan(plans_directory, "plan-b", "  - branch: shared\n")
@@ -167,6 +194,9 @@ def test_warns_on_stderr_when_a_duplicate_branch_is_dropped(tmp_path, capsys):
 
 
 def test_raises_when_plan_id_is_coerced_to_a_boolean(tmp_path):
+    """
+    Raises when plan id is coerced to a boolean.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(plans_directory, "no", "  - branch: branch-1\n")
     with pytest.raises(YamlBooleanCoercionError, match="'id'"):
@@ -178,6 +208,9 @@ def test_raises_when_plan_id_is_coerced_to_a_boolean(tmp_path):
 
 
 def test_raises_when_a_branch_is_coerced_to_a_boolean(tmp_path):
+    """
+    Raises when a branch is coerced to a boolean.
+    """
     plans_directory = tmp_path / "plans"
     _write_plan(plans_directory, "plan-a", "  - branch: no\n")
     with pytest.raises(YamlBooleanCoercionError, match="'branch'"):
@@ -192,6 +225,9 @@ def test_raises_when_a_branch_is_coerced_to_a_boolean(tmp_path):
 
 
 def test_main_dispatches_read_id(tmp_path, monkeypatch, capsys):
+    """
+    Main dispatches read id.
+    """
     manifest_path = write_manifest(tmp_path, "rdr-refactor")
     monkeypatch.setattr(
         sys,
@@ -310,6 +346,9 @@ def test_no_origin_names_no_repository():
 
 
 def test_item_summary_holds_the_one_item_and_the_plan_header():
+    """
+    Item summary holds the one item and the plan header.
+    """
     plan = LandedItemsPlan.read()
     item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
     summary = yaml.safe_load(plan.manifest.item_summary(item=item))
@@ -324,16 +363,25 @@ def test_item_summary_holds_the_one_item_and_the_plan_header():
 
 
 def test_an_item_the_plan_does_not_track_is_refused():
+    """
+    An item the plan does not track is refused.
+    """
     with pytest.raises(ItemNotTrackedError):
         LandedItemsPlan.read().manifest.item_named(identifier="missing")
 
 
 def test_a_branch_no_item_is_worked_on_is_refused():
+    """
+    A branch no item is worked on is refused.
+    """
     with pytest.raises(ItemNotTrackedError):
         LandedItemsPlan.read().manifest.item_on_branch(branch="missing")
 
 
 def test_main_dispatches_item_by_id(monkeypatch, capsys):
+    """
+    Main dispatches item by id.
+    """
     plan = LandedItemsPlan.read()
     item = plan.item_with_status(status=ItemStatus.NOT_STARTED)
     monkeypatch.setattr(
@@ -352,6 +400,9 @@ def test_main_dispatches_item_by_id(monkeypatch, capsys):
 
 
 def test_main_dispatches_item_by_branch(monkeypatch, capsys):
+    """
+    Main dispatches item by branch.
+    """
     plan = LandedItemsPlan.read()
     item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
     monkeypatch.setattr(

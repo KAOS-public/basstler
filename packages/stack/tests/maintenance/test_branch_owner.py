@@ -103,6 +103,9 @@ def test_a_conflict_on_a_merged_branch_says_to_merge_the_parent_in_and_push(
 def test_a_conflict_on_a_rebase_labelled_branch_says_to_rebase_and_force_with_lease(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A conflict on a rebase labelled branch says to rebase and force with lease.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.commit_on(
         branch=StackBranch.PARENT,

@@ -1,10 +1,6 @@
 """
 A ``pyproject.toml``'s ``[project]`` table, read or written by a test, and the build
 backend's version source, read by one.
-
-The suites both read the package's own declaration back and write declarations of their
-own into a scratch clone, so the table's keys and its access path live here once rather
-than at every use site.
 """
 
 from __future__ import annotations

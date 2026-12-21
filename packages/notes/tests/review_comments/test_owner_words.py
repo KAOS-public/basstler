@@ -116,6 +116,9 @@ def owner_texts(reviews: list[dict], comments: list[dict]) -> list[str]:
 
 
 def test_a_review_body_the_owner_wrote_is_read_with_where_and_when():
+    """
+    A review body the owner wrote is read with where and when.
+    """
     words = reader([[review(OWNER, "why does None go to Max?")]], [[]]).read(
         pull_request=PULL_REQUEST
     )
@@ -132,6 +135,9 @@ def test_a_review_body_the_owner_wrote_is_read_with_where_and_when():
 
 
 def test_a_comment_the_owner_wrote_is_read_with_where_and_when():
+    """
+    A comment the owner wrote is read with where and when.
+    """
     words = reader([[]], [[comment(OWNER, "opus medium")]]).read(
         pull_request=PULL_REQUEST
     )
@@ -148,6 +154,9 @@ def test_a_comment_the_owner_wrote_is_read_with_where_and_when():
 
 
 def test_another_reviewers_words_are_left_out():
+    """
+    Another reviewers words are left out.
+    """
     assert (
         owner_texts([review(OTHER_REVIEWER, "nit")], [comment(OTHER_REVIEWER, "nit")])
         == []
@@ -155,10 +164,16 @@ def test_another_reviewers_words_are_left_out():
 
 
 def test_a_review_with_no_body_is_left_out():
+    """
+    A review with no body is left out.
+    """
     assert owner_texts([review(OWNER, "")], []) == []
 
 
 def test_a_pending_review_is_left_out():
+    """
+    A pending review is left out.
+    """
     pending = RestReview(
         author=Author(login=OWNER.login),
         state=ReviewState.PENDING,
@@ -170,6 +185,9 @@ def test_a_pending_review_is_left_out():
 
 
 def test_a_login_differing_only_in_letter_case_is_the_owner():
+    """
+    A login differing only in letter case is the owner.
+    """
     texts = owner_texts(
         [review(GitHubAccount(login=OWNER.login.upper()), "kept")],
         [comment(GitHubAccount(login=OWNER.login.title()), "also kept")],
@@ -179,6 +197,9 @@ def test_a_login_differing_only_in_letter_case_is_the_owner():
 
 
 def test_the_owner_words_keep_their_order_reviews_then_comments():
+    """
+    The owner words keep their order reviews then comments.
+    """
     assert owner_texts([review(OWNER, "first")], [comment(OWNER, "second")]) == [
         "first",
         "second",
@@ -197,10 +218,16 @@ def test_the_owner_words_keep_their_order_reviews_then_comments():
     ids=["generated footer", "post marker"],
 )
 def test_a_session_comment_under_the_owners_login_is_left_out(body):
+    """
+    A session comment under the owners login is left out.
+    """
     assert owner_texts([], [comment(OWNER, body)]) == []
 
 
 def test_a_session_review_body_under_the_owners_login_is_left_out():
+    """
+    A session review body under the owners login is left out.
+    """
     assert owner_texts([review(OWNER, f"Fit.{SESSION_FOOTER}")], []) == []
 
 
@@ -234,6 +261,9 @@ def test_a_session_review_body_under_the_owners_login_is_left_out():
 def test_a_body_with_a_link_into_claude_code_is_a_sessions_not_the_owners(
     body, is_kept
 ):
+    """
+    A body with a link into claude code is a sessions not the owners.
+    """
     assert owner_texts([], [comment(OWNER, body)]) == ([body] if is_kept else [])
 
 
@@ -241,12 +271,18 @@ def test_a_body_with_a_link_into_claude_code_is_a_sessions_not_the_owners(
     "prefix", ["\n", " ", "\n\n  "], ids=["blank line", "space", "blank lines, spaces"]
 )
 def test_a_post_marker_after_blank_space_still_marks_a_session_post(prefix):
+    """
+    A post marker after blank space still marks a session post.
+    """
     body = prefix + SummaryAndDetailsPost(summary="Fit.").markdown
 
     assert owner_texts([], [comment(OWNER, body)]) == []
 
 
 def test_the_comments_of_every_page_are_read():
+    """
+    The comments of every page are read.
+    """
     words = reader([[]], [[comment(OWNER, "first")], [comment(OWNER, "second")]]).read(
         pull_request=PULL_REQUEST
     )
@@ -255,6 +291,9 @@ def test_the_comments_of_every_page_are_read():
 
 
 def test_the_reviews_of_every_page_are_read():
+    """
+    The reviews of every page are read.
+    """
     words = reader([[review(OWNER, "first")], [review(OWNER, "second")]], [[]]).read(
         pull_request=PULL_REQUEST
     )

@@ -1,10 +1,6 @@
 """
-Tests for setup/steps.py: which steps it prints, and the values it fills them with.
-
-The subject is the list a first-time user is left holding, so the assertions are
-about the steps' content - the repository they name, the commands they hand over,
-and which variables they say to paste - rather than about the exact prose framing
-them.
+Tests for setup/steps.py: which steps it prints, and the repository, commands and
+variables it fills them with.
 """
 
 from __future__ import annotations
@@ -318,6 +314,9 @@ def test_a_value_with_nothing_to_escape_is_left_bare(
 
 
 def test_enabling_actions_links_the_fork_s_own_actions_page():
+    """
+    Enabling actions links the fork s own actions page.
+    """
     instructions = "\n".join(ForkActions(repository=FORK).instructions())
 
     assert f"{Host.GITHUB.url}/{FORK.full_name}/actions" in instructions

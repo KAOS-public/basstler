@@ -46,6 +46,7 @@ A repository GitHub refuses to describe.
 def test_reads_each_repository_s_visibility(
     repository: Repository, visibility: RepositoryVisibility
 ):
+    """Reads each repository s visibility."""
     github = visibility_client(public=[PUBLIC_REPOSITORY], private=[PRIVATE_REPOSITORY])
     assert (
         RepositoryVisibility.read_from(github=github, repository=repository)
@@ -54,6 +55,7 @@ def test_reads_each_repository_s_visibility(
 
 
 def test_reads_visibility_as_unknown_without_a_credential():
+    """Reads visibility as unknown without a credential."""
     visibility = RepositoryVisibility.read_from(
         github=ReaderWithoutCredential(), repository=PUBLIC_REPOSITORY
     )
@@ -75,6 +77,7 @@ A public fork of :data:`UNDESCRIBED_REPOSITORY`.
 def test_reads_an_undescribed_upstream_s_visibility_from_its_fork(
     parent_is_private: bool, visibility: RepositoryVisibility
 ):
+    """Reads an undescribed upstream s visibility from its fork."""
     github = visibility_client(
         forks={
             FORK_REPOSITORY: ForkedRepository(
@@ -89,6 +92,7 @@ def test_reads_an_undescribed_upstream_s_visibility_from_its_fork(
 
 
 def test_reads_visibility_as_unknown_from_a_fork_of_another_repository():
+    """Reads visibility as unknown from a fork of another repository."""
     github = visibility_client(
         forks={
             FORK_REPOSITORY: ForkedRepository(
@@ -103,6 +107,7 @@ def test_reads_visibility_as_unknown_from_a_fork_of_another_repository():
 
 
 def test_reads_visibility_as_unknown_from_an_undescribed_fork():
+    """Reads visibility as unknown from an undescribed fork."""
     read = RepositoryVisibility.read_from_fork(
         github=visibility_client(),
         upstream=UNDESCRIBED_REPOSITORY,

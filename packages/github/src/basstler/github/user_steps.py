@@ -133,10 +133,16 @@ class OpenPullRequestFromForm(MergePullRequest):
 
     @property
     def description(self) -> str:
+        """
+        :attr:`MergePullRequest.description`, opening the pull request first.
+        """
         return f"open and {super().description}"
 
     @property
     def browser_steps(self) -> tuple[str, ...]:
+        """
+        :attr:`MergePullRequest.browser_steps`, starting from the form that opens it.
+        """
         return (
             f"Open {self.page_url} - its title and description are filled in.",
             "Click Create pull request, review it, then merge it.",
@@ -167,4 +173,7 @@ class SyncFork(UserStep):
 
     @property
     def command(self) -> str | None:
+        """
+        :attr:`UserStep.command`: syncing the fork with GitHub's command line.
+        """
         return f"gh repo sync {self.fork.full_name}"

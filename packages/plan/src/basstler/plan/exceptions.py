@@ -390,6 +390,10 @@ class RemovedItemStillNamed(ValidationProblem):
         return f"{self.reference_text!r} is removed but still named by {self.named_by}"
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for the plans still naming the
+        item.
+        """
         return (
             "point each of them at the item's new <plan-id>/<item-id>, or drop it "
             "there, and save them before removing it; mark a finished item done instead"
@@ -509,6 +513,9 @@ class MissingRequiredKey(ValidationProblem):
         return f"new item {self.item_identifier!r} has no {self.key.key}"
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for the missing key.
+        """
         return (
             f"set {self.key.key} in plan.yaml (see plugin/skills/plan-create/"
             "plan-schema.md), or leave it out of the playbook's new item requirements"
@@ -539,6 +546,10 @@ class InvalidFocus(ValidationProblem):
         return f"{owner} has a focus of the wrong shape: {self.value!r}"
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for the plan's or the item's
+        focus.
+        """
         if self.item_identifier is None:
             return "write the plan's focus as a list, one area name per entry"
         return "give the item the name of the one area it serves"
@@ -591,6 +602,9 @@ class ItemServesSeveralAreas(ValidationProblem):
         return f"item {self.item_identifier!r} serves several areas: {self.areas!r}"
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for an item serving several areas.
+        """
         return (
             "split the item into one item per area, each doing that area's part of the "
             "work; never drop areas until one is left, which hides work the item still "
@@ -885,6 +899,9 @@ class ExperimentNotAList(MalformedExperiment):
         return not isinstance(experiment, list)
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for an experiment that is no list.
+        """
         return "write each question the experiment answers as one '- ' entry beneath experiment:"
 
 
@@ -903,6 +920,10 @@ class ExperimentWithoutQuestions(MalformedExperiment):
         return experiment == []
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for an experiment with no
+        question.
+        """
         return "add the question the experiment answers as a '- ' entry, or remove experiment:"
 
 
@@ -923,6 +944,9 @@ class ExperimentQuestionNotText(MalformedExperiment):
         )
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for a question that is no text.
+        """
         return "write every entry beneath experiment: as the text of one question"
 
 
@@ -945,6 +969,9 @@ class EmptyExperimentQuestion(MalformedExperiment):
         )
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for an empty question.
+        """
         return "write the question beneath experiment: or remove its empty '- ' entry"
 
 

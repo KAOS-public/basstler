@@ -1,13 +1,9 @@
 """
 Integration tests for the git identity round trip between a clone and the personal-notes
-branch.
+branch: session-start.sh filling a clone's missing identity, and save-git-identity.sh
+recording one.
 
-Cover both halves: session-start.sh writing a recorded identity into a clone that has
-none, and save-git-identity.sh recording one in the first place. A clone that already
-has its own identity is left alone, so the sync can only ever fill a gap.
-
-Run against a scratch project root with a local bare repository standing in for the
-personal-notes remote - no network access or real personal-notes branch involved.
+A local bare repository stands in for the personal-notes remote.
 """
 
 from __future__ import annotations
@@ -108,6 +104,9 @@ def run_session_start(
 def test_sets_the_repository_local_identity_from_the_notes_branch(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Sets the repository local identity from the notes branch.
+    """
     publish_notes_branch(
         git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
@@ -120,6 +119,9 @@ def test_sets_the_repository_local_identity_from_the_notes_branch(
 
 
 def test_reports_the_identity_it_set(git_identity_repository: ScratchRepository):
+    """
+    Reports the identity it set.
+    """
     publish_notes_branch(
         git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
@@ -141,6 +143,9 @@ def test_reports_the_identity_it_set(git_identity_repository: ScratchRepository)
 def test_leaves_an_identity_the_clone_already_has_untouched(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Leaves an identity the clone already has untouched.
+    """
     publish_notes_branch(
         git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
@@ -154,6 +159,9 @@ def test_leaves_an_identity_the_clone_already_has_untouched(
 def test_reports_the_identity_it_left_alone(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Reports the identity it left alone.
+    """
     publish_notes_branch(
         git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
@@ -172,6 +180,9 @@ def test_reports_the_identity_it_left_alone(
 def test_writes_no_identity_when_none_is_recorded(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Writes no identity when none is recorded.
+    """
     publish_notes_branch(git_identity_repository)
     git_identity_repository.clear_local_git_identity()
 
@@ -184,6 +195,9 @@ def test_writes_no_identity_when_none_is_recorded(
 def test_reports_that_no_identity_is_recorded(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Reports that no identity is recorded.
+    """
     publish_notes_branch(git_identity_repository)
 
     result = run_session_start(git_identity_repository)
@@ -201,6 +215,9 @@ def test_reports_that_no_identity_is_recorded(
 def test_writes_neither_half_of_an_identity_that_has_no_email(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Writes neither half of an identity that has no email.
+    """
     publish_notes_branch(git_identity_repository, IDENTITY_FILE_WITHOUT_EMAIL)
     git_identity_repository.clear_local_git_identity()
 
@@ -213,6 +230,9 @@ def test_writes_neither_half_of_an_identity_that_has_no_email(
 def test_names_what_an_incomplete_recording_is_missing(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Names what an incomplete recording is missing.
+    """
     publish_notes_branch(git_identity_repository, IDENTITY_FILE_WITHOUT_EMAIL)
 
     result = run_session_start(git_identity_repository)
@@ -230,6 +250,9 @@ def test_names_what_an_incomplete_recording_is_missing(
 def test_records_the_given_identity_on_the_notes_branch(
     git_identity_repository: ScratchRepository, tmp_path
 ):
+    """
+    Records the given identity on the notes branch.
+    """
     publish_notes_branch(git_identity_repository)
 
     result = git_identity_repository.run_hook_script(
@@ -253,6 +276,9 @@ def test_records_the_given_identity_on_the_notes_branch(
 def test_recording_the_same_identity_again_pushes_nothing(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Recording the same identity again pushes nothing.
+    """
     publish_notes_branch(git_identity_repository)
     arguments = (
         "--name",
@@ -275,6 +301,9 @@ def test_recording_the_same_identity_again_pushes_nothing(
 def test_refuses_to_record_an_identity_with_no_name(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Refuses to record an identity with no name.
+    """
     publish_notes_branch(git_identity_repository)
 
     result = git_identity_repository.run_hook_script(
@@ -290,6 +319,9 @@ def test_refuses_to_record_an_identity_with_no_name(
 def test_refuses_to_record_an_identity_with_no_email(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Refuses to record an identity with no email.
+    """
     publish_notes_branch(git_identity_repository)
 
     result = git_identity_repository.run_hook_script(
@@ -308,6 +340,9 @@ def test_refuses_to_record_an_identity_with_no_email(
 def test_reads_the_recorded_identity_after_another_fetch_moved_fetch_head(
     git_identity_repository: ScratchRepository,
 ):
+    """
+    Reads the recorded identity after another fetch moved fetch head.
+    """
     publish_notes_branch(
         git_identity_repository, RECORDED_IDENTITY.to_git_config_file()
     )
@@ -363,6 +398,9 @@ def colleague_repository(
 def test_a_colleague_s_session_takes_their_own_identity_not_the_owner_s(
     colleague_repository: ScratchRepository,
 ):
+    """
+    A colleague s session takes their own identity not the owner s.
+    """
     colleague_repository.publish_notes_branch(
         files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
@@ -381,6 +419,9 @@ def test_a_colleague_s_session_takes_their_own_identity_not_the_owner_s(
 def test_a_colleague_without_a_recorded_identity_is_given_none(
     colleague_repository: ScratchRepository,
 ):
+    """
+    A colleague without a recorded identity is given none.
+    """
     publish_notes_branch(colleague_repository, RECORDED_IDENTITY.to_git_config_file())
     colleague_repository.clear_local_git_identity()
 
@@ -393,6 +434,9 @@ def test_a_colleague_without_a_recorded_identity_is_given_none(
 def test_a_colleague_records_their_identity_beside_the_owner_s(
     colleague_repository: ScratchRepository, tmp_path
 ):
+    """
+    A colleague records their identity beside the owner s.
+    """
     publish_notes_branch(colleague_repository, RECORDED_IDENTITY.to_git_config_file())
 
     result = colleague_repository.run_hook_script(

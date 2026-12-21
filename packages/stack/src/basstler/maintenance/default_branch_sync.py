@@ -422,12 +422,8 @@ class DefaultBranchSync:
     def catch_up_checked_out_branch(self, *, base_tip: str) -> dict[str, object]:
         """
         Fast-forward the checked-out branch onto the base when it has no commits of its
-        own, and otherwise measure how far behind the base it is.
-
-        A branch with nothing of its own is one a session was cut onto from a stale
-        base, before this pass ran; moving it changes no work. A dirty tree that the
-        fast-forward would overwrite stops it, in which case the branch is reported
-        behind like one with work on it.
+        own and the working tree allows it, and otherwise measure how far behind the
+        base it is.
 
         :param base_tip: The commit the base now points at.
         :return: The report's checked-out-branch fields.

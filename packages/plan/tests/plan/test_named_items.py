@@ -96,6 +96,10 @@ def save_problems(plans_directory: Path) -> list:
 
 
 class TestRemovingANamedItem:
+    """
+    Removing an item another plan names.
+    """
+
     def test_a_save_refuses_removing_an_item_another_plan_depends_on(self, *, tmp_path):
         write_dependent_plan(tmp_path, [removed_reference()])
 

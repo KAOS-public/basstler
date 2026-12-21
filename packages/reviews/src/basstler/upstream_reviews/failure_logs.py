@@ -198,12 +198,8 @@ class FailureLog:
     @classmethod
     def excerpt(cls, *, check_name: str, log: str) -> FailureLog:
         """
-        Cut one whole job log down to the lines worth reading.
-
-        pytest's own summary is preferred where the job ran that far, the runner's error
-        annotations where it did not, and the log's last lines where neither marker
-        appears at all. A runner's timestamps and a test runner's colour both come off,
-        since neither survives being quoted under the check that produced it.
+        Cut one whole job log down to pytest's summary, else the runner's error annotations,
+        else its last lines, without timestamps or colour.
 
         :param check_name: The check the job reported for.
         :param log: The job log, exactly as the runner recorded it.

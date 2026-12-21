@@ -24,6 +24,9 @@ from basstler_testing.manifest_builders import ITEM_SOURCE, manifest_item, minim
 
 
 def test_plan_indexes_its_items_by_identifier():
+    """
+    Plan indexes its items by identifier.
+    """
     plan = Plan.from_mapping(
         data=minimal_plan(items=[manifest_item("a"), manifest_item("b")])
     )
@@ -31,6 +34,9 @@ def test_plan_indexes_its_items_by_identifier():
 
 
 def test_item_from_mapping_accepts_an_item_with_no_branch():
+    """
+    Item from mapping accepts an item with no branch.
+    """
     item_instance = Item.from_mapping(data=manifest_item("a", branch=None))
     assert item_instance.branch is None
     assert item_instance.identifier == "a"
@@ -61,6 +67,9 @@ def test_item_from_mapping_blocks_an_item_on_a_malformed_experiment(
 
 
 def test_plan_from_mapping_reads_a_malformed_plan_experiment_as_no_questions():
+    """
+    Plan from mapping reads a malformed plan experiment as no questions.
+    """
     plan = Plan.from_mapping(data=minimal_plan(experiment=True))
 
     assert plan.experiment_questions == []
@@ -117,6 +126,9 @@ def test_item_from_mapping_has_no_difficulty_unless_the_manifest_names_one():
 
 
 def test_status_and_drift_css_class_without_drift():
+    """
+    Status and drift css class without drift.
+    """
     plain_item = Item(
         title="A", branch="a", track="track-1", status=ItemStatus.IN_PROGRESS
     )
@@ -124,17 +136,26 @@ def test_status_and_drift_css_class_without_drift():
 
 
 def test_status_and_drift_css_class_with_drift():
+    """
+    Status and drift css class with drift.
+    """
     drifted_item = Item(title="A", branch="a", track="track-1", status=ItemStatus.DONE)
     drifted_item.drift_description = "marked done, but pull request #1 is still open"
     assert drifted_item.status_and_drift_css_class == "status-done has-drift"
 
 
 def test_is_ready_to_unblock_dependents_true_when_done():
+    """
+    Is ready to unblock dependents true when done.
+    """
     done_item = Item(title="A", branch="a", track="track-1", status=ItemStatus.DONE)
     assert done_item.is_ready_to_unblock_dependents()
 
 
 def test_is_ready_to_unblock_dependents_true_when_open_and_ready_for_review():
+    """
+    Is ready to unblock dependents true when open and ready for review.
+    """
     open_item = Item(
         title="A", branch="a", track="track-1", status=ItemStatus.IN_PROGRESS
     )
@@ -143,6 +164,9 @@ def test_is_ready_to_unblock_dependents_true_when_open_and_ready_for_review():
 
 
 def test_is_ready_to_unblock_dependents_false_while_still_a_draft():
+    """
+    Is ready to unblock dependents false while still a draft.
+    """
     draft_item = Item(
         title="A", branch="a", track="track-1", status=ItemStatus.IN_PROGRESS
     )
@@ -151,6 +175,9 @@ def test_is_ready_to_unblock_dependents_false_while_still_a_draft():
 
 
 def test_is_ready_to_unblock_dependents_false_when_not_started():
+    """
+    Is ready to unblock dependents false when not started.
+    """
     fresh_item = Item(
         title="A", branch="a", track="track-1", status=ItemStatus.NOT_STARTED
     )
@@ -158,6 +185,9 @@ def test_is_ready_to_unblock_dependents_false_when_not_started():
 
 
 def test_is_ready_for_dependent_review_true_while_still_a_draft():
+    """
+    Is ready for dependent review true while still a draft.
+    """
     draft_item = Item(
         title="A", branch="a", track="track-1", status=ItemStatus.IN_PROGRESS
     )
@@ -166,6 +196,9 @@ def test_is_ready_for_dependent_review_true_while_still_a_draft():
 
 
 def test_is_ready_for_dependent_review_true_when_merged():
+    """
+    Is ready for dependent review true when merged.
+    """
     merged_item = Item(
         title="A", branch="a", track="track-1", status=ItemStatus.IN_PROGRESS
     )
@@ -174,11 +207,17 @@ def test_is_ready_for_dependent_review_true_when_merged():
 
 
 def test_is_ready_for_dependent_review_true_when_done_without_a_pull_request():
+    """
+    Is ready for dependent review true when done without a pull request.
+    """
     done_item = Item(title="A", branch="a", track="track-1", status=ItemStatus.DONE)
     assert done_item.is_ready_for_dependent_review()
 
 
 def test_is_ready_for_dependent_review_false_when_there_is_no_pull_request():
+    """
+    Is ready for dependent review false when there is no pull request.
+    """
     fresh_item = Item(
         title="A", branch="a", track="track-1", status=ItemStatus.NOT_STARTED
     )
@@ -186,6 +225,9 @@ def test_is_ready_for_dependent_review_false_when_there_is_no_pull_request():
 
 
 def test_plan_repository_url():
+    """
+    Plan repository url.
+    """
     plan = Plan(
         id="p",
         title="P",
@@ -199,6 +241,9 @@ def test_plan_repository_url():
 
 
 def test_plan_from_mapping_reads_optional_wave_description():
+    """
+    Plan from mapping reads optional wave description.
+    """
     plan = Plan.from_mapping(
         data=minimal_plan(
             waves=[
@@ -214,11 +259,17 @@ def test_plan_from_mapping_reads_optional_wave_description():
 
 
 def test_plan_from_mapping_defaults_missing_wave_description_to_none():
+    """
+    Plan from mapping defaults missing wave description to none.
+    """
     plan = Plan.from_mapping(data=minimal_plan())
     assert plan.waves[0].description is None
 
 
 def test_plan_from_mapping_ignores_an_unexpected_wave_key_instead_of_crashing():
+    """
+    Plan from mapping ignores an unexpected wave key instead of crashing.
+    """
     plan = Plan.from_mapping(
         data=minimal_plan(
             waves=[
@@ -234,6 +285,9 @@ def test_plan_from_mapping_ignores_an_unexpected_wave_key_instead_of_crashing():
 
 
 def test_plan_from_mapping_ignores_an_unexpected_track_key_instead_of_crashing():
+    """
+    Plan from mapping ignores an unexpected track key instead of crashing.
+    """
     plan = Plan.from_mapping(
         data=minimal_plan(
             tracks=[
@@ -250,6 +304,9 @@ def test_plan_from_mapping_ignores_an_unexpected_track_key_instead_of_crashing()
 
 
 def test_item_from_mapping_keeps_an_http_session_url():
+    """
+    Item from mapping keeps an http session url.
+    """
     plan = Plan.from_mapping(
         data=minimal_plan(
             items=[manifest_item("a", session="https://claude.ai/code/session/abc")]
@@ -259,6 +316,9 @@ def test_item_from_mapping_keeps_an_http_session_url():
 
 
 def test_item_from_mapping_rejects_a_non_http_session_url():
+    """
+    Item from mapping rejects a non http session url.
+    """
     plan = Plan.from_mapping(
         data=minimal_plan(items=[manifest_item("a", session="javascript:alert(1)")])
     )
@@ -266,6 +326,9 @@ def test_item_from_mapping_rejects_a_non_http_session_url():
 
 
 def test_item_from_mapping_reads_required_and_optional_fields():
+    """
+    Item from mapping reads required and optional fields.
+    """
     item_instance = Item.from_mapping(
         data=manifest_item(
             "a",
@@ -291,6 +354,9 @@ def test_item_from_mapping_reads_required_and_optional_fields():
 
 
 def test_item_from_mapping_defaults_every_optional_field_when_omitted():
+    """
+    Item from mapping defaults every optional field when omitted.
+    """
     item_instance = Item.from_mapping(data=manifest_item("a", id=None, title="Item A"))
     assert item_instance.id is None
     assert item_instance.pull_request_number is None
@@ -303,6 +369,9 @@ def test_item_from_mapping_defaults_every_optional_field_when_omitted():
 
 
 def test_item_from_mapping_reads_the_sources():
+    """
+    Item from mapping reads the sources.
+    """
     item_instance = Item.from_mapping(
         data=manifest_item("a", sources=[ITEM_SOURCE.to_json()])
     )
@@ -313,6 +382,9 @@ def test_item_from_mapping_reads_the_sources():
 
 
 def test_an_item_with_a_pull_request_is_started_whatever_its_status():
+    """
+    An item with a pull request is started whatever its status.
+    """
     item = Item(title="A", branch="a", track="track-1", status=ItemStatus.NOT_STARTED)
     item.live_state = LiveState.OPEN_DRAFT
     assert item.is_started
@@ -322,6 +394,9 @@ def test_an_item_with_a_pull_request_is_started_whatever_its_status():
     "status", [ItemStatus.IN_PROGRESS, ItemStatus.BLOCKED, ItemStatus.DONE]
 )
 def test_an_item_under_way_is_started_without_a_pull_request(status: ItemStatus):
+    """
+    An item under way is started without a pull request.
+    """
     assert Item(title="A", branch="a", track="track-1", status=status).is_started
 
 
@@ -329,11 +404,17 @@ def test_an_item_under_way_is_started_without_a_pull_request(status: ItemStatus)
 def test_an_item_not_under_way_without_a_pull_request_is_not_started(
     status: ItemStatus,
 ):
+    """
+    An item not under way without a pull request is not started.
+    """
     assert not Item(title="A", branch="a", track="track-1", status=status).is_started
 
 
 @pytest.mark.parametrize("live_state", [LiveState.OPEN_READY, LiveState.MERGED])
 def test_an_item_whose_pull_request_left_draft_is_reviewed(live_state: LiveState):
+    """
+    An item whose pull request left draft is reviewed.
+    """
     item = Item(title="A", branch="a", track="track-1", status=ItemStatus.IN_PROGRESS)
     item.live_state = live_state
     assert item.is_reviewed
@@ -351,6 +432,9 @@ def test_an_item_whose_pull_request_left_draft_is_reviewed(live_state: LiveState
 def test_an_item_whose_pull_request_never_left_draft_is_not_reviewed(
     live_state: LiveState,
 ):
+    """
+    An item whose pull request never left draft is not reviewed.
+    """
     item = Item(title="A", branch="a", track="track-1", status=ItemStatus.IN_PROGRESS)
     item.live_state = live_state
     assert not item.is_reviewed
@@ -360,6 +444,9 @@ def test_an_item_whose_pull_request_never_left_draft_is_not_reviewed(
 
 
 def test_plan_from_mapping_reads_the_questions_the_plan_is_an_experiment_on():
+    """
+    Plan from mapping reads the questions the plan is an experiment on.
+    """
     questions = experiment_plan_questions()
     plan = Plan.from_mapping(
         data=minimal_plan(**{ManifestKey.EXPERIMENT.key: questions})
@@ -368,21 +455,33 @@ def test_plan_from_mapping_reads_the_questions_the_plan_is_an_experiment_on():
 
 
 def test_plan_from_mapping_is_no_experiment_unless_the_manifest_marks_it():
+    """
+    Plan from mapping is no experiment unless the manifest marks it.
+    """
     plan = Plan.from_mapping(data=minimal_plan())
     assert (plan.experiment_questions, plan.is_experiment) == ([], False)
 
 
 def test_item_from_mapping_reads_the_questions_the_item_is_an_experiment_on():
+    """
+    Item from mapping reads the questions the item is an experiment on.
+    """
     questions = experiment_plan_questions()
     item = Item.from_mapping(data=manifest_item("a", experiment=questions))
     assert (item.experiment_questions, item.is_experiment) == (questions, True)
 
 
 def test_item_from_mapping_reads_whether_the_item_is_a_verdict():
+    """
+    Item from mapping reads whether the item is a verdict.
+    """
     assert Item.from_mapping(data=manifest_item("a", verdict=True)).is_verdict
 
 
 def test_item_from_mapping_is_neither_experiment_nor_verdict_unless_marked():
+    """
+    Item from mapping is neither experiment nor verdict unless marked.
+    """
     plain_item = Item.from_mapping(data=manifest_item("a"))
     assert (plain_item.is_experiment, plain_item.is_verdict) == (False, False)
 
@@ -391,6 +490,9 @@ def test_item_from_mapping_is_neither_experiment_nor_verdict_unless_marked():
 
 
 def test_an_item_without_its_own_repository_lives_in_the_plan_default():
+    """
+    An item without its own repository lives in the plan default.
+    """
     plan = plan_holding([item_in_live_state("a", LiveState.NO_PULL_REQUEST)])
     assert plan.repository_of(item=plan.items[0]) == Repository.parse(
         text=plan.default_repository
@@ -398,6 +500,9 @@ def test_an_item_without_its_own_repository_lives_in_the_plan_default():
 
 
 def test_an_item_naming_its_own_repository_lives_there():
+    """
+    An item naming its own repository lives there.
+    """
     own_item = item_in_live_state("a", LiveState.NO_PULL_REQUEST)
     own_item.repository = "elsewhere/repo"
     plan = plan_holding([own_item])
@@ -445,6 +550,9 @@ def item_in_live_state(identifier: str, live_state: LiveState) -> Item:
 
 
 def test_a_plan_unblocks_its_dependents_once_every_item_does():
+    """
+    A plan unblocks its dependents once every item does.
+    """
     plan = plan_holding(
         [
             item_in_live_state("a", LiveState.MERGED),
@@ -455,6 +563,9 @@ def test_a_plan_unblocks_its_dependents_once_every_item_does():
 
 
 def test_a_plan_does_not_unblock_its_dependents_while_one_item_does_not():
+    """
+    A plan does not unblock its dependents while one item does not.
+    """
     plan = plan_holding(
         [
             item_in_live_state("a", LiveState.OPEN_READY),
@@ -465,14 +576,23 @@ def test_a_plan_does_not_unblock_its_dependents_while_one_item_does_not():
 
 
 def test_a_plan_whose_every_item_landed_unblocks_its_dependents():
+    """
+    A plan whose every item landed unblocks its dependents.
+    """
     assert plan_holding([], landed_item_count=2).is_ready_to_unblock_dependents()
 
 
 def test_a_plan_that_never_held_an_item_does_not_unblock_its_dependents():
+    """
+    A plan that never held an item does not unblock its dependents.
+    """
     assert not plan_holding([]).is_ready_to_unblock_dependents()
 
 
 def test_a_plan_is_ready_for_dependent_review_once_every_item_is():
+    """
+    A plan is ready for dependent review once every item is.
+    """
     plan = plan_holding(
         [
             item_in_live_state("a", LiveState.OPEN_DRAFT),
@@ -483,6 +603,9 @@ def test_a_plan_is_ready_for_dependent_review_once_every_item_is():
 
 
 def test_a_plan_is_not_ready_for_dependent_review_while_one_item_has_no_pull_request():
+    """
+    A plan is not ready for dependent review while one item has no pull request.
+    """
     plan = plan_holding(
         [
             item_in_live_state("a", LiveState.OPEN_DRAFT),
@@ -496,6 +619,9 @@ def test_a_plan_is_not_ready_for_dependent_review_while_one_item_has_no_pull_req
 
 
 def test_an_item_is_deferred_when_its_status_says_so():
+    """
+    An item is deferred when its status says so.
+    """
     deferred_item = item_in_live_state("a", LiveState.NO_PULL_REQUEST)
     deferred_item.status = ItemStatus.DEFERRED
     assert deferred_item.is_deferred
@@ -512,6 +638,9 @@ def deferred_item(identifier: str) -> Item:
 
 
 def test_a_plan_whose_every_item_is_deferred_is_deferred():
+    """
+    A plan whose every item is deferred is deferred.
+    """
     plan = plan_holding([deferred_item("a"), deferred_item("b")])
     assert (plan.is_deferred, plan.is_ready_to_unblock_dependents()) == (True, False)
 
@@ -534,10 +663,16 @@ def test_a_plan_whose_every_item_is_deferred_is_deferred():
 def test_a_plan_whose_every_item_not_deferred_is_done_unblocks_its_dependents(
     plan: Plan,
 ):
+    """
+    A plan whose every item not deferred is done unblocks its dependents.
+    """
     assert (plan.is_deferred, plan.is_ready_to_unblock_dependents()) == (False, True)
 
 
 def test_a_deferred_item_does_not_keep_a_plan_from_dependent_review():
+    """
+    A deferred item does not keep a plan from dependent review.
+    """
     plan = plan_holding(
         [deferred_item("a"), item_in_live_state("b", LiveState.OPEN_DRAFT)]
     )
@@ -545,6 +680,9 @@ def test_a_deferred_item_does_not_keep_a_plan_from_dependent_review():
 
 
 def test_a_plan_waits_on_its_items_that_are_not_deferred():
+    """
+    A plan waits on its items that are not deferred.
+    """
     plan = plan_holding(
         [deferred_item("a"), item_in_live_state("b", LiveState.OPEN_DRAFT)]
     )
@@ -552,6 +690,9 @@ def test_a_plan_waits_on_its_items_that_are_not_deferred():
 
 
 def test_a_plan_holding_no_deferred_item_is_not_deferred():
+    """
+    A plan holding no deferred item is not deferred.
+    """
     plan = plan_holding([item_in_live_state("a", LiveState.OPEN_DRAFT)])
     assert not plan.is_deferred
 

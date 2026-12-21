@@ -444,6 +444,7 @@ def published(publishing: Publishing) -> Publishing:
 def test_a_missing_site_repository_is_left_to_the_user_and_nothing_is_written(
     publishing,
 ):
+    """A missing site repository is left to the user and nothing is written."""
     report = publishing.publication(runs=publishing.runs_none()).publish()
 
     assert [pending.step for pending in report.pending] == [
@@ -738,6 +739,7 @@ def test_an_empty_site_repository_gets_the_workflow_naming_the_notes_repository(
 
 
 def test_the_workflow_goes_on_the_site_repository_s_default_branch(publishing):
+    """The workflow goes on the site repository s default branch."""
     publishing.create(repository=publishing.site.repository, branch="trunk")
     runs = publishing.runs(
         site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
@@ -802,6 +804,7 @@ def test_a_written_site_workflow_reads_back_as_the_same_workflow():
     ],
 )
 def test_the_site_is_served_from_the_repository_s_pages_address(repository, expected):
+    """The site is served from the repository s pages address."""
     assert SiteRepository(repository=repository).site_url == expected
 
 
@@ -813,12 +816,14 @@ def test_the_site_is_served_from_the_repository_s_pages_address(repository, expe
     ],
 )
 def test_a_site_address_reads_back_as_the_repository_serving_it(repository):
+    """A site address reads back as the repository serving it."""
     site = SiteRepository(repository=repository)
 
     assert SiteRepository.from_site_url(site_url=site.site_url) == site
 
 
 def test_an_address_off_github_pages_names_no_site_repository():
+    """An address off github pages names no site repository."""
     assert SiteRepository.from_site_url(site_url="https://plans.example.com/") is None
 
 
@@ -900,6 +905,7 @@ def test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one(
 def test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address(
     published,
 ):
+    """The notes repository is listed in its own hub with the site address."""
     assert published.hub_on(repository=published.notes_repository) == PlanHub(
         registry=published.notes_repository.full_name,
         repositories=[published.notes_repository.full_name],
@@ -910,6 +916,7 @@ def test_the_notes_repository_is_listed_in_its_own_hub_with_the_site_address(
 def test_a_second_repository_is_listed_in_the_registry_named_by_the_site_workflow(
     published, tmp_path
 ):
+    """A second repository is listed in the registry named by the site workflow."""
     second = ForkCheckout.create(parent_directory=tmp_path / "second")
     second_repository = Repository(
         owner=published.notes_repository.owner, name="another"
@@ -999,6 +1006,7 @@ def dispatch_step_of(workflow: DispatchWorkflow) -> WorkflowStep:
 
 
 def test_the_dispatch_workflow_starts_the_site_workflow_with_the_token():
+    """The dispatch workflow starts the site workflow with the token."""
     site = SiteRepository(repository=Repository(owner="an-owner", name="plans"))
     workflow = DispatchWorkflow(
         notes_repository=Repository(owner="an-owner", name="a-project"),
@@ -1068,6 +1076,7 @@ def test_publishing_writes_no_merge_workflow(published):
 
 
 def test_the_dispatch_workflow_keeps_to_the_actions_budget(tmp_path):
+    """The dispatch workflow keeps to the actions budget."""
     workflow = a_dispatch_workflow()
     path = tmp_path / workflow.location.name
     path.write_text(workflow.text, encoding="utf-8")
@@ -1110,6 +1119,7 @@ def installed_merge_workflow(published: Publishing) -> Publishing:
 def test_an_installed_merge_workflow_is_proposed_for_removal_in_a_pull_request(
     installed_merge_workflow,
 ):
+    """An installed merge workflow is proposed for removal in a pull request."""
     client = installed_merge_workflow.runs_none()
     publication = installed_merge_workflow.publication(runs=client)
 
@@ -1172,6 +1182,7 @@ def test_a_removal_branch_without_the_default_branch_s_history_is_rebuilt_on_it(
 def test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user(
     installed_merge_workflow,
 ):
+    """Removing the merge workflow leaves merging its pull request to the user."""
     pull_request = RestPullRequestSummary.from_json(
         data=json.loads(
             DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST.read_text(encoding="utf-8")
@@ -1186,6 +1197,7 @@ def test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user
 
 
 def test_an_open_removal_pull_request_is_not_opened_again(installed_merge_workflow):
+    """An open removal pull request is not opened again."""
     client = installed_merge_workflow.runs(
         site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
         notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
@@ -1200,6 +1212,7 @@ def test_an_open_removal_pull_request_is_not_opened_again(installed_merge_workfl
 def test_the_removal_follows_the_notes_repository_s_default_branch(
     installed_merge_workflow,
 ):
+    """The removal follows the notes repository s default branch."""
     notes_path = installed_merge_workflow.checkout.fork_path
     installed_merge_workflow.git("branch", "trunk", UPSTREAM_BASE, directory=notes_path)
     installed_merge_workflow.git(
@@ -1219,6 +1232,7 @@ def test_the_removal_follows_the_notes_repository_s_default_branch(
 
 
 def test_a_default_branch_without_the_merge_workflow_needs_no_removal(published):
+    """A default branch without the merge workflow needs no removal."""
     client = published.runs_none()
 
     step = published.publication(runs=client).remove_merge_workflow()
@@ -1229,6 +1243,7 @@ def test_a_default_branch_without_the_merge_workflow_needs_no_removal(published)
 def test_once_the_removal_is_merged_nothing_about_it_is_left(
     installed_merge_workflow,
 ):
+    """Once the removal is merged nothing about it is left."""
     publication = installed_merge_workflow.publication(
         runs=installed_merge_workflow.runs_none()
     )
@@ -1244,6 +1259,7 @@ def test_once_the_removal_is_merged_nothing_about_it_is_left(
 def test_a_fork_s_merge_workflow_is_left_as_its_upstream_has_it(
     installed_merge_workflow,
 ):
+    """A fork s merge workflow is left as its upstream has it."""
     client = installed_merge_workflow.fork_runs()
 
     step = installed_merge_workflow.publication(runs=client).remove_merge_workflow()
@@ -1254,6 +1270,7 @@ def test_a_fork_s_merge_workflow_is_left_as_its_upstream_has_it(
 def test_publishing_proposes_removing_an_installed_merge_workflow(
     installed_merge_workflow,
 ):
+    """Publishing proposes removing an installed merge workflow."""
     report = installed_merge_workflow.publication(
         runs=installed_merge_workflow.runs_none()
     ).publish()
@@ -1316,6 +1333,7 @@ def failed_opening(request, installed_merge_workflow) -> PullRequestOpeningClien
 def test_an_unopened_pull_request_leaves_opening_it_to_the_user_with_the_reason(
     installed_merge_workflow, failed_opening
 ):
+    """An unopened pull request leaves opening it to the user with the reason."""
     removal = installed_merge_workflow.merge_workflow_removal
     notes = installed_merge_workflow.notes_repository
 
@@ -1336,6 +1354,7 @@ def test_an_unopened_pull_request_leaves_opening_it_to_the_user_with_the_reason(
 def test_an_unopened_pull_request_s_reason_is_printed_with_its_step(
     installed_merge_workflow, failed_opening
 ):
+    """An unopened pull request s reason is printed with its step."""
     report = installed_merge_workflow.publication(runs=failed_opening).publish()
 
     rendered = report.render()
@@ -1404,12 +1423,14 @@ def test_a_site_workflow_calling_a_former_address_is_rewritten_as_this_release_w
 
 
 def test_a_current_site_workflow_needs_no_refresh(published):
+    """A current site workflow needs no refresh."""
     written = published.publication(runs=published.runs_none()).refresh_site_workflow()
 
     assert written is False
 
 
 def test_a_site_repository_without_the_workflow_is_left_to_publication(publishing):
+    """A site repository without the workflow is left to publication."""
     publishing.create(repository=publishing.site.repository)
 
     written = publishing.publication(
@@ -1420,6 +1441,7 @@ def test_a_site_repository_without_the_workflow_is_left_to_publication(publishin
 
 
 def test_a_missing_site_repository_is_left_to_publication(publishing):
+    """A missing site repository is left to publication."""
     written = publishing.publication(
         runs=publishing.runs_none()
     ).refresh_site_workflow()
@@ -1669,6 +1691,7 @@ def test_a_private_repository_already_on_the_site_does_not_hold_back_a_registrat
 def test_a_private_repository_already_on_the_site_is_left_as_the_read_access_step(
     registering_beside_private_work,
 ):
+    """A private repository already on the site is left as the read access step."""
     second_publishing, runs = registering_beside_private_work
 
     report = second_publishing.publication(runs=runs).publish()
@@ -1814,6 +1837,7 @@ def published_fork(publishing: Publishing) -> Publishing:
 
 
 def test_a_fork_still_gets_the_dispatch_workflow(published_fork):
+    """A fork still gets the dispatch workflow."""
     assert published_fork.file(
         repository=published_fork.notes_repository,
         branch=NOTES_BRANCH,
@@ -1831,12 +1855,14 @@ def test_a_fork_still_gets_the_dispatch_workflow(published_fork):
 
 
 def test_publishing_again_writes_nothing(published):
+    """Publishing again writes nothing."""
     report = published.publication(runs=published.runs_none()).publish()
 
     assert report.written == []
 
 
 def test_without_successful_runs_pages_and_the_token_are_left_to_the_user(published):
+    """Without successful runs pages and the token are left to the user."""
     report = published.publication(runs=published.runs_none()).publish()
 
     assert [pending.step for pending in report.pending] == [
@@ -1847,6 +1873,7 @@ def test_without_successful_runs_pages_and_the_token_are_left_to_the_user(publis
 
 
 def test_once_both_workflows_succeeded_nothing_is_left(published):
+    """Once both workflows succeeded nothing is left."""
     runs = published.runs(
         site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
         notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
@@ -1856,6 +1883,7 @@ def test_once_both_workflows_succeeded_nothing_is_left(published):
 
 
 def test_a_failed_latest_dispatch_leaves_the_token_to_the_user(published):
+    """A failed latest dispatch leaves the token to the user."""
     runs = published.runs(
         site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
         notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED,
@@ -1925,6 +1953,7 @@ def test_runs_that_cannot_be_read_stop_the_publication_before_anything_is_writte
 
 
 def test_a_refused_read_ends_the_command_with_the_error_s_own_exit_status(publishing):
+    """A refused read ends the command with the error s own exit status."""
     publishing.create(repository=publishing.site.repository)
 
     exit_status = publishing.publication(runs=RefusingRestClient()).run()
@@ -1933,10 +1962,12 @@ def test_a_refused_read_ends_the_command_with_the_error_s_own_exit_status(publis
 
 
 def test_a_command_with_steps_left_ends_with_the_incomplete_exit_status(published):
+    """A command with steps left ends with the incomplete exit status."""
     assert published.publication(runs=published.runs_none()).run() == 1
 
 
 def test_a_command_with_nothing_left_ends_successfully(published):
+    """A command with nothing left ends successfully."""
     runs = published.runs(
         site_listing=DatasetLocation.PLAN_SITE_RUNS_SUCCEEDED,
         notes_listing=DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
@@ -1956,6 +1987,7 @@ def pending_step(report, step: UserStep):
 def test_creating_the_site_repository_points_at_github_s_new_repository_page(
     publishing,
 ):
+    """Creating the site repository points at github s new repository page."""
     report = publishing.publication(runs=publishing.runs_none()).publish()
 
     browser_steps = pending_step(report, UserStep.CREATE_SITE_REPOSITORY).browser_steps
@@ -1965,6 +1997,7 @@ def test_creating_the_site_repository_points_at_github_s_new_repository_page(
 
 
 def test_turning_on_pages_points_at_the_site_repository_s_pages_settings(published):
+    """Turning on pages points at the site repository s pages settings."""
     report = published.publication(runs=published.runs_none()).publish()
 
     browser_steps = pending_step(report, UserStep.TURN_ON_PAGES).browser_steps
@@ -1990,6 +2023,7 @@ def test_creating_the_token_walks_through_scoping_it_to_the_site_repository_only
 
 
 def test_creating_a_token_has_no_command_line_because_github_offers_none(published):
+    """Creating a token has no command line because github offers none."""
     report = published.publication(runs=published.runs_none()).publish()
 
     assert pending_step(report, UserStep.CREATE_TOKEN).line is None
@@ -1998,6 +2032,7 @@ def test_creating_a_token_has_no_command_line_because_github_offers_none(publish
 def test_storing_the_token_is_the_command_that_stores_and_proves_it_everywhere(
     published,
 ):
+    """Storing the token is the command that stores and proves it everywhere."""
     report = published.publication(runs=published.runs_none()).publish()
 
     line = pending_step(report, UserStep.STORE_TOKEN).line
@@ -2008,6 +2043,9 @@ def test_storing_the_token_is_the_command_that_stores_and_proves_it_everywhere(
 def test_storing_the_token_in_the_browser_opens_each_registered_repository_s_secret_page(
     published,
 ):
+    """
+    Storing the token in the browser opens each registered repository s secret page.
+    """
     report = published.publication(runs=published.runs_none()).publish()
 
     text = "\n".join(pending_step(report, UserStep.STORE_TOKEN).browser_steps)
@@ -2178,6 +2216,7 @@ def test_a_rendered_step_shows_the_command_and_then_the_browser_steps(published)
 
 
 def test_a_rendered_step_without_a_command_says_so_before_the_browser_steps(published):
+    """A rendered step without a command says so before the browser steps."""
     report = published.publication(runs=published.runs_none()).publish()
     pending = pending_step(report, UserStep.CREATE_TOKEN)
 
@@ -2410,6 +2449,7 @@ def test_one_owner_s_build_and_marking_files_viewed_leave_one_pair_of_token_step
 
 
 def test_the_shared_token_is_stored_as_both_secrets(published):
+    """The shared token is stored as both secrets."""
     report = published_marking_viewed(published)
     (command,) = [
         step.command for step in report.mark_viewed.user_steps if step.command
@@ -2421,6 +2461,7 @@ def test_the_shared_token_is_stored_as_both_secrets(published):
 
 
 def test_marking_files_viewed_is_reported_after_the_plan_site(published):
+    """Marking files viewed is reported after the plan site."""
     report = published_marking_viewed(published)
     assert report.render().endswith(report.mark_viewed_report)
 

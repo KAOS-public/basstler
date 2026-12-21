@@ -154,12 +154,17 @@ class GitHubRepositoryMoved(GitHubRequestFailed):
     """
 
     def error_message(self) -> str:
+        """:meth:`GitHubRequestFailed.error_message`, saying the repository moved."""
         return (
             f"{self.call} names a repository that moved: GitHub answered "
             f"{self.status} with {self.detail}"
         )
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ExternalCallFailed.suggest_correction`, pointing at the repository's new
+        name.
+        """
         return (
             "Look up the repository's new owner and name on github.com, then point the "
             "git remote, configuration or plan that named the old one at it."

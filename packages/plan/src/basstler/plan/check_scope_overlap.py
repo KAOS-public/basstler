@@ -1,28 +1,13 @@
 #!/usr/bin/env python3
 """
-Answer the two mechanical questions in ``scope-decision.md``: do the paths a piece of
-work touches already exist on the base branch, and which unlanded branches already touch
-them.
+Answer the two mechanical questions in ``scope-decision.md``: which paths a piece of
+work touches are absent from the base branch, and which unlanded branches touch them.
+Prints one line of JSON::
 
-The judgement itself - fold or split - stays with the reader; this only gathers the
-evidence, so the check is actually run rather than eyeballed. Pure git, so it needs no
-network access and no GitHub API call.
-
-Prints a one-line JSON object to stdout:
     {"paths_absent_from_base": ["<path>", ...],
      "candidates": [{"label": "<label>", "branch": "<branch>",
                      "shared_paths": ["<path>", ...],
                      "changed_paths": ["<path>", ...]}, ...]}
-
-``paths_absent_from_base`` holds the requested paths the base branch doesn't have yet -
-non-empty means whichever unlanded branch introduces them is a candidate owner of the
-work. ``shared_paths`` holds the files a candidate changes that the requested paths
-cover, a directory covering every file below it; ``changed_paths`` is everything that
-candidate changes, for comparing by purpose when two branches build the same thing under
-different names.
-
-A branch that doesn't resolve raises :class:`UnknownBranchError` rather than being
-reported as no overlap.
 """
 
 from __future__ import annotations
@@ -110,6 +95,7 @@ class UnknownBranchError(CommandFailure, ValueError):
     """
 
     def __str__(self) -> str:
+        """:return: The git command that failed and what it printed."""
         return f"git {self.git_command} failed: {self.result_stderr}"
 
 
@@ -134,6 +120,7 @@ class MalformedCandidateError(CommandFailure, ValueError):
     """
 
     def __str__(self) -> str:
+        """:return: The form a candidate takes, beside the candidate given."""
         return f"expected {self.expected_candidate!r}, got {self.wrong_candidate!r}"
 
 

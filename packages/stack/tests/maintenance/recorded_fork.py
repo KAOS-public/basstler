@@ -104,11 +104,6 @@ class RecordedDescription:
 class RecordingPullRequests(ForkPullRequests):
     """
     Stands in for the fork, recording every write instead of making it.
-
-    The three writes it records were each probed against the live API before this existed
-    - a label replace, an issue comment and a body-only description write all succeed on
-    the credential a session carries - so what is faked here is the network, not the
-    permission.
     """
 
     states: dict[int, str] = dataclasses_field(default_factory=dict)
@@ -398,12 +393,7 @@ def run_maintenance(
     checkout: ForkCheckout, command: MaintenanceCommand, *flags: str
 ) -> subprocess.CompletedProcess[str]:
     """
-    Invoke the executor as a caller does, so its exit status is exercised.
-
-    The credential is stripped from the environment for every one of these, so no
-    assertion about an exit status can come out differently on a machine that happens to
-    have a token exported. A run that needed one is exactly the case worth asserting
-    about, and it cannot be asserted at all if the ambient environment answers it.
+    Invoke the executor as a caller does, with no credential in its environment.
 
     :param checkout: The checkout to run in.
     :param command: The command to invoke.

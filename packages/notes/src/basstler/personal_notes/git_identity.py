@@ -1,10 +1,7 @@
 """
-Print where on the personal-notes branch this session's git identity is recorded.
-
-The notes repository's owner keeps the identity at :attr:`ProjectLocation.GIT_IDENTITY`.
-Everyone else who shares the notes branch, a collaborator of a team repository, keeps
-one of their own below :attr:`PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named after
-their GitHub login, so each authors their commits as themselves.
+Print where on the personal-notes branch this session's git identity is recorded: the
+owner's at :attr:`ProjectLocation.GIT_IDENTITY`, a collaborator's under
+:attr:`PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named by their login.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.personal_notes.git_identity

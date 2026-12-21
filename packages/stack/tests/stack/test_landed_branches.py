@@ -51,12 +51,18 @@ def land_upstream(checkout: ForkCheckout, branch: str) -> None:
 
 
 def test_a_branch_the_upstream_lacks_has_not_landed(fork_with_a_branch: ForkCheckout):
+    """
+    A branch the upstream lacks has not landed.
+    """
     landed = LandedBranches.from_checkout(configuration=make_configuration())
 
     assert not landed.contains(name=StackBranch.PARENT)
 
 
 def test_a_branch_the_upstream_carries_has_landed(fork_with_a_branch: ForkCheckout):
+    """
+    A branch the upstream carries has landed.
+    """
     land_upstream(fork_with_a_branch, StackBranch.PARENT)
 
     assert LandedBranches.from_checkout(configuration=make_configuration()).contains(
@@ -67,6 +73,9 @@ def test_a_branch_the_upstream_carries_has_landed(fork_with_a_branch: ForkChecko
 def test_a_branch_the_fork_does_not_have_has_not_landed(
     fork_with_a_branch: ForkCheckout,
 ):
+    """
+    A branch the fork does not have has not landed.
+    """
     landed = LandedBranches.from_checkout(configuration=make_configuration())
 
     assert not landed.contains(name=StackBranch.CHILD)
@@ -75,6 +84,9 @@ def test_a_branch_the_fork_does_not_have_has_not_landed(
 def test_an_answer_is_what_the_refs_said_when_the_snapshot_was_taken(
     fork_with_a_branch: ForkCheckout,
 ):
+    """
+    An answer is what the refs said when the snapshot was taken.
+    """
     landed = LandedBranches.from_checkout(configuration=make_configuration())
 
     land_upstream(fork_with_a_branch, StackBranch.PARENT)
@@ -85,6 +97,9 @@ def test_an_answer_is_what_the_refs_said_when_the_snapshot_was_taken(
 def test_a_branch_named_with_a_slash_has_landed(
     fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
 ):
+    """
+    A branch named with a slash has landed.
+    """
     fork_checkout.branch_from(name=StackBranch.NAMESPACED, start_point=UPSTREAM_BASE)
     monkeypatch.chdir(fork_checkout.project_root)
     land_upstream(fork_checkout, StackBranch.NAMESPACED)
@@ -100,6 +115,9 @@ def test_a_branch_named_with_a_slash_has_landed(
 def test_a_branch_is_contained_by_the_branch_cut_from_it(
     fork_with_a_branch: ForkCheckout,
 ):
+    """
+    A branch is contained by the branch cut from it.
+    """
     fork_with_a_branch.branch_from(
         name=StackBranch.CHILD, start_point=StackBranch.PARENT
     )
@@ -113,6 +131,9 @@ def test_a_branch_is_contained_by_the_branch_cut_from_it(
 def test_a_branch_is_not_contained_by_the_branch_it_was_cut_from(
     fork_with_a_branch: ForkCheckout,
 ):
+    """
+    A branch is not contained by the branch it was cut from.
+    """
     fork_with_a_branch.branch_from(
         name=StackBranch.CHILD, start_point=StackBranch.PARENT
     )
@@ -159,6 +180,9 @@ def forget_the_fork_branch(checkout: ForkCheckout, branch: str) -> None:
 def test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_lost(
     fork_with_a_branch: ForkCheckout,
 ):
+    """
+    A landed branch is found though the board also names a branch the fork lost.
+    """
     land_upstream(fork_with_a_branch, StackBranch.PARENT)
     forget_the_fork_branch(fork_with_a_branch, StackBranch.PARENT)
     configuration = make_configuration()
@@ -175,6 +199,9 @@ def test_a_landed_branch_is_found_though_the_board_also_names_a_branch_the_fork_
 def test_refreshing_names_the_branches_the_fork_does_not_have(
     fork_with_a_branch: ForkCheckout,
 ):
+    """
+    Refreshing names the branches the fork does not have.
+    """
     missing = CurrentCheckout.fetch(
         configuration=make_configuration(),
         branches=[StackBranch.PARENT, StackBranch.CHILD],
@@ -186,6 +213,9 @@ def test_refreshing_names_the_branches_the_fork_does_not_have(
 def test_refreshing_names_no_branch_when_the_fork_has_them_all(
     fork_with_a_branch: ForkCheckout,
 ):
+    """
+    Refreshing names no branch when the fork has them all.
+    """
     missing = CurrentCheckout.fetch(
         configuration=make_configuration(), branches=[StackBranch.PARENT]
     )
@@ -196,6 +226,9 @@ def test_refreshing_names_no_branch_when_the_fork_has_them_all(
 def test_refreshing_fails_when_the_fork_cannot_be_reached(
     fork_with_a_branch: ForkCheckout, tmp_path: Path
 ):
+    """
+    Refreshing fails when the fork cannot be reached.
+    """
     fork_with_a_branch.run_git(
         "remote", "set-url", RemoteName.ORIGIN, (tmp_path / "gone.git").as_uri()
     )
@@ -209,6 +242,9 @@ def test_refreshing_fails_when_the_fork_cannot_be_reached(
 def test_refreshing_fails_when_the_upstream_cannot_be_reached(
     fork_with_a_branch: ForkCheckout, tmp_path: Path
 ):
+    """
+    Refreshing fails when the upstream cannot be reached.
+    """
     fork_with_a_branch.run_git(
         "remote", "set-url", RemoteName.UPSTREAM, (tmp_path / "gone.git").as_uri()
     )
@@ -222,6 +258,9 @@ def test_refreshing_fails_when_the_upstream_cannot_be_reached(
 def test_listing_landed_branches_fails_when_the_upstream_base_was_never_fetched(
     fork_with_a_branch: ForkCheckout,
 ):
+    """
+    Listing landed branches fails when the upstream base was never fetched.
+    """
     fork_with_a_branch.run_git(
         "update-ref", "-d", f"refs/remotes/{RemoteName.UPSTREAM}/{UPSTREAM_BASE}"
     )

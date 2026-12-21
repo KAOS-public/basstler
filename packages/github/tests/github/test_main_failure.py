@@ -109,10 +109,16 @@ def comment_on(issue: Issue, run: FinishedRun) -> IssueComment:
     ],
 )
 def test_an_outcome_decides_what_the_run_says_about_main(outcome, verdict):
+    """
+    An outcome decides what the run says about main.
+    """
     assert main_failure.TestsRunVerdict.from_run_check(outcome=outcome) is verdict
 
 
 def test_a_failed_run_names_the_jobs_that_failed_or_timed_out():
+    """
+    A failed run names the jobs that failed or timed out.
+    """
     jobs = RunJobPage.from_json(
         data=recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS)
     ).jobs
@@ -123,6 +129,9 @@ def test_a_failed_run_names_the_jobs_that_failed_or_timed_out():
 
 
 def test_a_passed_run_reads_no_jobs():
+    """
+    A passed run reads no jobs.
+    """
     run = FinishedRun.read(
         repository=REPOSITORY,
         workflow_run=WorkflowRun(
@@ -161,6 +170,9 @@ def test_the_first_failure_opens_the_issue():
 
 
 def test_a_later_failure_comments_on_the_open_issue():
+    """
+    A later failure comments on the open issue.
+    """
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
     run = finished_run(CheckOutcome.FAILURE)
 
@@ -190,6 +202,9 @@ def test_a_pass_closes_the_open_issue():
 
 
 def test_a_pass_with_no_open_issue_writes_nothing():
+    """
+    A pass with no open issue writes nothing.
+    """
     client = client_listing()
 
     recorded_issue = MainFailureTracker(repository=REPOSITORY).record(
@@ -202,6 +217,9 @@ def test_a_pass_with_no_open_issue_writes_nothing():
 
 @pytest.mark.parametrize("conclusion", [CheckOutcome.CANCELLED, CheckOutcome.SKIPPED])
 def test_an_undecided_run_leaves_the_open_issue_alone(conclusion):
+    """
+    An undecided run leaves the open issue alone.
+    """
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
 
     recorded_issue = MainFailureTracker(repository=REPOSITORY).record(
@@ -216,6 +234,9 @@ def test_an_undecided_run_leaves_the_open_issue_alone(conclusion):
 
 
 def test_the_open_issue_is_read_from_the_listing():
+    """
+    The open issue is read from the listing.
+    """
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
 
     assert (
@@ -225,6 +246,9 @@ def test_the_open_issue_is_read_from_the_listing():
 
 
 def test_no_open_issue_while_the_tests_pass():
+    """
+    No open issue while the tests pass.
+    """
     assert (
         MainFailureTracker(repository=REPOSITORY).open_issue(github=client_listing())
         is None

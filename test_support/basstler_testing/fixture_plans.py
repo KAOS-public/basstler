@@ -1,11 +1,6 @@
 """
-The plans directory the cross-plan reference tests resolve against.
-
-Every value a test asserts about these fixtures - a repository, a title, a
-pull request number - is read back out of the manifest that declares it, so
-nothing here is a second copy of the fixture that keeps passing once the
-fixture changes. Only the ids are named in code, since they are how a test
-points at one plan or item in the first place.
+The plans directory the cross-plan reference tests resolve against, every value a test
+asserts being read back out of the manifest that declares it.
 """
 
 from __future__ import annotations

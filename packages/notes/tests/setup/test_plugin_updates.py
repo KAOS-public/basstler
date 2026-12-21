@@ -92,6 +92,9 @@ def installed_from_marketplace(
 def test_a_plugin_in_the_cache_was_installed_from_its_marketplace(
     state_directory: Path, tmp_path: Path
 ):
+    """
+    A plugin in the cache was installed from its marketplace.
+    """
     assert installed_from_marketplace(state_directory, tmp_path).marketplace == (
         MARKETPLACE
     )
@@ -100,6 +103,9 @@ def test_a_plugin_in_the_cache_was_installed_from_its_marketplace(
 def test_a_plugin_synced_from_the_account_is_the_account_copy(
     state_directory: Path, tmp_path: Path
 ):
+    """
+    A plugin synced from the account is the account copy.
+    """
     installation = PluginInstallation(
         plugin_root=state_directory
         / ClaudeCodeStateLocation.SYNCED_PLUGINS
@@ -153,6 +159,9 @@ def test_auto_update_turned_on_anywhere_means_it_updates_itself(
 def test_without_auto_update_turned_on_it_does_not_update_itself(
     state_directory: Path, tmp_path: Path
 ):
+    """
+    Without auto update turned on it does not update itself.
+    """
     assert (
         installed_from_marketplace(state_directory, tmp_path).updates_itself(
             marketplace=MARKETPLACE
@@ -180,6 +189,9 @@ def test_a_plugin_that_does_not_update_itself_needs_setup_naming_its_marketplace
 
 
 def test_a_plugin_that_updates_itself_is_set_up(state_directory: Path, tmp_path: Path):
+    """
+    A plugin that updates itself is set up.
+    """
     write_json(
         state_directory / ClaudeCodeStateLocation.KNOWN_MARKETPLACES,
         {MARKETPLACE: marketplace_entry(True)},
@@ -208,6 +220,9 @@ def test_a_newer_release_is_said_only_when_one_is_out(
     latest: ReleaseVersion | None,
     says_newer: bool,
 ):
+    """
+    A newer release is said only when one is out.
+    """
     status = installed_from_marketplace(state_directory, tmp_path).update_status(
         running=ReleaseVersion(major=4, minor=9, patch=1), latest=latest
     )

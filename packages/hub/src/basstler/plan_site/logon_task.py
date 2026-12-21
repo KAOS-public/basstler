@@ -324,6 +324,9 @@ class LogonTaskService(UserService):
         )
 
     def call_outliving_service(self, *, command: ProgramCall) -> ProgramCall:
+        """
+        :return: *command*, started detached so it outlives the process starting it.
+        """
         return ProgramCall(
             program=command.program,
             arguments=(

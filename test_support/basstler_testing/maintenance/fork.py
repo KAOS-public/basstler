@@ -41,12 +41,8 @@ from basstler_testing.github.pull_request_samples import (
 
 MAINTENANCE_MODULE = basstler.maintenance.__main__.__name__
 """
-The executor under test, invoked as a subprocess wherever an exit status is the
+The executor under test, run with ``-m`` as a subprocess wherever an exit status is the
 assertion.
-
-Named off the module rather than spelled out, and run with ``-m`` rather than by path: a
-module run by path puts its own directory on ``sys.path`` in place of the project root,
-so its absolute imports of its siblings would not resolve.
 """
 
 
@@ -131,9 +127,11 @@ def a_stack(
     ancestry = BranchAncestry(configuration=configuration, git=checkout.git)
 
     def is_merged(name: str) -> bool:
+        """:return: Whether *name* is merged into the upstream base."""
         return ancestry.is_ancestor(candidate=name, descendant=upstream)
 
     def is_contained_by(candidate: str, container: str) -> bool:
+        """:return: Whether *candidate* is an ancestor of *container* on the fork."""
         return ancestry.is_ancestor(
             candidate=candidate,
             descendant=configuration.reference_on_fork(name=container),

@@ -79,6 +79,9 @@ class RepositoryReadingClient(GitHubAttemptClient):
 
 
 def test_notes_in_the_checkout_s_own_repository_need_no_read():
+    """
+    Notes in the checkout s own repository need no read.
+    """
     client = RepositoryReadingClient(refusal=HTTPStatus.FORBIDDEN)
 
     access = NotesRepositoryAccess(
@@ -90,6 +93,9 @@ def test_notes_in_the_checkout_s_own_repository_need_no_read():
 
 
 def test_a_readable_separate_notes_repository_is_reported_as_reachable():
+    """
+    A readable separate notes repository is reported as reachable.
+    """
     client = RepositoryReadingClient()
 
     access = NotesRepositoryAccess(
@@ -101,6 +107,9 @@ def test_a_readable_separate_notes_repository_is_reported_as_reachable():
 
 
 def test_a_refused_separate_notes_repository_is_reported_with_how_to_attach_it():
+    """
+    A refused separate notes repository is reported with how to attach it.
+    """
     client = RepositoryReadingClient(refusal=HTTPStatus.FORBIDDEN)
     access = NotesRepositoryAccess(
         notes_repository=SEPARATE_NOTES, checkout_repository=CHECKOUT
@@ -112,6 +121,9 @@ def test_a_refused_separate_notes_repository_is_reported_with_how_to_attach_it()
 
 
 def test_the_refusal_is_named_in_the_report():
+    """
+    The refusal is named in the report.
+    """
     client = RepositoryReadingClient(refusal=HTTPStatus.FORBIDDEN)
     access = NotesRepositoryAccess(
         notes_repository=SEPARATE_NOTES, checkout_repository=CHECKOUT
@@ -124,6 +136,9 @@ def test_the_refusal_is_named_in_the_report():
 
 
 def test_the_attachment_names_the_notes_repository_and_the_retry():
+    """
+    The attachment names the notes repository and the retry.
+    """
     attachment = NotesRepositoryAccess(
         notes_repository=SEPARATE_NOTES, checkout_repository=CHECKOUT
     ).attachment(retry_command=RETRY)

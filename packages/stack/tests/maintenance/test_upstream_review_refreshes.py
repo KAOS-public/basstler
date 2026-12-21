@@ -111,6 +111,9 @@ def refresh_branches(fork_checkout: ForkCheckout) -> list[str]:
 def test_only_a_pushed_branch_with_an_upstream_pull_request_is_picked(
     fork_checkout: ForkCheckout,
 ):
+    """
+    Only a pushed branch with an upstream pull request is picked.
+    """
     a_parent_and_child(fork_checkout)
     selection = UpstreamReviewRefreshSelection(
         stack=a_stack(fork_checkout, a_board_with_the_child_contributed())
@@ -133,6 +136,9 @@ def test_only_a_pushed_branch_with_an_upstream_pull_request_is_picked(
 def test_a_restacked_branch_is_picked_only_once_pushed(
     fork_checkout: ForkCheckout, outcome: RestackOutcome, picked: list
 ):
+    """
+    A restacked branch is picked only once pushed.
+    """
     a_parent_and_child(fork_checkout)
     selection = UpstreamReviewRefreshSelection(
         stack=a_stack(fork_checkout, a_board_with_the_child_contributed())
@@ -159,6 +165,9 @@ def test_a_restacked_branch_is_picked_only_once_pushed(
 def test_a_branch_is_picked_once_its_upstream_pull_request_is_found(
     action: UpstreamPullRequestSynchronizationAction, picked: list
 ):
+    """
+    A branch is picked once its upstream pull request is found.
+    """
     change = UpstreamPullRequestSynchronizationChange(
         branch=CHILD.branch,
         pull_request_number=CHILD.pull_request_number,
@@ -172,6 +181,9 @@ def test_a_branch_is_picked_once_its_upstream_pull_request_is_found(
 
 
 def test_the_pass_pushes_one_refresh_per_pull_request(fork_checkout: ForkCheckout):
+    """
+    The pass pushes one refresh per pull request.
+    """
     a_parent_and_child(fork_checkout)
     install_the_action(fork_checkout)
     maintenance = AlreadyResolvedPass.over(
@@ -187,6 +199,9 @@ def test_the_pass_pushes_one_refresh_per_pull_request(fork_checkout: ForkCheckou
 def test_a_fork_without_the_mirror_is_asked_for_no_refresh(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A fork without the mirror is asked for no refresh.
+    """
     a_parent_and_child(fork_checkout)
     maintenance = AlreadyResolvedPass.over(
         fork_checkout, a_board_with_the_child_contributed()
@@ -199,6 +214,9 @@ def test_a_fork_without_the_mirror_is_asked_for_no_refresh(
 def test_a_project_without_an_upstream_is_asked_for_no_refresh(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A project without an upstream is asked for no refresh.
+    """
     a_parent_and_child(fork_checkout)
     install_the_action(fork_checkout)
     maintenance = AlreadyResolvedPass.over(
@@ -216,6 +234,9 @@ def test_a_project_without_an_upstream_is_asked_for_no_refresh(
 def test_pushing_a_contributed_branch_refreshes_its_upstream_review(
     fork_checkout: ForkCheckout,
 ):
+    """
+    Pushing a contributed branch refreshes its upstream review.
+    """
     a_parent_and_child(fork_checkout)
     install_the_action(fork_checkout)
     fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
@@ -234,6 +255,9 @@ def test_pushing_a_contributed_branch_refreshes_its_upstream_review(
 def test_restacking_a_contributed_branch_refreshes_its_upstream_review(
     fork_checkout: ForkCheckout,
 ):
+    """
+    Restacking a contributed branch refreshes its upstream review.
+    """
     a_parent_and_child(fork_checkout)
     install_the_action(fork_checkout)
     fork_checkout.commit_on(

@@ -29,6 +29,9 @@ A form for one branch with a short title and description.
 
 
 def test_the_form_fills_in_the_title_and_description():
+    """
+    The form fills in the title and description.
+    """
     query = parse_qs(urlsplit(FORM.link.url).query)
     assert (
         query[PullRequestFormParameter.TITLE],
@@ -37,10 +40,16 @@ def test_the_form_fills_in_the_title_and_description():
 
 
 def test_the_form_compares_the_branch_with_its_base():
+    """
+    The form compares the branch with its base.
+    """
     assert FORM.link.url.startswith(f"{FORM.compare_url}?")
 
 
 def test_a_branch_on_a_fork_is_compared_under_its_owner():
+    """
+    A branch on a fork is compared under its owner.
+    """
     fork = Repository(owner="a-forker", name=REPOSITORY.name)
     form = PullRequestForm(
         base=FORM.base,

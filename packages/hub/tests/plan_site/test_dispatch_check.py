@@ -181,6 +181,9 @@ A token set before the recorded failed dispatch run started.
 
 
 def test_a_stored_token_and_a_succeeded_run_start_the_build():
+    """
+    A stored token and a succeeded run start the build.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, TOKEN_BEFORE_FAILURE
     )
@@ -189,6 +192,9 @@ def test_a_stored_token_and_a_succeeded_run_start_the_build():
 
 
 def test_a_missing_token_is_reported_even_after_a_succeeded_run():
+    """
+    A missing token is reported even after a succeeded run.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
         refused(NOTES_REPOSITORY, HTTPStatus.NOT_FOUND),
@@ -198,6 +204,9 @@ def test_a_missing_token_is_reported_even_after_a_succeeded_run():
 
 
 def test_a_run_that_failed_with_the_stored_token_is_reported():
+    """
+    A run that failed with the stored token is reported.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED, TOKEN_BEFORE_FAILURE
     )
@@ -206,6 +215,9 @@ def test_a_run_that_failed_with_the_stored_token_is_reported():
 
 
 def test_a_run_failing_after_an_earlier_success_is_told_apart():
+    """
+    A run failing after an earlier success is told apart.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED, TOKEN_BEFORE_FAILURE
     )
@@ -214,6 +226,9 @@ def test_a_run_failing_after_an_earlier_success_is_told_apart():
 
 
 def test_a_run_failing_after_an_earlier_success_names_every_cause_to_look_for():
+    """
+    A run failing after an earlier success names every cause to look for.
+    """
     description = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED, TOKEN_BEFORE_FAILURE
     ).describe()
@@ -250,6 +265,9 @@ def test_a_token_set_after_the_failed_run_waits_for_the_next_push():
 
 
 def test_a_dispatch_that_never_ran_is_reported():
+    """
+    A dispatch that never ran is reported.
+    """
     dispatch = dispatch_of(DatasetLocation.WORKFLOW_RUNS_NONE, TOKEN_BEFORE_FAILURE)
 
     assert dispatch.state is DispatchState.NEVER_RAN
@@ -266,6 +284,9 @@ def test_a_dispatch_that_never_ran_is_reported():
     ],
 )
 def test_a_secret_that_cannot_be_read_leaves_the_verdict_to_the_runs(listing, expected):
+    """
+    A secret that cannot be read leaves the verdict to the runs.
+    """
     dispatch = dispatch_of(listing, refused(NOTES_REPOSITORY, HTTPStatus.FORBIDDEN))
 
     assert dispatch.state is expected
@@ -300,6 +321,9 @@ def test_every_failed_run_is_counted():
 
 
 def test_a_failed_run_reports_the_dispatch_run_history():
+    """
+    A failed run reports the dispatch run history.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED, TOKEN_BEFORE_FAILURE
     )
@@ -308,6 +332,9 @@ def test_a_failed_run_reports_the_dispatch_run_history():
 
 
 def test_a_missing_token_says_how_to_store_it():
+    """
+    A missing token says how to store it.
+    """
     description = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED,
         refused(NOTES_REPOSITORY, HTTPStatus.NOT_FOUND),
@@ -320,6 +347,9 @@ def test_a_missing_token_says_how_to_store_it():
 
 
 def test_a_missing_token_reports_the_dispatch_run_history():
+    """
+    A missing token reports the dispatch run history.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED,
         refused(NOTES_REPOSITORY, HTTPStatus.NOT_FOUND),
@@ -329,6 +359,9 @@ def test_a_missing_token_reports_the_dispatch_run_history():
 
 
 def test_a_failed_run_says_whether_the_token_is_stored():
+    """
+    A failed run says whether the token is stored.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED, TOKEN_BEFORE_FAILURE
     )
@@ -357,6 +390,9 @@ def reading_with_runs_refused(status: HTTPStatus) -> DispatchReading:
 
 
 def test_runs_that_cannot_be_read_leave_the_dispatch_unverified():
+    """
+    Runs that cannot be read leave the dispatch unverified.
+    """
     reading = reading_with_runs_refused(HTTPStatus.UNAUTHORIZED)
 
     assert isinstance(reading, UnreadableDispatch)
@@ -423,6 +459,9 @@ def unreadable(repository: Repository) -> UnreadableDispatch:
 
 
 def test_the_own_repository_starting_the_build_is_ok():
+    """
+    The own repository starting the build is ok.
+    """
     check = DispatchCheck(
         own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
         other_repositories_dispatch_readings=[],
@@ -432,6 +471,9 @@ def test_the_own_repository_starting_the_build_is_ok():
 
 
 def test_the_own_repository_missing_the_token_needs_setup():
+    """
+    The own repository missing the token needs setup.
+    """
     check = DispatchCheck(
         own_repository_dispatch_reading=missing_the_token(NOTES_REPOSITORY),
         other_repositories_dispatch_readings=[],
@@ -441,6 +483,9 @@ def test_the_own_repository_missing_the_token_needs_setup():
 
 
 def test_the_own_repository_is_judged_whatever_the_others_are():
+    """
+    The own repository is judged whatever the others are.
+    """
     check = DispatchCheck(
         own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
         other_repositories_dispatch_readings=[missing_the_token(OTHER_REPOSITORY)],
@@ -450,6 +495,9 @@ def test_the_own_repository_is_judged_whatever_the_others_are():
 
 
 def test_the_verdict_names_only_the_own_repository():
+    """
+    The verdict names only the own repository.
+    """
     check = DispatchCheck(
         own_repository_dispatch_reading=missing_the_token(NOTES_REPOSITORY),
         other_repositories_dispatch_readings=[missing_the_token(OTHER_REPOSITORY)],
@@ -462,6 +510,9 @@ def test_the_verdict_names_only_the_own_repository():
 
 
 def test_a_token_waiting_for_the_next_push_is_not_verified():
+    """
+    A token waiting for the next push is not verified.
+    """
     result = DispatchCheck(
         own_repository_dispatch_reading=dispatch_of(
             DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED,
@@ -560,6 +611,9 @@ def test_another_private_repository_recommends_nothing_in_a_cloud_session(
 def test_another_private_repository_recommends_nothing_once_the_local_site_is_installed(
     monkeypatch: pytest.MonkeyPatch, installed_local_site: LogonTaskService
 ):
+    """
+    Another private repository recommends nothing once the local site is installed.
+    """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     own = starting_the_build(NOTES_REPOSITORY)
     check = DispatchCheck(
@@ -573,6 +627,9 @@ def test_another_private_repository_recommends_nothing_once_the_local_site_is_in
 
 
 def test_public_other_repositories_recommend_nothing(monkeypatch: pytest.MonkeyPatch):
+    """
+    Public other repositories recommend nothing.
+    """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     own = starting_the_build(NOTES_REPOSITORY)
     check = DispatchCheck(
@@ -587,6 +644,9 @@ def test_public_other_repositories_recommend_nothing(monkeypatch: pytest.MonkeyP
 
 
 def test_every_other_repository_has_one_informational_row():
+    """
+    Every other repository has one informational row.
+    """
     others = [
         starting_the_build(OTHER_REPOSITORY),
         missing_the_token(Repository.parse(text="an-owner/a-third-repository")),
@@ -603,6 +663,9 @@ def test_every_other_repository_has_one_informational_row():
 
 
 def test_another_repository_missing_the_token_stays_informational_and_says_so():
+    """
+    Another repository missing the token stays informational and says so.
+    """
     check = DispatchCheck(
         own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
         other_repositories_dispatch_readings=[missing_the_token(OTHER_REPOSITORY)],
@@ -615,6 +678,9 @@ def test_another_repository_missing_the_token_stays_informational_and_says_so():
 
 
 def test_another_repository_that_cannot_be_read_is_not_a_fault():
+    """
+    Another repository that cannot be read is not a fault.
+    """
     check = DispatchCheck(
         own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
         other_repositories_dispatch_readings=[unreadable(OTHER_REPOSITORY)],
@@ -628,6 +694,9 @@ def test_another_repository_that_cannot_be_read_is_not_a_fault():
 
 
 def test_the_rows_are_the_verdict_then_one_per_other_repository():
+    """
+    The rows are the verdict then one per other repository.
+    """
     check = DispatchCheck(
         own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
         other_repositories_dispatch_readings=[missing_the_token(OTHER_REPOSITORY)],
@@ -718,6 +787,9 @@ def test_every_repository_the_registry_s_hub_lists_is_published(
 def test_a_notes_remote_off_github_cannot_be_checked(
     fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
 ):
+    """
+    A notes remote off github cannot be checked.
+    """
     monkeypatch.chdir(fork_checkout.project_root)
     monkeypatch.delenv(ClaudeCodeVariable.PROJECT_DIRECTORY, raising=False)
 
@@ -726,6 +798,9 @@ def test_a_notes_remote_off_github_cannot_be_checked(
 
 
 def test_runs_that_cannot_be_read_are_reported_as_not_verified():
+    """
+    Runs that cannot be read are reported as not verified.
+    """
     result = DispatchCheck(
         own_repository_dispatch_reading=reading_with_runs_refused(
             HTTPStatus.UNAUTHORIZED

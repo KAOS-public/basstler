@@ -65,6 +65,9 @@ def an_upstream() -> ListedRepository:
 
 
 def test_a_sent_request_names_its_kind_and_reads_back_as_itself():
+    """
+    A sent request names its kind and reads back as itself.
+    """
     sent = a_request().to_sent_json()
 
     assert ActionRequest.kind_of(data=sent) is ActionRequestKind.OPEN_PULL_REQUESTS
@@ -72,6 +75,9 @@ def test_a_sent_request_names_its_kind_and_reads_back_as_itself():
 
 
 def test_the_answer_holds_only_the_pull_requests_opened_from_the_fork():
+    """
+    The answer holds only the pull requests opened from the fork.
+    """
     answer = OpenPullRequestsAnswer.answering(
         request=a_request(), upstream=an_upstream()
     )
@@ -83,6 +89,9 @@ def test_the_answer_holds_only_the_pull_requests_opened_from_the_fork():
 
 
 def test_a_committed_answer_reads_back_as_itself():
+    """
+    A committed answer reads back as itself.
+    """
     answer = OpenPullRequestsAnswer.answering(
         request=a_request(), upstream=an_upstream()
     )
@@ -99,6 +108,9 @@ def test_a_committed_answer_reads_back_as_itself():
 def test_the_run_commits_its_answer_onto_the_request_s_branch(
     fork: Fork, tmp_path, monkeypatch
 ):
+    """
+    The run commits its answer onto the request s branch.
+    """
     monkeypatch.setattr(
         GitHubRepository,
         "from_environment",
@@ -129,6 +141,9 @@ def test_the_run_commits_its_answer_onto_the_request_s_branch(
 def test_the_run_deletes_abandoned_requests_after_answering(
     fork: Fork, tmp_path, monkeypatch
 ):
+    """
+    The run deletes abandoned requests after answering.
+    """
     monkeypatch.setattr(
         GitHubRepository,
         "from_environment",
@@ -159,6 +174,9 @@ def test_the_run_deletes_abandoned_requests_after_answering(
 
 
 def test_the_answer_committed_for_the_request_is_collected(fork: Fork):
+    """
+    The answer committed for the request is collected.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     read = ActionRead(branch=fork.branch, request=a_request())
     read.send()

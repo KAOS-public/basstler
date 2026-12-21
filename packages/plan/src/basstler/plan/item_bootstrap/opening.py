@@ -156,12 +156,8 @@ class WorkOpenRequest:
 
     pull_request_number: int | None = None
     """
-    A pull request the caller has already created, recorded instead of creating one.
-
-    A pull request this module creates is attributed to the app the request is proxied
-    through rather than to the person whose work it is, so a caller that can create one
-    under its own identity should, and hand the number here. Left unset, the module
-    creates it - which is what an unattended run with no session has to do.
+    A pull request the caller has already created, so that it is attributed to them;
+    ``None`` to have this module create it.
     """
 
 

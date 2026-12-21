@@ -79,12 +79,18 @@ class AccountReadingClient(GitHubAttemptClient):
 
 
 def test_the_owner_keeps_the_identity_file_it_always_had():
+    """
+    The owner keeps the identity file it always had.
+    """
     record = GitIdentityRecord(notes_repository=SHARED_NOTES, login=SHARED_NOTES.owner)
 
     assert record.path == PurePosixPath(ProjectLocation.GIT_IDENTITY)
 
 
 def test_the_owner_is_recognized_whatever_the_case_of_the_login():
+    """
+    The owner is recognized whatever the case of the login.
+    """
     record = GitIdentityRecord(
         notes_repository=SHARED_NOTES, login=SHARED_NOTES.owner.upper()
     )
@@ -93,6 +99,9 @@ def test_the_owner_is_recognized_whatever_the_case_of_the_login():
 
 
 def test_a_colleague_gets_a_file_named_after_their_login():
+    """
+    A colleague gets a file named after their login.
+    """
     record = GitIdentityRecord(notes_repository=SHARED_NOTES, login=COLLEAGUE)
 
     assert record.path == (
@@ -102,12 +111,18 @@ def test_a_colleague_gets_a_file_named_after_their_login():
 
 
 def test_an_unknown_login_falls_back_to_the_owner_s_file():
+    """
+    An unknown login falls back to the owner s file.
+    """
     record = GitIdentityRecord(notes_repository=SHARED_NOTES, login=None)
 
     assert record.path == PurePosixPath(ProjectLocation.GIT_IDENTITY)
 
 
 def test_a_notes_remote_naming_no_repository_falls_back_to_the_owner_s_file():
+    """
+    A notes remote naming no repository falls back to the owner s file.
+    """
     record = GitIdentityRecord(notes_repository=None, login=COLLEAGUE)
 
     assert record.path == PurePosixPath(ProjectLocation.GIT_IDENTITY)

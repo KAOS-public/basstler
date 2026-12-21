@@ -240,6 +240,9 @@ the writer quotes and escapes them.
 def test_a_rendered_scalar_reads_back_as_the_value_it_was_given(
     manifest_key: ManifestKey, hostile_value: str
 ):
+    """
+    A rendered scalar reads back as the value it was given.
+    """
     written = yaml.safe_load(manifest_key.render(value=hostile_value))
 
     assert written[manifest_key.key] == hostile_value
@@ -258,12 +261,18 @@ def test_a_word_wrapped_at_its_hyphen_is_written_whole():
 
 
 def test_a_suspended_hyphen_typed_on_one_line_keeps_its_space():
+    """
+    A suspended hyphen typed on one line keeps its space.
+    """
     written = Prose(text="all network- and credential-free tests").folded(indent="")
 
     assert written == "all network- and credential-free tests\n"
 
 
 def test_a_paragraph_break_still_separates_paragraphs_after_a_hyphen():
+    """
+    A paragraph break still separates paragraphs after a hyphen.
+    """
     assert Prose(text="ends in a-\n\nnew paragraph").paragraphs == [
         "ends in a-",
         "new paragraph",
@@ -271,6 +280,9 @@ def test_a_paragraph_break_still_separates_paragraphs_after_a_hyphen():
 
 
 def test_only_the_keys_whose_values_run_over_lines_are_block_styled():
+    """
+    Only the keys whose values run over lines are block styled.
+    """
     assert ManifestKey.block_styled() == {
         ManifestKey.NOTES,
         ManifestKey.BLOCKERS,
@@ -286,11 +298,17 @@ def test_only_the_keys_whose_values_run_over_lines_are_block_styled():
 
 
 def test_every_exit_code_names_itself_from_its_own_member():
+    """
+    Every exit code names itself from its own member.
+    """
     for exit_code in PlanItemBootstrapExitCode:
         assert exit_code.name_for_a_caller == exit_code.name.lower()
 
 
 def test_each_refusal_carries_its_own_exit_code():
+    """
+    Each refusal carries its own exit code.
+    """
     codes = {
         UnknownPlanError: PlanItemBootstrapExitCode.UNKNOWN_PLAN,
         UnknownItemError: PlanItemBootstrapExitCode.UNKNOWN_ITEM,
@@ -309,6 +327,9 @@ def test_each_refusal_carries_its_own_exit_code():
 
 
 def test_a_refusal_composes_its_message_from_its_own_fields():
+    """
+    A refusal composes its message from its own fields.
+    """
     refusal = UnknownItemError(
         plan_identifier=PLAN_IDENTIFIER, item_identifier="no-such-item"
     )

@@ -22,6 +22,9 @@ from basstler_testing.github.pull_request_samples import (
 
 
 def test_a_session_link_is_read_out_of_the_description():
+    """
+    A session link is read out of the description.
+    """
     description = PullRequestDescription(
         text=f"Some prose.\n\nSession: {A_SESSION_LINK}\n"
     )
@@ -30,6 +33,9 @@ def test_a_session_link_is_read_out_of_the_description():
 
 
 def test_a_description_naming_no_session_yields_none():
+    """
+    A description naming no session yields none.
+    """
     assert PullRequestDescription(text="Some prose with no link.").session_link is None
 
 
@@ -67,6 +73,9 @@ def an_upstream_link() -> UpstreamPullRequestLink:
 
 
 def test_the_upstream_pull_request_read_back_is_the_one_written():
+    """
+    The upstream pull request read back is the one written.
+    """
     link = an_upstream_link()
     written = PullRequestDescription(text=PromotionSampleText.PROSE).add_upstream_link(
         link=link
@@ -76,6 +85,9 @@ def test_the_upstream_pull_request_read_back_is_the_one_written():
 
 
 def test_the_upstream_pull_request_is_written_as_a_hyperlink():
+    """
+    The upstream pull request is written as a hyperlink.
+    """
     link = an_upstream_link()
 
     written = PullRequestDescription(text=PromotionSampleText.PROSE).add_upstream_link(
@@ -86,10 +98,16 @@ def test_the_upstream_pull_request_is_written_as_a_hyperlink():
 
 
 def test_a_description_with_no_upstream_section_yields_no_link():
+    """
+    A description with no upstream section yields no link.
+    """
     assert PullRequestDescription(text=PromotionSampleText.PROSE).upstream_link is None
 
 
 def test_removing_the_upstream_link_drops_its_section():
+    """
+    Removing the upstream link drops its section.
+    """
     linked = PullRequestDescription(text=PromotionSampleText.PROSE).add_upstream_link(
         link=an_upstream_link()
     )
@@ -100,6 +118,9 @@ def test_removing_the_upstream_link_drops_its_section():
 
 
 def test_the_upstream_section_and_the_promotion_section_keep_each_other():
+    """
+    The upstream section and the promotion section keep each other.
+    """
     promoted = PullRequestDescription(
         text=PromotionSampleText.PROSE
     ).add_promotion_link(url=PromotionSampleText.FIRST_LINK)
@@ -120,6 +141,9 @@ def test_the_upstream_section_and_the_promotion_section_keep_each_other():
 
 
 def test_a_heading_of_the_description_s_own_that_starts_like_the_promotion_heading_is_kept():
+    """
+    A heading of the description s own that starts like the promotion heading is kept.
+    """
     prose = DatasetLocation.DESCRIPTION_WITH_PROMOTION_PROSE.read_text(encoding="utf-8")
 
     written = PullRequestDescription(text=prose).add_promotion_link(

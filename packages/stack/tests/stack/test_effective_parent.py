@@ -53,6 +53,9 @@ def the_branch(stack: Stack, name: str) -> BranchOfStack:
 
 
 def test_a_parent_still_on_the_board_is_left_alone():
+    """
+    A parent still on the board is left alone.
+    """
     stack = build(
         a_board(
             (StackBranch.PARENT, StackBranch.BASE),
@@ -66,6 +69,9 @@ def test_a_parent_still_on_the_board_is_left_alone():
 
 
 def test_a_parent_that_landed_upstream_sends_its_child_to_the_upstream_base():
+    """
+    A parent that landed upstream sends its child to the upstream base.
+    """
     stack = build(
         a_board((StackBranch.CHILD, StackBranch.LANDED_ELSEWHERE)),
         merged={StackBranch.LANDED_ELSEWHERE},
@@ -77,6 +83,9 @@ def test_a_parent_that_landed_upstream_sends_its_child_to_the_upstream_base():
 
 
 def test_a_parent_that_merged_into_another_open_branch_sends_its_child_there():
+    """
+    A parent that merged into another open branch sends its child there.
+    """
     stack = build(
         a_board(
             (StackBranch.GRANDPARENT, StackBranch.BASE),
@@ -93,6 +102,9 @@ def test_a_parent_that_merged_into_another_open_branch_sends_its_child_there():
 
 
 def test_a_parent_whose_commits_reached_nothing_is_gone():
+    """
+    A parent whose commits reached nothing is gone.
+    """
     stack = build(a_board((StackBranch.CHILD, StackBranch.UNLANDED_ELSEWHERE)))
 
     assert stack.effective_parent(branch=stack.branches[0]) == EffectiveParent(
@@ -120,6 +132,9 @@ def test_a_branch_stacked_on_the_one_being_placed_does_not_carry_its_parent():
 
 
 def test_a_branch_that_does_not_contain_the_parent_is_not_chosen_to_carry_it():
+    """
+    A branch that does not contain the parent is not chosen to carry it.
+    """
     stack = build(
         a_board(
             (StackBranch.PARSER, StackBranch.BASE),
@@ -162,6 +177,9 @@ def test_a_grandparent_the_child_also_merged_into_is_still_where_its_parent_went
 
 
 def test_a_child_is_reparented_onto_the_branch_its_parent_merged_into():
+    """
+    A child is reparented onto the branch its parent merged into.
+    """
     stack = build(
         a_board(
             (StackBranch.GRANDPARENT, StackBranch.BASE),
@@ -181,12 +199,18 @@ def test_a_child_is_reparented_onto_the_branch_its_parent_merged_into():
 
 
 def test_a_child_whose_parent_is_gone_is_not_reparented():
+    """
+    A child whose parent is gone is not reparented.
+    """
     stack = build(a_board((StackBranch.CHILD, StackBranch.UNLANDED_ELSEWHERE)))
 
     assert stack.reparents() == []
 
 
 def test_the_restack_plan_is_integrated_with_the_branch_carrying_the_parent():
+    """
+    The restack plan is integrated with the branch carrying the parent.
+    """
     stack = build(
         a_board(
             (StackBranch.GRANDPARENT, StackBranch.BASE),
@@ -203,6 +227,9 @@ def test_the_restack_plan_is_integrated_with_the_branch_carrying_the_parent():
 
 
 def test_the_restack_plan_names_a_gone_parent_as_it_stands():
+    """
+    The restack plan names a gone parent as it stands.
+    """
     stack = build(a_board((StackBranch.CHILD, StackBranch.UNLANDED_ELSEWHERE)))
 
     assert stack.restack_plan() == [
@@ -215,12 +242,18 @@ def test_the_restack_plan_names_a_gone_parent_as_it_stands():
 
 
 def test_a_child_is_not_promotable_while_its_parent_is_gone():
+    """
+    A child is not promotable while its parent is gone.
+    """
     stack = build(a_board((StackBranch.CHILD, StackBranch.UNLANDED_ELSEWHERE)))
 
     assert stack.promotion_order() == []
 
 
 def test_a_child_is_not_promotable_when_its_parent_only_merged_into_an_unlanded_branch():
+    """
+    A child is not promotable when its parent only merged into an unlanded branch.
+    """
     stack = build(
         a_board(
             (StackBranch.GRANDPARENT, StackBranch.BASE),

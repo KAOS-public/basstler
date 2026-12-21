@@ -22,6 +22,9 @@ from .plan_page_builders import (
 
 
 def test_item_becomes_ready_to_start_once_all_dependencies_are_done():
+    """
+    Item becomes ready to start once all dependencies are done.
+    """
     items = [
         item("a", ItemStatus.DONE),
         item("b", ItemStatus.NOT_STARTED, depends_on=["a"]),
@@ -32,6 +35,9 @@ def test_item_becomes_ready_to_start_once_all_dependencies_are_done():
 
 
 def test_blocked_item_with_partial_dependencies_done_is_recheck_candidate():
+    """
+    Blocked item with partial dependencies done is recheck candidate.
+    """
     items = [
         item("a", ItemStatus.DONE),
         item("b", ItemStatus.BLOCKED),
@@ -44,10 +50,11 @@ def test_blocked_item_with_partial_dependencies_done_is_recheck_candidate():
 
 
 def test_blocked_item_with_every_dependency_done_is_recheck_not_ready_to_start():
-    # A blocked item is still blocked even once its dependencies clear -
-    # it belongs in "blocker may be cleared" (actionable: resolve it), never
-    # in "ready to start" (that implies starting fresh, which is wrong for
-    # an item that already has real state).
+    """
+    Blocked item with every dependency done is recheck not ready to start.
+    """
+    # A blocked item stays blocked once its dependencies clear: it belongs under "blocker
+    # may be cleared", never under "ready to start".
     items = [
         item("a", ItemStatus.DONE),
         item("b", ItemStatus.BLOCKED, depends_on=["a"]),
@@ -59,6 +66,9 @@ def test_blocked_item_with_every_dependency_done_is_recheck_not_ready_to_start()
 
 
 def test_item_becomes_ready_to_start_once_dependency_is_open_and_ready_for_review():
+    """
+    Item becomes ready to start once dependency is open and ready for review.
+    """
     # Stacking a branch on a same-track dependency that's already open and
     # out of draft is this repo's normal workflow - waiting for a full merge
     # first would be stricter than how the stack is actually built.
@@ -79,6 +89,9 @@ def test_item_becomes_ready_to_start_once_dependency_is_open_and_ready_for_revie
 
 
 def test_item_not_ready_to_start_while_dependency_is_still_a_draft():
+    """
+    Item not ready to start while dependency is still a draft.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
@@ -96,6 +109,9 @@ def test_item_not_ready_to_start_while_dependency_is_still_a_draft():
 
 
 def test_not_started_item_with_partial_dependencies_is_neither_list():
+    """
+    Not started item with partial dependencies is neither list.
+    """
     items = [
         item("a", ItemStatus.DONE),
         item("b", ItemStatus.BLOCKED),
@@ -108,6 +124,9 @@ def test_not_started_item_with_partial_dependencies_is_neither_list():
 
 
 def test_dependency_free_not_started_item_is_ready_to_start():
+    """
+    Dependency free not started item is ready to start.
+    """
     items = [item("a", ItemStatus.NOT_STARTED)]
     renderer = make_renderer(items)
     summary = renderer.render().overview
@@ -124,6 +143,9 @@ def test_no_item_of_a_handed_over_plan_is_ready_to_start():
 
 
 def test_dependency_free_blocked_item_is_neither_list():
+    """
+    Dependency free blocked item is neither list.
+    """
     items = [item("a", ItemStatus.BLOCKED)]
     renderer = make_renderer(items)
     summary = renderer.render().overview
@@ -135,6 +157,9 @@ def test_dependency_free_blocked_item_is_neither_list():
 
 
 def test_needs_review_true_for_an_open_draft_pull_request():
+    """
+    Needs review true for an open draft pull request.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
@@ -149,6 +174,9 @@ def test_needs_review_true_for_an_open_draft_pull_request():
 
 
 def test_needs_review_false_once_marked_ready_for_review():
+    """
+    Needs review false once marked ready for review.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
@@ -163,12 +191,18 @@ def test_needs_review_false_once_marked_ready_for_review():
 
 
 def test_needs_review_false_with_no_pull_request():
+    """
+    Needs review false with no pull request.
+    """
     renderer = make_renderer([item("a", ItemStatus.NOT_STARTED)])
     renderer.render()
     assert not renderer.plan.items[0].needs_review
 
 
 def test_needs_review_false_for_a_deferred_item_with_an_open_draft_pull_request():
+    """
+    Needs review false for a deferred item with an open draft pull request.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
@@ -183,6 +217,9 @@ def test_needs_review_false_for_a_deferred_item_with_an_open_draft_pull_request(
 
 
 def test_has_open_pull_request_true_for_draft_and_ready():
+    """
+    Has open pull request true for draft and ready.
+    """
     draft_item = item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)
     draft_item.live_state = LiveState.OPEN_DRAFT
     ready_item = item("b", ItemStatus.IN_PROGRESS, pull_request_number=2)
@@ -192,6 +229,9 @@ def test_has_open_pull_request_true_for_draft_and_ready():
 
 
 def test_has_open_pull_request_false_when_merged_or_absent():
+    """
+    Has open pull request false when merged or absent.
+    """
     merged_item = item("a", ItemStatus.DONE, pull_request_number=1)
     merged_item.live_state = LiveState.MERGED
     no_pull_request_item = item("b", ItemStatus.NOT_STARTED)
@@ -200,6 +240,9 @@ def test_has_open_pull_request_false_when_merged_or_absent():
 
 
 def test_item_with_no_dependency_and_draft_pull_request_is_ready_to_review():
+    """
+    Item with no dependency and draft pull request is ready to review.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
@@ -214,6 +257,9 @@ def test_item_with_no_dependency_and_draft_pull_request_is_ready_to_review():
 
 
 def test_blocked_item_with_draft_pull_request_is_not_ready_to_review():
+    """
+    Blocked item with draft pull request is not ready to review.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
@@ -228,6 +274,9 @@ def test_blocked_item_with_draft_pull_request_is_not_ready_to_review():
 
 
 def test_deferred_item_with_draft_pull_request_is_not_ready_to_review():
+    """
+    Deferred item with draft pull request is not ready to review.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
@@ -242,6 +291,9 @@ def test_deferred_item_with_draft_pull_request_is_not_ready_to_review():
 
 
 def test_item_not_ready_to_review_while_dependency_has_no_pull_request():
+    """
+    Item not ready to review while dependency has no pull request.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
@@ -259,6 +311,9 @@ def test_item_not_ready_to_review_while_dependency_has_no_pull_request():
 
 
 def test_item_ready_to_review_once_dependency_has_an_open_pull_request():
+    """
+    Item ready to review once dependency has an open pull request.
+    """
     # The dependency need not itself be past review - it just needs a pull
     # request open, so a whole reviewable stack can surface before its base merges.
     pull_requests_by_repository = {
@@ -279,6 +334,9 @@ def test_item_ready_to_review_once_dependency_has_an_open_pull_request():
 
 
 def test_item_ready_to_review_once_its_dependency_has_merged():
+    """
+    Item ready to review once its dependency has merged.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(
@@ -299,6 +357,9 @@ def test_item_ready_to_review_once_its_dependency_has_merged():
 
 
 def test_item_ready_to_review_when_its_dependency_is_done_without_a_pull_request():
+    """
+    Item ready to review when its dependency is done without a pull request.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "2": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
@@ -316,6 +377,9 @@ def test_item_ready_to_review_when_its_dependency_is_done_without_a_pull_request
 
 
 def test_item_not_ready_to_review_while_its_dependency_is_closed_unmerged():
+    """
+    Item not ready to review while its dependency is closed unmerged.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(state=RestPullRequestState.CLOSED),

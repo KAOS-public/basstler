@@ -34,6 +34,7 @@ A form with every field and one permission filled in.
 
 
 def test_every_field_and_permission_is_filled_in():
+    """Every field and permission is filled in."""
     fields = parse_qs(urlsplit(FORM.url).query)
     assert fields == {
         TokenFormParameter.NAME: [FORM.name],
@@ -99,6 +100,7 @@ A job on the same owner's repositories as :data:`BUILD`.
 
 
 def test_a_job_on_another_owner_s_repositories_is_not_joined():
+    """A job on another owner s repositories is not joined."""
     elsewhere = replace(
         REVIEW, repositories=(Repository(owner="someone-else", name="notes"),)
     )
@@ -108,6 +110,7 @@ def test_a_job_on_another_owner_s_repositories_is_not_joined():
 
 
 def test_the_joined_token_grants_every_job_s_permissions():
+    """The joined token grants every job s permissions."""
     token = SharedToken.from_requested_use(
         name="a token", requested_use=BUILD, candidate_uses=(REVIEW,)
     )
@@ -115,6 +118,7 @@ def test_the_joined_token_grants_every_job_s_permissions():
 
 
 def test_a_permission_two_jobs_need_gets_the_broader_level():
+    """A permission two jobs need gets the broader level."""
     writer = replace(
         BUILD, permissions={RepositoryPermission.CONTENTS: PermissionLevel.WRITE}
     )
@@ -127,6 +131,7 @@ def test_a_permission_two_jobs_need_gets_the_broader_level():
 
 
 def test_the_joined_token_reaches_each_job_s_repository_once():
+    """The joined token reaches each job s repository once."""
     token = SharedToken.from_requested_use(
         name="a token", requested_use=BUILD, candidate_uses=(REVIEW,)
     )
@@ -134,6 +139,7 @@ def test_the_joined_token_reaches_each_job_s_repository_once():
 
 
 def test_the_joined_token_is_stored_as_every_job_s_secret():
+    """The joined token is stored as every job s secret."""
     token = SharedToken.from_requested_use(
         name="a token", requested_use=BUILD, candidate_uses=(REVIEW,)
     )
@@ -144,6 +150,7 @@ def test_the_joined_token_is_stored_as_every_job_s_secret():
 
 
 def test_a_token_stored_as_several_secrets_is_asked_for_once():
+    """A token stored as several secrets is asked for once."""
     command = SharedToken.from_requested_use(
         name="a token", requested_use=BUILD, candidate_uses=(REVIEW,)
     ).store_command

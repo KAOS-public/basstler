@@ -280,6 +280,9 @@ def test_every_plan_regenerates_the_branch_index(plan: LandedItemsPlan, tmp_path
 def test_every_plan_leaves_the_branch_index_alone_when_nothing_landed(
     plan: LandedItemsPlan, tmp_path: Path
 ):
+    """
+    Every plan leaves the branch index alone when nothing landed.
+    """
     manifest_path = notes_root_holding(plan, tmp_path)
     unlanded = PlanManifest(
         content={
@@ -305,6 +308,9 @@ def test_every_plan_leaves_the_branch_index_alone_when_nothing_landed(
 def test_every_plan_changes_nothing_when_a_pull_request_cannot_be_read(
     plan: LandedItemsPlan, tmp_path: Path
 ):
+    """
+    Every plan changes nothing when a pull request cannot be read.
+    """
     manifest_path = notes_root_holding(plan, tmp_path)
     written = manifest_path.read_text(encoding="utf-8")
     failure = GitHubUnreachableError(
@@ -349,6 +355,9 @@ def test_every_plan_names_each_item_it_dropped(plan: LandedItemsPlan, tmp_path: 
 def test_every_plan_names_each_repository_it_cannot_read(
     plan: LandedItemsPlan, tmp_path: Path
 ):
+    """
+    Every plan names each repository it cannot read.
+    """
     notes_root_holding(plan, tmp_path)
     repository = plan.manifest.default_repository
     recording = MergedItemsInEveryPlan(
@@ -366,10 +375,16 @@ def test_every_plan_names_each_repository_it_cannot_read(
 
 
 def test_the_summary_line_says_nothing_was_dropped():
+    """
+    The summary line says nothing was dropped.
+    """
     assert MergedItemsSummary().line == MergedItemsLine.NONE
 
 
 def test_the_summary_line_names_the_dropped_items_and_unreadable_repositories():
+    """
+    The summary line names the dropped items and unreadable repositories.
+    """
     repository = Repository.parse(text="owner/private")
     summary = MergedItemsSummary(
         dropped_items=["plan/item"], unreadable_repositories={repository}

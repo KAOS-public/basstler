@@ -222,12 +222,8 @@ class Prose:
     @property
     def paragraphs(self) -> list[str]:
         """
-        The paragraphs the text breaks into, stripped.
-
-        A hyphen immediately before a wrapped line break closes up rather than becoming
-        a space, since that is where its author wrapped a word they wrote whole -
-        ``blank-\\nline`` is *blank-line*. A suspended hyphen typed on one line keeps its
-        space.
+        The paragraphs the text breaks into, stripped, a hyphen before a wrapped line break
+        closing up: ``blank-\\nline`` is *blank-line*.
         """
         return [
             self.wrapped_hyphen.sub("-", paragraph.strip())
@@ -360,14 +356,9 @@ class DependencyReferenceSyntax(StrEnum):
 
 class ManifestKey(KeySpecification, Enum):
     """
-    Every ``plan.yaml`` key, each carrying how it is written - the one place a tool
-    spells one.
-
-    A member *is* a :class:`KeySpecification`, so ``isinstance`` and ``issubclass`` hold
-    and a key's own style is reached directly: ``ManifestKey.TITLE.style``. That is what
-    lets :meth:`render` produce a correct line from the key alone - a caller never
-    chooses quoting, and every assertion about a manifest line derives from the same
-    place the line is written. The schema itself is documented in ``plan-schema.md``.
+    Every ``plan.yaml`` key, each a :class:`KeySpecification` carrying how it is written,
+    so :meth:`render` writes a correct line from the key alone. ``plan-schema.md`` documents
+    the schema.
 
     .. note::
        A member's value is the argument tuple its specification is built from, not a
@@ -913,10 +904,12 @@ class Deferral(SetAside):
 
     @property
     def label(self) -> str:
+        """The label the item's card shows for the deferral."""
         return "Deferred"
 
     @property
     def url(self) -> str | None:
+        """Where the label links to: nowhere, for a deferral."""
         return None
 
 
@@ -948,10 +941,12 @@ class HandoverRecord(
 
     @property
     def label(self) -> str:
+        """The label the item's card shows for the handover, naming its receiver."""
         return f"Handed over to @{self.receiver_login}"
 
     @property
     def url(self) -> str | None:
+        """Where the label links to: the handover pull request, once one is opened."""
         return None if self.pull_request_url is None else str(self.pull_request_url)
 
 

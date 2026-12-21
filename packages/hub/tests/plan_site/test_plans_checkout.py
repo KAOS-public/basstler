@@ -63,6 +63,9 @@ def cut_off(notes: NotesBranch) -> None:
 
 
 def test_one_prefetch_downloads_every_plan_file(tmp_path: Path):
+    """
+    One prefetch downloads every plan file.
+    """
     notes = fetched_without_contents(
         tmp_path, {MANIFEST_PATH: PLAN_MANIFEST.read_text(encoding="utf-8")}
     )
@@ -80,6 +83,9 @@ def test_one_prefetch_downloads_every_plan_file(tmp_path: Path):
 
 
 def test_plans_whose_contents_cannot_be_downloaded_are_refused(tmp_path: Path):
+    """
+    Plans whose contents cannot be downloaded are refused.
+    """
     notes = fetched_without_contents(
         tmp_path, {MANIFEST_PATH: PLAN_MANIFEST.read_text(encoding="utf-8")}
     )
@@ -93,6 +99,9 @@ def test_plans_whose_contents_cannot_be_downloaded_are_refused(tmp_path: Path):
 
 
 def test_a_branch_without_plans_checks_out_an_empty_directory(tmp_path: Path):
+    """
+    A branch without plans checks out an empty directory.
+    """
     notes = fetched_without_contents(tmp_path, {})
 
     plans_directory = notes.check_out_plans()
@@ -104,6 +113,9 @@ def test_a_branch_without_plans_checks_out_an_empty_directory(tmp_path: Path):
 def test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
+    """
+    A repository whose plans cannot be checked out says so on its card.
+    """
     publish_notes(
         tmp_path / "remotes",
         REGISTRY,
@@ -111,6 +123,10 @@ def test_a_repository_whose_plans_cannot_be_checked_out_says_so_on_its_card(
     )
 
     def refuse(notes: NotesBranch) -> Path:
+        """
+        Stand in for :meth:`NotesBranch.check_out_plans`, refusing as git does for an
+        unreadable object.
+        """
         raise PlansCheckoutFailedError(
             repository=notes.repository, error_output="unable to read sha1 file"
         )

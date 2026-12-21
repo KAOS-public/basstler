@@ -1,12 +1,7 @@
 """
-The throwaway git repository the hook integration tests run against.
-
-Every hook reads git config, fetches a personal-notes branch, or pushes to one, so
-testing any of them needs a real repository with a real remote. Both are built locally
-here - a project root, and a bare repository standing in for the notes remote - so no
-test needs network access or a real personal-notes branch. Beside them sits a scratch
-basstler checkout holding the plugin under test, since the plugin lives outside the
-project it serves.
+The throwaway git repository the hook integration tests run against: a project root, a
+bare repository standing in for the notes remote, and a scratch basstler checkout
+holding the plugin under test.
 """
 
 from __future__ import annotations
@@ -157,10 +152,6 @@ class SetupPrerequisiteFile(StrEnum):
     """
     The files check-setup.sh's ``tooling_files`` check requires, relative to the plugin
     root.
-
-    Stated here as well as in the fixture tree deliberately. A rename that breaks the
-    check then has to be made in both places, rather than the fixture and the tests
-    following each other silently and asserting nothing.
     """
 
     PLUGIN_MANIFEST = ".claude-plugin/plugin.json"
@@ -338,10 +329,8 @@ class ScratchRepository:
         )
         repository.run_git("config", "user.name", SCRATCH_IDENTITY.name)
         repository.run_git("config", "user.email", SCRATCH_IDENTITY.email)
-        # A throwaway repository has no reason to sign, and an environment that signs
-        # by default makes every commit here depend on a reachable signing service -
-        # observed failing mid-suite with "signing server returned status 520", on a
-        # different test each run.
+        # A throwaway repository has no reason to sign, and signing by default would make every
+        # commit here depend on a reachable signing service.
         repository.run_git("config", "commit.gpgsign", "false")
         return repository
 
@@ -524,13 +513,9 @@ class ScratchRepository:
 
     def install_package_environment(self, **overrides: str) -> Path:
         """
-        Stand in for the package's own environment, as a set up machine has one: its
-        interpreter runs the one running this suite, which has every requirement, and it
-        records the package as installed from what the plugin names now, for the plugin
-        as it is now.
-
-        A script rather than a link, because an interpreter reached through a link outside
-        its own environment no longer finds that environment's installed packages.
+        Stand in for the package's own environment, as a set up machine has one: a script
+        running this suite's interpreter, recording the package as installed for the plugin as
+        it is now.
 
         :return: The interpreter written.
         :raises IncompleteSuiteEnvironmentError: When the suite's interpreter lacks the
@@ -570,12 +555,8 @@ class ScratchRepository:
 
     def write_setup_prerequisites(self) -> None:
         """
-        Write everything check-setup.sh requires of a set up plugin and project, apart
-        from the personal-notes branch and CLAUDE.local.md.
-
-        Leaves CLAUDE.local.md out deliberately: session-start.sh writes it, so a test
-        of that script must not find it already there - which is why this is a named
-        step rather than part of building the repository.
+        Write everything check-setup.sh requires of a set up plugin and project, apart from the
+        personal-notes branch and CLAUDE.local.md, which session-start.sh writes.
         """
         shutil.copytree(
             DatasetLocation.SET_UP_CHECKOUT, self.checkout_root, dirs_exist_ok=True

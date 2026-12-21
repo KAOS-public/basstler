@@ -107,6 +107,9 @@ def test_a_post_missing_a_required_section_is_refused():
 def test_a_body_is_of_a_kind_when_it_opens_with_the_kind_s_marker(
     body: str, is_of_kind: bool
 ):
+    """
+    A body is of a kind when it opens with the kind s marker.
+    """
     assert SummaryAndDetailsPost.opens_with_marker(markdown=body) is is_of_kind
 
 
@@ -162,4 +165,7 @@ def test_a_body_that_is_not_a_post_is_refused(write):
 def test_a_body_is_a_post_of_some_kind_when_it_opens_with_a_basstler_marker(
     body, is_post
 ):
+    """
+    A body is a post of some kind when it opens with a basstler marker.
+    """
     assert GitHubPost.is_marked(markdown=body) is is_post

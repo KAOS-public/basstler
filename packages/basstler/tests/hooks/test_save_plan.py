@@ -389,6 +389,7 @@ def save_depending_on(
 def test_saves_a_manifest_naming_an_item_of_a_plan_on_the_notes_branch(
     save_plan_repository: ScratchRepository,
 ):
+    """Saves a manifest naming an item of a plan on the notes branch."""
     result = save_depending_on(
         save_plan_repository, foreign_reference(ForeignItemId.READY)
     )
@@ -400,6 +401,7 @@ def test_saves_a_manifest_naming_an_item_of_a_plan_on_the_notes_branch(
 def test_refuses_a_manifest_naming_a_plan_the_notes_branch_lacks(
     save_plan_repository: ScratchRepository,
 ):
+    """Refuses a manifest naming a plan the notes branch lacks."""
     result = save_depending_on(
         save_plan_repository,
         foreign_reference(ForeignItemId.READY, FixturePlanId.ABSENT),
@@ -415,6 +417,7 @@ def test_refuses_a_manifest_naming_a_plan_the_notes_branch_lacks(
 
 
 def test_manifest_without_roadmap_fails(save_plan_repository: ScratchRepository):
+    """Manifest without roadmap fails."""
     manifest_path = save_plan_repository.write(
         relative_path=PlanDocument.MANIFEST,
         content=DatasetLocation.PLAN.read_text(encoding="utf-8"),
@@ -432,6 +435,7 @@ def test_manifest_without_roadmap_fails(save_plan_repository: ScratchRepository)
 
 
 def test_roadmap_without_manifest_fails(save_plan_repository: ScratchRepository):
+    """Roadmap without manifest fails."""
     roadmap_path = save_plan_repository.write(
         relative_path=PlanDocument.ROADMAP,
         content=DatasetLocation.ROADMAP.read_text(encoding="utf-8"),
@@ -454,6 +458,7 @@ def test_roadmap_without_manifest_fails(save_plan_repository: ScratchRepository)
 def test_saves_the_manifest_and_roadmap_extracted_from_claude_local_md_markers(
     save_plan_repository: ScratchRepository,
 ):
+    """Saves the manifest and roadmap extracted from claude local md markers."""
     save_plan_repository.write(
         relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS.value,
         content=f"<!-- BEGIN-PLAN-MANIFEST: {DatasetPlan.IDENTIFIER} -->\n"
@@ -489,6 +494,7 @@ def test_saves_the_manifest_and_roadmap_extracted_from_claude_local_md_markers(
 def test_missing_marker_pair_fails_with_a_clear_message(
     save_plan_repository: ScratchRepository,
 ):
+    """Missing marker pair fails with a clear message."""
     save_plan_repository.write(
         relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS.value,
         content="no markers here\n",
@@ -538,6 +544,7 @@ def saved_plan_directory(repository: ScratchRepository, plan_identifier: str) ->
 
 
 def test_a_save_drops_the_landed_items(save_plan_repository: ScratchRepository):
+    """A save drops the landed items."""
     result = save_from_files(
         save_plan_repository,
         DatasetLocation.PLAN_WITH_LANDED_ITEMS,
@@ -781,6 +788,7 @@ def test_a_save_to_notes_without_a_policy_checks_no_focus(
 def test_a_plan_with_every_item_landed_is_removed(
     save_plan_repository: ScratchRepository,
 ):
+    """A plan with every item landed is removed."""
     plan_identifier = PlanManifest.from_file(
         path=DatasetLocation.PLAN_ALL_LANDED
     ).identifier
@@ -807,6 +815,7 @@ def test_a_plan_with_every_item_landed_is_removed(
 def test_a_roadmap_with_a_dated_section_is_refused(
     save_plan_repository: ScratchRepository,
 ):
+    """A roadmap with a dated section is refused."""
     result = save_from_files(
         save_plan_repository,
         DatasetLocation.PLAN_WITH_LANDED_ITEMS,
@@ -943,6 +952,7 @@ def prepare_concurrent_writer(
 def test_a_save_keeps_another_writer_s_edit_to_another_item(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
+    """A save keeps another writer s edit to another item."""
     latest = deferred(read_version(), SECOND_ITEM)
     save_plan_repository.update_notes_branch_file(
         relative_path=plan_path(PlanDocument.MANIFEST), content=latest.manifest_text
@@ -962,6 +972,7 @@ def test_a_save_keeps_another_writer_s_edit_to_another_item(
 def test_a_save_refuses_an_item_another_writer_changed_since_the_read(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
+    """A save refuses an item another writer changed since the read."""
     latest = deferred(read_version(), FIRST_ITEM)
     save_plan_repository.update_notes_branch_file(
         relative_path=plan_path(PlanDocument.MANIFEST), content=latest.manifest_text
@@ -981,6 +992,7 @@ def test_a_save_refuses_an_item_another_writer_changed_since_the_read(
 def test_a_rejected_push_is_retried_onto_the_other_writer_s_save(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
+    """A rejected push is retried onto the other writer s save."""
     latest = deferred(read_version(), SECOND_ITEM)
     writer = prepare_concurrent_writer(save_plan_repository, writes=1, version=latest)
 
@@ -1002,6 +1014,7 @@ def test_a_rejected_push_is_retried_onto_the_other_writer_s_save(
 def test_a_save_without_its_read_point_still_retries_a_rejected_push(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
+    """A save without its read point still retries a rejected push."""
     writer = prepare_concurrent_writer(save_plan_repository, writes=1)
     session = blocked(read_version(), FIRST_ITEM)
 
@@ -1018,6 +1031,7 @@ def test_a_save_without_its_read_point_still_retries_a_rejected_push(
 def test_a_save_stops_after_its_attempts(
     save_plan_repository: ScratchRepository, plan_read_at: str
 ):
+    """A save stops after its attempts."""
     attempts = 2
     writer = prepare_concurrent_writer(save_plan_repository, writes=attempts)
 

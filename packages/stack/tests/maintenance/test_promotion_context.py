@@ -84,6 +84,7 @@ def a_context_reader(
 def test_a_branch_awaiting_its_link_is_described_from_its_pull_request_and_commits(
     fork_checkout: ForkCheckout,
 ):
+    """A branch awaiting its link is described from its pull request and commits."""
     a_parent_and_child(fork_checkout)
     second = fork_checkout.commit_on(
         branch=StackBranch.PARENT, name="a-second-file", content="more\n"
@@ -132,6 +133,7 @@ def test_a_branch_whose_link_a_pass_recorded_is_not_described_again(
 
 
 def test_a_large_change_is_described_within_its_budget(fork_checkout: ForkCheckout):
+    """A large change is described within its budget."""
     a_parent_and_child(fork_checkout)
     fork_checkout.run_git("checkout", "--quiet", StackBranch.PARENT)
     commits = 40
@@ -187,6 +189,7 @@ def a_prepared_pass(
 def test_prepare_lists_the_reparents_and_every_summary_to_write(
     fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
 ):
+    """Prepare lists the reparents and every summary to write."""
     a_parent_and_child(fork_checkout)
 
     maintenance, document = a_prepared_pass(fork_checkout, capsys)
@@ -204,6 +207,7 @@ def test_prepare_lists_the_reparents_and_every_summary_to_write(
 def test_a_summary_written_for_every_listed_pull_request_is_what_each_opens_with(
     fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
 ):
+    """A summary written for every listed pull request is what each opens with."""
     a_parent_and_child(fork_checkout)
     maintenance, document = a_prepared_pass(fork_checkout, capsys)
     summaries = PromotionSummaries(
@@ -266,6 +270,7 @@ def a_stack_beside_another_branch(fork_checkout: ForkCheckout) -> AlreadyResolve
 def test_prepare_scoped_to_a_branch_lists_only_its_own_stack_s_summaries(
     fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
 ):
+    """Prepare scoped to a branch lists only its own stack s summaries."""
     maintenance = a_stack_beside_another_branch(fork_checkout)
 
     PrepareCommand().run(
@@ -284,6 +289,7 @@ def test_prepare_scoped_to_a_branch_lists_only_its_own_stack_s_summaries(
 def test_a_pass_scoped_to_a_branch_promotes_nothing_off_its_stack(
     fork_checkout: ForkCheckout,
 ):
+    """A pass scoped to a branch promotes nothing off its stack."""
     maintenance = a_stack_beside_another_branch(fork_checkout)
 
     report = RunReportCommand().perform(

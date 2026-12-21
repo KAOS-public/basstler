@@ -56,6 +56,9 @@ def test_adding_a_label_keeps_every_label_the_pull_request_already_carries():
 
 
 def test_removing_a_label_keeps_every_other_label():
+    """
+    Removing a label keeps every other label.
+    """
     configuration = make_configuration()
 
     write = LabelWrite.replacing(
@@ -67,6 +70,9 @@ def test_removing_a_label_keeps_every_other_label():
 
 
 def test_adding_a_label_already_carried_leaves_the_set_unchanged():
+    """
+    Adding a label already carried leaves the set unchanged.
+    """
     carried = make_configuration().in_review_label
 
     write = LabelWrite.replacing(current=[carried], added=[carried])
@@ -75,6 +81,9 @@ def test_adding_a_label_already_carried_leaves_the_set_unchanged():
 
 
 def test_removing_a_label_that_is_not_there_leaves_the_set_unchanged():
+    """
+    Removing a label that is not there leaves the set unchanged.
+    """
     configuration = make_configuration()
 
     write = LabelWrite.replacing(
@@ -142,6 +151,9 @@ def checks_over_that_stack(
 
 
 def test_pushing_the_checked_out_branch_onto_itself_is_allowed():
+    """
+    Pushing the checked out branch onto itself is allowed.
+    """
     assert checks_over_that_stack().refusals(move=a_proposed_push()) == []
 
 
@@ -159,6 +171,9 @@ def test_pushing_while_another_branch_is_checked_out_is_refused():
 
 
 def test_a_push_naming_a_different_branch_on_each_side_is_refused():
+    """
+    A push naming a different branch on each side is refused.
+    """
     refusals = checks_over_that_stack().refusals(
         move=a_proposed_push(destination=StackBranch.ENGINE_UI)
     )
@@ -246,6 +261,9 @@ def a_promotion_link(
 
 
 def test_the_link_compares_the_upstream_base_against_the_fork_branch():
+    """
+    The link compares the upstream base against the fork branch.
+    """
     assert a_promotion_link().url.startswith(
         f"{StackRepository.UPSTREAM.value.url}/compare/{StackBranch.BASE}..."
         f"{StackRepository.FORK.value.owner}:{StackBranch.ENGINE}"
@@ -272,6 +290,9 @@ def test_the_title_and_body_are_encoded_rather_than_pasted_in_raw():
 
 
 def test_a_body_within_the_limit_is_left_whole():
+    """
+    A body within the limit is left whole.
+    """
     link = a_promotion_link(body=StackSampleText.SHORT_BODY)
 
     assert not link.body_was_truncated

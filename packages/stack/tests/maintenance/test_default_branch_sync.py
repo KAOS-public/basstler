@@ -61,6 +61,9 @@ def sync(
 def test_fast_forwards_a_stale_base_and_the_fork_behind_it(
     forked: ForkedScratchRepository,
 ):
+    """
+    Fast forwards a stale base and the fork behind it.
+    """
     upstream_tip = forked.advance_upstream(commit_count=3)
 
     report = sync(forked)
@@ -75,6 +78,9 @@ def test_fast_forwards_a_stale_base_and_the_fork_behind_it(
 def test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is(
     forked: ForkedScratchRepository,
 ):
+    """
+    Never moves the checked out branch but says how far behind it is.
+    """
     work_tip = forked.commit_at(reference="HEAD")
     forked.advance_upstream(commit_count=2)
 
@@ -88,6 +94,9 @@ def test_never_moves_the_checked_out_branch_but_says_how_far_behind_it_is(
 def test_fast_forwards_a_session_branch_with_no_commits_of_its_own(
     forked: ForkedScratchRepository,
 ):
+    """
+    Fast forwards a session branch with no commits of its own.
+    """
     upstream_tip = forked.advance_upstream(commit_count=2)
     forked.start_a_session_branch()
 
@@ -188,6 +197,9 @@ def test_never_drops_a_tracking_ref_naming_commits_the_base_does_not_have(
 def test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_way(
     forked: ForkedScratchRepository,
 ):
+    """
+    Leaves a session branch alone when its uncommitted changes are in the way.
+    """
     forked.advance_upstream(commit_count=1)
     forked.start_a_session_branch()
     starting_point = forked.commit_at(reference="HEAD")
@@ -201,6 +213,9 @@ def test_leaves_a_session_branch_alone_when_its_uncommitted_changes_are_in_the_w
 
 
 def test_reports_a_base_that_already_matches(forked: ForkedScratchRepository):
+    """
+    Reports a base that already matches.
+    """
     report = sync(forked)
 
     assert report.outcome is BaseOutcome.CURRENT
@@ -226,6 +241,9 @@ def test_catches_the_fork_up_even_when_this_clone_already_is(
 
 
 def test_creates_the_base_in_a_clone_that_has_none(forked: ForkedScratchRepository):
+    """
+    Creates the base in a clone that has none.
+    """
     upstream_tip = forked.advance_upstream(commit_count=1)
     forked.delete_local_default_branch()
 
@@ -236,6 +254,9 @@ def test_creates_the_base_in_a_clone_that_has_none(forked: ForkedScratchReposito
 
 
 def test_fast_forwards_a_base_that_is_checked_out(forked: ForkedScratchRepository):
+    """
+    Fast forwards a base that is checked out.
+    """
     upstream_tip = forked.advance_upstream(commit_count=1)
     forked.check_out_default_branch()
 
@@ -248,6 +269,9 @@ def test_fast_forwards_a_base_that_is_checked_out(forked: ForkedScratchRepositor
 def test_reaches_the_upstream_through_its_remote_when_the_clone_has_one(
     forked: ForkedScratchRepository,
 ):
+    """
+    Reaches the upstream through its remote when the clone has one.
+    """
     upstream_tip = forked.advance_upstream(commit_count=1)
     forked.reach_the_upstream_only_through_its_remote()
 
@@ -282,6 +306,9 @@ def test_leaves_the_personal_notes_reference_where_the_notes_fetch_put_it(
 
 
 def test_leaves_a_base_with_commits_of_its_own_alone(forked: ForkedScratchRepository):
+    """
+    Leaves a base with commits of its own alone.
+    """
     fork_tip = forked.fork_default_branch_tip()
     forked.advance_upstream(commit_count=1)
     local_tip = forked.advance_local_default_branch()
@@ -296,6 +323,9 @@ def test_leaves_a_base_with_commits_of_its_own_alone(forked: ForkedScratchReposi
 def test_leaves_a_checked_out_base_with_uncommitted_changes_alone(
     forked: ForkedScratchRepository,
 ):
+    """
+    Leaves a checked out base with uncommitted changes alone.
+    """
     forked.advance_upstream(commit_count=1)
     starting_point = forked.local_default_branch_tip()
     forked.check_out_default_branch()
@@ -308,6 +338,9 @@ def test_leaves_a_checked_out_base_with_uncommitted_changes_alone(
 
 
 def test_reports_a_refused_push_to_the_fork(forked: ForkedScratchRepository):
+    """
+    Reports a refused push to the fork.
+    """
     fork_tip = forked.fork_default_branch_tip()
     upstream_tip = forked.advance_upstream(commit_count=1)
     forked.refuse_pushes_to_the_fork()
@@ -323,6 +356,9 @@ def test_reports_a_refused_push_to_the_fork(forked: ForkedScratchRepository):
 def test_leaves_a_fork_with_commits_of_its_own_alone(
     forked: ForkedScratchRepository,
 ):
+    """
+    Leaves a fork with commits of its own alone.
+    """
     starting_point = forked.local_default_branch_tip()
     fork_tip = forked.advance_local_default_branch()
     forked.publish_default_branch_to(destination=FORK_REMOTE)
@@ -337,6 +373,9 @@ def test_leaves_a_fork_with_commits_of_its_own_alone(
 
 
 def test_reports_an_unreachable_upstream(forked: ForkedScratchRepository):
+    """
+    Reports an unreachable upstream.
+    """
     starting_point = forked.local_default_branch_tip()
     forked.make_the_upstream_unreachable()
 
@@ -369,6 +408,9 @@ def test_follows_its_own_remote_when_no_upstream_is_named(
 def test_reports_a_clone_with_nothing_to_catch_up_with(
     forked: ForkedScratchRepository,
 ):
+    """
+    Reports a clone with nothing to catch up with.
+    """
     forked.forget_the_stack_configuration()
     forked.forget_the_fork_remote()
 
@@ -398,6 +440,9 @@ def a_private_upstream_with(fork: PathAnsweringClient) -> PathAnsweringClient:
 def test_refuses_to_publish_a_private_upstream_base_to_a_public_fork(
     forked: ForkedScratchRepository,
 ):
+    """
+    Refuses to publish a private upstream base to a public fork.
+    """
     fork_tip = forked.fork_default_branch_tip()
     upstream_tip = forked.advance_upstream(commit_count=1)
 
@@ -413,6 +458,9 @@ def test_refuses_to_publish_a_private_upstream_base_to_a_public_fork(
 def test_refuses_to_publish_a_private_upstream_base_to_a_fork_it_cannot_read(
     forked: ForkedScratchRepository,
 ):
+    """
+    Refuses to publish a private upstream base to a fork it cannot read.
+    """
     fork_tip = forked.fork_default_branch_tip()
     forked.advance_upstream(commit_count=1)
 
@@ -425,6 +473,9 @@ def test_refuses_to_publish_a_private_upstream_base_to_a_fork_it_cannot_read(
 def test_publishes_a_private_upstream_base_to_a_private_fork(
     forked: ForkedScratchRepository,
 ):
+    """
+    Publishes a private upstream base to a private fork.
+    """
     upstream_tip = forked.advance_upstream(commit_count=1)
 
     report = sync(
@@ -438,6 +489,9 @@ def test_publishes_a_private_upstream_base_to_a_private_fork(
 def test_publishes_a_public_upstream_base_to_a_fork_whatever_it_is(
     forked: ForkedScratchRepository,
 ):
+    """
+    Publishes a public upstream base to a fork whatever it is.
+    """
     upstream_tip = forked.advance_upstream(commit_count=1)
 
     report = sync(forked, visibility_client(public=[UPSTREAM_REPOSITORY]))
@@ -449,6 +503,9 @@ def test_publishes_a_public_upstream_base_to_a_fork_whatever_it_is(
 def test_publishes_to_a_fork_that_reports_its_upstream_public(
     forked: ForkedScratchRepository,
 ):
+    """
+    Publishes to a fork that reports its upstream public.
+    """
     upstream_tip = forked.advance_upstream(commit_count=1)
     fork = ForkedRepository(parent=UPSTREAM_REPOSITORY, parent_is_private=False)
 
@@ -461,6 +518,9 @@ def test_publishes_to_a_fork_that_reports_its_upstream_public(
 def test_refuses_to_publish_to_a_fork_of_another_repository(
     forked: ForkedScratchRepository,
 ):
+    """
+    Refuses to publish to a fork of another repository.
+    """
     fork_tip = forked.fork_default_branch_tip()
     forked.advance_upstream(commit_count=1)
     fork = ForkedRepository(
@@ -477,6 +537,9 @@ def test_refuses_to_publish_to_a_fork_of_another_repository(
 def test_catches_the_base_up_but_not_the_fork_when_no_token_is_available(
     forked: ForkedScratchRepository,
 ):
+    """
+    Catches the base up but not the fork when no token is available.
+    """
     fork_tip = forked.fork_default_branch_tip()
     upstream_tip = forked.advance_upstream(commit_count=1)
 

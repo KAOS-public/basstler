@@ -57,6 +57,9 @@ The id of the wave, track and item in :attr:`DatasetLocation.SHARED_IDENTIFIER_P
 def test_writing_a_note_replaces_the_folded_block_rather_than_its_first_line(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Writing a note replaces the folded block rather than its first line.
+    """
     update_request(values_by_key={ManifestKey.NOTES: "What this run found."}).update(
         project_root=bootstrap_repository.project_root
     )
@@ -111,6 +114,9 @@ def test_appending_to_a_literal_note_keeps_its_wrapped_lines_within_their_paragr
 def test_appending_to_an_item_carrying_no_note_records_only_the_addition(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Appending to an item carrying no note records only the addition.
+    """
     update_request(
         item_identifier=SECOND_ITEM, notes_to_append="The only paragraph.\n"
     ).update(project_root=bootstrap_repository.project_root)
@@ -124,6 +130,9 @@ def test_appending_to_an_item_carrying_no_note_records_only_the_addition(
 def test_writing_a_note_leaves_the_other_items_byte_identical(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Writing a note leaves the other items byte identical.
+    """
     update_request(values_by_key={ManifestKey.NOTES: "What this run found."}).update(
         project_root=bootstrap_repository.project_root
     )
@@ -139,6 +148,9 @@ def test_writing_a_note_leaves_the_other_items_byte_identical(
 def test_writing_blockers_renders_them_as_a_sequence(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Writing blockers renders them as a sequence.
+    """
     blockers = [
         "A short one.",
         "A blocker long enough that it has to fold over more than a single line of "
@@ -184,6 +196,9 @@ def test_a_folded_entry_parses_back_as_the_text_it_was_given(
 def test_added_sources_read_back_as_the_sources_given(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Added sources read back as the sources given.
+    """
     sources = [ITEM_SOURCE, ANOTHER_SOURCE]
 
     update_request(sources_to_add=sources).update(
@@ -197,6 +212,9 @@ def test_added_sources_read_back_as_the_sources_given(
 def test_adding_sources_keeps_the_sources_the_item_had(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Adding sources keeps the sources the item had.
+    """
     update_request(sources_to_add=[ITEM_SOURCE]).update(
         project_root=bootstrap_repository.project_root
     )
@@ -212,6 +230,9 @@ def test_adding_sources_keeps_the_sources_the_item_had(
 def test_adding_a_source_at_a_recorded_address_replaces_that_source(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Adding a source at a recorded address replaces that source.
+    """
     retitled = dataclasses.replace(ITEM_SOURCE, title="The same page, retitled")
     update_request(sources_to_add=[ITEM_SOURCE, ANOTHER_SOURCE]).update(
         project_root=bootstrap_repository.project_root
@@ -228,6 +249,9 @@ def test_adding_a_source_at_a_recorded_address_replaces_that_source(
 def test_an_update_adding_no_sources_leaves_the_manifest_without_them(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    An update adding no sources leaves the manifest without them.
+    """
     update_request(values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED.value}).update(
         project_root=bootstrap_repository.project_root
     )
@@ -261,6 +285,9 @@ def test_an_emptied_sequence_is_written_as_a_list_rather_than_as_nothing(
 def test_updating_sets_every_plain_field_it_is_given(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Updating sets every plain field it is given.
+    """
     update_request(
         values_by_key={
             ManifestKey.STATUS: ItemStatus.BLOCKED,
@@ -278,6 +305,9 @@ def test_updating_sets_every_plain_field_it_is_given(
 
 
 def test_updating_leaves_the_roadmap_untouched(bootstrap_repository: ScratchRepository):
+    """
+    Updating leaves the roadmap untouched.
+    """
     update_request(values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED}).update(
         project_root=bootstrap_repository.project_root
     )
@@ -286,6 +316,9 @@ def test_updating_leaves_the_roadmap_untouched(bootstrap_repository: ScratchRepo
 
 
 def test_updating_an_unknown_item_is_refused(bootstrap_repository: ScratchRepository):
+    """
+    Updating an unknown item is refused.
+    """
     with pytest.raises(UnknownItemError):
         update_request(
             item_identifier=NEW_ITEM,
@@ -326,6 +359,9 @@ def test_an_addition_wrapped_without_blank_lines_counts_as_the_one_paragraph_it_
 def test_a_write_that_sets_no_note_reports_no_paragraph_count(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    A write that sets no note reports no paragraph count.
+    """
     report = update_request(
         values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED}
     ).update(project_root=bootstrap_repository.project_root)
@@ -336,6 +372,9 @@ def test_a_write_that_sets_no_note_reports_no_paragraph_count(
 def test_a_save_the_notes_branch_does_not_carry_is_refused(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    A save the notes branch does not carry is refused.
+    """
     documents = PlanDocuments.load(
         plan_identifier=PLAN_IDENTIFIER, project_root=bootstrap_repository.project_root
     )
@@ -355,6 +394,9 @@ def test_a_save_the_notes_branch_does_not_carry_is_refused(
 def test_a_save_keeps_an_edit_another_writer_made_after_the_plan_was_read(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    A save keeps an edit another writer made after the plan was read.
+    """
     documents = PlanDocuments.load(
         plan_identifier=PLAN_IDENTIFIER, project_root=bootstrap_repository.project_root
     )
@@ -381,6 +423,9 @@ def test_a_save_keeps_an_edit_another_writer_made_after_the_plan_was_read(
 def test_finishing_an_item_saves_the_plan_without_it(
     bootstrap_repository: ScratchRepository,
 ):
+    """
+    Finishing an item saves the plan without it.
+    """
     update_request(values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value}).update(
         project_root=bootstrap_repository.project_root
     )
@@ -394,6 +439,9 @@ def test_finishing_an_item_saves_the_plan_without_it(
 def test_updating_an_item_sharing_its_id_with_a_wave_and_a_track_leaves_them_untouched(
     shared_identifier_plan_repository: ScratchRepository,
 ):
+    """
+    Updating an item sharing its id with a wave and a track leaves them untouched.
+    """
     update_request(
         item_identifier=SHARED_IDENTIFIER,
         values_by_key={ManifestKey.STATUS: ItemStatus.BLOCKED},

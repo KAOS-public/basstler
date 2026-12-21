@@ -1,11 +1,8 @@
 """
-Tests for the one-time personal-notes setup that needs no session: its command line, the
-full setup it performs, and its safety around a remote someone else owns and labels it
-was not asked to create.
+Tests for the one-time personal-notes setup: its command line, the full setup, and its
+care with a remote and labels it was not asked to change.
 
-The setup runs in-process against a scratch project root whose notes remote is a local
-bare repository, and with GitHub answered from memory, so a full run needs no network
-and no credential. The hook scripts it drives run for real.
+It runs in-process against a local bare notes remote, with GitHub answered from memory.
 """
 
 from __future__ import annotations
@@ -278,6 +275,9 @@ def labels_setup(
     ids=["no remote", "unknown option", "name without email", "malformed email"],
 )
 def test_refuses_an_incomplete_or_unknown_command_line(arguments: list[str]):
+    """
+    Refuses an incomplete or unknown command line.
+    """
     with pytest.raises(SystemExit) as refusal:
         SetupRequest.from_arguments(arguments=arguments)
     assert refusal.value.code == PersonalNotesSetupExitCode.USAGE
@@ -286,6 +286,9 @@ def test_refuses_an_incomplete_or_unknown_command_line(arguments: list[str]):
 def test_explains_a_malformed_email_in_its_own_words(
     capsys: pytest.CaptureFixture[str],
 ):
+    """
+    Explains a malformed email in its own words.
+    """
     malformed = "not-an-email-address"
     with pytest.raises(SystemExit):
         SetupRequest.from_arguments(
@@ -308,6 +311,9 @@ def test_explains_a_malformed_email_in_its_own_words(
 
 
 def test_completes_a_full_setup(setup_repository: ScratchRepository):
+    """
+    Completes a full setup.
+    """
     exit_code = setup_for(setup_repository, *identity_arguments(SCRATCH_IDENTITY)).run()
 
     assert exit_code is PersonalNotesSetupExitCode.SUCCESS
@@ -318,6 +324,9 @@ def test_completes_a_full_setup(setup_repository: ScratchRepository):
 def test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with(
     setup_repository: ScratchRepository, tmp_path: Path
 ):
+    """
+    Runs every hook script in the bash claude code is configured with.
+    """
     stubs = ExecutableStubDirectory.create(parent=tmp_path)
     stubs.install(executable_name="bash")
     call_log = tmp_path / "bash-calls.log"
@@ -351,6 +360,9 @@ def test_runs_every_hook_script_in_the_bash_claude_code_is_configured_with(
 def test_points_the_notes_remote_at_the_one_it_was_given(
     setup_repository: ScratchRepository,
 ):
+    """
+    Points the notes remote at the one it was given.
+    """
     setup_for(setup_repository, *identity_arguments(SCRATCH_IDENTITY)).run()
 
     configured = setup_repository.run_git(
@@ -362,6 +374,9 @@ def test_points_the_notes_remote_at_the_one_it_was_given(
 def test_leaves_a_new_notes_file_empty_without_starter_notes(
     setup_repository: ScratchRepository, tmp_path: Path
 ):
+    """
+    Leaves a new notes file empty without starter notes.
+    """
     setup_for(setup_repository, *identity_arguments(SCRATCH_IDENTITY)).run()
 
     checkout = setup_repository.clone_notes_branch(destination=tmp_path / "notes")
@@ -373,6 +388,9 @@ def test_leaves_a_new_notes_file_empty_without_starter_notes(
 def test_seeds_a_new_notes_file_from_the_starter_notes_when_asked(
     setup_repository: ScratchRepository, tmp_path: Path
 ):
+    """
+    Seeds a new notes file from the starter notes when asked.
+    """
     setup_for(
         setup_repository,
         *identity_arguments(SCRATCH_IDENTITY),
@@ -390,6 +408,9 @@ def test_seeds_a_new_notes_file_from_the_starter_notes_when_asked(
 def test_never_seeds_over_notes_that_already_exist(
     setup_repository: ScratchRepository, tmp_path: Path
 ):
+    """
+    Never seeds over notes that already exist.
+    """
     setup_repository.publish_notes_branch(
         files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "my own notes\n"}
     )
@@ -407,6 +428,9 @@ def test_never_seeds_over_notes_that_already_exist(
 
 
 def test_a_second_run_changes_nothing(setup_repository: ScratchRepository):
+    """
+    A second run changes nothing.
+    """
     arguments = (*identity_arguments(SCRATCH_IDENTITY), SetupOption.STARTER_NOTES)
     setup_for(setup_repository, *arguments).run()
     commit_after_first_run = published_notes_commit(setup_repository)
@@ -423,6 +447,9 @@ def test_a_second_run_changes_nothing(setup_repository: ScratchRepository):
 def test_records_the_git_identity_it_is_given(
     setup_repository: ScratchRepository, tmp_path: Path
 ):
+    """
+    Records the git identity it is given.
+    """
     setup_for(setup_repository, *identity_arguments(SCRATCH_IDENTITY)).run()
 
     checkout = setup_repository.clone_notes_branch(destination=tmp_path / "notes")
@@ -435,6 +462,9 @@ def test_records_the_git_identity_it_is_given(
 def test_finishes_everything_else_when_given_no_identity(
     setup_repository: ScratchRepository,
 ):
+    """
+    Finishes everything else when given no identity.
+    """
     exit_code = setup_for(setup_repository).run()
 
     assert exit_code is PersonalNotesSetupExitCode.SETUP_INCOMPLETE
@@ -449,6 +479,9 @@ def test_finishes_everything_else_when_given_no_identity(
 def test_stops_with_check_setup_failed_when_check_setup_sh_reports_nothing(
     setup_repository: ScratchRepository,
 ):
+    """
+    Stops with check setup failed when check setup sh reports nothing.
+    """
     standard_error = "check-setup.sh: a-missing-command: command not found"
     status = ShellExitStatus.COMMAND_NOT_FOUND
     setup = setup_for(
@@ -508,6 +541,9 @@ def test_a_failed_first_check_leaves_the_clone_s_git_config_unchanged(
 def test_refuses_a_remote_someone_else_owns_before_writing_anything(
     setup_repository: ScratchRepository,
 ):
+    """
+    Refuses a remote someone else owns before writing anything.
+    """
     github = GitHubAnsweringFromMemory(repository=SOMEONE_ELSE)
 
     with pytest.raises(ForeignNotesRemoteError) as refusal:
@@ -527,6 +563,9 @@ def test_refuses_a_remote_someone_else_owns_before_writing_anything(
 def test_accepts_a_remote_whose_owner_differs_only_in_case(
     setup_repository: ScratchRepository,
 ):
+    """
+    Accepts a remote whose owner differs only in case.
+    """
     github = GitHubAnsweringFromMemory(
         repository=CREDENTIAL_OWNER, login=CREDENTIAL_OWNER.owner.upper()
     )
@@ -542,6 +581,9 @@ def test_accepts_a_remote_whose_owner_differs_only_in_case(
 def test_a_colleague_who_may_push_joins_the_notes_branch_already_there(
     setup_repository: ScratchRepository,
 ):
+    """
+    A colleague who may push joins the notes branch already there.
+    """
     setup_repository.publish_notes_branch(
         files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "shared notes\n"}
     )
@@ -559,6 +601,9 @@ def test_a_colleague_who_may_push_joins_the_notes_branch_already_there(
 def test_a_colleague_who_may_push_never_creates_a_notes_branch_for_the_owner(
     setup_repository: ScratchRepository,
 ):
+    """
+    A colleague who may push never creates a notes branch for the owner.
+    """
     github = GitHubAnsweringFromMemory(repository=SOMEONE_ELSE, may_push=True)
 
     with pytest.raises(ForeignNotesRemoteError):
@@ -570,6 +615,9 @@ def test_a_colleague_who_may_push_never_creates_a_notes_branch_for_the_owner(
 def test_a_colleague_who_may_not_push_is_refused_even_where_notes_exist(
     setup_repository: ScratchRepository,
 ):
+    """
+    A colleague who may not push is refused even where notes exist.
+    """
     setup_repository.publish_notes_branch(
         files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "shared notes\n"}
     )
@@ -586,6 +634,9 @@ def test_a_colleague_who_may_not_push_is_refused_even_where_notes_exist(
 
 
 def test_reports_missing_labels_without_creating_them():
+    """
+    Reports missing labels without creating them.
+    """
     github = GitHubAnsweringFromMemory(
         repository=CREDENTIAL_OWNER, present_labels={GitHubLabel.MERGED}
     )
@@ -615,6 +666,9 @@ def test_creates_only_the_missing_labels_when_asked():
 
 
 def test_creates_every_label_a_fresh_repository_lacks():
+    """
+    Creates every label a fresh repository lacks.
+    """
     github = GitHubAnsweringFromMemory(repository=CREDENTIAL_OWNER)
 
     labels_setup(SetupOption.CREATE_LABELS, github=github).check_labels()

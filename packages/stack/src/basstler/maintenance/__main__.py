@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
 """
-Deterministic executor for the stacked-PR maintenance pass.
-
-``basstler.stack`` derives what a pass should do and prints it; nothing in it moves a commit.
-Every fetch, merge, rebase and push in the workflow was therefore performed by a session
-following prose, and ``board.json`` was hand-assembled from whatever the caller happened
-to fetch - the same class of hand-assembled input that let a dropped ``merged_at`` field
-read as a legitimate value.
-
-This module is the command line onto the modules that perform those steps::
+Deterministic executor for the stacked-PR maintenance pass, carrying out the plan
+``basstler.stack`` derives. Retargeting a base, which GitHub refuses this credential, is
+reported for the caller to perform. The exit status is the result::
 
     python -m basstler.maintenance board --write     # export the fork's open pull requests
     python -m basstler.maintenance push              # publish the checked-out branch, once the move checks clear it
@@ -19,15 +13,6 @@ This module is the command line onto the modules that perform those steps::
     python -m basstler.maintenance run-report        # the whole pass, as its finish summary
     python -m basstler.maintenance run-report --summaries <file>  # with what each upstream pull request opens with
     python -m basstler.maintenance run-report --json # the whole pass as one document
-
-It executes an already-derived plan: structure still comes from ``basstler.stack`` and from
-GitHub's own stack object. Retargeting a pull request's **base branch** is the one write
-GitHub refuses to the credential this runs on - probed directly, alongside the label,
-comment and description writes it does allow - so that step alone is reported for the
-caller to perform through the GitHub MCP server.
-
-The exit status is the result. ``run-report`` prints the finish summary
-``/stacked-pr-maintenance`` relays; ``--json`` is the machine-readable form for tooling.
 """
 
 from __future__ import annotations

@@ -85,6 +85,9 @@ def a_board_whose_parent(
 
 
 def test_a_branch_under_upstream_review_gains_the_label(fork_checkout: ForkCheckout):
+    """
+    A branch under upstream review gains the label.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         descriptions={StackPullRequestNumber.PARENT: a_linked_description()}
@@ -117,6 +120,9 @@ def test_a_branch_under_upstream_review_gains_the_label(fork_checkout: ForkCheck
 def test_a_branch_whose_upstream_pull_request_closed_loses_the_label(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch whose upstream pull request closed loses the label.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         labels={StackPullRequestNumber.PARENT: [StackLabel.IN_REVIEW]}
@@ -140,6 +146,9 @@ def test_a_branch_whose_upstream_pull_request_closed_loses_the_label(
 
 
 def test_a_branch_already_in_step_is_not_written(fork_checkout: ForkCheckout):
+    """
+    A branch already in step is not written.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests()
     board = a_board_whose_parent(
@@ -186,6 +195,9 @@ def test_the_label_write_keeps_the_labels_the_pull_request_carries_now(
 def test_a_pull_request_another_writer_already_put_in_step_is_not_written_again(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A pull request another writer already put in step is not written again.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         labels={StackPullRequestNumber.PARENT: [StackLabel.IN_REVIEW]},
@@ -208,6 +220,9 @@ def test_a_pull_request_another_writer_already_put_in_step_is_not_written_again(
 def test_a_branch_under_upstream_review_gets_its_upstream_pull_request_linked(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch under upstream review gets its upstream pull request linked.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         labels={StackPullRequestNumber.PARENT: [StackLabel.IN_REVIEW]},
@@ -239,6 +254,9 @@ def test_a_branch_under_upstream_review_gets_its_upstream_pull_request_linked(
 def test_a_branch_whose_upstream_pull_request_closed_loses_its_link(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch whose upstream pull request closed loses its link.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         descriptions={StackPullRequestNumber.PARENT: a_linked_description()}

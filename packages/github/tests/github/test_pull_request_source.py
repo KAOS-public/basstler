@@ -58,6 +58,9 @@ from basstler_testing.github.recorded_client import RecordedGitHubClient
 
 
 def test_github_source_answers_a_listed_pull_request_from_the_listing():
+    """
+    Github source answers a listed pull request from the listing.
+    """
     listed = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
@@ -70,6 +73,9 @@ def test_github_source_answers_a_listed_pull_request_from_the_listing():
 
 
 def test_github_source_reads_an_unlisted_pull_request_on_its_own():
+    """
+    Github source reads an unlisted pull request on its own.
+    """
     unlisted = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
@@ -106,6 +112,9 @@ def test_github_source_listing_no_pull_requests_reads_each_on_its_own():
 
 
 def test_github_source_answers_none_for_a_pull_request_that_does_not_exist():
+    """
+    Github source answers none for a pull request that does not exist.
+    """
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
             responses=details_of(ELSEWHERE_PULL_REQUEST.repository),
@@ -145,6 +154,9 @@ def api_pull_request_at_head(state: RestPullRequestState) -> dict[str, Any]:
 
 
 def test_github_source_reads_the_checks_of_an_open_pull_request():
+    """
+    Github source reads the checks of an open pull request.
+    """
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
             responses=details_of(OPEN_PULL_REQUEST.repository),
@@ -176,6 +188,9 @@ def test_github_source_reads_the_checks_of_an_open_pull_request():
 
 
 def test_github_source_leaves_the_checks_of_a_closed_pull_request_unread():
+    """
+    Github source leaves the checks of a closed pull request unread.
+    """
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
             responses=details_of(OPEN_PULL_REQUEST.repository),
@@ -190,6 +205,9 @@ def test_github_source_leaves_the_checks_of_a_closed_pull_request_unread():
 
 
 def test_github_source_reading_no_check_states_leaves_an_open_pull_requests_unread():
+    """
+    Github source reading no check states leaves an open pull requests unread.
+    """
     source = GitHubPullRequestSource(
         client=RecordedGitHubClient(
             responses=details_of(OPEN_PULL_REQUEST.repository),
@@ -235,6 +253,9 @@ def a_source_reading_mergeable_states(
 def test_github_source_reads_the_mergeable_state_of_an_open_pull_request_on_its_own(
     mergeable_state: MergeableState,
 ):
+    """
+    Github source reads the mergeable state of an open pull request on its own.
+    """
     source = a_source_reading_mergeable_states(
         listed=api_pull_request(OPEN_PULL_REQUEST),
         own_read=api_pull_request(
@@ -248,6 +269,9 @@ def test_github_source_reads_the_mergeable_state_of_an_open_pull_request_on_its_
 
 
 def test_github_source_reading_no_mergeable_states_leaves_them_unread():
+    """
+    Github source reading no mergeable states leaves them unread.
+    """
     source = a_source_reading_mergeable_states(
         listed=api_pull_request(OPEN_PULL_REQUEST),
         own_read=api_pull_request(
@@ -268,6 +292,9 @@ def test_github_source_reading_no_mergeable_states_leaves_them_unread():
 def test_github_source_leaves_the_mergeable_state_of_a_closed_or_draft_pull_request_unread(
     overrides: dict[PullRequestField, Any],
 ):
+    """
+    Github source leaves the mergeable state of a closed or draft pull request unread.
+    """
     source = a_source_reading_mergeable_states(
         listed=api_pull_request(OPEN_PULL_REQUEST, overrides),
         own_read=api_pull_request(
@@ -545,6 +572,9 @@ def test_github_source_reraises_a_refusal_other_than_not_found():
 
 
 def test_github_source_answers_none_for_a_pull_request_on_a_repository_it_cannot_read():
+    """
+    Github source answers none for a pull request on a repository it cannot read.
+    """
     source = GitHubPullRequestSource(client=RecordedGitHubClient())
     assert source.pull_request(reference=ELSEWHERE_PULL_REQUEST) is None
 
@@ -657,6 +687,9 @@ def a_comparison(status: ComparisonStatus, ahead_by: int, behind_by: int = 0) ->
 
 
 def test_a_pull_request_whose_commits_are_in_the_upstream_is_read_as_landed():
+    """
+    A pull request whose commits are in the upstream is read as landed.
+    """
     source = landing_source(
         {
             comparison_path(upstream_base()): a_comparison(
@@ -670,6 +703,9 @@ def test_a_pull_request_whose_commits_are_in_the_upstream_is_read_as_landed():
 
 
 def test_a_pull_request_with_commits_the_upstream_lacks_is_read_as_not_landed():
+    """
+    A pull request with commits the upstream lacks is read as not landed.
+    """
     source = landing_source(
         {
             comparison_path(upstream_base()): a_comparison(
@@ -682,6 +718,9 @@ def test_a_pull_request_with_commits_the_upstream_lacks_is_read_as_not_landed():
 
 
 def test_a_pull_request_with_no_commits_beyond_its_own_base_is_read_as_not_landed():
+    """
+    A pull request with no commits beyond its own base is read as not landed.
+    """
     source = landing_source(
         {
             comparison_path(upstream_base()): a_comparison(
@@ -699,6 +738,9 @@ def test_a_pull_request_with_no_commits_beyond_its_own_base_is_read_as_not_lande
 def test_a_comparison_that_cannot_be_read_leaves_the_pull_request_unread_and_says_so(
     capsys: pytest.CaptureFixture[str],
 ):
+    """
+    A comparison that cannot be read leaves the pull request unread and says so.
+    """
     source = landing_source({})
 
     record = source.pull_request(reference=OPEN_PULL_REQUEST)
@@ -708,6 +750,9 @@ def test_a_comparison_that_cannot_be_read_leaves_the_pull_request_unread_and_say
 
 
 def test_a_closed_pull_request_is_not_compared():
+    """
+    A closed pull request is not compared.
+    """
     source = landing_source({}, RestPullRequestState.CLOSED)
 
     assert source.pull_request(reference=OPEN_PULL_REQUEST).landed_upstream is None

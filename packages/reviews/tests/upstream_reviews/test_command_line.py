@@ -201,6 +201,8 @@ def recorded_thread(
 
 
 def test_a_model_that_declares_no_reader_cannot_be_built():
+    """A model that declares no reader cannot be built."""
+
     class ModelMissingItsReader(JSONModel):
         """Stands in for a model that forgot the reader every model owes."""
 
@@ -226,6 +228,7 @@ def test_a_thread_maps_each_field_to_its_own_attribute(paginated_client):
 
 
 def test_every_recorded_thread_survives_the_read_unchanged(paginated_client):
+    """Every recorded thread survives the read unchanged."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -256,6 +259,7 @@ def test_the_snapshot_identifies_the_pull_request_it_read(paginated_client):
 
 
 def test_a_thread_keeps_every_comment_in_order(paginated_client):
+    """A thread keeps every comment in order."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -270,6 +274,7 @@ def test_a_thread_keeps_every_comment_in_order(paginated_client):
 
 
 def test_reviews_are_parsed_with_their_state(paginated_client):
+    """Reviews are parsed with their state."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -281,6 +286,7 @@ def test_reviews_are_parsed_with_their_state(paginated_client):
 
 
 def test_a_thread_on_an_outdated_hunk_has_no_line(paginated_client):
+    """A thread on an outdated hunk has no line."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -292,6 +298,7 @@ def test_a_thread_on_an_outdated_hunk_has_no_line(paginated_client):
 
 
 def test_a_thread_anchored_to_a_line_is_located_by_it(paginated_client):
+    """A thread anchored to a line is located by it."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -304,6 +311,7 @@ def test_a_thread_anchored_to_a_line_is_located_by_it(paginated_client):
 
 
 def test_a_pull_request_reads_its_checks_off_its_head_commit():
+    """A pull request reads its checks off its head commit."""
     pull_request = RecordedResponse.PULL_REQUEST_PAGE_TWO.recorded(
         upstream=UPSTREAM
     ).pull_request
@@ -326,6 +334,7 @@ def test_a_pull_request_listing_no_commits_has_no_checks():
 
 
 def test_a_thread_page_reads_its_cursor_from_its_page_info():
+    """A thread page reads its cursor from its page info."""
     page = RecordedResponse.PULL_REQUEST_PAGE_ONE.recorded(
         upstream=UPSTREAM
     ).pull_request.review_threads
@@ -336,6 +345,7 @@ def test_a_thread_page_reads_its_cursor_from_its_page_info():
 
 
 def test_the_snapshot_is_assembled_from_the_parsed_pull_request():
+    """The snapshot is assembled from the parsed pull request."""
     pull_request = RecordedResponse.PULL_REQUEST_PAGE_TWO.recorded(
         upstream=UPSTREAM
     ).pull_request
@@ -372,10 +382,12 @@ def test_the_combined_state_is_read_rather_than_recomputed(current_checks):
 
 
 def test_every_recorded_check_is_read(current_checks):
+    """Every recorded check is read."""
     assert [result.name for result in current_checks.results] == list(RecordedCheck)
 
 
 def test_a_finished_check_run_carries_its_conclusion(current_checks):
+    """A finished check run carries its conclusion."""
     [failed] = [
         result
         for result in current_checks.results
@@ -386,6 +398,7 @@ def test_a_finished_check_run_carries_its_conclusion(current_checks):
 
 
 def test_a_check_run_links_to_its_own_output(current_checks):
+    """A check run links to its own output."""
     [failed] = [
         result
         for result in current_checks.results
@@ -396,6 +409,7 @@ def test_a_check_run_links_to_its_own_output(current_checks):
 
 
 def test_an_unfinished_check_run_reads_as_pending(current_checks):
+    """An unfinished check run reads as pending."""
     [pending] = [
         result
         for result in current_checks.results
@@ -406,6 +420,7 @@ def test_an_unfinished_check_run_reads_as_pending(current_checks):
 
 
 def test_a_status_context_is_read_alongside_the_check_runs(current_checks):
+    """A status context is read alongside the check runs."""
     [legacy] = [
         result
         for result in current_checks.results
@@ -416,6 +431,7 @@ def test_a_status_context_is_read_alongside_the_check_runs(current_checks):
 
 
 def test_only_the_checks_that_did_not_pass_are_unsuccessful(current_checks):
+    """Only the checks that did not pass are unsuccessful."""
     assert [result.name for result in current_checks.unsuccessful] == [
         RecordedCheck.FAILING,
         RecordedCheck.UNFINISHED,
@@ -462,6 +478,7 @@ def test_a_check_run_is_read_only_from_a_check_run_s_keys():
 
 
 def test_a_head_commit_nothing_reported_against_has_no_checks():
+    """A head commit nothing reported against has no checks."""
     client = ReplayingClient(
         responses=[RecordedResponse.PULL_REQUEST_WITHOUT_CHECKS.load()]
     )
@@ -477,6 +494,7 @@ def test_a_head_commit_nothing_reported_against_has_no_checks():
 
 
 def test_both_pages_are_merged_into_one_snapshot(paginated_client):
+    """Both pages are merged into one snapshot."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -489,6 +507,7 @@ def test_both_pages_are_merged_into_one_snapshot(paginated_client):
 
 
 def test_the_second_request_carries_the_first_pages_cursor(paginated_client):
+    """The second request carries the first pages cursor."""
     make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -502,6 +521,7 @@ def test_the_second_request_carries_the_first_pages_cursor(paginated_client):
 
 
 def test_paging_stops_once_a_page_reports_no_successor(paginated_client):
+    """Paging stops once a page reports no successor."""
     make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -527,6 +547,7 @@ def test_reviews_are_read_from_every_page(paginated_client):
 
 
 def test_the_second_request_carries_the_first_pages_review_cursor(paginated_client):
+    """The second request carries the first pages review cursor."""
     make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -565,6 +586,7 @@ def test_paging_goes_on_while_only_the_reviews_have_a_next_page():
 
 
 def test_the_report_lists_a_review_that_says_something(paginated_client):
+    """The report lists a review that says something."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -592,6 +614,7 @@ def test_the_report_counts_a_review_without_a_body_instead_of_listing_it(
 
 
 def test_every_line_of_a_review_body_is_quoted(paginated_client):
+    """Every line of a review body is quoted."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -611,6 +634,7 @@ def test_every_line_of_a_review_body_is_quoted(paginated_client):
 
 
 def test_resolved_threads_are_excluded_by_default(paginated_client):
+    """Resolved threads are excluded by default."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -622,6 +646,7 @@ def test_resolved_threads_are_excluded_by_default(paginated_client):
 
 
 def test_the_report_omits_a_resolved_thread(paginated_client):
+    """The report omits a resolved thread."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -637,6 +662,7 @@ def test_the_report_omits_a_resolved_thread(paginated_client):
 
 
 def test_including_resolved_threads_restores_it(paginated_client):
+    """Including resolved threads restores it."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -652,6 +678,7 @@ def test_including_resolved_threads_restores_it(paginated_client):
 
 
 def test_including_resolved_threads_counts_what_is_shown(paginated_client):
+    """Including resolved threads counts what is shown."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -666,6 +693,7 @@ def test_including_resolved_threads_counts_what_is_shown(paginated_client):
 
 
 def test_a_branch_resolves_to_the_forks_own_pull_request():
+    """A branch resolves to the forks own pull request."""
     client = ReplayingClient(responses=[RecordedResponse.BRANCH_PULL_REQUESTS.load()])
 
     number = make_reader(client).resolve_pull_request_number(branch=Example.BRANCH)
@@ -674,6 +702,7 @@ def test_a_branch_resolves_to_the_forks_own_pull_request():
 
 
 def test_the_branch_name_and_upstream_are_sent_as_variables():
+    """The branch name and upstream are sent as variables."""
     client = ReplayingClient(responses=[RecordedResponse.BRANCH_PULL_REQUESTS.load()])
 
     make_reader(client).resolve_pull_request_number(branch=Example.BRANCH)
@@ -686,6 +715,7 @@ def test_the_branch_name_and_upstream_are_sent_as_variables():
 
 
 def test_a_branch_of_another_contributor_is_not_claimed():
+    """A branch of another contributor is not claimed."""
     client = ReplayingClient(
         responses=[RecordedResponse.BRANCH_PULL_REQUESTS_FOREIGN_OWNER.load()]
     )
@@ -698,6 +728,7 @@ def test_a_branch_of_another_contributor_is_not_claimed():
 
 
 def test_a_branch_never_promoted_upstream_is_reported_clearly():
+    """A branch never promoted upstream is reported clearly."""
     client = ReplayingClient(
         responses=[RecordedResponse.BRANCH_PULL_REQUESTS_NONE.load()]
     )
@@ -728,15 +759,18 @@ def declared_errors() -> list[type[UpstreamReadError]]:
 
 
 def test_every_upstream_read_error_is_a_dataclass_exception():
+    """Every upstream read error is a dataclass exception."""
     assert issubclass(UpstreamReadError, DataclassException)
 
 
 @pytest.mark.parametrize("error", declared_errors(), ids=lambda error: error.__name__)
 def test_every_declared_error_implements_its_message_and_correction(error):
+    """Every declared error implements its message and correction."""
     assert not inspect.isabstract(error)
 
 
 def test_an_error_s_message_carries_its_correction():
+    """An error s message carries its correction."""
     error = UpstreamPullRequestNotFound(
         branch=Example.UNPROMOTED_BRANCH,
         upstream=UPSTREAM,
@@ -752,6 +786,7 @@ def test_an_error_s_message_carries_its_correction():
 
 
 def test_the_configured_upstream_reaches_the_query():
+    """The configured upstream reaches the query."""
     client = ReplayingClient(responses=[RecordedResponse.BRANCH_PULL_REQUESTS.load()])
     elsewhere = Repository(owner="another-organization", name="another-repository")
     reader = UpstreamPullRequestReader(
@@ -765,6 +800,7 @@ def test_the_configured_upstream_reaches_the_query():
 
 
 def test_the_upstream_is_read_from_the_configuration_file(tmp_path):
+    """The upstream is read from the configuration file."""
     configured = Repository(owner="some-organization", name="some-repository")
     configuration = tmp_path / "stack.toml"
     configuration.write_text(
@@ -780,6 +816,7 @@ def test_the_upstream_is_read_from_the_configuration_file(tmp_path):
 
 
 def test_an_explicit_override_outranks_the_configuration_file(tmp_path):
+    """An explicit override outranks the configuration file."""
     configured = Repository(owner="some-organization", name="some-repository")
     overriding = Repository(owner="override-organization", name="override-repository")
     configuration = tmp_path / "stack.toml"
@@ -822,6 +859,7 @@ def current_state(paginated_client) -> UpstreamPullRequestSnapshot:
 
 
 def test_each_unresolved_thread_is_located_by_file_and_line(current_state):
+    """Each unresolved thread is located by file and line."""
     rendered = UpstreamPullRequestReport(snapshot=current_state).render()
 
     for thread in current_state.unresolved_threads:
@@ -829,6 +867,7 @@ def test_each_unresolved_thread_is_located_by_file_and_line(current_state):
 
 
 def test_comment_bodies_are_reproduced(current_state):
+    """Comment bodies are reproduced."""
     rendered = UpstreamPullRequestReport(snapshot=current_state).render()
 
     for thread in current_state.unresolved_threads:
@@ -847,18 +886,21 @@ def test_each_thread_links_back_to_its_first_comment(current_state):
 
 
 def test_an_outdated_thread_is_marked_as_such(current_state):
+    """An outdated thread is marked as such."""
     rendered = UpstreamPullRequestReport(snapshot=current_state).render()
 
     assert ThreadMarker.OUTDATED in rendered
 
 
 def test_the_unresolved_count_is_stated(current_state):
+    """The unresolved count is stated."""
     report = UpstreamPullRequestReport(snapshot=current_state)
 
     assert report.heading(shown_count=len(report.shown_threads)) in report.render()
 
 
 def test_the_checks_section_states_the_verdict_and_how_many_passed(current_state):
+    """The checks section states the verdict and how many passed."""
     rendered = UpstreamPullRequestReport(snapshot=current_state).render()
     checks = current_state.checks
     passed = len(checks.results) - len(checks.unsuccessful)
@@ -870,6 +912,7 @@ def test_the_checks_section_states_the_verdict_and_how_many_passed(current_state
 
 
 def test_every_check_that_did_not_pass_is_named_with_its_outcome(current_state):
+    """Every check that did not pass is named with its outcome."""
     rendered = UpstreamPullRequestReport(snapshot=current_state).render()
 
     for result in current_state.checks.unsuccessful:
@@ -877,6 +920,7 @@ def test_every_check_that_did_not_pass_is_named_with_its_outcome(current_state):
 
 
 def test_a_passing_check_is_not_listed_individually(current_state):
+    """A passing check is not listed individually."""
     rendered = UpstreamPullRequestReport(snapshot=current_state).render()
 
     [passed] = [result for result in current_state.checks.results if result.succeeded]
@@ -902,6 +946,7 @@ def test_a_pull_request_without_checks_says_so(current_state):
 
 
 def test_every_review_that_says_something_is_listed_with_its_verdict(current_state):
+    """Every review that says something is listed with its verdict."""
     rendered = UpstreamPullRequestReport(snapshot=current_state).render()
 
     for review in current_state.reviews:
@@ -910,6 +955,7 @@ def test_every_review_that_says_something_is_listed_with_its_verdict(current_sta
 
 
 def test_a_verdict_reads_as_words_rather_than_as_github_spells_it(current_state):
+    """A verdict reads as words rather than as github spells it."""
     rendered = UpstreamPullRequestReport(snapshot=current_state).render()
 
     [requested, *_] = [
@@ -994,6 +1040,7 @@ def test_the_query_and_variables_are_sent_as_the_request_body(
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
 def test_a_failing_gh_invocation_is_raised(stubbed_gh, monkeypatch):
+    """A failing gh invocation is raised."""
     monkeypatch.setenv(StubEnvironmentVariable.EXIT_CODE, "1")
 
     with pytest.raises(GitHubCommandFailed) as raised:
@@ -1041,6 +1088,7 @@ def test_a_job_log_is_asked_for_by_the_job_s_own_endpoint(
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
 def test_a_job_log_comes_back_as_the_runner_recorded_it(stubbed_gh, monkeypatch):
+    """A job log comes back as the runner recorded it."""
     recorded = RecordedJobLog.FAILED_JOB_WITHOUT_SUMMARY.load()
     monkeypatch.setenv(StubEnvironmentVariable.JOB_LOG, recorded)
 
@@ -1077,6 +1125,7 @@ One annotation as the check run annotations endpoint lists it.
 
 
 def test_an_annotation_reads_its_file_as_a_path_and_its_level_as_a_member():
+    """An annotation reads its file as a path and its level as a member."""
     annotation = CheckRunAnnotation.from_json(data=ANNOTATION)
 
     assert (annotation.path, annotation.annotation_level) == (
@@ -1089,6 +1138,7 @@ def test_an_annotation_reads_its_file_as_a_path_and_its_level_as_a_member():
 def test_annotations_are_asked_for_by_the_check_run_s_own_endpoint(
     stubbed_gh, monkeypatch, tmp_path
 ):
+    """Annotations are asked for by the check run s own endpoint."""
     call_log = tmp_path / "calls.txt"
     monkeypatch.setenv(StubEnvironmentVariable.CALL_LOG, str(call_log))
     monkeypatch.setenv(StubEnvironmentVariable.REST_JSON, "[]")
@@ -1104,6 +1154,7 @@ def test_annotations_are_asked_for_by_the_check_run_s_own_endpoint(
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
 def test_annotations_come_back_parsed(stubbed_gh, monkeypatch):
+    """Annotations come back parsed."""
     monkeypatch.setenv(StubEnvironmentVariable.REST_JSON, json.dumps([ANNOTATION]))
 
     read = GitHubCommandLineClient().read_check_annotations(
@@ -1115,6 +1166,7 @@ def test_annotations_come_back_parsed(stubbed_gh, monkeypatch):
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
 def test_annotations_this_credential_may_not_read_are_none(stubbed_gh, monkeypatch):
+    """Annotations this credential may not read are none."""
     monkeypatch.setenv(StubEnvironmentVariable.EXIT_CODE, "1")
 
     read = GitHubCommandLineClient().read_check_annotations(
@@ -1128,6 +1180,7 @@ def test_annotations_this_credential_may_not_read_are_none(stubbed_gh, monkeypat
 def test_a_token_given_to_the_client_is_the_one_gh_runs_with(
     stubbed_gh, monkeypatch, tmp_path
 ):
+    """A token given to the client is the one gh runs with."""
     token_log = tmp_path / "tokens.txt"
     monkeypatch.setenv(StubEnvironmentVariable.TOKEN_LOG, str(token_log))
     monkeypatch.setenv(StubEnvironmentVariable.JOB_LOG, "")
@@ -1187,6 +1240,7 @@ def recorded_check(name: RecordedCheck) -> CheckResult:
 
 
 def test_a_check_link_names_the_job_behind_it():
+    """A check link names the job behind it."""
     failing = recorded_check(RecordedCheck.FAILING)
 
     assert FailedJob.behind(result=failing) == FailedJob(
@@ -1195,10 +1249,12 @@ def test_a_check_link_names_the_job_behind_it():
 
 
 def test_a_link_that_names_no_job_has_no_job_behind_it():
+    """A link that names no job has no job behind it."""
     assert FailedJob.behind(result=recorded_check(RecordedCheck.LEGACY)) is None
 
 
 def test_an_excerpt_starts_at_pytest_s_own_summary():
+    """An excerpt starts at pytest s own summary."""
     excerpt = FailureLog.excerpt(
         check_name=str(RecordedCheck.FAILING), log=RecordedJobLog.FAILED_JOB.load()
     )
@@ -1207,6 +1263,7 @@ def test_an_excerpt_starts_at_pytest_s_own_summary():
 
 
 def test_an_excerpt_keeps_the_line_naming_the_failed_test():
+    """An excerpt keeps the line naming the failed test."""
     excerpt = FailureLog.excerpt(
         check_name=str(RecordedCheck.FAILING), log=RecordedJobLog.FAILED_JOB.load()
     )
@@ -1215,6 +1272,7 @@ def test_an_excerpt_keeps_the_line_naming_the_failed_test():
 
 
 def test_an_excerpt_drops_the_runner_s_timestamps():
+    """An excerpt drops the runner s timestamps."""
     log = RecordedJobLog.FAILED_JOB.load()
     [recorded] = [line for line in log.splitlines() if LogMarker.PYTEST_SUMMARY in line]
 
@@ -1224,6 +1282,7 @@ def test_an_excerpt_drops_the_runner_s_timestamps():
 
 
 def test_an_excerpt_stops_where_the_step_failed():
+    """An excerpt stops where the step failed."""
     excerpt = FailureLog.excerpt(
         check_name=str(RecordedCheck.FAILING), log=RecordedJobLog.FAILED_JOB.load()
     )
@@ -1232,6 +1291,7 @@ def test_an_excerpt_stops_where_the_step_failed():
 
 
 def test_an_excerpt_drops_the_colour_a_test_runner_wrote():
+    """An excerpt drops the colour a test runner wrote."""
     excerpt = FailureLog.excerpt(
         check_name=str(RecordedCheck.FAILING), log=RecordedJobLog.FAILED_JOB.load()
     )
@@ -1240,6 +1300,7 @@ def test_an_excerpt_drops_the_colour_a_test_runner_wrote():
 
 
 def test_a_job_that_died_before_pytest_is_excerpted_from_its_error_annotations():
+    """A job that died before pytest is excerpted from its error annotations."""
     excerpt = FailureLog.excerpt(
         check_name=str(RecordedCheck.FAILING),
         log=RecordedJobLog.FAILED_JOB_WITHOUT_SUMMARY.load(),
@@ -1249,6 +1310,7 @@ def test_a_job_that_died_before_pytest_is_excerpted_from_its_error_annotations()
 
 
 def test_a_log_with_neither_marker_falls_back_to_its_last_lines():
+    """A log with neither marker falls back to its last lines."""
     log = "\n".join(f"line {number}" for number in range(FailureLog.line_limit + 10))
 
     excerpt = FailureLog.excerpt(check_name=str(RecordedCheck.FAILING), log=log)
@@ -1257,6 +1319,7 @@ def test_a_log_with_neither_marker_falls_back_to_its_last_lines():
 
 
 def test_an_excerpt_is_capped_at_the_line_limit():
+    """An excerpt is capped at the line limit."""
     log = "\n".join(f"line {number}" for number in range(FailureLog.line_limit + 10))
 
     excerpt = FailureLog.excerpt(check_name=str(RecordedCheck.FAILING), log=log)
@@ -1265,6 +1328,7 @@ def test_an_excerpt_is_capped_at_the_line_limit():
 
 
 def test_an_excerpt_names_the_check_its_job_reported_for():
+    """An excerpt names the check its job reported for."""
     excerpt = FailureLog.excerpt(
         check_name=str(RecordedCheck.FAILING), log=RecordedJobLog.FAILED_JOB.load()
     )
@@ -1291,6 +1355,7 @@ def failing_job_identifier() -> int:
 
 
 def test_every_failed_check_with_a_job_behind_it_is_read(current_checks):
+    """Every failed check with a job behind it is read."""
     reader = make_failure_log_reader(
         {failing_job_identifier(): RecordedJobLog.FAILED_JOB.load()}
     )
@@ -1301,6 +1366,7 @@ def test_every_failed_check_with_a_job_behind_it_is_read(current_checks):
 
 
 def test_a_check_still_running_has_no_log_read_for_it(current_checks):
+    """A check still running has no log read for it."""
     reader = make_failure_log_reader(
         {failing_job_identifier(): RecordedJobLog.FAILED_JOB.load()}
     )
@@ -1313,6 +1379,7 @@ def test_a_check_still_running_has_no_log_read_for_it(current_checks):
 
 
 def test_a_job_log_is_read_from_the_upstream_repository(current_checks):
+    """A job log is read from the upstream repository."""
     reader = make_failure_log_reader(
         {failing_job_identifier(): RecordedJobLog.FAILED_JOB.load()}
     )
@@ -1323,6 +1390,7 @@ def test_a_job_log_is_read_from_the_upstream_repository(current_checks):
 
 
 def test_a_job_whose_log_is_refused_is_quoted_from_its_annotations(current_checks):
+    """A job whose log is refused is quoted from its annotations."""
     annotations = [CheckRunAnnotation.from_json(data=ANNOTATION)]
     reader = FailureLogReader(
         failed_jobs=ReplayingJobOutputReader(
@@ -1343,6 +1411,7 @@ def test_a_job_whose_log_is_refused_is_quoted_from_its_annotations(current_check
 def test_a_job_whose_log_and_annotations_are_refused_says_nothing_was_readable(
     current_checks,
 ):
+    """A job whose log and annotations are refused says nothing was readable."""
     reader = make_failure_log_reader({})
 
     (excerpt,) = reader.read(checks=current_checks)
@@ -1352,6 +1421,7 @@ def test_a_job_whose_log_and_annotations_are_refused_says_nothing_was_readable(
 
 
 def test_a_readable_log_is_quoted_without_reading_annotations(current_checks):
+    """A readable log is quoted without reading annotations."""
     reader = FailureLogReader(
         failed_jobs=ReplayingJobOutputReader(
             logs={failing_job_identifier(): RecordedJobLog.FAILED_JOB.load()},
@@ -1372,6 +1442,7 @@ def test_a_readable_log_is_quoted_without_reading_annotations(current_checks):
 
 
 def test_a_commit_with_no_checks_has_no_logs_to_read():
+    """A commit with no checks has no logs to read."""
     reader = make_failure_log_reader({})
 
     assert reader.read(checks=None) == []
@@ -1381,6 +1452,7 @@ def test_a_commit_with_no_checks_has_no_logs_to_read():
 
 
 def test_the_report_quotes_each_log_it_was_given(paginated_client):
+    """The report quotes each log it was given."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -1403,6 +1475,7 @@ def test_the_report_quotes_each_log_it_was_given(paginated_client):
 def test_the_report_says_where_a_failure_not_read_from_its_log_was_read_from(
     paginated_client, source
 ):
+    """The report says where a failure not read from its log was read from."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -1416,6 +1489,7 @@ def test_the_report_says_where_a_failure_not_read_from_its_log_was_read_from(
 
 
 def test_the_report_names_no_source_for_a_failure_read_from_its_log(paginated_client):
+    """The report names no source for a failure read from its log."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )
@@ -1435,6 +1509,7 @@ def test_the_report_names_no_source_for_a_failure_read_from_its_log(paginated_cl
 
 
 def test_a_report_given_no_logs_leaves_the_section_out(paginated_client):
+    """A report given no logs leaves the section out."""
     snapshot = make_reader(paginated_client).read_current_state(
         pull_request_number=RECORDED_PULL_REQUEST_NUMBER
     )

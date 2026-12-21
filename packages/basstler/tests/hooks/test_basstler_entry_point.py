@@ -131,6 +131,9 @@ def uv_stub_path(stub_bin: ExecutableStubDirectory, tmp_path: Path) -> str:
 
 
 def test_a_ready_package_runs_the_module(entry_point_repository: ScratchRepository):
+    """
+    A ready package runs the module.
+    """
     result = run_entry_point(entry_point_repository, MODULE_WITH_HELP, "--help")
 
     assert result.returncode == 0, result.stderr
@@ -174,6 +177,9 @@ def run_entry_point_outside(
 def test_run_outside_a_work_tree_exits_with_the_configuration_status(
     entry_point_repository: ScratchRepository, outside_any_repository: Path
 ):
+    """
+    Run outside a work tree exits with the configuration status.
+    """
     result = run_entry_point_outside(
         entry_point_repository, outside_any_repository, MODULE_WITH_HELP, "--help"
     )
@@ -184,6 +190,9 @@ def test_run_outside_a_work_tree_exits_with_the_configuration_status(
 def test_a_hook_run_outside_a_work_tree_does_nothing_and_says_nothing(
     entry_point_repository: ScratchRepository, outside_any_repository: Path
 ):
+    """
+    A hook run outside a work tree does nothing and says nothing.
+    """
     result = run_entry_point_outside(
         entry_point_repository,
         outside_any_repository,
@@ -198,6 +207,9 @@ def test_a_hook_run_outside_a_work_tree_does_nothing_and_says_nothing(
 def test_a_hook_run_inside_a_work_tree_runs_the_module(
     entry_point_repository: ScratchRepository,
 ):
+    """
+    A hook run inside a work tree runs the module.
+    """
     result = run_entry_point(
         entry_point_repository,
         PackageModuleCommand.hook_flag,
@@ -320,6 +332,9 @@ def test_a_failed_install_is_one_line_naming_what_to_run(
 def test_an_install_held_by_a_live_process_past_the_wait_is_one_line_naming_the_lock(
     entry_point_repository: ScratchRepository, running_shell_process_id: int
 ):
+    """
+    An install held by a live process past the wait is one line naming the lock.
+    """
     installed_source_file(entry_point_repository).unlink()
     hold_install_lock(entry_point_repository, running_shell_process_id)
 

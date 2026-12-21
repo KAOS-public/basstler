@@ -136,6 +136,7 @@ class TestEditingRulesOnTheNotesBranch:
 def test_the_rules_are_printed_as_the_file_renders_them(
     rules_repository: ScratchRepository, capsys: pytest.CaptureFixture[str]
 ):
+    """The rules are printed as the file renders them."""
     show_rules()
 
     assert capsys.readouterr().out.strip() == STARTING_RULES.render().strip()

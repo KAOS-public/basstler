@@ -27,6 +27,9 @@ def listed_other_repository() -> tuple[ListedRepositoryPlans, PlanDirectory]:
 
 
 def test_a_listed_repository_s_plans_are_read_from_the_listing():
+    """
+    A listed repository s plans are read from the listing.
+    """
     listed, plans = listed_other_repository()
     assert listed.read(repository=NotesRepository.OTHER.repository) is plans
 
@@ -43,5 +46,8 @@ def test_a_listed_repository_named_in_another_case_is_read_too():
 
 
 def test_a_repository_not_listed_cannot_be_read():
+    """
+    A repository not listed cannot be read.
+    """
     listed, _ = listed_other_repository()
     assert listed.read(repository=NotesRepository.UNREADABLE.repository) is None

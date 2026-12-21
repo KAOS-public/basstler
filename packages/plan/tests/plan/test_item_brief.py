@@ -212,6 +212,9 @@ def test_the_brief_holds_the_plan_header_and_the_item(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief holds the plan header and the item.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
     header = BRIEFED_MANIFEST.item_header(item=BRIEFED_ITEM)
 
@@ -222,6 +225,9 @@ def test_the_brief_says_which_dependencies_are_ready_to_build_on(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief says which dependencies are ready to build on.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert [
@@ -240,6 +246,9 @@ def test_the_brief_resolves_a_dependency_in_another_plan(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief resolves a dependency in another plan.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert (
@@ -254,6 +263,9 @@ def test_the_brief_holds_the_plans_standing_rules(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief holds the plans standing rules.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert (
@@ -290,6 +302,9 @@ def test_the_brief_holds_the_repositorys_rules(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief holds the repositorys rules.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert brief[ItemBriefKey.REPOSITORY_RULES] == [
@@ -304,6 +319,9 @@ def test_a_repository_without_rules_is_briefed_with_none(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    A repository without rules is briefed with none.
+    """
     briefed_repository.remove_from_notes_branch(
         relative_path=ProjectLocation.PLAN_RULES
     )
@@ -317,6 +335,9 @@ def test_an_item_is_briefed_the_same_by_its_branch(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    An item is briefed the same by its branch.
+    """
     by_branch = read_brief(
         briefed_repository,
         pull_request_source,
@@ -330,6 +351,9 @@ def test_an_item_the_plan_does_not_track_is_refused(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    An item the plan does not track is refused.
+    """
     with pytest.raises(ItemNotTrackedError):
         read_brief(
             briefed_repository,
@@ -512,6 +536,9 @@ def test_the_brief_of_an_item_without_external_dependencies_has_no_such_guidance
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief of an item without external dependencies has no such guidance.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert ItemBriefKey.EXTERNAL_DEPENDENCIES_GUIDANCE not in brief
@@ -549,6 +576,9 @@ def test_the_brief_of_an_item_without_sources_has_no_such_guidance(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief of an item without sources has no such guidance.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert ItemBriefKey.SOURCES_GUIDANCE not in brief

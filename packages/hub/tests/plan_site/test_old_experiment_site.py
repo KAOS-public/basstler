@@ -118,6 +118,9 @@ def test_every_plan_is_built_beside_an_old_experiment(
 def test_the_old_experiment_item_shows_the_problem_as_its_blocker(
     old_experiment_site: RepositorySite, tmp_path: Path
 ):
+    """
+    The old experiment item shows the problem as its blocker.
+    """
     old_experiment_site.build(output=tmp_path)
 
     page = TextFile(
@@ -135,6 +138,9 @@ def test_the_build_reports_the_old_experiment(
     tmp_path: Path,
     capsys: pytest.CaptureFixture,
 ):
+    """
+    The build reports the old experiment.
+    """
     old_experiment_site.build(output=tmp_path)
 
     assert (

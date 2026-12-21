@@ -1,13 +1,6 @@
 """
-Tests that the manifest-staleness rule reaches every skill it binds.
-
-The rule lives in one document, referenced by each skill rather than restated in it, so
-what needs guarding is the reference: a skill that writes plan data without citing the
-rule is exactly the drift the document exists to end.
-
-Which skills are bound is *derived* from what they do - a skill that runs a plan-writing
-script is bound by that fact - rather than listed here, so a skill added later is
-covered without this file being edited.
+Tests that every skill writing plan data cites the manifest-staleness document, the
+skills bound being derived from the scripts they run.
 """
 
 from __future__ import annotations
@@ -192,6 +185,7 @@ def skills_writing_plan_data() -> list[Path]:
     "skill", skills_writing_plan_data(), ids=lambda skill: skill.parent.name
 )
 def test_a_skill_that_writes_plan_data_cites_the_staleness_rule(skill: Path):
+    """A skill that writes plan data cites the staleness rule."""
     document = RepositoryLocation.PLUGIN / SkillDirectory.MANIFEST_STALENESS_DOCUMENT
 
     assert document.resolve() in linked_documents(skill)

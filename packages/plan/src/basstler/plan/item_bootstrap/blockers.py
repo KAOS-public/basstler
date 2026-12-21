@@ -66,6 +66,9 @@ class ItemWrite(TrackedItem):
     """
 
     def to_json(self) -> dict[str, Any]:
+        """
+        :meth:`TrackedItem.to_json`, with the status the item had before.
+        """
         return {
             **super().to_json(),
             ReportKey.PREVIOUS_STATUS: self.previous_status.value,

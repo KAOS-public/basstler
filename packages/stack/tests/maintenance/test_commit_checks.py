@@ -67,6 +67,9 @@ def a_repository_reporting(
 
 
 def test_the_verdict_covers_every_page_of_check_runs_and_the_commit_statuses():
+    """
+    The verdict covers every page of check runs and the commit statuses.
+    """
     repository = a_repository_reporting(
         RecordedRestResponse.CHECK_RUNS, RecordedRestResponse.STATUS
     )
@@ -80,6 +83,9 @@ def test_the_verdict_covers_every_page_of_check_runs_and_the_commit_statuses():
 
 
 def test_a_commit_nothing_reported_on_is_not_reported():
+    """
+    A commit nothing reported on is not reported.
+    """
     repository = a_repository_reporting(
         RecordedRestResponse.CHECK_RUNS_NONE, RecordedRestResponse.STATUS_NONE
     )
@@ -102,6 +108,9 @@ def test_a_route_is_not_an_operating_system_path(
 
 
 def test_a_commit_report_is_listed_below_the_commit_with_slashes():
+    """
+    A commit report is listed below the commit with slashes.
+    """
     assert GitHubRepository._commit_report(
         commit=HEAD_SHA, report=CommitReport.CHECK_RUNS
     ) == (f"/commits/{HEAD_SHA}/check-runs")

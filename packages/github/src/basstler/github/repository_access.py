@@ -1,11 +1,6 @@
 """
-Reading and writing a repository's pull requests and labels.
-
-The reading and the writing halves are declared separately, so a caller that must not
-write - the board export - can be handed a reader and provably cannot. Every write here
-was probed against the live API first: a pull request's *base branch* is the one the
-credential a session carries is refused, which is why retargeting is reported for a
-caller to perform rather than performed.
+Reading and writing a repository's pull requests and labels, the reading and writing
+halves declared apart so a caller that must not write is handed only a reader.
 """
 
 from __future__ import annotations
@@ -282,11 +277,8 @@ class PullRequestListingSpecification:
 class PullRequestListState(PullRequestListingSpecification, Enum):
     """
     The pull request states the list API filters on: each :class:`RestPullRequestState` a
-    pull request reports, plus every state at once.
-
-    Each member *is* a :class:`PullRequestListingSpecification`, written as its fields
-    in declaration order - ``state_parameter_value``, then ``states`` - which the enum passes straight to
-    the dataclass.
+    pull request reports, plus every state at once, each member being its
+    :class:`PullRequestListingSpecification`.
     """
 
     OPEN = RestPullRequestState.OPEN.value, (RestPullRequestState.OPEN,)

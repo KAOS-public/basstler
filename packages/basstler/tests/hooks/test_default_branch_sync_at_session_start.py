@@ -23,6 +23,9 @@ from basstler_testing.maintenance.forked_scratch_repository import (
 def test_session_start_reports_the_catching_up_and_still_starts(
     forked: ForkedScratchRepository,
 ):
+    """
+    Session start reports the catching up and still starts.
+    """
     repository = forked.repository
     repository.install_hook_scripts(
         PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,

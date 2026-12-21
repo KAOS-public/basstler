@@ -1,11 +1,6 @@
 """
-Tests for reading an upstream pull request over REST, the way a Claude Code session can.
-
-A session's proxy refuses GraphQL but answers REST, including a review-threads route of
-its own that carries each thread's resolved state. The REST reader parses those
-responses into the same models the GraphQL reader builds, so the recordings here
-describe the same pull request the GraphQL recordings do and the two readers are held to
-the same report.
+Tests for reading an upstream pull request over REST, as a Claude Code session does,
+held to the same report as the GraphQL reader for the same recorded pull request.
 """
 
 from __future__ import annotations
@@ -78,6 +73,9 @@ def test_the_rest_read_reports_what_the_graphql_read_does(include_resolved: bool
 
 
 def test_a_thread_gathers_its_comments_from_every_page():
+    """
+    A thread gathers its comments from every page.
+    """
     snapshot = make_reader(pull_request_responses()).read_current_state(
         pull_request_number=NUMBER
     )
@@ -90,6 +88,9 @@ def test_a_thread_gathers_its_comments_from_every_page():
 
 
 def test_a_thread_carries_its_resolved_and_outdated_state():
+    """
+    A thread carries its resolved and outdated state.
+    """
     snapshot = make_reader(pull_request_responses()).read_current_state(
         pull_request_number=NUMBER
     )
@@ -185,6 +186,9 @@ def test_a_comment_no_longer_listed_is_left_out_of_its_thread():
 
 
 def test_check_runs_and_commit_statuses_are_read_together_in_order():
+    """
+    Check runs and commit statuses are read together in order.
+    """
     checks = (
         make_reader(pull_request_responses())
         .read_current_state(pull_request_number=NUMBER)
@@ -200,6 +204,9 @@ def test_check_runs_and_commit_statuses_are_read_together_in_order():
 
 
 def test_a_head_commit_nothing_reported_against_has_no_checks():
+    """
+    A head commit nothing reported against has no checks.
+    """
     responses = pull_request_responses(
         RecordedRestResponse.CHECK_RUNS_NONE, RecordedRestResponse.STATUS_NONE
     )
@@ -238,6 +245,9 @@ def test_the_verdict_is_the_worst_outcome_reported(
 
 
 def test_a_branch_resolves_to_its_open_pull_request_over_a_merged_one():
+    """
+    A branch resolves to its open pull request over a merged one.
+    """
     reader = make_reader(
         {
             ROUTE.pull_requests_for_head(
@@ -250,6 +260,9 @@ def test_a_branch_resolves_to_its_open_pull_request_over_a_merged_one():
 
 
 def test_the_search_names_the_fork_owner_and_the_branch():
+    """
+    The search names the fork owner and the branch.
+    """
     path = ROUTE.pull_requests_for_head(owner=Example.FORK_OWNER, branch=Example.BRANCH)
 
     assert f"head={Example.FORK_OWNER}:{Example.BRANCH}" in path
@@ -257,6 +270,9 @@ def test_the_search_names_the_fork_owner_and_the_branch():
 
 
 def test_a_branch_path_is_escaped_in_the_search():
+    """
+    A branch path is escaped in the search.
+    """
     path = ROUTE.pull_requests_for_head(
         owner=Example.FORK_OWNER, branch="feature/part&more"
     )
@@ -274,6 +290,9 @@ def test_a_branch_path_is_escaped_in_the_search():
 def test_a_branch_with_no_pull_request_of_the_forks_own_is_not_found(
     recorded: RecordedRestResponse,
 ):
+    """
+    A branch with no pull request of the forks own is not found.
+    """
     reader = make_reader(
         {
             ROUTE.pull_requests_for_head(
@@ -287,6 +306,9 @@ def test_a_branch_with_no_pull_request_of_the_forks_own_is_not_found(
 
 
 def test_a_closed_pull_request_that_merged_reads_as_merged():
+    """
+    A closed pull request that merged reads as merged.
+    """
     [merged, _] = RecordedRestResponse.PULL_REQUESTS_FOR_BRANCH.load()[0]
 
     summary = RestPullRequestSummary.from_json(data=merged)
@@ -298,12 +320,18 @@ def test_a_closed_pull_request_that_merged_reads_as_merged():
 
 
 def test_a_claude_code_cloud_session_reads_over_rest(monkeypatch):
+    """
+    A claude code cloud session reads over rest.
+    """
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, "true")
 
     assert ReadSource.detect() is ReadSource.REST
 
 
 def test_anywhere_else_reads_over_graphql(monkeypatch):
+    """
+    Anywhere else reads over graphql.
+    """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
 
     assert ReadSource.detect() is ReadSource.GRAPHQL
@@ -317,6 +345,9 @@ def test_anywhere_else_reads_over_graphql(monkeypatch):
     ],
 )
 def test_each_source_builds_its_own_reader(source: ReadSource, reader_type: type):
+    """
+    Each source builds its own reader.
+    """
     reader = source.reader(upstream_repository=UPSTREAM, fork_owner=Example.FORK_OWNER)
 
     assert isinstance(reader, reader_type)

@@ -138,6 +138,9 @@ class PlanPage(HasPublishedPlanPages, TemplatePage):
         return SiteTemplate.PLAN.name
 
     def __post_init__(self) -> None:
+        """
+        Resolve the plan's dependencies once, for every card on the page.
+        """
         self.dependencies = DependencyResolver(
             plan=self.plan, plan_directory=self.plan_directory
         )

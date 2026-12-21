@@ -86,10 +86,16 @@ from basstler_testing.plan.other_repository_notes import (
 
 
 def test_validation_accepts_a_well_formed_manifest():
+    """
+    Validation accepts a well formed manifest.
+    """
     PlanValidator(manifest=minimal_plan()).validate()  # must not raise
 
 
 def test_validation_rejects_wrong_schema_version():
+    """
+    Validation rejects wrong schema version.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=minimal_plan(schema_version=2)).validate()
     assert isinstance(error.value.problems[0], InvalidSchemaVersion)
@@ -100,6 +106,9 @@ def test_validation_rejects_wrong_schema_version():
 def test_validation_rejects_a_landed_item_count_that_is_not_a_whole_number(
     landed_item_count,
 ):
+    """
+    Validation rejects a landed item count that is not a whole number.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
             manifest=minimal_plan(landed_item_count=landed_item_count)
@@ -110,12 +119,18 @@ def test_validation_rejects_a_landed_item_count_that_is_not_a_whole_number(
 
 
 def test_validation_accepts_a_landed_item_count():
+    """
+    Validation accepts a landed item count.
+    """
     PlanValidator(
         manifest=minimal_plan(landed_item_count=2)
     ).validate()  # must not raise
 
 
 def test_validation_rejects_duplicate_item_ids():
+    """
+    Validation rejects duplicate item ids.
+    """
     items = [
         manifest_item("a"),
         manifest_item("a", title="A again", branch="a2"),
@@ -129,6 +144,9 @@ def test_validation_rejects_duplicate_item_ids():
 
 
 def test_validation_rejects_unknown_track():
+    """
+    Validation rejects unknown track.
+    """
     items = [manifest_item("a", track="no-such-track")]
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=minimal_plan(items=items)).validate()
@@ -136,6 +154,9 @@ def test_validation_rejects_unknown_track():
 
 
 def test_validation_rejects_unknown_wave():
+    """
+    Validation rejects unknown wave.
+    """
     tracks = [
         {
             ManifestKey.IDENTIFIER.key: "track-1",
@@ -149,6 +170,9 @@ def test_validation_rejects_unknown_wave():
 
 
 def test_validation_rejects_unknown_depends_on():
+    """
+    Validation rejects unknown depends on.
+    """
     items = [manifest_item("a", depends_on=["ghost"])]
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=minimal_plan(items=items)).validate()
@@ -158,6 +182,9 @@ def test_validation_rejects_unknown_depends_on():
 
 
 def test_validation_rejects_depends_on_that_is_not_a_list():
+    """
+    Validation rejects depends on that is not a list.
+    """
     # A plain string is iterable char-by-char - must be rejected outright,
     # not silently misinterpreted as a list of one-character dependencies.
     items = [manifest_item("a", depends_on="b")]
@@ -169,6 +196,9 @@ def test_validation_rejects_depends_on_that_is_not_a_list():
 
 
 def test_validation_rejects_blockers_that_is_not_a_list():
+    """
+    Validation rejects blockers that is not a list.
+    """
     # A plain string is iterable char-by-char - must be rejected outright,
     # not silently misinterpreted as one blocker per character.
     items = [manifest_item("a", blockers="some prose describing the blocker")]
@@ -178,6 +208,9 @@ def test_validation_rejects_blockers_that_is_not_a_list():
 
 
 def test_validation_rejects_external_dependencies_that_is_not_a_list():
+    """
+    Validation rejects external dependencies that is not a list.
+    """
     items = [manifest_item("a", external_dependencies="other-plan/some-item")]
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=minimal_plan(items=items)).validate()
@@ -188,6 +221,9 @@ def test_validation_rejects_external_dependencies_that_is_not_a_list():
 
 
 def test_validation_rejects_an_external_dependency_that_is_not_a_record():
+    """
+    Validation rejects an external dependency that is not a record.
+    """
     items = [manifest_item("a", external_dependencies=["other-plan/some-item"])]
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=minimal_plan(items=items)).validate()
@@ -198,6 +234,9 @@ def test_validation_rejects_an_external_dependency_that_is_not_a_record():
 
 
 def test_validation_accepts_external_dependencies_that_resolve_to_nothing():
+    """
+    Validation accepts external dependencies that resolve to nothing.
+    """
     record = ExternalDependency(
         reference="other-plan/some-item",
         title="Some item",
@@ -222,12 +261,18 @@ with each.
 
 
 def test_validation_accepts_an_item_with_sources():
+    """
+    Validation accepts an item with sources.
+    """
     items = [manifest_item("a", sources=[ITEM_SOURCE.to_json()])]
 
     assert PlanValidator(manifest=minimal_plan(items=items)).problems == []
 
 
 def test_validation_rejects_sources_that_is_not_a_list():
+    """
+    Validation rejects sources that is not a list.
+    """
     source = ITEM_SOURCE.to_json()
     items = [manifest_item("a", sources=source)]
 
@@ -240,6 +285,9 @@ def test_validation_rejects_sources_that_is_not_a_list():
     "entry", list(UNREADABLE_SOURCES.values()), ids=list(UNREADABLE_SOURCES)
 )
 def test_validation_rejects_a_source_that_is_no_csl_item_of_a_web_page(entry: Any):
+    """
+    Validation rejects a source that is no csl item of a web page.
+    """
     items = [manifest_item("a", sources=[ITEM_SOURCE.to_json(), entry])]
 
     assert PlanValidator(manifest=minimal_plan(items=items)).problems == [
@@ -248,6 +296,9 @@ def test_validation_rejects_a_source_that_is_no_csl_item_of_a_web_page(entry: An
 
 
 def test_validation_rejects_unknown_status():
+    """
+    Validation rejects unknown status.
+    """
     items = [manifest_item("a", status="in-review")]
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=minimal_plan(items=items)).validate()
@@ -255,6 +306,9 @@ def test_validation_rejects_unknown_status():
 
 
 def test_validation_rejects_a_recommended_model_that_is_no_alias():
+    """
+    Validation rejects a recommended model that is no alias.
+    """
     items = [manifest_item("a", recommended_model="claude-opus-5")]
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=minimal_plan(items=items)).validate()
@@ -373,6 +427,9 @@ def test_validation_accepts_a_status_in_either_spelling(status):
 
 
 def test_validation_collects_every_problem_not_just_the_first():
+    """
+    Validation collects every problem not just the first.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=minimal_plan(schema_version=2, tracks=[])).validate()
     problem_types = {type(problem) for problem in error.value.problems}
@@ -381,12 +438,18 @@ def test_validation_collects_every_problem_not_just_the_first():
 
 
 def test_plan_validation_error_message_joins_every_problem_description():
+    """
+    Plan validation error message joins every problem description.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=minimal_plan(schema_version=2)).validate()
     assert str(error.value) == "schema_version must be 1, got 2"
 
 
 def test_validation_rejects_an_empty_manifest_instead_of_crashing():
+    """
+    Validation rejects an empty manifest instead of crashing.
+    """
     # yaml.safe_load returns None for an empty file - PlanValidator must
     # report this as a PlanValidationError, not crash with an AttributeError
     # from calling .get() on None.
@@ -397,16 +460,25 @@ def test_validation_rejects_an_empty_manifest_instead_of_crashing():
 
 
 def test_validation_rejects_a_non_mapping_manifest_instead_of_crashing():
+    """
+    Validation rejects a non mapping manifest instead of crashing.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=["not", "a", "mapping"]).validate()
     assert isinstance(error.value.problems[0], InvalidManifestRoot)
 
 
 def test_problems_of_a_well_formed_manifest_is_empty():
+    """
+    Problems of a well formed manifest is empty.
+    """
     assert PlanValidator(manifest=minimal_plan()).problems == []
 
 
 def test_problems_lists_what_validate_raises():
+    """
+    Problems lists what validate raises.
+    """
     validator = PlanValidator(manifest=minimal_plan(schema_version=2, tracks=[]))
     with pytest.raises(PlanValidationError) as error:
         validator.validate()
@@ -414,16 +486,20 @@ def test_problems_lists_what_validate_raises():
 
 
 def test_problems_of_a_non_mapping_manifest_is_its_invalid_root():
+    """
+    Problems of a non mapping manifest is its invalid root.
+    """
     assert PlanValidator(manifest=None).problems == [
         InvalidManifestRoot(actual_value=None)
     ]
 
 
 def test_validation_rejects_a_same_track_dependency_cycle():
-    # A same-track cycle (a depends on b, b depends on a) must not pass
-    # validation - without this check the cycle silently drops both items
-    # (and anything depending on them) out of the rendered track later, with
-    # no indication data was lost.
+    """
+    Validation rejects a same track dependency cycle.
+    """
+    # A same-track cycle must not pass validation: it would silently drop both items, and
+    # everything depending on them, out of the rendered track.
     items = [
         manifest_item("a", depends_on=["b"]),
         manifest_item("b", depends_on=["a"]),
@@ -434,6 +510,9 @@ def test_validation_rejects_a_same_track_dependency_cycle():
 
 
 def test_validation_rejects_an_item_depending_on_itself():
+    """
+    Validation rejects an item depending on itself.
+    """
     items = [manifest_item("a", depends_on=["a"])]
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=minimal_plan(items=items)).validate()
@@ -441,6 +520,9 @@ def test_validation_rejects_an_item_depending_on_itself():
 
 
 def test_validation_reports_a_cycle_from_its_earliest_listed_item():
+    """
+    Validation reports a cycle from its earliest listed item.
+    """
     # The walk may enter the cycle anywhere; the report starts where the
     # manifest does, so it reads the same however the search ran.
     items = [
@@ -456,6 +538,9 @@ def test_validation_reports_a_cycle_from_its_earliest_listed_item():
 
 
 def test_validation_accepts_a_dependency_chain_without_a_cycle():
+    """
+    Validation accepts a dependency chain without a cycle.
+    """
     items = [
         manifest_item("a"),
         manifest_item("b", depends_on=["a"]),
@@ -481,6 +566,9 @@ def plan_depending_on(dependency_text: str) -> dict[str, Any]:
 
 
 def test_validation_accepts_a_reference_into_another_plan():
+    """
+    Validation accepts a reference into another plan.
+    """
     PlanValidator(
         manifest=plan_depending_on(foreign_reference(ForeignItemId.READY)),
         plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
@@ -488,6 +576,9 @@ def test_validation_accepts_a_reference_into_another_plan():
 
 
 def test_validation_rejects_an_unknown_plan():
+    """
+    Validation rejects an unknown plan.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
             manifest=plan_depending_on(
@@ -506,6 +597,9 @@ def test_validation_rejects_an_unknown_plan():
 
 
 def test_validation_rejects_an_unknown_item_in_a_known_plan():
+    """
+    Validation rejects an unknown item in a known plan.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
             manifest=plan_depending_on(foreign_reference(ForeignItemId.ABSENT)),
@@ -520,10 +614,11 @@ def test_validation_rejects_an_unknown_item_in_a_known_plan():
 
 
 def test_validation_rejects_a_reference_to_the_plans_own_id():
-    # One item, one spelling: the bare id already names it, so the qualified
-    # form would be a second way to write the same edge. Two items, so the
-    # rejected spelling is the only thing wrong with the manifest - an item
-    # qualifying its own id would also be a self-dependency.
+    """
+    Validation rejects a reference to the plans own id.
+    """
+    # The bare id already names an item of the same plan, so qualifying it is refused; a
+    # second item keeps it from also being a self-dependency.
     own_reference = foreign_reference("a", PLAN_UNDER_TEST_ID)
     plan = minimal_plan(
         items=[
@@ -541,6 +636,9 @@ def test_validation_rejects_a_reference_to_the_plans_own_id():
 
 
 def test_validation_rejects_a_malformed_reference():
+    """
+    Validation rejects a malformed reference.
+    """
     malformed = DependencyReference.separator.join(
         [FixturePlanId.OTHER, ManifestKey.WAVE.key, ForeignItemId.READY]
     )
@@ -557,6 +655,9 @@ def test_validation_rejects_a_malformed_reference():
 
 
 def test_validation_rejects_a_cross_plan_reference_with_no_plans_directory():
+    """
+    Validation rejects a cross plan reference with no plans directory.
+    """
     # Passing it unchecked is the silent-ready fault this feature exists to
     # remove, so an unresolvable reference is refused instead.
     reference = foreign_reference(ForeignItemId.READY)
@@ -568,6 +669,9 @@ def test_validation_rejects_a_cross_plan_reference_with_no_plans_directory():
 
 
 def test_validation_rejects_a_cycle_that_runs_through_another_plan():
+    """
+    Validation rejects a cycle that runs through another plan.
+    """
     # other-plan's foreign-depending-back depends on test-plan/a, so this
     # closes a loop that neither manifest can see on its own.
     reference = foreign_reference(ForeignItemId.DEPENDING_BACK)
@@ -585,6 +689,9 @@ def test_validation_rejects_a_cycle_that_runs_through_another_plan():
 
 
 def test_validation_accepts_a_reference_to_every_item_of_another_plan():
+    """
+    Validation accepts a reference to every item of another plan.
+    """
     PlanValidator(
         manifest=plan_depending_on(whole_plan_reference()),
         plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
@@ -592,6 +699,9 @@ def test_validation_accepts_a_reference_to_every_item_of_another_plan():
 
 
 def test_validation_rejects_every_item_of_an_unknown_plan():
+    """
+    Validation rejects every item of an unknown plan.
+    """
     reference = whole_plan_reference(FixturePlanId.ABSENT)
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
@@ -604,6 +714,9 @@ def test_validation_rejects_every_item_of_an_unknown_plan():
 
 
 def test_validation_rejects_an_item_depending_on_its_own_plan():
+    """
+    Validation rejects an item depending on its own plan.
+    """
     reference = whole_plan_reference(PLAN_UNDER_TEST_ID)
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
@@ -616,6 +729,9 @@ def test_validation_rejects_an_item_depending_on_its_own_plan():
 
 
 def test_validation_rejects_a_whole_plan_reference_with_no_plans_directory():
+    """
+    Validation rejects a whole plan reference with no plans directory.
+    """
     reference = whole_plan_reference()
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(manifest=plan_depending_on(reference)).validate()
@@ -651,6 +767,9 @@ def test_validation_rejects_a_cycle_that_runs_through_a_whole_plan():
 
 
 def test_validation_accepts_a_verdict_on_an_experiment_item_of_its_own_plan():
+    """
+    Validation accepts a verdict on an experiment item of its own plan.
+    """
     plan = minimal_plan(
         items=[
             manifest_item("trial", experiment=experiment_plan_questions()),
@@ -670,6 +789,9 @@ def test_validation_accepts_a_verdict_on_an_experiment_item_of_its_own_plan():
 def test_validation_accepts_a_verdict_on_an_experiment_in_another_plan(
     experiment_reference: str,
 ):
+    """
+    Validation accepts a verdict on an experiment in another plan.
+    """
     plan = minimal_plan(
         items=[
             manifest_item("a", verdict=True, depends_on=[experiment_reference]),
@@ -709,6 +831,9 @@ def test_validation_accepts_a_verdict_on_an_experiment_in_another_plan(
 def test_validation_rejects_a_verdict_depending_on_no_experiment(
     items: list[dict[str, Any]],
 ):
+    """
+    Validation rejects a verdict depending on no experiment.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
             manifest=minimal_plan(items=items),
@@ -720,6 +845,9 @@ def test_validation_rejects_a_verdict_depending_on_no_experiment(
 def test_validation_rejects_a_verdict_depending_on_a_plan_that_is_no_experiment(
     tmp_path,
 ):
+    """
+    Validation rejects a verdict depending on a plan that is no experiment.
+    """
     unmarked = fixture_manifest(FixturePlanId.EXPERIMENT)
     del unmarked[ManifestKey.EXPERIMENT.key]
     manifest_path = tmp_path / FixturePlanId.EXPERIMENT / PlanDocument.MANIFEST
@@ -736,6 +864,9 @@ def test_validation_rejects_a_verdict_depending_on_a_plan_that_is_no_experiment(
 
 
 def test_validation_rejects_an_item_verdict_mark_that_is_no_boolean():
+    """
+    Validation rejects an item verdict mark that is no boolean.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
             manifest=minimal_plan(items=[manifest_item("a", verdict="yes")])
@@ -762,6 +893,9 @@ Each ``experiment`` value that lists no questions, beside the problem it is repo
 def test_validation_names_what_is_wrong_with_an_item_experiment(
     experiment: Any, problem: type[MalformedExperiment]
 ):
+    """
+    Validation names what is wrong with an item experiment.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
             manifest=minimal_plan(items=[manifest_item("a", experiment=experiment)])
@@ -773,6 +907,9 @@ def test_validation_names_what_is_wrong_with_an_item_experiment(
 def test_validation_names_what_is_wrong_with_a_plan_experiment(
     experiment: Any, problem: type[MalformedExperiment]
 ):
+    """
+    Validation names what is wrong with a plan experiment.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
             manifest=minimal_plan(**{ManifestKey.EXPERIMENT.key: experiment})
@@ -781,6 +918,9 @@ def test_validation_names_what_is_wrong_with_a_plan_experiment(
 
 
 def test_an_experiment_listing_its_questions_has_no_problem():
+    """
+    An experiment listing its questions has no problem.
+    """
     assert (
         MalformedExperiment.from_experiment(
             experiment=experiment_plan_questions(), item_identifier="a"
@@ -790,6 +930,9 @@ def test_an_experiment_listing_its_questions_has_no_problem():
 
 
 def test_a_validation_error_suggests_how_to_fix_each_of_its_problems():
+    """
+    A validation error suggests how to fix each of its problems.
+    """
     with pytest.raises(PlanValidationError) as error:
         PlanValidator(
             manifest=minimal_plan(
@@ -841,6 +984,9 @@ def test_validation_accepts_a_plan_saved_from_its_own_repository_in_any_letter_c
 
 
 def test_validation_rejects_two_items_of_one_plan_naming_one_branch():
+    """
+    Validation rejects two items of one plan naming one branch.
+    """
     items = [
         manifest_item("a", branch="shared"),
         manifest_item("b", branch="shared"),
@@ -856,6 +1002,9 @@ def test_validation_rejects_two_items_of_one_plan_naming_one_branch():
 
 
 def test_validation_rejects_a_branch_an_item_of_another_plan_names():
+    """
+    Validation rejects a branch an item of another plan names.
+    """
     foreign_item = fixture_item(FixturePlanId.OTHER, ForeignItemId.NOT_STARTED)
     branch = foreign_item[ManifestKey.BRANCH.key]
     items = [manifest_item("a", branch=branch)]
@@ -886,6 +1035,9 @@ def test_validation_accepts_a_branch_the_saved_copy_of_the_same_plan_names(tmp_p
 
 
 def test_a_sibling_plan_that_is_no_mapping_does_not_stop_the_branch_check(tmp_path):
+    """
+    A sibling plan that is no mapping does not stop the branch check.
+    """
     sibling = tmp_path / FixturePlanId.ABSENT / PlanDocument.MANIFEST
     sibling.parent.mkdir()
     sibling.write_text("- not a plan\n", encoding="utf-8")

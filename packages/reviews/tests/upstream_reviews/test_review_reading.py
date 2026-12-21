@@ -1,12 +1,6 @@
 """
-What the resolve skill's reads of a pull request's reviews must and must not do.
-
-The skill is instructions, so most of what it says can only be checked by reading it.
-Two things are worth asserting: what the upstream read must *not* condition on, and that
-the fork pull request's reviews are read at all, since a review's own body is in neither
-its threads nor its conversation comments.
-
-Filesystem only: no network, no credentials, no scratch repository.
+What the resolve skill's reads of a pull request's reviews must not condition on, and
+that the fork pull request's reviews are read at all.
 """
 
 from __future__ import annotations

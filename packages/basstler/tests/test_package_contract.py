@@ -393,6 +393,7 @@ def package_entry_point() -> PackageModule:
 
 
 def test_a_workflow_that_only_names_the_repository_runs_no_module():
+    """A workflow that only names the repository runs no module."""
     workflow_text = DatasetLocation.WORKFLOW_NAMING_THE_REPOSITORY.read_text(
         encoding="utf-8"
     )
@@ -401,6 +402,7 @@ def test_a_workflow_that_only_names_the_repository_runs_no_module():
 
 
 def test_a_workflow_that_runs_the_entry_point_is_found():
+    """A workflow that runs the entry point is found."""
     workflow_text = DatasetLocation.WORKFLOW_RUNNING_THE_PACKAGE.read_text(
         encoding="utf-8"
     )
@@ -496,11 +498,7 @@ def test_the_plugin_carries_no_python_module():
 def test_no_module_sits_directly_in_the_source_tree():
     """
     The package's modules live under ``src/``, and nothing beside ``pyproject.toml`` is
-    one.
-
-    A module a branch adds where the package used to be merges with no conflict and is
-    then never imported, so the move's own completeness has to be asserted rather than
-    trusted to the merge.
+    one: a module added there would never be imported.
     """
     stray_module_paths = sorted(
         str(path.relative_to(RepositoryLocation.ROOT.value))

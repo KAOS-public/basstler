@@ -33,6 +33,9 @@ class RuleApplicationRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     LEAVE_UNTOUCHED_CODE_ALONE = (
@@ -79,6 +82,9 @@ class AskTheDeveloperRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     ASK_INSTEAD_OF_INVENTING_REASONS = (
@@ -112,6 +118,9 @@ class TestingRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
 
@@ -123,6 +132,9 @@ class WritingTestsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     WRITE_TESTS_WITH_PYTEST = (
@@ -160,6 +172,9 @@ class AssertionsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     ASSERT_EXACT_EXPECTED_VALUES = (
@@ -200,6 +215,9 @@ class ExternalServicesAndCIRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     EVERY_TEST_RUNS_IN_CI = (
@@ -232,6 +250,9 @@ class RunningTestsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`TestingRules`.
+        """
         return TestingRules
 
     RUN_TESTS_WITH_PYTEST = "Run tests with pytest"
@@ -249,6 +270,9 @@ class CodeStyleRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     RUFF_CHECK_PASSES = (
@@ -299,6 +323,9 @@ class NamingRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeStyleRules`.
+        """
         return CodeStyleRules
 
     CORRECT_SIMPLE_DESCRIPTIVE_NAMES = (
@@ -412,6 +439,9 @@ class DesignPrinciplesRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     OBJECT_ORIENTED_AND_SOLID = (
@@ -511,6 +541,9 @@ class MethodsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     EXTRACT_METHODS_THAT_EARN_THEIR_ABSTRACTION = (
@@ -553,6 +586,9 @@ class ErrorsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     NEVER_TRY_EXCEPT = (
@@ -599,6 +635,9 @@ class ConstantsAndClassLevelValuesRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     TRUE_CONSTANTS_AT_MODULE_LEVEL = (
@@ -635,6 +674,9 @@ class MutabilityRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     FROZEN_BY_DEFAULT = (
@@ -668,6 +710,9 @@ class StructuredDataRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`DesignPrinciplesRules`.
+        """
         return DesignPrinciplesRules
 
     PREFER_STRUCTURED_DATA = (
@@ -773,6 +818,9 @@ class TypeHintsRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     ACCURATE_TYPE_HINTS = (
@@ -810,6 +858,9 @@ class DocumentationRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     DOCUMENT_EVERY_CONSTRUCT = (
@@ -906,6 +957,9 @@ class VersionControlRules(Section):
     @classproperty
     @override
     def parent(cls) -> type[Section]:
+        """
+        :attr:`Section.parent`: :class:`CodeQualityRules`.
+        """
         return CodeQualityRules
 
     AUTHOR_AS_THE_HUMAN = (

@@ -58,6 +58,9 @@ def start_action_of_held_back_item() -> StartNowAction:
 def test_a_chip_waiting_on_a_draft_names_that_pull_request_s_api_address(
     site: RepositorySite, tmp_path: Path
 ):
+    """
+    A chip waiting on a draft names that pull request s api address.
+    """
     site.build(output=tmp_path)
     assert (
         f'{DraftRecheckAttribute.PULL_REQUEST}="{OPEN_PULL_REQUEST.api_url}"'
@@ -70,6 +73,9 @@ def test_a_chip_on_a_dependency_ready_for_review_names_no_pull_request(
     pull_request_source: RecordedPullRequestSource,
     tmp_path: Path,
 ):
+    """
+    A chip on a dependency ready for review names no pull request.
+    """
     pull_request_source.records[OPEN_PULL_REQUEST] = PullRequestRecord(
         state=RestPullRequestState.OPEN, draft=False
     )
@@ -82,6 +88,9 @@ def test_a_chip_on_a_dependency_ready_for_review_names_no_pull_request(
 def test_an_item_held_back_only_by_a_draft_carries_its_start_action_hidden(
     site: RepositorySite, tmp_path: Path
 ):
+    """
+    An item held back only by a draft carries its start action hidden.
+    """
     site.build(output=tmp_path)
     page = page_of(tmp_path, SitePlan.SECOND)
     assert f"hidden {DraftRecheckAttribute.START_ACTION}>" in page
@@ -93,6 +102,9 @@ def test_an_item_held_back_by_a_dependency_without_a_draft_carries_no_start_acti
     pull_request_source: RecordedPullRequestSource,
     tmp_path: Path,
 ):
+    """
+    An item held back by a dependency without a draft carries no start action.
+    """
     del pull_request_source.records[OPEN_PULL_REQUEST]
     site.build(output=tmp_path)
     assert start_action_of_held_back_item().command not in page_of(
@@ -117,6 +129,9 @@ def open_second_plan_page(
     """
 
     def answer_for_github(route: Route) -> None:
+        """
+        Answer the page's request to GitHub with the pull request at the test's status.
+        """
         route.fulfill(
             status=status,
             headers={"Access-Control-Allow-Origin": "*"},
@@ -169,6 +184,9 @@ def test_a_dependency_no_longer_draft_makes_its_dependent_startable(
     tmp_path: Path,
     now: dict[PullRequestField, Any],
 ):
+    """
+    A dependency no longer draft makes its dependent startable.
+    """
     site.build(output=tmp_path)
     open_second_plan_page(
         browser_page, tmp_path, HTTPStatus.OK, api_pull_request(OPEN_PULL_REQUEST, now)
@@ -180,6 +198,9 @@ def test_a_dependency_no_longer_draft_makes_its_dependent_startable(
 def test_a_dependency_still_draft_keeps_its_dependent_held_back(
     site: RepositorySite, browser_page: Page, tmp_path: Path
 ):
+    """
+    A dependency still draft keeps its dependent held back.
+    """
     site.build(output=tmp_path)
     still_draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
     open_second_plan_page(browser_page, tmp_path, HTTPStatus.OK, still_draft)
@@ -190,6 +211,9 @@ def test_a_dependency_still_draft_keeps_its_dependent_held_back(
 def test_a_pull_request_github_does_not_show_keeps_its_dependent_held_back(
     site: RepositorySite, browser_page: Page, tmp_path: Path
 ):
+    """
+    A pull request github does not show keeps its dependent held back.
+    """
     site.build(output=tmp_path)
     open_second_plan_page(browser_page, tmp_path, HTTPStatus.NOT_FOUND, {})
     expect(held_back_chip(browser_page)).to_have_class("chip chip-unmet")

@@ -57,6 +57,9 @@ def parsed_items(version: PlanVersion) -> dict[str, dict[str, Any]]:
 
 
 def test_an_edit_to_another_item_survives_the_session_s_save():
+    """
+    An edit to another item survives the session s save.
+    """
     session = blocked(read_version(), FIRST_ITEM)
     latest = deferred(read_version(), SECOND_ITEM)
 
@@ -66,18 +69,27 @@ def test_an_edit_to_another_item_survives_the_session_s_save():
 
 
 def test_a_save_onto_an_unchanged_plan_writes_the_session_s_text():
+    """
+    A save onto an unchanged plan writes the session s text.
+    """
     session = blocked(read_version(), FIRST_ITEM)
 
     assert merged(session, read_version()) == session
 
 
 def test_an_untouched_session_keeps_what_the_other_writer_saved():
+    """
+    An untouched session keeps what the other writer saved.
+    """
     latest = deferred(read_version(), SECOND_ITEM)
 
     assert merged(read_version(), latest) == latest
 
 
 def test_an_item_the_session_added_joins_the_other_writer_s_edit():
+    """
+    An item the session added joins the other writer s edit.
+    """
     session = add_new_item(read_version())
     latest = deferred(read_version(), SECOND_ITEM)
 
@@ -87,6 +99,9 @@ def test_an_item_the_session_added_joins_the_other_writer_s_edit():
 
 
 def test_an_item_the_other_writer_dropped_stays_dropped():
+    """
+    An item the other writer dropped stays dropped.
+    """
     session = blocked(read_version(), FIRST_ITEM)
     latest = without_item(read_version(), SECOND_ITEM)
 
@@ -96,6 +111,9 @@ def test_an_item_the_other_writer_dropped_stays_dropped():
 
 
 def test_dropping_every_item_leaves_a_manifest_that_reads_as_no_items():
+    """
+    Dropping every item leaves a manifest that reads as no items.
+    """
     session = read_version()
     for identifier in read_version().items_by_identifier:
         session = without_item(session, identifier)
@@ -119,6 +137,9 @@ def flush_version() -> PlanVersion:
 
 
 def test_dropping_one_flush_item_keeps_the_others():
+    """
+    Dropping one flush item keeps the others.
+    """
     session = without_item(flush_version(), FIRST_ITEM)
     latest = deferred(flush_version(), SECOND_ITEM)
 
@@ -128,6 +149,9 @@ def test_dropping_one_flush_item_keeps_the_others():
 
 
 def test_a_flush_plan_field_the_session_changed_is_merged_whole():
+    """
+    A flush plan field the session changed is merged whole.
+    """
     session = PlanVersion(
         manifest_text=DatasetLocation.FLUSH_SEQUENCES_PLAN.read_text(
             encoding="utf-8"
@@ -145,6 +169,9 @@ def test_a_flush_plan_field_the_session_changed_is_merged_whole():
 
 
 def test_a_plan_field_the_session_changed_joins_an_item_edit():
+    """
+    A plan field the session changed joins an item edit.
+    """
     session = PlanVersion(
         manifest_text=DatasetLocation.BOOTSTRAP_PLAN.read_text(
             encoding="utf-8"
@@ -161,6 +188,9 @@ def test_a_plan_field_the_session_changed_joins_an_item_edit():
 
 
 def test_a_roadmap_edit_joins_an_item_edit():
+    """
+    A roadmap edit joins an item edit.
+    """
     session = set_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
     latest = deferred(read_version(), SECOND_ITEM)
 
@@ -180,6 +210,9 @@ The id of the wave, the track and the item in
 
 
 def test_an_item_edit_sharing_its_id_with_a_wave_and_a_track_leaves_them_untouched():
+    """
+    An item edit sharing its id with a wave and a track leaves them untouched.
+    """
     read = PlanVersion(
         manifest_text=DatasetLocation.SHARED_IDENTIFIER_PLAN.read_text(
             encoding="utf-8"
@@ -199,6 +232,9 @@ def test_an_item_edit_sharing_its_id_with_a_wave_and_a_track_leaves_them_untouch
 
 
 def test_an_item_both_writers_changed_differently_is_refused():
+    """
+    An item both writers changed differently is refused.
+    """
     session = blocked(read_version(), FIRST_ITEM)
     latest = deferred(read_version(), FIRST_ITEM)
 
@@ -209,6 +245,9 @@ def test_an_item_both_writers_changed_differently_is_refused():
 
 
 def test_an_item_both_writers_changed_alike_is_not_a_conflict():
+    """
+    An item both writers changed alike is not a conflict.
+    """
     session = blocked(read_version(), FIRST_ITEM)
 
     assert merged(session, blocked(read_version(), FIRST_ITEM)) == blocked(
@@ -217,6 +256,9 @@ def test_an_item_both_writers_changed_alike_is_not_a_conflict():
 
 
 def test_an_item_the_session_changed_but_another_writer_dropped_is_refused():
+    """
+    An item the session changed but another writer dropped is refused.
+    """
     session = blocked(read_version(), FIRST_ITEM)
     latest = without_item(read_version(), FIRST_ITEM)
 
@@ -227,7 +269,12 @@ def test_an_item_the_session_changed_but_another_writer_dropped_is_refused():
 
 
 def test_a_plan_field_both_writers_changed_differently_is_refused():
+    """
+    A plan field both writers changed differently is refused.
+    """
+
     def renamed(title: str) -> PlanVersion:
+        """:return: The bootstrap plan, its title changed to *title*."""
         return PlanVersion(
             manifest_text=DatasetLocation.BOOTSTRAP_PLAN.read_text(
                 encoding="utf-8"
@@ -242,6 +289,9 @@ def test_a_plan_field_both_writers_changed_differently_is_refused():
 
 
 def test_a_roadmap_both_writers_changed_differently_is_refused():
+    """
+    A roadmap both writers changed differently is refused.
+    """
     session = set_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_SESSION_RULE)
     latest = set_roadmap(read_version(), DatasetLocation.ROADMAP_WITH_CONCURRENT_RULE)
 
@@ -255,6 +305,9 @@ def test_a_roadmap_both_writers_changed_differently_is_refused():
 
 
 def test_a_new_plan_is_saved_as_the_session_wrote_it():
+    """
+    A new plan is saved as the session wrote it.
+    """
     session = read_version()
 
     result = PlanMerge(
@@ -265,6 +318,9 @@ def test_a_new_plan_is_saved_as_the_session_wrote_it():
 
 
 def test_a_plan_removed_since_it_was_read_is_refused():
+    """
+    A plan removed since it was read is refused.
+    """
     with pytest.raises(PlanRemovedSinceReadError):
         PlanMerge(
             read=read_version(),
@@ -277,6 +333,9 @@ def test_a_plan_removed_since_it_was_read_is_refused():
 
 
 def test_a_version_reads_back_the_documents_it_wrote(tmp_path: Path):
+    """
+    A version reads back the documents it wrote.
+    """
     version = blocked(read_version(), FIRST_ITEM)
 
     version.write(directory=tmp_path)
@@ -285,6 +344,9 @@ def test_a_version_reads_back_the_documents_it_wrote(tmp_path: Path):
 
 
 def test_a_directory_without_the_plan_reads_as_absent(tmp_path: Path):
+    """
+    A directory without the plan reads as absent.
+    """
     assert PlanVersion.from_directory(directory=tmp_path) == PlanVersion.absent()
 
 
@@ -308,6 +370,9 @@ def set_landed_item_count(version: PlanVersion, count: int) -> PlanVersion:
 
 
 def test_the_landed_item_count_is_the_latest_writer_s_whatever_the_session_holds():
+    """
+    The landed item count is the latest writer s whatever the session holds.
+    """
     session = set_landed_item_count(blocked(read_version(), FIRST_ITEM), 1)
     latest = set_landed_item_count(read_version(), 2)
 

@@ -33,6 +33,9 @@ The module printing which identifiers the second of four shards holds.
 
 
 def test_every_test_runs_in_exactly_one_shard():
+    """
+    Every test runs in exactly one shard.
+    """
     shards = [SuiteShard(index=index, count=4) for index in range(4)]
 
     holders = [
@@ -44,6 +47,9 @@ def test_every_test_runs_in_exactly_one_shard():
 
 
 def test_the_whole_suite_is_one_shard():
+    """
+    The whole suite is one shard.
+    """
     shard = SuiteShard(index=0, count=1)
 
     assert all(
@@ -75,6 +81,9 @@ def test_a_test_falls_in_the_same_shard_in_every_process():
 
 
 def test_the_shards_take_shares_of_the_suite_near_an_even_split():
+    """
+    The shards take shares of the suite near an even split.
+    """
     shards = [SuiteShard(index=index, count=4) for index in range(4)]
 
     sizes = [
@@ -91,11 +100,17 @@ def test_the_shards_take_shares_of_the_suite_near_an_even_split():
 
 @pytest.mark.parametrize("index", [-1, 4])
 def test_a_shard_outside_the_count_is_refused(index):
+    """
+    A shard outside the count is refused.
+    """
     with pytest.raises(pytest.UsageError):
         SuiteShard(index=index, count=4)
 
 
 def test_no_shards_are_refused():
+    """
+    No shards are refused.
+    """
     with pytest.raises(pytest.UsageError):
         SuiteShard(index=0, count=0)
 

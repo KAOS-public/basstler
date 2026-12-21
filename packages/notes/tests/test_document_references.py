@@ -45,6 +45,9 @@ def retired_in_installed_major_release() -> dict[str, Retirement]:
 
 
 def test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them():
+    """
+    Notes naming moved modules and a retired skill report each of them.
+    """
     notes = DatasetLocation.NOTES_CITING_RETIRED_NAMES.read_text(encoding="utf-8")
 
     stale = CitedNames.in_text(text=notes).stale(
@@ -61,6 +64,9 @@ def test_notes_naming_moved_modules_and_a_retired_skill_report_each_of_them():
 
 
 def test_a_retired_skill_is_reported_with_what_replaced_it():
+    """
+    A retired skill is reported with what replaced it.
+    """
     notes = DatasetLocation.NOTES_CITING_RETIRED_NAMES.read_text(encoding="utf-8")
 
     retirements = retired_in_installed_major_release()
@@ -73,6 +79,9 @@ def test_a_retired_skill_is_reported_with_what_replaced_it():
 
 
 def test_the_next_major_release_no_longer_reports_a_retired_skill():
+    """
+    The next major release no longer reports a retired skill.
+    """
     notes = CitedNames.in_text(
         text=DatasetLocation.NOTES_CITING_RETIRED_NAMES.read_text(encoding="utf-8")
     )
@@ -95,6 +104,9 @@ def test_the_next_major_release_no_longer_reports_a_retired_skill():
 
 
 def test_a_module_nothing_replaces_has_no_replacement():
+    """
+    A module nothing replaces has no replacement.
+    """
     assert ShippedModules.installed().replacement_for(cited="no_such_module") is None
 
 
@@ -103,6 +115,9 @@ def test_a_module_nothing_replaces_has_no_replacement():
 
 @pytest.mark.parametrize("skill", list(RetiredSkill))
 def test_a_retired_skill_is_not_shipped(skill: RetiredSkill):
+    """
+    A retired skill is not shipped.
+    """
     skill_directory = (
         RepositoryLocation.PLUGIN.value
         / SkillDirectory.DIRECTORY
@@ -116,4 +131,7 @@ def test_a_retired_skill_is_not_shipped(skill: RetiredSkill):
 def test_a_retired_skill_is_removed_once_its_major_release_is_superseded(
     skill: RetiredSkill,
 ):
+    """
+    A retired skill is removed once its major release is superseded.
+    """
     assert skill.value.major_version == ShippedModules.installed().major_version

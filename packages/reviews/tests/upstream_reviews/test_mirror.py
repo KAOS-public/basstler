@@ -90,6 +90,9 @@ What every refresh here asks for.
 
 
 def test_the_comment_reads_back_as_the_post_it_was_written_from():
+    """
+    The comment reads back as the post it was written from.
+    """
     post = UpstreamReviewsPost(mirrored="By run 7.", report="## Checks\n\nAll passed.")
 
     assert UpstreamReviewsPost.from_markdown(markdown=post.markdown) == post
@@ -99,6 +102,9 @@ def test_the_comment_reads_back_as_the_post_it_was_written_from():
 
 
 def test_a_number_given_is_the_pull_request():
+    """
+    A number given is the pull request.
+    """
     target = ForkPullRequestTarget.from_command_line(
         fork=FORK, pull_request=FORK_PULL_REQUEST.number, branch=None
     )
@@ -108,6 +114,9 @@ def test_a_number_given_is_the_pull_request():
 
 
 def test_a_branch_given_without_a_number_names_its_open_pull_request():
+    """
+    A branch given without a number names its open pull request.
+    """
     target = ForkPullRequestTarget.from_command_line(
         fork=FORK, pull_request=None, branch=Example.BRANCH
     )
@@ -118,6 +127,9 @@ def test_a_branch_given_without_a_number_names_its_open_pull_request():
 
 
 def test_a_branch_names_its_open_pull_request():
+    """
+    A branch names its open pull request.
+    """
     path = FORK.open_pull_requests_from_branch_path(branch=Example.BRANCH)
     github = RecordedGitHubClient(
         pages={path: [[{"number": FORK_PULL_REQUEST.number}]]}
@@ -131,6 +143,9 @@ def test_a_branch_names_its_open_pull_request():
 
 
 def test_a_branch_without_an_open_pull_request_is_refused_by_name():
+    """
+    A branch without an open pull request is refused by name.
+    """
     path = FORK.open_pull_requests_from_branch_path(branch=Example.BRANCH)
     github = RecordedGitHubClient(pages={path: [[]]})
     branch = Branch(repository=FORK, name=Example.BRANCH)
@@ -142,6 +157,9 @@ def test_a_branch_without_an_open_pull_request_is_refused_by_name():
 
 
 def test_a_target_naming_neither_a_number_nor_a_branch_is_refused():
+    """
+    A target naming neither a number nor a branch is refused.
+    """
     with pytest.raises(ForkPullRequestNotFound) as raised:
         ForkPullRequestTarget.from_command_line(
             fork=FORK, pull_request=None, branch=None
@@ -234,6 +252,9 @@ def the_direct_report() -> str:
 
 
 def test_the_first_run_posts_the_upstream_report_with_its_failure_logs():
+    """
+    The first run posts the upstream report with its failure logs.
+    """
     github = fork_pull_request_commented()
 
     post = publication(github, contributed_upstream()).publish()
@@ -245,6 +266,9 @@ def test_the_first_run_posts_the_upstream_report_with_its_failure_logs():
 
 
 def test_the_comment_names_the_run_and_the_fork_branch_s_commit():
+    """
+    The comment names the run and the fork branch s commit.
+    """
     pull_request = RecordedRestResponse.PULL_REQUEST.load()
 
     post = publication(fork_pull_request_commented(), contributed_upstream()).publish()
@@ -256,6 +280,9 @@ def test_the_comment_names_the_run_and_the_fork_branch_s_commit():
 
 
 def test_a_later_run_edits_the_comment_in_place():
+    """
+    A later run edits the comment in place.
+    """
     earlier = UpstreamReviewsPost(mirrored="By run 6.", report="Earlier.")
     github = fork_pull_request_commented("Unrelated.", earlier.markdown)
 
@@ -265,6 +292,9 @@ def test_a_later_run_edits_the_comment_in_place():
 
 
 def test_a_branch_never_contributed_has_nothing_mirrored():
+    """
+    A branch never contributed has nothing mirrored.
+    """
     github = fork_pull_request_commented()
     upstream = ReplayingClient(
         responses=[RecordedResponse.BRANCH_PULL_REQUESTS_NONE.load()]
@@ -292,6 +322,9 @@ def refresh_files(
 
 
 def test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows(fork):
+    """
+    A refresh is pushed on its pull request s branch beside the workflows.
+    """
     installation = ActionInstallation(branch_or_tag=BRANCH_OR_TAG)
     installation.install(branch=fork.branch)
 
@@ -316,6 +349,9 @@ def test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows(f
 
 
 def test_a_refresh_leaves_the_action_branch_as_installed(fork):
+    """
+    A refresh leaves the action branch as installed.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     installed = git(fork.remote, "rev-parse", ActionBranch.NAME)
 
@@ -347,6 +383,9 @@ def test_a_new_refresh_replaces_one_still_on_the_branch(fork, monkeypatch):
 
 
 def test_each_pull_request_is_refreshed_once_on_a_branch_of_its_own(fork):
+    """
+    Each pull request is refreshed once on a branch of its own.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
 
     pushed = refreshes(fork).send(
@@ -365,11 +404,17 @@ def test_each_pull_request_is_refreshed_once_on_a_branch_of_its_own(fork):
 
 
 def test_a_fork_without_the_action_is_sent_no_refresh(fork):
+    """
+    A fork without the action is sent no refresh.
+    """
     assert refreshes(fork).send(fork_pull_requests=[FORK_PULL_REQUEST]) == {}
     assert fork.branches() == ["main"]
 
 
 def test_an_action_installed_before_the_mirror_is_sent_no_refresh(fork):
+    """
+    An action installed before the mirror is sent no refresh.
+    """
     installation = ActionInstallation(branch_or_tag=BRANCH_OR_TAG)
     fork.branch.write(
         files={
@@ -391,6 +436,9 @@ def test_an_action_installed_before_the_mirror_is_sent_no_refresh(fork):
 
 
 def test_the_run_started_for_the_refresh_is_found(fork):
+    """
+    The run started for the refresh is found.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     commit = refreshes(fork).send(fork_pull_requests=[FORK_PULL_REQUEST])[
         FORK_PULL_REQUEST
@@ -407,6 +455,9 @@ def test_the_run_started_for_the_refresh_is_found(fork):
 def test_a_refresh_no_run_started_for_is_given_up_on_after_twenty_seconds(
     fork, monkeypatch
 ):
+    """
+    A refresh no run started for is given up on after twenty seconds.
+    """
     monkeypatch.setattr(
         basstler.upstream_reviews.mirror.refresh, "time", SteppedClock()
     )
@@ -427,6 +478,9 @@ def test_a_refresh_no_run_started_for_is_given_up_on_after_twenty_seconds(
 
 
 def test_refreshing_a_fork_without_the_mirror_says_how_to_install_it(fork, capsys):
+    """
+    Refreshing a fork without the mirror says how to install it.
+    """
     status = main(
         [
             "refresh",

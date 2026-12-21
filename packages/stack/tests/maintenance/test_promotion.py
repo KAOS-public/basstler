@@ -50,6 +50,9 @@ from .recorded_fork import (
 def test_the_promotion_link_goes_into_the_description_and_the_branch_is_labelled(
     fork_checkout: ForkCheckout,
 ):
+    """
+    The promotion link goes into the description and the branch is labelled.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         descriptions={
@@ -79,6 +82,9 @@ def test_the_promotion_link_goes_into_the_description_and_the_branch_is_labelled
 def test_a_branch_already_carrying_the_link_label_is_not_promoted_again(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A branch already carrying the link label is not promoted again.
+    """
     a_parent_and_child(fork_checkout)
     fork = RecordingPullRequests(
         labels={StackPullRequestNumber.PARENT: [GitHubLabel.PROMOTION_LINK_SENT]}
@@ -195,6 +201,9 @@ def a_parent_with_a_description() -> RecordingPullRequests:
 def test_the_upstream_pull_request_opens_with_the_written_points_and_the_link_back(
     fork_checkout: ForkCheckout,
 ):
+    """
+    The upstream pull request opens with the written points and the link back.
+    """
     a_parent_and_child(fork_checkout)
     summaries = PromotionSummaries.read_from(
         path=DatasetLocation.PROMOTION_SUMMARIES.value
@@ -215,6 +224,9 @@ def test_the_upstream_pull_request_opens_with_the_written_points_and_the_link_ba
 def test_a_written_title_replaces_the_fork_title_upstream(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A written title replaces the fork title upstream.
+    """
     a_parent_and_child(fork_checkout)
     summaries = PromotionSummaries.read_from(
         path=DatasetLocation.PROMOTION_SUMMARIES.value
@@ -257,6 +269,9 @@ def test_a_branch_nobody_wrote_for_opens_with_only_its_title_and_the_link_back(
 
 
 def test_an_empty_entry_reads_as_no_summary():
+    """
+    An empty entry reads as no summary.
+    """
     summaries = PromotionSummaries.read_from(
         path=DatasetLocation.PROMOTION_SUMMARIES.value
     )
@@ -268,12 +283,18 @@ def test_an_empty_entry_reads_as_no_summary():
 
 
 def test_no_summaries_document_reads_as_none_written():
+    """
+    No summaries document reads as none written.
+    """
     assert PromotionSummaries.read_from(path=None) == PromotionSummaries()
 
 
 def test_a_whole_pass_promotes_with_the_summaries_it_was_given(
     fork_checkout: ForkCheckout,
 ):
+    """
+    A whole pass promotes with the summaries it was given.
+    """
     a_parent_and_child(fork_checkout)
     maintenance = AlreadyResolvedPass.over(fork_checkout, the_board())
     summaries_document = DatasetLocation.PROMOTION_SUMMARIES.value

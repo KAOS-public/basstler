@@ -71,6 +71,9 @@ def finished(
 
 
 def test_every_repository_row_is_read_in_the_order_printed():
+    """
+    Every repository row is read in the order printed.
+    """
     first = CheckResult(status=CheckStatus.INFORMATIONAL, detail="a-first repository")
     second = CheckResult(status=CheckStatus.INFORMATIONAL, detail="a-second repository")
 
@@ -90,6 +93,9 @@ def test_every_repository_row_is_read_in_the_order_printed():
 
 
 def test_a_repository_row_is_not_a_fixed_check():
+    """
+    A repository row is not a fixed check.
+    """
     plan_site = CheckResult(status=CheckStatus.OK, detail="the own repository")
 
     report = SetupReport.from_completed_process(
@@ -109,6 +115,9 @@ def test_a_repository_row_is_not_a_fixed_check():
 
 
 def test_a_report_of_every_check_is_read_whole():
+    """
+    A report of every check is read whole.
+    """
     report = SetupReport.from_completed_process(
         process=finished(*every_check_reported())
     )
@@ -117,6 +126,9 @@ def test_a_report_of_every_check_is_read_whole():
 
 
 def test_only_the_requested_checks_need_a_row():
+    """
+    Only the requested checks need a row.
+    """
     notes_branch = CheckResult(status=CheckStatus.NEEDS_SETUP, detail="no notes branch")
 
     report = SetupReport.from_completed_process(
@@ -142,6 +154,9 @@ def test_only_the_requested_checks_need_a_row():
 def test_a_run_exiting_with_no_report_status_is_refused_with_its_error(
     exit_code: int,
 ):
+    """
+    A run exiting with no report status is refused with its error.
+    """
     with pytest.raises(CheckSetupFailedError) as refusal:
         SetupReport.from_completed_process(
             process=finished(
@@ -156,6 +171,9 @@ def test_a_run_exiting_with_no_report_status_is_refused_with_its_error(
 
 
 def test_a_report_missing_a_requested_row_is_refused():
+    """
+    A report missing a requested row is refused.
+    """
     with pytest.raises(CheckSetupFailedError) as refusal:
         SetupReport.from_completed_process(
             process=finished(
@@ -182,6 +200,9 @@ def test_a_report_missing_a_requested_row_is_refused():
     ids=["unknown check", "unknown status", "no detail"],
 )
 def test_a_report_with_an_unreadable_row_is_refused(unreadable_row: str):
+    """
+    A report with an unreadable row is refused.
+    """
     with pytest.raises(CheckSetupFailedError) as refusal:
         SetupReport.from_completed_process(
             process=finished(*every_check_reported(), unreadable_row)

@@ -262,12 +262,8 @@ class StageShare:
 @dataclass(kw_only=True)
 class ProgressCard(ABC):
     """
-    One card on a site page: a heading, a progress label and a bar showing how many
-    items are started, reviewed and done.
-
-    The plan cards on a repository's index and the repository cards on the hub are drawn
-    by the same markup, so what the bar and the card's class are worked out from is
-    shared here.
+    One card on a site page: a heading, a progress label and a bar showing how many items
+    are started, reviewed and done, for a plan or for a repository.
     """
 
     counted_items: list[CountedItem] = field(default_factory=list)
@@ -425,11 +421,10 @@ class PlanSummary(ProgressCard):
     """
 
     id: str
-    """The plan's stable identifier: a short kebab-case slug (e.g.
-    ``rdr-refactor``), not a UUID - it is chosen by whoever bootstraps the
-    plan, doubles as its directory name, and is what a person types as the
-    ``<plan-id>`` argument to ``/plan-create``, so it
-    needs to stay human-readable and human-typable."""
+    """
+    The plan's identifier: a short kebab-case slug such as ``rdr-refactor``, which is also
+    its directory name and the ``<plan-id>`` a person types.
+    """
 
     title: str
     """

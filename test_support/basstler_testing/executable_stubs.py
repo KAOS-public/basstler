@@ -129,14 +129,9 @@ class ExecutableStubDirectory:
 
 def path_hiding_executables(mirror_parent: Path, *executable_names: str) -> str:
     """
-    Build a ``PATH`` string equivalent to the current one but with every one of
-    *executable_names* unfindable through it.
-
-    Mirrors (via symlinks, or hard links on Windows, which lets only a privileged user
-    make symlinks) any directory that provides one of them into a copy missing
-    just those files, rather than dropping the whole directory from `PATH` - the
-    directory providing them (typically ``/usr/bin``) also provides ``bash``, ``git`` and
-    ``python3``, which the script under test still needs to run at all.
+    Build a ``PATH`` equivalent to the current one but with every one of
+    *executable_names* unfindable, mirroring each directory providing one into a copy
+    without it.
 
     :param mirror_parent: Where to create mirror directories.
     :param executable_names: The executables to hide, by the name a search finds them

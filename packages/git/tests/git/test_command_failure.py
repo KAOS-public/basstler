@@ -23,6 +23,9 @@ def a_failure_of(*arguments: str) -> GitCommandFailed:
 def test_a_failed_remote_command_suggests_checking_the_remote(
     subcommand: RemoteSubcommand,
 ):
+    """
+    A failed remote command suggests checking the remote.
+    """
     failure = a_failure_of(subcommand, "origin")
 
     assert "remote" in failure.suggest_correction()
@@ -30,6 +33,9 @@ def test_a_failed_remote_command_suggests_checking_the_remote(
 
 
 def test_a_failed_local_command_suggests_running_it_to_see_why():
+    """
+    A failed local command suggests running it to see why.
+    """
     failure = a_failure_of("for-each-ref", "--merged=upstream/main")
 
     assert failure.suggest_correction() != a_failure_of("fetch").suggest_correction()
@@ -37,6 +43,9 @@ def test_a_failed_local_command_suggests_running_it_to_see_why():
 
 
 def test_the_message_names_the_command_its_status_and_what_git_said_then_the_suggestion():
+    """
+    The message names the command its status and what git said then the suggestion.
+    """
     failure = a_failure_of("fetch", "origin")
 
     assert str(failure) == (

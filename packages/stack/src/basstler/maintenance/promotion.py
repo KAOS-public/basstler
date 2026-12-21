@@ -1,13 +1,7 @@
 """
-Recording the upstream link on every branch ready to be promoted.
-
-The upstream pull request is not opened here - the credential has no write access there.
-What is written is the link that opens it prefilled, into the fork pull request's own
-description, plus the label that stops a later pass rebuilding it.
-
-What the upstream reviewer reads is a reading of the diff, so it is written by the caller
-as a :class:`PromotionSummary`; the title, the link back to the fork pull request and the
-length budget stay here.
+Recording the upstream link on every branch ready to be promoted: the link opening the
+upstream pull request prefilled, written into the fork pull request's description, and
+the label that stops a later pass rebuilding it.
 """
 
 from __future__ import annotations
@@ -163,17 +157,8 @@ def promote(
     stack: Stack, fork: ForkPullRequests, summaries: PromotionSummaries
 ) -> list[Promotion]:
     """
-    Build and record the upstream link for every branch ready to be promoted.
-
-    The upstream pull request is not opened here - the app has no write access there, so
-    that call fails every time. What is written is the link that opens it prefilled, into
-    the fork pull request's own description, plus the label stopping a later pass
-    rebuilding it. The upstream pull request does not exist until the developer clicks
-    Create.
-
-    Both the decision and the label write read the labels the branch carries *now*, not
-    the ones the board was exported with: the restack runs between those two moments and
-    withholds a branch by labelling it, so a snapshot is already out of date here.
+    Build and record the upstream link for every branch ready to be promoted, deciding from
+    the labels the branch carries now rather than those the board was exported with.
 
     :param stack: The derived stack.
     :param fork: The fork to read descriptions from and write links back to.

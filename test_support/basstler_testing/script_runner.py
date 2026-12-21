@@ -1,11 +1,7 @@
 """
-Running one of the things this repository ships, the way a caller runs it.
-
-Every suite here has the same shape to express - invoke a module or a bash script from
-some project root, capture both streams, and read the exit status - and had been writing
-it out again per suite, each with its own environment handling. The shape is here once;
-what differs between callers is the two things below it: what to run, and which variables
-the run must not inherit.
+Running one of the things this repository ships, the way a caller runs it: from a
+project root, both streams captured, with the variables the run must not inherit
+removed.
 """
 
 from __future__ import annotations
@@ -40,12 +36,8 @@ class ScriptRunner(ABC):
 
     removed_variable_prefixes: tuple[str, ...] = ()
     """
-    Variables the run must not inherit, by the prefix of their name.
-
-    A whole name is its own prefix, so this covers both a family
-    (``CLAUDE_PERSONAL_NOTES_``) and a single variable (``PYTHONPATH``). Removing rather
-    than overriding is the point: a test asserting what happens when a credential is
-    absent cannot express that by setting it to something.
+    Variables the run must not inherit, removed by the prefix of their name, a whole
+    name being its own prefix.
     """
 
     set_variables: Mapping[str, str] = field(default_factory=dict)

@@ -24,6 +24,9 @@ from .recorded_fork import AlreadyResolvedPass
 def test_the_checked_out_branch_is_published_to_the_same_branch_on_the_fork(
     fork_checkout: ForkCheckout,
 ):
+    """
+    The checked out branch is published to the same branch on the fork.
+    """
     a_parent_and_child(fork_checkout)
     fork_checkout.run_git("checkout", "--quiet", StackBranch.CHILD)
     committed = fork_checkout.commit(name=FixtureFile.ON_THE_BASE, content="a fix\n")
@@ -75,12 +78,8 @@ def test_a_push_that_would_close_a_child_as_merged_is_refused_and_not_made(
 
 def test_a_push_the_fork_rejects_is_a_failed_git_command(fork_checkout: ForkCheckout):
     """
-    The branch was pushed from somewhere else after this checkout last fetched it, and
-    this checkout has since made a different commit on top of the old head.
-
-    The two have diverged, so a plain push is rejected; the command never forces it,
-    which would discard the commit pushed elsewhere, and reports the failed git command
-    instead.
+    A push the fork rejects because the branch diverged from its pushed head is reported
+    as a failed git command, never forced.
     """
     a_parent_and_child(fork_checkout)
     published = fork_checkout.commit_on(

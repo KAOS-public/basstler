@@ -124,6 +124,9 @@ def test_a_pull_request_still_a_draft_keeps_its_button_disabled(
     browser_page: Page,
     tmp_path: Path,
 ):
+    """
+    A pull request still a draft keeps its button disabled.
+    """
     site.build(output=tmp_path)
     draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
 
@@ -143,6 +146,9 @@ def test_a_pull_request_turned_back_into_a_draft_disables_its_button(
     browser_page: Page,
     tmp_path: Path,
 ):
+    """
+    A pull request turned back into a draft disables its button.
+    """
     a_fork_source.records[OPEN_PULL_REQUEST] = PullRequestRecord(
         state=RestPullRequestState.OPEN, draft=False, base=LINEAGE.fork_default_branch
     )
@@ -256,6 +262,9 @@ def test_overriding_failed_checks_keeps_a_draft_disabled(
     browser_page: Page,
     tmp_path: Path,
 ):
+    """
+    Overriding failed checks keeps a draft disabled.
+    """
     site.build(output=tmp_path)
     draft = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
     open_first_plan_page(browser_page, tmp_path, answers_with((HTTPStatus.OK, draft)))

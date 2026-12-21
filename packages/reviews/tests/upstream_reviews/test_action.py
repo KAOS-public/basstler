@@ -1,10 +1,6 @@
 """
-Tests for the fork's own Action branch: installing it, and sending a request on it and
-collecting the answer.
-
-The session's side runs against a real git remote - a bare repository standing in for
-the fork - so installing, requesting and collecting an answer are exercised as git
-commands.
+Tests for the fork's own Action branch: installing it, sending a request on it and
+collecting the answer, against a bare repository standing in for the fork.
 """
 
 from __future__ import annotations
@@ -155,6 +151,9 @@ def test_the_caller_workflow_is_rendered_without_html_escaping():
 
 
 def test_the_mirror_runs_the_release_it_names_on_pushes_of_a_refresh():
+    """
+    The mirror runs the release it names on pushes of a refresh.
+    """
     workflow = ActionInstallation(branch_or_tag=BRANCH_OR_TAG).mirror_workflow
 
     assert (
@@ -191,6 +190,9 @@ def test_deleting_a_refresh_branch_starts_no_mirror_run():
 
 
 def test_the_mirror_passes_the_optional_upstream_read_token_on():
+    """
+    The mirror passes the optional upstream read token on.
+    """
     workflow = ActionInstallation(branch_or_tag=BRANCH_OR_TAG).mirror_workflow
 
     assert (
@@ -201,6 +203,9 @@ def test_the_mirror_passes_the_optional_upstream_read_token_on():
 
 
 def test_the_mirror_s_reusable_workflow_publishes_through_the_mirror_module():
+    """
+    The mirror s reusable workflow publishes through the mirror module.
+    """
     reusable = (
         PackageLocation.SOURCE_TREE / BasstlerSource.MIRROR_REUSABLE_WORKFLOW
     ).read_text(encoding="utf-8")
@@ -215,6 +220,9 @@ def test_the_mirror_s_reusable_workflow_publishes_through_the_mirror_module():
 
 
 def test_the_reusable_workflow_runs_this_module():
+    """
+    The reusable workflow runs this module.
+    """
     reusable = (
         PackageLocation.SOURCE_TREE / BasstlerSource.REUSABLE_WORKFLOW
     ).read_text(encoding="utf-8")
@@ -234,7 +242,14 @@ class Fork:
     """
 
     clone: Path
+    """
+    The clone of the fork.
+    """
+
     remote: Path
+    """
+    The bare repository standing in for the fork on GitHub.
+    """
 
     @property
     def branch(self) -> RemoteBranch[GitHubRemote]:
@@ -304,6 +319,9 @@ def git(directory: Path, *arguments: str) -> str:
 
 
 def test_installing_writes_only_the_workflows_and_readme_on_their_own_branch(fork):
+    """
+    Installing writes only the workflows and readme on their own branch.
+    """
     installation = ActionInstallation(branch_or_tag=BRANCH_OR_TAG)
 
     assert installation.install(branch=fork.branch)
@@ -314,6 +332,9 @@ def test_installing_writes_only_the_workflows_and_readme_on_their_own_branch(for
 
 
 def test_installing_again_pushes_nothing(fork):
+    """
+    Installing again pushes nothing.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     tip = git(fork.remote, "rev-parse", ActionBranch.NAME)
 
@@ -324,6 +345,9 @@ def test_installing_again_pushes_nothing(fork):
 
 
 def test_the_state_is_missing_then_current_then_stale(fork):
+    """
+    The state is missing then current then stale.
+    """
     installation = ActionInstallation(branch_or_tag=BRANCH_OR_TAG)
 
     assert installation.state(branch=fork.branch) == (InstallationState.MISSING, None)
@@ -339,6 +363,9 @@ def test_the_state_is_missing_then_current_then_stale(fork):
 
 
 def test_a_branch_installed_before_the_mirror_is_stale_and_installing_adds_it(fork):
+    """
+    A branch installed before the mirror is stale and installing adds it.
+    """
     installation = ActionInstallation(branch_or_tag=BRANCH_OR_TAG)
     without_mirror = {
         path: text
@@ -358,6 +385,9 @@ def test_a_branch_installed_before_the_mirror_is_stale_and_installing_adds_it(fo
 
 
 def test_a_request_leaves_the_action_branch_as_installed(fork):
+    """
+    A request leaves the action branch as installed.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     installed = git(fork.remote, "rev-parse", ActionBranch.NAME)
 
@@ -367,6 +397,9 @@ def test_a_request_leaves_the_action_branch_as_installed(fork):
 
 
 def test_a_request_is_pushed_on_its_own_branch_beside_the_workflow(fork):
+    """
+    A request is pushed on its own branch beside the workflow.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
 
     ActionRead(branch=fork.branch, request=a_request()).send()
@@ -381,11 +414,17 @@ def test_a_request_is_pushed_on_its_own_branch_beside_the_workflow(fork):
 
 
 def test_a_request_to_a_fork_without_the_action_is_refused(fork):
+    """
+    A request to a fork without the action is refused.
+    """
     with pytest.raises(ActionNotInstalled, match="install-upstream-reviews-action"):
         ActionRead(branch=fork.branch, request=a_request()).send()
 
 
 def test_the_result_answering_the_request_is_collected(fork):
+    """
+    The result answering the request is collected.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     ActionRead(branch=fork.branch, request=a_request()).send()
     fork.answer(result=an_answer())
@@ -411,6 +450,9 @@ def test_collecting_a_result_leaves_its_branch_to_the_run_s_pruning(fork):
 
 
 def test_concurrent_requests_each_collect_their_own_result(fork):
+    """
+    Concurrent requests each collect their own result.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     reads = [
         ActionRead(branch=fork.branch, request=read)
@@ -436,6 +478,9 @@ def sent_long_ago(fork: Fork, monkeypatch) -> ActionRead:
 
 
 def test_only_requests_older_than_the_longest_wait_are_deleted(fork, monkeypatch):
+    """
+    Only requests older than the longest wait are deleted.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     sent_long_ago(fork, monkeypatch)
     waiting_read = ActionRead(branch=fork.branch, request=a_request())
@@ -470,6 +515,9 @@ def test_an_old_branch_basstler_did_not_make_is_never_deleted(fork, monkeypatch)
 
 
 def test_deleting_with_no_abandoned_requests_pushes_nothing(fork):
+    """
+    Deleting with no abandoned requests pushes nothing.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
 
     assert (
@@ -481,6 +529,9 @@ def test_deleting_with_no_abandoned_requests_pushes_nothing(fork):
 
 
 def test_a_result_answering_another_request_is_not_collected(fork):
+    """
+    A result answering another request is not collected.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     fork.answer(result=an_answer(OTHER_REQUEST_IDENTIFIER))
 
@@ -492,6 +543,9 @@ def test_a_result_answering_another_request_is_not_collected(fork):
 
 
 def test_a_result_left_on_the_action_branch_is_not_collected_for_a_new_request(fork):
+    """
+    A result left on the action branch is not collected for a new request.
+    """
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     fork.branch.write(
         files={
@@ -573,6 +627,9 @@ def waiting(fork: Fork, runs: ListedRuns) -> tuple[ActionRead, str]:
 
 
 def test_a_request_no_run_started_for_says_actions_are_disabled(fork):
+    """
+    A request no run started for says actions are disabled.
+    """
     read, commit = waiting(fork, ListedRuns(runs=[run("another-commit", "success")]))
 
     with pytest.raises(ActionRunNotStarted, match=f"{FORK.url}/actions"):
@@ -607,6 +664,9 @@ class SteppedClock:
 def test_a_request_no_run_started_for_is_given_up_on_after_twenty_seconds(
     fork, monkeypatch
 ):
+    """
+    A request no run started for is given up on after twenty seconds.
+    """
     monkeypatch.setattr(basstler.upstream_reviews.action.read, "time", SteppedClock())
     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     read = ActionRead(branch=fork.branch, request=a_request(), runs=ListedRuns(runs=[]))
@@ -632,6 +692,9 @@ def test_the_runs_are_listed_on_the_request_s_branch_alone(fork):
 
 
 def test_a_run_that_failed_without_a_result_is_reported_with_its_page(fork):
+    """
+    A run that failed without a result is reported with its page.
+    """
     runs = ListedRuns(runs=[])
     read, commit = waiting(fork, runs)
     runs.runs = [run(commit, "failure")]
@@ -641,6 +704,9 @@ def test_a_run_that_failed_without_a_result_is_reported_with_its_page(fork):
 
 
 def test_a_run_still_going_is_waited_for(fork):
+    """
+    A run still going is waited for.
+    """
     runs = ListedRuns(runs=[])
     read, commit = waiting(fork, runs)
     runs.runs = [run(commit, None)]
@@ -650,6 +716,9 @@ def test_a_run_still_going_is_waited_for(fork):
 
 
 def test_runs_that_cannot_be_listed_leave_the_wait_to_the_result(fork):
+    """
+    Runs that cannot be listed leave the wait to the result.
+    """
     read, commit = waiting(fork, ListedRuns(runs=None))
 
     with pytest.raises(ActionResultMissing):
@@ -657,6 +726,9 @@ def test_runs_that_cannot_be_listed_leave_the_wait_to_the_result(fork):
 
 
 def test_a_result_is_collected_even_if_its_run_failed_afterwards(fork):
+    """
+    A result is collected even if its run failed afterwards.
+    """
     runs = ListedRuns(runs=[])
     read, commit = waiting(fork, runs)
     runs.runs = [run(commit, "failure")]
@@ -666,10 +738,16 @@ def test_a_result_is_collected_even_if_its_run_failed_afterwards(fork):
 
 
 def test_the_fork_is_named_by_its_remote(fork):
+    """
+    The fork is named by its remote.
+    """
     assert fork.branch.repository.github_repository == FORK
 
 
 def test_status_prints_the_state_and_the_installed_release(fork, capsys):
+    """
+    Status prints the state and the installed release.
+    """
     arguments = [
         "--project-root",
         str(fork.clone),
@@ -693,6 +771,9 @@ def test_status_prints_the_state_and_the_installed_release(fork, capsys):
 
 
 def test_the_shell_configuration_names_the_same_branch():
+    """
+    The shell configuration names the same branch.
+    """
     configuration = (
         RepositoryLocation.HOOKS / "resolve-personal-notes-config.sh"
     ).read_text(encoding="utf-8")

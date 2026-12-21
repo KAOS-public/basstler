@@ -103,6 +103,9 @@ def reported(
 
 
 def test_raises_for_an_unknown_item():
+    """
+    Raises for an unknown item.
+    """
     plan = make_plan([item("a", ItemStatus.NOT_STARTED)])
     with pytest.raises(UnknownItemError, match="ghost"):
         DependencyReadiness.from_item(
@@ -111,6 +114,9 @@ def test_raises_for_an_unknown_item():
 
 
 def test_empty_list_for_an_item_with_no_dependencies():
+    """
+    Empty list for an item with no dependencies.
+    """
     plan = make_plan([item("a", ItemStatus.NOT_STARTED)])
     assert (
         DependencyReadiness.from_item(
@@ -121,6 +127,9 @@ def test_empty_list_for_an_item_with_no_dependencies():
 
 
 def test_done_dependency_is_ready():
+    """
+    Done dependency is ready.
+    """
     plan = make_plan(
         [
             item("a", ItemStatus.DONE),
@@ -141,6 +150,9 @@ def test_done_dependency_is_ready():
 
 
 def test_open_ready_dependency_is_ready():
+    """
+    Open ready dependency is ready.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=False)
@@ -170,6 +182,9 @@ def test_open_ready_dependency_is_ready():
 
 
 def test_dependency_on_a_repository_not_read_is_reported_unreadable_and_not_ready():
+    """
+    Dependency on a repository not read is reported unreadable and not ready.
+    """
     plan = make_plan(
         [
             item("a", ItemStatus.IN_PROGRESS, pull_request_number=1),
@@ -195,6 +210,9 @@ def test_dependency_on_a_repository_not_read_is_reported_unreadable_and_not_read
 
 
 def test_open_draft_dependency_is_not_ready():
+    """
+    Open draft dependency is not ready.
+    """
     pull_requests_by_repository = {
         "owner/repo": {
             "1": PullRequestRecord(state=RestPullRequestState.OPEN, draft=True)
@@ -224,6 +242,9 @@ def test_open_draft_dependency_is_not_ready():
 
 
 def test_unresolvable_dependency_identifier_is_reported_not_ready():
+    """
+    Unresolvable dependency identifier is reported not ready.
+    """
     plan = make_plan([item("b", ItemStatus.NOT_STARTED, depends_on=["ghost"])])
     results = DependencyReadiness.from_item(
         plan=plan, item_identifier="b", live_pull_requests=LivePullRequests()
@@ -234,6 +255,9 @@ def test_unresolvable_dependency_identifier_is_reported_not_ready():
 
 
 def test_multiple_dependencies_reported_in_order():
+    """
+    Multiple dependencies reported in order.
+    """
     plan = make_plan(
         [
             item("a", ItemStatus.DONE),
@@ -254,6 +278,9 @@ def test_multiple_dependencies_reported_in_order():
 
 
 def test_foreign_dependency_is_read_against_its_own_plans_repository():
+    """
+    Foreign dependency is read against its own plans repository.
+    """
     # The foreign pull request number exists only under other-plan's own
     # repository, so reading it against this plan's would report not_found
     # rather than open_ready.
@@ -286,6 +313,9 @@ def test_foreign_dependency_is_read_against_its_own_plans_repository():
 
 
 def test_foreign_dependency_is_not_ready_without_a_plans_directory():
+    """
+    Foreign dependency is not ready without a plans directory.
+    """
     # Nothing can resolve it, and an unresolvable dependency is never ready.
     reference = foreign_reference(ForeignItemId.READY)
     plan = make_plan([item("b", ItemStatus.NOT_STARTED, depends_on=[reference])])
