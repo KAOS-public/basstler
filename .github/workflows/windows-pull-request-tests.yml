@@ -1,7 +1,7 @@
 name: Windows tests of a pull request
 
-# A pull request ready for review runs every Windows suite, unless it changes only prose
-# outside the distributions, which runs none.
+# A pull request ready for review runs the Windows suites its changes can affect, chosen
+# as on Linux; one changing only prose outside the distributions runs none.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   select:
-    name: Choose the distributions to test
+    name: Choose whether Windows runs
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -44,17 +44,22 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           directories="$(git diff --name-only "${BASE}...${HEAD}" | python -m basstler.affected_tests)"
-          echo "Windows suites to run: $([ -n "${directories}" ] && echo all || echo none)" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Windows suites to run: $([ -n "${directories}" ] && echo "those the changes affect" || echo none)" >> "${GITHUB_STEP_SUMMARY}"
           echo "directories=${directories}" >> "${GITHUB_OUTPUT}"
 
-  # Changes affecting no distribution skip the suite; a selection that did not finish
-  # tests every distribution rather than none.
+  # Prose alone skips Windows; when the choice did not finish, Windows runs.
   test:
     name: Windows
     needs: select
     if: >-
       !cancelled() && !github.event.pull_request.draft &&
       (needs.select.result != 'success' || needs.select.outputs.directories != '')
-    # Until the user chooses how a pull request chooses its Windows suites (#497), every
-    # suite runs; a change to prose alone still runs none.
     uses: ./.github/workflows/windows-tests.yml
+    with:
+      # The choice of the Linux tests, in tests.yml: the suites the changes since the base
+      # can affect, or every suite with the full-tests label.
+      selection: >-
+        ${{ github.event_name == 'pull_request'
+        && !contains(github.event.pull_request.labels.*.name, 'full-tests')
+        && '--changed-since HEAD^1 --unread-file runs-no-suite'
+        || '' }}
