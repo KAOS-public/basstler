@@ -2,11 +2,12 @@
 ## PR progress: #518 (piece 8 of #497: choose the suites a pull request runs)
 
 ### Plan
-- Record without bytecode (judge's point on #517). Choose suites from changed files: own areas, declared reads, git=true always; lock/pyproject/test_support/.github/scripts run all. Wire `--changed-since HEAD^1` into tests.yml for pull requests without `full-tests` only after the orchestrator settles the rules.
+- #518 merges inert: selection behind `run --changed-since`, `--unread-file` default runs-every-suite, recording without bytecode. Wiring into tests.yml (+ `full-tests` label) is a small separate PR after the user answers on the rules.
 
 ### Done
-- Bytecode, selection behind `run --changed-since`, `--unread-file` switch (default runs every suite), summary table, tests. Pushed 22b0e90a, draft #518, Windows run 50856317477. Orchestrator: (a) safe variant accepted; rules, (b) and the unread-file rule with the user.
+- Pushed 22b0e90a (main in), Windows run 50856317477. 32b4bcec's Tests run was cancelled by that push, not failed. A judge is on #518.
 
 ### Next
-- Wait for the orchestrator's answer on the rules; then wire tests.yml (+ `full-tests` label, workflow tests), merge main, push, start Windows, report.
+- Read CI on 22b0e90a; fix any must-fix from the judge; merge main, push, start Windows, report.
+- After the user's answer: the wiring PR.
 <!-- END-PR-PROGRESS -->
