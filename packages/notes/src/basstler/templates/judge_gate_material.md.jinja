@@ -1,0 +1,16 @@
+# Criteria
+{% for criterion in brief.criteria %}
+
+## {{ criterion.name }}
+
+{{ criterion.wording.question }} Nothing to say when: {{ criterion.wording.passes_when }}
+
+Raised {{ criterion.evidence_count }} times.
+{% for example in criterion.examples %}
+- The owner wrote: "{{ example }}"
+{% endfor %}
+{% endfor %}
+
+# The project's rules
+
+{{ rules or "None are written down." }}

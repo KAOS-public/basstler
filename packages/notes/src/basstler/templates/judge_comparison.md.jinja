@@ -1,0 +1,34 @@
+# Predicted comments
+{% for predicted in judgement.comments %}
+
+## Prediction {{ loop.index }}
+
+`{{ predicted.path }}`: `{{ predicted.code }}`
+
+{{ predicted.text }}
+{% endfor %}
+
+# Predicted decisions
+{% for predicted in judgement.decisions %}
+
+## Prediction {{ judgement.comments | length + loop.index }}
+
+{{ predicted.point }}
+
+{% for option in predicted.options %}
+- {{ option }}
+{% endfor %}
+{% endfor %}
+
+# The owner's comments
+
+{% include "judge_comments.md.jinja" %}
+
+# The record of the owner's decisions
+{% for answer in answers %}
+
+{{ answer }}
+{% else %}
+
+None.
+{% endfor %}

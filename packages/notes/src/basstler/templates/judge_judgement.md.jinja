@@ -1,0 +1,22 @@
+# {{ judgement.title }}
+
+{{ judgement.pull_request.url }} at `{{ judgement.commit_hash[:8] }}`. A prediction, not a review: it decides nothing and is not posted.
+
+Sensitive areas: {{ judgement.sensitive_areas | join(", ") or "none" }}
+
+## Comments the owner would write ({{ judgement.comments | length }})
+{% for comment in judgement.comments %}
+
+{{ loop.index }}. **{{ comment.criterion }}** ({{ comment.likelihood }}), `{{ comment.path }}`
+   `{{ comment.code | trim }}`
+   {{ comment.text }}
+{% endfor %}
+
+## Decisions the owner would want to take ({{ judgement.decisions | length }})
+{% for decision in judgement.decisions %}
+
+{{ judgement.comments | length + loop.index }}. **{{ decision.decision_kind }}**: {{ decision.point }}
+{% for option in decision.options %}
+   - {{ option }}
+{% endfor %}
+{% endfor %}

@@ -464,6 +464,11 @@ class FileSuffix(StrEnum):
     A Markdown document.
     """
 
+    YAML = ".yaml"
+    """
+    A YAML document.
+    """
+
 
 class ProjectFile(PathEnumeration):
     """

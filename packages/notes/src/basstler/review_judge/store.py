@@ -14,7 +14,7 @@ import yaml
 
 from basstler.github.repository import HasRepository, Repository
 from basstler.json_model import ValidatedJSONModel
-from basstler.locations import PathEnumeration
+from basstler.locations import PathEnumeration, ProjectFile
 from basstler.review_criteria.catalogue import CatalogueEntry, Criterion
 from basstler.review_criteria.catalogue import CriterionCatalogue, EvidencedEntry
 from basstler.review_criteria.decision_kinds import DecisionKind, DecisionKindCatalogue
@@ -88,6 +88,17 @@ class StoreLocation(PathEnumeration):
     COMPARISONS = Path("comparisons")
     """
     One comparison with the owner's review per pull request of a repository.
+    """
+
+
+class JudgedProjectFile(ProjectFile):
+    """
+    The files of a judged project the judge reads by name.
+    """
+
+    RULES = Path("AGENTS.md")
+    """
+    The rules the project's contributors follow.
     """
 
 

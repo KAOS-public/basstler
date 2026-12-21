@@ -200,6 +200,25 @@ class ReviewCommentNotes(HasRepository):
             return None
         return PullRequestReviewRecord.from_json(json.loads(text), self)
 
+    def every_saved(self) -> list[PullRequestReviewRecord]:
+        """
+        :return: The record of every pull request on the branch as last fetched, none
+            when it was never fetched.
+        """
+        if (
+            self.branch.git.commit_or_none(FetchedBranchReference.PERSONAL_NOTES)
+            is None
+        ):
+            return []
+        records = (
+            self.saved(int(path.stem))
+            for path in self.branch.git.paths_at(
+                FetchedBranchReference.PERSONAL_NOTES,
+                ReviewCommentLocation.PULL_REQUESTS,
+            )
+        )
+        return [record for record in records if record is not None]
+
     def last_collection(self) -> datetime | None:
         """
         :return: When a session start last collected comments, as the branch last

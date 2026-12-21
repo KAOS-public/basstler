@@ -1,0 +1,16 @@
+{% for comment in comments %}
+## Comment {{ loop.index }}
+
+Pull request {{ comment.pull_request.number }}, `{{ comment.path }}`
+
+~~~~
+{{ comment.last_quoted_lines(quoted_line_count) }}
+~~~~
+
+The owner: {{ comment.text }}
+{% for follow_up in comment.follow_ups %}
+
+The owner, later: {{ follow_up }}
+{% endfor %}
+
+{% endfor %}
