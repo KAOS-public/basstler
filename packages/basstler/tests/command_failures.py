@@ -9,14 +9,14 @@ import importlib
 import inspect
 
 from basstler.exit_codes import CommandFailure
-from basstler.package_layout import package_modules
+from .whole_package import whole_package_modules
 
 
 def command_failure_kinds() -> list[type[CommandFailure]]:
     """
     :return: Every :class:`CommandFailure` the package defines, abstract or not.
     """
-    for module in package_modules():
+    for module in whole_package_modules():
         importlib.import_module(module.import_path)
     found: set[type[CommandFailure]] = set()
     pending = list(CommandFailure.__subclasses__())

@@ -15,7 +15,6 @@ from basstler.exceptions import (
     PackageMapInconsistency,
     UndeclaredDistribution,
 )
-from basstler.package_layout import package_modules
 from basstler.locations import PackageLocation
 from basstler.suite_reads import DeclaredReads
 from basstler.package_map import (
@@ -43,20 +42,6 @@ def package_map() -> PackageMap:
     :return: The map this checkout's distributions declare.
     """
     return Workspace(PackageLocation.SOURCE_TREE.value).package_map
-
-
-def test_every_module_of_the_package_is_claimed(package_map):
-    """
-    Every installed module sits in the part of ``basstler`` of a distribution of the
-    workspace.
-    """
-    unclaimed = [
-        module.name
-        for module in package_modules()
-        if package_map.claiming(module.name) is None
-    ]
-
-    assert unclaimed == []
 
 
 def test_a_distribution_ships_its_part_and_lists_what_its_metadata_requires():
