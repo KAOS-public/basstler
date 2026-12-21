@@ -557,7 +557,10 @@ class ErrorsRules(Section):
 
     NEVER_TRY_EXCEPT = (
         "Never use try-except; a program in an illegal state raises an appropriate "
-        "exception"
+        "exception. The one exception is `GitCommandRunner.attempt` catching "
+        "`subprocess.TimeoutExpired`: `subprocess.run` reports a timeout only by "
+        "raising, and a hung git network command has to become a result. It is not a "
+        "precedent for any other boundary"
     )
 
     ONE_EXCEPTION_TYPE_PER_FAILURE = (

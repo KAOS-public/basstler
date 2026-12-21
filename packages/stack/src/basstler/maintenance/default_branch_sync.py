@@ -335,7 +335,9 @@ class DefaultBranchSync:
         """
         try:
             source = BaseSource.from_configuration(Configuration.load())
-            return cls(source, GitCommandRunner(project_root), github).run()
+            return cls(
+                source, GitCommandRunner.with_network_timeout(project_root), github
+            ).run()
         except (CommandFailure, MalformedRepositoryError) as refusal:
             return DefaultBranchReport(BaseOutcome.NOT_SYNCED, reason=str(refusal))
 
