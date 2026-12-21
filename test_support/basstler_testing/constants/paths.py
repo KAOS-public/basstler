@@ -111,6 +111,22 @@ class RepositoryLocation(PathEnumeration):
     The workflow that records what each suite reads, on every push to main.
     """
 
+    TEST_DURATIONS = ROOT / ".github" / "test-durations"
+    """
+    The seconds each test took in CI, one file per runner's operating system, which the
+    shards balance their shares by.
+    """
+
+    LINUX_TEST_DURATIONS = TEST_DURATIONS / "linux.json"
+    """
+    The seconds each test took on the Linux runners.
+    """
+
+    WINDOWS_TEST_DURATIONS = TEST_DURATIONS / "windows.json"
+    """
+    The seconds each test took on the Windows runners.
+    """
+
 
 class DatasetLocation(PathEnumeration):
     """
@@ -1758,6 +1774,11 @@ class ShardSuite(PathEnumeration):
     NO_TESTS = DIRECTORY / "no_tests" / "no_tests.py"
     """
     A suite holding no test at all.
+    """
+
+    TWO_TESTS = DIRECTORY / "two_tests" / "two_tests.py"
+    """
+    A suite of two tests, whose durations a run records.
     """
 
 
