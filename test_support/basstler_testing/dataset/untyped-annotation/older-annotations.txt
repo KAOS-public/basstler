@@ -1,0 +1,15 @@
+"""
+Annotations as code for older Python versions writes them, each marked.
+"""
+
+from typing_extensions import Any, Dict
+
+
+def read_order(
+    payload: "Dict",  # violation
+    lines: "Dict[str, Any]",  # violation
+    counts: "Dict[str, int]",
+):
+    """
+    Read an order.
+    """

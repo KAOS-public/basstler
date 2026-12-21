@@ -1829,3 +1829,31 @@ class SystemFile(PathEnumeration):
     """
     The status of the process reading it, one field per line.
     """
+
+
+class UntypedAnnotationSnippet(PathEnumeration):
+    """
+    Python sources the check for annotations that leave a type out reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "untyped-annotation"
+    """
+    The directory holding them.
+    """
+
+    UNTYPED_ANNOTATIONS = DIRECTORY / "untyped-annotations.py"
+    """
+    Two fields, two parameters and a return value leaving a type out, each
+    marked as a violation.
+    """
+
+    OLDER_ANNOTATIONS = DIRECTORY / "older-annotations.txt"
+    """
+    Quoted annotations and those of the older type names, those leaving a type out
+    marked as violations; no Python source, whose annotations the linter modernises.
+    """
+
+    TYPED_ANNOTATIONS = DIRECTORY / "typed-annotations.py"
+    """
+    A payload model, an override, and annotations whose every part is a type.
+    """

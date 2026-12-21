@@ -14,6 +14,7 @@ from basstler.code_rules.address_building import HandBuiltAddressChecker
 from basstler.code_rules.docstring_presence import MissingDocstringChecker
 from basstler.code_rules.pattern_building import HandWrittenPatternChecker
 from basstler.code_rules.prose_length import ProseLengthChecker
+from basstler.code_rules.untyped_annotation import UntypedAnnotationChecker
 from basstler.code_rules.rule import CodeReference, Section
 from basstler.locations import PathEnumeration
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
@@ -778,6 +779,14 @@ class TypeHintsRules(Section):
     ACCURATE_TYPE_HINTS = (
         "Type hints are accurate: `Any` where the value genuinely is anything, "
         "never as a shortcut"
+    )
+
+    NO_CATCH_ALL_TYPES = (
+        "A parameter, return value or field of a class that reads no payload never "
+        "says `Any`, `object` or a `dict` without the types of its keys and values: "
+        "name the type, or model the data as a class",
+        (),
+        UntypedAnnotationChecker(),
     )
 
     MOST_SPECIFIC_TYPE = (
