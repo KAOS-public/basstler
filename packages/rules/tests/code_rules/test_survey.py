@@ -20,6 +20,7 @@ from basstler.code_rules.ruleset import ProjectCodeRules
 from basstler.code_rules.source_checker import SourceChecker
 from basstler.code_rules.survey import RepositorySurvey, SurveyResult
 from basstler.git.commands import GitCommandRunner
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DocstringSnippet
 
@@ -51,7 +52,7 @@ def repository(tmp_path: Path) -> Path:
         functions, beside a file git does not track.
     """
     NewRepositoryFile(DocstringSnippet.UNDOCUMENTED_DEFINITIONS).commit_into(tmp_path)
-    (tmp_path / "untracked.py").write_text("class Untracked: ...\n", encoding="utf-8")
+    TextFile(tmp_path / "untracked.py").write("class Untracked: ...\n")
     return tmp_path
 
 
@@ -67,6 +68,9 @@ def result(repository) -> SurveyResult:
 
 
 def test_every_line_of_every_tracked_file_is_checked(repository, result):
+    """
+    The untracked file beside it is not read.
+    """
     module = ModuleSource(repository / "module.py")
     assert [(finding.path, finding.description) for finding in result.findings] == [
         ("module.py", definition.node.name) for definition in module.classes
@@ -74,6 +78,9 @@ def test_every_line_of_every_tracked_file_is_checked(repository, result):
 
 
 def test_the_lines_and_functions_read_are_counted(repository, result):
+    """
+    Methods count as functions.
+    """
     module = ModuleSource(repository / "module.py")
     assert result.line_count == len(module.text.splitlines())
     assert result.function_count == len(module.functions)
@@ -82,7 +89,10 @@ def test_the_lines_and_functions_read_are_counted(repository, result):
 def test_a_file_that_is_not_valid_python_is_named_and_the_rest_checked(
     repository, result
 ):
-    (repository / "broken.py").write_text("def broken(:\n", encoding="utf-8")
+    """
+    One broken file costs only its own findings.
+    """
+    TextFile(repository / "broken.py").write("def broken(:\n")
     GitCommandRunner(repository).run("add", "broken.py")
 
     with_broken_file = RepositorySurvey(repository, (EveryClassChecker(),)).run()
@@ -95,10 +105,16 @@ def test_a_file_that_is_not_valid_python_is_named_and_the_rest_checked(
 
 
 def test_a_rule_is_named_after_its_checker():
+    """
+    The class name without its suffix, hyphenated.
+    """
     assert EveryClassChecker.rule_name == "every-class"
 
 
 def test_a_rule_no_source_checker_has_is_refused(repository):
+    """
+    A misspelled rule never counts as one without findings.
+    """
     with pytest.raises(UnknownSourceRuleError):
         ProjectCodeRules.of_project(repository).source_checkers(["no-such-rule"])
 
@@ -107,6 +123,9 @@ def test_a_rule_no_source_checker_has_is_refused(repository):
 
 
 def test_the_command_writes_one_finding_a_line(repository, tmp_path):
+    """
+    Each line is a finding of the same survey run directly.
+    """
     findings = tmp_path / "findings.jsonl"
 
     assert survey(repository, findings=findings) == CodeRulesExitCode.SUCCESS
@@ -116,5 +135,5 @@ def test_the_command_writes_one_finding_a_line(repository, tmp_path):
     ).run()
     assert [
         json.loads(line)["description"]
-        for line in findings.read_text(encoding="utf-8").splitlines()
+        for line in TextFile(findings).read().splitlines()
     ] == [finding.description for finding in expected.findings]
