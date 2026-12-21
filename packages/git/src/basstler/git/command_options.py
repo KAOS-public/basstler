@@ -298,6 +298,11 @@ class GitOption(StrEnum):
     Replays the commits onto the commit named next.
     """
 
+    OUTPUT = "--output"
+    """
+    Writes to the file named after it instead of standard output.
+    """
+
     PARENT = "-p"
     """
     Names the next argument as a parent of the commit.

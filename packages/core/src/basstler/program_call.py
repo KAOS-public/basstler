@@ -8,6 +8,7 @@ import argparse
 import subprocess
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -60,11 +61,22 @@ class ProgramCall:
         """
         return (self.program, *self.arguments)
 
-    def run(self) -> subprocess.CompletedProcess[str]:
+    def run(
+        self, input_text: str | None = None, working_directory: Path | None = None
+    ) -> subprocess.CompletedProcess[str]:
         """
+        :param input_text: What the program reads on its standard input, this process's
+            own input when ``None``.
+        :param working_directory: Where it runs, this process's directory when ``None``.
         :return: How the program answered, its output read as UTF-8.
         """
-        return subprocess.run(self.words, capture_output=True, encoding="utf-8")
+        return subprocess.run(
+            self.words,
+            input=input_text,
+            cwd=working_directory,
+            capture_output=True,
+            encoding="utf-8",
+        )
 
 
 @dataclass(frozen=True)
