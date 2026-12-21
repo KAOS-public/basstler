@@ -1,0 +1,103 @@
+"""
+Methods that use their instance, or that something requires to be methods.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+
+from orders.base import OrderBase
+from orders.registry import registered
+
+
+class Order(ABC):
+    """
+    An order.
+    """
+
+    def total(self) -> int:
+        """
+        Use the instance in a nested function.
+        """
+        return (lambda: self.price)()
+
+    def description(self) -> str:
+        """
+        Use the instance through ``super``.
+        """
+        return super().__repr__()
+
+    def __len__(self) -> int:
+        """
+        Python calls it.
+        """
+        return 1
+
+    @abstractmethod
+    def ship(self) -> str:
+        """
+        Every order ships.
+        """
+        return "shipped"
+
+    def cancel(self) -> str:
+        """
+        A stub raises only.
+        """
+        raise NotImplementedError
+
+    def refund(self) -> int:
+        """
+        The class below overrides it.
+        """
+        return 0
+
+    @registered
+    def invoice(self) -> int:
+        """
+        The decorator is unknown.
+        """
+        return 0
+
+    @staticmethod
+    def currency() -> str:
+        """
+        It takes no instance.
+        """
+        return "EUR"
+
+
+class PaidOrder(Order):
+    """
+    An order that was paid.
+    """
+
+    def refund(self) -> int:
+        """
+        Override the base.
+        """
+        return 1
+
+
+class ForeignOrder(OrderBase):
+    """
+    Its base may declare the method.
+    """
+
+    def tariff(self) -> int:
+        """
+        Perhaps an override.
+        """
+        return 1
+
+
+class TestOrder:
+    """
+    pytest calls its tests on an instance.
+    """
+
+    def test_price(self) -> None:
+        """
+        Check nothing.
+        """
+        assert Order

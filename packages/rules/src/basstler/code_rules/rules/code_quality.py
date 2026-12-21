@@ -19,6 +19,7 @@ from basstler.code_rules.mechanism_word_name import (
     MechanismWord,
     MechanismWordNameChecker,
 )
+from basstler.code_rules.method_ignores_self import MethodIgnoresSelfChecker
 from basstler.code_rules.rule import CodeReference, Section
 from basstler.locations import PathEnumeration
 from basstler.regular_expression import EnclosedPattern, RegularExpression, Separator
@@ -543,6 +544,14 @@ class MethodsRules(Section):
         "one-line method is allowed only when it implements an abstract method or a"
         " `classproperty`, caches its result, or removes duplication - and in the "
         "last case, first try to abstract the duplicated code itself"
+    )
+
+    METHODS_USE_THEIR_INSTANCE = (
+        "A method uses its instance, unless it overrides or is overridden: one that "
+        "never mentions `self` is a function, or a method of the class whose data it "
+        "reads",
+        (),
+        MethodIgnoresSelfChecker(),
     )
 
     INLINE_SINGLE_CALLER_METHODS = (

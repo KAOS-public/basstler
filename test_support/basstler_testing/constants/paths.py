@@ -1879,3 +1879,26 @@ class MechanismWordNameSnippet(PathEnumeration):
     """
     Names holding a word close to a mechanism's, and a method a base may have named.
     """
+
+
+class MethodIgnoresSelfSnippet(PathEnumeration):
+    """
+    Python sources the check for methods that use nothing of their instance reads.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "method-ignores-self"
+    """
+    The directory holding them.
+    """
+
+    METHODS_IGNORING_SELF = DIRECTORY / "methods-ignoring-self.py"
+    """
+    Two methods and a property that never mention their instance, each marked as a
+    violation.
+    """
+
+    METHODS_NEEDING_SELF = DIRECTORY / "methods-needing-self.py"
+    """
+    Methods using their instance, and methods Python, pytest, a decorator, a base or a
+    subclass requires.
+    """
