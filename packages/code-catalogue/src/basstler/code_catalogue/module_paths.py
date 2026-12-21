@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import tomllib
 from collections.abc import Collection, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
+from fnmatch import fnmatchcase
 from functools import cached_property
 from pathlib import PurePosixPath
 from typing import Annotated, Any
@@ -31,7 +32,52 @@ class PythonFileName(StrEnum):
     """
 
 
-# %% the project files that declare import roots
+# %% import roots
+
+
+@dataclass(frozen=True)
+class ImportRoot:
+    """
+    A directory modules are imported from, with the packages a project ships from it.
+    """
+
+    directory: PurePosixPath
+    """
+    The directory, relative to the project file declaring it or to the commit's root.
+    """
+
+    included: tuple[str, ...] = ("*",)
+    """
+    The shell-style patterns of the dotted paths of the packages shipped.
+    """
+
+    excluded: tuple[str, ...] = ()
+    """
+    The patterns of those left out though :attr:`included` matches them.
+    """
+
+    holds_top_level_modules: bool = False
+    """
+    Whether a file right in the directory is imported from it too, as from one on the
+    import path.
+    """
+
+    def holds(self, path: PurePosixPath) -> bool:
+        """
+        :param path: A file, relative to where :attr:`directory` is.
+        :return: Whether it lies in a package shipped from the directory.
+        """
+        if not path.is_relative_to(self.directory):
+            return False
+        package = ".".join(path.parent.relative_to(self.directory).parts)
+        if not package:
+            return self.holds_top_level_modules
+        return any(fnmatchcase(package, name) for name in self.included) and not any(
+            fnmatchcase(package, name) for name in self.excluded
+        )
+
+
+# %% the project files that declare them
 
 
 class PathList(RawValueReader):
@@ -72,6 +118,75 @@ class PytestTable(ValidatedJSONModel):
     """
 
 
+class PackageSearch(ValidatedJSONModel):
+    """
+    Setuptools' table saying where to look for the packages to ship.
+    """
+
+    where: Annotated[tuple[PurePosixPath, ...], PathList()] = (PurePosixPath(),)
+    """
+    The directories looked in, the project's own without any.
+    """
+
+    include: tuple[str, ...] = ("*",)
+    """
+    The patterns of the packages shipped.
+    """
+
+    exclude: tuple[str, ...] = ()
+    """
+    The patterns of those left out.
+    """
+
+
+class PackageDiscovery(ValidatedJSONModel):
+    """
+    What setuptools reads in place of a list of packages.
+    """
+
+    find: PackageSearch = PackageSearch()
+    """
+    Where the packages are looked for.
+    """
+
+
+class SetuptoolsTable(ValidatedJSONModel):
+    """
+    Setuptools' table of a ``pyproject.toml``.
+    """
+
+    packages: tuple[str, ...] | PackageDiscovery | None = None
+    """
+    The packages shipped, each by its own dotted path, or how they are found.
+    """
+
+    package_directories: Annotated[
+        dict[str, PurePosixPath], Field(alias="package-dir")
+    ] = Field(default_factory=dict)
+    """
+    The directory of each package, the empty name's holding every other.
+    """
+
+    @property
+    def import_roots(self) -> tuple[ImportRoot, ...]:
+        """
+        The import roots it declares; without packages, those of the directory the empty
+        name is mapped to.
+        """
+        if isinstance(self.packages, PackageDiscovery):
+            search = self.packages.find
+            return tuple(
+                ImportRoot(directory, search.include, search.exclude)
+                for directory in search.where
+            )
+        directory = self.package_directories.get("")
+        if self.packages:
+            return (ImportRoot(directory or PurePosixPath(), self.packages),)
+        if self.packages is None and directory is not None:
+            return (ImportRoot(directory),)
+        return ()
+
+
 class ToolTables(ValidatedJSONModel):
     """
     The tables of a ``pyproject.toml`` that declare import roots.
@@ -87,6 +202,11 @@ class ToolTables(ValidatedJSONModel):
     Pytest's.
     """
 
+    setuptools: SetuptoolsTable = SetuptoolsTable()
+    """
+    Setuptools'.
+    """
+
 
 class ProjectImportRoots(ValidatedJSONModel):
     """
@@ -99,13 +219,20 @@ class ProjectImportRoots(ValidatedJSONModel):
     """
 
     @property
-    def directories(self) -> tuple[PurePosixPath, ...]:
+    def import_roots(self) -> tuple[ImportRoot, ...]:
         """
-        Every directory it declares modules are imported from, relative to its own.
+        Every import root it declares, relative to its own directory.
         """
         return (
-            *(package.parent for package in self.tool.hatch.wheel_packages),
-            *self.tool.pytest.import_paths,
+            *(
+                ImportRoot(package.parent, (package.name, f"{package.name}.*"))
+                for package in self.tool.hatch.wheel_packages
+            ),
+            *self.tool.setuptools.import_roots,
+            *(
+                ImportRoot(directory, holds_top_level_modules=True)
+                for directory in self.tool.pytest.import_paths
+            ),
         )
 
 
@@ -140,7 +267,7 @@ class ImportRoots:
     Every file of the commit.
     """
 
-    directories: tuple[PurePosixPath, ...] = ()
+    roots: tuple[ImportRoot, ...] = ()
     """
     The import roots the commit's project files declare, the longest path first.
     """
@@ -157,15 +284,24 @@ class ImportRoots:
         :return: The import roots they declare; a project file under an import root
             another declares is data of that root's modules and declares none.
         """
-        roots: list[PurePosixPath] = []
-        for path in sorted(project_files, key=lambda path: len(path.parts)):
-            if any(path.is_relative_to(root) for root in roots):
+        roots: list[ImportRoot] = []
+        for path in sorted(project_files, key=lambda path: (len(path.parts), path)):
+            if any(root.holds(path) for root in roots):
                 continue
             declared = ProjectImportRoots.from_json(tomllib.loads(project_files[path]))
-            roots.extend(path.parent / directory for directory in declared.directories)
+            roots.extend(
+                replace(root, directory=path.parent / root.directory)
+                for root in declared.import_roots
+            )
         return cls(
             paths,
-            tuple(sorted(set(roots), key=lambda root: len(root.parts), reverse=True)),
+            tuple(
+                sorted(
+                    dict.fromkeys(roots),
+                    key=lambda root: len(root.directory.parts),
+                    reverse=True,
+                )
+            ),
         )
 
     @cached_property
@@ -185,9 +321,7 @@ class ImportRoots:
         :return: The dotted path it is imported by from the import root holding it;
             without one, the path through every enclosing directory that is a package.
         """
-        root = next(
-            (root for root in self.directories if path.is_relative_to(root)), None
-        )
+        root = next((root.directory for root in self.roots if root.holds(path)), None)
         start = root
         if start is None:
             start = path.parent

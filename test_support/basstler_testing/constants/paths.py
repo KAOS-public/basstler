@@ -1233,6 +1233,12 @@ class CodeCatalogueSample(PathEnumeration):
     The project files of a workspace, one of them under the import root of another.
     """
 
+    SHARED_NAMESPACE = DIRECTORY / "shared-namespace"
+    """
+    Two distributions, each holding a part of one namespace package, one deriving a
+    class from the other's.
+    """
+
     UNPARSABLE = DIRECTORY / "unparsable.py.txt"
     """
     A module that is not valid Python.

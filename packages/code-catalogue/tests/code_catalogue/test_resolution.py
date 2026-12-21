@@ -4,18 +4,23 @@ Tests for what a name in a file refers to.
 
 from __future__ import annotations
 
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.code_catalogue.catalogue import CommitCatalogueReader
 from basstler.code_catalogue.definitions import ClassDefinition
 from basstler.code_catalogue.module_paths import ImportRoots, ModulePath
 from basstler.code_catalogue.reader import DefinitionReader
-from basstler.code_catalogue.references import UnknownReason, UnknownReference
+from basstler.code_catalogue.references import (
+    DerivedReference,
+    UnknownReason,
+    UnknownReference,
+)
 from basstler.locations import WorkspaceLocation
 from basstler.text_file import TextFile
 
-from basstler_testing.code_catalogue_sample import SampleFile
+from basstler_testing.code_catalogue_sample import SampleCommits, SampleFile
 from basstler_testing.constants.paths import CodeCatalogueSample
 
 from .samples import CatalogueLookup
@@ -95,6 +100,14 @@ def test_a_relative_import_is_followed_from_the_importing_file(
         ),
         ("packages/core/tests/unit/test_names.py", ModulePath("unit.test_names", None)),
         ("setup.py", ModulePath("setup", None)),
+        ("packages/core/src/conftest.py", ModulePath("conftest", None)),
+        ("listed/listed/names.py", ModulePath("listed.names", PurePosixPath("listed"))),
+        ("listed/listed/part/names.py", ModulePath("names", None)),
+        (
+            "mapped/src/tool/names.py",
+            ModulePath("tool.names", PurePosixPath("mapped/src")),
+        ),
+        ("empty/src/tool/names.py", ModulePath("names", None)),
     ],
 )
 def test_a_file_is_imported_from_the_root_a_project_file_declares(
@@ -102,7 +115,8 @@ def test_a_file_is_imported_from_the_root_a_project_file_declares(
 ):
     """
     A project file under another's import root is data and declares none; a file under
-    no root is known through its enclosing packages only.
+    no root, or in no package the root ships, is known through its enclosing packages
+    only.
     """
     workspace = CodeCatalogueSample.WORKSPACE.value
     project_files = {
@@ -113,3 +127,25 @@ def test_a_file_is_imported_from_the_root_a_project_file_declares(
         [PurePosixPath("packages/core/tests/unit/__init__.py")], project_files
     )
     assert roots.module_path(PurePosixPath(file)) == module_path
+
+
+def test_a_namespace_package_of_several_distributions_is_one_package(tmp_path: Path):
+    """
+    A module's path starts at the root its own distribution declares, so an import from
+    another distribution's part of the package is followed there.
+    """
+    git = SampleCommits.empty_repository(tmp_path)
+    commit = git.commit_files(
+        None, SampleCommits.files_in(CodeCatalogueSample.SHARED_NAMESPACE), "Both"
+    )
+    row = CatalogueLookup(
+        CommitCatalogueReader.at_revision(git, commit).catalogue()
+    ).one("figures.rows.shape_row.ShapeRow")
+    assert row.references == (
+        DerivedReference(
+            "Shape",
+            "Shape",
+            "figures.areas.Shape",
+            PurePosixPath("core/src/figures/areas.py"),
+        ),
+    )

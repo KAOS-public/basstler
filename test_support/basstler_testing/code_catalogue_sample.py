@@ -60,27 +60,44 @@ class SampleCommits:
         :param directory: An empty directory.
         :return: Both versions, committed in a repository made there.
         """
-        git = GitCommandRunner(directory)
-        git.run("init", "--quiet")
-        git.run("config", "user.name", "Test Author")
-        git.run("config", "user.email", "author@example.com")
+        git = cls.empty_repository(directory)
         base = git.commit_files(None, cls.files(CodeCatalogueSample.BASE_TREE), "Base")
         head = git.commit_files(base, cls.files(CodeCatalogueSample.HEAD_TREE), "Head")
         return cls(git, base, head)
 
     @staticmethod
-    def files(tree: Path) -> dict[str, str]:
+    def empty_repository(directory: Path) -> GitCommandRunner:
+        """
+        :param directory: An empty directory.
+        :return: The checkout of a repository made there, able to commit.
+        """
+        git = GitCommandRunner(directory)
+        git.run("init", "--quiet")
+        git.run("config", "user.name", "Test Author")
+        git.run("config", "user.email", "author@example.com")
+        return git
+
+    @classmethod
+    def files(cls, tree: Path) -> dict[str, str]:
         """
         :param tree: One version of the project.
         :return: The text of each of its files, the module that does not parse among
             them.
         """
+        return cls.files_in(tree) | {
+            SampleFile.UNPARSABLE: TextFile(CodeCatalogueSample.UNPARSABLE)
+            .read()
+            .rstrip("\n")
+        }
+
+    @staticmethod
+    def files_in(tree: Path) -> dict[str, str]:
+        """
+        :param tree: A directory.
+        :return: The text of each file in it, by its path from the directory.
+        """
         return {
             file.relative_to(tree).as_posix(): TextFile(file).read().rstrip("\n")
             for file in tree.rglob("*")
             if file.is_file() and "__pycache__" not in file.parts
-        } | {
-            SampleFile.UNPARSABLE: TextFile(CodeCatalogueSample.UNPARSABLE)
-            .read()
-            .rstrip("\n")
         }
