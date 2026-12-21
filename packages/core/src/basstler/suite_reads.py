@@ -231,6 +231,13 @@ class TracedCall:
         return self.arguments.startswith(TraceMarker.WORKING_DIRECTORY)
 
     @property
+    def opens(self) -> bool:
+        """
+        Whether the call read what its path holds, rather than only looking it up.
+        """
+        return self.call_name in ContentCall and not self.failed
+
+    @property
     def failed(self) -> bool:
         """
         Whether the call returned an error, such as a missing file.
@@ -246,6 +253,23 @@ class TracedCall:
 
 
 # %% the reads of one suite
+
+
+@dataclass(frozen=True)
+class WaitingPath:
+    """
+    A relative path a process read before its working directory showed.
+    """
+
+    text: str
+    """
+    The path, as the trace writes it.
+    """
+
+    opened: bool
+    """
+    Whether the call read what the path holds, rather than only looking it up.
+    """
 
 
 @dataclass
@@ -295,10 +319,10 @@ class SuiteReads:
     The arguments of each process's call another process's call interrupted.
     """
 
-    unplaced_paths: dict[int, list[str]] = field(default_factory=dict)
+    unplaced_paths: dict[int, list[WaitingPath]] = field(default_factory=dict)
     """
-    The relative paths of each process whose working directory is not yet known, as the
-    trace writes them.
+    The relative paths of each process whose working directory is not yet known, each
+    with how it was read.
     """
 
     @property
@@ -335,12 +359,14 @@ class SuiteReads:
             return
         directory = directory or self.working_directories.get(process)
         if directory is None and not posixpath.isabs(path):
-            self.unplaced_paths.setdefault(process, []).append(path)
+            self.unplaced_paths.setdefault(process, []).append(
+                WaitingPath(path, call.opens)
+            )
             return
         absolute = self.keep(
             path if directory is None else posixpath.join(directory, path)
         )
-        if call.call_name in ContentCall and not call.failed:
+        if call.opens:
             self.opened_texts.add(absolute)
         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:
             self.move(process, absolute)
@@ -378,8 +404,10 @@ class SuiteReads:
         """
         Set the working directory of *process*, placing the paths it waited for.
         """
-        for path in self.unplaced_paths.pop(process, []):
-            self.opened_texts.add(self.keep(posixpath.join(directory, path)))
+        for waiting in self.unplaced_paths.pop(process, []):
+            absolute = self.keep(posixpath.join(directory, waiting.text))
+            if waiting.opened:
+                self.opened_texts.add(absolute)
         self.working_directories[process] = directory
 
     def keep(self, path: str) -> str:
