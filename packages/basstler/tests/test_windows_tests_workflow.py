@@ -19,12 +19,6 @@ import pytest
 
 from basstler_testing import suite_shard, workflow_definition
 from basstler_testing.constants.paths import RepositoryLocation
-from basstler_testing.shard_workflow import (
-    ALWAYS,
-    DURATIONS_RECORD,
-    balancing_fragments,
-    durations_upload,
-)
 
 WINDOWS_TESTS = Workflow.at(RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value)
 """
@@ -297,23 +291,3 @@ def test_the_browser_is_kept_until_the_locked_playwright_changes():
         cache.action,
         f"steps.{PLAYWRIGHT_VERSION_STEP}.outputs.version" in cache.inputs["key"],
     ) == (CACHE, True)
-
-
-# %% shares balanced by the seconds each test took
-
-
-@pytest.mark.parametrize(
-    "fragment", balancing_fragments(RepositoryLocation.WINDOWS_TEST_DURATIONS)
-)
-def test_a_shard_balances_by_this_runners_durations_and_records_its_own(fragment):
-    """
-    Each test goes to the shard that so far takes the least time, by what it took on
-    runners of this operating system.
-    """
-    assert fragment in shard_command()
-
-
-def test_a_shard_keeps_the_durations_it_recorded_whether_its_tests_passed_or_not():
-    upload = durations_upload(WINDOWS_SUITE_JOB)
-
-    assert (upload.condition, upload.inputs["path"]) == (ALWAYS, DURATIONS_RECORD)

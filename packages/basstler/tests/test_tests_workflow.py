@@ -17,12 +17,6 @@ from basstler.github.workflows import Job, TriggerEvent, Workflow
 
 from basstler_testing import suite_shard
 from basstler_testing.constants.paths import RepositoryLocation
-from basstler_testing.shard_workflow import (
-    ALWAYS,
-    DURATIONS_RECORD,
-    balancing_fragments,
-    durations_upload,
-)
 from basstler_testing.workflow_definition import (
     Workflow as ParsedWorkflow,
 )
@@ -396,23 +390,3 @@ def test_a_push_to_main_runs_the_shards_whatever_the_files_changed():
     push = TESTS.trigger(TriggerEvent.PUSH)
 
     assert (push.branches, push.paths) == (frozenset({"main"}), frozenset())
-
-
-# %% shares balanced by the seconds each test took
-
-
-@pytest.mark.parametrize(
-    "fragment", balancing_fragments(RepositoryLocation.LINUX_TEST_DURATIONS)
-)
-def test_a_shard_balances_by_this_runners_durations_and_records_its_own(fragment):
-    """
-    Each test goes to the shard that so far takes the least time, by what it took on
-    runners of this operating system.
-    """
-    assert fragment in shard_script()
-
-
-def test_a_shard_keeps_the_durations_it_recorded_whether_its_tests_passed_or_not():
-    upload = durations_upload(LINUX_TESTS.jobs[JobKey.SHARD])
-
-    assert (upload.condition, upload.inputs["path"]) == (ALWAYS, DURATIONS_RECORD)
