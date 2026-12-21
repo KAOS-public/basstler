@@ -15,7 +15,7 @@ import pytest
 
 from .constants.environment import InterpreterVariable
 from .constants.paths import RepositoryLocation, ShardSuite
-from .dataset import suite_shard_holdings
+from .dataset import suite_shard_holdings, suite_shard_imports
 from .recorded_durations import RecordedDurations
 from .suite_shard import SuiteShard, SuiteShardOption
 
@@ -82,6 +82,25 @@ def test_the_shards_take_shares_of_the_suite_near_an_even_split():
 
     even_share = len(TEST_IDENTIFIERS) // len(shards)
     assert all(abs(size - even_share) < even_share // 4 for size in sizes)
+
+
+# %% loading in every suite's environment
+
+
+def test_the_plugin_loads_without_any_basstler_distribution():
+    """
+    Every suite loads the plugin in an environment of its own, and the build hook's
+    holds no distribution but itself.
+    """
+    imported = subprocess.run(
+        [sys.executable, "-m", suite_shard_imports.__name__],
+        capture_output=True,
+        check=True,
+        encoding="utf-8",
+        cwd=RepositoryLocation.ROOT.value,
+    ).stdout
+
+    assert json.loads(imported) == []
 
 
 # %% shards that do not exist
