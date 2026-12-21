@@ -7,4 +7,4 @@
 - Workflows, tests. First Windows run found a CRLF bug in check-setup.sh's missing dependencies (fixed, test first) and shards near the 20-min timeout (now 30). Pushed 66a6710e, Windows run 50882724557.
 
 ### Next
-- Read run 50882724557 and Linux Tests on 66a6710e; report to the orchestrator. Wire Q2 when the answer comes.
+- Reported green at 66a6710e (Windows 50882724557: 15.4/18.1/14.6/12.6 min). Wait for judge and Q2.
