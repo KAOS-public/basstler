@@ -5,7 +5,7 @@
 
 ### Done
 - Tests first, workflow, README. Pushed 1942f941, draft #524, Windows run 50901400567.
+- Green at 1942f941 on Linux and Windows (11.6/19.5/11.2/16.5 min); reported to the orchestrator.
 
 ### Next
-- Read run 50901400567 and Linux Tests, report to the orchestrator; one judge round.
-- #522 (shard balancing) alongside: local xdist worksteal trial in the main checkout, then report its times.
+- One judge round. When marked ready, read the pull request's own Windows run: the first use of the choice on a Windows runner.
