@@ -59,8 +59,12 @@ paths = [
     ".gitmodules",
     "basstler_playbook.py",
     "docs/examples",
+    "LICENSE",
+    "NOTICE",
     "plugin",
+    "README.md",
     "roadmap.md",
+    "uv.lock",
 ]
 git = true
 

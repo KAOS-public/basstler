@@ -48,9 +48,10 @@ packages = ["src/basstler"]
 # `basstler.affected_tests join-reads` names a recorded read none of these covers.
 [tool.basstler.suite-reads]
 paths = [
+    "AGENTS.md",
     "basstler_playbook.py",
     "packages",
-    "scripts/format_docstrings.py",
+    "scripts",
     "tests",
 ]
 git = true

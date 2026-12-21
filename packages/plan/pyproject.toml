@@ -57,6 +57,8 @@ paths = [
     "basstler_playbook.py",
     "packages",
     "plugin/hooks",
+    "README.md",
+    "uv.lock",
 ]
 
 # What this distribution's tests need besides itself.

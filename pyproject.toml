@@ -30,6 +30,7 @@ paths = [
     "docker/windows",
     "docs",
     "plugin/hooks",
+    "uv.lock",
 ]
 
 [dependency-groups]

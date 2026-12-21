@@ -51,6 +51,8 @@ packages = ["src/basstler"]
 paths = [
     "packages",
     "plugin/hooks",
+    "README.md",
+    "uv.lock",
 ]
 
 # What this distribution's tests need besides itself.
