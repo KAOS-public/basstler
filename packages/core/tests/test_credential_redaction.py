@@ -59,6 +59,42 @@ def test_the_value_of_every_credential_variable_is_left_out(
     assert redaction.redacted(f"sent {SECRET}") == f"sent {redaction.replacement}"
 
 
+def test_a_value_too_short_to_be_a_token_leaves_text_as_it_is(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    A placeholder in a credential variable is part of ordinary words.
+    """
+    for variable in GitHubCredentialVariable:
+        monkeypatch.setenv(variable, "test")
+    text = "the latest tests failed"
+    assert CredentialRedaction.from_environment().redacted(text) == text
+
+
+def test_a_credential_starting_with_another_is_left_out_whole(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Replacing the shorter one first would leave the end of the longer one.
+    """
+    longer = f"{SECRET}-and-its-end"
+    monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, SECRET)
+    monkeypatch.setenv(GitHubCredentialVariable.GITHUB_TOKEN, longer)
+    redaction = CredentialRedaction.from_environment()
+    assert redaction.redacted(f"sent {longer}") == f"sent {redaction.replacement}"
+
+
+def test_a_credential_read_with_a_line_break_is_left_out(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    A variable set from a file often ends in a line break the text does not hold.
+    """
+    monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, f"{SECRET}\n")
+    redaction = CredentialRedaction.from_environment()
+    assert redaction.redacted(f"sent {SECRET}") == f"sent {redaction.replacement}"
+
+
 def test_text_without_a_credential_stays_as_it_is(monkeypatch: pytest.MonkeyPatch):
     """
     An address without a credential, and an empty variable, change nothing.
