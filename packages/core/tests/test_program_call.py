@@ -71,3 +71,15 @@ def test_running_a_call_answers_with_the_programs_status_and_output():
     ).run()
 
     assert (answer.returncode, answer.stdout.strip()) == (3, "caf\u00e9")
+
+
+def test_a_call_reads_the_input_it_is_given_in_the_directory_it_is_given(tmp_path):
+    """
+    The program sees neither this process's input nor its directory.
+    """
+    script = "import os, sys; print(sys.stdin.read(), os.listdir())"
+    (tmp_path / "file").touch()
+
+    answer = ProgramCall(sys.executable, ("-c", script)).run("material", tmp_path)
+
+    assert answer.stdout.strip() == "material ['file']"
