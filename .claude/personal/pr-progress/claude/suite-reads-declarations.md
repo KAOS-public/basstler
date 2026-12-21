@@ -5,8 +5,8 @@
 - `[tool.basstler.suite-reads]` per distribution (root for test_support), parsed by the package map; tool probes (looked up, never opened) left out of records in core; join names undeclared reads, never fails on them.
 
 ### Done
-- ee9010c2 green, its join named only the plan suite reading `.git/config`; 141ac783 declares git = true for plan. Windows run 50850789640.
+- 141ac783: all green (Linux 8/8, Suite reads 16 suites, no undeclared, none lost; Windows run 50850789640 4/4); reported to the orchestrator.
 
 ### Next
-- Read the join on 141ac783: expect no undeclared read. Then report number, head, Windows run id to the orchestrator.
+- Wait for the judge round; fix any must-fix, merge main, push, start Windows, report again.
 <!-- END-PR-PROGRESS -->
