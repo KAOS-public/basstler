@@ -11,6 +11,7 @@ from pathlib import PurePosixPath
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner, GitOutputMarker
 from basstler.git.commit_tree import CommitTree
+from basstler.text_file import UTF_8
 
 # %% one file's change
 
@@ -68,6 +69,30 @@ class FileVersions(FileChange):
     head_text: str | None = None
     """
     The file's content in the head commit, ``None`` when it is deleted or binary.
+    """
+
+
+@dataclass(frozen=True)
+class ChangedLines:
+    """
+    The lines of one file two commits hold differently, a moved file being one removed
+    and one added.
+    """
+
+    path: PurePosixPath
+    """
+    The file, from the commits' root.
+    """
+
+    base: tuple[range, ...] = ()
+    """
+    The runs of line numbers, counted from one, the base commit has and the head commit
+    has not.
+    """
+
+    head: tuple[range, ...] = ()
+    """
+    The runs of line numbers the head commit has and the base commit has not.
     """
 
 
@@ -145,6 +170,68 @@ class CommitRange:
                 )
             )
         return tuple(changes)
+
+    def changed_lines(self) -> tuple[ChangedLines, ...]:
+        """
+        :return: The changed lines of every file the range changes, ordered by path; a
+            file git compares as binary, or whose mode alone changes, has none.
+        """
+        comparison = (
+            GitOption.NO_RENAMES,
+            GitOption.NO_COLOR,
+            GitOption.NO_EXTERNAL_DIFF,
+            GitOption.NO_CONTENT_FILTERS,
+            GitOption.DEFAULT_DIFF_ALGORITHM,
+            GitOption.INDENTATION_HEURISTIC,
+            GitOption.NO_LINES_BETWEEN_HUNKS,
+        )
+        commits = (self.base_commit, self.head_commit)
+        paths = self.git.printed_bytes(
+            "diff", *comparison, GitOption.NAME_ONLY, GitOption.NUL_TERMINATED, *commits
+        ).decode(UTF_8)
+        patch = self.git.printed_bytes(
+            "diff", *comparison, GitOption.NO_CONTEXT, *commits
+        )
+        return tuple(
+            sorted(
+                (
+                    ChangedLines(PurePosixPath(path), *hunks)
+                    for path, hunks in zip(
+                        paths.split(GitOutputMarker.PATH_TERMINATOR)[:-1],
+                        self.hunks_by_file(patch),
+                        strict=True,
+                    )
+                ),
+                key=lambda changed: changed.path,
+            )
+        )
+
+    @staticmethod
+    def hunks_by_file(
+        patch: bytes,
+    ) -> list[tuple[tuple[range, ...], tuple[range, ...]]]:
+        """
+        :param patch: What ``git diff`` prints without context lines.
+        :return: For each file, in the patch's order, the lines its hunks remove and the
+            lines they add.
+        """
+        files: list[tuple[list[range], list[range]]] = []
+        lines_left_in_hunk = 0
+        for line in patch.split(b"\n"):
+            if lines_left_in_hunk:
+                if not line.startswith(GitOutputMarker.NO_FINAL_LINE_BREAK.encode()):
+                    lines_left_in_hunk -= 1
+            elif line.startswith(GitOutputMarker.FILE_HEADER.encode()):
+                files.append(([], []))
+            elif line.startswith(GitOutputMarker.HUNK_HEADER.encode()):
+                _, removed, added, *_ = line.decode(UTF_8, "replace").split(" ")
+                for runs, written in zip(files[-1], (removed, added), strict=True):
+                    first, _, count = written[1:].partition(",")
+                    run = range(int(first), int(first) + int(count or 1))
+                    lines_left_in_hunk += len(run)
+                    if run:
+                        runs.append(run)
+        return [(tuple(removed), tuple(added)) for removed, added in files]
 
     def edited_lines(self, path: PurePosixPath) -> tuple[str, ...]:
         """

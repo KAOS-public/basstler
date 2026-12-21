@@ -97,6 +97,11 @@ class GitOption(StrEnum):
     Prints how many commits there are instead of listing them.
     """
 
+    DEFAULT_DIFF_ALGORITHM = "--diff-algorithm=myers"
+    """
+    Compares lines with git's default algorithm, whatever the configuration names.
+    """
+
     DELETE = "--delete"
     """
     Deletes the remote references named.
@@ -192,6 +197,11 @@ class GitOption(StrEnum):
     Lists only branches.
     """
 
+    INDENTATION_HEURISTIC = "--indent-heuristic"
+    """
+    Places a hunk by the indentation of its lines, as git does by default.
+    """
+
     IS_ANCESTOR = "--is-ancestor"
     """
     Answers in the exit status whether the first commit is contained in the second.
@@ -237,6 +247,11 @@ class GitOption(StrEnum):
     Leaves colour codes out of the output.
     """
 
+    NO_CONTENT_FILTERS = "--no-textconv"
+    """
+    Compares files as they are stored, not as a configured filter shows them.
+    """
+
     NO_CONTEXT = "--unified=0"
     """
     Shows each hunk without any unchanged line around it.
@@ -267,6 +282,11 @@ class GitOption(StrEnum):
     Leaves out peeled tags and pseudo-references.
     """
 
+    NO_RENAMES = "--no-renames"
+    """
+    Lists a moved file as one deleted and one added.
+    """
+
     NO_SUBMODULES = "--recurse-submodules=no"
     """
     Leaves submodules unfetched.
@@ -280,6 +300,11 @@ class GitOption(StrEnum):
     NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
     """
     Leaves ``FETCH_HEAD`` to whoever else fetches.
+    """
+
+    NO_LINES_BETWEEN_HUNKS = "--inter-hunk-context=0"
+    """
+    Never joins two hunks over the unchanged lines between them.
     """
 
     NUL_AFTER_FILE_NAME = "--null"

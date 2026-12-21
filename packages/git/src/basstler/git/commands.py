@@ -40,6 +40,11 @@ class GitOutputMarker(StrEnum):
     Separates the counts and the path of a ``--numstat`` entry.
     """
 
+    FILE_HEADER = "diff --git "
+    """
+    Opens each file of a patch.
+    """
+
     HUNK_HEADER = "@@"
     """
     Opens each hunk of a unified diff.
@@ -50,6 +55,11 @@ class GitOutputMarker(StrEnum):
     Ends each path git lists under
     :attr:`basstler.git.command_options.GitOption.NUL_TERMINATED`, and each file name
     ``git grep`` prints under :attr:`basstler.git.command_options.GitOption.NUL_AFTER_FILE_NAME`.
+    """
+
+    NO_FINAL_LINE_BREAK = "\\"
+    """
+    Opens the line of a patch saying that the line above it ends its file unended.
     """
 
     MISSING_OBJECT = " missing"
@@ -405,18 +415,20 @@ class GitCommandRunner:
         shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
         return shown.output if shown.succeeded else None
 
-    def object_contents(self, names: Sequence[str]) -> dict[str, bytes]:
+    def printed_bytes(self, *arguments: str, standard_input: str = "") -> bytes:
         """
-        :param names: Names of objects, such as ``<commit>:<path>``.
-        :return: The bytes of each object that exists, by its name, read by one command.
+        Run a command whose output holds the content of files, which may be no text.
+
+        :param arguments: The git subcommand and its arguments.
+        :param standard_input: What the command reads.
+        :return: Git's stdout, byte for byte.
         :raises GitCommandFailed: If git exits non-zero.
         """
-        arguments = ("cat-file", GitOption.BATCH)
         completed = subprocess.run(
             ["git", *arguments],
             cwd=self.working_directory,
             capture_output=True,
-            input="".join(f"{name}\n" for name in names).encode(UTF_8),
+            input=standard_input.encode(UTF_8),
         )
         GitCommandResult(
             arguments,
@@ -424,7 +436,18 @@ class GitCommandRunner:
             output="",
             error_output=completed.stderr.decode(UTF_8, "replace").strip(),
         ).raise_if_failed()
-        printed = io.BytesIO(completed.stdout)
+        return completed.stdout
+
+    def object_contents(self, names: Sequence[str]) -> dict[str, bytes]:
+        """
+        :param names: Names of objects, such as ``<commit>:<path>``.
+        :return: The bytes of each object that exists, by its name, read by one command.
+        :raises GitCommandFailed: If git exits non-zero.
+        """
+        requested = "".join(f"{name}\n" for name in names)
+        printed = io.BytesIO(
+            self.printed_bytes("cat-file", GitOption.BATCH, standard_input=requested)
+        )
         contents: dict[str, bytes] = {}
         for name in names:
             header = printed.readline().decode(UTF_8).rstrip("\n")

@@ -9,7 +9,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import GitCommandRunner
-from basstler.git.commit_range import CommitRange
+from basstler.git.commit_range import ChangedLines, CommitRange
 
 # %% a range of two commits
 
@@ -97,3 +97,48 @@ def test_each_end_of_the_range_holds_its_own_files(
         commit_range.base_tree.holds(path),
         commit_range.head_tree.holds(path),
     ) == (in_base, in_head)
+
+
+# %% changed lines
+
+
+def test_changed_lines_are_the_runs_each_commit_holds_alone(tmp_path: Path):
+    """
+    A changed line reading like a patch's own headers, a last line without a line break
+    and bytes that are no text are counted as the lines they are; a binary file has
+    none.
+    """
+    git = GitCommandRunner(tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    versions = [
+        {
+            "edited.txt": b"one\n-- a\nthree\nfour",
+            "removed.txt": b"diff --git a b\n",
+            "binary.bin": b"\0\n",
+        },
+        {
+            "edited.txt": b"one\n++ b\n@@ -1 +1 @@\nthree\nfour\n",
+            "with space.txt": b"\xff\nsecond\n",
+            "binary.bin": b"\0\0\n",
+        },
+    ]
+    commits = []
+    for files in versions:
+        git.run("rm", "-r", "--quiet", "--ignore-unmatch", ".")
+        for name, content in files.items():
+            (tmp_path / name).write_bytes(content)
+        git.run("add", "--all")
+        git.run("commit", "--quiet", "--message", "Version")
+        commits.append(git.commit_at("HEAD"))
+    assert CommitRange(git, *commits).changed_lines() == (
+        ChangedLines(PurePosixPath("binary.bin")),
+        ChangedLines(
+            PurePosixPath("edited.txt"),
+            (range(2, 3), range(4, 5)),
+            (range(2, 4), range(5, 6)),
+        ),
+        ChangedLines(PurePosixPath("removed.txt"), base=(range(1, 2),)),
+        ChangedLines(PurePosixPath("with space.txt"), head=(range(1, 3),)),
+    )
