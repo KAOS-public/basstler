@@ -5,11 +5,13 @@ The one issue that stays open while the tests on the default branch fail.
 from __future__ import annotations
 
 import json
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 import pytest
 import yaml
 
+from basstler.affected_tests import FailedSuites, SuiteRun, SuiteSelection, UnreadFile
 from basstler.github import main_failure
 from basstler.github.issue import (
     ClosingReason,
@@ -24,9 +26,11 @@ from basstler.github.main_failure import (
     MainTestsRunPost,
 )
 from basstler.github.repository import Repository
+from basstler.github.rest_models import AnnotationLevel, CheckRunAnnotation
 from basstler.github.states import CheckOutcome
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.github.workflow_run import RunJobPage, WorkflowRun
+from basstler.package_map import Workspace
 
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
 from basstler_testing.github.issue_opening_client import IssueOpeningClient
@@ -256,3 +260,91 @@ def test_a_passed_run_is_described_without_failed_jobs():
     assert run.describe() == MainTestsRunPost(
         run=f"[This run]({run.url}) on {run.workflow_run.commit} passed."
     )
+
+
+# %% the failed suites a pull request's selection would have skipped
+
+
+HUB_SUITE = PurePosixPath("packages/hub/tests")
+"""
+A suite that does not read the documentation.
+"""
+
+SHARED_SUITE = PurePosixPath("test_support")
+"""
+A suite that declares reading the documentation.
+"""
+
+
+def annotation(title: str | None, message: str) -> dict[str, Any]:
+    """
+    :return: An annotation of a job, as the REST listing returns it.
+    """
+    return CheckRunAnnotation(
+        path=Path(".github"),
+        start_line=1,
+        annotation_level=AnnotationLevel.FAILURE,
+        message=message,
+        title=title,
+    ).to_json()
+
+
+def client_naming_failed_suites(*suites: PurePosixPath) -> RecordedGitHubClient:
+    """
+    :return: A client listing the recorded failed run's jobs: ``ruff`` with no
+        annotation, and ``pytest on Python 3.12`` naming *suites* as failed beside an
+        annotation of something else.
+    """
+    jobs = RunJobPage.from_json(recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS)).jobs
+    return RecordedGitHubClient(
+        responses={
+            RUN_JOBS_PATH: recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS),
+            REPOSITORY.check_run_annotations_path(jobs[1].identifier): [],
+            REPOSITORY.check_run_annotations_path(jobs[2].identifier): [
+                annotation(None, "Process completed with exit code 1."),
+                annotation(FailedSuites.annotation_title, FailedSuites(suites).message),
+            ],
+        }
+    )
+
+
+def test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs():
+    """
+    ``pytest on Python 3.12`` named the hub's and the shared helpers' suites as failed.
+    """
+    run = finished_run(CheckOutcome.FAILURE)
+
+    assert run.failed_suites(client_naming_failed_suites(HUB_SUITE, SHARED_SUITE)) == (
+        HUB_SUITE,
+        SHARED_SUITE,
+    )
+
+
+def test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape():
+    """
+    For a change to ``docs/index.md``, the selection runs the shared helpers' suite,
+    which declares reading it, and skips the hub's: only the hub's failure escaped.
+    """
+    selection = SuiteSelection(
+        SuiteRun(Workspace(RepositoryLocation.ROOT.value)),
+        (PurePosixPath("docs/index.md"),),
+        UnreadFile.RUNS_NO_SUITE,
+    )
+
+    run = finished_run(CheckOutcome.FAILURE).with_candidate_escapes(
+        selection, client_naming_failed_suites(HUB_SUITE, SHARED_SUITE)
+    )
+
+    assert run.candidate_escapes == (HUB_SUITE,)
+
+
+def test_a_candidate_escape_is_named_in_the_post():
+    """
+    The post lists each failed suite the selection would have skipped.
+    """
+    run = finished_run(CheckOutcome.FAILURE)
+    escaped = main_failure.FinishedRun(
+        run.repository, run.workflow_run, run.failed_jobs, (HUB_SUITE,)
+    )
+
+    assert escaped.describe().candidate_escapes.splitlines()[-1] == f"- `{HUB_SUITE}`"

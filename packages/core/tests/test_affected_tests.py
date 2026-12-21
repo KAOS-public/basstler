@@ -24,6 +24,7 @@ from basstler.affected_tests import (
     SuiteEnvironment,
     SuiteRun,
     ChoiceRule,
+    FailedSuites,
     ReadsJoinExitCode,
     SuiteRunExitCode,
     SuiteSelection,
@@ -401,6 +402,60 @@ def test_a_failed_suite_fails_the_run_and_is_named_in_the_job_summary(
         hub_suite.tests.relative_to(command_run.workspace.root).as_posix()
         in TextFile(summary).read()
     )
+
+
+@pytest.mark.parametrize(
+    ("in_actions", "annotated"), [(EnvironmentFlag.TRUE, True), (None, False)]
+)
+@pytest.mark.usefixtures("with_playwright")
+def test_a_failed_suite_is_named_in_an_annotation_of_the_actions_job(
+    suite_run: SuiteRun,
+    hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    in_actions,
+    annotated,
+):
+    """
+    The issue reporting the default branch's failure reads which suites failed from the
+    job's annotations; outside GitHub Actions nothing is printed for it.
+    """
+    command_run = SuiteRun(suite_run.workspace)
+    if in_actions is None:
+        monkeypatch.delenv(GitHubActionsVariable.ACTIONS, raising=False)
+    else:
+        monkeypatch.setenv(GitHubActionsVariable.ACTIONS, in_actions)
+    stub_calls(monkeypatch, command_run.pytest_call(hub_suite).words)
+
+    with pytest.raises(SystemExit):
+        run_suites(root=command_run.workspace.root)
+
+    annotation = FailedSuites((command_run.suite_directory(hub_suite),))
+    assert (
+        annotation.workflow_command in capsys.readouterr().out.splitlines()
+    ) == annotated
+
+
+def test_the_annotation_is_titled_and_says_which_suites_failed():
+    """
+    GitHub reads ``::error title=<title>::<message>`` from a job's output as an error
+    annotation.
+    """
+    failed = FailedSuites((PurePosixPath("packages/hub/tests"),))
+
+    assert failed.workflow_command == (
+        f"::error title={FailedSuites.annotation_title}::{failed.message}"
+    )
+
+
+def test_an_annotations_message_reads_back_as_the_failed_suites():
+    """
+    ``packages/hub/tests`` and ``test_support`` failed.
+    """
+    failed = FailedSuites(
+        (PurePosixPath("packages/hub/tests"), PurePosixPath("test_support"))
+    )
+    assert FailedSuites.from_annotation_message(failed.message) == failed
 
 
 @pytest.mark.usefixtures("with_playwright")
