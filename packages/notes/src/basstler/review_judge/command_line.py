@@ -8,6 +8,7 @@ Nothing it predicts is posted, and everything it learns stays in the judge's sto
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from functools import cached_property
@@ -29,7 +30,11 @@ from basstler.review_judge.backtest import (
 )
 from basstler.review_judge.change import ChangeReader
 from basstler.review_judge.command_names import JudgeCommand
-from basstler.review_judge.comparison import RepositoryReport, ReviewComparer
+from basstler.review_judge.comparison import (
+    Comparison,
+    RepositoryReport,
+    ReviewComparer,
+)
 from basstler.review_judge.exceptions import JudgeExitCode, NotJudgedError
 from basstler.review_judge.gates import GateProposal, GateProposer
 from basstler.review_judge.judgement_log import JudgementLog
@@ -392,9 +397,11 @@ def backtest(
     return JudgeExitCode.SUCCESS
 
 
-def _print_reports(comparisons: list | tuple) -> None:
+def _print_reports(comparisons: Sequence[Comparison]) -> None:
     """
     :param comparisons: Pull requests compared.
     """
+    if not comparisons:
+        logger.info("No pull request has been compared yet.")
     for repository_report in RepositoryReport.from_comparisons(comparisons):
         logger.info(repository_report.markdown)
