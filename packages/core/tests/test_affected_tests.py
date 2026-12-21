@@ -769,8 +769,8 @@ def test_no_list_of_changed_files_runs_every_suite(suite_run: SuiteRun, changed_
         ),
         ("packages/hub/tests", "packages/hub/tests/test_page.py", ChoiceRule.OWN_AREA),
         (
-            "packages/basstler/tests",
-            "packages/hub/tests/test_page.py",
+            "packages/notes/tests",
+            "packages/core/tests/test_bash.py",
             ChoiceRule.OWN_AREA,
         ),
         ("packages/git/tests", "packages/hub/src/basstler/plan_site/page.py", None),
@@ -786,8 +786,8 @@ def test_a_suite_runs_for_a_change_to_what_it_reads(
     """
     Each suite beside a changed file and why it runs, or ``None`` when it is skipped:
 
-    - the hub suite for its own code and tests, and the basstler suite, which installs
-      the hub, for the hub's tests
+    - the hub suite for its own code and tests, and the notes suite, which installs the
+      core, for the core's tests
     - not the git suite for the hub's code: its environment does not install the hub
     - the hub suite for a skill, which it declares reading, and not for a page of the
       documentation, which it does not
