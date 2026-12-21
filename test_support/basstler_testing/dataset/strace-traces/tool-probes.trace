@@ -3,7 +3,9 @@
 500  newfstatat(AT_FDCWD</workspace>, "docs", 0x7ffd4c1e2a40, 0) = 0
 500  newfstatat(AT_FDCWD</workspace>, "docs/pyvenv.cfg", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
 500  newfstatat(AT_FDCWD</workspace>, "docs/conda-meta/history", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
+500  newfstatat(AT_FDCWD</workspace>, "packages", 0x7ffd4c1e2a40, 0) = 0
 500  newfstatat(AT_FDCWD</workspace>, "packages/.pytest.ini", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
+500  newfstatat(AT_FDCWD</workspace>, "packages/pyproject.toml", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
 500  newfstatat(AT_FDCWD</workspace>, "auto", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
 500  newfstatat(AT_FDCWD</workspace>, "HEAD..0123abcd", 0x7ffd4c1e2a40, 0) = -1 ENOENT (No such file or directory)
 500  mkdir("/workspace/pytest-cache-files-ab12cd34", 0700) = 0

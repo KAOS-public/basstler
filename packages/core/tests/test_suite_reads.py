@@ -242,7 +242,9 @@ def test_the_lookups_tools_make_are_told_apart_from_the_suites_reads():
     - ``AGENTS.md/pyvenv.cfg``, ``docs/pyvenv.cfg``, ``docs/conda-meta/history``: yes,
       the environment scan
     - ``docs``: yes, an entry the scan looked up
-    - ``packages/.pytest.ini``: yes, pytest's configuration search
+    - ``packages/.pytest.ini``, ``packages/pyproject.toml``: yes, pytest's
+      configuration search
+    - ``packages``: yes, a directory that search looked in
     - ``auto``: yes, a word pytest was called with
     - ``HEAD..0123abcd``: yes, a revision range git checks is no path
     - ``pytest-cache-files-ab12cd34`` and a file in it: yes, pytest's cache
@@ -257,7 +259,9 @@ def test_the_lookups_tools_make_are_told_apart_from_the_suites_reads():
         "docs",
         "docs/pyvenv.cfg",
         "docs/conda-meta/history",
+        "packages",
         "packages/.pytest.ini",
+        "packages/pyproject.toml",
         "auto",
         "HEAD..0123abcd",
         "pytest-cache-files-ab12cd34",
