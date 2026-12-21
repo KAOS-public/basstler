@@ -13,9 +13,9 @@ Nothing was built. The scripts behind the numbers were thrown away; each number 
 
 ## 1. The short answer
 
-- **Words find the functions; signatures hide the traps.** In four goals tried by hand, searching names and
-  docstrings led to every function that does the work. Each goal also had one trap that names, types and
-  docstrings did not settle.
+- **Words find the functions; signatures hide the traps.** I tried three merged pull requests and one example by
+  hand. Wherever functions for the work existed, searching names and docstrings led to them. Each goal also had
+  a trap that names, types and docstrings did not settle.
 - **The missing facts are few and of the same kinds**: what a function touches outside the program, what it does
   when that fails, and which cases its result leaves in or out.
 - **Two of these a tool can read from the code.** The author would write nothing new.
@@ -399,7 +399,7 @@ the review.
 
 ### How
 
-The goals are the user's example and three merged pull requests. For each merged one I read the catalogue of the commit
+The goals are three merged pull requests and the example the research brief gave. For each merged one I read the catalogue of the commit
 *before* it, and only names, signatures, types and docstrings. I wrote the answer down, closed it, then opened the
 code. I had read the titles and the size of the changes, not their files. A title often says where the change goes,
 which makes this easier than real work. One reader, four goals: this shows which facts are missing, not how often.
