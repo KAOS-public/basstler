@@ -63,6 +63,15 @@
           }
         ],
         "matcher": "Bash"
+      },
+      {
+        "hooks": [
+          {
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/basstler.sh --hook playbook.tool_call",
+            "type": "command"
+          }
+        ],
+        "matcher": "^(?:Bash|mcp__claude\\-code\\-remote__create_session)$"
       }
     ]
   }
