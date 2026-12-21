@@ -138,6 +138,20 @@ def test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records(
     assert reads.repository_paths() == [PurePosixPath("README.md")]
 
 
+def test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it(
+    repository: Path,
+):
+    """
+    ``two\nlines.log`` is one ignored path, however the paths reach git; a line-based
+    exchange also breaks where Windows turns each line break into ``\r\n``.
+    """
+    root = PurePosixPath(repository.as_posix())
+    reads = SuiteReads(root, root)
+    reads.paths |= {root / "README.md", root / "two\nlines.log"}
+
+    assert reads.repository_paths() == [PurePosixPath("README.md")]
+
+
 def test_reads_of_gits_records_are_kept_apart_from_the_repository_paths():
     """
     ``.git/HEAD`` and ``.git/objects/ab/cdef0123`` are how a suite reads the tracked
@@ -223,8 +237,11 @@ def traced() -> bool:
 
 
 @pytest.mark.skipif(
-    shutil.which("strace") is None or traced(),
-    reason="strace is not installed, or this run is traced already",
+    shutil.which("strace") is None
+    or not SystemFile.PROCESS_STATUS.value.exists()
+    or traced(),
+    reason="strace is not installed, the system shows no process status, or this run "
+    "is traced already",
 )
 def test_a_traced_program_reports_its_status_and_the_files_it_read(repository: Path):
     """
