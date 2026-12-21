@@ -72,6 +72,12 @@ What stands between a URL's scheme and its host, or a token GitHub issued.
 
 # %% the redaction
 
+SHORTEST_CREDENTIAL_LENGTH = 20
+"""
+The fewest characters a credential variable's value is taken for a token with: half a
+GitHub token's length, and longer than a placeholder or an ordinary word.
+"""
+
 
 @dataclass(frozen=True)
 class CredentialRedaction:
@@ -92,16 +98,21 @@ class CredentialRedaction:
     @classmethod
     def from_environment(cls) -> CredentialRedaction:
         """
-        :return: The redaction that knows every token the environment holds.
+        :return: The redaction that knows every token the environment holds, leaving out
+            values shorter than :data:`SHORTEST_CREDENTIAL_LENGTH`.
         """
-        values = (variable.read() for variable in GitHubCredentialVariable)
-        return cls(tuple(value for value in values if value))
+        values = (
+            (variable.read() or "").strip() for variable in GitHubCredentialVariable
+        )
+        return cls(
+            tuple(value for value in values if len(value) >= SHORTEST_CREDENTIAL_LENGTH)
+        )
 
     def redacted(self, text: str) -> str:
         """
         :param text: Any text.
         :return: The text with :attr:`replacement` in place of each credential.
         """
-        for credential in self.known_credentials:
+        for credential in sorted(self.known_credentials, key=len, reverse=True):
             text = text.replace(credential, self.replacement)
         return CREDENTIAL_PATTERN.compiled().sub(self.replacement, text)
