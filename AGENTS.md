@@ -108,7 +108,7 @@
 
 ### Errors
 <!-- from ErrorsRules in basstler/code_rules/rules/code_quality.py -->
-- Never use try-except; a program in an illegal state raises an appropriate exception
+- Never use try-except; a program in an illegal state raises an appropriate exception. The one exception is `GitCommandRunner.attempt` catching `subprocess.TimeoutExpired`: `subprocess.run` reports a timeout only by raising, and a hung git network command has to become a result. It is not a precedent for any other boundary
 - Define a few exception types, one per kind of failure (a git command that fails, a GitHub request that is refused, a configuration that does not parse), each a dataclass carrying what the reader needs to fix it. Never a new class for every place that raises
 - Put each exception in the `exceptions.py` closest to the code that raises it:
   - An exception raised only within one subpackage goes in that subpackage's `exceptions.py`; create the file if the subpackage has none

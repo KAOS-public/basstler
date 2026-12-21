@@ -160,7 +160,7 @@ class ReviewCommentNotes(HasRepository):
             raise CheckoutRepositoryUnknownError()
         branch = PersonalNotesBranch(
             PersonalNotesLocation.resolve(project_root, environment),
-            GitCommandRunner(project_root),
+            GitCommandRunner.with_network_timeout(project_root),
         )
         return cls.for_access(access, branch, github)
 

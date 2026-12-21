@@ -10,7 +10,7 @@ from __future__ import annotations
 import tempfile
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from types import TracebackType
@@ -191,7 +191,7 @@ class ScratchWorktree:
             str(self.directory),
             FetchedBranchReference.PERSONAL_NOTES,
         )
-        return GitCommandRunner(self.directory)
+        return replace(self.git, working_directory=self.directory)
 
     def __exit__(
         self,

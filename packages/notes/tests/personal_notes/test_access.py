@@ -19,6 +19,7 @@ from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.repository import Repository
 from basstler.personal_notes.access import NotesRepositoryAccess
 
+from basstler_testing.network_timeout import forbid_runners_with_network_timeout
 from basstler_testing.scratch_repository import ScratchRepository
 
 CHECKOUT = Repository.parse("an-owner/a-project")
@@ -151,3 +152,16 @@ def test_a_notes_remote_naming_no_repository_has_no_access_to_check(
     scratch_repository.resolve_notes_remote_to()
 
     assert NotesRepositoryAccess.of_clone(scratch_repository.project_root, {}) is None
+
+
+def test_reading_the_repositories_builds_no_runner_with_the_network_timeout(
+    scratch_repository: ScratchRepository, monkeypatch
+):
+    """
+    Skills read them too, so the read is not limited to what a hook may wait.
+    """
+    scratch_repository.serve_origin_as(CHECKOUT.clone_url)
+    scratch_repository.serve_notes_remote_as(SEPARATE_NOTES.clone_url)
+    forbid_runners_with_network_timeout(monkeypatch)
+
+    NotesRepositoryAccess.of_clone(scratch_repository.project_root, {})

@@ -650,7 +650,8 @@ def report_dispatch() -> int:
         raise NotesRepositoryUnresolvedError(location.remote)
     client = GitHubRestClient()
     notes_branch = RemoteBranch(
-        Remote(GitCommandRunner(project_root), location.remote), location.branch
+        Remote(GitCommandRunner.with_network_timeout(project_root), location.remote),
+        location.branch,
     )
     other_repositories = [
         repository

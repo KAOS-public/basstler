@@ -278,7 +278,7 @@ class MergedItemsInEveryPlan(NotesEdit):
         """
         branch = PersonalNotesBranch(
             location=PersonalNotesLocation.resolve(project_root, os.environ),
-            git=GitCommandRunner(project_root),
+            git=GitCommandRunner.with_network_timeout(project_root),
         )
         NotesBranchWriter(branch, push_attempts).write(self, "Record merged plan items")
         return self.summary.line

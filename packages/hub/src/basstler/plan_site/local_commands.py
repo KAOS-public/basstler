@@ -181,7 +181,10 @@ class ServeSettings:
         if git.configured_remote_url(notes_remote) is None:
             return None
         notes_branch = RemoteBranch(
-            GitHubRemote(GitHubLoginLendingRunner(project_root), notes_remote),
+            GitHubRemote(
+                GitHubLoginLendingRunner(project_root),
+                notes_remote,
+            ),
             PersonalNotesSetting.BRANCH.resolve(project_root, os.environ),
         )
         hub = PlanHub.from_yaml(notes_branch.read_latest(SiteProjectLocation.PLAN_HUB))
@@ -316,7 +319,8 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
     notice = ReleaseNotice(
         ReleaseVersion.installed(Distribution.HUB),
         PublishedReleases(
-            GitCommandRunner(Path.cwd()), BasstlerProject.repository.clone_url
+            GitCommandRunner(Path.cwd()),
+            BasstlerProject.repository.clone_url,
         ),
         plugin_record=SessionPluginRecord.path_for_current_user(),
     )
