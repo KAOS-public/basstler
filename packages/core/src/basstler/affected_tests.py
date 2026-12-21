@@ -31,7 +31,7 @@ from basstler.environment import (
     UvVariable,
 )
 from basstler.exit_codes import ExitCode
-from basstler.locations import WorkspaceLocation
+from basstler.locations import WholeRunLocation, WorkspaceLocation
 from basstler.package_map import Distribution, Workspace
 from basstler.program_call import ProgramCall
 from basstler.standard_streams import StandardStreamHandler
@@ -568,6 +568,200 @@ class RecordedShards:
         return reduce(SuiteRecord.merged_with, records)
 
 
+# %% choosing the suites a change can affect
+
+
+class GitDiffWord(StrEnum):
+    """
+    The words git is called with to list the files changed since a revision.
+    """
+
+    PROGRAM = "git"
+    DIFF = "diff"
+    NAME_ONLY = "--name-only"
+    NO_RENAMES = "--no-renames"
+    NUL_SEPARATED = "-z"
+    SINCE_MERGE_BASE = "..."
+    HEAD = "HEAD"
+
+
+PATH_SEPARATOR = "\0"
+"""
+What separates the paths git writes with :attr:`GitDiffWord.NUL_SEPARATED`.
+"""
+
+
+class ChoiceRule(StrEnum):
+    """
+    Why a suite runs for a change.
+    """
+
+    WHOLE_RUN = "every suite runs"
+    OWN_AREA = "a changed file is in an area its tests read by their nature"
+    DECLARED_READ = "it declares reading a changed file"
+    READS_THROUGH_GIT = "it reads the repository through git"
+
+
+@dataclass(frozen=True)
+class SuiteChoice:
+    """
+    Whether one suite runs for a change, and why.
+    """
+
+    suite: PytestSuite
+    """
+    The suite chosen or skipped.
+    """
+
+    rule: ChoiceRule | None
+    """
+    Why it runs; none when it is skipped.
+    """
+
+    changed_file: PurePosixPath | None = None
+    """
+    The changed file that decided it, when one did.
+    """
+
+
+@dataclass(frozen=True)
+class SuiteSelection:
+    """
+    The suites a set of changed files can make pass or fail: those holding a changed
+    file in their own areas or their declared reads, and those reading through git.
+    """
+
+    run: SuiteRun
+    """
+    The run whose suites are chosen from.
+    """
+
+    changed_files: tuple[PurePosixPath, ...] | None
+    """
+    The changed files, relative to the workspace's root; none when they could not be
+    listed, which runs every suite.
+    """
+
+    @staticmethod
+    def changed_files_since(
+        revision: str, root: Path
+    ) -> tuple[PurePosixPath, ...] | None:
+        """
+        :return: The files changed between *revision*'s merge base with ``HEAD`` and
+            ``HEAD``, in git's order; none when git cannot list them.
+        """
+        listed = subprocess.run(
+            (
+                GitDiffWord.PROGRAM,
+                GitDiffWord.DIFF,
+                GitDiffWord.NAME_ONLY,
+                GitDiffWord.NO_RENAMES,
+                GitDiffWord.NUL_SEPARATED,
+                f"{revision}{GitDiffWord.SINCE_MERGE_BASE}{GitDiffWord.HEAD}",
+            ),
+            cwd=root,
+            capture_output=True,
+            encoding="utf-8",
+        )
+        if listed.returncode:
+            return None
+        return tuple(
+            PurePosixPath(text) for text in listed.stdout.split(PATH_SEPARATOR) if text
+        )
+
+    @cached_property
+    def whole_run_cause(self) -> str | None:
+        """
+        Why every suite runs, in words; none when the changed files choose.
+        """
+        if self.changed_files is None:
+            return "the changed files could not be listed"
+        if not self.changed_files:
+            return "no file changed"
+        shared = next(
+            (path for path in self.changed_files if self.changes_every_suite(path)),
+            None,
+        )
+        if shared is None:
+            return None
+        return f"`{shared}` changes what every suite installs or runs with"
+
+    @staticmethod
+    def changes_every_suite(path: PurePosixPath) -> bool:
+        """
+        :return: Whether *path* is a ``pyproject.toml`` or within a
+            :class:`~basstler.locations.WholeRunLocation`.
+        """
+        return path.name == WorkspaceLocation.METADATA.name or any(
+            path.is_relative_to(location.as_posix()) for location in WholeRunLocation
+        )
+
+    @cached_property
+    def choices(self) -> tuple[SuiteChoice, ...]:
+        """
+        Whether each suite runs, and why.
+        """
+        return tuple(self.choice_of(suite) for suite in self.run.suites)
+
+    @property
+    def chosen_suites(self) -> tuple[PytestSuite, ...]:
+        """
+        The suites that run, in the run's order.
+        """
+        return tuple(choice.suite for choice in self.choices if choice.rule)
+
+    def choice_of(self, suite: PytestSuite) -> SuiteChoice:
+        """
+        :return: Whether *suite* runs for the changed files, and why.
+        """
+        if self.whole_run_cause is not None:
+            return SuiteChoice(suite, ChoiceRule.WHOLE_RUN)
+        declared = self.run.declared_reads_of(suite)
+        if declared.git:
+            return SuiteChoice(suite, ChoiceRule.READS_THROUGH_GIT)
+        own_areas = AffectedDistributions(self.run.workspace).own_areas(
+            suite.distribution
+        )
+        for path in self.changed_files:
+            if any(path.is_relative_to(area) for area in own_areas):
+                return SuiteChoice(suite, ChoiceRule.OWN_AREA, path)
+            if any(path.is_relative_to(read) for read in declared.paths):
+                return SuiteChoice(suite, ChoiceRule.DECLARED_READ, path)
+        return SuiteChoice(suite, None)
+
+    def report(self) -> str:
+        """
+        :return: Each suite, whether it runs and why, in Markdown.
+        """
+        if self.whole_run_cause is not None:
+            return f"### Every suite runs\n\nAs {self.whole_run_cause}.\n\n"
+        rows = [
+            f"| `{self.run.suite_directory(choice.suite)}` | "
+            f"{'runs' if choice.rule else 'skipped'} | "
+            f"{self.reason_of(choice)} |"
+            for choice in self.choices
+        ]
+        lines = [
+            "### Suites chosen for this change",
+            "",
+            "| Suite | Runs | Why |",
+            "|---|---|---|",
+            *rows,
+        ]
+        return "\n".join(lines) + "\n\n"
+
+    @staticmethod
+    def reason_of(choice: SuiteChoice) -> str:
+        """
+        :return: Why *choice*'s suite runs or is skipped, in words.
+        """
+        if choice.rule is None:
+            return "no changed file is in its own areas or its declared reads"
+        if choice.changed_file is None:
+            return choice.rule
+        return f"{choice.rule}: `{choice.changed_file}`"
+
+
 # %% the command
 
 app = App(help=__doc__)
@@ -598,6 +792,7 @@ def run_suites(
     python_version: str | None = None,
     browser_system_dependencies: bool = False,
     record_reads: Path | None = None,
+    changed_since: str | None = None,
     root: Path = Path(),
 ) -> None:
     """
@@ -610,6 +805,8 @@ def run_suites(
     :param browser_system_dependencies: Install the system packages the browser needs.
     :param record_reads: Trace each suite and write the record of the repository paths
         it reads into this directory.
+    :param changed_since: Run only the suites the files changed since this revision
+        can affect, naming each suite run or skipped and why.
     :param root: The workspace's root.
     """
     settings = (
@@ -626,8 +823,18 @@ def run_suites(
         if record_reads is None
         else TracedSuiteRun(*settings, record_directory=record_reads)
     )
+    suites = run.suites
+    if changed_since is not None:
+        selection = SuiteSelection(
+            run,
+            SuiteSelection.changed_files_since(changed_since, run.workspace.root),
+        )
+        report = selection.report()
+        logger.info(report)
+        append_to_summary(report)
+        suites = selection.chosen_suites
     failed = [
-        str(run.suite_directory(suite)) for suite in run.suites if not run.passes(suite)
+        str(run.suite_directory(suite)) for suite in suites if not run.passes(suite)
     ]
     if not failed:
         return
