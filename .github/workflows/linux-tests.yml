@@ -13,6 +13,11 @@ on:
         description: The versions every suite installs, locked or lowest-direct.
         type: string
         required: true
+      selection:
+        description: The options choosing the suites a change can affect; none runs every suite.
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -67,6 +72,7 @@ jobs:
           --resolution "${{ inputs.resolution }}"
           --python-version "${{ inputs.python-version }}"
           --browser-system-dependencies
+          ${{ inputs.selection }}
           -- -p basstler_testing.suite_shard
           --shard-index "${{ strategy.job-index }}"
           --shard-count "${{ strategy.job-total }}"
