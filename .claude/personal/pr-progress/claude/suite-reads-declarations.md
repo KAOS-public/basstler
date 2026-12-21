@@ -5,9 +5,8 @@
 - `[tool.basstler.suite-reads]` per distribution (root for test_support), parsed by the package map; tool probes (looked up, never opened) left out of records in core; join names undeclared reads, never fails on them.
 
 ### Done
-- 0530e73d green; its join named undeclared reads. 70565746: failed opens, digit arguments, root pyproject and own-area parents covered; README/LICENSE/NOTICE/uv.lock/AGENTS.md/scripts declared. Windows run 50839253013.
+- 70565746 green; its join named only `.pdbrc` (waiting paths taken as opened). 1567e46a keeps how a waiting path was read (test first). Windows run 50842538284.
 
 ### Next
-- Read the `Suite reads` join on 70565746: fix declarations from the undeclared list it prints, push, re-check.
-- When Tests, Suite reads and Windows are green: report number, head, Windows run id to the orchestrator.
+- Read the join on 1567e46a: expect no undeclared read. Then report number, head, Windows run id to the orchestrator.
 <!-- END-PR-PROGRESS -->
