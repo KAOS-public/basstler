@@ -11,6 +11,14 @@ from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.review_models import Author, ReviewThread, ThreadComment
 from basstler.review_comments.owner_words import SessionLink
 from basstler.review_comments.records import PullRequestReviewRecord
+from basstler.review_criteria.decision_kinds import Decider
+from basstler.review_criteria.evidence import CommentLink
+from basstler.review_judge.proposals import (
+    CatalogueReach,
+    ConfirmationStatus,
+    CriterionProposal,
+    DecisionKindProposal,
+)
 
 REPOSITORY = Repository("an-owner", "a-repository")
 """
@@ -91,4 +99,47 @@ def record(*threads: ReviewThread, number: int = 7) -> PullRequestReviewRecord:
     """
     return PullRequestReviewRecord.from_threads(
         pull_request(number), list(threads), FIRST_WRITTEN_AT
+    )
+
+
+# %% what is learned
+
+
+def criterion_proposal(
+    name: str, *links: str, reach: CatalogueReach = CatalogueReach.GENERAL
+) -> CriterionProposal:
+    """
+    :param name: The criterion's name.
+    :param links: The comments it cites, one of the sample pull request when none is
+        given.
+    :param reach: The reach it proposes.
+    :return: A proposed criterion.
+    """
+    return CriterionProposal(
+        name=name,
+        evidence=tuple(
+            map(
+                CommentLink.from_url, links or (f"{pull_request().url}#discussion_r10",)
+            )
+        ),
+        proposed_reach=reach,
+        status=ConfirmationStatus.UNCONFIRMED,
+        question="Does a duration have a type of its own?",
+        passes_when="no number stands for a duration",
+        applies_when="the change adds a field",
+    )
+
+
+def decision_kind_proposal(name: str) -> DecisionKindProposal:
+    """
+    :param name: The decision kind's name.
+    :return: A proposed decision kind the owner takes.
+    """
+    return DecisionKindProposal(
+        name=name,
+        evidence=(CommentLink.from_url(f"{pull_request().url}#discussion_r10"),),
+        proposed_reach=CatalogueReach.REPOSITORY,
+        status=ConfirmationStatus.UNCONFIRMED,
+        recognised_by="does it name something the owner says aloud?",
+        settled_by=Decider.OWNER,
     )
