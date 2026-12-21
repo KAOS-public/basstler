@@ -18,11 +18,13 @@ def actions_budget() -> ActionsBudget:
     return ActionsBudget(
         overrides={
             # The Windows shards it calls run only for a push to main, yet are counted
-            # on every pull-request push; so are the two combinations its matrix includes,
-            # which add keys to existing ones.
-            "tests.yml": WorkflowLimits(jobs_per_push_run=17),
+            # on every pull-request push.
+            "tests.yml": WorkflowLimits(jobs_per_push_run=15),
             # The choice of distributions and the four Windows shards it calls; a draft
             # runs none of them, and a change affecting no distribution only the first.
             "windows-pull-request-tests.yml": WorkflowLimits(jobs_per_push_run=5),
+            # The four shards of the recording and the job joining their records; a
+            # pull request runs it only when it changes the recording.
+            "suite-reads.yml": WorkflowLimits(jobs_per_push_run=5),
         },
     )

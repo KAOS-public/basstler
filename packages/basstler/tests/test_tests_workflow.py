@@ -1,15 +1,18 @@
 """
-Tests for the workflow that runs the Linux suites: that they run as parallel shards which
-together hold every test, that the suites a shard fails are named in the run's summary,
-and that one job reports whether every shard passed.
+Tests for the workflows that run the Linux suites: that they run as parallel shards which
+together hold every test, that one job reports whether every shard passed, and that the
+downloads a shard needs come from caches no stale entry can answer.
 """
 
 from __future__ import annotations
 
+import shlex
 from enum import StrEnum
 
 import pytest
 import yaml
+from basstler import affected_tests
+from basstler.affected_tests import UnreadFile
 from basstler.github.workflows import Job, TriggerEvent, Workflow
 
 from basstler_testing import suite_shard
@@ -17,7 +20,11 @@ from basstler_testing.constants.paths import RepositoryLocation
 from basstler_testing.workflow_definition import (
     Workflow as ParsedWorkflow,
 )
-from basstler_testing.workflow_definition import WorkflowJob, WorkflowKey
+from basstler_testing.workflow_definition import (
+    ExpressionDelimiter,
+    WorkflowJob,
+    WorkflowKey,
+)
 
 # %% vocabulary
 
@@ -29,7 +36,8 @@ class JobKey(StrEnum):
 
     SHARD = "test"
     """
-    Runs one shard of the suites on one Python.
+    Runs the shards of the suites on one Python, in the tests workflow, and one shard in
+    the Linux workflow it calls.
     """
 
     PASSED = "passed"
@@ -38,20 +46,45 @@ class JobKey(StrEnum):
     """
 
 
-class ShellVariable(StrEnum):
+class StrategyExpression(StrEnum):
     """
-    The variables the shard job's script reads.
-    """
-
-    SHARD_COUNT = "SHARD_COUNT"
-    """
-    How many shards each Python's suites are split into.
+    The expressions a job reads its place among its matrix's jobs with.
     """
 
-    STEP_SUMMARY = "GITHUB_STEP_SUMMARY"
+    INDEX = "${{ strategy.job-index }}"
     """
-    The file a step appends the run's summary to.
+    The job's position, counting from zero.
     """
+
+    TOTAL = "${{ strategy.job-total }}"
+    """
+    How many jobs the matrix has.
+    """
+
+
+CACHE_ACTION = "actions/cache"
+"""
+The action that restores and saves a cache.
+"""
+
+
+class CacheInput(StrEnum):
+    """
+    The inputs of the cache action these tests read.
+    """
+
+    PATH = "path"
+    KEY = "key"
+    RESTORE_KEYS = "restore-keys"
+
+
+class CachedDownload(StrEnum):
+    """
+    A download a shard caches, as its cache path writes it.
+    """
+
+    UV_PACKAGES = "~/.cache/uv"
+    PLAYWRIGHT_BROWSERS = "~/.cache/ms-playwright"
 
 
 PASSED_JOB_NAME = "Tests passed"
@@ -64,9 +97,14 @@ TESTS = Workflow.at(RepositoryLocation.TESTS_WORKFLOW.value)
 The workflow running the lint and the suites.
 """
 
+LINUX_TESTS = ParsedWorkflow.read(RepositoryLocation.LINUX_TESTS_WORKFLOW.value)
+"""
+The workflow running one Python's shards, with the steps of its job.
+"""
+
 PARSED_TESTS = ParsedWorkflow.read(RepositoryLocation.TESTS_WORKFLOW.value)
 """
-The same workflow, with the steps and environments of its jobs.
+The tests workflow, with the steps and environments of its jobs.
 """
 
 
@@ -87,26 +125,19 @@ def parsed_job_of(identifier: JobKey) -> WorkflowJob:
 
 def shard_script() -> str:
     """
-    :return: The shell the shard job runs the suites with.
+    :return: The shell one shard of the Linux workflow runs the suites with.
     """
     (command,) = (
         step.command
-        for step in parsed_job_of(JobKey.SHARD).steps
-        if step.command and "pytest" in step.command
+        for step in LINUX_TESTS.jobs[JobKey.SHARD].steps
+        if step.command and affected_tests.__name__ in step.command
     )
     return command
 
 
-def shard_count() -> int:
-    """
-    :return: How many shards the job's script splits each Python's suites into.
-    """
-    return int(parsed_job_of(JobKey.SHARD).environment[ShellVariable.SHARD_COUNT])
-
-
 def declared_job(identifier: JobKey) -> dict:
     """
-    :return: The job under *identifier* as the workflow file writes it.
+    :return: The job under *identifier* as the tests workflow file writes it.
     """
     workflow = yaml.safe_load(
         RepositoryLocation.TESTS_WORKFLOW.value.read_text(encoding="utf-8")
@@ -124,12 +155,15 @@ def matrix_axes() -> dict[str, list]:
 # %% the shards
 
 
-def test_the_shards_are_numbered_from_zero_up_to_their_count():
+def test_each_python_runs_its_shards_in_the_linux_workflow():
     """
-    Every shard of the plugin's count has a job, so no test is left to a shard that
-    never runs.
+    The called workflow's matrix is the one place that says how many shards there are.
     """
-    assert matrix_axes()["shard"] == list(range(shard_count()))
+    linux_tests = RepositoryLocation.LINUX_TESTS_WORKFLOW.value.relative_to(
+        RepositoryLocation.ROOT.value
+    )
+
+    assert job_of(JobKey.SHARD).reusable_workflow == f"./{linux_tests.as_posix()}"
 
 
 def test_every_python_the_shards_run_on_names_how_it_installs():
@@ -141,35 +175,175 @@ def test_every_python_the_shards_run_on_names_how_it_installs():
     ]
 
 
+def test_a_shard_runs_every_suite_with_the_command_a_person_runs():
+    """
+    CI and a local run differ only in the arguments, so they run the same suites.
+    """
+    assert f"python -m {affected_tests.__name__} run" in shard_script()
+
+
 @pytest.mark.parametrize(
     "fragment",
     [
         f"-p {suite_shard.__name__}",
-        f'{suite_shard.SuiteShardOption.INDEX} "${{{{ matrix.shard }}}}"',
-        f'{suite_shard.SuiteShardOption.COUNT} "${{{ShellVariable.SHARD_COUNT}}}"',
+        f'{suite_shard.SuiteShardOption.INDEX} "{StrategyExpression.INDEX}"',
+        f'{suite_shard.SuiteShardOption.COUNT} "{StrategyExpression.TOTAL}"',
     ],
 )
-def test_each_suite_runs_only_its_shard(fragment):
+def test_each_suite_runs_only_the_share_of_its_shard_among_the_matrixs_jobs(fragment):
     """
-    The plugin the Windows shards use leaves out every test another shard holds.
+    The shard's index and the count come from the matrix, so the two never disagree.
     """
     assert fragment in shard_script()
 
 
-def test_a_shard_holding_none_of_a_suites_tests_does_not_fail():
-    """
-    Pytest exits with this status when the shard's share of a suite is empty.
-    """
-    exit_code = pytest.ExitCode.NO_TESTS_COLLECTED
-
-    assert f"-ne {exit_code.value}" in shard_script()
+# %% the suites a pull request's changes choose
 
 
-def test_the_suites_a_shard_failed_are_named_in_the_summary():
+SELECTION_INPUT = "selection"
+"""
+The input through which the tests workflow tells each shard how to choose its suites.
+"""
+
+FULL_TESTS_LABEL = "full-tests"
+"""
+The label that makes a pull request run every suite.
+"""
+
+PULL_REQUEST_CONDITION = "github.event_name == 'pull_request'"
+"""
+The condition that holds for a run of a pull request.
+"""
+
+FULL_TESTS_CONDITION = (
+    f"!contains(github.event.pull_request.labels.*.name, '{FULL_TESTS_LABEL}')"
+)
+"""
+The condition that holds for a pull request without :data:`FULL_TESTS_LABEL`.
+"""
+
+NOTHING = "''"
+"""
+The empty text an expression falls back to, which leaves every suite to run.
+"""
+
+
+def selection_expression() -> str:
     """
-    A reader finds which distribution failed without opening the shard's log.
+    :return: The expression the tests workflow passes as :data:`SELECTION_INPUT`.
     """
-    assert f'>> "${{{ShellVariable.STEP_SUMMARY}}}"' in shard_script()
+    return declared_job(JobKey.SHARD)[WorkflowKey.INPUTS][SELECTION_INPUT]
+
+
+def test_a_pull_request_without_the_full_tests_label_runs_the_suites_it_affects():
+    """
+    The changes since the base choose, and a file no suite reads runs none, as the user
+    chose; anything else, a push to main above all, passes nothing and runs every suite.
+    """
+    expression = selection_expression()
+    (words,) = (part for part in expression.split("'") if part.startswith("--"))
+
+    function, bound, _ = affected_tests.app.parse_args(["run", *shlex.split(words)])
+
+    assert (
+        function,
+        bound.arguments["changed_since"],
+        bound.arguments["unread_file"],
+        PULL_REQUEST_CONDITION in expression,
+        FULL_TESTS_CONDITION in expression,
+        expression.removesuffix(ExpressionDelimiter.CLOSING)
+        .rstrip()
+        .endswith(f"|| {NOTHING}"),
+    ) == (
+        affected_tests.run_suites,
+        "HEAD^1",
+        UnreadFile.RUNS_NO_SUITE,
+        True,
+        True,
+        True,
+    )
+
+
+def test_a_shard_passes_the_choice_to_the_suite_command_before_pytests_arguments():
+    """
+    After ``--`` the words would reach pytest.
+    """
+    command = shard_script()
+
+    assert command.index(f"${{{{ inputs.{SELECTION_INPUT} }}}}") < command.index(" -- ")
+
+
+# %% the caches
+
+
+def cache_step_for(download: CachedDownload) -> tuple[int, dict[str, str]]:
+    """
+    :param download: A download a shard caches.
+    :return: The position in the shard job of the step that caches it, and its inputs.
+    """
+    (cache_step,) = (
+        (position, step.inputs)
+        for position, step in enumerate(LINUX_TESTS.jobs[JobKey.SHARD].steps)
+        if step.action == CACHE_ACTION and step.inputs[CacheInput.PATH] == download
+    )
+    return cache_step
+
+
+def position_of_suite_step() -> int:
+    """
+    :return: The position in the shard job of the step that runs the suites.
+    """
+    (position,) = (
+        position
+        for position, step in enumerate(LINUX_TESTS.jobs[JobKey.SHARD].steps)
+        if step.command and affected_tests.__name__ in step.command
+    )
+    return position
+
+
+@pytest.mark.parametrize("download", list(CachedDownload))
+def test_each_cached_download_is_restored_before_the_suites_run(download):
+    """
+    The step that installs the download finds the cache already in place.
+    """
+    position, _ = cache_step_for(download)
+
+    assert position < position_of_suite_step()
+
+
+@pytest.mark.parametrize("download", list(CachedDownload))
+def test_a_cache_key_names_the_lock_and_the_requirements_it_was_resolved_from(download):
+    """
+    A change to the lock, or to a requirement the lowest versions are resolved from,
+    names another cache.
+    """
+    _, inputs = cache_step_for(download)
+
+    assert "hashFiles('uv.lock', 'packages/*/pyproject.toml')" in inputs[CacheInput.KEY]
+
+
+@pytest.mark.parametrize("download", list(CachedDownload))
+def test_a_cache_key_names_how_the_shard_installs(download):
+    """
+    The oldest Python at the lowest versions installs another Playwright than the lock
+    names, so the two never share a cache.
+    """
+    _, inputs = cache_step_for(download)
+
+    assert (
+        "inputs.python-version" in inputs[CacheInput.KEY],
+        "inputs.resolution" in inputs[CacheInput.KEY],
+    ) == (True, True)
+
+
+@pytest.mark.parametrize("download", list(CachedDownload))
+def test_a_cache_answers_only_to_its_exact_key(download):
+    """
+    A fallback key would restore the cache of another lock.
+    """
+    _, inputs = cache_step_for(download)
+
+    assert CacheInput.RESTORE_KEYS not in inputs
 
 
 # %% the job that reports
