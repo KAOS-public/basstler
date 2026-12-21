@@ -4,7 +4,7 @@
 - Plugin options --shard-durations / --record-test-durations, workflows record and upload, committed records per OS refreshed from artifacts.
 
 ### Done
-- Plugin, workflows, tests. Fixed: plugin must load without basstler-core (build suite); quick tests weigh 0.1 s and are left out of the joined record. linux.json filled from run 50893445591. windows.json filled from run 50893440190. Linux Tests green at 0e0eb417.
+- Green at 4d70cdc0 on Linux and Windows (50896783707); 5540 tests against 5514, no suite smaller. Work per shard is even within 1% by the record, but job times did not improve (Windows 18.0/13.9/11.8/17.5 min against 11.7/17.5/10.2/11.4): runner speed varies more.
 
 ### Next
-- Read Windows run 50896783707 and Linux Tests on the new head. Compare shard times and per-suite counts with main (Windows 50887873049; Linux on fc11a179). Report, naming the plain-dataclass choice.
+- Finish the local trial of xdist --dist worksteal against load; add it only if it clearly helps. Put the measured times in the description. Report to the orchestrator, naming the plain-dataclass choice.
