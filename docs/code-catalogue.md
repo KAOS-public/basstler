@@ -200,6 +200,7 @@ A Python file as the module it is imported as.
 | `module` | `str` | The dotted path of the module holding it. |
 | `owner` | `str \| None` | The qualified name of the definition directly holding it, `None` for a module. |
 | `occurrence` | `int` | One for the first definition of its qualified name in the file, two for the second, as a property's setter or an overload is. |
+| `is_conditional` | `bool` | Whether it is in a block of its owner, such as an `if` or a `try`, that may not run. |
 | `file` | `PurePosixPath` | The file holding it, from the commit's root. |
 | `lines` | `LineSpan` | Its lines, its decorators and the string documenting a value included. |
 | `docstring` | `str \| None` | Its documentation, without its indentation, `None` when it has none. |
@@ -220,6 +221,7 @@ A function or method.
 | `module` | `str` | The dotted path of the module holding it. |
 | `owner` | `str \| None` | The qualified name of the definition directly holding it, `None` for a module. |
 | `occurrence` | `int` | One for the first definition of its qualified name in the file, two for the second, as a property's setter or an overload is. |
+| `is_conditional` | `bool` | Whether it is in a block of its owner, such as an `if` or a `try`, that may not run. |
 | `file` | `PurePosixPath` | The file holding it, from the commit's root. |
 | `lines` | `LineSpan` | Its lines, its decorators and the string documenting a value included. |
 | `docstring` | `str \| None` | Its documentation, without its indentation, `None` when it has none. |
@@ -240,6 +242,7 @@ A class.
 | `module` | `str` | The dotted path of the module holding it. |
 | `owner` | `str \| None` | The qualified name of the definition directly holding it, `None` for a module. |
 | `occurrence` | `int` | One for the first definition of its qualified name in the file, two for the second, as a property's setter or an overload is. |
+| `is_conditional` | `bool` | Whether it is in a block of its owner, such as an `if` or a `try`, that may not run. |
 | `file` | `PurePosixPath` | The file holding it, from the commit's root. |
 | `lines` | `LineSpan` | Its lines, its decorators and the string documenting a value included. |
 | `docstring` | `str \| None` | Its documentation, without its indentation, `None` when it has none. |
@@ -262,6 +265,7 @@ A name bound to a value: a module's constant or alias, or a type parameter.
 | `module` | `str` | The dotted path of the module holding it. |
 | `owner` | `str \| None` | The qualified name of the definition directly holding it, `None` for a module. |
 | `occurrence` | `int` | One for the first definition of its qualified name in the file, two for the second, as a property's setter or an overload is. |
+| `is_conditional` | `bool` | Whether it is in a block of its owner, such as an `if` or a `try`, that may not run. |
 | `file` | `PurePosixPath` | The file holding it, from the commit's root. |
 | `lines` | `LineSpan` | Its lines, its decorators and the string documenting a value included. |
 | `docstring` | `str \| None` | Its documentation, without its indentation, `None` when it has none. |
@@ -434,6 +438,7 @@ A part of a definition two commits may hold differently.
 | `attributes` | A class's attributes, with their annotations and values as written. |
 | `declared type` | What a value is annotated with, as written. |
 | `imports` | What a module's imports name. |
+| `condition` | Whether it is in a block that may not run. |
 | `referenced definitions` | What a name written the same refers to. |
 
 ### AttributePlace

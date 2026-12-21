@@ -19,6 +19,7 @@ from basstler.code_catalogue.references import (
     Basis,
     DeclaredType,
 )
+from basstler.code_catalogue.syntax_hash import NormalisedCode
 from basstler.json_model import ValidatedJSONModel
 
 # %% the vocabulary
@@ -165,6 +166,11 @@ class DefinitionPart(StrEnum):
     IMPORTS = "imports"
     """
     What a module's imports name.
+    """
+
+    CONDITION = "condition"
+    """
+    Whether it is in a block that may not run.
     """
 
     REFERENCED_DEFINITIONS = "referenced definitions"
@@ -377,6 +383,12 @@ class Definition(ValidatedJSONModel, ABC):
     as a property's setter or an overload is.
     """
 
+    is_conditional: bool
+    """
+    Whether it is in a block of its owner, such as an ``if`` or a ``try``, that may not
+    run.
+    """
+
     file: PurePosixPath
     """
     The file holding it, from the commit's root.
@@ -416,12 +428,13 @@ class Definition(ValidatedJSONModel, ABC):
     @property
     def parts(self) -> dict[DefinitionPart, Hashable]:
         """
-        What each of its parts holds, equal when two definitions agree on that part.
+        What each of its parts but its file holds, equal when two definitions agree on
+        that part.
         """
         return {
             DefinitionPart.KIND: self.kind,
-            DefinitionPart.FILE: self.file,
             DefinitionPart.BODY: self.body_hash,
+            DefinitionPart.CONDITION: self.is_conditional,
             DefinitionPart.DOCUMENTATION: self.docstring,
         }
 
@@ -592,6 +605,13 @@ class ClassDefinition(Definition):
     """
     That it is a class.
     """
+
+    @property
+    def holds_only_definitions(self) -> bool:
+        """
+        Whether its body holds nothing but methods, classes and documentation.
+        """
+        return self.body_hash == NormalisedCode.from_nodes(()).hash
 
     @property
     def references(self) -> tuple[AnyReference, ...]:

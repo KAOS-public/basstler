@@ -1233,6 +1233,11 @@ class CodeCatalogueSample(PathEnumeration):
     A module that is not valid Python.
     """
 
+    CONDITIONAL = DIRECTORY / "conditional.py"
+    """
+    A module defining a class under an ``if``, beside a value.
+    """
+
     QUOTED = DIRECTORY / "quoted.py.txt"
     """
     A class with an attribute annotated by a string naming a type and one annotated by a

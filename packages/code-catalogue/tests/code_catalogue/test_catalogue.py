@@ -21,8 +21,6 @@ from basstler.code_catalogue.definitions import (
     ParameterKind,
     StaticTruth,
 )
-from basstler.code_catalogue.module_paths import ModulePath
-from basstler.code_catalogue.python_source import ParsedSource
 from basstler.code_catalogue.reader import DefinitionReader
 from basstler.code_catalogue.references import (
     Annotation,
@@ -126,6 +124,21 @@ def test_the_lines_of_a_definition_hold_its_decorators_and_a_value_its_documenta
         "The corners of a figure.",
         '"""',
     ]
+
+
+def test_a_definition_in_a_block_that_may_not_run_is_conditional():
+    """
+    A definition under an ``if`` is; what it holds, and one beside it, is not.
+    """
+    definitions = DefinitionReader.for_file_alone(
+        TextFile(CodeCatalogueSample.CONDITIONAL).read(), PurePosixPath("fallback.py")
+    ).definitions()
+    assert {one.qualified_name: one.is_conditional for one in definitions} == {
+        "fallback": False,
+        "fallback.has_colour": False,
+        "fallback.Painter": True,
+        "fallback.Painter.paint": False,
+    }
 
 
 # %% signatures
@@ -302,12 +315,9 @@ def test_an_annotation_written_as_a_string_is_read_as_the_types_it_names():
     A string that is an expression names its types; one that is none is unknown.
     """
     file = PurePosixPath("quoted.py")
-    reader = DefinitionReader(
-        ParsedSource(TextFile(CodeCatalogueSample.QUOTED).read()),
-        file,
-        ModulePath("quoted", None),
-    )
-    _, tree = reader.definitions()
+    _, tree = DefinitionReader.for_file_alone(
+        TextFile(CodeCatalogueSample.QUOTED).read(), file
+    ).definitions()
     assert isinstance(tree, ClassDefinition)
     parent, label = tree.attributes
     assert parent.declared_type.references == (

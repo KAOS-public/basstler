@@ -23,8 +23,6 @@ from basstler.code_catalogue.definitions import (
 )
 from basstler.code_catalogue.document import FORMAT_NAME, FORMAT_VERSION
 from basstler.code_catalogue.locations import CatalogueProjectLocation, RecordModule
-from basstler.code_catalogue.module_paths import ModulePath
-from basstler.code_catalogue.python_source import ParsedSource
 from basstler.code_catalogue.reader import DefinitionReader
 from basstler.generated_file import GeneratedFile
 from basstler.json_model import ValidatedJSONModel
@@ -154,10 +152,8 @@ class DocumentRecords:
         return tuple(
             definition
             for module in RecordModule
-            for definition in DefinitionReader(
-                ParsedSource(TextFile(module).read()),
-                PurePosixPath(module.name),
-                ModulePath(module.stem, None),
+            for definition in DefinitionReader.for_file_alone(
+                TextFile(module).read(), PurePosixPath(module.name)
             ).definitions()
         )
 

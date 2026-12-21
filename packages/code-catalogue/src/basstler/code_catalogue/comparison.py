@@ -350,6 +350,8 @@ class CatalogueComparison:
             for part in base_parts.keys() | head_parts.keys()
             if base_parts.get(part) != head_parts.get(part)
         }
+        if base.file != head.file:
+            changed.add(DefinitionPart.FILE)
         if any(
             base_names[text] != head_names[text]
             for text in base_names.keys() & head_names.keys()

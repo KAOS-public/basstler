@@ -214,6 +214,15 @@ class DefinitionReader:
     What follows the names the file imports.
     """
 
+    @classmethod
+    def for_file_alone(cls, text: str, file: PurePosixPath) -> DefinitionReader:
+        """
+        :param text: The content of a Python file.
+        :param file: Where the file is.
+        :return: Its reader, knowing the file by its name and following no import.
+        """
+        return cls(ParsedSource(text), file, ModulePath(file.stem, None))
+
     @cached_property
     def scope_reader(self) -> ScopeReader:
         """
@@ -285,11 +294,23 @@ class DefinitionReader:
         """
         for node in self.scope_reader.own_nodes(statements):
             if isinstance(node, FunctionNode):
-                yield from self.function_and_its_definitions(node, context)
+                found = self.function_and_its_definitions(node, context)
             elif isinstance(node, ast.ClassDef):
-                yield from self.class_and_its_definitions(node, context)
+                found = self.class_and_its_definitions(node, context)
             elif context.kind is ScopeKind.MODULE and isinstance(node, AssignmentNode):
-                yield from self.value_definitions(node, context)
+                found = self.value_definitions(node, context)
+            else:
+                continue
+            if node in statements:
+                yield from found
+                continue
+            owner = context.path.qualified_name(self.module_path.name)
+            for definition in found:
+                yield (
+                    replace(definition, is_conditional=True)
+                    if definition.owner == owner
+                    else definition
+                )
 
     # %%% modules and values
 
@@ -305,6 +326,7 @@ class DefinitionReader:
             module=name,
             owner=None,
             occurrence=1,
+            is_conditional=False,
             file=self.file,
             lines=LineSpan(1, max(1, len(self.source.text.splitlines()))),
             docstring=ast.get_docstring(self.source.tree),
@@ -413,6 +435,7 @@ class DefinitionReader:
             module=self.module_path.name,
             owner=context.path.qualified_name(self.module_path.name),
             occurrence=1,
+            is_conditional=False,
             file=self.file,
             lines=lines,
             docstring=docstring,
@@ -493,6 +516,7 @@ class DefinitionReader:
             module=self.module_path.name,
             owner=context.path.qualified_name(self.module_path.name),
             occurrence=1,
+            is_conditional=False,
             file=self.file,
             lines=self.lines_of(node),
             docstring=ast.get_docstring(node),
@@ -626,6 +650,7 @@ class DefinitionReader:
             module=self.module_path.name,
             owner=context.path.qualified_name(self.module_path.name),
             occurrence=1,
+            is_conditional=False,
             file=self.file,
             lines=self.lines_of(node),
             docstring=ast.get_docstring(node),
