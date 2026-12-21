@@ -9,12 +9,15 @@ rewritten is decided in one place rather than at each call site.
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
-from enum import StrEnum
+from datetime import timedelta
+from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
+from typing import Self
 
 from basstler.class_property import classproperty
 from basstler.git.environment import GitVariable
@@ -24,6 +27,7 @@ from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
 from basstler.locations import RepositoryStateFile
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
 # %% git's options and output
@@ -94,6 +98,17 @@ class RemoteSubcommand(StrEnum):
     """
 
 
+class TimedOutStatus(IntEnum):
+    """
+    The status a command that was stopped is given, since git never exited.
+    """
+
+    TIMED_OUT = -1
+    """
+    The command was stopped at the timeout.
+    """
+
+
 @dataclass
 class GitCommandFailed(CommandFailure, ExternalCallFailed):
     """
@@ -124,6 +139,13 @@ class GitCommandFailed(CommandFailure, ExternalCallFailed):
         return f"run `{self.call}` in the checkout to see why git refused it"
 
 
+@dataclass
+class GitCommandTimedOut(GitCommandFailed):
+    """
+    Raised when a git network command gets no answer within the time allowed.
+    """
+
+
 @dataclass(frozen=True)
 class GitCommandResult:
     """
@@ -152,9 +174,21 @@ class GitCommandResult:
         """:return: Whether git exited zero."""
         return self.exit_status == 0
 
+    @property
+    def timed_out(self) -> bool:
+        """:return: Whether the command was stopped at the network timeout."""
+        return self.exit_status == TimedOutStatus.TIMED_OUT
+
     def raise_if_failed(self) -> GitCommandResult:
         """:return: This result, when the command succeeded.
-        :raises GitCommandFailed: When it did not."""
+        :raises GitCommandTimedOut: When it was stopped at the network timeout.
+        :raises GitCommandFailed: When it failed otherwise."""
+        if self.timed_out:
+            raise GitCommandTimedOut(
+                status=self.exit_status,
+                detail=self.error_output,
+                arguments=self.arguments,
+            )
         if not self.succeeded:
             raise GitCommandFailed(
                 status=self.exit_status,
@@ -258,6 +292,36 @@ class GitCommandRunner:
     The checkout every command runs in.
     """
 
+    network_timeout: timedelta | None = None
+    """
+    How long a command that talks to a remote may run before it is stopped, ``None``
+    for no limit.
+    """
+
+    @classmethod
+    def with_network_timeout(cls, working_directory: Path) -> Self:
+        """
+        :param working_directory: The checkout every command runs in.
+        :return: A runner that stops a network command at
+            :data:`basstler.network_timeout.NETWORK_TIMEOUT`.
+        """
+        return cls(working_directory, network_timeout=NETWORK_TIMEOUT)
+
+    @staticmethod
+    def _subcommand(arguments: tuple[str, ...]) -> str | None:
+        """
+        :param arguments: The git subcommand and its arguments, after any global
+            options.
+        :return: The subcommand, ``None`` when there is none.
+        """
+        words = iter(arguments)
+        for word in words:
+            if word == GitOption.CONFIGURATION:
+                next(words, None)
+            elif not word.startswith("-"):
+                return word
+        return None
+
     def attempt(
         self, *arguments: str, environment: Mapping[str, str] | None = None
     ) -> GitCommandResult:
@@ -269,19 +333,55 @@ class GitCommandRunner:
             own.
         :return: The finished command.
         """
-        completed = subprocess.run(
+        talks_to_remote = self._subcommand(arguments) in set(RemoteSubcommand)
+        timeout = (
+            self.network_timeout
+            if talks_to_remote and self.network_timeout is not None
+            else None
+        )
+        process = subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             encoding="utf-8",
             env={**os.environ, **(environment or {})},
+            start_new_session=timeout is not None,
         )
+        try:
+            output, error_output = process.communicate(
+                timeout=None if timeout is None else timeout.total_seconds()
+            )
+        except subprocess.TimeoutExpired:
+            self._kill_process_tree(process)
+            process.communicate()
+            return GitCommandResult(
+                arguments=arguments,
+                exit_status=TimedOutStatus.TIMED_OUT,
+                output="",
+                error_output=f"no answer within {timeout.total_seconds():g} s",
+            )
         return GitCommandResult(
             arguments=arguments,
-            exit_status=completed.returncode,
-            output=completed.stdout.strip(),
-            error_output=completed.stderr.strip(),
+            exit_status=process.returncode,
+            output=output.strip(),
+            error_output=error_output.strip(),
         )
+
+    @staticmethod
+    def _kill_process_tree(process: subprocess.Popen[str]) -> None:
+        """
+        Stop a command and every process it started, which hold its output open.
+
+        :param process: The command, started in a session of its own where the
+            platform has sessions.
+        """
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True
+            )
+            return
+        os.killpg(process.pid, signal.SIGKILL)
 
     def run(self, *arguments: str, environment: Mapping[str, str] | None = None) -> str:
         """

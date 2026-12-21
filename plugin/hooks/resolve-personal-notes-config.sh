@@ -567,6 +567,9 @@ ACTIONS_USAGE_MODULE="basstler.github.actions_usage"
 # basstler.github.main_failure: the one issue open while the default branch's tests fail -
 # recorded by the test workflow, shown by session-start.sh.
 MAIN_FAILURE_MODULE="basstler.github.main_failure"
+# basstler.playbook.session_start: runs the playbook's session-start steps and prints
+# their rows of session-start.sh's summary.
+SESSION_START_MODULE="basstler.playbook.session_start"
 # dependencies: prints the package's requirements an environment does not
 # have - what missing_dependencies below calls.
 BASSTLER_DEPENDENCIES_MODULE="basstler.setup.dependencies"

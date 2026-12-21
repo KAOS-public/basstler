@@ -124,7 +124,11 @@ def main(argv: list[str] | None = None) -> int:
     """
     arguments = _parse_arguments(argv)
     try:
-        git = GitCommandRunner(arguments.project_root)
+        git = (
+            GitCommandRunner(arguments.project_root)
+            if arguments.command == ActionCommand.RUN
+            else GitCommandRunner.with_network_timeout(arguments.project_root)
+        )
         if arguments.command == ActionCommand.RUN:
             ActionRun(arguments.request, git, arguments.remote).publish_answer()
             AbandonedRequests(git, arguments.remote).delete()
