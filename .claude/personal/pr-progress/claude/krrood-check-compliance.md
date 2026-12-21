@@ -1,17 +1,13 @@
-## krrood check compliance (branch claude/krrood-check-compliance, one PR)
+## krrood check compliance - PR #523 (branch claude/krrood-check-compliance)
 
 Plan
-- Keyword-only dataclasses and methods, every caller converted (krrood check: kw_only, `*`)
-- Rename the 98 preposition-led functions to verb phrases (keep pathlib's `with_segments`, noted in PR)
-- `typing` -> `typing_extensions`, add typing-extensions to each distribution, swap ruff's banned-api
-- Fix TID252, TRY003, PLW2901, S101, ANN findings
-- Docstrings: tests, the ~185 other definitions, 114 long docstrings, 5 comment blocks
-- `[tool.krrood.check] exclude` the dataset; pre-commit hook and CI step on changed lines via `uv run --with krrood-development-tools`
-- Label release:major (renames and keyword-only API)
+- Make basstler pass krrood check, except what conflicts with basstler's own rules; report findings on changed lines without blocking
 
 Done
-- Keyword-only declarations and call sites across ~740 files; 7 varargs methods take their named parameter after the varargs
+- Keyword-only dataclasses/methods and every caller; 98 renames; exceptions, test_support imports/asserts/annotations; every docstring; long docstrings shortened
+- scripts/krrood-check.sh, report-only CI step, manual pre-commit stage, dataset excluded
+- main merged in and brought in line; every suite green locally; PR #523 opened, labelled release:major
+- Left on purpose: 193 typing imports (UP035 conflict), with_segments (pathlib hook), 5 abstract group classproperties
 
 Next
-- Full suite run to green, then commit the keyword-only stage
-- Renames
+- Watch CI on #523 and answer review
