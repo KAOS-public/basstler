@@ -1,0 +1,3 @@
+300  openat(AT_FDCWD</workspace>, "plugin/hooks/hooks.json", O_RDONLY|O_CLOEXEC <unfinished ...>
+301  openat(AT_FDCWD</workspace>, "AGENTS.md", O_RDONLY|O_CLOEXEC) = 3</workspace/AGENTS.md>
+300  <... openat resumed>) = 4</workspace/plugin/hooks/hooks.json>
