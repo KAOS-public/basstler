@@ -70,11 +70,11 @@ class AttributeChain:
 @dataclass(frozen=True)
 class AttributeChainChecker(SourceChecker):
     """
-    Reports, once per function, each chain that reads more attributes from an input than
-    its limit.
+    Reports, once per function, each chain longer than its input's limit.
 
-    The method a chain ends in when it is called, and the ``value`` of an enum member,
-    count as no attribute.
+    A test or fixture cannot choose what pytest gives it, so it is left out. The method
+    a chain ends in when it is called, and the ``value`` of an enum member, count as no
+    attribute.
     """
 
     instance_attribute_limit: int = 2
@@ -90,7 +90,8 @@ class AttributeChainChecker(SourceChecker):
     @override
     def violations_of_module(self, module: ModuleSource) -> Iterator[CodeRuleViolation]:
         for function in module.functions:
-            yield from self.violations_of_function(function)
+            if not function.is_run_by_pytest:
+                yield from self.violations_of_function(function)
 
     def violations_of_function(
         self, function: FunctionSource
@@ -112,10 +113,10 @@ class AttributeChainChecker(SourceChecker):
                 continue
             reported.add(written)
             yield CodeRuleViolation(
-                function.module.path,
+                function.path,
                 chain.expression.lineno,
                 chain.expression.end_lineno or chain.expression.lineno,
-                f"`{written}` in `{function.node.name}` reaches a value its signature "
+                f"`{written}` in `{function.name}` reaches a value its signature "
                 f"does not show; pass or hold `{chain.attribute_names[-1]}`, or ask "
                 f"`{chain.root_name}` for it",
             )

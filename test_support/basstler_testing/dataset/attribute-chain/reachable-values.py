@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import os
 
+import pytest
+
 from orders.models import Buyer, Order
 
 
@@ -32,3 +34,18 @@ class Shop:
         Read the class.
         """
         return cls.locale.currency.name
+
+
+@pytest.fixture
+def buyer(order: Order) -> Buyer:
+    """
+    pytest decides what a fixture is given.
+    """
+    return order.account.buyer
+
+
+def test_a_buyer_has_a_name(order: Order) -> None:
+    """
+    pytest decides what a test is given.
+    """
+    assert order.buyer.name
