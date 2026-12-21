@@ -3,17 +3,18 @@ The seconds each test took, which the suite's shards balance their shares by.
 
 Usage, to join the records of several shards into one:
     python -m basstler_testing.recorded_durations <joined.json> <shard.json>...
+
+.. note:: Imports only the standard library, since every suite's environment loads it,
+    the build hook's among them, which holds no other distribution.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from statistics import median
-
-from basstler.json_model import ValidatedJSONModel
-from basstler.text_file import TextFile
 
 UNRECORDED_SECONDS = 1.0
 """
@@ -21,7 +22,8 @@ The weight of a test when no test has a recorded duration, so the shards split b
 """
 
 
-class RecordedDurations(ValidatedJSONModel):
+@dataclass(frozen=True)
+class RecordedDurations:
     """
     The seconds each test took to set up, run and tear down, by node id.
     """
@@ -36,15 +38,14 @@ class RecordedDurations(ValidatedJSONModel):
         """
         :return: The record :meth:`write` wrote at *path*.
         """
-        return cls.from_json(json.loads(TextFile(path).read()))
+        return cls(**json.loads(path.read_bytes()))
 
     def write(self, path: Path) -> None:
         """
         Write the record to *path*, its tests in name order.
         """
-        TextFile(path).write(
-            json.dumps(self.to_json(), indent=2, sort_keys=True) + "\n"
-        )
+        content = json.dumps(asdict(self), indent=2, sort_keys=True) + "\n"
+        path.write_bytes(content.encode("utf-8"))
 
     def merged_with(self, other: RecordedDurations) -> RecordedDurations:
         """
