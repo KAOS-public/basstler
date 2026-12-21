@@ -122,7 +122,8 @@ class TraceMarker(StrEnum):
     RESUMED_START = "<... "
     RESUMED_END = " resumed>"
     ARGUMENTS_START = "("
-    RESULT = ") = "
+    ARGUMENTS_END = ")"
+    RESULT = " = "
     QUOTE = '"'
     ESCAPE = "\\"
     DESCRIPTOR_PATH_START = "<"
@@ -397,7 +398,8 @@ class SuiteReads:
                 TraceMarker.UNFINISHED
             )
             return None
-        arguments, _, result = rest.rpartition(TraceMarker.RESULT)
+        written_arguments, _, result = rest.rpartition(TraceMarker.RESULT)
+        arguments = written_arguments.rstrip().removesuffix(TraceMarker.ARGUMENTS_END)
         return TracedCall(process, name, arguments, result)
 
     def move(self, process: int, directory: str) -> None:
