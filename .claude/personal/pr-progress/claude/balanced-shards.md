@@ -5,6 +5,7 @@
 
 ### Done
 - Green at 4d70cdc0 on Linux and Windows (50896783707); 5540 tests against 5514, no suite smaller. Work per shard is even within 1% by the record, but job times did not improve (Windows 18.0/13.9/11.8/17.5 min against 11.7/17.5/10.2/11.4): runner speed varies more.
+- Added --dist worksteal to affected_tests run (local: 171/172 s to 123/103 s on one shard). Pushed 605e7d78, Windows run 50902604163.
 
 ### Next
-- Finish the local trial of xdist --dist worksteal against load; add it only if it clearly helps. Put the measured times in the description. Report to the orchestrator, naming the plain-dataclass choice.
+- Read run 50902604163 and Linux Tests, compare times with fc11a179 and 4d70cdc0, report to the orchestrator with a keep/drop view on the duration balancing, naming the plain-dataclass choice.
