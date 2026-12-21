@@ -1067,9 +1067,9 @@ missing_dependencies() {
   # a caller reads as "nothing to install".
   missing="$("${BASSTLER_PYTHON}" -m "${BASSTLER_DEPENDENCIES_MODULE}")" || return 1
   # Unquoted so the module's one-specifier-per-line output is word split and
-  # printed back as one space separated line.
+  # printed back as one space separated line; Windows ends each with a \r too.
   # shellcheck disable=SC2086
-  echo ${missing}
+  echo ${missing//$'\r'/}
 }
 
 # BASSTLER_INSTALL_WAIT_SECONDS: how long to wait for an install another live
