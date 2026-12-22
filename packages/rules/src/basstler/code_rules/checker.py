@@ -245,6 +245,26 @@ class CheckerSuite:
     The staged change whose code alone is checked, ``None`` to check all of it.
     """
 
+    def checkers_reading(self, *, path: Path) -> list[CodeRuleChecker]:
+        """
+        :param path: A file.
+        :return: The checkers reading its kind.
+        """
+        return [
+            checker for checker in self.checkers if path.match(checker.checked_file)
+        ]
+
+    def has_lines_to_check(self, *, paths: Sequence[Path]) -> bool:
+        """
+        :param paths: The files to check.
+        :return: Whether any of them holds a line a checker looks at.
+        """
+        return any(
+            self.checkers_reading(path=path)
+            and (self.staged is None or self.staged.find_changed_lines(path=path))
+            for path in paths
+        )
+
     def violations(self, *, paths: Sequence[Path]) -> list[CodeRuleViolation]:
         """
         :param paths: The files to check, each by the checkers reading its kind.
@@ -259,8 +279,7 @@ class CheckerSuite:
             )
             found = [
                 violation
-                for checker in self.checkers
-                if path.match(checker.checked_file)
+                for checker in self.checkers_reading(path=path)
                 for violation in checker.violations(path=path)
                 if changed is None or violation.touches(lines=changed)
             ]
