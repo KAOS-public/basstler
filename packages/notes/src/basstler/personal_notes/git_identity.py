@@ -153,6 +153,8 @@ class GitIdentityRecord:
         if not Repository.names_a_repository(url=notes_url):
             return cls(notes_repository=None, login=None)
         notes_repository = Repository.from_remote_url(url=notes_url)
+        if not client.has_credential:
+            return cls(notes_repository=notes_repository, login=None)
         account = client.attempt_get(path=str(GitHubPath.AUTHENTICATED_USER))
         login = (
             None if account.failure is not None else account.body[AccountField.LOGIN]

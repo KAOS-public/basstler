@@ -11,7 +11,7 @@ import pytest
 
 from basstler.exceptions import MalformedEmailAddressError
 from basstler.git.commands import GitCommandFailed
-from basstler.github.client import GitHubPath
+from basstler.github.client import GitHubPath, GitHubRestClient
 from basstler.github.pull_request_record import AccountField
 from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
@@ -163,6 +163,25 @@ def test_the_recorded_identity_passes(recorded_repository: ScratchRepository):
         f"'{ProjectLocation.GIT_IDENTITY.as_posix()}' on "
         f"'{ScratchBranch.PERSONAL_NOTES}'",
     )
+
+
+def test_a_session_without_a_credential_is_compared_with_the_owner_s_identity(
+    recorded_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Whose session it is stays unknown, so the notes' first identity file applies.
+    """
+    monkeypatch.setattr(GitHubRestClient, "found_credential", None)
+    recorded_repository.resolve_notes_remote_to()
+    recorded_repository.run_git(
+        "config", "claude.personalNotesRemote", SEPARATE_NOTES.clone_url
+    )
+    recorded_repository.serve_notes_remote_as(clone_url=SEPARATE_NOTES.clone_url)
+
+    result = GitIdentityCheck().result(clone=clone_of(recorded_repository))
+
+    assert result.status is CheckStatus.OK
+    assert f"'{ProjectLocation.GIT_IDENTITY.as_posix()}'" in result.detail
 
 
 def test_a_colleague_s_own_identity_is_the_one_compared(
