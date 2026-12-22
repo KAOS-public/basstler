@@ -14,7 +14,6 @@ from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.github.remote import GitHubRemote
 from basstler.locations import ProjectLocation
-from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plan.manifest_tools import BranchIndex
 from basstler.plan.model import PlanDocument, PlanManifest
@@ -122,7 +121,7 @@ class SessionPageReport(SessionStartStep):
 
     def run(self, project_root: Path) -> StepReport:
         location = PersonalNotesLocation.resolve(project_root, os.environ)
-        git = GitCommandRunner(project_root, network_timeout=NETWORK_TIMEOUT)
+        git = GitCommandRunner.with_network_timeout(project_root)
         place = SessionPlace(PersonalNotesBranch(location, git))
         hub = PlanHub.from_yaml(place.fetched_file(SiteProjectLocation.PLAN_HUB))
         if hub is None:
