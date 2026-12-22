@@ -4,9 +4,11 @@ A clone with personal notes for the tests of what reads them.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 import pytest
 
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.locations import ProjectLocation
 from basstler.shared_read import SharedRead
 from basstler.shell_configuration import PersonalNotesSetting
@@ -43,12 +45,16 @@ def git_calls(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, ...]]:
     calls: list[tuple[str, ...]] = []
     attempt = GitCommandRunner.attempt
 
-    def record(runner: GitCommandRunner, *arguments: str, **options) -> object:
+    def record(
+        runner: GitCommandRunner,
+        *arguments: str,
+        environment: Mapping[str, str] | None = None,
+    ) -> GitCommandResult:
         """
         Note the command and run it.
         """
         calls.append(arguments)
-        return attempt(runner, *arguments, **options)
+        return attempt(runner, *arguments, environment=environment)
 
     monkeypatch.setattr(GitCommandRunner, "attempt", record)
     return calls
