@@ -172,3 +172,46 @@ def test_a_caller_of_a_subclass_doing_more_needs_review(
     assert SubclassSubstitutionFile.CALLER.path in {
         file.change.path for file in triage.files_needing_review
     }
+
+
+@pytest.mark.parametrize(
+    ("base_signature", "head_signature", "is_substitute"),
+    [
+        ("described[T: int](self)", "described[T: int](self)", True),
+        ("described[T: int](self)", "described[T: str](self)", False),
+        ("described[T: int](self)", "described[*T](self)", False),
+        ("description(self)", "described(self)", False),
+    ],
+)
+def test_a_member_moved_with_other_type_parameters_or_another_name_needs_review(
+    subclass_substitution: PullRequestChanges,
+    base_signature: str,
+    head_signature: str,
+    is_substitute: bool,
+):
+    """
+    The type parameters and the name of a method are part of it, so a method changing
+    one of them did not only move.
+    """
+
+    def with_signature(text: str | None, signature: str) -> str | None:
+        """
+        :param text: The text of a module.
+        :param signature: What to define the moved method as.
+        :return: The text with it.
+        """
+        return text and text.replace("description(self)", signature)
+
+    detection = SubclassSubstitutionDetection()
+    changes = replace(
+        subclass_substitution,
+        files=tuple(
+            replace(
+                change,
+                base_text=with_signature(change.base_text, base_signature),
+                head_text=with_signature(change.head_text, head_signature),
+            )
+            for change in subclass_substitution.files
+        ),
+    )
+    assert bool(detection.decisions(changes).accepted) is is_substitute

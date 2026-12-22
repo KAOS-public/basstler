@@ -5,7 +5,7 @@ down from them, as renames a file may follow.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Hashable, Iterator, Mapping
 from dataclasses import dataclass
 from functools import cached_property
 
@@ -33,6 +33,29 @@ from basstler.locations import FileSuffix
 
 
 @dataclass(frozen=True)
+class MemberContent:
+    """
+    All of a class's member that its record and those of its type parameters hold, equal
+    for a member moved unchanged.
+    """
+
+    name: str
+    """
+    The member's name.
+    """
+
+    parts: Mapping[DefinitionPart, Hashable]
+    """
+    What each part of it holds.
+    """
+
+    type_parameters: tuple[Mapping[DefinitionPart, Hashable], ...]
+    """
+    What each part of each type parameter it declares holds.
+    """
+
+
+@dataclass(frozen=True)
 class ClassInFile:
     """
     A class, with the file whose records hold its members.
@@ -54,6 +77,24 @@ class ClassInFile:
         The methods and classes its body defines.
         """
         return self.file_definitions.members_of(self.definition)
+
+    @cached_property
+    def member_contents(self) -> tuple[MemberContent, ...]:
+        """
+        What each of :attr:`members` is, in the same order.
+        """
+        return tuple(
+            MemberContent(
+                member.name,
+                member.parts,
+                tuple(
+                    held.parts
+                    for held in self.file_definitions.members_of(member)
+                    if held.kind is DefinitionKind.TYPE_PARAMETER
+                ),
+            )
+            for member in self.members
+        )
 
 
 @dataclass(frozen=True)
@@ -113,13 +154,14 @@ class ClassVersions:
             or not subclass.definition.holds_only_definitions
         ):
             return False
-        base_members = [member.parts for member in self.base.members]
         head_names = {member.name for member in self.head.members}
         return bool(subclass.members) and all(
             member.kind is DefinitionKind.METHOD
             and member.name not in head_names
-            and member.parts in base_members
-            for member in subclass.members
+            and content in self.base.member_contents
+            for member, content in zip(
+                subclass.members, subclass.member_contents, strict=True
+            )
         )
 
 
