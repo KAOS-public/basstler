@@ -239,3 +239,17 @@ def test_a_remote_is_shown_with_its_ssh_user_and_without_a_credential(
     )
 
     assert shown.strip() == f"ssh://git@{ADDRESS}/a/b https://***@{ADDRESS}/a/b"
+
+
+def test_a_remote_with_more_than_the_ssh_user_before_its_host_shows_the_host_alone(
+    pushing_repository: ScratchRepository,
+):
+    """
+    Only the user name on its own is the same for everybody.
+    """
+    shown = pushing_repository.configuration_output(
+        "remote_without_credentials "
+        f"'ssh://git@{ADDRESS}/a/b@v1 https://git@{TOKEN}@{ADDRESS}/a/b'"
+    )
+
+    assert shown.strip() == f"ssh://git@{ADDRESS}/a/b@v1 https://***@{ADDRESS}/a/b"
