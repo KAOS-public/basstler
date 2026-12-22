@@ -248,7 +248,7 @@ def test_an_install_still_running_is_waited_for_rather_than_repeated(
     running_install = subprocess.Popen(
         Bash.locate(os.environ).command(
             "-c",
-            'printf "%s\n" "$$"; sleep 1; printf "%s" "$1" > "$2"; rm -rf "$3"',
+            'printf "%s\n" "$$"; sleep 5; printf "%s" "$1" > "$2"; rm -rf "$3"',
             "running-install",
             source,
             str(source_file),
