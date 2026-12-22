@@ -9,7 +9,7 @@ import json
 import sysconfig
 from collections import Counter
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path, PurePosixPath
@@ -108,6 +108,22 @@ class RecordedProcess(ValidatedJSONModel):
     """
 
 
+class SuiteEnding(ValidatedJSONModel):
+    """
+    What the process gathering a suite's results writes.
+    """
+
+    outcomes: dict[str, str] = field(default_factory=dict)
+    """
+    How each test ended, by its identifier.
+    """
+
+    seconds: dict[str, float] = field(default_factory=dict)
+    """
+    How long each test took, by its identifier.
+    """
+
+
 # %% programs a test starts
 
 
@@ -146,13 +162,15 @@ class ProbeOutput:
         return (self.directory / ProbeFile.OUTCOMES).exists()
 
     @cached_property
-    def outcomes(self) -> dict[str, str]:
+    def ending(self) -> SuiteEnding:
         """
-        How each test ended, by its identifier; empty when the suite could not run.
+        How each test ended; of no test when the suite could not run.
         """
         if not self.ran:
-            return {}
-        return json.loads(TextFile(self.directory / ProbeFile.OUTCOMES).read())
+            return SuiteEnding()
+        return SuiteEnding.from_json(
+            json.loads(TextFile(self.directory / ProbeFile.OUTCOMES).read())
+        )
 
     @cached_property
     def started(self) -> dict[str, StartedProcess]:
@@ -197,15 +215,13 @@ class ProbeOutput:
     def incomplete_contexts(self) -> frozenset[str]:
         """
         Each context that started a process whose functions may be missing: one that left
-        no record, or a program other than git after which no recorded one appeared.
+        no record, or a program other than git that cannot tell the processes it starts
+        to record themselves.
+
+        .. note:: An interpreter outside the suite's environment goes unseen when such a
+            program was told.
         """
         seen = Counter((start.parent, start.context) for start in self.started.values())
-        recorded_identifiers = {run.process for run in self.recorded.values()}
-        behind_a_program = {
-            start.context
-            for start in self.started.values()
-            if start.parent not in recorded_identifiers
-        }
         incomplete = {
             start.context
             for stem, start in self.started.items()
@@ -224,10 +240,6 @@ class ProbeOutput:
                 if (
                     not all(followed for _, followed in programs)
                     or len(interpreters) > seen[process.process, context]
-                    or (
-                        len(programs) > len(interpreters)
-                        and context not in behind_a_program
-                    )
                 ):
                     incomplete.add(context)
         return frozenset(incomplete)
@@ -248,6 +260,11 @@ class TestRun(ValidatedJSONModel):
     How it ended, as pytest names it.
     """
 
+    seconds: float
+    """
+    How long it took while it was recorded.
+    """
+
     functions: frozenset[int]
     """
     The functions it ran, as positions in :attr:`RunRecord.functions`.
@@ -256,6 +273,11 @@ class TestRun(ValidatedJSONModel):
     files: frozenset[int]
     """
     The files it read, as positions in :attr:`RunRecord.files`.
+    """
+
+    programs: frozenset[str]
+    """
+    The name of each program it started itself.
     """
 
     is_complete: bool
@@ -334,12 +356,13 @@ class RunRecord(ValidatedJSONModel):
         for directory, output in outputs.items():
             loading = output.contexts.get(ContextMark.LOADING, ContextRun())
             tests = {}
-            for test, outcome in output.outcomes.items():
+            for test, outcome in output.ending.outcomes.items():
                 own = output.contexts.get(test, ContextRun())
                 parts = {test, *own.fixtures}
                 used = [output.contexts.get(part, ContextRun()) for part in parts]
                 tests[test] = TestRun(
                     outcome,
+                    output.ending.seconds.get(test, 0),
                     frozenset(
                         function_positions[name]
                         for run in used
@@ -348,6 +371,7 @@ class RunRecord(ValidatedJSONModel):
                     frozenset(
                         file_positions[path] for run in used for path in run.files
                     ),
+                    frozenset(name for run in used for name, _ in run.programs),
                     not parts & output.incomplete_contexts,
                 )
             suites.append(
@@ -411,6 +435,18 @@ class RunRecord(ValidatedJSONModel):
             for suite in self.suites
             for test, run in suite.tests.items()
             if not run.is_complete
+        )
+
+    @cached_property
+    def tests_starting_programs(self) -> frozenset[str]:
+        """
+        The tests that started a program.
+        """
+        return frozenset(
+            test
+            for suite in self.suites
+            for test, run in suite.tests.items()
+            if run.programs
         )
 
     def readers_of(self, paths: Iterable[PurePosixPath]) -> frozenset[str]:

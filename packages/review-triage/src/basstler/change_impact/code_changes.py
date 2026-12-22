@@ -35,9 +35,10 @@ class CodeChangeKind(Enum):
     A module's function, or a class, no test of the base can have named.
     """
 
-    SIGNATURE = "signature or decorator changed"
     REMOVED = "removed or renamed"
-    CLASS = "class changed: its bases, fields or methods"
+    SIGNATURE = "signature or decorator changed"
+    CLASS = "fields, bases or decorators of a class changed"
+    METHODS = "class gained or lost a method"
     MODULE = "code outside functions changed"
     FILE = "not Python"
 
@@ -88,13 +89,13 @@ class DefinitionText:
 
     interface: str
     """
-    What its users see: a function's parameters and decorators, or everything of a class
-    but its methods' insides.
+    What its users see: a function's parameters and decorators, or a class's bases,
+    decorators and fields.
     """
 
-    body: str = ""
+    body: str
     """
-    What a function does, empty for a class.
+    What a function does, or the names of a class's methods.
     """
 
 
@@ -126,7 +127,7 @@ class FileDefinitions:
                 + type(node).__name__,
                 self.dump(PythonSource.code_statements(node.body)),
             )
-            earlier = functions.get(name, DefinitionText(""))
+            earlier = functions.get(name, DefinitionText("", ""))
             functions[name] = DefinitionText(
                 earlier.interface + text.interface, earlier.body + text.body
             )
@@ -142,8 +143,8 @@ class FileDefinitions:
                 self.dump(
                     [*node.decorator_list, *node.bases, *node.keywords]
                     + self.outside_definitions(node.body)
-                )
-                + repr(
+                ),
+                repr(
                     sorted(
                         {
                             method.name
@@ -151,7 +152,7 @@ class FileDefinitions:
                             if isinstance(method, FunctionNode)
                         }
                     )
-                )
+                ),
             )
             for name, node in self.definitions(PythonSource(self.text).tree.body)
             if isinstance(node, ast.ClassDef)
@@ -276,8 +277,10 @@ class ChangedFile:
                 yield self.change(name, CodeChangeKind.REMOVED)
             elif before is None:
                 yield self.change(name, CodeChangeKind.NEW)
-            else:
+            elif before.interface != after.interface:
                 yield self.change(name, CodeChangeKind.CLASS)
+            else:
+                yield self.change(name, CodeChangeKind.METHODS)
 
     def module_changes(
         self, base: FileDefinitions, head: FileDefinitions

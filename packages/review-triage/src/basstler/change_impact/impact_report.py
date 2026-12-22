@@ -79,9 +79,10 @@ class ChangeImpact:
         The changes that can break a test that never runs the function changed.
         """
         return self.of_kind(
-            CodeChangeKind.SIGNATURE,
             CodeChangeKind.REMOVED,
+            CodeChangeKind.SIGNATURE,
             CodeChangeKind.CLASS,
+            CodeChangeKind.METHODS,
             CodeChangeKind.MODULE,
             CodeChangeKind.FILE,
         )
@@ -116,24 +117,38 @@ class ChangeImpact:
 
     # %% the tests to run
 
+    def suites_depending_on(self, change: CodeChange) -> set[PurePosixPath]:
+        """
+        :return: The directory of each suite *change* can break without a test running
+            it: those whose environment installs a Python file's package, and those
+            basstler's own choice names for any other file.
+        """
+        suite_run = SuiteRun(self.workspace)
+        choice = SuiteSelection(suite_run, (change.path,))
+        if choice.changes_every_suite(change.path):
+            return {suite.directory for suite in self.record.suites}
+        importing = choice.affected.of_changed_file(change.path)
+        return {
+            suite_run.suite_directory(suite)
+            for suite in suite_run.suites
+            if (
+                choice.reads_by_record(suite, change.path) is not None
+                if change.kind is CodeChangeKind.FILE
+                else suite.distribution in importing
+            )
+        }
+
     @cached_property
     def selection(self) -> TestSelection:
         """
         The tests that can end differently: those that ran a changed body, read a
-        changed file or left an incomplete record, and, for a change the record cannot
-        answer, every test of each suite basstler's own choice names for the file.
+        changed file or left an incomplete record, and every test of each suite a change
+        the record cannot answer for can break.
         """
-        suite_run = SuiteRun(self.workspace)
-        unanswered_paths = {change.path for change in self.unanswered}
-        choice = SuiteSelection(suite_run, tuple(unanswered_paths) or None)
         whole_suites = {
-            suite_run.suite_directory(suite)
-            for suite in suite_run.suites
-            if any(
-                choice.changes_every_suite(path)
-                or choice.reads_by_record(suite, path) is not None
-                for path in unanswered_paths
-            )
+            suite
+            for change in self.unanswered
+            for suite in self.suites_depending_on(change)
         }
         selected = set(self.record.readers_of(file.path for file in self.files)).union(
             *(
@@ -209,7 +224,7 @@ class ImpactReport:
         :return: What *change* names, and its file's name.
         """
         if not change.name:
-            return str(change.path)
+            return change.path.name
         return f"{change.name} ({change.path.name})"
 
     def text(self) -> str:
@@ -289,21 +304,21 @@ class ImpactReport:
         changes = self.impact.unanswered
         if not changes:
             return []
+        labels: dict[CodeChangeKind, list[str]] = {kind: [] for kind in CodeChangeKind}
+        for change in sorted(
+            changes, key=lambda change: not self.impact.is_source(change.path)
+        ):
+            labels[change.kind].append(self.label(change))
         lines = [
-            f"  {self.label(change)}: {change.kind.value}"
-            for change in sorted(
-                changes,
-                key=lambda change: (
-                    change.kind is CodeChangeKind.FILE,
-                    not self.impact.is_source(change.path),
-                ),
-            )
+            f"  {kind.value}: {', '.join(map(str.strip, self.shortened(names)))}"
+            for kind, names in labels.items()
+            if names
         ]
         return [
             "",
             f"The record cannot answer for these {len(changes)}: they can break a test "
             "that never runs them. Try the change to find out:",
-            *self.shortened(lines),
+            *lines,
         ]
 
     def untouched(self) -> list[str]:
@@ -318,8 +333,8 @@ class ImpactReport:
         )
         return [
             "",
-            "Packages none of whose recorded tests run a changed function: "
-            f"{', '.join(names) or 'none'}.",
+            "Packages none of whose recorded tests run a changed function, which the "
+            f"changes above can still break: {', '.join(names) or 'none'}.",
         ]
 
     def unknown(self) -> list[str]:
@@ -336,8 +351,9 @@ class ImpactReport:
         return [
             "",
             "Unknown:",
-            f"  {len(record.incomplete_tests)} tests start a program the record may "
-            "miss functions of; any may run a changed function.",
+            f"  {len(record.incomplete_tests)} of the "
+            f"{len(record.tests_starting_programs)} tests that start another program "
+            "have an incomplete record; any may run a changed function.",
             *(
                 [f"  Suites that could not run: {', '.join(missing)}."]
                 if missing

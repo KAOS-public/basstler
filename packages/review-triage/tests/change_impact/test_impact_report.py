@@ -4,10 +4,12 @@ Tests for what a change can affect as far as a record shows.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import PurePosixPath
 
 import pytest
 
+from basstler.change_impact.code_changes import CodeChangeKind
 from basstler.change_impact.impact_report import ChangeImpact, ImpactReport
 from basstler.change_impact.recorded_run import RunRecord, SuiteRunRecord, TestRun
 from basstler.git.commit_range import FileVersions
@@ -16,6 +18,10 @@ from basstler_testing.constants.paths import RepositoryLocation
 
 MODULE = PurePosixPath("packages/git/src/basstler/git/sample.py")
 GIT_SUITE = PurePosixPath("packages/git/tests")
+CORE_SUITE = PurePosixPath("packages/core/tests")
+"""
+A suite reading the text of every package.
+"""
 BUILD_SUITE = PurePosixPath("packages/build/tests")
 RUNNING = f"{GIT_SUITE}/test_sample.py::test_running"
 IDLE = f"{GIT_SUITE}/test_sample.py::test_idle"
@@ -24,7 +30,9 @@ BUILD = f"{BUILD_SUITE}/test_build.py::test_build"
 
 
 def run_of(*functions: int, is_complete: bool = True) -> TestRun:
-    return TestRun("passed", frozenset(functions), frozenset(), is_complete)
+    return TestRun(
+        "passed", 0, frozenset(functions), frozenset(), frozenset(), is_complete
+    )
 
 
 @pytest.fixture
@@ -80,6 +88,27 @@ def test_a_changed_signature_selects_every_test_of_the_suites_that_can_import_it
     assert impact.selection.selected_tests == {RUNNING, IDLE, HIDING}
 
 
+def test_a_changed_test_class_selects_only_the_suite_holding_it(record):
+    test_module = GIT_SUITE / "test_sample.py"
+    base = record.suites[0]
+    record = replace(
+        record, suites=(base, replace(record.suites[1], directory=CORE_SUITE))
+    )
+    impact = ChangeImpact(
+        record,
+        (
+            FileVersions(
+                test_module,
+                base_text="class TestIt: a = 1",
+                head_text="class TestIt: a = 2",
+            ),
+        ),
+        Workspace(RepositoryLocation.ROOT.value),
+    )
+
+    assert impact.selection.suites == {GIT_SUITE}
+
+
 def test_a_reworded_comment_selects_no_test(record):
     impact = impact_of(record, "def run(): return 1", "def run(): return 1  # one")
 
@@ -107,3 +136,14 @@ def test_a_long_list_is_cut_and_the_rest_counted(record):
     report = ImpactReport(impact_of(record, "", ""), longest_list=1)
 
     assert report.shortened(["a", "b", "c"]) == ["a", "  ... and 2 more"]
+
+
+def test_the_changes_the_record_cannot_answer_are_listed_by_kind(record):
+    report = ImpactReport(
+        impact_of(record, "def run(): return 1\nLIMIT = 1", "LIMIT = 2")
+    )
+
+    assert report.unanswered()[2:] == [
+        f"  {CodeChangeKind.REMOVED.value}: run (sample.py)",
+        f"  {CodeChangeKind.MODULE.value}: {MODULE.name}",
+    ]

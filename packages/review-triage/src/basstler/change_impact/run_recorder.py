@@ -192,6 +192,11 @@ class RunRecorder:
     How each test ended, by its identifier.
     """
 
+    seconds: dict[str, float] = field(default_factory=dict)
+    """
+    How long each test took, its setup and teardown included, by its identifier.
+    """
+
     identifier: str = field(default_factory=lambda: uuid.uuid4().hex)
     """
     The stem of the process's own files.
@@ -370,10 +375,14 @@ class RunRecorder:
 
     def pytest_runtest_logreport(self, report: Any) -> None:
         """
-        Keep how the test ended: its first phase that did not pass, if any.
+        Keep how the test ended, by its first phase that did not pass, and how long it
+        took.
         """
         if self.outcomes.get(report.nodeid, "passed") == "passed":
             self.outcomes[report.nodeid] = report.outcome
+        self.seconds[report.nodeid] = (
+            self.seconds.get(report.nodeid, 0) + report.duration
+        )
 
     def pytest_collectreport(self, report: Any) -> None:
         """
@@ -390,7 +399,10 @@ class RunRecorder:
         if self.records_runs:
             self.write_record()
         if "PYTEST_XDIST_WORKER" not in os.environ:
-            self.write(ProbeFile.OUTCOMES, self.outcomes)
+            self.write(
+                ProbeFile.OUTCOMES,
+                {"outcomes": self.outcomes, "seconds": self.seconds},
+            )
 
 
 RECORDER = RunRecorder()

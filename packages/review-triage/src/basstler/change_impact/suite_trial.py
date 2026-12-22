@@ -65,7 +65,7 @@ class SuiteTrial(Trial):
             return {
                 test: outcome
                 for output in self.outputs(copy, Path(directory), False).values()
-                for test, outcome in output.outcomes.items()
+                for test, outcome in output.ending.outcomes.items()
             }
 
     def record(self, copy: Path, commit: str) -> RunRecord:

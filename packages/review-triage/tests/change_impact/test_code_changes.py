@@ -44,7 +44,7 @@ def test_each_change_of_a_module_is_named_with_its_kind(before, after):
         CodeChange(MODULE, "Gone", CodeChangeKind.REMOVED),
         CodeChange(MODULE, "added", CodeChangeKind.NEW),
         CodeChange(MODULE, "Fields", CodeChangeKind.CLASS),
-        CodeChange(MODULE, "Methods", CodeChangeKind.CLASS),
+        CodeChange(MODULE, "Methods", CodeChangeKind.METHODS),
         CodeChange(MODULE, "", CodeChangeKind.MODULE),
     }
 

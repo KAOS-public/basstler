@@ -127,6 +127,13 @@ def test_a_test_hiding_the_program_it_starts_is_incomplete(record):
     assert record.incomplete_tests == {f"{SUITE}::test_hides_process"}
 
 
+def test_the_tests_that_start_a_program_are_kept(record):
+    assert record.tests_starting_programs == {
+        f"{SUITE}::test_starts_process",
+        f"{SUITE}::test_hides_process",
+    }
+
+
 def test_a_file_a_test_opens_names_the_test(record):
     assert record.readers_of([SAMPLE / "notes.txt"]) == {f"{SUITE}::test_reads_file"}
 
@@ -152,7 +159,7 @@ def test_only_known_tests_not_selected_are_left_out(tmp_path, record):
 
     output = probe_sample(tmp_path, *known, selected=(selected,))
 
-    assert set(output.outcomes) == {new, selected}
+    assert set(output.ending.outcomes) == {new, selected}
 
 
 def test_a_suite_that_could_not_run_is_recorded_as_such(tmp_path):
