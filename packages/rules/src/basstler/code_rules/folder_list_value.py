@@ -7,114 +7,71 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 import libcst
+from krrood.patterns.specificity_ranking import concrete_subclasses
 from libcst import matchers
 
 from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
-from basstler.code_modification.references import ReferenceTo
+from basstler.code_rules.variable_setting import SettingPart, VariableSetting
 from basstler.environment import FOLDER_LIST_VARIABLES
 
-ASSIGNED_VALUE = "value"
-"""
-The name :class:`FolderListAssignment` saves the expression giving the value under.
-"""
-
-# %% the patterns
+# %% the variables
 
 
 class FolderListVariableName(CodePattern):
     """
-    The name of one of :data:`~basstler.environment.FOLDER_LIST_VARIABLES`, as a string
-    or as the member holding it.
+    The name of one of :data:`~basstler.environment.FOLDER_LIST_VARIABLES`: its text, or
+    a member of any class named as the member holding it is.
 
-        >>> source = "from basstler.environment import PythonVariable as Variable\\n"
-        >>> source += "'PATH', 'HOME', Variable.IMPORT_PATH, Variable.NO_BYTECODE"
+        >>> source = "'PATH', 'HOME', PATH, AnyClass.IMPORT_PATH, AnyClass.NO_BYTECODE"
         >>> FolderListVariableName.sources_in(source=source)
-        ["'PATH'", 'Variable.IMPORT_PATH']
+        ["'PATH'", 'PATH', 'AnyClass.IMPORT_PATH']
     """
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
+        member_names = {variable.name for variable in FOLDER_LIST_VARIABLES}
         return matchers.OneOf(
             matchers.SimpleString(
-                value=matchers.MatchIfTrue(
+                matchers.MatchIfTrue(
                     lambda text: ast.literal_eval(text) in FOLDER_LIST_VARIABLES
                 )
             ),
-            *(
-                matchers.Attribute(
-                    metadata=ReferenceTo(
-                        qualified_name=f"{type(variable).__module__}."
-                        f"{type(variable).__qualname__}.{variable.name}"
-                    ).matcher
-                )
-                for variable in FOLDER_LIST_VARIABLES
+            matchers.Name(matchers.MatchIfTrue(FOLDER_LIST_VARIABLES.__contains__)),
+            matchers.Attribute(
+                attr=matchers.Name(matchers.MatchIfTrue(member_names.__contains__))
             ),
         )
 
 
-class FolderListAssignment(CodePattern):
-    """
-    A dictionary entry, keyword argument, item assignment or ``setenv`` call giving a
-    variable listing folders its value.
+# %% the text
 
-        >>> source = "run({'PATH': a}, PATH=b); patch.setenv('PATH', c); environ['PATH'] = d"
-        >>> FolderListAssignment.sources_in(source=source)
-        ["'PATH': a", 'PATH=b', "patch.setenv('PATH', c)", "environ['PATH'] = d"]
-        >>> FolderListAssignment.sources_in(source="{'HOME': a}; environ['PATH']; get('PATH', b)")
-        []
+
+@dataclass(frozen=True, kw_only=True)
+class FolderListTextFinder:
+    """
+    Finds the text that certainly becomes part of the value of a variable listing
+    folders.
     """
 
-    @classproperty
-    def matcher(cls) -> matchers.OneOf:
-        name = FolderListVariableName.matcher
-        value = matchers.SaveMatchedNode(matchers.DoNotCare(), ASSIGNED_VALUE)
-        return matchers.OneOf(
-            matchers.DictElement(key=name, value=value),
-            matchers.Arg(
-                keyword=matchers.Name(
-                    matchers.MatchIfTrue(FOLDER_LIST_VARIABLES.__contains__)
-                ),
-                value=value,
-            ),
-            matchers.Assign(
-                targets=[
-                    matchers.AssignTarget(
-                        matchers.Subscript(
-                            slice=[matchers.SubscriptElement(matchers.Index(name))]
-                        )
-                    )
-                ],
-                value=value,
-            ),
-            matchers.Call(
-                func=matchers.Attribute(attr=matchers.Name("setenv")),
-                args=[
-                    matchers.Arg(name),
-                    matchers.Arg(value),
-                    matchers.ZeroOrMore(),
-                ],
-            ),
-        )
+    module: PositionedModule
+    """
+    The module searched.
+    """
 
-    @classmethod
-    def text_nodes_in(cls, *, module: PositionedModule) -> frozenset[libcst.CSTNode]:
+    def text_nodes(self) -> Iterator[libcst.CSTNode]:
         """
-        :return: Every node of *module* whose text certainly becomes part of the value
-            of a variable listing folders.
+        :return: Every node of :attr:`module` giving such text.
         """
-        return frozenset(
-            text
-            for assignment in cls.found_in(module=module)
-            for text in cls.text_nodes_of(
-                node=cls.captures(node=assignment.node, metadata=module.metadata)[
-                    ASSIGNED_VALUE
-                ]
-            )
-        )
+        for shape in concrete_subclasses(VariableSetting):
+            for setting in shape.found_in(module=self.module):
+                parts = shape.captures(node=setting.node)
+                if FolderListVariableName.matches(node=parts[SettingPart.VARIABLE]):
+                    yield from self.text_nodes_of(node=parts[SettingPart.VALUE])
 
     @classmethod
     def text_nodes_of(cls, *, node: libcst.CSTNode) -> Iterator[libcst.CSTNode]:

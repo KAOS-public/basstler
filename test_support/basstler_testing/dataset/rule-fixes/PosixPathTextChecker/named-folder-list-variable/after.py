@@ -6,11 +6,20 @@ from __future__ import annotations
 
 import os
 
+import pytest
+
 from basstler import environment
 from basstler.environment import PythonVariable as Variable
 from basstler.locations import ProjectLocation
+from basstler_testing.constants.environment import SearchPathVariable
 
-ENVIRONMENT = {Variable.IMPORT_PATH: str(ProjectLocation.PLANS)}
+ENVIRONMENT = {
+    Variable.IMPORT_PATH: str(ProjectLocation.PLANS),
+    SearchPathVariable.EXECUTABLE_SEARCH_PATH: str(ProjectLocation.PLANS),
+}
+pytest.MonkeyPatch().setenv(
+    SearchPathVariable.EXECUTABLE_SEARCH_PATH, str(ProjectLocation.PLANS)
+)
 os.environ[environment.OperatingSystemVariable.EXECUTABLE_SEARCH_PATH] = str(
     ProjectLocation.PLANS
 )

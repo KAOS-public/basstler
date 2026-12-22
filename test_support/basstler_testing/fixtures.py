@@ -70,7 +70,7 @@ def package_environment_of_the_suite(
         monkeypatch.setenv(
             variable.variable, str(tmp_path / "user" / variable.default_under_home)
         )
-    search_path = [str(Path(sys.executable).parent)]
+    search_path = [os.fspath(Path(sys.executable).parent)]
     if python3_directory is not None:
         search_path.append(str(python3_directory))
     monkeypatch.setenv(

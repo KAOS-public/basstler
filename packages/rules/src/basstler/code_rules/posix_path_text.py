@@ -25,7 +25,7 @@ from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
 from basstler.code_modification.subclass_names import SubclassNameFinder
 from basstler.code_modification.symbolic_expression import SymbolicExpression
-from basstler.code_rules.folder_list_value import FolderListAssignment
+from basstler.code_rules.folder_list_value import FolderListTextFinder
 from basstler.code_rules.plain_interpolation import PlainInterpolation
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
@@ -451,7 +451,7 @@ class PosixPathTextChecker(FixableChecker[PathText]):
         self, *, module: PositionedModule
     ) -> Iterator[PathText]:
         enumeration_names = self.enumerations.names_in(module=module.module)
-        folder_list_texts = FolderListAssignment.text_nodes_in(module=module)
+        folder_list_texts = frozenset(FolderListTextFinder(module=module).text_nodes())
         for way in concrete_subclasses(PathText):
             for path_text in way.found_in(
                 module=module, enumeration_names=enumeration_names
