@@ -79,7 +79,7 @@ def test_the_row_says_what_the_catching_up_s_own_report_says(
 
 # %% a deadline that passes on the way
 
-FILTER_SECONDS = 4
+FILTER_SECONDS = 12
 """
 How long git takes to write the file the upstream changed.
 """
