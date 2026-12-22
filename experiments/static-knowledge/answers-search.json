@@ -1,0 +1,74 @@
+[
+  {
+    "identifier": "basstler-callers-1",
+    "answer": [
+      "basstler.plan.merge.PlanVersion.items_by_identifier",
+      "basstler.plan.merge.ManifestFieldPart.parts_of",
+      "basstler.plan.merge.ManifestFieldPart.value_in",
+      "basstler.plan.merge.PlanMerge.plan_identifier"
+    ],
+    "reason": "Four uses of .manifest_content, all in merge.py."
+  },
+  {
+    "identifier": "basstler-reach-1",
+    "answer": [
+      "plan"
+    ],
+    "reason": "PlanSave appears in packages/plan alone; tests running save-plan.sh are in the suite left out."
+  },
+  {
+    "identifier": "basstler-counterfactual-1",
+    "answer": "no",
+    "reason": "The full post holds its headings, so every section would be skipped and the required one missing."
+  },
+  {
+    "identifier": "basstler-semi_factual-1",
+    "answer": "no",
+    "reason": "The fixture chain reads the sample through PullRequestChangesReader.read, which calls merge_base."
+  },
+  {
+    "identifier": "basstler-hypothetical-1",
+    "answer": null,
+    "reason": "The base method is abstract, so the class cannot be built; at least rules, core and plan break, but which other groups load the rules is not shown."
+  },
+  {
+    "identifier": "basstler-goal-1",
+    "answer": "basstler.github.repository.Repository._remote_url_segments",
+    "reason": "Its body strips .git, scheme and host and returns the segments as a list."
+  },
+  {
+    "identifier": "krrood-callers-1",
+    "answer": [
+      "krrood.entity_query_language.verbalization.grammar.match.assembler.MatchAssembler.realize",
+      "krrood.parametrization.probabilistic_query_rules.DistributionRule.build"
+    ],
+    "reason": "Two uses in the sources."
+  },
+  {
+    "identifier": "krrood-reach-1",
+    "answer": [
+      "test_ormatic"
+    ],
+    "reason": "Called on every conversion back from a data access object. test_role_persistence in test_patterns does so too, but it needs a database fixture this environment lacks."
+  },
+  {
+    "identifier": "krrood-counterfactual-1",
+    "answer": "yes",
+    "reason": "The test asserts the query's result only; the edit changes the order of drawn layers."
+  },
+  {
+    "identifier": "krrood-semi_factual-1",
+    "answer": "yes",
+    "reason": "The test calls PytestPathPattern.is_test_module alone, whose body does not use the checker."
+  },
+  {
+    "identifier": "krrood-hypothetical-2",
+    "answer": [],
+    "reason": "The one call passes number."
+  },
+  {
+    "identifier": "krrood-goal-1",
+    "answer": "krrood.code_generation.object_to_source.value_to_source",
+    "reason": "Its first branch gives 'None', its last repr(value)."
+  }
+]
