@@ -60,7 +60,7 @@ from basstler.github.token_form import CreateToken, StoreToken, TokenStep
 from basstler.github.run_listing import ListedRun, RunListing
 from basstler.github.states import CheckOutcome
 from basstler.github.workflows import Workflow
-from basstler.github.release_version import PublishedReleases
+from basstler.github.release_version import PublishedReleases, ReleaseVersion
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
@@ -1392,6 +1392,8 @@ def session_start_rows(
         f"{NOTES_BRANCH}:{FetchedBranchReference.PERSONAL_NOTES}",
     )
     monkeypatch.setenv(ClaudeCodeVariable.PROJECT_DIRECTORY, str(project_root))
+    # Only an installed basstler has a release, and this distribution's suite runs without.
+    monkeypatch.setattr(ReleaseVersion, "installed", lambda: ReleaseVersion(4, 8, 0))
     monkeypatch.setattr(PublishedReleases, "is_ahead_of", lambda self, release: False)
     for module in (site_workflow_refresh, merge_workflow_removal):
         monkeypatch.setattr(
