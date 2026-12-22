@@ -137,22 +137,6 @@ recommended_models_line_unset() {
   printf "'%s' items without one: %s - run /plan-recommend-models %s" "${plan_id}" "${item_identifiers}" "${plan_id}"
 }
 
-# %% the hub line
-
-# hub_line_not_registered: the notes branch has no hub file.
-hub_line_not_registered() {
-  local notes_branch="$1"
-  printf "none on '%s' - /setup-personal-notes registers this repository on your plan site" \
-    "${notes_branch}"
-}
-
-# hub_line_registered: the plan site, and where this session's work sits on it.
-hub_line_registered() {
-  local site_url="$1"
-  local position="$2"
-  printf '%s - this session: %s' "${site_url:-not published yet}" "${position}"
-}
-
 # %% the git identity line
 
 # git_identity_line_not_recorded: the notes branch carries no identity at all,
