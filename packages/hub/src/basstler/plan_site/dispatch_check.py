@@ -32,7 +32,10 @@ from basstler.github.exceptions import (
     GitHubRequestFailed,
 )
 from basstler.github.repository import HasRepository, Repository
-from basstler.github.repository_visibility import RepositoryVisibility
+from basstler.github.repository_visibility import (
+    RepositoryVisibility,
+    VisibilityReading,
+)
 from basstler.github.run_listing import ListedRun, RunListing
 from basstler.github.states import CheckOutcome
 from basstler.json_model import JSONModel
@@ -445,7 +448,10 @@ class RepositoryDispatch(DispatchReading):
                     f"{self.token.describe(self.repository)}"
                 )
             case DispatchState.STARTS_BUILD:
-                return f"{name} starts the plan site's build on every push"
+                starts = f"{name} starts the plan site's build on every push"
+                if self.token.state is SecretState.UNREADABLE:
+                    return f"{starts}; {self.token.describe(self.repository)}"
+                return starts
 
 
 # %% every repository the plan site publishes
@@ -496,6 +502,11 @@ class DispatchCheck:
     none is.
     """
 
+    visibility_refusals: dict[Repository, ReadRefusal] = field(default_factory=dict)
+    """
+    Why GitHub did not say who can read a repository, for each one it did not.
+    """
+
     @classmethod
     def read(
         cls,
@@ -529,7 +540,7 @@ class DispatchCheck:
                 for repository in [notes_repository, *other_repositories]
             ]
             visibilities = [
-                executor.submit(RepositoryVisibility.read_from, client, repository)
+                executor.submit(VisibilityReading.read, client, repository)
                 for repository in [notes_repository, *other_repositories]
             ]
             own_reading, *other_readings = [reading.result() for reading in readings]
@@ -540,15 +551,32 @@ class DispatchCheck:
             own_reading,
             other_readings,
             site,
-            own_visibility,
+            own_visibility.visibility,
             [
-                repository
-                for repository, visibility in zip(
-                    other_repositories, other_visibilities, strict=True
-                )
-                if visibility is RepositoryVisibility.PRIVATE
+                other.repository
+                for other in other_visibilities
+                if other.visibility is RepositoryVisibility.PRIVATE
             ],
             installed_local_site,
+            {
+                reading.repository: ReadRefusal(reading.failure)
+                for reading in [own_visibility, *other_visibilities]
+                if reading.failure is not None
+            },
+        )
+
+    def describe(self, reading: DispatchReading) -> str:
+        """
+        :param reading: What was read of one repository's dispatch.
+        :return: What was found, and why it is not known whether the repository is
+            private, unless its dispatch could not be read either.
+        """
+        refusal = self.visibility_refusals.get(reading.repository)
+        if refusal is None or isinstance(reading, UnreadableDispatch):
+            return reading.describe()
+        return (
+            f"{reading.describe()}; whether {reading.repository.full_name} is private "
+            f"could not be read: {refusal.describe()}"
         )
 
     @property
@@ -596,7 +624,7 @@ class DispatchCheck:
                 f"{self.own_repository_dispatch_reading.repository.full_name} is "
                 f"private, so {LocalSiteRecommendation.text}",
             )
-        detail = self.own_repository_dispatch_reading.describe()
+        detail = self.describe(self.own_repository_dispatch_reading)
         if self.own_repository_dispatch_reading.status is not CheckStatus.OK:
             detail = f"{detail} - for what is left, run: {self.publication_command}"
         if self.own_repository_dispatch_reading.status is CheckStatus.UNVERIFIED:
@@ -611,7 +639,7 @@ class DispatchCheck:
             was found, whatever that is.
         """
         return [
-            CheckResult(CheckStatus.INFORMATIONAL, other.describe())
+            CheckResult(CheckStatus.INFORMATIONAL, self.describe(other))
             for other in self.other_repositories_dispatch_readings
         ]
 
