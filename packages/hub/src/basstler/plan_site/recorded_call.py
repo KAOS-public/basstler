@@ -92,6 +92,5 @@ class RecordedCall(HasCommand):
 
 
 if __name__ == "__main__":
-    RecordedCall(
-        ProgramCall.from_command_line(sys.argv[2:], __doc__), Path(sys.argv[1])
-    ).run()
+    record_file, *command = ProgramCall.from_command_line(sys.argv[1:], __doc__).words
+    RecordedCall(ProgramCall.from_words(command), Path(record_file)).run()
