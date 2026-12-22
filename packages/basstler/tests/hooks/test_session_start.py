@@ -2923,6 +2923,27 @@ def test_every_step_s_row_stands_in_its_place_in_the_summary(
     ]
 
 
+def test_the_setup_check_waits_for_a_step_slower_than_itself(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The check answers at once, so it finds what the step writes only by waiting.
+    """
+    shutil.copy(
+        DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB,
+        session_start_repository.plugin_root / SetupPluginLocation.SETUP_CHECK_SCRIPT,
+    )
+
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_SLOW_UPDATE
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
+        SummaryMessage.SETUP_OK
+    )
+
+
 def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook(
     session_start_repository: ScratchRepository, tmp_path: Path
 ):

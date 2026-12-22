@@ -111,3 +111,28 @@ def test_text_without_a_credential_stays_as_it_is(monkeypatch: pytest.MonkeyPatc
         monkeypatch.setenv(variable, "")
     text = "GET https://github.com/owner/project failed: git@github.com refused"
     assert CredentialRedaction.from_environment().redacted(text) == text
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        "ssh://git@github.com/owner/project",
+        "ssh://git@github.com/owner/project@v1",
+        "ssh://git@github.com, not user@example.com",
+    ],
+)
+def test_the_ssh_user_alone_before_the_host_stays(address: str):
+    """
+    A later ``@``, past a slash or a space, is no part of who the address names.
+    """
+    assert CredentialRedaction(()).redacted(address) == address
+
+
+def test_the_ssh_user_followed_by_more_before_the_host_is_replaced():
+    """
+    Only the user name on its own is the same for everybody.
+    """
+    redaction = CredentialRedaction(())
+    assert redaction.redacted(f"https://git@{SECRET}@github.com/owner/project") == (
+        f"https://{redaction.replacement}@github.com/owner/project"
+    )

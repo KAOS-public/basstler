@@ -36,6 +36,7 @@ from basstler.locations import PackageLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.upstream_reviews.action.__main__ import (
     ActionCommand,
+    ActionExitCode,
     main,
 )
 from basstler.upstream_reviews.action.branch import (
@@ -648,6 +649,31 @@ def test_status_prints_the_state_and_the_installed_release(fork, capsys):
         f"{InstallationState.CURRENT} {BRANCH_OR_TAG}",
         f"{InstallationState.STALE} {BRANCH_OR_TAG}",
     ]
+
+
+def test_status_fails_where_the_fork_cannot_be_read(fork):
+    """
+    The setup check tells a fork it could not read from one without the Action by it.
+    """
+    git(
+        fork.clone,
+        "remote",
+        "set-url",
+        "origin",
+        (fork.remote.parent / "gone").as_uri(),
+    )
+
+    status = main(
+        [
+            "--project-root",
+            str(fork.clone),
+            ActionCommand.STATUS,
+            "--branch-or-tag",
+            BRANCH_OR_TAG,
+        ]
+    )
+
+    assert status == ActionExitCode.GIT_COMMAND_FAILED
 
 
 def test_the_shell_configuration_names_the_same_branch():
