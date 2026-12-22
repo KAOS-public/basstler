@@ -19,14 +19,12 @@ from basstler.git.commands import (
 )
 from basstler.github.stack_configuration import StackSetting
 from basstler.locations import ProjectLocation
-from basstler.plugin_root import PluginRoot
 from basstler.setup.notes_checks import (
     NotesBranchCheck,
     NotesFileCheck,
     StackUpstreamCheck,
 )
-from basstler.setup.report import CheckResult, CheckStatus, InspectedClone
-from basstler.shared_read import SharedRead
+from basstler.setup.report import CheckResult, CheckStatus
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 
 from basstler_testing.constants.notes import ScratchBranch
@@ -37,65 +35,12 @@ from basstler_testing.scratch_repository import (
     initialize_bare_repository,
 )
 
+from .inspected_clone import clone_of
+
 UPSTREAM_CONFIGURATION = f'{StackSetting.UPSTREAM_REPOSITORY} = "someone/project"\n'
 """
 A ``stack.toml`` naming the upstream.
 """
-
-
-@pytest.fixture
-def notes_repository(
-    scratch_repository: ScratchRepository, monkeypatch: pytest.MonkeyPatch
-) -> ScratchRepository:
-    """
-    :return: A scratch repository whose configured notes remote has the notes branch,
-        in an environment naming none of the notes' settings and a process that read
-        nothing yet.
-    """
-    for setting in PersonalNotesSetting:
-        monkeypatch.delenv(setting.environment_variable, raising=False)
-    monkeypatch.setattr(SharedRead, "answers", {})
-    scratch_repository.write(relative_path="README.md", content="scratch\n")
-    scratch_repository.commit_everything(message="initial commit")
-    scratch_repository.publish_notes_branch(
-        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "- a rule\n"}
-    )
-    scratch_repository.resolve_notes_remote_to()
-    return scratch_repository
-
-
-@pytest.fixture
-def git_calls(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, ...]]:
-    """
-    :return: Every git command a runner starts, in order.
-    """
-    calls: list[tuple[str, ...]] = []
-    attempt = GitCommandRunner.attempt
-
-    def record(runner: GitCommandRunner, *arguments: str, **options) -> object:
-        """
-        Note the command and run it.
-        """
-        calls.append(arguments)
-        return attempt(runner, *arguments, **options)
-
-    monkeypatch.setattr(GitCommandRunner, "attempt", record)
-    return calls
-
-
-def clone_of(
-    repository: ScratchRepository, *, has_fetched_notes: bool = False
-) -> InspectedClone:
-    """
-    :param repository: The repository to check.
-    :param has_fetched_notes: Whether it fetched its notes just before.
-    :return: The repository as the checks take it.
-    """
-    return InspectedClone(
-        project_root=repository.project_root,
-        plugin_root=PluginRoot(directory=repository.plugin_root),
-        has_fetched_notes=has_fetched_notes,
-    )
 
 
 def use_empty_notes_remote(repository: ScratchRepository) -> Path:

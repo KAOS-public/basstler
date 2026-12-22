@@ -41,6 +41,7 @@ from basstler.setup.notes_location_checks import (
     NotesRemoteCheck,
     NotesRemoteUrlCheck,
 )
+from basstler.setup.session_checks import GitIdentityCheck, NotesRepositoryAccessCheck
 from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
 from basstler.setup.steps import ForkSetupSteps
 
@@ -116,6 +117,8 @@ class NotesContribution(PackageContribution):
             NotesBranchCheck(),
             NotesFileCheck(),
             StackUpstreamCheck(),
+            NotesRepositoryAccessCheck(),
+            GitIdentityCheck(),
             ToolingFilesCheck(),
             SessionStartHookCheck(),
             IgnoredLocalInstructionsCheck(),
