@@ -28,7 +28,7 @@ from basstler.plan_site.build_start import SiteAccess, recorded_site
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan_site.local_commands import LocalSiteCommand, ServiceMove
 from basstler.plan_site.locations import SiteProjectLocation
-from basstler.plan_site.merge_workflow_removal import MergeWorkflowRemovalProposal
+from basstler.plan_site.merge_workflow_removal import MergeWorkflowRemovalNotice
 from basstler.plan_site.recorded_call import RecordedCall
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.site_workflow_refresh import SiteWorkflowRefresh
@@ -249,4 +249,4 @@ class MergeWorkflowCleanup(SiteRepositoryChange):
         return merge_workflow_removal
 
     def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:
-        return MergeWorkflowRemovalProposal(site=site).prepare()
+        return MergeWorkflowRemovalNotice(site=site).prepare()

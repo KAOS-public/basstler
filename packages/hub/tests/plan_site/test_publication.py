@@ -56,6 +56,7 @@ from basstler.github.repository import (
     NewTokenPage,
     Repository,
 )
+from basstler.github.repository_access import PullRequestListState
 from basstler.github.rest_models import RestPullRequestSummary
 from basstler.github.token_form import CreateToken, StoreToken, TokenStep
 from basstler.github.run_listing import ListedRun, RunListing
@@ -78,7 +79,7 @@ from basstler.plan_site.exceptions import (
     SiteRepositoryUnreachableError,
 )
 from basstler.plan_site.hub import PlanHub
-from basstler.plan_site.merge_workflow_removal import MergeWorkflowRemovalProposal
+from basstler.plan_site.merge_workflow_removal import MergeWorkflowRemovalNotice
 from basstler.plan_site.publication import (
     PUBLICATION_COMMAND,
     PlanSitePublication,
@@ -99,7 +100,7 @@ from basstler.plan_site.session_start_steps import (
 )
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_steps import (
-    MergeWorkflowRemoval,
+    MergeWorkflowRemovalPullRequest,
     PendingStep,
     PrivateRepositoryAccess,
     UserStep,
@@ -353,10 +354,11 @@ class Publishing:
         site_branch: str = PlanSitePublication.initial_branch,
         notes_details: DatasetLocation = DatasetLocation.REPOSITORY_NOT_FORK,
         open_pull_requests: tuple[DatasetLocation, ...] = (),
+        closed_pull_requests: tuple[DatasetLocation, ...] = (),
         notes_default_branch: str = UPSTREAM_BASE,
     ) -> PullRequestOpeningClient:
         """:return: A client answering both run listings, the details of every
-        repository under :attr:`root`, the notes repository's open pull requests
+        repository under :attr:`root`, the notes repository's pull requests
         removing the merge workflow from recordings, a missing site repository as GitHub refuses it, and
         opening :attr:`DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST`."""
         removal = self.merge_workflow_removal_into(base=notes_default_branch)
@@ -392,6 +394,10 @@ class Publishing:
                     json.loads(listed.read_text(encoding="utf-8"))
                     for listed in open_pull_requests
                 ],
+                PullRequestListState.ALL.path_between(ends=removal): [
+                    json.loads(TextFile(path=listed).read())
+                    for listed in (*open_pull_requests, *closed_pull_requests)
+                ],
             },
             opened=json.loads(
                 DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST.read_text(encoding="utf-8")
@@ -399,12 +405,14 @@ class Publishing:
             refusals=site_refusals,
         )
 
-    def merge_workflow_removal_into(self, *, base: str) -> MergeWorkflowRemoval:
+    def merge_workflow_removal_into(
+        self, *, base: str
+    ) -> MergeWorkflowRemovalPullRequest:
         """
         :param base: The notes repository's default branch.
         :return: The merge workflow's removal as proposed into *base*.
         """
-        return MergeWorkflowRemoval(
+        return MergeWorkflowRemovalPullRequest(
             base=Branch(repository=self.notes_repository, name=base),
             head=Branch(
                 repository=self.notes_repository,
@@ -413,7 +421,7 @@ class Publishing:
         )
 
     @property
-    def merge_workflow_removal(self) -> MergeWorkflowRemoval:
+    def merge_workflow_removal(self) -> MergeWorkflowRemovalPullRequest:
         """:return: The merge workflow's removal as proposed into ``main``."""
         return self.merge_workflow_removal_into(base=UPSTREAM_BASE)
 
@@ -1216,7 +1224,7 @@ def test_removing_the_merge_workflow_leaves_merging_its_pull_request_to_the_user
         runs=installed_merge_workflow.runs_none()
     ).remove_merge_workflow()
 
-    assert step == MergeWorkflowRemoval.merging(pull_request=pull_request)
+    assert step == MergeWorkflowRemovalPullRequest.merging(pull_request=pull_request)
 
 
 def test_an_open_removal_pull_request_is_not_opened_again(installed_merge_workflow):
@@ -1230,6 +1238,102 @@ def test_an_open_removal_pull_request_is_not_opened_again(installed_merge_workfl
     installed_merge_workflow.publication(runs=client).remove_merge_workflow()
 
     assert client.writes == []
+
+
+@pytest.mark.parametrize("branch_kept", [True, False], ids=["kept", "deleted"])
+def test_a_removal_closed_without_merging_is_not_proposed_again(
+    installed_merge_workflow, branch_kept: bool
+):
+    """
+    Closing it is the user's no, whether or not its branch is still there.
+    """
+    publishing = installed_merge_workflow
+    branch = PlanSitePublication.merge_workflow_branch
+    if branch_kept:
+        publishing.publication(runs=publishing.runs_none()).remove_merge_workflow()
+    notes = publishing.checkout.fork_path
+    before = publishing.git("for-each-ref", directory=notes).stdout
+    client = publishing.runs(
+        site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+        notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+        closed_pull_requests=(DatasetLocation.MERGE_WORKFLOW_REMOVAL_CLOSED,),
+    )
+
+    step = publishing.publication(runs=client).remove_merge_workflow()
+
+    assert (step, client.writes) == (None, [])
+    assert publishing.git("for-each-ref", directory=notes).stdout == before
+    assert (branch in before) is branch_kept
+
+
+@pytest.mark.parametrize(
+    ("open_pull_requests", "closed_pull_requests"),
+    [
+        (
+            (DatasetLocation.MERGE_WORKFLOW_PULL_REQUEST,),
+            (DatasetLocation.MERGE_WORKFLOW_REMOVAL_CLOSED,),
+        ),
+        ((), (DatasetLocation.MERGE_WORKFLOW_REMOVAL_MERGED,)),
+        ((), (DatasetLocation.MERGE_WORKFLOW_INSTALLATION_CLOSED,)),
+    ],
+    ids=["proposed-again-by-hand", "merged", "installation-closed"],
+)
+def test_a_closed_pull_request_that_declines_no_removal_leaves_the_proposal(
+    installed_merge_workflow,
+    open_pull_requests: tuple[DatasetLocation, ...],
+    closed_pull_requests: tuple[DatasetLocation, ...],
+):
+    """
+    Only the last removal proposed can say no: rebuilding the branch of an earlier
+    release's pull request, which added the workflow, closes that one.
+    """
+    client = installed_merge_workflow.runs(
+        site_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+        notes_listing=DatasetLocation.WORKFLOW_RUNS_NONE,
+        open_pull_requests=open_pull_requests,
+        closed_pull_requests=closed_pull_requests,
+    )
+
+    step = installed_merge_workflow.publication(runs=client).remove_merge_workflow()
+
+    assert step.step is UserStep.REMOVE_MERGE_WORKFLOW
+
+
+def test_a_removal_another_session_just_pushed_is_not_deleted(
+    installed_merge_workflow, monkeypatch
+):
+    """
+    Two sessions that start with the same stale branch both mean to rebuild it, and
+    deleting the first one's would close its pull request.
+    """
+    publishing = installed_merge_workflow
+    slow = publishing.publication(runs=publishing.runs_none())
+    branch = slow.merge_workflow_branch
+    publishing.git(
+        "branch", branch, UPSTREAM_BASE, directory=publishing.checkout.fork_path
+    )
+    propose = slow.prepare_merge_workflow_removal()
+    share_history = GitCommandRunner.share_history
+
+    def share_history_once_the_other_pushed(git: GitCommandRunner, **commits) -> bool:
+        """
+        :meth:`GitCommandRunner.share_history`, during which the other session rebuilds
+        the branch the slow one has read.
+        """
+        monkeypatch.setattr(GitCommandRunner, "share_history", share_history)
+        publishing.publication(runs=publishing.runs_none()).remove_merge_workflow()
+        pushed.append(publishing.tip_on_notes(branch=branch))
+        return share_history(git, **commits)
+
+    pushed: list[str] = []
+    monkeypatch.setattr(
+        GitCommandRunner, "share_history", share_history_once_the_other_pushed
+    )
+
+    with pytest.raises(GitCommandFailed):
+        propose()
+
+    assert [publishing.tip_on_notes(branch=branch)] == pushed
 
 
 def test_the_removal_follows_the_notes_repository_s_default_branch(
@@ -1592,7 +1696,7 @@ def test_says_the_pull_request_that_removes_the_merge_workflow(
         github=installed_merge_workflow.runs_none()
     )
     assert "\n".join((row.line, *row.details)) == (
-        MergeWorkflowRemovalProposal.step_left(step=step)
+        MergeWorkflowRemovalNotice.explain(step=step)
     )
     assert any(step.line in detail for detail in row.details)
     assert installed_merge_workflow.tip_on_notes(
@@ -1684,14 +1788,14 @@ class HeldPush:
 
 
 @pytest.fixture
-def hold_pushes() -> Iterator[Callable[[Path], HeldPush]]:
+def hold_pushes() -> Iterator[Callable[..., HeldPush]]:
     """
     :return: What holds every push to a bare repository, let go of at the latest once
         the test is over.
     """
     held = []
 
-    def hold(repository: Path) -> HeldPush:
+    def hold(*, repository: Path) -> HeldPush:
         """
         :param repository: The bare repository.
         :return: The next push to it.
@@ -1746,7 +1850,9 @@ def test_a_write_of_the_site_workflow_that_has_begun_is_waited_for(
 
     row = row_waited_for(
         session_start=lambda: session_start_rows(SiteWorkflowUpdate()),
-        held_push=hold_pushes(publishing.path_of(repository=site_repository)),
+        held_push=hold_pushes(
+            repository=publishing.path_of(repository=site_repository)
+        ),
         monkeypatch=monkeypatch,
     )
 
@@ -1770,7 +1876,7 @@ def test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for(
     """
     row = row_waited_for(
         session_start=lambda: session_start_rows(MergeWorkflowCleanup()),
-        held_push=hold_pushes(installed_merge_workflow.checkout.fork_path),
+        held_push=hold_pushes(repository=installed_merge_workflow.checkout.fork_path),
         monkeypatch=monkeypatch,
     )
 

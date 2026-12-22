@@ -158,6 +158,12 @@ report_upstream_reviews_action() {
   esac
 }
 
+# error_in <file>: what a failed command says went wrong, the last line with any words of
+# its error output in <file>, before the suggestion and whatever that shows.
+error_in() {
+  tr -d '\r' < "$1" | sed '/^Suggestion: /,$d' | grep '[[:alpha:]]' | tail -n 1
+}
+
 # report_plan_site: whether this clone's own repository starts the plan site's build,
 # then one informational row for each other repository on the site, as
 # PLAN_SITE_DISPATCH_CHECK_MODULE reads their tokens and dispatch runs from GitHub;
@@ -169,7 +175,7 @@ report_plan_site() {
     dispatch_error="$(mktemp)"
     if ! dispatch_rows="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_DISPATCH_CHECK_MODULE}" 2>"${dispatch_error}")"; then
       report plan_site unverified \
-        "not verified - '${NOTES_BRANCH}' has the dispatch workflow, but its runs could not be read from GitHub ($(grep -v '^Suggestion: ' "${dispatch_error}" | tail -n 1)) - read them with the session's GitHub tools, or run: ${publish_command}"
+        "not verified - '${NOTES_BRANCH}' has the dispatch workflow, but its runs could not be read from GitHub ($(error_in "${dispatch_error}")) - read them with the session's GitHub tools, or run: ${publish_command}"
       rm -f "${dispatch_error}"
       return 0
     fi
@@ -191,19 +197,39 @@ report_plan_site() {
     "'${NOTES_BRANCH}' does not start a plan site build - to publish this repository's plans, run: ${publish_command}"
 }
 
+# PLAN_SITE_UNRESOLVED_STATUS: what the access check exits with when it finds no repository
+# the plan site is built in
+# (basstler.plan_site.build_start.BuildStartExitCode.PLAN_SITE_UNRESOLVED).
+PLAN_SITE_UNRESOLVED_STATUS=14
+
 # report_plan_site_access: whether this session reaches the plan site's repository, so a
 # plan save can start the build. Only a cloud session can fix it itself, by attaching the
 # repository, so only there is a gap setup that is needed; elsewhere it is context.
-# Context when no plan site lists this repository.
+# Context when no plan site lists this repository, or the configured notes remote gives no
+# repository it is built in, which the command says with PLAN_SITE_UNRESOLVED_STATUS;
+# unverified, with the command's own error, when it fails, as it does without a GitHub token.
 report_plan_site_access() {
-  local access
+  local access access_error access_status=0
   if ! recorded_site_url >/dev/null 2>&1; then
     report plan_site_access info "no plan site lists this repository, so no build is started"
     return 0
   fi
-  access="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_BUILD_START_MODULE}" check-access 2>/dev/null | tr -d '\r' | tr '\n' ' ')" \
-    || access=""
-  access="${access% }"
+  access_error="$(mktemp)"
+  access="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_BUILD_START_MODULE}" check-access 2>"${access_error}")" \
+    || access_status=$?
+  if [ "${access_status}" -eq "${PLAN_SITE_UNRESOLVED_STATUS}" ]; then
+    rm -f "${access_error}"
+    report plan_site_access info "$(printf '%s' "${access}" | tr -d '\r')"
+    return 0
+  fi
+  if [ "${access_status}" -ne 0 ]; then
+    report plan_site_access unverified \
+      "not verified - whether this session can start the plan site's build could not be read ($(error_in "${access_error}"))"
+    rm -f "${access_error}"
+    return 0
+  fi
+  rm -f "${access_error}"
+  access="$(printf '%s' "${access}" | tr -d '\r' | tr '\n' ' ')"
   if [ -z "${access}" ]; then
     report plan_site_access ok "this session can start the plan site's build"
   elif [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then
@@ -298,14 +324,18 @@ report notes_path info "${NOTES_PATH} (from $(resolution_source claude.personalN
 
 # In a cloud session, a separate notes repository is reached only once it is attached;
 # the module prints how, and nothing when there is nothing to attach.
-NOTES_REPOSITORY_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
-  --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh\"" 2>/dev/null | tr '\n' ' ' || true)"
-NOTES_REPOSITORY_ACCESS="${NOTES_REPOSITORY_ACCESS% }"
-if [ -z "${NOTES_REPOSITORY_ACCESS}" ]; then
+NOTES_ACCESS_ERROR="$(mktemp)"
+if ! NOTES_REPOSITORY_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
+    --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh\"" 2>"${NOTES_ACCESS_ERROR}")"; then
+  report notes_repository_access unverified \
+    "not verified - whether this session reaches the notes repository could not be read ($(error_in "${NOTES_ACCESS_ERROR}"))"
+elif [ -z "${NOTES_REPOSITORY_ACCESS}" ]; then
   report notes_repository_access ok "the notes repository is the checkout's own, or this session reaches it"
 else
-  report notes_repository_access needs-setup "${NOTES_REPOSITORY_ACCESS}"
+  report notes_repository_access needs-setup \
+    "$(printf '%s' "${NOTES_REPOSITORY_ACCESS}" | tr -d '\r' | tr '\n' ' ')"
 fi
+rm -f "${NOTES_ACCESS_ERROR}"
 
 # %% the personal-notes branch and its contents
 

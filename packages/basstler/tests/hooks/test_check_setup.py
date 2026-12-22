@@ -320,6 +320,24 @@ def test_a_notes_repository_the_session_reaches_passes(
     assert report.results[SetupCheck.NOTES_REPOSITORY_ACCESS].status == CheckStatus.OK
 
 
+def test_a_notes_access_check_that_fails_is_reported_unverified_with_its_error(
+    check_setup_repository: ScratchRepository,
+):
+    """
+    A check that crashed has not found that the session reaches the notes repository.
+    """
+    add_notes_access_stub(
+        check_setup_repository, DatasetLocation.NOTES_ACCESS_FAILS_STUB
+    )
+
+    report = run_check_setup(check_setup_repository)
+
+    reached = report.results[SetupCheck.NOTES_REPOSITORY_ACCESS]
+    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
+    assert reached.status == CheckStatus.UNVERIFIED
+    assert "the notes remote names no repository" in reached.detail
+
+
 # %% the plan site access
 
 
@@ -395,6 +413,27 @@ def test_a_cloud_session_that_can_start_the_build_passes(
     assert report.results[SetupCheck.PLAN_SITE_ACCESS].status == CheckStatus.OK
 
 
+@pytest.mark.parametrize("in_cloud_session", [True, False], ids=["cloud", "local"])
+def test_an_access_check_that_fails_is_reported_unverified_with_its_error(
+    check_setup_repository: ScratchRepository, in_cloud_session: bool
+):
+    """
+    A session without a GitHub token cannot tell whether it can start the build.
+    """
+    add_build_start_stub(check_setup_repository, DatasetLocation.BUILD_START_FAILS_STUB)
+
+    report = run_check_setup(
+        check_setup_repository,
+        **{ClaudeCodeVariable.REMOTE: str(in_cloud_session).lower()},
+    )
+
+    access = report.results[SetupCheck.PLAN_SITE_ACCESS]
+    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
+    assert access.status == CheckStatus.UNVERIFIED
+    assert access.detail.startswith(UNVERIFIED_PREFIX)
+    assert "no GitHub token was found" in access.detail
+
+
 def test_a_local_session_that_cannot_start_the_build_gets_the_issue_and_the_fix(
     check_setup_repository: ScratchRepository,
 ):
@@ -422,6 +461,53 @@ def test_a_clone_no_plan_site_lists_reports_the_access_check_as_context(
     assert (
         report.results[SetupCheck.PLAN_SITE_ACCESS].status == CheckStatus.INFORMATIONAL
     )
+
+
+@pytest.mark.parametrize(
+    "site_url", ["null", "https://plans.example.org/"], ids=["none", "not-on-pages"]
+)
+def test_a_hub_naming_no_site_repository_reports_the_access_check_as_context(
+    check_setup_repository: ScratchRepository, site_url: str
+):
+    """
+    No access was checked, since no repository builds the site.
+    """
+    check_setup_repository.update_notes_branch_file(
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=f"registry: an-owner/notes\n{HubFileKey.SITE_URL}: {site_url}\n",
+    )
+
+    report = run_check_setup(check_setup_repository)
+
+    access = report.results[SetupCheck.PLAN_SITE_ACCESS]
+    assert access.status == CheckStatus.INFORMATIONAL
+
+
+def test_notes_on_the_branch_s_upstream_only_report_the_access_check_as_context(
+    check_setup_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    A plan save saves those notes, but looks for the site on the configured remote.
+    """
+    repository = check_setup_repository
+    repository.update_notes_branch_file(
+        relative_path=SiteProjectLocation.PLAN_HUB,
+        content=f"registry: an-owner/notes\n{HubFileKey.SITE_URL}: https://an-owner.github.io/plans/\n",
+    )
+    repository.run_git("remote", "add", "upstream", str(repository.notes_remote_path))
+    repository.run_git("fetch", "--quiet", "upstream")
+    repository.run_git(
+        "branch", f"--set-upstream-to=upstream/{ScratchBranch.PERSONAL_NOTES}"
+    )
+    repository.resolve_notes_remote_to(
+        remote=initialize_bare_repository(tmp_path / "without-notes.git")
+    )
+
+    report = run_check_setup(repository)
+
+    assert report.results[SetupCheck.NOTES_BRANCH].status == CheckStatus.OK
+    access = report.results[SetupCheck.PLAN_SITE_ACCESS]
+    assert access.status == CheckStatus.INFORMATIONAL
 
 
 def add_dispatch_check_stub(
