@@ -24,6 +24,7 @@ from basstler.locations import ClaudeCodeVariable
 from basstler.plugin_root import PluginRoot
 from basstler.setup.exceptions import UnknownSkillError
 from basstler.setup.report import (
+    InspectedClone,
     ReportRowField,
     SetupCheckName,
     SetupCheckScript,
@@ -274,9 +275,11 @@ def check_skill_setup(
     )
     report = BasstlerSkill.named(skill_name=skill).gate(
         script=SetupCheckScript(
-            project_root=project_root,
+            clone=InspectedClone(
+                project_root=project_root,
+                plugin_root=PluginRoot.locate(environment=os.environ),
+            ),
             environment=os.environ,
-            plugin_root=PluginRoot.locate(environment=os.environ),
         )
     )
     for check, result in report.results.items():

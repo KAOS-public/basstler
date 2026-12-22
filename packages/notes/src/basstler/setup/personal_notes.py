@@ -37,6 +37,7 @@ from basstler.plugin_root import PluginRoot
 from basstler.setup.exceptions import ForeignNotesRemoteError, HookScriptFailedError
 from basstler.setup.report import (
     CheckStatus,
+    InspectedClone,
     SetupCheckName,
     SetupCheckScript,
     SetupReport,
@@ -444,9 +445,10 @@ class PersonalNotesSetup:
         if setting is not None:
             environment |= setting.variables(environment=environment)
         return SetupCheckScript(
-            project_root=self.project_root,
+            clone=InspectedClone(
+                project_root=self.project_root, plugin_root=self.plugin_root
+            ),
             environment=environment,
-            plugin_root=self.plugin_root,
         ).run()
 
     def run_hook_script(self, *arguments: str, script: PluginFile) -> None:

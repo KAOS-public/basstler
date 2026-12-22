@@ -1,0 +1,219 @@
+"""
+Tests for :mod:`basstler.setup.checks`: the setup checks answered without check-
+setup.sh.
+"""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+import pytest
+
+import basstler.setup.checks
+from basstler.directory_tree import DirectoryTree
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.github.locations import ReleaseRepositoryLocation
+from basstler.locations import (
+    PluginLocation,
+    ProjectLocation,
+)
+from basstler.personal_notes.contribution import NotesContribution
+from basstler.plugin_root import PluginRoot
+from basstler.setup.checks import (
+    FeatureTipsCheck,
+    IgnoredLocalInstructionsCheck,
+    PackageDependenciesCheck,
+    SessionStartHookCheck,
+    SetupCheck,
+    ToolingFilesCheck,
+    WrittenLocalInstructionsCheck,
+)
+from basstler.setup.dependencies import (
+    Dependency,
+    InstalledDistribution,
+    RequirementSource,
+)
+from basstler.setup.feature_tips import FeatureTipsSetup
+from basstler.setup.locations import SetupPluginSkillLocation
+from basstler.setup.report import CheckStatus, InspectedClone, SetupCheckName
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import DatasetLocation
+
+# %% a set up clone
+
+
+@pytest.fixture
+def clone(tmp_path: Path) -> InspectedClone:
+    """
+    :return: A clone every check answered here finds set up, for a test to break one
+        thing of.
+    """
+    plugin_directory = tmp_path / "plugin"
+    shutil.copytree(
+        DatasetLocation.SET_UP_CHECKOUT / plugin_directory.name, plugin_directory
+    )
+    project_root = tmp_path / "project"
+    shutil.copytree(DatasetLocation.SET_UP_PROJECT, project_root)
+    GitCommandRunner(working_directory=project_root).run("init", "--quiet")
+    TextFile(path=project_root / ProjectLocation.LOCAL_INSTRUCTIONS).write(
+        text="notes\n"
+    )
+    return InspectedClone(
+        project_root=project_root, plugin_root=PluginRoot(directory=plugin_directory)
+    )
+
+
+@pytest.mark.parametrize(
+    ("check", "check_name"),
+    [
+        (ToolingFilesCheck(), SetupCheckName.TOOLING_FILES),
+        (SessionStartHookCheck(), SetupCheckName.SESSION_START_HOOK),
+        (IgnoredLocalInstructionsCheck(), SetupCheckName.CLAUDE_LOCAL_MD_IGNORED),
+        (WrittenLocalInstructionsCheck(), SetupCheckName.CLAUDE_LOCAL_MD),
+        (PackageDependenciesCheck(), SetupCheckName.PACKAGE_DEPENDENCIES),
+    ],
+)
+def test_a_set_up_clone_passes_every_check(
+    check: SetupCheck, check_name: SetupCheckName, clone: InspectedClone
+):
+    """
+    Each check answers under its own name.
+    """
+    assert (check.check_name, check.result(clone=clone).status) == (
+        check_name,
+        CheckStatus.OK,
+    )
+
+
+# %% the plugin
+
+
+@pytest.mark.parametrize(
+    "file",
+    [
+        ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin,
+        SetupPluginSkillLocation.PLAN_SCHEMA,
+    ],
+)
+def test_a_tooling_file_the_plugin_is_missing_is_named(
+    file: Path, clone: InspectedClone
+):
+    """
+    Only the file that is not there is named.
+    """
+    missing = clone.plugin_root.directory / file
+    missing.unlink()
+
+    result = ToolingFilesCheck().result(clone=clone)
+
+    assert result.status is CheckStatus.NEEDS_SETUP
+    assert f"is missing: {missing.as_posix()} - " in result.detail
+
+
+def test_a_hook_registration_without_the_session_start_needs_setup(
+    clone: InspectedClone,
+):
+    """
+    A plugin registering other hooks alone never writes the instructions.
+    """
+    TextFile(
+        path=clone.plugin_root.path_of(location=PluginLocation.HOOK_REGISTRATIONS)
+    ).write(text='{"hooks": {}}')
+
+    assert SessionStartHookCheck().result(clone=clone).status is CheckStatus.NEEDS_SETUP
+
+
+def test_a_plugin_without_hook_registrations_needs_setup(clone: InspectedClone):
+    """
+    A missing file registers nothing.
+    """
+    clone.plugin_root.path_of(location=PluginLocation.HOOK_REGISTRATIONS).unlink()
+
+    assert SessionStartHookCheck().result(clone=clone).status is CheckStatus.NEEDS_SETUP
+
+
+# %% the session's instructions
+
+
+def test_instructions_git_does_not_ignore_need_setup(clone: InspectedClone):
+    """
+    A commit of everything would hold the notes.
+    """
+    TextFile(path=clone.project_root / ".gitignore").write(text="build/\n")
+
+    result = IgnoredLocalInstructionsCheck().result(clone=clone)
+
+    assert result.status is CheckStatus.NEEDS_SETUP
+
+
+def test_whether_git_ignores_the_instructions_is_not_guessed(clone: InspectedClone):
+    """
+    A git that cannot answer is an error, not an answer.
+    """
+    DirectoryTree(root=clone.project_root / ".git").remove()
+
+    with pytest.raises(GitCommandFailed):
+        IgnoredLocalInstructionsCheck().result(clone=clone)
+
+
+def test_instructions_never_written_need_setup(clone: InspectedClone):
+    """
+    No session start has finished in this clone.
+    """
+    (clone.project_root / ProjectLocation.LOCAL_INSTRUCTIONS).unlink()
+
+    result = WrittenLocalInstructionsCheck().result(clone=clone)
+
+    assert result.status is CheckStatus.NEEDS_SETUP
+
+
+# %% the package and Claude Code
+
+
+def test_a_missing_requirement_is_left_to_the_script(
+    clone: InspectedClone, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Whether an install is under way, and how to run one, only the script knows.
+    """
+    monkeypatch.setattr(
+        InstalledDistribution,
+        "requirements",
+        lambda self: (Dependency(specifier="a-distribution-nobody-installed"),),
+    )
+    monkeypatch.setattr(
+        RequirementSource,
+        "from_this_package",
+        lambda: InstalledDistribution(name="basstler"),
+    )
+
+    assert PackageDependenciesCheck().result(clone=clone) is None
+
+
+def test_the_feature_tips_are_the_current_user_s(clone: InspectedClone):
+    """
+    The check says what the module's own command says.
+    """
+    assert FeatureTipsCheck().result(clone=clone) == (
+        FeatureTipsSetup.from_current_user().status()
+    )
+
+
+# %% the default playbook
+
+
+def test_every_check_is_in_the_default_playbook():
+    """
+    A check that is declared is also asked.
+    """
+    assert {
+        type(component)
+        for component in NotesContribution.playbook_components
+        if isinstance(component, SetupCheck)
+    } == {
+        check
+        for check in SetupCheck.__subclasses__()
+        if check.__module__ == basstler.setup.checks.__name__
+    }

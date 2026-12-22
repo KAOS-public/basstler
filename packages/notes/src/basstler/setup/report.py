@@ -327,24 +327,36 @@ class SetupReport:
 
 
 @dataclass(frozen=True, kw_only=True)
+class InspectedClone:
+    """
+    A clone whose setup is checked, and the plugin a session in it runs.
+    """
+
+    project_root: Path
+    """
+    The clone's root.
+    """
+
+    plugin_root: PluginRoot
+    """
+    The plugin the session runs.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class SetupCheckScript:
     """
     check-setup.sh as it runs against one clone.
     """
 
-    project_root: Path
+    clone: InspectedClone
     """
-    The clone it inspects.
+    The clone it inspects, with the plugin it belongs to.
     """
 
     environment: Mapping[str, str]
     """
     The environment it runs in.
-    """
-
-    plugin_root: PluginRoot
-    """
-    The plugin it belongs to.
     """
 
     def run(self, *arguments: str) -> subprocess.CompletedProcess[str]:
@@ -355,12 +367,12 @@ class SetupCheckScript:
         """
         return subprocess.run(
             Bash.locate(environment=self.environment).command(
-                self.plugin_root.path_of(
+                self.clone.plugin_root.path_of(
                     location=SetupPluginLocation.SETUP_CHECK_SCRIPT
                 ),
                 *arguments,
             ),
-            cwd=self.project_root,
+            cwd=self.clone.project_root,
             env=dict(self.environment),
             capture_output=True,
             encoding="utf-8",

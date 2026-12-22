@@ -38,6 +38,7 @@ from basstler.setup.gate import BasstlerSkill, UpstreamReviews
 from basstler.setup.report import (
     CheckResult,
     CheckStatus,
+    InspectedClone,
     SetupCheckName,
     SetupCheckScript,
     SetupReport,
@@ -1266,11 +1267,13 @@ def gate_script(repository: ScratchRepository) -> SetupCheckScript:
     :return: Its check-setup.sh, run as :meth:`ScratchRepository.run_hook_script` runs it.
     """
     return SetupCheckScript(
-        project_root=repository.project_root,
+        clone=InspectedClone(
+            project_root=repository.project_root,
+            plugin_root=PluginRoot(directory=repository.plugin_root),
+        ),
         environment=repository.runner_environment(
             **{ConfigurationVariable.REPOSITORY_URL: str(repository.project_root)}
         ),
-        plugin_root=PluginRoot(directory=repository.plugin_root),
     )
 
 
