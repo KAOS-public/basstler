@@ -6,9 +6,37 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import PurePosixPath
 
+from basstler.code_catalogue.comparison import UnmatchedReason
 from basstler.code_catalogue.definitions import AnyDefinition
 from basstler.code_catalogue.references import UnknownReason
+
+# %% why a definition is undecided
+
+
+class UndecidedReason(StrEnum):
+    """
+    Why a class may inherit from another though each base it names is known.
+    """
+
+    ALIAS = "alias"
+    """
+    A base is a value a module assigns, which may be another name of a class.
+    """
+
+    UNDECIDED_BASE = "undecided base"
+    """
+    A base is itself undecided.
+    """
+
+    BASE_OUTSIDE_COMMIT = "base outside the commit"
+    """
+    A base is, like the class asked about, not defined by the commit, so what that base
+    inherits from is not read.
+    """
+
 
 # %% the parts of an answer
 
@@ -47,9 +75,9 @@ class UndecidedFinding(Finding):
     A definition the source does not say whether the question asks for.
     """
 
-    reason: UnknownReason = UnknownReason.NOT_A_NAME
+    reason: UnknownReason | UndecidedReason | UnmatchedReason = UnknownReason.NOT_A_NAME
     """
-    Why what the part refers to is unknown.
+    Why it is undecided.
     """
 
     @property
@@ -84,6 +112,12 @@ class Answer:
     How many values the question covers have no annotation, so may hold any type.
     """
 
+    unreadable_files: tuple[PurePosixPath, ...] = ()
+    """
+    The Python files asked about that cannot be read, whose definitions may all belong
+    to the answer.
+    """
+
     @property
     def lines(self) -> Iterator[str]:
         """
@@ -93,8 +127,15 @@ class Answer:
         for finding in self.findings:
             yield f"  {finding.line}"
         if self.undecided:
-            yield f"{len(self.undecided)} undecided: what they refer to is unknown"
+            yield f"{len(self.undecided)} undecided, each with the reason"
             for finding in self.undecided:
                 yield f"  {finding.line}"
         if self.unannotated:
             yield f"{self.unannotated} more have no annotation, so may hold any type"
+        if self.unreadable_files:
+            yield (
+                f"{len(self.unreadable_files)} files cannot be read, so what they hold "
+                f"is not in the answer"
+            )
+            for file in self.unreadable_files:
+                yield f"  {file}"

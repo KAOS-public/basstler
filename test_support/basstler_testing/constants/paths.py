@@ -1296,6 +1296,12 @@ class CodeCatalogueSample(PathEnumeration):
     receiver and on something else.
     """
 
+    QUESTIONED = DIRECTORY / "questioned"
+    """
+    Two scripts of one name, classes whose bases leave open what they inherit, and a
+    file that is not valid Python.
+    """
+
     CONDITIONAL = DIRECTORY / "conditional.py"
     """
     A module defining a class under an ``if``, beside a value.

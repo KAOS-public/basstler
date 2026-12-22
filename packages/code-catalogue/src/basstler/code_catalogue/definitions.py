@@ -18,6 +18,7 @@ from basstler.code_catalogue.references import (
     AnyReference,
     Basis,
     DeclaredType,
+    DefinitionPlace,
 )
 from basstler.code_catalogue.syntax_hash import NormalisedCode
 from basstler.json_model import ValidatedJSONModel
@@ -433,6 +434,13 @@ class Definition(ValidatedJSONModel, ABC):
     A hash of its body that ignores formatting, comments and documentation; what a
     class, or a module, holds as definitions of their own is left out of its hash.
     """
+
+    @property
+    def place(self) -> DefinitionPlace:
+        """
+        Its name and file, which a reference to it holds too.
+        """
+        return DefinitionPlace(self.qualified_name, self.file)
 
     @property
     @abstractmethod

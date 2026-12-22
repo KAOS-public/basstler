@@ -1,0 +1,36 @@
+from enum import IntEnum, StrEnum
+
+from elsewhere import make_class
+
+
+class Shape: ...
+
+
+class Square(Shape): ...
+
+
+class Computed(make_class()): ...
+
+
+class ThroughComputed(Computed): ...
+
+
+class ThroughBoth(ThroughComputed, Square): ...
+
+
+Alias = Shape
+
+
+class ThroughAlias(Alias): ...
+
+
+class FarThroughAlias(ThroughAlias): ...
+
+
+class Plain(object): ...
+
+
+class Number(IntEnum): ...
+
+
+class Text(StrEnum): ...

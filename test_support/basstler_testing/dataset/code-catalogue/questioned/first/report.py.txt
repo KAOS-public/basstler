@@ -1,0 +1,8 @@
+class Base: ...
+
+
+class First(Base):
+    held: Base
+
+
+def make(base: Base): ...

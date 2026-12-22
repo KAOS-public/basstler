@@ -6,6 +6,7 @@ it refers to was derived from the source or stays unknown.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import PurePosixPath
 from typing import Literal
@@ -113,6 +114,23 @@ class UnknownReason(StrEnum):
 # %% references
 
 
+@dataclass(frozen=True)
+class DefinitionPlace:
+    """
+    The name and file of a definition: two files may define one name.
+    """
+
+    qualified_name: str
+    """
+    Its qualified name, or the path it is imported by when the commit does not hold it.
+    """
+
+    file: PurePosixPath | None = None
+    """
+    The file of the commit defining it, ``None`` when the commit does not hold it.
+    """
+
+
 class Reference(ValidatedJSONModel, ABC):
     """
     An expression of the source that refers to a definition by name.
@@ -133,6 +151,13 @@ class Reference(ValidatedJSONModel, ABC):
     def definition(self) -> str:
         """
         The qualified name of what it refers to, or why that is unknown.
+        """
+
+    @property
+    @abstractmethod
+    def place(self) -> DefinitionPlace | None:
+        """
+        What it refers to, ``None`` when that is unknown.
         """
 
 
@@ -161,6 +186,10 @@ class DerivedReference(Reference):
     def definition(self) -> str:
         return self.qualified_name
 
+    @property
+    def place(self) -> DefinitionPlace:
+        return DefinitionPlace(self.qualified_name, self.file)
+
 
 class UnknownReference(Reference):
     """
@@ -180,6 +209,10 @@ class UnknownReference(Reference):
     @property
     def definition(self) -> str:
         return self.reason
+
+    @property
+    def place(self) -> None:
+        return None
 
 
 AnyReference = DerivedReference | UnknownReference
