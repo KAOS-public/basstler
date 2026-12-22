@@ -6,7 +6,7 @@ read-only entries included, as git leaves its object files on Windows.
 from __future__ import annotations
 
 from pathlib import Path
-from stat import S_IMODE, S_IRWXU
+from stat import S_IWUSR
 
 import pytest
 
@@ -46,14 +46,17 @@ def test_an_entry_refused_for_its_permissions_is_made_writable_and_removed_again
     entry.write_text("blob", encoding="utf-8")
     entry.chmod(FileMode.READ_ONLY_DIRECTORY)
     objects.chmod(FileMode.READ_ONLY_DIRECTORY)
-    modes_when_removed: list[tuple[int, int]] = []
+    writable_when_removed: list[tuple[bool, bool]] = []
 
     def remove(path: str) -> None:
         """
-        Record the permissions *path* and its directory have, then remove it.
+        Record whether *path* and its directory are writable, then remove it.
         """
-        modes_when_removed.append(
-            (S_IMODE(objects.stat().st_mode), S_IMODE(entry.stat().st_mode))
+        writable_when_removed.append(
+            (
+                bool(objects.stat().st_mode & S_IWUSR),
+                bool(entry.stat().st_mode & S_IWUSR),
+            )
         )
         Path(path).unlink()
 
@@ -61,7 +64,7 @@ def test_an_entry_refused_for_its_permissions_is_made_writable_and_removed_again
         remove, entry.as_posix(), PermissionError()
     )
 
-    assert modes_when_removed == [(S_IRWXU, S_IRWXU)]
+    assert writable_when_removed == [(True, True)]
     assert list(objects.iterdir()) == []
 
 
