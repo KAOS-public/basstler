@@ -1,12 +1,14 @@
 """
-What a session start does for the plan site: keep the one served on this computer at the
-release the session runs, and say how to reach the repository the published one is built
-in.
+What a session start does for the plan site: keep the one served on this computer and
+the workflow building the published one at the release the session runs, and say how to
+reach the repository that workflow is in.
 """
 
 from __future__ import annotations
 
 import sys
+from abc import ABC
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -16,13 +18,16 @@ from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptClient, GitHubRestClient
 from basstler.locations import ClaudeCodeVariable
-from basstler.plan_site import local_commands
+from basstler.plan_site import local_commands, site_workflow_refresh
 from basstler.plan_site.build_start import SiteAccess, recorded_site
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan_site.local_commands import LocalSiteCommand, ServiceMove
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.recorded_call import RecordedCall
+from basstler.plan_site.site_repository import SiteRepository
+from basstler.plan_site.site_workflow_refresh import SiteWorkflowRefresh
 from basstler.playbook.session_start import (
+    ChangingStep,
     SessionStartPhase,
     SessionStartStep,
     StepReport,
@@ -97,7 +102,27 @@ class LocalServiceUpdate(HasCommand, SessionStartStep):
 
 
 @dataclass(frozen=True)
-class SiteAccessCheck(SessionStartStep):
+class SiteRepositoryStep(SessionStartStep, ABC):
+    """
+    A step about the repository the published site is built in, which has nothing to say
+    where the notes list no plan site.
+    """
+
+    @staticmethod
+    def site(project_root: Path) -> SiteRepository | None:
+        """
+        :param project_root: The checkout the session works in.
+        :return: The site repository the notes record, read from their remote only where
+            the notes this session start fetched hold a hub file.
+        """
+        hub_file = GitCommandRunner(project_root).file_at(
+            FetchedBranchReference.PERSONAL_NOTES.value, SiteProjectLocation.PLAN_HUB
+        )
+        return None if hub_file is None else recorded_site()
+
+
+@dataclass(frozen=True)
+class SiteAccessCheck(SiteRepositoryStep):
     """
     Says how this session gets the access a plan save needs to start the site's build,
     before the first save.
@@ -117,14 +142,42 @@ class SiteAccessCheck(SessionStartStep):
         return "site access"
 
     def run(self, project_root: Path) -> StepReport | None:
-        # Without a hub file no plan site lists the notes, so no remote is asked.
-        hub_file = GitCommandRunner(project_root).file_at(
-            FetchedBranchReference.PERSONAL_NOTES.value, SiteProjectLocation.PLAN_HUB
-        )
-        site = None if hub_file is None else recorded_site()
+        site = self.site(project_root)
         if site is None:
             return None
         missing = SiteAccess(site).missing_access(
             self.client, ClaudeCodeVariable.REMOTE.is_true()
         )
         return None if missing is None else StepReport.from_text(missing)
+
+
+@dataclass(frozen=True)
+class SiteWorkflowUpdate(SiteRepositoryStep, ChangingStep):
+    """
+    Writes the site workflow as this release writes it in place of an older one, which
+    may call basstler's build where it no longer lives.
+    """
+
+    @classproperty
+    def phase(cls) -> SessionStartPhase:
+        return SessionStartPhase.UPDATE
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "site workflow"
+
+    @classproperty
+    def retry_command(cls) -> str:
+        """
+        :attr:`SessionStartStep.retry_command`, of the refresh.
+        """
+        return (
+            f'"${{{SiteBasstlerVariable.PYTHON}}}" -m {site_workflow_refresh.__name__}'
+        )
+
+    def prepare(self, project_root: Path) -> Callable[[], StepReport | None]:
+        site = self.site(project_root)
+        write = None if site is None else SiteWorkflowRefresh(site).prepare()
+        if write is None:
+            return lambda: None
+        return lambda: StepReport(write())

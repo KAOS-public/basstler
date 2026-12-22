@@ -8,6 +8,8 @@ Usage:
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 from cyclopts import App
@@ -18,6 +20,7 @@ from basstler.github.basstler_project import BasstlerProject
 from basstler.github.release_version import PublishedReleases, ReleaseVersion
 from basstler.plan_site.build_start import recorded_site
 from basstler.plan_site.publication import clone_publication
+from basstler.plan_site.site_repository import SiteRepository
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
 
@@ -25,6 +28,53 @@ logger = StandardStreamHandler.logger_for(__name__)
 """
 This module's logger, which is also what its command prints through.
 """
+
+# %% the refresh
+
+
+@dataclass(frozen=True)
+class SiteWorkflowRefresh:
+    """
+    Brings the site workflow :attr:`site` holds up to date with this release.
+    """
+
+    site: SiteRepository
+    """
+    The repository whose workflow builds the plan site.
+    """
+
+    def prepare(self) -> Callable[[], str] | None:
+        """
+        Read whether the site workflow is out of date, changing nothing.
+
+        :return: What writes the current one and answers what was written; ``None`` when
+            the site repository holds the current one or none, or a newer release than
+            this one is published, whose workflow this one would revert.
+        """
+        releases = PublishedReleases(
+            GitCommandRunner.with_network_timeout(Path.cwd()),
+            BasstlerProject.repository.clone_url,
+        )
+        if releases.is_ahead_of(ReleaseVersion.installed()):
+            return None
+        write = clone_publication(
+            BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name
+        ).prepare_site_workflow_refresh()
+        return None if write is None else lambda: self.outcome_of(write)
+
+    def outcome_of(self, write: Callable[[], None]) -> str:
+        """
+        :param write: What writes the current site workflow.
+        :return: What was written, once it is.
+        """
+        write()
+        return (
+            f"the site workflow on {self.site.repository.full_name} was out of date, so "
+            "its builds could fail; it now calls basstler's current build"
+        )
+
+
+# %% the command line
 
 app = App(help=__doc__)
 """
@@ -36,29 +86,17 @@ The command, which takes no arguments.
 def refresh_site_workflow() -> StackExitCode:
     """
     Print what was written once the site workflow is brought up to date, and nothing
-    when the site repository holds the current one or none, no plan site lists this
-    repository, or a newer release than this one is published, whose workflow this one
-    would revert.
+    when no plan site lists this repository or :meth:`SiteWorkflowRefresh.prepare` finds
+    nothing to write.
 
     :return: :attr:`StackExitCode.SUCCESS`.
     """
     site = recorded_site()
     if site is None:
         return StackExitCode.SUCCESS
-    releases = PublishedReleases(
-        GitCommandRunner.with_network_timeout(Path.cwd()),
-        BasstlerProject.repository.clone_url,
-    )
-    if releases.is_ahead_of(ReleaseVersion.installed()):
-        return StackExitCode.SUCCESS
-    if not clone_publication(
-        BasstlerSource.LATEST_RELEASE.value, site.repository.full_name
-    ).refresh_site_workflow():
-        return StackExitCode.SUCCESS
-    logger.info(
-        f"the site workflow on {site.repository.full_name} was out of date, so its "
-        "builds could fail; it now calls basstler's current build"
-    )
+    write = SiteWorkflowRefresh(site).prepare()
+    if write is not None:
+        logger.info(write())
     return StackExitCode.SUCCESS
 
 

@@ -10,7 +10,11 @@ from basstler.class_property import classproperty
 from basstler.locations import PluginLocation
 from basstler.plan_site.local_commands import plan_site_app
 from basstler.plan_site.recommender_command import recommender_app
-from basstler.plan_site.session_start_steps import LocalServiceUpdate, SiteAccessCheck
+from basstler.plan_site.session_start_steps import (
+    LocalServiceUpdate,
+    SiteAccessCheck,
+    SiteWorkflowUpdate,
+)
 from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
@@ -21,8 +25,9 @@ from basstler.session_tool import BuiltInTool, CloudSessionTool
 class HubContribution(PackageContribution):
     """
     The ``basstler plan-site`` and ``basstler recommender`` commands, the session-start
-    steps keeping the local site's service current and checking the site's access, and
-    the hooks that approve, before they run, the calls a plan save makes.
+    steps keeping the local site's service and the site workflow current and checking
+    the site's access, and the hooks that approve, before they run, the calls a plan
+    save makes.
     """
 
     @classproperty
@@ -31,6 +36,7 @@ class HubContribution(PackageContribution):
             CommandGroup(plan_site_app),
             CommandGroup(recommender_app),
             LocalServiceUpdate(),
+            SiteWorkflowUpdate(),
             SiteAccessCheck(),
             PreToolUseHook(
                 PackageModuleCommand(basstler.plan_site.attach_approval),

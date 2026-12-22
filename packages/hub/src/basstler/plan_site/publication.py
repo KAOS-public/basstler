@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from enum import StrEnum
@@ -691,28 +692,41 @@ class PlanSitePublication:
 
     def refresh_site_workflow(self) -> bool:
         """
-        Write the site workflow as this release writes it in place of an older one the
-        site repository holds, keeping the branch or tag it runs and its registry.
+        Make the change of :meth:`prepare_site_workflow_refresh`.
 
-        :return: Whether it was written: not when the site repository is missing or holds
+        :return: Whether there was one to make.
+        """
+        write = self.prepare_site_workflow_refresh()
+        if write is None:
+            return False
+        write()
+        return True
+
+    def prepare_site_workflow_refresh(self) -> Callable[[], None] | None:
+        """
+        Read whether the site repository holds an older site workflow than this release
+        writes, changing nothing.
+
+        :return: What writes the current one in its place, keeping the branch or tag it
+            runs and its registry; ``None`` when the site repository is missing or holds
             no site workflow (writing the first one is publishing's), or the current one.
         """
         site_branch = self.site_branch()
         if site_branch is None:
-            return False
+            return None
         installed = site_branch.read_latest(SiteWorkflow.location)
         if not installed:
-            return False
+            return None
         workflow = SiteWorkflow.from_yaml(installed)
-        report = PublicationReport(self.dispatch_workflow.site.site_url)
-        self.write(
+        if installed == workflow.text:
+            return None
+        return lambda: self.write_file(
             site_branch,
-            workflow,
+            workflow.location.as_posix(),
+            workflow.text,
             f"Build the plan site with basstler {workflow.branch_or_tag} as this "
             "release calls it",
-            report,
         )
-        return bool(report.written)
 
     def register(self, registry: Repository, report: PublicationReport) -> PlanHub:
         """
@@ -782,6 +796,7 @@ def clone_publication(
     branch_or_tag: str,
     site_repository: str | None = None,
     mark_viewed_on: str | None = None,
+    network_timeout: timedelta | None = None,
 ) -> PlanSitePublication:
     """
     :param branch_or_tag: The basstler branch or release tag the site's build runs.
@@ -790,6 +805,8 @@ def clone_publication(
     :param mark_viewed_on: The ``owner/name`` repository whose pull requests' files
         the notes repository's Actions also mark viewed, with one token for that and
         the build where the owners match.
+    :param network_timeout: How long each git command may wait for the network, ``None``
+        for no limit.
     :return: Publishing this clone's notes repository on its site.
     :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
     """
@@ -800,7 +817,7 @@ def clone_publication(
     notes_repository = resolve_repository(project_root, notes_remote)
     if notes_repository is None:
         raise NotesRepositoryUnresolvedError(notes_remote)
-    git = GitHubLoginLendingRunner(project_root)
+    git = GitHubLoginLendingRunner(project_root, network_timeout=network_timeout)
     notes_branch = RemoteBranch(
         GitHubRemote(git, notes_remote),
         PersonalNotesSetting.BRANCH.resolve(project_root, os.environ),

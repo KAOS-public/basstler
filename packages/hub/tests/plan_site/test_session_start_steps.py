@@ -34,11 +34,21 @@ from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.contribution import HubContribution
 from basstler.plan_site.local_commands import Desktop, LocalSiteCommand, ServeSettings
 from basstler.plan_site.local_server import LocalSiteServer
-from basstler.plan_site.session_start_steps import LocalServiceUpdate, SiteAccessCheck
+from basstler.plan_site.session_start_steps import (
+    LocalServiceUpdate,
+    SiteAccessCheck,
+    SiteWorkflowUpdate,
+)
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_service import SystemctlWord, UserService
 from basstler.playbook.contribution import PackageContribution
-from basstler.playbook.session_start import Deadline, StepReport
+from basstler.playbook.playbook import Playbook
+from basstler.playbook.session_start import (
+    Deadline,
+    SessionStart,
+    StepReport,
+    SummaryRow,
+)
 from basstler.program_call import ProgramCall
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
@@ -495,19 +505,37 @@ def test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site(
     monkeypatch.setattr(
         session_start_steps, "recorded_site", lambda: pytest.fail("a remote was asked")
     )
-    client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
+    for step in (
+        SiteAccessCheck(SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)),
+        SiteWorkflowUpdate(),
+    ):
+        assert step.run(fork_checkout.project_root) is None
 
-    assert SiteAccessCheck(client).run(fork_checkout.project_root) is None
+
+def test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand(
+    tmp_path: Path,
+):
+    """
+    The deadline has passed before the step could begin.
+    """
+    (row,) = SessionStart(Playbook((SiteWorkflowUpdate(),))).run(tmp_path, 0.0)
+
+    assert row == SummaryRow.from_lateness(
+        SiteWorkflowUpdate.summary_label, 0.0, SiteWorkflowUpdate.retry_command
+    )
+    assert row.line.endswith(SiteWorkflowUpdate.retry_command)
 
 
 # %% the default playbook
 
 
-def test_the_access_check_is_in_the_default_playbook():
+def test_the_steps_about_the_site_repository_are_in_the_default_playbook():
     """
-    Every session start without a playbook of its own checks the access.
+    Every session start without a playbook of its own checks the access and refreshes
+    the workflow.
     """
-    assert SiteAccessCheck() in HubContribution.playbook_components
+    for step in (SiteAccessCheck(), SiteWorkflowUpdate()):
+        assert step in HubContribution.playbook_components
 
 
 def test_the_move_is_in_the_default_playbook():

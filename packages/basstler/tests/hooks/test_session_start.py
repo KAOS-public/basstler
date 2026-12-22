@@ -52,9 +52,13 @@ from basstler.plan.merged_items.every_plan import (
     MergedItemsSummary,
 )
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
-from basstler.plan_site import merge_workflow_removal, site_workflow_refresh
+from basstler.plan_site import merge_workflow_removal
 from basstler.plan_site.local_commands import ServeSettings
-from basstler.plan_site.session_start_steps import LocalServiceUpdate, SiteAccessCheck
+from basstler.plan_site.session_start_steps import (
+    LocalServiceUpdate,
+    SiteAccessCheck,
+    SiteWorkflowUpdate,
+)
 from basstler.plan_site.user_service import SystemdUserService
 from basstler.plan_site.hub import SiteAddress
 from basstler.playbook.exceptions import PlaybookNotDeclared
@@ -72,7 +76,6 @@ from basstler_testing.constants.environment import (
     FileMode,
     InterpreterStubVariable,
     MergeWorkflowRemovalStubVariable,
-    SiteWorkflowRefreshStubVariable,
     ServiceControllerStubVariable,
     PullRequestStubVariable,
     ScrubbedEnvironmentPrefix,
@@ -257,9 +260,6 @@ def session_start_repository(
     )
     scratch_repository.replace_package_module(
         merge_workflow_removal, DatasetLocation.MERGE_WORKFLOW_REMOVAL_STUB
-    )
-    scratch_repository.replace_package_module(
-        site_workflow_refresh, DatasetLocation.SITE_WORKFLOW_REFRESH_STUB
     )
     scratch_repository.install_package_environment()
     scratch_repository.write_setup_prerequisites()
@@ -2746,69 +2746,17 @@ def test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails(
     assert failure in result.stdout
 
 
-# %% the site workflow
+# %% the site's repository
 
 
-def test_says_the_site_workflow_was_brought_up_to_date(
+def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
     session_start_repository: ScratchRepository,
 ):
     """
-    A site workflow calling basstler's build where it no longer lives fails every
-    build, so the session rewrites it and says so.
+    The notes name a site whose repository cannot be told, so both steps fail before
+    they ask GitHub anything.
     """
-    result = publish_hub_and_run(
-        session_start_repository,
-        {
-            SiteWorkflowRefreshStubVariable.OUTPUT: str(
-                DatasetLocation.SITE_WORKFLOW_REFRESH_OUTPUT
-            )
-        },
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert (
-        DatasetLocation.SITE_WORKFLOW_REFRESH_OUTPUT.read_text(encoding="utf-8").rstrip(
-            "\n"
-        )
-        in result.stdout
-    )
-
-
-def test_says_nothing_of_the_site_workflow_when_it_is_current(
-    session_start_repository: ScratchRepository,
-):
-    result = publish_hub_and_run(session_start_repository, {})
-
-    assert result.returncode == 0, result.stderr
-    assert "site workflow" not in result.stdout
-
-
-def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
-    session_start_repository: ScratchRepository,
-):
-    failure = "GitHub refused the read"
-
-    result = publish_hub_and_run(
-        session_start_repository,
-        {SiteWorkflowRefreshStubVariable.FAILURE: failure},
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert site_workflow_refresh.__name__ in result.stdout
-    assert failure in result.stdout
-
-
-# %% the access to the site's repository
-
-
-def test_what_is_said_of_the_site_access_is_listed_first_below_the_plan_site(
-    session_start_repository: ScratchRepository,
-):
-    """
-    The notes name a site whose repository cannot be told, so the check fails before it
-    asks GitHub anything.
-    """
-    declare_playbook(session_start_repository, PlaybookSnippet.SITE_ACCESS_CHECK)
+    declare_playbook(session_start_repository, PlaybookSnippet.SITE_REPOSITORY_STEPS)
 
     result = publish_and_run(
         session_start_repository,
@@ -2817,7 +2765,6 @@ def test_what_is_said_of_the_site_access_is_listed_first_below_the_plan_site(
             SiteWorkflowLocation.PLAN_SITE_DISPATCH: "not a workflow",
         },
         {
-            SiteWorkflowRefreshStubVariable.FAILURE: "refused the site workflow",
             MergeWorkflowRemovalStubVariable.FAILURE: "refused the merge workflow",
         },
     )
@@ -2833,7 +2780,10 @@ def test_what_is_said_of_the_site_access_is_listed_first_below_the_plan_site(
     assert access.startswith(
         f"    {SiteAccessCheck.summary_label}: {NOT_CHECKED_PREFIX}"
     )
-    assert site_workflow_refresh.__name__ in workflow
+    assert workflow.startswith(
+        f"    {SiteWorkflowUpdate.summary_label}: {NOT_CHECKED_PREFIX}"
+    )
+    assert workflow.endswith(f" - run: {SiteWorkflowUpdate.retry_command}")
     assert merge_workflow_removal.__name__ in removal
 
 
@@ -3045,7 +2995,6 @@ def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook
     for module in (
         basstler.github,
         merge_workflow_removal,
-        site_workflow_refresh,
     ):
         session_start_repository.replace_package_module(module, Path(module.__file__))
 

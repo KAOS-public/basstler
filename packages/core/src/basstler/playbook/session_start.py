@@ -164,6 +164,14 @@ class SessionStartStep(PlaybookComponent, ABC):
         The name of the step's row in the summary.
         """
 
+    @classproperty
+    def retry_command(cls) -> str | None:
+        """
+        The command that does by hand what the step does, named where the step fails,
+        ``None`` for a step without one.
+        """
+        return None
+
     @abstractmethod
     def run(self, project_root: Path) -> StepReport | None:
         """
@@ -189,27 +197,27 @@ class SessionStartStep(PlaybookComponent, ABC):
 
 
 @dataclass(frozen=True)
-class CheckoutChangingStep(SessionStartStep, ABC):
+class ChangingStep(SessionStartStep, ABC):
     """
-    A step that changes files the user works on, which must never be left halfway: its
-    change begins only before the deadline, and is then waited for however long it takes.
+    A step whose change must never be left halfway: the change begins only before the
+    deadline, and is then waited for however long it takes.
     """
 
     @abstractmethod
-    def prepare(self, project_root: Path) -> Callable[[], StepReport]:
+    def prepare(self, project_root: Path) -> Callable[[], StepReport | None]:
         """
-        Do everything that comes before the change, leaving the checkout as it is.
+        Do everything that comes before the change, changing nothing.
 
         :param project_root: The checkout the session works in.
         :return: The change, which begins when called and answers the step's row.
         """
 
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, project_root: Path) -> StepReport | None:
         return self.prepare(project_root)()
 
     def answer_by(
         self, deadline: Deadline, executor: Executor, project_root: Path
-    ) -> Future[StepReport]:
+    ) -> Future[StepReport | None]:
         """
         :meth:`SessionStartStep.answer_by`, where only the preparation is left behind at
         the deadline.
@@ -223,6 +231,13 @@ class CheckoutChangingStep(SessionStartStep, ABC):
         change = executor.submit(preparation.result())
         wait((change,))
         return change
+
+
+@dataclass(frozen=True)
+class CheckoutChangingStep(ChangingStep, ABC):
+    """
+    A step whose change is of files the user works on.
+    """
 
 
 # %% the summary
@@ -250,31 +265,56 @@ class SummaryRow:
     """
 
     @classmethod
-    def from_failure(cls, summary_label: str, error: BaseException) -> SummaryRow:
+    def from_failure(
+        cls,
+        summary_label: str,
+        error: BaseException,
+        retry_command: str | None = None,
+    ) -> SummaryRow:
         """
         :param summary_label: The label of the step that raised.
         :param error: What it raised.
+        :param retry_command: The command that does by hand what the step does.
         :return: The row saying the step's subject was not checked, and why, without any
-            credential the error names.
+            credential the error names, and the command where there is one.
         """
         message = CredentialRedaction.from_environment().redacted(str(error))
         reason = " ".join(message.split()) or type(error).__name__
         printable_reason = "".join(
             character for character in reason if character.isprintable()
         )
-        return cls(summary_label, f"{NOT_CHECKED_PREFIX}{printable_reason}")
+        return cls.not_checked(summary_label, printable_reason, retry_command)
 
     @classmethod
-    def from_lateness(cls, summary_label: str, deadline_seconds: float) -> SummaryRow:
+    def from_lateness(
+        cls,
+        summary_label: str,
+        deadline_seconds: float,
+        retry_command: str | None = None,
+    ) -> SummaryRow:
         """
         :param summary_label: The label of the step that did not answer in time.
         :param deadline_seconds: How long the run was waited for.
-        :return: The row saying the step's subject was not checked in time.
+        :param retry_command: The command that does by hand what the step does.
+        :return: The row saying the step's subject was not checked in time, and the
+            command where there is one.
         """
-        return cls(
-            summary_label,
-            f"{NOT_CHECKED_PREFIX}no answer within {deadline_seconds:g} s",
+        return cls.not_checked(
+            summary_label, f"no answer within {deadline_seconds:g} s", retry_command
         )
+
+    @classmethod
+    def not_checked(
+        cls, summary_label: str, reason: str, retry_command: str | None
+    ) -> SummaryRow:
+        """
+        :param summary_label: The label of the step that gave no answer.
+        :param reason: Why it gave none.
+        :param retry_command: The command that does by hand what the step does.
+        :return: The row saying so.
+        """
+        by_hand = f" - run: {retry_command}" if retry_command else ""
+        return cls(summary_label, f"{NOT_CHECKED_PREFIX}{reason}{by_hand}")
 
     @property
     def rendered(self) -> str:
@@ -308,10 +348,14 @@ class StepRun:
             ``None`` where it answered that it has nothing to say.
         """
         if not self.answer.done() or self.answer.cancelled():
-            return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)
+            return SummaryRow.from_lateness(
+                self.step.summary_label, deadline_seconds, self.step.retry_command
+            )
         error = self.answer.exception()
         if error is not None:
-            return SummaryRow.from_failure(self.step.summary_label, error)
+            return SummaryRow.from_failure(
+                self.step.summary_label, error, self.step.retry_command
+            )
         report = self.answer.result()
         if report is None:
             return None
@@ -362,7 +406,7 @@ class SessionStart:
         """
         Run the steps before the checks one after another, then the checks at the same
         time, until the deadline; a step still running then is left to run on, but for
-        one changing the checkout, and a step before the checks left running ends the run.
+        one making its change, and a step before the checks left running ends the run.
 
         :param project_root: The checkout the session works in.
         :param deadline_seconds: How long the whole run is waited for.
@@ -387,7 +431,9 @@ class SessionStart:
             unstarted += checks
             checks = []
         yield self.rows_of(runs, deadline_seconds) + tuple(
-            SummaryRow.from_lateness(step.summary_label, deadline_seconds)
+            SummaryRow.from_lateness(
+                step.summary_label, deadline_seconds, step.retry_command
+            )
             for step in unstarted
         )
         runs = [
@@ -425,7 +471,7 @@ def start_session(
     """
     Run the project's session-start steps and print their rows; whatever a step or a
     process it starts writes to standard output goes to standard error, and a step still
-    running at the deadline is not waited for unless it is changing the checkout.
+    running at the deadline is not waited for unless it is making a change.
 
     :param deadline_seconds: How long the whole run is waited for.
     :param separate_checks: Whether to print an empty line between the rows of the steps
