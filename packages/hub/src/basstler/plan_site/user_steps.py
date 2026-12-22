@@ -17,6 +17,7 @@ from basstler.locations import ClaudeCodeVariable
 from basstler.personal_notes.contribution import SetupPersonalNotesSkill
 from basstler.github.client import (
     GitHubClient,
+    GitHubReader,
 )
 from basstler.github.exceptions import GitHubCallFailed
 from basstler.github.pull_request import NewPullRequest
@@ -26,6 +27,7 @@ from basstler.github.basstler_project import BasstlerProject
 from basstler.github.repository import NewTokenPage, GitHubAddress, Repository
 from basstler.github.rest_models import RestPullRequestSummary
 from basstler.github.run_listing import ListedRun
+from basstler.github.states import RestPullRequestState
 from basstler.github.token_form import (
     CreateToken,
     SharedToken,
@@ -458,7 +460,7 @@ class PrivateRepositoryAccess:
 
 
 @dataclass(frozen=True, kw_only=True)
-class MergeWorkflowRemoval(PullRequestOpening):
+class MergeWorkflowRemovalPullRequest(PullRequestOpening):
     """
     The merge workflow's removal waiting on a branch of its own, for the user to merge
     into the notes repository's default branch.
@@ -497,6 +499,36 @@ class MergeWorkflowRemoval(PullRequestOpening):
         :attr:`base`.
         """
         return PullRequestListState.OPEN.path_between(ends=self)
+
+    def is_declined(self, *, github: GitHubReader) -> bool:
+        """
+        :param github: What reads pull requests.
+        :return: Whether the last removal proposed was closed without merging.
+
+        .. note::
+            Recognised by :attr:`title`, since an earlier release's pull request adding
+            the workflow came from the same branch, and rebuilding the branch closes it.
+        """
+        newest_first = (
+            RestPullRequestSummary.from_json(data=listed)
+            for listed in github.get(
+                path=PullRequestListState.ALL.path_between(ends=self)
+            )
+        )
+        last_proposed = next(
+            (
+                pull_request
+                for pull_request in newest_first
+                if pull_request.state is RestPullRequestState.OPEN
+                or pull_request.title == self.title
+            ),
+            None,
+        )
+        return (
+            last_proposed is not None
+            and last_proposed.state is RestPullRequestState.CLOSED
+            and not last_proposed.merged
+        )
 
     def pending(self, *, github: GitHubClient) -> PendingStep:
         """

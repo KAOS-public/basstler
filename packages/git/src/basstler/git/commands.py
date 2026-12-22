@@ -257,6 +257,24 @@ class ProposedPush:
     Whether published history may be overwritten, and then only if the remote is where
     this checkout last saw it.
     """
+    replaced_commit: GitCommit | None = None
+    """
+    The only commit the push may replace or delete at its destination, ``None`` to leave
+    that to :attr:`with_lease`.
+    """
+
+    @property
+    def lease_options(self) -> tuple[str, ...]:
+        """
+        :return: The options naming what the push may overwrite.
+        """
+        if self.replaced_commit is not None:
+            destination = self.refspec.rpartition(":")[2]
+            return (
+                f"{GitOption.FORCE_WITH_LEASE}={destination}:"
+                f"{self.replaced_commit.object_hash}",
+            )
+        return (GitOption.FORCE_WITH_LEASE,) if self.with_lease else ()
 
     @classmethod
     def publishing(
@@ -724,9 +742,12 @@ class GitCommandRunner:
         :param proposed: What to publish, and whether a rewrite is authorised.
         :return: The finished push, whose failure the caller reports rather than forces.
         """
-        lease = [GitOption.FORCE_WITH_LEASE] if proposed.with_lease else []
         return self.attempt(
-            "push", GitOption.QUIET, *lease, proposed.remote, proposed.refspec
+            "push",
+            GitOption.QUIET,
+            *proposed.lease_options,
+            proposed.remote,
+            proposed.refspec,
         )
 
     def contains(self, *, candidate: str, descendant: str) -> bool:

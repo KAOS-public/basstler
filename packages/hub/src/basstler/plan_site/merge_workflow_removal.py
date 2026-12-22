@@ -30,9 +30,10 @@ This module's logger, which is also what its command prints through.
 
 
 @dataclass(frozen=True, kw_only=True)
-class MergeWorkflowRemovalProposal:
+class MergeWorkflowRemovalNotice:
     """
-    Proposes removing the merge workflow that started :attr:`site`'s build.
+    Proposes removing the merge workflow that started :attr:`site`'s build, and tells
+    the user why.
     """
 
     site: SiteRepository
@@ -45,15 +46,16 @@ class MergeWorkflowRemovalProposal:
         Read whether there is a merge workflow to remove, changing nothing.
 
         :return: What proposes its removal and answers the step left to the user;
-            ``None`` when the default branch holds no merge workflow.
+            ``None`` when the default branch holds no merge workflow, or the user closed
+            the proposal without merging it.
         """
         propose = clone_publication(
             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name
         ).prepare_merge_workflow_removal()
-        return None if propose is None else lambda: self.step_left(step=propose())
+        return None if propose is None else lambda: self.explain(step=propose())
 
     @staticmethod
-    def step_left(*, step: PendingStep) -> str:
+    def explain(*, step: PendingStep) -> str:
         """
         :param step: The step merging the proposal.
         :return: Why the removal is proposed, and the step.
@@ -77,8 +79,8 @@ The command, which takes no arguments.
 def remove_merge_workflow() -> StackExitCode:
     """
     Print the step left to the user once the merge workflow's removal is proposed, and
-    nothing when the default branch holds no merge workflow or no plan site lists this
-    repository.
+    nothing when the default branch holds no merge workflow, the user declined its
+    removal or no plan site lists this repository.
 
     :return: :attr:`StackExitCode.SUCCESS`, also when a step is left: the line printed
         is the answer.
@@ -86,7 +88,7 @@ def remove_merge_workflow() -> StackExitCode:
     site = recorded_site()
     if site is None:
         return StackExitCode.SUCCESS
-    propose = MergeWorkflowRemovalProposal(site=site).prepare()
+    propose = MergeWorkflowRemovalNotice(site=site).prepare()
     if propose is not None:
         logger.info(propose())
     return StackExitCode.SUCCESS

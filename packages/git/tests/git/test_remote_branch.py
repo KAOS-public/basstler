@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.json_model import JSONSerializable, ValidatedJSONModel
@@ -176,6 +177,22 @@ def test_writing_creates_the_named_branch_with_the_given_file(fork_checkout):
 
     assert branch.exists()
     assert file_on_remote(fork_checkout, "notes/someone", "a/file.txt") == "content"
+
+
+def test_a_branch_is_deleted_only_at_the_tip_it_was_read_at(fork_checkout):
+    """
+    A branch that moved since it was read is another writer's.
+    """
+    branch = branch_on_fork(fork_checkout, "notes/someone")
+    branch.write(files={"a/file.txt": "content"}, message="Write a file")
+    read = GitCommit(object_hash=branch.fetch())
+    branch.write(files={"a/file.txt": "changed"}, message="Change the file")
+    moved = GitCommit(object_hash=branch.fetch())
+
+    assert not branch.delete(tip=read).succeeded
+    assert branch.read_tip() == moved.object_hash
+    assert branch.delete(tip=moved).succeeded
+    assert branch.read_tip() is None
 
 
 def test_a_json_object_is_written_as_its_json_text(fork_checkout):
