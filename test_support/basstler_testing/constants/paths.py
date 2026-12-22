@@ -122,6 +122,12 @@ class DatasetLocation(PathEnumeration):
     The dataset directory itself.
     """
 
+    CHANGE_IMPACT = DIRECTORY / "change-impact"
+    """
+    A sample suite running functions in every way the run recorder tells apart, and a
+    module before and after a change of every kind.
+    """
+
     NOTES_CITING_RETIRED_NAMES = (
         DIRECTORY / "document-references" / "notes-citing-retired-names.md"
     )

@@ -1,0 +1,351 @@
+"""
+What a change can affect, as far as a record of what each test runs shows, and the words
+it is reported in.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import dataclass
+from functools import cached_property
+from pathlib import PurePosixPath
+
+from basstler.affected_tests import SuiteRun, SuiteSelection
+from basstler.change_impact.code_changes import (
+    ChangedFile,
+    CodeChange,
+    CodeChangeKind,
+)
+from basstler.change_impact.recorded_run import RunRecord, SuiteRunRecord
+from basstler.change_impact.suite_trial import TestSelection
+from basstler.git.commit_range import FileVersions
+from basstler.package_map import Workspace
+from basstler.locations import WorkspaceLocation
+
+# %% the answer
+
+
+@dataclass(frozen=True)
+class ChangeImpact:
+    """
+    What the record says about each change of a range of commits.
+    """
+
+    record: RunRecord
+    """
+    What each test ran, best at the change's base.
+    """
+
+    files: tuple[FileVersions, ...]
+    """
+    Each file changed.
+    """
+
+    workspace: Workspace
+    """
+    The workspace whose suites declare which files they read.
+    """
+
+    @cached_property
+    def changes(self) -> tuple[CodeChange, ...]:
+        """
+        Each change of what a file does.
+        """
+        return tuple(
+            change for file in self.files for change in ChangedFile(file).changes()
+        )
+
+    def of_kind(self, *kinds: CodeChangeKind) -> tuple[CodeChange, ...]:
+        """
+        :return: The changes that are one of *kinds*.
+        """
+        return tuple(change for change in self.changes if change.kind in kinds)
+
+    @cached_property
+    def changed_functions(self) -> tuple[CodeChange, ...]:
+        """
+        The functions of the packages' sources whose inside or signature changed.
+        """
+        return tuple(
+            change
+            for change in self.of_kind(CodeChangeKind.BODY, CodeChangeKind.SIGNATURE)
+            if self.is_source(change.path)
+        )
+
+    @cached_property
+    def unanswered(self) -> tuple[CodeChange, ...]:
+        """
+        The changes that can break a test that never runs the function changed.
+        """
+        return self.of_kind(
+            CodeChangeKind.SIGNATURE,
+            CodeChangeKind.REMOVED,
+            CodeChangeKind.CLASS,
+            CodeChangeKind.MODULE,
+            CodeChangeKind.FILE,
+        )
+
+    @staticmethod
+    def is_source(path: PurePosixPath) -> bool:
+        """
+        :return: Whether *path* is in a package's sources rather than its tests.
+        """
+        source = WorkspaceLocation.PACKAGE_SOURCE.parts
+        return path.parts[2 : 2 + len(source)] == source
+
+    def tests_running(self, change: CodeChange) -> frozenset[str]:
+        """
+        :return: The recorded tests that ran the function *change* names.
+        """
+        return self.record.tests_by_function.get(change.recorded_name, frozenset())
+
+    def packages_of(self, tests: Iterable[str]) -> Counter[str]:
+        """
+        :return: How many of *tests* each suite holds, by the suite's package.
+        """
+        return Counter(self.package_of(PurePosixPath(test)) for test in tests)
+
+    @staticmethod
+    def package_of(path: PurePosixPath) -> str:
+        """
+        :return: The name of the package, or of the shared helpers, *path* is in.
+        """
+        first, *others = path.parts
+        return others[0] if first == WorkspaceLocation.PACKAGES.name else first
+
+    # %% the tests to run
+
+    @cached_property
+    def selection(self) -> TestSelection:
+        """
+        The tests that can end differently: those that ran a changed body, read a
+        changed file or left an incomplete record, and, for a change the record cannot
+        answer, every test of each suite basstler's own choice names for the file.
+        """
+        suite_run = SuiteRun(self.workspace)
+        unanswered_paths = {change.path for change in self.unanswered}
+        choice = SuiteSelection(suite_run, tuple(unanswered_paths) or None)
+        whole_suites = {
+            suite_run.suite_directory(suite)
+            for suite in suite_run.suites
+            if any(
+                choice.changes_every_suite(path)
+                or choice.reads_by_record(suite, path) is not None
+                for path in unanswered_paths
+            )
+        }
+        selected = set(self.record.readers_of(file.path for file in self.files)).union(
+            *(
+                self.tests_running(change)
+                for change in self.of_kind(CodeChangeKind.BODY)
+            ),
+            *(
+                suite.tests
+                for suite in self.record.suites
+                if suite.directory in whole_suites
+            ),
+        )
+        if self.changes:
+            selected |= self.record.incomplete_tests
+        return TestSelection(
+            frozenset(self.record.outcomes),
+            frozenset(selected),
+            frozenset(
+                suite.directory
+                for suite in self.record.suites
+                if suite.directory in whole_suites
+                or not selected.isdisjoint(suite.tests)
+                or any(file.path.is_relative_to(suite.directory) for file in self.files)
+            ),
+        )
+
+    @cached_property
+    def untouched_suites(self) -> tuple[SuiteRunRecord, ...]:
+        """
+        The suites that ran and none of whose tests ran a changed function.
+        """
+        touched = frozenset().union(
+            *(self.tests_running(change) for change in self.changed_functions)
+        )
+        return tuple(
+            suite
+            for suite in self.record.suites
+            if suite.ran and touched.isdisjoint(suite.tests)
+        )
+
+
+# %% its words
+
+
+@dataclass(frozen=True)
+class ImpactReport:
+    """
+    What a change can affect, short enough to read in a minute.
+    """
+
+    impact: ChangeImpact
+    """
+    What is reported.
+    """
+
+    longest_list: int = 12
+    """
+    How many entries of one list are printed before the rest are only counted.
+    """
+
+    def shortened(self, lines: list[str]) -> list[str]:
+        """
+        :return: *lines*, those beyond :attr:`longest_list` only counted.
+        """
+        left_out = len(lines) - self.longest_list
+        if left_out <= 0:
+            return lines
+        return [*lines[: self.longest_list], f"  ... and {left_out} more"]
+
+    @staticmethod
+    def label(change: CodeChange) -> str:
+        """
+        :return: What *change* names, and its file's name.
+        """
+        if not change.name:
+            return str(change.path)
+        return f"{change.name} ({change.path.name})"
+
+    def text(self) -> str:
+        """
+        :return: The report.
+        """
+        return "\n".join(
+            (
+                *self.summary(),
+                *self.functions_no_test_runs(),
+                *self.functions_run(),
+                *self.unanswered(),
+                *self.untouched(),
+                *self.unknown(),
+            )
+        )
+
+    def summary(self) -> list[str]:
+        """
+        :return: What changed and what the record holds.
+        """
+        impact = self.impact
+        new_count = len(impact.of_kind(CodeChangeKind.NEW))
+        return [
+            f"{len(impact.files)} files changed; {len(impact.changed_functions)} "
+            f"source functions changed, {new_count} functions or classes are new.",
+            f"Record: {len(impact.record.outcomes)} tests at "
+            f"{impact.record.commit[:8]}.",
+        ]
+
+    def functions_no_test_runs(self) -> list[str]:
+        """
+        :return: The changed functions no recorded test ran.
+        """
+        names = [
+            f"  {self.label(change)}"
+            for change in self.impact.changed_functions
+            if not self.impact.tests_running(change)
+        ]
+        if not names:
+            return []
+        return [
+            "",
+            f"No recorded test runs these {len(names)} (they can still break "
+            "something):",
+            *self.shortened(names),
+        ]
+
+    def functions_run(self) -> list[str]:
+        """
+        :return: The changed functions recorded tests ran, how many and in which
+            packages, the most run first.
+        """
+        runs = sorted(
+            (
+                (len(tests), self.label(change), self.impact.packages_of(tests))
+                for change in self.impact.changed_functions
+                if (tests := self.impact.tests_running(change))
+            ),
+            key=lambda run: (-run[0], run[1]),
+        )
+        if not runs:
+            return []
+        lines = [
+            f"  {count:5} {label}: "
+            + ", ".join(
+                f"{package} {tests}" for package, tests in packages.most_common()
+            )
+            for count, label, packages in runs
+        ]
+        return ["", "Tests that run each changed function:", *self.shortened(lines)]
+
+    def unanswered(self) -> list[str]:
+        """
+        :return: The changes the record cannot answer for.
+        """
+        changes = self.impact.unanswered
+        if not changes:
+            return []
+        lines = [
+            f"  {self.label(change)}: {change.kind.value}"
+            for change in sorted(
+                changes,
+                key=lambda change: (
+                    change.kind is CodeChangeKind.FILE,
+                    not self.impact.is_source(change.path),
+                ),
+            )
+        ]
+        return [
+            "",
+            f"The record cannot answer for these {len(changes)}: they can break a test "
+            "that never runs them. Try the change to find out:",
+            *self.shortened(lines),
+        ]
+
+    def untouched(self) -> list[str]:
+        """
+        :return: The packages none of whose tests ran a changed function.
+        """
+        names = sorted(
+            {
+                self.impact.package_of(suite.directory)
+                for suite in self.impact.untouched_suites
+            }
+        )
+        return [
+            "",
+            "Packages none of whose recorded tests run a changed function: "
+            f"{', '.join(names) or 'none'}.",
+        ]
+
+    def unknown(self) -> list[str]:
+        """
+        :return: What the record misses, and how many tests a trial runs.
+        """
+        record = self.impact.record
+        missing = [
+            self.impact.package_of(suite.directory)
+            for suite in record.suites
+            if not suite.ran
+        ]
+        selection = self.impact.selection
+        return [
+            "",
+            "Unknown:",
+            f"  {len(record.incomplete_tests)} tests start a program the record may "
+            "miss functions of; any may run a changed function.",
+            *(
+                [f"  Suites that could not run: {', '.join(missing)}."]
+                if missing
+                else []
+            ),
+            "  What no test checks, and results a test takes from a cache an earlier "
+            "test filled.",
+            "",
+            f"A trial runs {len(selection.selected_tests)} of "
+            f"{len(selection.known_tests)} tests, and every test the record lacks.",
+        ]
