@@ -18,7 +18,7 @@ from basstler.review_triage.renames import Rename, RenameCandidates, RenameDecis
 # %% detection
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RenameDetection(RenameSource):
     """
     Detects a rename as an identifier the diff consistently replaces by another, where
@@ -30,28 +30,28 @@ class RenameDetection(RenameSource):
     def label(cls) -> str:
         return "diff"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         candidates = RenameCandidates()
         for change in changes.files:
-            if PythonComparison().applies_to(change):
+            if PythonComparison().applies_to(change=change):
                 self.collect(
-                    PythonSource(change.base_text),
-                    PythonSource(change.head_text),
-                    candidates,
+                    base=PythonSource(text=change.base_text),
+                    head=PythonSource(text=change.head_text),
+                    candidates=candidates,
                 )
-        base = CommitTree(changes.commits.git, changes.commits.base_commit)
-        head = CommitTree(changes.commits.git, changes.commits.head_commit)
+        base = CommitTree(git=changes.commits.git, commit=changes.commits.base_commit)
+        head = CommitTree(git=changes.commits.git, commit=changes.commits.head_commit)
         return RenameDecisions(
-            tuple(
-                Rename(old, new, self)
+            accepted=tuple(
+                Rename(old=old, new=new, found_by=self)
                 for old, new in sorted(candidates.consistent().items())
-                if not head.mentions(old) and not base.mentions(new)
+                if not head.mentions(word=old) and not base.mentions(word=new)
             )
         )
 
     @staticmethod
     def collect(
-        base: PythonSource, head: PythonSource, candidates: RenameCandidates
+        *, base: PythonSource, head: PythonSource, candidates: RenameCandidates
     ) -> None:
         """
         Add each identifier the head version puts in place of another to *candidates*.
@@ -76,6 +76,6 @@ class RenameDetection(RenameSource):
                 strict=True,
             ):
                 if PythonSource.is_identifier(
-                    base_token
-                ) and PythonSource.is_identifier(head_token):
-                    candidates.add(base_token.string, head_token.string)
+                    token=base_token
+                ) and PythonSource.is_identifier(token=head_token):
+                    candidates.add(old=base_token.string, new=head_token.string)

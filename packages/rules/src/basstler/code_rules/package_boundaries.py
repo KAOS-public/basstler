@@ -40,7 +40,7 @@ from basstler.git.command_options import GitOption
 # %% imports
 
 
-@dataclass(frozen=True, order=True)
+@dataclass(frozen=True, order=True, kw_only=True)
 class HasImportedModule:
     """
     Something that names a module of a distribution another module imports.
@@ -52,7 +52,7 @@ class HasImportedModule:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ImportStatement(Occurrence):
     """
     An absolute import statement, for one imported module.
@@ -69,7 +69,7 @@ class ImportStatement(Occurrence):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModuleImport(HasImportedModule):
     """
     One module of the package that an import statement imports.
@@ -81,7 +81,7 @@ class ModuleImport(HasImportedModule):
     """
 
 
-@dataclass(frozen=True, order=True)
+@dataclass(frozen=True, order=True, kw_only=True)
 class ImportCrossing(ABC):
     """
     A module importing something its own distribution may not.
@@ -99,7 +99,7 @@ class ImportCrossing(ABC):
         """
 
 
-@dataclass(frozen=True, order=True)
+@dataclass(frozen=True, order=True, kw_only=True)
 class BoundaryCrossing(HasImportedModule, ImportCrossing):
     """
     A module importing a module of a distribution its own distribution does not list.
@@ -113,7 +113,7 @@ class BoundaryCrossing(HasImportedModule, ImportCrossing):
         )
 
 
-@dataclass(frozen=True, order=True)
+@dataclass(frozen=True, order=True, kw_only=True)
 class LibraryCrossing(ImportCrossing):
     """
     A module importing a third-party library its own distribution does not require.
@@ -132,7 +132,7 @@ class LibraryCrossing(ImportCrossing):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModuleRenames:
     """
     The modules of the package a change moved.
@@ -144,7 +144,7 @@ class ModuleRenames:
     is after.
     """
 
-    def current_module(self, module: PythonModule) -> PythonModule:
+    def current_module(self, *, module: PythonModule) -> PythonModule:
         """
         :param module: A module as it was before the change.
         :return: It as it is after the change; *module* itself when it did not move.
@@ -152,7 +152,7 @@ class ModuleRenames:
         return self.new_module_by_old_module.get(module, module)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PackageCrossings:
     """
     Every boundary crossing of one checkout of the package.
@@ -176,7 +176,7 @@ class PackageCrossings:
         """
         return (*self.crossings, *self.library_crossings)
 
-    def added_since(self, base: PackageCrossings) -> tuple[ImportCrossing, ...]:
+    def added_since(self, *, base: PackageCrossings) -> tuple[ImportCrossing, ...]:
         """
         :param base: The crossings of the checkout this one is compared with.
         :return: The crossings this checkout has and *base* does not.
@@ -187,7 +187,7 @@ class PackageCrossings:
             if crossing not in base.all_crossings
         )
 
-    def renamed(self, renames: ModuleRenames) -> PackageCrossings:
+    def renamed(self, *, renames: ModuleRenames) -> PackageCrossings:
         """
         :param renames: The modules a change moved.
         :return: These crossings, with each module named as it is after the change.
@@ -195,14 +195,20 @@ class PackageCrossings:
         return PackageCrossings(
             crossings=tuple(
                 BoundaryCrossing(
-                    importing_module=renames.current_module(crossing.importing_module),
-                    imported_module=renames.current_module(crossing.imported_module),
+                    importing_module=renames.current_module(
+                        module=crossing.importing_module
+                    ),
+                    imported_module=renames.current_module(
+                        module=crossing.imported_module
+                    ),
                 )
                 for crossing in self.crossings
             ),
             library_crossings=tuple(
                 LibraryCrossing(
-                    importing_module=renames.current_module(crossing.importing_module),
+                    importing_module=renames.current_module(
+                        module=crossing.importing_module
+                    ),
                     imported_library=crossing.imported_library,
                 )
                 for crossing in self.library_crossings
@@ -226,7 +232,7 @@ True
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class InstalledLibraries:
     """
     The distributions installed in the running environment and what each requires.
@@ -243,7 +249,7 @@ class InstalledLibraries:
         return CharacterSet.any_of("-_.").one_or_more().compiled()
 
     @staticmethod
-    def canonical_distribution_name(name: str) -> str:
+    def canonical_distribution_name(*, name: str) -> str:
         """
         :param name: A distribution's name as any requirement or metadata spells it.
         :return: The name with runs of ``-``, ``_`` and ``.`` read as one ``-``, in lower
@@ -257,7 +263,9 @@ class InstalledLibraries:
         The names of the distributions providing each top-level importable package.
         """
         return {
-            package: frozenset(map(self.canonical_distribution_name, names))
+            package: frozenset(
+                self.canonical_distribution_name(name=name) for name in names
+            )
             for package, names in importlib.metadata.packages_distributions().items()
         }
 
@@ -268,9 +276,11 @@ class InstalledLibraries:
         those only an extra requires.
         """
         return {
-            self.canonical_distribution_name(distribution.metadata["Name"]): frozenset(
+            self.canonical_distribution_name(
+                name=distribution.metadata["Name"]
+            ): frozenset(
                 self.canonical_distribution_name(
-                    REQUIREMENT_NAME.match(requirement).group()
+                    name=REQUIREMENT_NAME.match(requirement).group()
                 )
                 for requirement in distribution.requires or ()
                 if not EXTRA_MARKER.search(requirement)
@@ -278,21 +288,23 @@ class InstalledLibraries:
             for distribution in importlib.metadata.distributions()
         }
 
-    def distributions_providing_package(self, package: PythonModule) -> frozenset[str]:
+    def distributions_providing_package(
+        self, *, package: PythonModule
+    ) -> frozenset[str]:
         """
         :param package: A top-level importable package.
         :return: The distributions providing it; none when it is installed nowhere.
         """
         return self.distributions_by_package.get(str(package), frozenset())
 
-    def resolve_required_distributions(self, names: Iterable[str]) -> frozenset[str]:
+    def resolve_required_distributions(self, *, names: Iterable[str]) -> frozenset[str]:
         """
         :param names: Names of distributions, as a ``pyproject.toml`` spells them.
         :return: Them and every distribution they require in turn, each canonically
             named.
         """
         closure: set[str] = set()
-        pending = [self.canonical_distribution_name(name) for name in names]
+        pending = [self.canonical_distribution_name(name=name) for name in names]
         while pending:
             name = pending.pop()
             if name in closure:
@@ -305,7 +317,7 @@ class InstalledLibraries:
 # %% the checker
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PackageBoundaryChecker(CodeRuleChecker):
     """
     Reports an import of a distribution the importing module's distribution does not
@@ -313,7 +325,7 @@ class PackageBoundaryChecker(CodeRuleChecker):
     """
 
     workspace: Workspace = field(
-        default_factory=lambda: Workspace(PackageLocation.SOURCE_TREE.value)
+        default_factory=lambda: Workspace(root=PackageLocation.SOURCE_TREE.value)
     )
     """
     The distributions checked; files outside their parts of ``basstler`` are not.
@@ -329,31 +341,31 @@ class PackageBoundaryChecker(CodeRuleChecker):
         """
         The package every distribution's modules lie in.
         """
-        return PythonModule.from_dotted_name(PackageLocation.DIRECTORY.name)
+        return PythonModule.from_dotted_name(dotted_name=PackageLocation.DIRECTORY.name)
 
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
-        module = self.module_of_file(path)
+    def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
+        module = self.module_of_file(path=path)
         if module is None:
             return
-        importing = self.workspace.package_map.claiming(module.dotted_name)
-        for crossing in self.crossings(path):
+        importing = self.workspace.package_map.claiming(module=module.dotted_name)
+        for crossing in self.crossings(path=path):
             imported = self.workspace.package_map.claiming(
-                crossing.imported_module.dotted_name
+                module=crossing.imported_module.dotted_name
             )
             yield CodeRuleViolation(
-                path,
-                crossing.statement.location.start.line,
-                crossing.statement.location.end.line,
-                f"{importing.distribution} imports {crossing.imported_module.absolute} "
+                path=path,
+                first_line=crossing.statement.location.start.line,
+                last_line=crossing.statement.location.end.line,
+                description=f"{importing.distribution} imports {crossing.imported_module.absolute} "
                 f"from {imported.distribution}, which its pyproject.toml does not list; "
                 "move the code or the import",
             )
-        for statement in self.library_crossings(path):
+        for statement in self.library_crossings(path=path):
             yield CodeRuleViolation(
-                path,
-                statement.location.start.line,
-                statement.location.end.line,
-                f"{importing.distribution} imports {statement.module.top_level_package}"
+                path=path,
+                first_line=statement.location.start.line,
+                last_line=statement.location.end.line,
+                description=f"{importing.distribution} imports {statement.module.top_level_package}"
                 ", which neither its pyproject.toml nor a distribution it lists "
                 "requires; require it there or move the import",
             )
@@ -366,30 +378,38 @@ class PackageBoundaryChecker(CodeRuleChecker):
             path: module
             for directory in self.workspace.namespace_package.directories
             for path in directory.rglob("*.py")
-            if (module := self.module_of_file(path)) is not None
+            if (module := self.module_of_file(path=path)) is not None
         }
         return PackageCrossings(
             crossings=tuple(
                 sorted(
                     {
-                        BoundaryCrossing(module, crossing.imported_module)
+                        BoundaryCrossing(
+                            importing_module=module,
+                            imported_module=crossing.imported_module,
+                        )
                         for path, module in paths.items()
-                        for crossing in self.crossings(path)
+                        for crossing in self.crossings(path=path)
                     }
                 )
             ),
             library_crossings=tuple(
                 sorted(
                     {
-                        LibraryCrossing(module, crossing.module.top_level_package)
+                        LibraryCrossing(
+                            importing_module=module,
+                            imported_library=crossing.module.top_level_package,
+                        )
                         for path, module in paths.items()
-                        for crossing in self.library_crossings(path)
+                        for crossing in self.library_crossings(path=path)
                     }
                 )
             ),
         )
 
-    def module_renames(self, git: GitCommandRunner, base_commit: str) -> ModuleRenames:
+    def module_renames(
+        self, *, git: GitCommandRunner, base_commit: str
+    ) -> ModuleRenames:
         """
         :param git: The checkout of the package.
         :param base_commit: The commit the checked out package is compared with.
@@ -410,13 +430,13 @@ class PackageBoundaryChecker(CodeRuleChecker):
         new_module_by_old_module = {}
         for line in listing.splitlines():
             _, old_path, new_path = line.split("\t")
-            old_module = self.module_of_file(git.working_directory / old_path)
-            new_module = self.module_of_file(git.working_directory / new_path)
+            old_module = self.module_of_file(path=git.working_directory / old_path)
+            new_module = self.module_of_file(path=git.working_directory / new_path)
             if old_path.endswith(".py") and old_module and new_module:
                 new_module_by_old_module[old_module] = new_module
-        return ModuleRenames(new_module_by_old_module)
+        return ModuleRenames(new_module_by_old_module=new_module_by_old_module)
 
-    def module_of_file(self, path: Path) -> PythonModule | None:
+    def module_of_file(self, *, path: Path) -> PythonModule | None:
         """
         :param path: A Python source file.
         :return: The module it holds, relative to ``basstler``; none for a file outside
@@ -433,126 +453,134 @@ class PackageBoundaryChecker(CodeRuleChecker):
         )
         if directory is None:
             return None
-        return EditablePythonSourceFile(source).module_below(
-            directory, self.namespace_root
+        return EditablePythonSourceFile(path=source).module_below(
+            directory=directory, package=self.namespace_root
         )
 
-    def crossings(self, path: Path) -> Iterator[ModuleImport]:
+    def crossings(self, *, path: Path) -> Iterator[ModuleImport]:
         """
         :param path: A source file of a module some distribution claims.
         :return: Every import in it of a module of a distribution the module's own
             distribution does not list.
         """
         importing = self.workspace.package_map.claiming(
-            self.module_of_file(path).dotted_name
+            module=self.module_of_file(path=path).dotted_name
         )
         allowed = {importing.distribution, *importing.dependencies}
-        for module_import in self.module_imports(path):
+        for module_import in self.module_imports(path=path):
             imported = self.workspace.package_map.claiming(
-                module_import.imported_module.dotted_name
+                module=module_import.imported_module.dotted_name
             )
             if imported is None or imported.distribution in allowed:
                 continue
             yield module_import
 
-    def library_crossings(self, path: Path) -> Iterator[ImportStatement]:
+    def library_crossings(self, *, path: Path) -> Iterator[ImportStatement]:
         """
         :param path: A source file of a module some distribution claims.
         :return: Every import in it of a library neither its own distribution nor a
             distribution it lists requires, directly or through what they require.
         """
         importing = self.workspace.package_map.claiming(
-            self.module_of_file(path).dotted_name
+            module=self.module_of_file(path=path).dotted_name
         )
         allowed = self.installed_libraries.resolve_required_distributions(
-            self.workspace.package_map.libraries_required_by_distribution(
-                importing.distribution
+            names=self.workspace.package_map.libraries_required_by_distribution(
+                distribution=importing.distribution
             )
         )
-        for statement in self.library_imports(path):
+        for statement in self.library_imports(path=path):
             providers = self.installed_libraries.distributions_providing_package(
-                statement.module.top_level_package
+                package=statement.module.top_level_package
             )
             if not providers & allowed:
                 yield statement
 
-    def library_imports(self, path: Path) -> Iterator[ImportStatement]:
+    def library_imports(self, *, path: Path) -> Iterator[ImportStatement]:
         """
         :param path: A Python source file.
         :return: Every import in it of a package that is neither the standard library
             nor ``basstler``.
         """
-        for statement in self.import_statements(path):
+        for statement in self.import_statements(path=path):
             package = statement.module.top_level_package
             if package != self.namespace_root and str(package) not in (
                 sys.stdlib_module_names
             ):
                 yield statement
 
-    def module_imports(self, path: Path) -> Iterator[ModuleImport]:
+    def module_imports(self, *, path: Path) -> Iterator[ModuleImport]:
         """
         :param path: A Python source file.
         :return: Every import in it of a module of the package.
         """
-        for statement in self.import_statements(path):
-            if not statement.module.is_within(self.namespace_root):
+        for statement in self.import_statements(path=path):
+            if not statement.module.is_within(root=self.namespace_root):
                 continue
-            package = statement.module.relative_to(self.namespace_root)
+            package = statement.module.relative_to(root=self.namespace_root)
             if not statement.names and package.parts:
-                yield ModuleImport(package, statement)
+                yield ModuleImport(imported_module=package, statement=statement)
             for name in statement.names:
                 yield ModuleImport(
-                    self.resolve_imported_module(package, name), statement
+                    imported_module=self.resolve_imported_module(
+                        package=package, name=name
+                    ),
+                    statement=statement,
                 )
 
-    def import_statements(self, path: Path) -> Iterator[ImportStatement]:
+    def import_statements(self, *, path: Path) -> Iterator[ImportStatement]:
         """
         :param path: A Python source file.
         :return: Each of its absolute imports, one per imported module.
         """
-        module = PositionedModule(EditablePythonSourceFile(path).parse())
+        module = PositionedModule(module=EditablePythonSourceFile(path=path).parse())
         for statement, location in module.positions.items():
             if isinstance(statement, libcst.Import):
                 for alias in statement.names:
                     yield ImportStatement(
-                        statement, location, self.spelled_module(alias.name), ()
+                        node=statement,
+                        location=location,
+                        module=self.spelled_module(name=alias.name),
+                        names=(),
                     )
             if isinstance(statement, libcst.ImportFrom) and not statement.relative:
                 names = (
                     ["*"]
                     if isinstance(statement.names, libcst.ImportStar)
                     else [
-                        str(self.spelled_module(alias.name))
+                        str(self.spelled_module(name=alias.name))
                         for alias in statement.names
                     ]
                 )
                 yield ImportStatement(
-                    statement,
-                    location,
-                    self.spelled_module(statement.module),
-                    tuple(names),
+                    node=statement,
+                    location=location,
+                    module=self.spelled_module(name=statement.module),
+                    names=tuple(names),
                 )
 
     @staticmethod
-    def spelled_module(name: libcst.Attribute | libcst.Name | None) -> PythonModule:
+    def spelled_module(*, name: libcst.Attribute | libcst.Name | None) -> PythonModule:
         """
         :return: The module *name* spells; the module without parts where there is none.
         """
         return PythonModule.from_dotted_name(
-            get_full_name_for_node(name) or "" if name is not None else ""
+            dotted_name=get_full_name_for_node(name) or "" if name is not None else ""
         )
 
-    def resolve_imported_module(self, package: PythonModule, name: str) -> PythonModule:
+    def resolve_imported_module(
+        self, *, package: PythonModule, name: str
+    ) -> PythonModule:
         """
         :param package: The module, relative to ``basstler``, a ``from`` import reads
             from.
         :param name: A name it imports.
         :return: The module *name* is, when it is one, else *package*.
         """
-        candidate = PythonModule((*package.parts, name), package.root)
+        candidate = PythonModule(parts=(*package.parts, name), root=package.root)
         namespace_package = self.workspace.namespace_package
-        if namespace_package.every(candidate.path) or namespace_package.every(
-            candidate.path.with_suffix(".py")
+        if namespace_package.every(path=candidate.path) or namespace_package.every(
+            path=candidate.path.with_suffix(".py")
         ):
             return candidate
         return package
@@ -561,7 +589,7 @@ class PackageBoundaryChecker(CodeRuleChecker):
 # %% the package at another commit
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PackageAtCommit:
     """
     The workspace as one commit holds it, in a detached worktree removed on exit.
@@ -602,14 +630,14 @@ class PackageAtCommit:
             self.commit,
         )
         workspace = Workspace(
-            self.directory
+            root=self.directory
             / self.workspace_root.resolve().relative_to(
                 self.git.working_directory.resolve()
             )
         )
         if not workspace.package_directories:
             return None
-        return PackageBoundaryChecker(workspace)
+        return PackageBoundaryChecker(workspace=workspace)
 
     def __exit__(
         self,
@@ -621,4 +649,4 @@ class PackageAtCommit:
         Remove the worktree, whether or not the workspace was read.
         """
         self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
-        DirectoryTree(self.directory).remove()
+        DirectoryTree(root=self.directory).remove()

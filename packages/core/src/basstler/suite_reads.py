@@ -158,11 +158,10 @@ PATH_SEPARATOR = "\0"
 What separates the paths git reads and writes with :attr:`GitWord.NUL_SEPARATED`.
 """
 
-
 # %% one call
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TracedCall:
     """
     One system call of a traced process, as ``strace`` writes it.
@@ -197,7 +196,7 @@ class TracedCall:
         if start < 0:
             return None
         end = self.arguments.find(TraceMarker.QUOTE, start + 1)
-        while end > 0 and self.escapes(self.arguments[start + 1 : end]):
+        while end > 0 and self.escapes(text=self.arguments[start + 1 : end]):
             end = self.arguments.find(TraceMarker.QUOTE, end + 1)
         text = self.arguments[start + 1 : end]
         if TraceMarker.ESCAPE not in text:
@@ -206,7 +205,7 @@ class TracedCall:
         return codecs.escape_decode(escaped)[0].decode(errors="surrogateescape")
 
     @staticmethod
-    def escapes(text: str) -> bool:
+    def escapes(*, text: str) -> bool:
         """
         :return: Whether *text* ends in an escape, which makes the quote after it text.
         """
@@ -256,7 +255,7 @@ class TracedCall:
 # %% the reads of one suite
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WaitingPath:
     """
     A relative path a process read before its working directory showed.
@@ -273,7 +272,7 @@ class WaitingPath:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SuiteReads:
     """
     The paths within a root that the processes of one traced run opened or looked up,
@@ -333,12 +332,12 @@ class SuiteReads:
         """
         return sum(len(paths) for paths in self.unplaced_paths.values())
 
-    def record(self, line: str) -> None:
+    def record(self, *, line: str) -> None:
         """
         Record the path that one line of the trace reads, and the working directory it
         shows.
         """
-        call = self.completed_call(line)
+        call = self.completed_call(line=line)
         if call is None:
             return
         process = call.process_identifier
@@ -347,32 +346,32 @@ class SuiteReads:
         parent_directory = self.working_directories.get(process)
         if call.call_name in ProcessCreation and call.result.strip().isdigit():
             if parent_directory is not None:
-                self.move(int(call.result), parent_directory)
+                self.move(process=int(call.result), directory=parent_directory)
             return
         directory = call.directory_text
         if directory is not None and call.names_working_directory:
-            self.move(process, directory)
+            self.move(process=process, directory=directory)
         path = call.path_text
         if path is None:
             changes_directory = call.call_name == DirectoryChange.BY_DESCRIPTOR
             if directory is not None and changes_directory and call.succeeded:
-                self.move(process, directory)
+                self.move(process=process, directory=directory)
             return
         directory = directory or self.working_directories.get(process)
         if directory is None and not posixpath.isabs(path):
             self.unplaced_paths.setdefault(process, []).append(
-                WaitingPath(path, call.opens)
+                WaitingPath(text=path, opened=call.opens)
             )
             return
         absolute = self.keep(
-            path if directory is None else posixpath.join(directory, path)
+            path=path if directory is None else posixpath.join(directory, path)
         )
         if call.opens:
             self.opened_texts.add(absolute)
         if call.call_name == DirectoryChange.BY_PATH and call.succeeded:
-            self.move(process, absolute)
+            self.move(process=process, directory=absolute)
 
-    def completed_call(self, line: str) -> TracedCall | None:
+    def completed_call(self, *, line: str) -> TracedCall | None:
         """
         :return: The call *line* completes, holding the arguments its unfinished start
             wrote; none for a call's start or a line that is no call.
@@ -388,7 +387,10 @@ class SuiteReads:
             )
             arguments = self.unfinished_arguments.pop(process, "")
             return TracedCall(
-                process, name, arguments, rest.rpartition(TraceMarker.RESULT)[2]
+                process_identifier=process,
+                call_name=name,
+                arguments=arguments,
+                result=rest.rpartition(TraceMarker.RESULT)[2],
             )
         name, parenthesis, rest = written.partition(TraceMarker.ARGUMENTS_START)
         if not parenthesis or not name.isidentifier():
@@ -400,19 +402,24 @@ class SuiteReads:
             return None
         written_arguments, _, result = rest.rpartition(TraceMarker.RESULT)
         arguments = written_arguments.rstrip().removesuffix(TraceMarker.ARGUMENTS_END)
-        return TracedCall(process, name, arguments, result)
+        return TracedCall(
+            process_identifier=process,
+            call_name=name,
+            arguments=arguments,
+            result=result,
+        )
 
-    def move(self, process: int, directory: str) -> None:
+    def move(self, *, process: int, directory: str) -> None:
         """
         Set the working directory of *process*, placing the paths it waited for.
         """
         for waiting in self.unplaced_paths.pop(process, []):
-            absolute = self.keep(posixpath.join(directory, waiting.text))
+            absolute = self.keep(path=posixpath.join(directory, waiting.text))
             if waiting.opened:
                 self.opened_texts.add(absolute)
         self.working_directories[process] = directory
 
-    def keep(self, path: str) -> str:
+    def keep(self, *, path: str) -> str:
         """
         Add the absolute *path* to :attr:`paths` when it is within :attr:`root`.
 
@@ -442,9 +449,15 @@ class SuiteReads:
         program was called with, a revision range, pytest's cache, and the root.
         """
         looked_up = {path for path in self.paths if str(path) not in self.opened_texts}
-        return {path for path in self.paths if self.is_tool_probe(path, looked_up)}
+        return {
+            path
+            for path in self.paths
+            if self.is_tool_probe(path=path, looked_up=looked_up)
+        }
 
-    def is_tool_probe(self, path: PurePosixPath, looked_up: set[PurePosixPath]) -> bool:
+    def is_tool_probe(
+        self, *, path: PurePosixPath, looked_up: set[PurePosixPath]
+    ) -> bool:
         """
         :param looked_up: The paths no call opened.
         :return: Whether *path* is one of :attr:`tool_probes`; a path opened is one
@@ -511,18 +524,18 @@ class SuiteReads:
         ignored_paths = {PurePosixPath(path) for path in ignored if path}
         return [path for path in relative if path not in ignored_paths]
 
-    def record_of(self, suite: PurePosixPath, ran_every_test: bool) -> SuiteRecord:
+    def record_of(self, *, suite: PurePosixPath, ran_every_test: bool) -> SuiteRecord:
         """
         :param suite: The suite's directory, relative to the root.
         :param ran_every_test: Whether the traced pytest ran every test it collected.
         :return: What the suite read, as the run joining the shards reads it.
         """
         return SuiteRecord(
-            suite,
-            frozenset(self.repository_paths()),
-            frozenset(self.git_record_paths),
-            self.unplaced_path_count,
-            ran_every_test,
+            suite=suite,
+            repository_paths=frozenset(self.repository_paths()),
+            git_record_paths=frozenset(self.git_record_paths),
+            unplaced_path_count=self.unplaced_path_count,
+            ran_every_test=ran_every_test,
         )
 
 
@@ -569,23 +582,23 @@ class SuiteRecord(ValidatedJSONModel):
     """
 
     @classmethod
-    def read(cls, path: Path) -> SuiteRecord:
+    def read(cls, *, path: Path) -> SuiteRecord:
         """
         :return: The record :meth:`write` wrote at *path*.
         """
-        return cls.from_json(json.loads(TextFile(path).read()))
+        return cls.from_json(data=json.loads(TextFile(path=path).read()))
 
-    def write(self, directory: Path) -> None:
+    def write(self, *, directory: Path) -> None:
         """
         Write the record into *directory*, whole or not at all, so a run stopped while
         writing it leaves no record of the suite rather than part of one.
         """
         whole = directory / f"{'-'.join(self.suite.parts)}{RecordSuffix.WHOLE}"
         partial = whole.with_name(f"{whole.name}{RecordSuffix.PARTIAL}")
-        TextFile(partial).write(json.dumps(self.to_json()))
+        TextFile(path=partial).write(text=json.dumps(self.to_json()))
         partial.replace(whole)
 
-    def merged_with(self, other: SuiteRecord) -> SuiteRecord:
+    def merged_with(self, *, other: SuiteRecord) -> SuiteRecord:
         """
         :param other: The record of another shard of the same suite.
         :return: What the two shards read together.
@@ -599,7 +612,7 @@ class SuiteRecord(ValidatedJSONModel):
         )
 
     def report(
-        self, own_areas: Iterable[PurePosixPath], declared: DeclaredReads
+        self, *, own_areas: Iterable[PurePosixPath], declared: DeclaredReads
     ) -> str:
         """
         :param own_areas: The directories the suite reads by its own nature, whose
@@ -642,23 +655,23 @@ class SuiteRecord(ValidatedJSONModel):
             *(f"| `{entry}` | {entries[entry]} |" for entry in sorted(entries)),
             "",
             "</details>",
-            *self.undeclared_report(own, declared),
+            *self.undeclared_report(own_areas=own, declared=declared),
         ]
         return "\n".join(lines) + "\n\n"
 
     def undeclared_report(
-        self, own_areas: tuple[PurePosixPath, ...], declared: DeclaredReads
+        self, *, own_areas: tuple[PurePosixPath, ...], declared: DeclaredReads
     ) -> list[str]:
         """
         :return: The lines naming what the suite read that *declared* does not cover,
             none when it covers everything.
         """
-        if not declared.leaves_undeclared(self, own_areas):
+        if not declared.leaves_undeclared(record=self, own_areas=own_areas):
             return []
-        undeclared = declared.undeclared_paths(self, own_areas)
+        undeclared = declared.undeclared_paths(record=self, own_areas=own_areas)
         git = (
             " It reads through git, which it does not declare."
-            if declared.reads_git_undeclared(self)
+            if declared.reads_git_undeclared(record=self)
             else ""
         )
         return [
@@ -692,7 +705,7 @@ class DeclaredReads(ValidatedJSONModel):
     """
 
     def undeclared_paths(
-        self, record: SuiteRecord, own_areas: tuple[PurePosixPath, ...]
+        self, *, record: SuiteRecord, own_areas: tuple[PurePosixPath, ...]
     ) -> list[PurePosixPath]:
         """
         :param own_areas: The directories the suite reads by its own nature.
@@ -707,28 +720,28 @@ class DeclaredReads(ValidatedJSONModel):
             and not any(area.is_relative_to(path) for area in own_areas)
         )
 
-    def reads_git_undeclared(self, record: SuiteRecord) -> bool:
+    def reads_git_undeclared(self, *, record: SuiteRecord) -> bool:
         """
         :return: Whether *record* reads through git although :attr:`git` says not.
         """
         return bool(record.git_record_paths) and not self.git
 
     def leaves_undeclared(
-        self, record: SuiteRecord, own_areas: tuple[PurePosixPath, ...]
+        self, *, record: SuiteRecord, own_areas: tuple[PurePosixPath, ...]
     ) -> bool:
         """
         :return: Whether *record* holds a read this declaration and *own_areas* do not
             cover.
         """
-        return bool(self.undeclared_paths(record, own_areas)) or (
-            self.reads_git_undeclared(record)
+        return bool(self.undeclared_paths(record=record, own_areas=own_areas)) or (
+            self.reads_git_undeclared(record=record)
         )
 
 
 # %% the traced run
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TracedRun:
     """
     How a traced program exited, and what it read.
@@ -745,7 +758,7 @@ class TracedRun:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReadTracer:
     """
     Runs a program under ``strace``, keeping the paths it reads within one repository.
@@ -757,7 +770,7 @@ class ReadTracer:
     """
 
     def run(
-        self, call: ProgramCall, variables: Mapping[str, str], directory: Path
+        self, *, call: ProgramCall, variables: Mapping[str, str], directory: Path
     ) -> TracedRun:
         """
         :param variables: The environment the program runs in.
@@ -778,13 +791,13 @@ class ReadTracer:
             StraceWord.EXPRESSION,
             f"{StraceWord.TRACE}{traced_calls}",
             StraceWord.OUTPUT,
-            str(SystemLocation.FILE_DESCRIPTORS / str(writing_end)),
+            (SystemLocation.FILE_DESCRIPTORS / str(writing_end)).as_posix(),
             *call.words,
         )
         reads = SuiteReads(
-            PurePosixPath(self.root.as_posix()),
-            PurePosixPath(directory.as_posix()),
-            frozenset(call.words),
+            root=PurePosixPath(self.root.as_posix()),
+            start_directory=PurePosixPath(directory.as_posix()),
+            argument_words=frozenset(call.words),
         )
         with subprocess.Popen(
             words, env=variables, cwd=directory, pass_fds=(writing_end,)
@@ -792,5 +805,5 @@ class ReadTracer:
             os.close(writing_end)
             with open(reading_end, encoding="utf-8", errors="surrogateescape") as trace:
                 for line in trace:
-                    reads.record(line)
-        return TracedRun(process.returncode, reads)
+                    reads.record(line=line)
+        return TracedRun(exit_status=process.returncode, reads=reads)

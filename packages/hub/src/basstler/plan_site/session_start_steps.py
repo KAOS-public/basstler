@@ -56,7 +56,7 @@ class LocalServiceLine(StrEnum):
 # %% the site served on this computer
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LocalServiceUpdate(HasCommand, SessionStartStep):
     """
     Moves the local site's service, where one is installed, onto the session's release.
@@ -67,8 +67,8 @@ class LocalServiceUpdate(HasCommand, SessionStartStep):
 
     command: ProgramCall = field(
         default_factory=lambda: ProgramCall(
-            sys.executable,
-            ("-m", local_commands.__name__, LocalSiteCommand.UPDATE_SERVICE),
+            program=sys.executable,
+            arguments=("-m", local_commands.__name__, LocalSiteCommand.UPDATE_SERVICE),
         )
     )
     """
@@ -83,25 +83,25 @@ class LocalServiceUpdate(HasCommand, SessionStartStep):
     def summary_label(cls) -> str:
         return "local service"
 
-    def run(self, project_root: Path) -> StepReport | None:
+    def run(self, *, project_root: Path) -> StepReport | None:
         if ServiceMove.pending() is None:
             return None
         with TemporaryDirectory() as directory:
             record = RecordedCall(
-                self.command, Path(directory) / "move.json"
+                command=self.command, record_path=Path(directory) / "move.json"
             ).run_outliving_this_process()
         moved = record.output.strip()
         if record.exit_code == 0:
             # Another session may have made the move meanwhile, which prints nothing.
-            return StepReport(moved) if moved else None
+            return StepReport(line=moved) if moved else None
         *_, error = ("", *(record.error_output or record.output).strip().splitlines())
-        return StepReport(LocalServiceLine.MOVE_FAILED.format(error=error))
+        return StepReport(line=LocalServiceLine.MOVE_FAILED.format(error=error))
 
 
 # %% the repository the published site is built in
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteRepositoryStep(SessionStartStep, ABC):
     """
     A step about the repository the published site is built in, which has nothing to say
@@ -109,19 +109,20 @@ class SiteRepositoryStep(SessionStartStep, ABC):
     """
 
     @staticmethod
-    def site(project_root: Path) -> SiteRepository | None:
+    def site(*, project_root: Path) -> SiteRepository | None:
         """
         :param project_root: The checkout the session works in.
         :return: The site repository the notes record, read from their remote only where
             the notes this session start fetched hold a hub file.
         """
-        hub_file = GitCommandRunner(project_root).file_at(
-            FetchedBranchReference.PERSONAL_NOTES.value, SiteProjectLocation.PLAN_HUB
+        hub_file = GitCommandRunner(working_directory=project_root).file_at(
+            commit=FetchedBranchReference.PERSONAL_NOTES.value,
+            path=SiteProjectLocation.PLAN_HUB,
         )
         return None if hub_file is None else recorded_site()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteAccessCheck(SiteRepositoryStep):
     """
     Says how this session gets the access a plan save needs to start the site's build,
@@ -141,17 +142,17 @@ class SiteAccessCheck(SiteRepositoryStep):
     def summary_label(cls) -> str:
         return "site access"
 
-    def run(self, project_root: Path) -> StepReport | None:
-        site = self.site(project_root)
+    def run(self, *, project_root: Path) -> StepReport | None:
+        site = self.site(project_root=project_root)
         if site is None:
             return None
-        missing = SiteAccess(site).missing_access(
-            self.client, ClaudeCodeVariable.REMOTE.is_true()
+        missing = SiteAccess(site=site).missing_access(
+            client=self.client, in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()
         )
-        return None if missing is None else StepReport.from_text(missing)
+        return None if missing is None else StepReport.from_text(text=missing)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteWorkflowUpdate(SiteRepositoryStep, ChangingStep):
     """
     Writes the site workflow as this release writes it in place of an older one, which
@@ -175,9 +176,9 @@ class SiteWorkflowUpdate(SiteRepositoryStep, ChangingStep):
             f'"${{{SiteBasstlerVariable.PYTHON}}}" -m {site_workflow_refresh.__name__}'
         )
 
-    def prepare(self, project_root: Path) -> Callable[[], StepReport | None]:
-        site = self.site(project_root)
-        write = None if site is None else SiteWorkflowRefresh(site).prepare()
+    def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:
+        site = self.site(project_root=project_root)
+        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()
         if write is None:
             return lambda: None
-        return lambda: StepReport(write())
+        return lambda: StepReport(line=write())

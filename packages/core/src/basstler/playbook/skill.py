@@ -132,7 +132,7 @@ class SessionSkill:
         The words of the topic as the class name spells them, an acronym such as ``PR``
         counting as one word.
         """
-        return ClassNameWords.split(cls.__name__.removesuffix("Skill"))
+        return ClassNameWords.split(name=cls.__name__.removesuffix("Skill"))
 
     @classproperty
     def skill_name(cls) -> str:
@@ -143,7 +143,7 @@ class SessionSkill:
         return "-".join(word.lower() for word in cls.topic_words)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Skill(SessionSkill, PlaybookComponent, ABC):
     """
     A skill a playbook ships, whose ``SKILL.md`` the plugin is built with.
@@ -240,25 +240,27 @@ class Skill(SessionSkill, PlaybookComponent, ABC):
             None,
         )
 
-    def directory(self, plugin_root: PluginRoot) -> Path:
+    def directory(self, *, plugin_root: PluginRoot) -> Path:
         """
         :param plugin_root: The plugin.
         :return: The skill's directory in it, named :attr:`skill_name`.
         """
-        return plugin_root.path_of(PluginSkillLocation.SKILLS) / self.skill_name
+        return (
+            plugin_root.path_of(location=PluginSkillLocation.SKILLS) / self.skill_name
+        )
 
-    def instructions_path(self, plugin_root: PluginRoot) -> Path:
+    def instructions_path(self, *, plugin_root: PluginRoot) -> Path:
         """
         :param plugin_root: The plugin.
         :return: The skill's ``SKILL.md`` in it.
         """
-        return self.directory(plugin_root) / SkillLocation.INSTRUCTIONS
+        return self.directory(plugin_root=plugin_root) / SkillLocation.INSTRUCTIONS
 
 
 # %% parts a skill mixes in
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkillPart(Mixin):
     """
     Instructions any skill can mix in, adding to steps of the skill's root procedure,
@@ -271,7 +273,7 @@ class SkillPart(Mixin):
         The name of the part's document: the words of its topic in lower case, joined
         by hyphens.
         """
-        words = ClassNameWords.split(cls.__name__.removesuffix("Part"))
+        words = ClassNameWords.split(name=cls.__name__.removesuffix("Part"))
         return "-".join(word.lower() for word in words)
 
     @classproperty
@@ -296,27 +298,31 @@ class SkillPart(Mixin):
         """
 
     @classmethod
-    def document_path(cls, plugin_root: PluginRoot) -> Path:
+    def document_path(cls, *, plugin_root: PluginRoot) -> Path:
         """
         :param plugin_root: The plugin.
         :return: The part's document, beside the plugin's skill directories.
         """
-        return plugin_root.path_of(PluginSkillLocation.SKILLS) / cls.document_name
+        return (
+            plugin_root.path_of(location=PluginSkillLocation.SKILLS) / cls.document_name
+        )
 
     @classmethod
-    def document_sections(cls, plugin_root: PluginRoot) -> tuple[str, ...]:
+    def document_sections(cls, *, plugin_root: PluginRoot) -> tuple[str, ...]:
         """
         :param plugin_root: The plugin.
         :return: The heading text of every section of the part's document, in order.
         """
         return tuple(
             line.removeprefix(MarkdownMarkup.SECTION_MARKER)
-            for line in TextFile(cls.document_path(plugin_root)).read().splitlines()
+            for line in TextFile(path=cls.document_path(plugin_root=plugin_root))
+            .read()
+            .splitlines()
             if line.startswith(MarkdownMarkup.SECTION_MARKER)
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkillPartSection:
     """
     The section of a part's document that adds to one step of a root skill.
@@ -355,7 +361,7 @@ class SkillPartSection:
 # %% invoking a skill
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkillInvocation(ABC):
     """
     One run of a skill, with the arguments it is given.
@@ -393,7 +399,7 @@ class SkillInvocation(ABC):
 # %% the instructions built from a skill
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkillInstructions(GeneratedFile):
     """
     The ``SKILL.md`` Claude Code loads one skill from.
@@ -411,7 +417,7 @@ class SkillInstructions(GeneratedFile):
 
     @property
     def path(self) -> Path:
-        return self.skill.instructions_path(self.plugin_root)
+        return self.skill.instructions_path(plugin_root=self.plugin_root)
 
     @property
     def text(self) -> str:
@@ -447,7 +453,7 @@ class SkillInstructions(GeneratedFile):
         """
         root_skill = self.skill.root_skill
         return tuple(
-            SkillPartSection(part, step, root_skill)
+            SkillPartSection(part=part, step=step, root_skill=root_skill)
             for part in self.skill.parts
             for step in part.extended_steps
             if step in root_skill.steps
@@ -461,7 +467,7 @@ class SkillInstructions(GeneratedFile):
         return RegularExpression.sequence(
             Anchor.LINE_START,
             MarkdownMarkup.SECTION_MARKER,
-            cls.number().captured_as(StepHeadingGroup.STEP_NUMBER),
+            cls.number().captured_as(group=StepHeadingGroup.STEP_NUMBER),
             ". ",
         ).compiled()
 
@@ -475,7 +481,7 @@ class SkillInstructions(GeneratedFile):
             Anchor.LINE_START,
             MarkdownMarkup.SECTION_MARKER,
             RegularExpression.either(*StepHeading),
-            cls.number().captured_as(StepHeadingGroup.STEP_NUMBER),
+            cls.number().captured_as(group=StepHeadingGroup.STEP_NUMBER),
             ":",
         ).compiled()
 
@@ -491,14 +497,14 @@ class SkillInstructions(GeneratedFile):
         """
         The numbers of the steps this skill's body is divided into.
         """
-        return self.numbers_matching(self.step_number_pattern)
+        return self.numbers_matching(pattern=self.step_number_pattern)
 
     @property
     def extended_step_numbers(self) -> frozenset[int]:
         """
         The numbers of the root skill's steps this skill's body adds to.
         """
-        return self.numbers_matching(self.extended_step_number_pattern)
+        return self.numbers_matching(pattern=self.extended_step_number_pattern)
 
     @property
     def non_additive_headings(self) -> tuple[str, ...]:
@@ -512,7 +518,7 @@ class SkillInstructions(GeneratedFile):
             and not self.extended_step_number_pattern.match(line)
         )
 
-    def numbers_matching(self, pattern: re.Pattern[str]) -> frozenset[int]:
+    def numbers_matching(self, *, pattern: re.Pattern[str]) -> frozenset[int]:
         """
         :param pattern: A step heading pattern capturing the step's number.
         :return: The number of every heading of the body that *pattern* matches.
@@ -528,7 +534,7 @@ class SkillInstructions(GeneratedFile):
         The hand-written instructions the file holds below its frontmatter and its
         title, either of which it may lack.
         """
-        text = TextFile(self.path).read()
+        text = TextFile(path=self.path).read()
         if text.startswith(MarkdownMarkup.FRONTMATTER_DELIMITER):
             text = text.split(MarkdownMarkup.FRONTMATTER_DELIMITER, 2)[2]
         text = text.lstrip("\n")

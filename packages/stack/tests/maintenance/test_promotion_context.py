@@ -75,7 +75,7 @@ def a_context_reader(
     :return: The reader over that stack.
     """
     stack = a_stack(fork_checkout, board or the_board())
-    return PromotionContextReader(stack, fork_checkout.git, fork)
+    return PromotionContextReader(stack=stack, git=fork_checkout.git, fork=fork)
 
 
 # %% one branch's context
@@ -84,8 +84,11 @@ def a_context_reader(
 def test_a_branch_awaiting_its_link_is_described_from_its_pull_request_and_commits(
     fork_checkout: ForkCheckout,
 ):
+    """A branch awaiting its link is described from its pull request and commits."""
     a_parent_and_child(fork_checkout)
-    second = fork_checkout.commit_on(StackBranch.PARENT, "a-second-file", "more\n")
+    second = fork_checkout.commit_on(
+        branch=StackBranch.PARENT, name="a-second-file", content="more\n"
+    )
     fork = RecordingPullRequests(
         titles={StackPullRequestNumber.PARENT: PromotionSampleText.TITLE},
         descriptions={StackPullRequestNumber.PARENT: PromotionSampleText.SUMMARY},
@@ -103,11 +106,15 @@ def test_a_branch_awaiting_its_link_is_described_from_its_pull_request_and_commi
     assert context.commit_subjects == tuple(subjects)
     assert context.compared_with == reader.stack.configuration.upstream_base_reference
     assert context.change_size == ChangeSize.from_file_changes(
-        [
-            FileChange(PurePosixPath(ForkCheckout.own_file(StackBranch.PARENT)), 1, 0),
-            FileChange(PurePosixPath("a-second-file"), 1, 0),
+        changes=[
+            FileChange(
+                path=PurePosixPath(ForkCheckout.own_file(branch=StackBranch.PARENT)),
+                insertions=1,
+                deletions=0,
+            ),
+            FileChange(path=PurePosixPath("a-second-file"), insertions=1, deletions=0),
         ],
-        reader.file_limit,
+        file_limit=reader.file_limit,
     )
 
 
@@ -126,6 +133,7 @@ def test_a_branch_whose_link_a_pass_recorded_is_not_described_again(
 
 
 def test_a_large_change_is_described_within_its_budget(fork_checkout: ForkCheckout):
+    """A large change is described within its budget."""
     a_parent_and_child(fork_checkout)
     fork_checkout.run_git("checkout", "--quiet", StackBranch.PARENT)
     commits = 40
@@ -172,13 +180,16 @@ def a_prepared_pass(
     :return: The pass, and the document ``prepare`` printed for it.
     """
     maintenance = AlreadyResolvedPass.over(fork_checkout, the_board())
-    PrepareCommand().run(maintenance, argparse.Namespace(stacked_on=None))
+    PrepareCommand().run(
+        maintenance=maintenance, arguments=argparse.Namespace(stacked_on=None)
+    )
     return maintenance, json.loads(capsys.readouterr().out)
 
 
 def test_prepare_lists_the_reparents_and_every_summary_to_write(
     fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
 ):
+    """Prepare lists the reparents and every summary to write."""
     a_parent_and_child(fork_checkout)
 
     maintenance, document = a_prepared_pass(fork_checkout, capsys)
@@ -196,10 +207,11 @@ def test_prepare_lists_the_reparents_and_every_summary_to_write(
 def test_a_summary_written_for_every_listed_pull_request_is_what_each_opens_with(
     fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
 ):
+    """A summary written for every listed pull request is what each opens with."""
     a_parent_and_child(fork_checkout)
     maintenance, document = a_prepared_pass(fork_checkout, capsys)
     summaries = PromotionSummaries(
-        {
+        by_pull_request_number={
             context[PromotionContextKey.PULL_REQUEST_NUMBER]: PromotionSummary(
                 points=(PromotionSampleText.SUMMARY,),
                 title=f"{PromotionSampleText.TITLE} {context[PromotionContextKey.PULL_REQUEST_NUMBER]}",
@@ -208,22 +220,26 @@ def test_a_summary_written_for_every_listed_pull_request_is_what_each_opens_with
         }
     )
 
-    report = RunReportCommand().perform(maintenance, as_json=True, summaries=summaries)
+    report = RunReportCommand().perform(
+        maintenance=maintenance, print_json=True, summaries=summaries
+    )
 
     configuration = maintenance.configuration
     assert {
         promotion.pull_request_number: promotion.url for promotion in report.promoted
     } == {
         number: PromotionLink.build(
-            configuration,
-            next(
+            configuration=configuration,
+            branch=next(
                 context[PromotionContextKey.BRANCH]
                 for context in document[PreparationKey.TO_SUMMARIZE]
                 if context[PromotionContextKey.PULL_REQUEST_NUMBER] == number
             ),
-            summary.title,
-            summary.upstream_description(
-                configuration.fork_repository.pull_request_url(number)
+            title=summary.title,
+            body=summary.upstream_description(
+                fork_pull_request_url=configuration.fork_repository.pull_request_url(
+                    number=number
+                )
             ),
         ).url
         for number, summary in summaries.by_pull_request_number.items()
@@ -240,7 +256,7 @@ def a_stack_beside_another_branch(fork_checkout: ForkCheckout) -> AlreadyResolve
         it.
     """
     a_parent_and_child(fork_checkout)
-    fork_checkout.branch_from(StackBranch.OFF_THE_CHAIN, UPSTREAM_BASE)
+    fork_checkout.branch_from(name=StackBranch.OFF_THE_CHAIN, start_point=UPSTREAM_BASE)
     board = the_board() + [
         a_board_entry(
             StackPullRequestNumber.OFF_THE_CHAIN,
@@ -254,12 +270,16 @@ def a_stack_beside_another_branch(fork_checkout: ForkCheckout) -> AlreadyResolve
 def test_prepare_scoped_to_a_branch_lists_only_its_own_stack_s_summaries(
     fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
 ):
+    """Prepare scoped to a branch lists only its own stack s summaries."""
     maintenance = a_stack_beside_another_branch(fork_checkout)
 
-    PrepareCommand().run(maintenance, argparse.Namespace(stacked_on=StackBranch.CHILD))
+    PrepareCommand().run(
+        maintenance=maintenance,
+        arguments=argparse.Namespace(stacked_on=StackBranch.CHILD),
+    )
 
     document = json.loads(capsys.readouterr().out)
-    scoped = maintenance.fresh_stack().scoped_to(StackBranch.CHILD)
+    scoped = maintenance.fresh_stack().scoped_to(branch_name=StackBranch.CHILD)
     assert [
         context[PromotionContextKey.PULL_REQUEST_NUMBER]
         for context in document[PreparationKey.TO_SUMMARIZE]
@@ -269,12 +289,13 @@ def test_prepare_scoped_to_a_branch_lists_only_its_own_stack_s_summaries(
 def test_a_pass_scoped_to_a_branch_promotes_nothing_off_its_stack(
     fork_checkout: ForkCheckout,
 ):
+    """A pass scoped to a branch promotes nothing off its stack."""
     maintenance = a_stack_beside_another_branch(fork_checkout)
 
     report = RunReportCommand().perform(
-        maintenance,
-        as_json=True,
-        summaries=PromotionSummaries({}),
+        maintenance=maintenance,
+        print_json=True,
+        summaries=PromotionSummaries(by_pull_request_number={}),
         stacked_on=StackBranch.CHILD,
     )
 

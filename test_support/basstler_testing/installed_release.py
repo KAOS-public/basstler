@@ -46,11 +46,11 @@ def write_installed_release(
         f"{distribution.replace('-', '_')}-{release}.dist-info"
     )
     directory.mkdir(parents=True)
-    TextFile(directory / InstalledMetadataFile.METADATA).write(
-        f"Metadata-Version: 2.1\nName: {distribution}\nVersion: {release}\n"
+    TextFile(path=directory / InstalledMetadataFile.METADATA).write(
+        text=f"Metadata-Version: 2.1\nName: {distribution}\nVersion: {release}\n"
     )
-    TextFile(directory / InstalledMetadataFile.ENTRY_POINTS).write(
-        "".join(
+    TextFile(path=directory / InstalledMetadataFile.ENTRY_POINTS).write(
+        text="".join(
             f"[{entry_point.group}]\n{entry_point.name} = {entry_point.value}\n"
             for entry_point in metadata.distribution(distribution).entry_points
         )

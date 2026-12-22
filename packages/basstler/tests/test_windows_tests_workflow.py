@@ -20,26 +20,26 @@ import pytest
 from basstler_testing import suite_shard, workflow_definition
 from basstler_testing.constants.paths import RepositoryLocation
 
-WINDOWS_TESTS = Workflow.at(RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value)
+WINDOWS_TESTS = Workflow.at(path=RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value)
 """
 The workflow running the suite on Windows.
 """
 
 PULL_REQUEST_TESTS = Workflow.at(
-    RepositoryLocation.WINDOWS_PULL_REQUEST_TESTS_WORKFLOW.value
+    path=RepositoryLocation.WINDOWS_PULL_REQUEST_TESTS_WORKFLOW.value
 )
 """
 The workflow choosing what a pull request tests on Windows, and running it.
 """
 
 WINDOWS_SUITE_JOB = workflow_definition.Workflow.read(
-    RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value
+    path=RepositoryLocation.WINDOWS_TESTS_WORKFLOW.value
 ).jobs["test"]
 """
 The job running the suite on Windows, with its steps.
 """
 
-TESTS = Workflow.at(RepositoryLocation.TESTS_WORKFLOW.value)
+TESTS = Workflow.at(path=RepositoryLocation.TESTS_WORKFLOW.value)
 """
 The workflow whose run on main the release waits for.
 """
@@ -145,7 +145,7 @@ def pull_request_trigger() -> Trigger:
     """
     :return: The pull-request workflow's trigger.
     """
-    return PULL_REQUEST_TESTS.trigger(TriggerEvent.PULL_REQUEST)
+    return PULL_REQUEST_TESTS.trigger(event=TriggerEvent.PULL_REQUEST)
 
 
 def test_a_pull_request_runs_the_suite_of_the_windows_workflow():
@@ -201,7 +201,7 @@ def test_a_pull_request_chooses_its_windows_suites_as_its_linux_ones():
     asks for every suite.
     """
     windows, linux = (
-        workflow_definition.Workflow.read(workflow.value).jobs[SUITE_JOB].inputs
+        workflow_definition.Workflow.read(path=workflow.value).jobs[SUITE_JOB].inputs
         for workflow in (
             RepositoryLocation.WINDOWS_PULL_REQUEST_TESTS_WORKFLOW,
             RepositoryLocation.TESTS_WORKFLOW,
@@ -216,7 +216,9 @@ def test_a_push_to_main_chooses_no_windows_suites():
     Passing no choice runs every suite, so what a pull request skipped still runs before
     the release.
     """
-    tests = workflow_definition.Workflow.read(RepositoryLocation.TESTS_WORKFLOW.value)
+    tests = workflow_definition.Workflow.read(
+        path=RepositoryLocation.TESTS_WORKFLOW.value
+    )
 
     assert SELECTION not in tests.jobs[calling_job().identifier].inputs
 
@@ -316,7 +318,7 @@ def test_the_browser_is_kept_until_the_locked_playwright_changes():
     """
     Each Playwright release downloads a browser of its own.
     """
-    cache = WINDOWS_SUITE_JOB.step_identified_as(BROWSER_CACHE_STEP)
+    cache = WINDOWS_SUITE_JOB.step_identified_as(identifier=BROWSER_CACHE_STEP)
 
     assert (
         cache.action,

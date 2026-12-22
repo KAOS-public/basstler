@@ -16,7 +16,7 @@ from basstler.plan.structure import Item, Plan
 # %% the dependents of an item
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DependentItems:
     """
     The ``depends_on`` graph over every plan of one repository, read from the side of
@@ -40,7 +40,7 @@ class DependentItems:
     """
 
     @classmethod
-    def from_plans(cls, plans: Iterable[DependencyResolver]) -> DependentItems:
+    def from_plans(cls, *, plans: Iterable[DependencyResolver]) -> DependentItems:
         """
         :param plans: Each plan of one repository with its dependencies resolved, its
             items holding their live state.
@@ -50,29 +50,31 @@ class DependentItems:
         plans = tuple(plans)
         for resolver in plans:
             for item in resolver.plan.items:
-                index = dependents._node_index_of(resolver.plan, item)
-                if resolver.plan.set_aside_of(item) is not None:
+                index = dependents._node_index_of(plan=resolver.plan, item=item)
+                if resolver.plan.set_aside_of(item=item) is not None:
                     dependents.set_aside_node_indices.add(index)
         for resolver in plans:
             for item in resolver.plan.items:
-                dependents._add_dependencies_of(item, resolver)
+                dependents._add_dependencies_of(item=item, resolver=resolver)
         return dependents
 
-    def count_committed_items_waiting_on(self, plan: Plan, item: Item) -> int:
+    def count_committed_items_waiting_on(self, *, plan: Plan, item: Item) -> int:
         """
         :param plan: The plan holding the item.
         :param item: An item of a plan the graph was built from.
         :return: How many items still to be done depend on it, directly or through
             other items.
         """
-        waiting = rustworkx.ancestors(self.graph, self._node_index_of(plan, item))
+        waiting = rustworkx.ancestors(
+            self.graph, self._node_index_of(plan=plan, item=item)
+        )
         return sum(
             not self.graph[index].is_effectively_done()
             and index not in self.set_aside_node_indices
             for index in waiting
         )
 
-    def _add_dependencies_of(self, item: Item, resolver: DependencyResolver) -> None:
+    def _add_dependencies_of(self, *, item: Item, resolver: DependencyResolver) -> None:
         """
         Record an edge from one item to each item its ``depends_on`` names, every item
         of a plan it depends on as a whole included.
@@ -80,15 +82,15 @@ class DependentItems:
         :param item: An item whose node the graph holds.
         :param resolver: The item's plan with its dependencies resolved.
         """
-        item_index = self._node_index_of(resolver.plan, item)
-        for dependency in resolver.dependencies_of(item):
+        item_index = self._node_index_of(plan=resolver.plan, item=item)
+        for dependency in resolver.dependencies_of(item=item):
             for item_dependency in dependency.item_dependencies:
                 depended_on_index = self._node_index_of(
-                    item_dependency.plan, item_dependency.item
+                    plan=item_dependency.plan, item=item_dependency.item
                 )
                 self.graph.add_edge(item_index, depended_on_index, None)
 
-    def _node_index_of(self, plan: Plan, item: Item) -> int:
+    def _node_index_of(self, *, plan: Plan, item: Item) -> int:
         """
         :param plan: The plan holding the item.
         :param item: An item of that plan.

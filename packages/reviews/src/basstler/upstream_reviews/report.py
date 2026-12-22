@@ -36,7 +36,7 @@ class ReportText(StrEnum):
     NOTHING_TO_ACT_ON = "Nothing to act on."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UpstreamPullRequestReport:
     """
     Renders a pull request's current upstream state as the markdown a session or a phone
@@ -72,7 +72,7 @@ class UpstreamPullRequestReport:
         lines.extend(self._render_threads())
         return "\n".join(lines)
 
-    def heading(self, shown_count: int) -> str:
+    def heading(self, *, shown_count: int) -> str:
         """
         Describe the set actually being listed, not just the unresolved one.
 
@@ -156,15 +156,15 @@ class UpstreamPullRequestReport:
     def _render_threads(self) -> list[str]:
         """:return: The review-threads section."""
         shown = self.shown_threads
-        lines = [self.heading(len(shown)), ""]
+        lines = [self.heading(shown_count=len(shown)), ""]
         if not shown:
             lines.extend([ReportText.NOTHING_TO_ACT_ON, ""])
             return lines
         for thread in shown:
-            lines.extend(self._render_thread(thread))
+            lines.extend(self._render_thread(thread=thread))
         return lines
 
-    def _render_thread(self, thread: ReviewThread) -> list[str]:
+    def _render_thread(self, *, thread: ReviewThread) -> list[str]:
         """
         Render one thread with every comment in it.
 

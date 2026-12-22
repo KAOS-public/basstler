@@ -25,7 +25,7 @@ from basstler.setup.plugin_updates import PluginInstallation
 # %% the step
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PluginUpdatesReport(SessionStartStep):
     """
     Says whether Claude Code updates the running plugin and whether a newer release is
@@ -40,17 +40,22 @@ class PluginUpdatesReport(SessionStartStep):
     def summary_label(cls) -> str:
         return "plugin updates"
 
-    def run(self, project_root: Path) -> StepReport:
-        installation = PluginInstallation.of_session(
-            PluginRoot.locate(os.environ).directory, project_root
+    def run(self, *, project_root: Path) -> StepReport:
+        installation = PluginInstallation.from_session(
+            plugin_root=PluginRoot.locate(environment=os.environ).directory,
+            project_root=project_root,
         )
-        running = ReleaseVersion.installed(Distribution.NOTES)
-        installation.record(running)
+        running = ReleaseVersion.installed(distribution=Distribution.NOTES)
+        installation.record(running=running)
         published = PublishedReleases(
-            GitCommandRunner.with_network_timeout(project_root),
-            SetupBasstlerVariable.REPOSITORY_URL.read()
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=project_root
+            ),
+            remote=SetupBasstlerVariable.REPOSITORY_URL.read()
             or BasstlerProject.repository.clone_url,
         )
         return StepReport(
-            installation.update_status(running, published.latest_if_reachable()).detail
+            line=installation.update_status(
+                running=running, latest=published.latest_if_reachable()
+            ).detail
         )

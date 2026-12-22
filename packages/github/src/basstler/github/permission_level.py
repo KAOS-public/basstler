@@ -25,7 +25,7 @@ class PermissionLevel(StrEnum):
     """
 
     @classmethod
-    def broadest(cls, levels: list[PermissionLevel]) -> PermissionLevel:
+    def broadest(cls, *, levels: list[PermissionLevel]) -> PermissionLevel:
         """
         :param levels: The levels several jobs need on one permission, at least one.
         :return: The level that grants all of them.

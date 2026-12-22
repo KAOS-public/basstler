@@ -12,7 +12,7 @@ from basstler.git.repository import GitRepository
 # %% the remote
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Remote(HasGitCommandRunner, GitRepository):
     """
     The repository one remote of a clone points at, reached from :attr:`git`'s clone.

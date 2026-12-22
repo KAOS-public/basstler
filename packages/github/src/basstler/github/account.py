@@ -15,7 +15,7 @@ class GitHubAccount(Account, ValidatedJSONModel):
     One GitHub account.
     """
 
-    def is_same_account(self, other: GitHubAccount) -> bool:
+    def is_same_account(self, *, other: GitHubAccount) -> bool:
         """
         :param other: Another account.
         :return: Whether it is this account, whose login GitHub reads in any letter case.

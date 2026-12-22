@@ -11,6 +11,7 @@ from typing import Any, get_args, get_origin
 
 from basstler.class_property import classproperty
 from basstler.github.client import GitHubAttemptReader, GitHubResponse, RepositoryWrite
+from basstler.github.exceptions import UnboundTypeArgumentError
 from basstler.github.repository import HasRepository
 from basstler.github.user_steps import UserStep
 from basstler.json_model import ValidatedJSONModel
@@ -25,11 +26,11 @@ class TypeBinding:
     """
 
     @classmethod
-    def bound_type_argument(cls, generic_base: type) -> type[Any]:
+    def bound_type_argument(cls, *, generic_base: type) -> type[Any]:
         """
         :param generic_base: The generic class whose parameter is bound.
         :return: The type this class binds it to, directly or through a base.
-        :raises TypeError: If this class leaves the parameter unbound.
+        :raises UnboundTypeArgumentError: If this class leaves the parameter unbound.
         """
         for klass in cls.__mro__:
             for base in klass.__dict__.get("__orig_bases__", ()):
@@ -38,13 +39,13 @@ class TypeBinding:
                     (argument,) = get_args(base)
                     if isinstance(argument, type):
                         return argument
-        raise TypeError(f"{cls.__name__} binds no type to {generic_base.__name__}")
+        raise UnboundTypeArgumentError(binding_class=cls, generic_base=generic_base)
 
 
 # %% reading a resource
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ResourceReading[ResourceType: ValidatedJSONModel]:
     """
     GitHub's answer to one read, with the resource parsed when it was served.
@@ -61,7 +62,7 @@ class ResourceReading[ResourceType: ValidatedJSONModel]:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryRead[ResourceType: ValidatedJSONModel](HasRepository, TypeBinding, ABC):
     """
     A read of one REST resource of a repository, bound to the model the resource parses
@@ -80,24 +81,26 @@ class RepositoryRead[ResourceType: ValidatedJSONModel](HasRepository, TypeBindin
         """
         The model this read is bound to.
         """
-        return cls.bound_type_argument(RepositoryRead)
+        return cls.bound_type_argument(generic_base=RepositoryRead)
 
-    def parse(self, body: Any) -> ResourceType:
+    def parse(self, *, body: Any) -> ResourceType:
         """
         :param body: GitHub's answer, served.
         :return: The resource it describes.
         """
-        return self.resource_type.from_json(body, self)
+        return self.resource_type.from_json(data=body, read=self)
 
-    def attempt(self, client: GitHubAttemptReader) -> ResourceReading[ResourceType]:
+    def attempt(self, *, client: GitHubAttemptReader) -> ResourceReading[ResourceType]:
         """
         :param client: Reads the repository.
         :return: GitHub's answer, with the resource parsed when it was served.
         """
-        response = client.attempt_get(self.path)
+        response = client.attempt_get(path=self.path)
         if response.failure is not None:
-            return ResourceReading(response, None)
-        return ResourceReading(response, self.parse(response.body))
+            return ResourceReading(response=response, resource=None)
+        return ResourceReading(
+            response=response, resource=self.parse(body=response.body)
+        )
 
 
 # %% writing a resource
@@ -116,7 +119,7 @@ class ResourceWrite[ResourceType: ValidatedJSONModel](
         """
         The model of the resource this write changes.
         """
-        return cls.bound_type_argument(ResourceWrite)
+        return cls.bound_type_argument(generic_base=ResourceWrite)
 
 
 class SettingWrite[ResourceType: ValidatedJSONModel](ResourceWrite[ResourceType], ABC):

@@ -14,7 +14,7 @@ from basstler.locations import BasstlerVariable, PluginFile, WorkspaceLocation
 # %% the plugin root
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PluginRoot:
     """
     The directory holding the plugin's manifest, hooks and skills.
@@ -26,7 +26,7 @@ class PluginRoot:
     """
 
     @classmethod
-    def locate(cls, environment: Mapping[str, str]) -> PluginRoot:
+    def locate(cls, *, environment: Mapping[str, str]) -> PluginRoot:
         """
         Find the plugin the environment exports, which sourcing its shell configuration
         does.
@@ -41,8 +41,8 @@ class PluginRoot:
             raise PluginRootUnsetError()
         directory = Path(exported)
         if not directory.is_dir():
-            raise PluginRootNotADirectoryError(directory)
-        return cls(directory)
+            raise PluginRootNotADirectoryError(root=directory)
+        return cls(directory=directory)
 
     @property
     def source_checkout(self) -> Path | None:
@@ -57,7 +57,7 @@ class PluginRoot:
             return root
         return None
 
-    def path_of(self, location: PluginFile) -> Path:
+    def path_of(self, *, location: PluginFile) -> Path:
         """
         :param location: A file of the plugin.
         :return: That file in this plugin.

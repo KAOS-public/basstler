@@ -41,7 +41,7 @@ from basstler_testing.github.recorded_client import RecordedGitHubClient
 
 from .test_actions_usage import CannedResponseClient
 
-REPOSITORY = Repository("owner", "project")
+REPOSITORY = Repository(owner="owner", name="project")
 """
 The repository the checked clone points at.
 """
@@ -62,7 +62,7 @@ def clone(tmp_path: Path) -> GitCommandRunner:
     """
     :return: A clone with no remote.
     """
-    git = GitCommandRunner(tmp_path)
+    git = GitCommandRunner(working_directory=tmp_path)
     git.run("init", "--quiet")
     return git
 
@@ -89,9 +89,14 @@ def test_no_workflow_is_near_a_ceiling_where_the_budget_sets_none(
     monkeypatch.setattr(ActionsBudget, "load", ActionsBudget)
     github = RecordedGitHubClient()
 
-    report = ActionsUsageCheck(github).run(clone_of_repository.working_directory)
+    report = ActionsUsageCheck(github=github).run(
+        project_root=clone_of_repository.working_directory
+    )
 
-    assert (report, github.reads) == (StepReport(ActionsUsageLine.WITHIN_BUDGET), [])
+    assert (report, github.reads) == (
+        StepReport(line=ActionsUsageLine.WITHIN_BUDGET),
+        [],
+    )
 
 
 @pytest.mark.parametrize(
@@ -108,15 +113,19 @@ def test_each_workflow_near_a_ceiling_has_a_line_of_its_own(
     """
     budget = ActionsBudget(defaults=WorkflowLimits(runs_per_day=10))
     monkeypatch.setattr(ActionsBudget, "load", lambda: budget)
-    github = CannedResponseClient({"tests.yml": runs, "docs.yml": 1})
+    github = CannedResponseClient(runs_by_workflow={"tests.yml": runs, "docs.yml": 1})
 
-    report = ActionsUsageCheck(github).run(clone_of_repository.working_directory)
+    report = ActionsUsageCheck(github=github).run(
+        project_root=clone_of_repository.working_directory
+    )
 
-    usage = UsageReport.measure(github, REPOSITORY, budget, datetime.now(UTC)).usages[0]
+    usage = UsageReport.measure(
+        client=github, repository=REPOSITORY, budget=budget, now=datetime.now(UTC)
+    ).usages[0]
     assert report == (
-        StepReport(ActionsUsageLine.FLAGGED, (usage.summary(),))
+        StepReport(line=ActionsUsageLine.FLAGGED, details=(usage.summary(),))
         if flagged
-        else StepReport(ActionsUsageLine.WITHIN_BUDGET)
+        else StepReport(line=ActionsUsageLine.WITHIN_BUDGET)
     )
 
 
@@ -130,16 +139,22 @@ def test_an_open_issue_says_main_s_tests_are_failing(
     The row links the issue to fix first.
     """
     recorded_issue = json.loads(
-        TextFile(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE).read()
+        TextFile(path=DatasetLocation.MAIN_FAILURE_OPEN_ISSUE).read()
     )
     github = RecordedGitHubClient(
-        responses={MainFailureTracker(REPOSITORY).open_issues_path: [recorded_issue]}
+        responses={
+            MainFailureTracker(repository=REPOSITORY).open_issues_path: [recorded_issue]
+        }
     )
 
-    report = MainTestsCheck(github).run(clone_of_repository.working_directory)
+    report = MainTestsCheck(github=github).run(
+        project_root=clone_of_repository.working_directory
+    )
 
     assert report == StepReport(
-        MainTestsLine.FAILING.format(issue_url=Issue.from_json(recorded_issue).url)
+        line=MainTestsLine.FAILING.format(
+            issue_url=Issue.from_json(data=recorded_issue).url
+        )
     )
 
 
@@ -150,19 +165,21 @@ def test_no_open_issue_says_none_reports_main_s_tests_failing(
     An empty listing is an answer, told apart from one that could not be read.
     """
     github = RecordedGitHubClient(
-        responses={MainFailureTracker(REPOSITORY).open_issues_path: []}
+        responses={MainFailureTracker(repository=REPOSITORY).open_issues_path: []}
     )
 
-    report = MainTestsCheck(github).run(clone_of_repository.working_directory)
+    report = MainTestsCheck(github=github).run(
+        project_root=clone_of_repository.working_directory
+    )
 
-    assert report == StepReport(MainTestsLine.PASSING)
+    assert report == StepReport(line=MainTestsLine.PASSING)
 
 
 # %% what cannot be checked
 
 CHECKS = (
-    ActionsUsageCheck(RecordedGitHubClient()),
-    MainTestsCheck(RecordedGitHubClient()),
+    ActionsUsageCheck(github=RecordedGitHubClient()),
+    MainTestsCheck(github=RecordedGitHubClient()),
 )
 """
 Both checks, reading a GitHub that refuses every read.
@@ -176,13 +193,15 @@ def test_a_repository_that_is_unknown_is_never_reported_as_passing(
     """
     A clone with no origin names no repository to ask about.
     """
-    (row,) = SessionStart(Playbook((check,))).run(
-        clone.working_directory, DEADLINE_SECONDS
+    (row,) = SessionStart(playbook=Playbook(components=(check,))).run(
+        project_root=clone.working_directory, deadline_seconds=DEADLINE_SECONDS
     )
 
     with pytest.raises(GitCommandFailed) as unnamed:
-        Repository.from_configured_remote(clone)
-    assert row == SummaryRow.from_failure(check.summary_label, unnamed.value)
+        Repository.from_configured_remote(git=clone)
+    assert row == SummaryRow.from_failure(
+        summary_label=check.summary_label, error=unnamed.value
+    )
 
 
 @pytest.mark.parametrize("check", CHECKS, ids=lambda check: check.summary_label)
@@ -198,7 +217,7 @@ def test_a_refused_read_is_raised(
     monkeypatch.setattr(ActionsBudget, "load", lambda: budget)
 
     with pytest.raises(GitHubRequestFailed):
-        check.run(clone_of_repository.working_directory)
+        check.run(project_root=clone_of_repository.working_directory)
 
 
 @pytest.mark.parametrize("check", CHECKS, ids=lambda check: check.summary_label)
@@ -212,8 +231,8 @@ def test_a_remote_s_credential_never_reaches_the_row(
         monkeypatch.delenv(variable, raising=False)
     clone.run("remote", "add", "origin", f"https://user:{TOKEN}@github.com/project")
 
-    (row,) = SessionStart(Playbook((check,))).run(
-        clone.working_directory, DEADLINE_SECONDS
+    (row,) = SessionStart(playbook=Playbook(components=(check,))).run(
+        project_root=clone.working_directory, deadline_seconds=DEADLINE_SECONDS
     )
 
     assert row.line.startswith(NOT_CHECKED_PREFIX)

@@ -31,14 +31,16 @@ from basstler.text_file import TextFile
 # %% commands
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BootstrapCommand(Command):
     """
     One operation this module's command line offers.
     """
 
     @abstractmethod
-    def run(self, arguments: argparse.Namespace, project_root: Path) -> OperationReport:
+    def run(
+        self, *, arguments: argparse.Namespace, project_root: Path
+    ) -> OperationReport:
         """
         Do the work the parsed command line asks for.
 
@@ -58,12 +60,14 @@ class BootstrapCommand(Command):
         subcommands = parser.add_subparsers(dest="subcommand", required=True)
         for command in BootstrapCommand.every_command():
             command.declare_arguments(
-                subcommands.add_parser(command.invoked_as, help=command.description)
+                parser=subcommands.add_parser(
+                    command.invoked_as, help=command.description
+                )
             )
         return parser
 
     @staticmethod
-    def declare_difficulty_argument(parser: argparse.ArgumentParser) -> None:
+    def declare_difficulty_argument(*, parser: argparse.ArgumentParser) -> None:
         """
         Let the command set how hard the item is, as a difficulty or as the model an
         item recorded before items recorded one.
@@ -75,12 +79,14 @@ class BootstrapCommand(Command):
         difficulty.add_argument(
             "--recommended-model",
             dest="difficulty",
-            type=lambda alias: ItemDifficulty.from_recommended_model(ModelAlias(alias)),
+            type=lambda alias: ItemDifficulty.from_recommended_model(
+                recommended_model=ModelAlias(alias)
+            ),
             help="The model an item recorded before; set as the difficulty it stood for",
         )
 
     @staticmethod
-    def declare_sources_argument(parser: argparse.ArgumentParser) -> None:
+    def declare_sources_argument(*, parser: argparse.ArgumentParser) -> None:
         """
         Let the command set the pages to read while implementing the item.
 
@@ -88,7 +94,7 @@ class BootstrapCommand(Command):
         """
         parser.add_argument(
             "--sources",
-            type=lambda path: ReferenceSource.read_list(Path(path)),
+            type=lambda path: ReferenceSource.read_list(path=Path(path)),
             default=[],
             help=(
                 "A YAML file listing pages to read while implementing the item, as CSL "
@@ -98,7 +104,7 @@ class BootstrapCommand(Command):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordCommand(BootstrapCommand):
     """
     Writes an item's manifest entry, and a standing rule it settled.
@@ -108,7 +114,7 @@ class RecordCommand(BootstrapCommand):
     def description(cls) -> str:
         return "Write an item's manifest entry and its roadmap entry, if any"
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
         """
         Declares the item, its status and what a new entry is written from; see
         :meth:`Command.declare_arguments`.
@@ -119,11 +125,13 @@ class RecordCommand(BootstrapCommand):
         parser.add_argument("--roadmap-entry")
         parser.add_argument("--title")
         parser.add_argument("--track")
-        self.declare_difficulty_argument(parser)
+        self.declare_difficulty_argument(parser=parser)
         parser.add_argument("--kind", type=WorkKind)
-        self.declare_sources_argument(parser)
+        self.declare_sources_argument(parser=parser)
 
-    def run(self, arguments: argparse.Namespace, project_root: Path) -> BootstrapReport:
+    def run(
+        self, *, arguments: argparse.Namespace, project_root: Path
+    ) -> BootstrapReport:
         return ItemRecordRequest(
             plan_identifier=arguments.plan,
             item_identifier=arguments.item,
@@ -134,10 +142,10 @@ class RecordCommand(BootstrapCommand):
             difficulty=arguments.difficulty,
             kind=arguments.kind,
             sources_to_add=arguments.sources,
-        ).record(project_root)
+        ).record(project_root=project_root)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OpenCommand(BootstrapCommand):
     """
     Creates the item's branch and draft pull request, and records them.
@@ -147,7 +155,11 @@ class OpenCommand(BootstrapCommand):
     def description(cls) -> str:
         return "Create the item's branch and draft pull request"
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the item to open, its branch, base and
+        session, and its pull request.
+        """
         parser.add_argument("--plan", required=True)
         parser.add_argument("--item", required=True)
         parser.add_argument("--branch", required=True)
@@ -169,9 +181,11 @@ class OpenCommand(BootstrapCommand):
         )
         parser.add_argument("--remote", default="origin")
 
-    def run(self, arguments: argparse.Namespace, project_root: Path) -> BootstrapReport:
+    def run(
+        self, *, arguments: argparse.Namespace, project_root: Path
+    ) -> BootstrapReport:
         return WorkOpener(project_root=project_root, remote=arguments.remote).open(
-            WorkOpenRequest(
+            request=WorkOpenRequest(
                 plan_identifier=arguments.plan,
                 item_identifier=arguments.item,
                 branch=arguments.branch,
@@ -179,7 +193,7 @@ class OpenCommand(BootstrapCommand):
                 session_url=arguments.session,
                 pull_request_title=arguments.pull_request_title,
                 pull_request_body=(
-                    TextFile(arguments.pull_request_body).read()
+                    TextFile(path=arguments.pull_request_body).read()
                     if arguments.pull_request_body
                     else None
                 ),
@@ -188,7 +202,7 @@ class OpenCommand(BootstrapCommand):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpdateCommand(BootstrapCommand):
     """
     Sets an item's recorded fields, reading prose from files.
@@ -198,7 +212,7 @@ class UpdateCommand(BootstrapCommand):
     def description(cls) -> str:
         return "Set an item's recorded fields"
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
         """
         Declares the item and each recorded field the command can set; see
         :meth:`Command.declare_arguments`.
@@ -209,7 +223,7 @@ class UpdateCommand(BootstrapCommand):
         parser.add_argument("--branch")
         parser.add_argument("--pull-request-number", type=int)
         parser.add_argument("--session")
-        self.declare_difficulty_argument(parser)
+        self.declare_difficulty_argument(parser=parser)
         parser.add_argument("--kind", type=WorkKind)
         notes = parser.add_mutually_exclusive_group()
         notes.add_argument(
@@ -226,9 +240,11 @@ class UpdateCommand(BootstrapCommand):
             action="append",
             help="A file whose text becomes one blocker; repeat for each",
         )
-        self.declare_sources_argument(parser)
+        self.declare_sources_argument(parser=parser)
 
-    def run(self, arguments: argparse.Namespace, project_root: Path) -> BootstrapReport:
+    def run(
+        self, *, arguments: argparse.Namespace, project_root: Path
+    ) -> BootstrapReport:
         values_by_key: dict[ManifestKey, Any] = {
             manifest_key: value
             for manifest_key, value in (
@@ -242,25 +258,25 @@ class UpdateCommand(BootstrapCommand):
             if value is not None
         }
         if arguments.notes:
-            values_by_key[ManifestKey.NOTES] = TextFile(arguments.notes).read()
+            values_by_key[ManifestKey.NOTES] = TextFile(path=arguments.notes).read()
         if arguments.blockers:
             values_by_key[ManifestKey.BLOCKERS] = [
-                TextFile(blocker).read().strip() for blocker in arguments.blockers
+                TextFile(path=blocker).read().strip() for blocker in arguments.blockers
             ]
         return ItemUpdateRequest(
             plan_identifier=arguments.plan,
             item_identifier=arguments.item,
             values_by_key=values_by_key,
             notes_to_append=(
-                TextFile(arguments.append_notes).read()
+                TextFile(path=arguments.append_notes).read()
                 if arguments.append_notes
                 else None
             ),
             sources_to_add=arguments.sources,
-        ).update(project_root)
+        ).update(project_root=project_root)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CheckCommand(BootstrapCommand):
     """
     Reports which of an item's recorded fields local git contradicts.
@@ -270,20 +286,26 @@ class CheckCommand(BootstrapCommand):
     def description(cls) -> str:
         return "Report which recorded fields local git contradicts"
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the item to check and the remote to check it
+        on.
+        """
         parser.add_argument("--plan", required=True)
         parser.add_argument("--item", required=True)
         parser.add_argument("--remote", default="origin")
 
-    def run(self, arguments: argparse.Namespace, project_root: Path) -> StalenessReport:
+    def run(
+        self, *, arguments: argparse.Namespace, project_root: Path
+    ) -> StalenessReport:
         return ItemCheckRequest(
             plan_identifier=arguments.plan,
             item_identifier=arguments.item,
             remote=arguments.remote,
-        ).check(project_root)
+        ).check(project_root=project_root)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ResolveCommand(BootstrapCommand):
     """
     Names the plan and the item a branch belongs to.
@@ -293,14 +315,19 @@ class ResolveCommand(BootstrapCommand):
     def description(cls) -> str:
         return "Name the plan and item a branch belongs to"
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the branch to resolve.
+        """
         parser.add_argument("--branch", required=True)
 
-    def run(self, arguments: argparse.Namespace, project_root: Path) -> BranchReport:
-        return BranchReport.of_branch(arguments.branch, project_root)
+    def run(self, *, arguments: argparse.Namespace, project_root: Path) -> BranchReport:
+        return BranchReport.from_branch(
+            branch=arguments.branch, project_root=project_root
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BlockCommand(BootstrapCommand):
     """
     Records an owner's blocker on the item a branch carries.
@@ -310,7 +337,11 @@ class BlockCommand(BootstrapCommand):
     def description(cls) -> str:
         return "Record your own blocker on the item a branch carries"
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the branch, the blocker's owner and its
+        reason.
+        """
         parser.add_argument("--branch", required=True)
         parser.add_argument("--owner", required=True)
         parser.add_argument(
@@ -320,15 +351,15 @@ class BlockCommand(BootstrapCommand):
             help="A file whose text is the blocker",
         )
 
-    def run(self, arguments: argparse.Namespace, project_root: Path) -> BranchReport:
+    def run(self, *, arguments: argparse.Namespace, project_root: Path) -> BranchReport:
         return OwnedBlocker(
             branch=arguments.branch,
             owner=arguments.owner,
-            reason=TextFile(arguments.reason).read().strip(),
-        ).write(project_root)
+            reason=TextFile(path=arguments.reason).read().strip(),
+        ).write(project_root=project_root)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UnblockCommand(BootstrapCommand):
     """
     Withdraws an owner's blocker from the item a branch carries.
@@ -338,11 +369,14 @@ class UnblockCommand(BootstrapCommand):
     def description(cls) -> str:
         return "Clear your own blocker from the item a branch carries"
 
-    def declare_arguments(self, parser: argparse.ArgumentParser) -> None:
+    def declare_arguments(self, *, parser: argparse.ArgumentParser) -> None:
+        """
+        :meth:`Command.declare_arguments`: the branch and the owner of its blocker.
+        """
         parser.add_argument("--branch", required=True)
         parser.add_argument("--owner", required=True)
 
-    def run(self, arguments: argparse.Namespace, project_root: Path) -> BranchReport:
+    def run(self, *, arguments: argparse.Namespace, project_root: Path) -> BranchReport:
         return OwnedBlocker(branch=arguments.branch, owner=arguments.owner).write(
-            project_root
+            project_root=project_root
         )

@@ -27,7 +27,7 @@ def traced() -> bool:
     """
     :return: Whether a tracer follows this process, which keeps it from starting one.
     """
-    status = TextFile(SystemFile.PROCESS_STATUS.value).read().splitlines()
+    status = TextFile(path=SystemFile.PROCESS_STATUS.value).read().splitlines()
     (tracer,) = (line for line in status if line.startswith(TRACER_FIELD))
     return tracer.removeprefix(TRACER_FIELD).strip() != NO_TRACER
 

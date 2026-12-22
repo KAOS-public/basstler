@@ -24,7 +24,7 @@ from basstler.locations import ClaudeCodeVariable
 from basstler.personal_notes.branch import PersonalNotesLocation
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -32,7 +32,7 @@ This module's logger, which is also what its command prints through.
 # %% the access
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NotesRepositoryAccess:
     """
     Whether this session reaches :attr:`notes_repository`, and how to make it reach it.
@@ -50,8 +50,12 @@ class NotesRepositoryAccess:
     """
 
     @classmethod
-    def of_clone(
-        cls, project_root: Path, environment: Mapping[str, str], origin: str = "origin"
+    def from_clone(
+        cls,
+        *,
+        project_root: Path,
+        environment: Mapping[str, str],
+        origin: str = "origin",
     ) -> NotesRepositoryAccess | None:
         """
         :param project_root: The clone whose remotes to read.
@@ -60,33 +64,38 @@ class NotesRepositoryAccess:
         :return: The clone's notes and checkout repositories, ``None`` when the notes
             remote names no repository.
         """
-        git = GitCommandRunner(project_root)
-        notes_remote = PersonalNotesLocation.resolve(project_root, environment).remote
-        notes_url = git.configured_remote_url(notes_remote) or notes_remote
-        if not Repository.names_a_repository(notes_url):
+        git = GitCommandRunner(working_directory=project_root)
+        notes_remote = PersonalNotesLocation.resolve(
+            project_root=project_root, environment=environment
+        ).remote
+        notes_url = git.configured_remote_url(remote=notes_remote) or notes_remote
+        if not Repository.names_a_repository(url=notes_url):
             return None
-        origin_url = git.configured_remote_url(origin)
+        origin_url = git.configured_remote_url(remote=origin)
         checkout_repository = (
-            Repository.from_remote_url(origin_url)
-            if origin_url and Repository.names_a_repository(origin_url)
+            Repository.from_remote_url(url=origin_url)
+            if origin_url and Repository.names_a_repository(url=origin_url)
             else None
         )
-        return cls(Repository.from_remote_url(notes_url), checkout_repository)
+        return cls(
+            notes_repository=Repository.from_remote_url(url=notes_url),
+            checkout_repository=checkout_repository,
+        )
 
-    def attachment(self, retry_command: str) -> RepositoryAttachment:
+    def attachment(self, *, retry_command: str) -> RepositoryAttachment:
         """
         :param retry_command: The command that does what failed, once attached.
         :return: How the session gets :attr:`notes_repository` attached.
         """
         return RepositoryAttachment(
-            self.notes_repository,
+            repository=self.notes_repository,
             retry_command=retry_command,
             benefit="this session then reads and saves the personal notes, plans and "
             "PR progress kept there",
         )
 
     def missing_access(
-        self, client: GitHubAttemptClient, retry_command: str
+        self, *, client: GitHubAttemptClient, retry_command: str
     ) -> str | None:
         """
         :param client: Reads the notes repository.
@@ -96,13 +105,13 @@ class NotesRepositoryAccess:
         """
         if self.notes_repository == self.checkout_repository:
             return None
-        read = client.attempt_get(self.notes_repository.api_path)
+        read = client.attempt_get(path=self.notes_repository.api_path)
         if read.failure is None:
             return None
         return (
             f"This session cannot reach the personal-notes repository "
             f"{self.notes_repository.full_name} yet ({read.failure.error_message()}). "
-            f"{self.attachment(retry_command).instruction()}"
+            f"{self.attachment(retry_command=retry_command).instruction()}"
         )
 
 
@@ -128,10 +137,12 @@ def check_access(*, retry: str) -> StackExitCode:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    access = NotesRepositoryAccess.of_clone(project_root, os.environ)
+    access = NotesRepositoryAccess.from_clone(
+        project_root=project_root, environment=os.environ
+    )
     if access is None:
         return StackExitCode.SUCCESS
-    missing = access.missing_access(GitHubRestClient(), retry)
+    missing = access.missing_access(client=GitHubRestClient(), retry_command=retry)
     if missing is not None:
         logger.info(missing)
     return StackExitCode.SUCCESS
