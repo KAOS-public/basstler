@@ -601,12 +601,6 @@ class DatasetLocation(PathEnumeration):
     printing what the environment says.
     """
 
-    SITE_WORKFLOW_REFRESH_STUB = STUBS / "site_workflow_refresh_from_environment.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.site_workflow_refresh`'s command,
-    printing what the environment says.
-    """
-
     SITE_WORKFLOW_REFRESH_OUTPUT = DIRECTORY / "site-workflow-refresh-output.txt"
     """
     What the real command prints once it wrote the current site workflow.
@@ -1472,10 +1466,10 @@ class PlaybookSnippet(PathEnumeration):
     A project whose playbook module declares only the local site's service's move.
     """
 
-    SITE_ACCESS_CHECK = DIRECTORY / "site-access-check"
+    SITE_REPOSITORY_STEPS = DIRECTORY / "site-repository-steps"
     """
-    A project whose playbook module declares only the session start's check that the
-    session reaches the repository the plan site is built in.
+    A project whose playbook module declares only the session start's steps about the
+    repository the plan site is built in.
     """
 
     SESSION_START_UPDATES = DIRECTORY / "session-start-updates"

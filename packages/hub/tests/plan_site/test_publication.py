@@ -11,13 +11,15 @@ import shutil
 import subprocess
 import sys
 import textwrap
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from enum import Enum, StrEnum
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 import yaml
@@ -59,11 +61,12 @@ from basstler.github.token_form import CreateToken, StoreToken, TokenStep
 from basstler.github.run_listing import ListedRun, RunListing
 from basstler.github.states import CheckOutcome
 from basstler.github.workflows import Workflow
-from basstler.locations import ProjectLocation
+from basstler.github.release_version import PublishedReleases, ReleaseVersion
+from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.plan.model import PlanDocument
-from basstler.plan_site import token_storage
+from basstler.plan_site import site_workflow_refresh, token_storage
 from basstler.plan_site.build_start import SiteAccess
 from basstler.plan_site.exceptions import (
     PublicationPushRefusedError,
@@ -84,6 +87,7 @@ from basstler.plan_site.site_read import (
     RepositoryAttachmentFix,
     SiteReadFix,
 )
+from basstler.plan_site.session_start_steps import SiteWorkflowUpdate
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_steps import (
     MergeWorkflowRemoval,
@@ -102,7 +106,15 @@ from basstler.plan_site.workflows import (
     WorkflowStep,
 )
 from basstler.review_triage.viewed_request import ReviewTriageSecret
-from basstler.shell_configuration import PersonalNotesSetting
+from basstler.playbook.playbook import Playbook
+from basstler.playbook.session_start import (
+    Deadline,
+    NOT_CHECKED_PREFIX,
+    SessionStart,
+    SummaryRow,
+)
+from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
+from basstler.text_file import TextFile
 from basstler.upstream_reviews.action.branch import BasstlerSource
 
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
@@ -110,6 +122,8 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.upstream_reviews.replay import ReplayingRestClient
+
+from .marked_deadline import PATIENCE_SECONDS, DeadlineOnceMarked, wait_until
 
 BRANCH_OR_TAG = "v9.9.9"
 """
@@ -1447,6 +1461,202 @@ def test_a_missing_site_repository_is_left_to_publication(publishing):
     ).refresh_site_workflow()
 
     assert written is False
+
+
+def test_reading_whether_the_site_workflow_is_out_of_date_writes_nothing(
+    former_address_site_workflow,
+):
+    """
+    A session start leaves the reading behind at its deadline.
+    """
+    publishing = former_address_site_workflow
+    site_repository = publishing.path_of(repository=publishing.site.repository)
+    before = publishing.git("for-each-ref", directory=site_repository).stdout
+
+    write = publishing.publication(
+        runs=publishing.runs_none()
+    ).prepare_site_workflow_refresh()
+
+    assert publishing.git("for-each-ref", directory=site_repository).stdout == before
+    write()
+    assert publishing.git("for-each-ref", directory=site_repository).stdout != before
+
+
+# %% a session start refreshing the site workflow
+
+
+@pytest.fixture
+def session_start_rows(
+    published: Publishing, monkeypatch: pytest.MonkeyPatch
+) -> Callable[[], tuple[SummaryRow, ...]]:
+    """
+    :return: What runs, in the published clone, a session start of the latest release
+        whose only step keeps the site workflow current, and answers its rows.
+    """
+    project_root = published.checkout.project_root
+    GitCommandRunner(working_directory=project_root).run(
+        "fetch",
+        RemoteName.ORIGIN,
+        f"{NOTES_BRANCH}:{FetchedBranchReference.PERSONAL_NOTES}",
+    )
+    monkeypatch.setenv(ClaudeCodeVariable.PROJECT_DIRECTORY, str(project_root))
+    # Only an installed basstler has a release, and this distribution's suite runs without.
+    monkeypatch.setattr(
+        ReleaseVersion, "installed", lambda: ReleaseVersion(major=4, minor=8, patch=0)
+    )
+    monkeypatch.setattr(PublishedReleases, "is_ahead_of", lambda self, installed: False)
+    monkeypatch.setattr(
+        site_workflow_refresh,
+        "clone_publication",
+        lambda *arguments: published.publication(runs=published.runs_none()),
+    )
+    session_start = SessionStart(playbook=Playbook(components=(SiteWorkflowUpdate(),)))
+    return lambda: session_start.run(
+        project_root=project_root, deadline_seconds=PATIENCE_SECONDS
+    )
+
+
+def test_says_the_site_workflow_was_brought_up_to_date(
+    former_address_site_workflow, session_start_rows
+):
+    """
+    A site workflow calling basstler's build where it no longer lives fails every
+    build, so the session rewrites it and says so.
+    """
+    publishing = former_address_site_workflow
+    site_repository = publishing.site.repository
+
+    rows = session_start_rows()
+
+    written = TextFile(path=DatasetLocation.SITE_WORKFLOW_REFRESH_OUTPUT).read().strip()
+    assert rows == (
+        SummaryRow(
+            summary_label=SiteWorkflowUpdate.summary_label,
+            line=written.replace("an-owner/a-site", site_repository.full_name),
+        ),
+    )
+    assert (
+        publishing.file(
+            repository=site_repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
+        )
+        == FORMER_SITE_WORKFLOW.text
+    )
+
+
+def test_says_nothing_of_the_site_workflow_when_it_is_current(session_start_rows):
+    """
+    Most sessions find nothing to write.
+    """
+    assert session_start_rows() == ()
+
+
+def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
+    session_start_rows, monkeypatch
+):
+    """
+    A site workflow left unread may be failing every build.
+    """
+    failure = "GitHub refused the read"
+    monkeypatch.setattr(
+        PublishedReleases, "is_ahead_of", Mock(side_effect=ConnectionError(failure))
+    )
+
+    (row,) = session_start_rows()
+
+    assert row.line.startswith(NOT_CHECKED_PREFIX)
+    assert failure in row.line
+    assert site_workflow_refresh.__name__ in row.line
+
+
+@dataclass(frozen=True, kw_only=True)
+class HeldPush:
+    """
+    A push to a bare repository, which its hook holds until it is let go.
+    """
+
+    site_repository: Path
+    """
+    The bare repository.
+    """
+
+    @property
+    def arrival(self) -> Path:
+        """
+        The file the hook writes when a push has arrived.
+        """
+        return self.site_repository / "push-held"
+
+    def install(self) -> None:
+        """
+        Hold every push to the repository from now on.
+        """
+        hook = self.site_repository / "hooks" / "pre-receive"
+        hook.parent.mkdir(exist_ok=True)
+        shutil.copyfile(Path(__file__).parent / "push-held-until-let-go.sh", hook)
+        hook.chmod(0o755)
+
+    def let_go(self) -> None:
+        """
+        Let the held push, and every later one, through.
+        """
+        (self.site_repository / "let-push-go").touch()
+
+
+@pytest.fixture
+def held_push(former_address_site_workflow: Publishing) -> Iterator[HeldPush]:
+    """
+    :return: What the site repository does with a push, let go of at the latest once
+        the test is over.
+    """
+    push = HeldPush(
+        site_repository=former_address_site_workflow.path_of(
+            repository=former_address_site_workflow.site.repository
+        )
+    )
+    push.install()
+    yield push
+    push.let_go()
+
+
+def test_a_write_of_the_site_workflow_that_has_begun_is_waited_for(
+    former_address_site_workflow: Publishing,
+    session_start_rows: Callable[[], tuple[SummaryRow, ...]],
+    held_push: HeldPush,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The deadline passes while the site repository holds the push, and the session start
+    still ends only with the workflow written.
+    """
+    monkeypatch.setattr(
+        Deadline,
+        "after",
+        lambda *, seconds: DeadlineOnceMarked(end=0.0, marker=held_push.arrival),
+    )
+    publishing = former_address_site_workflow
+
+    with ThreadPoolExecutor() as executor:
+        session_start = executor.submit(session_start_rows)
+        wait_until(held_push.arrival.exists)
+        # Long enough for a session start that does not wait to end; one that does
+        # wait cannot end before the push is let go.
+        wait((session_start,), timeout=1.0)
+        ended_before_the_write = session_start.done()
+        held_push.let_go()
+
+    assert not ended_before_the_write
+    (row,) = session_start.result()
+    assert not row.line.startswith(NOT_CHECKED_PREFIX)
+    assert (
+        publishing.file(
+            repository=publishing.site.repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
+        )
+        == FORMER_SITE_WORKFLOW.text
+    )
 
 
 # %% a private repository the build reads
