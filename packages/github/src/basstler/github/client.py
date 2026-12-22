@@ -112,6 +112,13 @@ class GitHubAttemptReader(ABC):
         returned on the answer instead of raised.
         """
 
+    @property
+    def has_credential(self) -> bool:
+        """
+        Whether the reader holds what a request needs to be sent at all.
+        """
+        return True
+
 
 class GitHubWrite(ValidatedJSONModel, ABC):
     """
@@ -715,6 +722,13 @@ class GitHubRestClient(GitHubHttpClient):
         return GitHubCredential(
             token=login.stdout.strip(), origin=CredentialProvider.GH_LOGIN
         )
+
+    @property
+    def has_credential(self) -> bool:
+        """
+        Whether the caller, the environment or ``gh`` gives a token.
+        """
+        return self.found_credential is not None
 
     @property
     def credential(self) -> GitHubCredential:
