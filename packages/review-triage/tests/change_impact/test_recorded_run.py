@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from basstler.affected_tests import PytestWord
 from basstler.change_impact.recorded_run import (
     InstalledRecorder,
     ProbeOutput,
@@ -34,7 +35,8 @@ SUITE = SAMPLE / "test_sample.py"
 
 def probe_sample(directory: Path, *known: str, selected: tuple[str, ...] = ()):
     """
-    Run the sample suite with the recorder installed, in *directory*.
+    Run the sample suite in two workers with the recorder installed in *directory* and
+    started twice, as an environment naming its packages by two paths does.
 
     :return: What its processes wrote.
     """
@@ -45,21 +47,23 @@ def probe_sample(directory: Path, *known: str, selected: tuple[str, ...] = ()):
     shutil.copy(dataset / "sample.py", sample)
     shutil.copy(dataset / "sample_suite.py", workspace / SUITE)
     TextFile(sample / "notes.txt").write("")
+    TextFile(sample / "conftest.py").write("")
     TextFile(workspace / "pytest.ini").write("[pytest]\n")
     installed = directory / "installed"
     installed.mkdir()
     InstalledRecorder.install_into(installed)
-    TextFile(installed / "sitecustomize.py").write(InstalledRecorder.START)
+    TextFile(installed / "sitecustomize.py").write(InstalledRecorder.START * 2)
     probe = directory / "probe"
     probe.mkdir()
     settings = ProbeSettings(
         str(workspace), True, frozenset(known), frozenset(selected)
     )
     TextFile(probe / ProbeFile.SETTINGS).write(json.dumps(settings.to_json()))
-    subprocess.run(
+    run = subprocess.run(
         [
             *(sys.executable, "-m", "pytest", PytestOption.PLUGIN),
             InstalledRecorder.MODULE,
+            *(PytestWord.PROCESSES, "2"),
         ],
         cwd=workspace,
         env={
@@ -70,6 +74,7 @@ def probe_sample(directory: Path, *known: str, selected: tuple[str, ...] = ()):
         },
         capture_output=True,
     )
+    assert run.stderr == b""
     return ProbeOutput(probe)
 
 

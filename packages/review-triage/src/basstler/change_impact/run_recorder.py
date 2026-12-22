@@ -140,7 +140,7 @@ class ContextRecord:
     """
 
 
-@dataclass
+@dataclass(eq=False)
 class RunRecorder:
     """
     What one process runs, and, as a pytest plugin, the test it runs it for and how each
@@ -201,10 +201,11 @@ class RunRecorder:
 
     def start(self) -> None:
         """
-        Begin recording this process where the environment asks for it.
+        Begin recording this process where the environment asks for it, once however
+        often it is called.
         """
         directory = os.environ.get(ProbeVariable.DIRECTORY)
-        if not directory:
+        if not directory or self.root:
             return
         self.directory = Path(directory)
         settings = json.loads(
