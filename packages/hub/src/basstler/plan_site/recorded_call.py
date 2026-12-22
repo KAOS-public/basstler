@@ -50,7 +50,7 @@ class CallRecord(ValidatedJSONModel):
 # %% the call
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedCall(HasCommand):
     """
     A command whose end is written to a file.
@@ -66,9 +66,13 @@ class RecordedCall(HasCommand):
         Run the command and write its record.
         """
         answer = self.command.run()
-        record = CallRecord(answer.returncode, answer.stdout, answer.stderr)
-        unfinished = TextFile(self.record_path.with_suffix(".unfinished"))
-        unfinished.write(json.dumps(record.to_json()))
+        record = CallRecord(
+            exit_code=answer.returncode,
+            output=answer.stdout,
+            error_output=answer.stderr,
+        )
+        unfinished = TextFile(path=self.record_path.with_suffix(".unfinished"))
+        unfinished.write(text=json.dumps(record.to_json()))
         unfinished.path.replace(self.record_path)
 
     def run_outliving_this_process(self) -> CallRecord:
@@ -79,8 +83,8 @@ class RecordedCall(HasCommand):
         :return: How it ended.
         """
         ProgramCall(
-            sys.executable,
-            (
+            program=sys.executable,
+            arguments=(
                 "-m",
                 detached_start.__name__,
                 sys.executable,
@@ -92,9 +96,15 @@ class RecordedCall(HasCommand):
         ).run().check_returncode()
         while not self.record_path.exists():
             time.sleep(POLL_SECONDS)
-        return CallRecord.from_json(json.loads(TextFile(self.record_path).read()))
+        return CallRecord.from_json(
+            data=json.loads(TextFile(path=self.record_path).read())
+        )
 
 
 if __name__ == "__main__":
-    record_file, *command = ProgramCall.from_command_line(sys.argv[1:], __doc__).words
-    RecordedCall(ProgramCall.from_words(command), Path(record_file)).run()
+    record_file, *command = ProgramCall.from_command_line(
+        arguments=sys.argv[1:], description=__doc__
+    ).words
+    RecordedCall(
+        command=ProgramCall.from_words(words=command), record_path=Path(record_file)
+    ).run()

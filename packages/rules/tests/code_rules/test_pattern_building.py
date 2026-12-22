@@ -23,10 +23,10 @@ def reported_code(path: Path) -> list[str]:
     :return: The source text of each line in *path* the checker reports, so a result
         reads as the code it found.
     """
-    lines = TextFile(path).read().splitlines()
+    lines = TextFile(path=path).read().splitlines()
     return [
         lines[violation.first_line - 1].strip()
-        for violation in HandWrittenPatternChecker().violations(path)
+        for violation in HandWrittenPatternChecker().violations(path=path)
     ]
 
 
@@ -69,7 +69,7 @@ def copy_of_snippet_at(snippet: Path, destination: Path) -> Path:
     :return: The copy, in a directory made for it.
     """
     destination.parent.mkdir(parents=True)
-    TextFile(destination).write(TextFile(snippet).read())
+    TextFile(path=destination).write(text=TextFile(path=snippet).read())
     return destination
 
 

@@ -30,9 +30,9 @@ class PatternDefinition(CodePattern):
     A definition of a class directly below
     :class:`~basstler.code_modification.patterns.CodePattern`.
 
-        >>> PatternDefinition.sources_in("class A(CodePattern): ...")
+        >>> PatternDefinition.sources_in(source="class A(CodePattern): ...")
         ['class A(CodePattern): ...\\n']
-        >>> PatternDefinition.sources_in("class A(Base): ...")
+        >>> PatternDefinition.sources_in(source="class A(Base): ...")
         []
     """
 
@@ -57,16 +57,16 @@ class PatternExampleChecker(SyntaxTreeChecker):
 
     @override
     def violations_of_module(
-        self, path: Path, module: PositionedModule
+        self, *, path: Path, module: PositionedModule
     ) -> Iterator[CodeRuleViolation]:
-        for occurrence in PatternDefinition.found_in(module):
+        for occurrence in PatternDefinition.found_in(module=module):
             definition = libcst.ensure_type(occurrence.node, libcst.ClassDef)
             if EXAMPLE_PROMPT in (definition.get_docstring() or ""):
                 continue
             yield CodeRuleViolation(
-                path,
-                occurrence.location.start.line,
-                occurrence.location.end.line,
-                f"{definition.name.value} shows no example of what it matches; add a "
+                path=path,
+                first_line=occurrence.location.start.line,
+                last_line=occurrence.location.end.line,
+                description=f"{definition.name.value} shows no example of what it matches; add a "
                 "doctest to its docstring",
             )

@@ -38,7 +38,7 @@ from basstler.program_call import ProgramCall
 from basstler.standard_streams import StandardStreamHandler
 from basstler.suite_reads import DeclaredReads, ReadTracer, RecordSuffix, SuiteRecord
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which prints the command's answer.
 """
@@ -54,7 +54,7 @@ class ProseSuffix(StrEnum):
     MARKDOWN = ".md"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AffectedDistributions:
     """
     The distributions whose tests a set of changed files can make pass or fail.
@@ -77,7 +77,9 @@ class AffectedDistributions:
             )
         }
 
-    def of_changed_files(self, paths: Iterable[PurePosixPath]) -> list[Path]:
+    def find_affected_directories(
+        self, *, paths: Iterable[PurePosixPath]
+    ) -> list[Path]:
         """
         :param paths: The changed files, relative to the workspace's root.
         :return: The directory of each distribution whose tests they can affect, in
@@ -86,7 +88,7 @@ class AffectedDistributions:
         affected = {
             distribution
             for path in paths
-            for distribution in self.of_changed_file(path)
+            for distribution in self.find_affected_distributions(path=path)
         }
         return [
             directory
@@ -94,7 +96,7 @@ class AffectedDistributions:
             if distribution in affected
         ]
 
-    def of_changed_file(self, path: PurePosixPath) -> set[Distribution]:
+    def find_affected_distributions(self, *, path: PurePosixPath) -> set[Distribution]:
         """
         :param path: A changed file, relative to the workspace's root.
         :return: A distribution's own when it changes only its tests, that distribution
@@ -120,28 +122,30 @@ class AffectedDistributions:
         )
         if path.is_relative_to(tests):
             return {owner}
-        return {owner, *self.dependents_of(owner)}
+        return {owner, *self.dependents_of(distribution=owner)}
 
-    def dependents_of(self, distribution: Distribution) -> set[Distribution]:
+    def dependents_of(self, *, distribution: Distribution) -> set[Distribution]:
         """
         :return: Every distribution depending on *distribution*, directly or through
             another, in its requirements or in the ``dev`` group its tests run in.
         """
-        return self.related_to(distribution, rustworkx.ancestors)
+        return self.related_to(distribution=distribution, reachable=rustworkx.ancestors)
 
-    def installed_by(self, distribution: Distribution) -> set[Distribution]:
+    def installed_by(self, *, distribution: Distribution) -> set[Distribution]:
         """
         :return: Every distribution the environment of *distribution*'s tests installs.
         """
-        return self.related_to(distribution, rustworkx.descendants)
+        return self.related_to(
+            distribution=distribution, reachable=rustworkx.descendants
+        )
 
-    def own_areas(self, distribution: Distribution) -> tuple[PurePosixPath, ...]:
+    def own_areas(self, *, distribution: Distribution) -> tuple[PurePosixPath, ...]:
         """
         :return: The areas a suite run in *distribution*'s environment reads by
             its nature: those of the distributions installed there, the shared helpers',
             and the workspace's ``pyproject.toml``, which configures its pytest.
         """
-        distributions = {distribution, *self.installed_by(distribution)}
+        distributions = {distribution, *self.installed_by(distribution=distribution)}
         return (
             *(
                 PurePosixPath(directory.as_posix())
@@ -154,6 +158,7 @@ class AffectedDistributions:
 
     def related_to(
         self,
+        *,
         distribution: Distribution,
         reachable: Callable[[rustworkx.PyDiGraph, int], set[int]],
     ) -> set[Distribution]:
@@ -242,7 +247,7 @@ class PytestExitStatus(IntEnum):
     NO_TESTS_COLLECTED = 5
 
     @classmethod
-    def passes(cls, status: int) -> bool:
+    def passes(cls, *, status: int) -> bool:
         """
         :return: Whether a run exiting with *status* failed no test and collected one
             at least, or left its shard empty on purpose, which it reports as passed.
@@ -250,7 +255,7 @@ class PytestExitStatus(IntEnum):
         return status == cls.ALL_PASSED
 
     @classmethod
-    def ran_every_test(cls, status: int) -> bool:
+    def ran_every_test(cls, *, status: int) -> bool:
         """
         :return: Whether a run exiting with *status* ran every test it collected, passed
             or failed, rather than stopping before them or being killed.
@@ -279,7 +284,7 @@ class ReadsJoinExitCode(ExitCode):
 # %% the run of every suite
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SuiteEnvironment:
     """
     The virtual environment one distribution's suites run in.
@@ -314,7 +319,7 @@ class SuiteEnvironment:
         return any(self.executables.glob(f"{PlaywrightWord.MODULE}*"))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PytestSuite:
     """
     A directory of tests, run by one pytest process.
@@ -331,7 +336,7 @@ class PytestSuite:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SuiteRun:
     """
     A run of every suite of a workspace, each in its distribution's own environment.
@@ -372,24 +377,26 @@ class SuiteRun:
         """
         return (
             *(
-                PytestSuite(directory / WorkspaceLocation.TESTS, distribution)
+                PytestSuite(
+                    tests=directory / WorkspaceLocation.TESTS, distribution=distribution
+                )
                 for distribution, directory in (
                     self.workspace.distribution_directories.items()
                 )
             ),
             PytestSuite(
-                self.workspace.root / WorkspaceLocation.TEST_SUPPORT,
-                Distribution.META_PACKAGE,
+                tests=self.workspace.root / WorkspaceLocation.TEST_SUPPORT,
+                distribution=Distribution.META_PACKAGE,
             ),
         )
 
-    def suite_directory(self, suite: PytestSuite) -> PurePosixPath:
+    def suite_directory(self, *, suite: PytestSuite) -> PurePosixPath:
         """
         :return: The directory of *suite*'s tests, relative to the workspace's root.
         """
         return PurePosixPath(suite.tests.relative_to(self.workspace.root).as_posix())
 
-    def declared_reads_of(self, suite: PytestSuite) -> DeclaredReads:
+    def declared_reads_of(self, *, suite: PytestSuite) -> DeclaredReads:
         """
         :return: What *suite* declares it reads besides its own areas: the shared
             helpers' tests in the workspace's root ``pyproject.toml``, every other suite
@@ -399,15 +406,17 @@ class SuiteRun:
             return self.workspace.test_support_declared_reads
         return self.workspace.package_map[suite.distribution].declared_reads
 
-    def environment_of(self, distribution: Distribution) -> SuiteEnvironment:
+    def environment_of(self, *, distribution: Distribution) -> SuiteEnvironment:
         """
         :return: The environment *distribution*'s suites run in.
         """
         return SuiteEnvironment(
-            self.workspace.root / WorkspaceLocation.SUITE_ENVIRONMENTS / distribution
+            directory=self.workspace.root
+            / WorkspaceLocation.SUITE_ENVIRONMENTS
+            / distribution
         )
 
-    def sync_call(self, suite: PytestSuite) -> ProgramCall:
+    def sync_call(self, *, suite: PytestSuite) -> ProgramCall:
         """
         :return: The call installing the suite's distribution and its tests'
             requirements into its environment.
@@ -416,8 +425,8 @@ class SuiteRun:
             () if self.python_version is None else (UvWord.PYTHON, self.python_version)
         )
         return ProgramCall(
-            UvWord.PROGRAM,
-            (
+            program=UvWord.PROGRAM,
+            arguments=(
                 UvWord.SYNC,
                 *self.resolution.value,
                 UvWord.PACKAGE,
@@ -426,7 +435,7 @@ class SuiteRun:
             ),
         )
 
-    def browser_call(self, suite: PytestSuite) -> ProgramCall:
+    def browser_call(self, *, suite: PytestSuite) -> ProgramCall:
         """
         :return: The call installing the browser into the suite's environment.
         """
@@ -436,8 +445,10 @@ class SuiteRun:
             else ()
         )
         return ProgramCall(
-            str(self.environment_of(suite.distribution).interpreter),
-            (
+            program=str(
+                self.environment_of(distribution=suite.distribution).interpreter
+            ),
+            arguments=(
                 PythonWord.MODULE,
                 PlaywrightWord.MODULE,
                 PlaywrightWord.INSTALL,
@@ -446,13 +457,15 @@ class SuiteRun:
             ),
         )
 
-    def pytest_call(self, suite: PytestSuite) -> ProgramCall:
+    def pytest_call(self, *, suite: PytestSuite) -> ProgramCall:
         """
         :return: The call running the suite's tests.
         """
         return ProgramCall(
-            str(self.environment_of(suite.distribution).interpreter),
-            (
+            program=str(
+                self.environment_of(distribution=suite.distribution).interpreter
+            ),
+            arguments=(
                 PythonWord.MODULE,
                 PytestWord.MODULE,
                 str(suite.tests),
@@ -464,13 +477,13 @@ class SuiteRun:
             ),
         )
 
-    def passes(self, suite: PytestSuite) -> bool:
+    def passes(self, *, suite: PytestSuite) -> bool:
         """
         Install the suite's environment and run its tests, showing their output.
 
         :return: Whether the environment installed and no test failed.
         """
-        environment = self.environment_of(suite.distribution)
+        environment = self.environment_of(distribution=suite.distribution)
         variables = {
             **os.environ,
             UvVariable.PROJECT_ENVIRONMENT: str(environment.directory),
@@ -484,22 +497,28 @@ class SuiteRun:
                 )
             ),
         }
-        if subprocess.run(self.sync_call(suite).words, env=variables).returncode:
+        if subprocess.run(self.sync_call(suite=suite).words, env=variables).returncode:
             return False
         if (
             environment.has_playwright
-            and subprocess.run(self.browser_call(suite).words, env=variables).returncode
+            and subprocess.run(
+                self.browser_call(suite=suite).words, env=variables
+            ).returncode
         ):
             return False
-        return PytestExitStatus.passes(self.pytest_status(suite, variables))
+        return PytestExitStatus.passes(
+            status=self.pytest_status(suite=suite, variables=variables)
+        )
 
-    def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:
+    def pytest_status(self, *, suite: PytestSuite, variables: Mapping[str, str]) -> int:
         """
         Run the suite's tests in the environment *variables* make.
 
         :return: The status pytest exited with.
         """
-        return subprocess.run(self.pytest_call(suite).words, env=variables).returncode
+        return subprocess.run(
+            self.pytest_call(suite=suite).words, env=variables
+        ).returncode
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -514,30 +533,30 @@ class TracedSuiteRun(SuiteRun):
     The directory each suite's record is written into.
     """
 
-    def pytest_status(self, suite: PytestSuite, variables: Mapping[str, str]) -> int:
+    def pytest_status(self, *, suite: PytestSuite, variables: Mapping[str, str]) -> int:
         """
         :param variables: The suite's environment, to which the run adds that bytecode
             is looked for in an empty directory and never written, so every import of a
             source opens it.
         """
         with tempfile.TemporaryDirectory() as bytecode_directory:
-            traced = ReadTracer(self.workspace.root).run(
-                self.pytest_call(suite),
-                {
+            traced = ReadTracer(root=self.workspace.root).run(
+                call=self.pytest_call(suite=suite),
+                variables={
                     **variables,
                     PythonVariable.NO_BYTECODE: EnvironmentFlag.TRUE,
                     PythonVariable.BYTECODE_DIRECTORY: bytecode_directory,
                 },
-                Path.cwd(),
+                directory=Path.cwd(),
             )
         traced.reads.record_of(
-            self.suite_directory(suite),
-            PytestExitStatus.ran_every_test(traced.exit_status),
-        ).write(self.record_directory)
+            suite=self.suite_directory(suite=suite),
+            ran_every_test=PytestExitStatus.ran_every_test(status=traced.exit_status),
+        ).write(directory=self.record_directory)
         return traced.exit_status
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RecordedShards:
     """
     The records of a recording run as shards, each shard's in a directory of its own.
@@ -559,11 +578,11 @@ class RecordedShards:
         Every record any shard wrote.
         """
         return tuple(
-            SuiteRecord.read(path)
+            SuiteRecord.read(path=path)
             for path in sorted(self.directory.glob(f"*/*{RecordSuffix.WHOLE}"))
         )
 
-    def joined_record(self, suite_directory: PurePosixPath) -> SuiteRecord | None:
+    def joined_record(self, *, suite_directory: PurePosixPath) -> SuiteRecord | None:
         """
         :param suite_directory: A suite's directory, relative to the workspace's root.
         :return: What every shard of the suite read together; none when a shard wrote
@@ -576,7 +595,7 @@ class RecordedShards:
         ]
         if len(records) != self.shard_count:
             return None
-        return reduce(SuiteRecord.merged_with, records)
+        return reduce(lambda joined, record: joined.merged_with(other=record), records)
 
 
 # %% choosing the suites a change can affect
@@ -635,7 +654,7 @@ What a changed file no suite reads runs on a pull request, as the user chose.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SuiteChoice:
     """
     Whether one suite runs for a change, and why.
@@ -657,7 +676,7 @@ class SuiteChoice:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SuiteSelection:
     """
     The suites a set of changed files can make pass or fail: those holding a changed
@@ -685,11 +704,11 @@ class SuiteSelection:
         """
         The distributions of the run's workspace, which give each suite's own areas.
         """
-        return AffectedDistributions(self.run.workspace)
+        return AffectedDistributions(workspace=self.run.workspace)
 
     @staticmethod
     def changed_files_since(
-        revision: str, root: Path
+        *, revision: str, root: Path
     ) -> tuple[PurePosixPath, ...] | None:
         """
         :return: The files changed between *revision*'s merge base with ``HEAD`` and
@@ -724,44 +743,53 @@ class SuiteSelection:
         if not self.changed_files:
             return "no file changed"
         shared = next(
-            (path for path in self.changed_files if self.changes_every_suite(path)),
+            (
+                path
+                for path in self.changed_files
+                if self.changes_every_suite(path=path)
+            ),
             None,
         )
         if shared is not None:
             return f"`{shared}` changes what every suite installs or runs with"
         unread = next(
-            (path for path in self.changed_files if not self.read_by_a_suite(path)),
+            (
+                path
+                for path in self.changed_files
+                if not self.read_by_a_suite(path=path)
+            ),
             None,
         )
         if unread is None or self.unread_file is UnreadFile.RUNS_NO_SUITE:
             return None
         return f"no suite is recorded reading `{unread}`"
 
-    def read_by_a_suite(self, path: PurePosixPath) -> bool:
+    def read_by_a_suite(self, *, path: PurePosixPath) -> bool:
         """
         :return: Whether a suite has *path* in its own areas or its declared reads.
         """
         return any(
-            self.reads_by_record(suite, path) is not None for suite in self.run.suites
+            self.reads_by_record(suite=suite, path=path) is not None
+            for suite in self.run.suites
         )
 
     def reads_by_record(
-        self, suite: PytestSuite, path: PurePosixPath
+        self, *, suite: PytestSuite, path: PurePosixPath
     ) -> ChoiceRule | None:
         """
         :return: Why *suite* reads *path* by its record: in its own areas or its
             declared reads; none when it does not.
         """
-        own_areas = self.affected.own_areas(suite.distribution)
+        own_areas = self.affected.own_areas(distribution=suite.distribution)
         if any(path.is_relative_to(area) for area in own_areas):
             return ChoiceRule.OWN_AREA
-        declared = self.run.declared_reads_of(suite)
+        declared = self.run.declared_reads_of(suite=suite)
         if any(path.is_relative_to(read) for read in declared.paths):
             return ChoiceRule.DECLARED_READ
         return None
 
     @staticmethod
-    def changes_every_suite(path: PurePosixPath) -> bool:
+    def changes_every_suite(*, path: PurePosixPath) -> bool:
         """
         :return: Whether *path* is a ``pyproject.toml`` or within a
             :class:`~basstler.locations.WholeRunLocation`.
@@ -775,7 +803,7 @@ class SuiteSelection:
         """
         Whether each suite runs, and why.
         """
-        return tuple(self.choice_of(suite) for suite in self.run.suites)
+        return tuple(self.choice_of(suite=suite) for suite in self.run.suites)
 
     @property
     def skipped_suite_directories(self) -> tuple[PurePosixPath, ...]:
@@ -783,7 +811,7 @@ class SuiteSelection:
         The directory of each suite that does not run, in the run's order.
         """
         return tuple(
-            self.run.suite_directory(choice.suite)
+            self.run.suite_directory(suite=choice.suite)
             for choice in self.choices
             if not choice.rule
         )
@@ -795,19 +823,19 @@ class SuiteSelection:
         """
         return tuple(choice.suite for choice in self.choices if choice.rule)
 
-    def choice_of(self, suite: PytestSuite) -> SuiteChoice:
+    def choice_of(self, *, suite: PytestSuite) -> SuiteChoice:
         """
         :return: Whether *suite* runs for the changed files, and why.
         """
         if self.whole_run_cause is not None:
-            return SuiteChoice(suite, ChoiceRule.WHOLE_RUN)
-        if self.run.declared_reads_of(suite).git:
-            return SuiteChoice(suite, ChoiceRule.READS_THROUGH_GIT)
+            return SuiteChoice(suite=suite, rule=ChoiceRule.WHOLE_RUN)
+        if self.run.declared_reads_of(suite=suite).git:
+            return SuiteChoice(suite=suite, rule=ChoiceRule.READS_THROUGH_GIT)
         for path in self.changed_files:
-            rule = self.reads_by_record(suite, path)
+            rule = self.reads_by_record(suite=suite, path=path)
             if rule is not None:
-                return SuiteChoice(suite, rule, path)
-        return SuiteChoice(suite, None)
+                return SuiteChoice(suite=suite, rule=rule, changed_file=path)
+        return SuiteChoice(suite=suite, rule=None)
 
     def report(self) -> str:
         """
@@ -816,9 +844,9 @@ class SuiteSelection:
         if self.whole_run_cause is not None:
             return f"### Every suite runs\n\nAs {self.whole_run_cause}.\n\n"
         rows = [
-            f"| `{self.run.suite_directory(choice.suite)}` | "
+            f"| `{self.run.suite_directory(suite=choice.suite)}` | "
             f"{'runs' if choice.rule else 'skipped'} | "
-            f"{self.reason_of(choice)} |"
+            f"{self.reason_of(choice=choice)} |"
             for choice in self.choices
         ]
         lines = [
@@ -831,7 +859,7 @@ class SuiteSelection:
         return "\n".join(lines) + "\n\n"
 
     @staticmethod
-    def reason_of(choice: SuiteChoice) -> str:
+    def reason_of(*, choice: SuiteChoice) -> str:
         """
         :return: Why *choice*'s suite runs or is skipped, in words.
         """
@@ -870,7 +898,7 @@ What separates the suites an annotation names.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FailedSuites:
     """
     The suites a run's tests failed in, as one error annotation of its job names them.
@@ -882,11 +910,13 @@ class FailedSuites:
     """
 
     @classmethod
-    def from_annotation_message(cls, message: str) -> FailedSuites:
+    def from_annotation_message(cls, *, message: str) -> FailedSuites:
         """
         :return: The suites the :attr:`message` of an annotation names.
         """
-        return cls(tuple(map(PurePosixPath, message.split(SUITE_SEPARATOR))))
+        return cls(
+            suite_directories=tuple(map(PurePosixPath, message.split(SUITE_SEPARATOR)))
+        )
 
     @property
     def message(self) -> str:
@@ -923,9 +953,9 @@ def print_affected_directories(*, root: Path = Path()) -> None:
     :param root: The workspace's root, which the names are relative to.
     """
     paths = [PurePosixPath(line.strip()) for line in sys.stdin if line.strip()]
-    directories = AffectedDistributions(Workspace(root.resolve())).of_changed_files(
-        paths
-    )
+    directories = AffectedDistributions(
+        workspace=Workspace(root=root.resolve())
+    ).find_affected_directories(paths=paths)
     logger.info(" ".join(f"{directory.as_posix()}/" for directory in directories))
 
 
@@ -955,33 +985,39 @@ def run_suites(
     :param unread_file: What a changed file no suite reads runs, with *changed_since*.
     :param root: The workspace's root.
     """
-    settings = (
-        Workspace(root.resolve()),
-        resolution,
-        python_version,
-        browser_system_dependencies,
-        pytest_arguments,
-    )
+    settings = {
+        "workspace": Workspace(root=root.resolve()),
+        "resolution": resolution,
+        "python_version": python_version,
+        "browser_system_dependencies": browser_system_dependencies,
+        "pytest_arguments": pytest_arguments,
+    }
     if record_reads is not None:
         record_reads.mkdir(parents=True, exist_ok=True)
     run = (
-        SuiteRun(*settings)
+        SuiteRun(**settings)
         if record_reads is None
-        else TracedSuiteRun(*settings, record_directory=record_reads)
+        else TracedSuiteRun(**settings, record_directory=record_reads)
     )
     suites = run.suites
     if changed_since is not None:
         selection = SuiteSelection(
-            run,
-            SuiteSelection.changed_files_since(changed_since, run.workspace.root),
-            unread_file,
+            run=run,
+            changed_files=SuiteSelection.changed_files_since(
+                revision=changed_since, root=run.workspace.root
+            ),
+            unread_file=unread_file,
         )
         report = selection.report()
         logger.info(report)
         append_to_summary(report)
         suites = selection.chosen_suites
     failed = FailedSuites(
-        tuple(run.suite_directory(suite) for suite in suites if not run.passes(suite))
+        suite_directories=tuple(
+            run.suite_directory(suite=suite)
+            for suite in suites
+            if not run.passes(suite=suite)
+        )
     )
     if not failed.suite_directories:
         return
@@ -1004,22 +1040,22 @@ def join_reads(directory: Path, *, shard_count: int, root: Path = Path()) -> Non
     :param shard_count: How many shards the recording ran as.
     :param root: The workspace's root.
     """
-    run = SuiteRun(Workspace(root.resolve()))
-    affected = AffectedDistributions(run.workspace)
-    shards = RecordedShards(directory, shard_count)
+    run = SuiteRun(workspace=Workspace(root=root.resolve()))
+    affected = AffectedDistributions(workspace=run.workspace)
+    shards = RecordedShards(directory=directory, shard_count=shard_count)
     lost = []
     undeclared = []
     for suite in run.suites:
-        named = f"`{run.suite_directory(suite)}`"
-        record = shards.joined_record(run.suite_directory(suite))
+        named = f"`{run.suite_directory(suite=suite)}`"
+        record = shards.joined_record(suite_directory=run.suite_directory(suite=suite))
         if record is None:
             lost.append(named)
             continue
-        own_areas = affected.own_areas(suite.distribution)
-        declared = run.declared_reads_of(suite)
-        if declared.leaves_undeclared(record, own_areas):
+        own_areas = affected.own_areas(distribution=suite.distribution)
+        declared = run.declared_reads_of(suite=suite)
+        if declared.leaves_undeclared(record=record, own_areas=own_areas):
             undeclared.append(named)
-        report = record.report(own_areas, declared)
+        report = record.report(own_areas=own_areas, declared=declared)
         logger.info(report)
         append_to_summary(report)
     if undeclared:

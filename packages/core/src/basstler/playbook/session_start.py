@@ -77,7 +77,7 @@ class SessionStartPhase(IntEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StepReport:
     """
     What one step answers for its row of the summary.
@@ -94,13 +94,28 @@ class StepReport:
     """
 
     @classmethod
-    def from_text(cls, text: str) -> StepReport:
+    def from_text(cls, *, text: str) -> StepReport:
         """
-        :param text: What the step says, of at least one line.
-        :return: The report of its first line, listing the lines after it.
+        :param text: What the step says, of at least one line; it may quote what a
+            service answered.
+        :return: The report of its first line, listing the lines after it, without the
+            characters that do not print.
         """
-        line, *details = text.splitlines()
-        return cls(line, tuple(details))
+        line, *details = (cls.printable(text=line) for line in text.splitlines())
+        return cls(line=line, details=tuple(details))
+
+    @staticmethod
+    def printable(*, text: str) -> str:
+        """
+        :param text: Any text.
+        :return: It with a space for each whitespace character, and without the other
+            characters that do not print.
+        """
+        return "".join(
+            " " if character.isspace() else character
+            for character in text
+            if character.isspace() or character.isprintable()
+        )
 
     def __post_init__(self) -> None:
         """
@@ -108,10 +123,10 @@ class StepReport:
         """
         for line in (self.line, *self.details):
             if not line.isprintable():
-                raise ReportLineNotPrintable(line)
+                raise ReportLineNotPrintable(line=line)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Deadline:
     """
     The moment a session start stops waiting for its steps.
@@ -123,12 +138,12 @@ class Deadline:
     """
 
     @classmethod
-    def after(cls, seconds: float) -> Deadline:
+    def after(cls, *, seconds: float) -> Deadline:
         """
         :param seconds: How long from now.
         :return: The deadline that long from now.
         """
-        return cls(monotonic() + seconds)
+        return cls(end=monotonic() + seconds)
 
     @property
     def has_passed(self) -> bool:
@@ -144,7 +159,7 @@ class Deadline:
         wait(answers, timeout=max(0.0, self.end - monotonic()))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SessionStartStep(PlaybookComponent, ABC):
     """
     One thing a playbook does when a session starts, reported as one row of its summary.
@@ -173,7 +188,7 @@ class SessionStartStep(PlaybookComponent, ABC):
         return None
 
     @abstractmethod
-    def run(self, project_root: Path) -> StepReport | None:
+    def run(self, *, project_root: Path) -> StepReport | None:
         """
         :param project_root: The checkout the session works in.
         :return: The step's row, ``None`` where it has nothing to say, which leaves the
@@ -181,7 +196,7 @@ class SessionStartStep(PlaybookComponent, ABC):
         """
 
     def answer_by(
-        self, deadline: Deadline, executor: Executor, project_root: Path
+        self, *, deadline: Deadline, executor: Executor, project_root: Path
     ) -> Future[StepReport | None]:
         """
         Run the step, waiting for it until the deadline.
@@ -191,12 +206,12 @@ class SessionStartStep(PlaybookComponent, ABC):
         :param project_root: The checkout the session works in.
         :return: The step's report, not done where the deadline passed first.
         """
-        answer = executor.submit(self.run, project_root)
+        answer = executor.submit(self.run, project_root=project_root)
         deadline.wait_for(answer)
         return answer
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ChangingStep(SessionStartStep, ABC):
     """
     A step whose change must never be left halfway: the change begins only before the
@@ -204,7 +219,7 @@ class ChangingStep(SessionStartStep, ABC):
     """
 
     @abstractmethod
-    def prepare(self, project_root: Path) -> Callable[[], StepReport | None]:
+    def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:
         """
         Do everything that comes before the change, changing nothing.
 
@@ -212,17 +227,17 @@ class ChangingStep(SessionStartStep, ABC):
         :return: The change, which begins when called and answers the step's row.
         """
 
-    def run(self, project_root: Path) -> StepReport | None:
-        return self.prepare(project_root)()
+    def run(self, *, project_root: Path) -> StepReport | None:
+        return self.prepare(project_root=project_root)()
 
     def answer_by(
-        self, deadline: Deadline, executor: Executor, project_root: Path
+        self, *, deadline: Deadline, executor: Executor, project_root: Path
     ) -> Future[StepReport | None]:
         """
         :meth:`SessionStartStep.answer_by`, where only the preparation is left behind at
         the deadline.
         """
-        preparation = executor.submit(self.prepare, project_root)
+        preparation = executor.submit(self.prepare, project_root=project_root)
         deadline.wait_for(preparation)
         if not preparation.done() or deadline.has_passed:
             return Future()
@@ -233,7 +248,7 @@ class ChangingStep(SessionStartStep, ABC):
         return change
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CheckoutChangingStep(ChangingStep, ABC):
     """
     A step whose change is of files the user works on.
@@ -243,7 +258,7 @@ class CheckoutChangingStep(ChangingStep, ABC):
 # %% the summary
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SummaryRow:
     """
     One labelled row of the session start's summary.
@@ -267,6 +282,7 @@ class SummaryRow:
     @classmethod
     def from_failure(
         cls,
+        *,
         summary_label: str,
         error: BaseException,
         retry_command: str | None = None,
@@ -278,16 +294,18 @@ class SummaryRow:
         :return: The row saying the step's subject was not checked, and why, without any
             credential the error names, and the command where there is one.
         """
-        message = CredentialRedaction.from_environment().redacted(str(error))
-        reason = " ".join(message.split()) or type(error).__name__
-        printable_reason = "".join(
-            character for character in reason if character.isprintable()
+        message = CredentialRedaction.from_environment().redacted(text=str(error))
+        reason = (
+            " ".join(StepReport.printable(text=message).split()) or type(error).__name__
         )
-        return cls.not_checked(summary_label, printable_reason, retry_command)
+        return cls.not_checked(
+            summary_label=summary_label, reason=reason, retry_command=retry_command
+        )
 
     @classmethod
     def from_lateness(
         cls,
+        *,
         summary_label: str,
         deadline_seconds: float,
         retry_command: str | None = None,
@@ -300,12 +318,14 @@ class SummaryRow:
             command where there is one.
         """
         return cls.not_checked(
-            summary_label, f"no answer within {deadline_seconds:g} s", retry_command
+            summary_label=summary_label,
+            reason=f"no answer within {deadline_seconds:g} s",
+            retry_command=retry_command,
         )
 
     @classmethod
     def not_checked(
-        cls, summary_label: str, reason: str, retry_command: str | None
+        cls, *, summary_label: str, reason: str, retry_command: str | None
     ) -> SummaryRow:
         """
         :param summary_label: The label of the step that gave no answer.
@@ -314,7 +334,9 @@ class SummaryRow:
         :return: The row saying so.
         """
         by_hand = f" - run: {retry_command}" if retry_command else ""
-        return cls(summary_label, f"{NOT_CHECKED_PREFIX}{reason}{by_hand}")
+        return cls(
+            summary_label=summary_label, line=f"{NOT_CHECKED_PREFIX}{reason}{by_hand}"
+        )
 
     @property
     def rendered(self) -> str:
@@ -325,7 +347,7 @@ class SummaryRow:
         return "\n".join((row, *(f"    {detail}" for detail in self.details)))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StepRun:
     """
     One step started by a session start, and the answer it will give.
@@ -341,7 +363,7 @@ class StepRun:
     Its report, once it answers.
     """
 
-    def row(self, deadline_seconds: float) -> SummaryRow | None:
+    def row(self, *, deadline_seconds: float) -> SummaryRow | None:
         """
         :param deadline_seconds: How long the run was waited for.
         :return: The step's row: its report, or why its subject was not checked;
@@ -349,23 +371,31 @@ class StepRun:
         """
         if not self.answer.done() or self.answer.cancelled():
             return SummaryRow.from_lateness(
-                self.step.summary_label, deadline_seconds, self.step.retry_command
+                summary_label=self.step.summary_label,
+                deadline_seconds=deadline_seconds,
+                retry_command=self.step.retry_command,
             )
         error = self.answer.exception()
         if error is not None:
             return SummaryRow.from_failure(
-                self.step.summary_label, error, self.step.retry_command
+                summary_label=self.step.summary_label,
+                error=error,
+                retry_command=self.step.retry_command,
             )
         report = self.answer.result()
         if report is None:
             return None
-        return SummaryRow(self.step.summary_label, report.line, report.details)
+        return SummaryRow(
+            summary_label=self.step.summary_label,
+            line=report.line,
+            details=report.details,
+        )
 
 
 # %% the runner
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SessionStart:
     """
     The session-start steps of a playbook.
@@ -382,11 +412,12 @@ class SessionStart:
         The steps by phase, in playbook order within one.
         """
         return sorted(
-            self.playbook.components_of(SessionStartStep), key=lambda step: step.phase
+            self.playbook.components_of(kind=SessionStartStep),
+            key=lambda step: step.phase,
         )
 
     def run(
-        self, project_root: Path, deadline_seconds: float
+        self, *, project_root: Path, deadline_seconds: float
     ) -> tuple[SummaryRow, ...]:
         """
         Run every step, as :meth:`answered_rows` does.
@@ -397,11 +428,15 @@ class SessionStart:
             order.
         """
         return tuple(
-            chain.from_iterable(self.answered_rows(project_root, deadline_seconds))
+            chain.from_iterable(
+                self.answered_rows(
+                    project_root=project_root, deadline_seconds=deadline_seconds
+                )
+            )
         )
 
     def answered_rows(
-        self, project_root: Path, deadline_seconds: float
+        self, *, project_root: Path, deadline_seconds: float
     ) -> Iterator[tuple[SummaryRow, ...]]:
         """
         Run the steps before the checks one after another, then the checks at the same
@@ -414,7 +449,7 @@ class SessionStart:
             rows of the checks started, each in :attr:`ordered_steps` order. The first
             holds the checks' rows too where a late step kept them from starting.
         """
-        deadline = Deadline.after(deadline_seconds)
+        deadline = Deadline.after(seconds=deadline_seconds)
         steps = self.ordered_steps
         checks = [step for step in steps if step.phase is SessionStartPhase.CHECK]
         local_steps = steps[: len(steps) - len(checks)]
@@ -424,35 +459,47 @@ class SessionStart:
         for step in local_steps:
             if left_running or deadline.has_passed:
                 break
-            runs.append(StepRun(step, step.answer_by(deadline, executor, project_root)))
+            runs.append(
+                StepRun(
+                    step=step,
+                    answer=step.answer_by(
+                        deadline=deadline, executor=executor, project_root=project_root
+                    ),
+                )
+            )
             left_running = not runs[-1].answer.done()
         unstarted = local_steps[len(runs) :]
         if left_running or deadline.has_passed:
             unstarted += checks
             checks = []
-        yield self.rows_of(runs, deadline_seconds) + tuple(
+        yield self.rows_of(runs=runs, deadline_seconds=deadline_seconds) + tuple(
             SummaryRow.from_lateness(
-                step.summary_label, deadline_seconds, step.retry_command
+                summary_label=step.summary_label,
+                deadline_seconds=deadline_seconds,
+                retry_command=step.retry_command,
             )
             for step in unstarted
         )
         runs = [
-            StepRun(step, executor.submit(step.run, project_root)) for step in checks
+            StepRun(
+                step=step, answer=executor.submit(step.run, project_root=project_root)
+            )
+            for step in checks
         ]
         deadline.wait_for(*(run.answer for run in runs))
         executor.shutdown(wait=False, cancel_futures=True)
-        yield self.rows_of(runs, deadline_seconds)
+        yield self.rows_of(runs=runs, deadline_seconds=deadline_seconds)
 
     @staticmethod
     def rows_of(
-        runs: Sequence[StepRun], deadline_seconds: float
+        *, runs: Sequence[StepRun], deadline_seconds: float
     ) -> tuple[SummaryRow, ...]:
         """
         :param runs: Steps that were started.
         :param deadline_seconds: How long the whole run was waited for.
         :return: The row of each, in order, but for those with nothing to say.
         """
-        rows = (run.row(deadline_seconds) for run in runs)
+        rows = (run.row(deadline_seconds=deadline_seconds) for run in runs)
         return tuple(row for row in rows if row is not None)
 
 
@@ -485,9 +532,13 @@ def start_session(
         os.dup(sys.stdout.fileno()), "w", encoding="utf-8", newline="\n"
     )
     os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
-    session_start = SessionStart(PlaybookFile(project_root).read())
+    session_start = SessionStart(
+        playbook=PlaybookFile(project_root=project_root).read()
+    )
     endings = ("\n" if separate_checks else "", "")
-    answered = session_start.answered_rows(project_root, deadline_seconds)
+    answered = session_start.answered_rows(
+        project_root=project_root, deadline_seconds=deadline_seconds
+    )
     for rows, ending in zip(answered, endings, strict=True):
         summary.write("".join(f"{row.rendered}\n" for row in rows) + ending)
         summary.flush()

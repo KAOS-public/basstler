@@ -22,32 +22,32 @@ def test_a_subprocess_call_running_bash_by_its_name_is_reported():
     """
     A command line handed to :mod:`subprocess` is reported.
     """
-    snippet = MarkedSnippet(BashByNameSnippet.SUBPROCESS_CALL)
-    assert snippet.reported_lines(BashByNameChecker()) == snippet.marked_lines
+    snippet = MarkedSnippet(path=BashByNameSnippet.SUBPROCESS_CALL)
+    assert snippet.reported_lines(checker=BashByNameChecker()) == snippet.marked_lines
 
 
 def test_a_subprocess_imported_under_another_name_is_resolved():
     """
     A call is a :mod:`subprocess` call by what it imports, not by how it is spelled.
     """
-    snippet = MarkedSnippet(BashByNameSnippet.IMPORTED_SUBPROCESS)
-    assert snippet.reported_lines(BashByNameChecker()) == snippet.marked_lines
+    snippet = MarkedSnippet(path=BashByNameSnippet.IMPORTED_SUBPROCESS)
+    assert snippet.reported_lines(checker=BashByNameChecker()) == snippet.marked_lines
 
 
 def test_a_returned_command_running_bash_by_its_name_is_reported():
     """
     A command line returned for a caller to run is reported.
     """
-    snippet = MarkedSnippet(BashByNameSnippet.RETURNED_COMMAND)
-    assert snippet.reported_lines(BashByNameChecker()) == snippet.marked_lines
+    snippet = MarkedSnippet(path=BashByNameSnippet.RETURNED_COMMAND)
+    assert snippet.reported_lines(checker=BashByNameChecker()) == snippet.marked_lines
 
 
 def test_the_located_bash_and_a_tuple_of_names_are_not_reported():
     """
     The located bash is not, and neither is a tuple of names that runs nothing.
     """
-    snippet = MarkedSnippet(BashByNameSnippet.LOCATED_BASH)
-    assert snippet.reported_lines(BashByNameChecker()) == snippet.marked_lines
+    snippet = MarkedSnippet(path=BashByNameSnippet.LOCATED_BASH)
+    assert snippet.reported_lines(checker=BashByNameChecker()) == snippet.marked_lines
 
 
 # %% what the fix leaves
@@ -63,12 +63,14 @@ def test_a_command_in_an_environment_the_code_does_not_name_is_left(snippet):
     Where no name says which environment bash runs in, the command is reported and the
     fix changes nothing, rather than guess one.
     """
-    marked = MarkedSnippet(snippet)
-    source_file = EditablePythonSourceFile(snippet)
+    marked = MarkedSnippet(path=snippet)
+    source_file = EditablePythonSourceFile(path=snippet)
 
-    fixed = SourceFixer((BashByNameChecker(),)).fix_module(source_file)
+    fixed = SourceFixer(checkers=(BashByNameChecker(),)).fix_module(
+        source_file=source_file
+    )
 
-    assert marked.reported_lines(BashByNameChecker()) == marked.marked_lines
+    assert marked.reported_lines(checker=BashByNameChecker()) == marked.marked_lines
     assert fixed.result.code == source_file.read()
 
 
@@ -80,5 +82,7 @@ def test_no_code_in_the_repository_starts_bash_by_its_name(repository_sources):
     Every bash the package, its scripts and its suite start is the one
     :class:`basstler.bash.Bash` locates, so the suite passes on Windows too.
     """
-    violations = CheckerSuite((BashByNameChecker(),)).violations(repository_sources)
+    violations = CheckerSuite(checkers=(BashByNameChecker(),)).violations(
+        paths=repository_sources
+    )
     assert [violation.render() for violation in violations] == []

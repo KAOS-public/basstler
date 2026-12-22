@@ -37,4 +37,4 @@ class GraphQLDocument(StrEnum):
 
     def read(self) -> str:
         """:return: The document's text."""
-        return TextFile(GitHubPackageLocation.QUERIES / f"{self}.graphql").read()
+        return TextFile(path=GitHubPackageLocation.QUERIES / f"{self}.graphql").read()

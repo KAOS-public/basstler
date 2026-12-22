@@ -25,7 +25,7 @@ class RunCallWithArgument(CodePattern):
     """
     A call of ``run`` given at least one argument, the first of which is saved.
 
-        >>> RunCallWithArgument.sources_in("run(command); run()")
+        >>> RunCallWithArgument.sources_in(source="run(command); run()")
         ['run(command)']
     """
 
@@ -45,7 +45,9 @@ def module() -> PositionedModule:
     :return: The module of calls without arguments, with one, and with a trailing comma.
     """
     return PositionedModule(
-        EditablePythonSourceFile(CodeModificationSnippet.CALL_ARGUMENTS).parse()
+        module=EditablePythonSourceFile(
+            path=CodeModificationSnippet.CALL_ARGUMENTS
+        ).parse()
     )
 
 
@@ -63,7 +65,7 @@ def test_the_nodes_with_the_shape_are_found_in_the_order_of_the_source():
     """
     Of the three calls of ``run``, the one given nothing is not found.
     """
-    occurrences = list(RunCallWithArgument.found_in(module()))
+    occurrences = list(RunCallWithArgument.found_in(module=module()))
 
     assert [source_of(occurrence.node) for occurrence in occurrences] == [
         "run(command)",
@@ -77,7 +79,7 @@ def test_an_occurrence_is_the_node_and_its_code_range():
     """
     positioned = module()
 
-    for occurrence in RunCallWithArgument.found_in(positioned):
+    for occurrence in RunCallWithArgument.found_in(module=positioned):
         assert occurrence.location == positioned.positions[occurrence.node]
 
 
@@ -100,7 +102,10 @@ def test_a_node_matches_only_the_pattern_it_has_the_shape_of(
     """
     A call of ``run`` given an argument matches; a call given none, and a name, do not.
     """
-    assert RunCallWithArgument.matches(libcst.parse_expression(source)) is has_the_shape
+    assert (
+        RunCallWithArgument.matches(node=libcst.parse_expression(source))
+        is has_the_shape
+    )
 
 
 # %% capturing
@@ -114,5 +119,7 @@ def test_the_nodes_the_matcher_saves_are_captured_by_name():
         libcst.parse_expression("run(command, check)"), libcst.Call
     )
 
-    assert RunCallWithArgument.captures(call) == {FIRST_ARGUMENT_SAVED_AS: call.args[0]}
-    assert RunCallWithArgument.captures(libcst.Name("run")) is None
+    assert RunCallWithArgument.captures(node=call) == {
+        FIRST_ARGUMENT_SAVED_AS: call.args[0]
+    }
+    assert RunCallWithArgument.captures(node=libcst.Name("run")) is None

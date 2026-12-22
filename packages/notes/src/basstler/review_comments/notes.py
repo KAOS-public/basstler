@@ -36,7 +36,7 @@ from basstler.shell_configuration import FetchedBranchReference
 # %% one write
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReviewCommentWrite(NotesEdit):
     """
     New records of pull requests' review threads, and the time of a collection, written
@@ -54,18 +54,18 @@ class ReviewCommentWrite(NotesEdit):
     collection.
     """
 
-    def apply(self, root: Path) -> None:
+    def apply(self, *, root: Path) -> None:
         changes: dict[PurePosixPath, str | None] = {
             ReviewCommentLocation.pull_request_record(
-                record.pull_request.number
-            ): self._document(record.to_json())
+                number=record.pull_request.number
+            ): self._document(content=record.to_json())
             for record in self.records
         }
         if self.collected_at is not None:
             changes[PurePosixPath(ReviewCommentLocation.COLLECTION.as_posix())] = (
-                self._document(CollectionMark(self.collected_at).to_json())
+                self._document(content=CollectionMark(self.collected_at).to_json())
             )
-        NotesFileChanges(changes).apply(root)
+        NotesFileChanges(changes=changes).apply(root=root)
 
     @property
     def message(self) -> str:
@@ -76,7 +76,7 @@ class ReviewCommentWrite(NotesEdit):
         return f"save the review comments of {numbers or 'no pull request'}"
 
     @staticmethod
-    def _document(content: dict[str, Any]) -> str:
+    def _document(*, content: dict[str, Any]) -> str:
         """
         :param content: A record's saved form.
         :return: It as the text of its file.
@@ -87,7 +87,7 @@ class ReviewCommentWrite(NotesEdit):
 # %% who may keep a repository's comments
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PrivateCommentGuard:
     """
     Which repositories' comments a notes repository may keep.
@@ -103,7 +103,7 @@ class PrivateCommentGuard:
     Reads who can read either repository.
     """
 
-    def ensure_may_keep(self, repository: Repository) -> None:
+    def ensure_may_keep(self, *, repository: Repository) -> None:
         """
         :param repository: The repository the comments were written in.
         :raises PrivateCommentsInPublicNotesError: If the notes live in another
@@ -111,18 +111,24 @@ class PrivateCommentGuard:
         """
         if (
             repository != self.notes_repository
-            and RepositoryVisibility.read_from(self.github, repository)
+            and RepositoryVisibility.read_from(
+                github=self.github, repository=repository
+            )
             is not RepositoryVisibility.PUBLIC
-            and RepositoryVisibility.read_from(self.github, self.notes_repository)
+            and RepositoryVisibility.read_from(
+                github=self.github, repository=self.notes_repository
+            )
             is not RepositoryVisibility.PRIVATE
         ):
-            raise PrivateCommentsInPublicNotesError(repository, self.notes_repository)
+            raise PrivateCommentsInPublicNotesError(
+                repository=repository, notes_repository=self.notes_repository
+            )
 
 
 # %% the notes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReviewCommentNotes(HasRepository):
     """
     The review comments written in :attr:`repository`, kept on its personal-notes
@@ -141,8 +147,9 @@ class ReviewCommentNotes(HasRepository):
     """
 
     @classmethod
-    def of_clone(
+    def from_clone(
         cls,
+        *,
         project_root: Path,
         environment: Mapping[str, str],
         github: GitHubAttemptReader,
@@ -153,20 +160,27 @@ class ReviewCommentNotes(HasRepository):
         :param github: Reads who can read the repository and its notes repository.
         :return: The clone's own repository's comments, on its personal-notes branch.
         :raises CheckoutRepositoryUnknownError: If the clone names no GitHub repository.
-        :raises PrivateCommentsInPublicNotesError: See :meth:`for_access`.
+        :raises PrivateCommentsInPublicNotesError: See :meth:`from_access`.
         """
-        access = NotesRepositoryAccess.of_clone(project_root, environment)
+        access = NotesRepositoryAccess.from_clone(
+            project_root=project_root, environment=environment
+        )
         if access is None:
             raise CheckoutRepositoryUnknownError()
         branch = PersonalNotesBranch(
-            PersonalNotesLocation.resolve(project_root, environment),
-            GitCommandRunner.with_network_timeout(project_root),
+            location=PersonalNotesLocation.resolve(
+                project_root=project_root, environment=environment
+            ),
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=project_root
+            ),
         )
-        return cls.for_access(access, branch, github)
+        return cls.from_access(access=access, branch=branch, github=github)
 
     @classmethod
-    def for_access(
+    def from_access(
         cls,
+        *,
         access: NotesRepositoryAccess,
         branch: PersonalNotesBranch,
         github: GitHubAttemptReader,
@@ -184,21 +198,23 @@ class ReviewCommentNotes(HasRepository):
         repository = access.checkout_repository
         if repository is None:
             raise CheckoutRepositoryUnknownError()
-        PrivateCommentGuard(access.notes_repository, github).ensure_may_keep(repository)
-        return cls(repository, branch)
+        PrivateCommentGuard(
+            notes_repository=access.notes_repository, github=github
+        ).ensure_may_keep(repository=repository)
+        return cls(repository=repository, branch=branch)
 
-    def saved(self, number: int) -> PullRequestReviewRecord | None:
+    def saved(self, *, number: int) -> PullRequestReviewRecord | None:
         """
         :param number: A pull request's number.
         :return: Its record on the branch as last fetched, ``None`` when it has none.
         """
         text = self.branch.git.file_at(
-            FetchedBranchReference.PERSONAL_NOTES,
-            ReviewCommentLocation.pull_request_record(number),
+            commit=FetchedBranchReference.PERSONAL_NOTES,
+            path=ReviewCommentLocation.pull_request_record(number=number),
         )
         if text is None:
             return None
-        return PullRequestReviewRecord.from_json(json.loads(text), self)
+        return PullRequestReviewRecord.from_json(data=json.loads(text), read=self)
 
     def last_collection(self) -> datetime | None:
         """
@@ -206,13 +222,14 @@ class ReviewCommentNotes(HasRepository):
             fetched says, ``None`` when none has.
         """
         text = self.branch.git.file_at(
-            FetchedBranchReference.PERSONAL_NOTES, ReviewCommentLocation.COLLECTION
+            commit=FetchedBranchReference.PERSONAL_NOTES,
+            path=ReviewCommentLocation.COLLECTION,
         )
         if text is None:
             return None
-        return CollectionMark.from_json(json.loads(text)).collected_at
+        return CollectionMark.from_json(data=json.loads(text)).collected_at
 
-    def save(self, write: ReviewCommentWrite) -> NotesWriteOutcome:
+    def save(self, *, write: ReviewCommentWrite) -> NotesWriteOutcome:
         """
         Push *write* to the personal-notes branch.
 
@@ -224,8 +241,8 @@ class ReviewCommentNotes(HasRepository):
         for record in write.records:
             if record.pull_request.repository != self.repository:
                 raise CommentsOutsideTheirNotesError(
-                    record.pull_request, self.repository
+                    pull_request=record.pull_request, notes_owner=self.repository
                 )
-        return NotesBranchWriter(self.branch, self.push_attempts).write(
-            write, write.message
-        )
+        return NotesBranchWriter(
+            branch=self.branch, push_attempts=self.push_attempts
+        ).write(edit=write, message=write.message)

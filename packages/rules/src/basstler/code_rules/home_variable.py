@@ -29,7 +29,7 @@ class HomeVariableSetting(CodePattern):
     first argument is the literal name ``HOME``.
 
         >>> source = "patch.setenv('HOME', home); patch.setenv('PATH', path)"
-        >>> HomeVariableSetting.sources_in(source)
+        >>> HomeVariableSetting.sources_in(source=source)
         ["patch.setenv('HOME', home)"]
     """
 
@@ -54,7 +54,7 @@ class HomeVariableSetting(CodePattern):
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HomeVariableChecker(SyntaxTreeChecker):
     """
     Finds code setting ``HOME`` to move the home directory: Windows reads
@@ -63,14 +63,14 @@ class HomeVariableChecker(SyntaxTreeChecker):
 
     @override
     def violations_of_module(
-        self, path: Path, module: PositionedModule
+        self, *, path: Path, module: PositionedModule
     ) -> Iterator[CodeRuleViolation]:
-        for occurrence in HomeVariableSetting.found_in(module):
+        for occurrence in HomeVariableSetting.found_in(module=module):
             yield CodeRuleViolation(
-                path,
-                occurrence.location.start.line,
-                occurrence.location.end.line,
-                f"sets {OperatingSystemVariable.HOME} to move the home directory, which "
+                path=path,
+                first_line=occurrence.location.start.line,
+                last_line=occurrence.location.end.line,
+                description=f"sets {OperatingSystemVariable.HOME} to move the home directory, which "
                 f"{Path.__name__}.{Path.home.__name__}() ignores on Windows; patch "
                 f"{Path.__name__}.{Path.home.__name__} instead",
             )

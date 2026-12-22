@@ -20,7 +20,7 @@ from basstler.stack.checkout import GitArgument
 from basstler.stack.report import MergeVerdict
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -48,7 +48,7 @@ class ProbedReference(StrEnum):
 # %% the verdict
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergeProbeResult:
     """
     What merging one fetched branch into another gives.
@@ -109,7 +109,7 @@ class MergeProbeResult:
 # %% the probe
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergeProbe:
     """
     A merge of one branch of a remote into another, run without touching any branch or
@@ -136,7 +136,7 @@ class MergeProbe:
     The branch merged, such as a pull request's head.
     """
 
-    def run(self, working_directory: Path) -> MergeProbeResult:
+    def run(self, *, working_directory: Path) -> MergeProbeResult:
         """
         Fetch both branches and merge them.
 
@@ -145,7 +145,7 @@ class MergeProbe:
         :raises GitCommandFailed: If either branch cannot be fetched, or git cannot
             merge them for a reason other than a conflict.
         """
-        git = GitCommandRunner(working_directory)
+        git = GitCommandRunner(working_directory=working_directory)
         for location, branch, reference in (
             (self.base_location, self.base, ProbedReference.BASE),
             (self.head_location, self.head, ProbedReference.HEAD),

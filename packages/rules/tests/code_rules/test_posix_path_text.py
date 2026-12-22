@@ -19,7 +19,8 @@ def test_text_that_is_no_known_path_is_not_reported():
     left alone.
     """
     assert (
-        list(PosixPathTextChecker().violations(PosixPathTextSnippet.OTHER_TEXT)) == []
+        list(PosixPathTextChecker().violations(path=PosixPathTextSnippet.OTHER_TEXT))
+        == []
     )
 
 
@@ -33,5 +34,7 @@ def test_no_code_in_the_repository_turns_a_known_path_into_other_text(
     Every path the package, its scripts and its suite turn into text is POSIX text,
     which reads the same on Windows.
     """
-    violations = CheckerSuite((PosixPathTextChecker(),)).violations(repository_sources)
+    violations = CheckerSuite(checkers=(PosixPathTextChecker(),)).violations(
+        paths=repository_sources
+    )
     assert [violation.render() for violation in violations] == []

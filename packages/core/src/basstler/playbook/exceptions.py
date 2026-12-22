@@ -12,7 +12,7 @@ from krrood.exceptions import DataclassException
 from basstler.playbook.component import PlaybookComponent
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ComponentNotInPlaybook(DataclassException, LookupError):
     """
     Raised when a component to leave out of a playbook is not in it.
@@ -33,7 +33,7 @@ class ComponentNotInPlaybook(DataclassException, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlaybookNotDeclared(DataclassException, LookupError):
     """
     Raised when a project's playbook module does not declare its playbook.
@@ -60,7 +60,7 @@ class PlaybookNotDeclared(DataclassException, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ReportLineNotPrintable(DataclassException, ValueError):
     """
     Raised when a session-start step reports a line the summary cannot print as one row.

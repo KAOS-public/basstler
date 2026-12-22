@@ -24,12 +24,12 @@ from basstler.setup.plugin_updates import (
 )
 from basstler.setup.session_start_steps import PluginUpdatesReport
 
-RUNNING = ReleaseVersion(1, 0, 0)
+RUNNING = ReleaseVersion(major=1, minor=0, patch=0)
 """
 The release the session runs.
 """
 
-NEWER = ReleaseVersion(1, 1, 0)
+NEWER = ReleaseVersion(major=1, minor=1, patch=0)
 """
 A release published after it.
 """
@@ -45,7 +45,7 @@ def plugin_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     directory.mkdir()
     published = tmp_path / "published"
     published.mkdir()
-    releases = GitCommandRunner(published)
+    releases = GitCommandRunner(working_directory=published)
     releases.run("init", "--quiet")
     releases.run("config", "user.name", "Test Author")
     releases.run("config", "user.email", "author@example.com")
@@ -70,8 +70,12 @@ def row_naming(
     :param latest: The latest release the row is to know of.
     :return: The row of that plugin.
     """
-    installation = PluginInstallation.of_session(plugin_root, project_root)
-    return StepReport(installation.update_status(RUNNING, latest).detail)
+    installation = PluginInstallation.from_session(
+        plugin_root=plugin_root, project_root=project_root
+    )
+    return StepReport(
+        line=installation.update_status(running=RUNNING, latest=latest).detail
+    )
 
 
 # %% the row
@@ -81,7 +85,7 @@ def test_says_whether_the_plugin_updates_itself(plugin_root: Path, tmp_path: Pat
     """
     A plugin run from a directory is said to be updated by nothing.
     """
-    report = PluginUpdatesReport().run(tmp_path)
+    report = PluginUpdatesReport().run(project_root=tmp_path)
 
     assert report.line.startswith(f"it runs from {plugin_root},")
     assert report == row_naming(plugin_root, tmp_path, RUNNING)
@@ -93,9 +97,9 @@ def test_names_a_newer_release_of_the_configured_repository(
     """
     The repository the plugin is installed from is the one asked for its releases.
     """
-    GitCommandRunner(tmp_path / "published").run("tag", NEWER.tag)
+    GitCommandRunner(working_directory=tmp_path / "published").run("tag", NEWER.tag)
 
-    report = PluginUpdatesReport().run(tmp_path)
+    report = PluginUpdatesReport().run(project_root=tmp_path)
 
     assert str(NEWER) in report.line
     assert report == row_naming(plugin_root, tmp_path, NEWER)
@@ -111,7 +115,7 @@ def test_releases_that_cannot_be_read_leave_the_row_without_one(
         SetupBasstlerVariable.REPOSITORY_URL, (tmp_path / "gone").as_uri()
     )
 
-    report = PluginUpdatesReport().run(tmp_path)
+    report = PluginUpdatesReport().run(project_root=tmp_path)
 
     assert report == row_naming(plugin_root, tmp_path, None)
 
@@ -125,11 +129,11 @@ def test_keeps_the_plugin_for_what_runs_without_a_session(
     """
     The local site reads the running plugin's release and source from the record.
     """
-    PluginUpdatesReport().run(tmp_path)
+    PluginUpdatesReport().run(project_root=tmp_path)
 
     assert SessionPluginRecord.read(
-        SessionPluginRecord.path_for_current_user()
-    ) == SessionPluginRecord(PluginSource.DIRECTORY, RUNNING)
+        path=SessionPluginRecord.path_for_current_user()
+    ) == SessionPluginRecord(source=PluginSource.DIRECTORY, release=RUNNING)
 
 
 # %% the default playbook

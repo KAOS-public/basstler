@@ -19,8 +19,8 @@ def test_a_path_put_after_the_file_scheme_is_reported():
     """
     Each formatted string that is ``file://`` followed by one path is reported.
     """
-    snippet = MarkedSnippet(FileUriSnippet.PATH_AFTER_SCHEME)
-    assert snippet.reported_code(FileUriChecker()) == [
+    snippet = MarkedSnippet(path=FileUriSnippet.PATH_AFTER_SCHEME)
+    assert snippet.reported_code(checker=FileUriChecker()) == [
         'url = f"file://{repository}"',
         'nested_url = str(f"file://{repository.parent}")',
     ]
@@ -30,7 +30,7 @@ def test_other_urls_are_not_reported():
     """
     URLs that are anything but ``file://`` and one unconverted path are left alone.
     """
-    assert list(FileUriChecker().violations(FileUriSnippet.OTHER_URLS)) == []
+    assert list(FileUriChecker().violations(path=FileUriSnippet.OTHER_URLS)) == []
 
 
 # %% this repository
@@ -43,5 +43,7 @@ def test_no_code_in_the_repository_puts_a_path_after_the_file_scheme(
     Every file URL the package, its scripts and its suite build comes from
     :meth:`pathlib.PurePath.as_uri`, which Windows paths need.
     """
-    violations = CheckerSuite((FileUriChecker(),)).violations(repository_sources)
+    violations = CheckerSuite(checkers=(FileUriChecker(),)).violations(
+        paths=repository_sources
+    )
     assert [violation.render() for violation in violations] == []

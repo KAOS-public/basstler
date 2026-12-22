@@ -5,6 +5,8 @@ them.
 
 from __future__ import annotations
 
+from krrood.patterns.called_positionally import called_positionally
+
 from enum import StrEnum
 from typing import Annotated, Any
 
@@ -47,6 +49,7 @@ class Author(ValidatedJSONModel):
         """
         return "(unknown)"
 
+    @called_positionally
     @model_validator(mode="before")
     @classmethod
     def read_deleted_account(cls, data: Any) -> Any:
@@ -103,7 +106,7 @@ class ThreadComment(
     ReviewComment,
     config=ConfigDict(
         alias_generator=RenamedKeys(
-            {
+            keys={
                 "database_identifier": "databaseId",
                 "quoted_code": "diffHunk",
                 "created_at": "createdAt",

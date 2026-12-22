@@ -11,7 +11,7 @@ class ShownPattern(CodePattern):
     """
     A name.
 
-        >>> ShownPattern.sources_in("name")
+        >>> ShownPattern.sources_in(source="name")
         ['name']
     """
 

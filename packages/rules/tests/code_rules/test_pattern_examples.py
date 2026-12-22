@@ -18,8 +18,10 @@ def test_a_pattern_without_an_example_is_reported():
     """
     A pattern showing an example is not, and neither is a class that is no pattern.
     """
-    snippet = MarkedSnippet(PatternExampleSnippet.PATTERNS)
-    assert snippet.reported_lines(PatternExampleChecker()) == snippet.marked_lines
+    snippet = MarkedSnippet(path=PatternExampleSnippet.PATTERNS)
+    assert (
+        snippet.reported_lines(checker=PatternExampleChecker()) == snippet.marked_lines
+    )
 
 
 # %% this repository
@@ -30,5 +32,7 @@ def test_every_pattern_in_the_repository_shows_what_it_matches(repository_source
     No pattern of the package, its scripts or its suite leaves its shape to be worked
     out from its matcher.
     """
-    violations = CheckerSuite((PatternExampleChecker(),)).violations(repository_sources)
+    violations = CheckerSuite(checkers=(PatternExampleChecker(),)).violations(
+        paths=repository_sources
+    )
     assert [violation.render() for violation in violations] == []

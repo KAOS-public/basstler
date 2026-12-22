@@ -20,7 +20,7 @@ class CodeRulesInstructionsTemplate(InstructionsTemplateFile):
     The template ``AGENTS.md`` is rendered from.
     """
 
-    AGENTS = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "agents.md.jinja")
+    AGENTS = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "agents.md.jinja")
     """
     The content of ``AGENTS.md``: rules under the headings of their sections.
     """
@@ -32,7 +32,7 @@ class CodeRulesPackageLocation(PackageFile):
     """
 
     GITHUB_REPOSITORY_MODULE = INSTALLED_PACKAGE.shipped(
-        Path("github") / "repository.py"
+        path=Path("github") / "repository.py"
     )
     """
     The module whose :class:`basstler.github.repository.Repository` builds every

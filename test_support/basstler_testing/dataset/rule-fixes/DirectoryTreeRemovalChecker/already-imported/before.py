@@ -19,4 +19,4 @@ def clean(clone: Path, scratch: Path) -> None:
         clone,
         ignore_errors=False,
     )
-    DirectoryTree(scratch).remove()
+    DirectoryTree(root=scratch).remove()

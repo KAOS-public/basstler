@@ -1,10 +1,6 @@
 """
-The finish summary a whole pass prints: what it left for its developer, in markdown.
-
-Its size is bounded whatever the size of the stack: every section lists at most a fixed
-number of entries and every conflict a fixed number of files, and the rest is counted. The
-whole report is written to a file beside it, and every conflict and failing check is
-already in a comment on its pull request.
+The finish summary a whole pass prints: what it left for its developer, in markdown, of
+a bounded size whatever the size of the stack.
 """
 
 from __future__ import annotations
@@ -168,7 +164,7 @@ class PassCount(StrEnum):
 # %% links
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MarkdownLink:
     """
     A markdown link whose target is a web URL or an anchor on the same page.
@@ -190,12 +186,12 @@ class MarkdownLink:
             anchor, or holds whitespace, which ends a markdown link target early.
         """
         if any(character.isspace() for character in self.target):
-            raise MarkdownLinkTargetError(self.label, self.target)
+            raise MarkdownLinkTargetError(label=self.label, target=self.target)
         if self.target.startswith("#") and len(self.target) > 1:
             return
         parts = urlsplit(self.target)
         if parts.scheme not in set(AllowedUrlScheme) or not parts.netloc:
-            raise MarkdownLinkTargetError(self.label, self.target)
+            raise MarkdownLinkTargetError(label=self.label, target=self.target)
 
     def __str__(self) -> str:
         """:return: The link, as markdown."""
@@ -205,7 +201,7 @@ class MarkdownLink:
 # %% the summary
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FinishSummary:
     """
     One pass's report, written for the developer who reads it once.
@@ -237,7 +233,7 @@ class FinishSummary:
     """
 
     @staticmethod
-    def heading_line(heading: str) -> str:
+    def heading_line(*, heading: str) -> str:
         """
         :param heading: The section's heading.
         :return: The markdown line opening that section.
@@ -251,37 +247,45 @@ class FinishSummary:
         """
         return {branch.name: branch for branch in self.stack.branches}
 
-    def as_markdown(self) -> str:
+    def to_markdown(self) -> str:
         """
         :return: The status, then every section that has something in it, in the order
             of :class:`FinishSummaryHeading`.
         """
         sections = {
-            FinishSummaryHeading.PENDING_LINKS: self.capped(self.pending_links()),
-            FinishSummaryHeading.REPORTED: self.capped(self.reported()),
-            FinishSummaryHeading.REPARENTS: self.capped(self.reparents()),
+            FinishSummaryHeading.PENDING_LINKS: self.capped(
+                entries=self.pending_links()
+            ),
+            FinishSummaryHeading.REPORTED: self.capped(entries=self.reported()),
+            FinishSummaryHeading.REPARENTS: self.capped(entries=self.reparents()),
             FinishSummaryHeading.FORK_BASE: self.fork_base(),
-            FinishSummaryHeading.CLOSED_AS_LANDED: self.capped(self.closed_as_landed()),
+            FinishSummaryHeading.CLOSED_AS_LANDED: self.capped(
+                entries=self.closed_as_landed()
+            ),
             FinishSummaryHeading.CLOSING_FOLLOW_UPS: list(
                 self.report.closing_follow_ups
             ),
-            FinishSummaryHeading.LANDED: self.capped(self.landed()),
+            FinishSummaryHeading.LANDED: self.capped(entries=self.landed()),
             FinishSummaryHeading.RESTACKED: self.restacked(),
-            FinishSummaryHeading.UNPUBLISHED: self.capped(self.unpublished()),
-            FinishSummaryHeading.WITHHELD: self.branch_list(RestackOutcome.WITHHELD),
-            FinishSummaryHeading.FAILING_CHECKS: self.capped(self.failing_checks()),
+            FinishSummaryHeading.UNPUBLISHED: self.capped(entries=self.unpublished()),
+            FinishSummaryHeading.WITHHELD: self.branch_list(
+                outcome=RestackOutcome.WITHHELD
+            ),
+            FinishSummaryHeading.FAILING_CHECKS: self.capped(
+                entries=self.failing_checks()
+            ),
             FinishSummaryHeading.LINK_LABELS_CLEARED: self.code_list(
-                self.report.promotion_labels_cleared
+                names=self.report.promotion_labels_cleared
             ),
             FinishSummaryHeading.UPSTREAM_PULL_REQUEST_SYNCHRONIZATION: self.capped(
-                self.upstream_pull_request_synchronization_changes()
+                entries=self.upstream_pull_request_synchronization_changes()
             ),
             FinishSummaryHeading.UPSTREAM_REVIEW_REFRESHES: self.capped(
-                self.upstream_review_refreshes()
+                entries=self.upstream_review_refreshes()
             ),
-            FinishSummaryHeading.SKIPPED: self.capped(self.skipped()),
+            FinishSummaryHeading.SKIPPED: self.capped(entries=self.skipped()),
             FinishSummaryHeading.NOT_ON_THE_FORK: self.code_list(
-                self.report.fork_refresh.missing_branches
+                names=self.report.fork_refresh.missing_branches
             ),
         }
         lines = [
@@ -290,7 +294,7 @@ class FinishSummary:
         ]
         for heading, entries in sections.items():
             if entries:
-                lines += ["", self.heading_line(heading), "", *entries]
+                lines += ["", self.heading_line(heading=heading), "", *entries]
         if self.full_report is not None:
             lines += ["", f"Full report: `{self.full_report}`"]
         return "\n".join(lines)
@@ -302,26 +306,26 @@ class FinishSummary:
         """
         report = self.report
         outcomes = [outcome.outcome for outcome in report.restacked]
-        checks = CheckOverview(self.stack)
+        checks = CheckOverview(stack=self.stack)
         counted = {
             PassCount.PUSHED: outcomes.count(RestackOutcome.PUSHED),
             PassCount.UP_TO_DATE: outcomes.count(RestackOutcome.UP_TO_DATE),
             PassCount.LEFT_FOR_SOMEBODY: len(report.branches_left_unpublished),
             PassCount.LINKS_RECORDED: len(report.promoted),
             PassCount.FAILING_CHECKS: len(
-                checks.branches_in(CombinedCheckState.FAILURE)
-                + checks.branches_in(CombinedCheckState.ERROR)
+                checks.branches_in(state=CombinedCheckState.FAILURE)
+                + checks.branches_in(state=CombinedCheckState.ERROR)
             ),
             PassCount.CHECKS_RUNNING: len(
-                checks.branches_in(CombinedCheckState.PENDING)
-                + checks.branches_in(CombinedCheckState.EXPECTED)
+                checks.branches_in(state=CombinedCheckState.PENDING)
+                + checks.branches_in(state=CombinedCheckState.EXPECTED)
             ),
             PassCount.REPARENTS_LEFT: len(report.reparents),
         }
         named = [f"{count} {what}" for what, count in counted.items() if count]
         return ", ".join(named) or "nothing to do"
 
-    def capped(self, entries: list[str]) -> list[str]:
+    def capped(self, *, entries: list[str]) -> list[str]:
         """
         :param entries: A section's entries.
         :return: The first :attr:`entries_per_section` of them, and a count of the rest.
@@ -331,21 +335,21 @@ class FinishSummary:
             return entries
         return [*entries[: self.entries_per_section], f"- and {hidden} more"]
 
-    def pull_request_link(self, number: int) -> str:
+    def pull_request_link(self, *, number: int) -> str:
         """
         :param number: A fork pull request.
         :return: A markdown link to it, labelled by its number.
         """
-        url = self.stack.configuration.fork_repository.pull_request_url(number)
-        return str(MarkdownLink(f"#{number}", url))
+        url = self.stack.configuration.fork_repository.pull_request_url(number=number)
+        return str(MarkdownLink(label=f"#{number}", target=url))
 
-    def branch_line(self, branch: StackBranch) -> str:
+    def branch_line(self, *, branch: StackBranch) -> str:
         """
         :param branch: A branch of the stack.
         :return: Its pull request, title and name, as an entry opens.
         """
         return (
-            f"- {self.pull_request_link(branch.pull_request_number)} "
+            f"- {self.pull_request_link(number=branch.pull_request_number)} "
             f"{branch.title or branch.name} - `{branch.name}`"
         )
 
@@ -364,7 +368,7 @@ class FinishSummary:
             and branch.status not in {BranchStatus.IN_REVIEW, BranchStatus.MERGED}
         ]
         return [
-            self.branch_line(self.branches_by_name[name])
+            self.branch_line(branch=self.branches_by_name[name])
             for name in [*promoted, *earlier]
         ]
 
@@ -379,8 +383,8 @@ class FinishSummary:
             branch = self.branches_by_name[outcome.branch]
             addressed = branch.session or "the description names no session"
             entries.append(
-                f"{self.branch_line(branch)}: {self.outcome_detail(outcome)} - "
-                f"addressed {addressed} - {MarkdownLink('comment', outcome.reported_at)}"
+                f"{self.branch_line(branch=branch)}: {self.outcome_detail(outcome=outcome)} - "
+                f"addressed {addressed} - {MarkdownLink(label='comment', target=outcome.reported_at)}"
             )
         return entries
 
@@ -389,7 +393,7 @@ class FinishSummary:
         :return: One entry per pull request still to retarget, from base to base.
         """
         return [
-            f"- {self.pull_request_link(reparent.pull_request_number)} "
+            f"- {self.pull_request_link(number=reparent.pull_request_number)} "
             f"`{reparent.branch}`: `{reparent.current_base}` -> `{reparent.target_base}`"
             for reparent in self.report.reparents
         ]
@@ -409,7 +413,7 @@ class FinishSummary:
         :return: One entry per pull request closed because its work had landed.
         """
         return [
-            f"- {self.pull_request_link(closed.pull_request_number)} `{closed.branch}`"
+            f"- {self.pull_request_link(number=closed.pull_request_number)} `{closed.branch}`"
             for closed in self.report.closed_as_landed
         ]
 
@@ -418,7 +422,8 @@ class FinishSummary:
         :return: One entry per landed branch whose pull request is still open.
         """
         return [
-            self.branch_line(self.branches_by_name[name]) for name in self.report.landed
+            self.branch_line(branch=self.branches_by_name[name])
+            for name in self.report.landed
         ]
 
     def restacked(self) -> list[str]:
@@ -439,14 +444,14 @@ class FinishSummary:
             about.
         """
         return [
-            f"{self.branch_line(self.branches_by_name[outcome.branch])}: "
-            f"{outcome.outcome} - {self.outcome_detail(outcome)}"
+            f"{self.branch_line(branch=self.branches_by_name[outcome.branch])}: "
+            f"{outcome.outcome} - {self.outcome_detail(outcome=outcome)}"
             for outcome in self.report.branches_left_unpublished
             if outcome.reported_at is None
             and outcome.outcome is not RestackOutcome.WITHHELD
         ]
 
-    def outcome_detail(self, outcome: BranchOutcome) -> str:
+    def outcome_detail(self, *, outcome: BranchOutcome) -> str:
         """
         :param outcome: What became of a branch the pass could not publish.
         :return: The files, refusals or explanation its owner, or the pass, acts on.
@@ -470,7 +475,7 @@ class FinishSummary:
             verdict over them.
         """
         return [
-            f"{self.branch_line(branch)}: {branch.check_state}"
+            f"{self.branch_line(branch=branch)}: {branch.check_state}"
             for branch in self.stack.withheld_by_failing_checks()
         ]
 
@@ -479,7 +484,7 @@ class FinishSummary:
         :return: One entry per in-review label or upstream link written.
         """
         return [
-            f"{self.branch_line(self.branches_by_name[change.branch])}: {change.action}"
+            f"{self.branch_line(branch=self.branches_by_name[change.branch])}: {change.action}"
             for change in self.report.upstream_pull_request_synchronization_changes
         ]
 
@@ -489,24 +494,24 @@ class FinishSummary:
             refresh.
         """
         return [
-            self.branch_line(self.branches_by_name[pull_request.branch])
+            self.branch_line(branch=self.branches_by_name[pull_request.branch])
             for pull_request in self.report.upstream_review_refreshes
         ]
 
-    def branch_list(self, outcome: RestackOutcome) -> list[str]:
+    def branch_list(self, *, outcome: RestackOutcome) -> list[str]:
         """
         :param outcome: The outcome to collect.
         :return: Every branch that had it, on one line.
         """
         return self.code_list(
-            [
+            names=[
                 entry.branch
                 for entry in self.report.restacked
                 if entry.outcome is outcome
             ]
         )
 
-    def code_list(self, names: Sequence[str]) -> list[str]:
+    def code_list(self, *, names: Sequence[str]) -> list[str]:
         """
         :param names: Branch names.
         :return: The first :attr:`entries_per_section` of them on one line with a count
@@ -528,7 +533,7 @@ class FinishSummary:
             pull_request = skipped.pull_request
             where = pull_request.head_repository or "deleted"
             entries.append(
-                f"- {self.pull_request_link(pull_request.number)} "
+                f"- {self.pull_request_link(number=pull_request.number)} "
                 f"`{pull_request.head}`: {skipped.reason} ({where})"
             )
         return entries

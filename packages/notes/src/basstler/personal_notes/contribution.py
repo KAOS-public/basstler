@@ -26,7 +26,7 @@ from basstler.setup.steps import ForkSetupSteps
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupPersonalNotesSkill(Skill):
     """
     The ``/setup-personal-notes`` skill.
@@ -76,9 +76,15 @@ class NotesContribution(PackageContribution):
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
             SetupPersonalNotesSkill(),
-            SessionStartHook(PluginScriptCommand(PluginLocation.SESSION_START_SCRIPT)),
-            SessionStartHook(PackageModuleCommand(basstler.setup.feature_tips)),
-            SessionStartHook(PackageModuleCommand(basstler.review_comments)),
+            SessionStartHook(
+                command=PluginScriptCommand(script=PluginLocation.SESSION_START_SCRIPT)
+            ),
+            SessionStartHook(
+                command=PackageModuleCommand(module=basstler.setup.feature_tips)
+            ),
+            SessionStartHook(
+                command=PackageModuleCommand(module=basstler.review_comments)
+            ),
             PluginUpdatesReport(),
             ForkSetupSteps(),
         )

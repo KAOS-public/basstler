@@ -34,18 +34,20 @@ class HubContribution(PackageContribution):
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
-            CommandGroup(plan_site_app),
-            CommandGroup(recommender_app),
+            CommandGroup(app=plan_site_app),
+            CommandGroup(app=recommender_app),
             LocalServiceUpdate(),
             SiteWorkflowUpdate(),
             MergeWorkflowCleanup(),
             SiteAccessCheck(),
             PreToolUseHook(
-                PackageModuleCommand(basstler.plan_site.attach_approval),
+                command=PackageModuleCommand(module=basstler.plan_site.attach_approval),
                 matcher=CloudSessionTool.ATTACH_REPOSITORY,
             ),
             PreToolUseHook(
-                PackageModuleCommand(basstler.plan_site.entry_point_approval),
+                command=PackageModuleCommand(
+                    module=basstler.plan_site.entry_point_approval
+                ),
                 matcher=BuiltInTool.RUN_SHELL_COMMAND,
                 condition=(
                     f"{BuiltInTool.RUN_SHELL_COMMAND}"

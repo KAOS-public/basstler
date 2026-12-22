@@ -1,11 +1,6 @@
 """
 The stack itself: the fork's pull requests, the branches they describe, and what the
-stack derives from them.
-
-The dependency tree is each fork pull request's base branch (base = parent). A branch is
-``draft`` or ``ready`` by its pull request's draft flag, ``in-review`` while an upstream
-pull request opened from it is open, and ``merged`` once git finds it contained in
-``<upstream_remote>/<upstream_base>``.
+stack derives from them, each pull request's base branch being its parent.
 """
 
 from __future__ import annotations
@@ -56,7 +51,7 @@ class BoardKey(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PullRequest:
     """One fork pull request as exported into ``board.json``."""
 
@@ -101,7 +96,7 @@ class PullRequest:
     """The URL of the upstream pull request a pass linked in the pull request body,
     ``None`` while none is linked."""
 
-    def skip_reason(self, fork: Repository) -> SkipReason | None:
+    def skip_reason(self, *, fork: Repository) -> SkipReason | None:
         """:param fork: The fork the pass maintains.
         :return: Why the pass has to leave this pull request out, ``None`` when its head
             is a branch of *fork*."""
@@ -112,7 +107,7 @@ class PullRequest:
         return None
 
     @classmethod
-    def read_board(cls, path: Path) -> list[PullRequest]:
+    def read_board(cls, *, path: Path) -> list[PullRequest]:
         """Parse ``board.json`` into the list of fork pull requests.
 
         :param path: The board export file.
@@ -120,12 +115,14 @@ class PullRequest:
         :raises BoardUnavailable: If *path* does not exist.
         """
         if not path.exists():
-            raise BoardUnavailable(path)
-        board = json.loads(TextFile(path).read())
-        return [cls.from_board_entry(entry) for entry in board[BoardKey.PULL_REQUESTS]]
+            raise BoardUnavailable(board=path)
+        board = json.loads(TextFile(path=path).read())
+        return [
+            cls.from_board_entry(entry=entry) for entry in board[BoardKey.PULL_REQUESTS]
+        ]
 
     @classmethod
-    def from_board_entry(cls, entry: dict[str, Any]) -> PullRequest:
+    def from_board_entry(cls, *, entry: dict[str, Any]) -> PullRequest:
         """:param entry: One pull request as ``board.json`` holds it.
         :return: The pull request, its check state read back as its verdict."""
         pull_request = cls(**entry)
@@ -134,7 +131,7 @@ class PullRequest:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StackBranch(Branch[Repository]):
     """A stack node derived from a fork pull request plus git state, named after the pull
     request's head."""
@@ -192,6 +189,7 @@ class StackBranch(Branch[Repository]):
     @classmethod
     def from_pull_request(
         cls,
+        *,
         pull_request: PullRequest,
         configuration: Configuration,
         is_merged: Callable[[str], bool],
@@ -200,16 +198,16 @@ class StackBranch(Branch[Repository]):
         :param configuration: The static configuration naming the labels.
         :param is_merged: Maps a branch name to whether it has landed upstream.
         :return: The stack node the pull request describes."""
-        skip_reason = pull_request.skip_reason(configuration.fork_repository)
+        skip_reason = pull_request.skip_reason(fork=configuration.fork_repository)
         return cls(
             repository=configuration.fork_repository,
             name=pull_request.head,
             parent=pull_request.base,
             pull_request_number=pull_request.number,
             status=BranchStatus.derive(
-                pull_request.draft,
-                is_merged(pull_request.head),
-                pull_request.upstream_pull_request is not None,
+                draft=pull_request.draft,
+                merged=is_merged(pull_request.head),
+                in_review=pull_request.upstream_pull_request is not None,
             ),
             strategy=(
                 IntegrationStrategy.REBASE
@@ -220,7 +218,7 @@ class StackBranch(Branch[Repository]):
             skipped_pull_request=(
                 None
                 if skip_reason is None
-                else SkippedPullRequest(pull_request, skip_reason)
+                else SkippedPullRequest(pull_request=pull_request, reason=skip_reason)
             ),
             check_state=pull_request.check_state,
             upstream_pull_request=pull_request.upstream_pull_request,
@@ -231,7 +229,7 @@ class StackBranch(Branch[Repository]):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RestackPlanEntry:
     """One entry of :meth:`Stack.restack_plan`: a branch, and what and how it is brought up to date with."""
 
@@ -245,7 +243,7 @@ class RestackPlanEntry:
     """How it is brought up to date."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkippedPullRequest:
     """The role of a pull request open on the fork that the pass leaves alone.
 
@@ -260,7 +258,7 @@ class SkippedPullRequest:
     """Why it is left alone."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Reparent(BranchPullRequest):
     """A pull request whose base has landed and must be retargeted at the upstream base.
 
@@ -292,7 +290,7 @@ class ParentSituation(StrEnum):
     """Its commits are in nothing the stack can see, so no base follows from them."""
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EffectiveParent:
     """The branch a child has to build on now, and what became of the one it names."""
 
@@ -303,7 +301,7 @@ class EffectiveParent:
     """What became of the named parent."""
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Stack:
     """The whole stack: configuration plus the branches derived from GitHub and git."""
 
@@ -326,6 +324,7 @@ class Stack:
     @classmethod
     def build(
         cls,
+        *,
         configuration: Configuration,
         pull_requests: list[PullRequest],
         is_merged: Callable[[str], bool],
@@ -347,7 +346,11 @@ class Stack:
         return cls(
             configuration=configuration,
             branches=[
-                StackBranch.from_pull_request(pull_request, configuration, is_merged)
+                StackBranch.from_pull_request(
+                    pull_request=pull_request,
+                    configuration=configuration,
+                    is_merged=is_merged,
+                )
                 for pull_request in pull_requests
             ],
             is_merged=is_merged,
@@ -356,15 +359,15 @@ class Stack:
         )
 
     @classmethod
-    def load(cls, board: Path) -> Stack:
+    def load(cls, *, board: Path) -> Stack:
         """:param board: The exported board to derive the stack from.
         :return: The full live stack: configuration + board export + git merged-detection.
         :raises BoardUnavailable: If *board* does not exist.
         """
-        return cls.from_pull_requests(PullRequest.read_board(board))
+        return cls.from_pull_requests(pull_requests=PullRequest.read_board(path=board))
 
     @classmethod
-    def from_pull_requests(cls, pull_requests: list[PullRequest]) -> Stack:
+    def from_pull_requests(cls, *, pull_requests: list[PullRequest]) -> Stack:
         """:param pull_requests: The fork's open pull requests, as a board holds them.
         :return: The full live stack: configuration + those pull requests + git
             merged-detection.
@@ -373,18 +376,21 @@ class Stack:
         heads_on_fork = {
             pull_request.head
             for pull_request in pull_requests
-            if pull_request.skip_reason(configuration.fork_repository) is None
+            if pull_request.skip_reason(fork=configuration.fork_repository) is None
         }
         bases = {pull_request.base for pull_request in pull_requests}
         fork_refresh = CurrentCheckout.fetch(
-            configuration, sorted(heads_on_fork | bases)
+            configuration=configuration, branches=sorted(heads_on_fork | bases)
         )
+        landed = LandedBranches.from_checkout(configuration=configuration)
         return cls.build(
-            configuration,
-            pull_requests,
-            LandedBranches.from_checkout(configuration).contains,
-            CurrentCheckout.containment_predicate(configuration),
-            fork_refresh,
+            configuration=configuration,
+            pull_requests=pull_requests,
+            is_merged=lambda name: landed.contains(name=name),
+            is_contained_by=CurrentCheckout.containment_predicate(
+                configuration=configuration
+            ),
+            fork_refresh=fork_refresh,
         )
 
     def maintained_branches(self) -> list[StackBranch]:
@@ -404,13 +410,13 @@ class Stack:
             if branch.skipped_pull_request is not None
         ]
 
-    def needs_resolution(self, branch: StackBranch) -> bool:
+    def needs_resolution(self, *, branch: StackBranch) -> bool:
         """:param branch: The branch to check.
         :return: Whether the branch is withheld from promotion pending conflict resolution.
         """
         return self.configuration.needs_resolution_label in branch.labels
 
-    def has_landed_upstream(self, branch_name: str) -> bool:
+    def has_landed_upstream(self, *, branch_name: str) -> bool:
         """Whether a branch's commits are already in the upstream base.
 
         Answered from git ancestry, so it holds for any branch name - including one no open
@@ -423,12 +429,12 @@ class Stack:
             branch_name
         )
 
-    def tracks(self, branch_name: str) -> bool:
+    def tracks(self, *, branch_name: str) -> bool:
         """:param branch_name: The branch to look for.
         :return: Whether an open pull request on the board describes it."""
         return any(branch.name == branch_name for branch in self.branches)
 
-    def effective_parent(self, branch: StackBranch) -> EffectiveParent:
+    def effective_parent(self, *, branch: StackBranch) -> EffectiveParent:
         """Where a branch's parent went, and what the branch therefore builds on.
 
         :param branch: The branch whose parent to place.
@@ -436,19 +442,22 @@ class Stack:
         """
         parent = branch.parent
         if parent == self.configuration.upstream_base:
-            return EffectiveParent(parent, ParentSituation.TRACKED)
-        if self.has_landed_upstream(parent):
+            return EffectiveParent(branch=parent, situation=ParentSituation.TRACKED)
+        if self.has_landed_upstream(branch_name=parent):
             return EffectiveParent(
-                self.configuration.upstream_base, ParentSituation.LANDED
+                branch=self.configuration.upstream_base,
+                situation=ParentSituation.LANDED,
             )
-        if self.tracks(parent):
-            return EffectiveParent(parent, ParentSituation.TRACKED)
-        carrier = self.carrier_of(branch)
+        if self.tracks(branch_name=parent):
+            return EffectiveParent(branch=parent, situation=ParentSituation.TRACKED)
+        carrier = self.carrier_of(branch=branch)
         if carrier is None:
-            return EffectiveParent(parent, ParentSituation.GONE)
-        return EffectiveParent(carrier, ParentSituation.IN_ANOTHER_BRANCH)
+            return EffectiveParent(branch=parent, situation=ParentSituation.GONE)
+        return EffectiveParent(
+            branch=carrier, situation=ParentSituation.IN_ANOTHER_BRANCH
+        )
 
-    def carrier_of(self, branch: StackBranch) -> str | None:
+    def carrier_of(self, *, branch: StackBranch) -> str | None:
         """The open branch that holds the commits of a branch's absent parent.
 
         Branches stacked on *branch* are skipped, since they hold the parent too.
@@ -475,6 +484,9 @@ class Stack:
         seen: set[str] = set()
 
         def visit(branch: StackBranch) -> None:
+            """
+            Append *branch* to the order once, after the branches it is stacked on.
+            """
             if branch.name in seen:
                 return
             seen.add(branch.name)
@@ -487,7 +499,7 @@ class Stack:
             visit(branch)
         return ordered
 
-    def branches_stacked_on(self, branch_name: str) -> list[StackBranch]:
+    def branches_stacked_on(self, *, branch_name: str) -> list[StackBranch]:
         """Every not-yet-merged branch whose parent chain reaches *branch_name*.
 
         A branch is stacked on another when its pull request's base is that branch,
@@ -509,7 +521,7 @@ class Stack:
             found.append(branch)
         return found
 
-    def scoped_to(self, branch_name: str | None) -> Stack:
+    def scoped_to(self, *, branch_name: str | None) -> Stack:
         """
         The part of this stack one branch belongs to.
 
@@ -524,7 +536,9 @@ class Stack:
         if branch_name == self.configuration.upstream_base:
             raise BaseBranchScopeError(upstream_base=branch_name)
         by_name = {branch.name: branch for branch in self.branches}
-        kept = {branch.name for branch in self.branches_stacked_on(branch_name)}
+        kept = {
+            branch.name for branch in self.branches_stacked_on(branch_name=branch_name)
+        }
         beneath = by_name.get(branch_name)
         while beneath is not None and beneath.name not in kept:
             kept.add(beneath.name)
@@ -533,20 +547,15 @@ class Stack:
             self, branches=[branch for branch in self.branches if branch.name in kept]
         )
 
-    def parent_landed(self, branch: StackBranch) -> bool:
-        """Whether a branch's parent has merged into its base, so it can promote.
-
-        A parent still in review does not count: the upstream pull request is compared
-        against the upstream base, so it would carry the parent's commits too.
-
-        A parent no open fork pull request describes is not on the board, so git ancestry
-        is the only evidence available for it - and absence from the board is not itself
-        evidence of a root branch.
+    def parent_landed(self, *, branch: StackBranch) -> bool:
+        """
+        Whether a branch's parent has merged into its base, so it can promote, judged by git
+        ancestry for a parent no open fork pull request describes.
 
         :param branch: The branch to check.
         :return: Whether the branch's parent has landed.
         """
-        effective_parent = self.effective_parent(branch)
+        effective_parent = self.effective_parent(branch=branch)
         if effective_parent.situation is not ParentSituation.TRACKED:
             return effective_parent.situation is ParentSituation.LANDED
         parent = next(
@@ -561,33 +570,31 @@ class Stack:
             return True
         return parent.status is BranchStatus.MERGED
 
-    def integration_parent(self, branch: StackBranch) -> str:
+    def integration_parent(self, *, branch: StackBranch) -> str:
         """
         :param branch: A branch of the stack.
         :return: What it is brought up to date with: its parent, or the branch that now
             carries the parent's commits - the upstream base once the parent landed.
         """
-        return self.effective_parent(branch).branch
+        return self.effective_parent(branch=branch).branch
 
-    def readiness_of(self, branch: StackBranch) -> PromotionReadiness:
+    def readiness_of(self, *, branch: StackBranch) -> PromotionReadiness:
         """
         :param branch: A branch of the stack.
         :return: The facts deciding whether it may be promoted, and what they say.
         """
         return PromotionReadiness(
             status=branch.status,
-            parent_landed=self.parent_landed(branch),
-            withheld=self.needs_resolution(branch),
+            parent_landed=self.parent_landed(branch=branch),
+            withheld=self.needs_resolution(branch=branch),
             checks_failed=branch.checks_failed,
         )
 
     def promotion_order(self) -> list[StackBranch]:
-        """The branches to submit to the upstream next, in dependency order.
-
-        A branch is a candidate when it is approved (``ready``), its parent has landed, it
-        has not been withheld pending conflict resolution, and its checks have not failed.
-        Every such branch promotes together - there is no admission cap or per-stack slot
-        limit. A project with no upstream promotes nothing.
+        """
+        The branches to submit to the upstream next: every approved branch whose parent has
+        landed, not withheld and with no failed check. A project with no upstream promotes
+        nothing.
 
         :return: The promotable branches, in dependency order.
         """
@@ -596,7 +603,7 @@ class Stack:
         return [
             branch
             for branch in self.maintained_branches()
-            if self.readiness_of(branch).is_promotable
+            if self.readiness_of(branch=branch).is_promotable
         ]
 
     def withheld_by_failing_checks(self) -> list[StackBranch]:
@@ -610,7 +617,7 @@ class Stack:
             branch
             for branch in self.maintained_branches()
             if branch.status == BranchStatus.READY
-            and self.parent_landed(branch)
+            and self.parent_landed(branch=branch)
             and branch.checks_failed
         ]
 
@@ -625,22 +632,11 @@ class Stack:
             if GitHubLabel.PROMOTION_LINK_SENT not in branch.labels
         ]
 
-    def restack_plan(self, stacked_on: str | None = None) -> list[RestackPlanEntry]:
-        """The bottom-up restack plan the ``restack`` workflow consumes as its arguments.
-
-        One entry per branch not yet ``merged``, in parent-before-child order. In-review
-        branches are included so they pick up a moved parent; their ``merge`` strategy never
-        rewrites their own commits, only replaces the merges earlier restacks left, so an
-        open review keeps its history.
-
-        When a branch's parent has **merged** into the upstream, its commits are already in
-        the base, so the child is reparented onto the upstream base: the restack rebases it
-        there and it stops depending on a landed (and about-to-be-closed) branch. The
-        maintenance skill mirrors this by retargeting the child pull request's base to the upstream base on
-        GitHub. This holds however the parent landed - including when its own pull request
-        was closed rather than merged, leaving the board with no entry for it at all.
-
-        Naming a branch in *stacked_on* limits the plan to that branch's own subtree.
+    def restack_plan(self, *, stacked_on: str | None = None) -> list[RestackPlanEntry]:
+        """
+        The bottom-up restack plan: one entry per branch not yet merged, parent before child, a
+        branch whose parent has landed being reparented onto the upstream base. Naming a branch
+        in *stacked_on* limits the plan to its own subtree.
 
         :param stacked_on: The branch whose subtree to plan, or ``None`` for every branch.
         :return: The restack plan, one entry per planned branch.
@@ -648,12 +644,12 @@ class Stack:
         planned = (
             self.maintained_branches()
             if stacked_on is None
-            else self.branches_stacked_on(stacked_on)
+            else self.branches_stacked_on(branch_name=stacked_on)
         )
         return [
             RestackPlanEntry(
                 branch=branch.name,
-                parent=self.integration_parent(branch),
+                parent=self.integration_parent(branch=branch),
                 strategy=branch.strategy,
             )
             for branch in planned
@@ -673,11 +669,11 @@ class Stack:
                 branch=branch.name,
                 pull_request_number=branch.pull_request_number,
                 current_base=branch.parent,
-                target_base=self.effective_parent(branch).branch,
+                target_base=self.effective_parent(branch=branch).branch,
             )
             for branch in self.ordered()
             if branch.status != BranchStatus.MERGED
-            and self.effective_parent(branch).situation in retargeting
+            and self.effective_parent(branch=branch).situation in retargeting
         ]
 
     def landed_branches(self) -> list[StackBranch]:

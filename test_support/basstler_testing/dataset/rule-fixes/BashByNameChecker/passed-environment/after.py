@@ -13,4 +13,4 @@ def run(script: str, variables: Mapping[str, str]) -> None:
     """
     Run *script* in the environment *variables*.
     """
-    subprocess.run(Bash.locate(variables).command(script), env=variables)
+    subprocess.run(Bash.locate(environment=variables).command(script), env=variables)

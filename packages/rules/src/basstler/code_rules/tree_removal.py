@@ -22,6 +22,7 @@ from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.references import ReferenceTo
 from basstler.code_modification.specification import Specification
 from basstler.code_modification.symbolic_expression import SymbolicExpression
+from basstler.code_modification.syntax import CallSyntax
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
     BehaviourEffect,
@@ -47,7 +48,12 @@ class RemovalKeyword(StrEnum):
 
 class DirectoryTreeKeyword(StrEnum):
     """
-    The field of :class:`DirectoryTree` the fix passes.
+    The fields of :class:`DirectoryTree` the fix passes.
+    """
+
+    ROOT = "root"
+    """
+    Takes the path :func:`shutil.rmtree` was given.
     """
 
     IGNORE_NON_PERMISSION_ERRORS = "ignore_non_permission_errors"
@@ -60,16 +66,18 @@ class TreeRemovalCall(CodePattern):
     """
     A call to :func:`shutil.rmtree`, whichever way the file imports it.
 
-        >>> TreeRemovalCall.sources_in("import shutil as files; files.rmtree(clone)")
+        >>> TreeRemovalCall.sources_in(source="import shutil as files; files.rmtree(clone)")
         ['files.rmtree(clone)']
-        >>> TreeRemovalCall.sources_in("filesystem.rmtree(clone)")
+        >>> TreeRemovalCall.sources_in(source="filesystem.rmtree(clone)")
         []
     """
 
     @classproperty
     def matcher(cls) -> matchers.Call:
         return matchers.Call(
-            func=ReferenceTo(f"{shutil.__name__}.{shutil.rmtree.__name__}").matcher
+            func=ReferenceTo(
+                qualified_name=f"{shutil.__name__}.{shutil.rmtree.__name__}"
+            ).matcher
         )
 
 
@@ -79,9 +87,9 @@ class ReplaceableTreeRemovalCall(CodePattern):
     but ``ignore_errors``, which is all :class:`DirectoryTree` can take over.
 
         >>> pattern = ReplaceableTreeRemovalCall
-        >>> pattern.sources_in("import shutil; shutil.rmtree(a, ignore_errors=True)")
+        >>> pattern.sources_in(source="import shutil; shutil.rmtree(a, ignore_errors=True)")
         ['shutil.rmtree(a, ignore_errors=True)']
-        >>> pattern.sources_in("import shutil; shutil.rmtree(a, onexc=handler)")
+        >>> pattern.sources_in(source="import shutil; shutil.rmtree(a, onexc=handler)")
         []
     """
 
@@ -110,16 +118,19 @@ class DirectoryTreeFix(CodeFix[Specification]):
     @classproperty
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
-            BehaviourEffect.CHANGED,
-            "A read-only entry is made writable and removed instead of stopping the "
+            effect=BehaviourEffect.CHANGED,
+            explanation="A read-only entry is made writable and removed instead of stopping the "
             "removal; errors the call ignored are still ignored, apart from a "
             "permission error that making the entry writable does not cure.",
         )
 
-    def required_imports(self, specification: Specification) -> tuple[type, ...]:
+    def required_imports(self, *, specification: Specification) -> tuple[type, ...]:
+        """
+        :meth:`CodeFix.required_imports`: :class:`DirectoryTree`.
+        """
         return (DirectoryTree,)
 
-    def replacement(self, specification: Specification) -> libcst.BaseExpression:
+    def replacement(self, *, specification: Specification) -> libcst.BaseExpression:
         removal = libcst.ensure_type(specification.node, libcst.Call)
         path, *ignored = removal.args
         renamed = [
@@ -128,8 +139,18 @@ class DirectoryTreeFix(CodeFix[Specification]):
             )
             for argument in ignored
         ]
-        tree = SymbolicExpression.naming(DirectoryTree).called_as_in(
-            removal.with_changes(args=[path, *renamed])
+        tree = SymbolicExpression.naming(named=DirectoryTree).called_as_in(
+            call=removal.with_changes(
+                args=[
+                    path.with_changes(
+                        keyword=libcst.Name(DirectoryTreeKeyword.ROOT),
+                        equal=CallSyntax.keyword_argument(
+                            keyword=DirectoryTreeKeyword.ROOT, value=path.value
+                        ).equal,
+                    ),
+                    *renamed,
+                ]
+            )
         )
         return tree.remove().syntax_tree
 
@@ -137,7 +158,7 @@ class DirectoryTreeFix(CodeFix[Specification]):
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DirectoryTreeRemovalChecker(FixableChecker[Specification]):
     """
     Finds calls to :func:`shutil.rmtree` outside :mod:`basstler.directory_tree`; they
@@ -157,7 +178,7 @@ class DirectoryTreeRemovalChecker(FixableChecker[Specification]):
         )
 
     @override
-    def checks(self, path: Path) -> bool:
+    def checks(self, *, path: Path) -> bool:
         """
         Skips :mod:`basstler.directory_tree`; :meth:`FixableChecker.checks`.
         """
@@ -165,17 +186,22 @@ class DirectoryTreeRemovalChecker(FixableChecker[Specification]):
 
     @override
     def specifications_of_module(
-        self, module: PositionedModule
+        self, *, module: PositionedModule
     ) -> Iterator[Specification]:
-        for occurrence in ReplaceableTreeRemovalCall.found_in(module):
-            yield Specification(occurrence.location, occurrence.node)
+        for occurrence in ReplaceableTreeRemovalCall.found_in(module=module):
+            yield Specification(location=occurrence.location, node=occurrence.node)
 
     @override
-    def unfixable_places(self, module: PositionedModule) -> Iterator[UnfixablePlace]:
-        for occurrence in TreeRemovalCall.found_in(module):
-            if not ReplaceableTreeRemovalCall.matches(occurrence.node, module.metadata):
+    def unfixable_places(self, *, module: PositionedModule) -> Iterator[UnfixablePlace]:
+        """
+        :meth:`FixableChecker.unfixable_places`: removals the fix cannot rewrite.
+        """
+        for occurrence in TreeRemovalCall.found_in(module=module):
+            if not ReplaceableTreeRemovalCall.matches(
+                node=occurrence.node, metadata=module.metadata
+            ):
                 yield UnfixablePlace(
-                    occurrence.location,
-                    "it passes more than the directory and "
+                    location=occurrence.location,
+                    reason="it passes more than the directory and "
                     f"{RemovalKeyword.IGNORE_ERRORS}",
                 )

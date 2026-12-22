@@ -22,9 +22,9 @@ def test_the_subclasses_a_module_defines_are_those_python_sees_in_it():
     """
     Reading the source finds the classes importing the module gives.
     """
-    module = EditablePythonSourceFile(Path(locations.__file__)).parse()
+    module = EditablePythonSourceFile(path=Path(locations.__file__)).parse()
 
-    assert SubclassNameFinder(PathEnumeration).names_in(module) == {
+    assert SubclassNameFinder(base_class=PathEnumeration).names_in(module=module) == {
         name
         for name, value in vars(locations).items()
         if isinstance(value, type)
@@ -38,6 +38,8 @@ def test_an_imported_subclass_is_known_by_the_name_it_is_imported_as():
     The example imports ``ProjectLocation`` as ``Location``.
     """
     example = RuleFixExample.DIRECTORY / PosixPathTextChecker.__name__ / "joined-path"
-    module = EditablePythonSourceFile(example / RuleFixExampleFile.BEFORE).parse()
+    module = EditablePythonSourceFile(path=example / RuleFixExampleFile.BEFORE).parse()
 
-    assert SubclassNameFinder(PathEnumeration).names_in(module) == {"Location"}
+    assert SubclassNameFinder(base_class=PathEnumeration).names_in(module=module) == {
+        "Location"
+    }

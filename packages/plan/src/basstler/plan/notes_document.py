@@ -37,22 +37,22 @@ class NotesDocument(ValidatedJSONModel):
     """
 
     @classmethod
-    def from_yaml(cls, text: str) -> Self:
+    def from_yaml(cls, *, text: str) -> Self:
         """
         :param text: The document's YAML; empty when there is no file.
         :raises pydantic.ValidationError: If the YAML does not hold a valid document.
         :return: The document it holds.
         """
-        return cls.from_json(yaml.safe_load(text) or {})
+        return cls.from_json(data=yaml.safe_load(text) or {})
 
     @classmethod
-    def from_file(cls, path: Path) -> Self:
+    def from_file(cls, *, path: Path) -> Self:
         """
         :param path: Where the document's file is, or would be.
         :raises pydantic.ValidationError: If the file does not hold a valid document.
         :return: The document it holds; its defaults if there is no such file.
         """
-        return cls.from_yaml(TextFile(path).read() if path.exists() else "")
+        return cls.from_yaml(text=TextFile(path=path).read() if path.exists() else "")
 
     def render(self) -> str:
         """
@@ -69,7 +69,7 @@ class NotesDocument(ValidatedJSONModel):
 # %% the store
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
     """
     Reads and writes one document on a notes branch, bound to the document's model.
@@ -92,18 +92,20 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         """
         The model this store's document parses into.
         """
-        return cls.bound_type_argument(NotesDocumentStore)
+        return cls.bound_type_argument(generic_base=NotesDocumentStore)
 
     @classmethod
-    def from_project_root(cls, project_root: Path) -> Self:
+    def from_project_root(cls, *, project_root: Path) -> Self:
         """
         :param project_root: The clone whose settings say where the notes are.
         :return: The store over that clone's notes branch.
         """
         return cls(
-            PersonalNotesBranch(
-                location=PersonalNotesLocation.resolve(project_root, os.environ),
-                git=GitCommandRunner(project_root),
+            branch=PersonalNotesBranch(
+                location=PersonalNotesLocation.resolve(
+                    project_root=project_root, environment=os.environ
+                ),
+                git=GitCommandRunner(working_directory=project_root),
             )
         )
 
@@ -111,7 +113,7 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         """
         :return: Whether the notes branch, as last fetched, holds the document's file.
         """
-        file = FetchedBranchReference.PERSONAL_NOTES.file_at(self.document_path)
+        file = FetchedBranchReference.PERSONAL_NOTES.file_at(path=self.document_path)
         return self.branch.git.attempt(
             "cat-file", GitOption.OBJECT_EXISTS, file
         ).succeeded
@@ -123,8 +125,8 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         """
         if not self.has_fetched_document():
             return self.document_type()
-        file = FetchedBranchReference.PERSONAL_NOTES.file_at(self.document_path)
-        return self.document_type.from_yaml(self.branch.git.run("show", file))
+        file = FetchedBranchReference.PERSONAL_NOTES.file_at(path=self.document_path)
+        return self.document_type.from_yaml(text=self.branch.git.run("show", file))
 
     def read(self) -> DocumentType:
         """
@@ -136,7 +138,7 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         self.branch.fetch()
         return self.read_fetched()
 
-    def write(self, document: DocumentType, message: str) -> NotesWriteOutcome:
+    def write(self, *, document: DocumentType, message: str) -> NotesWriteOutcome:
         """
         Replace the document on the notes branch and push it.
 
@@ -144,6 +146,7 @@ class NotesDocumentStore[DocumentType: NotesDocument](TypeBinding, ABC):
         :param message: The commit message.
         :return: Whether anything was pushed.
         """
-        return NotesBranchWriter(self.branch).write(
-            NotesFileChanges({self.document_path: document.render()}), message
+        return NotesBranchWriter(branch=self.branch).write(
+            edit=NotesFileChanges(changes={self.document_path: document.render()}),
+            message=message,
         )

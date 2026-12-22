@@ -39,10 +39,14 @@ def move_branch_under_local_changes(checkout: ForkCheckout) -> None:
     file in the working tree too, so switching back to the branch is refused.
     """
     moved = checkout.git.commit_files(
-        checkout.git.commit_at(UPSTREAM_BASE), {FIRST_FILE: "the moved line"}, "move"
+        parent=checkout.git.commit_at(reference=UPSTREAM_BASE),
+        files={FIRST_FILE: "the moved line"},
+        message="move",
     )
     checkout.run_git("update-ref", f"{Branch.namespace}/{UPSTREAM_BASE}", moved)
-    TextFile(checkout.project_root / FIRST_FILE).write("an uncommitted line\n")
+    TextFile(path=checkout.project_root / FIRST_FILE).write(
+        text="an uncommitted line\n"
+    )
 
 
 def fail_while_detached(checkout: ForkCheckout) -> None:
@@ -51,7 +55,7 @@ def fail_while_detached(checkout: ForkCheckout) -> None:
 
     :raises SwitchingBackFailed: Always.
     """
-    with DetachedCheckout.detaching(checkout.git):
+    with DetachedCheckout.detaching(git=checkout.git):
         move_branch_under_local_changes(checkout)
         raise SwitchingBackFailed()
 
@@ -63,9 +67,9 @@ def test_a_detachment_names_the_branch_of_the_checkout(fork_checkout: ForkChecko
     """
     A checkout on a branch is detached from that branch of its own repository.
     """
-    detachment = DetachedCheckout.detaching(fork_checkout.git)
+    detachment = DetachedCheckout.detaching(git=fork_checkout.git)
     assert detachment.branch == Branch(
-        LocalRepository(fork_checkout.git), UPSTREAM_BASE
+        repository=LocalRepository(git=fork_checkout.git), name=UPSTREAM_BASE
     )
 
 
@@ -74,14 +78,14 @@ def test_a_detached_checkout_has_no_branch_to_return_to(fork_checkout: ForkCheck
     A checkout already detached has no branch to put it back on.
     """
     fork_checkout.run_git("checkout", "--quiet", "--detach")
-    assert DetachedCheckout.detaching(fork_checkout.git).branch is None
+    assert DetachedCheckout.detaching(git=fork_checkout.git).branch is None
 
 
 def test_a_detachment_puts_the_checkout_back_on_its_branch(fork_checkout: ForkCheckout):
     """
     The checkout is off its branch inside the detachment and on it again afterwards.
     """
-    with DetachedCheckout.detaching(fork_checkout.git):
+    with DetachedCheckout.detaching(git=fork_checkout.git):
         inside = fork_checkout.git.checked_out_branch()
     assert (inside, fork_checkout.git.checked_out_branch()) == ("", UPSTREAM_BASE)
 
@@ -92,7 +96,7 @@ def test_switching_back_that_fails_is_raised(fork_checkout: ForkCheckout):
     detached without a word.
     """
     with pytest.raises(GitCommandFailed):
-        with DetachedCheckout.detaching(fork_checkout.git):
+        with DetachedCheckout.detaching(git=fork_checkout.git):
             move_branch_under_local_changes(fork_checkout)
 
 
@@ -114,12 +118,12 @@ def test_a_scratch_worktree_runs_git_outside_the_checkout(fork_checkout: ForkChe
     """
     The worktree's runner works in a directory of its own, at the checkout's commit.
     """
-    with ScratchWorktree.added_to(fork_checkout.git) as worktree:
+    with ScratchWorktree.added_to(git=fork_checkout.git) as worktree:
         place = worktree.working_directory
-        commit = worktree.commit_at("HEAD")
+        commit = worktree.commit_at(reference="HEAD")
     assert (place != fork_checkout.project_root, commit) == (
         True,
-        fork_checkout.git.commit_at(UPSTREAM_BASE),
+        fork_checkout.git.commit_at(reference=UPSTREAM_BASE),
     )
 
 
@@ -127,7 +131,7 @@ def test_a_scratch_worktree_is_removed_afterwards(fork_checkout: ForkCheckout):
     """
     Leaving the worktree removes its directory and its registration in the checkout.
     """
-    with ScratchWorktree.added_to(fork_checkout.git) as worktree:
+    with ScratchWorktree.added_to(git=fork_checkout.git) as worktree:
         place: Path = worktree.working_directory
     listed = fork_checkout.run_git("worktree", "list", "--porcelain")
     assert (place.exists(), str(place) in listed) == (False, False)
@@ -139,12 +143,14 @@ def test_a_scratch_worktree_keeps_the_network_timeout_of_its_checkout(
     """
     A network command run in the worktree stops at the limit the checkout's runner has.
     """
-    limited = GitCommandRunner.with_network_timeout(fork_checkout.project_root)
-    unlimited = GitCommandRunner(fork_checkout.project_root)
+    limited = GitCommandRunner.build_with_network_timeout(
+        working_directory=fork_checkout.project_root
+    )
+    unlimited = GitCommandRunner(working_directory=fork_checkout.project_root)
 
-    with ScratchWorktree.added_to(limited) as limited_worktree:
+    with ScratchWorktree.added_to(git=limited) as limited_worktree:
         limited_timeout = limited_worktree.network_timeout
-    with ScratchWorktree.added_to(unlimited) as unlimited_worktree:
+    with ScratchWorktree.added_to(git=unlimited) as unlimited_worktree:
         unlimited_timeout = unlimited_worktree.network_timeout
 
     assert (limited_timeout, unlimited_timeout) == (NETWORK_TIMEOUT, None)

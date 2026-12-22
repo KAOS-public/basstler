@@ -38,7 +38,7 @@ class ConstantName(StrEnum):
 # %% expressions
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ExpressionSyntax:
     """
     An expression's syntax tree, and what it says.
@@ -61,7 +61,7 @@ class ExpressionSyntax:
         if isinstance(expression, libcst.Attribute):
             return expression.attr.value
         if isinstance(expression, libcst.Subscript):
-            return ExpressionSyntax(expression.value).final_name
+            return ExpressionSyntax(expression=expression.value).final_name
         return None
 
     @property
@@ -103,11 +103,23 @@ class ExpressionSyntax:
         that writing it twice runs no code twice but a property's.
         """
         if isinstance(self.expression, libcst.Attribute):
-            return ExpressionSyntax(self.expression.value).is_dotted_name
+            return ExpressionSyntax(expression=self.expression.value).is_dotted_name
         return isinstance(self.expression, libcst.Name)
 
     @property
-    def as_operand(self) -> libcst.BaseExpression:
+    def argument(self) -> libcst.BaseExpression:
+        """
+        The expression as an argument: without the parentheses only an operand needs, but
+        keeping those a tuple, a generator or an assignment expression needs anyway.
+        """
+        if isinstance(
+            self.expression, (libcst.Tuple, libcst.GeneratorExp, libcst.NamedExpr)
+        ):
+            return self.expression
+        return self.expression.with_changes(lpar=(), rpar=())
+
+    @property
+    def operand(self) -> libcst.BaseExpression:
         """
         The expression as an attribute can be read of it: in parentheses unless it is a
         name, an attribute, a call or a subscript, or has them already.
@@ -125,7 +137,7 @@ class ExpressionSyntax:
 # %% calls
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CallSyntax:
     """
     A call's syntax tree: the arguments it passes, and the call changed to pass others.
@@ -137,7 +149,7 @@ class CallSyntax:
     """
 
     @staticmethod
-    def keyword_argument(keyword: str, value: libcst.BaseExpression) -> libcst.Arg:
+    def keyword_argument(*, keyword: str, value: libcst.BaseExpression) -> libcst.Arg:
         """
         :return: The argument passing *value* as *keyword*, with no space around its
             ``=``.
@@ -151,7 +163,7 @@ class CallSyntax:
             ),
         )
 
-    def with_argument_appended(self, argument: libcst.Arg) -> libcst.Call:
+    def append_argument(self, *, argument: libcst.Arg) -> libcst.Call:
         """
         :return: The call passing *argument* after its other arguments, laid out as
             they are: where a trailing comma ends them, it ends *argument* instead.
@@ -177,8 +189,8 @@ class CallSyntax:
             ]
         )
 
-    def with_argument_replaced(
-        self, original: libcst.Arg, replacement: libcst.Arg
+    def replace_argument(
+        self, *, original: libcst.Arg, replacement: libcst.Arg
     ) -> libcst.Call:
         """
         :param original: An argument of the call.
@@ -199,7 +211,7 @@ class CallSyntax:
 # %% bodies
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BodySyntax:
     """
     The statements of a module, class or function body, one by one.
@@ -224,11 +236,11 @@ class BodySyntax:
         return tuple(statements)
 
     @staticmethod
-    def is_string(statement: libcst.CSTNode) -> bool:
+    def is_string(*, statement: libcst.CSTNode) -> bool:
         """
         :return: Whether *statement* is a bare string literal.
         """
         return (
             isinstance(statement, libcst.Expr)
-            and ExpressionSyntax(statement.value).literal_text is not None
+            and ExpressionSyntax(expression=statement.value).literal_text is not None
         )

@@ -8,7 +8,7 @@ from basstler.playbook.playbook import Playbook
 
 from basstler_testing.session_start_steps import SlowUpdate
 
-BASSTLER_PLAYBOOK = Playbook((SlowUpdate("written"),))
+BASSTLER_PLAYBOOK = Playbook(components=(SlowUpdate(line="written"),))
 """
 The playbook the project runs basstler with.
 """

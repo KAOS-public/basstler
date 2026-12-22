@@ -26,27 +26,27 @@ def plugin_with_manifest(directory: Path, **manifest: str) -> PluginRoot:
     """
     path = directory / ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin
     path.parent.mkdir(parents=True)
-    TextFile(path).write(json.dumps(manifest))
-    return PluginRoot(directory)
+    TextFile(path=path).write(text=json.dumps(manifest))
+    return PluginRoot(directory=directory)
 
 
 def test_a_released_plugin_is_matched_by_its_release_s_tag(tmp_path: Path):
     """
     A workflow replaying for the session has to run the same package.
     """
-    release = ReleaseVersion(1, 2, 3)
+    release = ReleaseVersion(major=1, minor=2, patch=3)
     plugin = plugin_with_manifest(tmp_path, name="basstler", version=str(release))
 
-    assert BasstlerProject.branch_or_tag_matching(plugin) == release.tag
+    assert BasstlerProject.branch_or_tag_matching(plugin=plugin) == release.tag
 
 
 def test_a_checkout_s_plugin_is_matched_by_the_default_branch():
     """
     The source tree's manifest names no release.
     """
-    plugin = PluginRoot(RepositoryLocation.PLUGIN.value)
+    plugin = PluginRoot(directory=RepositoryLocation.PLUGIN.value)
 
-    assert BasstlerProject.branch_or_tag_matching(plugin) == (
+    assert BasstlerProject.branch_or_tag_matching(plugin=plugin) == (
         BasstlerProject.default_branch.name
     )
 
@@ -59,4 +59,4 @@ def test_a_plugin_naming_no_release_outside_a_checkout_is_matched_by_nothing(
     """
     plugin = plugin_with_manifest(tmp_path, name="basstler")
 
-    assert BasstlerProject.branch_or_tag_matching(plugin) is None
+    assert BasstlerProject.branch_or_tag_matching(plugin=plugin) is None

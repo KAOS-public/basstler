@@ -47,8 +47,8 @@ def a_chain() -> ListedPullRequests:
     :return: The pull requests of ``engine`` and ``engine-ui`` on it.
     """
     listed = ListedPullRequests()
-    listed.open(StackBranch.ENGINE, StackBranch.BASE)
-    listed.open(StackBranch.ENGINE_UI, StackBranch.ENGINE)
+    listed.open(head=StackBranch.ENGINE, base=StackBranch.BASE)
+    listed.open(head=StackBranch.ENGINE_UI, base=StackBranch.ENGINE)
     return listed
 
 
@@ -60,7 +60,9 @@ def test_show_prints_the_stack_a_branch_belongs_to(monkeypatch, capsys):
     The overview is printed as JSON.
     """
     listed = a_chain()
-    expected = PullRequestStackReader(listed.client(), STACK_REPOSITORY)
+    expected = PullRequestStackReader(
+        client=listed.client(), repository=STACK_REPOSITORY
+    )
 
     run_command(
         monkeypatch,
@@ -72,7 +74,7 @@ def test_show_prints_the_stack_a_branch_belongs_to(monkeypatch, capsys):
     )
 
     assert json.loads(capsys.readouterr().out) == to_json(
-        expected.read_from_branch(stack_branch(StackBranch.ENGINE_UI))
+        expected.read_from_branch(branch=stack_branch(StackBranch.ENGINE_UI))
     )
 
 
@@ -81,7 +83,9 @@ def test_show_reads_the_stack_a_pull_request_belongs_to(monkeypatch, capsys):
     A pull request number names the stack as its branch does.
     """
     listed = a_chain()
-    expected = PullRequestStackReader(listed.client(), STACK_REPOSITORY)
+    expected = PullRequestStackReader(
+        client=listed.client(), repository=STACK_REPOSITORY
+    )
 
     run_command(
         monkeypatch,
@@ -94,7 +98,7 @@ def test_show_reads_the_stack_a_pull_request_belongs_to(monkeypatch, capsys):
     )
 
     assert json.loads(capsys.readouterr().out) == to_json(
-        expected.read_from_branch(stack_branch(StackBranch.ENGINE))
+        expected.read_from_branch(branch=stack_branch(StackBranch.ENGINE))
     )
 
 
@@ -145,10 +149,14 @@ def test_restack_exits_needing_attention_when_a_branch_is_left_behind(
     A conflict is the caller's to resolve, so the exit status says so.
     """
     listed = ListedPullRequests()
-    fork_checkout.branch_from(StackBranch.ENGINE, StackBranch.BASE)
-    fork_checkout.commit_on(StackBranch.ENGINE, "a-shared-file", "the branch's line\n")
-    listed.open(StackBranch.ENGINE, StackBranch.BASE)
-    fork_checkout.commit_on(StackBranch.BASE, "a-shared-file", "the root's line\n")
+    fork_checkout.branch_from(name=StackBranch.ENGINE, start_point=StackBranch.BASE)
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE, name="a-shared-file", content="the branch's line\n"
+    )
+    listed.open(head=StackBranch.ENGINE, base=StackBranch.BASE)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-shared-file", content="the root's line\n"
+    )
     monkeypatch.chdir(fork_checkout.project_root)
 
     exit_code = run_command(
@@ -165,9 +173,11 @@ def test_restack_succeeds_when_every_branch_builds_on_what_it_should(
     A restack leaving nothing behind exits successfully.
     """
     listed = ListedPullRequests()
-    fork_checkout.branch_from(StackBranch.ENGINE, StackBranch.BASE)
-    listed.open(StackBranch.ENGINE, StackBranch.BASE)
-    fork_checkout.commit_on(StackBranch.BASE, "a-later-file", "the root moved\n")
+    fork_checkout.branch_from(name=StackBranch.ENGINE, start_point=StackBranch.BASE)
+    listed.open(head=StackBranch.ENGINE, base=StackBranch.BASE)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
     monkeypatch.chdir(fork_checkout.project_root)
 
     exit_code = run_command(

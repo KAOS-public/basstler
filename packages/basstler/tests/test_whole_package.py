@@ -20,7 +20,7 @@ def package_map() -> PackageMap:
     """
     :return: The map this checkout's distributions declare.
     """
-    return Workspace(PackageLocation.SOURCE_TREE.value).package_map
+    return Workspace(root=PackageLocation.SOURCE_TREE.value).package_map
 
 
 def test_every_module_of_the_package_is_claimed(package_map):
@@ -31,7 +31,7 @@ def test_every_module_of_the_package_is_claimed(package_map):
     unclaimed = [
         module.name
         for module in whole_package_modules()
-        if package_map.claiming(module.name) is None
+        if package_map.claiming(module=module.name) is None
     ]
 
     assert unclaimed == []
@@ -58,7 +58,7 @@ def test_an_environment_holding_only_core_misses_every_other_distribution(
     core_modules = tuple(
         module
         for module in package_modules()
-        if package_map.claiming(module.name).distribution is Distribution.CORE
+        if package_map.claiming(module=module.name).distribution is Distribution.CORE
     )
 
     assert distributions_not_installed(package_map, core_modules) == {

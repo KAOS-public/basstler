@@ -13,7 +13,7 @@ from basstler.plan_site.session_start_steps import (
 from basstler.playbook.playbook import Playbook
 
 BASSTLER_PLAYBOOK = Playbook(
-    (SiteWorkflowUpdate(), MergeWorkflowCleanup(), SiteAccessCheck())
+    components=(SiteWorkflowUpdate(), MergeWorkflowCleanup(), SiteAccessCheck())
 )
 """
 The playbook the project runs basstler with.

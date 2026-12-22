@@ -31,7 +31,7 @@ class DelegationTextShape(StrEnum):
 # %% the refusal
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedDelegationText(DataclassException, ValueError):
     """
     Raised when a text given to a delegation is not of the shape its place requires.

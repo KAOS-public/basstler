@@ -209,7 +209,7 @@ class ReportRowPosition(IntEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CheckResult:
     """
     What check-setup.sh reported for one check.
@@ -234,7 +234,7 @@ class CheckResult:
         return f"{self.status}{ReportRowField.SEPARATOR}{self.detail}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupReport:
     """
     One parsed run of check-setup.sh: what it reported, and how it exited.
@@ -258,6 +258,7 @@ class SetupReport:
     @classmethod
     def from_completed_process(
         cls,
+        *,
         process: subprocess.CompletedProcess[str],
         requested_checks: frozenset[SetupCheck] = frozenset(SetupCheck),
     ) -> SetupReport:
@@ -275,11 +276,11 @@ class SetupReport:
         unreadable_rows = []
         for line in process.stdout.splitlines():
             fields = line.split(ReportRowField.SEPARATOR)
-            if not cls.is_readable(fields):
+            if not cls.is_readable(fields=fields):
                 unreadable_rows.append(line)
                 continue
             check, status, detail = fields
-            result = CheckResult(CheckStatus(status), detail)
+            result = CheckResult(status=CheckStatus(status), detail=detail)
             if check in RepositoryCheck:
                 repository_results.append(result)
             else:
@@ -295,12 +296,19 @@ class SetupReport:
             or unreadable_rows
         ):
             raise CheckSetupFailedError(
-                process.returncode, process.stderr, missing_checks, unreadable_rows
+                status=process.returncode,
+                standard_error=process.stderr,
+                missing_checks=missing_checks,
+                unreadable_rows=unreadable_rows,
             )
-        return cls(SetupCheckExitCode(process.returncode), results, repository_results)
+        return cls(
+            exit_code=SetupCheckExitCode(process.returncode),
+            results=results,
+            repository_results=repository_results,
+        )
 
     @staticmethod
-    def is_readable(fields: list[str]) -> bool:
+    def is_readable(*, fields: list[str]) -> bool:
         """
         :param fields: One printed row, split at its separators.
         :return: Whether the row holds a declared check, a declared status and a detail.
@@ -318,7 +326,7 @@ class SetupReport:
 # %% running the script
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupCheckScript:
     """
     check-setup.sh as it runs against one clone.
@@ -346,8 +354,10 @@ class SetupCheckScript:
             status means only that something still needs setting up.
         """
         return subprocess.run(
-            Bash.locate(self.environment).command(
-                self.plugin_root.path_of(SetupPluginLocation.SETUP_CHECK_SCRIPT),
+            Bash.locate(environment=self.environment).command(
+                self.plugin_root.path_of(
+                    location=SetupPluginLocation.SETUP_CHECK_SCRIPT
+                ),
                 *arguments,
             ),
             cwd=self.project_root,

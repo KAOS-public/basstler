@@ -93,8 +93,8 @@ class UTF8EncodingFix(KeywordArgumentFix):
     @classproperty
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
-            BehaviourEffect.CHANGED,
-            "Text is read and written as UTF-8 instead of in the locale encoding; "
+            effect=BehaviourEffect.CHANGED,
+            explanation="Text is read and written as UTF-8 instead of in the locale encoding; "
             "nothing changes where the locale encoding is UTF-8.",
         )
 
@@ -114,7 +114,7 @@ class NonEncodingArgument(CodePattern):
     """
     An argument that is not the encoding.
 
-        >>> NonEncodingArgument.sources_in("open(path, encoding='ascii')")
+        >>> NonEncodingArgument.sources_in(source="open(path, encoding='ascii')")
         ['path, ']
     """
 
@@ -129,7 +129,7 @@ class ConstantPositionalArgument(CodePattern):
     """
     A positional argument given a constant, as :meth:`pathlib.Path.open` is.
 
-        >>> ConstantPositionalArgument.sources_in("opener.open('r', request, mode='w')")
+        >>> ConstantPositionalArgument.sources_in(source="opener.open('r', request, mode='w')")
         ["'r', "]
     """
 
@@ -139,7 +139,7 @@ class ConstantPositionalArgument(CodePattern):
             keyword=None,
             star="",
             value=matchers.MatchIfTrue(
-                lambda value: ExpressionSyntax(value).is_constant
+                lambda value: ExpressionSyntax(expression=value).is_constant
             ),
         )
 
@@ -150,9 +150,9 @@ class SubprocessTextSwitch(CodePattern):
     encoding; the ``text=True`` argument is saved as :attr:`saved_switch_name`.
 
         >>> start = "import subprocess; subprocess.run(command, text=True"
-        >>> SubprocessTextSwitch.sources_in(f"{start})")
+        >>> SubprocessTextSwitch.sources_in(source=f"{start})")
         ['subprocess.run(command, text=True)']
-        >>> SubprocessTextSwitch.sources_in(f"{start}, encoding='utf-8')")
+        >>> SubprocessTextSwitch.sources_in(source=f"{start}, encoding='utf-8')")
         []
     """
 
@@ -184,7 +184,7 @@ class BinaryModeArgument(CodePattern):
     """
     An argument that names a binary mode.
 
-        >>> BinaryModeArgument.sources_in("open(path, 'rb'); open(path, 'r')")
+        >>> BinaryModeArgument.sources_in(source="open(path, 'rb'); open(path, 'r')")
         ["'rb'"]
     """
 
@@ -193,7 +193,8 @@ class BinaryModeArgument(CodePattern):
         return matchers.Arg(
             value=matchers.MatchIfTrue(
                 lambda value: (
-                    BINARY_MODE in (ExpressionSyntax(value).literal_text or "")
+                    BINARY_MODE
+                    in (ExpressionSyntax(expression=value).literal_text or "")
                 )
             )
         )
@@ -204,7 +205,7 @@ class BinaryOpen(CodePattern):
     A call of :func:`open` or :meth:`pathlib.Path.open` that names a binary mode: by
     keyword, as the second argument of the function or the first of the method.
 
-        >>> BinaryOpen.sources_in("open(path, 'rb'); path.open(mode='wb'); path.open()")
+        >>> BinaryOpen.sources_in(source="open(path, 'rb'); path.open(mode='wb'); path.open()")
         ["open(path, 'rb')", "path.open(mode='wb')"]
     """
 
@@ -235,7 +236,7 @@ class FileOpen(CodePattern):
     as :meth:`pathlib.Path.open` is, unlike an opener handed a request; unless it names
     its encoding.
 
-        >>> FileOpen.sources_in("open(path); path.open('w'); opener.open(request)")
+        >>> FileOpen.sources_in(source="open(path); path.open('w'); opener.open(request)")
         ['open(path)', "path.open('w')"]
     """
 
@@ -273,7 +274,7 @@ class PathReadOrWrite(CodePattern):
     A call of ``read_text`` or ``write_text`` that names no encoding.
 
         >>> source = "a.read_text(); a.write_text(text, encoding='utf-8')"
-        >>> PathReadOrWrite.sources_in(source)
+        >>> PathReadOrWrite.sources_in(source=source)
         ['a.read_text()']
     """
 
@@ -293,7 +294,7 @@ class LocaleTextCall(CodePattern):
     """
     A call that reads or writes text without naming its encoding.
 
-        >>> LocaleTextCall.sources_in("open(path); a.read_text(); a.read_bytes()")
+        >>> LocaleTextCall.sources_in(source="open(path); a.read_text(); a.read_bytes()")
         ['open(path)', 'a.read_text()']
     """
 
@@ -309,7 +310,7 @@ class LocaleTextCall(CodePattern):
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
     """
     Finds calls reading or writing text without naming its encoding: file reads and
@@ -329,15 +330,17 @@ class LocaleEncodingChecker(FixableChecker[CallLackingKeywordArgument]):
 
     @override
     def specifications_of_module(
-        self, module: PositionedModule
+        self, *, module: PositionedModule
     ) -> Iterator[CallLackingKeywordArgument]:
-        for occurrence in LocaleTextCall.found_in(module):
+        for occurrence in LocaleTextCall.found_in(module=module):
             call = libcst.ensure_type(occurrence.node, libcst.Call)
-            if BinaryOpen.matches(call, module.metadata):
+            if BinaryOpen.matches(node=call, metadata=module.metadata):
                 continue
-            captured = LocaleTextCall.captures(call, module.metadata)
+            captured = LocaleTextCall.captures(node=call, metadata=module.metadata)
             yield CallLackingKeywordArgument(
-                occurrence.location,
-                call,
-                captured.get(SubprocessTextSwitch.saved_switch_name),
+                location=occurrence.location,
+                node=call,
+                superseded_argument=captured.get(
+                    SubprocessTextSwitch.saved_switch_name
+                ),
             )

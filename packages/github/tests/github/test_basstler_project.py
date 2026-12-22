@@ -15,6 +15,9 @@ from basstler.package_map import Distribution
 
 
 def test_the_repository_is_the_one_the_package_metadata_names_as_its_source():
+    """
+    The repository is the one the package metadata names as its source.
+    """
     labelled = dict(
         entry.split(", ", 1)
         for entry in importlib.metadata.metadata(Distribution.GITHUB).get_all(
@@ -25,4 +28,7 @@ def test_the_repository_is_the_one_the_package_metadata_names_as_its_source():
 
 
 def test_the_name_is_the_package_s_own():
+    """
+    The name is the package s own.
+    """
     assert BasstlerProject.name == PackageLocation.DIRECTORY.name
