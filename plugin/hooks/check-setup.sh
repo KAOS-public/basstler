@@ -197,13 +197,17 @@ report_plan_site() {
     "'${NOTES_BRANCH}' does not start a plan site build - to publish this repository's plans, run: ${publish_command}"
 }
 
+# PLAN_SITE_UNRESOLVED_STATUS: what the access check exits with when it finds no repository
+# the plan site is built in
+# (basstler.plan_site.build_start.BuildStartExitCode.PLAN_SITE_UNRESOLVED).
+PLAN_SITE_UNRESOLVED_STATUS=14
+
 # report_plan_site_access: whether this session reaches the plan site's repository, so a
 # plan save can start the build. Only a cloud session can fix it itself, by attaching the
 # repository, so only there is a gap setup that is needed; elsewhere it is context.
-# Context when no plan site lists this repository, or the notes name no repository it is
-# built in, which the command says with the status
-# basstler.exit_codes.StackExitCode.PLAN_SITE_UNRESOLVED; unverified, with the command's own
-# error, when it fails, as it does without a GitHub token.
+# Context when no plan site lists this repository, or the configured notes remote gives no
+# repository it is built in, which the command says with PLAN_SITE_UNRESOLVED_STATUS;
+# unverified, with the command's own error, when it fails, as it does without a GitHub token.
 report_plan_site_access() {
   local access access_error access_status=0
   if ! recorded_site_url >/dev/null 2>&1; then
@@ -213,7 +217,7 @@ report_plan_site_access() {
   access_error="$(mktemp)"
   access="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_BUILD_START_MODULE}" check-access 2>"${access_error}")" \
     || access_status=$?
-  if [ "${access_status}" -eq 14 ]; then
+  if [ "${access_status}" -eq "${PLAN_SITE_UNRESOLVED_STATUS}" ]; then
     rm -f "${access_error}"
     report plan_site_access info "$(printf '%s' "${access}" | tr -d '\r')"
     return 0

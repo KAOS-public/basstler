@@ -487,7 +487,7 @@ def test_notes_on_the_branch_s_upstream_only_report_the_access_check_as_context(
     check_setup_repository: ScratchRepository, tmp_path: Path
 ):
     """
-    A plan save looks for the site on the configured remote, and starts no build.
+    A plan save saves those notes, but looks for the site on the configured remote.
     """
     repository = check_setup_repository
     repository.update_notes_branch_file(

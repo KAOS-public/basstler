@@ -19,7 +19,7 @@ from cyclopts import App
 
 from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.git.remote import Remote
-from basstler.exit_codes import StackExitCode
+from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.client import (
@@ -45,6 +45,26 @@ logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
+
+# %% exit statuses
+
+
+class BuildStartExitCode(ExitCode):
+    """
+    What this command's exit status tells its caller, apart from its errors'.
+    """
+
+    SUCCESS = 0
+    """
+    The command printed its answer, or had nothing to say.
+    """
+
+    PLAN_SITE_UNRESOLVED = 14
+    """
+    No repository the plan site is built in was found; the output says where. No error
+    of the command ends with this status.
+    """
+
 
 # %% the outcome
 
@@ -251,43 +271,43 @@ def start_recorded_build() -> str | None:
 
 
 @app.default
-def start_build() -> StackExitCode:
+def start_build() -> BuildStartExitCode:
     """
     Start this clone's plan site build and print what happened.
 
-    :return: :attr:`StackExitCode.SUCCESS`, also when the build did not start: the notes were saved either way.
+    :return: :attr:`BuildStartExitCode.SUCCESS`, also when the build did not start: the notes were saved either way.
     """
     outcome = start_recorded_build()
     if outcome is None:
         logger.info("No plan site lists this repository, so no build was started.")
-        return StackExitCode.SUCCESS
+        return BuildStartExitCode.SUCCESS
     logger.info(outcome)
-    return StackExitCode.SUCCESS
+    return BuildStartExitCode.SUCCESS
 
 
 @app.command(name="check-access")
-def check_access() -> StackExitCode:
+def check_access() -> BuildStartExitCode:
     """
     Print how this session gets access to the site repository, and nothing when it
     already has it.
 
-    :return: :attr:`StackExitCode.SUCCESS`, also when the access is missing: the line
-        printed is the answer; :attr:`StackExitCode.PLAN_SITE_UNRESOLVED` when there is
+    :return: :attr:`BuildStartExitCode.SUCCESS`, also when the access is missing: the line
+        printed is the answer; :attr:`BuildStartExitCode.PLAN_SITE_UNRESOLVED` when there is
         no site repository to reach.
     """
     site = recorded_site()
     if site is None:
         logger.info(
-            "the notes a plan save reads name no repository the plan site is built in, "
-            "so it starts no build"
+            "no repository the plan site is built in was found on the configured notes "
+            "remote, so a plan save starts no build"
         )
-        return StackExitCode.PLAN_SITE_UNRESOLVED
+        return BuildStartExitCode.PLAN_SITE_UNRESOLVED
     missing = SiteAccess(site=site).missing_access(
         client=GitHubRestClient(), in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()
     )
     if missing is not None:
         logger.info(missing)
-    return StackExitCode.SUCCESS
+    return BuildStartExitCode.SUCCESS
 
 
 if __name__ == "__main__":
