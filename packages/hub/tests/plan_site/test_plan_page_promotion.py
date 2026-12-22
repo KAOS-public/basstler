@@ -20,7 +20,7 @@ from basstler.github.pull_request_state import (
 from basstler.github.repository import Repository
 from basstler.github.states import CombinedCheckState, RestPullRequestState
 from basstler.maintenance.promotion import PromotionSummary
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.plan.structure import Item, Plan, Track, Wave
 from basstler.plan_site.cards import PromotionAttribute
 from basstler.plan_site.plan_page import PlanPage
@@ -108,6 +108,18 @@ def promotion_of_first_item(page: PlanPage):
     """
     rendered = page.render()
     return rendered.cards_by_identifier[page.plan.items[0].identifier].promotion
+
+
+# %% a plan handed over to someone else
+
+
+def test_no_button_for_an_item_of_a_handed_over_plan():
+    """
+    The receiver contributes the plan's work, so its sender's page offers none of it.
+    """
+    page = a_page(a_ready_record())
+    page.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    assert promotion_of_first_item(page) is None
 
 
 # %% a promotable item

@@ -26,7 +26,7 @@ class NextSteps:
 
     blocker_maybe_cleared: list[Item]
     """
-    Blocked items with at least one dependency ready to build on.
+    Blocked items not set aside with at least one dependency ready to build on.
     """
 
     ready_to_review: list[Item]
@@ -51,7 +51,7 @@ class NextSteps:
             ],
             blocker_maybe_cleared=[
                 item
-                for item in plan.items
+                for item in plan.items_worked_on
                 if item.status is ItemStatus.BLOCKED
                 and any(
                     dependency.is_ready_to_unblock_dependents()
