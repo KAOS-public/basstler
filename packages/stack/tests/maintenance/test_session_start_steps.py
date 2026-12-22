@@ -5,6 +5,9 @@ default branch up.
 
 from __future__ import annotations
 
+import threading
+from time import monotonic
+
 import pytest
 
 from basstler.github.repository_visibility import ReaderWithoutCredential
@@ -14,6 +17,8 @@ from basstler.maintenance.default_branch_sync import (
 )
 from basstler.maintenance.session_start_steps import DefaultBranchCatchUp
 from basstler.playbook.contribution import PackageContribution
+from basstler.playbook.playbook import Playbook
+from basstler.playbook.session_start import SessionStart, SummaryRow
 from basstler.stack.contribution import StackContribution
 from basstler_testing.github.visibility_client import visibility_client
 from basstler_testing.maintenance.forked_scratch_repository import (
@@ -64,9 +69,75 @@ def test_the_row_says_what_the_catching_up_s_own_report_says(
     report = DefaultBranchSync.catch_up_checkout(
         project_root, visibility_client(public=[UPSTREAM_REPOSITORY])
     )
-    assert "\n".join(
-        (row.line, *(f"{FOLLOW_UP_ROW_INDENT}{detail}" for detail in row.details))
-    ) == (report.render())
+    assert (
+        "\n".join(
+            (row.line, *(f"{FOLLOW_UP_ROW_INDENT}{detail}" for detail in row.details))
+        )
+        == report.render()
+    )
+
+
+# %% a deadline that passes on the way
+
+FILTER_SECONDS = 4
+"""
+How long git takes to write the file the upstream changed.
+"""
+
+
+def make_every_write_slow(forked: ForkedScratchRepository) -> None:
+    """
+    Make git write each file of the checkout through a filter that takes
+    :data:`FILTER_SECONDS`, as a large download does.
+
+    :param forked: The clone to slow down, its default branch checked out.
+    """
+    repository = forked.repository
+    repository.run_git("config", "filter.slow.smudge", f"sleep {FILTER_SECONDS}; cat")
+    repository.write(".git/info/attributes", "* filter=slow\n")
+
+
+def test_a_merge_that_outlasts_the_deadline_is_waited_for(
+    forked: ForkedScratchRepository,
+):
+    """
+    Left halfway, it would write over what the user edits once the session starts.
+    """
+    upstream_tip = forked.advance_upstream(1)
+    forked.check_out_default_branch()
+    make_every_write_slow(forked)
+    started = monotonic()
+
+    (row,) = SessionStart(Playbook((DefaultBranchCatchUp(),))).run(
+        forked.repository.project_root, deadline_seconds=FILTER_SECONDS - 1
+    )
+
+    assert monotonic() - started > FILTER_SECONDS
+    assert forked.local_default_branch_tip() == upstream_tip
+    assert forked.repository.run_git("status", "--porcelain").stdout == ""
+    assert "fast-forwarded 1 commit(s)" in row.line
+
+
+def test_a_merge_not_begun_by_the_deadline_never_begins(
+    forked: ForkedScratchRepository,
+):
+    """
+    The fetch still running then may end, and changes no branch and no file.
+    """
+    forked.advance_upstream(1)
+    forked.check_out_default_branch()
+    starting_point = forked.local_default_branch_tip()
+    threads_before = set(threading.enumerate())
+
+    (row,) = SessionStart(Playbook((DefaultBranchCatchUp(),))).run(
+        forked.repository.project_root, deadline_seconds=0.01
+    )
+
+    for left_behind in set(threading.enumerate()) - threads_before:
+        left_behind.join()
+    assert row == SummaryRow.from_lateness("default branch", 0.01)
+    assert forked.local_default_branch_tip() == starting_point
+    assert forked.repository.run_git("status", "--porcelain").stdout == ""
 
 
 # %% the default playbook

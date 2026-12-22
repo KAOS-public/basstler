@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from threading import Barrier, Timer
@@ -31,9 +32,11 @@ from basstler.text_file import TextFile
 from basstler_testing.constants.paths import PlaybookSnippet
 from basstler_testing.session_start_steps import (
     Check,
+    CheckoutChange,
     ListingCheck,
     LocalStep,
     RaisingStep,
+    SlowUpdate,
     WaitingCheck,
     WaitingStep,
 )
@@ -177,6 +180,63 @@ def test_a_local_step_not_answering_by_the_deadline_ends_the_run_there(
         SummaryRow.from_lateness(step.summary_label, DEADLINE_SECONDS)
         for step in (hanging_local_step, later_step, check)
     )
+
+
+# %% a step that changes the checkout
+
+
+def test_a_change_of_the_checkout_that_has_begun_is_waited_for(tmp_path: Path):
+    """
+    Left halfway, it would go on writing files the user may be editing by then.
+
+    Its row is the answer it gave, and no later step starts, since the deadline has
+    passed.
+    """
+    change = CheckoutChange("changed", changing_seconds=2 * DEADLINE_SECONDS)
+    runs: list[str] = []
+    later_step, check = SlowUpdate("written", runs, seconds=0), Check("answered", runs)
+
+    rows = SessionStart(Playbook((change, later_step, check))).run(
+        tmp_path, DEADLINE_SECONDS
+    )
+
+    assert TextFile(tmp_path / change.changed_file).read() == change.line
+    assert (runs, rows) == (
+        [],
+        (
+            SummaryRow(change.summary_label, change.line),
+            SummaryRow.from_lateness(later_step.summary_label, DEADLINE_SECONDS),
+            SummaryRow.from_lateness(check.summary_label, DEADLINE_SECONDS),
+        ),
+    )
+
+
+def test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins(
+    tmp_path: Path,
+):
+    """
+    What prepares it is left behind at the deadline, and ends without changing anything.
+    """
+    change = CheckoutChange("changed", preparing_seconds=2 * DEADLINE_SECONDS)
+
+    rows = SessionStart(Playbook((change,))).run(tmp_path, DEADLINE_SECONDS)
+
+    assert rows == (SummaryRow.from_lateness(change.summary_label, DEADLINE_SECONDS),)
+    assert change.prepared.wait(LATE_ANSWER_SECONDS)
+    time.sleep(DEADLINE_SECONDS)
+    assert not (tmp_path / change.changed_file).exists()
+
+
+def test_a_preparation_that_raises_changes_nothing(tmp_path: Path):
+    """
+    The row names the error, as of any other step.
+    """
+    change = CheckoutChange("changed", preparing_seconds=-1)
+
+    (row,) = SessionStart(Playbook((change,))).run(tmp_path, DEADLINE_SECONDS)
+
+    assert row.line.startswith(NOT_CHECKED_PREFIX)
+    assert not (tmp_path / change.changed_file).exists()
 
 
 def test_what_a_step_lists_stands_below_its_row_s_line(tmp_path: Path):

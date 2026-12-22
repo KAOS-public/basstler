@@ -12,8 +12,8 @@ import importlib
 import os
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import Iterator
-from concurrent.futures import Future, ThreadPoolExecutor, wait
+from collections.abc import Callable, Iterator
+from concurrent.futures import Executor, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from enum import IntEnum
 from itertools import chain
@@ -67,7 +67,8 @@ class SessionStartPhase(IntEnum):
 
     UPDATE = 4
     """
-    A step bringing what the session relies on up to date, in the clone or outside it.
+    A step bringing what the session relies on up to date, in the clone or outside it; one
+    that changes files of the checkout is a :class:`CheckoutChangingStep`.
     """
 
     CHECK = 5
@@ -102,6 +103,39 @@ class StepReport:
 
 
 @dataclass(frozen=True)
+class Deadline:
+    """
+    The moment a session start stops waiting for its steps.
+    """
+
+    end: float
+    """
+    The moment, on the clock of :func:`time.monotonic`.
+    """
+
+    @classmethod
+    def after(cls, seconds: float) -> Deadline:
+        """
+        :param seconds: How long from now.
+        :return: The deadline that long from now.
+        """
+        return cls(monotonic() + seconds)
+
+    @property
+    def has_passed(self) -> bool:
+        """
+        Whether nothing is waited for any more.
+        """
+        return monotonic() >= self.end
+
+    def wait_for(self, *answers: Future) -> None:
+        """
+        :param answers: What to wait for until all are done or the deadline passes.
+        """
+        wait(answers, timeout=max(0.0, self.end - monotonic()))
+
+
+@dataclass(frozen=True)
 class SessionStartStep(PlaybookComponent, ABC):
     """
     One thing a playbook does when a session starts, reported as one row of its summary.
@@ -127,6 +161,58 @@ class SessionStartStep(PlaybookComponent, ABC):
         :param project_root: The checkout the session works in.
         :return: The step's row.
         """
+
+    def answer_by(
+        self, deadline: Deadline, executor: Executor, project_root: Path
+    ) -> Future[StepReport]:
+        """
+        Run the step, waiting for it until the deadline.
+
+        :param deadline: When to stop waiting.
+        :param executor: What the step runs on.
+        :param project_root: The checkout the session works in.
+        :return: The step's report, not done where the deadline passed first.
+        """
+        answer = executor.submit(self.run, project_root)
+        deadline.wait_for(answer)
+        return answer
+
+
+@dataclass(frozen=True)
+class CheckoutChangingStep(SessionStartStep, ABC):
+    """
+    A step that changes files the user works on, which must never be left halfway: its
+    change begins only before the deadline, and is then waited for however long it takes.
+    """
+
+    @abstractmethod
+    def prepare(self, project_root: Path) -> Callable[[], StepReport]:
+        """
+        Do everything that comes before the change, leaving the checkout as it is.
+
+        :param project_root: The checkout the session works in.
+        :return: The change, which begins when called and answers the step's row.
+        """
+
+    def run(self, project_root: Path) -> StepReport:
+        return self.prepare(project_root)()
+
+    def answer_by(
+        self, deadline: Deadline, executor: Executor, project_root: Path
+    ) -> Future[StepReport]:
+        """
+        :meth:`SessionStartStep.answer_by`, where only the preparation is left behind at
+        the deadline.
+        """
+        preparation = executor.submit(self.prepare, project_root)
+        deadline.wait_for(preparation)
+        if not preparation.done() or deadline.has_passed:
+            return Future()
+        if preparation.exception() is not None:
+            return preparation
+        change = executor.submit(preparation.result())
+        wait((change,))
+        return change
 
 
 # %% the summary
@@ -261,8 +347,8 @@ class SessionStart:
     ) -> Iterator[tuple[SummaryRow, ...]]:
         """
         Run the steps before the checks one after another, then the checks at the same
-        time, until the deadline; a step still running then is left to run on, and the
-        steps after a local one still running are not started.
+        time, until the deadline; a step still running then is left to run on, but for
+        one changing the checkout, and no step before the checks starts after it.
 
         :param project_root: The checkout the session works in.
         :param deadline_seconds: How long the whole run is waited for.
@@ -270,20 +356,18 @@ class SessionStart:
             rows of the checks started, each in :attr:`ordered_steps` order. The first
             holds the checks' rows too where a late step kept them from starting.
         """
-        end = monotonic() + deadline_seconds
+        deadline = Deadline.after(deadline_seconds)
         steps = self.ordered_steps
         checks = [step for step in steps if step.phase is SessionStartPhase.CHECK]
         local_steps = steps[: len(steps) - len(checks)]
         executor = ThreadPoolExecutor()
         runs = []
         for step in local_steps:
-            run = StepRun(step, executor.submit(step.run, project_root))
-            runs.append(run)
-            wait((run.answer,), timeout=max(0.0, end - monotonic()))
-            if not run.answer.done():
+            if deadline.has_passed:
                 break
+            runs.append(StepRun(step, step.answer_by(deadline, executor, project_root)))
         unstarted = local_steps[len(runs) :]
-        if not all(run.answer.done() for run in runs):
+        if deadline.has_passed:
             unstarted += checks
             checks = []
         yield tuple(run.row(deadline_seconds) for run in runs) + tuple(
@@ -293,7 +377,7 @@ class SessionStart:
         runs = [
             StepRun(step, executor.submit(step.run, project_root)) for step in checks
         ]
-        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))
+        deadline.wait_for(*(run.answer for run in runs))
         executor.shutdown(wait=False, cancel_futures=True)
         yield tuple(run.row(deadline_seconds) for run in runs)
 
@@ -313,7 +397,7 @@ def start_session(
     """
     Run the project's session-start steps and print their rows; whatever a step or a
     process it starts writes to standard output goes to standard error, and a step still
-    running at the deadline is not waited for.
+    running at the deadline is not waited for unless it is changing the checkout.
 
     :param deadline_seconds: How long the whole run is waited for.
     :param separate_checks: Whether to print an empty line between the rows of the steps
