@@ -395,6 +395,27 @@ def test_a_cloud_session_that_can_start_the_build_passes(
     assert report.results[SetupCheck.PLAN_SITE_ACCESS].status == CheckStatus.OK
 
 
+@pytest.mark.parametrize("in_cloud_session", [True, False], ids=["cloud", "local"])
+def test_an_access_check_that_fails_is_reported_unverified_with_its_error(
+    check_setup_repository: ScratchRepository, in_cloud_session: bool
+):
+    """
+    A session without a GitHub token cannot tell whether it can start the build.
+    """
+    add_build_start_stub(check_setup_repository, DatasetLocation.BUILD_START_FAILS_STUB)
+
+    report = run_check_setup(
+        check_setup_repository,
+        **{ClaudeCodeVariable.REMOTE: str(in_cloud_session).lower()},
+    )
+
+    access = report.results[SetupCheck.PLAN_SITE_ACCESS]
+    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
+    assert access.status == CheckStatus.UNVERIFIED
+    assert access.detail.startswith(UNVERIFIED_PREFIX)
+    assert "no GitHub token was found" in access.detail
+
+
 def test_a_local_session_that_cannot_start_the_build_gets_the_issue_and_the_fix(
     check_setup_repository: ScratchRepository,
 ):

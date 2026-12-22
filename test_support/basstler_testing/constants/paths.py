@@ -597,6 +597,12 @@ class DatasetLocation(PathEnumeration):
     them on Windows.
     """
 
+    BUILD_START_FAILS_STUB = STUBS / "build_start_fails.py"
+    """
+    A module standing in for :mod:`basstler.plan_site.build_start`, failing before it can
+    tell whether the session can start the build.
+    """
+
     BUILD_START_HAS_ACCESS_STUB = STUBS / "build_start_has_access.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, saying nothing: the
