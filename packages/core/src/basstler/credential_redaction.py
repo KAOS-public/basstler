@@ -59,12 +59,26 @@ SSH_USER = "git"
 The user name every SSH address of GitHub's holds, which gives nobody access.
 """
 
+BEFORE_HOST_CHARACTER = CharacterSet.any_except("/", Separator.WHITESPACE)
+"""
+A character that may stand between a URL's scheme and its host.
+"""
+
+SSH_USER_ALONE = RegularExpression.sequence(
+    f"{SSH_USER}@",
+    RegularExpression.negative_lookahead(
+        RegularExpression.sequence(BEFORE_HOST_CHARACTER.zero_or_more(), "@")
+    ),
+)
+"""
+:data:`SSH_USER` with nothing more between it and the host.
+"""
 
 CREDENTIAL_PATTERN = RegularExpression.either(
     RegularExpression.sequence(
         RegularExpression.lookbehind("://"),
-        RegularExpression.negative_lookahead(f"{SSH_USER}@"),
-        CharacterSet.any_except("/", Separator.WHITESPACE).one_or_more(),
+        RegularExpression.negative_lookahead(SSH_USER_ALONE),
+        BEFORE_HOST_CHARACTER.one_or_more(),
         RegularExpression.lookahead("@"),
     ),
     RegularExpression.sequence(

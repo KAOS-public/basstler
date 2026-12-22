@@ -4,9 +4,12 @@ Tests for what a failed git command tells the person who has to fix it.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
-from basstler.git.commands import GitCommandFailed, RemoteSubcommand
+from basstler.git.command_options import GitOption
+from basstler.git.commands import GitCommandFailed, GitCommandRunner, RemoteSubcommand
 
 # %% what the failure suggests
 
@@ -82,3 +85,17 @@ def test_the_suggested_command_runs_with_the_reader_s_own_login():
     assert (
         "`git fetch https://github.com/owner/project`" in failure.suggest_correction()
     )
+
+
+def test_what_git_said_is_kept_without_a_credential(tmp_path: Path):
+    """
+    Whoever shows a result's error output shows the address in it alone.
+    """
+    git = GitCommandRunner(tmp_path)
+    git.run("init", GitOption.QUIET)
+
+    refused = git.attempt("fetch", f"--https://{TOKEN}@github.com/owner/project")
+
+    assert not refused.succeeded
+    assert "@github.com/owner/project" in refused.error_output
+    assert TOKEN not in refused.error_output

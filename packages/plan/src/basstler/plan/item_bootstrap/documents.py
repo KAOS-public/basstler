@@ -15,7 +15,9 @@ from typing import Any
 import yaml
 
 from basstler.bash import Bash
+from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
+from basstler.git.commands import GitCommandResult
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanPluginLocation
@@ -60,22 +62,38 @@ class ProjectCheckout:
     The repository to run within.
     """
 
+    def attempt_git(self, *arguments: str) -> GitCommandResult:
+        """
+        Run a git command in the checkout whose failure is an expected outcome.
+
+        :param arguments: The arguments to pass to git.
+        :return: The finished command, its output stripped of its trailing newlines
+            alone, so a document it shows keeps its first lines.
+        """
+        finished = subprocess.run(
+            ["git", *arguments],
+            cwd=self.project_root,
+            capture_output=True,
+            encoding="utf-8",
+        )
+        return GitCommandResult(
+            arguments=arguments,
+            exit_status=finished.returncode,
+            output=finished.stdout.rstrip("\n"),
+            error_output=CredentialRedaction.from_environment().redacted(
+                finished.stderr.strip()
+            ),
+        )
+
     def run_git(self, *arguments: str) -> str:
         """
         Run git in the checkout and return its standard output.
 
         :param arguments: The arguments to pass to git.
-        :raises subprocess.CalledProcessError: If git reports an error.
-        :return: Standard output, stripped of its trailing newline.
+        :raises GitCommandFailed: If git reports an error.
+        :return: Standard output, stripped of its trailing newlines.
         """
-        result = subprocess.run(
-            ["git", *arguments],
-            cwd=self.project_root,
-            capture_output=True,
-            encoding="utf-8",
-            check=True,
-        )
-        return result.stdout.rstrip("\n")
+        return self.attempt_git(*arguments).raise_if_failed().output
 
     def fetch_notes_branch(self) -> None:
         """
@@ -228,17 +246,14 @@ class PlanDocuments:
         contents = {}
         for document in PlanDocument:
             path = document.path_within_notes_branch(plan_identifier)
-            try:
-                contents[document] = (
-                    checkout.run_git(
-                        "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path)
-                    )
-                    + "\n"
-                )
-            except subprocess.CalledProcessError as error:
+            shown = checkout.attempt_git(
+                "show", FetchedBranchReference.PERSONAL_NOTES.file_at(path)
+            )
+            if not shown.succeeded:
                 raise UnknownPlanError(
                     plan_identifier=plan_identifier, manifest_path=path
-                ) from error
+                )
+            contents[document] = f"{shown.output}\n"
         return cls(
             plan_identifier=plan_identifier,
             manifest_text=contents[PlanDocument.MANIFEST],
