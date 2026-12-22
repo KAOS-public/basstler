@@ -296,7 +296,7 @@ class StepRun:
         :param deadline_seconds: How long the run was waited for.
         :return: The step's row: its report, or why its subject was not checked.
         """
-        if not self.answer.done():
+        if not self.answer.done() or self.answer.cancelled():
             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)
         error = self.answer.exception()
         if error is not None:
@@ -348,7 +348,7 @@ class SessionStart:
         """
         Run the steps before the checks one after another, then the checks at the same
         time, until the deadline; a step still running then is left to run on, but for
-        one changing the checkout, and no step before the checks starts after it.
+        one changing the checkout, and a step before the checks left running ends the run.
 
         :param project_root: The checkout the session works in.
         :param deadline_seconds: How long the whole run is waited for.
@@ -362,12 +362,14 @@ class SessionStart:
         local_steps = steps[: len(steps) - len(checks)]
         executor = ThreadPoolExecutor()
         runs = []
+        left_running = False
         for step in local_steps:
-            if deadline.has_passed:
+            if left_running or deadline.has_passed:
                 break
             runs.append(StepRun(step, step.answer_by(deadline, executor, project_root)))
+            left_running = not runs[-1].answer.done()
         unstarted = local_steps[len(runs) :]
-        if deadline.has_passed:
+        if left_running or deadline.has_passed:
             unstarted += checks
             checks = []
         yield tuple(run.row(deadline_seconds) for run in runs) + tuple(
