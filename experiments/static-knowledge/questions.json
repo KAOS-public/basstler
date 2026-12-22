@@ -1,0 +1,62 @@
+[
+  {
+    "identifier": "basstler-callers-1",
+    "question_class": "factual: callers",
+    "text": "Which functions of the source, tests aside, call `basstler.plan.merge.PlanVersion.manifest_content` directly?"
+  },
+  {
+    "identifier": "basstler-reach-1",
+    "question_class": "influence: reach",
+    "text": "Which test groups have a test that runs `basstler.plan.save_staging.PlanSave.stage`? Choose from: build, core, git, github, notes, orchestration, packaging, plan, recommender, review-triage, reviews, rules, stack."
+  },
+  {
+    "identifier": "basstler-counterfactual-1",
+    "question_class": "counterfactual",
+    "text": "Had `basstler.github.post.GitHubPost.from_markdown` been written as below, would the test `packages/github/tests/github/test_post.py::test_a_post_reads_back_from_its_markdown[post0]` still pass?\n\n--- packages/github/src/basstler/github/post.py\n+++ packages/github/src/basstler/github/post.py\n@@ -169 +169 @@\n-            if section.heading not in lines:\n+            if section.heading in lines:"
+  },
+  {
+    "identifier": "basstler-semi_factual-1",
+    "question_class": "semi-factual",
+    "text": "Does the test `packages/review-triage/tests/review_triage/test_viewed_request.py::test_files_marked_directly_ask_no_workflow` keep its result whatever the body of `basstler.git.commands.GitCommandRunner.merge_base` is replaced by?"
+  },
+  {
+    "identifier": "basstler-hypothetical-1",
+    "question_class": "hypothetical change",
+    "text": "Which test groups have a test that passes now and fails once the definition of `basstler.code_rules.package_boundaries.PackageBoundaryChecker.violations` is renamed and nothing else is changed? Choose from: build, core, git, github, notes, orchestration, packaging, plan, recommender, review-triage, reviews, rules, stack."
+  },
+  {
+    "identifier": "basstler-goal-1",
+    "question_class": "goal to function",
+    "text": "Which function of the source gives these results?\n\n- ('https://github.com/a-fork-owner/a-notes.git') gives ['a-fork-owner', 'a-notes']\n- ('https://github.com/an-owner/a-project-notes.git') gives ['an-owner', 'a-project-notes']"
+  },
+  {
+    "identifier": "krrood-callers-1",
+    "question_class": "factual: callers",
+    "text": "Which functions of the source, tests aside, call `krrood.entity_query_language.verbalization.grammar.match.assembler.MatchAssembler._where_block` directly?"
+  },
+  {
+    "identifier": "krrood-reach-1",
+    "question_class": "influence: reach",
+    "text": "Which test groups have a test that runs `krrood.ormatic.data_access_objects.from_dao_conversion.FromDataAccessObjectConversion._alternative_parent`? Choose from: test_class_diagram, test_code_generation, test_core_boundary, test_development_tools, test_eql, test_eql_rdr, test_ontomatic, test_ormatic, test_patterns, test_planning, test_rustworkx_utils, test_source_analysis, test_symbol_graph, test_symbolic_math, test_utils."
+  },
+  {
+    "identifier": "krrood-counterfactual-1",
+    "question_class": "counterfactual",
+    "text": "Had `krrood.rustworkx_utils.graph_visualizer.GraphVisualizer._order_layers_barycentric` been written as below, would the test `test/krrood_test/test_eql/test_core/test_queries.py::test_presentation_example` still pass?\n\n--- krrood/krrood-rustworkx-utils/src/krrood/rustworkx_utils/graph_visualizer.py\n+++ krrood/krrood-rustworkx-utils/src/krrood/rustworkx_utils/graph_visualizer.py\n@@ -177 +177 @@\n-            for l in range(1, len(layers)):\n+            for l in range(2, len(layers)):"
+  },
+  {
+    "identifier": "krrood-semi_factual-1",
+    "question_class": "semi-factual",
+    "text": "Does the test `test/krrood_test/test_development_tools/test_ruff_rules.py::test_a_path_in_a_test_suite_is_a_test_module[relative_path4]` keep its result whatever the body of `krrood.development_tools.agents.positional_parameters.PositionalParametersChecker.may_be_called_positionally` is replaced by?"
+  },
+  {
+    "identifier": "krrood-hypothetical-2",
+    "question_class": "hypothetical change",
+    "text": "Which test groups have a test that passes now and fails once `krrood.entity_query_language.verbalization.grammar.conditions.assembler.ConditionAssembler.attribute_modifier` is changed as below and nothing else is? Choose from: test_class_diagram, test_code_generation, test_core_boundary, test_development_tools, test_eql, test_eql_rdr, test_ontomatic, test_ormatic, test_patterns, test_planning, test_rustworkx_utils, test_source_analysis, test_symbol_graph, test_symbolic_math, test_utils.\n\n--- krrood/krrood-eql/src/krrood/entity_query_language/verbalization/grammar/conditions/assembler.py\n+++ krrood/krrood-eql/src/krrood/entity_query_language/verbalization/grammar/conditions/assembler.py\n@@ -127 +127 @@\n-        number: GrammaticalNumber = GrammaticalNumber.SINGULAR,\n+        number: GrammaticalNumber,"
+  },
+  {
+    "identifier": "krrood-goal-1",
+    "question_class": "goal to function",
+    "text": "Which function of the source gives these results?\n\n- (None) gives 'None'\n- (False) gives 'False'"
+  }
+]
