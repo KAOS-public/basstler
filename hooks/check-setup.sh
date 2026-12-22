@@ -158,6 +158,12 @@ report_upstream_reviews_action() {
   esac
 }
 
+# error_in <file>: what a failed command says went wrong, the last line of its error output
+# in <file> before the suggestion.
+error_in() {
+  tr -d '\r' < "$1" | grep -v '^Suggestion: ' | tail -n 1
+}
+
 # report_plan_site: whether this clone's own repository starts the plan site's build,
 # then one informational row for each other repository on the site, as
 # PLAN_SITE_DISPATCH_CHECK_MODULE reads their tokens and dispatch runs from GitHub;
@@ -169,7 +175,7 @@ report_plan_site() {
     dispatch_error="$(mktemp)"
     if ! dispatch_rows="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_DISPATCH_CHECK_MODULE}" 2>"${dispatch_error}")"; then
       report plan_site unverified \
-        "not verified - '${NOTES_BRANCH}' has the dispatch workflow, but its runs could not be read from GitHub ($(grep -v '^Suggestion: ' "${dispatch_error}" | tail -n 1)) - read them with the session's GitHub tools, or run: ${publish_command}"
+        "not verified - '${NOTES_BRANCH}' has the dispatch workflow, but its runs could not be read from GitHub ($(error_in "${dispatch_error}")) - read them with the session's GitHub tools, or run: ${publish_command}"
       rm -f "${dispatch_error}"
       return 0
     fi
@@ -194,16 +200,23 @@ report_plan_site() {
 # report_plan_site_access: whether this session reaches the plan site's repository, so a
 # plan save can start the build. Only a cloud session can fix it itself, by attaching the
 # repository, so only there is a gap setup that is needed; elsewhere it is context.
-# Context when no plan site lists this repository.
+# Context when no plan site lists this repository; unverified, with the command's own
+# error, when it fails, as it does without a GitHub token.
 report_plan_site_access() {
-  local access
+  local access access_error
   if ! recorded_site_url >/dev/null 2>&1; then
     report plan_site_access info "no plan site lists this repository, so no build is started"
     return 0
   fi
-  access="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_BUILD_START_MODULE}" check-access 2>/dev/null | tr -d '\r' | tr '\n' ' ')" \
-    || access=""
-  access="${access% }"
+  access_error="$(mktemp)"
+  if ! access="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_BUILD_START_MODULE}" check-access 2>"${access_error}")"; then
+    report plan_site_access unverified \
+      "not verified - whether this session can start the plan site's build could not be read ($(error_in "${access_error}"))"
+    rm -f "${access_error}"
+    return 0
+  fi
+  rm -f "${access_error}"
+  access="$(printf '%s' "${access}" | tr -d '\r' | tr '\n' ' ')"
   if [ -z "${access}" ]; then
     report plan_site_access ok "this session can start the plan site's build"
   elif [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then
