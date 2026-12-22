@@ -5,6 +5,8 @@ and this session's page on it.
 
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from basstler.git.commands import GitCommandRunner
@@ -13,11 +15,16 @@ from basstler.git.remote_branch import RemoteBranch
 from basstler.github.remote import GitHubRemote
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
+from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plan.model import PlanDocument, PlanManifest
 from basstler.plan_site.contribution import HubContribution
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.locations import SiteProjectLocation
-from basstler.plan_site.session_page import SessionPageLine, SessionPageReport
+from basstler.plan_site.session_page import (
+    SessionPageLine,
+    SessionPageReport,
+    SessionPlace,
+)
 from basstler.playbook.session_start import StepReport
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
@@ -93,33 +100,23 @@ def fetch_notes(
     return remote.github_repository
 
 
-def registered(position: str, site: str = SITE.site_url) -> StepReport:
+def session_place(checkout: ForkCheckout) -> SessionPlace:
     """
-    :param position: This session's page.
-    :param site: The site's address, or what stands for it.
-    :return: What the row says where the notes list a plan site.
+    :param checkout: The checkout the session works in.
+    :return: The session's place in the notes fetched there.
     """
-    return StepReport(
-        line=SessionPageLine.REGISTERED.format(site=site, position=position)
-    )
-
-
-# %% the row
-
-
-def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
-    fork_checkout: ForkCheckout,
-):
-    """
-    The row names the notes branch and the skill that registers the repository.
-    """
-    assert SessionPageReport().run(
-        project_root=fork_checkout.project_root
-    ) == StepReport(
-        line=SessionPageLine.NOT_REGISTERED.format(
-            branch_name=PersonalNotesSetting.BRANCH.default
+    project_root = checkout.project_root
+    return SessionPlace(
+        notes_branch=PersonalNotesBranch(
+            location=PersonalNotesLocation.resolve(
+                project_root=project_root, environment=os.environ
+            ),
+            git=GitCommandRunner(working_directory=project_root),
         )
     )
+
+
+# %% this session's page
 
 
 @pytest.mark.parametrize(
@@ -144,9 +141,7 @@ def test_links_a_tracked_branch_to_its_plan_on_the_site(
         "checkout", "-b", branch_name
     )
 
-    assert SessionPageReport().run(
-        project_root=fork_checkout.project_root
-    ) == registered(
+    assert session_place(fork_checkout).page_url(site=SITE) == (
         SITE.page_url(
             repository=notes,
             plan_identifier=plan_identifier,
@@ -168,9 +163,9 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     git.run("checkout", "-b", ITEMLESS_BRANCH)
 
     assert notes != GitHubRemote(git=git, location=RemoteName.ORIGIN).github_repository
-    assert SessionPageReport().run(
-        project_root=fork_checkout.project_root
-    ) == registered(SITE.plan_url(repository=notes, plan_identifier=PLAN.identifier))
+    assert session_place(fork_checkout).page_url(site=SITE) == (
+        SITE.plan_url(repository=notes, plan_identifier=PLAN.identifier)
+    )
 
 
 def test_names_the_site_alone_where_the_notes_remote_names_no_repository(
@@ -184,9 +179,44 @@ def test_names_the_site_alone_where_the_notes_remote_names_no_repository(
         "remote", "set-url", RemoteName.ORIGIN, str(fork_checkout.fork_path)
     )
 
+    assert session_place(fork_checkout).page_url(site=SITE) == (SITE.site_url)
+
+
+# %% the row
+
+
+def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The row names the notes branch and the skill that registers the repository.
+    """
     assert SessionPageReport().run(
         project_root=fork_checkout.project_root
-    ) == registered(SITE.site_url)
+    ) == StepReport(
+        line=SessionPageLine.NOT_REGISTERED.format(
+            branch_name=PersonalNotesSetting.BRANCH.default
+        )
+    )
+
+
+def test_the_row_names_the_site_and_this_session_s_page(fork_checkout: ForkCheckout):
+    """
+    Both addresses stand on the one line.
+    """
+    fetch_notes(fork_checkout, SITE.site_url)
+    GitCommandRunner(working_directory=fork_checkout.project_root).run(
+        "checkout", "-b", ITEM.branch
+    )
+
+    report = SessionPageReport().run(project_root=fork_checkout.project_root)
+
+    assert report == StepReport(
+        line=SessionPageLine.REGISTERED.format(
+            site=SITE.site_url,
+            position=session_place(fork_checkout).page_url(site=SITE),
+        )
+    )
 
 
 def test_a_site_without_an_address_yet_has_no_page(fork_checkout: ForkCheckout):
@@ -197,7 +227,11 @@ def test_a_site_without_an_address_yet_has_no_page(fork_checkout: ForkCheckout):
 
     assert SessionPageReport().run(
         project_root=fork_checkout.project_root
-    ) == registered("", SessionPageLine.NOT_PUBLISHED)
+    ) == StepReport(
+        line=SessionPageLine.REGISTERED.format(
+            site=SessionPageLine.NOT_PUBLISHED, position=""
+        )
+    )
 
 
 def test_the_page_is_in_the_default_playbook():
