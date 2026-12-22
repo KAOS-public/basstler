@@ -1433,6 +1433,11 @@ class PlaybookSnippet(PathEnumeration):
     default playbook.
     """
 
+    GITHUB_CHECKS = DIRECTORY / "github-checks"
+    """
+    A playbook holding only the session start's checks of GitHub.
+    """
+
     SESSION_START_CHECK = DIRECTORY / "session-start-check"
     """
     A project whose playbook module declares one session-start check, which answers.

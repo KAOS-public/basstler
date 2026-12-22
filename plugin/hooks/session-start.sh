@@ -485,30 +485,6 @@ elif ACTION_STATE="$("${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}"
   esac
 fi
 
-# Actions usage: the last 24 hours of runs against the budget's daily ceilings, so a
-# workflow nearing its ceiling is seen at the start of a session. Never fatal.
-SUMMARY_ACTIONS_USAGE="$(actions_usage_line_not_checked)"
-if ACTIONS_USAGE_REPORT="$("${BASSTLER_PYTHON}" -m "${ACTIONS_USAGE_MODULE}" \
-    --repository "$(repository_name)" --flagged-only 2>/dev/null)"; then
-  if [ -z "${ACTIONS_USAGE_REPORT}" ]; then
-    SUMMARY_ACTIONS_USAGE="$(actions_usage_line_within_budget)"
-  else
-    SUMMARY_ACTIONS_USAGE="$(actions_usage_line_flagged "${ACTIONS_USAGE_REPORT}")"
-  fi
-fi
-
-# Main's tests: the issue the test workflow keeps open while they fail, so a failing
-# default branch is seen at the start of a session. Never fatal.
-SUMMARY_MAIN_TESTS="$(main_tests_line_not_checked)"
-if MAIN_FAILURE_ISSUE="$("${BASSTLER_PYTHON}" -m "${MAIN_FAILURE_MODULE}" show \
-    --repository "$(repository_name)" 2>/dev/null)"; then
-  if [ -z "${MAIN_FAILURE_ISSUE}" ]; then
-    SUMMARY_MAIN_TESTS="$(main_tests_line_passing)"
-  else
-    SUMMARY_MAIN_TESTS="$(main_tests_line_failing "${MAIN_FAILURE_ISSUE}")"
-  fi
-fi
-
 # The playbook's session-start steps, each printing its own row, run while the setup
 # check below runs. Never fatal: a runner that cannot run leaves one row saying so.
 SESSION_START_OUTPUT="$(mktemp)"
@@ -559,9 +535,7 @@ session-start.sh summary:
   release:         ${SUMMARY_RELEASE}
   plugin updates:  ${SUMMARY_PLUGIN_UPDATES}
   environments:    ${SUMMARY_ENVIRONMENTS}
-  reviews Action:  ${SUMMARY_UPSTREAM_REVIEWS_ACTION}
-  Actions usage:   ${SUMMARY_ACTIONS_USAGE}
-  main tests:      ${SUMMARY_MAIN_TESTS}${SESSION_START_ROWS:+
+  reviews Action:  ${SUMMARY_UPSTREAM_REVIEWS_ACTION}${SESSION_START_ROWS:+
 ${SESSION_START_ROWS}}
   setup:           ${SUMMARY_SETUP}
   plan state SHA:  $(last_recorded_plan_state_sha) (run plan-updates-since.sh <plan-id> to recheck from here later)
