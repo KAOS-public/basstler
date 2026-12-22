@@ -38,6 +38,7 @@ from basstler.locations import FileSuffix
 # %% detection
 
 
+@dataclass(frozen=True, kw_only=True)
 class DefinitionMoveDetection(RenameSource):
     """
     Detects a top-level definition that leaves a module the head commit keeps and is

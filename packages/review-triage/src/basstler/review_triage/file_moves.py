@@ -4,6 +4,8 @@ Finding the files a pull request moves, as renames of the paths prose refers to 
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from collections import Counter
 from pathlib import PurePosixPath
 
@@ -16,6 +18,7 @@ from basstler.git.command_options import GitOption
 # %% detection
 
 
+@dataclass(frozen=True, kw_only=True)
 class FileMoveDetection(RenameSource):
     """
     Detects a moved file as a rename of its path from the first directory the move

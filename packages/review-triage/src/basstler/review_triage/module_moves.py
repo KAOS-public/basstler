@@ -4,6 +4,8 @@ Finding the modules a pull request moves, as renames of their dotted paths.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 
 from basstler.class_property import classproperty
 from basstler.review_triage.commit_tree import CommitModules
@@ -19,6 +21,7 @@ from basstler.locations import FileSuffix
 # %% detection
 
 
+@dataclass(frozen=True, kw_only=True)
 class ModuleMoveDetection(RenameSource):
     """
     Detects a moved module file as a rename of its dotted path, where the old path is

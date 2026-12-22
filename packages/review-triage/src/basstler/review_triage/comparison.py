@@ -251,6 +251,7 @@ class ContentComparison(FileJudgment, ABC):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
 class ProseComparison(ContentComparison):
     """
     Compares prose: documentation files, docstrings and comments.
@@ -398,6 +399,7 @@ class PythonComparison(ContentComparison):
         return None
 
 
+@dataclass(frozen=True, kw_only=True)
 class EmptyPackageAddition(FileJudgment):
     """
     Judges an added package initializer holding nothing but whitespace as mechanical.
@@ -418,6 +420,7 @@ class EmptyPackageAddition(FileJudgment):
         return frozenset({MechanicalChange.EMPTY_PACKAGE})
 
 
+@dataclass(frozen=True, kw_only=True)
 class RenamedTextComparison(FileJudgment):
     """
     Judges a text file of any other type: mechanical only when the renames alone turn
