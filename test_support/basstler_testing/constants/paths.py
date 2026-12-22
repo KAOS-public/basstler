@@ -612,6 +612,12 @@ class DatasetLocation(PathEnumeration):
     What the real command prints once it wrote the current site workflow.
     """
 
+    SETUP_CHECK_READING_THE_UPDATE_STUB = STUBS / "check_setup_reads_the_update.sh"
+    """
+    A script standing in for the setup check, which needs setup until the file of
+    :class:`basstler_testing.session_start_steps.SlowUpdate` is written.
+    """
+
     LOCAL_COMMANDS_STUB = STUBS / "local_commands_from_environment.py"
     """
     A module standing in for :mod:`basstler.plan_site.local_commands`' commands,
@@ -1447,6 +1453,18 @@ class PlaybookSnippet(PathEnumeration):
     SESSION_START_CHECK = DIRECTORY / "session-start-check"
     """
     A project whose playbook module declares one session-start check, which answers.
+    """
+
+    SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
+    """
+    A project whose playbook module declares one step, which takes a while to write what
+    :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads.
+    """
+
+    SESSION_START_UPDATES = DIRECTORY / "session-start-updates"
+    """
+    A project whose playbook module declares the session start's steps that bring
+    something up to date.
     """
 
     SESSION_START_MISBEHAVING = DIRECTORY / "session-start-misbehaving"

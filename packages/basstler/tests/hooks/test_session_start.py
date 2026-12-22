@@ -68,7 +68,6 @@ from basstler.shell_configuration import (
     ShellConfigurationFunction,
 )
 from basstler.text_file import TextFile
-from basstler.upstream_reviews.action.branch import InstallationState
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
     FileMode,
@@ -2565,7 +2564,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 19
+SESSION_START_PYTHON_STARTS = 18
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2839,79 +2838,6 @@ def test_says_whether_the_plugin_updates_itself(
     )
 
 
-# %% the upstream-reviews Action line
-
-
-def run_action_module(repository: ScratchRepository, *arguments: str) -> str:
-    """
-    Run the upstream-reviews Action module against the scratch notes remote, the fork.
-
-    :param repository: A fixture-built scratch repository.
-    :param arguments: The command and its arguments.
-    :return: What it printed.
-    """
-    return repository.configuration_output(
-        '"${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" '
-        '--remote "${NOTES_REMOTE}" ' + " ".join(arguments)
-    ).strip()
-
-
-def session_release(repository: ScratchRepository) -> str:
-    """
-    :param repository: A fixture-built scratch repository.
-    :return: The basstler branch or tag the session's package is installed at.
-    """
-    return repository.configuration_output(
-        ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG
-    ).strip()
-
-
-def test_brings_an_action_at_another_release_to_the_session_s_release(
-    session_start_repository: ScratchRepository,
-):
-    """
-    Every release would otherwise leave the fork's Action stale until somebody ran the
-    setup step again.
-    """
-    run_action_module(session_start_repository, "install", "--branch-or-tag", "v0.0.1")
-    release = session_release(session_start_repository)
-
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert (
-        run_action_module(
-            session_start_repository, "status", "--branch-or-tag", release
-        )
-        == f"{InstallationState.CURRENT} {release}"
-    )
-    assert summary_value(
-        result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION
-    ) == summary_message(SummaryMessage.ACTION_UPDATED, "v0.0.1", release)
-
-
-def test_installs_no_action_on_a_fork_that_has_none(
-    session_start_repository: ScratchRepository,
-):
-    """
-    Installing the Action is setup's decision; a session start only keeps one current.
-    """
-    release = session_release(session_start_repository)
-
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert (
-        run_action_module(
-            session_start_repository, "status", "--branch-or-tag", release
-        )
-        == InstallationState.MISSING
-    )
-    assert summary_value(
-        result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION
-    ) == summary_message(SummaryMessage.ACTION_NOT_INSTALLED)
-
-
 # %% the playbook's session-start steps
 
 
@@ -2956,6 +2882,52 @@ def test_the_rows_of_the_playbook_s_steps_are_in_the_summary(
     (check,) = PlaybookFile(session_start_repository.project_root).read().components
     assert SummaryRow(check.summary_label, check.line).rendered in (
         result.stdout.splitlines()
+    )
+
+
+def test_the_steps_bringing_things_up_to_date_run_before_the_setup_check(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The fork's Action is brought to the session's release first, so the setup check
+    finds nothing wrong with it.
+    """
+    session_start_repository.write(
+        ProjectLocation.PROJECT_STACK_CONFIGURATION,
+        TextFile(DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION).read(),
+    )
+    session_start_repository.configuration_output(
+        '"${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" '
+        '--remote "${NOTES_REMOTE}" install --branch-or-tag v0.0.1'
+    )
+
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_UPDATES
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "v0.0.1" in summary_value(result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION)
+    assert f"    {SetupCheck.UPSTREAM_REVIEWS_ACTION}: " not in result.stdout
+
+
+def test_the_setup_check_waits_for_a_step_slower_than_itself(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The check answers at once, so it finds what the step writes only by waiting.
+    """
+    shutil.copy(
+        DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB,
+        session_start_repository.plugin_root / SetupPluginLocation.SETUP_CHECK_SCRIPT,
+    )
+
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_SLOW_UPDATE
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
+        SummaryMessage.SETUP_OK
     )
 
 

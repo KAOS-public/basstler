@@ -67,6 +67,22 @@ def test_the_local_steps_run_and_report_before_the_checks(tmp_path: Path):
     )
 
 
+def test_the_rows_before_the_checks_are_answered_before_a_check_starts(tmp_path: Path):
+    """
+    A caller can go on once the steps that write are done, while the checks run.
+    """
+    runs: list[str] = []
+    check, local_step = Check("answered", runs), LocalStep("written", runs)
+    answered = SessionStart(Playbook((check, local_step))).answered_rows(
+        tmp_path, DEADLINE_SECONDS
+    )
+    assert (next(answered), list(runs)) == (
+        (SummaryRow(local_step.summary_label, local_step.line),),
+        [local_step.summary_label],
+    )
+    assert list(answered) == [(SummaryRow(check.summary_label, check.line),)]
+
+
 def test_the_checks_run_at_the_same_time(tmp_path: Path):
     """
     Two checks that each answer only while the other runs both answer.
@@ -255,3 +271,31 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
         0,
         "".join(f"{row.rendered}\n" for row in rows),
     ), result.stderr
+
+
+def test_the_command_separates_the_checks_rows_when_asked(tmp_path: Path):
+    """
+    The empty line says every step before the checks is done, even where there is none.
+    """
+    TextFile(tmp_path / ProjectLocation.PLAYBOOK).write(
+        TextFile(PlaybookSnippet.SESSION_START_CHECK / ProjectLocation.PLAYBOOK).read()
+    )
+    printed = subprocess.check_output(
+        (
+            sys.executable,
+            "-m",
+            basstler.playbook.session_start.__name__,
+            "--separate-checks",
+        ),
+        encoding="utf-8",
+        env={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),
+            PythonVariable.IMPORT_PATH: str(
+                Path(basstler_testing.__file__).parent.parent
+            ),
+        },
+    )
+    (check,) = PlaybookFile(tmp_path).read().components
+    row = SummaryRow(check.summary_label, check.line)
+    assert printed == f"\n{row.rendered}\n"
