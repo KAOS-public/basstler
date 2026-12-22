@@ -30,21 +30,9 @@ items:
   notes: >
     Closed #227; its work is now draft #485 on main: piece 1 of #299, what #227 and #228 added.
 
-    The review of 2026-12-21 is answered in 3f2e903d. Main is merged at 6a8990c6, where the merge
-    probe is clean. Eleven threads are left open for the owner's answer. #488 has to add the four
-    dataset lint ignores #485 dropped.
-- id: portability-fixes
-  title: Fixes for file URLs and paths written into git and shell text
-  track: pattern-fixes
-  branch: null
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
-  difficulty: routine
-  depends_on: []
-  status: in progress
-  recommended_model: opus
-  kind: feature
-  notes: >
-    Closed #228; folded into directory-and-bash-fixes, since both land in #485, piece 1 of the split of #299.
+    It also holds the fixes for file URLs and paths written into git and shell text (closed #228),
+    once the item portability-fixes. The review of 2026-12-21 is answered and its threads are
+    settled. #488 has to add the four dataset lint ignores #485 dropped.
 - id: rule-fix-triage
   title: Prove a file mechanical when recomputing a rule's fix on the base reproduces the
     head
@@ -56,7 +44,6 @@ items:
   depends_on:
   - review-triage/speed-and-progress
   - directory-and-bash-fixes
-  - portability-fixes
   - review-triage/script-pull-request-url
   status: in progress
   recommended_model: opus
@@ -226,6 +213,25 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
+
+- id: fix-behaviour-examples
+  size: M
+  title: Show by running it how each fix changes behaviour, and tell a pure gain from a change
+  track: pattern-fixes
+  difficulty: design
+  depends_on:
+  - directory-and-bash-fixes
+  status: not started
+  kind: feature
+  notes: >
+    From the review of #485. Each fix whose behaviour effect is not preserved gets an example the
+    suite runs: the code before and after the fix, with the result of each asserted. A third
+    BehaviourEffect, "extended", marks a fix that only adds abilities, such as writing / on
+    Windows. as_uri() raising for a relative path, and DirectoryTree raising a permission error
+    that ignore_errors hid, stay "changed".
+
+    To decide: how an example shows a difference that appears only on Windows, and whether every
+    fix's current effect is still right. fixes.py is also changed by #491.
 landed_item_count: 2
 
 tracking_issue: 389
