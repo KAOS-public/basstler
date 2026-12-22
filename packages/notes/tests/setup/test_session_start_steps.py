@@ -237,7 +237,7 @@ def test_the_verdict_takes_the_notes_as_the_session_start_fetched_them(
     SetupVerdict().run(project_root=tmp_path)
 
     (inspection,) = inspected
-    assert inspection.script.clone.has_fetched_notes
+    assert inspection.clone.has_fetched_notes
 
 
 def test_the_verdict_is_waited_for_past_the_deadline(
