@@ -372,9 +372,9 @@ def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
         env={
             **os.environ,
             ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),
-            PythonVariable.IMPORT_PATH: str(
-                Path(basstler_testing.__file__).parent.parent
-            ),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
         },
     )
     printing_step, writing_step, hanging_check, check = (
@@ -410,9 +410,9 @@ def test_the_command_separates_the_checks_rows_when_asked(tmp_path: Path):
         env={
             **os.environ,
             ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),
-            PythonVariable.IMPORT_PATH: str(
-                Path(basstler_testing.__file__).parent.parent
-            ),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
         },
     )
     (check,) = PlaybookFile(tmp_path).read().components

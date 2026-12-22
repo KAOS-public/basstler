@@ -24,6 +24,7 @@ from basstler_testing.fixture_plans import dataset_plan_repository
 from basstler_testing.scratch_repository import ScratchRepository
 
 from .test_save_plan import DatasetPlan
+from basstler.text_file import TextFile
 
 TOKEN = "a-token-of-no-known-shape"
 """
@@ -167,7 +168,7 @@ def statements(script: Path) -> list[str]:
     :param script: A shell script.
     :return: Its lines, each joined with those it continues on, without comments.
     """
-    text = script.read_text(encoding="utf-8").replace("\\\n", " ")
+    text = TextFile(script).read().replace("\\\n", " ")
     return [line for line in text.splitlines() if not line.lstrip().startswith("#")]
 
 
