@@ -1,13 +1,12 @@
 Plan (#224, piece 5, second half; drafts, judged and merged in order by the orchestrator)
-- #544 the page's look-up, #545 the page's row; #547 setup check; #548 the merge workflow's declined removal
+- #544 the page's look-up, #545 the page's row
 
 Done
-- #540, #541, #542, #546 and #547 merged; #548 2bfe763ff pushed, its delta accepted
-- #544's last round committed locally as 2e0d43d76 (serving remote kept as a ref, no newer git needed; unreadable notes are an error)
-- #545's three points committed locally as 2f5e80c0f, on top of that
+- #540, #541, #542, #546, #547 and #548 merged
+- #544's third round committed locally as 248b3144b (files read from the commit's root; a remote's own ref written after the fetch); #545 brought up to it as d8b767261
+- Whole piece measured and sent: 8.8 s -> 5.8 s, 21 -> 17 Python starts
 
 Next
-- Push #544 once its suites pass, then #545 once, with their descriptions; send the heads; no Windows run
-- Send the orchestrator the measured times of the whole piece (ddc3c9f39 against #545's head) and #545's own
-- `basstler code-rules check` reads staged lines: stage the whole change against main first
+- When the suites pass: push #544 (new544b.json) and start its Windows tests, push #545 once (new545b.json), send both heads
 - CheckoutChangingStep stays until the user decides whether the stack package's session_start_steps.py may be edited
+
