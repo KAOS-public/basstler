@@ -38,6 +38,7 @@ from basstler_testing.session_start_steps import (
     ListingCheck,
     LocalStep,
     RaisingStep,
+    SilentStep,
     SlowUpdate,
     WaitingCheck,
     WaitingStep,
@@ -96,6 +97,15 @@ def test_the_checks_run_at_the_same_time(tmp_path: Path):
     checks = (WaitingCheck("met", waited_for=barrier),) * 2
     rows = SessionStart(Playbook(checks)).run(tmp_path, DEADLINE_SECONDS)
     assert rows == (SummaryRow(WaitingCheck.summary_label, "met"),) * 2
+
+
+def test_a_step_with_nothing_to_say_has_no_row(tmp_path: Path):
+    """
+    The summary goes from the row before it to the row after it.
+    """
+    silent_step, check = SilentStep("never said"), Check("answered")
+    rows = SessionStart(Playbook((silent_step, check))).run(tmp_path, DEADLINE_SECONDS)
+    assert rows == (SummaryRow(check.summary_label, check.line),)
 
 
 # %% a step that does not answer as it should

@@ -618,12 +618,6 @@ class DatasetLocation(PathEnumeration):
     :class:`basstler_testing.session_start_steps.SlowUpdate` is written.
     """
 
-    LOCAL_COMMANDS_STUB = STUBS / "local_commands_from_environment.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.local_commands`' commands,
-    printing what the environment says.
-    """
-
     MERGE_WORKFLOW_REMOVAL_OUTPUT = DIRECTORY / "merge-workflow-removal-output.txt"
     """
     What the real command prints once it proposed removing the merge workflow.
@@ -1459,6 +1453,11 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares one step, which takes a while to write what
     :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads.
+    """
+
+    LOCAL_SERVICE_UPDATE = DIRECTORY / "local-service-update"
+    """
+    A project whose playbook module declares only the local site's service's move.
     """
 
     SESSION_START_UPDATES = DIRECTORY / "session-start-updates"
