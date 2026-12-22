@@ -349,25 +349,12 @@ fi
 
 # This session's page on the plan site, from the hub file.
 SUMMARY_HUB="$(hub_line_not_registered "${NOTES_BRANCH}")"
-SITE_REPOSITORY_LINES=""
+MERGE_WORKFLOW_REMOVAL_LINE=""
 if SITE_URL="$(recorded_site_url)"; then
   ITEM_ID=""
   [ -n "${PLAN_ID}" ] && ITEM_ID="$(item_id_for_branch "${PLAN_ID}" "${CURRENT_BRANCH}")"
   HUB_POSITION="$(plan_site_page_url "${PLAN_ID}" "${ITEM_ID}")" || HUB_POSITION="${SITE_URL}"
   SUMMARY_HUB="$(hub_line_registered "${SITE_URL}" "${HUB_POSITION}")"
-  # A site workflow older than this release's may call basstler's build where it no
-  # longer lives, which fails every build, so it is rewritten now.
-  if SITE_WORKFLOW_REFRESH="$("${BASSTLER_PYTHON}" \
-      -m "${PLAN_SITE_SITE_WORKFLOW_REFRESH_MODULE}" 2>&1)"; then
-    SITE_WORKFLOW_REFRESH_LINE="${SITE_WORKFLOW_REFRESH}"
-  else
-    SITE_WORKFLOW_REFRESH_LINE="$(site_workflow_refresh_line_failed \
-      "$(printf '%s\n' "${SITE_WORKFLOW_REFRESH}" | tail -n 1)" \
-      "\"\${BASSTLER_PYTHON}\" -m ${PLAN_SITE_SITE_WORKFLOW_REFRESH_MODULE}")"
-  fi
-  if [ -n "${SITE_WORKFLOW_REFRESH_LINE}" ]; then
-    SITE_REPOSITORY_LINES="$(printf '\n    %s' "${SITE_WORKFLOW_REFRESH_LINE}")"
-  fi
   # A merge workflow an earlier release installed fails to start on every pull request,
   # so its removal is proposed and the pull request to merge is said here.
   if MERGE_WORKFLOW_REMOVAL="$("${BASSTLER_PYTHON}" \
@@ -377,10 +364,6 @@ if SITE_URL="$(recorded_site_url)"; then
     MERGE_WORKFLOW_REMOVAL_LINE="$(merge_workflow_removal_line_failed \
       "$(printf '%s\n' "${MERGE_WORKFLOW_REMOVAL}" | tail -n 1)" \
       "\"\${BASSTLER_PYTHON}\" -m ${PLAN_SITE_MERGE_WORKFLOW_REMOVAL_MODULE}")"
-  fi
-  if [ -n "${MERGE_WORKFLOW_REMOVAL_LINE}" ]; then
-    SITE_REPOSITORY_LINES="$(printf '%s\n    %s' \
-      "${SITE_REPOSITORY_LINES}" "${MERGE_WORKFLOW_REMOVAL_LINE}")"
   fi
 fi
 
@@ -466,12 +449,14 @@ case "${SESSION_START_ROWS}" in
 esac
 rm -f "${SESSION_START_ERRORS}"
 # The rows with a place of their own in the summary; the others stay together. The site
-# access's and the local service's are listed below the plan site's.
+# repository's and the local service's are listed below the plan site's.
 SITE_ACCESS_LINES="$(session_start_row_as_listed "site access" "${SESSION_START_ROWS}")"
+SITE_WORKFLOW_LINES="$(session_start_row_as_listed "site workflow" "${SESSION_START_ROWS}")"
 LOCAL_SERVICE_LINES="$(session_start_row_as_listed "local service" "${SESSION_START_ROWS}")"
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "site access" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "site workflow" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "local service" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
@@ -487,7 +472,9 @@ session-start.sh summary:
   merged items:    ${SUMMARY_MERGED_ITEMS}
   recommended models: ${SUMMARY_RECOMMENDED_MODELS}
   plan site:       ${SUMMARY_HUB}${SITE_ACCESS_LINES:+
-${SITE_ACCESS_LINES}}${SITE_REPOSITORY_LINES}${LOCAL_SERVICE_LINES:+
+${SITE_ACCESS_LINES}}${SITE_WORKFLOW_LINES:+
+${SITE_WORKFLOW_LINES}}${MERGE_WORKFLOW_REMOVAL_LINE:+
+    ${MERGE_WORKFLOW_REMOVAL_LINE}}${LOCAL_SERVICE_LINES:+
 ${LOCAL_SERVICE_LINES}}${DEFAULT_BRANCH_ROW:+
 ${DEFAULT_BRANCH_ROW}}
   git identity:    ${SUMMARY_GIT_IDENTITY}
