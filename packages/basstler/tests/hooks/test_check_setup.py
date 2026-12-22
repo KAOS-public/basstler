@@ -1430,14 +1430,20 @@ def test_the_command_prints_the_script_s_rows(
         encoding="utf-8",
     )
 
-    # The script names its interpreter as a session calls it, the command by its path.
-    assert command.stdout.splitlines() == [
-        row.replace(
-            f"installed for {script_interpreter}",
-            f"installed for {Path(sys.executable).as_posix()}",
+    # The script names its interpreter as a session calls it and a directory as Git Bash
+    # writes it on Windows; the command names both by their native path.
+    script_report = script.stdout.replace(
+        f"installed for {script_interpreter}",
+        f"installed for {Path(sys.executable).as_posix()}",
+    )
+    for directory in (
+        check_setup_repository.plugin_root,
+        check_setup_repository.project_root,
+    ):
+        script_report = script_report.replace(
+            BashPath(path=directory).text, directory.as_posix()
         )
-        for row in script.stdout.splitlines()
-    ]
+    assert command.stdout.splitlines() == script_report.splitlines()
     assert (
         command.returncode
         == script.returncode
