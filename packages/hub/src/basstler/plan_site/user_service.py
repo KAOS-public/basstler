@@ -11,7 +11,7 @@ import shutil
 import subprocess
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
 from typing import Self
@@ -138,18 +138,21 @@ class UserService(ServedCommand, ABC):
 
     def install(self) -> None:
         """
-        Write the service's definition, then start it anew and at every login.
+        Write the service's definition, then start it anew and at every login. Its
+        release is recorded once it has started, so an install that is cut short or
+        refused leaves a service that :meth:`should_move_to` any release.
 
         :raises UserServiceInstallError: If there is no :attr:`controller` or it
             refuses.
         """
         if shutil.which(self.controller) is None:
             raise UserServiceInstallError(f"{self.controller} is not on PATH")
-        self.write_definition()
+        replace(self, release=None).write_definition()
         for step in self.starting_steps():
             answer = step.run()
             if answer.returncode != 0:
                 raise UserServiceInstallError((answer.stderr or answer.stdout).strip())
+        self.write_definition()
 
 
 # %% the unit

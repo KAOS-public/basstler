@@ -280,20 +280,24 @@ class PullRequestStubVariable(StrEnum):
     """
 
 
-class ServiceUpdateStubVariable(StrEnum):
+class ServiceControllerStubVariable(StrEnum):
     """
-    The variables ``dataset/stubs/local_commands_from_environment.py`` reads.
-    """
-
-    OUTPUT = "STUB_SERVICE_UPDATE_OUTPUT"
-    """
-    What the stub prints; unset, it prints nothing.
+    The variables ``dataset/stubs/systemctl.sh`` reads.
     """
 
-    FAILURE = "STUB_SERVICE_UPDATE_FAILURE"
+    CALL_LOG = "STUB_SYSTEMCTL_LOG"
     """
-    What the stub prints to the error stream before exiting with status 1; unset, it
-    does not fail.
+    The file each call's arguments are appended to, one line a call.
+    """
+
+    EXIT_CODE = "STUB_SYSTEMCTL_EXIT_CODE"
+    """
+    The status each call exits with; unset, 0.
+    """
+
+    SECONDS = "STUB_SYSTEMCTL_SECONDS"
+    """
+    How long each call takes once it is logged; unset, no time.
     """
 
 

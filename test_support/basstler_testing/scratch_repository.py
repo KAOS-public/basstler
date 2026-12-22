@@ -24,6 +24,7 @@ from pathlib import Path, PurePosixPath
 from types import ModuleType
 
 from basstler.directory_tree import DirectoryTree
+from basstler.environment import UserDirectoryVariable
 from basstler.bash import Bash
 from basstler.git.commands import GitCommandRunner
 from basstler.locations import PackageLocation, PluginLocation
@@ -308,6 +309,14 @@ class ScratchRepository:
         """
         return self.project_root.parent / "basstler-home"
 
+    @property
+    def user_configuration(self) -> Path:
+        """
+        The scratch stand-in for the user's configuration directory, where a local site's
+        service is installed.
+        """
+        return self.project_root.parent / "user-configuration"
+
     @classmethod
     def create(cls, parent_directory: Path) -> ScratchRepository:
         """
@@ -582,10 +591,14 @@ class ScratchRepository:
     def layout_variables(self) -> dict[str, str]:
         """
         :return: The variables that keep a run inside the scratch layout: the package's
-            home in it, and the project itself as the repository releases are read from.
+            home and the user's configuration in it, and the project itself as the
+            repository releases are read from.
         """
         return {
             ConfigurationVariable.HOME: str(self.basstler_home),
+            UserDirectoryVariable.CONFIGURATION_HOME.variable: str(
+                self.user_configuration
+            ),
             ConfigurationVariable.REPOSITORY_URL: str(self.project_root),
         }
 

@@ -386,19 +386,6 @@ if SITE_URL="$(recorded_site_url)"; then
     SUMMARY_HUB="$(printf '%s\n    %s' "${SUMMARY_HUB}" "${MERGE_WORKFLOW_REMOVAL_LINE}")"
   fi
 fi
-# A plan site served on this computer from an older release than this session's is
-# moved onto it, so the site follows the plugin.
-SERVICE_UPDATE_COMMAND="\"\${BASSTLER_PYTHON}\" -m ${PLAN_SITE_LOCAL_COMMANDS_MODULE} update-service"
-if SERVICE_UPDATE="$("${BASSTLER_PYTHON}" -m "${PLAN_SITE_LOCAL_COMMANDS_MODULE}" \
-    update-service 2>&1)"; then
-  SERVICE_UPDATE_LINE="${SERVICE_UPDATE}"
-else
-  SERVICE_UPDATE_LINE="$(service_update_line_failed \
-    "$(printf '%s\n' "${SERVICE_UPDATE}" | tail -n 1)" "${SERVICE_UPDATE_COMMAND}")"
-fi
-if [ -n "${SERVICE_UPDATE_LINE}" ]; then
-  SUMMARY_HUB="$(printf '%s\n    %s' "${SUMMARY_HUB}" "${SERVICE_UPDATE_LINE}")"
-fi
 
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
@@ -481,9 +468,12 @@ case "${SESSION_START_ROWS}" in
       "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")" ;;
 esac
 rm -f "${SESSION_START_ERRORS}"
-# The rows with a place of their own in the summary; the others stay together.
+# The rows with a place of their own in the summary; the others stay together. The local
+# service's is listed below the plan site's.
+LOCAL_SERVICE_LINES="$(session_start_row_as_listed "local service" "${SESSION_START_ROWS}")"
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "local service" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
 
@@ -497,7 +487,8 @@ session-start.sh summary:
   plan:            ${SUMMARY_PLAN}
   merged items:    ${SUMMARY_MERGED_ITEMS}
   recommended models: ${SUMMARY_RECOMMENDED_MODELS}
-  plan site:       ${SUMMARY_HUB}${DEFAULT_BRANCH_ROW:+
+  plan site:       ${SUMMARY_HUB}${LOCAL_SERVICE_LINES:+
+${LOCAL_SERVICE_LINES}}${DEFAULT_BRANCH_ROW:+
 ${DEFAULT_BRANCH_ROW}}
   git identity:    ${SUMMARY_GIT_IDENTITY}
   dependencies:    ${SUMMARY_DEPENDENCIES}

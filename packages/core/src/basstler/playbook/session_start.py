@@ -12,7 +12,7 @@ import importlib
 import os
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import Executor, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from enum import IntEnum
@@ -156,15 +156,16 @@ class SessionStartStep(PlaybookComponent, ABC):
         """
 
     @abstractmethod
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, project_root: Path) -> StepReport | None:
         """
         :param project_root: The checkout the session works in.
-        :return: The step's row.
+        :return: The step's row, ``None`` where it has nothing to say, which leaves the
+            row out of the summary.
         """
 
     def answer_by(
         self, deadline: Deadline, executor: Executor, project_root: Path
-    ) -> Future[StepReport]:
+    ) -> Future[StepReport | None]:
         """
         Run the step, waiting for it until the deadline.
 
@@ -286,15 +287,16 @@ class StepRun:
     The step that runs.
     """
 
-    answer: Future[StepReport]
+    answer: Future[StepReport | None]
     """
     Its report, once it answers.
     """
 
-    def row(self, deadline_seconds: float) -> SummaryRow:
+    def row(self, deadline_seconds: float) -> SummaryRow | None:
         """
         :param deadline_seconds: How long the run was waited for.
-        :return: The step's row: its report, or why its subject was not checked.
+        :return: The step's row: its report, or why its subject was not checked;
+            ``None`` where it answered that it has nothing to say.
         """
         if not self.answer.done():
             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)
@@ -302,6 +304,8 @@ class StepRun:
         if error is not None:
             return SummaryRow.from_failure(self.step.summary_label, error)
         report = self.answer.result()
+        if report is None:
+            return None
         return SummaryRow(self.step.summary_label, report.line, report.details)
 
 
@@ -336,7 +340,8 @@ class SessionStart:
 
         :param project_root: The checkout the session works in.
         :param deadline_seconds: How long the whole run is waited for.
-        :return: A row for each step, in :attr:`ordered_steps` order.
+        :return: A row for each step with something to say, in :attr:`ordered_steps`
+            order.
         """
         return tuple(
             chain.from_iterable(self.answered_rows(project_root, deadline_seconds))
@@ -370,7 +375,7 @@ class SessionStart:
         if deadline.has_passed:
             unstarted += checks
             checks = []
-        yield tuple(run.row(deadline_seconds) for run in runs) + tuple(
+        yield self.rows_of(runs, deadline_seconds) + tuple(
             SummaryRow.from_lateness(step.summary_label, deadline_seconds)
             for step in unstarted
         )
@@ -379,7 +384,19 @@ class SessionStart:
         ]
         deadline.wait_for(*(run.answer for run in runs))
         executor.shutdown(wait=False, cancel_futures=True)
-        yield tuple(run.row(deadline_seconds) for run in runs)
+        yield self.rows_of(runs, deadline_seconds)
+
+    @staticmethod
+    def rows_of(
+        runs: Sequence[StepRun], deadline_seconds: float
+    ) -> tuple[SummaryRow, ...]:
+        """
+        :param runs: Steps that were started.
+        :param deadline_seconds: How long the whole run was waited for.
+        :return: The row of each, in order, but for those with nothing to say.
+        """
+        rows = (run.row(deadline_seconds) for run in runs)
+        return tuple(row for row in rows if row is not None)
 
 
 # %% the command line
