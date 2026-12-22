@@ -3,11 +3,12 @@ What a change can break.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.change_impact record <commit> --output <record>
-    "${BASSTLER_PYTHON}" -m basstler.change_impact report <base> <head> --record <record> [--trial]
+    "${BASSTLER_PYTHON}" -m basstler.change_impact report <base> <head> --record <record> [--trial full|quick]
 """
 
 from __future__ import annotations
 
+from enum import StrEnum
 from pathlib import Path
 
 from cyclopts import App
@@ -37,6 +38,22 @@ The command.
 # %% the commands
 
 
+class TrialExtent(StrEnum):
+    """
+    Which tests a change is tried on.
+    """
+
+    FULL = "full"
+    """
+    Every test it can affect as far as the record shows.
+    """
+
+    QUICK = "quick"
+    """
+    The tests that run a changed function alone, which proves nothing about the others.
+    """
+
+
 @app.command(name="record")
 def write_record(commit: str, *, output: Path) -> None:
     """
@@ -55,15 +72,17 @@ def write_record(commit: str, *, output: Path) -> None:
 
 
 @app.command(name="report")
-def print_report(base: str, head: str, *, record: Path, trial: bool = False) -> None:
+def print_report(
+    base: str, head: str, *, record: Path, trial: TrialExtent | None = None
+) -> None:
     """
     Print what a change can affect.
 
     :param base: The commit the change is applied to.
     :param head: The commit holding the change.
     :param record: The record of what each test runs, best at the base.
-    :param trial: Also apply the change to the base in a throwaway copy, run the tests
-        it can affect there, and print those that end differently.
+    :param trial: Also apply the change to the base in a throwaway copy, run these tests
+        there, and print those that now fail.
     """
     git = GitCommandRunner(Path.cwd())
     change = ChangeTrial(
@@ -77,9 +96,11 @@ def print_report(base: str, head: str, *, record: Path, trial: bool = False) -> 
         Workspace(git.working_directory),
     )
     logger.info(ImpactReport(impact).text())
-    if not trial:
+    if trial is None:
         return
-    suite_trial = SuiteTrial(impact.selection)
+    suite_trial = SuiteTrial(
+        impact.running_selection if trial is TrialExtent.QUICK else impact.selection
+    )
     before = (
         run_record.outcomes
         if run_record.commit == change.base.object_hash

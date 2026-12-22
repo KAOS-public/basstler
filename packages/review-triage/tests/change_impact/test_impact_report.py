@@ -22,6 +22,7 @@ CORE_SUITE = PurePosixPath("packages/core/tests")
 """
 A suite reading the text of every package.
 """
+
 BUILD_SUITE = PurePosixPath("packages/build/tests")
 RUNNING = f"{GIT_SUITE}/test_sample.py::test_running"
 IDLE = f"{GIT_SUITE}/test_sample.py::test_idle"
@@ -147,3 +148,13 @@ def test_the_changes_the_record_cannot_answer_are_listed_by_kind(record):
         f"  {CodeChangeKind.REMOVED.value}: run (sample.py)",
         f"  {CodeChangeKind.MODULE.value}: {MODULE.name}",
     ]
+
+
+# %% the quick trial
+
+
+def test_a_quick_trial_runs_only_the_tests_running_a_changed_function(record):
+    impact = impact_of(record, "def run(): return 1", "def run(a): return 1")
+
+    assert impact.running_selection.selected_tests == {RUNNING}
+    assert impact.running_selection.suites == {GIT_SUITE}

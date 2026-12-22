@@ -23,12 +23,13 @@ from basstler.git.commit_range import CommitRange
 from basstler.package_map import Workspace
 
 
-def main(record: Path, *, count: int = 24) -> None:
+def main(record: Path, *, count: int = 24, newest: str = "origin/main") -> None:
     """
     Print one line for each pull request, the newest first, then their totals.
 
     :param record: The record of what each test runs.
     :param count: How many pull requests are measured.
+    :param newest: The commit whose history they are merged into.
     """
     git = GitCommandRunner(Path.cwd())
     run_record = RunRecord.read(record)
@@ -47,7 +48,7 @@ def main(record: Path, *, count: int = 24) -> None:
         "| test seconds: run a change, selected, present | not answered"
     )
     merges = git.run(
-        "log", GitOption.FIRST_PARENT, "--merges", "--format=%H %s", run_record.commit
+        "log", GitOption.FIRST_PARENT, "--merges", "--format=%H %s", newest
     )
     measured = 0
     unanswered = Counter()

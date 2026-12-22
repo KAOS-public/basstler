@@ -176,17 +176,39 @@ class ChangeImpact:
         )
 
     @cached_property
+    def running_selection(self) -> TestSelection:
+        """
+        The tests that ran a function whose inside or signature changed, a quick first
+        look that proves nothing about the tests left out.
+        """
+        return TestSelection(
+            frozenset(self.record.outcomes),
+            self.touched_tests,
+            frozenset(
+                suite.directory
+                for suite in self.record.suites
+                if not self.touched_tests.isdisjoint(suite.tests)
+            ),
+        )
+
+    @cached_property
+    def touched_tests(self) -> frozenset[str]:
+        """
+        The tests that ran a changed function.
+        """
+        return frozenset().union(
+            *(self.tests_running(change) for change in self.changed_functions)
+        )
+
+    @cached_property
     def untouched_suites(self) -> tuple[SuiteRunRecord, ...]:
         """
         The suites that ran and none of whose tests ran a changed function.
         """
-        touched = frozenset().union(
-            *(self.tests_running(change) for change in self.changed_functions)
-        )
         return tuple(
             suite
             for suite in self.record.suites
-            if suite.ran and touched.isdisjoint(suite.tests)
+            if suite.ran and self.touched_tests.isdisjoint(suite.tests)
         )
 
 
@@ -363,5 +385,7 @@ class ImpactReport:
             "test filled.",
             "",
             f"A trial runs {len(selection.selected_tests)} of "
-            f"{len(selection.known_tests)} tests, and every test the record lacks.",
+            f"{len(selection.known_tests)} tests, and every test the record lacks; a "
+            f"quick one the {len(self.impact.touched_tests)} that run a changed "
+            "function.",
         ]

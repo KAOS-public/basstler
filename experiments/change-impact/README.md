@@ -7,8 +7,9 @@ a record of which functions each test runs, and a report that uses it.
 # Once per base commit, about as long as running every suite.
 python -m basstler.change_impact record <commit> --output record.json
 # In seconds. --trial also applies the change to the base in a throwaway copy, runs the
-# tests it can affect there and prints those that end differently.
-python -m basstler.change_impact report <base> <head> --record record.json [--trial]
+# tests it can affect there and prints those that now fail; quick runs only the tests that
+# run a changed function, in a minute or so, and proves nothing about the others.
+python -m basstler.change_impact report <base> <head> --record record.json [--trial full|quick]
 ```
 
 ## How it answers
