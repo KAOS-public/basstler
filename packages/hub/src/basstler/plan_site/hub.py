@@ -33,7 +33,7 @@ from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
 from basstler.plan_site.exceptions import (
-    HubFileKeyMissingError,
+    MissingHubFileKeyError,
     PlansCheckoutFailedError,
     RegistryUnreadableError,
 )
@@ -228,10 +228,10 @@ class PlanHub:
         """
         :param data: The parsed hub file.
         :return: The hub it describes.
-        :raises HubFileKeyMissingError: If the file names no registry.
+        :raises MissingHubFileKeyError: If the file names no registry.
         """
         if HubFileKey.REGISTRY not in data:
-            raise HubFileKeyMissingError(
+            raise MissingHubFileKeyError(
                 hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY
             )
         return cls(

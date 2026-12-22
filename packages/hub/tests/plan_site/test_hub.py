@@ -19,7 +19,7 @@ from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.model import PlanDocument
 from basstler.plan_site.exceptions import (
-    HubFileKeyMissingError,
+    MissingHubFileKeyError,
     RegistryUnreadableError,
 )
 from basstler.plan_site.hub import (
@@ -465,10 +465,10 @@ def test_a_hub_file_without_its_registry_says_so():
     """
     The reader is told which file to correct, and what it lacks.
     """
-    with pytest.raises(HubFileKeyMissingError) as raised:
+    with pytest.raises(MissingHubFileKeyError) as raised:
         PlanHub.from_yaml(text=f"{HubFileKey.SITE_URL}: https://an-owner.github.io/\n")
 
-    assert raised.value == HubFileKeyMissingError(
+    assert raised.value == MissingHubFileKeyError(
         hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY
     )
     assert SiteProjectLocation.PLAN_HUB.as_posix() in str(raised.value)
