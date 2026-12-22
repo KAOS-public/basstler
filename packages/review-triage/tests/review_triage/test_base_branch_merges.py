@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import PurePosixPath
-from typing import Any
 
 import pytest
 
@@ -22,6 +21,8 @@ from basstler.github.pull_request_changes import (
     StartCommit,
     StartReason,
 )
+from basstler.github.rest_models import RestReview
+from basstler.github.review_models import Author
 from basstler.review_triage.comparison import ChangeKinds, MechanicalChange
 from basstler.review_triage.triage import PullRequestTriager, TriageOutcome
 
@@ -60,7 +61,7 @@ class ReviewedHistory:
     """
 
     @property
-    def reviews(self) -> list[dict[str, Any]]:
+    def reviews(self) -> tuple[RestReview, ...]:
         """
         The sample's reviews, each naming the commit of this history it was submitted
         against.
@@ -70,21 +71,23 @@ class ReviewedHistory:
             "reviewed_commit": self.reviewed_commit,
             "head_commit": self.head_commit,
         }
-        reviews = BaseBranchMergeSample.REVIEWS.payload()
-        for review in reviews:
-            review["commit_id"] = commits[review["commit_id"]]
-        return reviews
+        return tuple(
+            RestReview.from_json(
+                data={**review, "commit_id": commits[review["commit_id"]]}
+            )
+            for review in BaseBranchMergeSample.REVIEWS.payload()
+        )
 
     def read(
         self,
         *,
         start: ComparisonStart,
-        reviews: list[dict[str, Any]] | None = None,
+        reviews: tuple[RestReview, ...] = (),
         account_refused: bool = False,
     ) -> PullRequestChanges:
         """
         :param start: Where the changes are read from.
-        :param reviews: The pull request's reviews as REST lists them; none if ``None``.
+        :param reviews: The pull request's reviews.
         :param account_refused: Whether GitHub refuses to name the credential's account.
         :return: The pull request's changes.
         """
@@ -96,8 +99,10 @@ class ReviewedHistory:
             payload=payload,
             account=None
             if account_refused
-            else BaseBranchMergeSample.AUTHENTICATED_USER.payload(),
-            reviews=reviews or [],
+            else Author.from_json(
+                data=BaseBranchMergeSample.AUTHENTICATED_USER.payload()
+            ),
+            reviews=reviews,
         )
         return PullRequestChangesReader(git=self.repository.git, github=reader).read(
             repository=SAMPLE_REPOSITORY, number=payload["number"], start=start

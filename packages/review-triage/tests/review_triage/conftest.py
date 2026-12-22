@@ -36,7 +36,8 @@ from basstler.github.pull_request_changes import (
     StartReason,
 )
 from basstler.github.repository import Repository
-from basstler.github.review_models import PageInfo
+from basstler.github.rest_models import RestReview
+from basstler.github.review_models import Author, PageInfo
 from basstler.review_triage.locations import ReviewTriageLocation
 from basstler.review_triage.detection import RenameDetection
 from basstler.review_triage.outputs import ViewedFile
@@ -93,15 +94,15 @@ class ReviewedPullRequestReader(OnePullRequestReader):
     and every other read with the pull request's payload.
     """
 
-    account: dict[str, Any] | None
+    account: Author | None
     """
-    The account the credential belongs to, as REST describes it; ``None`` for a
-    credential GitHub names no account for, whose read of it is refused.
+    The account the credential belongs to; ``None`` for a credential GitHub names no
+    account for, whose read of it is refused.
     """
 
-    reviews: list[dict[str, Any]]
+    reviews: tuple[RestReview, ...]
     """
-    The pull request's reviews, as REST lists them on one page.
+    The pull request's reviews, all listed on one page.
     """
 
     def attempt_get(self, *, path: str) -> GitHubResponse:
@@ -118,13 +119,13 @@ class ReviewedPullRequestReader(OnePullRequestReader):
                     credential_origin=GitHubCredentialVariable.GITHUB_TOKEN,
                 ),
             )
-        return GitHubResponse(body=self.account)
+        return GitHubResponse(body=self.account.to_json())
 
     def get_pages(self, *, path: str) -> list[Any]:
         if path == SAMPLE_REPOSITORY.pull_request_reviews_path(
             number=self.payload["number"]
         ):
-            return [self.reviews]
+            return [[review.to_json() for review in self.reviews]]
         return [self.payload]
 
 
