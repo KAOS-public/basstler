@@ -1,0 +1,950 @@
+{
+  "answers": {
+    "search": [
+      {
+        "identifier": "basstler-callers-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-callers-2",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-reach-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-reach-2",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-counterfactual-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-counterfactual-2",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-semi_factual-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-semi_factual-2",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-hypothetical-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-hypothetical-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-goal-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-goal-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-callers-1",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-callers-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-reach-1",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-reach-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-counterfactual-1",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-counterfactual-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-semi_factual-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-semi_factual-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-hypothetical-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-hypothetical-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-goal-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-goal-2",
+        "result": "right"
+      }
+    ],
+    "reading": [
+      {
+        "identifier": "basstler-callers-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-callers-2",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-reach-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-reach-2",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-counterfactual-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-counterfactual-2",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-semi_factual-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-semi_factual-2",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-hypothetical-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-hypothetical-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-goal-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-goal-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-callers-1",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-callers-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-reach-1",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-reach-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-counterfactual-1",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-counterfactual-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-semi_factual-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-semi_factual-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-hypothetical-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-hypothetical-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-goal-1",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-goal-2",
+        "result": "right"
+      }
+    ],
+    "catalogue": [
+      {
+        "identifier": "basstler-callers-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-callers-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-reach-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-reach-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-counterfactual-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-counterfactual-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-semi_factual-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-semi_factual-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-hypothetical-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-hypothetical-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "basstler-goal-1",
+        "result": "right"
+      },
+      {
+        "identifier": "basstler-goal-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-callers-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-callers-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-reach-1",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-reach-2",
+        "result": "right"
+      },
+      {
+        "identifier": "krrood-counterfactual-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-counterfactual-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-semi_factual-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-semi_factual-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-hypothetical-1",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-hypothetical-2",
+        "result": "don't know"
+      },
+      {
+        "identifier": "krrood-goal-1",
+        "result": "wrong"
+      },
+      {
+        "identifier": "krrood-goal-2",
+        "result": "right"
+      }
+    ]
+  },
+  "proofs_of_no_influence": {
+    "basstler": [
+      {
+        "facts": "imports",
+        "pairs_never_run": 493597,
+        "proven": 406430,
+        "pairs_run": 4203,
+        "falsely_proven": 41
+      },
+      {
+        "facts": "imports that run",
+        "pairs_never_run": 493597,
+        "proven": 408032,
+        "pairs_run": 4203,
+        "falsely_proven": 41
+      },
+      {
+        "facts": "names in the text",
+        "pairs_never_run": 493597,
+        "proven": 36192,
+        "pairs_run": 4203,
+        "falsely_proven": 114
+      }
+    ],
+    "krrood": [
+      {
+        "facts": "imports",
+        "pairs_never_run": 496456,
+        "proven": 148162,
+        "pairs_run": 15744,
+        "falsely_proven": 569
+      },
+      {
+        "facts": "imports that run",
+        "pairs_never_run": 496456,
+        "proven": 280353,
+        "pairs_run": 15744,
+        "falsely_proven": 666
+      },
+      {
+        "facts": "names in the text",
+        "pairs_never_run": 496456,
+        "proven": 31968,
+        "pairs_run": 15744,
+        "falsely_proven": 3
+      }
+    ]
+  },
+  "merged_pull_requests": [
+    {
+      "pull_request_number": 508,
+      "changed_functions": [
+        "basstler.playbook.exceptions.ReportLineNotPrintable.error_message",
+        "basstler.playbook.exceptions.ReportLineNotPrintable.suggest_correction",
+        "basstler.playbook.session_start.SessionStart.ordered_steps",
+        "basstler.playbook.session_start.SessionStart.run",
+        "basstler.playbook.session_start.SessionStartStep.phase",
+        "basstler.playbook.session_start.SessionStartStep.run",
+        "basstler.playbook.session_start.SessionStartStep.summary_label",
+        "basstler.playbook.session_start.StepReport.__post_init__",
+        "basstler.playbook.session_start.StepRun.row",
+        "basstler.playbook.session_start.SummaryRow.from_failure",
+        "basstler.playbook.session_start.SummaryRow.from_lateness",
+        "basstler.playbook.session_start.SummaryRow.rendered",
+        "basstler.playbook.session_start.start_session"
+      ],
+      "functions_no_test_runs": [
+        "basstler.playbook.session_start.SessionStartStep.phase",
+        "basstler.playbook.session_start.SessionStartStep.run",
+        "basstler.playbook.session_start.SessionStartStep.summary_label",
+        "basstler.playbook.session_start.start_session"
+      ],
+      "groups": [
+        "core"
+      ],
+      "tests_running_them": 8,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 505,
+      "changed_functions": [
+        "basstler.git.commands.GitCommandResult.raise_if_failed",
+        "basstler.git.commands.GitCommandResult.timed_out",
+        "basstler.git.commands.GitCommandRunner._kill_process_tree",
+        "basstler.git.commands.GitCommandRunner._subcommand",
+        "basstler.git.commands.GitCommandRunner.attempt",
+        "basstler.git.commands.GitCommandRunner.with_network_timeout",
+        "basstler.git.worktree.ScratchWorktree.added_to",
+        "basstler.github.client.GitHubHttpClient._exchange",
+        "basstler.github.client.GitHubHttpClient._is_timeout",
+        "basstler.github.client.GitHubResponse.is_worth_asking_again",
+        "basstler.github.exceptions.GitHubRequestTimedOut.error_message",
+        "basstler.github.exceptions.GitHubRequestTimedOut.suggest_correction",
+        "basstler.maintenance.default_branch_sync.DefaultBranchSync.catch_up_checkout",
+        "basstler.personal_notes.branch.ScratchWorktree.__enter__",
+        "basstler.plan.merged_items.every_plan.MergedItemsInEveryPlan.record_on_notes_branch",
+        "basstler.plan_site.build_start.recorded_site",
+        "basstler.plan_site.build_start.start_recorded_build",
+        "basstler.plan_site.dispatch_check.report_dispatch",
+        "basstler.plan_site.site_workflow_refresh.refresh_site_workflow",
+        "basstler.review_comments.notes.ReviewCommentNotes.of_clone",
+        "basstler.upstream_reviews.action.__main__.main"
+      ],
+      "functions_no_test_runs": [
+        "basstler.plan.merged_items.every_plan.MergedItemsInEveryPlan.record_on_notes_branch",
+        "basstler.plan_site.build_start.recorded_site",
+        "basstler.plan_site.build_start.start_recorded_build",
+        "basstler.plan_site.dispatch_check.report_dispatch",
+        "basstler.plan_site.site_workflow_refresh.refresh_site_workflow",
+        "basstler.review_comments.notes.ReviewCommentNotes.of_clone"
+      ],
+      "groups": [
+        "git",
+        "github",
+        "notes",
+        "plan",
+        "review-triage",
+        "reviews",
+        "rules",
+        "stack"
+      ],
+      "tests_running_them": 479,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 522,
+      "changed_functions": [
+        "basstler.affected_tests.SuiteRun.pytest_call"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "core"
+      ],
+      "tests_running_them": 17,
+      "tests_of_affected_distributions": 3051,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 524,
+      "changed_functions": [],
+      "functions_no_test_runs": [],
+      "groups": [],
+      "tests_running_them": 0,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 521,
+      "changed_functions": [],
+      "functions_no_test_runs": [],
+      "groups": [],
+      "tests_running_them": 0,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 520,
+      "changed_functions": [
+        "basstler.affected_tests.FailedSuites.from_annotation_message",
+        "basstler.affected_tests.FailedSuites.message",
+        "basstler.affected_tests.FailedSuites.workflow_command",
+        "basstler.affected_tests.SuiteSelection.skipped_suite_directories",
+        "basstler.affected_tests.run_suites",
+        "basstler.github.main_failure.CandidateEscapes.read",
+        "basstler.github.main_failure.CandidateEscapes.write",
+        "basstler.github.main_failure.FinishedRun.annotations_of",
+        "basstler.github.main_failure.FinishedRun.describe",
+        "basstler.github.main_failure.FinishedRun.failed_suites",
+        "basstler.github.main_failure.FinishedRun.with_candidate_escapes",
+        "basstler.github.main_failure.escapes",
+        "basstler.github.main_failure.record",
+        "basstler.github.repository.Repository.check_run_annotations_path",
+        "basstler.github.workflow_run.RunJob.from_json"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "core",
+        "github",
+        "reviews"
+      ],
+      "tests_running_them": 27,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 519,
+      "changed_functions": [],
+      "functions_no_test_runs": [],
+      "groups": [],
+      "tests_running_them": 0,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 518,
+      "changed_functions": [
+        "basstler.affected_tests.SuiteSelection.affected",
+        "basstler.affected_tests.SuiteSelection.changed_files_since",
+        "basstler.affected_tests.SuiteSelection.changes_every_suite",
+        "basstler.affected_tests.SuiteSelection.choice_of",
+        "basstler.affected_tests.SuiteSelection.choices",
+        "basstler.affected_tests.SuiteSelection.chosen_suites",
+        "basstler.affected_tests.SuiteSelection.read_by_a_suite",
+        "basstler.affected_tests.SuiteSelection.reads_by_record",
+        "basstler.affected_tests.SuiteSelection.reason_of",
+        "basstler.affected_tests.SuiteSelection.report",
+        "basstler.affected_tests.SuiteSelection.whole_run_cause",
+        "basstler.affected_tests.TracedSuiteRun.pytest_status",
+        "basstler.affected_tests.run_suites"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "core",
+        "github"
+      ],
+      "tests_running_them": 41,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 517,
+      "changed_functions": [
+        "basstler.affected_tests.AffectedDistributions.own_areas",
+        "basstler.affected_tests.SuiteRun.declared_reads_of",
+        "basstler.affected_tests.join_reads",
+        "basstler.package_map.DistributionDeclaration.read",
+        "basstler.package_map.Workspace.test_support_declared_reads",
+        "basstler.suite_reads.DeclaredReads.leaves_undeclared",
+        "basstler.suite_reads.DeclaredReads.reads_git_undeclared",
+        "basstler.suite_reads.DeclaredReads.undeclared_paths",
+        "basstler.suite_reads.ReadTracer.run",
+        "basstler.suite_reads.SuiteReads.completed_call",
+        "basstler.suite_reads.SuiteReads.git_record_paths",
+        "basstler.suite_reads.SuiteReads.is_tool_probe",
+        "basstler.suite_reads.SuiteReads.move",
+        "basstler.suite_reads.SuiteReads.read_paths",
+        "basstler.suite_reads.SuiteReads.record",
+        "basstler.suite_reads.SuiteReads.repository_paths",
+        "basstler.suite_reads.SuiteReads.tool_probes",
+        "basstler.suite_reads.SuiteRecord.report",
+        "basstler.suite_reads.SuiteRecord.undeclared_report",
+        "basstler.suite_reads.TracedCall.failed",
+        "basstler.suite_reads.TracedCall.opens"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "core",
+        "github",
+        "rules"
+      ],
+      "tests_running_them": 89,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 514,
+      "changed_functions": [
+        "basstler.affected_tests.AffectedDistributions.own_areas",
+        "basstler.affected_tests.PytestExitStatus.ran_every_test",
+        "basstler.affected_tests.RecordedShards.joined_record",
+        "basstler.affected_tests.RecordedShards.records",
+        "basstler.affected_tests.SuiteRun.suite_directory",
+        "basstler.affected_tests.TracedSuiteRun.pytest_status",
+        "basstler.affected_tests.join_reads",
+        "basstler.affected_tests.run_suites",
+        "basstler.suite_reads.SuiteReads.record_of",
+        "basstler.suite_reads.SuiteRecord.merged_with",
+        "basstler.suite_reads.SuiteRecord.read",
+        "basstler.suite_reads.SuiteRecord.report",
+        "basstler.suite_reads.SuiteRecord.write"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "core",
+        "github"
+      ],
+      "tests_running_them": 49,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 516,
+      "changed_functions": [
+        "basstler.suite_reads.SuiteReads.repository_paths"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "core"
+      ],
+      "tests_running_them": 19,
+      "tests_of_affected_distributions": 3051,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 483,
+      "changed_functions": [
+        "basstler.github.account.GitHubAccount.is_same_account",
+        "basstler.github.post.GitHubPost.is_marked",
+        "basstler.github.post.GitHubPost.marker",
+        "basstler.review_comments.owner_words.OwnerWordsReader._comments",
+        "basstler.review_comments.owner_words.OwnerWordsReader._review_bodies",
+        "basstler.review_comments.owner_words.OwnerWordsReader.read",
+        "basstler.review_comments.owner_words.PullRequestWords.is_written_by_session",
+        "basstler.review_comments.owner_words.PullRequestWords.says_something"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "github",
+        "notes",
+        "plan",
+        "reviews",
+        "stack"
+      ],
+      "tests_running_them": 88,
+      "tests_of_affected_distributions": 2312,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 513,
+      "changed_functions": [
+        "basstler.affected_tests.AffectedDistributions.dependents_of",
+        "basstler.affected_tests.AffectedDistributions.installed_by",
+        "basstler.affected_tests.AffectedDistributions.related_to",
+        "basstler.affected_tests.SuiteRun.passes",
+        "basstler.affected_tests.SuiteRun.pytest_status",
+        "basstler.affected_tests.TracedSuiteRun.own_areas",
+        "basstler.affected_tests.TracedSuiteRun.pytest_status",
+        "basstler.affected_tests.append_to_summary",
+        "basstler.affected_tests.run_suites",
+        "basstler.suite_reads.ReadTracer.run",
+        "basstler.suite_reads.SuiteReads.completed_call",
+        "basstler.suite_reads.SuiteReads.git_record_paths",
+        "basstler.suite_reads.SuiteReads.keep",
+        "basstler.suite_reads.SuiteReads.move",
+        "basstler.suite_reads.SuiteReads.record",
+        "basstler.suite_reads.SuiteReads.report",
+        "basstler.suite_reads.SuiteReads.repository_paths",
+        "basstler.suite_reads.SuiteReads.root_prefix",
+        "basstler.suite_reads.SuiteReads.unplaced_path_count",
+        "basstler.suite_reads.TracedCall.directory_text",
+        "basstler.suite_reads.TracedCall.escapes",
+        "basstler.suite_reads.TracedCall.names_working_directory",
+        "basstler.suite_reads.TracedCall.path_text",
+        "basstler.suite_reads.TracedCall.succeeded"
+      ],
+      "functions_no_test_runs": [
+        "basstler.affected_tests.TracedSuiteRun.own_areas",
+        "basstler.suite_reads.SuiteReads.report"
+      ],
+      "groups": [
+        "core",
+        "github"
+      ],
+      "tests_running_them": 61,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 510,
+      "changed_functions": [
+        "basstler.affected_tests.PytestExitStatus.passes"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "core"
+      ],
+      "tests_running_them": 11,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 509,
+      "changed_functions": [
+        "basstler.github.workflows.Job.matrix_combinations"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "github",
+        "review-triage"
+      ],
+      "tests_running_them": 45,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 507,
+      "changed_functions": [
+        "basstler.affected_tests.AffectedDistributions.directories",
+        "basstler.affected_tests.PytestExitStatus.passes",
+        "basstler.affected_tests.SuiteEnvironment.executables",
+        "basstler.affected_tests.SuiteEnvironment.has_playwright",
+        "basstler.affected_tests.SuiteEnvironment.interpreter",
+        "basstler.affected_tests.SuiteRun.browser_call",
+        "basstler.affected_tests.SuiteRun.environment_of",
+        "basstler.affected_tests.SuiteRun.passes",
+        "basstler.affected_tests.SuiteRun.pytest_call",
+        "basstler.affected_tests.SuiteRun.suites",
+        "basstler.affected_tests.SuiteRun.sync_call",
+        "basstler.affected_tests.run_suites",
+        "basstler.package_map.Workspace.distribution_directories"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "core",
+        "github"
+      ],
+      "tests_running_them": 47,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 502,
+      "changed_functions": [],
+      "functions_no_test_runs": [],
+      "groups": [],
+      "tests_running_them": 0,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 503,
+      "changed_functions": [],
+      "functions_no_test_runs": [],
+      "groups": [],
+      "tests_running_them": 0,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 501,
+      "changed_functions": [],
+      "functions_no_test_runs": [],
+      "groups": [],
+      "tests_running_them": 0,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 504,
+      "changed_functions": [
+        "basstler.code_rules.checker.StagedLines.lines_by_file",
+        "basstler.code_rules.package_boundaries.PackageAtCommit.__enter__",
+        "basstler.code_rules.package_boundaries.PackageAtCommit.__exit__",
+        "basstler.code_rules.package_boundaries.PackageBoundaryChecker.module_renames",
+        "basstler.git.command_options.GitOption.with_value",
+        "basstler.git.commands.GitCommandRunner.abandon",
+        "basstler.git.commands.GitCommandRunner.adds_only_merges",
+        "basstler.git.commands.GitCommandRunner.automatic_merge_tree",
+        "basstler.git.commands.GitCommandRunner.checked_out_branch",
+        "basstler.git.commands.GitCommandRunner.checkout",
+        "basstler.git.commands.GitCommandRunner.commit_files",
+        "basstler.git.commands.GitCommandRunner.commit_or_none",
+        "basstler.git.commands.GitCommandRunner.configured_remote_url",
+        "basstler.git.commands.GitCommandRunner.contains",
+        "basstler.git.commands.GitCommandRunner.fetch",
+        "basstler.git.commands.GitCommandRunner.fetch_branch",
+        "basstler.git.commands.GitCommandRunner.local_commit",
+        "basstler.git.commands.GitCommandRunner.merge",
+        "basstler.git.commands.GitCommandRunner.merge_commit",
+        "basstler.git.commands.GitCommandRunner.parents_of",
+        "basstler.git.commands.GitCommandRunner.paths_at",
+        "basstler.git.commands.GitCommandRunner.push",
+        "basstler.git.commands.GitCommandRunner.repository_state_path",
+        "basstler.git.commands.GitCommandRunner.restore_branch",
+        "basstler.git.commands.GitCommandRunner.trailer_value",
+        "basstler.git.commands.GitCommandRunner.unmerged_paths",
+        "basstler.git.commit_range.CommitRange.base_tree",
+        "basstler.git.commit_range.CommitRange.edited_lines",
+        "basstler.git.commit_range.CommitRange.file_changes",
+        "basstler.git.commit_range.CommitRange.file_versions",
+        "basstler.git.commit_range.CommitRange.head_tree",
+        "basstler.git.commit_tree.CommitTree.file_paths",
+        "basstler.git.commit_tree.CommitTree.holds",
+        "basstler.git.commit_tree.CommitTree.mentions",
+        "basstler.git.commit_tree.CommitTree.path_names",
+        "basstler.git.remote_branch.RemoteBranch.exists",
+        "basstler.git.remote_branch.RemoteBranch.fetch_attempt",
+        "basstler.git.worktree.DetachedCheckout.__enter__",
+        "basstler.git.worktree.DetachedCheckout.undoing_command",
+        "basstler.git.worktree.ScratchWorktree.added_to",
+        "basstler.git.worktree.ScratchWorktree.undoing_command",
+        "basstler.github.release_version.PluginRelease.commit",
+        "basstler.github.release_version.PublishedReleases.latest",
+        "basstler.github.release_version.PublishedReleases.latest_if_reachable",
+        "basstler.github.release_version.Release.changed_since",
+        "basstler.github.release_version.Release.is_released",
+        "basstler.github.release_version.Release.latest_release",
+        "basstler.github.release_version.Release.unreleased_commits",
+        "basstler.github.repository.Repository.from_configured_remote",
+        "basstler.maintenance.default_branch_sync.DefaultBranchSync.catch_up_checked_out_branch",
+        "basstler.maintenance.default_branch_sync.DefaultBranchSync.drop_stale_tracking_reference",
+        "basstler.maintenance.default_branch_sync.DefaultBranchSync.move_local_base",
+        "basstler.maintenance.default_branch_sync.DefaultBranchSync.run",
+        "basstler.maintenance.promotion_context.PromotionContextReader.context_of",
+        "basstler.personal_notes.branch.NotesBranchWriter.write",
+        "basstler.personal_notes.branch.PersonalNotesBranch.candidate_remotes",
+        "basstler.personal_notes.branch.PersonalNotesBranch.fetch_if_present",
+        "basstler.personal_notes.branch.ScratchWorktree.__enter__",
+        "basstler.personal_notes.branch.ScratchWorktree.__exit__",
+        "basstler.plan.check_scope_overlap.changed_paths_since_base",
+        "basstler.plan.handover_continuation.UnderwayWork.copy_branch_to_receiver",
+        "basstler.plan.handover_originals.SenderOriginalPullRequests.delete_continued_branches",
+        "basstler.plan.handover_pull_request.HandoverOffer.push_and_open_pull_request",
+        "basstler.plan.handover_pull_request.HandoverPullRequest.read_carried_handover",
+        "basstler.plan.item_bootstrap.documents.ProjectCheckout.branch_is_published",
+        "basstler.plan.item_bootstrap.documents.ProjectCheckout.notes_branch_paths",
+        "basstler.plan.item_bootstrap.opening.WorkOpener.publish",
+        "basstler.plan.kickoff_review.KickoffEnd.differs_from_base",
+        "basstler.plan.kickoff_review.KickoffEnd.is_published",
+        "basstler.plan.notes_document.NotesDocumentStore.has_fetched_document",
+        "basstler.plan.other_repository_plans.NotesBranchPlansReader.read",
+        "basstler.plan_site.hub.NotesBranch.check_out_plans",
+        "basstler.plan_site.hub.NotesBranch.fetch",
+        "basstler.plan_site.hub.NotesBranch.history_of",
+        "basstler.plan_site.hub.NotesBranch.prefetch",
+        "basstler.plan_site.local_commands.ServeSettings.registry_of_checkout",
+        "basstler.plan_site.publication.PlanSitePublication.default_branch_of",
+        "basstler.pull_request_stack.restack.StackRestack._branch_heads",
+        "basstler.pull_request_stack.restack.StackRestack._fetch",
+        "basstler.pull_request_stack.restack.StackRestack._publish",
+        "basstler.pull_request_stack.restack.StackRestack._rebase",
+        "basstler.stack.checkout.CurrentCheckout.ancestry_predicate",
+        "basstler.stack.checkout.CurrentCheckout.ancestry_predicate.<locals>.is_ancestor",
+        "basstler.stack.checkout.CurrentCheckout.commit_count",
+        "basstler.stack.checkout.CurrentCheckout.containment_predicate",
+        "basstler.stack.checkout.CurrentCheckout.containment_predicate.<locals>.is_contained_by",
+        "basstler.stack.checkout.CurrentCheckout.published_branches",
+        "basstler.stack.checkout.CurrentCheckout.resolved_on_fork",
+        "basstler.stack.checkout.LandedBranches.from_checkout",
+        "basstler.stack.commit_move.CommitMoveChecks.of_checkout",
+        "basstler.stack.merge_probe.MergeProbe.run",
+        "basstler.stack.report.StackReport.print_check",
+        "basstler.stack.settings.LayeredStackSettings._personal_overrides",
+        "basstler.upstream_reviews.action.branch.AbandonedRequests.identifiers"
+      ],
+      "functions_no_test_runs": [
+        "basstler.plan.handover_continuation.UnderwayWork.copy_branch_to_receiver",
+        "basstler.plan.handover_originals.SenderOriginalPullRequests.delete_continued_branches",
+        "basstler.plan.handover_pull_request.HandoverOffer.push_and_open_pull_request",
+        "basstler.plan.handover_pull_request.HandoverPullRequest.read_carried_handover",
+        "basstler.plan.item_bootstrap.documents.ProjectCheckout.branch_is_published",
+        "basstler.plan.item_bootstrap.opening.WorkOpener.publish",
+        "basstler.plan.kickoff_review.KickoffEnd.differs_from_base",
+        "basstler.plan.kickoff_review.KickoffEnd.is_published",
+        "basstler.plan_site.hub.NotesBranch.check_out_plans",
+        "basstler.plan_site.hub.NotesBranch.fetch",
+        "basstler.plan_site.hub.NotesBranch.history_of",
+        "basstler.plan_site.hub.NotesBranch.prefetch",
+        "basstler.plan_site.local_commands.ServeSettings.registry_of_checkout",
+        "basstler.plan_site.publication.PlanSitePublication.default_branch_of",
+        "basstler.stack.checkout.CurrentCheckout.ancestry_predicate",
+        "basstler.stack.checkout.CurrentCheckout.ancestry_predicate.<locals>.is_ancestor",
+        "basstler.stack.commit_move.CommitMoveChecks.of_checkout",
+        "basstler.stack.report.StackReport.print_check"
+      ],
+      "groups": [
+        "git",
+        "github",
+        "notes",
+        "plan",
+        "review-triage",
+        "reviews",
+        "rules",
+        "stack"
+      ],
+      "tests_running_them": 437,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 498,
+      "changed_functions": [
+        "basstler.affected_tests.AffectedDistributions.dependents_of",
+        "basstler.package_map.DistributionDeclaration.read",
+        "basstler.package_map.DistributionMetadata.development_requirement_names",
+        "basstler.package_map.PackageMap.dependency_graph",
+        "basstler.package_map.PackageMap.graph_of",
+        "basstler.package_map.PackageMap.test_environment_graph"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "core",
+        "github",
+        "rules"
+      ],
+      "tests_running_them": 50,
+      "tests_of_affected_distributions": 3051,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 499,
+      "changed_functions": [],
+      "functions_no_test_runs": [],
+      "groups": [],
+      "tests_running_them": 0,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 484,
+      "changed_functions": [
+        "basstler.review_comments.exceptions.PrivateCommentsInPublicNotesError.error_message",
+        "basstler.review_comments.notes.PrivateCommentGuard.ensure_may_keep",
+        "basstler.review_comments.notes.ReviewCommentNotes.for_access",
+        "basstler.review_criteria.catalogue.Catalogue.__post_init__",
+        "basstler.review_criteria.catalogue.Catalogue.effective_entries",
+        "basstler.review_criteria.catalogue.Catalogue.ensure_evidence_may_be_kept",
+        "basstler.review_criteria.catalogue.CriterionCatalogue.read_from",
+        "basstler.review_criteria.evidence.CommentLink.from_url",
+        "basstler.review_criteria.evidence.CommentUrl.read",
+        "basstler.review_criteria.evidence.CommentUrl.write",
+        "basstler.review_criteria.exceptions.DuplicateEntryNameError.error_message",
+        "basstler.review_criteria.exceptions.DuplicateEntryNameError.suggest_correction",
+        "basstler.review_criteria.exceptions.InconsistentRefinementError.found_in",
+        "basstler.review_criteria.exceptions.MalformedCommentLinkError.error_message",
+        "basstler.review_criteria.exceptions.MalformedCommentLinkError.suggest_correction",
+        "basstler.review_criteria.exceptions.NotesBranchNotFetchedError.error_message",
+        "basstler.review_criteria.exceptions.NotesBranchNotFetchedError.suggest_correction",
+        "basstler.review_criteria.exceptions.RefinementCycleError.applies",
+        "basstler.review_criteria.exceptions.RefinementCycleError.error_message",
+        "basstler.review_criteria.exceptions.RefinementCycleError.specificity",
+        "basstler.review_criteria.exceptions.RefinementCycleError.suggest_correction",
+        "basstler.review_criteria.exceptions.RepeatedRetirementError.applies",
+        "basstler.review_criteria.exceptions.RepeatedRetirementError.error_message",
+        "basstler.review_criteria.exceptions.RepeatedRetirementError.suggest_correction",
+        "basstler.review_criteria.exceptions.RetirementWithoutParentError.applies",
+        "basstler.review_criteria.exceptions.RetirementWithoutParentError.error_message",
+        "basstler.review_criteria.exceptions.RetirementWithoutParentError.suggest_correction",
+        "basstler.review_criteria.exceptions.UnknownParentError.applies",
+        "basstler.review_criteria.exceptions.UnknownParentError.error_message",
+        "basstler.review_criteria.exceptions.UnknownParentError.suggest_correction"
+      ],
+      "functions_no_test_runs": [],
+      "groups": [
+        "notes"
+      ],
+      "tests_running_them": 38,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    },
+    {
+      "pull_request_number": 314,
+      "changed_functions": [],
+      "functions_no_test_runs": [],
+      "groups": [],
+      "tests_running_them": 0,
+      "tests_of_affected_distributions": 3059,
+      "all_tests": 3059
+    }
+  ]
+}

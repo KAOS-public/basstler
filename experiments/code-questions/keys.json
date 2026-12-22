@@ -1,0 +1,231 @@
+[
+  {
+    "identifier": "basstler-callers-1",
+    "function": "basstler.plan.dependencies.PlanDependency.item_dependencies",
+    "answer": [
+      "basstler.plan.deferred_dependencies.DeferredDependencyReport.dependents_in_plan",
+      "basstler.plan.dependencies.PlanDependency.onward_references",
+      "basstler.plan.dependencies.PlanDependency.pull_request_references",
+      "basstler.recommender.dependent_items.DependentItems._add_dependencies_of"
+    ],
+    "refuted": []
+  },
+  {
+    "identifier": "basstler-callers-2",
+    "function": "basstler.plan.item_checks.KindCheck.problems",
+    "answer": [
+      "basstler.plan.validation.PlanValidator.item_problems"
+    ],
+    "refuted": [
+      "basstler.plan.item_checks.VerdictCheck.problems",
+      "basstler.plan.validation.PlanValidator.problems",
+      "basstler.plan.validation.PlanValidator.validate"
+    ]
+  },
+  {
+    "identifier": "basstler-reach-1",
+    "function": "basstler.maintenance.default_branch_sync.BaseSource.publishes_to_fork",
+    "answer": [
+      "stack"
+    ]
+  },
+  {
+    "identifier": "basstler-reach-2",
+    "function": "basstler.github.release_version.ReleaseVersion.from_tag",
+    "answer": [
+      "github",
+      "notes"
+    ]
+  },
+  {
+    "identifier": "basstler-counterfactual-1",
+    "function": "basstler.plan.dependencies.DependencyReference.read_other_plans",
+    "answer": "no",
+    "is_settled": true
+  },
+  {
+    "identifier": "basstler-counterfactual-2",
+    "function": "basstler.plan.dependencies.ItemReference.resolve_in",
+    "answer": "yes",
+    "is_settled": true
+  },
+  {
+    "identifier": "basstler-semi_factual-1",
+    "function": "basstler.github.actions_usage.WorkflowUsage.annotation",
+    "answer": "no",
+    "test_runs_the_function": true,
+    "passes_when_it_raises": false,
+    "is_settled": true
+  },
+  {
+    "identifier": "basstler-semi_factual-2",
+    "function": "basstler.recommender.exceptions.UndeclaredFocusArea.suggest_correction",
+    "answer": "no",
+    "test_runs_the_function": true,
+    "passes_when_it_raises": false,
+    "is_settled": true
+  },
+  {
+    "identifier": "basstler-hypothetical-1",
+    "function": "basstler.plan.dependencies.PlanDirectory.resolve",
+    "answer": [
+      "plan",
+      "recommender"
+    ],
+    "failing_tests": {
+      "plan": 64,
+      "recommender": 7
+    },
+    "failing_tests_that_do_not_run_it": 0
+  },
+  {
+    "identifier": "basstler-hypothetical-2",
+    "function": "basstler.document_references.CitedNames.stale",
+    "answer": [],
+    "failing_tests": {},
+    "failing_tests_that_do_not_run_it": 0
+  },
+  {
+    "identifier": "basstler-goal-1",
+    "function": "basstler.plan.model.PlanManifest.summary_text",
+    "answer": "basstler.plan.model.PlanManifest.summary_text"
+  },
+  {
+    "identifier": "basstler-goal-2",
+    "function": "basstler.plan.handover.PlanHandover.progress_note_path",
+    "answer": "basstler.plan.handover.PlanHandover.progress_note_path"
+  },
+  {
+    "identifier": "krrood-callers-1",
+    "function": "krrood.entity_query_language.exceptions.RequiredFieldsFormACycle.error_message",
+    "answer": [
+      "krrood.exceptions.DataclassException.__post_init__"
+    ],
+    "refuted": [
+      "krrood.code_generation.exceptions.ObjectNotSerializableError.error_message",
+      "krrood.development_tools.issue_forms.issue_form.IssueForm.text_areas",
+      "krrood.entity_query_language.rdr.exceptions.AmbiguousBranchSemanticsError.error_message",
+      "krrood.ormatic.exceptions.ConversionOrderCycle.error_message",
+      "krrood.patterns.exceptions.AmbiguousRuleError.error_message",
+      "krrood.patterns.exceptions.SeveralClassesForOneDomainClass.error_message",
+      "krrood.planning.exceptions.KnowledgeActionIsNotApplicable.error_message",
+      "krrood.planning.exceptions.KnowledgeActionParameterIsRemoved.error_message"
+    ]
+  },
+  {
+    "identifier": "krrood-callers-2",
+    "function": "krrood.patterns.subclass_safe_generic.SubClassSafeGeneric._resolve_substitutions_transitively",
+    "answer": [
+      "krrood.patterns.subclass_safe_generic.SubClassSafeGeneric._get_generic_type_substitutions"
+    ],
+    "refuted": []
+  },
+  {
+    "identifier": "krrood-reach-1",
+    "function": "krrood.development_tools.agents.instructions.SkillInstructions.text",
+    "answer": [
+      "test_development_tools"
+    ]
+  },
+  {
+    "identifier": "krrood-reach-2",
+    "function": "krrood.development_tools.agents.positional_parameters.PositionalParametersChecker.violations",
+    "answer": [
+      "test_development_tools"
+    ]
+  },
+  {
+    "identifier": "krrood-counterfactual-1",
+    "function": "krrood.symbolic_math.symbolic_math.SymbolicMathType.safe_division",
+    "answer": "yes",
+    "is_settled": true
+  },
+  {
+    "identifier": "krrood-counterfactual-2",
+    "function": "krrood.rustworkx_utils.graph_visualizer.GraphVisualizer._auto_figsize",
+    "answer": "yes",
+    "is_settled": true
+  },
+  {
+    "identifier": "krrood-semi_factual-1",
+    "function": "krrood.entity_query_language.query.operations.Where.condition",
+    "answer": "no",
+    "test_runs_the_function": true,
+    "passes_when_it_raises": false,
+    "is_settled": true
+  },
+  {
+    "identifier": "krrood-semi_factual-2",
+    "function": "krrood.ormatic.data_access_objects.from_dao.FromDataAccessObjectState._build_class_dependencies",
+    "answer": "no",
+    "test_runs_the_function": true,
+    "passes_when_it_raises": false,
+    "is_settled": true
+  },
+  {
+    "identifier": "krrood-hypothetical-1",
+    "function": "krrood.class_diagrams.wrapped_field.WrappedField.holds_collection",
+    "answer": [
+      "test_class_diagram",
+      "test_eql",
+      "test_eql_rdr",
+      "test_ontomatic",
+      "test_ormatic",
+      "test_patterns",
+      "test_planning",
+      "test_source_analysis",
+      "test_symbol_graph",
+      "test_utils"
+    ],
+    "failing_tests": {
+      "test_eql": 678,
+      "test_ormatic": 64,
+      "test_utils": 1,
+      "test_planning": 26,
+      "test_patterns": 56,
+      "test_eql_rdr": 64,
+      "test_class_diagram": 66,
+      "test_source_analysis": 24,
+      "test_ontomatic": 27,
+      "test_symbol_graph": 2
+    },
+    "failing_tests_that_do_not_run_it": 981
+  },
+  {
+    "identifier": "krrood-hypothetical-2",
+    "function": "krrood.utils.get_generic_type_parameters",
+    "answer": [
+      "test_class_diagram",
+      "test_code_generation",
+      "test_eql",
+      "test_eql_rdr",
+      "test_ontomatic",
+      "test_ormatic",
+      "test_patterns",
+      "test_planning",
+      "test_source_analysis"
+    ],
+    "failing_tests": {
+      "test_eql": 669,
+      "test_ormatic": 24,
+      "test_planning": 26,
+      "test_patterns": 71,
+      "test_eql_rdr": 65,
+      "test_class_diagram": 54,
+      "test_source_analysis": 24,
+      "test_ontomatic": 27,
+      "test_code_generation": 14
+    },
+    "failing_tests_that_do_not_run_it": 886
+  },
+  {
+    "identifier": "krrood-goal-1",
+    "function": "krrood.entity_query_language.verbalization.relational_attributes.relational_verb_phrase",
+    "answer": "krrood.entity_query_language.verbalization.relational_attributes.relational_verb_phrase"
+  },
+  {
+    "identifier": "krrood-goal-2",
+    "function": "krrood.entity_query_language.verbalization.morphology.ensure_plural",
+    "answer": "krrood.entity_query_language.verbalization.morphology.ensure_plural"
+  }
+]

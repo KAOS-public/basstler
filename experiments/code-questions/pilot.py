@@ -16,11 +16,22 @@ from typing import Any
 
 from copies import basstler_copy, krrood_copy
 from questions import DrawnQuestion, QuestionClass, QuestionDraw
-from repository_run import FunctionNames, Record, RepositoryCopy, install_recorder
+from repository_run import (
+    FunctionNames,
+    Record,
+    RepositoryCopy,
+    TestGroup,
+    install_recorder,
+)
 
 SEED = "code questions, pilot 1"
 """
 What decides every random choice; never changed after the questions were drawn.
+"""
+
+TESTS_RUN_AGAIN = 40
+"""
+How many failing tests of a group are run once more, to tell a break from a flaky test.
 """
 
 
@@ -244,20 +255,34 @@ class Pilot:
             group: draw.passing[group.name] - passed[group.name]
             for group in self.copy.groups
         }
-        failing_again = {
-            group.name: len(
-                tests - self.copy.run_tests(group, tests=sorted(tests)[:40])
-            )
+        confirmed = sorted(
+            group.name
             for group, tests in broken.items()
-            if tests
-        }
+            if self.fail_again(group, sorted(tests)[:TESTS_RUN_AGAIN])
+        )
         self.copy.restore()
+        running = frozenset(draw.tests_by_function.get(drawn.function, ()))
         return {
-            "answer": sorted(name for name, count in failing_again.items() if count),
+            "answer": confirmed,
             "failing_tests": {
-                name: count for name, count in failing_again.items() if count
+                group.name: len(tests)
+                for group, tests in broken.items()
+                if group.name in confirmed
             },
+            "failing_tests_that_do_not_run_it": sum(
+                len(tests - running)
+                for group, tests in broken.items()
+                if group.name in confirmed
+            ),
         }
+
+    def fail_again(self, group: TestGroup, tests: Sequence[str]) -> bool:
+        """
+        Whether any of some tests fails once more, so a flaky one breaks no group.
+        """
+        return bool(tests) and bool(
+            frozenset(tests) - self.copy.run_tests(group, tests=tests)
+        )
 
 
 def reproduces(copy: RepositoryCopy, function: str, text: str) -> bool:
