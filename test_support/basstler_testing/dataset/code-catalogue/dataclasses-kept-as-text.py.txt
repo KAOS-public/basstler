@@ -1,0 +1,42 @@
+from __future__ import annotations
+
+import dataclasses
+import typing
+import typing as t
+import typing_extensions
+from dataclasses import KW_ONLY, dataclass, field
+from typing_extensions import ClassVar
+
+Alias = ClassVar[int]
+
+
+@dataclass
+class ClassVariables:
+    plain: ClassVar[int] = 1
+    extension: typing_extensions.ClassVar[int] = 1
+    renamed_module: t.ClassVar[int] = 1
+    alias: Alias = 1
+    quoted: "ClassVar[int]" = 1
+    quoted_extension: "typing_extensions.ClassVar[int]" = 1
+    annotated: typing.Annotated[int, 1] = 1
+
+
+@dataclass
+class Marked:
+    before: int
+    _: KW_ONLY
+    after: int
+
+
+@dataclass
+class QuotedMarker:
+    before: int
+    _: "KW_ONLY"
+    after: int = 1
+
+
+@dataclass
+class ModuleMarker:
+    before: int
+    _: dataclasses.KW_ONLY
+    after: int

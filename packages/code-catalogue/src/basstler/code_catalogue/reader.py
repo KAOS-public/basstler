@@ -5,6 +5,7 @@ Reading the definitions of one Python file into the catalogue's records.
 from __future__ import annotations
 
 import ast
+import builtins
 import inspect
 from collections import Counter
 from collections.abc import Iterator
@@ -44,6 +45,9 @@ from basstler.code_catalogue.references import (
     UnknownReference,
 )
 from basstler.code_catalogue.resolution import (
+    BUILTINS,
+    LITERAL_TYPES,
+    TYPING_MODULES,
     ImportPathOnly,
     ImportResolver,
     ModuleResolver,
@@ -106,6 +110,28 @@ class StandardName(StrEnum):
     The decorator of a method that takes no instance or class.
     """
 
+    ABSTRACT_STATIC_METHOD = "abc.abstractstaticmethod"
+    """
+    The former decorator of such a method that a subclass must define.
+    """
+
+    def is_meant_by(self, meaning: Resolution) -> StaticTruth:
+        """
+        :param meaning: What an expression names in the end.
+        :return: Whether it is this name, whichever of the typing modules it is read
+            from.
+        """
+        if isinstance(meaning, UnknownReason):
+            return StaticTruth.UNKNOWN
+        module, _, name = meaning.qualified_name.rpartition(".")
+        own_module, _, own_name = self.rpartition(".")
+        is_same_module = module == own_module or (
+            module in TYPING_MODULES and own_module in TYPING_MODULES
+        )
+        return (
+            StaticTruth.YES if is_same_module and name == own_name else StaticTruth.NO
+        )
+
 
 class DataclassOption(StrEnum):
     """
@@ -127,6 +153,68 @@ class DataclassOption(StrEnum):
     """
     Whether instances refuse assignment.
     """
+
+
+INITIALIZER = "__init__"
+"""
+The method the dataclass decorator writes unless the class defines it.
+"""
+
+BUILTIN_TYPES = frozenset(
+    f"{BUILTINS}.{name}"
+    for name, value in vars(builtins).items()
+    if isinstance(value, type) and value is not type
+)
+"""
+The builtin classes, calling one of which gives an instance of it.
+"""
+
+FIELD_FREE_EXPRESSIONS = (
+    ast.Constant,
+    ast.Compare,
+    ast.GeneratorExp,
+    ast.Lambda,
+    *LITERAL_TYPES,
+)
+"""
+The expressions whose value is never what :func:`dataclasses.field` returns.
+"""
+
+# %% one declaration of an attribute
+
+
+@dataclass(frozen=True)
+class AttributeDeclaration:
+    """
+    One statement of a class body assigning or annotating a name.
+    """
+
+    statement: AssignmentNode
+    """
+    The statement.
+    """
+
+    always_runs: bool
+    """
+    Whether it is in no block that may not run.
+    """
+
+    keyword_only: StaticTruth | None
+    """
+    Whether a dataclass's fields are passed by name alone from there on, ``None``
+    without the decorator.
+    """
+
+    @property
+    def annotation(self) -> ast.expr | None:
+        """
+        What it annotates the name with, ``None`` when it does not.
+        """
+        return (
+            self.statement.annotation
+            if isinstance(self.statement, ast.AnnAssign)
+            else None
+        )
 
 
 # %% the reader
@@ -415,11 +503,7 @@ class DefinitionReader:
         """
         decorators = self.decorators(node, context)
         is_method = context.kind is ScopeKind.CLASS
-        takes_receiver = is_method and StandardName.STATIC_METHOD not in {
-            decorator.qualified_name
-            for decorator in decorators
-            if isinstance(decorator, DerivedReference)
-        }
+        takes_receiver = is_method and not self.is_static(node, context)
         return FunctionDefinition(
             name=node.name,
             qualified_name=path.qualified_name(self.module.path.name),
@@ -440,6 +524,21 @@ class DefinitionReader:
                 is_asynchronous=isinstance(node, ast.AsyncFunctionDef),
             ),
             returns_its_argument=self.returns_its_argument(node, is_method),
+        )
+
+    def is_static(self, node: FunctionNode, context: ReadingContext) -> bool:
+        """
+        :param node: A function definition.
+        :param context: The place it is.
+        :return: Whether one of its decorators is known to make it a static method.
+        """
+        return any(
+            name.is_meant_by(self.meaning(decorator, context)) is StaticTruth.YES
+            for decorator in node.decorator_list
+            for name in (
+                StandardName.STATIC_METHOD,
+                StandardName.ABSTRACT_STATIC_METHOD,
+            )
         )
 
     def parameters(
@@ -557,7 +656,7 @@ class DefinitionReader:
         :param body: Its own body.
         :return: Its record.
         """
-        options = self.dataclass_options(node, context)
+        has_dataclass_decorator, options = self.dataclass_decorator(node, context, body)
         return ClassDefinition(
             name=node.name,
             qualified_name=path.qualified_name(self.module.path.name),
@@ -585,37 +684,69 @@ class DefinitionReader:
                 for keyword in node.keywords
             ),
             dataclass_options=options,
+            has_dataclass_decorator=has_dataclass_decorator,
             attributes=tuple(self.attributes(node, body, options)),
         )
 
-    def dataclass_options(
-        self, node: ast.ClassDef, context: ReadingContext
-    ) -> DataclassOptions | None:
+    def dataclass_decorator(
+        self, node: ast.ClassDef, context: ReadingContext, body: ReadingContext
+    ) -> tuple[StaticTruth, DataclassOptions | None]:
         """
         :param node: A class definition.
         :param context: The place it is.
-        :return: What it passes to the standard dataclass decorator, ``None`` when it
-            is not decorated with it.
+        :param body: Its body.
+        :return: Whether it has the standard dataclass decorator, and what it passes to
+            it when it does.
         """
-        decorator = next(
-            (
-                decorator
-                for decorator in node.decorator_list
-                if self.refers_to(decorator, StandardName.DATACLASS, context)
-            ),
-            None,
-        )
-        if decorator is None:
-            return None
-        return DataclassOptions(
+        found = {
+            StandardName.DATACLASS.is_meant_by(
+                self.meaning(self.applied(decorator), context)
+            ): decorator
+            for decorator in reversed(node.decorator_list)
+        }
+        if StaticTruth.YES not in found:
+            return (
+                StaticTruth.UNKNOWN if StaticTruth.UNKNOWN in found else StaticTruth.NO,
+                None,
+            )
+        decorator = found[StaticTruth.YES]
+        return StaticTruth.YES, DataclassOptions(
             is_frozen=self.option(decorator, DataclassOption.FROZEN, StaticTruth.NO),
             is_keyword_only=self.option(
                 decorator, DataclassOption.KEYWORD_ONLY, StaticTruth.NO
             ),
-            generates_initializer=self.option(
-                decorator, DataclassOption.INITIALIZED, StaticTruth.YES
-            ),
+            generates_initializer=self.generates_initializer(node, decorator, body),
         )
+
+    def generates_initializer(
+        self, node: ast.ClassDef, decorator: ast.expr, body: ReadingContext
+    ) -> StaticTruth:
+        """
+        :param node: A class definition.
+        :param decorator: Its dataclass decorator.
+        :param body: Its body.
+        :return: Whether the decorator writes its initializer, unknown when the body
+            binds one only on some condition.
+        """
+        asked_for = self.option(decorator, DataclassOption.INITIALIZED, StaticTruth.YES)
+        if asked_for is StaticTruth.NO or INITIALIZER not in body.scopes[0].bindings:
+            return asked_for
+        is_defined = any(
+            (isinstance(statement, FunctionNode) and statement.name == INITIALIZER)
+            or (
+                isinstance(statement, ast.Assign)
+                and any(
+                    name.id == INITIALIZER
+                    for name in self.module.scope_reader.assigned_names(statement)
+                )
+            )
+            for statement in node.body
+        )
+        is_deleted = any(
+            isinstance(statement, ast.Delete)
+            for statement in self.module.scope_reader.own_statements(node.body)
+        )
+        return StaticTruth.NO if is_defined and not is_deleted else StaticTruth.UNKNOWN
 
     @staticmethod
     def option(
@@ -669,66 +800,137 @@ class DefinitionReader:
         :param node: A class definition.
         :param body: Its body.
         :param options: What it passes to the standard dataclass decorator.
-        :return: Each attribute its body assigns or annotates.
+        :return: Each attribute its body assigns or annotates, once.
         """
         documentation = self.documentation_below(node)
+        for name, declarations in self.body_declarations(node, body, options).items():
+            first = declarations[0].statement
+            below = documentation.get(first)
+            annotation = next(
+                (one.annotation for one in reversed(declarations) if one.annotation),
+                None,
+            )
+            assigned = [one for one in declarations if one.statement.value is not None]
+            yield Attribute(
+                name=name,
+                place=AttributePlace.CLASS_BODY,
+                lines=LineSpan(first.lineno, (below or first).end_lineno),
+                declared_type=self.declared_type(annotation, body),
+                value=(
+                    ast.unparse(assigned[0].statement.value)
+                    if len(assigned) == 1
+                    and self.module.scope_reader.assigns_one_name(assigned[0].statement)
+                    else None
+                ),
+                docstring=below and self.text_of(below),
+                docstring_lines=below and LineSpan(below.lineno, below.end_lineno),
+                dataclass_field=(
+                    self.field_options(declarations, annotation, body)
+                    if options is not None and annotation is not None
+                    else None
+                ),
+            )
+
+    def body_declarations(
+        self, node: ast.ClassDef, body: ReadingContext, options: DataclassOptions | None
+    ) -> dict[str, list[AttributeDeclaration]]:
+        """
+        :param node: A class definition.
+        :param body: Its body.
+        :param options: What it passes to the standard dataclass decorator.
+        :return: Every assignment and annotation of each name in its body, but for the
+            marker after which a dataclass's fields are passed by name alone.
+        """
+        found: dict[str, list[AttributeDeclaration]] = {}
+        always_run = {id(statement) for statement in node.body}
         keyword_only = options and options.is_keyword_only
         for statement in self.module.scope_reader.own_statements(node.body):
             if not isinstance(statement, AssignmentNode):
                 continue
-            annotation = (
-                statement.annotation if isinstance(statement, ast.AnnAssign) else None
-            )
-            if annotation is not None and self.refers_to(
-                annotation, StandardName.KEYWORD_ONLY_MARKER, body
-            ):
-                keyword_only = keyword_only and StaticTruth.YES
-                continue
-            is_field = (
-                options is not None
-                and annotation is not None
-                and not self.refers_to(annotation, StandardName.CLASS_VARIABLE, body)
-            )
-            below = documentation.get(statement)
-            for target in self.module.scope_reader.assigned_names(statement):
-                yield Attribute(
-                    name=target.id,
-                    place=AttributePlace.CLASS_BODY,
-                    lines=LineSpan(statement.lineno, (below or statement).end_lineno),
-                    declared_type=self.declared_type(annotation, body),
-                    value=(
-                        ast.unparse(statement.value)
-                        if statement.value is not None
-                        and self.module.scope_reader.assigns_one_name(statement)
-                        else None
-                    ),
-                    docstring=below and self.text_of(below),
-                    docstring_lines=below and LineSpan(below.lineno, below.end_lineno),
-                    dataclass_field=(
-                        self.field_options(statement.value, keyword_only, body)
-                        if is_field
-                        else None
-                    ),
+            always_runs = id(statement) in always_run
+            if keyword_only is not None and isinstance(statement, ast.AnnAssign):
+                is_marker = self.is_read_by_dataclass_as(
+                    StandardName.KEYWORD_ONLY_MARKER, statement.annotation, body
                 )
+                if is_marker is not StaticTruth.NO and keyword_only is StaticTruth.NO:
+                    keyword_only = is_marker if always_runs else StaticTruth.UNKNOWN
+                if is_marker is StaticTruth.YES:
+                    if always_runs:
+                        keyword_only = StaticTruth.YES
+                    continue
+            for target in self.module.scope_reader.assigned_names(statement):
+                found.setdefault(target.id, []).append(
+                    AttributeDeclaration(statement, always_runs, keyword_only)
+                )
+        return found
+
+    def is_read_by_dataclass_as(
+        self, name: StandardName, annotation: ast.expr, body: ReadingContext
+    ) -> StaticTruth:
+        """
+        :param name: A name annotating something other than a field.
+        :param annotation: What a dataclass annotates one of its names with.
+        :param body: The class's body.
+        :return: Whether the dataclass decorator takes the annotation for that name. In
+            an annotation kept as text it knows it by one plain name, or as a member of
+            the module defining it, and never within further quotes.
+        """
+        is_kept_as_text = self.module.source.keeps_annotations_as_text
+        is_quoted = isinstance(annotation, ast.Constant) and isinstance(
+            annotation.value, str
+        )
+        if is_quoted:
+            annotation = ParsedSource(annotation.value.strip()).expression
+        if annotation is None or (is_quoted and is_kept_as_text):
+            return StaticTruth.NO
+        path = ParsedSource.dotted_path(self.without_arguments(annotation))
+        if path is None:
+            is_computed = isinstance(annotation, ast.Call)
+            return StaticTruth.UNKNOWN if is_computed else StaticTruth.NO
+        context = replace(self.reading_annotations_in(body), use=NameUse.DEFERRED)
+        truth = name.is_meant_by(self.meaning(annotation, context))
+        if truth is not StaticTruth.YES or not (is_quoted or is_kept_as_text):
+            return truth
+        if path[0] in self.module.scopes.top_level.conditional_names:
+            return StaticTruth.UNKNOWN
+        if len(path) == 1:
+            return StaticTruth.YES
+        module = self.resolver.referred_to(path[:-1])
+        is_from_its_module = len(path) == 2 and module == NameTarget(
+            name.rpartition(".")[0]
+        )
+        return StaticTruth.YES if is_from_its_module else StaticTruth.NO
 
     def field_options(
         self,
-        value: ast.expr | None,
-        keyword_only: StaticTruth,
+        declarations: list[AttributeDeclaration],
+        annotation: ast.expr,
         body: ReadingContext,
-    ) -> DataclassFieldOptions:
+    ) -> DataclassFieldOptions | None:
         """
-        :param value: What a dataclass's body assigns to a field.
-        :param keyword_only: Whether its fields are passed by name alone from there on.
+        :param declarations: Every assignment and annotation of a name in a dataclass's
+            body, at least one of them annotated.
+        :param annotation: The annotation that holds.
         :param body: The class's body.
-        :return: How the initializer takes the field.
+        :return: How the initializer takes the field, ``None`` when it is none.
         """
-        configuration = (
-            value
-            if isinstance(value, ast.Call)
-            and self.refers_to(value, StandardName.DATACLASS_FIELD, body)
-            else None
+        is_class_variable = self.is_read_by_dataclass_as(
+            StandardName.CLASS_VARIABLE, annotation, body
         )
+        if is_class_variable is StaticTruth.YES:
+            return None
+        assigned = [one for one in declarations if one.statement.value is not None]
+        configuration = assigned[0].statement.value if assigned else None
+        if (
+            is_class_variable is StaticTruth.UNKNOWN
+            or len(assigned) > 1
+            or not all(one.always_runs for one in declarations)
+            or self.may_hold_field_options(configuration, body)
+        ):
+            return DataclassFieldOptions(StaticTruth.UNKNOWN, StaticTruth.UNKNOWN)
+        keyword_only = next(one for one in declarations if one.annotation).keyword_only
+        if not self.is_field_call(configuration, body):
+            configuration = None
         return DataclassFieldOptions(
             is_initialized=self.option(
                 configuration, DataclassOption.INITIALIZED, StaticTruth.YES
@@ -737,6 +939,45 @@ class DefinitionReader:
                 configuration, DataclassOption.KEYWORD_ONLY, keyword_only
             ),
         )
+
+    def is_field_call(self, value: ast.expr | None, body: ReadingContext) -> bool:
+        """
+        :param value: What a dataclass's body assigns to a field.
+        :param body: The class's body.
+        :return: Whether it calls the function configuring a field.
+        """
+        return isinstance(value, ast.Call) and (
+            StandardName.DATACLASS_FIELD.is_meant_by(self.meaning(value.func, body))
+            is StaticTruth.YES
+        )
+
+    def may_hold_field_options(
+        self, value: ast.expr | None, body: ReadingContext
+    ) -> bool:
+        """
+        :param value: What a dataclass's body assigns to a field.
+        :param body: The class's body.
+        :return: Whether it may be what the function configuring a field returns,
+            without calling it there.
+        """
+        if value is None or type(value) in FIELD_FREE_EXPRESSIONS:
+            return False
+        if isinstance(value, (ast.UnaryOp, ast.BinOp, ast.BoolOp, ast.IfExp)):
+            return any(
+                self.may_hold_field_options(operand, body)
+                for operand in ast.iter_child_nodes(value)
+                if isinstance(operand, ast.expr)
+            )
+        if isinstance(value, ast.Call):
+            if self.is_field_call(value, body):
+                return False
+            called = self.meaning(value.func, body)
+            return not (
+                isinstance(called, NameTarget)
+                and called.qualified_name in BUILTIN_TYPES
+            )
+        named = self.meaning(value, body)
+        return not (isinstance(named, NameTarget) and (named.is_standard or named.file))
 
     def instance_attributes(
         self, node: ast.ClassDef, body: ReadingContext
@@ -808,19 +1049,28 @@ class DefinitionReader:
         """
         return expression.func if isinstance(expression, ast.Call) else expression
 
-    def refers_to(
-        self, expression: ast.expr, name: StandardName, context: ReadingContext
-    ) -> bool:
+    @staticmethod
+    def without_arguments(expression: ast.expr) -> ast.expr:
+        """
+        :param expression: An expression, such as a type.
+        :return: What it subscripts, itself when it is no subscript.
+        """
+        return expression.value if isinstance(expression, ast.Subscript) else expression
+
+    def meaning(self, expression: ast.expr, context: ReadingContext) -> Resolution:
         """
         :param expression: An expression.
-        :param name: A name of the standard library.
-        :param context: The place the expression is.
-        :return: Whether what the expression names, subscripts or calls is that name.
+        :param context: The place it is.
+        :return: What it names or subscripts, every alias followed, or why that is
+            unknown.
         """
-        reference = self.expression_reference(self.applied(expression), context)
-        return (
-            isinstance(reference, DerivedReference) and reference.qualified_name == name
+        path = ParsedSource.dotted_path(self.without_arguments(expression))
+        if path is None:
+            return UnknownReason.NOT_A_NAME
+        named = self.resolver.referred_to(
+            path, context.scopes, context.reading_at(expression)
         )
+        return named.meaning if isinstance(named, NameTarget) else named
 
     def declared_type(
         self, annotation: ast.expr | None, context: ReadingContext
@@ -872,16 +1122,28 @@ class DefinitionReader:
                     yield from self.types_named_in(part, context)
             return
         yield from self.types_named_in(annotation.value, context)
-        if self.refers_to(annotation, StandardName.LITERAL, context):
+        subscripted = self.meaning(annotation, context)
+        if StandardName.LITERAL.is_meant_by(subscripted) is StaticTruth.YES:
             return
         arguments = (
             annotation.slice.elts
             if isinstance(annotation.slice, ast.Tuple)
             else [annotation.slice]
         )
-        if self.refers_to(annotation, StandardName.ANNOTATED, context):
+        if StandardName.ANNOTATED.is_meant_by(subscripted) is StaticTruth.YES:
             arguments = arguments[:1]
+        reads_text_as_type = isinstance(subscripted, NameTarget) and (
+            subscripted.is_standard or subscripted.file is not None
+        )
         for argument in arguments:
+            is_text = isinstance(argument, ast.Constant) and isinstance(
+                argument.value, str
+            )
+            if is_text and not reads_text_as_type:
+                yield self.reference(
+                    ast.unparse(argument), None, UnknownReason.TEXT_OF_UNKNOWN_USE
+                )
+                continue
             yield from self.types_named_in(argument, context)
 
     def types_named_in_text(
@@ -892,19 +1154,13 @@ class DefinitionReader:
         :param context: The place it is.
         :return: Every type it names, in order.
         """
-        written = ParsedSource(annotation.value.strip())
-        if not (
-            written.parses
-            and len(written.tree.body) == 1
-            and isinstance(written.tree.body[0], ast.Expr)
-        ):
+        written = ParsedSource(annotation.value.strip()).expression
+        if written is None:
             yield self.reference(
                 ast.unparse(annotation), None, UnknownReason.UNPARSABLE_TEXT
             )
             return
-        yield from self.types_named_in(
-            written.tree.body[0].value, replace(context, use=NameUse.DEFERRED)
-        )
+        yield from self.types_named_in(written, replace(context, use=NameUse.DEFERRED))
 
     def expression_reference(
         self,
@@ -919,9 +1175,7 @@ class DefinitionReader:
         :param written: The expression whose text is recorded, *expression* when none.
         :return: What it refers to, ignoring its type arguments.
         """
-        path = ParsedSource.dotted_path(
-            expression.value if isinstance(expression, ast.Subscript) else expression
-        )
+        path = ParsedSource.dotted_path(self.without_arguments(expression))
         text = ast.unparse(written or expression)
         if path is None:
             return self.reference(text, None, UnknownReason.NOT_A_NAME)

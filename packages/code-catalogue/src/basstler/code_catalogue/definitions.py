@@ -274,7 +274,8 @@ class DataclassOptions(ValidatedJSONModel):
 
     generates_initializer: StaticTruth
     """
-    Whether the decorator writes its initializer.
+    Whether the decorator writes its initializer, which it does not when the class
+    defines its own.
     """
 
 
@@ -322,7 +323,7 @@ class Attribute(ValidatedJSONModel):
     value: str | None
     """
     What the class body assigns to it, as written; ``None`` when it assigns nothing,
-    assigns other names at once, or a method declares it.
+    assigns other names at once or assigns it more than once, or a method declares it.
     """
 
     docstring: str | None
@@ -337,8 +338,9 @@ class Attribute(ValidatedJSONModel):
 
     dataclass_field: DataclassFieldOptions | None
     """
-    How the class's initializer takes it, ``None`` when it is no field of a class with
-    the standard dataclass decorator.
+    How the class's initializer takes it, both parts unknown when whether it is a field
+    is; ``None`` when it is no field of a class known to have the standard dataclass
+    decorator.
     """
 
 
@@ -617,13 +619,20 @@ class ClassDefinition(Definition):
 
     dataclass_options: DataclassOptions | None
     """
-    What it passes to the standard dataclass decorator, ``None`` without that
-    decorator, though a base or another decorator may still make it one.
+    What it passes to the standard dataclass decorator, ``None`` unless
+    :attr:`has_dataclass_decorator` is ``yes``.
     """
 
     attributes: tuple[Attribute, ...]
     """
     The attributes it declares itself, in the order they are first declared.
+    """
+
+    has_dataclass_decorator: StaticTruth = StaticTruth.UNKNOWN
+    """
+    Whether it is decorated with the standard dataclass decorator, unknown when what one
+    of its decorators refers to is; without it, a base or another decorator may still
+    make it a dataclass.
     """
 
     kind: Literal[DefinitionKind.CLASS] = DefinitionKind.CLASS

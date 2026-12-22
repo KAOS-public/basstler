@@ -4,6 +4,7 @@ What a name in a Python file refers to, decided from the source of its commit al
 
 from __future__ import annotations
 
+import ast
 import builtins
 import sys
 from abc import ABC, abstractmethod
@@ -11,8 +12,10 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import PurePosixPath
+from types import UnionType
 
 from basstler.code_catalogue.module_paths import PythonFileName
+from basstler.code_catalogue.python_source import ParsedSource
 from basstler.code_catalogue.references import UnknownReason
 from basstler.code_catalogue.scopes import (
     DefinitionBinding,
@@ -26,6 +29,7 @@ from basstler.code_catalogue.scopes import (
     QualifiedNamePart,
     Scope,
     ScopeKind,
+    ValueBinding,
     WILDCARD,
 )
 from basstler.locations import FileSuffix
@@ -38,6 +42,26 @@ The module defining the names every file may use without importing them.
 BUILTIN_NAMES = frozenset(dir(builtins))
 """
 The names it defines.
+"""
+
+TYPING_MODULES = ("typing", "typing_extensions")
+"""
+The modules defining the special forms of annotations, the second those of later
+versions of Python too.
+"""
+
+LITERAL_TYPES = {
+    ast.Dict: dict,
+    ast.DictComp: dict,
+    ast.JoinedStr: str,
+    ast.List: list,
+    ast.ListComp: list,
+    ast.Set: set,
+    ast.SetComp: set,
+    ast.Tuple: tuple,
+}
+"""
+The type of the value each expression with a syntax of its own makes.
 """
 
 # %% what a name refers to
@@ -58,6 +82,33 @@ class NameTarget:
     """
     The file defining it, ``None`` when no file read does.
     """
+
+    stands_for: NameTarget | UnknownReason | None = None
+    """
+    For a value a module assigns, what it is another name for, its type when it is
+    written as a literal or a union, or why that is unknown; ``None`` for anything else.
+    """
+
+    @property
+    def meaning(self) -> Resolution:
+        """
+        What it is in the end, every alias followed.
+        """
+        if self.stands_for is None:
+            return self
+        if isinstance(self.stands_for, UnknownReason):
+            return self.stands_for
+        return self.stands_for.meaning
+
+    @property
+    def is_standard(self) -> bool:
+        """
+        Whether the standard library or :mod:`typing_extensions` defines it.
+        """
+        package = self.qualified_name.partition(QualifiedNamePart.SEPARATOR)[0]
+        return self.file is None and (
+            package in sys.stdlib_module_names or package in TYPING_MODULES
+        )
 
 
 Resolution = NameTarget | UnknownReason
@@ -109,7 +160,7 @@ class ModuleScopes:
 @dataclass(frozen=True)
 class FollowedImport:
     """
-    An import of one file.
+    An import of one file, or a value it assigns.
     """
 
     importer: PurePosixPath
@@ -119,7 +170,7 @@ class FollowedImport:
 
     path: ImportPath
     """
-    What it names.
+    What it names; for a value its own path in the file, without a module.
     """
 
 
@@ -181,7 +232,7 @@ class RecordingImportResolver(ImportResolver):
         followed: frozenset[FollowedImport] = frozenset(),
     ) -> Resolution:
         if path not in self.answers:
-            self.answers[path] = self.resolver.imported(path, importer, followed)
+            self.answers[path] = self.resolver.imported(path, importer)
         return self.answers[path]
 
 
@@ -209,6 +260,7 @@ class ModuleResolver:
         path: tuple[str, ...],
         scopes: tuple[Scope, ...] = (),
         reading: NameReading | None = None,
+        followed: frozenset[FollowedImport] = frozenset(),
     ) -> Resolution:
         """
         :param path: A dotted name in the module, split at its dots.
@@ -216,6 +268,7 @@ class ModuleResolver:
             module's top level.
         :param reading: The place its first name is read at, ``None`` to read it once
             every scope has bound its names.
+        :param followed: As :meth:`ImportResolver.imported`.
         :return: What it refers to.
         """
         visible = (*scopes, self.module.top_level)
@@ -243,7 +296,7 @@ class ModuleResolver:
             )
             if may_be_hidden and self.is_bound_outside(name, visible[position + 1 :]):
                 return UnknownReason.SEVERAL_BINDINGS
-            return self.bound_to(binding, path[1:])
+            return self.bound_to(binding, path[1:], followed)
         if self.module.top_level.has_wildcard_import:
             return UnknownReason.WILDCARD_IMPORT
         if name in BUILTIN_NAMES:
@@ -313,7 +366,11 @@ class ModuleResolver:
             return UnknownReason.VALUE_WITHOUT_RECORD
         if not attributes:
             return NameTarget(
-                binding.path.qualified_name(self.module.name), self.module.file
+                binding.path.qualified_name(self.module.name),
+                self.module.file,
+                self.assigned_meaning(binding, followed)
+                if isinstance(binding, ValueBinding)
+                else None,
             )
         class_scope = self.module.classes.get(binding.path)
         if class_scope is None:
@@ -324,6 +381,45 @@ class ModuleResolver:
         if not members:
             return UnknownReason.MEMBER_NOT_FOUND
         return self.bound_to(next(iter(members)), attributes[1:], followed)
+
+    def assigned_meaning(
+        self, binding: ValueBinding, followed: frozenset[FollowedImport]
+    ) -> Resolution:
+        """
+        :param binding: A value the module assigns.
+        :param followed: As :meth:`ImportResolver.imported`.
+        :return: As :attr:`NameTarget.stands_for`; for a special form of an annotation
+            made by a call, such as a type variable, the function called.
+        """
+        step = FollowedImport(self.module.file, ImportPath(binding.path.parts))
+        if step in followed:
+            return UnknownReason.NOT_A_NAME
+        followed |= {step}
+        value = binding.value
+        literal_type = (
+            type(value.value)
+            if isinstance(value, ast.Constant)
+            else LITERAL_TYPES.get(type(value))
+        )
+        if literal_type is not None:
+            return NameTarget(f"{BUILTINS}.{literal_type.__name__}")
+        if isinstance(value, ast.BinOp) and isinstance(value.op, ast.BitOr):
+            return NameTarget(f"{UnionType.__module__}.{UnionType.__qualname__}")
+        is_called = isinstance(value, ast.Call)
+        if is_called:
+            value = value.func
+        path = ParsedSource.dotted_path(
+            value.value if isinstance(value, ast.Subscript) else value
+        )
+        if path is None:
+            return UnknownReason.NOT_A_NAME
+        named = self.referred_to(path, followed=followed)
+        if is_called and not (
+            isinstance(named, NameTarget)
+            and named.qualified_name.rpartition(".")[0] in TYPING_MODULES
+        ):
+            return UnknownReason.NOT_A_NAME
+        return named
 
 
 # %% names across a commit
@@ -512,8 +608,8 @@ class CommitImportResolver(ImportResolver):
     @cached_property
     def namespace_packages(self) -> frozenset[str]:
         """
-        The dotted path of every directory between an import root and a module, which
-        is a package though no file of its own defines it.
+        The dotted path of every directory between an import root and a module, which is
+        a package though no file of its own defines it.
         """
         return frozenset(
             QualifiedNamePart.SEPARATOR.join(parts[:length])

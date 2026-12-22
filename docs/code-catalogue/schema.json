@@ -222,6 +222,10 @@
      "title": "File",
      "type": "string"
     },
+    "has_dataclass_decorator": {
+     "$ref": "#/$defs/StaticTruth",
+     "default": "unknown"
+    },
     "is_conditional": {
      "title": "Is Conditional",
      "type": "boolean"
@@ -1310,6 +1314,7 @@
     "not annotated",
     "not a name",
     "unparsable text",
+    "text of unknown use",
     "name not bound",
     "several bindings",
     "wildcard import",

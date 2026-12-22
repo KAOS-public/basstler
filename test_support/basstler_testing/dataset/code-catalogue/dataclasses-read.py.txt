@@ -1,0 +1,107 @@
+import dataclasses
+import typing
+import typing as t
+import typing_extensions
+from dataclasses import KW_ONLY, dataclass, field
+from typing_extensions import ClassVar
+
+Alias = ClassVar[int]
+
+
+@dataclass
+class ClassVariables:
+    plain: ClassVar[int] = 1
+    extension: typing_extensions.ClassVar[int] = 1
+    renamed_module: t.ClassVar[int] = 1
+    alias: Alias = 1
+    quoted: "ClassVar[int]" = 1
+    quoted_extension: "typing_extensions.ClassVar[int]" = 1
+    annotated: typing.Annotated[int, 1] = 1
+
+
+@dataclass
+class Marked:
+    before: int
+    _: KW_ONLY
+    after: int
+
+
+@dataclass
+class QuotedMarker:
+    before: int
+    _: "KW_ONLY"
+    after: int = 1
+
+
+@dataclass
+class ModuleMarker:
+    before: int
+    _: dataclasses.KW_ONLY
+    after: int
+
+
+DEFAULT = 3
+CONFIGURED = field(init=False)
+shorthand = dataclass
+frozen = dataclass(frozen=True)
+
+
+def helper():
+    return field(init=False)
+
+
+@dataclass
+class Defaults:
+    literal: int = -1
+    constant: int = DEFAULT
+    builtin: list = list()
+    configured: int = field(default=1, init=False)
+    called: int = helper()
+    named: int = CONFIGURED
+    assigned_later: int
+    assigned_later = field(init=False)
+    assigned_twice: int = 1
+    assigned_twice = field(init=False)
+
+
+@dataclass
+class OwnInitializer:
+    def __init__(self): ...
+
+
+@dataclass
+class ConditionalInitializer:
+    if DEFAULT:
+
+        def __init__(self): ...
+
+
+@dataclass(init=False)
+class WithoutInitializer: ...
+
+
+@shorthand(frozen=True)
+class ByAlias:
+    value: int
+
+
+@frozen
+class ByComputedDecorator:
+    value: int
+
+
+@helper
+class ByOtherFunction:
+    value: int
+
+
+class Undecorated:
+    value: int
+
+
+@dataclass
+class Literals:
+    value: typing_extensions.Literal["int"]
+    renamed: t.Literal["int"]
+    outside: unresolved["int"]
+    container: list["int"]

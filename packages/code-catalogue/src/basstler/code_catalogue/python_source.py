@@ -220,6 +220,19 @@ class ParsedSource:
         return (expression.id, *reversed(names))
 
     @property
+    def expression(self) -> ast.expr | None:
+        """
+        The one expression the text is, ``None`` when it is anything else.
+        """
+        if not (
+            self.parses
+            and len(self.tree.body) == 1
+            and isinstance(self.tree.body[0], ast.Expr)
+        ):
+            return None
+        return self.tree.body[0].value
+
+    @property
     def line_count(self) -> int:
         """
         How many lines the file has, a last one without a line break included.

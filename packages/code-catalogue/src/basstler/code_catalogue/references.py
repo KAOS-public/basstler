@@ -51,6 +51,12 @@ class UnknownReason(StrEnum):
     The annotation is a string that is not a Python expression.
     """
 
+    TEXT_OF_UNKNOWN_USE = "text of unknown use"
+    """
+    The annotation is a string within the square brackets of something that may not read
+    it as a type, being neither the standard library's nor the commit's.
+    """
+
     NAME_NOT_BOUND = "name not bound"
     """
     Nothing in the file binds the name before it is read, nor is it a builtin.

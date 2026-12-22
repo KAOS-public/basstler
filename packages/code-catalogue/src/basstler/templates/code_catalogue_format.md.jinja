@@ -26,7 +26,8 @@ Without `--output` the document is printed. For a pull request, give the merge b
   of the machine or version of Python is written.
 - Every fact that may be unknown carries its `basis`: `derived` when the source decides
   it, `unknown` with a `reason` when it does not. A yes or no the source may compute is
-  `yes`, `no` or `unknown`. A `null` always means that there is none.
+  `yes`, `no` or `unknown`. A `null` means that there is none, unless its field says
+  when it stands for something unknown.
 - `derived` means the source names the definition, not that running the code finds it: a
   name replaced while the code runs is not seen. For a reference without a `file`, the
   source names only the path it is imported by.

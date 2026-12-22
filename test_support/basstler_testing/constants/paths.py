@@ -1279,6 +1279,17 @@ class CodeCatalogueSample(PathEnumeration):
     only after reading it.
     """
 
+    DATACLASSES = DIRECTORY / "dataclasses-read.py.txt"
+    """
+    Dataclasses whose annotations, defaults, initializers and decorators each leave a
+    fact Python decides or none can.
+    """
+
+    DATACLASSES_KEPT_AS_TEXT = DIRECTORY / "dataclasses-kept-as-text.py.txt"
+    """
+    Dataclasses of a module whose annotations are kept as text.
+    """
+
     CONDITIONAL = DIRECTORY / "conditional.py"
     """
     A module defining a class under an ``if``, beside a value.

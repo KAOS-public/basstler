@@ -26,7 +26,8 @@ Without `--output` the document is printed. For a pull request, give the merge b
   of the machine or version of Python is written.
 - Every fact that may be unknown carries its `basis`: `derived` when the source decides
   it, `unknown` with a `reason` when it does not. A yes or no the source may compute is
-  `yes`, `no` or `unknown`. A `null` always means that there is none.
+  `yes`, `no` or `unknown`. A `null` means that there is none, unless its field says
+  when it stands for something unknown.
 - `derived` means the source names the definition, not that running the code finds it: a
   name replaced while the code runs is not seen. For a reference without a `file`, the
   source names only the path it is imported by.
@@ -226,7 +227,7 @@ What a class passes to the standard dataclass decorator.
 |---|---|---|
 | `is_frozen` | `StaticTruth` | Whether its instances refuse assignment. |
 | `is_keyword_only` | `StaticTruth` | Whether its fields are passed by name alone unless they say otherwise. |
-| `generates_initializer` | `StaticTruth` | Whether the decorator writes its initializer. |
+| `generates_initializer` | `StaticTruth` | Whether the decorator writes its initializer, which it does not when the class defines its own. |
 
 ### DataclassFieldOptions
 
@@ -247,10 +248,10 @@ One attribute a class declares itself, other than its methods.
 | `place` | `AttributePlace` | Where the class declares it. |
 | `lines` | `LineSpan` | The lines of its first declaration, the string documenting it included. |
 | `declared_type` | `DeclaredType` | What it is annotated with. |
-| `value` | `str \| None` | What the class body assigns to it, as written; `None` when it assigns nothing, assigns other names at once, or a method declares it. |
+| `value` | `str \| None` | What the class body assigns to it, as written; `None` when it assigns nothing, assigns other names at once or assigns it more than once, or a method declares it. |
 | `docstring` | `str \| None` | The string right below its declaration. |
 | `docstring_lines` | `LineSpan \| None` | The lines of that string. |
-| `dataclass_field` | `DataclassFieldOptions \| None` | How the class's initializer takes it, `None` when it is no field of a class with the standard dataclass decorator. |
+| `dataclass_field` | `DataclassFieldOptions \| None` | How the class's initializer takes it, both parts unknown when whether it is a field is; `None` when it is no field of a class known to have the standard dataclass decorator. |
 
 ### Import
 
@@ -326,8 +327,9 @@ A class.
 | `decorators` | `tuple[AnyReference, ...]` | Its decorators, the outermost first, each referring to what is applied or called. |
 | `bases` | `tuple[AnyReference, ...]` | Its base classes, in order, each referring to the class without its type arguments. |
 | `keywords` | `tuple[str, ...]` | The keywords its header passes, such as a metaclass, as written. |
-| `dataclass_options` | `DataclassOptions \| None` | What it passes to the standard dataclass decorator, `None` without that decorator, though a base or another decorator may still make it one. |
+| `dataclass_options` | `DataclassOptions \| None` | What it passes to the standard dataclass decorator, `None` unless `has_dataclass_decorator` is `yes`. |
 | `attributes` | `tuple[Attribute, ...]` | The attributes it declares itself, in the order they are first declared. |
+| `has_dataclass_decorator` | `StaticTruth` | Whether it is decorated with the standard dataclass decorator, unknown when what one of its decorators refers to is; without it, a base or another decorator may still make it a dataclass. |
 | `kind` | `Literal[DefinitionKind.CLASS]` | That it is a class. |
 
 ### ValueDefinition
@@ -566,6 +568,7 @@ Why reading the source alone leaves a fact unknown.
 | `not annotated` | The source declares no type. |
 | `not a name` | The expression is no plain dotted name, as one computed by a call is not. |
 | `unparsable text` | The annotation is a string that is not a Python expression. |
+| `text of unknown use` | The annotation is a string within the square brackets of something that may not read it as a type, being neither the standard library's nor the commit's. |
 | `name not bound` | Nothing in the file binds the name before it is read, nor is it a builtin. |
 | `several bindings` | The name is bound in several ways, and which one holds is decided when it runs. |
 | `wildcard import` | The name may come from an `import *`. |
