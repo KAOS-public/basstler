@@ -42,7 +42,9 @@ from .test_action import (
 def a_request() -> OpenPullRequestsRequest:
     """:return: A request for the upstream's pull requests from the board's fork."""
     return OpenPullRequestsRequest(
-        REQUEST_IDENTIFIER, UPSTREAM, PullRequestHeadRepository.FORK.value
+        identifier=REQUEST_IDENTIFIER,
+        upstream=UPSTREAM,
+        fork=PullRequestHeadRepository.FORK.value,
     )
 
 
@@ -63,26 +65,39 @@ def an_upstream() -> ListedRepository:
 
 
 def test_a_sent_request_names_its_kind_and_reads_back_as_itself():
-    sent = a_request().as_sent()
+    """
+    A sent request names its kind and reads back as itself.
+    """
+    sent = a_request().to_sent_json()
 
-    assert ActionRequest.kind_of(sent) is ActionRequestKind.OPEN_PULL_REQUESTS
-    assert OpenPullRequestsRequest.from_json(sent) == a_request()
+    assert ActionRequest.kind_of(data=sent) is ActionRequestKind.OPEN_PULL_REQUESTS
+    assert OpenPullRequestsRequest.from_json(data=sent) == a_request()
 
 
 def test_the_answer_holds_only_the_pull_requests_opened_from_the_fork():
-    answer = OpenPullRequestsAnswer.answering(a_request(), an_upstream())
+    """
+    The answer holds only the pull requests opened from the fork.
+    """
+    answer = OpenPullRequestsAnswer.answering(
+        request=a_request(), upstream=an_upstream()
+    )
 
     assert answer.upstream_pull_requests == UpstreamPullRequests(
-        PullRequestHeadRepository.FORK.value,
-        {StackBranch.PARENT: StackPullRequestNumber.UPSTREAM},
+        fork=PullRequestHeadRepository.FORK.value,
+        pull_request_by_branch={StackBranch.PARENT: StackPullRequestNumber.UPSTREAM},
     )
 
 
 def test_a_committed_answer_reads_back_as_itself():
-    answer = OpenPullRequestsAnswer.answering(a_request(), an_upstream())
+    """
+    A committed answer reads back as itself.
+    """
+    answer = OpenPullRequestsAnswer.answering(
+        request=a_request(), upstream=an_upstream()
+    )
 
     assert (
-        OpenPullRequestsAnswer.from_json(json.loads(json.dumps(answer.to_json())))
+        OpenPullRequestsAnswer.from_json(data=json.loads(json.dumps(answer.to_json())))
         == answer
     )
 
@@ -93,16 +108,19 @@ def test_a_committed_answer_reads_back_as_itself():
 def test_the_run_commits_its_answer_onto_the_request_s_branch(
     fork: Fork, tmp_path, monkeypatch
 ):
+    """
+    The run commits its answer onto the request s branch.
+    """
     monkeypatch.setattr(
         GitHubRepository,
         "from_environment",
         classmethod(lambda cls, repository: an_upstream()),
     )
-    ActionInstallation(BRANCH_OR_TAG).install(fork.branch)
-    read = ActionRead(fork.branch, a_request())
+    ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
+    read = ActionRead(branch=fork.branch, request=a_request())
     read.send()
     request_file = tmp_path / ActionFile.REQUEST
-    request_file.write_text(json.dumps(a_request().as_sent()), encoding="utf-8")
+    request_file.write_text(json.dumps(a_request().to_sent_json()), encoding="utf-8")
 
     status = main(
         [
@@ -116,24 +134,27 @@ def test_the_run_commits_its_answer_onto_the_request_s_branch(
 
     assert status == 0
     assert read.collect() == OpenPullRequestsAnswer.answering(
-        a_request(), an_upstream()
+        request=a_request(), upstream=an_upstream()
     )
 
 
 def test_the_run_deletes_abandoned_requests_after_answering(
     fork: Fork, tmp_path, monkeypatch
 ):
+    """
+    The run deletes abandoned requests after answering.
+    """
     monkeypatch.setattr(
         GitHubRepository,
         "from_environment",
         classmethod(lambda cls, repository: an_upstream()),
     )
-    ActionInstallation(BRANCH_OR_TAG).install(fork.branch)
+    ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
     abandoned = sent_long_ago(fork, monkeypatch)
-    read = ActionRead(fork.branch, a_request())
+    read = ActionRead(branch=fork.branch, request=a_request())
     read.send()
     request_file = tmp_path / ActionFile.REQUEST
-    request_file.write_text(json.dumps(a_request().as_sent()), encoding="utf-8")
+    request_file.write_text(json.dumps(a_request().to_sent_json()), encoding="utf-8")
 
     main(
         [
@@ -153,10 +174,15 @@ def test_the_run_deletes_abandoned_requests_after_answering(
 
 
 def test_the_answer_committed_for_the_request_is_collected(fork: Fork):
-    ActionInstallation(BRANCH_OR_TAG).install(fork.branch)
-    read = ActionRead(fork.branch, a_request())
+    """
+    The answer committed for the request is collected.
+    """
+    ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)
+    read = ActionRead(branch=fork.branch, request=a_request())
     read.send()
-    answer = OpenPullRequestsAnswer.answering(a_request(), an_upstream())
-    fork.answer(answer)
+    answer = OpenPullRequestsAnswer.answering(
+        request=a_request(), upstream=an_upstream()
+    )
+    fork.answer(result=answer)
 
     assert read.wait(timeout=0) == answer

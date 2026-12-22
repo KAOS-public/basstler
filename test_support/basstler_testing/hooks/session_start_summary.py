@@ -1,17 +1,11 @@
 """
-Reading session-start.sh's summary report back in a test.
-
-The hook's report is its only observable output, so more than one test module asserts
-against it; both halves of doing so live here rather than being written out again in
-each of them - parsing a line out of the report, and rendering the line the report is
-expected to carry from the same definitions the hook prints it from.
-
-.. note::
-   Rendering an expectation rather than restating it means a reword moves both sides at
-   once, so wording is deliberately not what these tests pin.
+Reading session-start.sh's summary report back in a test: parsing a line out of it, and
+rendering the line expected from the definitions the hook prints it from.
 """
 
 from __future__ import annotations
+
+import pytest
 
 import os
 
@@ -22,7 +16,7 @@ from pathlib import PurePath
 from basstler.bash import Bash
 from basstler.locations import PluginLocation
 
-from ..constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation
 
 MESSAGES_SCRIPT = (
     RepositoryLocation.HOOKS / PluginLocation.SESSION_START_MESSAGES_SCRIPT.name
@@ -139,10 +133,6 @@ class SummaryMessage(StrEnum):
     """
     The situations session-start.sh reports, each carrying the session-start-messages.sh
     function that renders its line.
-
-    Named for the situation rather than for that function: a test reads as the case it
-    exercises, while the shell file keeps grouping its own definitions by which summary
-    line they belong to.
     """
 
     NOTES_REPOSITORY_FOLLOWED = "notes_repository_line_followed"
@@ -380,13 +370,13 @@ def summary_value(output: str, label: SummaryLine) -> str:
     :param output: session-start.sh's standard output.
     :param label: The summary line to read.
     :return: Everything after the label, stripped.
-    :raises AssertionError: If the report has no such line.
+    :raises pytest.fail.Exception: If the report has no such line.
     """
     prefix = f"  {label}:"
     for line in output.splitlines():
         if line.startswith(prefix):
             return line[len(prefix) :].strip()
-    raise AssertionError(f"no '{label}' line in this summary report:\n{output}")
+    pytest.fail(f"no '{label}' line in this summary report:\n{output}")
 
 
 def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
@@ -400,7 +390,7 @@ def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
     :return: The rendered line.
     """
     result = subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             'source "$1"; shift; "$@"',
             "_",
@@ -414,5 +404,6 @@ def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
         capture_output=True,
         encoding="utf-8",
     )
-    assert result.returncode == 0, result.stderr
+    if result.returncode != 0:
+        pytest.fail(result.stderr)
     return result.stdout

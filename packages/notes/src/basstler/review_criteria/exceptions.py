@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 # %% a link that names no comment
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedCommentLinkError(DataclassException, ValueError):
     """
     Raised when evidence links to no comment on an issue or pull request.
@@ -50,7 +50,7 @@ class MalformedCommentLinkError(DataclassException, ValueError):
 # %% a catalogue that does not hold together
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InconsistentCatalogueError(DataclassException, ValueError, ABC):
     """
     Raised when a catalogue's entries contradict one another.
@@ -62,7 +62,7 @@ class InconsistentCatalogueError(DataclassException, ValueError, ABC):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DuplicateEntryNameError(InconsistentCatalogueError):
     """
     Raised when two entries share a name.
@@ -75,7 +75,7 @@ class DuplicateEntryNameError(InconsistentCatalogueError):
         return "Give the later entry a name of its own."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InconsistentRefinementError(InconsistentCatalogueError, SpecificityRule, ABC):
     """
     Raised when what an entry refines contradicts the catalogue; each subclass is one
@@ -85,6 +85,7 @@ class InconsistentRefinementError(InconsistentCatalogueError, SpecificityRule, A
     @classmethod
     def found_in(
         cls,
+        *,
         entry: CatalogueEntry,
         parents: Mapping[str, str | None],
         retired: Collection[str | None],
@@ -99,10 +100,10 @@ class InconsistentRefinementError(InconsistentCatalogueError, SpecificityRule, A
         error = cls.most_applicable(entry=entry, parents=parents, retired=retired)
         if error is None:
             return None
-        return error(entry)
+        return error(entry=entry)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownParentError(InconsistentRefinementError):
     """
     Raised when an entry refines a name no entry has.
@@ -111,6 +112,7 @@ class UnknownParentError(InconsistentRefinementError):
     @classmethod
     def applies(
         cls,
+        *,
         entry: CatalogueEntry,
         parents: Mapping[str, str | None],
         retired: Collection[str | None],
@@ -127,7 +129,7 @@ class UnknownParentError(InconsistentRefinementError):
         return "Name in its refines key an entry the catalogue holds."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RetirementWithoutParentError(InconsistentRefinementError):
     """
     Raised when an entry retires its parent but refines none.
@@ -136,6 +138,7 @@ class RetirementWithoutParentError(InconsistentRefinementError):
     @classmethod
     def applies(
         cls,
+        *,
         entry: CatalogueEntry,
         parents: Mapping[str, str | None],
         retired: Collection[str | None],
@@ -149,7 +152,7 @@ class RetirementWithoutParentError(InconsistentRefinementError):
         return "Name in its refines key the entry it retires."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RepeatedRetirementError(InconsistentRefinementError):
     """
     Raised when an entry retires one an earlier refinement already retired.
@@ -158,6 +161,7 @@ class RepeatedRetirementError(InconsistentRefinementError):
     @classmethod
     def applies(
         cls,
+        *,
         entry: CatalogueEntry,
         parents: Mapping[str, str | None],
         retired: Collection[str | None],
@@ -176,7 +180,7 @@ class RepeatedRetirementError(InconsistentRefinementError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RefinementCycleError(InconsistentRefinementError):
     """
     Raised when an entry refines itself, directly or through other refinements.
@@ -193,6 +197,7 @@ class RefinementCycleError(InconsistentRefinementError):
     @classmethod
     def applies(
         cls,
+        *,
         entry: CatalogueEntry,
         parents: Mapping[str, str | None],
         retired: Collection[str | None],
@@ -216,7 +221,7 @@ class RefinementCycleError(InconsistentRefinementError):
 # %% a notes branch that was never fetched
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NotesBranchNotFetchedError(DataclassException, RuntimeError):
     """
     Raised when the catalogue is read from a personal-notes branch the clone never

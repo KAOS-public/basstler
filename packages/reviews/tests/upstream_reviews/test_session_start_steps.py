@@ -54,7 +54,7 @@ def session_installation(fork: Fork) -> ActionInstallation:
     :return: The Action as the release this session runs writes it.
     """
     named = ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG.run(fork.clone)
-    return ActionInstallation(named.stdout.strip())
+    return ActionInstallation(branch_or_tag=named.stdout.strip())
 
 
 # %% the Action on the fork
@@ -67,17 +67,17 @@ def test_brings_an_action_at_another_release_to_the_session_s_release(
     Every release would otherwise leave the fork's Action stale until somebody ran the
     setup step again.
     """
-    ActionInstallation(OTHER_RELEASE).install(fork.branch)
+    ActionInstallation(branch_or_tag=OTHER_RELEASE).install(branch=fork.branch)
     release = session_installation.branch_or_tag
 
-    report = UpstreamReviewsActionUpdate().run(fork.clone)
+    report = UpstreamReviewsActionUpdate().run(project_root=fork.clone)
 
-    assert session_installation.state(fork.branch) == (
+    assert session_installation.state(branch=fork.branch) == (
         InstallationState.CURRENT,
         release,
     )
     assert report == StepReport(
-        ActionLine.UPDATED.format(previous_release=OTHER_RELEASE, release=release)
+        line=ActionLine.UPDATED.format(previous_release=OTHER_RELEASE, release=release)
     )
 
 
@@ -87,10 +87,13 @@ def test_installs_no_action_on_a_fork_that_has_none(
     """
     Installing the Action is setup's decision; a session start only keeps one current.
     """
-    report = UpstreamReviewsActionUpdate().run(fork.clone)
+    report = UpstreamReviewsActionUpdate().run(project_root=fork.clone)
 
-    assert session_installation.state(fork.branch) == (InstallationState.MISSING, None)
-    assert report == StepReport(ActionLine.NOT_INSTALLED)
+    assert session_installation.state(branch=fork.branch) == (
+        InstallationState.MISSING,
+        None,
+    )
+    assert report == StepReport(line=ActionLine.NOT_INSTALLED)
 
 
 def test_pushes_nothing_where_the_action_is_current(
@@ -99,14 +102,14 @@ def test_pushes_nothing_where_the_action_is_current(
     """
     An Action already at the session's release is left as it is.
     """
-    session_installation.install(fork.branch)
+    session_installation.install(branch=fork.branch)
     installed = git(fork.remote, "rev-parse", ActionBranch.NAME)
 
-    report = UpstreamReviewsActionUpdate().run(fork.clone)
+    report = UpstreamReviewsActionUpdate().run(project_root=fork.clone)
 
     assert git(fork.remote, "rev-parse", ActionBranch.NAME) == installed
     assert report == StepReport(
-        ActionLine.CURRENT.format(release=session_installation.branch_or_tag)
+        line=ActionLine.CURRENT.format(release=session_installation.branch_or_tag)
     )
 
 
@@ -119,22 +122,22 @@ def test_says_how_to_update_an_action_the_fork_refuses_to_change(
     """
     The Action stays at its release, and the row names the command to run by hand.
     """
-    ActionInstallation(OTHER_RELEASE).install(fork.branch)
+    ActionInstallation(branch_or_tag=OTHER_RELEASE).install(branch=fork.branch)
     installed = git(fork.remote, "rev-parse", ActionBranch.NAME)
     shutil.copy(
         DatasetLocation.MESSAGE_REFUSING_HOOK, fork.remote / "hooks" / "pre-receive"
     )
     release = session_installation.branch_or_tag
 
-    report = UpstreamReviewsActionUpdate().run(fork.clone)
+    report = UpstreamReviewsActionUpdate().run(project_root=fork.clone)
 
     assert git(fork.remote, "rev-parse", ActionBranch.NAME) == installed
     assert report == StepReport(
-        ActionLine.UPDATE_REFUSED.format(
+        line=ActionLine.UPDATE_REFUSED.format(
             previous_release=OTHER_RELEASE,
             release=release,
             interpreter=sys.executable,
-            install_command=ActionBranch.install_module_options(release),
+            install_command=ActionBranch.install_module_options(branch_or_tag=release),
         )
     )
 
@@ -143,7 +146,7 @@ def test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action(fork: Fo
     """
     The Action may well be there, so the row names what failed instead.
     """
-    ActionInstallation(OTHER_RELEASE).install(fork.branch)
+    ActionInstallation(branch_or_tag=OTHER_RELEASE).install(branch=fork.branch)
     git(
         fork.clone,
         "remote",
@@ -153,11 +156,15 @@ def test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action(fork: Fo
     )
     step = UpstreamReviewsActionUpdate()
 
-    (row,) = SessionStart(Playbook((step,))).run(fork.clone, deadline_seconds=20.0)
+    (row,) = SessionStart(playbook=Playbook(components=(step,))).run(
+        project_root=fork.clone, deadline_seconds=20.0
+    )
 
     with pytest.raises(GitCommandFailed) as unread:
         fork.branch.read_tip()
-    assert row == SummaryRow.from_failure(step.summary_label, unread.value)
+    assert row == SummaryRow.from_failure(
+        summary_label=step.summary_label, error=unread.value
+    )
 
 
 def test_checks_nothing_for_a_plugin_naming_no_release(
@@ -170,8 +177,8 @@ def test_checks_nothing_for_a_plugin_naming_no_release(
     shutil.copytree(RepositoryLocation.HOOKS, plugin / "hooks")
     monkeypatch.setenv(BasstlerVariable.PLUGIN_ROOT, str(plugin))
 
-    assert UpstreamReviewsActionUpdate().run(fork.clone) == StepReport(
-        ActionLine.RELEASE_NOT_NAMED
+    assert UpstreamReviewsActionUpdate().run(project_root=fork.clone) == StepReport(
+        line=ActionLine.RELEASE_NOT_NAMED
     )
 
 

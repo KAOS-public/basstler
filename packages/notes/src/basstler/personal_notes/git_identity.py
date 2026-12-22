@@ -1,10 +1,7 @@
 """
-Print where on the personal-notes branch this session's git identity is recorded.
-
-The notes repository's owner keeps the identity at :attr:`ProjectLocation.GIT_IDENTITY`.
-Everyone else who shares the notes branch, a collaborator of a team repository, keeps
-one of their own below :attr:`PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named after
-their GitHub login, so each authors their commits as themselves.
+Print where on the personal-notes branch this session's git identity is recorded: the
+owner's at :attr:`ProjectLocation.GIT_IDENTITY`, a collaborator's under
+:attr:`PersonalNotesProjectLocation.CONTRIBUTOR_GIT_IDENTITIES`, named by their login.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.personal_notes.git_identity
@@ -29,7 +26,7 @@ from basstler.personal_notes.locations import PersonalNotesProjectLocation
 from basstler.personal_notes.branch import PersonalNotesLocation
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -56,7 +53,7 @@ class GitIdentityRecord:
     """
 
     @classmethod
-    def of_session(
+    def from_session(
         cls,
         *,
         project_root: Path,
@@ -71,13 +68,15 @@ class GitIdentityRecord:
             when the notes are on a GitHub repository, whose owner a login is compared
             with.
         """
-        git = GitCommandRunner(project_root)
-        notes_remote = PersonalNotesLocation.resolve(project_root, environment).remote
-        notes_url = git.configured_remote_url(notes_remote) or notes_remote
-        if not Repository.names_a_repository(notes_url):
+        git = GitCommandRunner(working_directory=project_root)
+        notes_remote = PersonalNotesLocation.resolve(
+            project_root=project_root, environment=environment
+        ).remote
+        notes_url = git.configured_remote_url(remote=notes_remote) or notes_remote
+        if not Repository.names_a_repository(url=notes_url):
             return cls(notes_repository=None, login=None)
-        notes_repository = Repository.from_remote_url(notes_url)
-        account = client.attempt_get(str(GitHubPath.AUTHENTICATED_USER))
+        notes_repository = Repository.from_remote_url(url=notes_url)
+        account = client.attempt_get(path=str(GitHubPath.AUTHENTICATED_USER))
         login = (
             None if account.failure is not None else account.body[AccountField.LOGIN]
         )
@@ -127,7 +126,7 @@ def print_git_identity_path() -> StackExitCode:
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    record = GitIdentityRecord.of_session(
+    record = GitIdentityRecord.from_session(
         project_root=project_root, environment=os.environ, client=GitHubRestClient()
     )
     logger.info(str(record.path))

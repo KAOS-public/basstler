@@ -105,7 +105,7 @@ class GitArgument(StrEnum):
 # %% what a refresh found
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkRefresh:
     """
     What refreshing the fork's references left out.
@@ -120,7 +120,7 @@ class ForkRefresh:
 # %% the checkout
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CurrentCheckout:
     """
     The git checkout the command runs in.
@@ -170,7 +170,7 @@ class CurrentCheckout:
         }
 
     @classmethod
-    def commit_count(cls, revision_range: str) -> int | None:
+    def commit_count(cls, *, revision_range: str) -> int | None:
         """
         :param revision_range: A git revision-range expression.
         :return: The number of commits in it, or ``None`` if a reference is missing.
@@ -179,7 +179,7 @@ class CurrentCheckout:
         return int(counted) if counted.isdigit() else None
 
     @classmethod
-    def fetch(cls, configuration: Configuration, branches: list[str]) -> ForkRefresh:
+    def fetch(cls, *, configuration: Configuration, branches: list[str]) -> ForkRefresh:
         """
         Refresh the references the stack names, so drift and landed branches are current.
 
@@ -193,15 +193,15 @@ class CurrentCheckout:
         """
         git = GitCommandRunner(working_directory=Path.cwd())
         git.fetch_branch(
-            configuration.upstream_location,
-            configuration.upstream_base,
-            configuration.upstream_remote,
+            location=configuration.upstream_location,
+            branch=configuration.upstream_base,
+            tracking_remote=configuration.upstream_remote,
         ).raise_if_failed()
         published = cls.published_branches(
             git=git, remote=configuration.fork_remote, branches=branches
         )
         if published:
-            git.fetch(configuration.fork_remote, *published)
+            git.fetch(*published, remote=configuration.fork_remote)
         return ForkRefresh(
             missing_branches=tuple(
                 branch for branch in branches if branch not in published
@@ -240,7 +240,7 @@ class CurrentCheckout:
 
     @classmethod
     def ancestry_predicate(
-        cls, configuration: Configuration
+        cls, *, configuration: Configuration
     ) -> Callable[[str, str], bool]:
         """
         :param configuration: The resolved configuration naming the fork remote.
@@ -248,10 +248,14 @@ class CurrentCheckout:
         """
 
         def is_ancestor(candidate: str, descendant: str) -> bool:
+            """
+            :return: Whether *candidate*, as the fork has it, is an ancestor of
+            *descendant*.
+            """
             return cls.succeeds(
                 GitArgument.MERGE_BASE,
                 GitOption.IS_ANCESTOR,
-                configuration.reference_on_fork(candidate),
+                configuration.reference_on_fork(name=candidate),
                 descendant,
             )
 
@@ -259,7 +263,7 @@ class CurrentCheckout:
 
     @classmethod
     def containment_predicate(
-        cls, configuration: Configuration
+        cls, *, configuration: Configuration
     ) -> Callable[[str, str], bool]:
         """
         :param configuration: The resolved configuration naming the fork remote.
@@ -269,24 +273,28 @@ class CurrentCheckout:
         """
 
         def is_contained_by(candidate: str, container: str) -> bool:
+            """
+            :return: Whether *candidate*'s tip on the fork is an ancestor of
+            *container*'s.
+            """
             return cls.succeeds(
                 GitArgument.MERGE_BASE,
                 GitOption.IS_ANCESTOR,
-                cls.resolved_on_fork(configuration, candidate),
-                cls.resolved_on_fork(configuration, container),
+                cls.resolved_on_fork(configuration=configuration, branch=candidate),
+                cls.resolved_on_fork(configuration=configuration, branch=container),
             )
 
         return is_contained_by
 
     @classmethod
-    def resolved_on_fork(cls, configuration: Configuration, branch: str) -> str:
+    def resolved_on_fork(cls, *, configuration: Configuration, branch: str) -> str:
         """
         :param configuration: The resolved configuration naming the fork remote.
         :param branch: A fork branch name.
         :return: The reference to the fork's copy of it, once known to name a commit.
         :raises UnresolvableReferenceError: If it names none here.
         """
-        reference = configuration.reference_on_fork(branch)
+        reference = configuration.reference_on_fork(name=branch)
         if not cls.succeeds(
             GitArgument.REVISION_PARSE,
             GitOption.VERIFY,
@@ -300,7 +308,7 @@ class CurrentCheckout:
 # %% which fork branches have landed upstream
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LandedBranches:
     """
     The fork branches the upstream base contained when this snapshot was taken.
@@ -317,7 +325,7 @@ class LandedBranches:
     """
 
     @classmethod
-    def from_checkout(cls, configuration: Configuration) -> LandedBranches:
+    def from_checkout(cls, *, configuration: Configuration) -> LandedBranches:
         """
         :param configuration: The resolved configuration naming the fork remote and the
             upstream base.
@@ -331,14 +339,17 @@ class LandedBranches:
             GitOption.REFERENCE_NAME_FORMAT,
             f"{GitArgument.REMOTE_REFERENCES}/{configuration.fork_remote}/",
         )
-        return cls(configuration, frozenset(listed.splitlines()))
+        return cls(
+            configuration=configuration,
+            landed_references=frozenset(listed.splitlines()),
+        )
 
-    def contains(self, name: str) -> bool:
+    def contains(self, *, name: str) -> bool:
         """
         :param name: A fork branch name.
         :return: Whether the upstream base contained the fork's copy of it.
         """
         return (
-            f"{GitArgument.REMOTE_REFERENCES}/{self.configuration.reference_on_fork(name)}"
+            f"{GitArgument.REMOTE_REFERENCES}/{self.configuration.reference_on_fork(name=name)}"
             in self.landed_references
         )

@@ -16,7 +16,7 @@ The encoding every text is read and written in.
 # %% the file
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TextFile:
     """
     A file holding text, which on Windows the locale encoding cannot encode in full.
@@ -33,7 +33,7 @@ class TextFile:
         """
         return self.path.read_text(encoding=UTF_8)
 
-    def write(self, text: str) -> None:
+    def write(self, *, text: str) -> None:
         """
         Replace the file's content by *text*, with its line endings as given, so a file
         is written the same bytes on every platform.

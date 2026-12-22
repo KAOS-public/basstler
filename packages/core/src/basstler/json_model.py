@@ -38,7 +38,7 @@ class JSONModel(ABC):
 
     @classmethod
     @abstractmethod
-    def from_json(cls, data: dict[str, Any]) -> JSONModel:
+    def from_json(cls, *, data: dict[str, Any]) -> JSONModel:
         """
         Read one of these out of the object it mirrors.
 
@@ -91,13 +91,15 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
         pydantic_dataclass(cls, frozen=True)
         readers: dict[str, str] = {}
         for name, field_info in cls.__pydantic_fields__.items():
-            for key in cls.entry_keys(name, field_info):
+            for key in cls.entry_keys(name=name, field_info=field_info):
                 if key in readers:
-                    raise DuplicateKeyError(cls.__name__, key, (readers[key], name))
+                    raise DuplicateKeyError(
+                        model=cls.__name__, key=key, fields=(readers[key], name)
+                    )
                 readers[key] = name
 
     @classmethod
-    def from_json(cls, data: dict[str, Any], read: object = None) -> Self:
+    def from_json(cls, *, data: dict[str, Any], read: object = None) -> Self:
         """
         :param read: The read that was served the object, which fields owned by what it
             reads take their owner from; ``None`` for an object read on its own.
@@ -118,8 +120,8 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
         """
         keys: set[str] = set()
         for name, field_info in cls.__pydantic_fields__.items():
-            keys |= cls.field_keys(name, field_info)
-            for model in cls.nested_models(field_info.annotation):
+            keys |= cls.field_keys(name=name, field_info=field_info)
+            for model in cls.nested_models(annotation=field_info.annotation):
                 keys |= model.read_keys
             for reader in field_info.metadata:
                 if isinstance(reader, ObjectReader):
@@ -127,7 +129,7 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
         return frozenset(keys)
 
     @staticmethod
-    def field_keys(name: str, field_info: FieldInfo) -> set[str]:
+    def field_keys(*, name: str, field_info: FieldInfo) -> set[str]:
         """
         :param name: The field's name.
         :param field_info: The field.
@@ -136,22 +138,25 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
         """
         return {
             step
-            for path in ValidatedJSONModel.key_paths(name, field_info)
+            for path in ValidatedJSONModel.key_paths(name=name, field_info=field_info)
             for step in path
             if isinstance(step, str)
         }
 
     @staticmethod
-    def entry_keys(name: str, field_info: FieldInfo) -> set[str]:
+    def entry_keys(*, name: str, field_info: FieldInfo) -> set[str]:
         """
         :param name: The field's name.
         :param field_info: The field.
         :return: The keys of the model's own object the field is read from.
         """
-        return {path[0] for path in ValidatedJSONModel.key_paths(name, field_info)}
+        return {
+            path[0]
+            for path in ValidatedJSONModel.key_paths(name=name, field_info=field_info)
+        }
 
     @staticmethod
-    def key_paths(name: str, field_info: FieldInfo) -> list[list[str | int]]:
+    def key_paths(*, name: str, field_info: FieldInfo) -> list[list[str | int]]:
         """
         :param name: The field's name.
         :param field_info: The field.
@@ -165,7 +170,7 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
         ]
 
     @staticmethod
-    def nested_models(annotation: Any) -> list[type[ValidatedJSONModel]]:
+    def nested_models(*, annotation: Any) -> list[type[ValidatedJSONModel]]:
         """
         :param annotation: A field's type.
         :return: Every model the type holds, at any depth of its type arguments.
@@ -175,14 +180,14 @@ class ValidatedJSONModel(JSONModel, JSONSerializable):
         return [
             model
             for argument in get_args(annotation)
-            for model in ValidatedJSONModel.nested_models(argument)
+            for model in ValidatedJSONModel.nested_models(annotation=argument)
         ]
 
 
 # %% the keys one shape of a payload renames
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RenamedKeys:
     """
     The keys one shape of a payload spells differently from its model's field names,
@@ -228,7 +233,7 @@ class RawValueReader(ABC):
     """
 
     @abstractmethod
-    def read(self, value: Any) -> Any:
+    def read(self, *, value: Any) -> Any:
         """
         :param value: The value as the data holds it.
         :return: The value the field's type validates.
@@ -242,4 +247,6 @@ class RawValueReader(ABC):
         :param handler: Builds pydantic's own schema for a type.
         :return: How pydantic reads the field: :meth:`read`, then the field's type.
         """
-        return core_schema.no_info_before_validator_function(self.read, handler(source))
+        return core_schema.no_info_before_validator_function(
+            lambda value: self.read(value=value), handler(source)
+        )

@@ -15,11 +15,11 @@ from basstler_testing.session_start_steps import (
 )
 
 BASSTLER_PLAYBOOK = Playbook(
-    (
-        PrintingStep("printed"),
-        OutputWritingStep("written"),
-        WaitingCheck("never answered"),
-        Check("answered"),
+    components=(
+        PrintingStep(line="printed"),
+        OutputWritingStep(line="written"),
+        WaitingCheck(line="never answered"),
+        Check(line="answered"),
     )
 )
 """

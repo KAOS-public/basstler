@@ -185,7 +185,7 @@ class Distribution(StrEnum):
 # %% declarations
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DistributionDeclaration:
     """
     What one distribution ships and which distributions its ``pyproject.toml`` lists.
@@ -229,7 +229,7 @@ class DistributionDeclaration:
     """
 
     @classmethod
-    def read(cls, directory: Path) -> DistributionDeclaration:
+    def read(cls, *, directory: Path) -> DistributionDeclaration:
         """
         :param directory: A distribution's directory in the workspace.
         :return: The distribution its ``pyproject.toml`` names, shipping every module and
@@ -237,7 +237,7 @@ class DistributionDeclaration:
             it requires.
         """
         metadata = DistributionMetadata.from_json(
-            tomllib.loads(
+            data=tomllib.loads(
                 (directory / WorkspaceLocation.METADATA).read_text(encoding="utf-8")
             )
         )
@@ -251,24 +251,26 @@ class DistributionDeclaration:
         )
         names = {member.value for member in Distribution}
         return cls(
-            distribution,
-            distribution.layer,
-            tuple(modules),
-            tuple(
+            distribution=distribution,
+            layer=distribution.layer,
+            modules=tuple(modules),
+            dependencies=tuple(
                 Distribution(name)
                 for name in metadata.requirement_names
                 if name in names
             ),
-            tuple(name for name in metadata.requirement_names if name not in names),
-            tuple(
+            libraries=tuple(
+                name for name in metadata.requirement_names if name not in names
+            ),
+            test_dependencies=tuple(
                 Distribution(name)
                 for name in metadata.development_requirement_names
                 if name in names
             ),
-            metadata.tool.basstler.suite_reads,
+            declared_reads=metadata.tool.basstler.suite_reads,
         )
 
-    def claim_length(self, module: str) -> int:
+    def claim_length(self, *, module: str) -> int:
         """
         :param module: A module's dotted name within ``basstler``.
         :return: The length of the longest of :attr:`modules` that is *module* or a
@@ -284,7 +286,7 @@ class DistributionDeclaration:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PackageMap(Mapping[Distribution, DistributionDeclaration]):
     """
     The declaration of each distribution, checked to be layered and acyclic.
@@ -303,32 +305,33 @@ class PackageMap(Mapping[Distribution, DistributionDeclaration]):
         for first, second in combinations(self.declarations, 2):
             if set(first.modules) & set(second.modules):
                 raise InconsistentPackageMap(
-                    PackageMapInconsistency.MODULE_CLAIMED_TWICE,
-                    (first.distribution, second.distribution),
+                    inconsistency=PackageMapInconsistency.MODULE_CLAIMED_TWICE,
+                    distributions=(first.distribution, second.distribution),
                 )
         for declaration in self.declarations:
             for dependency in declaration.dependencies:
                 if dependency not in self:
                     raise InconsistentPackageMap(
-                        PackageMapInconsistency.UNDECLARED_DISTRIBUTION, (dependency,)
+                        inconsistency=PackageMapInconsistency.UNDECLARED_DISTRIBUTION,
+                        distributions=(dependency,),
                     )
                 if self[dependency].layer > declaration.layer:
                     raise InconsistentPackageMap(
-                        PackageMapInconsistency.DEPENDENCY_ON_A_HIGHER_LAYER,
-                        (declaration.distribution, dependency),
+                        inconsistency=PackageMapInconsistency.DEPENDENCY_ON_A_HIGHER_LAYER,
+                        distributions=(declaration.distribution, dependency),
                     )
         cycle = next(iter(rustworkx.simple_cycles(self.dependency_graph)), None)
         if cycle is not None:
             raise InconsistentPackageMap(
-                PackageMapInconsistency.DEPENDENCY_CYCLE,
-                tuple(self.dependency_graph[node] for node in cycle),
+                inconsistency=PackageMapInconsistency.DEPENDENCY_CYCLE,
+                distributions=tuple(self.dependency_graph[node] for node in cycle),
             )
 
     def __getitem__(self, distribution: Distribution) -> DistributionDeclaration:
         for declaration in self.declarations:
             if declaration.distribution is distribution:
                 return declaration
-        raise UndeclaredDistribution(distribution)
+        raise UndeclaredDistribution(distribution=distribution)
 
     def __iter__(self) -> Iterator[Distribution]:
         return (declaration.distribution for declaration in self.declarations)
@@ -341,7 +344,7 @@ class PackageMap(Mapping[Distribution, DistributionDeclaration]):
         """
         The distributions as nodes, with an edge from each to every one it depends on.
         """
-        return self.graph_of(lambda declaration: declaration.dependencies)
+        return self.graph_of(edges=lambda declaration: declaration.dependencies)
 
     @cached_property
     def test_environment_graph(self) -> rustworkx.PyDiGraph:
@@ -350,14 +353,14 @@ class PackageMap(Mapping[Distribution, DistributionDeclaration]):
         import: those it depends on and those its ``dev`` group installs.
         """
         return self.graph_of(
-            lambda declaration: (
+            edges=lambda declaration: (
                 *declaration.dependencies,
                 *declaration.test_dependencies,
             )
         )
 
     def graph_of(
-        self, edges: Callable[[DistributionDeclaration], Iterable[Distribution]]
+        self, *, edges: Callable[[DistributionDeclaration], Iterable[Distribution]]
     ) -> rustworkx.PyDiGraph:
         """
         :param edges: The distributions a declaration points to.
@@ -375,7 +378,7 @@ class PackageMap(Mapping[Distribution, DistributionDeclaration]):
         return graph
 
     def libraries_required_by_distribution(
-        self, distribution: Distribution
+        self, *, distribution: Distribution
     ) -> frozenset[str]:
         """
         :param distribution: A declared distribution.
@@ -385,12 +388,12 @@ class PackageMap(Mapping[Distribution, DistributionDeclaration]):
         declaration = self[distribution]
         return frozenset(declaration.libraries).union(
             *(
-                self.libraries_required_by_distribution(dependency)
+                self.libraries_required_by_distribution(distribution=dependency)
                 for dependency in declaration.dependencies
             )
         )
 
-    def claiming(self, module: str) -> DistributionDeclaration | None:
+    def claiming(self, *, module: str) -> DistributionDeclaration | None:
         """
         :param module: A module's dotted name within ``basstler``.
         :return: The declaration whose :attr:`DistributionDeclaration.modules` names
@@ -398,7 +401,7 @@ class PackageMap(Mapping[Distribution, DistributionDeclaration]):
         """
         claim_length, declaration = max(
             (
-                (declaration.claim_length(module), declaration)
+                (declaration.claim_length(module=module), declaration)
                 for declaration in self.declarations
             ),
             key=lambda claim: claim[0],
@@ -423,7 +426,7 @@ The distribution name a requirement specifier starts with.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RequirementSpecifier:
     """
     One requirement a distribution's metadata states.
@@ -587,12 +590,10 @@ class DistributionMetadata(ValidatedJSONModel):
         The requirements it states, in ``[project]`` or through the sibling-pins hook.
         """
         return tuple(
-            map(
-                RequirementSpecifier,
-                (
-                    *self.project.dependencies,
-                    *self.tool.hatch.metadata.hooks.sibling_pins.dependencies,
-                ),
+            RequirementSpecifier(text=requirement)
+            for requirement in (
+                *self.project.dependencies,
+                *self.tool.hatch.metadata.hooks.sibling_pins.dependencies,
             )
         )
 
@@ -609,7 +610,7 @@ class DistributionMetadata(ValidatedJSONModel):
         The names of the distributions its ``dev`` group lists.
         """
         return tuple(
-            RequirementSpecifier(text).distribution_name
+            RequirementSpecifier(text=text).distribution_name
             for text in self.dependency_groups.dev
         )
 
@@ -617,7 +618,7 @@ class DistributionMetadata(ValidatedJSONModel):
 # %% the workspace
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Workspace:
     """
     The uv workspace of basstler's distributions, one directory each under
@@ -638,7 +639,7 @@ class Workspace:
             sorted(
                 metadata.parent
                 for metadata in (self.root / WorkspaceLocation.PACKAGES).glob(
-                    f"*/{WorkspaceLocation.METADATA}"
+                    f"*/{WorkspaceLocation.METADATA.as_posix()}"
                 )
             )
         )
@@ -649,8 +650,8 @@ class Workspace:
         The map the distributions' directories and metadata declare.
         """
         return PackageMap(
-            tuple(
-                DistributionDeclaration.read(directory)
+            declarations=tuple(
+                DistributionDeclaration.read(directory=directory)
                 for directory in self.package_directories
             )
         )
@@ -662,7 +663,9 @@ class Workspace:
         root ``pyproject.toml`` declares it.
         """
         metadata = WorkspaceMetadata.from_json(
-            tomllib.loads(TextFile(self.root / WorkspaceLocation.METADATA).read())
+            data=tomllib.loads(
+                TextFile(path=self.root / WorkspaceLocation.METADATA).read()
+            )
         )
         return metadata.tool.basstler.suite_reads
 
@@ -684,7 +687,7 @@ class Workspace:
         Each distribution's part of the ``basstler`` package.
         """
         return NamespacePackage(
-            tuple(
+            directories=tuple(
                 directory / WorkspaceLocation.PACKAGE_SOURCE
                 for directory in self.package_directories
             )

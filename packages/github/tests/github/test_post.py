@@ -15,7 +15,7 @@ from basstler.github.repository import Repository
 
 from basstler_testing.github.posts import OtherKindPost, SummaryAndDetailsPost
 
-REPOSITORY = Repository("example-owner", "example-repo")
+REPOSITORY = Repository(owner="example-owner", name="example-repo")
 
 # %% the post read and written
 
@@ -73,7 +73,7 @@ def test_a_post_reads_back_from_its_markdown(post: SummaryAndDetailsPost):
     """
     Reading a post's Markdown gives the post back, with or without its optional section.
     """
-    assert SummaryAndDetailsPost.from_markdown(post.markdown) == post
+    assert SummaryAndDetailsPost.from_markdown(markdown=post.markdown) == post
 
 
 def test_a_post_of_another_kind_is_refused():
@@ -83,7 +83,7 @@ def test_a_post_of_another_kind_is_refused():
     other = OtherKindPost(summary=FULL_POST.summary)
 
     with pytest.raises(PostKindMismatch):
-        SummaryAndDetailsPost.from_markdown(other.markdown)
+        SummaryAndDetailsPost.from_markdown(markdown=other.markdown)
 
 
 def test_a_post_missing_a_required_section_is_refused():
@@ -91,7 +91,7 @@ def test_a_post_missing_a_required_section_is_refused():
     A body without a section the post must hold is refused.
     """
     with pytest.raises(pydantic.ValidationError):
-        SummaryAndDetailsPost.from_markdown(SummaryAndDetailsPost.marker)
+        SummaryAndDetailsPost.from_markdown(markdown=SummaryAndDetailsPost.marker)
 
 
 @pytest.mark.parametrize(
@@ -107,7 +107,10 @@ def test_a_post_missing_a_required_section_is_refused():
 def test_a_body_is_of_a_kind_when_it_opens_with_the_kind_s_marker(
     body: str, is_of_kind: bool
 ):
-    assert SummaryAndDetailsPost.opens_with_marker(body) is is_of_kind
+    """
+    A body is of a kind when it opens with the kind s marker.
+    """
+    assert SummaryAndDetailsPost.opens_with_marker(markdown=body) is is_of_kind
 
 
 # %% the writes that post them
@@ -117,7 +120,7 @@ def test_a_comment_sends_its_post_as_markdown():
     """
     A comment sends its post's Markdown as its body.
     """
-    comment = IssueComment(REPOSITORY, 1, FULL_POST)
+    comment = IssueComment(repository=REPOSITORY, number=1, body=FULL_POST)
 
     assert comment.to_json() == {"body": FULL_POST.markdown}
 
@@ -125,8 +128,10 @@ def test_a_comment_sends_its_post_as_markdown():
 @pytest.mark.parametrize(
     "write",
     [
-        lambda body: IssueComment(REPOSITORY, 1, body),
-        lambda body: NewIssue(REPOSITORY, "a title", body, []),
+        lambda body: IssueComment(repository=REPOSITORY, number=1, body=body),
+        lambda body: NewIssue(
+            repository=REPOSITORY, title="a title", body=body, labels=[]
+        ),
     ],
     ids=["comment", "issue"],
 )
@@ -160,4 +165,7 @@ def test_a_body_that_is_not_a_post_is_refused(write):
 def test_a_body_is_a_post_of_some_kind_when_it_opens_with_a_basstler_marker(
     body, is_post
 ):
-    assert GitHubPost.is_marked(body) is is_post
+    """
+    A body is a post of some kind when it opens with a basstler marker.
+    """
+    assert GitHubPost.is_marked(markdown=body) is is_post

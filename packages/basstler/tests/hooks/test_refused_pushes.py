@@ -24,6 +24,7 @@ from basstler_testing.fixture_plans import dataset_plan_repository
 from basstler_testing.scratch_repository import ScratchRepository
 
 from .test_save_plan import DatasetPlan
+from basstler.text_file import TextFile
 
 TOKEN = "a-token-of-no-known-shape"
 """
@@ -36,7 +37,7 @@ What stays of the URL the refusal names.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PushingScript:
     """
     A script that pushes to the personal-notes branch, and what makes it push.
@@ -66,15 +67,22 @@ class PushingScript:
 
 
 PUSHING_SCRIPTS = (
-    PushingScript(PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT),
-    PushingScript(PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT),
+    PushingScript(location=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT),
+    PushingScript(location=PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT),
     PushingScript(
-        PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT,
-        ("--source", "README.md", "--destination", "a-file", "--message", "Write it"),
+        location=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT,
+        arguments=(
+            "--source",
+            "README.md",
+            "--destination",
+            "a-file",
+            "--message",
+            "Write it",
+        ),
     ),
     PushingScript(
-        PlanPluginLocation.PLAN_SAVING_SCRIPT,
-        (
+        location=PlanPluginLocation.PLAN_SAVING_SCRIPT,
+        arguments=(
             DatasetPlan.IDENTIFIER,
             "--manifest",
             str(DatasetLocation.PLAN.value),
@@ -83,7 +91,8 @@ PUSHING_SCRIPTS = (
         ),
     ),
     PushingScript(
-        PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT, creates_the_branch=True
+        location=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT,
+        creates_the_branch=True,
     ),
 )
 """
@@ -102,16 +111,16 @@ def pushing_repository(scratch_repository: ScratchRepository) -> ScratchReposito
     )
     scratch_repository.install_package()
     scratch_repository.replace_package_module(
-        basstler.github, DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
+        module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
     )
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.write(
-        PersonalNotesPath.LOCAL_INSTRUCTIONS,
-        ClaudeLocalSection.PERSONAL_NOTES.around("notes\n")
-        + ClaudeLocalSection.PULL_REQUEST_PROGRESS.around("- Next: a step.\n"),
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS,
+        content=ClaudeLocalSection.PERSONAL_NOTES.around(content="notes\n")
+        + ClaudeLocalSection.PULL_REQUEST_PROGRESS.around(content="- Next: a step.\n"),
     )
-    scratch_repository.serve_origin_as(dataset_plan_repository().clone_url)
+    scratch_repository.serve_origin_as(clone_url=dataset_plan_repository().clone_url)
     return scratch_repository
 
 
@@ -136,12 +145,16 @@ def test_a_refused_push_fails_the_script_and_is_shown_without_a_credential(
     """
     if not script.creates_the_branch:
         pushing_repository.publish_notes_branch(
-            {ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+            files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
         )
-    pushing_repository.serve_notes_remote_as(f"https://user:{TOKEN}@{ADDRESS}/a/notes")
+    pushing_repository.serve_notes_remote_as(
+        clone_url=f"https://user:{TOKEN}@{ADDRESS}/a/notes"
+    )
     refuse_every_push(pushing_repository, f"refused by 'https://{TOKEN}@{ADDRESS}'")
 
-    result = pushing_repository.run_hook_script(script.script_name, *script.arguments)
+    result = pushing_repository.run_hook_script(
+        *script.arguments, script_name=script.script_name
+    )
 
     assert result.returncode == 1
     assert f"refused by 'https://***@{ADDRESS}'" in result.stderr
@@ -167,7 +180,7 @@ def statements(script: Path) -> list[str]:
     :param script: A shell script.
     :return: Its lines, each joined with those it continues on, without comments.
     """
-    text = script.read_text(encoding="utf-8").replace("\\\n", " ")
+    text = TextFile(path=script).read().replace("\\\n", " ")
     return [line for line in text.splitlines() if not line.lstrip().startswith("#")]
 
 
@@ -202,6 +215,7 @@ def shows_a_raw_remote(statement: str) -> bool:
 def test_a_statement_showing_a_remote_as_configured_is_told(
     statement: str, shown: bool
 ):
+    """A statement showing a remote as configured is told."""
     assert shows_a_raw_remote(statement) is shown
 
 
@@ -234,7 +248,7 @@ def test_a_remote_is_shown_with_its_ssh_user_and_without_a_credential(
     Both on one line, each is told apart.
     """
     shown = pushing_repository.configuration_output(
-        "remote_without_credentials "
+        command="remote_without_credentials "
         f"'ssh://git@{ADDRESS}/a/b https://{TOKEN}@{ADDRESS}/a/b'"
     )
 
@@ -248,7 +262,7 @@ def test_a_remote_with_more_than_the_ssh_user_before_its_host_shows_the_host_alo
     Only the user name on its own is the same for everybody.
     """
     shown = pushing_repository.configuration_output(
-        "remote_without_credentials "
+        command="remote_without_credentials "
         f"'ssh://git@{ADDRESS}/a/b@v1 https://git@{TOKEN}@{ADDRESS}/a/b'"
     )
 

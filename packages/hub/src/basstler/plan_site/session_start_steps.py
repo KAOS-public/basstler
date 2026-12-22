@@ -51,7 +51,7 @@ class LocalServiceLine(StrEnum):
 # %% the site served on this computer
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LocalServiceUpdate(HasCommand, SessionStartStep):
     """
     Moves the local site's service, where one is installed, onto the session's release.
@@ -62,8 +62,8 @@ class LocalServiceUpdate(HasCommand, SessionStartStep):
 
     command: ProgramCall = field(
         default_factory=lambda: ProgramCall(
-            sys.executable,
-            ("-m", local_commands.__name__, LocalSiteCommand.UPDATE_SERVICE),
+            program=sys.executable,
+            arguments=("-m", local_commands.__name__, LocalSiteCommand.UPDATE_SERVICE),
         )
     )
     """
@@ -78,25 +78,25 @@ class LocalServiceUpdate(HasCommand, SessionStartStep):
     def summary_label(cls) -> str:
         return "local service"
 
-    def run(self, project_root: Path) -> StepReport | None:
+    def run(self, *, project_root: Path) -> StepReport | None:
         if ServiceMove.pending() is None:
             return None
         with TemporaryDirectory() as directory:
             record = RecordedCall(
-                self.command, Path(directory) / "move.json"
+                command=self.command, record_path=Path(directory) / "move.json"
             ).run_outliving_this_process()
         moved = record.output.strip()
         if record.exit_code == 0:
             # Another session may have made the move meanwhile, which prints nothing.
-            return StepReport(moved) if moved else None
+            return StepReport(line=moved) if moved else None
         *_, error = ("", *(record.error_output or record.output).strip().splitlines())
-        return StepReport(LocalServiceLine.MOVE_FAILED.format(error=error))
+        return StepReport(line=LocalServiceLine.MOVE_FAILED.format(error=error))
 
 
 # %% the repository the published site is built in
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteAccessCheck(SessionStartStep):
     """
     Says how this session gets the access a plan save needs to start the site's build,
@@ -116,15 +116,16 @@ class SiteAccessCheck(SessionStartStep):
     def summary_label(cls) -> str:
         return "site access"
 
-    def run(self, project_root: Path) -> StepReport | None:
+    def run(self, *, project_root: Path) -> StepReport | None:
         # Without a hub file no plan site lists the notes, so no remote is asked.
-        hub_file = GitCommandRunner(project_root).file_at(
-            FetchedBranchReference.PERSONAL_NOTES.value, SiteProjectLocation.PLAN_HUB
+        hub_file = GitCommandRunner(working_directory=project_root).file_at(
+            commit=FetchedBranchReference.PERSONAL_NOTES.value,
+            path=SiteProjectLocation.PLAN_HUB,
         )
         site = None if hub_file is None else recorded_site()
         if site is None:
             return None
-        missing = SiteAccess(site).missing_access(
-            self.client, ClaudeCodeVariable.REMOTE.is_true()
+        missing = SiteAccess(site=site).missing_access(
+            client=self.client, in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()
         )
-        return None if missing is None else StepReport.from_text(missing)
+        return None if missing is None else StepReport.from_text(text=missing)

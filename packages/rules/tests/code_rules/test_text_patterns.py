@@ -175,4 +175,4 @@ def test_a_distribution_name_is_canonical_in_lower_case_with_hyphens(
     """
     Each name is listed beside its canonical spelling.
     """
-    assert InstalledLibraries.canonical_distribution_name(name) == canonical
+    assert InstalledLibraries.canonical_distribution_name(name=name) == canonical

@@ -20,17 +20,17 @@ def test_reading_decodes_the_file_as_utf_8():
     """
     snippet = TextFileSnippet.NON_ASCII
 
-    assert TextFile(snippet).read() == snippet.read_bytes().decode(UTF_8)
+    assert TextFile(path=snippet).read() == snippet.read_bytes().decode(UTF_8)
 
 
 def test_writing_encodes_the_text_as_utf_8(tmp_path: Path):
     """
     The bytes written are the text's UTF-8 encoding.
     """
-    text = TextFile(TextFileSnippet.NON_ASCII).read()
+    text = TextFile(path=TextFileSnippet.NON_ASCII).read()
     written = tmp_path / TextFileSnippet.NON_ASCII._name_
 
-    TextFile(written).write(text)
+    TextFile(path=written).write(text=text)
 
     assert written.read_bytes() == text.encode(UTF_8)
 
@@ -55,7 +55,7 @@ def test_reading_ends_every_line_with_a_line_feed(tmp_path: Path):
     stored = tmp_path / "stored.txt"
     stored.write_bytes(CRLF_TEXT.encode(UTF_8))
 
-    assert TextFile(stored).read() == LF_TEXT
+    assert TextFile(path=stored).read() == LF_TEXT
 
 
 def test_writing_keeps_every_line_ending_as_given(tmp_path: Path):
@@ -64,6 +64,6 @@ def test_writing_keeps_every_line_ending_as_given(tmp_path: Path):
     """
     written = tmp_path / "written.txt"
 
-    TextFile(written).write(CRLF_TEXT)
+    TextFile(path=written).write(text=CRLF_TEXT)
 
     assert written.read_bytes() == CRLF_TEXT.encode(UTF_8)

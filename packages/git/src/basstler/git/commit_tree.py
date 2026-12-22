@@ -31,7 +31,7 @@ class GitGrepExitCode(ExitCode):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CommitTree:
     """
     The files of one commit, searched for words and paths.
@@ -54,7 +54,7 @@ class CommitTree:
 
         :raises GitCommandFailed: If listing the files fails.
         """
-        return frozenset(self.git.paths_at(self.commit))
+        return frozenset(self.git.paths_at(commit=self.commit))
 
     @cached_property
     def path_names(self) -> frozenset[str]:
@@ -67,7 +67,7 @@ class CommitTree:
             name for path in self.file_paths for name in (*path.parent.parts, path.stem)
         )
 
-    def mentions(self, word: str) -> bool:
+    def mentions(self, *, word: str) -> bool:
         """
         :param word: A name or any other fixed string.
         :return: Whether any file of the commit holds it as a whole word, or one of
@@ -89,7 +89,7 @@ class CommitTree:
             return False
         return search.raise_if_failed().succeeded
 
-    def holds(self, path: PurePosixPath) -> bool:
+    def holds(self, *, path: PurePosixPath) -> bool:
         """
         :param path: A path from the commit's root.
         :return: Whether the commit has a file there.

@@ -58,7 +58,7 @@ def notes_commit_count(repository: ScratchRepository) -> int:
     :return: How many commits the notes remote's branch holds.
     """
     return int(
-        GitCommandRunner(repository.notes_remote_path).run(
+        GitCommandRunner(working_directory=repository.notes_remote_path).run(
             "rev-list", "--count", ScratchBranch.PERSONAL_NOTES
         )
     )
@@ -73,11 +73,15 @@ def collection(notes: ReviewCommentNotes) -> ReviewCommentCollection:
     github = RecordedGitHubClient(
         pages={
             UPSTREAM.issue_listing_path(
-                IssueListing(state=IssueState.ALL, since=LAST_COLLECTION).query
-            ): json.loads(TextFile(DatasetLocation.ISSUES_UPDATED_SINCE).read())
+                query=IssueListing(state=IssueState.ALL, since=LAST_COLLECTION).query
+            ): json.loads(TextFile(path=DatasetLocation.ISSUES_UPDATED_SINCE).read())
         }
     )
-    return ReviewCommentCollection(notes, make_reader(pull_request_responses()), github)
+    return ReviewCommentCollection(
+        notes=notes,
+        pull_request_source=make_reader(pull_request_responses()),
+        github=github,
+    )
 
 
 # %% the first collection
@@ -87,14 +91,14 @@ def test_the_first_collection_reads_no_pull_request(notes):
     """
     With no last collection, nothing counts as updated since.
     """
-    assert collection(notes).collect(NOW) == []
+    assert collection(notes).collect(now=NOW) == []
 
 
 def test_the_first_collection_starts_the_record_from_now(notes):
     """
     The next collection reads what is updated from the first one on.
     """
-    collection(notes).collect(NOW)
+    collection(notes).collect(now=NOW)
     notes.branch.fetch()
 
     assert notes.last_collection() == NOW
@@ -110,11 +114,13 @@ def collected_before(notes: ReviewCommentNotes) -> ReviewCommentNotes:
     request a resolve read since.
     """
     resolved = PullRequestReviewRecord(
-        pull_request=PullRequestReference(UPSTREAM, RESOLVED_NUMBER),
+        pull_request=PullRequestReference(repository=UPSTREAM, number=RESOLVED_NUMBER),
         read_at=RESOLVED_AT,
         threads={},
     )
-    notes.save(ReviewCommentWrite(records=(resolved,), collected_at=LAST_COLLECTION))
+    notes.save(
+        write=ReviewCommentWrite(records=(resolved,), collected_at=LAST_COLLECTION)
+    )
     return notes
 
 
@@ -124,8 +130,8 @@ def test_only_pull_requests_updated_since_and_read_by_no_resolve_are_read(
     """
     The plain issue and the pull request a resolve read since its update are skipped.
     """
-    assert collection(collected_before).collect(NOW) == [
-        PullRequestReference(UPSTREAM, NUMBER)
+    assert collection(collected_before).collect(now=NOW) == [
+        PullRequestReference(repository=UPSTREAM, number=NUMBER)
     ]
 
 
@@ -133,13 +139,17 @@ def test_a_collected_pull_request_s_comments_are_saved(collected_before):
     """
     The pull request read is saved as read at the collection's time.
     """
-    collection(collected_before).collect(NOW)
+    collection(collected_before).collect(now=NOW)
     collected_before.branch.fetch()
 
-    assert collected_before.saved(NUMBER) == PullRequestReviewRecord.from_threads(
-        PULL_REQUEST,
-        make_reader(pull_request_responses()).read_review_threads(NUMBER),
-        NOW,
+    assert collected_before.saved(
+        number=NUMBER
+    ) == PullRequestReviewRecord.from_threads(
+        pull_request=PULL_REQUEST,
+        threads=make_reader(pull_request_responses()).read_review_threads(
+            pull_request_number=NUMBER
+        ),
+        read_at=NOW,
     )
 
 
@@ -147,7 +157,7 @@ def test_a_collection_moves_the_last_collection_to_now(collected_before):
     """
     The next collection reads what is updated from this one on.
     """
-    collection(collected_before).collect(NOW)
+    collection(collected_before).collect(now=NOW)
     collected_before.branch.fetch()
 
     assert collected_before.last_collection() == NOW
@@ -162,10 +172,10 @@ def test_a_collection_finding_nothing_unread_pushes_nothing(
     read_since = PullRequestReviewRecord(
         pull_request=PULL_REQUEST, read_at=NOW, threads={}
     )
-    collected_before.save(ReviewCommentWrite(records=(read_since,)))
+    collected_before.save(write=ReviewCommentWrite(records=(read_since,)))
     commits = notes_commit_count(scratch_repository)
 
-    collected = collection(collected_before).collect(NOW)
+    collected = collection(collected_before).collect(now=NOW)
 
     assert (collected, notes_commit_count(scratch_repository)) == ([], commits)
 
@@ -176,11 +186,13 @@ def test_without_a_notes_branch_nothing_is_collected(scratch_repository):
     """
     scratch_repository.resolve_notes_remote_to()
     notes = ReviewCommentNotes(
-        UPSTREAM,
-        PersonalNotesBranch(
-            PersonalNotesLocation.resolve(scratch_repository.project_root, {}),
-            GitCommandRunner(scratch_repository.project_root),
+        repository=UPSTREAM,
+        branch=PersonalNotesBranch(
+            location=PersonalNotesLocation.resolve(
+                project_root=scratch_repository.project_root, environment={}
+            ),
+            git=GitCommandRunner(working_directory=scratch_repository.project_root),
         ),
     )
 
-    assert collection(notes).collect(NOW) is None
+    assert collection(notes).collect(now=NOW) is None

@@ -57,18 +57,18 @@ A remote configured as a URL holding a credential.
     "error",
     [
         UnreadableRemoteError(remote=REMOTE),
-        NotesBranchMissingError("notes", (REMOTE,)),
-        OriginNamesNoRepository(REMOTE),
+        NotesBranchMissingError(branch="notes", attempted_remotes=(REMOTE,)),
+        OriginNamesNoRepository(origin_url=REMOTE),
         BranchAlreadyPublishedError(branch="work", remote=REMOTE),
-        ActionNotInstalled(REMOTE),
-        MirrorNotInstalled(REMOTE),
-        NotesRepositoryUnresolvedError(REMOTE),
+        ActionNotInstalled(remote=REMOTE),
+        MirrorNotInstalled(remote=REMOTE),
+        NotesRepositoryUnresolvedError(notes_remote=REMOTE),
         PublicationPushRefusedError(
             status=1,
             detail="refused",
             arguments=("push", REMOTE),
             notes_remote=REMOTE,
-            notes_repository=Repository("owner", "notes"),
+            notes_repository=Repository(owner="owner", name="notes"),
         ),
     ],
     ids=lambda error: type(error).__name__,
@@ -126,17 +126,21 @@ def test_the_notes_setup_names_the_remote_without_its_credential(
     """
     The setup records the remote as given, and prints it without the token.
     """
-    git = GitCommandRunner(tmp_path)
+    git = GitCommandRunner(working_directory=tmp_path)
     git.run("init", "--quiet")
     setup = PersonalNotesSetup(
         project_root=tmp_path,
         environment={},
-        request=SetupRequest.from_arguments([SetupOption.REMOTE, REMOTE]),
+        request=SetupRequest.from_arguments(arguments=[SetupOption.REMOTE, REMOTE]),
         github=None,
-        plugin_root=PluginRoot(RepositoryLocation.PLUGIN.value),
+        plugin_root=PluginRoot(directory=RepositoryLocation.PLUGIN.value),
     )
 
-    setup.verify_notes_remote_access(SetupReport(SetupCheckExitCode.SUCCESS, {}, []))
+    setup.verify_notes_remote_access(
+        initial_report=SetupReport(
+            exit_code=SetupCheckExitCode.SUCCESS, results={}, repository_results=[]
+        )
+    )
     setup.point_notes_remote()
 
     printed = "".join(capfd.readouterr())
@@ -154,9 +158,9 @@ def test_a_notes_remote_git_would_not_record_is_named_without_its_credential(
     setup = PersonalNotesSetup(
         project_root=tmp_path,
         environment={},
-        request=SetupRequest.from_arguments([SetupOption.REMOTE, REMOTE]),
+        request=SetupRequest.from_arguments(arguments=[SetupOption.REMOTE, REMOTE]),
         github=None,
-        plugin_root=PluginRoot(RepositoryLocation.PLUGIN.value),
+        plugin_root=PluginRoot(directory=RepositoryLocation.PLUGIN.value),
     )
 
     with pytest.raises(GitCommandFailed) as refusal:

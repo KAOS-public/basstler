@@ -31,9 +31,11 @@ def reads_of(
     :param argument_words: The words the traced program was called with.
     :return: The reads recorded from *trace*, for a suite started at the root.
     """
-    reads = SuiteReads(TRACED_ROOT, TRACED_ROOT, argument_words)
-    for line in TextFile(trace.value).read().splitlines():
-        reads.record(line)
+    reads = SuiteReads(
+        root=TRACED_ROOT, start_directory=TRACED_ROOT, argument_words=argument_words
+    )
+    for line in TextFile(path=trace.value).read().splitlines():
+        reads.record(line=line)
     return reads
 
 
@@ -133,7 +135,7 @@ def repository(tmp_path: Path) -> Path:
     A repository ignoring ``*.log``.
     """
     subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
-    TextFile(tmp_path / ".gitignore").write("*.log\n")
+    TextFile(path=tmp_path / ".gitignore").write(text="*.log\n")
     return tmp_path
 
 
@@ -144,7 +146,7 @@ def test_the_repository_paths_leave_out_what_git_ignores_and_its_own_records(
     No change can hold ``run.log`` or ``.git/config``, so they are no reads to declare.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= {
         root / "README.md",
         root / "run.log",
@@ -162,7 +164,7 @@ def test_a_path_whose_name_holds_a_line_break_is_left_out_when_git_ignores_it(
     exchange also breaks where Windows turns each line break into ``\r\n``.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= {root / "README.md", root / "two\nlines.log"}
 
     assert reads.repository_paths() == [PurePosixPath("README.md")]
@@ -184,7 +186,7 @@ def test_the_report_counts_the_reads_of_gits_records(repository: Path):
     A suite reading the tree through git would otherwise look as if it read nothing.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= under(
         root,
         WorkspaceLocation.GIT_DIRECTORY / "HEAD",
@@ -192,8 +194,8 @@ def test_the_report_counts_the_reads_of_gits_records(repository: Path):
     )
 
     report = reads.record_of(
-        PurePosixPath("packages/hub/tests"), ran_every_test=True
-    ).report((), DeclaredReads())
+        suite=PurePosixPath("packages/hub/tests"), ran_every_test=True
+    ).report(own_areas=(), declared=DeclaredReads())
 
     assert "2 paths in git's own records" in report.splitlines()[2]
 
@@ -204,7 +206,7 @@ def test_the_report_counts_the_reads_outside_the_suites_own_areas(repository: Pa
     ``packages/hub``, whose own read is only counted.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= under(
         root,
         "packages/hub/tests/test_a.py",
@@ -214,8 +216,8 @@ def test_the_report_counts_the_reads_outside_the_suites_own_areas(repository: Pa
     )
 
     report = reads.record_of(
-        PurePosixPath("packages/hub/tests"), ran_every_test=True
-    ).report((PurePosixPath("packages/hub"),), DeclaredReads())
+        suite=PurePosixPath("packages/hub/tests"), ran_every_test=True
+    ).report(own_areas=(PurePosixPath("packages/hub"),), declared=DeclaredReads())
 
     assert (
         report.splitlines()[2],
@@ -231,12 +233,12 @@ def test_the_reads_outside_are_folded_so_the_summary_stays_short(repository: Pat
     A suite reading thousands of paths would bury the reports after it.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= under(root, "AGENTS.md")
 
     report = reads.record_of(
-        PurePosixPath("packages/hub/tests"), ran_every_test=True
-    ).report((), DeclaredReads())
+        suite=PurePosixPath("packages/hub/tests"), ran_every_test=True
+    ).report(own_areas=(), declared=DeclaredReads())
 
     assert (
         report.splitlines()[4].startswith("<details>"),
@@ -249,22 +251,22 @@ def test_the_reads_outside_are_folded_so_the_summary_stays_short(repository: Pat
 
 def test_the_lookups_tools_make_are_told_apart_from_the_suites_reads():
     """
-    Each line of the trace beside whether it is a tool's probe:
+    Each line of the trace beside whether it is a tool's probe::
 
-    - ``openat AGENTS.md``: no, it was opened, though the scan also looked it up
-    - ``AGENTS.md/pyvenv.cfg``, ``docs/pyvenv.cfg``, ``docs/conda-meta/history``: yes,
-      the environment scan
-    - ``docs``: yes, an entry the scan looked up
-    - ``packages/.pytest.ini``, ``packages/pyproject.toml``: yes, pytest's
-      configuration search
-    - ``packages``: yes, a directory that search looked in
-    - ``auto``: yes, a word pytest was called with
-    - ``2``: yes, a number a test gave a child process as an option's value
-    - ``.pdbrc``: yes, the debugger's settings, which no call could open
-    - ``HEAD..0123abcd``: yes, a revision range git checks is no path
-    - ``pytest-cache-files-ab12cd34`` and a file in it: yes, pytest's cache
-    - ``plugin/skills/a/SKILL.md``: no, a lookup of a file the suite needs
-    - ``/workspace``: yes, the root itself
+        - ``openat AGENTS.md``: no, it was opened, though the scan also looked it up
+        - ``AGENTS.md/pyvenv.cfg``, ``docs/pyvenv.cfg``, ``docs/conda-meta/history``: yes,
+          the environment scan
+        - ``docs``: yes, an entry the scan looked up
+        - ``packages/.pytest.ini``, ``packages/pyproject.toml``: yes, pytest's
+          configuration search
+        - ``packages``: yes, a directory that search looked in
+        - ``auto``: yes, a word pytest was called with
+        - ``2``: yes, a number a test gave a child process as an option's value
+        - ``.pdbrc``: yes, the debugger's settings, which no call could open
+        - ``HEAD..0123abcd``: yes, a revision range git checks is no path
+        - ``pytest-cache-files-ab12cd34`` and a file in it: yes, pytest's cache
+        - ``plugin/skills/a/SKILL.md``: no, a lookup of a file the suite needs
+        - ``/workspace``: yes, the root itself
     """
     reads = reads_of(StraceTrace.TOOL_PROBES, frozenset({"auto"}))
 
@@ -293,7 +295,7 @@ def test_the_record_holds_no_probe(repository: Path):
     ``README.md``, which a test opened, is.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= under(
         root,
         "README.md",
@@ -305,7 +307,9 @@ def test_the_record_holds_no_probe(repository: Path):
     )
     reads.opened_texts.add(str(root / "README.md"))
 
-    record = reads.record_of(PurePosixPath("packages/hub/tests"), ran_every_test=True)
+    record = reads.record_of(
+        suite=PurePosixPath("packages/hub/tests"), ran_every_test=True
+    )
 
     assert (record.repository_paths, record.git_record_paths) == (
         frozenset({PurePosixPath("README.md")}),
@@ -327,11 +331,11 @@ def record_reading(*paths: str, git_record_paths: frozenset = frozenset()):
     :return: A record of the hub suite having read *paths*.
     """
     return SuiteRecord(
-        HUB_SUITE,
-        frozenset(map(PurePosixPath, paths)),
-        git_record_paths,
-        0,
-        True,
+        suite=HUB_SUITE,
+        repository_paths=frozenset(map(PurePosixPath, paths)),
+        git_record_paths=git_record_paths,
+        unplaced_path_count=0,
+        ran_every_test=True,
     )
 
 
@@ -342,22 +346,25 @@ def test_a_directory_holding_an_own_area_is_no_undeclared_read():
     record = record_reading("packages", "packages/hub/tests/test_a.py")
 
     assert (
-        DeclaredReads().undeclared_paths(record, (PurePosixPath("packages/hub"),)) == []
+        DeclaredReads().undeclared_paths(
+            record=record, own_areas=(PurePosixPath("packages/hub"),)
+        )
+        == []
     )
 
 
 def test_a_read_outside_every_declared_path_and_own_area_is_undeclared():
     """
-    With ``plugin/skills`` and ``AGENTS.md`` declared and ``packages/hub`` its own:
+    With ``plugin/skills`` and ``AGENTS.md`` declared and ``packages/hub`` its own::
 
-    - ``plugin/skills/a/SKILL.md``: declared, under a declared directory
-    - ``AGENTS.md``: declared
-    - ``packages/hub/tests/test_a.py``: its own
-    - ``plugin/hooks/hooks.json``: undeclared
-    - ``docs/index.md``: undeclared
+        - ``plugin/skills/a/SKILL.md``: declared, under a declared directory
+        - ``AGENTS.md``: declared
+        - ``packages/hub/tests/test_a.py``: its own
+        - ``plugin/hooks/hooks.json``: undeclared
+        - ``docs/index.md``: undeclared
     """
     declared = DeclaredReads(
-        (PurePosixPath("plugin/skills"), PurePosixPath("AGENTS.md"))
+        paths=(PurePosixPath("plugin/skills"), PurePosixPath("AGENTS.md"))
     )
     record = record_reading(
         "plugin/skills/a/SKILL.md",
@@ -367,7 +374,9 @@ def test_a_read_outside_every_declared_path_and_own_area_is_undeclared():
         "docs/index.md",
     )
 
-    assert declared.undeclared_paths(record, (PurePosixPath("packages/hub"),)) == [
+    assert declared.undeclared_paths(
+        record=record, own_areas=(PurePosixPath("packages/hub"),)
+    ) == [
         PurePosixPath("docs/index.md"),
         PurePosixPath("plugin/hooks/hooks.json"),
     ]
@@ -382,7 +391,10 @@ def test_a_read_through_git_is_undeclared_unless_the_suite_declares_it(
     """
     record = record_reading(git_record_paths=frozenset({PurePosixPath(".git/HEAD")}))
 
-    assert DeclaredReads(git=declares_git).reads_git_undeclared(record) == undeclared
+    assert (
+        DeclaredReads(git=declares_git).reads_git_undeclared(record=record)
+        == undeclared
+    )
 
 
 def test_the_report_lists_each_undeclared_read(repository: Path):
@@ -390,9 +402,9 @@ def test_the_report_lists_each_undeclared_read(repository: Path):
     ``docs/index.md`` is outside what the suite declares, ``AGENTS.md`` is not.
     """
     record = record_reading("docs/index.md", "AGENTS.md")
-    declared = DeclaredReads((PurePosixPath("AGENTS.md"),))
+    declared = DeclaredReads(paths=(PurePosixPath("AGENTS.md"),))
 
-    report = record.report((), declared)
+    report = record.report(own_areas=(), declared=declared)
 
     assert [line for line in report.splitlines() if line.startswith("- `")] == [
         "- `docs/index.md`"
@@ -410,12 +422,14 @@ def test_a_record_holds_the_repository_paths_and_the_reads_through_git(
     ``run.log`` neither.
     """
     root = PurePosixPath(repository.as_posix())
-    reads = SuiteReads(root, root)
+    reads = SuiteReads(root=root, start_directory=root)
     reads.paths |= under(
         root, "README.md", "run.log", WorkspaceLocation.GIT_DIRECTORY / "HEAD"
     )
 
-    record = reads.record_of(PurePosixPath("packages/hub/tests"), ran_every_test=True)
+    record = reads.record_of(
+        suite=PurePosixPath("packages/hub/tests"), ran_every_test=True
+    )
 
     assert (record.repository_paths, record.git_record_paths) == (
         frozenset(reads.repository_paths()),
@@ -430,26 +444,30 @@ def test_the_records_of_two_shards_join_into_the_reads_of_both():
     """
     suite = PurePosixPath("packages/hub/tests")
     first = SuiteRecord(
-        suite,
-        frozenset({PurePosixPath("README.md")}),
-        frozenset({PurePosixPath(".git/HEAD")}),
-        0,
-        True,
+        suite=suite,
+        repository_paths=frozenset({PurePosixPath("README.md")}),
+        git_record_paths=frozenset({PurePosixPath(".git/HEAD")}),
+        unplaced_path_count=0,
+        ran_every_test=True,
     )
     second = SuiteRecord(
-        suite,
-        frozenset({PurePosixPath("README.md"), PurePosixPath("AGENTS.md")}),
-        frozenset(),
-        1,
-        True,
+        suite=suite,
+        repository_paths=frozenset(
+            {PurePosixPath("README.md"), PurePosixPath("AGENTS.md")}
+        ),
+        git_record_paths=frozenset(),
+        unplaced_path_count=1,
+        ran_every_test=True,
     )
 
-    assert first.merged_with(second) == SuiteRecord(
-        suite,
-        frozenset({PurePosixPath("README.md"), PurePosixPath("AGENTS.md")}),
-        frozenset({PurePosixPath(".git/HEAD")}),
-        1,
-        True,
+    assert first.merged_with(other=second) == SuiteRecord(
+        suite=suite,
+        repository_paths=frozenset(
+            {PurePosixPath("README.md"), PurePosixPath("AGENTS.md")}
+        ),
+        git_record_paths=frozenset({PurePosixPath(".git/HEAD")}),
+        unplaced_path_count=1,
+        ran_every_test=True,
     )
 
 
@@ -464,10 +482,22 @@ def test_two_shards_ran_every_test_only_when_both_did(
     A shard whose pytest stopped early leaves the suite's reads incomplete.
     """
     suite = PurePosixPath("packages/hub/tests")
-    first = SuiteRecord(suite, frozenset(), frozenset(), 0, first_ran_every_test)
-    second = SuiteRecord(suite, frozenset(), frozenset(), 0, second_ran_every_test)
+    first = SuiteRecord(
+        suite=suite,
+        repository_paths=frozenset(),
+        git_record_paths=frozenset(),
+        unplaced_path_count=0,
+        ran_every_test=first_ran_every_test,
+    )
+    second = SuiteRecord(
+        suite=suite,
+        repository_paths=frozenset(),
+        git_record_paths=frozenset(),
+        unplaced_path_count=0,
+        ran_every_test=second_ran_every_test,
+    )
 
-    assert first.merged_with(second).ran_every_test == joined_ran_every_test
+    assert first.merged_with(other=second).ran_every_test == joined_ran_every_test
 
 
 def test_a_record_written_into_a_directory_reads_back_the_same(tmp_path: Path):
@@ -475,16 +505,16 @@ def test_a_record_written_into_a_directory_reads_back_the_same(tmp_path: Path):
     A shard writes its records for the run that joins them.
     """
     record = SuiteRecord(
-        PurePosixPath("packages/hub/tests"),
-        frozenset({PurePosixPath("README.md")}),
-        frozenset({PurePosixPath(".git/HEAD")}),
-        2,
-        True,
+        suite=PurePosixPath("packages/hub/tests"),
+        repository_paths=frozenset({PurePosixPath("README.md")}),
+        git_record_paths=frozenset({PurePosixPath(".git/HEAD")}),
+        unplaced_path_count=2,
+        ran_every_test=True,
     )
 
-    record.write(tmp_path)
+    record.write(directory=tmp_path)
 
-    assert [SuiteRecord.read(path) for path in tmp_path.iterdir()] == [record]
+    assert [SuiteRecord.read(path=path) for path in tmp_path.iterdir()] == [record]
 
 
 # %% a traced run
@@ -495,10 +525,12 @@ def test_a_traced_program_reports_its_status_and_the_files_it_read(repository: P
     """
     ``cat README.md`` run in the repository reads ``README.md`` and passes.
     """
-    TextFile(repository / "README.md").write("read me\n")
-    call = ProgramCall("cat", ("README.md",))
+    TextFile(path=repository / "README.md").write(text="read me\n")
+    call = ProgramCall(program="cat", arguments=("README.md",))
 
-    traced = ReadTracer(repository).run(call, dict(os.environ), repository)
+    traced = ReadTracer(root=repository).run(
+        call=call, variables=dict(os.environ), directory=repository
+    )
 
     assert (traced.exit_status, traced.reads.repository_paths()) == (
         0,
@@ -511,8 +543,10 @@ def test_a_word_the_traced_program_was_called_with_is_a_probe(repository: Path):
     """
     ``stat auto`` looks up ``auto`` only because it was given the word.
     """
-    call = ProgramCall("stat", ("auto",))
+    call = ProgramCall(program="stat", arguments=("auto",))
 
-    traced = ReadTracer(repository).run(call, dict(os.environ), repository)
+    traced = ReadTracer(root=repository).run(
+        call=call, variables=dict(os.environ), directory=repository
+    )
 
     assert PurePosixPath(repository.as_posix(), "auto") in traced.reads.tool_probes
