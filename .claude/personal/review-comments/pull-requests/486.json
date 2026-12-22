@@ -1,9 +1,9 @@
 {
   "number": 486,
-  "read_at": "2026-12-22T12:02:56.810351Z",
+  "read_at": "2026-12-22T12:30:26.092326Z",
   "threads": {
     "4993586875": {
-      "id": "PRRT_kwDOVMbtZs7Gsx7D",
+      "id": "4993586875",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commands.py",
@@ -42,7 +42,7 @@
       ]
     },
     "4993590488": {
-      "id": "PRRT_kwDOVMbtZs7Gsye8",
+      "id": "4993590488",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commit_range.py",
@@ -71,7 +71,7 @@
       ]
     },
     "4993592500": {
-      "id": "PRRT_kwDOVMbtZs7Gsyyr",
+      "id": "4993592500",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/git/src/basstler/git/commit_range.py",
@@ -100,7 +100,7 @@
       ]
     },
     "4994065123": {
-      "id": "PRRT_kwDOVMbtZs7Gt6R5",
+      "id": "4994065123",
       "isResolved": false,
       "isOutdated": true,
       "path": "packages/github/src/basstler/github/rest_models.py",
@@ -139,7 +139,7 @@
       ]
     },
     "4994067102": {
-      "id": "PRRT_kwDOVMbtZs7Gt6kC",
+      "id": "4994067102",
       "isResolved": true,
       "isOutdated": true,
       "path": "packages/review-triage/src/basstler/review_triage/base_branch_merges.py",
@@ -168,7 +168,7 @@
       ]
     },
     "4994219841": {
-      "id": "PRRT_kwDOVMbtZs7GuRtM",
+      "id": "4994219841",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/definitions.py",
@@ -187,7 +187,7 @@
       ]
     },
     "4994224434": {
-      "id": "PRRT_kwDOVMbtZs7GuSXu",
+      "id": "4994224434",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/definitions.py",
@@ -206,7 +206,7 @@
       ]
     },
     "4994302831": {
-      "id": "PRRT_kwDOVMbtZs7GueKR",
+      "id": "4994302831",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/file_moves.py",
@@ -225,7 +225,7 @@
       ]
     },
     "4994304772": {
-      "id": "PRRT_kwDOVMbtZs7Guecn",
+      "id": "4994304772",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/module_moves.py",
@@ -244,7 +244,7 @@
       ]
     },
     "4994307230": {
-      "id": "PRRT_kwDOVMbtZs7Gue1q",
+      "id": "4994307230",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/moved_definitions.py",
@@ -263,11 +263,11 @@
       ]
     },
     "4994310080": {
-      "id": "PRRT_kwDOVMbtZs7GufQl",
+      "id": "4994310080",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/python_source.py",
-      "line": 296,
+      "line": 332,
       "comments": [
         {
           "databaseId": 4994310080,
@@ -282,7 +282,7 @@
       ]
     },
     "4994315721": {
-      "id": "PRRT_kwDOVMbtZs7GugJG",
+      "id": "4994315721",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/recorded_plans.py",
@@ -301,7 +301,7 @@
       ]
     },
     "4994341789": {
-      "id": "PRRT_kwDOVMbtZs7GukQj",
+      "id": "4994341789",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/src/basstler/review_triage/workspace_packages.py",
@@ -320,7 +320,7 @@
       ]
     },
     "4994346274": {
-      "id": "PRRT_kwDOVMbtZs7Guk6l",
+      "id": "4994346274",
       "isResolved": false,
       "isOutdated": false,
       "path": "packages/review-triage/tests/review_triage/conftest.py",
