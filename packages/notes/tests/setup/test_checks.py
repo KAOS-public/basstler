@@ -35,8 +35,9 @@ from basstler.setup.dependencies import (
     InstalledDistribution,
     RequirementSource,
 )
+from basstler.setup.environment import SetupBasstlerVariable
 from basstler.setup.feature_tips import FeatureTipsSetup
-from basstler.setup.locations import SetupPluginSkillLocation
+from basstler.setup.locations import BasstlerHomeFile, SetupPluginSkillLocation
 from basstler.setup.report import CheckStatus, InspectedClone, SetupCheckName
 from basstler.text_file import TextFile
 
@@ -57,6 +58,7 @@ def clone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> InspectedClone:
         "from_this_package",
         lambda: InstalledDistribution(name=Distribution.NOTES),
     )
+    monkeypatch.setenv(SetupBasstlerVariable.HOME, str(tmp_path / "home"))
     plugin_directory = tmp_path / "plugin"
     shutil.copytree(
         DatasetLocation.SET_UP_CHECKOUT / plugin_directory.name, plugin_directory
@@ -189,6 +191,19 @@ def test_a_missing_requirement_is_left_to_the_script(
         InstalledDistribution,
         "requirements",
         lambda self: (Dependency(specifier="a-distribution-nobody-installed"),),
+    )
+
+    assert PackageDependenciesCheck().result(clone=clone) is None
+
+
+def test_an_install_under_way_is_left_to_the_script(
+    clone: InspectedClone, tmp_path: Path
+):
+    """
+    Every requirement can be there while an install is still replacing the package.
+    """
+    (tmp_path / "home" / BasstlerHomeFile.INSTALL_LOCKS / "a-project").mkdir(
+        parents=True
     )
 
     assert PackageDependenciesCheck().result(clone=clone) is None

@@ -79,6 +79,12 @@ class BasstlerHomeFile(PathEnumeration):
     it.
     """
 
+    INSTALL_LOCKS = Path("install-locks")
+    """
+    The directory holding one lock for each environment being created or installed into,
+    under the environment's own name.
+    """
+
     SESSION_PLUGIN = Path("session-plugin.json")
     """
     The release and source of the plugin the last session started with.
