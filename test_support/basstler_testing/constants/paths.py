@@ -595,12 +595,6 @@ class DatasetLocation(PathEnumeration):
     before handing it on.
     """
 
-    MERGE_WORKFLOW_REMOVAL_STUB = STUBS / "merge_workflow_removal_from_environment.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.merge_workflow_removal`'s command,
-    printing what the environment says.
-    """
-
     SITE_WORKFLOW_REFRESH_OUTPUT = DIRECTORY / "site-workflow-refresh-output.txt"
     """
     What the real command prints once it wrote the current site workflow.
@@ -610,11 +604,6 @@ class DatasetLocation(PathEnumeration):
     """
     A script standing in for the setup check, which needs setup until the file of
     :class:`basstler_testing.session_start_steps.SlowUpdate` is written.
-    """
-
-    MERGE_WORKFLOW_REMOVAL_OUTPUT = DIRECTORY / "merge-workflow-removal-output.txt"
-    """
-    What the real command prints once it proposed removing the merge workflow.
     """
 
     PULL_REQUEST_SOURCE_RECORDING = STUBS / "pull_request_source_from_recording.py"

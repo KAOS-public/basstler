@@ -8,11 +8,16 @@ Usage:
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
+
 from cyclopts import App
 
 from basstler.exit_codes import StackExitCode
 from basstler.plan_site.build_start import recorded_site
 from basstler.plan_site.publication import clone_publication
+from basstler.plan_site.site_repository import SiteRepository
+from basstler.plan_site.user_steps import PendingStep
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
 
@@ -20,6 +25,47 @@ logger = StandardStreamHandler.logger_for(__name__)
 """
 This module's logger, which is also what its command prints through.
 """
+
+# %% the proposal
+
+
+@dataclass(frozen=True)
+class MergeWorkflowRemovalProposal:
+    """
+    Proposes removing the merge workflow that started :attr:`site`'s build.
+    """
+
+    site: SiteRepository
+    """
+    The repository the plan site is built in.
+    """
+
+    def prepare(self) -> Callable[[], str] | None:
+        """
+        Read whether there is a merge workflow to remove, changing nothing.
+
+        :return: What proposes its removal and answers the step left to the user;
+            ``None`` when the default branch holds no merge workflow.
+        """
+        propose = clone_publication(
+            BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name
+        ).prepare_merge_workflow_removal()
+        return None if propose is None else lambda: self.step_left(propose())
+
+    @staticmethod
+    def step_left(step: PendingStep) -> str:
+        """
+        :param step: The step merging the proposal.
+        :return: Why the removal is proposed, and the step.
+        """
+        return (
+            "The plan site's merge workflow on the default branch is no longer needed, "
+            "and GitHub blocks its trigger on public repositories, so it fails to start "
+            f"on every pull request. Its removal is proposed:\n{step.render()}"
+        )
+
+
+# %% the command line
 
 app = App(help=__doc__)
 """
@@ -40,16 +86,9 @@ def remove_merge_workflow() -> StackExitCode:
     site = recorded_site()
     if site is None:
         return StackExitCode.SUCCESS
-    step = clone_publication(
-        BasstlerSource.LATEST_RELEASE.value, site.repository.full_name
-    ).remove_merge_workflow()
-    if step is None:
-        return StackExitCode.SUCCESS
-    logger.info(
-        "The plan site's merge workflow on the default branch is no longer needed, and "
-        "GitHub blocks its trigger on public repositories, so it fails to start on every "
-        f"pull request. Its removal is proposed:\n{step.render()}"
-    )
+    propose = MergeWorkflowRemovalProposal(site).prepare()
+    if propose is not None:
+        logger.info(propose())
     return StackExitCode.SUCCESS
 
 

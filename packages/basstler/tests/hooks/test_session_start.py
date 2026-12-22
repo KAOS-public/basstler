@@ -52,10 +52,10 @@ from basstler.plan.merged_items.every_plan import (
     MergedItemsSummary,
 )
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
-from basstler.plan_site import merge_workflow_removal
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.session_start_steps import (
     LocalServiceUpdate,
+    MergeWorkflowCleanup,
     SiteAccessCheck,
     SiteWorkflowUpdate,
 )
@@ -75,7 +75,6 @@ from basstler_testing.constants.environment import (
     ConfigurationVariable,
     FileMode,
     InterpreterStubVariable,
-    MergeWorkflowRemovalStubVariable,
     ServiceControllerStubVariable,
     PullRequestStubVariable,
     ScrubbedEnvironmentPrefix,
@@ -257,9 +256,6 @@ def session_start_repository(
     scratch_repository.install_package()
     scratch_repository.replace_package_module(
         basstler.github, DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
-    )
-    scratch_repository.replace_package_module(
-        merge_workflow_removal, DatasetLocation.MERGE_WORKFLOW_REMOVAL_STUB
     )
     scratch_repository.install_package_environment()
     scratch_repository.write_setup_prerequisites()
@@ -2679,73 +2675,6 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     )
 
 
-# %% the plan site's merge workflow
-
-
-def publish_hub_and_run(
-    repository: ScratchRepository, environment: Mapping[str, str]
-) -> subprocess.CompletedProcess[str]:
-    """
-    Run session-start.sh against a notes branch that lists a plan site.
-
-    :param repository: The fixture-built scratch repository.
-    :param environment: Variables to set for the hook's run.
-    :return: The finished session-start.sh process.
-    """
-    return publish_and_run(
-        repository, {SiteProjectLocation.PLAN_HUB: HUB_FILE}, environment
-    )
-
-
-def test_says_the_pull_request_that_removes_the_merge_workflow(
-    session_start_repository: ScratchRepository,
-):
-    """
-    The merge workflow an earlier release installed fails to start on every pull
-    request, so the session says what to merge to remove it.
-    """
-    result = publish_hub_and_run(
-        session_start_repository,
-        {
-            MergeWorkflowRemovalStubVariable.OUTPUT: str(
-                DatasetLocation.MERGE_WORKFLOW_REMOVAL_OUTPUT
-            )
-        },
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert (
-        DatasetLocation.MERGE_WORKFLOW_REMOVAL_OUTPUT.read_text(
-            encoding="utf-8"
-        ).rstrip("\n")
-        in result.stdout
-    )
-
-
-def test_says_nothing_of_the_merge_workflow_when_none_is_installed(
-    session_start_repository: ScratchRepository,
-):
-    result = publish_hub_and_run(session_start_repository, {})
-
-    assert result.returncode == 0, result.stderr
-    assert "merge workflow" not in result.stdout
-
-
-def test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails(
-    session_start_repository: ScratchRepository,
-):
-    failure = "GitHub refused the read"
-
-    result = publish_hub_and_run(
-        session_start_repository,
-        {MergeWorkflowRemovalStubVariable.FAILURE: failure},
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert merge_workflow_removal.__name__ in result.stdout
-    assert failure in result.stdout
-
-
 # %% the site's repository
 
 
@@ -2753,8 +2682,8 @@ def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
     session_start_repository: ScratchRepository,
 ):
     """
-    The notes name a site whose repository cannot be told, so both steps fail before
-    they ask GitHub anything.
+    The notes name a site whose repository cannot be told, so every step fails before
+    it asks GitHub anything.
     """
     declare_playbook(session_start_repository, PlaybookSnippet.SITE_REPOSITORY_STEPS)
 
@@ -2763,9 +2692,6 @@ def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
         {
             SiteProjectLocation.PLAN_HUB: HUB_FILE,
             SiteWorkflowLocation.PLAN_SITE_DISPATCH: "not a workflow",
-        },
-        {
-            MergeWorkflowRemovalStubVariable.FAILURE: "refused the merge workflow",
         },
     )
 
@@ -2780,11 +2706,9 @@ def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
     assert access.startswith(
         f"    {SiteAccessCheck.summary_label}: {NOT_CHECKED_PREFIX}"
     )
-    assert workflow.startswith(
-        f"    {SiteWorkflowUpdate.summary_label}: {NOT_CHECKED_PREFIX}"
-    )
-    assert workflow.endswith(f" - run: {SiteWorkflowUpdate.retry_command}")
-    assert merge_workflow_removal.__name__ in removal
+    for line, step in ((workflow, SiteWorkflowUpdate), (removal, MergeWorkflowCleanup)):
+        assert line.startswith(f"    {step.summary_label}: {NOT_CHECKED_PREFIX}")
+        assert line.endswith(f" - run: {step.retry_command}")
 
 
 # %% the local site's service
@@ -2992,11 +2916,9 @@ def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook
     With no module replaced by a stand-in, the runner reads what every distribution
     contributes, runs, and has its row in the summary.
     """
-    for module in (
-        basstler.github,
-        merge_workflow_removal,
-    ):
-        session_start_repository.replace_package_module(module, Path(module.__file__))
+    session_start_repository.replace_package_module(
+        basstler.github, Path(basstler.github.__file__)
+    )
 
     result = run_with_playbook(
         session_start_repository,

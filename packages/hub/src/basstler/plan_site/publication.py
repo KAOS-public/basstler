@@ -644,14 +644,25 @@ class PlanSitePublication:
         self, notes_details: RepositoryDetails | None = None
     ) -> PendingStep | None:
         """
-        Propose removing the merge workflow an earlier release put on the notes
-        repository's default branch, in a pull request from :attr:`merge_workflow_branch`
-        so the removal passes the repository's checks like any other change.
+        Make the proposal of :meth:`prepare_merge_workflow_removal`.
 
         :param notes_details: The notes repository's details, read when not given.
-        :return: The step merging the proposal, ``None`` when the default branch holds no
-            merge workflow or belongs to a fork, whose default branch stays as its
-            upstream's.
+        :return: The step merging the proposal, ``None`` when there is none to make.
+        """
+        propose = self.prepare_merge_workflow_removal(notes_details)
+        return None if propose is None else propose()
+
+    def prepare_merge_workflow_removal(
+        self, notes_details: RepositoryDetails | None = None
+    ) -> Callable[[], PendingStep] | None:
+        """
+        Read whether an earlier release put a merge workflow on the notes repository's
+        default branch, changing nothing.
+
+        :param notes_details: The notes repository's details, read when not given.
+        :return: What proposes its removal and answers the step merging the proposal,
+            ``None`` when the default branch holds no merge workflow or belongs to a
+            fork, whose default branch stays as its upstream's.
         """
         notes_repository = self.dispatch_workflow.notes_repository
         location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()
@@ -665,6 +676,20 @@ class PlanSitePublication:
             )
         if notes_details.is_fork:
             return None
+        return lambda: self.propose_merge_workflow_removal(default_branch, default_tip)
+
+    def propose_merge_workflow_removal(
+        self, default_branch: RemoteBranch[GitHubRemote], default_tip: str
+    ) -> PendingStep:
+        """
+        Propose the removal in a pull request from :attr:`merge_workflow_branch`, so it
+        passes the repository's checks like any other change.
+
+        :param default_branch: The notes repository's default branch.
+        :param default_tip: Its tip, which holds the merge workflow.
+        :return: The step merging the proposal.
+        """
+        location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()
         head = RemoteBranch(
             GitHubRemote(self.git, self.notes_remote), self.merge_workflow_branch
         )
@@ -686,8 +711,8 @@ class PlanSitePublication:
                 ).push
             )
         return MergeWorkflowRemoval(
-            Branch(notes_repository, default_branch.name),
-            Branch(notes_repository, head.name),
+            Branch(self.dispatch_workflow.notes_repository, default_branch.name),
+            Branch(self.dispatch_workflow.notes_repository, head.name),
         ).pending(self.github)
 
     def refresh_site_workflow(self) -> bool:
