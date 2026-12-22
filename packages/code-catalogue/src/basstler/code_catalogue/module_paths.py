@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import tomllib
 from collections.abc import Collection, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from fnmatch import fnmatchcase
 from functools import cached_property
@@ -388,6 +388,13 @@ class ImportRoots:
     The project files that cannot be read, ordered by path.
     """
 
+    known_declared_paths: dict[PurePosixPath, tuple[ModulePath, ...]] = field(
+        default_factory=dict, compare=False, repr=False
+    )
+    """
+    :meth:`declared_paths` of each file asked for so far.
+    """
+
     @classmethod
     def from_project_files(
         cls,
@@ -477,13 +484,17 @@ class ImportRoots:
         :return: The dotted path it is imported by from each import root holding it, the
             deepest root's first.
         """
+        if path in self.known_declared_paths:
+            return self.known_declared_paths[path]
         found = {
             root.dotted_path(path): root.directory
             for root in reversed(self.roots_holding(path))
         }
-        return tuple(
+        declared = tuple(
             ModulePath(name, directory) for name, directory in reversed(found.items())
         )
+        self.known_declared_paths[path] = declared
+        return declared
 
     def possible_paths(self, path: PurePosixPath) -> frozenset[str]:
         """

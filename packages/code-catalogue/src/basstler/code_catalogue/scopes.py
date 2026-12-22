@@ -676,7 +676,7 @@ class ScopeReader:
         """
         return [
             value
-            for _, value in ast.iter_fields(node)
+            for value in vars(node).values()
             if isinstance(value, list) and value and isinstance(value[0], BLOCK_PARTS)
         ]
 

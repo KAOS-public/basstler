@@ -1052,36 +1052,41 @@ class DefinitionReader:
         """
         receivers = [*method.args.posonlyargs, *method.args.args][:1]
         reader = self.module.scope_reader
+        found = [
+            self.receiver_assignment(statement, assigned)
+            for receiver in receivers
+            for statement in reader.own_statements(method.body)
+            if not isinstance(statement, (ast.Delete, ast.AugAssign))
+            for target in reader.binding_expressions(statement)
+            for assigned in ast.walk(target)
+            if isinstance(assigned, ast.Attribute)
+            and isinstance(assigned.ctx, ast.Store)
+            and isinstance(assigned.value, ast.Name)
+            and assigned.value.id == receiver.arg
+        ]
         if (
-            not receivers
-            or self.is_static(method, body)
-            or receivers[0].arg
-            in reader.names_stored_in(method.body, counts_assignments=True)
+            found
+            and not self.is_static(method, body)
+            and receivers[0].arg
+            not in reader.names_stored_in(method.body, counts_assignments=True)
         ):
-            return
-        for statement in reader.own_statements(method.body):
-            if isinstance(statement, (ast.Delete, ast.AugAssign)):
-                continue
-            for target in reader.binding_expressions(statement):
-                for assigned in ast.walk(target):
-                    if (
-                        isinstance(assigned, ast.Attribute)
-                        and isinstance(assigned.ctx, ast.Store)
-                        and isinstance(assigned.value, ast.Name)
-                        and assigned.value.id == receivers[0].arg
-                    ):
-                        written = (
-                            statement
-                            if isinstance(statement, AssignmentNode)
-                            else assigned
-                        )
-                        yield ReceiverAssignment(
-                            assigned.attr,
-                            LineSpan(written.lineno, written.end_lineno),
-                            statement.annotation
-                            if isinstance(statement, ast.AnnAssign)
-                            else None,
-                        )
+            yield from found
+
+    @staticmethod
+    def receiver_assignment(
+        statement: ast.stmt, assigned: ast.Attribute
+    ) -> ReceiverAssignment:
+        """
+        :param statement: A statement of a method.
+        :param assigned: An attribute it assigns.
+        :return: The assignment.
+        """
+        written = statement if isinstance(statement, AssignmentNode) else assigned
+        return ReceiverAssignment(
+            assigned.attr,
+            LineSpan(written.lineno, written.end_lineno),
+            statement.annotation if isinstance(statement, ast.AnnAssign) else None,
+        )
 
     # %%% names
 

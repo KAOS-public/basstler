@@ -70,11 +70,18 @@ class NormalisedCode:
             )
         elif isinstance(value, ast.AST):
             tokens.append(type(value).__name__)
-            for name, content in ast.iter_fields(value):
+            held = vars(value)
+            for name in value._fields:
+                content = held.get(name)
                 if content is None or content == []:
                     continue
                 tokens.append(name)
-                cls.add_tokens(content, tokens)
+                if isinstance(content, str):
+                    tokens.append(f"{type(content).__name__} {content!r}")
+                elif isinstance(content, ast.expr_context):
+                    tokens.extend((type(content).__name__, ")"))
+                else:
+                    cls.add_tokens(content, tokens)
             tokens.append(")")
         elif isinstance(value, list):
             for item in value:
