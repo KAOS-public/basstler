@@ -1,13 +1,14 @@
 ## Review triage moves - PR #486 (branch review-triage/02-moves)
 
 Plan
-- Merge main (ddc3c9f3; brings #485 rule fixes and #523 krrood compliance), resolve 15 conflicting files
-- Make the PR's own code krrood-compliant: kw_only dataclasses, keyword-only params, keyword calls, no preposition names, docstrings (scripts/krrood-check.sh --since main)
-- Address open review threads: Annotated wrapper on RestReview.commit, shared base in definitions.py, dedupe with krrood check, dataclasses in file_moves/module_moves, Path in moved_definitions, krrood Bounds in python_source, recorded_plans enum, DeclaredDistributions method, dict[str, Any] class in conftest, commit-as-str class (review body)
-- Test on neem-4, push with maintenance push, watch CI
+- Address open review threads: RestReview.commit Annotated wrapper, shared base for definitions, dedupe definitions.py with krrood check, dataclass rename sources, Path in moved_definitions, krrood Bounds for LineSpan, recorded_plans enum, DeclaredDistributions method, class for dict[str, Any] in conftest, GitCommit instead of str commits (review body)
+- Test, push with maintenance push, watch CI, refresh description, answer threads
 
 Done
-- (nothing yet)
+- main (ddc3c9f3) merged at f64433fb, pushed; branch krrood-compliant (kw_only, `*`, keyword calls, docstrings, replace_* helpers)
+- Completed split leftovers from review-triage-integration: AnnotatedType fields + single_class_name, RenameSource.finds_moves (tests added)
+- Local suites green at f64433fb: review-triage 189, github 511, git 60, core 491, rules 290, reviews 238, stack 455
 
 Next
-- Resolve merge conflicts
+- Review threads one by one
+- Ask: RenameDetection.file_candidates is unused (from a later piece?) - remove?
