@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Iterator
+from concurrent.futures import Future, wait
 from pathlib import Path
 from threading import Barrier, Timer
 
@@ -24,6 +25,7 @@ from basstler.playbook.exceptions import ReportLineNotPrintable
 from basstler.playbook.playbook import Playbook, PlaybookFile
 from basstler.playbook.session_start import (
     NOT_CHECKED_PREFIX,
+    Deadline,
     SessionStart,
     SummaryRow,
 )
@@ -179,6 +181,41 @@ def test_a_local_step_not_answering_by_the_deadline_ends_the_run_there(
     assert rows == tuple(
         SummaryRow.from_lateness(step.summary_label, DEADLINE_SECONDS)
         for step in (hanging_local_step, later_step, check)
+    )
+
+
+def wait_ending_early(deadline: Deadline, *answers: Future) -> None:
+    """
+    Stands in for :meth:`Deadline.wait_for`, giving up well before the deadline, as a
+    coarse clock does by a moment.
+    """
+    wait(answers, timeout=DEADLINE_SECONDS)
+
+
+def test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there(
+    tmp_path: Path,
+    hanging_local_step: WaitingStep,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    No step starts beside one still running, though the deadline does not read as
+    passed.
+    """
+    monkeypatch.setattr(Deadline, "wait_for", wait_ending_early)
+    runs: list[str] = []
+    later_step, check = LocalStep("written", runs), Check("answered", runs)
+    deadline_seconds = 60 * DEADLINE_SECONDS
+
+    rows = SessionStart(Playbook((hanging_local_step, later_step, check))).run(
+        tmp_path, deadline_seconds
+    )
+
+    assert (runs, rows) == (
+        [],
+        tuple(
+            SummaryRow.from_lateness(step.summary_label, deadline_seconds)
+            for step in (hanging_local_step, later_step, check)
+        ),
     )
 
 
