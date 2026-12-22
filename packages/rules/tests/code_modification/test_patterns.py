@@ -24,6 +24,9 @@ FIRST_ARGUMENT_SAVED_AS = "first"
 class RunCallWithArgument(CodePattern):
     """
     A call of ``run`` given at least one argument, the first of which is saved.
+
+        >>> RunCallWithArgument.sources_in(source="run(command); run()")
+        ['run(command)']
     """
 
     @classproperty

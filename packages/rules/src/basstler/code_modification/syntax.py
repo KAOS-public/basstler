@@ -96,6 +96,31 @@ class ExpressionSyntax:
         value = expression.evaluated_value
         return value if isinstance(value, str) else None
 
+    @property
+    def is_dotted_name(self) -> bool:
+        """
+        Whether the expression is a name or an attribute of one, as ``self.path`` is, so
+        that writing it twice runs no code twice but a property's.
+        """
+        if isinstance(self.expression, libcst.Attribute):
+            return ExpressionSyntax(expression=self.expression.value).is_dotted_name
+        return isinstance(self.expression, libcst.Name)
+
+    @property
+    def operand_form(self) -> libcst.BaseExpression:
+        """
+        The expression as an attribute can be read of it: in parentheses unless it is a
+        name, an attribute, a call or a subscript, or has them already.
+        """
+        expression = self.expression
+        if expression.lpar or isinstance(
+            expression, libcst.Name | libcst.Attribute | libcst.Call | libcst.Subscript
+        ):
+            return expression
+        return expression.with_changes(
+            lpar=[libcst.LeftParen()], rpar=[libcst.RightParen()]
+        )
+
 
 # %% calls
 

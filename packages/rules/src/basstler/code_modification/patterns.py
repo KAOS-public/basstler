@@ -84,3 +84,15 @@ class CodePattern(ABC):
             module.module, cls.matcher, metadata_resolver=module.metadata
         ):
             yield Occurrence(node=node, location=module.positions[node])
+
+    @classmethod
+    def sources_in(cls, *, source: str) -> list[str]:
+        """
+        :param source: The source text of a module.
+        :return: The source text of every node in it with the shape of the pattern.
+        """
+        module = PositionedModule(module=libcst.parse_module(source))
+        return [
+            module.module.code_for_node(occurrence.node)
+            for occurrence in cls.found_in(module=module)
+        ]

@@ -18,6 +18,7 @@ from basstler.code_rules.rule_module import RuleModule
 from basstler.code_rules.rules import code_quality
 from basstler.code_rules.rules.code_quality import DocumentationRules
 from basstler.code_rules.rules.project import (
+    AgentInstructionsRules,
     PackageAndPluginRules,
     PortabilityRules,
     TemplatedPostsRules,
@@ -116,9 +117,12 @@ def test_the_checkers_are_those_of_the_checked_rules():
         PortabilityRules.START_BASH_THROUGH_ITS_LOCATOR.checker,
         PortabilityRules.READ_AND_WRITE_TEXT_THROUGH_TEXT_FILE.checker,
         PortabilityRules.READ_AND_WRITE_TEXT_AS_UTF_8.checker,
+        PortabilityRules.BUILD_FILE_URLS_WITH_AS_URI.checker,
+        PortabilityRules.WRITE_PATHS_AS_POSIX_TEXT.checker,
         PortabilityRules.REMOVE_TREES_THROUGH_DIRECTORY_TREE.checker,
         PortabilityRules.MOVE_THE_HOME_DIRECTORY_BY_PATCHING_PATH_HOME.checker,
         TemplatedPostsRules.NEVER_POST_THROUGH_THE_COMMAND_LINE.checker,
+        AgentInstructionsRules.SHOW_WHAT_A_PATTERN_MATCHES.checker,
     )
 
 

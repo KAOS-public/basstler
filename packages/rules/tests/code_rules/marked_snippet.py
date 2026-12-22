@@ -10,6 +10,7 @@ from functools import cached_property
 from pathlib import Path
 
 from basstler.code_rules.checker import CodeRuleChecker
+from basstler.text_file import TextFile
 
 # %% the marker
 
@@ -58,4 +59,15 @@ class MarkedSnippet:
         """
         return [
             violation.first_line for violation in checker.violations(path=self.path)
+        ]
+
+    def reported_code(self, *, checker: CodeRuleChecker) -> list[str]:
+        """
+        :return: The code of each violation *checker* reports in the snippet, as whole
+            lines without their indentation.
+        """
+        lines = TextFile(path=self.path).read().splitlines()
+        return [
+            "\n".join(lines[violation.first_line - 1 : violation.last_line]).strip()
+            for violation in checker.violations(path=self.path)
         ]

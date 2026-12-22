@@ -87,6 +87,9 @@ class PatternFunction(StrEnum):
 class PatternTextCall(CodePattern):
     """
     A call of a :class:`PatternFunction`, whichever way the file imports :mod:`re`.
+
+        >>> PatternTextCall.sources_in(source="import re; re.compile(text); pattern.match(text)")
+        ['re.compile(text)']
     """
 
     @classproperty
