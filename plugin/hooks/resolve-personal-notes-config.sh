@@ -352,25 +352,6 @@ format_git_identity() {
   printf '%s <%s>\n' "$1" "$2"
 }
 
-# effective_git_identity: prints "<name><TAB><email>" for the identity a commit
-# made here right now would actually carry, and returns 0. Returns 1 (prints
-# nothing) if git cannot determine one at all.
-#
-# Resolved via `git var GIT_AUTHOR_IDENT`, which applies git's real precedence -
-# GIT_AUTHOR_NAME/GIT_AUTHOR_EMAIL, then repository-local config, then global.
-# `git config --get user.name` deliberately not used: it reports the global
-# value even in a clone whose commits are correctly authored from the
-# environment, which is the one wrong answer a check about commit authorship
-# must never give.
-effective_git_identity() {
-  local author_identity
-  author_identity="$(git var GIT_AUTHOR_IDENT 2>/dev/null)" || return 1
-  # GIT_AUTHOR_IDENT is "<name> <<email>> <timestamp> <timezone>"; the trailing
-  # two fields are when the commit would be made, not who by.
-  printf '%s\n' "${author_identity}" \
-    | sed -E 's/^(.*) <(.*)> [0-9]+ [-+][0-9]{4}$/\1\t\2/'
-}
-
 # repository_local_git_identity: prints "<name><TAB><email>" for the identity
 # configured in this clone's own config, and returns 0. Returns 1 (prints
 # nothing) unless both halves are set - half an identity cannot author a commit,
@@ -504,12 +485,6 @@ BUILD_SITE_MODULE="basstler.plan_site"
 # basstler.plan_site.hub: registers a repository in the hub file, and prints the
 # address of a page on the plan site.
 PLAN_HUB_MODULE="basstler.plan_site.hub"
-# basstler.plan_site.publication: publishes this repository's plans on the user's plan
-# site, and starts the site's build on every push to the notes branch.
-PLAN_SITE_PUBLICATION_MODULE="basstler.plan_site.publication"
-# basstler.plan_site.dispatch_check: prints check-setup.sh's plan site status and
-# detail, from the notes branch's latest dispatch run.
-PLAN_SITE_DISPATCH_CHECK_MODULE="basstler.plan_site.dispatch_check"
 # basstler.plan_site.build_start: starts the plan site's build with this session's own
 # GitHub credential, after a push to the notes branch.
 PLAN_SITE_BUILD_START_MODULE="basstler.plan_site.build_start"
@@ -583,32 +558,13 @@ BASSTLER_DEPENDENCIES_MODULE="basstler.setup.dependencies"
 # plan-item-modes.toml on the personal-notes branch: the per-user override
 # basstler.plan.item_mode layers on top of the package's shipped defaults.
 PERSONAL_PLAN_ITEM_MODES_PATH=".claude/personal/plan-item-modes.toml"
-# basstler.setup.steps: prints the setup steps no script can do, and performs
-# configure-upstream, which names a project's upstream for the stacked-PR
-# workflow, and install-upstream-reviews-action.
-SETUP_STEPS_MODULE="basstler.setup.steps"
-# basstler.setup.plugin_updates: prints whether Claude Code updates the running
-# plugin by itself, and a newer release when one is out, as a status and a detail.
-PLUGIN_UPDATES_MODULE="basstler.setup.plugin_updates"
-# basstler.setup.feature_tips: prints whether Claude Code shows new features' hints
-# among its spinner tips, as a status and a detail.
-FEATURE_TIPS_MODULE="basstler.setup.feature_tips"
 # basstler.setup.personal_notes: the whole personal-notes setup as one command
 # that needs no session; /setup-personal-notes asks the questions and runs it.
 SETUP_PERSONAL_NOTES_MODULE="basstler.setup.personal_notes"
-# The stack settings a project commits, and the personal-notes override
-# layered on top of them - either may name the upstream.
-PROJECT_STACK_CONFIGURATION_PATH=".claude/basstler/stack.toml"
-PERSONAL_STACK_CONFIGURATION_PATH=".claude/personal/stack.toml"
 
 # Every path from here on is absolute, under PLUGIN_ROOT: Claude Code discovers
 # a skill and its reference documents by path.
 #
-# plan-schema.md: the full plan.yaml field reference every plan-* skill
-# reads before drafting or interpreting a manifest. On main, next to the
-# tooling that enforces it, so every clone has it with no setup - unlike the
-# plan *data* it describes, which lives only on the personal-notes branch.
-PLAN_SCHEMA_DOCUMENT="${PLUGIN_ROOT}/skills/plan-create/plan-schema.md"
 # MAINTENANCE_BLOCKER_OWNER: the name stack maintenance writes its own
 # blockers under, so it replaces and clears its own entries and never one a
 # person wrote. Named here once, since the writer and the clearer have to
@@ -917,17 +873,6 @@ BASSTLER_RELEASES_DIRECTORY="${BASSTLER_HOME}/releases"
 # the release workflow writes the release's into the plugin it serves, which is
 # how a plugin and its package are kept one release.
 PLUGIN_MANIFEST="${PLUGIN_ROOT}/.claude-plugin/plugin.json"
-
-# latest_basstler_release: prints the highest v<major>.<minor>.<patch> tag
-# BASSTLER_REPOSITORY_URL has; fails when it cannot be read or has none.
-latest_basstler_release() {
-  local tags
-  tags="$(git ls-remote --tags --refs "${BASSTLER_REPOSITORY_URL}" 'v*' 2>/dev/null)" \
-    || return 1
-  printf '%s\n' "${tags}" \
-    | sed -n 's|.*refs/tags/v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$|\1|p' \
-    | sort -t . -k 1,1n -k 2,2n -k 3,3n | tail -1 | sed 's/^/v/' | grep .
-}
 
 # plugin_release: prints the tag of the release PLUGIN_MANIFEST names; fails
 # when it names none, as outside a released plugin.
