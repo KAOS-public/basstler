@@ -177,7 +177,7 @@ class GitCommandResult:
 
     error_output: str
     """
-    Git's stripped stderr.
+    Git's stripped stderr, without any credential in it.
     """
 
     @property
@@ -378,7 +378,9 @@ class GitCommandRunner:
             arguments=arguments,
             exit_status=process.returncode,
             output=output.strip(),
-            error_output=error_output.strip(),
+            error_output=CredentialRedaction.from_environment().redacted(
+                error_output.strip()
+            ),
         )
 
     @staticmethod
