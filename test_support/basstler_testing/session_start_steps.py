@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import Barrier, Event
@@ -18,6 +19,7 @@ from basstler.playbook.session_start import (
     SessionStartStep,
     StepReport,
 )
+from basstler.text_file import TextFile
 
 # %% steps that answer
 
@@ -82,6 +84,46 @@ class ListingCheck(Check):
         :meth:`LocalStep.run`, listing :attr:`details` too.
         """
         return StepReport(super().run(project_root).line, self.details)
+
+
+@dataclass(frozen=True)
+class SlowUpdate(LocalStep):
+    """
+    A step bringing something up to date that is still at it long after a check started
+    beside it has read what it writes.
+    """
+
+    written_file: str = "slow-update.txt"
+    """
+    The file it writes at the end, relative to the project's root.
+    """
+
+    seconds: float = 2.0
+    """
+    How long it takes.
+    """
+
+    @classproperty
+    def phase(cls) -> SessionStartPhase:
+        """
+        :attr:`LocalStep.phase`, of a step that updates something.
+        """
+        return SessionStartPhase.UPDATE
+
+    @classproperty
+    def summary_label(cls) -> str:
+        """
+        :attr:`LocalStep.summary_label`, naming this step.
+        """
+        return "slow update"
+
+    def run(self, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, after writing :attr:`written_file`.
+        """
+        time.sleep(self.seconds)
+        TextFile(project_root / self.written_file).write(self.line)
+        return super().run(project_root)
 
 
 # %% steps that misbehave

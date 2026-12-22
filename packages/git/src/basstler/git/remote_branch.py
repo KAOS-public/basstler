@@ -57,18 +57,42 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         """
         :return: Whether the remote can be reached and has this branch.
         """
-        return bool(
-            self.repository.git.attempt(
-                "ls-remote", GitOption.HEADS, self.repository.location, self.name
-            ).output
+        return bool(self.listing_attempt().output)
+
+    def listing_attempt(self) -> GitCommandResult:
+        """
+        :return: The remote's listing of this branch, empty when it has none, failed when
+            the remote cannot be read.
+        """
+        return self.repository.git.attempt(
+            "ls-remote", GitOption.HEADS, self.repository.location, self.name
         )
 
     def fetch(self) -> str | None:
         """
-        :return: The branch's tip commit, or ``None`` when the remote has no such branch.
+        :return: The branch's tip commit, or ``None`` when the remote has no such branch
+            or cannot be reached.
         """
         if not self.exists():
             return None
+        return self.fetch_listed()
+
+    def read_tip(self) -> str | None:
+        """
+        :meth:`fetch`, except that a remote that cannot be read is an error.
+
+        :return: The branch's tip commit, or ``None`` when the remote has no such branch.
+        :raises GitCommandFailed: If the remote cannot be read.
+        """
+        if not self.listing_attempt().raise_if_failed().output:
+            return None
+        return self.fetch_listed()
+
+    def fetch_listed(self) -> str:
+        """
+        :return: The tip commit of this branch, which the remote has.
+        :raises GitCommandFailed: If the fetch fails.
+        """
         self.fetch_attempt().raise_if_failed()
         return self.repository.git.commit_at(self.local_reference)
 

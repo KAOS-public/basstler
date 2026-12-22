@@ -96,6 +96,33 @@ def test_a_missing_branch_is_not_fetched_without_a_warning(fork_checkout, caplog
     assert caplog.records == []
 
 
+def test_a_missing_branch_of_a_reachable_remote_has_no_tip_to_read(fork_checkout):
+    """
+    The remote answered, so nothing is raised.
+    """
+    assert branch_on_fork(fork_checkout, "notes/someone").read_tip() is None
+
+
+def test_the_tip_of_a_branch_is_read(fork_checkout):
+    """
+    A branch that is there reads as a fetch of it does.
+    """
+    branch = branch_on_fork(fork_checkout, "notes/someone")
+    branch.write({"a/file.txt": "content"}, "Write a file")
+
+    assert branch.read_tip() == branch.fetch()
+
+
+def test_a_remote_that_cannot_be_read_is_no_missing_branch(fork_checkout, tmp_path):
+    """
+    Whether the branch is there stays unknown, which a caller must be able to say.
+    """
+    gone = Remote(GitCommandRunner(fork_checkout.project_root), str(tmp_path / "gone"))
+
+    with pytest.raises(GitCommandFailed):
+        RemoteBranch(gone, "notes/someone").read_tip()
+
+
 def test_a_fetch_that_fails_is_raised(fork_checkout):
     branch = branch_on_fork(fork_checkout, "notes/someone")
     branch.write({"a/file.txt": "content"}, "Write a file")

@@ -11,13 +11,15 @@ from pathlib import Path
 
 import pytest
 
+from basstler.git.commands import GitCommandFailed
 from basstler.locations import BasstlerVariable
 from basstler.playbook.contribution import PackageContribution
 from basstler.shell_configuration import (
     PersonalNotesSetting,
     ShellConfigurationFunction,
 )
-from basstler.playbook.session_start import StepReport
+from basstler.playbook.playbook import Playbook
+from basstler.playbook.session_start import SessionStart, StepReport, SummaryRow
 from basstler.upstream_reviews.action.branch import (
     ActionBranch,
     ActionInstallation,
@@ -135,6 +137,27 @@ def test_says_how_to_update_an_action_the_fork_refuses_to_change(
             install_command=ActionBranch.install_module_options(release),
         )
     )
+
+
+def test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action(fork: Fork):
+    """
+    The Action may well be there, so the row names what failed instead.
+    """
+    ActionInstallation(OTHER_RELEASE).install(fork.branch)
+    git(
+        fork.clone,
+        "remote",
+        "set-url",
+        "origin",
+        (fork.remote.parent / "gone").as_uri(),
+    )
+    step = UpstreamReviewsActionUpdate()
+
+    (row,) = SessionStart(Playbook((step,))).run(fork.clone, deadline_seconds=20.0)
+
+    with pytest.raises(GitCommandFailed) as unread:
+        fork.branch.read_tip()
+    assert row == SummaryRow.from_failure(step.summary_label, unread.value)
 
 
 def test_checks_nothing_for_a_plugin_naming_no_release(

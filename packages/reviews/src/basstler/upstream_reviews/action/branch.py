@@ -252,8 +252,9 @@ class ActionInstallation:
         :param branch: The fork's branch.
         :return: How it compares, and the branch or tag it runs when it is installed at
             all.
+        :raises GitCommandFailed: If the fork cannot be read.
         """
-        tip = branch.fetch()
+        tip = branch.read_tip()
         workflow = (
             branch.repository.git.file_at(tip, ActionFile.WORKFLOW) if tip else None
         )
