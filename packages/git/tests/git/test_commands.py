@@ -72,6 +72,27 @@ def test_a_file_the_commit_lacks_is_told_from_one_that_cannot_be_read(
         git.read_file_at(commit="no-such-commit", path=notes)
 
 
+def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> None:
+    """
+    A path is from the commit's root, wherever git runs.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    commit = git.commit_files(
+        parent=None,
+        files={"notes.txt": "a note", "subdirectory/other.txt": "another"},
+        message="Add notes",
+    )
+    subdirectory = tmp_path / "subdirectory"
+    subdirectory.mkdir()
+    from_subdirectory = GitCommandRunner(working_directory=subdirectory)
+
+    assert from_subdirectory.read_file_at(commit=commit, path="notes.txt") == "a note"
+    assert from_subdirectory.paths_at(commit=commit) == git.paths_at(commit=commit)
+
+
 # %% merging two commits
 
 

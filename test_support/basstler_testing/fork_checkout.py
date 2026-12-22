@@ -17,7 +17,10 @@ from basstler.locations import ProjectLocation
 
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
-from basstler_testing.scratch_repository import initialize_bare_repository
+from basstler_testing.scratch_repository import (
+    ScratchClone,
+    initialize_bare_repository,
+)
 from basstler.text_file import TextFile
 
 # %% the branch every stack targets
@@ -32,18 +35,13 @@ The branch every stack in these tests ultimately targets.
 
 
 @dataclass(kw_only=True)
-class ForkCheckout:
+class ForkCheckout(ScratchClone):
     """
     A work clone plus the bare repositories standing in for its fork and its upstream.
 
     Bare repositories live at paths ending ``<owner>/<name>.git`` and are addressed as
     ``file://`` URLs, because a remote is matched by the repository its URL names and a
     plain local path deliberately names none.
-    """
-
-    project_root: Path
-    """
-    The clone the executor runs in.
     """
 
     fork_path: Path
@@ -184,17 +182,6 @@ class ForkCheckout:
         self.run_git("push", "--quiet", RemoteName.ORIGIN, f"{branch}:{branch}")
         self.run_git("fetch", "--quiet", RemoteName.ORIGIN)
         return commit
-
-    def lock_reference(self, *, reference: str) -> None:
-        """
-        Hold the lock git takes on a reference while it updates it, as another git
-        process doing so at the same moment does, so updating it fails.
-
-        :param reference: The full reference, such as ``refs/heads/main``.
-        """
-        lock = self.project_root / ".git" / f"{reference}.lock"
-        lock.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path=lock).write(text="")
 
     def published_commit(self, *, remote: str, branch: str) -> str:
         """

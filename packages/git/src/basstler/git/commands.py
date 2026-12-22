@@ -520,6 +520,7 @@ class GitCommandRunner:
         """
         listed = self.run(
             "ls-tree",
+            GitOption.FULL_TREE,
             GitOption.RECURSIVE,
             GitOption.NAME_ONLY,
             commit,
