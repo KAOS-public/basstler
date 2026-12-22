@@ -2830,9 +2830,11 @@ def run_with_playbook(
     return publish_and_run(
         repository,
         environment={
-            PythonVariable.IMPORT_PATH: Path(
-                basstler_testing.__file__
-            ).parent.parent.as_posix(),
+            # Native text: the hook runs through Git Bash, which reads D:/a/x in this
+            # path list as two POSIX paths, D and /a/x.
+            PythonVariable.IMPORT_PATH: os.fspath(
+                Path(basstler_testing.__file__).parent.parent
+            ),
             **(environment or {}),
         },
     )
