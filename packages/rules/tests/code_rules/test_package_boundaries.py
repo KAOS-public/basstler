@@ -27,7 +27,9 @@ from basstler_testing.constants.paths import (
     ThirdPartyImportSnippet,
 )
 
-NAMESPACE_ROOT = PythonModule.from_dotted_name(PackageLocation.DIRECTORY.name)
+NAMESPACE_ROOT = PythonModule.from_dotted_name(
+    dotted_name=PackageLocation.DIRECTORY.name
+)
 """
 The package the dataset's modules are named relative to.
 """
@@ -40,14 +42,16 @@ def checker() -> PackageBoundaryChecker:
     """
     :return: A checker of the dataset's workspace.
     """
-    return PackageBoundaryChecker(Workspace(PackageBoundarySnippet.DIRECTORY.value))
+    return PackageBoundaryChecker(
+        workspace=Workspace(root=PackageBoundarySnippet.DIRECTORY.value)
+    )
 
 
 def violation_lines(checker: PackageBoundaryChecker, path: Path) -> list[int]:
     """
     :return: The first line of each violation *checker* reports in *path*.
     """
-    return [violation.first_line for violation in checker.violations(path)]
+    return [violation.first_line for violation in checker.violations(path=path)]
 
 
 # %% imports
@@ -75,10 +79,10 @@ def test_a_from_import_of_a_module_names_that_module(checker):
     """
     ``from basstler.high import caller`` imports the module ``high.caller``.
     """
-    (crossing,) = checker.crossings(PackageBoundarySnippet.UNLISTED_IMPORT)
+    (crossing,) = checker.crossings(path=PackageBoundarySnippet.UNLISTED_IMPORT)
 
     assert crossing.imported_module == PythonModule.from_dotted_name(
-        "high.caller", NAMESPACE_ROOT
+        dotted_name="high.caller", root=NAMESPACE_ROOT
     )
 
 
@@ -102,10 +106,10 @@ def test_the_package_s_crossings_are_listed_by_module(checker):
     assert checker.package_crossings().crossings == (
         BoundaryCrossing(
             importing_module=PythonModule.from_dotted_name(
-                "low.upward", NAMESPACE_ROOT
+                dotted_name="low.upward", root=NAMESPACE_ROOT
             ),
             imported_module=PythonModule.from_dotted_name(
-                "high.caller", NAMESPACE_ROOT
+                dotted_name="high.caller", root=NAMESPACE_ROOT
             ),
         ),
     )
@@ -117,7 +121,7 @@ def test_a_crossing_the_base_does_not_hold_is_new(checker):
     """
     crossings = checker.package_crossings()
 
-    assert crossings.added_since(PackageCrossings(crossings=())) == (
+    assert crossings.added_since(base=PackageCrossings(crossings=())) == (
         crossings.crossings
     )
 
@@ -128,7 +132,7 @@ def test_a_crossing_the_base_holds_is_not_new(checker):
     """
     crossings = checker.package_crossings()
 
-    assert crossings.added_since(crossings) == ()
+    assert crossings.added_since(base=crossings) == ()
 
 
 # %% renamed modules
@@ -141,9 +145,9 @@ def test_a_crossing_the_base_holds_under_a_module_s_old_name_is_not_new(checker)
     crossings = checker.package_crossings()
     (crossing,) = crossings.crossings
     renames = ModuleRenames(
-        {
+        new_module_by_old_module={
             PythonModule.from_dotted_name(
-                "low.before_the_move", NAMESPACE_ROOT
+                dotted_name="low.before_the_move", root=NAMESPACE_ROOT
             ): crossing.importing_module
         }
     )
@@ -151,14 +155,14 @@ def test_a_crossing_the_base_holds_under_a_module_s_old_name_is_not_new(checker)
         crossings=(
             BoundaryCrossing(
                 importing_module=PythonModule.from_dotted_name(
-                    "low.before_the_move", NAMESPACE_ROOT
+                    dotted_name="low.before_the_move", root=NAMESPACE_ROOT
                 ),
                 imported_module=crossing.imported_module,
             ),
         )
     )
 
-    assert crossings.added_since(base.renamed(renames)) == ()
+    assert crossings.added_since(base=base.renamed(renames=renames)) == ()
 
 
 @pytest.fixture
@@ -169,14 +173,14 @@ def moved_package(scratch_repository) -> tuple[PackageBoundaryChecker, str]:
     """
     workspace = scratch_repository.project_root / PackageBoundarySnippet.DIRECTORY.name
     shutil.copytree(PackageBoundarySnippet.DIRECTORY.value, workspace)
-    scratch_repository.commit_everything("add the workspace")
-    base_commit = scratch_repository.git.commit_at("HEAD")
+    scratch_repository.commit_everything(message="add the workspace")
+    base_commit = scratch_repository.git.commit_at(reference="HEAD")
     low = workspace / PackageBoundarySnippet.UNLISTED_IMPORT.relative_to(
         PackageBoundarySnippet.DIRECTORY
     )
     scratch_repository.run_git("mv", str(low), str(low.with_name("moved.py")))
-    scratch_repository.commit_everything("move the importing module")
-    return PackageBoundaryChecker(Workspace(workspace)), base_commit
+    scratch_repository.commit_everything(message="move the importing module")
+    return PackageBoundaryChecker(workspace=Workspace(root=workspace)), base_commit
 
 
 def test_a_module_git_detects_as_moved_is_renamed(moved_package, scratch_repository):
@@ -185,12 +189,16 @@ def test_a_module_git_detects_as_moved_is_renamed(moved_package, scratch_reposit
     """
     checker, base_commit = moved_package
 
-    assert checker.module_renames(scratch_repository.git, base_commit) == (
+    assert checker.module_renames(
+        git=scratch_repository.git, base_commit=base_commit
+    ) == (
         ModuleRenames(
-            {
+            new_module_by_old_module={
                 PythonModule.from_dotted_name(
-                    "low.upward", NAMESPACE_ROOT
-                ): PythonModule.from_dotted_name("low.moved", NAMESPACE_ROOT)
+                    dotted_name="low.upward", root=NAMESPACE_ROOT
+                ): PythonModule.from_dotted_name(
+                    dotted_name="low.moved", root=NAMESPACE_ROOT
+                )
             }
         )
     )
@@ -208,7 +216,9 @@ def test_the_package_at_a_commit_is_read_under_that_commit_s_distributions(
     moved_checker, base_commit = moved_package
 
     with PackageAtCommit(
-        scratch_repository.git, base_commit, moved_checker.workspace.root
+        git=scratch_repository.git,
+        commit=base_commit,
+        workspace_root=moved_checker.workspace.root,
     ) as base_checker:
         base_crossings = base_checker.package_crossings()
 
@@ -221,7 +231,9 @@ def test_the_package_at_a_commit_is_removed_on_exit(moved_package, scratch_repos
     """
     moved_checker, base_commit = moved_package
     package_at_commit = PackageAtCommit(
-        scratch_repository.git, base_commit, moved_checker.workspace.root
+        git=scratch_repository.git,
+        commit=base_commit,
+        workspace_root=moved_checker.workspace.root,
     )
 
     with package_at_commit:
@@ -236,10 +248,12 @@ def test_a_commit_holding_no_distributions_has_no_checker(scratch_repository):
     compare.
     """
     shutil.copy(PackageBoundarySnippet.UNLISTED_IMPORT, scratch_repository.project_root)
-    scratch_repository.commit_everything("a module outside any workspace")
+    scratch_repository.commit_everything(message="a module outside any workspace")
 
     with PackageAtCommit(
-        scratch_repository.git, "HEAD", scratch_repository.project_root
+        git=scratch_repository.git,
+        commit="HEAD",
+        workspace_root=scratch_repository.project_root,
     ) as base_checker:
         assert base_checker is None
 
@@ -252,7 +266,9 @@ def library_checker() -> PackageBoundaryChecker:
     """
     :return: A checker of the workspace whose lower distribution requires ``pydantic``.
     """
-    return PackageBoundaryChecker(Workspace(ThirdPartyImportSnippet.DIRECTORY.value))
+    return PackageBoundaryChecker(
+        workspace=Workspace(root=ThirdPartyImportSnippet.DIRECTORY.value)
+    )
 
 
 @pytest.mark.parametrize(
@@ -290,10 +306,12 @@ def test_an_import_of_an_uninstalled_library_is_reported(library_checker):
     """
     A library installed nowhere cannot be among the requirements.
     """
-    (crossing,) = library_checker.library_crossings(ThirdPartyImportSnippet.UNINSTALLED)
+    (crossing,) = library_checker.library_crossings(
+        path=ThirdPartyImportSnippet.UNINSTALLED
+    )
 
     assert crossing.module.top_level_package == PythonModule.from_dotted_name(
-        "no_such_library_installed"
+        dotted_name="no_such_library_installed"
     )
 
 
@@ -301,9 +319,13 @@ def test_a_library_crossing_names_the_imported_library(library_checker):
     """
     The crossing carries the top-level package imported, as the source spells it.
     """
-    (crossing,) = library_checker.library_crossings(ThirdPartyImportSnippet.UNREQUIRED)
+    (crossing,) = library_checker.library_crossings(
+        path=ThirdPartyImportSnippet.UNREQUIRED
+    )
 
-    assert crossing.module.top_level_package == PythonModule.from_dotted_name("libcst")
+    assert crossing.module.top_level_package == PythonModule.from_dotted_name(
+        dotted_name="libcst"
+    )
 
 
 def test_the_package_s_library_crossings_are_listed_by_module(library_checker):
@@ -313,15 +335,17 @@ def test_the_package_s_library_crossings_are_listed_by_module(library_checker):
     assert library_checker.package_crossings().library_crossings == (
         LibraryCrossing(
             importing_module=PythonModule.from_dotted_name(
-                "low.uninstalled_library", NAMESPACE_ROOT
+                dotted_name="low.uninstalled_library", root=NAMESPACE_ROOT
             ),
-            imported_library=PythonModule.from_dotted_name("no_such_library_installed"),
+            imported_library=PythonModule.from_dotted_name(
+                dotted_name="no_such_library_installed"
+            ),
         ),
         LibraryCrossing(
             importing_module=PythonModule.from_dotted_name(
-                "low.unrequired_library", NAMESPACE_ROOT
+                dotted_name="low.unrequired_library", root=NAMESPACE_ROOT
             ),
-            imported_library=PythonModule.from_dotted_name("libcst"),
+            imported_library=PythonModule.from_dotted_name(dotted_name="libcst"),
         ),
     )
 
@@ -332,7 +356,7 @@ def test_a_library_crossing_the_base_holds_is_not_new(library_checker):
     """
     crossings = library_checker.package_crossings()
 
-    assert crossings.added_since(crossings) == ()
+    assert crossings.added_since(base=crossings) == ()
 
 
 def test_a_library_crossing_the_base_does_not_hold_is_new(library_checker):
@@ -341,7 +365,7 @@ def test_a_library_crossing_the_base_does_not_hold_is_new(library_checker):
     """
     crossings = library_checker.package_crossings()
 
-    assert crossings.added_since(PackageCrossings(crossings=())) == (
+    assert crossings.added_since(base=PackageCrossings(crossings=())) == (
         *crossings.crossings,
         *crossings.library_crossings,
     )
@@ -353,10 +377,12 @@ def test_a_library_crossing_follows_its_module_s_rename(library_checker):
     """
     crossings = library_checker.package_crossings()
     renames = ModuleRenames(
-        {
+        new_module_by_old_module={
             PythonModule.from_dotted_name(
-                "low.before_the_move", NAMESPACE_ROOT
-            ): PythonModule.from_dotted_name("low.unrequired_library", NAMESPACE_ROOT)
+                dotted_name="low.before_the_move", root=NAMESPACE_ROOT
+            ): PythonModule.from_dotted_name(
+                dotted_name="low.unrequired_library", root=NAMESPACE_ROOT
+            )
         }
     )
     base = PackageCrossings(
@@ -364,19 +390,19 @@ def test_a_library_crossing_follows_its_module_s_rename(library_checker):
         library_crossings=(
             LibraryCrossing(
                 importing_module=PythonModule.from_dotted_name(
-                    "low.before_the_move", NAMESPACE_ROOT
+                    dotted_name="low.before_the_move", root=NAMESPACE_ROOT
                 ),
-                imported_library=PythonModule.from_dotted_name("libcst"),
+                imported_library=PythonModule.from_dotted_name(dotted_name="libcst"),
             ),
             LibraryCrossing(
                 importing_module=PythonModule.from_dotted_name(
-                    "low.uninstalled_library", NAMESPACE_ROOT
+                    dotted_name="low.uninstalled_library", root=NAMESPACE_ROOT
                 ),
                 imported_library=PythonModule.from_dotted_name(
-                    "no_such_library_installed"
+                    dotted_name="no_such_library_installed"
                 ),
             ),
         ),
     )
 
-    assert crossings.added_since(base.renamed(renames)) == ()
+    assert crossings.added_since(base=base.renamed(renames=renames)) == ()

@@ -42,7 +42,7 @@ from basstler.review_triage.viewed_setup import MarkViewedSetup
 from basstler.standard_streams import StandardStreamHandler
 from basstler.git.command_options import GitOption
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -64,7 +64,7 @@ class ReviewTriageExitCode(ExitCode):
 # %% publishing the triage
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TriagePublication:
     """
     Triages one pull request in the current checkout and hands the outcome to outputs.
@@ -104,6 +104,7 @@ class TriagePublication:
     @classmethod
     def from_arguments(
         cls,
+        *,
         pull_request: int,
         repository: str | None,
         declaration: TriageDeclaration,
@@ -127,20 +128,20 @@ class TriagePublication:
             viewer's last review.
         """
         if since is not None:
-            start: ComparisonStart = CommitStart(since)
+            start: ComparisonStart = CommitStart(reference=since)
         elif last is not None:
-            start = LastCommitsStart(last)
+            start = LastCommitsStart(count=last)
         elif from_merge_base:
             start = MergeBaseStart()
         else:
             start = LastReviewStart()
         return cls(
-            pull_request,
-            repository,
-            declaration,
-            start,
+            pull_request=pull_request,
+            repository=repository,
+            declaration=declaration,
+            start=start,
             rule_options=RuleSelection(
-                frozenset(select_rules), frozenset(ignore_rules)
+                select=frozenset(select_rules), ignore=frozenset(ignore_rules)
             ),
         )
 
@@ -148,33 +149,35 @@ class TriagePublication:
         """
         :return: The triage of the pull request.
         """
-        git = GitCommandRunner(Path.cwd())
+        git = GitCommandRunner(working_directory=Path.cwd())
         checkout = Path(git.run("rev-parse", GitOption.SHOW_TOP_LEVEL))
-        changes = PullRequestChangesReader(git, GitHubRestClient()).read(
-            Repository.from_name_or_remote(self.repository, git, self.remote),
-            self.pull_request,
-            self.start,
+        changes = PullRequestChangesReader(git=git, github=GitHubRestClient()).read(
+            repository=Repository.from_name_or_remote(
+                name=self.repository, git=git, remote=self.remote
+            ),
+            number=self.pull_request,
+            start=self.start,
         )
         default = PullRequestTriager()
         triager = replace(
             default,
             rename_sources=(
                 *default.rename_sources,
-                ArgumentDeclaration(self.declaration),
+                ArgumentDeclaration(declaration=self.declaration),
             ),
             rules=self.rule_options.applied_to(
-                ReviewTriageSettings.from_checkout(checkout).selection
+                base=ReviewTriageSettings.from_checkout(root=checkout).selection
             ),
         )
-        return triager.triage(changes)
+        return triager.triage(changes=changes)
 
-    def publish(self, outputs: tuple[TriageOutput, ...]) -> None:
+    def publish(self, *, outputs: tuple[TriageOutput, ...]) -> None:
         """
         :param outputs: Where the outcome goes, in order.
         """
         outcome = self.outcome()
         for output in outputs:
-            output.publish(outcome)
+            output.publish(outcome=outcome)
 
 
 # %% the commands
@@ -234,15 +237,17 @@ def report(
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     """
     TriagePublication.from_arguments(
-        pull_request,
-        repository,
-        TriageDeclaration.from_arguments(rename, rejected_rename),
-        since,
-        last,
-        select_rule,
-        ignore_rule,
-        from_merge_base,
-    ).publish((MarkdownReport(),))
+        pull_request=pull_request,
+        repository=repository,
+        declaration=TriageDeclaration.from_arguments(
+            renames=rename, rejected_renames=rejected_rename
+        ),
+        since=since,
+        last=last,
+        select_rules=select_rule,
+        ignore_rules=ignore_rule,
+        from_merge_base=from_merge_base,
+    ).publish(outputs=(MarkdownReport(),))
     return ReviewTriageExitCode.SUCCESS
 
 
@@ -293,31 +298,36 @@ def mark_viewed(
     :raises GraphQLErrorsReturned: If marking them directly, alone, fails.
     :raises FilesNotMarkedViewed: If neither way marks them.
     """
-    git = GitCommandRunner(Path.cwd())
+    git = GitCommandRunner(working_directory=Path.cwd())
     outcome = TriagePublication.from_arguments(
-        pull_request,
-        repository,
-        TriageDeclaration.from_arguments(rename, rejected_rename),
-        since,
-        last,
-        select_rule,
-        ignore_rule,
-        from_merge_base,
+        pull_request=pull_request,
+        repository=repository,
+        declaration=TriageDeclaration.from_arguments(
+            renames=rename, rejected_renames=rejected_rename
+        ),
+        since=since,
+        last=last,
+        select_rules=select_rule,
+        ignore_rules=ignore_rule,
+        from_merge_base=from_merge_base,
     ).outcome()
-    MarkdownReport().publish(outcome)
+    MarkdownReport().publish(outcome=outcome)
     routes = ViewedMarkingRoutes(
-        ViewedMarking(GitHubRestClient()),
-        MarkViewedRequest(
-            Repository.from_name_or_remote(workflow_repository, git),
-            PullRequestReference(
-                Repository.from_name_or_remote(repository, git), pull_request
+        marking=ViewedMarking(github=GitHubRestClient()),
+        request=MarkViewedRequest(
+            workflow_repository=Repository.from_name_or_remote(
+                name=workflow_repository, git=git
+            ),
+            pull_request=PullRequestReference(
+                repository=Repository.from_name_or_remote(name=repository, git=git),
+                number=pull_request,
             ),
         ),
-        GitHubRestClient(),
-        ClaudeCodeVariable.REMOTE.is_true(),
-        directly,
+        client=GitHubRestClient(),
+        in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
+        directly=directly,
     )
-    logger.info(routes.mark(outcome))
+    logger.info(routes.mark(outcome=outcome))
     return ReviewTriageExitCode.SUCCESS
 
 
@@ -339,14 +349,18 @@ def request_mark_viewed(
         ``owner/name``; the checkout's ``origin`` by default.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     """
-    git = GitCommandRunner(Path.cwd())
+    git = GitCommandRunner(working_directory=Path.cwd())
     reference = PullRequestReference(
-        Repository.from_name_or_remote(repository, git), pull_request
+        repository=Repository.from_name_or_remote(name=repository, git=git),
+        number=pull_request,
     )
     request = MarkViewedRequest(
-        Repository.from_name_or_remote(workflow_repository, git), reference
+        workflow_repository=Repository.from_name_or_remote(
+            name=workflow_repository, git=git
+        ),
+        pull_request=reference,
     )
-    runs = request.send(GitHubRestClient())
+    runs = request.send(client=GitHubRestClient())
     logger.info(
         f"Asked {request.workflow_repository.full_name}'s Actions to mark the "
         f"mechanical files of {reference.url} viewed; the run shows at {runs}"
@@ -372,13 +386,17 @@ def set_up_mark_viewed(
     :param branch_or_tag: The basstler branch or tag the installed workflow runs.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     """
-    git = GitCommandRunner(Path.cwd())
+    git = GitCommandRunner(working_directory=Path.cwd())
     setup = MarkViewedSetup(
-        Repository.from_name_or_remote(workflow_repository, git),
-        Repository.parse(repository) if repository else None,
-        branch_or_tag,
+        workflow_repository=Repository.from_name_or_remote(
+            name=workflow_repository, git=git
+        ),
+        pull_request_repository=Repository.parse(text=repository)
+        if repository
+        else None,
+        branch_or_tag=branch_or_tag,
     )
-    logger.info(setup.run(GitHubRestClient()))
+    logger.info(setup.run(client=GitHubRestClient()))
     return ReviewTriageExitCode.SUCCESS
 
 
@@ -394,5 +412,9 @@ def declare(
         repeatable.
     :return: :attr:`ReviewTriageExitCode.SUCCESS`; a failure raises instead.
     """
-    logger.info(TriageDeclaration.from_arguments(rename, rejected_rename).comment())
+    logger.info(
+        TriageDeclaration.from_arguments(
+            renames=rename, rejected_renames=rejected_rename
+        ).comment()
+    )
     return ReviewTriageExitCode.SUCCESS

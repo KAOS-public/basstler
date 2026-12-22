@@ -18,7 +18,7 @@ from basstler.review_triage.renames import Rename, RenameMap
 # %% one sample
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReviewSample:
     """
     A mechanical file left for review because it shows a rename.
@@ -38,7 +38,7 @@ class ReviewSample:
 # %% choosing the samples
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReviewSampling:
     """
     Picks one file showing each rename a reviewer judges and sees nowhere else: the file
@@ -47,7 +47,7 @@ class ReviewSampling:
     """
 
     def samples(
-        self, renames: RenameMap, files: tuple[FileVerdict, ...]
+        self, *, renames: RenameMap, files: tuple[FileVerdict, ...]
     ) -> tuple[ReviewSample, ...]:
         """
         :param renames: The renames a pull request makes throughout.
@@ -59,19 +59,18 @@ class ReviewSampling:
         for rename in renames.identifier_renames:
             if rename.found_by.finds_moves:
                 continue
-            showing = [file for file in files if self.shows(file, rename)]
+            showing = [file for file in files if self.shows(file=file, rename=rename)]
             mechanical = [file for file in showing if isinstance(file, MechanicalFile)]
             if not mechanical or len(mechanical) < len(showing):
                 continue
-            picked = self.pick(rename, mechanical, {each.path for each in samples})
-            samples.append(ReviewSample(rename, picked))
+            picked = self.pick(
+                rename=rename, files=mechanical, picked={each.path for each in samples}
+            )
+            samples.append(ReviewSample(rename=rename, path=picked))
         return tuple(samples)
 
     def pick(
-        self,
-        rename: Rename,
-        files: list[MechanicalFile],
-        picked: set[PurePosixPath],
+        self, *, rename: Rename, files: list[MechanicalFile], picked: set[PurePosixPath]
     ) -> PurePosixPath:
         """
         :param rename: A rename.
@@ -80,13 +79,15 @@ class ReviewSampling:
         :return: The file to show it in.
         """
         defining = sorted(
-            file.change.path for file in files if rename.new in self.defined_names(file)
+            file.change.path
+            for file in files
+            if rename.new in self.defined_names(file=file)
         )
         if defining:
             return next((path for path in defining if path in picked), defining[0])
         using = sorted(
             files,
-            key=lambda file: (-self.uses(file, rename), file.change.path),
+            key=lambda file: (-self.uses(file=file, rename=rename), file.change.path),
         )
         return next(
             (file.change.path for file in using if file.change.path in picked),
@@ -94,32 +95,32 @@ class ReviewSampling:
         )
 
     @staticmethod
-    def shows(file: FileVerdict, rename: Rename) -> bool:
+    def shows(*, file: FileVerdict, rename: Rename) -> bool:
         """
         :param file: A changed file.
         :param rename: A rename.
         :return: Whether its base version uses the old name and its head version the
             new one.
         """
-        old = RenameMap.whole_word_pattern(rename).compiled()
-        new = RegularExpression.whole_word(rename.new).compiled()
+        old = RenameMap.whole_word_pattern(rename=rename).compiled()
+        new = RegularExpression.whole_word(text=rename.new).compiled()
         return bool(
             old.search(file.change.base_text or "")
             and new.search(file.change.head_text or "")
         )
 
     @staticmethod
-    def uses(file: FileVerdict, rename: Rename) -> int:
+    def uses(*, file: FileVerdict, rename: Rename) -> int:
         """
         :param file: A changed file.
         :param rename: A rename.
         :return: How often its head version uses the new name.
         """
-        new = RegularExpression.whole_word(rename.new).compiled()
+        new = RegularExpression.whole_word(text=rename.new).compiled()
         return len(new.findall(file.change.head_text))
 
     @staticmethod
-    def defined_names(file: FileVerdict) -> frozenset[str]:
+    def defined_names(*, file: FileVerdict) -> frozenset[str]:
         """
         :param file: A changed file.
         :return: The names its head version's functions, classes and assignments
@@ -127,13 +128,13 @@ class ReviewSampling:
         """
         if file.change.path.suffix not in (FileSuffix.PYTHON, FileSuffix.PYTHON_STUB):
             return frozenset()
-        tree = PythonSource(file.change.head_text).tree
+        tree = PythonSource(text=file.change.head_text).tree
         blocks = [tree.body] + [
             node.body for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
         ]
         return frozenset().union(
             *(
-                PythonSource.names_defined_by(statement)
+                PythonSource.names_defined_by(statement=statement)
                 for block in blocks
                 for statement in block
             )

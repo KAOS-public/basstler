@@ -11,7 +11,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
 
-from basstler.review_triage.python_source import PythonSource
+from basstler.review_triage.python_source import AnnotatedType, PythonSource
 
 # %% names the reading recognises
 
@@ -100,7 +100,7 @@ class ReceiverName(StrEnum):
 # %% the records
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class FunctionDefinition:
     """
     A function or method, as far as a call's binding depends on it.
@@ -144,7 +144,7 @@ class FunctionDefinition:
     """
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class DataclassField:
     """
     One field a dataclass's generated initializer takes.
@@ -161,7 +161,7 @@ class DataclassField:
     """
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class AttributeType:
     """
     The class an attribute of a class's instances is declared to hold.
@@ -179,7 +179,7 @@ class AttributeType:
     """
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ClassDefinition:
     """
     A class, as far as a call of it or of its methods depends on it.
@@ -230,7 +230,7 @@ class ClassDefinition:
     or as the return of its properties.
     """
 
-    def method(self, name: str) -> FunctionDefinition | None:
+    def method(self, *, name: str) -> FunctionDefinition | None:
         """
         :param name: The name of a method.
         :return: The method of that name the class defines itself, ``None`` when it
@@ -248,7 +248,7 @@ Anything a call may refer to by name.
 # %% reading a file
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DefinitionReader:
     """
     Reads the definitions of one Python file into records.
@@ -271,13 +271,13 @@ class DefinitionReader:
         }
         for node in ast.walk(self.source.tree):
             if isinstance(node, ast.ClassDef):
-                yield self.class_definition(node)
+                yield self.class_definition(node=node)
             elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                yield self.function_definition(node, owners.get(node))
+                yield self.function_definition(node=node, owner=owners.get(node))
 
     @staticmethod
     def function_definition(
-        node: ast.FunctionDef | ast.AsyncFunctionDef, owner: str | None
+        *, node: ast.FunctionDef | ast.AsyncFunctionDef, owner: str | None
     ) -> FunctionDefinition:
         """
         :param node: A function definition.
@@ -288,7 +288,7 @@ class DefinitionReader:
         body = [
             statement
             for statement in node.body
-            if not PythonSource.is_documentation(statement)
+            if not PythonSource.is_documentation(statement=statement)
         ]
         single_parameter = (
             not arguments.posonlyargs
@@ -300,7 +300,10 @@ class DefinitionReader:
         return FunctionDefinition(
             name=node.name,
             owner=owner,
-            decorators=tuple(map(PythonSource.referenced_name, node.decorator_list)),
+            decorators=tuple(
+                PythonSource.referenced_name(expression=decorator)
+                for decorator in node.decorator_list
+            ),
             parameters=tuple(
                 parameter.arg for parameter in (*arguments.posonlyargs, *arguments.args)
             ),
@@ -317,31 +320,38 @@ class DefinitionReader:
             ),
         )
 
-    def class_definition(self, node: ast.ClassDef) -> ClassDefinition:
+    def class_definition(self, *, node: ast.ClassDef) -> ClassDefinition:
         """
         :param node: A class definition.
         :return: Its record.
         """
-        decorator = self.dataclass_decorator(node)
+        decorator = self.dataclass_decorator(node=node)
         return ClassDefinition(
             name=node.name,
-            decorators=tuple(map(PythonSource.referenced_name, node.decorator_list)),
-            bases=tuple(map(PythonSource.referenced_name, node.bases)),
+            decorators=tuple(
+                PythonSource.referenced_name(expression=decorator)
+                for decorator in node.decorator_list
+            ),
+            bases=tuple(
+                PythonSource.referenced_name(expression=base) for base in node.bases
+            ),
             customized=bool(node.keywords),
             methods=tuple(
-                self.function_definition(statement, node.name)
+                self.function_definition(node=statement, owner=node.name)
                 for statement in node.body
                 if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef))
             ),
             dataclass_fields=(
-                () if decorator is None else self.dataclass_fields(node, decorator)
+                ()
+                if decorator is None
+                else self.dataclass_fields(node=node, decorator=decorator)
             ),
             is_dataclass=decorator is not None,
-            attribute_types=tuple(self.attribute_types(node)),
+            attribute_types=tuple(self.attribute_types(node=node)),
         )
 
     @staticmethod
-    def attribute_types(node: ast.ClassDef) -> Iterator[AttributeType]:
+    def attribute_types(*, node: ast.ClassDef) -> Iterator[AttributeType]:
         """
         :param node: A class definition.
         :return: Every attribute declaration of the class, with the class it allows.
@@ -351,19 +361,21 @@ class DefinitionReader:
                 statement.target, ast.Name
             ):
                 yield AttributeType(
-                    statement.target.id,
-                    PythonSource.annotated_class(statement.annotation),
+                    name=statement.target.id,
+                    class_name=AnnotatedType.single_class_name(
+                        annotation=statement.annotation
+                    ),
                 )
             if not isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
             if set(PropertyDecorator) & {
-                PythonSource.referenced_name(decorator)
+                PythonSource.referenced_name(expression=decorator)
                 for decorator in statement.decorator_list
             }:
                 yield AttributeType(
-                    statement.name,
-                    statement.returns
-                    and PythonSource.annotated_class(statement.returns),
+                    name=statement.name,
+                    class_name=statement.returns
+                    and AnnotatedType.single_class_name(annotation=statement.returns),
                 )
             for assignment in ast.walk(statement):
                 if (
@@ -373,11 +385,13 @@ class DefinitionReader:
                     and assignment.target.value.id == ReceiverName.INSTANCE
                 ):
                     yield AttributeType(
-                        assignment.target.attr,
-                        PythonSource.annotated_class(assignment.annotation),
+                        name=assignment.target.attr,
+                        class_name=AnnotatedType.single_class_name(
+                            annotation=assignment.annotation
+                        ),
                     )
 
-    def dataclass_decorator(self, node: ast.ClassDef) -> ast.expr | None:
+    def dataclass_decorator(self, *, node: ast.ClassDef) -> ast.expr | None:
         """
         :param node: A class definition.
         :return: Its standard dataclass decorator, ``None`` when it has none.
@@ -387,9 +401,11 @@ class DefinitionReader:
                 decorator
                 for decorator in node.decorator_list
                 if self.source.import_bindings.refers_to(
-                    decorator.func if isinstance(decorator, ast.Call) else decorator,
-                    DataclassName.MODULE,
-                    DataclassName.DECORATOR,
+                    expression=decorator.func
+                    if isinstance(decorator, ast.Call)
+                    else decorator,
+                    module=DataclassName.MODULE,
+                    member=DataclassName.DECORATOR,
                 )
             ),
             None,
@@ -397,7 +413,7 @@ class DefinitionReader:
 
     @staticmethod
     def dataclass_fields(
-        node: ast.ClassDef, decorator: ast.expr
+        *, node: ast.ClassDef, decorator: ast.expr
     ) -> tuple[DataclassField, ...] | None:
         """
         :param node: A dataclass definition.
@@ -406,16 +422,16 @@ class DefinitionReader:
             be read.
         """
         options = (
-            DefinitionReader.literal_options(decorator)
+            DefinitionReader.literal_options(call=decorator)
             if isinstance(decorator, ast.Call)
             else {}
         )
         if options is None:
             return None
-        return DefinitionReader.own_fields(node, options)
+        return DefinitionReader.own_fields(node=node, options=options)
 
     @staticmethod
-    def literal_options(call: ast.Call) -> dict[str, bool] | None:
+    def literal_options(*, call: ast.Call) -> dict[str, bool] | None:
         """
         :param call: A call of the dataclass decorator or of its field function.
         :return: The options deciding which fields the initializer takes and how,
@@ -439,7 +455,7 @@ class DefinitionReader:
 
     @staticmethod
     def own_fields(
-        node: ast.ClassDef, options: dict[str, bool]
+        *, node: ast.ClassDef, options: dict[str, bool]
     ) -> tuple[DataclassField, ...] | None:
         """
         :param node: A dataclass definition.
@@ -456,7 +472,7 @@ class DefinitionReader:
                 statement.target, ast.Name
             ):
                 continue
-            annotation = PythonSource.referenced_name(statement.annotation)
+            annotation = PythonSource.referenced_name(expression=statement.annotation)
             if annotation == DataclassName.CLASS_VARIABLE:
                 continue
             if annotation == DataclassName.KEYWORD_ONLY_MARKER:
@@ -465,17 +481,19 @@ class DefinitionReader:
             field_options: dict[str, bool] | None = {}
             if (
                 isinstance(statement.value, ast.Call)
-                and PythonSource.referenced_name(statement.value.func)
+                and PythonSource.referenced_name(expression=statement.value.func)
                 == DataclassName.FIELD
             ):
-                field_options = DefinitionReader.literal_options(statement.value)
+                field_options = DefinitionReader.literal_options(call=statement.value)
             if field_options is None:
                 return None
             if field_options.get(DataclassName.INITIALIZED, True):
                 fields.append(
                     DataclassField(
-                        statement.target.id,
-                        field_options.get(DataclassName.KEYWORD_ONLY, keyword_only),
+                        name=statement.target.id,
+                        keyword_only=field_options.get(
+                            DataclassName.KEYWORD_ONLY, keyword_only
+                        ),
                     )
                 )
         return tuple(fields)
@@ -490,7 +508,7 @@ class DefinitionSearch(ABC):
     """
 
     @abstractmethod
-    def files_defining(self, names: frozenset[str]) -> tuple[str, ...]:
+    def files_defining(self, *, names: frozenset[str]) -> tuple[str, ...]:
         """
         :param names: Names of functions, methods or classes.
         :return: A key for every file defining one of them; files defining none may be
@@ -498,7 +516,7 @@ class DefinitionSearch(ABC):
         """
 
     @abstractmethod
-    def files_mentioning(self, name: str) -> tuple[str, ...]:
+    def files_mentioning(self, *, name: str) -> tuple[str, ...]:
         """
         :param name: A name, such as that of a class.
         :return: A key for every file holding it as a whole word; files not holding it
@@ -506,14 +524,14 @@ class DefinitionSearch(ABC):
         """
 
     @abstractmethod
-    def text_of(self, file: str) -> str:
+    def text_of(self, *, file: str) -> str:
         """
         :param file: The key of a file this search found.
         :return: Its content.
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SourceDefinitions(DefinitionSearch):
     """
     Searches a fixed set of Python file contents, each keyed by its position.
@@ -524,20 +542,20 @@ class SourceDefinitions(DefinitionSearch):
     The contents searched.
     """
 
-    def files_defining(self, names: frozenset[str]) -> tuple[str, ...]:
+    def files_defining(self, *, names: frozenset[str]) -> tuple[str, ...]:
         return tuple(map(str, range(len(self.texts))))
 
-    def files_mentioning(self, name: str) -> tuple[str, ...]:
+    def files_mentioning(self, *, name: str) -> tuple[str, ...]:
         return tuple(map(str, range(len(self.texts))))
 
-    def text_of(self, file: str) -> str:
+    def text_of(self, *, file: str) -> str:
         return self.texts[int(file)]
 
 
 # %% the index
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DefinitionIndex:
     """
     The definitions of one commit by name and by the classes they inherit from, each
@@ -566,7 +584,7 @@ class DefinitionIndex:
     The classes naming each class looked up so far among their bases.
     """
 
-    def file_definitions(self, files: tuple[str, ...]) -> Iterator[Definition]:
+    def file_definitions(self, *, files: tuple[str, ...]) -> Iterator[Definition]:
         """
         :param files: Keys of files the search found.
         :return: Every definition they hold, each file read the first time only.
@@ -574,7 +592,7 @@ class DefinitionIndex:
         for file in files:
             yield from self.by_file[file]
 
-    def load(self, names: frozenset[str]) -> None:
+    def load(self, *, names: frozenset[str]) -> None:
         """
         Find the definitions of every name not looked up yet, in one search.
 
@@ -584,38 +602,38 @@ class DefinitionIndex:
         if not missing:
             return
         found: dict[str, list[Definition]] = {name: [] for name in missing}
-        files = self.search.files_defining(frozenset(missing))
-        for definition in self.file_definitions(files):
+        files = self.search.files_defining(names=frozenset(missing))
+        for definition in self.file_definitions(files=files):
             if definition.name in found:
                 found[definition.name].append(definition)
         self.by_name |= {name: tuple(named) for name, named in found.items()}
 
-    def definitions_of(self, name: str) -> tuple[Definition, ...]:
+    def definitions_of(self, *, name: str) -> tuple[Definition, ...]:
         """
         :param name: The name of a function, method or class.
         :return: Every definition of it.
         """
-        self.load(frozenset({name}))
+        self.load(names=frozenset({name}))
         return self.by_name[name]
 
-    def classes_named(self, name: str) -> tuple[ClassDefinition, ...]:
+    def classes_named(self, *, name: str) -> tuple[ClassDefinition, ...]:
         """
         :param name: The name of a class.
         :return: Every class definition of it.
         """
         return tuple(
             definition
-            for definition in self.definitions_of(name)
+            for definition in self.definitions_of(name=name)
             if isinstance(definition, ClassDefinition)
         )
 
-    def is_identity(self, name: str) -> bool:
+    def is_identity(self, *, name: str) -> bool:
         """
         :param name: The name a decorator is referred to by.
         :return: Whether every definition of it is a plain function returning its only
             argument, at least one being found.
         """
-        definitions = self.definitions_of(name)
+        definitions = self.definitions_of(name=name)
         return bool(definitions) and all(
             isinstance(definition, FunctionDefinition)
             and definition.returns_its_argument
@@ -624,7 +642,7 @@ class DefinitionIndex:
 
     # %%% the class hierarchy
 
-    def subclasses_of(self, name: str) -> list[ClassDefinition]:
+    def subclasses_of(self, *, name: str) -> list[ClassDefinition]:
         """
         :param name: The name of a class.
         :return: Every class inheriting from a class of that name, at any depth.
@@ -635,10 +653,10 @@ class DefinitionIndex:
         while pending:
             current = pending.pop()
             if current not in self.direct_subclasses:
-                files = self.search.files_mentioning(current)
+                files = self.search.files_mentioning(name=current)
                 self.direct_subclasses[current] = tuple(
                     definition
-                    for definition in self.file_definitions(files)
+                    for definition in self.file_definitions(files=files)
                     if isinstance(definition, ClassDefinition)
                     and current in definition.bases
                 )
@@ -649,7 +667,7 @@ class DefinitionIndex:
                     pending.append(subclass.name)
         return found
 
-    def ancestors_of(self, classes: list[ClassDefinition]) -> list[ClassDefinition]:
+    def ancestors_of(self, *, classes: list[ClassDefinition]) -> list[ClassDefinition]:
         """
         :param classes: Class definitions.
         :return: Every class of the commit they inherit from, at any depth.
@@ -662,7 +680,7 @@ class DefinitionIndex:
             if current in visited:
                 continue
             visited.add(current)
-            for definition in self.classes_named(current):
+            for definition in self.classes_named(name=current):
                 found.append(definition)
                 pending.extend(base for base in definition.bases if base)
         return found

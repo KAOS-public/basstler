@@ -9,13 +9,17 @@ rewritten is decided in one place rather than at each call site.
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
-from enum import StrEnum
+from datetime import timedelta
+from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
+from typing import Self
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
 from basstler.git.environment import GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
@@ -23,8 +27,9 @@ from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
-from basstler.text_file import TextFile
 from basstler.locations import RepositoryStateFile
+from basstler.network_timeout import NETWORK_TIMEOUT
+from basstler.text_file import TextFile
 
 # %% git's options and output
 
@@ -85,19 +90,28 @@ class RemoteSubcommand(StrEnum):
     """
     Updates references from a remote.
     """
-
     LIST_REMOTE = "ls-remote"
     """
     Lists the references a remote has.
     """
-
     PUSH = "push"
     """
     Publishes references to a remote.
     """
 
 
-@dataclass
+class TimedOutStatus(IntEnum):
+    """
+    The status a command that was stopped is given, since git never exited.
+    """
+
+    TIMED_OUT = -1
+    """
+    The command was stopped at the timeout.
+    """
+
+
+@dataclass(kw_only=True)
 class GitCommandFailed(CommandFailure, ExternalCallFailed):
     """
     Raised when a git command this module depends on the result of fails.
@@ -115,19 +129,35 @@ class GitCommandFailed(CommandFailure, ExternalCallFailed):
 
     @property
     def call(self) -> str:
-        """:return: The git command line, as invoked."""
-        return f"git {' '.join(self.arguments)}"
+        """:return: The git command line as invoked, without any credential in it."""
+        return CredentialRedaction.from_environment().redacted(
+            text=f"git {' '.join(self.arguments)}"
+        )
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ExternalCallFailed.suggest_correction`, pointing a refused remote command
+        at the session's credential.
+        """
+        command = CredentialRedaction.from_environment().redacted_command(
+            command=f"git {' '.join(self.arguments)}"
+        )
         if self.arguments and self.arguments[0] in set(RemoteSubcommand):
             return (
                 f"check that the remote is reachable with this session's credential, "
-                f"then run `{self.call}` to see it succeed"
+                f"then run `{command}` to see it succeed"
             )
-        return f"run `{self.call}` in the checkout to see why git refused it"
+        return f"run `{command}` in the checkout to see why git refused it"
 
 
-@dataclass(frozen=True)
+@dataclass(kw_only=True)
+class GitCommandTimedOut(GitCommandFailed):
+    """
+    Raised when a git network command gets no answer within the time allowed.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class GitCommandResult:
     """
     One finished git command, whether or not it succeeded.
@@ -137,20 +167,17 @@ class GitCommandResult:
     """
     The git subcommand and its arguments, as invoked.
     """
-
     exit_status: int
     """
     The status git exited with.
     """
-
     output: str
     """
     Git's stripped stdout.
     """
-
     error_output: str
     """
-    Git's stripped stderr.
+    Git's stripped stderr, without any credential in it.
     """
 
     @property
@@ -158,9 +185,21 @@ class GitCommandResult:
         """:return: Whether git exited zero."""
         return self.exit_status == 0
 
+    @property
+    def timed_out(self) -> bool:
+        """:return: Whether the command was stopped at the network timeout."""
+        return self.exit_status == TimedOutStatus.TIMED_OUT
+
     def raise_if_failed(self) -> GitCommandResult:
         """:return: This result, when the command succeeded.
-        :raises GitCommandFailed: When it did not."""
+        :raises GitCommandTimedOut: When it was stopped at the network timeout.
+        :raises GitCommandFailed: When it failed otherwise."""
+        if self.timed_out:
+            raise GitCommandTimedOut(
+                status=self.exit_status,
+                detail=self.error_output,
+                arguments=self.arguments,
+            )
         if not self.succeeded:
             raise GitCommandFailed(
                 status=self.exit_status,
@@ -170,7 +209,7 @@ class GitCommandResult:
         return self
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergeCommit(GitCommit):
     """
     A commit merging two others, made without touching any branch or the working tree.
@@ -197,7 +236,7 @@ class MergeCommit(GitCommit):
 # %% what a pass is allowed to publish
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ProposedPush:
     """
     One publication, and whether it is authorised to overwrite what is published.
@@ -210,12 +249,10 @@ class ProposedPush:
     """
     The remote to publish to.
     """
-
     refspec: str
     """
     What to publish, as ``<source>:<destination>``.
     """
-
     with_lease: bool = False
     """
     Whether published history may be overwritten, and then only if the remote is where
@@ -225,6 +262,7 @@ class ProposedPush:
     @classmethod
     def publishing(
         cls,
+        *,
         remote: str,
         branch: str,
         strategy: IntegrationStrategy,
@@ -250,21 +288,46 @@ class ProposedPush:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitCommandRunner:
     """
-    Runs git in one checkout, reporting failures rather than swallowing them.
-
-    ``stack/checkout.py`` reads git through a helper that returns an empty string when a command
-    fails. That is right for derivation, where a missing ref simply means "no answer",
-    and wrong here: a push that silently did nothing would be indistinguishable from one
-    that worked.
+    Runs git in one checkout, raising when a command fails.
     """
 
     working_directory: Path
     """
     The checkout every command runs in.
     """
+
+    network_timeout: timedelta | None = None
+    """
+    How long a command that talks to a remote may run before it is stopped, ``None``
+    for no limit.
+    """
+
+    @classmethod
+    def build_with_network_timeout(cls, *, working_directory: Path) -> Self:
+        """
+        :param working_directory: The checkout every command runs in.
+        :return: A runner that stops a network command at
+            :data:`basstler.network_timeout.NETWORK_TIMEOUT`.
+        """
+        return cls(working_directory=working_directory, network_timeout=NETWORK_TIMEOUT)
+
+    @staticmethod
+    def _subcommand(*, arguments: tuple[str, ...]) -> str | None:
+        """
+        :param arguments: The git subcommand and its arguments, after any global
+            options.
+        :return: The subcommand, ``None`` when there is none.
+        """
+        words = iter(arguments)
+        for word in words:
+            if word == GitOption.CONFIGURATION:
+                next(words, None)
+            elif not word.startswith("-"):
+                return word
+        return None
 
     def attempt(
         self, *arguments: str, environment: Mapping[str, str] | None = None
@@ -277,19 +340,57 @@ class GitCommandRunner:
             own.
         :return: The finished command.
         """
-        completed = subprocess.run(
+        talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
+        timeout = (
+            self.network_timeout
+            if talks_to_remote and self.network_timeout is not None
+            else None
+        )
+        process = subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             encoding="utf-8",
             env={**os.environ, **(environment or {})},
+            start_new_session=timeout is not None,
         )
+        try:
+            output, error_output = process.communicate(
+                timeout=None if timeout is None else timeout.total_seconds()
+            )
+        except subprocess.TimeoutExpired:
+            self._kill_process_tree(process=process)
+            process.communicate()
+            return GitCommandResult(
+                arguments=arguments,
+                exit_status=TimedOutStatus.TIMED_OUT,
+                output="",
+                error_output=f"no answer within {timeout.total_seconds():g} s",
+            )
         return GitCommandResult(
             arguments=arguments,
-            exit_status=completed.returncode,
-            output=completed.stdout.strip(),
-            error_output=completed.stderr.strip(),
+            exit_status=process.returncode,
+            output=output.strip(),
+            error_output=CredentialRedaction.from_environment().redacted(
+                text=error_output.strip()
+            ),
         )
+
+    @staticmethod
+    def _kill_process_tree(*, process: subprocess.Popen[str]) -> None:
+        """
+        Stop a command and every process it started, which hold its output open.
+
+        :param process: The command, started in a session of its own where the
+            platform has sessions.
+        """
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True
+            )
+            return
+        os.killpg(process.pid, signal.SIGKILL)
 
     def run(self, *arguments: str, environment: Mapping[str, str] | None = None) -> str:
         """
@@ -305,7 +406,7 @@ class GitCommandRunner:
             self.attempt(*arguments, environment=environment).raise_if_failed().output
         )
 
-    def repository_state_path(self, location: RepositoryStateFile) -> Path:
+    def repository_state_path(self, *, location: RepositoryStateFile) -> Path:
         """
         :param location: Scratch state kept per repository.
         :return: Where it lives for this checkout's repository, the same from every
@@ -316,7 +417,7 @@ class GitCommandRunner:
         )
         return Path(common_directory) / location
 
-    def fetch(self, remote: str, *references: str) -> None:
+    def fetch(self, *references: str, remote: str) -> None:
         """
         Refresh what this checkout knows about a remote.
 
@@ -326,7 +427,7 @@ class GitCommandRunner:
         self.run("fetch", GitOption.QUIET, remote, *references)
 
     def fetch_branch(
-        self, location: str, branch: str, tracking_remote: str
+        self, *, location: str, branch: str, tracking_remote: str
     ) -> GitCommandResult:
         """
         Fetch one branch into its tracking ref, leaving ``FETCH_HEAD`` alone.
@@ -344,7 +445,7 @@ class GitCommandRunner:
             f"+refs/heads/{branch}:refs/remotes/{tracking_remote}/{branch}",
         )
 
-    def configured_remote_url(self, remote: str) -> str | None:
+    def configured_remote_url(self, *, remote: str) -> str | None:
         """
         :param remote: A remote's name.
         :return: The URL the clone configures for it, not git's rewrite of it, ``None``
@@ -353,7 +454,7 @@ class GitCommandRunner:
         read = self.attempt("config", GitOption.GET, f"remote.{remote}.url")
         return read.output if read.succeeded else None
 
-    def commit_or_none(self, reference: str) -> str | None:
+    def commit_or_none(self, *, reference: str) -> str | None:
         """:param reference: A ref that may not exist.
         :return: The commit it names, or ``None`` if it does not exist."""
         resolved = self.attempt(
@@ -361,12 +462,12 @@ class GitCommandRunner:
         )
         return resolved.output if resolved.succeeded else None
 
-    def commit_at(self, reference: str) -> str:
+    def commit_at(self, *, reference: str) -> str:
         """:param reference: Any reference git can resolve.
         :return: The commit it names."""
         return self.run("rev-parse", reference)
 
-    def local_commit(self, branch: str) -> str | None:
+    def local_commit(self, *, branch: str) -> str | None:
         """:param branch: A branch name.
         :return: The commit this checkout's own copy of the branch is at, ``None`` when
             it has none."""
@@ -375,7 +476,7 @@ class GitCommandRunner:
         )
         return found.output if found.succeeded else None
 
-    def restore_branch(self, branch: str, commit: str | None) -> None:
+    def restore_branch(self, *, branch: str, commit: str | None) -> None:
         """
         Put this checkout's own copy of a branch back where it was.
 
@@ -388,7 +489,7 @@ class GitCommandRunner:
             return
         self.run("update-ref", reference, commit)
 
-    def file_at(self, commit: str, path: str | PurePath) -> str | None:
+    def file_at(self, *, commit: str, path: str | PurePath) -> str | None:
         """
         :param commit: The commit to read from.
         :param path: The file's path from the commit's root.
@@ -399,7 +500,7 @@ class GitCommandRunner:
         return shown.output if shown.succeeded else None
 
     def paths_at(
-        self, commit: str, *paths: str | PurePath
+        self, *paths: str | PurePath, commit: str
     ) -> tuple[PurePosixPath, ...]:
         """
         :param commit: The commit to list.
@@ -420,6 +521,7 @@ class GitCommandRunner:
 
     def commit_files(
         self,
+        *,
         parent: str | None,
         files: Mapping[str, str],
         message: str,
@@ -440,12 +542,14 @@ class GitCommandRunner:
         """
         with tempfile.TemporaryDirectory() as scratch:
             index = {
-                GitVariable.INDEX_FILE: str(Path(scratch) / CommitScratchFile.INDEX)
+                GitVariable.INDEX_FILE: (
+                    Path(scratch) / CommitScratchFile.INDEX
+                ).as_posix()
             }
             self.run("read-tree", parent or GitOption.EMPTY_INDEX, environment=index)
             blob_file = Path(scratch) / CommitScratchFile.BLOB
             for path, text in files.items():
-                TextFile(blob_file).write(text + "\n")
+                TextFile(path=blob_file).write(text=text + "\n")
                 blob = self.run("hash-object", GitOption.WRITE_OBJECT, str(blob_file))
                 self.run(
                     "update-index",
@@ -467,7 +571,7 @@ class GitCommandRunner:
         ]
         return self.run("commit-tree", tree, *parents, GitOption.MESSAGE, message)
 
-    def parents_of(self, commit: str) -> tuple[str, ...]:
+    def parents_of(self, *, commit: str) -> tuple[str, ...]:
         """:param commit: Any reference git can resolve to a commit.
         :return: The commit's parents, its first parent first."""
         return tuple(
@@ -476,12 +580,12 @@ class GitCommandRunner:
             ).split()[1:]
         )
 
-    def tree_of(self, commit: str) -> str:
+    def tree_of(self, *, commit: str) -> str:
         """:param commit: Any reference git can resolve to a commit.
         :return: The tree the commit records."""
         return self.run("rev-parse", f"{commit}^{{tree}}")
 
-    def automatic_merge_tree(self, first: str, second: str) -> str | None:
+    def automatic_merge_tree(self, *, first: str, second: str) -> str | None:
         """
         Merge two commits without touching any branch or the working tree.
 
@@ -493,7 +597,7 @@ class GitCommandRunner:
         return merge.output.splitlines()[0] if merge.succeeded else None
 
     def merge_commit(
-        self, first: GitCommit, second: GitCommit, message: str
+        self, *, first: GitCommit, second: GitCommit, message: str
     ) -> MergeCommit:
         """
         Merge two commits into a new commit, keeping the merge's conflicts in its files.
@@ -527,13 +631,15 @@ class GitCommandRunner:
             message,
         )
         return MergeCommit(
-            merge_commit,
-            first,
-            second,
-            frozenset(PurePosixPath(path) for path in conflicted_paths if path),
+            object_hash=merge_commit,
+            first_parent=first,
+            second_parent=second,
+            conflicted_paths=frozenset(
+                PurePosixPath(path) for path in conflicted_paths if path
+            ),
         )
 
-    def adds_only_merges(self, candidate: str, *references: str) -> bool:
+    def adds_only_merges(self, *references: str, candidate: str) -> bool:
         """:param candidate: The reference whose history is examined.
         :param references: The references it is compared against.
         :return: Whether every commit *candidate* holds beyond all of *references* is a
@@ -554,7 +660,7 @@ class GitCommandRunner:
         )
         return not beyond
 
-    def checkout(self, branch: str, start_point: str) -> None:
+    def checkout(self, *, branch: str, start_point: str) -> None:
         """
         Put a branch at a starting point and check it out.
 
@@ -569,7 +675,7 @@ class GitCommandRunner:
         """:return: The branch whose content a push would move."""
         return self.run("branch", GitOption.SHOW_CURRENT)
 
-    def merge(self, reference: str, message: str) -> GitCommandResult:
+    def merge(self, *, reference: str, message: str) -> GitCommandResult:
         """:param reference: The reference to merge in.
         :param message: The merge commit's message.
         :return: The finished merge, whose failure is a conflict only when it left
@@ -578,7 +684,7 @@ class GitCommandRunner:
             "merge", GitOption.NO_EDIT, GitOption.MESSAGE, message, reference
         )
 
-    def trailer_value(self, commit: str, trailer: CommitTrailer) -> str:
+    def trailer_value(self, *, commit: str, trailer: CommitTrailer) -> str:
         """:param commit: Any reference git can resolve to a commit.
         :param trailer: The trailer key read.
         :return: The value the commit's message gives that trailer, empty when it has
@@ -586,17 +692,17 @@ class GitCommandRunner:
         return self.run(
             "log",
             GitOption.ONE_COMMIT,
-            GitOption.FORMAT.with_value(f"%(trailers:key={trailer},valueonly)"),
+            GitOption.FORMAT.join_value(value=f"%(trailers:key={trailer},valueonly)"),
             commit,
         )
 
-    def rebase(self, reference: str) -> GitCommandResult:
+    def rebase(self, *, reference: str) -> GitCommandResult:
         """:param reference: The reference to rebase onto.
         :return: The finished rebase, whose failure is a conflict only when it left
             unmerged paths behind."""
         return self.attempt("rebase", reference)
 
-    def abandon(self, strategy: IntegrationStrategy) -> None:
+    def abandon(self, *, strategy: IntegrationStrategy) -> None:
         """
         Undo whichever integration just failed.
 
@@ -612,7 +718,7 @@ class GitCommandRunner:
         unmerged = self.attempt("diff", GitOption.NAME_ONLY, GitOption.UNMERGED_ONLY)
         return tuple(path for path in unmerged.output.splitlines() if path)
 
-    def push(self, proposed: ProposedPush) -> GitCommandResult:
+    def push(self, *, proposed: ProposedPush) -> GitCommandResult:
         """
         Publish a refspec, forcing only where the push itself says it is authorised.
 
@@ -624,7 +730,7 @@ class GitCommandRunner:
             "push", GitOption.QUIET, *lease, proposed.remote, proposed.refspec
         )
 
-    def contains(self, candidate: str, descendant: str) -> bool:
+    def contains(self, *, candidate: str, descendant: str) -> bool:
         """:param candidate: The reference that may be contained.
         :param descendant: The reference that may contain it.
         :return: Whether *candidate* is an ancestor of *descendant*."""
@@ -632,7 +738,7 @@ class GitCommandRunner:
             "merge-base", GitOption.IS_ANCESTOR, candidate, descendant
         ).succeeded
 
-    def share_history(self, first: str, second: str) -> bool:
+    def share_history(self, *, first: str, second: str) -> bool:
         """
         :param first: Any reference git can resolve to a commit.
         :param second: Another one.
@@ -640,7 +746,7 @@ class GitCommandRunner:
         """
         return self.attempt("merge-base", first, second).succeeded
 
-    def merge_base(self, first: str, second: str) -> str:
+    def merge_base(self, *, first: str, second: str) -> str:
         """
         :param first: Any reference git can resolve to a commit.
         :param second: Another one.
@@ -649,7 +755,7 @@ class GitCommandRunner:
         return self.run("merge-base", first, second)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HasGitCommandRunner:
     """
     Something that runs git in one checkout.
@@ -661,7 +767,7 @@ class HasGitCommandRunner:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TransientGitSetting:
     """
     A git config setting in force for the processes given it, written to no config file
@@ -672,13 +778,12 @@ class TransientGitSetting:
     """
     The setting's key, such as ``user.name``.
     """
-
     value: str
     """
     The value it takes.
     """
 
-    def variables(self, environment: Mapping[str, str]) -> dict[str, str]:
+    def variables(self, *, environment: Mapping[str, str]) -> dict[str, str]:
         """
         :param environment: The environment the setting is added to, whose own
             transient settings stay in force.
@@ -706,13 +811,11 @@ class CommitTrailer(StrEnum):
     Names the parent a restack merged in, marking the merge as the restack's own rather
     than one a person made.
     """
-
     RESTACKED_PARENT_COMMIT = "Restacked-parent-commit"
     """
     The commit of the parent a restack merged in, which a restack's own merge records as
     its second parent.
     """
-
     ACTION_REQUEST = "Basstler-request"
     """
     The identifier of the upstream-reviews request whose branch the commit is on,

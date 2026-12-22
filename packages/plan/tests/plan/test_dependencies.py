@@ -56,13 +56,21 @@ from basstler_testing.plan.first_plan import (
 
 
 def test_dependency_reference_reads_a_bare_item_id():
-    reference = DependencyReference.from_text("a")
+    """
+    Dependency reference reads a bare item id.
+    """
+    reference = DependencyReference.from_text(text="a")
     assert reference == ItemReference(item_identifier="a")
     assert reference.names_another_plan is False
 
 
 def test_dependency_reference_reads_a_plan_qualified_id():
-    reference = DependencyReference.from_text(foreign_reference(ForeignItemId.READY))
+    """
+    Dependency reference reads a plan qualified id.
+    """
+    reference = DependencyReference.from_text(
+        text=foreign_reference(ForeignItemId.READY)
+    )
     assert reference == ItemReference(
         item_identifier=ForeignItemId.READY, plan_id=FixturePlanId.OTHER
     )
@@ -70,7 +78,10 @@ def test_dependency_reference_reads_a_plan_qualified_id():
 
 
 def test_dependency_reference_reads_every_item_of_another_plan():
-    reference = DependencyReference.from_text(whole_plan_reference())
+    """
+    Dependency reference reads every item of another plan.
+    """
+    reference = DependencyReference.from_text(text=whole_plan_reference())
     assert reference == PlanReference(plan_id=FixturePlanId.EXPERIMENT)
     assert reference.names_another_plan is True
 
@@ -84,14 +95,20 @@ def test_dependency_reference_reads_every_item_of_another_plan():
     ],
 )
 def test_dependency_reference_text_round_trips(reference: DependencyReference):
-    assert DependencyReference.from_text(reference.text) == reference
+    """
+    Dependency reference text round trips.
+    """
+    assert DependencyReference.from_text(text=reference.text) == reference
 
 
 def test_dependency_reference_is_malformed_with_a_second_separator():
+    """
+    Dependency reference is malformed with a second separator.
+    """
     # A third segment would have to mean something - a plan inside a plan - and
     # it means nothing, so it is refused rather than read as part of an id.
     reference = DependencyReference.from_text(
-        DependencyReference.separator.join(
+        text=DependencyReference.separator.join(
             [FixturePlanId.OTHER, ManifestKey.WAVE.key, ForeignItemId.READY]
         )
     )
@@ -107,38 +124,52 @@ def test_dependency_reference_is_malformed_with_a_second_separator():
     ],
 )
 def test_dependency_reference_is_malformed_with_an_empty_half(text: str):
-    assert DependencyReference.from_text(text).is_well_formed is False
+    """
+    Dependency reference is malformed with an empty half.
+    """
+    assert DependencyReference.from_text(text=text).is_well_formed is False
 
 
 # %% cross-plan references - the plans directory
 
 
 def test_plan_directory_reads_one_plans_manifest_by_id():
-    directory = PlanDirectory(DatasetLocation.PLANS)
-    plan = directory.plan(FixturePlanId.OTHER)
+    """
+    Plan directory reads one plans manifest by id.
+    """
+    directory = PlanDirectory(directory=DatasetLocation.PLANS)
+    plan = directory.plan(plan_id=FixturePlanId.OTHER)
     manifest = fixture_manifest(FixturePlanId.OTHER)
     assert plan.title == manifest[ManifestKey.TITLE.key]
     assert plan.default_repository == fixture_repository(FixturePlanId.OTHER)
 
 
 def test_plan_directory_reads_no_manifest_nothing_has_named():
+    """
+    Plan directory reads no manifest nothing has named.
+    """
     # One plan's page pulling in every other plan's contents is what the
     # per-plan size budget exists to prevent, so a plan nothing references is
     # never opened.
-    directory = PlanDirectory(DatasetLocation.PLANS)
-    directory.plan(FixturePlanId.OTHER)
+    directory = PlanDirectory(directory=DatasetLocation.PLANS)
+    directory.plan(plan_id=FixturePlanId.OTHER)
     assert set(directory.plans_by_id) == {FixturePlanId.OTHER}
 
 
 def test_plan_directory_resolves_an_item_by_reference():
-    directory = PlanDirectory(DatasetLocation.PLANS)
+    """
+    Plan directory resolves an item by reference.
+    """
+    directory = PlanDirectory(directory=DatasetLocation.PLANS)
     resolved = directory.resolve(
-        DependencyReference.from_text(foreign_reference(ForeignItemId.READY))
+        reference=DependencyReference.from_text(
+            text=foreign_reference(ForeignItemId.READY)
+        )
     )
     assert resolved.item.identifier == ForeignItemId.READY
     assert resolved.plan.id == FixturePlanId.OTHER
     assert resolved.repository == Repository.parse(
-        fixture_repository(FixturePlanId.OTHER)
+        text=fixture_repository(FixturePlanId.OTHER)
     )
 
 
@@ -150,37 +181,54 @@ def test_plan_directory_resolves_an_item_by_reference():
     ],
 )
 def test_plan_directory_does_not_resolve_an_unknown_reference(text: str):
-    directory = PlanDirectory(DatasetLocation.PLANS)
-    resolved = directory.resolve(DependencyReference.from_text(text))
+    """
+    Plan directory does not resolve an unknown reference.
+    """
+    directory = PlanDirectory(directory=DatasetLocation.PLANS)
+    resolved = directory.resolve(reference=DependencyReference.from_text(text=text))
     assert resolved == UnresolvedDependency(
-        reference=DependencyReference.from_text(text)
+        reference=DependencyReference.from_text(text=text)
     )
 
 
 def test_plan_directory_resolves_every_item_of_a_plan_by_reference():
-    directory = PlanDirectory(DatasetLocation.PLANS)
-    resolved = directory.resolve(PlanReference(plan_id=FixturePlanId.EXPERIMENT))
+    """
+    Plan directory resolves every item of a plan by reference.
+    """
+    directory = PlanDirectory(directory=DatasetLocation.PLANS)
+    resolved = directory.resolve(
+        reference=PlanReference(plan_id=FixturePlanId.EXPERIMENT)
+    )
     assert resolved == PlanDependency(
         reference=PlanReference(plan_id=FixturePlanId.EXPERIMENT),
-        plan=directory.plan(FixturePlanId.EXPERIMENT),
+        plan=directory.plan(plan_id=FixturePlanId.EXPERIMENT),
     )
 
 
 def test_plan_directory_does_not_resolve_every_item_of_an_unknown_plan():
-    directory = PlanDirectory(DatasetLocation.PLANS)
+    """
+    Plan directory does not resolve every item of an unknown plan.
+    """
+    directory = PlanDirectory(directory=DatasetLocation.PLANS)
     reference = PlanReference(plan_id=FixturePlanId.ABSENT)
-    assert directory.resolve(reference) == UnresolvedDependency(reference=reference)
+    assert directory.resolve(reference=reference) == UnresolvedDependency(
+        reference=reference
+    )
 
 
 def test_a_plan_dependency_leads_on_to_every_item_of_its_plan():
     """
     Each item of the plan depended on is named with that plan, in manifest order.
     """
-    directory = PlanDirectory(DatasetLocation.PLANS)
-    resolved = directory.resolve(PlanReference(plan_id=FixturePlanId.EXPERIMENT))
+    directory = PlanDirectory(directory=DatasetLocation.PLANS)
+    resolved = directory.resolve(
+        reference=PlanReference(plan_id=FixturePlanId.EXPERIMENT)
+    )
     assert resolved.onward_references == [
         ItemReference(item_identifier=item.identifier, plan_id=FixturePlanId.EXPERIMENT)
-        for item in PlanManifest(fixture_manifest(FixturePlanId.EXPERIMENT)).items
+        for item in PlanManifest(
+            content=fixture_manifest(FixturePlanId.EXPERIMENT)
+        ).items
     ]
 
 
@@ -203,8 +251,11 @@ def test_a_plan_dependency_leads_on_to_every_item_of_its_plan():
 def test_a_dependency_names_an_experiment_only_when_its_target_is_marked_one(
     text: str, names_experiment: bool
 ):
-    resolved = PlanDirectory(DatasetLocation.PLANS).resolve(
-        DependencyReference.from_text(text)
+    """
+    A dependency names an experiment only when its target is marked one.
+    """
+    resolved = PlanDirectory(directory=DatasetLocation.PLANS).resolve(
+        reference=DependencyReference.from_text(text=text)
     )
     assert resolved.names_experiment is names_experiment
 
@@ -216,7 +267,7 @@ def test_the_resolver_names_the_pull_request_of_every_item_that_has_one():
     """
     Each resolved item's pull request is named on the repository the item is opened on.
     """
-    assert DependencyResolver(FIRST_PLAN).pull_request_references == [
+    assert DependencyResolver(plan=FIRST_PLAN).pull_request_references == [
         MERGED_PULL_REQUEST,
         OPEN_PULL_REQUEST,
         ELSEWHERE_PULL_REQUEST,
@@ -228,16 +279,18 @@ def test_the_resolver_names_the_pull_request_of_every_item_of_a_plan_depended_on
     A whole-plan entry names each of that plan's items' pull requests, on its plan's
     repository.
     """
-    other_manifest = PlanManifest(fixture_manifest(FixturePlanId.OTHER))
+    other_manifest = PlanManifest(content=fixture_manifest(FixturePlanId.OTHER))
     resolver = DependencyResolver(
-        PlanDirectory(DatasetLocation.PLANS).plan(FixturePlanId.EXPERIMENT),
-        PlanDirectory(DatasetLocation.PLANS),
+        plan=PlanDirectory(directory=DatasetLocation.PLANS).plan(
+            plan_id=FixturePlanId.EXPERIMENT
+        ),
+        plan_directory=PlanDirectory(directory=DatasetLocation.PLANS),
     )
-    resolver.resolve(whole_plan_reference(FixturePlanId.OTHER))
+    resolver.resolve(dependency_identifier=whole_plan_reference(FixturePlanId.OTHER))
     assert resolver.pull_request_references == [
         PullRequestReference(
-            Repository.parse(fixture_repository(FixturePlanId.OTHER)),
-            item.pull_request_number,
+            repository=Repository.parse(text=fixture_repository(FixturePlanId.OTHER)),
+            number=item.pull_request_number,
         )
         for item in other_manifest.items
         if item.pull_request_number is not None
@@ -260,9 +313,12 @@ def test_a_dependency_is_deferred_when_the_item_it_names_is(
     """
     A dependency is deferred exactly when the item it resolves to is.
     """
-    resolver = DependencyResolver(DeferredDependencyPlan.DEFERRING.plan)
+    resolver = DependencyResolver(plan=DeferredDependencyPlan.DEFERRING.plan)
 
-    assert resolver.resolve(item_identifier).is_deferred is is_deferred
+    assert (
+        resolver.resolve(dependency_identifier=item_identifier).is_deferred
+        is is_deferred
+    )
 
 
 def test_an_unresolved_dependency_is_not_deferred():
@@ -285,7 +341,7 @@ def test_dependency_reference_reads_an_item_of_another_repositorys_plan():
     ``<owner>/<name>:<plan-id>/<item-id>`` names one item of another repository's notes.
     """
     reference = item_in_other_repository(ForeignItemId.READY)
-    assert DependencyReference.from_text(reference.text) == reference
+    assert DependencyReference.from_text(text=reference.text) == reference
     assert reference.names_another_repository is True
 
 
@@ -294,7 +350,7 @@ def test_dependency_reference_reads_every_item_of_another_repositorys_plan():
     ``<owner>/<name>:<plan-id>`` names every item of a plan there.
     """
     reference = plan_in_other_repository()
-    assert DependencyReference.from_text(reference.text) == reference
+    assert DependencyReference.from_text(text=reference.text) == reference
 
 
 def test_a_whole_plan_of_another_repository_is_written_without_every_item():
@@ -322,7 +378,7 @@ def test_dependency_reference_into_another_repository_is_malformed(text: str):
     """
     A missing plan or item, or a repository that is no ``owner/name``, is malformed.
     """
-    assert DependencyReference.from_text(text).is_well_formed is False
+    assert DependencyReference.from_text(text=text).is_well_formed is False
 
 
 def test_a_reference_into_another_repository_keeps_its_plan_in_any_manifest():
@@ -330,7 +386,7 @@ def test_a_reference_into_another_repository_keeps_its_plan_in_any_manifest():
     A plan of the same id in another repository is never written as a bare id.
     """
     reference = item_in_other_repository(ForeignItemId.READY)
-    assert reference.written_in(FixturePlanId.OTHER) == reference
+    assert reference.written_in(plan_id=FixturePlanId.OTHER) == reference
 
 
 # %% references into another repository's notes - resolving
@@ -347,7 +403,7 @@ def test_plan_directory_resolves_an_item_in_another_repositorys_notes(
         tmp_path / "remotes", tmp_path / "scratch"
     )
     reference = item_in_other_repository(ForeignItemId.READY)
-    resolved = directory.resolve(reference)
+    resolved = directory.resolve(reference=reference)
     assert resolved == ItemDependency(
         reference=reference,
         item=resolved.plan.items_by_identifier[ForeignItemId.READY],
@@ -366,7 +422,7 @@ def test_a_whole_plan_of_another_repository_leads_on_to_its_items_there(
     directory = plans_reading_other_repositories(
         tmp_path / "remotes", tmp_path / "scratch"
     )
-    resolved = directory.resolve(plan_in_other_repository())
+    resolved = directory.resolve(reference=plan_in_other_repository())
     assert resolved.onward_references == [
         item_in_other_repository(
             item[ManifestKey.IDENTIFIER.key], FixturePlanId.EXPERIMENT
@@ -386,7 +442,9 @@ def test_an_item_in_another_repository_depends_on_onward_within_its_notes(
     directory = plans_reading_other_repositories(
         tmp_path / "remotes", tmp_path / "scratch"
     )
-    resolved = directory.resolve(item_in_other_repository(ForeignItemId.DEPENDING_BACK))
+    resolved = directory.resolve(
+        reference=item_in_other_repository(ForeignItemId.DEPENDING_BACK)
+    )
     assert resolved.onward_references == [
         item_in_other_repository("a", PLAN_UNDER_TEST_ID)
     ]
@@ -402,7 +460,7 @@ def test_notes_that_cannot_be_read_leave_a_dependency_unverified(tmp_path: Path)
     reference = item_in_other_repository(
         ForeignItemId.DONE, notes_repository=NotesRepository.UNREADABLE
     )
-    resolved = directory.resolve(reference)
+    resolved = directory.resolve(reference=reference)
     assert resolved == UnverifiedDependency(reference=reference)
     assert resolved.is_ready_to_unblock_dependents() is False
     assert resolved.live_state is LiveState.REPOSITORY_UNREADABLE
@@ -413,8 +471,8 @@ def test_another_repository_is_unverified_where_none_can_be_read():
     Plans that read no other repository leave every reference into one unverified.
     """
     reference = item_in_other_repository(ForeignItemId.DONE)
-    assert PlanDirectory(DatasetLocation.PLANS).resolve(
-        reference
+    assert PlanDirectory(directory=DatasetLocation.PLANS).resolve(
+        reference=reference
     ) == UnverifiedDependency(reference=reference)
 
 
@@ -427,7 +485,9 @@ def test_an_unknown_item_in_readable_notes_is_unresolved(tmp_path: Path):
         tmp_path / "remotes", tmp_path / "scratch"
     )
     reference = item_in_other_repository(ForeignItemId.ABSENT)
-    assert directory.resolve(reference) == UnresolvedDependency(reference=reference)
+    assert directory.resolve(reference=reference) == UnresolvedDependency(
+        reference=reference
+    )
 
 
 def test_a_reference_naming_these_notes_resolves_here(tmp_path: Path):
@@ -438,7 +498,7 @@ def test_a_reference_naming_these_notes_resolves_here(tmp_path: Path):
         tmp_path / "remotes", tmp_path / "scratch"
     )
     resolved = directory.resolve(
-        item_in_other_repository(
+        reference=item_in_other_repository(
             ForeignItemId.READY, notes_repository=NotesRepository.THIS
         )
     )
@@ -456,8 +516,8 @@ def test_a_reference_naming_these_notes_in_other_case_resolves_here(tmp_path: Pa
         tmp_path / "remotes", tmp_path / "scratch"
     )
     resolved = directory.resolve(
-        DependencyReference.from_text(
-            f"{NotesRepository.THIS.upper()}"
+        reference=DependencyReference.from_text(
+            text=f"{NotesRepository.THIS.upper()}"
             f"{DependencyReference.repository_separator}"
             f"{foreign_reference(ForeignItemId.READY)}"
         )

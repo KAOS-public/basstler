@@ -49,21 +49,23 @@ class RecordedPlan(StrEnum):
     """
 
     @classmethod
-    def named(cls, name: str) -> RecordedPlan:
+    def named(cls, *, name: str) -> RecordedPlan:
         """
         :param name: A plan's name.
         :return: The plan of that name.
         :raises UnknownRecordedPlanError: If no plan has that name.
         """
         if name not in cls._value2member_map_:
-            raise UnknownRecordedPlanError(name, tuple(cls))
+            raise UnknownRecordedPlanError(
+                print_stack_trace=name, raised_from=tuple(cls)
+            )
         return cls(name)
 
 
 # %% the records
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanRecord:
     """
     A commit's record of a plan it applied.
@@ -100,7 +102,7 @@ class PlanRecord:
         return "="
 
     @classmethod
-    def from_argument(cls, argument: str) -> PlanRecord:
+    def from_argument(cls, *, argument: str) -> PlanRecord:
         """
         :param argument: A record as ``commit=plan``.
         :return: The record the argument makes.
@@ -108,10 +110,10 @@ class PlanRecord:
         :raises UnknownRecordedPlanError: If it names no known plan.
         """
         commit, name = argument.split(cls.separator, 1)
-        return cls(commit, RecordedPlan.named(name))
+        return cls(commit=commit, plan=RecordedPlan.named(name=name))
 
     @classmethod
-    def recorded_in(cls, commits: CommitRange) -> tuple[PlanRecord, ...]:
+    def recorded_in(cls, *, commits: CommitRange) -> tuple[PlanRecord, ...]:
         """
         :param commits: A range of commits.
         :return: The plans the messages of its commits name in :attr:`CommitTrailer.CODE_MODIFICATION_PLAN`,
@@ -127,14 +129,14 @@ class PlanRecord:
             f"{commits.base_commit}..{commits.head_commit}",
         )
         return tuple(
-            cls.from_trailer(commit, value)
+            cls.from_trailer(commit=commit, value=value)
             for commit, *values in (line.split("\x1f") for line in listing.splitlines())
             for value in values
             if value.strip()
         )
 
     @classmethod
-    def from_trailer(cls, commit: str, value: str) -> PlanRecord:
+    def from_trailer(cls, *, commit: str, value: str) -> PlanRecord:
         """
         :param commit: The commit whose message holds the trailer.
         :param value: The trailer's value: a plan's name, then optionally
@@ -151,4 +153,4 @@ class PlanRecord:
             ),
             None,
         )
-        return cls(commit, RecordedPlan.named(name), release)
+        return cls(commit=commit, plan=RecordedPlan.named(name=name), release=release)

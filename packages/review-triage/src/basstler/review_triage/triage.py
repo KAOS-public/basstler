@@ -44,7 +44,7 @@ from basstler.review_triage.definitions import DefinitionIndex
 # %% the outcome
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TriageOutcome:
     """
     Which of a pull request's files a reviewer has to read.
@@ -88,7 +88,7 @@ class TriageOutcome:
 # %% triaging
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestTriager:
     """
     Triages a pull request with a configurable set of rename sources and file judgments.
@@ -125,39 +125,47 @@ class PullRequestTriager:
     Picks the mechanical files left for review to show a rename, ``None`` to leave none.
     """
 
-    def triage(self, changes: PullRequestChanges) -> TriageOutcome:
+    def triage(self, *, changes: PullRequestChanges) -> TriageOutcome:
         """
         :param changes: A pull request and the files it changes.
         :return: The verdict on each of its files, a file only merges of the base branch
             changed mechanical without being judged.
         """
-        separated = BaseBranchMergeDetection().separate(changes)
+        separated = BaseBranchMergeDetection().separate(changes=changes)
         own_changes = separated.own
         renames = RenameMap.from_decisions(
-            source.decisions(own_changes) for source in self.rename_sources
+            decisions=(
+                source.decisions(changes=own_changes) for source in self.rename_sources
+            )
         )
-        base_definitions = DefinitionIndex(CommitModules(own_changes.commits.base_tree))
+        base_definitions = DefinitionIndex(
+            search=CommitModules(tree=own_changes.commits.base_tree)
+        )
         triager = FileTriager(
-            JudgmentContext(
-                renames,
-                base_definitions,
-                DefinitionMoveDetection().moved_definitions(own_changes, renames),
-                RenameMap.from_decisions(
-                    [SubclassSubstitutionDetection().decisions(own_changes)]
+            context=JudgmentContext(
+                renames=renames,
+                base_definitions=base_definitions,
+                moved_definitions=DefinitionMoveDetection().moved_definitions(
+                    changes=own_changes, renames=renames
                 ),
-                self.rules,
+                substitutions=RenameMap.from_decisions(
+                    decisions=[
+                        SubclassSubstitutionDetection().decisions(changes=own_changes)
+                    ]
+                ),
+                rules=self.rules,
             ),
-            self.judgments,
+            judgments=self.judgments,
         )
         verdicts: dict[PurePosixPath, FileVerdict] = {
             change.path: MechanicalFile(
-                change, frozenset({MechanicalChange.BASE_BRANCH_MERGE})
+                change=change, kinds=frozenset({MechanicalChange.BASE_BRANCH_MERGE})
             )
             for change in separated.merged
-        } | {change.path: triager.triage(change) for change in own_changes.files}
+        } | {change.path: triager.triage(change=change) for change in own_changes.files}
         return TriageOutcome(
-            changes.pull_request,
-            renames,
-            tuple(verdicts[change.path] for change in changes.files),
-            changes.start,
+            pull_request=changes.pull_request,
+            renames=renames,
+            files=tuple(verdicts[change.path] for change in changes.files),
+            start=changes.start,
         )

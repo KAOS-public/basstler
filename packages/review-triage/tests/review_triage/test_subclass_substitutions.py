@@ -60,8 +60,8 @@ def subclass_substitution(scratch_repository: ScratchRepository) -> PullRequestC
     )
 
 
-def with_subclass_module(
-    changes: PullRequestChanges, head_text: str
+def replace_subclass_module(
+    *, changes: PullRequestChanges, head_text: str
 ) -> PullRequestChanges:
     """
     :param changes: The subclass-substitution sample.
@@ -89,9 +89,13 @@ def test_a_subclass_of_members_moved_down_substitutes_its_class(
     The class is substituted by the subclass, both as a name and as a dotted path.
     """
     detection = SubclassSubstitutionDetection()
-    assert detection.decisions(subclass_substitution).accepted == (
-        Rename("Branch", "NamedBranch", detection),
-        Rename("package.branch.Branch", "package.named_branch.NamedBranch", detection),
+    assert detection.decisions(changes=subclass_substitution).accepted == (
+        Rename(old="Branch", new="NamedBranch", found_by=detection),
+        Rename(
+            old="package.branch.Branch",
+            new="package.named_branch.NamedBranch",
+            found_by=detection,
+        ),
     )
 
 
@@ -105,7 +109,7 @@ def test_files_switching_to_the_subclass_or_keeping_the_class_are_mechanical(
     The caller switching to the subclass and the file keeping the class are mechanical;
     the class losing a member and the module adding the subclass are not.
     """
-    triage = PullRequestTriager().triage(subclass_substitution)
+    triage = PullRequestTriager().triage(changes=subclass_substitution)
     assert {file.change.path: file.kinds for file in triage.mechanical_files} == {
         SubclassSubstitutionFile.CALLER.path: frozenset(
             {MechanicalChange.IMPORTS, MechanicalChange.SUBCLASS_SUBSTITUTED}
@@ -119,7 +123,7 @@ def test_files_switching_to_the_subclass_or_keeping_the_class_are_mechanical(
     [
         pytest.param(
             TextFile(
-                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
+                path=SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
                     SubclassSubstitutionFile.SUBCLASS_MODULE.path
                 )
             )
@@ -131,7 +135,7 @@ def test_files_switching_to_the_subclass_or_keeping_the_class_are_mechanical(
         ),
         pytest.param(
             TextFile(
-                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
+                path=SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
                     SubclassSubstitutionFile.SUBCLASS_MODULE.path
                 )
             ).read()
@@ -140,7 +144,7 @@ def test_files_switching_to_the_subclass_or_keeping_the_class_are_mechanical(
         ),
         pytest.param(
             TextFile(
-                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
+                path=SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
                     SubclassSubstitutionFile.SUBCLASS_MODULE.path
                 )
             )
@@ -150,7 +154,7 @@ def test_files_switching_to_the_subclass_or_keeping_the_class_are_mechanical(
         ),
         pytest.param(
             TextFile(
-                SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
+                path=SubclassSubstitutionSample.HEAD_TREE.path.joinpath(
                     SubclassSubstitutionFile.SUBCLASS_MODULE.path
                 )
             ).read()
@@ -167,7 +171,9 @@ def test_a_caller_of_a_subclass_doing_more_needs_review(
     overrides a member of its class is no substitute, so its caller needs review.
     """
     triage = PullRequestTriager().triage(
-        with_subclass_module(subclass_substitution, head_text)
+        changes=replace_subclass_module(
+            changes=subclass_substitution, head_text=head_text
+        )
     )
     assert SubclassSubstitutionFile.CALLER.path in {
         file.change.path for file in triage.files_needing_review

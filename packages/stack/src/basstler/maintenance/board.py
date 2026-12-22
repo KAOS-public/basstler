@@ -23,7 +23,7 @@ from basstler.upstream_reviews.action.open_pull_requests import UpstreamPullRequ
 # %% the export itself
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BoardExport:
     """
     The fork's open pull requests, in the shape the derived stack is read from.
@@ -37,6 +37,7 @@ class BoardExport:
     @classmethod
     def from_api_records(
         cls,
+        *,
         records: Iterable[PullRequestRecord],
         upstream_pull_requests: UpstreamPullRequests,
         checks: CommitChecks,
@@ -52,14 +53,19 @@ class BoardExport:
         :raises MissingPullRequestFieldError: If any record omits a required field.
         """
         return cls(
-            tuple(
-                cls._pull_request(record, upstream_pull_requests, checks)
+            pull_requests=tuple(
+                cls._pull_request(
+                    record=record,
+                    upstream_pull_requests=upstream_pull_requests,
+                    checks=checks,
+                )
                 for record in records
             )
         )
 
     @staticmethod
     def _pull_request(
+        *,
         record: PullRequestRecord,
         upstream_pull_requests: UpstreamPullRequests,
         checks: CommitChecks,
@@ -74,34 +80,34 @@ class BoardExport:
         :return: The board entry.
         :raises MissingPullRequestFieldError: If a required field is absent.
         """
-        number = int(PullRequestField.NUMBER.read(record))
-        head = PullRequestHead.from_record(record, number)
+        number = int(PullRequestField.NUMBER.read(record=record))
+        head = PullRequestHead.from_record(record=record, number=number)
         description = PullRequestDescription(
-            str(PullRequestField.BODY.read(record, number) or "")
+            text=str(PullRequestField.BODY.read(record=record, number=number) or "")
         )
         return PullRequest(
             number=number,
             head=head.branch,
-            base=PullRequestField.BASE.read(record, number),
-            draft=bool(PullRequestField.DRAFT.read(record, number)),
+            base=PullRequestField.BASE.read(record=record, number=number),
+            draft=bool(PullRequestField.DRAFT.read(record=record, number=number)),
             head_repository=head.repository,
-            labels=PullRequestField.LABELS.read(record, number),
-            check_state=checks.check_state(head.commit),
-            upstream_pull_request=upstream_pull_requests.pull_request_for(head),
+            labels=PullRequestField.LABELS.read(record=record, number=number),
+            check_state=checks.check_state(commit=head.commit),
+            upstream_pull_request=upstream_pull_requests.pull_request_for(head=head),
             session=description.session_link,
-            title=PullRequestField.TITLE.read(record, number),
+            title=PullRequestField.TITLE.read(record=record, number=number),
             description=description.prose,
             upstream_link=description.upstream_link,
         )
 
-    def as_json(self) -> str:
+    def to_json_text(self) -> str:
         """:return: The export, in the document :meth:`basstler.stack.model.PullRequest.read_board` parses."""
         return json.dumps(
             {BoardKey.PULL_REQUESTS: [asdict(entry) for entry in self.pull_requests]},
             indent=2,
         )
 
-    def write(self, path: Path) -> Path:
+    def write(self, *, path: Path) -> Path:
         """
         Write the export where the derived stack is read from.
 
@@ -109,5 +115,5 @@ class BoardExport:
         :return: The path written to.
         """
         path.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path).write(self.as_json() + "\n")
+        TextFile(path=path).write(text=self.to_json_text() + "\n")
         return path

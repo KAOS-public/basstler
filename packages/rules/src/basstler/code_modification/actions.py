@@ -5,8 +5,11 @@ composing them.
 
 from __future__ import annotations
 
+import sys
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from itertools import takewhile
+from types import ModuleType
 
 import libcst
 from libcst.codemod import CodemodContext
@@ -25,7 +28,7 @@ class Action[Target](ABC):
     """
 
     @abstractmethod
-    def apply(self, target: Target) -> AppliedAction[Target]:
+    def apply(self, *, target: Target) -> AppliedAction[Target]:
         """
         :param target: The target to change, which is left as it is.
         :return: The changed target, and the action that turns it back into *target*.
@@ -33,7 +36,7 @@ class Action[Target](ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AppliedAction[Target]:
     """
     The outcome of applying an action.
@@ -50,7 +53,7 @@ class AppliedAction[Target]:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NodeReplacement(Action[libcst.Module]):
     """
     Replaces the node at one location by another.
@@ -71,8 +74,8 @@ class NodeReplacement(Action[libcst.Module]):
     The node put in its place.
     """
 
-    def apply(self, target: libcst.Module) -> AppliedAction[libcst.Module]:
-        positions = PositionedModule(target).positions
+    def apply(self, *, target: libcst.Module) -> AppliedAction[libcst.Module]:
+        positions = PositionedModule(module=target).positions
         original = next(
             (
                 node
@@ -82,14 +85,22 @@ class NodeReplacement(Action[libcst.Module]):
             None,
         )
         if original is None:
-            raise ActionTargetMissingError(self.location, type(self.original).__name__)
+            raise ActionTargetMissingError(
+                location=self.location, node_type=type(self.original).__name__
+            )
         replaced = libcst.ensure_type(
             target.deep_replace(original, self.replacement), libcst.Module
         )
-        replacement_location = PositionedModule(replaced).positions[self.replacement]
+        replacement_location = PositionedModule(module=replaced).positions[
+            self.replacement
+        ]
         return AppliedAction(
-            replaced,
-            NodeReplacement(replacement_location, self.replacement, self.original),
+            result=replaced,
+            inverse=NodeReplacement(
+                location=replacement_location,
+                original=self.replacement,
+                replacement=self.original,
+            ),
         )
 
 
@@ -102,17 +113,20 @@ class ModuleTransformation(Action, ABC):
     """
 
     @abstractmethod
-    def transform(self, module: libcst.Module) -> libcst.Module:
+    def transform(self, *, module: libcst.Module) -> libcst.Module:
         """
         :param module: The module the action is applied to.
         :return: The module with the change made.
         """
 
-    def apply(self, module: libcst.Module) -> AppliedAction:
-        return AppliedAction(self.transform(module), ModuleReplacement(module))
+    def apply(self, *, target: libcst.Module) -> AppliedAction:
+        return AppliedAction(
+            result=self.transform(module=target),
+            inverse=ModuleReplacement(replacement=target),
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModuleReplacement(ModuleTransformation):
     """
     Replaces a module with another one.
@@ -123,34 +137,57 @@ class ModuleReplacement(ModuleTransformation):
     The module that takes the place of the one the action is applied to.
     """
 
-    def transform(self, module: libcst.Module) -> libcst.Module:
+    def transform(self, *, module: libcst.Module) -> libcst.Module:
         return self.replacement
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ImportInsertion(ModuleTransformation):
     """
-    Imports a class in a module, merged into an import of its module where there is one
-    and left out where the module imports the class already.
+    Imports a class or a module in a module, left out where the module imports it
+    already; a class is merged into an import of its module where there is one.
     """
 
-    imported: type
+    imported: type | ModuleType
     """
-    The class to import.
+    The class or module to import.
     """
 
-    def transform(self, module: libcst.Module) -> libcst.Module:
+    def transform(self, *, module: libcst.Module) -> libcst.Module:
         context = CodemodContext()
-        AddImportsVisitor.add_needed_import(
-            context, self.imported.__module__, self.imported.__name__
-        )
+        if isinstance(self.imported, ModuleType):
+            AddImportsVisitor.add_needed_import(context, self.imported.__name__)
+        else:
+            AddImportsVisitor.add_needed_import(
+                context,
+                self.exporting_module(imported=self.imported),
+                self.imported.__name__,
+            )
         return AddImportsVisitor(context).transform_module(module)
+
+    @staticmethod
+    def exporting_module(*, imported: type) -> str:
+        """
+        :param imported: A class to import.
+        :return: The public module above the private one *imported* is defined in, when
+            it exports *imported*; otherwise the module it is defined in.
+        """
+        components = imported.__module__.split(".")
+        public = list(
+            takewhile(lambda component: not component.startswith("_"), components)
+        )
+        if not public or len(public) == len(components):
+            return imported.__module__
+        public_module = sys.modules[".".join(public)]
+        if public_module.__dict__.get(imported.__name__) is not imported:
+            return imported.__module__
+        return public_module.__name__
 
 
 # %% plans
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionPlan[Target](Action[Target]):
     """
     Actions applied in order, each to the target the one before it produced, and undone
@@ -162,13 +199,15 @@ class ActionPlan[Target](Action[Target]):
     The actions, in the order they are applied.
     """
 
-    def apply(self, target: Target) -> AppliedAction[Target]:
+    def apply(self, *, target: Target) -> AppliedAction[Target]:
         inverses: list[Action[Target]] = []
         for action in self.actions:
-            applied = action.apply(target)
+            applied = action.apply(target=target)
             target = applied.result
             inverses.append(applied.inverse)
-        return AppliedAction(target, ActionPlan(tuple(reversed(inverses))))
+        return AppliedAction(
+            result=target, inverse=ActionPlan(actions=tuple(reversed(inverses)))
+        )
 
 
 class PlanBuilder[Target](ABC):
@@ -177,7 +216,7 @@ class PlanBuilder[Target](ABC):
     """
 
     @abstractmethod
-    def build(self, target: Target) -> Action[Target]:
+    def build(self, *, target: Target) -> Action[Target]:
         """
         :param target: What the action is to change.
         :return: The action, to be applied to *target*.

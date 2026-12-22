@@ -29,12 +29,20 @@ class ModuleMoveDetection(RenameSource):
     """
 
     @classproperty
+    def finds_moves(cls) -> bool:
+        """
+        :meth:`RenameSource.finds_moves`: a moved file or definition leaves no name to
+        judge.
+        """
+        return True
+
+    @classproperty
     def label(cls) -> str:
         return "file move"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
-        base = CommitModules(changes.commits.base_tree)
-        head = CommitModules(changes.commits.head_tree)
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
+        base = CommitModules(tree=changes.commits.base_tree)
+        head = CommitModules(tree=changes.commits.head_tree)
         renames: list[Rename] = []
         for change in changes.files:
             if change.previous_path is None or {
@@ -42,13 +50,15 @@ class ModuleMoveDetection(RenameSource):
                 change.path.suffix,
             } != {FileSuffix.PYTHON}:
                 continue
-            old = base.module_path(change.previous_path)
-            new = head.module_path(change.path)
+            old = base.module_path(path=change.previous_path)
+            new = head.module_path(path=change.path)
             if (
                 old != new
                 and DOTTED_NAME_SEPARATOR in old
-                and not head.tree.mentions(old)
-                and not base.tree.mentions(new)
+                and not head.tree.mentions(word=old)
+                and not base.tree.mentions(word=new)
             ):
-                renames.append(Rename(old, new, self))
-        return RenameDecisions(tuple(sorted(renames, key=lambda rename: rename.old)))
+                renames.append(Rename(old=old, new=new, found_by=self))
+        return RenameDecisions(
+            accepted=tuple(sorted(renames, key=lambda rename: rename.old))
+        )

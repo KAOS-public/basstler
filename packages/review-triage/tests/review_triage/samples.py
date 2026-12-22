@@ -57,9 +57,9 @@ class FileSample(StrEnum):
         base = next(self.directory.glob("base.*"))
         head = next(self.directory.glob("head.*"))
         return FileVersions(
-            PurePosixPath(f"sample{base.suffix}"),
-            base_text=base.read_text(encoding="utf-8"),
-            head_text=head.read_text(encoding="utf-8"),
+            path=PurePosixPath(f"sample{base.suffix}"),
+            base_text=TextFile(path=base).read(),
+            head_text=TextFile(path=head).read(),
         )
 
     def base_definitions(self) -> DefinitionIndex:
@@ -67,7 +67,9 @@ class FileSample(StrEnum):
         :return: What the base version defines, as the base commit's definitions.
         """
         base = next(self.directory.glob("base.*"))
-        return DefinitionIndex(SourceDefinitions((base.read_text(encoding="utf-8"),)))
+        return DefinitionIndex(
+            search=SourceDefinitions(texts=(TextFile(path=base).read(),))
+        )
 
 
 # %% pull request descriptions
@@ -86,7 +88,7 @@ class DescriptionSample(StrEnum):
         """
         :return: The description.
         """
-        return (DatasetLocation.REVIEW_TRIAGE / self).read_text(encoding="utf-8")
+        return TextFile(path=DatasetLocation.REVIEW_TRIAGE / self).read()
 
 
 # %% the pull request
@@ -139,7 +141,7 @@ class SampleTrees(StrEnum):
         :return: The content of each file of this tree, by its path in the tree.
         """
         return {
-            file.relative_to(self.path): TextFile(file).read()
+            file.relative_to(self.path): TextFile(path=file).read()
             for file in self.path.rglob("*")
             if file.is_file()
         }
@@ -148,7 +150,7 @@ class SampleTrees(StrEnum):
         """
         :return: The part's JSON, parsed.
         """
-        return json.loads(TextFile(self.path).read())
+        return json.loads(TextFile(path=self.path).read())
 
 
 class PullRequestSample(SampleTrees):

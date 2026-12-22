@@ -26,10 +26,18 @@ class FileMoveDetection(RenameSource):
     """
 
     @classproperty
+    def finds_moves(cls) -> bool:
+        """
+        :meth:`RenameSource.finds_moves`: a moved file or definition leaves no name to
+        judge.
+        """
+        return True
+
+    @classproperty
     def label(cls) -> str:
         return "file path move"
 
-    def decisions(self, changes: PullRequestChanges) -> RenameDecisions:
+    def decisions(self, *, changes: PullRequestChanges) -> RenameDecisions:
         base_files = changes.commits.git.run(
             "ls-tree",
             GitOption.RECURSIVE,
@@ -41,22 +49,22 @@ class FileMoveDetection(RenameSource):
         for change in changes.files:
             if change.previous_path is None:
                 continue
-            old, new = self.differing_paths(change.previous_path, change.path)
+            old, new = self.differing_paths(old=change.previous_path, new=change.path)
             if old.name == str(old) and file_names[old.name] > 1:
                 continue
             if not old.suffix and old.name == str(old):
                 continue
             found.setdefault(str(old), set()).add(str(new))
         renames = [
-            Rename(old, next(iter(news)), self, is_file_path=True)
+            Rename(old=old, new=next(iter(news)), found_by=self, is_file_path=True)
             for old, news in sorted(found.items())
             if len(news) == 1
         ]
-        return RenameDecisions(tuple(renames))
+        return RenameDecisions(accepted=tuple(renames))
 
     @staticmethod
     def differing_paths(
-        old: PurePosixPath, new: PurePosixPath
+        *, old: PurePosixPath, new: PurePosixPath
     ) -> tuple[PurePosixPath, PurePosixPath]:
         """
         :param old: Where the file was.

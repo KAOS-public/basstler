@@ -68,7 +68,7 @@ def test_a_plan_page_links_a_dependency_in_another_listed_repository(
     The dependent repository is listed first, and its page still links the item's card
     on the other repository's plan page.
     """
-    address = SiteAddress(SiteSampleText.SITE_URL)
+    address = SiteAddress(site_url=SiteSampleText.SITE_URL)
     site = HubSite(
         address=address,
         pull_request_source=pull_request_source,
@@ -81,7 +81,7 @@ def test_a_plan_page_links_a_dependency_in_another_listed_repository(
     )
     output = tmp_path / "site"
 
-    site.build(output)
+    site.build(output=output)
 
     page = (
         output
@@ -90,7 +90,9 @@ def test_a_plan_page_links_a_dependency_in_another_listed_repository(
         / SiteFile.PAGE
     ).read_text(encoding="utf-8")
     dependency_item = Plan.from_mapping(
-        fixture_manifest(DEPENDENCY.plan_id)
+        data=fixture_manifest(DEPENDENCY.plan_id)
     ).items_by_identifier[DEPENDENCY.item_identifier]
-    card_url = address.plan_url(NotesRepository.OTHER.repository, DEPENDENCY.plan_id)
+    card_url = address.plan_url(
+        repository=NotesRepository.OTHER.repository, plan_identifier=DEPENDENCY.plan_id
+    )
     assert link_to(f"{card_url}#{dependency_item.anchor}") in page

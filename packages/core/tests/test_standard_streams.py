@@ -55,7 +55,7 @@ def test_an_information_record_is_printed_bare_on_standard_output(capsys):
     """
     A command's output is read by its caller, so it carries no level or logger prefix.
     """
-    StandardStreamHandler.logger_for(MODULE_NAME).info(LoggedMessage.OUTPUT)
+    StandardStreamHandler.logger_for(module_name=MODULE_NAME).info(LoggedMessage.OUTPUT)
     captured = capsys.readouterr()
     assert (captured.out, captured.err) == (
         LoggedMessage.OUTPUT.written_line,
@@ -64,7 +64,12 @@ def test_an_information_record_is_printed_bare_on_standard_output(capsys):
 
 
 def test_an_error_record_is_printed_bare_on_standard_error(capsys):
-    StandardStreamHandler.logger_for(MODULE_NAME).error(LoggedMessage.FAILURE)
+    """
+    An error record is printed bare on standard error.
+    """
+    StandardStreamHandler.logger_for(module_name=MODULE_NAME).error(
+        LoggedMessage.FAILURE
+    )
     captured = capsys.readouterr()
     assert (captured.out, captured.err) == (
         NOTHING_WRITTEN,
@@ -100,7 +105,7 @@ def test_a_record_is_flushed_as_soon_as_it_is_written(monkeypatch):
     stream = FlushRecordingStream()
     monkeypatch.setattr(sys, "stdout", stream)
 
-    StandardStreamHandler.logger_for(MODULE_NAME).info(LoggedMessage.OUTPUT)
+    StandardStreamHandler.logger_for(module_name=MODULE_NAME).info(LoggedMessage.OUTPUT)
 
     assert stream.flushed == LoggedMessage.OUTPUT.written_line
 
@@ -113,8 +118,8 @@ def test_asking_for_loggers_twice_attaches_one_handler():
     Every module asks for its logger, so a second request must not print every record a
     second time.
     """
-    StandardStreamHandler.logger_for(MODULE_NAME)
-    StandardStreamHandler.logger_for(MODULE_NAME)
+    StandardStreamHandler.logger_for(module_name=MODULE_NAME)
+    StandardStreamHandler.logger_for(module_name=MODULE_NAME)
     package_handlers = logging.getLogger(basstler.__name__).handlers
     assert (
         len(

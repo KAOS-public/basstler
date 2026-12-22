@@ -36,7 +36,7 @@ class OperationReport(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BootstrapReport(OperationReport):
     """
     What an operation on one item did, in the shape a caller acts on.

@@ -14,7 +14,7 @@ from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
 # %% one moved definition
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MovedDefinition:
     """
     A top-level definition that left one module for another.
@@ -62,13 +62,15 @@ class MovedDefinition:
         """
         The base version of the module it left.
         """
-        return PythonSource(self.source_text, self.source_path.parent.parts)
+        return PythonSource(
+            text=self.source_text, package=self.source_path.parent.parts
+        )
 
 
 # %% every moved definition
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MovedDefinitions:
     """
     The definitions a pull request moves between modules.
@@ -79,7 +81,7 @@ class MovedDefinitions:
     The moved definitions, ordered by their old dotted path.
     """
 
-    def arriving_at(self, path: PurePosixPath) -> tuple[MovedDefinition, ...]:
+    def arriving_at(self, *, path: PurePosixPath) -> tuple[MovedDefinition, ...]:
         """
         :param path: A file in the head commit.
         :return: The definitions moved into it.
@@ -90,7 +92,7 @@ class MovedDefinitions:
             if definition.target_path == path
         )
 
-    def leaving(self, path: PurePosixPath) -> tuple[MovedDefinition, ...]:
+    def leaving(self, *, path: PurePosixPath) -> tuple[MovedDefinition, ...]:
         """
         :param path: A file in the base commit.
         :return: The definitions moved out of it.

@@ -55,9 +55,9 @@ def test_a_mechanical_change_is_reported_with_its_kinds(
     the kinds of change it consists of.
     """
     change = sample.change()
-    assert FileTriager(JudgmentContext(old_name_renamed)).triage(
-        change
-    ) == MechanicalFile(change, frozenset(kinds))
+    assert FileTriager(context=JudgmentContext(renames=old_name_renamed)).triage(
+        change=change
+    ) == MechanicalFile(change=change, kinds=frozenset(kinds))
 
 
 @pytest.mark.parametrize(
@@ -77,9 +77,9 @@ def test_a_change_of_meaning_needs_review(
     review, renames or not.
     """
     change = sample.change()
-    assert FileTriager(JudgmentContext(old_name_renamed)).triage(
-        change
-    ) == FileNeedingReview(change)
+    assert FileTriager(context=JudgmentContext(renames=old_name_renamed)).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
 
 
 def test_a_rename_the_pull_request_does_not_make_needs_review():
@@ -88,7 +88,9 @@ def test_a_rename_the_pull_request_does_not_make_needs_review():
     throughout.
     """
     change = FileSample.IDENTIFIER_RENAMED.change()
-    assert FileTriager(JudgmentContext()).triage(change) == FileNeedingReview(change)
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
 
 
 # %% whole files
@@ -103,9 +105,9 @@ def test_an_unchanged_moved_file_is_mechanical():
         head_text=FileSample.BEHAVIOUR_CHANGED.change().base_text,
         previous_path=PurePosixPath("old/sample.py"),
     )
-    assert FileTriager(JudgmentContext()).triage(change) == MechanicalFile(
-        change, frozenset({MechanicalChange.MOVE})
-    )
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(change=change, kinds=frozenset({MechanicalChange.MOVE}))
 
 
 @pytest.mark.parametrize(
@@ -113,7 +115,7 @@ def test_an_unchanged_moved_file_is_mechanical():
     [
         replace(FileSample.BEHAVIOUR_CHANGED.change(), base_text=None),
         replace(FileSample.BEHAVIOUR_CHANGED.change(), head_text=None),
-        FileVersions(PurePosixPath("logo.png"), is_binary=True),
+        FileVersions(path=PurePosixPath("logo.png"), is_binary=True),
         replace(
             FileSample.DOCUMENTATION_RENAMED.change(), path=PurePosixPath("sample.yaml")
         ),
@@ -125,7 +127,9 @@ def test_a_file_no_judgment_proves_mechanical_needs_review(change: FileVersions)
     An added, deleted or binary file, or a changed file of a type nothing judges, needs
     review.
     """
-    assert FileTriager(JudgmentContext()).triage(change) == FileNeedingReview(change)
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
 
 
 # %% relative imports
@@ -141,8 +145,11 @@ def test_a_relative_import_following_its_file_s_move_is_mechanical():
         path=PurePosixPath("tests/git/test_branch.py"),
         previous_path=PurePosixPath("tests/maintenance/test_branch.py"),
     )
-    assert FileTriager(JudgmentContext()).triage(change) == MechanicalFile(
-        change, frozenset({MechanicalChange.IMPORTS, MechanicalChange.MOVE})
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(
+        change=change,
+        kinds=frozenset({MechanicalChange.IMPORTS, MechanicalChange.MOVE}),
     )
 
 
@@ -154,7 +161,9 @@ def test_a_relative_import_reaching_another_module_needs_review():
         FileSample.RELATIVE_IMPORT_MOVED.change(),
         path=PurePosixPath("tests/git/test_branch.py"),
     )
-    assert FileTriager(JudgmentContext()).triage(change) == FileNeedingReview(change)
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
 
 
 # %% added package initializers
@@ -162,22 +171,34 @@ def test_a_relative_import_reaching_another_module_needs_review():
 
 @pytest.mark.parametrize("text", ["", "\n"])
 def test_an_added_empty_package_initializer_is_mechanical(text: str):
-    change = FileVersions(PurePosixPath("package/__init__.py"), head_text=text)
-    assert FileTriager(JudgmentContext()).triage(change) == MechanicalFile(
-        change, frozenset({MechanicalChange.EMPTY_PACKAGE})
+    """
+    An added empty package initializer is mechanical.
+    """
+    change = FileVersions(path=PurePosixPath("package/__init__.py"), head_text=text)
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.EMPTY_PACKAGE})
     )
 
 
 @pytest.mark.parametrize(
     "change",
     [
-        FileVersions(PurePosixPath("package/__init__.py"), head_text="VALUE = 1\n"),
-        FileVersions(PurePosixPath("package/empty.py"), head_text=""),
+        FileVersions(
+            path=PurePosixPath("package/__init__.py"), head_text="VALUE = 1\n"
+        ),
+        FileVersions(path=PurePosixPath("package/empty.py"), head_text=""),
     ],
     ids=["with code", "another module"],
 )
 def test_another_added_file_needs_review(change: FileVersions):
-    assert FileTriager(JudgmentContext()).triage(change) == FileNeedingReview(change)
+    """
+    Another added file needs review.
+    """
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
 
 
 # %% other text files
@@ -189,18 +210,24 @@ class FollowedRenameMap(RenameMap, DataclassInstanceEnum):
     """
 
     MODULE_MOVED = RenameMap(
-        (Rename("package.repository", "package.storage.repository", "test"),)
+        renames=(
+            Rename(
+                old="package.repository",
+                new="package.storage.repository",
+                found_by="test",
+            ),
+        )
     )
     """
     The rename the template sample follows.
     """
 
     DEFINITION_MOVED = RenameMap(
-        (
+        renames=(
             Rename(
-                "package.repository.Repository",
-                "package.storage.repository.Repository",
-                "test",
+                old="package.repository.Repository",
+                new="package.storage.repository.Repository",
+                found_by="test",
             ),
         )
     )
@@ -214,9 +241,11 @@ def test_a_text_file_of_another_type_that_only_follows_a_rename_is_mechanical():
     A template whose only change is a module rename is mechanical.
     """
     change = FileSample.TEMPLATE_RENAMED.change()
-    assert FileTriager(JudgmentContext(FollowedRenameMap.MODULE_MOVED)).triage(
-        change
-    ) == MechanicalFile(change, frozenset({MechanicalChange.RENAME}))
+    assert FileTriager(
+        context=JudgmentContext(renames=FollowedRenameMap.MODULE_MOVED)
+    ).triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.RENAME})
+    )
 
 
 def test_a_documented_import_of_a_moved_definition_is_mechanical():
@@ -225,9 +254,11 @@ def test_a_documented_import_of_a_moved_definition_is_mechanical():
     to is mechanical, like the import of a Python file.
     """
     change = FileSample.DOCUMENTATION_IMPORT_MOVED.change()
-    assert FileTriager(JudgmentContext(FollowedRenameMap.DEFINITION_MOVED)).triage(
-        change
-    ) == MechanicalFile(change, frozenset({MechanicalChange.RENAME}))
+    assert FileTriager(
+        context=JudgmentContext(renames=FollowedRenameMap.DEFINITION_MOVED)
+    ).triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.RENAME})
+    )
 
 
 def test_a_text_file_of_another_type_whose_whitespace_changes_needs_review():
@@ -239,9 +270,9 @@ def test_a_text_file_of_another_type_whose_whitespace_changes_needs_review():
         FileSample.TEMPLATE_RENAMED.change(),
         head_text=ReviewTriageDataset.TEMPLATE_REINDENTED.read_text(),
     )
-    assert FileTriager(JudgmentContext(FollowedRenameMap.MODULE_MOVED)).triage(
-        change
-    ) == FileNeedingReview(change)
+    assert FileTriager(
+        context=JudgmentContext(renames=FollowedRenameMap.MODULE_MOVED)
+    ).triage(change=change) == FileNeedingReview(change=change)
 
 
 def test_a_reworded_module_documentation_needs_review_once_its_rule_is_off():
@@ -249,9 +280,9 @@ def test_a_reworded_module_documentation_needs_review_once_its_rule_is_off():
     With no rule on, reworded module documentation needs review.
     """
     change = FileSample.MODULE_DOCUMENTATION_REWORDED.change()
-    assert FileTriager(JudgmentContext(rules=frozenset())).triage(
-        change
-    ) == FileNeedingReview(change)
+    assert FileTriager(context=JudgmentContext(rules=frozenset())).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
 
 
 @pytest.mark.parametrize(
@@ -265,7 +296,9 @@ def test_the_module_documentation_rule_skips_nothing_else(sample: FileSample):
     the module documentation rule too.
     """
     change = sample.change()
-    assert FileTriager(JudgmentContext()).triage(change) == FileNeedingReview(change)
+    assert FileTriager(context=JudgmentContext()).triage(
+        change=change
+    ) == FileNeedingReview(change=change)
 
 
 # %% extending the triage
@@ -284,11 +317,11 @@ class GeneratedFileJudgment(FileJudgment):
     Judges every file under a generated directory mechanical.
     """
 
-    def applies_to(self, change: FileVersions) -> bool:
+    def applies_to(self, *, change: FileVersions) -> bool:
         return change.path.parts[0] == "generated"
 
     def changes(
-        self, change: FileVersions, context: JudgmentContext
+        self, *, change: FileVersions, context: JudgmentContext
     ) -> ChangeKinds | None:
         return frozenset({GeneratedChange.GENERATED})
 
@@ -301,9 +334,9 @@ def test_an_extension_judgment_decides_the_files_it_applies_to():
         FileSample.BEHAVIOUR_CHANGED.change(), path=PurePosixPath("generated/sample.py")
     )
     triager = FileTriager(
-        JudgmentContext(),
-        (GeneratedFileJudgment(), PythonComparison(), ProseComparison()),
+        context=JudgmentContext(),
+        judgments=(GeneratedFileJudgment(), PythonComparison(), ProseComparison()),
     )
-    assert triager.triage(change) == MechanicalFile(
-        change, frozenset({GeneratedChange.GENERATED})
+    assert triager.triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({GeneratedChange.GENERATED})
     )

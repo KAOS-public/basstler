@@ -21,16 +21,16 @@ from basstler.locations import (
     ClaudeCodeStateLocation,
     ClaudeCodeVariable,
     ProjectLocation,
-    WorkspaceLocation,
 )
 from basstler.package_map import Distribution
+from basstler.plugin_root import PluginRoot
 from basstler.setup.basstler_home import BasstlerHome
 from basstler.setup.locations import BasstlerHomeFile
 from basstler.setup.report import CheckResult, CheckStatus
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -114,38 +114,38 @@ class SessionPluginRecord(ValidatedJSONModel):
     """
 
     @staticmethod
-    def path_for_current_user(environment: Mapping[str, str] = os.environ) -> Path:
+    def path_for_current_user(*, environment: Mapping[str, str] = os.environ) -> Path:
         """
         :param environment: The environment that may name basstler's home directory.
         :return: Where the record is kept.
         """
         return (
-            BasstlerHome.for_current_user(environment).directory
+            BasstlerHome.from_current_user(environment=environment).directory
             / BasstlerHomeFile.SESSION_PLUGIN
         )
 
     @classmethod
-    def read(cls, path: Path) -> SessionPluginRecord | None:
+    def read(cls, *, path: Path) -> SessionPluginRecord | None:
         """
         :param path: Where a record is kept.
         :return: The record, ``None`` when no session wrote one.
         """
         if not path.is_file():
             return None
-        return cls.from_json(json.loads(TextFile(path).read()))
+        return cls.from_json(data=json.loads(TextFile(path=path).read()))
 
-    def write(self, path: Path) -> None:
+    def write(self, *, path: Path) -> None:
         """
         :param path: Where to keep the record, replacing the one there.
         """
         path.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(path).write(json.dumps(self.to_json()))
+        TextFile(path=path).write(text=json.dumps(self.to_json()))
 
 
 # %% the running plugin
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PluginInstallation:
     """
     Where the running plugin was installed from, and whether Claude Code updates it.
@@ -172,6 +172,22 @@ class PluginInstallation:
     organization installs, beyond the reach of ``/plugin``'s settings.
     """
 
+    @classmethod
+    def from_session(
+        cls, *, plugin_root: Path, project_root: Path
+    ) -> PluginInstallation:
+        """
+        :param plugin_root: The running plugin's directory.
+        :param project_root: The project the session runs in.
+        :return: The plugin as the session running this was started with it.
+        """
+        return cls(
+            plugin_root=plugin_root,
+            state_directory=ClaudeCodeStateLocation.state_directory(),
+            project_root=project_root,
+            in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
+        )
+
     @property
     def marketplace(self) -> str | None:
         """
@@ -195,20 +211,17 @@ class PluginInstallation:
         """
         Where the plugin comes from.
         """
-        checkout = self.plugin_root.parent
         if self.in_cloud_session:
             return PluginSource.CLOUD
         if self.marketplace is not None:
             return PluginSource.MARKETPLACE
         if self.is_account_copy:
             return PluginSource.ACCOUNT_COPY
-        if (checkout / WorkspaceLocation.LOCK).is_file() and (
-            checkout / WorkspaceLocation.PACKAGES
-        ).is_dir():
+        if PluginRoot(directory=self.plugin_root).source_checkout is not None:
             return PluginSource.CHECKOUT
         return PluginSource.DIRECTORY
 
-    def updates_itself(self, marketplace: str) -> bool:
+    def updates_itself(self, *, marketplace: str) -> bool:
         """
         :param marketplace: The marketplace the plugin was installed from.
         :return: Whether Claude Code's record or any settings file turns its updates on.
@@ -216,7 +229,7 @@ class PluginInstallation:
         recorded = self.state_directory / ClaudeCodeStateLocation.KNOWN_MARKETPLACES
         known = (
             TypeAdapter(dict[str, MarketplaceEntry]).validate_python(
-                json.loads(TextFile(recorded).read())
+                json.loads(TextFile(path=recorded).read())
             )
             if recorded.is_file()
             else {}
@@ -227,7 +240,7 @@ class PluginInstallation:
             self.project_root / ProjectLocation.LOCAL_PROJECT_SETTINGS,
         )
         declared = [
-            MarketplaceSettings.from_json(json.loads(TextFile(path).read()))
+            MarketplaceSettings.from_json(data=json.loads(TextFile(path=path).read()))
             for path in settings_files
             if path.is_file()
         ]
@@ -237,8 +250,18 @@ class PluginInstallation:
         ]
         return any(entry.auto_update for entry in entries if entry is not None)
 
+    def record(self, *, running: ReleaseVersion | None) -> None:
+        """
+        Keep the plugin's release and source as the user's :class:`SessionPluginRecord`.
+
+        :param running: The release this session runs, ``None`` for no release.
+        """
+        SessionPluginRecord(source=self.source, release=running).write(
+            path=SessionPluginRecord.path_for_current_user()
+        )
+
     def update_status(
-        self, running: ReleaseVersion | None, latest: ReleaseVersion | None
+        self, *, running: ReleaseVersion | None, latest: ReleaseVersion | None
     ) -> CheckResult:
         """
         :param running: The release this session runs, ``None`` for no release.
@@ -252,32 +275,32 @@ class PluginInstallation:
         )
         if self.in_cloud_session:
             return CheckResult(
-                CheckStatus.INFORMATIONAL,
-                "a cloud session runs the plugin the claude.ai account or its "
+                status=CheckStatus.INFORMATIONAL,
+                detail="a cloud session runs the plugin the claude.ai account or its "
                 f"organization installed, which updates with that marketplace{newer}",
             )
         marketplace = self.marketplace
-        if marketplace is not None and self.updates_itself(marketplace):
+        if marketplace is not None and self.updates_itself(marketplace=marketplace):
             return CheckResult(
-                CheckStatus.OK,
-                f"Claude Code updates it from the marketplace '{marketplace}' when a "
+                status=CheckStatus.OK,
+                detail=f"Claude Code updates it from the marketplace '{marketplace}' when a "
                 f"session starts{newer}",
             )
         if marketplace is not None:
             return CheckResult(
-                CheckStatus.NEEDS_SETUP,
-                f"it does not update itself{newer} - in /plugin, open Marketplaces, "
+                status=CheckStatus.NEEDS_SETUP,
+                detail=f"it does not update itself{newer} - in /plugin, open Marketplaces, "
                 f"choose '{marketplace}' and select Enable auto-update",
             )
         if self.is_account_copy:
             return CheckResult(
-                CheckStatus.INFORMATIONAL,
-                "this session runs the copy synced from your claude.ai account, which "
+                status=CheckStatus.INFORMATIONAL,
+                detail="this session runs the copy synced from your claude.ai account, which "
                 f"changes only when that account's marketplace is updated{newer}",
             )
         return CheckResult(
-            CheckStatus.INFORMATIONAL,
-            f"it runs from {self.plugin_root}, not from a marketplace, so nothing "
+            status=CheckStatus.INFORMATIONAL,
+            detail=f"it runs from {self.plugin_root}, not from a marketplace, so nothing "
             f"updates it{newer}",
         )
 
@@ -305,19 +328,17 @@ def print_update_status(
     :param record: Whether to keep the plugin's release and source as the
         :class:`SessionPluginRecord` of the user.
     """
-    installation = PluginInstallation(
-        plugin_root,
-        ClaudeCodeStateLocation.state_directory(),
-        Path(os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())),
-        ClaudeCodeVariable.REMOTE.is_true(),
+    installation = PluginInstallation.from_session(
+        plugin_root=plugin_root,
+        project_root=Path(
+            os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+        ),
     )
-    running = ReleaseVersion.installed(Distribution.NOTES)
+    running = ReleaseVersion.installed(distribution=Distribution.NOTES)
     if record:
-        SessionPluginRecord(installation.source, running).write(
-            SessionPluginRecord.path_for_current_user()
-        )
+        installation.record(running=running)
     status = installation.update_status(
-        running, ReleaseVersion.from_tag(latest_release)
+        running=running, latest=ReleaseVersion.from_tag(tag=latest_release)
     )
     logger.info(status.fields)
 

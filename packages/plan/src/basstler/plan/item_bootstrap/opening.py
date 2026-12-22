@@ -47,7 +47,9 @@ class PullRequestOpener(ABC):
     """
 
     @abstractmethod
-    def open_pull_request(self, pull_request: NewPullRequest) -> PullRequestReference:
+    def open_pull_request(
+        self, *, pull_request: NewPullRequest
+    ) -> PullRequestReference:
         """
         Create *pull_request*.
 
@@ -57,7 +59,7 @@ class PullRequestOpener(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubPullRequestOpener(PullRequestOpener):
     """
     Opens pull requests through GitHub's REST API.
@@ -71,7 +73,9 @@ class GitHubPullRequestOpener(PullRequestOpener):
     The API host, overridable for a GitHub Enterprise deployment.
     """
 
-    def open_pull_request(self, pull_request: NewPullRequest) -> PullRequestReference:
+    def open_pull_request(
+        self, *, pull_request: NewPullRequest
+    ) -> PullRequestReference:
         http_request = urllib.request.Request(
             f"{self.api_root}/{pull_request.path}",
             data=json.dumps(pull_request.to_json()).encode(),
@@ -90,7 +94,8 @@ class GitHubPullRequestOpener(PullRequestOpener):
                 detail=f"{error.code} {error.read().decode(errors='replace').strip()}"
             ) from error
         return PullRequestReference(
-            pull_request.base.repository, created[PullRequestField.NUMBER.key]
+            repository=pull_request.base.repository,
+            number=created[PullRequestField.NUMBER.key],
         )
 
     @staticmethod
@@ -104,7 +109,7 @@ class GitHubPullRequestOpener(PullRequestOpener):
         return {"Authorization": f"Bearer {token}"} if token else {}
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkOpenRequest:
     """
     What opening an item's work needs: the branch to create and the pull request to open
@@ -151,16 +156,12 @@ class WorkOpenRequest:
 
     pull_request_number: int | None = None
     """
-    A pull request the caller has already created, recorded instead of creating one.
-
-    A pull request this module creates is attributed to the app the request is proxied
-    through rather than to the person whose work it is, so a caller that can create one
-    under its own identity should, and hand the number here. Left unset, the module
-    creates it - which is what an unattended run with no session has to do.
+    A pull request the caller has already created, so that it is attributed to them;
+    ``None`` to have this module create it.
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class WorkOpener:
     """
     The git half of opening an item's work: branch from the base, mark the start, and
@@ -177,7 +178,7 @@ class WorkOpener:
     The remote the branch is published to.
     """
 
-    def publish(self, request: WorkOpenRequest) -> None:
+    def publish(self, *, request: WorkOpenRequest) -> None:
         """
         Create the branch from its base and push it, so a pull request has a head.
 
@@ -187,7 +188,7 @@ class WorkOpener:
 
         :param request: The work being opened.
         """
-        checkout = ProjectCheckout(self.project_root)
+        checkout = ProjectCheckout(project_root=self.project_root)
         checkout.run_git(
             "checkout", GitOption.NEW_BRANCH, request.branch, request.base_branch
         )
@@ -202,6 +203,7 @@ class WorkOpener:
 
     def open(
         self,
+        *,
         request: WorkOpenRequest,
         pull_request_opener: PullRequestOpener | None = None,
     ) -> BootstrapReport:
@@ -227,23 +229,27 @@ class WorkOpener:
             raise PullRequestDetailsMissingError(
                 item_identifier=request.item_identifier
             )
-        documents = PlanDocuments.load(request.plan_identifier, self.project_root)
-        repository = documents.repository_for(request.item_identifier)
+        documents = PlanDocuments.load(
+            plan_identifier=request.plan_identifier, project_root=self.project_root
+        )
+        repository = documents.repository_for(item_identifier=request.item_identifier)
 
-        if not ProjectCheckout(self.project_root).branch_is_published(
-            request.branch, self.remote
+        if not ProjectCheckout(project_root=self.project_root).branch_is_published(
+            branch=request.branch, remote=self.remote
         ):
-            self.publish(request)
+            self.publish(request=request)
         elif request.pull_request_number is None:
             raise BranchAlreadyPublishedError(branch=request.branch, remote=self.remote)
 
         created = (
-            PullRequestReference(repository, request.pull_request_number)
+            PullRequestReference(
+                repository=repository, number=request.pull_request_number
+            )
             if request.pull_request_number is not None
             else opener.open_pull_request(
-                NewPullRequest(
-                    base=Branch(repository, request.base_branch),
-                    head=Branch(repository, request.branch),
+                pull_request=NewPullRequest(
+                    base=Branch(repository=repository, name=request.base_branch),
+                    head=Branch(repository=repository, name=request.branch),
                     title=request.pull_request_title,
                     body=request.pull_request_body,
                 )
@@ -251,20 +257,29 @@ class WorkOpener:
         )
 
         manifest_text = ManifestText.from_text(
-            documents.manifest_text
-        ).with_item_fields(
-            request.plan_identifier,
-            request.item_identifier,
-            {
+            manifest_text=documents.manifest_text
+        ).set_item_fields(
+            plan_identifier=request.plan_identifier,
+            item_identifier=request.item_identifier,
+            values_by_key={
                 ManifestKey.BRANCH: request.branch,
                 ManifestKey.PULL_REQUEST_NUMBER: created.number,
                 ManifestKey.SESSION: request.session_url,
                 ManifestKey.STATUS: ItemStatus.IN_PROGRESS.value,
             },
         )
-        documents.save(manifest_text, documents.roadmap_text, self.project_root)
-        OwedReviewLedger(GitCommandRunner(self.project_root)).owe(
-            OwedReview(request.branch, request.base_branch, self.remote, created.number)
+        documents.save(
+            manifest_text=manifest_text,
+            roadmap_text=documents.roadmap_text,
+            project_root=self.project_root,
+        )
+        OwedReviewLedger(git=GitCommandRunner(working_directory=self.project_root)).owe(
+            review=OwedReview(
+                branch=request.branch,
+                base_branch=request.base_branch,
+                remote=self.remote,
+                pull_request_number=created.number,
+            )
         )
         return BootstrapReport(
             plan_identifier=request.plan_identifier,

@@ -86,7 +86,10 @@ def plan_with_an_open_pull_request(
         ({"draft": True, "check_state": CombinedCheckState.FAILURE}, ChecksFailed),
         (ONLY_MERGING_LEFT, ReadyToMerge),
         (
-            {**ONLY_MERGING_LEFT, "requested_reviewers": [GitHubAccount("a-reviewer")]},
+            {
+                **ONLY_MERGING_LEFT,
+                "requested_reviewers": [GitHubAccount(login="a-reviewer")],
+            },
             None,
         ),
         ({**ONLY_MERGING_LEFT, "requested_reviewers": None}, None),
@@ -108,7 +111,7 @@ def test_an_open_pull_request_is_at_the_first_stage_it_needs_its_owner_at(
     it is at no stage.
     """
     plan = plan_with_an_open_pull_request(**record_fields)
-    stage = PullRequestStageSource().stage_due_on(plan.plan.items[0])
+    stage = PullRequestStageSource().stage_due_on(item=plan.plan.items[0])
     assert stage is stage_class
 
 
@@ -120,8 +123,10 @@ def test_a_not_started_item_with_no_dependencies_is_startable():
     The task names the plan and the item to start.
     """
     plan = resolved_plan(manifest_item("a"))
-    assert StartableItemSource().tasks_in(repository_work(plan)) == [
-        StartableItemTask(REPOSITORY, plan.plan, plan.plan.items[0])
+    assert StartableItemSource().tasks_in(work=repository_work(plan)) == [
+        StartableItemTask(
+            repository=REPOSITORY, plan=plan.plan, item=plan.plan.items[0]
+        )
     ]
 
 
@@ -145,7 +150,7 @@ def test_an_item_is_startable_once_its_dependency_is_ready_to_build_on(
         manifest_item("b", depends_on=["a"]),
     )
     plan.plan.items[0].live_state = dependency_state
-    tasks = StartableItemSource().tasks_in(repository_work(plan))
+    tasks = StartableItemSource().tasks_in(work=repository_work(plan))
     assert [task.item.identifier for task in tasks] == (["b"] if startable else [])
 
 
@@ -158,7 +163,7 @@ def test_an_item_past_not_started_is_not_startable(status):
     Only a not-started item is started.
     """
     plan = resolved_plan(manifest_item("a", status=status.value))
-    assert StartableItemSource().tasks_in(repository_work(plan)) == []
+    assert StartableItemSource().tasks_in(work=repository_work(plan)) == []
 
 
 def test_a_not_started_item_with_an_open_pull_request_is_not_startable():
@@ -167,7 +172,7 @@ def test_a_not_started_item_with_an_open_pull_request_is_not_startable():
     """
     plan = resolved_plan(manifest_item("a", pull_request_number=PULL_REQUEST_NUMBER))
     open_pull_request_on(plan.plan.items[0], draft=True)
-    assert StartableItemSource().tasks_in(repository_work(plan)) == []
+    assert StartableItemSource().tasks_in(work=repository_work(plan)) == []
 
 
 # %% pull request stages
@@ -185,8 +190,13 @@ def test_an_open_pull_request_at_a_stage_is_a_task_for_that_stage():
     A draft is at its author's own review.
     """
     plan = plan_with_an_open_pull_request(draft=True)
-    assert stage_source().tasks_in(repository_work(plan)) == [
-        PullRequestStageTask(REPOSITORY, plan.plan, plan.plan.items[0], DraftToReview)
+    assert stage_source().tasks_in(work=repository_work(plan)) == [
+        PullRequestStageTask(
+            repository=REPOSITORY,
+            plan=plan.plan,
+            item=plan.plan.items[0],
+            stage=DraftToReview,
+        )
     ]
 
 
@@ -195,7 +205,7 @@ def test_an_open_pull_request_at_a_stage_does_not_wait():
     What the owner has to act on is not shown as waiting too.
     """
     plan = plan_with_an_open_pull_request(draft=True)
-    assert stage_source().waiting_work_in(repository_work(plan)) == []
+    assert stage_source().waiting_work_in(work=repository_work(plan)) == []
 
 
 @pytest.mark.parametrize(
@@ -216,9 +226,14 @@ def test_a_ready_pull_request_with_nothing_to_fix_waits(check_state, reason):
     plan = plan_with_an_open_pull_request(check_state=check_state)
     item = plan.plan.items[0]
     work = repository_work(plan)
-    assert stage_source().tasks_in(work) == []
-    assert stage_source().waiting_work_in(work) == [
-        WaitingWork(REPOSITORY, item.title, item.pull_request_reference.url, reason)
+    assert stage_source().tasks_in(work=work) == []
+    assert stage_source().waiting_work_in(work=work) == [
+        WaitingWork(
+            repository=REPOSITORY,
+            title=item.title,
+            page_url=item.pull_request_reference.url,
+            reason=reason,
+        )
     ]
 
 
@@ -232,13 +247,13 @@ def test_a_stacked_pull_request_with_only_merging_left_waits_for_its_base():
     )
     item = plan.plan.items[0]
     work = repository_work(plan)
-    assert stage_source().tasks_in(work) == []
-    assert stage_source().waiting_work_in(work) == [
+    assert stage_source().tasks_in(work=work) == []
+    assert stage_source().waiting_work_in(work=work) == [
         WaitingWork(
-            REPOSITORY,
-            item.title,
-            item.pull_request_reference.url,
-            WaitingReason.STACKED,
+            repository=REPOSITORY,
+            title=item.title,
+            page_url=item.pull_request_reference.url,
+            reason=WaitingReason.STACKED,
         )
     ]
 
@@ -251,10 +266,10 @@ def test_a_stacked_pull_request_asking_for_review_waits_for_the_review():
         **{
             **ONLY_MERGING_LEFT,
             "merges_into_default_branch": False,
-            "requested_reviewers": [GitHubAccount("a-reviewer")],
+            "requested_reviewers": [GitHubAccount(login="a-reviewer")],
         }
     )
-    [waiting] = stage_source().waiting_work_in(repository_work(plan))
+    [waiting] = stage_source().waiting_work_in(work=repository_work(plan))
     assert waiting.reason is WaitingReason.REVIEW
 
 
@@ -274,13 +289,13 @@ def test_an_experiments_pull_request_is_no_task_and_waits_for_its_verdict():
     item = plan.plan.items[0]
     open_pull_request_on(item, **ONLY_MERGING_LEFT)
     work = repository_work(plan)
-    assert stage_source().tasks_in(work) == []
-    assert stage_source().waiting_work_in(work) == [
+    assert stage_source().tasks_in(work=work) == []
+    assert stage_source().waiting_work_in(work=work) == [
         WaitingWork(
-            REPOSITORY,
-            item.title,
-            item.pull_request_reference.url,
-            WaitingReason.EXPERIMENT,
+            repository=REPOSITORY,
+            title=item.title,
+            page_url=item.pull_request_reference.url,
+            reason=WaitingReason.EXPERIMENT,
         )
     ]
 
@@ -291,8 +306,8 @@ def test_a_deferred_items_open_pull_request_is_neither_a_task_nor_waiting():
     """
     plan = plan_with_an_open_pull_request(ItemStatus.DEFERRED, draft=True)
     work = repository_work(plan)
-    assert stage_source().tasks_in(work) == []
-    assert stage_source().waiting_work_in(work) == []
+    assert stage_source().tasks_in(work=work) == []
+    assert stage_source().waiting_work_in(work=work) == []
 
 
 # %% a plan handed over to someone else
@@ -318,7 +333,7 @@ def test_a_handed_over_plans_startable_item_is_no_task():
     Someone else continues the plan, so none of its items is the owner's to start.
     """
     work = repository_work(handed_over_plan(manifest_item("a")))
-    assert StartableItemSource().tasks_in(work) == []
+    assert StartableItemSource().tasks_in(work=work) == []
 
 
 @pytest.mark.parametrize(
@@ -328,7 +343,7 @@ def test_a_handed_over_plans_startable_item_is_no_task():
         pytest.param(
             {
                 **ONLY_MERGING_LEFT,
-                "requested_reviewers": [GitHubAccount("a-reviewer")],
+                "requested_reviewers": [GitHubAccount(login="a-reviewer")],
             },
             id="waiting",
         ),
@@ -349,8 +364,8 @@ def test_a_handed_over_plans_pull_request_is_neither_a_task_nor_waiting(
     )
     open_pull_request_on(plan.plan.items[0], **record_fields)
     work = repository_work(plan)
-    assert stage_source().tasks_in(work) == []
-    assert stage_source().waiting_work_in(work) == []
+    assert stage_source().tasks_in(work=work) == []
+    assert stage_source().waiting_work_in(work=work) == []
 
 
 def test_a_kept_plan_still_yields_tasks_beside_a_handed_over_one():
@@ -359,8 +374,10 @@ def test_a_kept_plan_still_yields_tasks_beside_a_handed_over_one():
     """
     kept = resolved_plan(manifest_item("a"))
     work = repository_work(kept, handed_over_plan(manifest_item("b")))
-    assert StartableItemSource().tasks_in(work) == [
-        StartableItemTask(REPOSITORY, kept.plan, kept.plan.items[0])
+    assert StartableItemSource().tasks_in(work=work) == [
+        StartableItemTask(
+            repository=REPOSITORY, plan=kept.plan, item=kept.plan.items[0]
+        )
     ]
 
 
@@ -397,8 +414,8 @@ def directory_holding_a_handed_over_plan(
     )
     manifest_path = tmp_path / HANDED_OVER_PLAN_ID / PlanDocument.MANIFEST
     manifest_path.parent.mkdir()
-    TextFile(manifest_path).write(yaml.safe_dump(manifest))
-    return PlanDirectory(tmp_path)
+    TextFile(path=manifest_path).write(text=yaml.safe_dump(manifest))
+    return PlanDirectory(directory=tmp_path)
 
 
 def plan_depending_on_handed_over_work(plan_directory: PlanDirectory):
@@ -441,10 +458,13 @@ def test_an_item_depending_on_handed_over_work_waits_on_it(
         directory_holding_a_handed_over_plan(tmp_path, record)
     )
     work = repository_work(plan)
-    assert StartableItemSource().tasks_in(work) == []
-    assert StartableItemSource().waiting_work_in(work) == [
+    assert StartableItemSource().tasks_in(work=work) == []
+    assert StartableItemSource().waiting_work_in(work=work) == [
         WaitingWork(
-            REPOSITORY, plan.plan.items[0].title, page_url, WaitingReason.HANDED_OVER
+            repository=REPOSITORY,
+            title=plan.plan.items[0].title,
+            page_url=page_url,
+            reason=WaitingReason.HANDED_OVER,
         )
     ]
 
@@ -459,10 +479,12 @@ def test_an_item_depending_on_handed_over_work_known_done_is_a_task(tmp_path):
         )
     )
     work = repository_work(plan)
-    assert StartableItemSource().tasks_in(work) == [
-        StartableItemTask(REPOSITORY, plan.plan, plan.plan.items[0])
+    assert StartableItemSource().tasks_in(work=work) == [
+        StartableItemTask(
+            repository=REPOSITORY, plan=plan.plan, item=plan.plan.items[0]
+        )
     ]
-    assert StartableItemSource().waiting_work_in(work) == []
+    assert StartableItemSource().waiting_work_in(work=work) == []
 
 
 def test_an_item_depending_on_deferred_work_waits_on_nobody_else():
@@ -473,7 +495,7 @@ def test_an_item_depending_on_deferred_work_waits_on_nobody_else():
         manifest_item("a", status=ItemStatus.DEFERRED.value),
         manifest_item("b", depends_on=["a"]),
     )
-    assert StartableItemSource().waiting_work_in(repository_work(plan)) == []
+    assert StartableItemSource().waiting_work_in(work=repository_work(plan)) == []
 
 
 # %% open issues
@@ -503,9 +525,9 @@ def test_an_issue_nobody_else_is_assigned_to_is_a_task():
     tracked in and the one assigned to someone else are not.
     """
     issues, work = issue_work()
-    assert IssueSource().tasks_in(work) == [
-        IssueTask(REPOSITORY, issues.unassigned),
-        IssueTask(REPOSITORY, issues.assigned_to_owner),
+    assert IssueSource().tasks_in(work=work) == [
+        IssueTask(repository=REPOSITORY, issue=issues.unassigned),
+        IssueTask(repository=REPOSITORY, issue=issues.assigned_to_owner),
     ]
 
 
@@ -514,8 +536,8 @@ def test_the_owners_own_issue_no_plan_is_tracked_in_is_a_task():
     The repository has no plan, so the owner's own issue tracks none.
     """
     own = RecordedIssues.read().opened_by_owner
-    assert IssueSource().tasks_in(repository_work(issues=(own,))) == [
-        IssueTask(REPOSITORY, own)
+    assert IssueSource().tasks_in(work=repository_work(issues=(own,))) == [
+        IssueTask(repository=REPOSITORY, issue=own)
     ]
 
 
@@ -525,6 +547,11 @@ def test_an_issue_assigned_to_someone_else_waits():
     """
     issues, work = issue_work()
     assigned = issues.assigned_to_another
-    assert IssueSource().waiting_work_in(work) == [
-        WaitingWork(REPOSITORY, assigned.title, assigned.url, WaitingReason.ASSIGNEE)
+    assert IssueSource().waiting_work_in(work=work) == [
+        WaitingWork(
+            repository=REPOSITORY,
+            title=assigned.title,
+            page_url=assigned.url,
+            reason=WaitingReason.ASSIGNEE,
+        )
     ]

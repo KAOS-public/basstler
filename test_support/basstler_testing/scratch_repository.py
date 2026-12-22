@@ -1,15 +1,12 @@
 """
-The throwaway git repository the hook integration tests run against.
-
-Every hook reads git config, fetches a personal-notes branch, or pushes to one, so
-testing any of them needs a real repository with a real remote. Both are built locally
-here - a project root, and a bare repository standing in for the notes remote - so no
-test needs network access or a real personal-notes branch. Beside them sits a scratch
-basstler checkout holding the plugin under test, since the plugin lives outside the
-project it serves.
+The throwaway git repository the hook integration tests run against: a project root, a
+bare repository standing in for the notes remote, and a scratch basstler checkout
+holding the plugin under test.
 """
 
 from __future__ import annotations
+
+import pytest
 
 import json
 import os
@@ -24,6 +21,7 @@ from pathlib import Path, PurePosixPath
 from types import ModuleType
 
 from basstler.directory_tree import DirectoryTree
+from basstler.environment import UserDirectoryVariable
 from basstler.bash import Bash
 from basstler.git.commands import GitCommandRunner
 from basstler.locations import PackageLocation, PluginLocation
@@ -32,16 +30,20 @@ from basstler.shell_configuration import PersonalNotesSetting
 from basstler.shell_configuration import ShellConfigurationFunction
 from basstler.text_file import TextFile
 
-from .constants.environment import (
+from basstler_testing.constants.environment import (
     ConfigurationVariable,
     FileMode,
     ScrubbedEnvironmentPrefix,
 )
-from .constants.notes import ScratchBranch
-from .constants.paths import DatasetLocation, RepositoryLocation, SkillDirectory
-from .exceptions import IncompleteSuiteEnvironmentError
-from .plugin_manifest import PluginManifest, PluginManifestKey
-from .script_runner import BashScriptRunner
+from basstler_testing.constants.notes import ScratchBranch
+from basstler_testing.constants.paths import (
+    DatasetLocation,
+    RepositoryLocation,
+    SkillDirectory,
+)
+from basstler_testing.exceptions import IncompleteSuiteEnvironmentError
+from basstler_testing.plugin_manifest import PluginManifest, PluginManifestKey
+from basstler_testing.script_runner import BashScriptRunner
 
 
 class PackageSourceFile(StrEnum):
@@ -151,10 +153,6 @@ class SetupPrerequisiteFile(StrEnum):
     """
     The files check-setup.sh's ``tooling_files`` check requires, relative to the plugin
     root.
-
-    Stated here as well as in the fixture tree deliberately. A rename that breaks the
-    check then has to be made in both places, rather than the fixture and the tests
-    following each other silently and asserting nothing.
     """
 
     PLUGIN_MANIFEST = ".claude-plugin/plugin.json"
@@ -168,7 +166,7 @@ class SetupPrerequisiteFile(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitIdentity:
     """
     The name and email a commit is authored with.
@@ -184,7 +182,7 @@ class GitIdentity:
     The value of ``user.email``.
     """
 
-    def as_git_config_file(self) -> str:
+    def to_git_config_file(self) -> str:
         """
         Render this identity in the git-config format the hooks read it back from.
 
@@ -193,7 +191,7 @@ class GitIdentity:
         return f"[user]\n\tname = {self.name}\n\temail = {self.email}\n"
 
     @classmethod
-    def from_git_config_file(cls, path: Path) -> GitIdentity:
+    def from_git_config_file(cls, *, path: Path) -> GitIdentity:
         """
         Read an identity back through git itself, rather than by parsing the file, so a
         test asserts what the hooks will actually resolve from it.
@@ -202,8 +200,8 @@ class GitIdentity:
         :return: The identity it records.
         """
         return cls(
-            read_git_config_value(path, "user.name"),
-            read_git_config_value(path, "user.email"),
+            name=read_git_config_value(path, "user.name"),
+            email=read_git_config_value(path, "user.email"),
         )
 
 
@@ -220,11 +218,12 @@ def read_git_config_value(path: Path, key: str) -> str:
         capture_output=True,
         encoding="utf-8",
     )
-    assert result.returncode == 0, result.stderr
+    if result.returncode != 0:
+        pytest.fail(result.stderr)
     return result.stdout.strip()
 
 
-SCRATCH_IDENTITY = GitIdentity("Scratch Repo", "scratch-repo@example.com")
+SCRATCH_IDENTITY = GitIdentity(name="Scratch Repo", email="scratch-repo@example.com")
 """
 The repository-local identity every scratch repository is created with.
 
@@ -248,7 +247,7 @@ def initialize_bare_repository(path: Path) -> Path:
     return path
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ScratchRepository:
     """
     A scratch project root, a bare repository standing in for its notes remote, and the
@@ -308,8 +307,16 @@ class ScratchRepository:
         """
         return self.project_root.parent / "basstler-home"
 
+    @property
+    def user_configuration(self) -> Path:
+        """
+        The scratch stand-in for the user's configuration directory, where a local site's
+        service is installed.
+        """
+        return self.project_root.parent / "user-configuration"
+
     @classmethod
-    def create(cls, parent_directory: Path) -> ScratchRepository:
+    def create(cls, *, parent_directory: Path) -> ScratchRepository:
         """
         Build a scratch repository with git initialized and its notes remote created,
         but nothing committed yet.
@@ -321,18 +328,18 @@ class ScratchRepository:
         project_root = parent_directory / "project"
         project_root.mkdir(parents=True)
         repository = cls(
-            project_root,
-            initialize_bare_repository(parent_directory / "personal-notes.git"),
+            project_root=project_root,
+            notes_remote_path=initialize_bare_repository(
+                parent_directory / "personal-notes.git"
+            ),
         )
         repository.run_git(
             "init", "--quiet", f"--initial-branch={ScratchBranch.INITIAL}"
         )
         repository.run_git("config", "user.name", SCRATCH_IDENTITY.name)
         repository.run_git("config", "user.email", SCRATCH_IDENTITY.email)
-        # A throwaway repository has no reason to sign, and an environment that signs
-        # by default makes every commit here depend on a reachable signing service -
-        # observed failing mid-suite with "signing server returned status 520", on a
-        # different test each run.
+        # A throwaway repository has no reason to sign, and signing by default would make every
+        # commit here depend on a reachable signing service.
         repository.run_git("config", "commit.gpgsign", "false")
         return repository
 
@@ -356,7 +363,8 @@ class ScratchRepository:
             if result.returncode != 0:
                 return None
             values.append(result.stdout.strip())
-        return GitIdentity(*values)
+        name, email = values
+        return GitIdentity(name=name, email=email)
 
     @property
     def git(self) -> GitCommandRunner:
@@ -374,10 +382,11 @@ class ScratchRepository:
         :return: The finished subprocess.
         """
         result = self.run_git_allowing_failure(*arguments, cwd=cwd)
-        assert result.returncode == 0, result.stderr
+        if result.returncode != 0:
+            pytest.fail(result.stderr)
         return result
 
-    def add_remote(self, name: str, url: str) -> None:
+    def add_remote(self, *, name: str, url: str) -> None:
         """
         Add a git remote to the project.
 
@@ -426,7 +435,7 @@ class ScratchRepository:
             DatasetLocation.REJECTING_PRE_COMMIT_HOOK, hooks / GitHook.PRE_COMMIT
         )
 
-    def install_stack_configuration(self, content: str) -> Path:
+    def install_stack_configuration(self, *, content: str) -> Path:
         """
         Write the package's shipped ``stack.toml`` defaults into the scratch checkout,
         beside the shell file the personal-notes override is fetched through.
@@ -453,7 +462,7 @@ class ScratchRepository:
         """
         install_package_into(self.checkout_root)
 
-    def replace_package_module(self, module: ModuleType, stand_in: Path) -> None:
+    def replace_package_module(self, *, module: ModuleType, stand_in: Path) -> None:
         """
         Put *stand_in* in place of *module* in the scratch checkout's package.
 
@@ -473,19 +482,19 @@ class ScratchRepository:
             package with, as a hint names it.
         """
         return self.configuration_output(
-            f"{ShellConfigurationFunction.BASSTLER_INSTALL_COMMAND}; "
+            command=f"{ShellConfigurationFunction.BASSTLER_INSTALL_COMMAND}; "
             f'printf "%s" "${{{ConfigurationVariable.INSTALL_COMMAND}[*]}}"',
             **overrides,
         )
 
-    def configuration_value(self, variable_name: str) -> str:
+    def configuration_value(self, *, variable_name: str) -> str:
         """
         :param variable_name: A variable the scratch plugin's shell configuration assigns.
         :return: Its value once that configuration is sourced in the project.
         """
-        return self.configuration_output(f'printf "%s" "${{{variable_name}}}"')
+        return self.configuration_output(command=f'printf "%s" "${{{variable_name}}}"')
 
-    def configuration_output(self, command: str, **overrides: str) -> str:
+    def configuration_output(self, *, command: str, **overrides: str) -> str:
         """
         :param command: A shell command run once the scratch plugin's configuration is
             sourced in the project, such as a call to one of its functions.
@@ -501,7 +510,9 @@ class ScratchRepository:
             / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.value.name
         )
         return subprocess.run(
-            Bash.locate(os.environ).command("-c", f'source "{script}" && {command}'),
+            Bash.locate(environment=os.environ).command(
+                "-c", f'source "{script}" && {command}'
+            ),
             cwd=self.project_root,
             capture_output=True,
             encoding="utf-8",
@@ -511,13 +522,9 @@ class ScratchRepository:
 
     def install_package_environment(self, **overrides: str) -> Path:
         """
-        Stand in for the package's own environment, as a set up machine has one: its
-        interpreter runs the one running this suite, which has every requirement, and it
-        records the package as installed from what the plugin names now, for the plugin
-        as it is now.
-
-        A script rather than a link, because an interpreter reached through a link outside
-        its own environment no longer finds that environment's installed packages.
+        Stand in for the package's own environment, as a set up machine has one: a script
+        running this suite's interpreter, recording the package as installed for the plugin as
+        it is now.
 
         :return: The interpreter written.
         :raises IncompleteSuiteEnvironmentError: When the suite's interpreter lacks the
@@ -525,36 +532,40 @@ class ScratchRepository:
             environment.
         """
         if not any(distributions(name=Distribution.META_PACKAGE)):
-            raise IncompleteSuiteEnvironmentError(Path(sys.executable))
+            raise IncompleteSuiteEnvironmentError(interpreter=Path(sys.executable))
         interpreter = write_interpreter_wrapper(
             Path(
-                self.configuration_value(ConfigurationVariable.ENVIRONMENT_INTERPRETER)
+                self.configuration_value(
+                    variable_name=ConfigurationVariable.ENVIRONMENT_INTERPRETER
+                )
             )
         )
         Path(
-            self.configuration_value(ConfigurationVariable.INSTALLED_SOURCE_FILE)
+            self.configuration_value(
+                variable_name=ConfigurationVariable.INSTALLED_SOURCE_FILE
+            )
         ).write_text(
             self.configuration_output(
-                ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE, **overrides
+                command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE, **overrides
             ),
             encoding="utf-8",
         )
         Path(
-            self.configuration_value(ConfigurationVariable.INSTALLED_PLUGIN_DIGEST_FILE)
+            self.configuration_value(
+                variable_name=ConfigurationVariable.INSTALLED_PLUGIN_DIGEST_FILE
+            )
         ).write_text(
-            self.configuration_output(ShellConfigurationFunction.PLUGIN_CONTENT_DIGEST),
+            self.configuration_output(
+                command=ShellConfigurationFunction.PLUGIN_CONTENT_DIGEST
+            ),
             encoding="utf-8",
         )
         return interpreter
 
     def write_setup_prerequisites(self) -> None:
         """
-        Write everything check-setup.sh requires of a set up plugin and project, apart
-        from the personal-notes branch and CLAUDE.local.md.
-
-        Leaves CLAUDE.local.md out deliberately: session-start.sh writes it, so a test
-        of that script must not find it already there - which is why this is a named
-        step rather than part of building the repository.
+        Write everything check-setup.sh requires of a set up plugin and project, apart from the
+        personal-notes branch and CLAUDE.local.md, which session-start.sh writes.
         """
         shutil.copytree(
             DatasetLocation.SET_UP_CHECKOUT, self.checkout_root, dirs_exist_ok=True
@@ -563,7 +574,7 @@ class ScratchRepository:
             DatasetLocation.SET_UP_PROJECT, self.project_root, dirs_exist_ok=True
         )
 
-    def release_plugin_as(self, version: str) -> None:
+    def release_plugin_as(self, *, version: str) -> None:
         """
         Make the scratch plugin a released one, its manifest naming *version* as the
         release workflow's does.
@@ -571,7 +582,7 @@ class ScratchRepository:
         :param version: The version the manifest names, without the tag's ``v``.
         """
         manifest = {
-            PluginManifestKey.NAME: PluginManifest.of_this_plugin().name,
+            PluginManifestKey.NAME: PluginManifest.from_this_plugin().name,
             PluginManifestKey.VERSION: version,
         }
         manifest_path = self.plugin_root / SetupPrerequisiteFile.PLUGIN_MANIFEST
@@ -582,10 +593,14 @@ class ScratchRepository:
     def layout_variables(self) -> dict[str, str]:
         """
         :return: The variables that keep a run inside the scratch layout: the package's
-            home in it, and the project itself as the repository releases are read from.
+            home and the user's configuration in it, and the project itself as the
+            repository releases are read from.
         """
         return {
             ConfigurationVariable.HOME: str(self.basstler_home),
+            UserDirectoryVariable.CONFIGURATION_HOME.variable: str(
+                self.user_configuration
+            ),
             ConfigurationVariable.REPOSITORY_URL: str(self.project_root),
         }
 
@@ -596,11 +611,11 @@ class ScratchRepository:
             everything that could change what a test asserts (see
             :class:`ScrubbedEnvironmentPrefix`), with :attr:`layout_variables` set.
         """
-        return self.hook_runner(Path()).environment(
-            {**self.layout_variables, **overrides}
+        return self.hook_runner(script_path=Path()).environment(
+            overrides={**self.layout_variables, **overrides}
         )
 
-    def hook_runner(self, script_path: Path) -> BashScriptRunner:
+    def hook_runner(self, *, script_path: Path) -> BashScriptRunner:
         """
         :param script_path: The script to run.
         :return: A runner for it from the project root, scrubbing what
@@ -614,8 +629,8 @@ class ScratchRepository:
 
     def run_hook_script(
         self,
-        script_name: str,
         *arguments: str,
+        script_name: str,
         **environment_overrides: str,
     ) -> subprocess.CompletedProcess[str]:
         """
@@ -633,10 +648,10 @@ class ScratchRepository:
         :return: The finished subprocess.
         """
         return self.hook_runner(
-            self.plugin_root / PluginLocation.HOOKS.value.name / script_name
+            script_path=self.plugin_root / PluginLocation.HOOKS.value.name / script_name
         ).run(*arguments, **{**self.layout_variables, **environment_overrides})
 
-    def write(self, relative_path: str | os.PathLike[str], content: str) -> Path:
+    def write(self, *, relative_path: str | os.PathLike[str], content: str) -> Path:
         """
         Write a file in the project root, creating any missing parent directories.
 
@@ -649,7 +664,7 @@ class ScratchRepository:
         destination.write_text(content, encoding="utf-8")
         return destination
 
-    def commit_everything(self, message: str) -> None:
+    def commit_everything(self, *, message: str) -> None:
         """
         Stage every change in the project root and commit it.
 
@@ -658,7 +673,9 @@ class ScratchRepository:
         self.run_git("add", "--all")
         self.run_git("commit", "--quiet", "-m", message)
 
-    def publish_notes_branch(self, files: Mapping[str | os.PathLike[str], str]) -> None:
+    def publish_notes_branch(
+        self, *, files: Mapping[str | os.PathLike[str], str]
+    ) -> None:
         """
         Push *files* to the notes branch on the notes remote, then leave the repository
         on a work branch that does not carry them.
@@ -670,8 +687,8 @@ class ScratchRepository:
         """
         self.run_git("checkout", "--quiet", "-b", ScratchBranch.PERSONAL_NOTES)
         for relative_path, content in files.items():
-            self.write(relative_path, content)
-        self.commit_everything("bootstrap personal-notes")
+            self.write(relative_path=relative_path, content=content)
+        self.commit_everything(message="bootstrap personal-notes")
         self.run_git(
             "push", "--quiet", str(self.notes_remote_path), ScratchBranch.PERSONAL_NOTES
         )
@@ -679,9 +696,11 @@ class ScratchRepository:
         self.run_git("checkout", "--quiet", "-b", ScratchBranch.WORK)
         for relative_path in files:
             (self.project_root / relative_path).unlink()
-        self.commit_everything("drop the notes from the work branch")
+        self.commit_everything(message="drop the notes from the work branch")
 
-    def remove_from_notes_branch(self, relative_path: str | os.PathLike[str]) -> None:
+    def remove_from_notes_branch(
+        self, *, relative_path: str | os.PathLike[str]
+    ) -> None:
         """
         Delete a file from the notes branch and push the deletion, for the tests whose
         subject is a notes branch that carries everything except one thing.
@@ -690,13 +709,13 @@ class ScratchRepository:
         """
         self.run_git("checkout", "--quiet", ScratchBranch.PERSONAL_NOTES)
         (self.project_root / relative_path).unlink()
-        self.commit_everything(f"drop {relative_path}")
+        self.commit_everything(message=f"drop {relative_path}")
         self.run_git(
             "push", "--quiet", str(self.notes_remote_path), ScratchBranch.PERSONAL_NOTES
         )
         self.run_git("checkout", "--quiet", ScratchBranch.WORK)
 
-    def clone_notes_branch(self, destination: Path) -> Path:
+    def clone_notes_branch(self, *, destination: Path) -> Path:
         """
         Check the notes branch out of the notes remote, for asserting against what a
         hook actually pushed rather than what it reported.
@@ -714,17 +733,19 @@ class ScratchRepository:
         )
         return destination
 
-    def published_file(self, path: PurePosixPath) -> str | None:
+    def published_file(self, *, path: PurePosixPath) -> str | None:
         """
         :param path: A file's path on the notes branch.
         :return: *path*'s content on the notes remote's branch, if it exists there.
         """
-        checkout = self.clone_notes_branch(self.project_root.parent / "verify")
+        checkout = self.clone_notes_branch(
+            destination=self.project_root.parent / "verify"
+        )
         file = checkout / path
         return file.read_text(encoding="utf-8") if file.exists() else None
 
     def update_notes_branch_file(
-        self, relative_path: str | os.PathLike[str], content: str
+        self, *, relative_path: str | os.PathLike[str], content: str
     ) -> None:
         """
         Change one file on the already-published notes branch, the way an edit made from
@@ -734,8 +755,8 @@ class ScratchRepository:
         :param content: The content to commit there.
         """
         checkout = self.project_root.parent / "notes-update-checkout"
-        DirectoryTree(checkout).remove()
-        self.clone_notes_branch(checkout)
+        DirectoryTree(root=checkout).remove()
+        self.clone_notes_branch(destination=checkout)
         self.run_git("config", "user.name", SCRATCH_IDENTITY.name, cwd=checkout)
         self.run_git("config", "user.email", SCRATCH_IDENTITY.email, cwd=checkout)
         self.run_git("config", "commit.gpgsign", "false", cwd=checkout)
@@ -748,10 +769,10 @@ class ScratchRepository:
         self.run_git(
             "push", "--quiet", "origin", ScratchBranch.PERSONAL_NOTES, cwd=checkout
         )
-        DirectoryTree(checkout).remove()
+        DirectoryTree(root=checkout).remove()
 
     def publish_origin_notes_branch(
-        self, files: Mapping[str | os.PathLike[str], str]
+        self, *, files: Mapping[str | os.PathLike[str], str]
     ) -> None:
         """
         Push *files*, and nothing else, as the notes branch of ``origin``, adding
@@ -763,9 +784,9 @@ class ScratchRepository:
             self.work_remote_path = initialize_bare_repository(
                 self.project_root.parent / "work-remote.git"
             )
-            self.add_remote("origin", str(self.work_remote_path))
+            self.add_remote(name="origin", url=str(self.work_remote_path))
         checkout = self.project_root.parent / "origin-notes-checkout"
-        DirectoryTree(checkout).remove()
+        DirectoryTree(root=checkout).remove()
         self.run_git(
             "init",
             "--quiet",
@@ -778,7 +799,7 @@ class ScratchRepository:
         for relative_path, content in files.items():
             destination = checkout / relative_path
             destination.parent.mkdir(parents=True, exist_ok=True)
-            TextFile(destination).write(content)
+            TextFile(path=destination).write(text=content)
         self.run_git("add", "--all", cwd=checkout)
         self.run_git("commit", "--quiet", "-m", "Publish origin's notes", cwd=checkout)
         self.run_git(
@@ -789,9 +810,9 @@ class ScratchRepository:
             ScratchBranch.PERSONAL_NOTES,
             cwd=checkout,
         )
-        DirectoryTree(checkout).remove()
+        DirectoryTree(root=checkout).remove()
 
-    def notes_repository_pointer(self, repository: str) -> str:
+    def notes_repository_pointer(self, *, repository: str) -> str:
         """
         :param repository: The notes repository the pointer is to name.
         :return: The content of a pointer naming it, as the shell configuration reads it.
@@ -803,15 +824,15 @@ class ScratchRepository:
             "--file",
             str(pointer),
             self.configuration_value(
-                ConfigurationVariable.NOTES_REPOSITORY_POINTER_KEY
+                variable_name=ConfigurationVariable.NOTES_REPOSITORY_POINTER_KEY
             ),
             repository,
         )
-        content = TextFile(pointer).read()
+        content = TextFile(path=pointer).read()
         pointer.unlink()
         return content
 
-    def serve_origin_as(self, clone_url: str) -> None:
+    def serve_origin_as(self, *, clone_url: str) -> None:
         """
         Name ``origin`` by *clone_url*, which git serves from a bare repository standing
         in for the project's own remote.
@@ -827,11 +848,11 @@ class ScratchRepository:
             self.run_git("remote", "set-url", "origin", clone_url)
         self.run_git(
             "config",
-            self.url_rewriting_key(str(self.work_remote_path)),
+            self.url_rewriting_key(replacement=str(self.work_remote_path)),
             clone_url,
         )
 
-    def serve_notes_remote_as(self, clone_url: str) -> None:
+    def serve_notes_remote_as(self, *, clone_url: str) -> None:
         """
         Name the notes remote by *clone_url*, which git serves from this repository's
         own notes remote.
@@ -840,20 +861,20 @@ class ScratchRepository:
         """
         self.run_git(
             "config",
-            self.url_rewriting_key(str(self.notes_remote_path)),
+            self.url_rewriting_key(replacement=str(self.notes_remote_path)),
             clone_url,
         )
         self.run_git("config", PersonalNotesSetting.REMOTE.git_config_key, clone_url)
 
     @staticmethod
-    def url_rewriting_key(replacement: str) -> str:
+    def url_rewriting_key(*, replacement: str) -> str:
         """
         :param replacement: The URL or path git is to use in place of the rewritten URL.
         :return: The git setting that makes a URL resolve to *replacement*.
         """
         return f"url.{replacement}.insteadOf"
 
-    def resolve_notes_remote_to(self, remote: Path | None = None) -> None:
+    def resolve_notes_remote_to(self, *, remote: Path | None = None) -> None:
         """
         Point the personal-notes remote at *remote* through local git config.
 

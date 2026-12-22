@@ -32,7 +32,7 @@ from .samples import BaseBranchMergeSample, DescriptionSample, PullRequestSample
 # %% the history
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReviewedHistory:
     """
     A pull request's history in a scratch repository: reviewed, then merging its base
@@ -77,6 +77,7 @@ class ReviewedHistory:
 
     def read(
         self,
+        *,
         start: ComparisonStart,
         reviews: list[dict[str, Any]] | None = None,
         account_refused: bool = False,
@@ -92,14 +93,14 @@ class ReviewedHistory:
         payload["head"]["sha"] = self.head_commit
         payload["body"] = DescriptionSample.WITHOUT_DECLARATION.read()
         reader = ReviewedPullRequestReader(
-            payload,
-            None
+            payload=payload,
+            account=None
             if account_refused
             else BaseBranchMergeSample.AUTHENTICATED_USER.payload(),
-            reviews or [],
+            reviews=reviews or [],
         )
-        return PullRequestChangesReader(self.repository.git, reader).read(
-            SAMPLE_REPOSITORY, payload["number"], start
+        return PullRequestChangesReader(git=self.repository.git, github=reader).read(
+            repository=SAMPLE_REPOSITORY, number=payload["number"], start=start
         )
 
 
@@ -113,9 +114,9 @@ def commit_tree(
     """
     scratch_repository.run_git("rm", "-r", "--quiet", "--ignore-unmatch", ".")
     for path, text in tree.files().items():
-        scratch_repository.write(path, text)
-    scratch_repository.commit_everything(tree)
-    return scratch_repository.git.commit_at("HEAD")
+        scratch_repository.write(relative_path=path, content=text)
+    scratch_repository.commit_everything(message=tree)
+    return scratch_repository.git.commit_at(reference="HEAD")
 
 
 @pytest.fixture
@@ -133,14 +134,24 @@ def reviewed_history(scratch_repository: ScratchRepository) -> ReviewedHistory:
         "merge", "--quiet", "--no-edit", "--strategy-option=theirs", update
     )
     head = commit_tree(scratch_repository, BaseBranchMergeSample.HEAD_TREE)
-    return ReviewedHistory(scratch_repository, update, reviewed, head)
+    return ReviewedHistory(
+        repository=scratch_repository,
+        base_branch_commit=update,
+        reviewed_commit=reviewed,
+        head_commit=head,
+    )
 
 
 # %% the range
 
 
 def test_the_changes_start_at_the_commit_given(reviewed_history: ReviewedHistory):
-    changes = reviewed_history.read(CommitStart(reviewed_history.reviewed_commit))
+    """
+    The changes start at the commit given.
+    """
+    changes = reviewed_history.read(
+        start=CommitStart(reference=reviewed_history.reviewed_commit)
+    )
     assert changes.commits.base_commit == reviewed_history.reviewed_commit
 
 
@@ -150,21 +161,27 @@ def test_the_changes_start_at_the_viewers_last_submitted_review(
     """
     Another account's later review and the viewer's pending review are passed over.
     """
-    changes = reviewed_history.read(LastReviewStart(), reviewed_history.reviews)
+    changes = reviewed_history.read(
+        start=LastReviewStart(), reviews=reviewed_history.reviews
+    )
     assert changes.start == StartCommit(
-        reviewed_history.reviewed_commit, StartReason.LAST_REVIEW
+        commit=reviewed_history.reviewed_commit, reason=StartReason.LAST_REVIEW
     )
 
 
 def test_without_a_review_of_the_viewer_the_changes_start_at_the_merge_base(
     reviewed_history: ReviewedHistory,
 ):
-    changes = reviewed_history.read(LastReviewStart())
+    """
+    Without a review of the viewer the changes start at the merge base.
+    """
+    changes = reviewed_history.read(start=LastReviewStart())
     assert changes.start == StartCommit(
-        reviewed_history.repository.git.merge_base(
-            reviewed_history.base_branch_commit, reviewed_history.head_commit
+        commit=reviewed_history.repository.git.merge_base(
+            first=reviewed_history.base_branch_commit,
+            second=reviewed_history.head_commit,
         ),
-        StartReason.MERGE_BASE,
+        reason=StartReason.MERGE_BASE,
     )
 
 
@@ -175,7 +192,7 @@ def test_a_credential_github_names_no_account_for_starts_at_the_merge_base(
     An Actions token has submitted no review, so the whole change is read.
     """
     changes = reviewed_history.read(
-        LastReviewStart(), reviewed_history.reviews, account_refused=True
+        start=LastReviewStart(), reviews=reviewed_history.reviews, account_refused=True
     )
     assert changes.start.reason == StartReason.MERGE_BASE
 
@@ -185,7 +202,7 @@ def test_the_last_commits_count_a_merge_as_one(reviewed_history: ReviewedHistory
     The head commit and the merge before it are the last two commits, so the changes
     start at the reviewed commit, not at a commit of the base branch.
     """
-    changes = reviewed_history.read(LastCommitsStart(2))
+    changes = reviewed_history.read(start=LastCommitsStart(count=2))
     assert changes.commits.base_commit == reviewed_history.reviewed_commit
 
 
@@ -196,7 +213,9 @@ def test_only_files_the_pull_request_changes_are_read_since_a_commit(
     A file only the base branch changed is not part of the pull request, so GitHub could
     not mark it viewed.
     """
-    changes = reviewed_history.read(CommitStart(reviewed_history.reviewed_commit))
+    changes = reviewed_history.read(
+        start=CommitStart(reference=reviewed_history.reviewed_commit)
+    )
     assert [file.path for file in changes.files] == [
         PurePosixPath("greeting.py"),
         PurePosixPath("numbers.py"),
@@ -216,7 +235,9 @@ def triage_since_review(reviewed_history: ReviewedHistory) -> TriageOutcome:
     :return: The sample pull request triaged since its reviewed commit.
     """
     return PullRequestTriager().triage(
-        reviewed_history.read(CommitStart(reviewed_history.reviewed_commit))
+        changes=reviewed_history.read(
+            start=CommitStart(reference=reviewed_history.reviewed_commit)
+        )
     )
 
 
@@ -281,6 +302,9 @@ def test_a_definition_moved_into_a_module_the_base_branch_added_is_mechanical(
 def test_a_file_the_pull_request_changed_since_the_review_needs_review(
     triage_since_review: TriageOutcome,
 ):
+    """
+    A file the pull request changed since the review needs review.
+    """
     assert [file.change.path for file in triage_since_review.files_needing_review] == [
         PurePosixPath("greeting.py")
     ]
@@ -292,7 +316,9 @@ def test_the_whole_pull_request_is_triaged_from_its_merge_base(
     """
     Without a reviewed commit, no file is attributed to a merge.
     """
-    triage = PullRequestTriager().triage(reviewed_history.read(MergeBaseStart()))
+    triage = PullRequestTriager().triage(
+        changes=reviewed_history.read(start=MergeBaseStart())
+    )
     assert not any(
         MechanicalChange.BASE_BRANCH_MERGE in kinds
         for kinds in mechanical_kinds(triage).values()

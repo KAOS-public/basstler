@@ -64,7 +64,7 @@ class PullRequestSource(ABC):
     """
 
     @abstractmethod
-    def pull_requests_from_branch(self, branch: str) -> list[BranchPullRequest]:
+    def pull_requests_from_branch(self, *, branch: str) -> list[BranchPullRequest]:
         """
         :param branch: The fork branch name.
         :return: Every upstream pull request whose head branch has that name, whoever
@@ -73,7 +73,7 @@ class PullRequestSource(ABC):
 
     @abstractmethod
     def read_current_state(
-        self, pull_request_number: int
+        self, *, pull_request_number: int
     ) -> UpstreamPullRequestSnapshot:
         """
         Read the checks, reviews and review threads on one upstream pull request.
@@ -83,7 +83,7 @@ class PullRequestSource(ABC):
         """
 
     @abstractmethod
-    def read_review_threads(self, pull_request_number: int) -> list[ReviewThread]:
+    def read_review_threads(self, *, pull_request_number: int) -> list[ReviewThread]:
         """
         Read the review threads on one upstream pull request, and nothing else of it.
 
@@ -91,7 +91,7 @@ class PullRequestSource(ABC):
         :return: Every review thread, in the order GitHub lists them.
         """
 
-    def find_pull_request_number(self, branch: str) -> int | None:
+    def find_pull_request_number(self, *, branch: str) -> int | None:
         """
         Find the fork's own upstream pull request opened from *branch*, preferring an
         open one and falling back to the most recent closed one, so a branch under post-
@@ -102,7 +102,7 @@ class PullRequestSource(ABC):
         """
         candidates = [
             pull_request
-            for pull_request in self.pull_requests_from_branch(branch)
+            for pull_request in self.pull_requests_from_branch(branch=branch)
             if pull_request.head_owner.login == self.fork_owner
         ]
         open_candidates = [
@@ -113,22 +113,24 @@ class PullRequestSource(ABC):
         chosen = open_candidates or candidates
         return chosen[0].number if chosen else None
 
-    def resolve_pull_request_number(self, branch: str) -> int:
+    def resolve_pull_request_number(self, *, branch: str) -> int:
         """
         Like :meth:`find_pull_request_number`, but a branch with no upstream pull
         request is an error.
 
         :raises UpstreamPullRequestNotFound: If the fork has no such pull request.
         """
-        number = self.find_pull_request_number(branch)
+        number = self.find_pull_request_number(branch=branch)
         if number is None:
             raise UpstreamPullRequestNotFound(
-                branch, self.upstream_repository, self.fork_owner
+                branch=branch,
+                upstream=self.upstream_repository,
+                fork_owner=self.fork_owner,
             )
         return number
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UpstreamPullRequestReader(PullRequestSource):
     """
     Reads one upstream pull request's checks and review state through GraphQL, which a
@@ -158,45 +160,55 @@ class UpstreamPullRequestReader(PullRequestSource):
             QueryVariable.NAME: self.upstream_repository.name,
         }
 
-    def pull_requests_from_branch(self, branch: str) -> list[BranchPullRequest]:
+    def pull_requests_from_branch(self, *, branch: str) -> list[BranchPullRequest]:
         data = self.client.execute(
-            GraphQLDocument.PULL_REQUEST_FOR_BRANCH.read(),
-            {**self._repository_variables, QueryVariable.HEAD_REF_NAME: branch},
+            query=GraphQLDocument.PULL_REQUEST_FOR_BRANCH.read(),
+            variables={
+                **self._repository_variables,
+                QueryVariable.HEAD_REF_NAME: branch,
+            },
         )
-        return PullRequestForBranchResult.from_json(data).pull_requests
+        return PullRequestForBranchResult.from_json(data=data).pull_requests
 
     def read_current_state(
-        self, pull_request_number: int
+        self, *, pull_request_number: int
     ) -> UpstreamPullRequestSnapshot:
         """
         See :meth:`PullRequestSource.read_current_state`.
         """
         listing = GraphQLListing(
-            GraphQLDocument.REVIEW_THREADS_PAGE.read(),
-            lambda result: (
+            query=GraphQLDocument.REVIEW_THREADS_PAGE.read(),
+            read_page=lambda result: (
                 ReviewThreadsPageResult.from_json(
-                    result, HasRepository(self.upstream_repository)
+                    data=result, read=HasRepository(repository=self.upstream_repository)
                 ).pull_request
             ),
-            {
+            connections={
                 QueryVariable.THREAD_CURSOR: lambda page: page.review_threads.page_info,
                 QueryVariable.REVIEW_CURSOR: lambda page: page.reviews.page_info,
             },
-            {**self._repository_variables, QueryVariable.NUMBER: pull_request_number},
+            variables={
+                **self._repository_variables,
+                QueryVariable.NUMBER: pull_request_number,
+            },
         )
         pages = listing.pages(
-            lambda request: self.client.execute(request.query, request.variables)
+            execute=lambda request: self.client.execute(
+                query=request.query, variables=request.variables
+            )
         )
         threads = [thread for page in pages for thread in page.review_threads.threads]
         reviews = [review for page in pages for review in page.reviews.reviews]
         pull_request = pages[-1]
-        return UpstreamPullRequestSnapshot.assemble(pull_request, threads, reviews)
+        return UpstreamPullRequestSnapshot.assemble(
+            pull_request=pull_request, threads=threads, reviews=reviews
+        )
 
-    def read_review_threads(self, pull_request_number: int) -> list[ReviewThread]:
-        return self.read_current_state(pull_request_number).threads
+    def read_review_threads(self, *, pull_request_number: int) -> list[ReviewThread]:
+        return self.read_current_state(pull_request_number=pull_request_number).threads
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpstreamRestRoute(HasRepository):
     """
     The REST paths reading one upstream repository's pull requests takes.
@@ -210,7 +222,7 @@ class UpstreamRestRoute(HasRepository):
         """
         return 100
 
-    def pull_requests_for_head(self, owner: str, branch: str) -> str:
+    def pull_requests_for_head(self, *, owner: str, branch: str) -> str:
         """
         :param owner: Whose branch to search for.
         :param branch: The branch's name.
@@ -222,31 +234,31 @@ class UpstreamRestRoute(HasRepository):
         )
         return f"{self.repository.pull_requests_path}?{query}"
 
-    def pull_request(self, number: int) -> str:
+    def pull_request(self, *, number: int) -> str:
         """
         :param number: The pull request's number.
         :return: The pull request itself.
         """
-        return self.repository.pull_request_path(number)
+        return self.repository.pull_request_path(number=number)
 
-    def reviews(self, number: int) -> str:
+    def reviews(self, *, number: int) -> str:
         """
         :param number: The pull request's number.
         :return: Its submitted reviews.
         """
         return (
-            f"{self.repository.pull_request_reviews_path(number)}"
+            f"{self.repository.pull_request_reviews_path(number=number)}"
             f"?per_page={self.page_size}"
         )
 
-    def review_comments(self, number: int) -> str:
+    def review_comments(self, *, number: int) -> str:
         """
         :param number: The pull request's number.
         :return: Every review comment on it, across all its threads.
         """
-        return f"{self.pull_request(number)}/comments?per_page={self.page_size}"
+        return f"{self.pull_request(number=number)}/comments?per_page={self.page_size}"
 
-    def review_threads(self, number: int) -> str:
+    def review_threads(self, *, number: int) -> str:
         """
         The threads with their resolved state - a route of the Claude Code session
         proxy's own, standing in for the GraphQL GitHub keeps that state behind, which
@@ -255,9 +267,9 @@ class UpstreamRestRoute(HasRepository):
         :param number: The pull request's number.
         :return: Its review threads.
         """
-        return f"{self.pull_request(number)}/ccr/review_threads"
+        return f"{self.pull_request(number=number)}/ccr/review_threads"
 
-    def check_runs(self, sha: str) -> str:
+    def check_runs(self, *, sha: str) -> str:
         """
         :param sha: The commit.
         :return: The check runs reported against it.
@@ -267,7 +279,7 @@ class UpstreamRestRoute(HasRepository):
             f"?per_page={self.page_size}"
         )
 
-    def commit_status(self, sha: str) -> str:
+    def commit_status(self, *, sha: str) -> str:
         """
         :param sha: The commit.
         :return: The statuses posted against it.
@@ -277,7 +289,7 @@ class UpstreamRestRoute(HasRepository):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RestPullRequestReader(PullRequestSource):
     """
     Reads one upstream pull request's checks and review state over REST, which is what a
@@ -302,61 +314,71 @@ class RestPullRequestReader(PullRequestSource):
     @property
     def route(self) -> UpstreamRestRoute:
         """:return: The paths under the upstream."""
-        return UpstreamRestRoute(self.upstream_repository)
+        return UpstreamRestRoute(repository=self.upstream_repository)
 
-    def pull_requests_from_branch(self, branch: str) -> list[BranchPullRequest]:
+    def pull_requests_from_branch(self, *, branch: str) -> list[BranchPullRequest]:
         return [
-            RestPullRequestSummary.from_json(entry).branch_pull_request
+            RestPullRequestSummary.from_json(data=entry).branch_pull_request
             for entry in self.client.get_entries(
-                self.route.pull_requests_for_head(self.fork_owner, branch)
+                path=self.route.pull_requests_for_head(
+                    owner=self.fork_owner, branch=branch
+                )
             )
         ]
 
     def read_current_state(
-        self, pull_request_number: int
+        self, *, pull_request_number: int
     ) -> UpstreamPullRequestSnapshot:
         """
         See :meth:`PullRequestSource.read_current_state`.
         """
         pull_request = RestPullRequestSummary.from_json(
-            self.client.get(self.route.pull_request(pull_request_number))
+            data=self.client.get(
+                path=self.route.pull_request(number=pull_request_number)
+            )
         )
         return UpstreamPullRequestSnapshot(
-            reference=PullRequestReference(self.route.repository, pull_request.number),
+            reference=PullRequestReference(
+                repository=self.route.repository, number=pull_request.number
+            ),
             title=pull_request.title,
-            reviews=self._reviews(pull_request_number),
-            threads=self.read_review_threads(pull_request_number),
-            checks=self._checks(pull_request.head.commit),
+            reviews=self._reviews(pull_request_number=pull_request_number),
+            threads=self.read_review_threads(pull_request_number=pull_request_number),
+            checks=self._checks(sha=pull_request.head.commit),
         )
 
-    def _reviews(self, pull_request_number: int) -> list[Review]:
+    def _reviews(self, *, pull_request_number: int) -> list[Review]:
         """
         :param pull_request_number: The pull request's number.
         :return: Every submitted review, oldest first.
         """
         return [
-            RestReview.from_json(entry).review
-            for page in self.client.get_pages(self.route.reviews(pull_request_number))
+            RestReview.from_json(data=entry).review
+            for page in self.client.get_pages(
+                path=self.route.reviews(number=pull_request_number)
+            )
             for entry in page
         ]
 
-    def read_review_threads(self, pull_request_number: int) -> list[ReviewThread]:
+    def read_review_threads(self, *, pull_request_number: int) -> list[ReviewThread]:
         comments = {
             comment.database_identifier: comment
             for comment in (
-                RestReviewComment.from_json(entry).comment
+                RestReviewComment.from_json(data=entry).comment
                 for page in self.client.get_pages(
-                    self.route.review_comments(pull_request_number)
+                    path=self.route.review_comments(number=pull_request_number)
                 )
                 for entry in page
             )
         }
         return [
-            RestReviewThread.from_json(entry).thread(comments)
-            for entry in self.client.get(self.route.review_threads(pull_request_number))
+            RestReviewThread.from_json(data=entry).thread(comments=comments)
+            for entry in self.client.get(
+                path=self.route.review_threads(number=pull_request_number)
+            )
         ]
 
-    def _checks(self, sha: str) -> CheckStatus | None:
+    def _checks(self, *, sha: str) -> CheckStatus | None:
         """
         Read the check runs and the commit statuses, which REST reports apart.
 
@@ -365,15 +387,15 @@ class RestPullRequestReader(PullRequestSource):
         """
         runs = [
             run
-            for page in self.client.get_pages(self.route.check_runs(sha))
-            for run in RestCheckRunPage.from_json(page).check_runs
+            for page in self.client.get_pages(path=self.route.check_runs(sha=sha))
+            for run in RestCheckRunPage.from_json(data=page).check_runs
         ]
         statuses = [
             status
-            for page in self.client.get_pages(self.route.commit_status(sha))
-            for status in RestCombinedStatusPage.from_json(page).statuses
+            for page in self.client.get_pages(path=self.route.commit_status(sha=sha))
+            for status in RestCombinedStatusPage.from_json(data=page).statuses
         ]
-        return CheckStatus.over(runs + statuses)
+        return CheckStatus.over(results=runs + statuses)
 
 
 class ReadSource(StrEnum):
@@ -401,7 +423,7 @@ class ReadSource(StrEnum):
         return cls.GRAPHQL
 
     def reader(
-        self, upstream_repository: Repository, fork_owner: str
+        self, *, upstream_repository: Repository, fork_owner: str
     ) -> PullRequestSource:
         """
         :param upstream_repository: The repository to read.
@@ -410,8 +432,12 @@ class ReadSource(StrEnum):
         """
         if self is ReadSource.REST:
             return RestPullRequestReader(
-                GitHubRestClient(), upstream_repository, fork_owner
+                client=GitHubRestClient(),
+                upstream_repository=upstream_repository,
+                fork_owner=fork_owner,
             )
         return UpstreamPullRequestReader(
-            GitHubCommandLineClient(), upstream_repository, fork_owner
+            client=GitHubCommandLineClient(),
+            upstream_repository=upstream_repository,
+            fork_owner=fork_owner,
         )

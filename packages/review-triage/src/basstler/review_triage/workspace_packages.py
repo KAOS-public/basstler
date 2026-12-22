@@ -59,7 +59,7 @@ class SharedTestHome(StrEnum):
 # %% the distributions the tree declares
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DeclaredDistributions:
     """
     The distribution each module of the package belongs to, as the tree's package map
@@ -73,7 +73,7 @@ class DeclaredDistributions:
     """
 
     @classmethod
-    def read(cls, tree: SourceTree) -> DeclaredDistributions:
+    def read(cls, *, tree: SourceTree) -> DeclaredDistributions:
         """
         :param tree: A tree holding :attr:`SinglePackageLocation.PACKAGE_MAP`.
         :return: The distributions its ``DistributionDeclaration`` calls declare.
@@ -105,9 +105,9 @@ class DeclaredDistributions:
             )
             for element in modules.elts:
                 distributions[element.value] = distribution
-        return cls(distributions)
+        return cls(distributions=distributions)
 
-    def distribution_of(self, module: tuple[str, ...]) -> str | None:
+    def distribution_of(self, *, module: tuple[str, ...]) -> str | None:
         """
         :param module: A dotted name within the package, split at its dots.
         :return: The distribution of the longest declared name *module* starts with,
@@ -143,7 +143,7 @@ def directory_name(distribution: str) -> str:
 # %% the templates
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TemplateReaders:
     """
     The distribution whose modules name each template of the tree.
@@ -159,7 +159,7 @@ class TemplateReaders:
     The distribution of each of its modules.
     """
 
-    def distribution_of(self, template: str) -> str | None:
+    def distribution_of(self, *, template: str) -> str | None:
         """
         :param template: A template's file name.
         :return: The one distribution whose modules name the template, through the
@@ -193,7 +193,7 @@ class TemplateReaders:
         The distributions whose modules use each name.
         """
         return self.readers(
-            lambda node: node.id if isinstance(node, ast.Name) else None
+            word_of=lambda node: node.id if isinstance(node, ast.Name) else None
         )
 
     @cached_property
@@ -202,7 +202,7 @@ class TemplateReaders:
         The distributions whose modules hold each string.
         """
         return self.readers(
-            lambda node: (
+            word_of=lambda node: (
                 node.value
                 if isinstance(node, ast.Constant) and isinstance(node.value, str)
                 else None
@@ -210,7 +210,7 @@ class TemplateReaders:
         )
 
     def readers(
-        self, word_of: Callable[[ast.AST], str | None]
+        self, *, word_of: Callable[[ast.AST], str | None]
     ) -> dict[str, frozenset[str]]:
         """
         :param word_of: The word a syntax node holds, ``None`` for a node holding none.
@@ -244,14 +244,14 @@ def source_distribution(declared: DeclaredDistributions, path: Path) -> str | No
         return None
     relative = path.relative_to(SinglePackageLocation.SOURCE)
     if len(relative.parts) == 1:
-        return declared.distribution_of((relative.stem,))
-    return declared.distribution_of(relative.parent.parts)
+        return declared.distribution_of(module=(relative.stem,))
+    return declared.distribution_of(module=relative.parent.parts)
 
 
 # %% the tests and their helpers
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TestHomes:
     """
     The distribution, or :attr:`SharedTestHome.TEST_SUPPORT`, each Python file of the tests' package
@@ -268,7 +268,7 @@ class TestHomes:
     The distribution of each of its modules.
     """
 
-    def home_of(self, path: Path) -> str | None:
+    def home_of(self, *, path: Path) -> str | None:
         """
         :param path: A file under :attr:`SinglePackageLocation.TESTS`.
         :return: Where it goes: the distribution whose tests it is or helps, or
@@ -287,7 +287,9 @@ class TestHomes:
             if len(relative.parts) > 1
             else relative.stem.removeprefix(NamePrefix.TEST_MODULE)
         )
-        return self.declared.distribution_of((tested,)) or Distribution.META_PACKAGE
+        return (
+            self.declared.distribution_of(module=(tested,)) or Distribution.META_PACKAGE
+        )
 
     @cached_property
     def helpers(self) -> frozenset[Path]:
@@ -331,11 +333,11 @@ class TestHomes:
         """
         importers: dict[Path, set[Path]] = {}
         for importer in self.modules.values():
-            for imported in self.imported_by(importer):
+            for imported in self.imported_by(importer=importer):
                 importers.setdefault(imported, set()).add(importer)
         return {path: frozenset(found) for path, found in importers.items()}
 
-    def imported_by(self, importer: Path) -> Iterator[Path]:
+    def imported_by(self, *, importer: Path) -> Iterator[Path]:
         """
         :param importer: A file of :attr:`modules`.
         :return: The files of :attr:`modules` it imports.
@@ -367,7 +369,7 @@ class TestHomes:
         """
         homes: dict[Path, str] = {}
         for helper in sorted(self.helpers):
-            found = self.importer_homes(helper, frozenset({helper}))
+            found = self.importer_homes(helper=helper, seen=frozenset({helper}))
             if found:
                 homes[helper] = (
                     next(iter(found))
@@ -376,7 +378,7 @@ class TestHomes:
                 )
         return homes
 
-    def importer_homes(self, helper: Path, seen: frozenset[Path]) -> frozenset[str]:
+    def importer_homes(self, *, helper: Path, seen: frozenset[Path]) -> frozenset[str]:
         """
         :param helper: A helper.
         :param seen: The helpers already followed, so an import cycle ends.
@@ -386,9 +388,9 @@ class TestHomes:
         homes: set[str] = set()
         for importer in self.importers.get(helper, frozenset()) - seen:
             if importer in self.helpers:
-                homes |= self.importer_homes(importer, seen | {importer})
+                homes |= self.importer_homes(helper=importer, seen=seen | {importer})
             elif importer.name != PythonFileName.PACKAGE_INITIALIZER:
-                homes.add(self.home_of(importer))
+                homes.add(self.home_of(path=importer))
         return frozenset(homes)
 
 
@@ -406,7 +408,7 @@ def module_name(path: Path) -> str:
 # %% the plan
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PackageSplit:
     """
     Where each file of a single-package tree goes once the tree is split into a
@@ -423,20 +425,22 @@ class PackageSplit:
         """
         The distribution of each module, as the tree's package map declares it.
         """
-        return DeclaredDistributions.read(self.tree)
+        return DeclaredDistributions.read(tree=self.tree)
 
-    def destination(self, path: Path) -> Path | None:
+    def destination(self, *, path: Path) -> Path | None:
         """
         :param path: A file of the tree.
         :return: Where it goes, ``None`` for a file that stays where it is.
         """
         if path.is_relative_to(SinglePackageLocation.TEMPLATES):
-            distribution = self.template_readers.distribution_of(path.name)
-            return self.source_path(distribution, path)
+            distribution = self.template_readers.distribution_of(template=path.name)
+            return self.source_path(distribution=distribution, path=path)
         if path.is_relative_to(SinglePackageLocation.SOURCE):
-            return self.source_path(source_distribution(self.declared, path), path)
+            return self.source_path(
+                distribution=source_distribution(self.declared, path), path=path
+            )
         if path.is_relative_to(SinglePackageLocation.TESTS):
-            return self.test_path(self.test_homes.home_of(path), path)
+            return self.test_path(home=self.test_homes.home_of(path=path), path=path)
         return None
 
     @cached_property
@@ -444,17 +448,17 @@ class PackageSplit:
         """
         The distribution reading each template.
         """
-        return TemplateReaders(self.tree, self.declared)
+        return TemplateReaders(tree=self.tree, declared=self.declared)
 
     @cached_property
     def test_homes(self) -> TestHomes:
         """
         Where each file of the tests' package goes.
         """
-        return TestHomes(self.tree, self.declared)
+        return TestHomes(tree=self.tree, declared=self.declared)
 
     @staticmethod
-    def source_path(distribution: str | None, path: Path) -> Path | None:
+    def source_path(*, distribution: str | None, path: Path) -> Path | None:
         """
         :param distribution: The distribution shipping *path*, or ``None``.
         :param path: A file under :attr:`SinglePackageLocation.SOURCE`.
@@ -470,7 +474,7 @@ class PackageSplit:
         )
 
     @staticmethod
-    def test_path(home: str | None, path: Path) -> Path | None:
+    def test_path(*, home: str | None, path: Path) -> Path | None:
         """
         :param home: Where *path* goes, or ``None``.
         :param path: A file under :attr:`SinglePackageLocation.TESTS`.
@@ -496,7 +500,7 @@ class PackageSplit:
         Where modules are imported from, before the split and after it.
         """
         return ImportRoots(
-            (
+            directories=(
                 SinglePackageLocation.SOURCE.parent,
                 Path(),
                 Path(WorkspaceLocation.TEST_SUPPORT),
@@ -514,7 +518,7 @@ class PackageSplit:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkspacePackagesPlan(PlanBuilder[SourceTree]):
     """
     Moves every module, template and test of the single package into the directory of
@@ -523,28 +527,28 @@ class WorkspacePackagesPlan(PlanBuilder[SourceTree]):
     package.
     """
 
-    def build(self, target: SourceTree) -> Action[SourceTree]:
-        split = PackageSplit(target)
+    def build(self, *, target: SourceTree) -> Action[SourceTree]:
+        split = PackageSplit(tree=target)
         moves = tuple(
-            FileMove(path, destination)
+            FileMove(source=path, destination=destination)
             for path in sorted(target.files)
             if path not in self.removed
-            and (destination := split.destination(path)) not in (None, path)
+            and (destination := split.destination(path=path)) not in (None, path)
         )
         destinations = {move.destination for move in moves} | (
             target.files.keys() - {move.source for move in moves} - set(self.removed)
         )
         return ActionPlan(
-            (
+            actions=(
                 *(
-                    FileDeletion(path, target.files[path])
+                    FileDeletion(path=path, content=target.files[path])
                     for path in self.removed
                     if path in target.files
                 ),
-                ModuleRelocation(moves, split.import_roots),
+                ModuleRelocation(moves=moves, import_roots=split.import_roots),
                 *(
-                    FileCreation(path, b"")
-                    for path in sorted(self.package_initializers(destinations))
+                    FileCreation(path=path, content=b"")
+                    for path in sorted(self.package_initializers(paths=destinations))
                 ),
             )
         )
@@ -560,7 +564,7 @@ class WorkspacePackagesPlan(PlanBuilder[SourceTree]):
         )
 
     @staticmethod
-    def package_initializers(paths: set[Path]) -> set[Path]:
+    def package_initializers(*, paths: set[Path]) -> set[Path]:
         """
         :param paths: The files of the split tree.
         :return: The empty initializers the split tree lacks: one in each directory of

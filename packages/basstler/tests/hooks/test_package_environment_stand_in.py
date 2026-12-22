@@ -16,6 +16,9 @@ from basstler_testing.scratch_repository import ScratchRepository
 def test_refuses_to_stand_in_with_an_interpreter_lacking_the_full_package(
     scratch_repository: ScratchRepository, monkeypatch
 ):
+    """
+    Refuses to stand in with an interpreter lacking the full package.
+    """
     monkeypatch.setattr(
         scratch_repository_module, "distributions", lambda **_: iter(())
     )

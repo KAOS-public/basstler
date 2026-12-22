@@ -101,7 +101,7 @@ class AuthoredIssue(Issue):
     the issues API lists pull requests among the issues.
     """
 
-    def is_assigned_only_to_others(self, account: GitHubAccount | None) -> bool:
+    def is_assigned_only_to_others(self, *, account: GitHubAccount | None) -> bool:
         """
         :param account: The account the ranking is for, ``None`` when it is unknown.
         :return: Whether the issue has assignees and that account is none of them.
@@ -168,7 +168,7 @@ class IssueComment(IssueWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.issue_comments_path(self.number)
+        return self.repository.issue_comments_path(number=self.number)
 
 
 class IssueCommentEdit(RepositoryWrite):
@@ -192,7 +192,7 @@ class IssueCommentEdit(RepositoryWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.issue_comment_path(self.comment)
+        return self.repository.issue_comment_path(comment=self.comment)
 
 
 class ListedIssueComment(HasWebUrl):
@@ -216,7 +216,7 @@ class ListedIssueComment(HasWebUrl):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PostedIssueComment(JSONModel):
     """
     A comment GitHub has recorded, with who posted it and when.
@@ -238,8 +238,12 @@ class PostedIssueComment(JSONModel):
     """
 
     @classmethod
-    def from_json(cls, data: dict[str, Any]) -> PostedIssueComment:
-        return cls(data["body"], data["user"]["login"], data["created_at"])
+    def from_json(cls, *, data: dict[str, Any]) -> PostedIssueComment:
+        return cls(
+            body=data["body"],
+            author_login=data["user"]["login"],
+            created_at=data["created_at"],
+        )
 
     def to_json(self) -> dict[str, Any]:
         """
@@ -279,10 +283,10 @@ class IssueClosing(IssueWrite):
 
     @property
     def path(self) -> str:
-        return self.repository.issue_path(self.number)
+        return self.repository.issue_path(number=self.number)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class IssueListing:
     """
     The query narrowing a listing of a repository's issues.

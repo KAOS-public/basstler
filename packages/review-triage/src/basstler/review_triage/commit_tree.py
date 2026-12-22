@@ -95,7 +95,7 @@ class BaseListToken(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ClassHeader:
     """
     A line of a commit that starts defining a class with bases.
@@ -156,7 +156,7 @@ class ClassHeader:
 # %% the commit
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CommitModules(DefinitionSearch):
     """
     The Python modules of one commit.
@@ -167,7 +167,7 @@ class CommitModules(DefinitionSearch):
     The commit's files.
     """
 
-    def module_path(self, path: PurePosixPath) -> str:
+    def module_path(self, *, path: PurePosixPath) -> str:
         """
         :param path: A module's file.
         :return: The dotted path the module is imported by, through every enclosing
@@ -178,7 +178,7 @@ class CommitModules(DefinitionSearch):
         )
         package = path.parent
         while package != PurePosixPath(".") and self.tree.holds(
-            package / PythonFileName.PACKAGE_INITIALIZER
+            path=package / PythonFileName.PACKAGE_INITIALIZER
         ):
             components.insert(0, package.name)
             package = package.parent
@@ -203,12 +203,12 @@ class CommitModules(DefinitionSearch):
             *PythonFilePattern,
         )
         files: dict[str, dict[str, None]] = {}
-        for line in self.listed_lines(search):
+        for line in self.listed_lines(search=search):
             file, definition = line.rsplit(":", 1)
             files.setdefault(definition.split()[-1], {})[file] = None
         return {name: tuple(listed) for name, listed in files.items()}
 
-    def files_defining(self, names: frozenset[str]) -> tuple[str, ...]:
+    def files_defining(self, *, names: frozenset[str]) -> tuple[str, ...]:
         return tuple(
             dict.fromkeys(
                 file for name in names for file in self.definition_files.get(name, ())
@@ -234,7 +234,7 @@ class CommitModules(DefinitionSearch):
         )
         return tuple(
             ClassHeader(*line.split(GitOutputMarker.PATH_TERMINATOR, 1))
-            for line in self.listed_lines(search)
+            for line in self.listed_lines(search=search)
         )
 
     @cached_property
@@ -259,7 +259,12 @@ class CommitModules(DefinitionSearch):
             )
         )
 
-    def files_subclassing(self, name: str) -> tuple[str, ...]:
+    def files_subclassing(self, *, name: str) -> tuple[str, ...]:
+        """
+        :param name: A class's name.
+        :return: Every file defining a class that may derive from it; files defining
+            none may be among them.
+        """
         return tuple(
             dict.fromkeys(
                 (*self.files_by_base.get(name, ()), *self.files_with_unlisted_bases)
@@ -267,7 +272,7 @@ class CommitModules(DefinitionSearch):
         )
 
     @staticmethod
-    def listed_lines(search: GitCommandResult) -> tuple[str, ...]:
+    def listed_lines(*, search: GitCommandResult) -> tuple[str, ...]:
         """
         :param search: A finished ``git grep``.
         :return: The lines it printed, none when nothing matched.
@@ -277,9 +282,9 @@ class CommitModules(DefinitionSearch):
             return ()
         return tuple(search.raise_if_failed().output.splitlines())
 
-    def files_mentioning(self, name: str) -> tuple[str, ...]:
+    def files_mentioning(self, *, name: str) -> tuple[str, ...]:
         return self.listed_lines(
-            self.tree.git.attempt(
+            search=self.tree.git.attempt(
                 "grep",
                 GitOption.NAME_ONLY,
                 GitOption.WHOLE_WORDS,
@@ -292,5 +297,5 @@ class CommitModules(DefinitionSearch):
             )
         )
 
-    def text_of(self, file: str) -> str:
+    def text_of(self, *, file: str) -> str:
         return self.tree.git.run("show", file)

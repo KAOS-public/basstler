@@ -135,7 +135,7 @@ class ShellListOperator(StrEnum):
 # %% the bash itself
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Bash:
     """
     A bash program, named by its full path so Windows cannot start WSL's launcher in its
@@ -148,7 +148,7 @@ class Bash:
     """
 
     @classmethod
-    def locate(cls, environment: Mapping[str, str]) -> Bash:
+    def locate(cls, *, environment: Mapping[str, str]) -> Bash:
         """
         Find the bash to run scripts in: the one Claude Code is configured with, else the
         first on the search path, else the one installed with the git on the search
@@ -161,24 +161,26 @@ class Bash:
         """
         configured = environment.get(ClaudeCodeVariable.GIT_BASH_PATH)
         if configured:
-            return cls(Path(configured))
+            return cls(executable=Path(configured))
         found = list(
             cls.candidates(
-                environment.get(OperatingSystemVariable.EXECUTABLE_SEARCH_PATH)
+                search_path=environment.get(
+                    OperatingSystemVariable.EXECUTABLE_SEARCH_PATH
+                )
             )
         )
         windows_directory = environment.get(OperatingSystemVariable.WINDOWS_DIRECTORY)
         usable = [
             candidate
             for candidate in found
-            if not cls.is_within(candidate, windows_directory)
+            if not cls.is_within(program=candidate, directory=windows_directory)
         ]
         if not usable:
             raise BashNotFoundError(passed_over=found)
-        return cls(usable[0])
+        return cls(executable=usable[0])
 
     @staticmethod
-    def candidates(search_path: str | None) -> Iterator[Path]:
+    def candidates(*, search_path: str | None) -> Iterator[Path]:
         """
         :param search_path: The directories to search, the process's own when ``None``.
         :return: Every bash found, in the order they are preferred: the first on the
@@ -199,7 +201,7 @@ class Bash:
                 yield Path(beside_git)
 
     @staticmethod
-    def is_within(program: Path, directory: str | None) -> bool:
+    def is_within(*, program: Path, directory: str | None) -> bool:
         """
         :param program: A program found.
         :param directory: A directory, or ``None`` when there is none.

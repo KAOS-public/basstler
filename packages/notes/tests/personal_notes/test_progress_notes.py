@@ -39,7 +39,7 @@ Pull requests of ``owner/repo``: one branch open, one merged, one reopened after
 closed attempt, and two from elsewhere.
 """
 
-REPOSITORY = Repository.parse("owner/repo")
+REPOSITORY = Repository.parse(text="owner/repo")
 """
 The repository the recorded pull requests belong to.
 """
@@ -49,7 +49,9 @@ def branch_pull_requests() -> BranchPullRequests:
     """
     :return: The recorded pull requests, grouped by branch.
     """
-    return BranchPullRequests.from_pull_requests(PULL_REQUESTS, REPOSITORY)
+    return BranchPullRequests.from_pull_requests(
+        pull_requests=PULL_REQUESTS, repository=REPOSITORY
+    )
 
 
 def progress_directory(tmp_path: Path, *branches: str) -> ProgressNotesDirectory:
@@ -60,13 +62,16 @@ def progress_directory(tmp_path: Path, *branches: str) -> ProgressNotesDirectory
         file = tmp_path / f"{branch}{FileSuffix.MARKDOWN}"
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text("- Next: a step.\n", encoding="utf-8")
-    return ProgressNotesDirectory(tmp_path)
+    return ProgressNotesDirectory(path=tmp_path)
 
 
 # %% grouping pull requests by branch
 
 
 def test_a_branch_with_any_open_pull_request_is_open():
+    """
+    A branch with any open pull request is open.
+    """
     assert branch_pull_requests().open_branches == {
         ProgressBranch.OPEN,
         ProgressBranch.REOPENED,
@@ -74,6 +79,9 @@ def test_a_branch_with_any_open_pull_request_is_open():
 
 
 def test_a_branch_whose_pull_requests_all_closed_is_finished():
+    """
+    A branch whose pull requests all closed is finished.
+    """
     assert branch_pull_requests().finished_branches == {ProgressBranch.MERGED}
 
 
@@ -81,21 +89,36 @@ def test_a_branch_whose_pull_requests_all_closed_is_finished():
 
 
 def test_the_notes_of_a_finished_branch_are_removed(tmp_path):
+    """
+    The notes of a finished branch are removed.
+    """
     directory = progress_directory(tmp_path, ProgressBranch.MERGED, ProgressBranch.OPEN)
-    removed = directory.remove_finished(branch_pull_requests(), "other")
+    removed = directory.remove_finished(
+        pull_requests=branch_pull_requests(), kept_branch="other"
+    )
     assert removed == [ProgressBranch.MERGED]
     assert directory.branches() == [ProgressBranch.OPEN]
 
 
 def test_the_notes_of_a_branch_with_no_pull_request_yet_stay(tmp_path):
+    """
+    The notes of a branch with no pull request yet stay.
+    """
     directory = progress_directory(tmp_path, ProgressBranch.UNOPENED)
-    removed = directory.remove_finished(branch_pull_requests(), "other")
+    removed = directory.remove_finished(
+        pull_requests=branch_pull_requests(), kept_branch="other"
+    )
     assert removed == []
 
 
 def test_the_branch_being_saved_keeps_its_notes(tmp_path):
+    """
+    The branch being saved keeps its notes.
+    """
     directory = progress_directory(tmp_path, ProgressBranch.MERGED)
-    removed = directory.remove_finished(branch_pull_requests(), ProgressBranch.MERGED)
+    removed = directory.remove_finished(
+        pull_requests=branch_pull_requests(), kept_branch=ProgressBranch.MERGED
+    )
     assert removed == []
 
 
@@ -113,8 +136,8 @@ def checkout_with_remote(scratch_repository: ScratchRepository) -> ScratchReposi
         / REPOSITORY.owner
         / f"{REPOSITORY.name}.git"
     )
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.run_git("remote", "add", "origin", remote.as_uri())
     for branch in (ProgressBranch.OPEN, ProgressBranch.MERGED, ProgressBranch.REOPENED):
         scratch_repository.run_git("push", "--quiet", "origin", f"HEAD:{branch}")
@@ -130,7 +153,7 @@ def pruning(
     """
     return ProgressNotesPruning(
         directory=directory,
-        git=GitCommandRunner(checkout.project_root),
+        git=GitCommandRunner(working_directory=checkout.project_root),
         remote="origin",
         kept_branch=ProgressBranch.OPEN,
     )
@@ -147,6 +170,9 @@ def without_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_pruning_without_a_credential_removes_nothing(
     checkout_with_remote, tmp_path, monkeypatch
 ):
+    """
+    Pruning without a credential removes nothing.
+    """
     without_credentials(monkeypatch)
     directory = progress_directory(tmp_path / "notes", ProgressBranch.MERGED)
     with pytest.raises(NoGitHubCredentialError):
@@ -157,6 +183,9 @@ def test_pruning_without_a_credential_removes_nothing(
 def test_pruning_against_an_unreadable_remote_removes_nothing(
     checkout_with_remote, tmp_path, monkeypatch
 ):
+    """
+    Pruning against an unreadable remote removes nothing.
+    """
     monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, "token")
     checkout_with_remote.run_git("remote", "set-url", "origin", str(tmp_path / "gone"))
     directory = progress_directory(tmp_path / "notes", ProgressBranch.MERGED)
@@ -168,6 +197,9 @@ def test_pruning_against_an_unreadable_remote_removes_nothing(
 def test_pruning_keeps_the_notes_of_a_branch_not_yet_pushed(
     checkout_with_remote, tmp_path, monkeypatch
 ):
+    """
+    Pruning keeps the notes of a branch not yet pushed.
+    """
     monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, "token")
     monkeypatch.setattr(
         GitHubRepository, "all_pull_requests", lambda self: PULL_REQUESTS
@@ -180,6 +212,9 @@ def test_pruning_keeps_the_notes_of_a_branch_not_yet_pushed(
 def test_pruning_removes_the_finished_branches_notes(
     checkout_with_remote, tmp_path, monkeypatch
 ):
+    """
+    Pruning removes the finished branches notes.
+    """
     without_credentials(monkeypatch)
     monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, "token")
     monkeypatch.setattr(

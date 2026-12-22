@@ -27,4 +27,4 @@ def test_a_module_moved_into_a_subpackage_is_found_where_it_moved(
     """
     A plan module cited by its old name is found in the subpackage it moved to.
     """
-    assert ShippedModules.installed().replacement_for(cited) == moved_to
+    assert ShippedModules.installed().replacement_for(cited=cited) == moved_to
