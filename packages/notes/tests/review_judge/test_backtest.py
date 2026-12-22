@@ -133,6 +133,18 @@ def test_a_newer_share_can_be_left_alone_for_a_later_test():
     assert not {8, 9, 11} & set(numbers(split.learned_from))
 
 
+def test_big_pull_requests_can_be_tested_on_a_part_only():
+    """
+    A big one costs more to judge; every small one stays.
+    """
+    big, small, second_big, third_big = (
+        replace(reviewed_at(number, number), changed_line_count=lines)
+        for number, lines in ((1, 900), (2, 30), (3, 900), (4, 900))
+    )
+    split = HeldOutReviews((), (big, small, second_big, third_big))
+    assert split.with_fewer_big_ones(2).held_out == (big, small, third_big)
+
+
 # %% a whole test
 
 
@@ -292,7 +304,7 @@ def test_a_held_out_pull_request_is_judged_as_the_owner_first_saw_it(backtest, m
     """
     [comparison] = run(backtest)
     *before, comparing = model.questions
-    assert model.files_read == [{"base.py", "reviewed.py"}] * 2
+    assert model.files_read == [{"base.py", "reviewed.py"}]
     for question in before:
         assert "held out" not in question.material + question.instructions
     assert "held out" in comparing.material

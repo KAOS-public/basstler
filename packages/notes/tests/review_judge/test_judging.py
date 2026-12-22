@@ -178,6 +178,7 @@ def test_the_brief_counts_every_comment_that_raises_a_criterion(store):
         2,
         (strong.text, weak.text),
     )
+    assert criterion.pull_request_count == 1
 
 
 # %% the judgement
@@ -266,7 +267,7 @@ def test_a_judgement_is_made_on_the_change_and_the_files_of_its_commit(
     judge_answered_by, change
 ):
     """
-    Both the first look and the check of its points read the files of that commit.
+    The design and the check of the points are read in the files of that commit.
     """
     model = ScriptedModel([draft(candidate()), PointsDraft((point(),))])
 
@@ -275,7 +276,7 @@ def test_a_judgement_is_made_on_the_change_and_the_files_of_its_commit(
     assert judgement.points == (point(),)
     assert judgement.judged_by == ("units-are-typed",)
     assert judgement.commit_hash == change.commit.object_hash
-    assert model.files_read == [{"pipe.py"}] * 3
+    assert model.files_read == [{"pipe.py"}] * 2
     *first_looks, check = model.questions
     assert any("+size: int" in look.material for look in first_looks)
     assert candidate().text in check.material
@@ -316,11 +317,12 @@ def test_no_more_points_are_raised_than_allowed(judge_answered_by, change):
     judgement = judge_answered_by(model, point_limit=2).judge(change, NOW)
 
     assert judgement.points == points[:2]
+    assert judgement.held_back == points[2:]
 
 
 def test_a_point_the_owner_would_hardly_raise_is_left_out(judge_answered_by, change):
     """
-    True but unlikely points cost the owner's time.
+    True but unlikely points cost the owner's time; they are kept to learn from.
     """
     sure, unsure = point(chance_in_ten=6), point(text="b", chance_in_ten=5)
     model = ScriptedModel([draft(candidate()), PointsDraft((unsure, sure))])
@@ -328,6 +330,7 @@ def test_a_point_the_owner_would_hardly_raise_is_left_out(judge_answered_by, cha
     judgement = judge_answered_by(model, least_chance_in_ten=6).judge(change, NOW)
 
     assert judgement.points == (sure,)
+    assert judgement.held_back == (unsure,)
 
 
 @pytest.mark.parametrize(

@@ -65,6 +65,7 @@ def judgement(*areas: SensitiveArea, number: int = 7) -> Judgement:
             )
             for position in range(4)
         ),
+        held_back=(),
         candidate_count=9,
     )
 
