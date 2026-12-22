@@ -16,23 +16,6 @@ tracks:
   name: Refactorings applied as replayable modification plans
   wave: fixes
 items:
-- id: directory-and-bash-fixes
-  title: Fixes for directory removal and bash started by name
-  track: pattern-fixes
-  branch: review-triage/01-rule-fixes
-  pull_request_number: 485
-  session: https://claude.ai/code/session_018wfiv5FjCMjtzUNDmPfuM2
-  difficulty: intricate
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  kind: feature
-  notes: >
-    Closed #227; its work is now draft #485 on main: piece 1 of #299, what #227 and #228 added.
-
-    It also holds the fixes for file URLs and paths written into git and shell text (closed #228),
-    once the item portability-fixes. The review of 2026-12-21 is answered and its threads are
-    settled. #488 has to add the four dataset lint ignores #485 dropped.
 - id: rule-fix-triage
   title: Prove a file mechanical when recomputing a rule's fix on the base reproduces the
     head
@@ -43,13 +26,14 @@ items:
   difficulty: intricate
   depends_on:
   - review-triage/speed-and-progress
-  - directory-and-bash-fixes
   - review-triage/script-pull-request-url
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: >
-    Closed #270; its work is now draft #491 on #490: piece 7 of #299, what #270 added. It also merges #485, #489. Tests pass per package. Next: review.
+  notes: 'Closed #270; its work is now draft #491 on #490: piece 7 of #299, what #270 added.
+    It also merges #485, #489. Tests pass per package. Next: review.
+
+    '
 - id: reduced-review-diff
   size: L
   title: Show a reviewer only what is left once rule fixes are reversed
@@ -75,8 +59,10 @@ items:
   status: in progress
   recommended_model: opus
   kind: feature
-  notes: >
-    Closed #271; its work is now draft #492 on #490: piece 8 of #299, what #271 added. Tests pass per package. Next: review.
+  notes: 'Closed #271; its work is now draft #492 on #490: piece 8 of #299, what #271 added.
+    Tests pass per package. Next: review.
+
+    '
 - id: recorded-release-replay
   size: L
   title: Replay a recorded plan with the basstler release its trailer names
@@ -187,10 +173,10 @@ items:
   notes: 'head.name_from(repository) becomes repository.head_name(head), the definition moving
     with it; unresolved receivers refused and listed. Source case: #257 (HasRepository, owned
     branches).'
-
 - id: json-file-model
   size: L
-  title: A model kept in a JSON file reads and writes itself through one base, and a rule fix moves hand-written ones onto it
+  title: A model kept in a JSON file reads and writes itself through one base, and a rule
+    fix moves hand-written ones onto it
   track: pattern-fixes
   difficulty: routine
   depends_on: []
@@ -199,13 +185,11 @@ items:
   kind: feature
   notes: 'Add a ValidatedJSONModel base in basstler.json_model whose from_file and write_to
     read and write the model as a JSON file, and a FixableChecker that flags a class doing
-    it by hand (cls.from_json(json.loads(TextFile(path).read())) or
-    TextFile(path).write(json.dumps(self.to_json()))) and moves it onto the base. About
-    eight sites today, across core, github, hub, plan, reviews and stack; ResponseStore
-    (#402) is one. Source: review on #402.'
-
+    it by hand (cls.from_json(json.loads(TextFile(path).read())) or TextFile(path).write(json.dumps(self.to_json())))
+    and moves it onto the base. About eight sites today, across core, github, hub, plan, reviews
+    and stack; ResponseStore (#402) is one. Source: review on #402.'
 - id: interpreter-utf8-fix
-  title: "A started Python interpreter writes UTF-8: a rule with its checker and fix"
+  title: 'A started Python interpreter writes UTF-8: a rule with its checker and fix'
   branch: null
   track: pattern-fixes
   difficulty: routine
@@ -213,26 +197,26 @@ items:
   status: not started
   recommended_model: sonnet
   kind: feature
-
 - id: fix-behaviour-examples
   size: M
   title: Show by running it how each fix changes behaviour, and tell a pure gain from a change
   track: pattern-fixes
   difficulty: design
-  depends_on:
-  - directory-and-bash-fixes
+  depends_on: []
   status: not started
   kind: feature
-  notes: >
-    From the review of #485. Each fix whose behaviour effect is not preserved gets an example the
-    suite runs: the code before and after the fix, with the result of each asserted. A third
-    BehaviourEffect, "extended", marks a fix that only adds abilities, such as writing / on
-    Windows. as_uri() raising for a relative path, and DirectoryTree raising a permission error
-    that ignore_errors hid, stay "changed".
+  notes: 'From the review of #485. Each fix whose behaviour effect is not preserved gets an
+    example the suite runs: the code before and after the fix, with the result of each asserted.
+    A third BehaviourEffect, "extended", marks a fix that only adds abilities, such as writing
+    / on Windows. as_uri() raising for a relative path, and DirectoryTree raising a permission
+    error that ignore_errors hid, stay "changed".
 
-    To decide: how an example shows a difference that appears only on Windows, and whether every
-    fix's current effect is still right. fixes.py is also changed by #491.
-landed_item_count: 2
+    To decide: how an example shows a difference that appears only on Windows, and whether
+    every fix''s current effect is still right. fixes.py is also changed by #491.
 
+    '
+landed_item_count: 3
 tracking_issue: 389
-focus: [tooling, startup]
+focus:
+- tooling
+- startup
