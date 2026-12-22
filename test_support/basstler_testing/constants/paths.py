@@ -1472,6 +1472,12 @@ class PlaybookSnippet(PathEnumeration):
     A project whose playbook module declares only the local site's service's move.
     """
 
+    SITE_ACCESS_CHECK = DIRECTORY / "site-access-check"
+    """
+    A project whose playbook module declares only the session start's check that the
+    session reaches the repository the plan site is built in.
+    """
+
     SESSION_START_UPDATES = DIRECTORY / "session-start-updates"
     """
     A project whose playbook module declares the session start's steps that bring

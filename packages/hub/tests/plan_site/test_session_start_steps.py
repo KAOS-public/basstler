@@ -14,30 +14,43 @@ import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
+from http import HTTPStatus
 from pathlib import Path
 
 import pytest
 
 import basstler.playbook.session_start
 from basstler.environment import PythonVariable, UserDirectoryVariable
+from basstler.git.commands import GitCommandRunner
+from basstler.git.remote import Remote
+from basstler.git.remote_branch import RemoteBranch
 from basstler.github.release_version import ReleaseVersion
+from basstler.github.repository import Repository
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.package_map import Distribution
-from basstler.plan_site import local_commands
+from basstler.plan_site import local_commands, session_start_steps
+from basstler.plan_site.build_start import SiteAccess
+from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.contribution import HubContribution
 from basstler.plan_site.local_commands import Desktop, LocalSiteCommand, ServeSettings
 from basstler.plan_site.local_server import LocalSiteServer
-from basstler.plan_site.session_start_steps import LocalServiceUpdate
+from basstler.plan_site.session_start_steps import LocalServiceUpdate, SiteAccessCheck
+from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_service import SystemctlWord, UserService
 from basstler.playbook.contribution import PackageContribution
-from basstler.playbook.session_start import Deadline, StepReport
+from basstler.playbook.session_start import Deadline, SessionStartPhase, StepReport
 from basstler.program_call import ProgramCall
+from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.environment import ServiceControllerStubVariable
 from basstler_testing.constants.paths import PlaybookSnippet
+from basstler_testing.constants.stack import RemoteName
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.installed_release import write_installed_release
+
+from .site_answering_client import SiteAnsweringClient
 
 SESSION_RELEASE = ReleaseVersion(major=4, minor=8, patch=0)
 """
@@ -443,7 +456,94 @@ def test_a_session_starting_while_the_old_server_stops_does_not_find_its_port_ta
     assert move.finish() == starting_calls(service_kind)
 
 
+# %% the access to the repository the site is built in
+
+
+SITE = SiteRepository(repository=Repository(owner="an-owner", name="a-site"))
+"""
+The site repository the notes of :func:`site_recording_clone` record.
+"""
+
+
+@pytest.fixture
+def site_recording_clone(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    """
+    :return: A clone whose session start fetched notes listing a plan site.
+    """
+    project_root = fork_checkout.project_root
+    monkeypatch.setenv(ClaudeCodeVariable.PROJECT_DIRECTORY, str(project_root))
+    git = GitCommandRunner(working_directory=project_root)
+    notes = RemoteBranch(
+        repository=Remote(git=git, location=RemoteName.ORIGIN),
+        name=PersonalNotesSetting.BRANCH.default,
+    ).write(
+        files={
+            SiteProjectLocation.PLAN_HUB.as_posix(): (
+                f"registry: {SITE.repository.owner}/notes\nsite_url: {SITE.site_url}"
+            )
+        },
+        message="List the plan site",
+    )
+    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, notes)
+    return project_root
+
+
+@pytest.mark.parametrize("in_cloud_session", [True, False], ids=["cloud", "local"])
+def test_a_session_that_cannot_read_the_site_repository_is_told_how_to(
+    site_recording_clone: Path, monkeypatch: pytest.MonkeyPatch, in_cloud_session: bool
+):
+    """
+    Each line of the instruction stands on a line of its own.
+    """
+    monkeypatch.setenv(ClaudeCodeVariable.REMOTE, str(in_cloud_session).lower())
+    client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
+
+    report = SiteAccessCheck(client=client).run(project_root=site_recording_clone)
+
+    missing = SiteAccess(site=SITE).missing_access(
+        client=client, in_cloud_session=in_cloud_session
+    )
+    assert "\n".join((report.line, *report.details)) == missing
+
+
+def test_a_session_that_can_read_the_site_repository_is_told_nothing(
+    site_recording_clone: Path,
+):
+    """
+    Nothing is left to do before the first plan save.
+    """
+    check = SiteAccessCheck(client=SiteAnsweringClient())
+
+    assert check.run(project_root=site_recording_clone) is None
+
+
+def test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site(
+    fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Most repositories have no plan site, and wait for none.
+    """
+    monkeypatch.setattr(
+        session_start_steps, "recorded_site", lambda: pytest.fail("a remote was asked")
+    )
+    client = SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)
+
+    check = SiteAccessCheck(client=client)
+
+    assert check.run(project_root=fork_checkout.project_root) is None
+
+
 # %% the default playbook
+
+
+def test_the_access_check_is_in_the_default_playbook():
+    """
+    Every session start without a playbook of its own checks the access.
+    """
+    assert SiteAccessCheck() in HubContribution.playbook_components
+    assert SiteAccessCheck.phase is SessionStartPhase.CHECK
 
 
 def test_the_move_is_in_the_default_playbook():
