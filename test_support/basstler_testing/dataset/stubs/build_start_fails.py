@@ -7,4 +7,6 @@ from __future__ import annotations
 
 import sys
 
-sys.exit("no GitHub token was found\nSuggestion: log gh in")
+sys.exit(
+    "no GitHub token was found\nSuggestion: log gh in:\n\n```bash\ngh auth login\n```"
+)
