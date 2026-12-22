@@ -8,6 +8,7 @@ from __future__ import annotations
 import pytest
 
 from basstler.review_criteria.decision_kinds import Decider
+from basstler.review_criteria.evidence import CommentLink
 from basstler.review_criteria.exceptions import DuplicateEntryNameError
 from basstler.review_judge.exceptions import UnknownAnswerReferenceError
 from basstler.review_judge.learning import (
@@ -16,20 +17,26 @@ from basstler.review_judge.learning import (
     CriterionDraft,
     DecisionKindDraft,
 )
-from basstler.review_judge.owner_comments import OwnerCommentReader
 from basstler.review_judge.proposals import CatalogueReach, ConfirmationStatus
 
-from .samples import OWNER, record, thread
+from .samples import concern, pull_request
 from .scripted_model import ScriptedModel
 
-COMMENTS = OwnerCommentReader(OWNER).comments_of(
-    record(
-        thread(10, (OWNER, "timedelta?"), (OWNER, "as longest_wait does")),
-        thread(20, (OWNER, "why is this public?")),
+CONCERNS = [
+    concern(CommentLink.from_url(f"{pull_request().url}#discussion_r{number}"), text)
+    for number, text in (
+        (5, None),
+        (10, "A duration has a type."),
+        (20, "Nothing is public without a reason."),
     )
-)
+]
 """
-Two points the owner raised.
+One comment holding no concern, and two that hold one.
+"""
+
+STATED = CONCERNS[1:]
+"""
+The concerns a model is shown, numbered from one.
 """
 
 
@@ -42,7 +49,7 @@ def criterion_draft(name: str, *numbers: int) -> CriterionDraft:
     return CriterionDraft(
         name=name,
         proposed_reach=CatalogueReach.GENERAL,
-        comment_numbers=numbers,
+        concern_numbers=numbers,
         question="Does a duration have a type of its own?",
         passes_when="no number stands for a duration",
         applies_when="the change adds a field",
@@ -61,7 +68,7 @@ def test_each_draft_becomes_a_proposal_citing_the_comments_it_names():
                     DecisionKindDraft(
                         name="public-interface",
                         proposed_reach=CatalogueReach.REPOSITORY,
-                        comment_numbers=(2,),
+                        concern_numbers=(2,),
                         recognised_by="does a user come to depend on it?",
                     ),
                 ),
@@ -70,12 +77,12 @@ def test_each_draft_becomes_a_proposal_citing_the_comments_it_names():
         ]
     )
 
-    learned = CatalogueLearner(model).learn(COMMENTS)
+    learned = CatalogueLearner(model).learn(CONCERNS)
 
     [criterion] = learned.criteria
     [kind] = learned.decision_kinds
-    assert criterion.evidence == (COMMENTS[0].link,)
-    assert kind.evidence == (COMMENTS[1].link,)
+    assert criterion.evidence == (STATED[0].comment,)
+    assert kind.evidence == (STATED[1].comment,)
     assert kind.settled_by is Decider.OWNER
     assert learned.habits.statements == ("Marks every place.",)
     assert {criterion.status, kind.status, learned.habits.status} == {
@@ -83,37 +90,16 @@ def test_each_draft_becomes_a_proposal_citing_the_comments_it_names():
     }
 
 
-def test_a_comment_nothing_was_learned_from_is_listed():
+def test_the_model_reads_the_concerns_and_the_questions_already_answered():
     """
-    A concern the model left out is shown to the owner rather than lost.
-    """
-    model = ScriptedModel(
-        [
-            CatalogueDraft(
-                criteria=(criterion_draft("typed-durations", 1),),
-                decision_kinds=(),
-                habits=(),
-            )
-        ]
-    )
-
-    learned = CatalogueLearner(model).learn(COMMENTS)
-
-    assert learned.without_lesson(COMMENTS) == [COMMENTS[1].link]
-
-
-def test_the_model_reads_the_owners_words_and_the_confirmed_names():
-    """
-    What the owner wrote is material, and what the owner confirmed is not asked again.
+    What the owner wrote is material, and what the owner answered is not asked again.
     """
     model = ScriptedModel([CatalogueDraft(criteria=(), decision_kinds=(), habits=())])
-
-    CatalogueLearner(model).learn(COMMENTS, ["default-falls-safe"])
-
+    CatalogueLearner(model).learn(CONCERNS, {"default-falls-safe": "Is it safe?"})
     [question] = model.questions
-    for text in ("timedelta?", "as longest_wait does", "why is this public?"):
-        assert text in question.material
-        assert text not in question.instructions
+    for stated in STATED:
+        assert stated.concern in question.material
+        assert stated.concern not in question.instructions
     assert "default-falls-safe" in question.instructions
 
 
@@ -133,7 +119,7 @@ def test_a_draft_citing_a_comment_it_was_not_shown_is_refused(number):
     )
 
     with pytest.raises(UnknownAnswerReferenceError):
-        CatalogueLearner(model).learn(COMMENTS)
+        CatalogueLearner(model).learn(CONCERNS)
 
 
 def test_two_drafts_of_one_name_are_refused():
@@ -154,4 +140,4 @@ def test_two_drafts_of_one_name_are_refused():
     )
 
     with pytest.raises(DuplicateEntryNameError):
-        CatalogueLearner(model).learn(COMMENTS)
+        CatalogueLearner(model).learn(CONCERNS)

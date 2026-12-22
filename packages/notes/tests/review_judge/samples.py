@@ -8,16 +8,23 @@ from datetime import UTC, datetime, timedelta
 
 from basstler.github.account import GitHubAccount
 from basstler.github.repository import PullRequestReference, Repository
-from basstler.github.review_models import Author, ReviewThread, ThreadComment
+from basstler.github.review_models import Author
 from basstler.review_comments.owner_words import SessionLink
-from basstler.review_comments.records import PullRequestReviewRecord
 from basstler.review_criteria.decision_kinds import Decider
 from basstler.review_criteria.evidence import CommentLink
+from basstler.review_judge.concerns import Concern, ConcernReach, ConcernSubject
 from basstler.review_judge.proposals import (
     CatalogueReach,
     ConfirmationStatus,
     CriterionProposal,
     DecisionKindProposal,
+)
+from basstler.review_judge.review_posts import (
+    PostedReview,
+    PostedThreadComment,
+    PostedWords,
+    PullRequestPosts,
+    ReviewedChange,
 )
 
 REPOSITORY = Repository("an-owner", "a-repository")
@@ -60,45 +67,96 @@ def thread(
     number: int = 7,
     quoted_code: str = "+    size: int",
     first_written_at: datetime = FIRST_WRITTEN_AT,
-) -> ReviewThread:
+    commit_hash: str = "a" * 40,
+) -> tuple[PostedThreadComment, ...]:
     """
     :param identifier: The first comment's id; each later one's is one higher.
     :param words: Who wrote each comment and what, an hour apart.
     :param number: The pull request's number.
     :param quoted_code: The hunk the thread is on.
     :param first_written_at: When the first comment was written.
+    :param commit_hash: The commit the thread was opened at.
     :return: The thread.
     """
-    return ReviewThread(
-        identifier=f"thread-{identifier}",
-        is_resolved=False,
-        is_outdated=False,
-        path="packages/pipe.py",
-        line=12,
-        comments=[
-            ThreadComment(
-                database_identifier=identifier + position,
-                author=Author(login=author.login),
-                body=body,
-                quoted_code=quoted_code,
-                created_at=(first_written_at + timedelta(hours=position)).isoformat(),
-                page_url=(
-                    f"{pull_request(number).url}#discussion_r{identifier + position}"
-                ),
-            )
-            for position, (author, body) in enumerate(words)
-        ],
+    return tuple(
+        PostedThreadComment(
+            web_url=f"{pull_request(number).url}#discussion_r{identifier + position}",
+            author=Author(login=author.login),
+            body=body,
+            written_at=first_written_at + timedelta(hours=position),
+            commit_hash=commit_hash,
+            identifier=identifier + position,
+            path="packages/pipe.py",
+            quoted_code=quoted_code,
+            answered_identifier=identifier if position else None,
+        )
+        for position, (author, body) in enumerate(words)
     )
 
 
-def record(*threads: ReviewThread, number: int = 7) -> PullRequestReviewRecord:
+def review_body(
+    identifier: int,
+    author: GitHubAccount,
+    body: str,
+    written_at: datetime = FIRST_WRITTEN_AT,
+) -> PostedReview:
+    """
+    :param identifier: The review's id.
+    :param author: Who submitted it.
+    :param body: Its body.
+    :param written_at: When it was submitted.
+    :return: The body of a review of the sample pull request.
+    """
+    return PostedReview(
+        web_url=f"{pull_request().url}#pullrequestreview-{identifier}",
+        author=Author(login=author.login),
+        body=body,
+        written_at=written_at,
+        commit_hash="a" * 40,
+    )
+
+
+def comment_below(
+    identifier: int,
+    author: GitHubAccount,
+    body: str,
+    written_at: datetime = FIRST_WRITTEN_AT,
+) -> PostedWords:
+    """
+    :param identifier: The comment's id.
+    :param author: Who wrote it.
+    :param body: Its text.
+    :param written_at: When it was written.
+    :return: A comment below the sample pull request.
+    """
+    return PostedWords(
+        web_url=f"{pull_request().url}#issuecomment-{identifier}",
+        author=Author(login=author.login),
+        body=body,
+        written_at=written_at,
+    )
+
+
+def record(
+    *threads: tuple[PostedThreadComment, ...],
+    number: int = 7,
+    opened_by: GitHubAccount = OTHER_REVIEWER,
+    on_whole_change: tuple[PostedWords, ...] = (),
+) -> PullRequestPosts:
     """
     :param threads: A pull request's review threads.
     :param number: Its number.
-    :return: Its saved record.
+    :param opened_by: Who opened it.
+    :param on_whole_change: Its review bodies and the comments below it.
+    :return: What was posted on it, a change of thirty lines.
     """
-    return PullRequestReviewRecord.from_threads(
-        pull_request(number), list(threads), FIRST_WRITTEN_AT
+    return PullRequestPosts(
+        pull_request(number),
+        ReviewedChange(
+            author=Author(login=opened_by.login), additions=20, deletions=10
+        ),
+        tuple(comment for thread in threads for comment in thread),
+        on_whole_change,
     )
 
 
@@ -143,3 +201,19 @@ def decision_kind_proposal(name: str) -> DecisionKindProposal:
         recognised_by="does it name something the owner says aloud?",
         settled_by=Decider.OWNER,
     )
+
+
+def concern(
+    link: CommentLink,
+    text: str | None = "A value has a type of its own.",
+    subject: ConcernSubject = ConcernSubject.CODE_QUALITY,
+    reach: ConcernReach = ConcernReach.ONE_LINE,
+) -> Concern:
+    """
+    :param link: The comment it is behind.
+    :param text: The concern.
+    :param subject: What it is about.
+    :param reach: How much of a change it is about.
+    :return: The concern behind a comment.
+    """
+    return Concern(concern=text, subject=subject, reach=reach, comment=link)

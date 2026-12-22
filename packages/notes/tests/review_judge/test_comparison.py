@@ -25,12 +25,12 @@ from basstler.review_judge.judging import (
     RaisedPoint,
     SensitiveArea,
 )
-from basstler.review_judge.owner_comments import OwnerCommentReader
+from basstler.review_judge.owner_comments import ChangeSize, OwnerCommentReader
 
 from .samples import OWNER, REPOSITORY, pull_request, record, thread
 from .scripted_model import ScriptedModel
 
-COMMENTS = OwnerCommentReader(OWNER).comments_of(
+REVIEW = OwnerCommentReader(OWNER).review_in(
     record(
         thread(10, (OWNER, "timedelta?")),
         thread(20, (OWNER, "On the statement of step 2:\n> Is it public?\n\nyes")),
@@ -110,9 +110,9 @@ def compared(judged: Judgement, matches: ComparisonDraft = MATCHES) -> Compariso
     """
     :param judged: What was predicted.
     :param matches: The matches the model finds.
-    :return: The comparison with :data:`COMMENTS`.
+    :return: The comparison with :data:`REVIEW`.
     """
-    return ReviewComparer(ScriptedModel([matches])).compare(judged, COMMENTS)
+    return ReviewComparer(ScriptedModel([matches])).compare(judged, REVIEW)
 
 
 # %% one pull request
@@ -128,9 +128,9 @@ def test_each_comment_keeps_what_became_of_it():
         (outcome.comment, outcome.is_caught, outcome.is_prompted)
         for outcome in comparison.comments
     ] == [
-        (COMMENTS[0].link, True, False),
-        (COMMENTS[1].link, False, True),
-        (COMMENTS[2].link, False, False),
+        (REVIEW.comments[0].link, True, False),
+        (REVIEW.comments[1].link, False, True),
+        (REVIEW.comments[2].link, False, False),
     ]
 
 
@@ -203,11 +203,23 @@ def test_the_report_counts_per_repository_and_kind_of_change():
     assert report.total.decisions(Closeness.SAME_POINT) == 2
 
 
+def test_the_report_tells_big_pull_requests_from_small_ones():
+    """
+    A judge may read a big change worse than a small one.
+    """
+    comparison = compared(judgement())
+    [report] = RepositoryReport.from_comparisons([comparison])
+    assert {size: tally.comparisons for size, tally in report.by_size.items()} == {
+        ChangeSize.BIG: (),
+        ChangeSize.SMALL: (comparison,),
+    }
+
+
 def test_the_report_links_each_comment():
     """
     The owner can open every comment the report counts.
     """
     [report] = RepositoryReport.from_comparisons([compared(judgement())])
 
-    for comment in COMMENTS:
+    for comment in REVIEW.comments:
         assert comment.link.web_url in report.markdown

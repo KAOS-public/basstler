@@ -14,6 +14,7 @@ import pytest
 from basstler.git.commit import GitCommit
 from basstler.github.repository import Repository
 from basstler.review_judge.change import ChangeReader, PullRequestChange
+from basstler.review_judge.concerns import ConcernReach
 from basstler.review_judge.exceptions import (
     NothingLearnedError,
     UnknownAnswerReferenceError,
@@ -36,6 +37,7 @@ from basstler.review_judge.proposals import (
     ConfirmationStatus,
     ReviewingHabits,
 )
+from basstler.review_judge.standing import CriterionStanding
 from basstler.review_judge.store import JudgeStore
 
 from basstler_testing.github.recorded_client import RecordedGitHubClient
@@ -43,6 +45,7 @@ from basstler_testing.github.recorded_client import RecordedGitHubClient
 from .samples import (
     OWNER,
     REPOSITORY,
+    concern,
     criterion_proposal,
     decision_kind_proposal,
     pull_request,
@@ -118,7 +121,7 @@ def test_the_brief_says_how_the_owner_reviews(store):
     """
     Where the owner comments and how is told beside what about.
     """
-    store.of_repository(REPOSITORY).replace_habits(
+    store.general.replace_habits(
         ReviewingHabits(("Marks every place.",), ConfirmationStatus.UNCONFIRMED)
     )
 
@@ -127,9 +130,9 @@ def test_the_brief_says_how_the_owner_reviews(store):
     assert brief.habits == ("Marks every place.",)
 
 
-def test_a_general_criterion_never_quotes_the_repository_it_was_learned_in(store):
+def test_a_general_criterion_quotes_only_the_comments_it_is_given(store):
     """
-    The owner confirmed its wording for every repository, not the comments behind it.
+    The owner's words in a private repository can be kept from another one's judge.
     """
     store.confirm(REPOSITORY, "units-are-typed", CatalogueReach.GENERAL, NOW)
 
@@ -146,6 +149,35 @@ def test_judging_without_a_confirmed_criterion_is_refused(store):
     """
     with pytest.raises(NothingLearnedError):
         JudgeBrief.from_store(store, REPOSITORY, COMMENTS)
+
+
+def test_the_brief_counts_every_comment_that_raises_a_criterion(store):
+    """
+    A criterion keeps the comments it was confirmed with; newer ones count as well, and
+    the strongest is quoted first.
+    """
+    store.confirm(REPOSITORY, "units-are-typed", CatalogueReach.GENERAL, NOW)
+    review = OwnerCommentReader(OWNER).review_in(
+        record(
+            thread(10, (OWNER, "timedelta?")),
+            thread(20, (OWNER, "should the module have units at all?")),
+        )
+    )
+    weak, strong = review.comments
+    store.standings.write(
+        [
+            CriterionStanding.count(
+                "units-are-typed",
+                [concern(weak.link), concern(strong.link, reach=ConcernReach.ONE_UNIT)],
+                {comment.link: review for comment in review.comments},
+            )
+        ]
+    )
+    [criterion] = JudgeBrief.from_store(store, REPOSITORY, review.comments).criteria
+    assert (criterion.evidence_count, criterion.examples) == (
+        2,
+        (strong.text, weak.text),
+    )
 
 
 # %% the judgement
@@ -243,9 +275,9 @@ def test_a_judgement_is_made_on_the_change_and_the_files_of_its_commit(
     assert judgement.points == (point(),)
     assert judgement.judged_by == ("units-are-typed",)
     assert judgement.commit_hash == change.commit.object_hash
-    assert model.files_read == [{"pipe.py"}, {"pipe.py"}]
-    first_look, check = model.questions
-    assert "+size: int" in first_look.material
+    assert model.files_read == [{"pipe.py"}] * 3
+    *first_looks, check = model.questions
+    assert any("+size: int" in look.material for look in first_looks)
     assert candidate().text in check.material
 
 
@@ -258,7 +290,7 @@ def test_nothing_to_raise_is_an_answer(judge_answered_by, change):
     judgement = judge_answered_by(model).judge(change, NOW)
 
     assert judgement.points == ()
-    assert judgement.candidate_count == 1
+    assert judgement.candidate_count == 2
     assert "Nothing to raise" in judgement.report
 
 
@@ -269,7 +301,9 @@ def test_a_change_without_a_candidate_is_not_checked(judge_answered_by, change):
     model = ScriptedModel([draft()])
 
     assert judge_answered_by(model).judge(change, NOW).points == ()
-    assert [question.answer_type for question in model.questions] == [JudgementDraft]
+    assert [question.answer_type for question in model.questions] == [
+        JudgementDraft
+    ] * 2
 
 
 def test_no_more_points_are_raised_than_allowed(judge_answered_by, change):
@@ -316,7 +350,7 @@ def test_a_point_resting_on_nothing_the_judge_was_told_is_refused(
 
 def test_a_long_change_is_read_in_parts_and_checked_as_one(judge_answered_by, change):
     """
-    Each part is read on its own, and an area touched twice is named once.
+    Each part and the design are read on their own, and an area is named once.
     """
     model = ScriptedModel([draft(candidate()), PointsDraft((point(),))])
 
@@ -325,11 +359,10 @@ def test_a_long_change_is_read_in_parts_and_checked_as_one(judge_answered_by, ch
     )
 
     assert [question.answer_type for question in model.questions] == [
-        JudgementDraft,
-        JudgementDraft,
+        *([JudgementDraft] * 3),
         PointsDraft,
     ]
-    assert judgement.candidate_count == 2
+    assert judgement.candidate_count == 3
     assert judgement.sensitive_areas == (SensitiveArea.DEFAULTS,)
 
 

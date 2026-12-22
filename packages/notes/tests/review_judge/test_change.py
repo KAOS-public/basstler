@@ -134,6 +134,23 @@ def test_a_change_is_split_into_parts_of_whole_files():
     assert change.parts(6) == ("aaa\nbb", "ccccccc", "d")
 
 
+def test_the_outline_shows_the_files_and_what_they_define():
+    """
+    Enough to see the design of a change too long to read at once.
+    """
+    change = PullRequestChange(
+        pull_request(),
+        "Add a pipe",
+        GitCommit("0" * 40),
+        ("diff --git a/pipe.py b/pipe.py\n+class Pipe:\n+    size = 1\n-class Old:",),
+    )
+    outline = change.outline(1000)
+    assert "a/pipe.py" in outline
+    assert "class Pipe:" in outline
+    assert "size = 1" not in outline
+    assert "class Old:" not in outline
+
+
 def test_the_files_of_a_commit_come_without_history(reader, reviewed_commit):
     """
     Nothing in the directory leads to a later commit.

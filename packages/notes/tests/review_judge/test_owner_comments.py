@@ -1,6 +1,6 @@
 """
-Tests for review_judge/owner_comments.py: the points the owner raised in review threads,
-apart from what sessions post under the owner's login.
+Tests for review_judge/owner_comments.py: the points the owner raised in reviews, apart
+from what sessions post under the owner's login.
 """
 
 from __future__ import annotations
@@ -9,14 +9,16 @@ from datetime import timedelta
 
 import pytest
 
-from basstler.review_judge.owner_comments import OwnerCommentReader
+from basstler.review_judge.owner_comments import ChangeSize, OwnerCommentReader
 
 from .samples import (
     FIRST_WRITTEN_AT,
     OTHER_REVIEWER,
     OWNER,
     SESSION_FOOTER,
+    comment_below,
     record,
+    review_body,
     thread,
 )
 
@@ -91,27 +93,96 @@ def test_a_thread_without_the_owners_own_words_holds_no_comment(words):
     assert READER.comments_of(record(thread(10, words))) == []
 
 
-# %% when
+# %% the whole change
 
 
-def test_only_words_written_before_the_given_time_are_read():
+def test_what_the_owner_writes_on_the_whole_change_is_a_point_without_a_file():
     """
-    What the owner wrote later never reaches a judge being tested on it.
+    In a big review, the point about the design is often in the body of the review.
     """
-    two_days = record(
-        thread(10, (OWNER, "first"), (OWNER, "an hour later")),
-        thread(
-            20,
-            (OWNER, "next day"),
-            first_written_at=FIRST_WRITTEN_AT + timedelta(days=1),
-        ),
+    comments = READER.comments_of(
+        record(
+            on_whole_change=(
+                review_body(80, OWNER, "Is this a second registry?"),
+                comment_below(90, OWNER, "Say when not to use it"),
+                review_body(81, OTHER_REVIEWER, "Looks good"),
+                comment_below(91, OWNER, f"Done.{SESSION_FOOTER}"),
+            )
+        )
     )
+    assert [(comment.text, comment.path) for comment in comments] == [
+        ("Is this a second registry?", ""),
+        ("Say when not to use it", ""),
+    ]
 
-    [comment] = READER.comments_of(
-        two_days, before=FIRST_WRITTEN_AT + timedelta(minutes=30)
+
+# %% whose work
+
+
+def test_a_review_says_whether_the_owner_opened_the_pull_request():
+    """
+    A concern raised on other people's work is counted apart from one on the owner's.
+    """
+    opened = thread(10, (OWNER, "timedelta?"))
+    [on_others, on_own] = [
+        READER.review_in(record(opened, opened_by=account))
+        for account in (OTHER_REVIEWER, OWNER)
+    ]
+    assert (on_others.is_own_work, on_own.is_own_work) == (False, True)
+
+
+def test_an_answer_to_a_reviewer_of_the_owners_work_is_no_point():
+    """
+    There the owner defends the change instead of judging it.
+    """
+    answered = record(
+        thread(10, (OTHER_REVIEWER, "why?"), (OWNER, "as the base does it")),
+        opened_by=OWNER,
     )
+    assert READER.review_in(answered) is None
 
-    assert (comment.text, comment.follow_ups) == ("first", ())
+
+# %% which commit
+
+
+def test_the_points_at_the_first_commit_leave_out_those_on_the_answer_to_them():
+    """
+    A comment below the pull request names no commit, and counts by when it was written.
+    """
+    later = FIRST_WRITTEN_AT + timedelta(days=1)
+    review = READER.review_in(
+        record(
+            thread(10, (OWNER, "first")),
+            thread(
+                20,
+                (OWNER, "on the answer"),
+                commit_hash="b" * 40,
+                first_written_at=later,
+            ),
+            on_whole_change=(
+                comment_below(90, OWNER, "with it"),
+                comment_below(91, OWNER, "after it", later + timedelta(days=1)),
+            ),
+        )
+    )
+    assert review.first_reviewed_commit == "a" * 40
+    assert [comment.text for comment in review.comments_at_first_commit] == [
+        "first",
+        "with it",
+    ]
+
+
+# %% how big
+
+
+@pytest.mark.parametrize(
+    ("changed_line_count", "size"), [(400, ChangeSize.SMALL), (401, ChangeSize.BIG)]
+)
+def test_a_change_over_four_hundred_lines_is_big(changed_line_count, size):
+    """
+    Big reviews are reported apart from small ones.
+    """
+    assert ChangeSize.from_line_count(changed_line_count) is size
 
 
 # %% what prompted it

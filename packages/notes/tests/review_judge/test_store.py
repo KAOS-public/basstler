@@ -9,17 +9,27 @@ from datetime import UTC, datetime
 
 import pytest
 
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.review_criteria.exceptions import DuplicateEntryNameError
 from basstler.review_judge.exceptions import (
     EvidenceOfAnotherRepositoryError,
     StoreInsideRepositoryError,
     UnknownProposalError,
 )
-from basstler.review_judge.proposals import CatalogueReach, ConfirmationStatus
+from basstler.review_judge.learning import LearnedProposals
+from basstler.review_judge.proposals import (
+    CatalogueReach,
+    ConfirmationStatus,
+    ReviewingHabits,
+)
 from basstler.review_judge.store import JudgeStore
 
-from .samples import REPOSITORY, criterion_proposal, decision_kind_proposal
+from .samples import (
+    REPOSITORY,
+    criterion_proposal,
+    decision_kind_proposal,
+    pull_request,
+)
 
 ANOTHER_REPOSITORY = Repository("an-owner", "another-repository")
 """
@@ -67,7 +77,7 @@ def test_proposals_are_no_confirmed_criteria(store):
 
 def test_a_repositorys_proposals_are_not_another_repositorys(store):
     """
-    A judge of another repository never reads them, general though they may be.
+    A judge of another repository never reads what was put in this one's set.
     """
     assert store.of_repository(ANOTHER_REPOSITORY).proposals == ()
 
@@ -158,6 +168,49 @@ def test_confirming_a_name_twice_keeps_the_proposal(store):
         )
 
     assert store.of_repository(REPOSITORY).criterion_proposals == (again,)
+
+
+# %% refusing
+
+
+def test_a_refused_proposal_is_dropped_and_remembered(store):
+    """
+    The owner is not asked the same thing again.
+    """
+    [proposal] = store.of_repository(REPOSITORY).criterion_proposals
+    refused = store.refuse(REPOSITORY, proposal.name, CONFIRMED_AT)
+    assert store.of_repository(REPOSITORY).criterion_proposals == ()
+    assert store.refused.read() == (refused,)
+    assert store.answered_questions == {proposal.name: proposal.question}
+
+
+# %% what several repositories taught
+
+
+def test_what_holds_everywhere_is_kept_apart_from_what_one_repository_taught(store):
+    """
+    A repository's own criterion cites only that repository's comments, and what was
+    proposed before is gone.
+    """
+    elsewhere = PullRequestReference(ANOTHER_REPOSITORY, 1).url
+    links = [
+        f"{elsewhere}#discussion_r1",
+        f"{elsewhere}#discussion_r2",
+        f"{pull_request().url}#discussion_r3",
+    ]
+    general = criterion_proposal("general", *links)
+    of_one = criterion_proposal("of-one", *links, reach=CatalogueReach.REPOSITORY)
+    store.replace_learned(
+        LearnedProposals(
+            (general, of_one),
+            (),
+            ReviewingHabits((), ConfirmationStatus.UNCONFIRMED),
+        )
+    )
+    assert store.general.criterion_proposals == (general,)
+    [kept] = store.of_repository(ANOTHER_REPOSITORY).criterion_proposals
+    assert [link.web_url for link in kept.evidence] == links[:2]
+    assert store.of_repository(REPOSITORY).criterion_proposals == ()
 
 
 # %% where the store is
