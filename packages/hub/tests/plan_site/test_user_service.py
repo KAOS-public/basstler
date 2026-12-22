@@ -4,6 +4,7 @@ Tests for installing the local plan site as a systemd user unit.
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -73,6 +74,29 @@ def test_a_refusing_systemctl_stops_the_installation(
 
     with pytest.raises(UserServiceInstallError):
         service.install()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_service_whose_start_was_refused_is_still_to_be_moved(
+    systemctl_log: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    """
+    The written unit records no release it never started on, so the next try starts it.
+    """
+    environment = {
+        UserDirectoryVariable.CONFIGURATION_HOME.variable: str(tmp_path / "config")
+    }
+    release = ReleaseVersion(4, 8, 0)
+    service = SystemdUserService.for_current_user(
+        ProgramCall(sys.executable), release, environment
+    )
+    monkeypatch.setenv("STUB_SYSTEMCTL_EXIT_CODE", "1")
+    with pytest.raises(UserServiceInstallError):
+        service.install()
+
+    installed = SystemdUserService.installed_for_current_user(environment)
+
+    assert installed.should_move_to(release)
 
 
 def test_a_computer_without_systemd_is_told_so(

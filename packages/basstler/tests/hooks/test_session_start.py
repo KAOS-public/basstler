@@ -52,16 +52,15 @@ from basstler.plan.merged_items.every_plan import (
     MergedItemsSummary,
 )
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
-from basstler.plan_site import (
-    local_commands,
-    merge_workflow_removal,
-    site_workflow_refresh,
-)
-from basstler.plan_site.local_commands import LocalSiteCommand
+from basstler.plan_site import merge_workflow_removal, site_workflow_refresh
+from basstler.plan_site.local_commands import ServeSettings
+from basstler.plan_site.session_start_steps import LocalServiceUpdate
+from basstler.plan_site.user_service import SystemdUserService
 from basstler.plan_site.hub import SiteAddress
 from basstler.playbook.exceptions import PlaybookNotDeclared
+from basstler.package_map import Distribution
 from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
-from basstler.playbook.session_start import SummaryRow
+from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.setup.report import CheckStatus, SetupCheck
 from basstler.shell_configuration import (
     PersonalNotesSetting,
@@ -74,7 +73,7 @@ from basstler_testing.constants.environment import (
     InterpreterStubVariable,
     MergeWorkflowRemovalStubVariable,
     SiteWorkflowRefreshStubVariable,
-    ServiceUpdateStubVariable,
+    ServiceControllerStubVariable,
     PullRequestStubVariable,
     ScrubbedEnvironmentPrefix,
     SearchPathVariable,
@@ -88,6 +87,7 @@ from basstler_testing.constants.paths import (
 )
 from basstler_testing.constants.site import SiteRepository
 from basstler_testing.executable_stubs import (
+    NEEDS_SCRIPT_AS_EXECUTABLE,
     ExecutableStubDirectory,
     path_hiding_executables,
 )
@@ -97,6 +97,7 @@ from basstler_testing.hooks.session_start_summary import (
     summary_message,
     summary_value,
 )
+from basstler_testing.installed_release import write_installed_release
 from basstler_testing.plan_dataset import LandedItemsPlan
 from basstler_testing.plugin_manifest import PluginManifest
 from basstler_testing.project_declaration import ProjectDeclaration
@@ -260,9 +261,6 @@ def session_start_repository(
     scratch_repository.replace_package_module(
         site_workflow_refresh, DatasetLocation.SITE_WORKFLOW_REFRESH_STUB
     )
-    scratch_repository.replace_package_module(
-        local_commands, DatasetLocation.LOCAL_COMMANDS_STUB
-    )
     scratch_repository.install_package_environment()
     scratch_repository.write_setup_prerequisites()
     scratch_repository.commit_everything("initial commit")
@@ -282,6 +280,20 @@ def run_session_start(
     """
     return repository.run_hook_script(
         PluginLocation.SESSION_START_SCRIPT.name, **(environment or {})
+    )
+
+
+def declare_playbook(
+    repository: ScratchRepository, playbook_directory: PlaybookSnippet
+) -> None:
+    """
+    Give the project the playbook module in *playbook_directory*.
+
+    :param repository: The fixture-built scratch repository.
+    :param playbook_directory: The snippet whose playbook module the project declares.
+    """
+    TextFile(repository.project_root / ProjectLocation.PLAYBOOK).write(
+        TextFile(playbook_directory / ProjectLocation.PLAYBOOK).read()
     )
 
 
@@ -757,6 +769,7 @@ def test_a_pointer_holding_a_credential_is_reported_without_showing_it(
         pointing_origin.url_rewriting_key(str(pointing_origin.notes_remote_path)),
         url,
     )
+    declare_playbook(pointing_origin, PlaybookSnippet.EMPTY)
 
     result = run_session_start(pointing_origin)
 
@@ -2556,7 +2569,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 16
+SESSION_START_PYTHON_STARTS = 15
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2635,6 +2648,7 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     """
     session_start_repository.serve_origin_as(SiteRepository.PROJECT.value.clone_url)
     session_start_repository.serve_notes_remote_as(SiteRepository.NOTES.value.clone_url)
+    declare_playbook(session_start_repository, PlaybookSnippet.EMPTY)
 
     result = publish_and_run(
         session_start_repository,
@@ -2773,38 +2787,76 @@ def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
 # %% the local site's service
 
 
-def test_says_when_the_local_sites_service_moved_onto_this_release(
-    session_start_repository: ScratchRepository,
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_the_local_service_s_move_is_listed_below_the_plan_site(
+    session_start_repository: ScratchRepository, tmp_path: Path
 ):
     """
-    A service moved onto this release is said on the plan site's line.
+    A session start moves the service of an older release, and says so where the summary
+    names the plan site, not on a row of its own.
     """
-    moved = "moved the local site's service from 4.7.0 to 4.8.0"
+    older, session_release = ReleaseVersion(4, 7, 0), ReleaseVersion(4, 8, 0)
+    write_installed_release(tmp_path / "installed", Distribution.HUB, session_release)
+    user = session_start_repository.layout_variables
+    SystemdUserService.for_current_user(
+        ServeSettings().service_command(), older, user
+    ).write_definition()
+    stubs = ExecutableStubDirectory.create(tmp_path)
+    stubs.install(SystemdUserService.controller)
 
-    result = publish_hub_and_run(
-        session_start_repository, {ServiceUpdateStubVariable.OUTPUT: moved}
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            PythonVariable.IMPORT_PATH: str(tmp_path / "installed"),
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stubs.ahead_of_inherited_path(),
+            ServiceControllerStubVariable.CALL_LOG: str(tmp_path / "systemctl.log"),
+        },
     )
 
     assert result.returncode == 0, result.stderr
-    assert moved in result.stdout
+    lines = result.stdout.splitlines()
+    site_row = lines.index(
+        SummaryRow(
+            SummaryLine.PLAN_SITE,
+            summary_message(
+                SummaryMessage.HUB_NOT_REGISTERED, ScratchBranch.PERSONAL_NOTES
+            ),
+        ).rendered
+    )
+    assert lines[site_row + 1].startswith(
+        f"    moved the local site's service from {older} to {session_release}, "
+    )
+    assert SystemdUserService.installed_for_current_user(user).release == (
+        session_release
+    )
 
 
-def test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails(
-    session_start_repository: ScratchRepository,
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_local_service_that_cannot_be_read_is_named_below_the_plan_site(
+    session_start_repository: ScratchRepository, tmp_path: Path
 ):
     """
-    A move systemd refused names the command that retries it.
+    Listed below another row, a line saying nothing was checked says of what.
     """
-    failure = "systemd refused the restart"
+    write_installed_release(
+        tmp_path / "installed", Distribution.HUB, ReleaseVersion(4, 8, 0)
+    )
+    unit = SystemdUserService.for_current_user(
+        ServeSettings().service_command(),
+        environment=session_start_repository.layout_variables,
+    )
+    unit.unit_directory.mkdir(parents=True)
+    TextFile(unit.unit_path).write("ExecStart=python\n")
 
-    result = publish_hub_and_run(
-        session_start_repository, {ServiceUpdateStubVariable.FAILURE: failure}
+    result = publish_and_run(
+        session_start_repository,
+        environment={PythonVariable.IMPORT_PATH: str(tmp_path / "installed")},
     )
 
     assert result.returncode == 0, result.stderr
-    assert failure in result.stdout
     assert (
-        f"{local_commands.__name__} {LocalSiteCommand.UPDATE_SERVICE}" in result.stdout
+        f"\n    {LocalServiceUpdate.summary_label}: {NOT_CHECKED_PREFIX}"
+        in result.stdout
     )
 
 
@@ -2824,9 +2876,7 @@ def run_with_playbook(
     :param environment: Variables to set for this run.
     :return: The finished session-start.sh process.
     """
-    TextFile(repository.project_root / ProjectLocation.PLAYBOOK).write(
-        TextFile(playbook_directory / ProjectLocation.PLAYBOOK).read()
-    )
+    declare_playbook(repository, playbook_directory)
     return publish_and_run(
         repository,
         environment={
@@ -2945,7 +2995,6 @@ def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook
         basstler.github,
         merge_workflow_removal,
         site_workflow_refresh,
-        local_commands,
     ):
         session_start_repository.replace_package_module(module, Path(module.__file__))
 
