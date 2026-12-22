@@ -10,6 +10,6 @@ Done
 - Pushed 4891a0f3; local suites green there (review-triage 195, core 491, git 60, github 511, reviews 238, rules 290, stack 455, basstler 1702); 6 threads resolved, description updated
 
 Next
-- CI at 4891a0f3 not read yet
+- CI green at 7871c9fc (Windows jobs skipped by the workflow)
 - Open threads awaiting user: krrood-core dedupe of definitions.py, LineSpan/krrood Bounds (frozen), Annotated on RestReview.commit, typing the other dict payloads
 - Ask user: remove unused RenameDetection.file_candidates? recorded_plans.py/workspace_packages.py/review_samples.py are unused in this piece (belong to #492/#495)
