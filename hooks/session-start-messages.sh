@@ -49,6 +49,13 @@ notes_repository_line_second_pointer() {
   printf "'%s', named by origin's pointer, holds a pointer of its own - not followed, since a pointer is followed one hop; remove that one" "${repository}"
 }
 
+# notes_repository_line_credential_in_pointer: listed below the line when the pointer's
+# URL holds a credential.
+notes_repository_line_credential_in_pointer() {
+  local pointer_path="$1"
+  printf "origin's pointer (%s) holds a credential, which is stored on that branch and stays in its history - remove it from the pointer, revoke it and use a new one" "${pointer_path}"
+}
+
 # %% the plan line
 
 # plan_line_not_applicable: for a branch no plan item could ever track - the

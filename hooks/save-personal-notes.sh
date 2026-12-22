@@ -92,6 +92,6 @@ commit_personal_notes "${SCRATCH_DIR}" "Update personal notes"
 # Push back to ACTIVE_NOTES_REMOTE (wherever the branch was actually read
 # from above), not unconditionally to NOTES_REMOTE, so a save always lands on
 # the same remote the notes came from - see fetch_personal_notes_branch.
-git -C "${SCRATCH_DIR}" push "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 
 echo "Saved '${NOTES_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
