@@ -247,6 +247,15 @@ class CheckResult:
     :class:`RepositoryCheck` row.
     """
 
+    @classmethod
+    def from_fields(cls, *, fields: str) -> CheckResult:
+        """
+        :param fields: A status and a detail as :attr:`fields` writes them.
+        :return: The result they say.
+        """
+        status, detail = fields.split(ReportRowField.SEPARATOR)
+        return cls(status=CheckStatus(status), detail=detail)
+
     @property
     def fields(self) -> str:
         """
@@ -350,7 +359,7 @@ class SetupReport:
 
 class CheckSetupOption(StrEnum):
     """
-    The check-setup.sh flags a gate passes.
+    The flags of check-setup.sh and of ``basstler setup check``.
     """
 
     ONLY = "--only"
@@ -378,6 +387,11 @@ class InspectedClone:
     plugin_root: PluginRoot
     """
     The plugin the session runs.
+    """
+
+    requires_upstream: bool = False
+    """
+    Whether the clone needs setup where nothing names an upstream.
     """
 
     has_fetched_notes: bool = False

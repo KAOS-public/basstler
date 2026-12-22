@@ -1,34 +1,33 @@
 """
-Checking a whole clone's setup: the checks this process answers, and check-setup.sh for
-the others.
+Checking a whole clone's setup, every check at the same time.
 """
 
 from __future__ import annotations
 
 import os
-from collections.abc import Iterable
+import sys
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated, NoReturn
 
-from cyclopts import App
+from cyclopts import App, Parameter
 
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.locations import ClaudeCodeVariable
 from basstler.playbook.playbook import PlaybookFile
-from basstler.playbook.session_start import SummaryRow
+from basstler.playbook.session_start import NOT_CHECKED_PREFIX, Deadline, SummaryRow
 from basstler.plugin_root import PluginRoot
 from basstler.setup.checks import SetupCheck
-from basstler.setup.locations import SetupPluginLocation
 from basstler.setup.report import (
     CheckResult,
+    CheckSetupOption,
     CheckStatus,
     InspectedClone,
     ReportRowField,
     RepositoryCheck,
     SetupCheckName,
-    SetupCheckScript,
 )
 from basstler.standard_streams import StandardStreamHandler
 
@@ -48,7 +47,7 @@ class SetupFinding:
 
     subject: str
     """
-    The check's name, or check-setup.sh's where the script itself failed.
+    The check's name.
     """
 
     result: CheckResult
@@ -57,44 +56,58 @@ class SetupFinding:
     """
 
     @classmethod
-    def from_failure(
-        cls,
-        *,
-        subject: str,
-        error: BaseException,
-        status: CheckStatus = CheckStatus.UNVERIFIED,
-    ) -> SetupFinding:
+    def from_unanswered(cls, *, check: SetupCheck, row: SummaryRow) -> SetupFinding:
         """
-        :param subject: What raised.
-        :param error: What it raised.
-        :param status: The status to report.
-        :return: The finding that the subject was not checked, and why.
+        :param check: The check that gave no answer.
+        :param row: The row saying why.
+        :return: The finding that its subject was not checked, and why.
         """
-        row = SummaryRow.from_failure(summary_label=subject, error=error)
-        return cls(subject=subject, result=CheckResult(status=status, detail=row.line))
+        return cls(
+            subject=check.check_name,
+            result=CheckResult(status=check.status_when_unreadable, detail=row.line),
+        )
+
+    @classmethod
+    def from_left_out(cls, *, check_name: SetupCheckName) -> SetupFinding:
+        """
+        :param check_name: A check the project's playbook does not hold.
+        :return: The finding that its subject was not checked, as the project decided.
+        """
+        return cls(
+            subject=check_name,
+            result=CheckResult(
+                status=CheckStatus.INFORMATIONAL,
+                detail=f"{NOT_CHECKED_PREFIX}the project's playbook holds no such check",
+            ),
+        )
 
     @classmethod
     def from_answer(
-        cls, *, check: SetupCheck, answer: Future[CheckResult | None]
+        cls,
+        *,
+        check: SetupCheck,
+        answer: Future[CheckResult],
+        time_limit_seconds: float,
     ) -> tuple[SetupFinding, ...]:
         """
         :param check: The check that ran.
-        :param answer: Its answer, waited for.
+        :param answer: Its answer, not done where it hung.
+        :param time_limit_seconds: How long it was waited for.
         :return: What it found, of the clone and then of other repositories, or why it
-            was not checked; nothing where only check-setup.sh can say.
+            was not checked.
         """
+        if not answer.done():
+            late = SummaryRow.from_lateness(
+                summary_label=check.check_name, deadline_seconds=time_limit_seconds
+            )
+            return (cls.from_unanswered(check=check, row=late),)
         error = answer.exception()
         if error is not None:
-            return (
-                cls.from_failure(
-                    subject=check.check_name,
-                    error=error,
-                    status=check.status_when_unreadable,
-                ),
+            failed = SummaryRow.from_failure(
+                summary_label=check.check_name, error=error
             )
+            return (cls.from_unanswered(check=check, row=failed),)
         result = answer.result()
-        if result is None:
-            return ()
         return (
             cls(subject=check.check_name, result=result),
             *(
@@ -106,7 +119,7 @@ class SetupFinding:
     @property
     def report_row(self) -> str:
         """
-        The finding as check-setup.sh prints a row.
+        The finding as one row of the report.
         """
         return f"{self.subject}{ReportRowField.SEPARATOR}{self.result.fields}"
 
@@ -127,104 +140,106 @@ class SetupFinding:
 @dataclass(frozen=True, kw_only=True)
 class SetupInspection:
     """
-    Every check of a clone's setup.
+    The checks of a clone's setup.
     """
 
     checks: tuple[SetupCheck, ...]
     """
-    The checks answered in this process.
+    Every check the project's playbook holds.
     """
 
-    script: SetupCheckScript
+    clone: InspectedClone
     """
-    The clone's check-setup.sh, which answers the others.
+    The clone they check.
+    """
+
+    requested_checks: frozenset[SetupCheckName] = frozenset(SetupCheckName)
+    """
+    The checks to report on; no other is run.
+    """
+
+    time_limit_seconds: float = 20.0
+    """
+    How long the checks are waited for.
     """
 
     @classmethod
     def from_project(
-        cls, *, project_root: Path, has_fetched_notes: bool = False
+        cls,
+        *,
+        project_root: Path,
+        requested_checks: frozenset[SetupCheckName] = frozenset(SetupCheckName),
+        requires_upstream: bool = False,
+        has_fetched_notes: bool = False,
+        time_limit_seconds: float = time_limit_seconds,
     ) -> SetupInspection:
         """
         :param project_root: The root of the clone to check.
+        :param requested_checks: The checks to report on.
+        :param requires_upstream: Whether a project naming no upstream needs setup.
         :param has_fetched_notes: Whether the clone fetched its notes just before.
+        :param time_limit_seconds: How long the checks are waited for.
         :return: The inspection with the checks the project's playbook holds.
         """
         return cls(
             checks=PlaybookFile(project_root=project_root)
             .read()
             .components_of(kind=SetupCheck),
-            script=SetupCheckScript(
-                clone=InspectedClone(
-                    project_root=project_root,
-                    plugin_root=PluginRoot.locate(environment=os.environ),
-                    has_fetched_notes=has_fetched_notes,
-                ),
-                environment=os.environ,
+            clone=InspectedClone(
+                project_root=project_root,
+                plugin_root=PluginRoot.locate(environment=os.environ),
+                requires_upstream=requires_upstream,
+                has_fetched_notes=has_fetched_notes,
             ),
+            requested_checks=requested_checks,
+            time_limit_seconds=time_limit_seconds,
         )
 
     def findings(self) -> tuple[SetupFinding, ...]:
         """
-        :return: One finding for each check, in the order of :class:`SetupCheckName`
-            with those about other repositories after the plan site's, then
-            check-setup.sh's own failure.
-        """
-        with ThreadPoolExecutor() as executor:
-            answers = [
-                (check, executor.submit(check.result, clone=self.script.clone))
-                for check in self.checks
-            ]
-            found = [
-                finding
-                for check, answer in answers
-                for finding in SetupFinding.from_answer(check=check, answer=answer)
-            ]
-            unanswered = frozenset(SetupCheckName) - {
-                finding.subject for finding in found
-            }
-            if not unanswered:
-                return self.ordered(findings=found)
-            scripted = executor.submit(self.script.report, requested_checks=unanswered)
-            error = scripted.exception()
-        script_failures = []
-        if error is not None:
-            script_failures.append(
-                SetupFinding.from_failure(
-                    subject=SetupPluginLocation.SETUP_CHECK_SCRIPT.name, error=error
-                )
-            )
-        else:
-            report = scripted.result()
-            found += [
-                SetupFinding(subject=check, result=result)
-                for check, result in report.results.items()
-            ]
-            found += [
-                SetupFinding(
-                    subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result
-                )
-                for result in report.repository_results
-            ]
-        return (*self.ordered(findings=found), *script_failures)
+        Run the requested checks, each on a thread of its own, which one that hangs is
+        left on.
 
-    @staticmethod
-    def ordered(*, findings: Iterable[SetupFinding]) -> tuple[SetupFinding, ...]:
+        :return: One finding for each requested check, in the order of
+            :class:`SetupCheckName`, with those about other repositories after the plan
+            site's.
         """
-        :param findings: What was found, in any order.
-        :return: It in the order of :class:`SetupCheckName`, what is about other
-            repositories after the plan site's.
-        """
-        order = list(SetupCheckName)
+        deadline = Deadline.after(seconds=self.time_limit_seconds)
+        executor = ThreadPoolExecutor(max_workers=max(1, len(self.checks)))
+        answers = [
+            (check, executor.submit(check.result, clone=self.clone))
+            for check in self.checks
+            if check.check_name in self.requested_checks
+        ]
+        executor.shutdown(wait=False)
+        deadline.wait_for(*(answer for _, answer in answers))
         return tuple(
-            sorted(
-                findings,
-                key=lambda finding: order.index(
-                    SetupCheckName.PLAN_SITE
-                    if finding.subject in RepositoryCheck
-                    else finding.subject
-                ),
+            finding
+            for check_name in SetupCheckName
+            if check_name in self.requested_checks
+            for finding in self.findings_of(check_name=check_name, answers=answers)
+        )
+
+    def findings_of(
+        self,
+        *,
+        check_name: SetupCheckName,
+        answers: list[tuple[SetupCheck, Future[CheckResult]]],
+    ) -> tuple[SetupFinding, ...]:
+        """
+        :param check_name: A requested check.
+        :param answers: Every check that ran, with its answer.
+        :return: What the check found, or that the playbook holds no such check.
+        """
+        found = tuple(
+            finding
+            for check, answer in answers
+            if check.check_name is check_name
+            for finding in SetupFinding.from_answer(
+                check=check, answer=answer, time_limit_seconds=self.time_limit_seconds
             )
         )
+        return found or (SetupFinding.from_left_out(check_name=check_name),)
 
 
 # %% the command line
@@ -236,10 +251,46 @@ The ``basstler setup`` command group.
 
 
 @setup_app.command
-def check() -> SetupCheckExitCode:
+def check(
+    *,
+    only: Annotated[
+        tuple[SetupCheckName, ...],
+        Parameter(name=CheckSetupOption.ONLY, negative=()),
+    ] = (),
+    require_upstream: Annotated[
+        bool, Parameter(name=CheckSetupOption.REQUIRE_UPSTREAM, negative=())
+    ] = False,
+    time_limit_seconds: float = SetupInspection.time_limit_seconds,
+) -> NoReturn:
     """
-    Print the rows of check-setup.sh, one for each check, changing nothing.
+    Print one tab-separated row for each check - its name, its status and why - changing
+    nothing, and exit with a :class:`SetupCheckExitCode`.
 
+    :param only: A check to report on, repeatable; every check where none is named.
+    :param require_upstream: Report a project that names no upstream as needing setup.
+    :param time_limit_seconds: How long the checks are waited for.
+    """
+    exit_code = print_report(
+        requested_checks=frozenset(only or SetupCheckName),
+        requires_upstream=require_upstream,
+        time_limit_seconds=time_limit_seconds,
+    )
+    sys.stdout.flush()
+    sys.stderr.flush()
+    # A check that hangs keeps its thread, which an ordinary exit would wait for.
+    os._exit(exit_code)
+
+
+def print_report(
+    *,
+    requested_checks: frozenset[SetupCheckName],
+    requires_upstream: bool,
+    time_limit_seconds: float,
+) -> SetupCheckExitCode:
+    """
+    :param requested_checks: The checks to print a row for.
+    :param requires_upstream: Whether a project naming no upstream needs setup.
+    :param time_limit_seconds: How long the checks are waited for.
     :return: Whether anything is left to set up, or that this is no git work tree.
     """
     project_directory = ClaudeCodeVariable.PROJECT_DIRECTORY.read()
@@ -254,7 +305,10 @@ def check() -> SetupCheckExitCode:
         )
         return SetupCheckExitCode.NOT_IN_REPOSITORY
     findings = SetupInspection.from_project(
-        project_root=Path(project_directory or work_tree.output)
+        project_root=Path(project_directory or work_tree.output),
+        requested_checks=requested_checks,
+        requires_upstream=requires_upstream,
+        time_limit_seconds=time_limit_seconds,
     ).findings()
     for finding in findings:
         logger.info(finding.report_row)

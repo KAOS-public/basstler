@@ -1,40 +1,31 @@
 """
-Tests for :mod:`basstler.setup.inspection`: the checks answered in this process put
-together with those check-setup.sh answers.
+Tests for :mod:`basstler.setup.inspection`: running a clone's setup checks side by side.
 """
 
 from __future__ import annotations
 
-import os
-import shutil
+import dataclasses
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
 from basstler.class_property import classproperty
-from basstler.playbook.session_start import NOT_CHECKED_PREFIX
+from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.plugin_root import PluginRoot
 from basstler.setup.checks import SetupCheck
 from basstler.setup.inspection import SetupFinding, SetupInspection
-from basstler.setup.locations import SetupPluginLocation
 from basstler.setup.report import (
     CheckResult,
     CheckStatus,
     InspectedClone,
     RepositoryCheck,
     SetupCheckName,
-    SetupCheckScript,
 )
 
-from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.setup_checks import HangingCheck
 
-# %% checks and a script to inspect with
-
-SCRIPTED_RESULT = CheckResult(status=CheckStatus.NEEDS_SETUP, detail="the update")
-"""
-What the stand-in script reports for every check it is asked about.
-"""
+# %% checks to inspect with
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -47,7 +38,7 @@ class PassingCheck(SetupCheck):
     def check_name(cls) -> SetupCheckName:
         return SetupCheckName.CLAUDE_LOCAL_MD
 
-    def result(self, *, clone: InspectedClone) -> CheckResult | None:
+    def result(self, *, clone: InspectedClone) -> CheckResult:
         return CheckResult(status=CheckStatus.OK, detail="passed")
 
 
@@ -61,7 +52,7 @@ class RepositoriesCheck(SetupCheck):
     def check_name(cls) -> SetupCheckName:
         return SetupCheckName.PLAN_SITE
 
-    def result(self, *, clone: InspectedClone) -> CheckResult | None:
+    def result(self, *, clone: InspectedClone) -> CheckResult:
         return CheckResult(
             status=CheckStatus.OK,
             detail="passed",
@@ -82,7 +73,7 @@ class RaisingCheck(SetupCheck):
     def check_name(cls) -> SetupCheckName:
         return SetupCheckName.TOOLING_FILES
 
-    def result(self, *, clone: InspectedClone) -> CheckResult | None:
+    def result(self, *, clone: InspectedClone) -> CheckResult:
         raise LookupError("nothing\nto read")
 
 
@@ -97,86 +88,78 @@ class RaisingOptionalCheck(RaisingCheck):
         return CheckStatus.INFORMATIONAL
 
 
-@dataclass(frozen=True, kw_only=True)
-class DeferringCheck(SetupCheck):
+def inspection_with(
+    *checks: SetupCheck,
+    directory: Path,
+    time_limit_seconds: float = SetupInspection.time_limit_seconds,
+) -> SetupInspection:
     """
-    A check only the script can answer this time.
+    :param checks: The checks the playbook holds, which are the ones requested.
+    :param directory: The clone's root.
+    :param time_limit_seconds: How long the checks are waited for.
+    :return: The inspection running them.
     """
-
-    @classproperty
-    def check_name(cls) -> SetupCheckName:
-        return SetupCheckName.PACKAGE_DEPENDENCIES
-
-    def result(self, *, clone: InspectedClone) -> CheckResult | None:
-        return None
-
-
-def findings_of(
-    *checks: SetupCheck, directory: Path, script: Path
-) -> tuple[SetupFinding, ...]:
-    """
-    :param checks: The checks to answer in this process.
-    :param directory: Where to put the plugin and the project.
-    :param script: What stands in for the plugin's check-setup.sh.
-    :return: What inspecting the clone finds.
-    """
-    plugin_root = PluginRoot(directory=directory / "plugin")
-    installed_script = plugin_root.path_of(
-        location=SetupPluginLocation.SETUP_CHECK_SCRIPT
-    )
-    installed_script.parent.mkdir(parents=True)
-    shutil.copy(script, installed_script)
     return SetupInspection(
         checks=checks,
-        script=SetupCheckScript(
-            clone=InspectedClone(project_root=directory, plugin_root=plugin_root),
-            environment=os.environ,
+        clone=InspectedClone(
+            project_root=directory, plugin_root=PluginRoot(directory=directory)
         ),
-    ).findings()
-
-
-# %% every check has one finding
-
-
-def test_every_check_is_found_once_in_its_declared_order(tmp_path: Path):
-    """
-    The script answers exactly what this process does not, and where a check leaves its
-    answer to it.
-    """
-    findings = findings_of(
-        PassingCheck(),
-        DeferringCheck(),
-        directory=tmp_path,
-        script=DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB,
-    )
-
-    assert findings == tuple(
-        SetupFinding(
-            subject=name,
-            result=(
-                CheckResult(status=CheckStatus.OK, detail="passed")
-                if name is PassingCheck.check_name
-                else SCRIPTED_RESULT
-            ),
-        )
-        for name in SetupCheckName
+        requested_checks=frozenset(check.check_name for check in checks),
+        time_limit_seconds=time_limit_seconds,
     )
 
 
-def test_a_script_with_nothing_left_to_answer_is_not_run(tmp_path: Path):
+# %% every requested check has one finding
+
+
+def test_the_requested_checks_are_found_once_in_their_declared_order(tmp_path: Path):
     """
-    Asked about no check, it would report on every one.
+    The playbook may hold them in another.
     """
     checks = tuple(
         type(name.title(), (PassingCheck,), {"check_name": name})()
         for name in SetupCheckName
     )
 
-    findings = findings_of(
-        *checks, directory=tmp_path, script=DatasetLocation.SETUP_CHECK_FAILING_STUB
+    findings = inspection_with(*reversed(checks), directory=tmp_path).findings()
+
+    assert findings == tuple(
+        SetupFinding(subject=name, result=PassingCheck().result(clone=None))
+        for name in SetupCheckName
     )
 
-    assert [finding.subject for finding in findings] == list(SetupCheckName)
+
+def test_a_check_that_is_not_requested_is_not_run(tmp_path: Path):
+    """
+    One that hangs would otherwise use up the time of those that are.
+    """
+    inspection = dataclasses.replace(
+        inspection_with(PassingCheck(), HangingCheck(), directory=tmp_path),
+        requested_checks=frozenset({PassingCheck.check_name}),
+    )
+
+    assert inspection.findings() == (
+        SetupFinding(
+            subject=PassingCheck.check_name,
+            result=PassingCheck().result(clone=None),
+        ),
+    )
+
+
+def test_a_requested_check_the_playbook_leaves_out_is_not_said_to_pass(tmp_path: Path):
+    """
+    The project decided against it, so it is context rather than something to set up.
+    """
+    inspection = dataclasses.replace(
+        inspection_with(directory=tmp_path),
+        requested_checks=frozenset({SetupCheckName.PLAN_SITE}),
+    )
+
+    (left_out,) = inspection.findings()
+
+    assert left_out.subject is SetupCheckName.PLAN_SITE
+    assert left_out.result.status is CheckStatus.INFORMATIONAL
+    assert left_out.result.detail.startswith(NOT_CHECKED_PREFIX)
 
 
 def test_what_a_check_found_of_other_repositories_follows_its_own_finding(
@@ -185,15 +168,9 @@ def test_what_a_check_found_of_other_repositories_follows_its_own_finding(
     """
     Each in a row of its own.
     """
-    plan_site, *others = [
-        finding
-        for finding in findings_of(
-            RepositoriesCheck(),
-            directory=tmp_path,
-            script=DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB,
-        )
-        if finding.subject in {SetupCheckName.PLAN_SITE, *RepositoryCheck}
-    ]
+    plan_site, *others, _ = inspection_with(
+        PassingCheck(), RepositoriesCheck(), directory=tmp_path
+    ).findings()
 
     assert plan_site.result == RepositoriesCheck().result(clone=None)
     assert [(other.subject, other.result) for other in others] == [
@@ -219,11 +196,9 @@ def test_a_check_that_raises_costs_its_own_finding_only(
     """
     Its finding says why, on one line; every other check is still answered.
     """
-    raised, *others = findings_of(
-        check,
-        directory=tmp_path,
-        script=DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB,
-    )
+    raised, other = inspection_with(
+        check, PassingCheck(), directory=tmp_path
+    ).findings()
 
     assert raised == SetupFinding(
         subject=check.check_name,
@@ -231,27 +206,30 @@ def test_a_check_that_raises_costs_its_own_finding_only(
             status=status, detail=f"{NOT_CHECKED_PREFIX}nothing to read"
         ),
     )
-    assert [finding.result for finding in others] == (
-        [SCRIPTED_RESULT] * (len(SetupCheckName) - 1)
-    )
+    assert other.result == PassingCheck().result(clone=None)
 
 
-def test_a_script_that_fails_leaves_what_this_process_found(tmp_path: Path):
+def test_a_check_that_hangs_costs_its_own_finding_only(tmp_path: Path):
     """
-    One finding says why the script's checks were not answered.
+    Its finding says how long it was waited for; every other check is still answered.
     """
-    found, failure = findings_of(
+    time_limit_seconds = 0.5
+
+    hanging, other = inspection_with(
+        HangingCheck(seconds=2.0),
         PassingCheck(),
         directory=tmp_path,
-        script=DatasetLocation.SETUP_CHECK_FAILING_STUB,
-    )
+        time_limit_seconds=time_limit_seconds,
+    ).findings()
 
-    assert found.subject is PassingCheck.check_name
-    assert (failure.subject, failure.result.status) == (
-        SetupPluginLocation.SETUP_CHECK_SCRIPT.name,
-        CheckStatus.UNVERIFIED,
+    late = SummaryRow.from_lateness(
+        summary_label=HangingCheck.check_name, deadline_seconds=time_limit_seconds
     )
-    assert "the plugin is broken" in failure.result.detail
+    assert hanging == SetupFinding(
+        subject=HangingCheck.check_name,
+        result=CheckResult(status=CheckStatus.UNVERIFIED, detail=late.line),
+    )
+    assert other.result == PassingCheck().result(clone=None)
 
 
 # %% how a finding is listed

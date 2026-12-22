@@ -7,20 +7,22 @@ personal-notes remote - no network access or real personal-notes branch involved
 
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
 import sys
-from collections.abc import Callable
-from dataclasses import dataclass
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
 
 import pytest
 
-from basstler.bash import Bash
-from basstler.environment import EnvironmentFlag, UserDirectoryVariable
+from basstler.environment import (
+    EnvironmentFlag,
+    PythonVariable,
+    UserDirectoryVariable,
+)
 from basstler.exit_codes import SetupCheckExitCode
-from basstler.github.stack_configuration import StackSetting
 from basstler.locations import (
     BasstlerVariable,
     ClaudeCodeStateLocation,
@@ -28,36 +30,33 @@ from basstler.locations import (
     PackageLocation,
     PluginLocation,
     ProjectLocation,
-    RepositoryStateLocation,
 )
-from basstler.setup import dependencies
+from basstler.setup import checks, dependencies
 from basstler.setup.feature_tips import FeatureTipsSetup
 from basstler.setup.inspection import setup_app
 from basstler.setup.locations import SetupPluginLocation, SetupUserDataLocation
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
-from basstler.personal_notes import access
-from basstler.plan_site import build_start, dispatch_check, publication
-from basstler.plan_site.dispatch_check import UNVERIFIED_PREFIX
+from basstler.plan_site import publication
 from basstler.plan_site.hub import HubFileKey
-from basstler.playbook.session_start import NOT_CHECKED_PREFIX
+from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.plugin_root import PluginRoot
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 from basstler.setup.gate import BasstlerSkill, UpstreamReviews
 from basstler.setup.report import (
-    CheckResult,
     CheckStatus,
     InspectedClone,
     SetupCheckName,
     SetupCheckScript,
     SetupReport,
 )
+import basstler_testing
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
     ScrubbedEnvironmentPrefix,
 )
 from basstler_testing.constants.notes import ScratchBranch
-from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.paths import DatasetLocation, PlaybookSnippet
 from basstler_testing.project_declaration import ProjectDeclaration
 from basstler_testing.scratch_repository import (
     SCRATCH_IDENTITY,
@@ -66,6 +65,7 @@ from basstler_testing.scratch_repository import (
     initialize_bare_repository,
 )
 from basstler_testing.script_runner import BashScriptRunner
+from basstler_testing.setup_checks import HangingCheck
 
 from ..bash_path import BashPath
 
@@ -257,7 +257,7 @@ def test_a_listed_repository_without_the_dispatch_workflow_names_the_site_it_is_
     site_url = "https://an-owner.github.io/plans/"
     check_setup_repository.update_notes_branch_file(
         relative_path=SiteProjectLocation.PLAN_HUB,
-        content=f"{HubFileKey.SITE_URL}: {site_url}\n",
+        content=f"registry: an-owner/notes\n{HubFileKey.SITE_URL}: {site_url}\n",
     )
 
     report = run_check_setup(check_setup_repository)
@@ -268,201 +268,21 @@ def test_a_listed_repository_without_the_dispatch_workflow_names_the_site_it_is_
     assert publication.__name__ in plan_site.detail
 
 
-def test_a_dispatch_workflow_whose_runs_cannot_be_read_is_not_verified(
-    check_setup_repository: ScratchRepository,
+def test_a_dispatch_workflow_whose_runs_cannot_be_read_is_not_checked(
+    plan_site_not_checked: ScratchRepository,
 ):
-    """A dispatch workflow whose runs cannot be read is not verified."""
-    check_setup_repository.update_notes_branch_file(
-        relative_path=SiteWorkflowLocation.PLAN_SITE_DISPATCH,
-        content="name: Plan site dispatch\n",
-    )
-
-    report = run_check_setup(check_setup_repository)
+    """
+    Its row says so, and the run fails.
+    """
+    report = run_check_setup(plan_site_not_checked)
 
     plan_site = report.results[SetupCheckName.PLAN_SITE]
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert plan_site.status == CheckStatus.UNVERIFIED
-    assert plan_site.detail.startswith(UNVERIFIED_PREFIX)
-    assert publication.__name__ in plan_site.detail
-
-
-# %% the notes repository
-
-
-def add_notes_access_stub(
-    repository: ScratchRepository, stub: DatasetLocation
-) -> ScratchRepository:
-    """
-    Make the scratch repository's notes access command print what a stand-in prints.
-
-    :param repository: The scratch repository, fully set up.
-    :param stub: The module whose output replaces the notes access command's.
-    :return: The same repository.
-    """
-    repository.replace_package_module(module=access, stand_in=stub)
-    return repository
-
-
-def test_a_notes_repository_the_session_cannot_reach_needs_setup(
-    check_setup_repository: ScratchRepository,
-):
-    """A notes repository the session cannot reach needs setup."""
-    add_notes_access_stub(check_setup_repository, DatasetLocation.NOTES_ACCESS_STUB)
-
-    report = run_check_setup(check_setup_repository)
-
-    reached = report.results[SetupCheckName.NOTES_REPOSITORY_ACCESS]
-    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert reached.status == CheckStatus.NEEDS_SETUP
-    assert reached.detail == access.__name__
-
-
-def test_a_notes_repository_the_session_reaches_passes(
-    check_setup_repository: ScratchRepository,
-):
-    """A notes repository the session reaches passes."""
-    add_notes_access_stub(
-        check_setup_repository, DatasetLocation.NOTES_ACCESS_REACHED_STUB
-    )
-
-    report = run_check_setup(check_setup_repository)
-
-    assert (
-        report.results[SetupCheckName.NOTES_REPOSITORY_ACCESS].status == CheckStatus.OK
-    )
-
-
-def test_a_notes_access_check_that_fails_is_reported_unverified_with_its_error(
-    check_setup_repository: ScratchRepository,
-):
-    """
-    A check that crashed has not found that the session reaches the notes repository.
-    """
-    add_notes_access_stub(
-        check_setup_repository, DatasetLocation.NOTES_ACCESS_FAILS_STUB
-    )
-
-    report = run_check_setup(check_setup_repository)
-
-    reached = report.results[SetupCheckName.NOTES_REPOSITORY_ACCESS]
-    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert reached.status == CheckStatus.UNVERIFIED
-    assert "the notes remote names no repository" in reached.detail
+    assert plan_site.detail.startswith(NOT_CHECKED_PREFIX)
 
 
 # %% the plan site access
-
-
-def add_build_start_stub(
-    repository: ScratchRepository, stub: DatasetLocation
-) -> ScratchRepository:
-    """
-    Make the scratch repository's build start command print what a stand-in prints,
-    and record a plan site for it.
-
-    :param repository: The scratch repository, fully set up.
-    :param stub: The module whose output replaces the build start command's.
-    :return: The same repository.
-    """
-    repository.update_notes_branch_file(
-        relative_path=SiteProjectLocation.PLAN_HUB,
-        content=f"{HubFileKey.SITE_URL}: https://an-owner.github.io/plans/\n",
-    )
-    repository.replace_package_module(module=build_start, stand_in=stub)
-    return repository
-
-
-def test_a_build_start_answer_in_windows_lines_is_one_row(
-    check_setup_repository: ScratchRepository,
-):
-    """
-    Python on Windows ends each line it prints with a carriage return, which must not
-    split the answer into rows the report cannot read.
-    """
-    add_build_start_stub(
-        check_setup_repository,
-        DatasetLocation.BUILD_START_NEEDS_ACCESS_WINDOWS_LINES_STUB,
-    )
-
-    report = run_check_setup(
-        check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}
-    )
-
-    assert (
-        report.results[SetupCheckName.PLAN_SITE_ACCESS].status
-        == CheckStatus.NEEDS_SETUP
-    )
-
-
-def test_a_cloud_session_that_cannot_start_the_build_needs_setup(
-    check_setup_repository: ScratchRepository,
-):
-    """A cloud session that cannot start the build needs setup."""
-    add_build_start_stub(
-        check_setup_repository, DatasetLocation.BUILD_START_NEEDS_ACCESS_STUB
-    )
-
-    report = run_check_setup(
-        check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}
-    )
-
-    access = report.results[SetupCheckName.PLAN_SITE_ACCESS]
-    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert access.status == CheckStatus.NEEDS_SETUP
-    assert "\n" not in access.detail
-    assert "an-owner/the-site" in access.detail
-
-
-def test_a_cloud_session_that_can_start_the_build_passes(
-    check_setup_repository: ScratchRepository,
-):
-    """A cloud session that can start the build passes."""
-    add_build_start_stub(
-        check_setup_repository, DatasetLocation.BUILD_START_HAS_ACCESS_STUB
-    )
-
-    report = run_check_setup(
-        check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}
-    )
-
-    assert report.results[SetupCheckName.PLAN_SITE_ACCESS].status == CheckStatus.OK
-
-
-@pytest.mark.parametrize("in_cloud_session", [True, False], ids=["cloud", "local"])
-def test_an_access_check_that_fails_is_reported_unverified_with_its_error(
-    check_setup_repository: ScratchRepository, in_cloud_session: bool
-):
-    """
-    A session without a GitHub token cannot tell whether it can start the build.
-    """
-    add_build_start_stub(check_setup_repository, DatasetLocation.BUILD_START_FAILS_STUB)
-
-    report = run_check_setup(
-        check_setup_repository,
-        **{ClaudeCodeVariable.REMOTE: str(in_cloud_session).lower()},
-    )
-
-    access = report.results[SetupCheckName.PLAN_SITE_ACCESS]
-    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert access.status == CheckStatus.UNVERIFIED
-    assert access.detail.startswith(UNVERIFIED_PREFIX)
-    assert "no GitHub token was found" in access.detail
-
-
-def test_a_local_session_that_cannot_start_the_build_gets_the_issue_and_the_fix(
-    check_setup_repository: ScratchRepository,
-):
-    """A local session that cannot start the build gets the issue and the fix."""
-    add_build_start_stub(
-        check_setup_repository, DatasetLocation.BUILD_START_NEEDS_ACCESS_STUB
-    )
-
-    report = run_check_setup(check_setup_repository)
-
-    access = report.results[SetupCheckName.PLAN_SITE_ACCESS]
-    assert access.status == CheckStatus.INFORMATIONAL
-    assert "cannot start the build in an-owner/the-site" in access.detail
-    assert "Attach it" in access.detail
 
 
 def test_a_clone_no_plan_site_lists_reports_the_access_check_as_context(
@@ -526,101 +346,19 @@ def test_notes_on_the_branch_s_upstream_only_report_the_access_check_as_context(
     assert access.status == CheckStatus.INFORMATIONAL
 
 
-def add_dispatch_check_stub(
-    repository: ScratchRepository, stub: DatasetLocation
+@pytest.fixture
+def plan_site_not_checked(
+    check_setup_repository: ScratchRepository,
 ) -> ScratchRepository:
     """
-    Give the scratch repository a dispatch workflow on its notes branch, and make its
-    dispatch check print what a stand-in prints.
-
-    check-setup.sh runs the check in a process of its own, which imports it from the
-    scratch checkout, so the stand-in replaces the module's file there.
-
-    :param repository: The scratch repository, fully set up.
-    :param stub: The module whose output replaces the dispatch check's.
-    :return: The same repository.
+    The scratch repository with a dispatch workflow on notes kept off GitHub, whose runs
+    nothing can read, so its plan site check alone fails.
     """
-    repository.update_notes_branch_file(
+    check_setup_repository.update_notes_branch_file(
         relative_path=SiteWorkflowLocation.PLAN_SITE_DISPATCH,
         content="name: Plan site dispatch\n",
     )
-    repository.replace_package_module(module=dispatch_check, stand_in=stub)
-    return repository
-
-
-@pytest.fixture
-def dispatch_needing_setup(
-    check_setup_repository: ScratchRepository,
-) -> ScratchRepository:
-    """
-    The scratch repository whose dispatch check reports that it needs setup.
-    """
-    return add_dispatch_check_stub(
-        check_setup_repository, DatasetLocation.DISPATCH_CHECK_NEEDS_SETUP_STUB
-    )
-
-
-@pytest.fixture
-def dispatch_with_other_repository(
-    check_setup_repository: ScratchRepository,
-) -> ScratchRepository:
-    """
-    The scratch repository whose dispatch check reports its own repository as starting
-    the build and a second repository as informational.
-    """
-    return add_dispatch_check_stub(
-        check_setup_repository,
-        DatasetLocation.DISPATCH_CHECK_WITH_OTHER_REPOSITORY_STUB,
-    )
-
-
-def test_a_dispatch_workflow_is_reported_as_its_runs_say(
-    dispatch_needing_setup: ScratchRepository,
-):
-    """A dispatch workflow is reported as its runs say."""
-    report = run_check_setup(dispatch_needing_setup)
-
-    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheckName.PLAN_SITE].status == CheckStatus.NEEDS_SETUP
-
-
-def test_every_other_repository_on_the_plan_site_gets_a_row_of_its_own(
-    dispatch_with_other_repository: ScratchRepository,
-):
-    """Every other repository on the plan site gets a row of its own."""
-    report = run_check_setup(dispatch_with_other_repository)
-
-    assert report.results[SetupCheckName.PLAN_SITE].status == CheckStatus.OK
-    assert report.repository_results == [
-        CheckResult(
-            status=CheckStatus.INFORMATIONAL,
-            detail="another repository's latest run failed",
-        )
-    ]
-
-
-def test_a_repository_row_never_fails_the_run(
-    dispatch_with_other_repository: ScratchRepository,
-):
-    """A repository row never fails the run."""
-    report = run_check_setup(
-        dispatch_with_other_repository,
-        requested_checks=frozenset({SetupCheckName.PLAN_SITE}),
-    )
-
-    assert report.exit_code is SetupCheckExitCode.SUCCESS
-
-
-def test_a_repository_row_is_not_printed_when_the_plan_site_is_not_requested(
-    dispatch_with_other_repository: ScratchRepository,
-):
-    """A repository row is not printed when the plan site is not requested."""
-    report = run_check_setup(
-        dispatch_with_other_repository,
-        requested_checks=frozenset({SetupCheckName.NOTES_FILE}),
-    )
-
-    assert report.repository_results == []
+    return check_setup_repository
 
 
 def test_the_dispatch_workflow_path_matches_the_shell_configuration(
@@ -1054,7 +792,7 @@ def test_reports_a_declaration_it_cannot_read_rather_than_nothing_missing(
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert (
         report.results[SetupCheckName.PACKAGE_DEPENDENCIES].status
-        == CheckStatus.NEEDS_SETUP
+        == CheckStatus.UNVERIFIED
     )
 
 
@@ -1223,10 +961,10 @@ def test_only_the_requested_checks_are_reported(
 
 
 def test_a_failing_unrequested_check_does_not_fail_the_requested_one(
-    dispatch_needing_setup: ScratchRepository,
+    plan_site_not_checked: ScratchRepository,
 ):
     """A failing unrequested check does not fail the requested one."""
-    dispatch_needing_setup.write(
+    plan_site_not_checked.write(
         relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
         content=DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION.read_text(
             encoding="utf-8"
@@ -1234,7 +972,7 @@ def test_a_failing_unrequested_check_does_not_fail_the_requested_one(
     )
 
     report = run_check_setup(
-        dispatch_needing_setup,
+        plan_site_not_checked,
         OnlyFlag.REQUIRE_UPSTREAM,
         requested_checks=frozenset({SetupCheckName.STACK_UPSTREAM}),
     )
@@ -1316,31 +1054,31 @@ def test_a_gate_reports_exactly_the_checks_its_skill_needs(
 
 
 @pytest.mark.parametrize("skill", PLANNING_SKILLS)
-def test_a_plan_site_needing_setup_does_not_stop_a_planning_skill(
-    dispatch_needing_setup: ScratchRepository, skill: type[BasstlerSkill]
+def test_a_plan_site_that_is_not_checked_does_not_stop_a_planning_skill(
+    plan_site_not_checked: ScratchRepository, skill: type[BasstlerSkill]
 ):
     """
     The row that sent every skill into the setup no longer gates a planning skill.
     """
-    report = skill.gate(script=gate_script(dispatch_needing_setup))
+    report = skill.gate(script=gate_script(plan_site_not_checked))
 
     assert report.exit_code is SetupCheckExitCode.SUCCESS
 
 
-def test_a_plan_site_needing_setup_does_not_stop_reading_upstream_reviews(
-    dispatch_needing_setup: ScratchRepository,
+def test_a_plan_site_that_is_not_checked_does_not_stop_reading_upstream_reviews(
+    plan_site_not_checked: ScratchRepository,
 ):
     """
     Nor does it gate reading upstream reviews, once an upstream is named.
     """
-    dispatch_needing_setup.write(
+    plan_site_not_checked.write(
         relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
         content=DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION.read_text(
             encoding="utf-8"
         ),
     )
 
-    report = UpstreamReviews.gate(script=gate_script(dispatch_needing_setup))
+    report = UpstreamReviews.gate(script=gate_script(plan_site_not_checked))
 
     assert report.exit_code is SetupCheckExitCode.SUCCESS
 
@@ -1390,378 +1128,199 @@ def test_every_skill_stops_without_the_notes_branch(
     assert report.results[SetupCheckName.NOTES_BRANCH].status == CheckStatus.NEEDS_SETUP
 
 
-# %% the command answering the same
-
-
-def break_everything_checked_in_process(repository: ScratchRepository) -> None:
-    """
-    Make every check ``basstler setup check`` answers without the script need setup.
-
-    :param repository: The fixture-built scratch repository, whose plugin and project
-        are changed.
-    """
-    for path in (
-        repository.plugin_root / SetupPrerequisiteFile.PLUGIN_MANIFEST,
-        repository.plugin_root / SetupPrerequisiteFile.PLAN_SCHEMA,
-        repository.plugin_root / PluginLocation.HOOK_REGISTRATIONS,
-        repository.project_root / ".gitignore",
-        repository.project_root / ProjectLocation.LOCAL_INSTRUCTIONS,
-    ):
-        path.unlink()
-
-
-@dataclass(frozen=True, kw_only=True)
-class SetupCheckRuns:
-    """
-    The same clone checked by the command and by the script.
-    """
-
-    command: subprocess.CompletedProcess[str]
-    """
-    The finished ``basstler setup check``.
-    """
-
-    script: subprocess.CompletedProcess[str]
-    """
-    The finished check-setup.sh, its paths written the way the command writes them.
-    """
-
-    @classmethod
-    def in_directory(
-        cls, *, repository: ScratchRepository, directory: Path, **environment: str
-    ) -> SetupCheckRuns:
-        """
-        :param repository: The repository whose plugin and home are used.
-        :param directory: The directory both run in.
-        :param environment: The variables both run with on top of the repository's own;
-            an empty one counts as unset.
-        :return: Both finished runs.
-        """
-        script_path = repository.plugin_root / SetupPluginLocation.SETUP_CHECK_SCRIPT
-        variables = repository.runner_environment(
-            **{
-                BasstlerVariable.PLUGIN_ROOT: str(repository.plugin_root),
-                **environment,
-            }
-        )
-        script, command = (
-            subprocess.run(
-                arguments,
-                cwd=directory,
-                env=variables,
-                capture_output=True,
-                encoding="utf-8",
-            )
-            for arguments in (
-                Bash.locate(environment=variables).command(script_path),
-                (sys.executable, "-m", "basstler", setup_app.name[0], "check"),
-            )
-        )
-        # The script names its interpreter as a session calls it and a directory as Git
-        # Bash writes it on Windows; the command names both by their native path.
-        script_interpreter = repository.configuration_value(
-            variable_name=ConfigurationVariable.PYTHON
-        )
-        interpreter = Path(sys.executable).as_posix()
-        output, command_output = (
-            run.stdout.replace(
-                f"installed for {script_interpreter}", f"installed for {interpreter}"
-            ).replace(f" {script_interpreter} -m ", f" {interpreter} -m ")
-            for run in (script, command)
-        )
-        error_output = script.stderr
-        for path in (repository.plugin_root, repository.project_root, directory):
-            output = output.replace(BashPath(path=path).text, path.as_posix())
-            error_output = error_output.replace(
-                BashPath(path=path).text, path.as_posix()
-            )
-        return cls(
-            command=subprocess.CompletedProcess(
-                args=command.args,
-                returncode=command.returncode,
-                stdout=command_output,
-                stderr=command.stderr,
-            ),
-            script=subprocess.CompletedProcess(
-                args=script.args,
-                returncode=script.returncode,
-                stdout=output,
-                stderr=error_output,
-            ),
-        )
-
-
-@pytest.mark.parametrize("is_set_up", [True, False], ids=["set up", "not set up"])
-def test_the_command_prints_the_script_s_rows(
-    check_setup_repository: ScratchRepository, is_set_up: bool
-):
-    """
-    Until the script calls the command, a check answered by both says the same in both.
-    """
-    if not is_set_up:
-        break_everything_checked_in_process(check_setup_repository)
-
-    runs = SetupCheckRuns.in_directory(
-        repository=check_setup_repository, directory=check_setup_repository.project_root
-    )
-
-    assert runs.command.stdout.splitlines() == runs.script.stdout.splitlines()
-    assert (
-        runs.command.returncode
-        == runs.script.returncode
-        == (
-            SetupCheckExitCode.SUCCESS
-            if is_set_up
-            else SetupCheckExitCode.SETUP_INCOMPLETE
-        )
-    )
-
-
-def keep_notes_on_an_empty_remote(repository: ScratchRepository) -> None:
-    """
-    Give the clone a notes remote without a notes branch.
-    """
-    repository.resolve_notes_remote_to(
-        remote=initialize_bare_repository(repository.project_root.parent / "empty.git")
-    )
-
-
-def keep_notes_on_the_tracked_remote(repository: ScratchRepository) -> None:
-    """
-    Leave the notes branch to the remote the current branch tracks.
-    """
-    keep_notes_on_an_empty_remote(repository)
-    repository.add_remote(name="mine", url=str(repository.notes_remote_path))
-    repository.run_git("push", "--quiet", "--set-upstream", "mine", ScratchBranch.WORK)
-
-
-def forget_the_notes_remote(repository: ScratchRepository) -> None:
-    """
-    Leave the notes to the default remote, which the clone does not have.
-    """
-    repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
-
-
-def follow_a_pointer(repository: ScratchRepository) -> None:
-    """
-    Name the notes remote in the record session start keeps of origin's pointer.
-    """
-    forget_the_notes_remote(repository)
-    record = repository.git.repository_state_path(
-        location=RepositoryStateLocation.NOTES_REPOSITORY_RECORD
-    )
-    record.parent.mkdir(parents=True, exist_ok=True)
-    TextFile(path=record).write(text=f"{repository.notes_remote_path.as_posix()}\n")
-
-
-def name_the_upstream_in_the_notes(repository: ScratchRepository) -> None:
-    """
-    Name the upstream in the personal ``stack.toml``.
-    """
-    repository.update_notes_branch_file(
-        relative_path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
-        content=f'{StackSetting.UPSTREAM_REPOSITORY} = "someone/project"\n',
-    )
-
-
-def name_the_upstream_in_the_project(repository: ScratchRepository) -> None:
-    """
-    Name the upstream in the project's own ``stack.toml``.
-    """
-    repository.write(
-        relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
-        content=f'{StackSetting.UPSTREAM_REPOSITORY} = "someone/project"\n',
-    )
-
-
-def detach_the_head(repository: ScratchRepository) -> None:
-    """
-    Leave the clone on a commit, with no branch to track a remote.
-    """
-    repository.run_git("checkout", "--quiet", "--detach")
-
-
-def lose_the_notes_file(repository: ScratchRepository) -> None:
-    """
-    Name a notes file the notes branch does not have.
-    """
-    repository.run_git(
-        "config", PersonalNotesSetting.PATH.git_config_key, "other notes.md"
-    )
+# %% a file that cannot be read
 
 
 @pytest.mark.parametrize(
-    "arrange",
+    ("check", "status"),
     [
-        keep_notes_on_an_empty_remote,
-        keep_notes_on_the_tracked_remote,
-        forget_the_notes_remote,
-        follow_a_pointer,
-        name_the_upstream_in_the_notes,
-        name_the_upstream_in_the_project,
-        detach_the_head,
-        lose_the_notes_file,
-    ],
-)
-def test_the_command_prints_the_script_s_rows_wherever_the_notes_are(
-    check_setup_repository: ScratchRepository,
-    arrange: Callable[[ScratchRepository], None],
-):
-    """
-    Every row, of the checks answered here and of those they decide, is the script's.
-    """
-    arrange(check_setup_repository)
-
-    runs = SetupCheckRuns.in_directory(
-        repository=check_setup_repository, directory=check_setup_repository.project_root
-    )
-
-    assert runs.command.stdout.splitlines() == runs.script.stdout.splitlines()
-    assert runs.command.returncode == runs.script.returncode
-
-
-def test_the_command_says_an_install_is_under_way_as_the_script_does(
-    check_setup_repository: ScratchRepository, running_shell_process_id: int
-):
-    """
-    Every requirement is there, and the clone is still not set up until the install ends.
-    """
-    mark_an_install_in_progress(check_setup_repository, running_shell_process_id)
-
-    runs = SetupCheckRuns.in_directory(
-        repository=check_setup_repository, directory=check_setup_repository.project_root
-    )
-
-    assert runs.command.stdout.splitlines() == runs.script.stdout.splitlines()
-    assert (
-        SetupReport.from_completed_process(process=runs.command)
-        .results[SetupCheckName.PACKAGE_DEPENDENCIES]
-        .status
-        is CheckStatus.IN_PROGRESS
-    )
-    assert (
-        runs.command.returncode
-        == runs.script.returncode
-        == SetupCheckExitCode.SETUP_INCOMPLETE
-    )
-
-
-# %% the command where a file cannot be read
-
-
-@dataclass(frozen=True, kw_only=True)
-class UnreadableFile:
-    """
-    A file the setup checks read, and what each caller reports where it is not text.
-    """
-
-    check: SetupCheckName
-    """
-    The one check that reads it.
-    """
-
-    script_status: CheckStatus
-    """
-    What check-setup.sh reports.
-    """
-
-    command_status: CheckStatus
-    """
-    What the command reports.
-    """
-
-    command_exit_code: SetupCheckExitCode
-    """
-    What the command exits with where everything else is set up.
-    """
-
-
-@pytest.mark.parametrize(
-    "unreadable",
-    [
-        UnreadableFile(
-            check=SetupCheckName.SESSION_START_HOOK,
-            script_status=CheckStatus.OK,
-            command_status=CheckStatus.UNVERIFIED,
-            command_exit_code=SetupCheckExitCode.SETUP_INCOMPLETE,
-        ),
-        UnreadableFile(
-            check=SetupCheckName.FEATURE_TIPS,
-            script_status=CheckStatus.INFORMATIONAL,
-            command_status=CheckStatus.INFORMATIONAL,
-            command_exit_code=SetupCheckExitCode.SUCCESS,
-        ),
+        (SetupCheckName.SESSION_START_HOOK, CheckStatus.UNVERIFIED),
+        (SetupCheckName.FEATURE_TIPS, CheckStatus.INFORMATIONAL),
     ],
     ids=["hook registrations", "user settings"],
 )
-def test_the_command_says_a_file_was_not_checked_in_its_own_row_only(
+def test_a_file_that_is_not_text_costs_its_own_row_only(
     check_setup_repository: ScratchRepository,
-    unreadable: UnreadableFile,
+    check: SetupCheckName,
+    status: CheckStatus,
     tmp_path: Path,
 ):
     """
-    Every other row is the script's, which guesses about the file or words it otherwise.
+    The row says the file was not checked; every other row stays as it was.
     """
     settings_directory = tmp_path / "claude-settings"
     settings_directory.mkdir()
+    environment = {
+        ClaudeCodeVariable.CONFIGURATION_DIRECTORY: str(settings_directory),
+        ClaudeCodeVariable.REMOTE: "",
+    }
+    readable = run_check_setup(check_setup_repository, **environment)
     path = {
         SetupCheckName.SESSION_START_HOOK: check_setup_repository.plugin_root
         / PluginLocation.HOOK_REGISTRATIONS,
         SetupCheckName.FEATURE_TIPS: settings_directory
         / ClaudeCodeStateLocation.USER_SETTINGS,
-    }[unreadable.check]
+    }[check]
     path.write_bytes(b"\xff " + PluginLocation.SESSION_START_SCRIPT.name.encode())
 
-    runs = SetupCheckRuns.in_directory(
-        repository=check_setup_repository,
-        directory=check_setup_repository.project_root,
-        **{
-            ClaudeCodeVariable.CONFIGURATION_DIRECTORY: str(settings_directory),
-            ClaudeCodeVariable.REMOTE: "",
-        },
-    )
+    report = run_check_setup(check_setup_repository, **environment)
 
-    command_report, script_report = (
-        SetupReport.from_completed_process(process=run)
-        for run in (runs.command, runs.script)
-    )
-    command_result = command_report.results.pop(unreadable.check)
-    script_result = script_report.results.pop(unreadable.check)
-    assert command_report.results == script_report.results
-    assert (command_result.status, script_result.status) == (
-        unreadable.command_status,
-        unreadable.script_status,
-    )
-    assert command_result.detail.startswith(NOT_CHECKED_PREFIX)
-    assert command_report.exit_code is unreadable.command_exit_code
+    unreadable = report.results.pop(check)
+    del readable.results[check]
+    assert unreadable.status is status
+    assert unreadable.detail.startswith(NOT_CHECKED_PREFIX)
+    assert report.results == readable.results
 
 
-# %% the command outside a git work tree
+# %% a check that hangs
 
 
-@pytest.mark.parametrize("names_project", [False, True])
-def test_the_command_refuses_outside_a_repository_as_the_script_does(
+def test_a_check_that_hangs_does_not_hold_the_command(
     check_setup_repository: ScratchRepository,
-    outside_any_repository: Path,
-    names_project: bool,
 ):
     """
-    One line says why nothing was checked, whether the session names its project or the
-    command runs where it is.
+    The command prints every row and ends, though the check never answers.
     """
-    runs = SetupCheckRuns.in_directory(
-        repository=check_setup_repository,
-        directory=outside_any_repository,
-        **{
-            ClaudeCodeVariable.PROJECT_DIRECTORY: (
-                str(outside_any_repository) if names_project else ""
-            )
-        },
+    time_limit_seconds = 5.0
+    shutil.copytree(
+        PlaybookSnippet.SETUP_CHECK_HANGING,
+        check_setup_repository.project_root,
+        dirs_exist_ok=True,
     )
 
-    assert (runs.command.stdout, runs.command.stderr, runs.command.returncode) == (
-        runs.script.stdout,
-        runs.script.stderr,
-        SetupCheckExitCode.NOT_IN_REPOSITORY,
+    process = subprocess.run(
+        (
+            sys.executable,
+            "-m",
+            PackageLocation.DIRECTORY.name,
+            setup_app.name[0],
+            "check",
+            "--time-limit-seconds",
+            f"{time_limit_seconds}",
+        ),
+        cwd=check_setup_repository.project_root,
+        env=check_setup_repository.runner_environment(
+            **{
+                BasstlerVariable.PLUGIN_ROOT: str(check_setup_repository.plugin_root),
+                PythonVariable.IMPORT_PATH: os.fspath(
+                    Path(basstler_testing.__file__).parent.parent
+                ),
+            }
+        ),
+        capture_output=True,
+        encoding="utf-8",
+        timeout=HangingCheck.seconds / 10,
     )
-    assert runs.script.returncode == SetupCheckExitCode.NOT_IN_REPOSITORY
+
+    report = SetupReport.from_completed_process(process=process)
+    late = SummaryRow.from_lateness(
+        summary_label=HangingCheck.check_name, deadline_seconds=time_limit_seconds
+    )
+    assert report.results[HangingCheck.check_name].detail == late.line
+
+
+# %% the package cannot run the checks
+
+
+@pytest.fixture
+def package_that_cannot_run(
+    check_setup_repository: ScratchRepository,
+) -> ScratchRepository:
+    """
+    The scratch repository with a package whose setup checks cannot be imported, as one
+    half installed.
+    """
+    check_setup_repository.replace_package_module(
+        module=checks, stand_in=DatasetLocation.MODULE_FAILING_TO_IMPORT_STUB
+    )
+    return check_setup_repository
+
+
+def test_a_package_that_cannot_run_leaves_every_check_saying_why(
+    package_that_cannot_run: ScratchRepository,
+):
+    """
+    Only the dependencies have an answer without it.
+    """
+    report = run_check_setup(package_that_cannot_run)
+
+    dependencies_result = report.results.pop(SetupCheckName.PACKAGE_DEPENDENCIES)
+    assert dependencies_result.status is CheckStatus.OK
+    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
+    assert {result.status for result in report.results.values()} == {
+        CheckStatus.UNVERIFIED
+    }
+    assert all("half installed" in result.detail for result in report.results.values())
+
+
+def test_what_a_package_without_the_command_prints_is_no_row(
+    check_setup_repository: ScratchRepository,
+):
+    """
+    It ends with the status of a clone that is not set up, as an older release does.
+    """
+    shutil.copytree(
+        PlaybookSnippet.EMPTY, check_setup_repository.project_root, dirs_exist_ok=True
+    )
+
+    report = run_check_setup(check_setup_repository)
+
+    del report.results[SetupCheckName.PACKAGE_DEPENDENCIES]
+    assert {result.detail for result in report.results.values()} == {
+        f"{NOT_CHECKED_PREFIX}basstler setup check could not run: Unknown command "
+        f'"{setup_app.name[0]}". - see {SetupCheckName.PACKAGE_DEPENDENCIES}'
+    }
+
+
+def test_an_install_under_way_is_said_while_the_package_cannot_run(
+    package_that_cannot_run: ScratchRepository, running_shell_process_id: int
+):
+    """
+    The reader waits for it rather than installing the package themselves.
+    """
+    mark_an_install_in_progress(package_that_cannot_run, running_shell_process_id)
+
+    report = run_check_setup(
+        package_that_cannot_run,
+        requested_checks=frozenset({SetupCheckName.PACKAGE_DEPENDENCIES}),
+    )
+
+    result = report.results[SetupCheckName.PACKAGE_DEPENDENCIES]
+    assert result.status is CheckStatus.IN_PROGRESS
+    assert str(running_shell_process_id) in result.detail
+
+
+def test_the_dependencies_are_said_alike_with_and_without_the_package(
+    check_setup_repository: ScratchRepository,
+):
+    """
+    The command words the row where all is installed, the shell configuration elsewhere.
+    """
+    requested = frozenset({SetupCheckName.PACKAGE_DEPENDENCIES})
+    by_the_command = run_check_setup(check_setup_repository, requested_checks=requested)
+    check_setup_repository.replace_package_module(
+        module=checks, stand_in=DatasetLocation.MODULE_FAILING_TO_IMPORT_STUB
+    )
+
+    report = run_check_setup(check_setup_repository, requested_checks=requested)
+
+    assert report.exit_code is by_the_command.exit_code
+    # Each names the interpreter last, one as it was started and one as it runs.
+    in_bash, in_python = (
+        answer.results[SetupCheckName.PACKAGE_DEPENDENCIES].detail.rpartition(" ")[0]
+        for answer in (report, by_the_command)
+    )
+    assert in_bash == in_python
+
+
+def test_an_argument_is_refused_without_the_package(
+    package_that_cannot_run: ScratchRepository,
+):
+    """
+    A caller's mistake is never taken for a clone that is not set up.
+    """
+    result = package_that_cannot_run.run_hook_script(
+        "--no-such-argument", script_name=SetupPluginLocation.SETUP_CHECK_SCRIPT.name
+    )
+
+    assert (result.returncode, result.stdout) == (SetupCheckExitCode.USAGE, "")

@@ -1113,6 +1113,26 @@ missing_dependencies() {
 # process holds the lock for, before giving up on it.
 BASSTLER_INSTALL_WAIT_SECONDS="${BASSTLER_INSTALL_WAIT_SECONDS:-600}"
 
+# package_dependencies_report: prints the status and the detail of the setup
+# report's package_dependencies row, tab separated. In bash because it must
+# answer where the package is missing, or is being installed right now.
+package_dependencies_report() {
+  local missing
+  if basstler_install_in_progress; then
+    printf 'in-progress\t%s\n' \
+      "process $(cat "${BASSTLER_INSTALL_MARKER}") is installing them for ${BASSTLER_PYTHON} now - do not install them yourself; run: wait_for_basstler_install, then this check again"
+  elif ! command -v "${BASSTLER_PYTHON}" > /dev/null 2>&1; then
+    printf 'needs-setup\t%s\n' "${BASSTLER_PYTHON} is not on PATH, so the basstler modules cannot run at all"
+  elif ! missing="$(missing_dependencies)"; then
+    printf 'unverified\t%s\n' "not checked - the basstler package's declared dependencies could not be read"
+  elif [ -z "${missing}" ]; then
+    printf 'ok\t%s\n' "the basstler package and every requirement it declares are installed for ${BASSTLER_PYTHON}"
+  else
+    printf 'needs-setup\t%s\n' \
+      "not installed for ${BASSTLER_PYTHON}: ${missing} - a session start installs them, or run: $(print_basstler_install_command)"
+  fi
+}
+
 # acquire_basstler_install_lock: takes BASSTLER_INSTALL_LOCK, waiting while a
 # live process holds it and taking it over from one that died holding it.
 # Returns 1 when it is still held after BASSTLER_INSTALL_WAIT_SECONDS.

@@ -87,8 +87,8 @@ class SetupVerdict(SessionStartStep):
     @classproperty
     def outlasts_deadline(cls) -> bool:
         """
-        :attr:`SessionStartStep.outlasts_deadline`, as check-setup.sh asks one remote
-        after another.
+        :attr:`SessionStartStep.outlasts_deadline`, as the checks have a time limit of
+        their own, at which only the ones without an answer are given up.
         """
         return True
 

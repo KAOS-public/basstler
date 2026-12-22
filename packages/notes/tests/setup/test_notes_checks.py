@@ -4,6 +4,7 @@ Tests for :mod:`basstler.setup.notes_checks`: what the notes branch holds.
 
 from __future__ import annotations
 
+import dataclasses
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
@@ -202,6 +203,17 @@ def lock_the_notes(repository: ScratchRepository) -> None:
     Keep the clone from storing what it fetches.
     """
     repository.lock_reference(reference=FetchedBranchReference.PERSONAL_NOTES)
+
+
+def test_no_upstream_needs_setup_where_the_caller_needs_one(
+    notes_repository: ScratchRepository,
+):
+    """
+    Such as ``/upstream-reviews``.
+    """
+    clone = dataclasses.replace(clone_of(notes_repository), requires_upstream=True)
+
+    assert StackUpstreamCheck().result(clone=clone).status is CheckStatus.NEEDS_SETUP
 
 
 @pytest.mark.parametrize("break_fetch", [lose_the_remote, lock_the_notes])
