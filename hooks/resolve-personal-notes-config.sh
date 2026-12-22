@@ -753,9 +753,10 @@ personal_notes_remote() {
 }
 
 # text_without_credentials: standard input with no URL's user name and password, but for
-# the user every SSH address of GitHub's names. Mirrors basstler.credential_redaction.
+# the user every SSH address of GitHub's names, alone before the host. Mirrors
+# basstler.credential_redaction.
 text_without_credentials() {
-  sed -E 's#://git@#:git@//#g; s#://[^/[:space:]]+@#://***@#g; s#:git@//#://git@#g'
+  sed -E 's#://git@([^@/[:space:]]*)([/[:space:]]|$)#:git@//\1\2#g; s#://[^/[:space:]]+@#://***@#g; s#:git@//#://git@#g'
 }
 
 # remote_without_credentials: remote $1 (a name or a URL) as it may be shown.
