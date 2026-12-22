@@ -9,6 +9,7 @@ import pytest
 
 import os
 
+import shlex
 import subprocess
 from enum import StrEnum
 from pathlib import PurePath
@@ -369,21 +370,22 @@ def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
         slashes, as the shell writes it.
     :return: The rendered line.
     """
-    result = subprocess.run(
-        Bash.locate(environment=os.environ).command(
-            "-c",
-            'source "$1"; shift; "$@"',
-            "_",
-            str(MESSAGES_SCRIPT),
+    call = shlex.join(
+        (
             message,
             *(
                 argument.as_posix() if isinstance(argument, PurePath) else argument
                 for argument in arguments
             ),
-        ),
+        )
+    )
+    # Read from standard input, as bytes: Git Bash drops quotes of a command line's
+    # arguments, and a carriage return would become part of the last one.
+    result = subprocess.run(
+        Bash.locate(environment=os.environ).command("-s", MESSAGES_SCRIPT),
+        input=f'source "$1"\n{call}\n'.encode(),
         capture_output=True,
-        encoding="utf-8",
     )
     if result.returncode != 0:
-        pytest.fail(result.stderr)
-    return result.stdout
+        pytest.fail(result.stderr.decode())
+    return result.stdout.decode()

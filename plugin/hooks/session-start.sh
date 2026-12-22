@@ -416,8 +416,10 @@ SETUP_ROW="$(session_start_rows_labelled "setup" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "setup" "${SESSION_START_ROWS}")"
-SETUP_ROW="${SETUP_ROW:-  setup:           $(setup_line_not_checked \
-  "\"\${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh\"")}"
+if [ -z "${SETUP_ROW}" ]; then
+  SETUP_ROW="  setup:           $(setup_line_not_checked \
+    '"${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh"')"
+fi
 
 cat <<SUMMARY
 session-start.sh summary:
