@@ -274,6 +274,14 @@ class BranchIndex:
                 lines.append(f"{branch}\t{plan_id}")
         return "\n".join(lines) + ("\n" if lines else "")
 
+    @staticmethod
+    def plan_identifiers_by_branch(text: str) -> dict[str, str]:
+        """
+        :param text: An index as :meth:`render` writes it.
+        :return: The plan's id for each branch the index names.
+        """
+        return dict(line.split("\t") for line in text.splitlines())
+
 
 # %% command line
 

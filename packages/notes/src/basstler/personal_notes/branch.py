@@ -22,6 +22,8 @@ from basstler.personal_notes.exceptions import (
     UnsafeNotesPathError,
 )
 from basstler.git.commands import GitCommandRunner
+from basstler.git.remote import Remote
+from basstler.git.remote_branch import RemoteBranch
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.text_file import TextFile
@@ -140,6 +142,21 @@ class PersonalNotesBranch:
                 self.location.branch, tuple(self.candidate_remotes())
             )
         return remote
+
+    def serving_remote(self) -> str:
+        """
+        :return: The remote :meth:`fetch` gets a branch that exists from, without fetching
+            it; no remote is asked where there is only one candidate.
+        """
+        *preferred, last = self.candidate_remotes()
+        return next(
+            (
+                remote
+                for remote in preferred
+                if RemoteBranch(Remote(self.git, remote), self.location.branch).exists()
+            ),
+            last,
+        )
 
 
 # %% writing

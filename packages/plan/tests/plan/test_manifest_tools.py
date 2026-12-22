@@ -113,6 +113,17 @@ def test_skips_items_with_no_branch(tmp_path):
     assert BranchIndex(tmp_path, Path("plans"), PlanDocument.MANIFEST).render() == ""
 
 
+def test_the_index_names_the_plan_of_each_of_its_branches(tmp_path):
+    _write_plan(tmp_path / "plans", "plan-a", "  - branch: branch-1\n")
+    _write_plan(tmp_path / "plans", "plan-b", "  - branch: branch-10\n")
+    index = BranchIndex(tmp_path, Path("plans"), PlanDocument.MANIFEST).render()
+
+    assert BranchIndex.plan_identifiers_by_branch(index) == {
+        "branch-1": "plan-a",
+        "branch-10": "plan-b",
+    }
+
+
 def test_empty_when_no_plans_exist(tmp_path):
     (tmp_path / "plans").mkdir()
     assert BranchIndex(tmp_path, Path("plans"), PlanDocument.MANIFEST).render() == ""

@@ -111,6 +111,33 @@ def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
     assert notes_branch(notes_repository).fetch() == "fork"
 
 
+@pytest.mark.parametrize("configured_has_the_branch", [True, False])
+def test_the_serving_remote_is_the_one_a_fetch_gets_the_branch_from(
+    notes_repository, configured_has_the_branch: bool
+):
+    """
+    The upstream has the branch in both cases, and is taken only where the configured
+    remote does not.
+    """
+    if not configured_has_the_branch:
+        notes_repository.resolve_notes_remote_to(
+            initialize_bare_repository(
+                notes_repository.project_root.parent / "empty.git"
+            )
+        )
+    notes_repository.run_git(
+        "remote", "add", "fork", str(notes_repository.notes_remote_path)
+    )
+    notes_repository.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
+    notes_repository.run_git(
+        "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
+    )
+    branch = notes_branch(notes_repository)
+
+    assert branch.serving_remote() == branch.fetch()
+    assert (branch.serving_remote() == "fork") is not configured_has_the_branch
+
+
 def test_fetching_a_missing_branch_names_every_remote_tried(notes_repository):
     empty_remote = initialize_bare_repository(
         notes_repository.project_root.parent / "empty.git"

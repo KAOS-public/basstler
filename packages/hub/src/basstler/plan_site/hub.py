@@ -167,6 +167,24 @@ class SiteAddress:
             f"#{Item.anchor_of(item_identifier)}"
         )
 
+    def page_url(
+        self,
+        repository: Repository | str,
+        plan_identifier: str | None = None,
+        item_identifier: str | None = None,
+    ) -> str:
+        """
+        :param repository: The repository whose notes hold the plan.
+        :param plan_identifier: The plan's directory name, ``None`` for no plan.
+        :param item_identifier: The plan's item, ``None`` for no item.
+        :return: The address of the narrowest page those name.
+        """
+        if plan_identifier is None:
+            return self.repository_url(repository)
+        if item_identifier is None:
+            return self.plan_url(repository, plan_identifier)
+        return self.item_url(repository, plan_identifier, item_identifier)
+
 
 @dataclass
 class PlanHub:
@@ -536,13 +554,11 @@ def print_page_url(arguments: argparse.Namespace) -> int:
     if hub is None or not hub.site_url:
         logger.error(f"{arguments.hub} names no plan site.")
         return 1
-    site = SiteAddress(hub.site_url)
-    if arguments.plan is None:
-        logger.info(site.repository_url(arguments.repository))
-    elif arguments.item is None:
-        logger.info(site.plan_url(arguments.repository, arguments.plan))
-    else:
-        logger.info(site.item_url(arguments.repository, arguments.plan, arguments.item))
+    logger.info(
+        SiteAddress(hub.site_url).page_url(
+            arguments.repository, arguments.plan, arguments.item
+        )
+    )
     return 0
 
 
