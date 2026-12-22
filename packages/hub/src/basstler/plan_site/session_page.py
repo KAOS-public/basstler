@@ -7,8 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import PurePath
 
-from basstler.git.command_options import GitOption
-from basstler.github.remote import GitHubRemote
+from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.personal_notes.branch import PersonalNotesBranch
 from basstler.plan.manifest_tools import BranchIndex
@@ -16,18 +15,18 @@ from basstler.plan.model import PlanDocument, PlanManifest
 from basstler.plan_site.hub import SiteAddress
 from basstler.shell_configuration import FetchedBranchReference
 
-# %% this session's place on the site
+# %% the notes that place this session on the site
 
 
 @dataclass(frozen=True, kw_only=True)
-class SessionPlace:
+class SessionNotes:
     """
-    The branch a session works on, looked up in the notes its session start fetched.
+    The notes a session's start fetched, which say where the site shows its work.
     """
 
     notes_branch: PersonalNotesBranch
     """
-    The notes, reached from the checkout the session works in.
+    The branch holding them, reached from the checkout the session works in.
     """
 
     def fetched_file(self, *, path: str | PurePath) -> str | None:
@@ -47,16 +46,18 @@ class SessionPlace:
             names no repository.
         """
         git = self.notes_branch.git
-        remote = GitHubRemote(git=git, location=self.notes_branch.serving_remote())
-        if remote.github_repository is None:
+        remote = self.notes_branch.serving_remote()
+        remote_url = git.configured_remote_url(remote=remote) or remote
+        if not Repository.names_a_repository(url=remote_url):
             return site.site_url
-        branch_name = git.run("branch", GitOption.SHOW_CURRENT)
+        repository = Repository.from_remote_url(url=remote_url)
+        branch_name = git.checked_out_branch()
         index = self.fetched_file(path=ProjectLocation.PLAN_BRANCH_INDEX) or ""
         plan_identifier = BranchIndex.plan_identifiers_by_branch(text=index).get(
             branch_name
         )
         if plan_identifier is None:
-            return site.page_url(repository=remote.github_repository)
+            return site.page_url(repository=repository)
         manifest = self.fetched_file(
             path=PlanDocument.MANIFEST.path_within_notes_branch(
                 plan_identifier=plan_identifier
@@ -64,7 +65,7 @@ class SessionPlace:
         )
         items = PlanManifest.from_yaml(text=manifest or "").items
         return site.page_url(
-            repository=remote.github_repository,
+            repository=repository,
             plan_identifier=plan_identifier,
             item_identifier=next(
                 (item.identifier for item in items if item.branch == branch_name), None

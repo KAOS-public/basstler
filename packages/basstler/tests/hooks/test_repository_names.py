@@ -4,13 +4,18 @@ Tests of the repository the shell configuration reads from a remote.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
+from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
 from basstler.locations import PluginLocation, ProjectLocation
+from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.shell_configuration import ShellConfigurationFunction
+from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.scratch_repository import ScratchRepository
 
@@ -134,3 +139,44 @@ def test_a_notes_remote_naming_no_repository_has_no_page_on_the_plan_site(
     )
 
     assert answer.strip() == "none"
+
+
+@pytest.mark.parametrize("configured_exists", [True, False])
+def test_the_package_names_the_remote_the_hooks_fetched_the_notes_from(
+    configured_repository: ScratchRepository, configured_exists: bool
+):
+    """
+    The hooks fall back to the current branch's upstream remote, and the package reads
+    their notes without fetching them again.
+    """
+    repository = configured_repository
+    repository.write(relative_path="README.md", content="scratch repo\n")
+    repository.commit_everything(message="initial commit")
+    repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+    )
+    repository.run_git("remote", "add", "fork", str(repository.notes_remote_path))
+    repository.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
+    repository.run_git(
+        "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
+    )
+    repository.resolve_notes_remote_to(
+        remote=None if configured_exists else Path("no-such-remote")
+    )
+
+    served = repository.configuration_output(
+        command=f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} && "
+        'printf "%s" "${ACTIVE_NOTES_REMOTE}"'
+    )
+    repository.run_git("remote", "set-url", "fork", "no-such-remote")
+
+    assert (served == "fork") is not configured_exists
+    assert (
+        PersonalNotesBranch(
+            location=PersonalNotesLocation.resolve(
+                project_root=repository.project_root, environment={}
+            ),
+            git=GitCommandRunner(working_directory=repository.project_root),
+        ).serving_remote()
+        == served
+    )

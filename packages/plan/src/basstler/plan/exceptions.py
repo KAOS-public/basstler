@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
@@ -204,6 +204,40 @@ class YamlBooleanCoercionError(DataclassException, ValueError):
             f'quote its value in plan.yaml (e.g. {self.field_name}: "no") to avoid '
             "PyYAML's YAML 1.1 bare-token coercion"
         )
+
+
+# %% the index of the plans' branches
+
+
+@dataclass(kw_only=True)
+class MalformedBranchIndexError(DataclassException, ValueError):
+    """
+    Raised when a line of the index of the plans' branches is not a branch and a plan.
+    """
+
+    index_path: PurePath
+    """
+    The index, relative to the notes branch's root.
+    """
+
+    line_number: int
+    """
+    The line's number, counted from 1.
+    """
+
+    line: str
+    """
+    The line.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.index_path.as_posix()}, line {self.line_number}: expected a branch "
+            f"and a plan's id with one tab between them, got {self.line!r}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "save any plan again, which writes the whole index anew"
 
 
 # %% the plan's tracking issue

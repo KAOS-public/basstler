@@ -167,7 +167,8 @@ class SiteAddress:
         """
         :param repository: The repository whose notes hold the plan.
         :param plan_identifier: The plan's directory name, ``None`` for no plan.
-        :param item_identifier: The plan's item, ``None`` for no item.
+        :param item_identifier: The plan's item, ``None`` for no item; it names no page
+            without its plan, so it is left out then.
         :return: The address of the narrowest page those name.
         """
         if plan_identifier is None:

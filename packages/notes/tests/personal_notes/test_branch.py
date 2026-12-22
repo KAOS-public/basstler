@@ -5,8 +5,7 @@ branch.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
-from datetime import timedelta
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -16,7 +15,7 @@ from basstler.personal_notes.exceptions import (
     NotesPushRejectedError,
     UnsafeNotesPathError,
 )
-from basstler.git.commands import GitCommandRunner, GitCommandTimedOut
+from basstler.git.commands import GitCommandRunner
 from basstler.personal_notes.branch import (
     NotesBranchWriter,
     NotesEdit,
@@ -34,7 +33,6 @@ from basstler_testing.scratch_repository import (
     ScratchRepository,
     initialize_bare_repository,
 )
-from basstler_testing.silent_server import silent_server
 
 NOTES_FILE = PurePosixPath(".claude/personal/cram-notes.md")
 """
@@ -120,8 +118,21 @@ def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
     assert notes_branch(notes_repository).fetch() == "fork"
 
 
+def track_notes_on_fork(repository: ScratchRepository) -> None:
+    """
+    Make the current branch's upstream a second remote that has the notes branch too.
+
+    :param repository: The repository whose current branch is to track it.
+    """
+    repository.run_git("remote", "add", "fork", str(repository.notes_remote_path))
+    repository.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
+    repository.run_git(
+        "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
+    )
+
+
 @pytest.mark.parametrize("configured_has_the_branch", [True, False])
-def test_the_serving_remote_is_the_one_a_fetch_gets_the_branch_from(
+def test_the_serving_remote_is_the_one_the_branch_was_fetched_from(
     notes_repository, configured_has_the_branch: bool
 ):
     """
@@ -134,41 +145,54 @@ def test_the_serving_remote_is_the_one_a_fetch_gets_the_branch_from(
                 notes_repository.project_root.parent / "empty.git"
             )
         )
-    notes_repository.run_git(
-        "remote", "add", "fork", str(notes_repository.notes_remote_path)
-    )
-    notes_repository.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
-    notes_repository.run_git(
-        "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
-    )
+    track_notes_on_fork(notes_repository)
     branch = notes_branch(notes_repository)
 
-    assert branch.serving_remote() == branch.fetch()
+    assert branch.fetch() == branch.serving_remote()
     assert (branch.serving_remote() == "fork") is not configured_has_the_branch
 
 
-def test_a_remote_that_does_not_answer_is_not_taken_to_lack_the_branch(
+def test_a_remote_refusing_the_connection_after_the_fetch_still_served_the_branch(
     notes_repository,
 ):
     """
-    Taking the upstream for it could name a repository that holds other notes.
+    The upstream has notes too, which need not be the ones fetched.
     """
-    notes_repository.run_git("remote", "add", "fork", "nowhere")
-    notes_repository.run_git("config", f"branch.{ScratchBranch.WORK}.remote", "fork")
-    notes_repository.run_git(
-        "config", f"branch.{ScratchBranch.WORK}.merge", "refs/heads/main"
-    )
-    notes_repository.run_git("update-ref", "refs/remotes/fork/main", "HEAD")
+    track_notes_on_fork(notes_repository)
     branch = notes_branch(notes_repository)
-    with silent_server() as port:
-        unanswered = replace(
-            branch,
-            location=replace(branch.location, remote=f"git://127.0.0.1:{port}/notes"),
-            git=replace(branch.git, network_timeout=timedelta(seconds=0.5)),
-        )
+    served = branch.fetch()
+    notes_repository.notes_remote_path.rename(
+        notes_repository.project_root.parent / "unreachable.git"
+    )
+    notes_repository.run_git(
+        "remote",
+        "set-url",
+        "fork",
+        str(notes_repository.project_root.parent / "unreachable.git"),
+    )
 
-        with pytest.raises(GitCommandTimedOut):
-            unanswered.serving_remote()
+    assert branch.serving_remote() == served
+
+
+def test_the_upstream_serves_the_branch_where_the_configured_remote_does_not_exist(
+    notes_repository,
+):
+    """
+    Until the configured remote serves it again.
+    """
+    configured = notes_repository.notes_remote_path
+    track_notes_on_fork(notes_repository)
+    notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
+    branch = notes_branch(notes_repository)
+    branch.fetch()
+
+    assert branch.serving_remote() == "fork"
+
+    notes_repository.resolve_notes_remote_to(remote=configured)
+    recovered = notes_branch(notes_repository)
+    recovered.fetch()
+
+    assert recovered.serving_remote() == str(configured)
 
 
 def test_fetching_a_missing_branch_names_every_remote_tried(notes_repository):
