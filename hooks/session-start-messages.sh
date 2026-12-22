@@ -162,14 +162,6 @@ site_workflow_refresh_line_failed() {
   printf "could not check that the site workflow is current (%s) - run: %s" "${error}" "${command}"
 }
 
-# service_update_line_failed: the local site's service could not be moved onto this
-# session's release, so it may serve an older one.
-service_update_line_failed() {
-  local error="$1"
-  local command="$2"
-  printf "could not move the local site's service onto this release (%s) - run: %s" "${error}" "${command}"
-}
-
 # hub_line_registered: the plan site, and where this session's work sits on it.
 hub_line_registered() {
   local site_url="$1"
@@ -402,6 +394,13 @@ session_start_steps_line_not_run() {
 session_start_rows_labelled() {
   printf '%s\n' "$2" \
     | awk -v label="  $1:" '/^  [^ ]/ { labelled = index($0, label) == 1 } labelled'
+}
+
+# session_start_row_as_listed: the row labelled $1 of the rows $2, as a line listed below
+# another row; it keeps its label only where it says that nothing was checked.
+session_start_row_as_listed() {
+  session_start_rows_labelled "$1" "$2" \
+    | sed -e "s/^  $1: *not checked - /    $1: not checked - /" -e "s/^  $1: */    /"
 }
 
 # session_start_rows_not_labelled: the rows $2 without the one labelled $1.

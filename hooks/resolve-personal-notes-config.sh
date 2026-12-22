@@ -508,9 +508,6 @@ PLAN_SITE_MERGE_WORKFLOW_REMOVAL_MODULE="basstler.plan_site.merge_workflow_remov
 # basstler.plan_site.site_workflow_refresh: writes the current site workflow when the
 # site repository holds an older one, and says so.
 PLAN_SITE_SITE_WORKFLOW_REFRESH_MODULE="basstler.plan_site.site_workflow_refresh"
-# basstler.plan_site.local_commands: the plan site served on this computer; its
-# update-service command moves the installed service onto this session's release.
-PLAN_SITE_LOCAL_COMMANDS_MODULE="basstler.plan_site.local_commands"
 # basstler.personal_notes.access: in a cloud session, prints how to attach a notes
 # repository other than the checkout's own when the session cannot reach it.
 NOTES_ACCESS_MODULE="basstler.personal_notes.access"
