@@ -14,6 +14,7 @@ from enum import IntEnum, StrEnum
 from pathlib import Path
 
 from basstler.bash import Bash
+from basstler.class_property import classproperty
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.setup.locations import SetupPluginLocation
 from basstler.plugin_root import PluginRoot
@@ -176,6 +177,20 @@ class CheckStatus(StrEnum):
     Context rather than a verdict.
     """
 
+    @classproperty
+    def left_to_the_user(cls) -> frozenset[CheckStatus]:
+        """
+        The statuses of a check only the user can settle.
+        """
+        return frozenset({cls.NEEDS_SETUP, cls.UNVERIFIED, cls.MISMATCHED})
+
+    @classproperty
+    def incomplete(cls) -> frozenset[CheckStatus]:
+        """
+        The statuses of a clone that is not set up yet.
+        """
+        return cls.left_to_the_user | {cls.IN_PROGRESS}
+
 
 class ReportRowField(StrEnum):
     """
@@ -326,6 +341,22 @@ class SetupReport:
 # %% running the script
 
 
+class CheckSetupOption(StrEnum):
+    """
+    The check-setup.sh flags a gate passes.
+    """
+
+    ONLY = "--only"
+    """
+    Reports only the check named after it, and exits for the named checks alone.
+    """
+
+    REQUIRE_UPSTREAM = "--require-upstream"
+    """
+    Makes a project naming no upstream a check that needs setup.
+    """
+
+
 @dataclass(frozen=True, kw_only=True)
 class InspectedClone:
     """
@@ -376,4 +407,30 @@ class SetupCheckScript:
             env=dict(self.environment),
             capture_output=True,
             encoding="utf-8",
+        )
+
+    def report(
+        self,
+        *,
+        requested_checks: frozenset[SetupCheckName],
+        requires_upstream: bool = False,
+    ) -> SetupReport:
+        """
+        :param requested_checks: The checks to report on.
+        :param requires_upstream: Whether a project naming no upstream needs setup.
+        :return: What it reports for exactly those checks.
+        :raises CheckSetupFailedError: If it exits with a status that carries no report,
+            or its report lacks one of those checks or holds an unreadable row.
+        """
+        return SetupReport.from_completed_process(
+            process=self.run(
+                *([CheckSetupOption.REQUIRE_UPSTREAM] if requires_upstream else []),
+                *(
+                    argument
+                    for check in SetupCheckName
+                    if check in requested_checks
+                    for argument in (CheckSetupOption.ONLY, check)
+                ),
+            ),
+            requested_checks=requested_checks,
         )

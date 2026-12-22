@@ -625,6 +625,11 @@ class DatasetLocation(PathEnumeration):
     What the real command prints once it wrote the current site workflow.
     """
 
+    SETUP_CHECK_FAILING_STUB = STUBS / "check_setup_failing.sh"
+    """
+    Stands in for a check-setup.sh that stops before its first row.
+    """
+
     SETUP_CHECK_READING_THE_UPDATE_STUB = STUBS / "check_setup_reads_the_update.sh"
     """
     A script standing in for the setup check, which needs setup until the file of

@@ -40,22 +40,6 @@ This module's logger, which is also what its command prints through.
 # %% the skills that gate on their setup
 
 
-class CheckSetupOption(StrEnum):
-    """
-    The check-setup.sh flags a gate passes.
-    """
-
-    ONLY = "--only"
-    """
-    Reports only the check named after it, and exits for the named checks alone.
-    """
-
-    REQUIRE_UPSTREAM = "--require-upstream"
-    """
-    Makes a project naming no upstream a check that needs setup.
-    """
-
-
 @dataclass(frozen=True, kw_only=True)
 class BasstlerSkill(HyphenatedClassName, ABC):
     """
@@ -106,37 +90,17 @@ class BasstlerSkill(HyphenatedClassName, ABC):
         return cls.shared_checks | cls.additional_checks
 
     @classmethod
-    def check_setup_arguments(cls) -> list[str]:
-        """
-        :return: The flags that make check-setup.sh report exactly :attr:`required_checks`,
-            requiring an upstream when :attr:`SetupCheckName.STACK_UPSTREAM` is among them.
-        """
-        upstream = (
-            [CheckSetupOption.REQUIRE_UPSTREAM]
-            if SetupCheckName.STACK_UPSTREAM in cls.required_checks
-            else []
-        )
-        return [
-            *upstream,
-            *(
-                argument
-                for check in SetupCheckName
-                if check in cls.required_checks
-                for argument in (CheckSetupOption.ONLY, check)
-            ),
-        ]
-
-    @classmethod
     def gate(cls, *, script: SetupCheckScript) -> SetupReport:
         """
         :param script: The clone's check-setup.sh.
-        :return: What it reports for this skill's checks, exiting for them alone.
+        :return: What it reports for exactly :attr:`required_checks`, requiring an
+            upstream when :attr:`SetupCheckName.STACK_UPSTREAM` is among them.
         :raises CheckSetupFailedError: If it exits with a status that carries no report,
             or its report lacks one of those checks or holds an unreadable row.
         """
-        return SetupReport.from_completed_process(
-            process=script.run(*cls.check_setup_arguments()),
+        return script.report(
             requested_checks=cls.required_checks,
+            requires_upstream=SetupCheckName.STACK_UPSTREAM in cls.required_checks,
         )
 
     @classmethod

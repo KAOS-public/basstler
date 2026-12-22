@@ -11,6 +11,7 @@ import basstler.setup.feature_tips
 
 from basstler.class_property import classproperty
 from basstler.locations import PluginLocation
+from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.plugin import (
@@ -28,6 +29,7 @@ from basstler.setup.checks import (
     ToolingFilesCheck,
     WrittenLocalInstructionsCheck,
 )
+from basstler.setup.inspection import setup_app
 from basstler.setup.session_start_steps import PluginUpdatesReport
 from basstler.setup.steps import ForkSetupSteps
 
@@ -77,7 +79,8 @@ class NotesContribution(PackageContribution):
     """
     The session-start hooks that load the personal notes, write the new features' tips
     and collect the review comments, the report on the plugin's updates, the setup
-    checks, the notes' setup skill and the setup steps left to the user.
+    checks and the ``basstler setup`` command, the notes' setup skill and the setup steps
+    left to the user.
     """
 
     @classproperty
@@ -100,5 +103,6 @@ class NotesContribution(PackageContribution):
             WrittenLocalInstructionsCheck(),
             PackageDependenciesCheck(),
             FeatureTipsCheck(),
+            CommandGroup(app=setup_app),
             ForkSetupSteps(),
         )

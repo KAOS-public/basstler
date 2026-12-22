@@ -8,6 +8,7 @@ personal-notes remote - no network access or real personal-notes branch involved
 from __future__ import annotations
 
 import subprocess
+import sys
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
@@ -17,6 +18,7 @@ import pytest
 from basstler.environment import EnvironmentFlag, UserDirectoryVariable
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.locations import (
+    BasstlerVariable,
     ClaudeCodeStateLocation,
     ClaudeCodeVariable,
     PackageLocation,
@@ -25,6 +27,7 @@ from basstler.locations import (
 )
 from basstler.setup import dependencies
 from basstler.setup.feature_tips import FeatureTipsSetup
+from basstler.setup.inspection import setup_app
 from basstler.setup.locations import SetupPluginLocation, SetupUserDataLocation
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.personal_notes import access
@@ -1379,3 +1382,68 @@ def test_every_skill_stops_without_the_notes_branch(
 
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert report.results[SetupCheckName.NOTES_BRANCH].status == CheckStatus.NEEDS_SETUP
+
+
+# %% the command answering the same
+
+
+def break_everything_checked_in_process(repository: ScratchRepository) -> None:
+    """
+    Make every check ``basstler setup check`` answers without the script need setup.
+
+    :param repository: The fixture-built scratch repository, whose plugin and project
+        are changed.
+    """
+    for path in (
+        repository.plugin_root / SetupPrerequisiteFile.PLUGIN_MANIFEST,
+        repository.plugin_root / SetupPrerequisiteFile.PLAN_SCHEMA,
+        repository.plugin_root / PluginLocation.HOOK_REGISTRATIONS,
+        repository.project_root / ".gitignore",
+        repository.project_root / ProjectLocation.LOCAL_INSTRUCTIONS,
+    ):
+        path.unlink()
+
+
+@pytest.mark.parametrize("is_set_up", [True, False], ids=["set up", "not set up"])
+def test_the_command_prints_the_script_s_rows(
+    check_setup_repository: ScratchRepository, is_set_up: bool
+):
+    """
+    Until the script calls the command, a check answered by both says the same in both.
+    """
+    if not is_set_up:
+        break_everything_checked_in_process(check_setup_repository)
+    script = check_setup_repository.run_hook_script(
+        script_name=SetupPluginLocation.SETUP_CHECK_SCRIPT.name
+    )
+    script_interpreter = check_setup_repository.configuration_value(
+        variable_name=ConfigurationVariable.PYTHON
+    )
+
+    command = subprocess.run(
+        [sys.executable, "-m", "basstler", setup_app.name[0], "check"],
+        cwd=check_setup_repository.project_root,
+        env=check_setup_repository.runner_environment(
+            **{BasstlerVariable.PLUGIN_ROOT: str(check_setup_repository.plugin_root)}
+        ),
+        capture_output=True,
+        encoding="utf-8",
+    )
+
+    # The script names its interpreter as a session calls it, the command by its path.
+    assert command.stdout.splitlines() == [
+        row.replace(
+            f"installed for {script_interpreter}",
+            f"installed for {Path(sys.executable).as_posix()}",
+        )
+        for row in script.stdout.splitlines()
+    ]
+    assert (
+        command.returncode
+        == script.returncode
+        == (
+            SetupCheckExitCode.SUCCESS
+            if is_set_up
+            else SetupCheckExitCode.SETUP_INCOMPLETE
+        )
+    )
