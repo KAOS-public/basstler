@@ -16,7 +16,10 @@ from libcst import matchers
 from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
-from basstler.code_rules.variable_setting import SettingPart, VariableSetting
+from basstler.code_rules.environment_variable_setting import (
+    EnvironmentSettingPart,
+    EnvironmentVariableSetting,
+)
 from basstler.environment import FOLDER_LIST_VARIABLES
 
 # %% the variables
@@ -24,17 +27,24 @@ from basstler.environment import FOLDER_LIST_VARIABLES
 
 class FolderListVariableName(CodePattern):
     """
-    The name of one of :data:`~basstler.environment.FOLDER_LIST_VARIABLES`: its text, or
-    a member of any class named as the member holding it is.
+    An expression naming one of :data:`~basstler.environment.FOLDER_LIST_VARIABLES`: its
+    text, a bare name spelled the same, or an attribute spelled as its enumeration
+    member, with or without ``.value``. The class of the attribute is not looked at.
 
-        >>> source = "'PATH', 'HOME', PATH, AnyClass.IMPORT_PATH, AnyClass.NO_BYTECODE"
-        >>> FolderListVariableName.sources_in(source=source)
+        >>> FolderListVariableName.sources_in(source="'PATH', PATH, AnyClass.IMPORT_PATH")
         ["'PATH'", 'PATH', 'AnyClass.IMPORT_PATH']
+        >>> FolderListVariableName.sources_in(source="AnyClass.IMPORT_PATH.value")
+        ['AnyClass.IMPORT_PATH.value', 'AnyClass.IMPORT_PATH']
+        >>> FolderListVariableName.sources_in(source="'HOME', AnyClass.NO_BYTECODE")
+        []
     """
 
     @classproperty
     def matcher(cls) -> matchers.OneOf:
         member_names = {variable.name for variable in FOLDER_LIST_VARIABLES}
+        member = matchers.Attribute(
+            attr=matchers.Name(matchers.MatchIfTrue(member_names.__contains__))
+        )
         return matchers.OneOf(
             matchers.SimpleString(
                 matchers.MatchIfTrue(
@@ -42,9 +52,8 @@ class FolderListVariableName(CodePattern):
                 )
             ),
             matchers.Name(matchers.MatchIfTrue(FOLDER_LIST_VARIABLES.__contains__)),
-            matchers.Attribute(
-                attr=matchers.Name(matchers.MatchIfTrue(member_names.__contains__))
-            ),
+            member,
+            matchers.Attribute(value=member, attr=matchers.Name("value")),
         )
 
 
@@ -67,11 +76,15 @@ class FolderListTextFinder:
         """
         :return: Every node of :attr:`module` giving such text.
         """
-        for shape in concrete_subclasses(VariableSetting):
+        for shape in concrete_subclasses(EnvironmentVariableSetting):
             for setting in shape.found_in(module=self.module):
                 parts = shape.captures(node=setting.node)
-                if FolderListVariableName.matches(node=parts[SettingPart.VARIABLE]):
-                    yield from self.text_nodes_of(node=parts[SettingPart.VALUE])
+                if FolderListVariableName.matches(
+                    node=parts[EnvironmentSettingPart.VARIABLE]
+                ):
+                    yield from self.text_nodes_of(
+                        node=parts[EnvironmentSettingPart.VALUE]
+                    )
 
     @classmethod
     def text_nodes_of(cls, *, node: libcst.CSTNode) -> Iterator[libcst.CSTNode]:

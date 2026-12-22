@@ -15,9 +15,9 @@ from basstler.code_modification.patterns import CodePattern
 # %% the patterns
 
 
-class SettingPart(StrEnum):
+class EnvironmentSettingPart(StrEnum):
     """
-    The parts of a :class:`VariableSetting` its matcher saves by name.
+    The parts of a :class:`EnvironmentVariableSetting` its matcher saves by name.
     """
 
     VARIABLE = "variable"
@@ -38,14 +38,21 @@ class SettingPart(StrEnum):
         return matchers.SaveMatchedNode(matchers.DoNotCare(), self)
 
 
-class VariableSetting(CodePattern, ABC):
+class EnvironmentVariableSetting(CodePattern, ABC):
     """
     A shape of code giving a variable its value, whose matcher saves each
-    :class:`SettingPart`; each subclass is one shape.
+    :class:`EnvironmentSettingPart`; each subclass is one shape.
+
+        >>> [
+        ...     shape.__name__
+        ...     for shape in EnvironmentVariableSetting.__subclasses__()
+        ...     if shape.sources_in(source="{'PATH': a}")
+        ... ]
+        ['DictionaryEntry']
     """
 
 
-class DictionaryEntry(VariableSetting):
+class DictionaryEntry(EnvironmentVariableSetting):
     """
     An entry of a dictionary.
 
@@ -56,11 +63,12 @@ class DictionaryEntry(VariableSetting):
     @classproperty
     def matcher(cls) -> matchers.DictElement:
         return matchers.DictElement(
-            key=SettingPart.VARIABLE.matcher, value=SettingPart.VALUE.matcher
+            key=EnvironmentSettingPart.VARIABLE.matcher,
+            value=EnvironmentSettingPart.VALUE.matcher,
         )
 
 
-class KeywordArgument(VariableSetting):
+class KeywordArgument(EnvironmentVariableSetting):
     """
     An argument passed by keyword.
 
@@ -71,12 +79,14 @@ class KeywordArgument(VariableSetting):
     @classproperty
     def matcher(cls) -> matchers.Arg:
         return matchers.Arg(
-            keyword=matchers.SaveMatchedNode(matchers.Name(), SettingPart.VARIABLE),
-            value=SettingPart.VALUE.matcher,
+            keyword=matchers.SaveMatchedNode(
+                matchers.Name(), EnvironmentSettingPart.VARIABLE
+            ),
+            value=EnvironmentSettingPart.VALUE.matcher,
         )
 
 
-class ItemAssignment(VariableSetting):
+class ItemAssignment(EnvironmentVariableSetting):
     """
     An assignment to one item.
 
@@ -86,14 +96,16 @@ class ItemAssignment(VariableSetting):
 
     @classproperty
     def matcher(cls) -> matchers.Assign:
-        item = matchers.SubscriptElement(matchers.Index(SettingPart.VARIABLE.matcher))
+        item = matchers.SubscriptElement(
+            matchers.Index(EnvironmentSettingPart.VARIABLE.matcher)
+        )
         return matchers.Assign(
             targets=[matchers.AssignTarget(matchers.Subscript(slice=[item]))],
-            value=SettingPart.VALUE.matcher,
+            value=EnvironmentSettingPart.VALUE.matcher,
         )
 
 
-class SetenvCall(VariableSetting):
+class SetenvCall(EnvironmentVariableSetting):
     """
     A call of a method named ``setenv``, as :meth:`pytest.MonkeyPatch.setenv` is.
 
@@ -106,8 +118,8 @@ class SetenvCall(VariableSetting):
         return matchers.Call(
             func=matchers.Attribute(attr=matchers.Name("setenv")),
             args=[
-                matchers.Arg(SettingPart.VARIABLE.matcher),
-                matchers.Arg(SettingPart.VALUE.matcher),
+                matchers.Arg(EnvironmentSettingPart.VARIABLE.matcher),
+                matchers.Arg(EnvironmentSettingPart.VALUE.matcher),
                 matchers.ZeroOrMore(),
             ],
         )

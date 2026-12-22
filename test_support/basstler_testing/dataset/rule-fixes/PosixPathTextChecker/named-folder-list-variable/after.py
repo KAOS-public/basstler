@@ -15,6 +15,7 @@ from basstler_testing.constants.environment import SearchPathVariable
 
 ENVIRONMENT = {
     Variable.IMPORT_PATH: str(ProjectLocation.PLANS),
+    Variable.IMPORT_PATH.value: str(ProjectLocation.PLANS),
     SearchPathVariable.EXECUTABLE_SEARCH_PATH: str(ProjectLocation.PLANS),
 }
 pytest.MonkeyPatch().setenv(

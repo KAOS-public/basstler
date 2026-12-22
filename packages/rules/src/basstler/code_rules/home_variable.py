@@ -18,7 +18,7 @@ from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_rules.checker import CodeRuleViolation
 from basstler.code_rules.syntax_tree_checker import SyntaxTreeChecker
-from basstler.code_rules.variable_setting import SetenvCall
+from basstler.code_rules.environment_variable_setting import SetenvCall
 from basstler.environment import OperatingSystemVariable
 
 # %% the pattern
@@ -26,7 +26,7 @@ from basstler.environment import OperatingSystemVariable
 
 class HomeVariableSetting(CodePattern):
     """
-    A :class:`~basstler.code_rules.variable_setting.SetenvCall` whose first argument is
+    A :class:`~basstler.code_rules.environment_variable_setting.SetenvCall` whose first argument is
     the literal name ``HOME``.
 
         >>> source = "patch.setenv('HOME', home); patch.setenv('PATH', path)"
