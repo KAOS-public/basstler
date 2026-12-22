@@ -283,6 +283,62 @@ class ServeSettings:
         )
 
 
+# %% following the session's release
+
+
+@dataclass(frozen=True, kw_only=True)
+class ServiceMove:
+    """
+    The installed service's move onto the release this interpreter runs.
+    """
+
+    installed: UserService
+    """
+    The service as it is installed.
+    """
+
+    release: ReleaseVersion
+    """
+    The release it is to serve.
+    """
+
+    @classmethod
+    def pending(cls) -> ServiceMove | None:
+        """
+        :return: The move still to make, ``None`` when no service is installed or it
+            already serves this release.
+        """
+        release = ReleaseVersion.installed(distribution=Distribution.HUB)
+        installed = (
+            Desktop.from_this_computer().service_kind.installed_for_current_user()
+        )
+        if (
+            release is None
+            or installed is None
+            or not installed.should_move_to(release=release)
+        ):
+            return None
+        return cls(installed=installed, release=release)
+
+    def carry_out(self) -> None:
+        """
+        Serve the service from this interpreter, with the settings and ``PATH`` it had.
+
+        :raises UserServiceInstallError: If the service's controller refuses to restart
+            it.
+        :raises LocalSitePortTaken: If a server the service does not run listens on its
+            port, so the service moved would find it taken.
+        """
+        settings = ServeSettings.from_service_command(command=self.installed.command)
+        if LocalSiteServer.port_is_taken(port=settings.port) and not settings.served_by(
+            service=self.installed
+        ):
+            raise LocalSitePortTaken(port=settings.port)
+        replace(
+            self.installed, command=settings.service_command(), release=self.release
+        ).install()
+
+
 # %% the commands
 
 plan_site_app = App(
@@ -400,23 +456,14 @@ def update_service() -> None:
     :raises LocalSitePortTaken: If a server the service does not run listens on its
         port, so the service moved would find it taken.
     """
-    release = ReleaseVersion.installed(distribution=Distribution.HUB)
-    installed = Desktop.from_this_computer().service_kind.installed_for_current_user()
-    if (
-        release is None
-        or installed is None
-        or not installed.should_move_to(release=release)
-    ):
+    move = ServiceMove.pending()
+    if move is None:
         return
-    settings = ServeSettings.from_service_command(command=installed.command)
-    if LocalSiteServer.port_is_taken(port=settings.port) and not settings.served_by(
-        service=installed
-    ):
-        raise LocalSitePortTaken(port=settings.port)
-    replace(installed, command=settings.service_command(), release=release).install()
+    move.carry_out()
     logger.info(
-        f"moved the local site's service from {installed.release or 'an unknown release'} "
-        f"to {release}, run by {sys.executable}"
+        f"moved the local site's service from "
+        f"{move.installed.release or 'an unknown release'} to {move.release}, run by "
+        f"{sys.executable}"
     )
 
 

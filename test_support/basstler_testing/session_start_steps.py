@@ -97,6 +97,19 @@ class ListingCheck(Check):
 
 
 @dataclass(frozen=True, kw_only=True)
+class SilentStep(LocalStep):
+    """
+    A step with nothing to say.
+    """
+
+    def run(self, *, project_root: Path) -> None:
+        """
+        :meth:`LocalStep.run`, answering nothing.
+        """
+        super().run(project_root=project_root)
+
+
+@dataclass(frozen=True, kw_only=True)
 class SlowUpdate(LocalStep):
     """
     A step bringing something up to date that is still at it long after a check started

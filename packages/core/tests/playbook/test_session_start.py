@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Iterator
+from concurrent.futures import Future, wait
 from pathlib import Path
 from threading import Barrier, Timer
 
@@ -24,6 +25,7 @@ from basstler.playbook.exceptions import ReportLineNotPrintable
 from basstler.playbook.playbook import Playbook, PlaybookFile
 from basstler.playbook.session_start import (
     NOT_CHECKED_PREFIX,
+    Deadline,
     SessionStart,
     SummaryRow,
 )
@@ -36,6 +38,7 @@ from basstler_testing.session_start_steps import (
     ListingCheck,
     LocalStep,
     RaisingStep,
+    SilentStep,
     SlowUpdate,
     WaitingCheck,
     WaitingStep,
@@ -110,6 +113,17 @@ def test_the_checks_run_at_the_same_time(tmp_path: Path):
     )
 
 
+def test_a_step_with_nothing_to_say_has_no_row(tmp_path: Path):
+    """
+    The summary goes from the row before it to the row after it.
+    """
+    silent_step, check = SilentStep(line="never said"), Check(line="answered")
+    rows = SessionStart(playbook=Playbook(components=(silent_step, check))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert rows == (SummaryRow(summary_label=check.summary_label, line=check.line),)
+
+
 # %% a step that does not answer as it should
 
 
@@ -178,6 +192,35 @@ def test_a_check_not_answering_by_the_deadline_is_reported_not_checked(
     )
 
 
+MORE_CHECKS_THAN_WORKERS = 33
+"""
+One more than the threads a pool has by default on any machine.
+"""
+
+
+def test_a_check_never_started_by_the_deadline_is_reported_not_checked(
+    tmp_path: Path, hanging_check: WaitingCheck
+):
+    """
+    A check still queued behind the others is as unanswered as one still running.
+    """
+    checks = (hanging_check,) * MORE_CHECKS_THAN_WORKERS
+
+    rows = SessionStart(playbook=Playbook(components=checks)).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+
+    assert rows == (
+        (
+            SummaryRow.from_lateness(
+                summary_label=hanging_check.summary_label,
+                deadline_seconds=DEADLINE_SECONDS,
+            ),
+        )
+        * MORE_CHECKS_THAN_WORKERS
+    )
+
+
 @pytest.fixture
 def hanging_local_step() -> Iterator[WaitingStep]:
     """
@@ -208,6 +251,46 @@ def test_a_local_step_not_answering_by_the_deadline_ends_the_run_there(
             summary_label=step.summary_label, deadline_seconds=DEADLINE_SECONDS
         )
         for step in (hanging_local_step, later_step, check)
+    )
+
+
+def wait_ending_early(deadline: Deadline, *answers: Future) -> None:
+    """
+    Stands in for :meth:`Deadline.wait_for`, giving up well before the deadline, as a
+    coarse clock does by a moment.
+    """
+    wait(answers, timeout=DEADLINE_SECONDS)
+
+
+def test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there(
+    tmp_path: Path,
+    hanging_local_step: WaitingStep,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    No step starts beside one still running, though the deadline does not read as
+    passed.
+    """
+    monkeypatch.setattr(Deadline, "wait_for", wait_ending_early)
+    runs: list[str] = []
+    later_step, check = (
+        LocalStep(line="written", runs=runs),
+        Check(line="answered", runs=runs),
+    )
+    deadline_seconds = 60 * DEADLINE_SECONDS
+
+    rows = SessionStart(
+        playbook=Playbook(components=(hanging_local_step, later_step, check))
+    ).run(project_root=tmp_path, deadline_seconds=deadline_seconds)
+
+    assert (runs, rows) == (
+        [],
+        tuple(
+            SummaryRow.from_lateness(
+                summary_label=step.summary_label, deadline_seconds=deadline_seconds
+            )
+            for step in (hanging_local_step, later_step, check)
+        ),
     )
 
 
