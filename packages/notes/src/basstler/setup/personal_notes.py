@@ -37,7 +37,7 @@ from basstler.plugin_root import PluginRoot
 from basstler.setup.exceptions import ForeignNotesRemoteError, HookScriptFailedError
 from basstler.setup.report import (
     CheckStatus,
-    SetupCheck,
+    SetupCheckName,
     SetupCheckScript,
     SetupReport,
 )
@@ -321,7 +321,7 @@ class PersonalNotesSetup:
         access = details.parse(
             body=self.github.client.get(path=details.path)
         ).contents_access
-        notes_branch = initial_report.results[SetupCheck.NOTES_BRANCH].status
+        notes_branch = initial_report.results[SetupCheckName.NOTES_BRANCH].status
         if notes_branch is not CheckStatus.OK or access is not PermissionLevel.WRITE:
             raise ForeignNotesRemoteError(repository=repository, login=login)
         logger.info(
@@ -351,7 +351,7 @@ class PersonalNotesSetup:
         :param initial_report: check-setup.sh's report from before anything was written.
         """
         if (
-            initial_report.results[SetupCheck.NOTES_BRANCH].status
+            initial_report.results[SetupCheckName.NOTES_BRANCH].status
             is not CheckStatus.NEEDS_SETUP
         ):
             logger.info("The notes branch already exists; left untouched.")
@@ -370,7 +370,7 @@ class PersonalNotesSetup:
         if not self.request.starter_notes:
             return
         if (
-            initial_report.results[SetupCheck.NOTES_FILE].status
+            initial_report.results[SetupCheckName.NOTES_FILE].status
             is not CheckStatus.NEEDS_SETUP
         ):
             logger.info("The notes file already exists; not seeding it.")

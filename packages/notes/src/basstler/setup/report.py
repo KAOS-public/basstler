@@ -22,7 +22,7 @@ from basstler.setup.exceptions import CheckSetupFailedError
 # %% what a report is made of
 
 
-class SetupCheck(StrEnum):
+class SetupCheckName(StrEnum):
     """
     The checks check-setup.sh reports on, in the order it prints them.
     """
@@ -245,7 +245,7 @@ class SetupReport:
     The status the script exited with.
     """
 
-    results: dict[SetupCheck, CheckResult]
+    results: dict[SetupCheckName, CheckResult]
     """
     Every reported check, keyed by the check it reports on.
     """
@@ -260,7 +260,7 @@ class SetupReport:
         cls,
         *,
         process: subprocess.CompletedProcess[str],
-        requested_checks: frozenset[SetupCheck] = frozenset(SetupCheck),
+        requested_checks: frozenset[SetupCheckName] = frozenset(SetupCheckName),
     ) -> SetupReport:
         """
         Parse a finished check-setup.sh run.
@@ -284,10 +284,10 @@ class SetupReport:
             if check in RepositoryCheck:
                 repository_results.append(result)
             else:
-                results[SetupCheck(check)] = result
+                results[SetupCheckName(check)] = result
         missing_checks = [
             check
-            for check in SetupCheck
+            for check in SetupCheckName
             if check in requested_checks and check not in results
         ]
         if (
@@ -316,7 +316,7 @@ class SetupReport:
         return (
             len(fields) == len(ReportRowPosition)
             and (
-                fields[ReportRowPosition.CHECK] in SetupCheck
+                fields[ReportRowPosition.CHECK] in SetupCheckName
                 or fields[ReportRowPosition.CHECK] in RepositoryCheck
             )
             and fields[ReportRowPosition.STATUS] in CheckStatus

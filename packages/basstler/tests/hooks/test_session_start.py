@@ -59,7 +59,7 @@ from basstler.playbook.exceptions import PlaybookNotDeclared
 from basstler.package_map import Distribution
 from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
-from basstler.setup.report import CheckStatus, SetupCheck
+from basstler.setup.report import CheckStatus, SetupCheckName
 from basstler.shell_configuration import (
     PersonalNotesSetting,
     ShellConfigurationFunction,
@@ -1400,7 +1400,7 @@ def test_names_every_check_that_could_not_be_verified(
         )
         if status == CheckStatus.UNVERIFIED
     )
-    assert unverified_check == SetupCheck.PLAN_SITE
+    assert unverified_check == SetupCheckName.PLAN_SITE
     assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
         SummaryMessage.CHECKS_NEED_SETUP, "1"
     )
@@ -2884,7 +2884,7 @@ def test_the_steps_bringing_things_up_to_date_run_before_the_setup_check(
 
     assert result.returncode == 0, result.stderr
     assert "v0.0.1" in summary_value(result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION)
-    assert f"    {SetupCheck.UPSTREAM_REVIEWS_ACTION}: " not in result.stdout
+    assert f"    {SetupCheckName.UPSTREAM_REVIEWS_ACTION}: " not in result.stdout
 
 
 def test_every_step_s_row_stands_in_its_place_in_the_summary(
