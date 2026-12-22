@@ -54,7 +54,7 @@ from basstler.plan.merged_items.every_plan import (
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
 from basstler.plan_site import merge_workflow_removal, site_workflow_refresh
 from basstler.plan_site.local_commands import ServeSettings
-from basstler.plan_site.session_start_steps import LocalServiceUpdate
+from basstler.plan_site.session_start_steps import LocalServiceUpdate, SiteAccessCheck
 from basstler.plan_site.user_service import SystemdUserService
 from basstler.plan_site.hub import SiteAddress
 from basstler.playbook.exceptions import PlaybookNotDeclared
@@ -2631,6 +2631,8 @@ def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
 def test_links_a_tracked_branch_to_its_plan_on_the_site(
     session_start_repository: ScratchRepository,
 ):
+    declare_playbook(session_start_repository, PlaybookSnippet.EMPTY)
+
     result = publish_and_run(
         session_start_repository,
         {
@@ -2794,6 +2796,45 @@ def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
     assert result.returncode == 0, result.stderr
     assert site_workflow_refresh.__name__ in result.stdout
     assert failure in result.stdout
+
+
+# %% the access to the site's repository
+
+
+def test_what_is_said_of_the_site_access_is_listed_first_below_the_plan_site(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The notes name a site whose repository cannot be told, so the check fails before it
+    asks GitHub anything.
+    """
+    declare_playbook(session_start_repository, PlaybookSnippet.SITE_ACCESS_CHECK)
+
+    result = publish_and_run(
+        session_start_repository,
+        {
+            SiteProjectLocation.PLAN_HUB: HUB_FILE,
+            SiteWorkflowLocation.PLAN_SITE_DISPATCH: "not a workflow",
+        },
+        {
+            SiteWorkflowRefreshStubVariable.FAILURE: "refused the site workflow",
+            MergeWorkflowRemovalStubVariable.FAILURE: "refused the merge workflow",
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    lines = result.stdout.splitlines()
+    (site_row,) = (
+        row
+        for row, line in enumerate(lines)
+        if line.startswith(f"  {SummaryLine.PLAN_SITE}:")
+    )
+    access, workflow, removal = lines[site_row + 1 : site_row + 4]
+    assert access.startswith(
+        f"    {SiteAccessCheck.summary_label}: {NOT_CHECKED_PREFIX}"
+    )
+    assert site_workflow_refresh.__name__ in workflow
+    assert merge_workflow_removal.__name__ in removal
 
 
 # %% the local site's service

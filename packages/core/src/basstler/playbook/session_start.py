@@ -93,6 +93,15 @@ class StepReport:
     What the line is about, each listed on a line of its own below the row.
     """
 
+    @classmethod
+    def from_text(cls, text: str) -> StepReport:
+        """
+        :param text: What the step says, of at least one line.
+        :return: The report of its first line, listing the lines after it.
+        """
+        line, *details = text.splitlines()
+        return cls(line, tuple(details))
+
     def __post_init__(self) -> None:
         """
         :raises ReportLineNotPrintable: If a line would break the summary's layout.
