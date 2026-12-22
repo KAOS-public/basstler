@@ -173,9 +173,10 @@ is the link from `release_height` in the source to the variable in the model.
    named symbol, and gave exact references where search gave 76% precision [15]. Light static
    structure improved finding the right function by 2.2 points and halved the variation
    between runs [16].
-6. **Running is not always expensive.** Here two full runs of 13 basstler groups, 3,059
-   tests, took under two and a half minutes together. For basstler, run. For a robot, reason
-   first.
+6. **Running is sometimes cheap, but less often than I first thought.** Two full runs of 13
+   basstler groups, 3,059 tests, took under two and a half minutes together. That leaves out
+   the two slowest groups. The session building the run-based tool reports 24 minutes for one
+   full trial of #486 with all suites. That supports the user. For a robot it holds even more.
 
 ## 5. The test
 
@@ -235,6 +236,26 @@ This is the best evidence *for* the user's idea in this study: one explicit stat
 an invisible break into a proven one. It also shows that we need not build the prover.
 
 The check must read the merge with `main`. On either branch alone there is nothing to find.
+
+### Which kinds of change need knowledge from the source
+
+The session building the run-based tool (branch `experiment/change-impact`, `988405fd`) looked
+at the last 24 merged pull requests that change source functions. By its report, a record of
+which functions each test runs hardly narrows them: a full trial still selects a median of
+5,610 of 5,618 tests. Each of the 24 also changes something such a record cannot answer for.
+Those numbers are its own; they are not written up on that branch and I did not repeat them.
+
+| Kind of change | Pull requests of 24 | Fact that would name the affected code |
+|---|---|---|
+| Class fields or bases | 19 | Constructor arguments, fields read and written, class hierarchy. Shown on #486. |
+| Methods added or removed | 15 | Class hierarchy with calls. Not shown; my one wrong answer was close to this kind. |
+| Code outside functions | 13 | Partly: who reads a module's value. Not what loading the module sets off. |
+| Removed or renamed | 11 | Calls, mentions and imports |
+| Signatures | 10 | Arguments given at calls. One question, right. |
+
+So static facts fit four of the five kinds, and the fifth in part. This is what the facts
+hold, not a measurement: they were not run on the 24 pull requests. That is the next test
+worth doing.
 
 ### Limits of the test
 
