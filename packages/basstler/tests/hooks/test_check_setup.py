@@ -8,15 +8,19 @@ personal-notes remote - no network access or real personal-notes branch involved
 from __future__ import annotations
 
 import subprocess
+import sys
+from dataclasses import dataclass
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
 
 import pytest
 
+from basstler.bash import Bash
 from basstler.environment import EnvironmentFlag, UserDirectoryVariable
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.locations import (
+    BasstlerVariable,
     ClaudeCodeStateLocation,
     ClaudeCodeVariable,
     PackageLocation,
@@ -25,12 +29,14 @@ from basstler.locations import (
 )
 from basstler.setup import dependencies
 from basstler.setup.feature_tips import FeatureTipsSetup
+from basstler.setup.inspection import setup_app
 from basstler.setup.locations import SetupPluginLocation, SetupUserDataLocation
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.personal_notes import access
 from basstler.plan_site import build_start, dispatch_check, publication
 from basstler.plan_site.dispatch_check import UNVERIFIED_PREFIX
 from basstler.plan_site.hub import HubFileKey
+from basstler.playbook.session_start import NOT_CHECKED_PREFIX
 from basstler.plugin_root import PluginRoot
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
@@ -1379,3 +1385,291 @@ def test_every_skill_stops_without_the_notes_branch(
 
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert report.results[SetupCheckName.NOTES_BRANCH].status == CheckStatus.NEEDS_SETUP
+
+
+# %% the command answering the same
+
+
+def break_everything_checked_in_process(repository: ScratchRepository) -> None:
+    """
+    Make every check ``basstler setup check`` answers without the script need setup.
+
+    :param repository: The fixture-built scratch repository, whose plugin and project
+        are changed.
+    """
+    for path in (
+        repository.plugin_root / SetupPrerequisiteFile.PLUGIN_MANIFEST,
+        repository.plugin_root / SetupPrerequisiteFile.PLAN_SCHEMA,
+        repository.plugin_root / PluginLocation.HOOK_REGISTRATIONS,
+        repository.project_root / ".gitignore",
+        repository.project_root / ProjectLocation.LOCAL_INSTRUCTIONS,
+    ):
+        path.unlink()
+
+
+@dataclass(frozen=True, kw_only=True)
+class SetupCheckRuns:
+    """
+    The same clone checked by the command and by the script.
+    """
+
+    command: subprocess.CompletedProcess[str]
+    """
+    The finished ``basstler setup check``.
+    """
+
+    script: subprocess.CompletedProcess[str]
+    """
+    The finished check-setup.sh, its paths written the way the command writes them.
+    """
+
+    @classmethod
+    def in_directory(
+        cls, *, repository: ScratchRepository, directory: Path, **environment: str
+    ) -> SetupCheckRuns:
+        """
+        :param repository: The repository whose plugin and home are used.
+        :param directory: The directory both run in.
+        :param environment: The variables both run with on top of the repository's own;
+            an empty one counts as unset.
+        :return: Both finished runs.
+        """
+        script_path = repository.plugin_root / SetupPluginLocation.SETUP_CHECK_SCRIPT
+        variables = repository.runner_environment(
+            **{
+                BasstlerVariable.PLUGIN_ROOT: str(repository.plugin_root),
+                **environment,
+            }
+        )
+        script, command = (
+            subprocess.run(
+                arguments,
+                cwd=directory,
+                env=variables,
+                capture_output=True,
+                encoding="utf-8",
+            )
+            for arguments in (
+                Bash.locate(environment=variables).command(script_path),
+                (sys.executable, "-m", "basstler", setup_app.name[0], "check"),
+            )
+        )
+        # The script names its interpreter as a session calls it and a directory as Git
+        # Bash writes it on Windows; the command names both by their native path.
+        script_interpreter = repository.configuration_value(
+            variable_name=ConfigurationVariable.PYTHON
+        )
+        output = script.stdout.replace(
+            f"installed for {script_interpreter}",
+            f"installed for {Path(sys.executable).as_posix()}",
+        )
+        error_output = script.stderr
+        for path in (repository.plugin_root, repository.project_root, directory):
+            output = output.replace(BashPath(path=path).text, path.as_posix())
+            error_output = error_output.replace(
+                BashPath(path=path).text, path.as_posix()
+            )
+        return cls(
+            command=command,
+            script=subprocess.CompletedProcess(
+                args=script.args,
+                returncode=script.returncode,
+                stdout=output,
+                stderr=error_output,
+            ),
+        )
+
+
+@pytest.mark.parametrize("is_set_up", [True, False], ids=["set up", "not set up"])
+def test_the_command_prints_the_script_s_rows(
+    check_setup_repository: ScratchRepository, is_set_up: bool
+):
+    """
+    Until the script calls the command, a check answered by both says the same in both.
+    """
+    if not is_set_up:
+        break_everything_checked_in_process(check_setup_repository)
+
+    runs = SetupCheckRuns.in_directory(
+        repository=check_setup_repository, directory=check_setup_repository.project_root
+    )
+
+    assert runs.command.stdout.splitlines() == runs.script.stdout.splitlines()
+    assert (
+        runs.command.returncode
+        == runs.script.returncode
+        == (
+            SetupCheckExitCode.SUCCESS
+            if is_set_up
+            else SetupCheckExitCode.SETUP_INCOMPLETE
+        )
+    )
+
+
+def test_the_command_says_an_install_is_under_way_as_the_script_does(
+    check_setup_repository: ScratchRepository, running_shell_process_id: int
+):
+    """
+    Every requirement is there, and the clone is still not set up until the install ends.
+    """
+    mark_an_install_in_progress(check_setup_repository, running_shell_process_id)
+
+    runs = SetupCheckRuns.in_directory(
+        repository=check_setup_repository, directory=check_setup_repository.project_root
+    )
+
+    assert runs.command.stdout.splitlines() == runs.script.stdout.splitlines()
+    assert (
+        SetupReport.from_completed_process(process=runs.command)
+        .results[SetupCheckName.PACKAGE_DEPENDENCIES]
+        .status
+        is CheckStatus.IN_PROGRESS
+    )
+    assert (
+        runs.command.returncode
+        == runs.script.returncode
+        == SetupCheckExitCode.SETUP_INCOMPLETE
+    )
+
+
+def test_the_command_prints_a_row_for_every_other_repository_as_the_script_does(
+    dispatch_with_other_repository: ScratchRepository,
+):
+    """
+    The rows about other repositories come after the fixed ones.
+    """
+    runs = SetupCheckRuns.in_directory(
+        repository=dispatch_with_other_repository,
+        directory=dispatch_with_other_repository.project_root,
+    )
+
+    assert runs.command.stdout.splitlines() == runs.script.stdout.splitlines()
+    assert SetupReport.from_completed_process(
+        process=runs.command
+    ).repository_results == [
+        CheckResult(
+            status=CheckStatus.INFORMATIONAL,
+            detail="another repository's latest run failed",
+        )
+    ]
+
+
+# %% the command where a file cannot be read
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnreadableFile:
+    """
+    A file the setup checks read, and what each caller reports where it is not text.
+    """
+
+    check: SetupCheckName
+    """
+    The one check that reads it.
+    """
+
+    script_status: CheckStatus
+    """
+    What check-setup.sh reports.
+    """
+
+    command_status: CheckStatus
+    """
+    What the command reports.
+    """
+
+    command_exit_code: SetupCheckExitCode
+    """
+    What the command exits with where everything else is set up.
+    """
+
+
+@pytest.mark.parametrize(
+    "unreadable",
+    [
+        UnreadableFile(
+            check=SetupCheckName.SESSION_START_HOOK,
+            script_status=CheckStatus.OK,
+            command_status=CheckStatus.UNVERIFIED,
+            command_exit_code=SetupCheckExitCode.SETUP_INCOMPLETE,
+        ),
+        UnreadableFile(
+            check=SetupCheckName.FEATURE_TIPS,
+            script_status=CheckStatus.INFORMATIONAL,
+            command_status=CheckStatus.INFORMATIONAL,
+            command_exit_code=SetupCheckExitCode.SUCCESS,
+        ),
+    ],
+    ids=["hook registrations", "user settings"],
+)
+def test_the_command_says_a_file_was_not_checked_in_its_own_row_only(
+    check_setup_repository: ScratchRepository,
+    unreadable: UnreadableFile,
+    tmp_path: Path,
+):
+    """
+    Every other row is the script's, which guesses about the file or words it otherwise.
+    """
+    settings_directory = tmp_path / "claude-settings"
+    settings_directory.mkdir()
+    path = {
+        SetupCheckName.SESSION_START_HOOK: check_setup_repository.plugin_root
+        / PluginLocation.HOOK_REGISTRATIONS,
+        SetupCheckName.FEATURE_TIPS: settings_directory
+        / ClaudeCodeStateLocation.USER_SETTINGS,
+    }[unreadable.check]
+    path.write_bytes(b"\xff " + PluginLocation.SESSION_START_SCRIPT.name.encode())
+
+    runs = SetupCheckRuns.in_directory(
+        repository=check_setup_repository,
+        directory=check_setup_repository.project_root,
+        **{
+            ClaudeCodeVariable.CONFIGURATION_DIRECTORY: str(settings_directory),
+            ClaudeCodeVariable.REMOTE: "",
+        },
+    )
+
+    command_report, script_report = (
+        SetupReport.from_completed_process(process=run)
+        for run in (runs.command, runs.script)
+    )
+    command_result = command_report.results.pop(unreadable.check)
+    script_result = script_report.results.pop(unreadable.check)
+    assert command_report.results == script_report.results
+    assert (command_result.status, script_result.status) == (
+        unreadable.command_status,
+        unreadable.script_status,
+    )
+    assert command_result.detail.startswith(NOT_CHECKED_PREFIX)
+    assert command_report.exit_code is unreadable.command_exit_code
+
+
+# %% the command outside a git work tree
+
+
+@pytest.mark.parametrize("names_project", [False, True])
+def test_the_command_refuses_outside_a_repository_as_the_script_does(
+    check_setup_repository: ScratchRepository,
+    outside_any_repository: Path,
+    names_project: bool,
+):
+    """
+    One line says why nothing was checked, whether the session names its project or the
+    command runs where it is.
+    """
+    runs = SetupCheckRuns.in_directory(
+        repository=check_setup_repository,
+        directory=outside_any_repository,
+        **{
+            ClaudeCodeVariable.PROJECT_DIRECTORY: (
+                str(outside_any_repository) if names_project else ""
+            )
+        },
+    )
+
+    assert (runs.command.stdout, runs.command.stderr, runs.command.returncode) == (
+        runs.script.stdout,
+        runs.script.stderr,
+        SetupCheckExitCode.NOT_IN_REPOSITORY,
+    )
+    assert runs.script.returncode == SetupCheckExitCode.NOT_IN_REPOSITORY
