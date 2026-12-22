@@ -73,6 +73,9 @@ nothing and is listed in `unreadable_project_files`.
 - What a type alias stands for: a reference names the alias, whose record holds its value
   as written.
 - The order of imports, and definitions a string or a call builds while running.
+- What Python finds beside a script it runs: an import is read from the import roots, so
+  a module of a script's own directory never stands before an installed one.
+- What an `import *` written below a definition of the same name puts in its place.
 
 ## Records
 {% for record in records.records %}
