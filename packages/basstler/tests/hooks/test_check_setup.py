@@ -1209,7 +1209,7 @@ def test_a_check_that_hangs_does_not_hold_the_command(
         ),
         capture_output=True,
         encoding="utf-8",
-        timeout=HangingCheck.seconds / 10,
+        timeout=HangingCheck.seconds / 60,
     )
 
     report = SetupReport.from_completed_process(process=process)
