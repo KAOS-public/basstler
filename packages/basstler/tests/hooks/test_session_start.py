@@ -52,7 +52,11 @@ from basstler.plan.merged_items.every_plan import (
     MergedItemsSummary,
 )
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
-from basstler.plan_site import merge_workflow_removal, site_workflow_refresh
+from basstler.plan_site import (
+    merge_workflow_removal,
+    site_repository,
+    site_workflow_refresh,
+)
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.session_start_steps import LocalServiceUpdate, SiteAccessCheck
 from basstler.plan_site.user_service import SystemdUserService
@@ -2692,6 +2696,7 @@ def publish_hub_and_run(
     :param environment: Variables to set for the hook's run.
     :return: The finished session-start.sh process.
     """
+    declare_playbook(repository, PlaybookSnippet.EMPTY)
     return publish_and_run(
         repository, {SiteProjectLocation.PLAN_HUB: HUB_FILE}, environment
     )
@@ -2809,12 +2814,13 @@ def test_what_is_said_of_the_site_access_is_listed_first_below_the_plan_site(
     asks GitHub anything.
     """
     declare_playbook(session_start_repository, PlaybookSnippet.SITE_ACCESS_CHECK)
+    unreadable_workflow = "not a workflow"
 
     result = publish_and_run(
         session_start_repository,
         {
             SiteProjectLocation.PLAN_HUB: HUB_FILE,
-            SiteWorkflowLocation.PLAN_SITE_DISPATCH: "not a workflow",
+            SiteWorkflowLocation.PLAN_SITE_DISPATCH: unreadable_workflow,
         },
         {
             SiteWorkflowRefreshStubVariable.FAILURE: "refused the site workflow",
@@ -2830,9 +2836,10 @@ def test_what_is_said_of_the_site_access_is_listed_first_below_the_plan_site(
         if line.startswith(f"  {SummaryLine.PLAN_SITE}:")
     )
     access, workflow, removal = lines[site_row + 1 : site_row + 4]
-    assert access.startswith(
-        f"    {SiteAccessCheck.summary_label}: {NOT_CHECKED_PREFIX}"
-    )
+    with pytest.raises(TypeError) as untold:
+        site_repository.SiteRepository.from_dispatch_workflow(unreadable_workflow)
+    failure = SummaryRow.from_failure(SiteAccessCheck.summary_label, untold.value)
+    assert access == f"    {failure.summary_label}: {failure.line}"
     assert site_workflow_refresh.__name__ in workflow
     assert merge_workflow_removal.__name__ in removal
 

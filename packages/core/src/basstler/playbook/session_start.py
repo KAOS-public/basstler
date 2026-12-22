@@ -96,11 +96,26 @@ class StepReport:
     @classmethod
     def from_text(cls, text: str) -> StepReport:
         """
-        :param text: What the step says, of at least one line.
-        :return: The report of its first line, listing the lines after it.
+        :param text: What the step says, of at least one line; it may quote what a
+            service answered.
+        :return: The report of its first line, listing the lines after it, without the
+            characters that do not print.
         """
-        line, *details = text.splitlines()
+        line, *details = map(cls.printable, text.splitlines())
         return cls(line, tuple(details))
+
+    @staticmethod
+    def printable(text: str) -> str:
+        """
+        :param text: Any text.
+        :return: It with a space for each whitespace character, and without the other
+            characters that do not print.
+        """
+        return "".join(
+            " " if character.isspace() else character
+            for character in text
+            if character.isspace() or character.isprintable()
+        )
 
     def __post_init__(self) -> None:
         """
@@ -258,11 +273,8 @@ class SummaryRow:
             credential the error names.
         """
         message = CredentialRedaction.from_environment().redacted(str(error))
-        reason = " ".join(message.split()) or type(error).__name__
-        printable_reason = "".join(
-            character for character in reason if character.isprintable()
-        )
-        return cls(summary_label, f"{NOT_CHECKED_PREFIX}{printable_reason}")
+        reason = " ".join(StepReport.printable(message).split()) or type(error).__name__
+        return cls(summary_label, f"{NOT_CHECKED_PREFIX}{reason}")
 
     @classmethod
     def from_lateness(cls, summary_label: str, deadline_seconds: float) -> SummaryRow:

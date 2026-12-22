@@ -38,7 +38,7 @@ from basstler.plan_site.session_start_steps import LocalServiceUpdate, SiteAcces
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_service import SystemctlWord, UserService
 from basstler.playbook.contribution import PackageContribution
-from basstler.playbook.session_start import Deadline, StepReport
+from basstler.playbook.session_start import Deadline, SessionStartPhase, StepReport
 from basstler.program_call import ProgramCall
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
@@ -454,7 +454,7 @@ def site_recording_clone(
         Remote(git, RemoteName.ORIGIN), PersonalNotesSetting.BRANCH.default
     ).write(
         {
-            SiteProjectLocation.PLAN_HUB: (
+            SiteProjectLocation.PLAN_HUB.as_posix(): (
                 f"registry: {SITE.repository.owner}/notes\nsite_url: {SITE.site_url}"
             )
         },
@@ -508,6 +508,7 @@ def test_the_access_check_is_in_the_default_playbook():
     Every session start without a playbook of its own checks the access.
     """
     assert SiteAccessCheck() in HubContribution.playbook_components
+    assert SiteAccessCheck.phase is SessionStartPhase.CHECK
 
 
 def test_the_move_is_in_the_default_playbook():
