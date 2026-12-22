@@ -5,7 +5,8 @@ branch.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import timedelta
 from pathlib import Path, PurePosixPath
 
 import pytest
@@ -15,7 +16,7 @@ from basstler.personal_notes.exceptions import (
     NotesPushRejectedError,
     UnsafeNotesPathError,
 )
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandRunner, GitCommandTimedOut
 from basstler.personal_notes.branch import (
     NotesBranchWriter,
     NotesEdit,
@@ -33,6 +34,7 @@ from basstler_testing.scratch_repository import (
     ScratchRepository,
     initialize_bare_repository,
 )
+from basstler_testing.silent_server import silent_server
 
 NOTES_FILE = PurePosixPath(".claude/personal/cram-notes.md")
 """
@@ -136,6 +138,30 @@ def test_the_serving_remote_is_the_one_a_fetch_gets_the_branch_from(
 
     assert branch.serving_remote() == branch.fetch()
     assert (branch.serving_remote() == "fork") is not configured_has_the_branch
+
+
+def test_a_remote_that_does_not_answer_is_not_taken_to_lack_the_branch(
+    notes_repository,
+):
+    """
+    Taking the upstream for it could name a repository that holds other notes.
+    """
+    notes_repository.run_git("remote", "add", "fork", "nowhere")
+    notes_repository.run_git("config", f"branch.{ScratchBranch.WORK}.remote", "fork")
+    notes_repository.run_git(
+        "config", f"branch.{ScratchBranch.WORK}.merge", "refs/heads/main"
+    )
+    notes_repository.run_git("update-ref", "refs/remotes/fork/main", "HEAD")
+    branch = notes_branch(notes_repository)
+    with silent_server() as port:
+        unanswered = replace(
+            branch,
+            location=replace(branch.location, remote=f"git://127.0.0.1:{port}/notes"),
+            git=replace(branch.git, network_timeout=timedelta(seconds=0.5)),
+        )
+
+        with pytest.raises(GitCommandTimedOut):
+            unanswered.serving_remote()
 
 
 def test_fetching_a_missing_branch_names_every_remote_tried(notes_repository):
