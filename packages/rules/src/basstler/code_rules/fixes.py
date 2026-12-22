@@ -148,7 +148,7 @@ class KeywordArgumentFix(CodeFix[CallLackingKeywordArgument], ABC):
 @dataclass(frozen=True)
 class UnfixablePlace:
     """
-    A place breaking a rule that its fix leaves to a person.
+    A place breaking a rule that its fix leaves to a person or an agent.
     """
 
     location: CodeRange
@@ -165,7 +165,7 @@ class UnfixablePlace:
 class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
     """
     A checker whose fix changes the places it reports, but for the ones it leaves to a
-    person.
+    person or an agent.
     """
 
     @classproperty
