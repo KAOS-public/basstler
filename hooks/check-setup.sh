@@ -92,8 +92,8 @@ error_in() {
 CHECK_ERRORS="$(mktemp)"
 CHECK_STATUS=0
 ROWS="$("${BASSTLER_PYTHON}" -m basstler setup check "$@" 2> "${CHECK_ERRORS}")" || CHECK_STATUS=$?
-# Python, and a package without this command, fail with status 1 too, so only a
-# known check's row says the checks ran.
+# Python fails with status 1 too where it cannot import the package, so only a known
+# check's row says the checks ran.
 if [[ "${CHECK_STATUS}" -le 1 && "${KNOWN_CHECKS}" == *" ${ROWS%%$'\t'*} "* ]]; then
   cat "${CHECK_ERRORS}" >&2
   rm -f "${CHECK_ERRORS}"
