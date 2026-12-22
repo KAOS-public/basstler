@@ -9,7 +9,7 @@ from pathlib import PurePosixPath
 from basstler.git.commands import GitCommandRunner
 from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 
-from .scratch_repository import ScratchRepository
+from basstler_testing.scratch_repository import ScratchRepository
 
 # %% a notes branch keeping files
 
@@ -25,13 +25,15 @@ def notes_branch_keeping(
     :param fetched: Whether the clone has fetched that branch.
     :return: That branch.
     """
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
-    scratch_repository.publish_notes_branch(files)
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
+    scratch_repository.publish_notes_branch(files=files)
     scratch_repository.resolve_notes_remote_to()
     branch = PersonalNotesBranch(
-        PersonalNotesLocation.resolve(scratch_repository.project_root, {}),
-        GitCommandRunner(scratch_repository.project_root),
+        location=PersonalNotesLocation.resolve(
+            project_root=scratch_repository.project_root, environment={}
+        ),
+        git=GitCommandRunner(working_directory=scratch_repository.project_root),
     )
     if fetched:
         branch.fetch()

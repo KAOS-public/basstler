@@ -32,7 +32,7 @@ from basstler_testing.github.visibility_client import visibility_client
 from basstler_testing.notes_branch import notes_branch_keeping
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import UPSTREAM
 
-PRIVATE_REPOSITORY = Repository("an-owner", "private-repository")
+PRIVATE_REPOSITORY = Repository(owner="an-owner", name="private-repository")
 """
 A private repository whose comments may be evidence.
 """
@@ -61,7 +61,9 @@ def decision_kind(
     return DecisionKind(
         name=name,
         evidence=(
-            CommentLink.from_url(f"{repository.pull_request_url(1)}#discussion_r1"),
+            CommentLink.from_url(
+                url=f"{repository.pull_request_url(number=1)}#discussion_r1"
+            ),
         ),
         confirmed_at=CONFIRMED_AT,
         parent_name=parent_name,
@@ -81,7 +83,7 @@ def test_a_decision_kind_names_who_settles_a_point_of_it():
     entry = decision_kind("kind", Decider.JUDGE).to_json()
 
     assert entry["settled_by"] == Decider.JUDGE.value
-    assert DecisionKind.from_json(entry).settled_by is Decider.JUDGE
+    assert DecisionKind.from_json(data=entry).settled_by is Decider.JUDGE
 
 
 def test_a_decision_kind_that_nobody_settles_is_refused():
@@ -91,7 +93,7 @@ def test_a_decision_kind_that_nobody_settles_is_refused():
     entry = decision_kind("kind").to_json() | {"settled_by": "nobody"}
 
     with pytest.raises(ValidationError) as raised:
-        DecisionKind.from_json(entry)
+        DecisionKind.from_json(data=entry)
 
     assert {(error["type"], error["loc"][-1]) for error in raised.value.errors()} == {
         ("enum", "settled_by")
@@ -107,7 +109,7 @@ def test_a_decision_kind_without_a_key_it_needs_is_refused(missing):
     del entry[missing]
 
     with pytest.raises(ValidationError) as raised:
-        DecisionKind.from_json(entry)
+        DecisionKind.from_json(data=entry)
 
     assert {(error["type"], error["loc"][-1]) for error in raised.value.errors()} == {
         ("missing", missing)
@@ -121,7 +123,7 @@ def test_a_decision_kind_with_a_key_it_does_not_know_is_refused():
     entry = decision_kind("kind").to_json() | {"settled": "owner"}
 
     with pytest.raises(ValidationError) as raised:
-        DecisionKind.from_json(entry)
+        DecisionKind.from_json(data=entry)
 
     assert {(error["type"], error["loc"][-1]) for error in raised.value.errors()} == {
         ("unexpected_keyword_argument", "settled")
@@ -136,8 +138,12 @@ def test_a_catalogue_reads_the_entries_its_generic_parameter_binds():
     A catalogue declares its entry class once, as the parameter it binds.
     """
 
-    @dataclass(frozen=True)
+    @dataclass(frozen=True, kw_only=True)
     class BoundOnly(Catalogue[DecisionKind]):
+        """
+        A catalogue that declares nothing but its file.
+        """
+
         catalogue_file = ReviewCriterionLocation.DECISION_KINDS
 
     assert BoundOnly.entry_type is DecisionKind
@@ -152,9 +158,9 @@ def test_a_refinement_of_a_decision_kind_takes_its_parent_s_place():
         "replacement", Decider.JUDGE, parent_name="retired", retires_parent=True
     )
 
-    assert DecisionKindCatalogue((retired, replacement)).effective_entries() == (
-        replacement,
-    )
+    assert DecisionKindCatalogue(
+        entries=(retired, replacement)
+    ).effective_entries() == (replacement,)
 
 
 def test_private_evidence_never_reaches_public_notes():
@@ -162,14 +168,15 @@ def test_private_evidence_never_reaches_public_notes():
     A decision kind citing a private repository's comment is refused in public notes.
     """
     guard = PrivateCommentGuard(
-        UPSTREAM, visibility_client(public=[UPSTREAM], private=[PRIVATE_REPOSITORY])
+        notes_repository=UPSTREAM,
+        github=visibility_client(public=[UPSTREAM], private=[PRIVATE_REPOSITORY]),
     )
     catalogue = DecisionKindCatalogue(
-        (decision_kind("leaked", repository=PRIVATE_REPOSITORY),)
+        entries=(decision_kind("leaked", repository=PRIVATE_REPOSITORY),)
     )
 
     with pytest.raises(PrivateCommentsInPublicNotesError):
-        catalogue.ensure_evidence_may_be_kept(guard)
+        catalogue.ensure_evidence_may_be_kept(guard=guard)
 
 
 # %% reading from the notes
@@ -179,14 +186,17 @@ def test_the_catalogue_reads_from_the_notes(scratch_repository):
     """
     The decision-kinds file on the notes branch reads as its entries, in their order.
     """
-    text = TextFile(DatasetLocation.DECISION_KINDS).read()
+    text = TextFile(path=DatasetLocation.DECISION_KINDS).read()
     branch = notes_branch_keeping(
         scratch_repository,
         {PurePosixPath(ReviewCriterionLocation.DECISION_KINDS.as_posix()): text},
     )
 
     catalogue = DecisionKindCatalogue.read_from(
-        branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
+        branch=branch,
+        guard=PrivateCommentGuard(
+            notes_repository=UPSTREAM, github=visibility_client(public=[UPSTREAM])
+        ),
     )
 
     assert [(entry.name, entry.settled_by) for entry in catalogue.entries] == [
@@ -198,22 +208,25 @@ def test_the_criteria_file_is_not_read_as_decision_kinds(scratch_repository):
     """
     Decision kinds are read from their own file, whatever else the notes keep.
     """
-    text = TextFile(DatasetLocation.REVIEW_CRITERIA).read()
+    text = TextFile(path=DatasetLocation.REVIEW_CRITERIA).read()
     branch = notes_branch_keeping(
         scratch_repository,
         {PurePosixPath(ReviewCriterionLocation.CRITERIA.as_posix()): text},
     )
 
     assert DecisionKindCatalogue.read_from(
-        branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
-    ) == DecisionKindCatalogue(())
+        branch=branch,
+        guard=PrivateCommentGuard(
+            notes_repository=UPSTREAM, github=visibility_client(public=[UPSTREAM])
+        ),
+    ) == DecisionKindCatalogue(entries=())
 
 
 def test_a_notes_branch_never_fetched_is_refused(scratch_repository):
     """
     Decision kinds the clone has not fetched are never read as none.
     """
-    text = TextFile(DatasetLocation.DECISION_KINDS).read()
+    text = TextFile(path=DatasetLocation.DECISION_KINDS).read()
     branch = notes_branch_keeping(
         scratch_repository,
         {PurePosixPath(ReviewCriterionLocation.DECISION_KINDS.as_posix()): text},
@@ -222,5 +235,8 @@ def test_a_notes_branch_never_fetched_is_refused(scratch_repository):
 
     with pytest.raises(NotesBranchNotFetchedError):
         DecisionKindCatalogue.read_from(
-            branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
+            branch=branch,
+            guard=PrivateCommentGuard(
+                notes_repository=UPSTREAM, github=visibility_client(public=[UPSTREAM])
+            ),
         )

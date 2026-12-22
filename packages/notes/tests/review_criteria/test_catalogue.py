@@ -33,7 +33,7 @@ from basstler_testing.github.visibility_client import visibility_client
 from basstler_testing.notes_branch import notes_branch_keeping
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import UPSTREAM
 
-PRIVATE_REPOSITORY = Repository("an-owner", "private-repository")
+PRIVATE_REPOSITORY = Repository(owner="an-owner", name="private-repository")
 """
 A private repository whose comments may be evidence.
 """
@@ -60,7 +60,9 @@ def criterion(
     return Criterion(
         name=name,
         evidence=(
-            CommentLink.from_url(f"{repository.pull_request_url(1)}#discussion_r1"),
+            CommentLink.from_url(
+                url=f"{repository.pull_request_url(number=1)}#discussion_r1"
+            ),
         ),
         confirmed_at=CONFIRMED_AT,
         parent_name=parent_name,
@@ -81,7 +83,7 @@ def test_a_refinement_stands_beside_the_criterion_it_sharpens():
     parent = criterion("parent")
     sharper = criterion("sharper", parent_name="parent")
 
-    assert CriterionCatalogue((parent, sharper)).effective_entries() == (
+    assert CriterionCatalogue(entries=(parent, sharper)).effective_entries() == (
         parent,
         sharper,
     )
@@ -96,7 +98,7 @@ def test_a_retiring_refinement_takes_its_parent_s_place():
     untouched = criterion("untouched")
 
     assert CriterionCatalogue(
-        (retired, replacement, untouched)
+        entries=(retired, replacement, untouched)
     ).effective_entries() == (replacement, untouched)
 
 
@@ -161,7 +163,7 @@ def test_a_catalogue_that_does_not_hold_together_is_refused(entries, error):
     entry.
     """
     with pytest.raises(error):
-        CriterionCatalogue(entries)
+        CriterionCatalogue(entries=entries)
 
 
 def refusals(raised: pytest.ExceptionInfo[ValidationError]) -> set[tuple[str, str]]:
@@ -179,7 +181,7 @@ def test_a_criterion_without_evidence_is_refused():
     entry = criterion("unfounded").to_json() | {"evidence": []}
 
     with pytest.raises(ValidationError) as raised:
-        Criterion.from_json(entry)
+        Criterion.from_json(data=entry)
 
     assert refusals(raised) == {("too_short", "evidence")}
 
@@ -191,7 +193,7 @@ def test_an_entry_without_a_name_is_refused():
     entry = criterion("unnamed").to_json() | {"name": ""}
 
     with pytest.raises(ValidationError) as raised:
-        Criterion.from_json(entry)
+        Criterion.from_json(data=entry)
 
     assert refusals(raised) == {("string_too_short", "name")}
 
@@ -210,7 +212,7 @@ def test_an_entry_with_a_key_it_does_not_know_is_refused(misspelling):
     entry = criterion("misspelled").to_json() | misspelling
 
     with pytest.raises(ValidationError) as raised:
-        Criterion.from_json(entry)
+        Criterion.from_json(data=entry)
 
     assert refusals(raised) == {("unexpected_keyword_argument", *misspelling)}
 
@@ -230,12 +232,14 @@ def test_private_evidence_may_be_kept_in_private_notes(notes_repository):
     Evidence reaches notes no less private than the comment.
     """
     guard = PrivateCommentGuard(
-        notes_repository,
-        visibility_client(private=[UPSTREAM, PRIVATE_REPOSITORY]),
+        notes_repository=notes_repository,
+        github=visibility_client(private=[UPSTREAM, PRIVATE_REPOSITORY]),
     )
 
     assert (
-        CriterionCatalogue((criterion("private"),)).ensure_evidence_may_be_kept(guard)
+        CriterionCatalogue(entries=(criterion("private"),)).ensure_evidence_may_be_kept(
+            guard=guard
+        )
         is None
     )
 
@@ -245,14 +249,18 @@ def test_private_evidence_never_reaches_public_notes():
     A criterion citing a private repository's comment is refused in public notes.
     """
     guard = PrivateCommentGuard(
-        UPSTREAM, visibility_client(public=[UPSTREAM], private=[PRIVATE_REPOSITORY])
+        notes_repository=UPSTREAM,
+        github=visibility_client(public=[UPSTREAM], private=[PRIVATE_REPOSITORY]),
     )
     catalogue = CriterionCatalogue(
-        (criterion("public"), criterion("leaked", repository=PRIVATE_REPOSITORY))
+        entries=(
+            criterion("public"),
+            criterion("leaked", repository=PRIVATE_REPOSITORY),
+        )
     )
 
     with pytest.raises(PrivateCommentsInPublicNotesError):
-        catalogue.ensure_evidence_may_be_kept(guard)
+        catalogue.ensure_evidence_may_be_kept(guard=guard)
 
 
 # %% reading from the notes
@@ -262,14 +270,17 @@ def test_the_catalogue_reads_from_the_notes(scratch_repository):
     """
     The criteria file on the notes branch reads as its entries, in their order.
     """
-    text = TextFile(DatasetLocation.REVIEW_CRITERIA).read()
+    text = TextFile(path=DatasetLocation.REVIEW_CRITERIA).read()
     branch = notes_branch_keeping(
         scratch_repository,
         {PurePosixPath(ReviewCriterionLocation.CRITERIA.as_posix()): text},
     )
 
     catalogue = CriterionCatalogue.read_from(
-        branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
+        branch=branch,
+        guard=PrivateCommentGuard(
+            notes_repository=UPSTREAM, github=visibility_client(public=[UPSTREAM])
+        ),
     )
 
     assert [entry.name for entry in catalogue.entries] == [
@@ -286,15 +297,18 @@ def test_notes_without_criteria_read_as_an_empty_catalogue(scratch_repository):
     )
 
     assert CriterionCatalogue.read_from(
-        branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
-    ) == CriterionCatalogue(())
+        branch=branch,
+        guard=PrivateCommentGuard(
+            notes_repository=UPSTREAM, github=visibility_client(public=[UPSTREAM])
+        ),
+    ) == CriterionCatalogue(entries=())
 
 
 def test_a_notes_branch_never_fetched_is_refused(scratch_repository):
     """
     Criteria the clone has not fetched are never read as none.
     """
-    text = TextFile(DatasetLocation.REVIEW_CRITERIA).read()
+    text = TextFile(path=DatasetLocation.REVIEW_CRITERIA).read()
     branch = notes_branch_keeping(
         scratch_repository,
         {PurePosixPath(ReviewCriterionLocation.CRITERIA.as_posix()): text},
@@ -303,5 +317,8 @@ def test_a_notes_branch_never_fetched_is_refused(scratch_repository):
 
     with pytest.raises(NotesBranchNotFetchedError):
         CriterionCatalogue.read_from(
-            branch, PrivateCommentGuard(UPSTREAM, visibility_client(public=[UPSTREAM]))
+            branch=branch,
+            guard=PrivateCommentGuard(
+                notes_repository=UPSTREAM, github=visibility_client(public=[UPSTREAM])
+            ),
         )

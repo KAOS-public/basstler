@@ -29,7 +29,7 @@ class PackageIndex(StrEnum):
             PackageIndex.PYPI: None,
         }[self]
 
-    def publishing_environment(self, distribution_name: str) -> str:
+    def publishing_environment(self, *, distribution_name: str) -> str:
         """
         :param distribution_name: The distribution published, or an expression giving it.
         :return: The GitHub environment the distribution is published to the index from.

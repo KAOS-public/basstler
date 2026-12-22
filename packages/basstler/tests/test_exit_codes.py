@@ -34,6 +34,9 @@ def test_every_error_nothing_extends_can_be_raised(failure: type[CommandFailure]
     "failure", command_failures(), ids=lambda failure: failure.__qualname__
 )
 def test_every_command_failure_declares_its_status(failure: type[CommandFailure]):
+    """
+    A concrete error ends its command with an :class:`ExitCode` its caller can read.
+    """
     assert isinstance(failure.exit_code, ExitCode)
 
 

@@ -49,7 +49,7 @@ class DecisionKind(CatalogueEntry):
 # %% a catalogue
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DecisionKindCatalogue(Catalogue[DecisionKind]):
     """
     The decision kinds a repository's notes keep.

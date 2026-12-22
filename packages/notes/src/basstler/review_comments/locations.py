@@ -25,7 +25,7 @@ class ReviewCommentLocation(ProjectFile):
     """
 
     @classmethod
-    def pull_request_record(cls, number: int) -> PurePosixPath:
+    def pull_request_record(cls, *, number: int) -> PurePosixPath:
         """
         :param number: A pull request's number.
         :return: Where its record lives, from the notes branch's root.

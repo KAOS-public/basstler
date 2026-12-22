@@ -91,7 +91,7 @@ class Criterion(CatalogueEntry):
 # %% a catalogue
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
     """
     Confirmed entries whose refinements each name another of them.
@@ -107,7 +107,7 @@ class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
         """
         The class each entry of the file is read as.
         """
-        return cls.bound_type_argument(Catalogue)
+        return cls.bound_type_argument(generic_base=Catalogue)
 
     @classproperty
     @abstractmethod
@@ -125,11 +125,13 @@ class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
         parents: dict[str, str | None] = {}
         for entry in self.entries:
             if entry.name in parents:
-                raise DuplicateEntryNameError(entry)
+                raise DuplicateEntryNameError(entry=entry)
             parents[entry.name] = entry.parent_name
         retired: set[str | None] = set()
         for entry in self.entries:
-            error = InconsistentRefinementError.found_in(entry, parents, retired)
+            error = InconsistentRefinementError.found_in(
+                entry=entry, parents=parents, retired=retired
+            )
             if error is not None:
                 raise error
             if entry.retires_parent:
@@ -142,7 +144,7 @@ class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
         retired = {entry.parent_name for entry in self.entries if entry.retires_parent}
         return tuple(entry for entry in self.entries if entry.name not in retired)
 
-    def ensure_evidence_may_be_kept(self, guard: PrivateCommentGuard) -> None:
+    def ensure_evidence_may_be_kept(self, *, guard: PrivateCommentGuard) -> None:
         """
         :param guard: Which repositories' comments the notes keeping the catalogue may
             keep.
@@ -152,10 +154,12 @@ class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
         for repository in dict.fromkeys(
             link.repository for entry in self.entries for link in entry.evidence
         ):
-            guard.ensure_may_keep(repository)
+            guard.ensure_may_keep(repository=repository)
 
     @classmethod
-    def read_from(cls, branch: PersonalNotesBranch, guard: PrivateCommentGuard) -> Self:
+    def read_from(
+        cls, *, branch: PersonalNotesBranch, guard: PrivateCommentGuard
+    ) -> Self:
         """
         :param branch: The personal-notes branch keeping the catalogue, as last
             fetched.
@@ -167,23 +171,30 @@ class Catalogue[EntryType: CatalogueEntry](TypeBinding, ABC):
         :raises PrivateCommentsInPublicNotesError: See
             :meth:`ensure_evidence_may_be_kept`.
         """
-        if branch.git.commit_or_none(FetchedBranchReference.PERSONAL_NOTES) is None:
-            raise NotesBranchNotFetchedError(FetchedBranchReference.PERSONAL_NOTES)
+        if (
+            branch.git.commit_or_none(reference=FetchedBranchReference.PERSONAL_NOTES)
+            is None
+        ):
+            raise NotesBranchNotFetchedError(
+                reference=FetchedBranchReference.PERSONAL_NOTES
+            )
         text = branch.git.file_at(
-            FetchedBranchReference.PERSONAL_NOTES, cls.catalogue_file
+            commit=FetchedBranchReference.PERSONAL_NOTES,
+            path=cls.catalogue_file,
         )
         if text is None:
-            return cls(())
+            return cls(entries=())
         catalogue = cls(
-            tuple(
-                cls.entry_type.from_json(entry) for entry in yaml.safe_load(text) or ()
+            entries=tuple(
+                cls.entry_type.from_json(data=entry)
+                for entry in yaml.safe_load(text) or ()
             )
         )
-        catalogue.ensure_evidence_may_be_kept(guard)
+        catalogue.ensure_evidence_may_be_kept(guard=guard)
         return catalogue
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CriterionCatalogue(Catalogue[Criterion]):
     """
     The review criteria a repository's notes keep.

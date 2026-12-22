@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
 from dataclasses import dataclass
 from http import HTTPStatus
 from pathlib import Path
@@ -19,7 +20,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.client import GitHubAttemptReader, GitHubResponse, HttpMethod
 from basstler.github.credential import CredentialProvider
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import GitHubRequestFailed, GitHubRequestTimedOut
 from basstler.github.repository import Repository
 from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.run_listing import RunListing
@@ -37,6 +38,7 @@ from basstler.plan_site.dispatch_check import (
     FailureAfterSuccessCause,
     ReadRefusal,
     RepositoryDispatch,
+    SecretState,
     TokenSecret,
     UnreadableDispatch,
 )
@@ -56,12 +58,12 @@ from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.upstream_reviews.replay import ReplayingRestClient
 from .test_hub import publish_notes
 
-NOTES_REPOSITORY = Repository.parse("an-owner/a-repository")
+NOTES_REPOSITORY = Repository.parse(text="an-owner/a-repository")
 """
 The notes repository whose dispatch is checked.
 """
 
-OTHER_REPOSITORY = Repository.parse("an-owner/another-repository")
+OTHER_REPOSITORY = Repository.parse(text="an-owner/another-repository")
 """
 A second repository the plan site publishes.
 """
@@ -74,7 +76,7 @@ The notes branch the dispatch runs on.
 # %% recorded answers
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SecretAnsweringClient(GitHubAttemptReader):
     """
     Answers each secret's path with a recorded answer.
@@ -85,7 +87,7 @@ class SecretAnsweringClient(GitHubAttemptReader):
     The answer each path gets.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         return self.answers[path]
 
 
@@ -96,12 +98,12 @@ def refused(repository: Repository, status: HTTPStatus) -> GitHubResponse:
     :return: The refusal.
     """
     return GitHubResponse(
-        None,
+        body=None,
         failure=GitHubRequestFailed(
             status=status,
             detail="",
             method=HttpMethod.GET,
-            path=TokenSecret.path(repository),
+            path=TokenSecret.path(repository=repository),
             credential_origin=CredentialProvider.CALLER,
         ),
     )
@@ -114,12 +116,12 @@ def runs_refused(repository: Repository, status: HTTPStatus) -> GitHubResponse:
     :return: The refusal of a request made with the token in ``GH_TOKEN``.
     """
     return GitHubResponse(
-        None,
-        failure=GitHubRequestFailed.for_status(
+        body=None,
+        failure=GitHubRequestFailed.from_status(
             status=status,
             detail="",
             method=HttpMethod.GET,
-            path=RunListing.path(repository, NOTES_BRANCH),
+            path=RunListing.path(repository=repository, branch=NOTES_BRANCH),
             credential_origin=GitHubCredentialVariable.GH_TOKEN,
         ),
     )
@@ -130,7 +132,7 @@ def stored(secret: DatasetLocation) -> GitHubResponse:
     :param secret: The recorded secret.
     :return: GitHub's answer with it.
     """
-    return GitHubResponse(json.loads(secret.read_text(encoding="utf-8")))
+    return GitHubResponse(body=json.loads(secret.read_text(encoding="utf-8")))
 
 
 def runs_replaying(
@@ -142,8 +144,8 @@ def runs_replaying(
     :return: A client answering with that listing.
     """
     return ReplayingRestClient(
-        {
-            RunListing.path(repository, NOTES_BRANCH): json.loads(
+        responses={
+            RunListing.path(repository=repository, branch=NOTES_BRANCH): json.loads(
                 listing.read_text(encoding="utf-8")
             )
         }
@@ -162,10 +164,12 @@ def dispatch_of(
     :return: Its dispatch, read from those answers.
     """
     return RepositoryDispatch.read(
-        runs_replaying(listing, repository),
-        SecretAnsweringClient({TokenSecret.path(repository): secret}),
-        repository,
-        NOTES_BRANCH,
+        runs=runs_replaying(listing, repository),
+        secrets=SecretAnsweringClient(
+            answers={TokenSecret.path(repository=repository): secret}
+        ),
+        repository=repository,
+        notes_branch=NOTES_BRANCH,
     )
 
 
@@ -179,6 +183,9 @@ A token set before the recorded failed dispatch run started.
 
 
 def test_a_stored_token_and_a_succeeded_run_start_the_build():
+    """
+    A stored token and a succeeded run start the build.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, TOKEN_BEFORE_FAILURE
     )
@@ -187,6 +194,9 @@ def test_a_stored_token_and_a_succeeded_run_start_the_build():
 
 
 def test_a_missing_token_is_reported_even_after_a_succeeded_run():
+    """
+    A missing token is reported even after a succeeded run.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
         refused(NOTES_REPOSITORY, HTTPStatus.NOT_FOUND),
@@ -196,6 +206,9 @@ def test_a_missing_token_is_reported_even_after_a_succeeded_run():
 
 
 def test_a_run_that_failed_with_the_stored_token_is_reported():
+    """
+    A run that failed with the stored token is reported.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED, TOKEN_BEFORE_FAILURE
     )
@@ -204,6 +217,9 @@ def test_a_run_that_failed_with_the_stored_token_is_reported():
 
 
 def test_a_run_failing_after_an_earlier_success_is_told_apart():
+    """
+    A run failing after an earlier success is told apart.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED, TOKEN_BEFORE_FAILURE
     )
@@ -212,6 +228,9 @@ def test_a_run_failing_after_an_earlier_success_is_told_apart():
 
 
 def test_a_run_failing_after_an_earlier_success_names_every_cause_to_look_for():
+    """
+    A run failing after an earlier success names every cause to look for.
+    """
     description = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED, TOKEN_BEFORE_FAILURE
     ).describe()
@@ -227,8 +246,8 @@ def test_a_run_failing_after_an_earlier_success_links_that_success():
     """
     listing = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED
     latest_success = RunListing.read(
-        runs_replaying(listing), NOTES_REPOSITORY, NOTES_BRANCH
-    ).latest_success(DispatchWorkflow.location)
+        client=runs_replaying(listing), repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+    ).latest_success(workflow=DispatchWorkflow.location)
 
     assert (
         latest_success.web_url in dispatch_of(listing, TOKEN_BEFORE_FAILURE).describe()
@@ -248,6 +267,9 @@ def test_a_token_set_after_the_failed_run_waits_for_the_next_push():
 
 
 def test_a_dispatch_that_never_ran_is_reported():
+    """
+    A dispatch that never ran is reported.
+    """
     dispatch = dispatch_of(DatasetLocation.WORKFLOW_RUNS_NONE, TOKEN_BEFORE_FAILURE)
 
     assert dispatch.state is DispatchState.NEVER_RAN
@@ -264,6 +286,9 @@ def test_a_dispatch_that_never_ran_is_reported():
     ],
 )
 def test_a_secret_that_cannot_be_read_leaves_the_verdict_to_the_runs(listing, expected):
+    """
+    A secret that cannot be read leaves the verdict to the runs.
+    """
     dispatch = dispatch_of(listing, refused(NOTES_REPOSITORY, HTTPStatus.FORBIDDEN))
 
     assert dispatch.state is expected
@@ -275,8 +300,8 @@ def test_a_failed_run_is_linked():
     """
     listing = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED
     latest = RunListing.read(
-        runs_replaying(listing), NOTES_REPOSITORY, NOTES_BRANCH
-    ).latest(DispatchWorkflow.location)
+        client=runs_replaying(listing), repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+    ).latest(workflow=DispatchWorkflow.location)
 
     assert latest.web_url in dispatch_of(listing, TOKEN_BEFORE_FAILURE).describe()
 
@@ -286,14 +311,21 @@ def test_every_failed_run_is_counted():
     Every failed run in the listing is counted.
     """
     listing = DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED
-    recorded = RunListing.read(runs_replaying(listing), NOTES_REPOSITORY, NOTES_BRANCH)
+    recorded = RunListing.read(
+        client=runs_replaying(listing), repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+    )
 
     dispatch = dispatch_of(listing, TOKEN_BEFORE_FAILURE)
 
-    assert dispatch.runs.count(CheckOutcome.FAILURE) == len(recorded.workflow_runs)
+    assert dispatch.runs.count(outcome=CheckOutcome.FAILURE) == len(
+        recorded.workflow_runs
+    )
 
 
 def test_a_failed_run_reports_the_dispatch_run_history():
+    """
+    A failed run reports the dispatch run history.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED, TOKEN_BEFORE_FAILURE
     )
@@ -302,6 +334,9 @@ def test_a_failed_run_reports_the_dispatch_run_history():
 
 
 def test_a_missing_token_says_how_to_store_it():
+    """
+    A missing token says how to store it.
+    """
     description = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED,
         refused(NOTES_REPOSITORY, HTTPStatus.NOT_FOUND),
@@ -314,6 +349,9 @@ def test_a_missing_token_says_how_to_store_it():
 
 
 def test_a_missing_token_reports_the_dispatch_run_history():
+    """
+    A missing token reports the dispatch run history.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED,
         refused(NOTES_REPOSITORY, HTTPStatus.NOT_FOUND),
@@ -323,11 +361,14 @@ def test_a_missing_token_reports_the_dispatch_run_history():
 
 
 def test_a_failed_run_says_whether_the_token_is_stored():
+    """
+    A failed run says whether the token is stored.
+    """
     dispatch = dispatch_of(
         DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED, TOKEN_BEFORE_FAILURE
     )
 
-    assert dispatch.token.describe(NOTES_REPOSITORY) in dispatch.describe()
+    assert dispatch.token.describe(repository=NOTES_REPOSITORY) in dispatch.describe()
 
 
 def reading_with_runs_refused(status: HTTPStatus) -> DispatchReading:
@@ -336,16 +377,24 @@ def reading_with_runs_refused(status: HTTPStatus) -> DispatchReading:
     :return: What reading its dispatch found.
     """
     refusing = SecretAnsweringClient(
-        {
-            RunListing.path(NOTES_REPOSITORY, NOTES_BRANCH): runs_refused(
-                NOTES_REPOSITORY, status
-            )
+        answers={
+            RunListing.path(
+                repository=NOTES_REPOSITORY, branch=NOTES_BRANCH
+            ): runs_refused(NOTES_REPOSITORY, status)
         }
     )
-    return DispatchReading.read(refusing, refusing, NOTES_REPOSITORY, NOTES_BRANCH)
+    return DispatchReading.read(
+        runs=refusing,
+        secrets=refusing,
+        repository=NOTES_REPOSITORY,
+        notes_branch=NOTES_BRANCH,
+    )
 
 
 def test_runs_that_cannot_be_read_leave_the_dispatch_unverified():
+    """
+    Runs that cannot be read leave the dispatch unverified.
+    """
     reading = reading_with_runs_refused(HTTPStatus.UNAUTHORIZED)
 
     assert isinstance(reading, UnreadableDispatch)
@@ -397,38 +446,63 @@ def unreadable(repository: Repository) -> UnreadableDispatch:
     :return: Its dispatch, whose runs GitHub refuses to list.
     """
     refusing = SecretAnsweringClient(
-        {
-            RunListing.path(repository, NOTES_BRANCH): runs_refused(
+        answers={
+            RunListing.path(repository=repository, branch=NOTES_BRANCH): runs_refused(
                 repository, HTTPStatus.FORBIDDEN
             )
         }
     )
-    return DispatchReading.read(refusing, refusing, repository, NOTES_BRANCH)
+    return DispatchReading.read(
+        runs=refusing,
+        secrets=refusing,
+        repository=repository,
+        notes_branch=NOTES_BRANCH,
+    )
 
 
 def test_the_own_repository_starting_the_build_is_ok():
-    check = DispatchCheck(starting_the_build(NOTES_REPOSITORY), [])
+    """
+    The own repository starting the build is ok.
+    """
+    check = DispatchCheck(
+        own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=[],
+    )
 
     assert check.result().status is CheckStatus.OK
 
 
 def test_the_own_repository_missing_the_token_needs_setup():
-    check = DispatchCheck(missing_the_token(NOTES_REPOSITORY), [])
+    """
+    The own repository missing the token needs setup.
+    """
+    check = DispatchCheck(
+        own_repository_dispatch_reading=missing_the_token(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=[],
+    )
 
     assert check.result().status is CheckStatus.NEEDS_SETUP
 
 
 def test_the_own_repository_is_judged_whatever_the_others_are():
+    """
+    The own repository is judged whatever the others are.
+    """
     check = DispatchCheck(
-        starting_the_build(NOTES_REPOSITORY), [missing_the_token(OTHER_REPOSITORY)]
+        own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=[missing_the_token(OTHER_REPOSITORY)],
     )
 
     assert check.result().status is CheckStatus.OK
 
 
 def test_the_verdict_names_only_the_own_repository():
+    """
+    The verdict names only the own repository.
+    """
     check = DispatchCheck(
-        missing_the_token(NOTES_REPOSITORY), [missing_the_token(OTHER_REPOSITORY)]
+        own_repository_dispatch_reading=missing_the_token(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=[missing_the_token(OTHER_REPOSITORY)],
     )
 
     detail = check.result().detail
@@ -438,12 +512,15 @@ def test_the_verdict_names_only_the_own_repository():
 
 
 def test_a_token_waiting_for_the_next_push_is_not_verified():
+    """
+    A token waiting for the next push is not verified.
+    """
     result = DispatchCheck(
-        dispatch_of(
+        own_repository_dispatch_reading=dispatch_of(
             DatasetLocation.PLAN_SITE_DISPATCH_RUNS_FAILED,
             stored(DatasetLocation.PLAN_SITE_TOKEN_STORED_AFTER_FAILURE),
         ),
-        [],
+        other_repositories_dispatch_readings=[],
     ).result()
 
     assert result.status is CheckStatus.UNVERIFIED
@@ -456,8 +533,8 @@ def test_a_private_own_repository_is_pointed_at_the_local_site_instead():
     rather than asks for a publication it would never show.
     """
     result = DispatchCheck(
-        missing_the_token(NOTES_REPOSITORY),
-        [],
+        own_repository_dispatch_reading=missing_the_token(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=[],
         own_repository_visibility=RepositoryVisibility.PRIVATE,
     ).result()
 
@@ -470,8 +547,8 @@ def test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch():
     Without knowing it is private, the row asks for what the published site needs.
     """
     result = DispatchCheck(
-        missing_the_token(NOTES_REPOSITORY),
-        [],
+        own_repository_dispatch_reading=missing_the_token(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=[],
         own_repository_visibility=RepositoryVisibility.UNREADABLE,
     ).result()
 
@@ -487,9 +564,11 @@ def installed_local_site(tmp_path: Path) -> LogonTaskService:
     The local site's service, installed for the user running the check.
     """
     return LogonTaskService(
-        command=ProgramCall(sys.executable, ("-m", local_commands.__name__)),
+        command=ProgramCall(
+            program=sys.executable, arguments=("-m", local_commands.__name__)
+        ),
         directory=tmp_path / "task",
-        account=WindowsAccount("ada", "WORKSTATION"),
+        account=WindowsAccount(login="ada", domain="WORKSTATION"),
     )
 
 
@@ -502,8 +581,8 @@ def test_another_private_repository_recommends_the_local_site_outside_the_cloud(
     """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     check = DispatchCheck(
-        starting_the_build(NOTES_REPOSITORY),
-        [starting_the_build(OTHER_REPOSITORY)],
+        own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=[starting_the_build(OTHER_REPOSITORY)],
         private_other_repositories=[OTHER_REPOSITORY],
     )
 
@@ -523,55 +602,75 @@ def test_another_private_repository_recommends_nothing_in_a_cloud_session(
     monkeypatch.setenv(ClaudeCodeVariable.REMOTE, EnvironmentFlag.TRUE)
     own = starting_the_build(NOTES_REPOSITORY)
     check = DispatchCheck(
-        own,
-        [starting_the_build(OTHER_REPOSITORY)],
+        own_repository_dispatch_reading=own,
+        other_repositories_dispatch_readings=[starting_the_build(OTHER_REPOSITORY)],
         private_other_repositories=[OTHER_REPOSITORY],
     )
 
-    assert check.result() == CheckResult(CheckStatus.OK, own.describe())
+    assert check.result() == CheckResult(status=CheckStatus.OK, detail=own.describe())
 
 
 def test_another_private_repository_recommends_nothing_once_the_local_site_is_installed(
     monkeypatch: pytest.MonkeyPatch, installed_local_site: LogonTaskService
 ):
+    """
+    Another private repository recommends nothing once the local site is installed.
+    """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     own = starting_the_build(NOTES_REPOSITORY)
     check = DispatchCheck(
-        own,
-        [starting_the_build(OTHER_REPOSITORY)],
+        own_repository_dispatch_reading=own,
+        other_repositories_dispatch_readings=[starting_the_build(OTHER_REPOSITORY)],
         private_other_repositories=[OTHER_REPOSITORY],
         installed_local_site=installed_local_site,
     )
 
-    assert check.result() == CheckResult(CheckStatus.OK, own.describe())
+    assert check.result() == CheckResult(status=CheckStatus.OK, detail=own.describe())
 
 
 def test_public_other_repositories_recommend_nothing(monkeypatch: pytest.MonkeyPatch):
+    """
+    Public other repositories recommend nothing.
+    """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
     own = starting_the_build(NOTES_REPOSITORY)
-    check = DispatchCheck(own, [starting_the_build(OTHER_REPOSITORY)])
+    check = DispatchCheck(
+        own_repository_dispatch_reading=own,
+        other_repositories_dispatch_readings=[starting_the_build(OTHER_REPOSITORY)],
+    )
 
-    assert check.result() == CheckResult(CheckStatus.OK, own.describe())
+    assert check.result() == CheckResult(status=CheckStatus.OK, detail=own.describe())
 
 
 # %% every other repository is informational
 
 
 def test_every_other_repository_has_one_informational_row():
+    """
+    Every other repository has one informational row.
+    """
     others = [
         starting_the_build(OTHER_REPOSITORY),
-        missing_the_token(Repository.parse("an-owner/a-third-repository")),
+        missing_the_token(Repository.parse(text="an-owner/a-third-repository")),
     ]
-    check = DispatchCheck(starting_the_build(NOTES_REPOSITORY), others)
+    check = DispatchCheck(
+        own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=others,
+    )
 
     assert check.other_results() == [
-        CheckResult(CheckStatus.INFORMATIONAL, other.describe()) for other in others
+        CheckResult(status=CheckStatus.INFORMATIONAL, detail=other.describe())
+        for other in others
     ]
 
 
 def test_another_repository_missing_the_token_stays_informational_and_says_so():
+    """
+    Another repository missing the token stays informational and says so.
+    """
     check = DispatchCheck(
-        starting_the_build(NOTES_REPOSITORY), [missing_the_token(OTHER_REPOSITORY)]
+        own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=[missing_the_token(OTHER_REPOSITORY)],
     )
 
     (row,) = check.other_results()
@@ -581,8 +680,12 @@ def test_another_repository_missing_the_token_stays_informational_and_says_so():
 
 
 def test_another_repository_that_cannot_be_read_is_not_a_fault():
+    """
+    Another repository that cannot be read is not a fault.
+    """
     check = DispatchCheck(
-        starting_the_build(NOTES_REPOSITORY), [unreadable(OTHER_REPOSITORY)]
+        own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=[unreadable(OTHER_REPOSITORY)],
     )
 
     (row,) = check.other_results()
@@ -593,9 +696,12 @@ def test_another_repository_that_cannot_be_read_is_not_a_fault():
 
 
 def test_the_rows_are_the_verdict_then_one_per_other_repository():
+    """
+    The rows are the verdict then one per other repository.
+    """
     check = DispatchCheck(
-        starting_the_build(NOTES_REPOSITORY),
-        [missing_the_token(OTHER_REPOSITORY)],
+        own_repository_dispatch_reading=starting_the_build(NOTES_REPOSITORY),
+        other_repositories_dispatch_readings=[missing_the_token(OTHER_REPOSITORY)],
     )
 
     assert check.rows() == [check.result(), *check.other_results()]
@@ -608,9 +714,9 @@ def test_the_rows_are_the_verdict_then_one_per_other_repository():
 def notes_location() -> PersonalNotesLocation:
     """:return: Notes kept on the fork checkout's ``origin``."""
     return PersonalNotesLocation(
-        RemoteName.ORIGIN,
-        NOTES_BRANCH,
-        (ProjectLocation.PERSONAL_NOTES_DOCUMENT).as_posix(),
+        remote=RemoteName.ORIGIN,
+        branch=NOTES_BRANCH,
+        notes_path=(ProjectLocation.PERSONAL_NOTES_DOCUMENT).as_posix(),
     )
 
 
@@ -619,8 +725,11 @@ def notes_branch_of(
 ) -> RemoteBranch:
     """:return: The notes branch *notes_location* names, in the fork checkout."""
     return RemoteBranch(
-        Remote(GitCommandRunner(fork_checkout.project_root), notes_location.remote),
-        notes_location.branch,
+        repository=Remote(
+            git=GitCommandRunner(working_directory=fork_checkout.project_root),
+            location=notes_location.remote,
+        ),
+        name=notes_location.branch,
     )
 
 
@@ -631,7 +740,8 @@ def test_without_a_hub_only_the_notes_repository_is_published(
     A notes branch with no hub file publishes its own repository alone.
     """
     assert PlanHub.published_repositories(
-        notes_branch_of(fork_checkout, notes_location), NOTES_REPOSITORY
+        notes_branch=notes_branch_of(fork_checkout, notes_location),
+        notes_repository=NOTES_REPOSITORY,
     ) == [NOTES_REPOSITORY]
 
 
@@ -647,10 +757,14 @@ def test_every_repository_the_registry_s_hub_lists_is_published(
         registry=OTHER_REPOSITORY.full_name, repositories=[NOTES_REPOSITORY.full_name]
     )
     RemoteBranch(
-        Remote(GitCommandRunner(fork_checkout.project_root), RemoteName.ORIGIN),
-        NOTES_BRANCH,
+        repository=Remote(
+            git=GitCommandRunner(working_directory=fork_checkout.project_root),
+            location=RemoteName.ORIGIN,
+        ),
+        name=NOTES_BRANCH,
     ).write(
-        {SiteProjectLocation.PLAN_HUB.as_posix(): own_copy.to_text()}, "List the hub"
+        files={SiteProjectLocation.PLAN_HUB.as_posix(): own_copy.to_text()},
+        message="List the hub",
     )
     registry_copy = PlanHub(
         registry=OTHER_REPOSITORY.full_name,
@@ -663,10 +777,296 @@ def test_every_repository_the_registry_s_hub_lists_is_published(
     )
 
     assert PlanHub.published_repositories(
-        notes_branch_of(fork_checkout, notes_location),
-        NOTES_REPOSITORY,
-        str(tmp_path),
+        notes_branch=notes_branch_of(fork_checkout, notes_location),
+        notes_repository=NOTES_REPOSITORY,
+        remote_root=str(tmp_path),
     ) == [NOTES_REPOSITORY, OTHER_REPOSITORY]
+
+
+# %% reading the repositories at the same time
+
+
+THIRD_REPOSITORY = Repository.parse(text="an-owner/a-third-repository")
+"""
+A third repository the plan site publishes.
+"""
+
+BARRIER_TIMEOUT_SECONDS = 10.0
+"""
+How long a read waits for the others before the test fails instead of hanging.
+"""
+
+
+@dataclass(kw_only=True)
+class SimultaneousReadClient(GitHubAttemptReader):
+    """
+    Refuses every read, but only answers a repository's dispatch runs once the runs of
+    every repository are being asked for, which only reads made at the same time reach.
+    """
+
+    barrier: threading.Barrier
+    """
+    Released once every repository's dispatch runs are asked for.
+    """
+
+    run_paths: set[str]
+    """
+    The path of each repository's dispatch runs.
+    """
+
+    def attempt_get(self, *, path: str) -> GitHubResponse:
+        if path in self.run_paths:
+            self.barrier.wait(BARRIER_TIMEOUT_SECONDS)
+        return GitHubResponse(
+            body=None,
+            failure=GitHubRequestFailed.from_status(
+                status=HTTPStatus.NOT_FOUND,
+                detail="",
+                method=HttpMethod.GET,
+                path=path,
+                credential_origin=CredentialProvider.CALLER,
+            ),
+        )
+
+
+@dataclass(kw_only=True)
+class PathAnsweringClient(SecretAnsweringClient):
+    """
+    Answers each path with a recorded answer, and every other path the same way.
+    """
+
+    other_answer: GitHubResponse
+    """
+    The answer of a path with no recorded one.
+    """
+
+    def attempt_get(self, *, path: str) -> GitHubResponse:
+        """
+        :meth:`SecretAnsweringClient.attempt_get`, with :attr:`other_answer` for a path
+        with no recorded answer.
+        """
+        return self.answers.get(path, self.other_answer)
+
+
+@dataclass(kw_only=True)
+class RaisingClient(GitHubAttemptReader):
+    """
+    Raises on every read instead of answering.
+    """
+
+    def attempt_get(self, *, path: str) -> GitHubResponse:
+        raise NotesRepositoryUnresolvedError(notes_remote="origin")
+
+
+def test_every_repository_is_read_at_the_same_time():
+    """
+    The dispatch runs of every published repository are asked for together, and the
+    readings keep the order of the repositories.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY, THIRD_REPOSITORY]
+    client = SimultaneousReadClient(
+        barrier=threading.Barrier(len(repositories)),
+        run_paths={
+            RunListing.path(repository=repository, branch=NOTES_BRANCH)
+            for repository in repositories
+        },
+    )
+
+    check = DispatchCheck.read(
+        client=client,
+        notes_repository=NOTES_REPOSITORY,
+        notes_branch_name=NOTES_BRANCH,
+        other_repositories=repositories[1:],
+        site=None,
+        installed_local_site=None,
+    )
+
+    assert [
+        reading.repository
+        for reading in [
+            check.own_repository_dispatch_reading,
+            *check.other_repositories_dispatch_readings,
+        ]
+    ] == repositories
+
+
+@pytest.mark.parametrize("unanswered", [NOTES_REPOSITORY, OTHER_REPOSITORY], ids=str)
+def test_a_repository_timing_out_beside_one_that_answers_is_not_verified(
+    unanswered: Repository,
+):
+    """
+    A read that times out while the other repository's answers is reported as that
+    repository's own unread runs, never as a dispatch that works or never ran.
+    """
+    (answering,) = {NOTES_REPOSITORY, OTHER_REPOSITORY} - {unanswered}
+    dispatch = dispatch_of(
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
+        TOKEN_BEFORE_FAILURE,
+        answering,
+    )
+    timeout = GitHubRequestTimedOut(
+        method=HttpMethod.GET,
+        path=RunListing.path(repository=unanswered, branch=NOTES_BRANCH),
+        reason="timed out",
+    )
+    answered_path = RunListing.path(repository=answering, branch=NOTES_BRANCH)
+    client = PathAnsweringClient(
+        answers={
+            answered_path: runs_replaying(
+                DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, answering
+            ).attempt_get(path=answered_path),
+            TokenSecret.path(repository=answering): TOKEN_BEFORE_FAILURE,
+        },
+        other_answer=GitHubResponse(body=None, failure=timeout),
+    )
+
+    check = DispatchCheck.read(
+        client=client,
+        notes_repository=NOTES_REPOSITORY,
+        notes_branch_name=NOTES_BRANCH,
+        other_repositories=[OTHER_REPOSITORY],
+        site=None,
+        installed_local_site=None,
+    )
+
+    readings = {
+        reading.repository: reading
+        for reading in [
+            check.own_repository_dispatch_reading,
+            *check.other_repositories_dispatch_readings,
+        ]
+    }
+    assert readings == {
+        answering: dispatch,
+        unanswered: UnreadableDispatch(repository=unanswered, failure=timeout),
+    }
+    assert readings[unanswered].status is CheckStatus.UNVERIFIED
+
+
+@dataclass(frozen=True, kw_only=True)
+class OneRefusedRead:
+    """
+    A check whose every read is answered but those of one kind.
+    """
+
+    check: DispatchCheck
+    """
+    The check read from those answers.
+    """
+
+    refusal: GitHubRequestFailed
+    """
+    Why the refused reads failed.
+    """
+
+
+def check_with_refused(refused_paths: list[str]) -> OneRefusedRead:
+    """
+    :param refused_paths: The paths GitHub refuses to answer.
+    :return: The check of two public repositories starting the build, read with every
+        other path answered.
+    """
+    answers = {}
+    for repository in (NOTES_REPOSITORY, OTHER_REPOSITORY):
+        runs_path = RunListing.path(repository=repository, branch=NOTES_BRANCH)
+        answers[runs_path] = runs_replaying(
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, repository
+        ).attempt_get(path=runs_path)
+        answers[TokenSecret.path(repository=repository)] = TOKEN_BEFORE_FAILURE
+        answers[repository.api_path] = stored(DatasetLocation.REPOSITORY_NOT_FORK)
+    refusal = GitHubRequestFailed(
+        status=HTTPStatus.FORBIDDEN,
+        detail="refused",
+        method=HttpMethod.GET,
+        path="a/path",
+        credential_origin=CredentialProvider.CALLER,
+    )
+    client = PathAnsweringClient(
+        answers={
+            path: answer
+            for path, answer in answers.items()
+            if path not in refused_paths
+        },
+        other_answer=GitHubResponse(body=None, failure=refusal),
+    )
+    check = DispatchCheck.read(
+        client=client,
+        notes_repository=NOTES_REPOSITORY,
+        notes_branch_name=NOTES_BRANCH,
+        other_repositories=[OTHER_REPOSITORY],
+        site=None,
+        installed_local_site=None,
+    )
+    return OneRefusedRead(check=check, refusal=refusal)
+
+
+def test_only_an_unread_visibility_is_said_beside_what_was_found():
+    """
+    Each repository's own row says it is not known to be private or public, and why.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY]
+    read = check_with_refused([repository.api_path for repository in repositories])
+
+    reason = ReadRefusal(failure=read.refusal).describe()
+    assert [row.detail for row in read.check.rows()] == [
+        f"{starting_the_build(repository).describe()}; whether {repository.full_name} "
+        f"is private could not be read: {reason}"
+        for repository in repositories
+    ]
+    assert read.check.result().status is CheckStatus.OK
+
+
+def test_only_an_unread_secret_is_said_of_a_repository_starting_the_build():
+    """
+    Runs that succeed keep their verdict, and the row says the secret is not known.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY]
+    read = check_with_refused(
+        [TokenSecret.path(repository=repository) for repository in repositories]
+    )
+
+    unread = TokenSecret(state=SecretState.UNREADABLE, refusal=read.refusal)
+    assert [row.detail for row in read.check.rows()] == [
+        f"{starting_the_build(repository).describe()}; {unread.describe(repository=repository)}"
+        for repository in repositories
+    ]
+    assert read.check.result().status is CheckStatus.OK
+
+
+def test_a_repository_whose_runs_cannot_be_read_gives_one_reason():
+    """
+    Where nothing of a repository could be read, its row names the unread runs alone.
+    """
+    read = check_with_refused(
+        [
+            RunListing.path(repository=OTHER_REPOSITORY, branch=NOTES_BRANCH),
+            OTHER_REPOSITORY.api_path,
+        ]
+    )
+
+    (row,) = read.check.other_results()
+
+    assert (
+        row.detail
+        == UnreadableDispatch(
+            repository=OTHER_REPOSITORY, failure=read.refusal
+        ).describe()
+    )
+
+
+def test_a_read_that_raises_is_raised_not_turned_into_a_pass():
+    """
+    A read that raises instead of answering ends the check with that error.
+    """
+    with pytest.raises(NotesRepositoryUnresolvedError):
+        DispatchCheck.read(
+            client=RaisingClient(),
+            notes_repository=NOTES_REPOSITORY,
+            notes_branch_name=NOTES_BRANCH,
+            other_repositories=[OTHER_REPOSITORY],
+            site=None,
+            installed_local_site=None,
+        )
 
 
 # %% the command
@@ -675,6 +1075,9 @@ def test_every_repository_the_registry_s_hub_lists_is_published(
 def test_a_notes_remote_off_github_cannot_be_checked(
     fork_checkout: ForkCheckout, monkeypatch: pytest.MonkeyPatch
 ):
+    """
+    A notes remote off github cannot be checked.
+    """
     monkeypatch.chdir(fork_checkout.project_root)
     monkeypatch.delenv(ClaudeCodeVariable.PROJECT_DIRECTORY, raising=False)
 
@@ -683,8 +1086,14 @@ def test_a_notes_remote_off_github_cannot_be_checked(
 
 
 def test_runs_that_cannot_be_read_are_reported_as_not_verified():
+    """
+    Runs that cannot be read are reported as not verified.
+    """
     result = DispatchCheck(
-        reading_with_runs_refused(HTTPStatus.UNAUTHORIZED), []
+        own_repository_dispatch_reading=reading_with_runs_refused(
+            HTTPStatus.UNAUTHORIZED
+        ),
+        other_repositories_dispatch_readings=[],
     ).result()
 
     assert result.status is CheckStatus.UNVERIFIED
@@ -695,14 +1104,14 @@ def test_the_recorded_site_repository_is_named_in_the_command():
     """
     The publication command names the site repository the notes branch records.
     """
-    site = SiteRepository(Repository("An-Owner", "a-site"))
+    site = SiteRepository(repository=Repository(owner="An-Owner", name="a-site"))
     check = DispatchCheck(
-        dispatch_of(
+        own_repository_dispatch_reading=dispatch_of(
             DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED,
             refused(NOTES_REPOSITORY, HTTPStatus.NOT_FOUND),
         ),
-        [],
-        site,
+        other_repositories_dispatch_readings=[],
+        site=site,
     )
 
     assert (
@@ -718,12 +1127,12 @@ def test_a_refusal_with_a_multi_line_body_is_reported_on_one_line():
     """
     A refusal whose body spans several lines still fits one report row.
     """
-    failure = GitHubRequestFailed.for_status(
+    failure = GitHubRequestFailed.from_status(
         status=HTTPStatus.FORBIDDEN,
         detail="first line\nsecond line",
         method=HttpMethod.GET,
-        path=TokenSecret.path(NOTES_REPOSITORY),
+        path=TokenSecret.path(repository=NOTES_REPOSITORY),
         credential_origin=CredentialProvider.CALLER,
     )
 
-    assert "\n" not in ReadRefusal(failure).describe()
+    assert "\n" not in ReadRefusal(failure=failure).describe()

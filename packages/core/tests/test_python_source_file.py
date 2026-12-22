@@ -21,10 +21,10 @@ def test_a_loaded_file_defines_its_modules_variables():
     """
     The module holds what the file assigns at its top level.
     """
-    source = PythonSourceFile(PlaybookSnippet.DECLARED / ProjectLocation.PLAYBOOK)
+    source = PythonSourceFile(path=PlaybookSnippet.DECLARED / ProjectLocation.PLAYBOOK)
 
     assert source.load_module().BASSTLER_PLAYBOOK == Playbook(
-        CoreContribution.playbook_components
+        components=CoreContribution.playbook_components
     )
 
 
@@ -33,7 +33,7 @@ def test_a_loaded_module_is_named_after_its_file_and_left_unregistered():
     Loading names the module after the file's stem and leaves :data:`sys.modules` alone.
     """
     module = PythonSourceFile(
-        PlaybookSnippet.EMPTY / ProjectLocation.PLAYBOOK
+        path=PlaybookSnippet.EMPTY / ProjectLocation.PLAYBOOK
     ).load_module()
 
     assert (module.__name__, module.__name__ in sys.modules) == (
@@ -49,11 +49,11 @@ def test_a_file_holds_the_module_named_by_its_path_below_the_package(tmp_path):
     """
     ``stack/model.py`` below ``basstler``'s directory holds ``basstler.stack.model``.
     """
-    package = PythonModule.from_dotted_name("basstler")
-    source = PythonSourceFile(tmp_path / "stack" / "model.py")
+    package = PythonModule.from_dotted_name(dotted_name="basstler")
+    source = PythonSourceFile(path=tmp_path / "stack" / "model.py")
 
-    assert source.module_below(tmp_path, package) == PythonModule(
-        ("stack", "model"), package
+    assert source.module_below(directory=tmp_path, package=package) == PythonModule(
+        parts=("stack", "model"), root=package
     )
 
 
@@ -62,7 +62,9 @@ def test_a_package_initializer_holds_the_package_itself(tmp_path):
     ``stack/__init__.py`` holds the package ``basstler.stack``, not a module named
     ``__init__``.
     """
-    package = PythonModule.from_dotted_name("basstler")
-    source = PythonSourceFile(tmp_path / "stack" / f"{INITIALIZER_STEM}.py")
+    package = PythonModule.from_dotted_name(dotted_name="basstler")
+    source = PythonSourceFile(path=tmp_path / "stack" / f"{INITIALIZER_STEM}.py")
 
-    assert source.module_below(tmp_path, package) == PythonModule(("stack",), package)
+    assert source.module_below(directory=tmp_path, package=package) == PythonModule(
+        parts=("stack",), root=package
+    )

@@ -114,7 +114,7 @@ class LabelPlaceholder(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CountedItem:
     """
     One item a card counts, as its script recounts it live.
@@ -142,7 +142,7 @@ class CountedItem:
     """
 
     @classmethod
-    def from_item(cls, item: Item) -> CountedItem:
+    def from_item(cls, *, item: Item) -> CountedItem:
         """
         :param item: A classified item.
         :return: What a card counts of it.
@@ -171,7 +171,7 @@ class CountedItem:
         )
 
     @classmethod
-    def from_plan(cls, plan: Plan) -> list[CountedItem]:
+    def from_plan(cls, *, plan: Plan) -> list[CountedItem]:
         """
         :param plan: A plan whose items are classified.
         :return: What a card counts of the plan: every item it lists, those set aside
@@ -186,7 +186,7 @@ class CountedItem:
             number=None,
         )
         return [
-            *(cls.from_item(item) for item in counted),
+            *(cls.from_item(item=item) for item in counted),
             *[landed] * plan.landed_item_count,
         ]
 
@@ -194,7 +194,7 @@ class CountedItem:
 # %% the cards a page lists
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StageShare:
     """
     The share of a card's items that reached one :class:`ProgressStage`.
@@ -262,12 +262,8 @@ class StageShare:
 @dataclass(kw_only=True)
 class ProgressCard(ABC):
     """
-    One card on a site page: a heading, a progress label and a bar showing how many
-    items are started, reviewed and done.
-
-    The plan cards on a repository's index and the repository cards on the hub are drawn
-    by the same markup, so what the bar and the card's class are worked out from is
-    shared here.
+    One card on a site page: a heading, a progress label and a bar showing how many items
+    are started, reviewed and done, for a plan or for a repository.
     """
 
     counted_items: list[CountedItem] = field(default_factory=list)
@@ -276,14 +272,14 @@ class ProgressCard(ABC):
     """
 
     @staticmethod
-    def items_over(cards: Sequence[ProgressCard]) -> list[CountedItem]:
+    def items_over(*, cards: Sequence[ProgressCard]) -> list[CountedItem]:
         """
         :param cards: The cards a larger card stands for.
         :return: Every item they count, in their order.
         """
         return [item for card in cards for item in card.counted_items]
 
-    def count_reaching(self, stage: ProgressStage) -> int:
+    def count_reaching(self, *, stage: ProgressStage) -> int:
         """
         :param stage: A progress stage.
         :return: How many of the card's items reached *stage*.
@@ -302,14 +298,14 @@ class ProgressCard(ABC):
         """
         How many items are done.
         """
-        return self.count_reaching(ProgressStage.DONE)
+        return self.count_reaching(stage=ProgressStage.DONE)
 
     @property
     def started(self) -> int:
         """
         How many items have begun: see :attr:`Item.is_started`.
         """
-        return self.count_reaching(ProgressStage.STARTED)
+        return self.count_reaching(stage=ProgressStage.STARTED)
 
     @property
     def reviewed(self) -> int:
@@ -317,7 +313,7 @@ class ProgressCard(ABC):
         How many items' pull requests are past their author's review: see
         :attr:`Item.is_reviewed`.
         """
-        return self.count_reaching(ProgressStage.REVIEWED)
+        return self.count_reaching(stage=ProgressStage.REVIEWED)
 
     @classproperty
     def card_css_class(cls) -> str:
@@ -361,7 +357,7 @@ class ProgressCard(ABC):
         """
         return self.total > 0 and self.done == self.total
 
-    def percentage_of(self, count: int) -> float:
+    def percentage_of(self, *, count: int) -> float:
         """
         :param count: How many of the card's items to express as a share.
         :return: *count*'s share of :attr:`total`, from 0 to 100.
@@ -376,7 +372,8 @@ class ProgressCard(ABC):
         """
         return [
             StageShare(
-                stage=stage, percentage=self.percentage_of(self.count_reaching(stage))
+                stage=stage,
+                percentage=self.percentage_of(count=self.count_reaching(stage=stage)),
             )
             for stage in ProgressStage
         ]
@@ -424,11 +421,10 @@ class PlanSummary(ProgressCard):
     """
 
     id: str
-    """The plan's stable identifier: a short kebab-case slug (e.g.
-    ``rdr-refactor``), not a UUID - it is chosen by whoever bootstraps the
-    plan, doubles as its directory name, and is what a person types as the
-    ``<plan-id>`` argument to ``/plan-create``, so it
-    needs to stay human-readable and human-typable."""
+    """
+    The plan's identifier: a short kebab-case slug such as ``rdr-refactor``, which is also
+    its directory name and the ``<plan-id>`` a person types.
+    """
 
     title: str
     """
@@ -460,7 +456,7 @@ class PlanSummary(ProgressCard):
 # %% the pages
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkippedPage:
     """
     A part of the site the build left out, and why.
@@ -512,6 +508,7 @@ class RepositorySummary(ProgressCard):
     @classmethod
     def over_plans(
         cls,
+        *,
         name: str,
         index_url: str,
         plans: list[PlanSummary],
@@ -529,11 +526,11 @@ class RepositorySummary(ProgressCard):
         return replace(
             repository,
             skipped_plans=skipped_plans,
-            counted_items=cls.items_over(repository.plans_worked_on),
+            counted_items=cls.items_over(cards=repository.plans_worked_on),
         )
 
     @classmethod
-    def left_out(cls, name: str, reason: str) -> RepositorySummary:
+    def left_out(cls, *, name: str, reason: str) -> RepositorySummary:
         """
         :param name: The repository, as ``owner/repo``.
         :param reason: Why the build left it out.
@@ -582,13 +579,13 @@ class SiteSummary(ProgressCard):
     """
 
     @classmethod
-    def over_repositories(cls, repositories: list[RepositorySummary]) -> SiteSummary:
+    def over_repositories(cls, *, repositories: list[RepositorySummary]) -> SiteSummary:
         """
         :param repositories: Every repository on the site.
         :return: The site's summary, counting every repository's items.
         """
         return cls(
-            repositories=repositories, counted_items=cls.items_over(repositories)
+            repositories=repositories, counted_items=cls.items_over(cards=repositories)
         )
 
     @property
@@ -620,7 +617,7 @@ class SiteSummary(ProgressCard):
 # %% the pages
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SiteStylesheet(TemplatePage):
     """
     The one stylesheet every page of the site links.
@@ -637,7 +634,7 @@ class SiteStylesheet(TemplatePage):
         return self.render_template()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HubPageVocabulary(LiveStateVocabulary):
     """
     The names the hub's and repository indexes' templates and scripts share.
@@ -743,7 +740,7 @@ class HubPageVocabulary(LiveStateVocabulary):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class LiveProgressPage(TemplatePage, ABC):
     """
     A site page whose progress cards its script recounts from GitHub's live pull
@@ -761,14 +758,14 @@ class LiveProgressPage(TemplatePage, ABC):
         the :class:`HubPageVocabulary` they are written with.
         """
         return super().render_template(
-            vocabulary=HubPageVocabulary(self.api_root),
+            vocabulary=HubPageVocabulary(api_root=self.api_root),
             live_state_script_template=SiteTemplate.LIVE_STATE_SCRIPT.name,
             live_progress_script_template=SiteTemplate.LIVE_PROGRESS_SCRIPT.name,
             **context,
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HubPage(LiveProgressPage):
     """
     The hub page: a card per registered repository, and the ranking of what to work on
@@ -808,7 +805,7 @@ class HubPage(LiveProgressPage):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RepositoryIndexPage(LiveProgressPage):
     """
     One repository's index on the site: a card per published plan, and a banner naming

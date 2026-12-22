@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
 """
-Install the fork's own Action branch, and answer the requests pushed from it.
-
-The fork carries :attr:`ActionBranch.NAME`, sharing no history with its other branches
-and holding only the workflows calling basstler's reusable ones and a README. Stack
-maintenance pushes a branch of its own from it under :attr:`ActionBranch.REQUESTS`,
-carrying a request for the upstream's open pull requests; the push starts a run, which
-commits its answer onto that branch and deletes requests no read waits for any more.
+Install the fork's own Action branch, :attr:`ActionBranch.NAME`, and answer the
+requests stack maintenance pushes from it under :attr:`ActionBranch.REQUESTS`.
 
 Commands::
 
@@ -38,7 +33,7 @@ from basstler.upstream_reviews.action.branch import (
 )
 from basstler.upstream_reviews.action.run import ActionRun
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -124,21 +119,34 @@ def main(argv: list[str] | None = None) -> int:
     """
     arguments = _parse_arguments(argv)
     try:
-        git = GitCommandRunner(arguments.project_root)
+        git = (
+            GitCommandRunner(working_directory=arguments.project_root)
+            if arguments.command == ActionCommand.RUN
+            else GitCommandRunner.build_with_network_timeout(
+                working_directory=arguments.project_root
+            )
+        )
         if arguments.command == ActionCommand.RUN:
-            ActionRun(arguments.request, git, arguments.remote).publish_answer()
-            AbandonedRequests(git, arguments.remote).delete()
+            ActionRun(
+                request_file=arguments.request, git=git, remote=arguments.remote
+            ).publish_answer()
+            AbandonedRequests(git=git, remote=arguments.remote).delete()
             return 0
-        branch = RemoteBranch(GitHubRemote(git, arguments.remote), ActionBranch.NAME)
+        branch = RemoteBranch(
+            repository=GitHubRemote(git=git, location=arguments.remote),
+            name=ActionBranch.NAME,
+        )
         if arguments.command == ActionCommand.INSTALL:
-            installation = ActionInstallation(arguments.branch_or_tag)
-            changed = installation.install(branch)
+            installation = ActionInstallation(branch_or_tag=arguments.branch_or_tag)
+            changed = installation.install(branch=branch)
             logger.info(
                 f"{ActionBranch.NAME} on {branch.repository.description} "
                 f"{'now runs' if changed else 'already runs'} basstler {arguments.branch_or_tag}"
             )
             return 0
-        state, installed = ActionInstallation(arguments.branch_or_tag).state(branch)
+        state, installed = ActionInstallation(
+            branch_or_tag=arguments.branch_or_tag
+        ).state(branch=branch)
         logger.info(f"{state} {installed}" if installed else state)
     except GitCommandFailed as failure:
         logger.error(failure)

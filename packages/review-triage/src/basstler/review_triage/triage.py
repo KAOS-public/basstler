@@ -24,7 +24,7 @@ from basstler.review_triage.renames import RenameMap
 # %% the outcome
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TriageOutcome:
     """
     Which of a pull request's files a reviewer has to read.
@@ -63,7 +63,7 @@ class TriageOutcome:
 # %% triaging
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestTriager:
     """
     Triages a pull request with a configurable set of rename sources and file judgments.
@@ -82,17 +82,19 @@ class PullRequestTriager:
     The judgments of each file, the first one applying to a file deciding it.
     """
 
-    def triage(self, changes: PullRequestChanges) -> TriageOutcome:
+    def triage(self, *, changes: PullRequestChanges) -> TriageOutcome:
         """
         :param changes: A pull request and the files it changes.
         :return: The verdict on each of its files.
         """
         renames = RenameMap.from_decisions(
-            source.decisions(changes) for source in self.rename_sources
+            decisions=(
+                source.decisions(changes=changes) for source in self.rename_sources
+            )
         )
-        triager = FileTriager(renames, self.judgments)
+        triager = FileTriager(renames=renames, judgments=self.judgments)
         return TriageOutcome(
-            changes.pull_request,
-            renames,
-            tuple(triager.triage(change) for change in changes.files),
+            pull_request=changes.pull_request,
+            renames=renames,
+            files=tuple(triager.triage(change=change) for change in changes.files),
         )

@@ -81,6 +81,39 @@ class OperatingSystemVariable(EnvironmentVariable):
     """
 
 
+class PythonVariable(EnvironmentVariable):
+    """
+    The variables an interpreter reads when it starts.
+    """
+
+    IMPORT_PATH = "PYTHONPATH"
+    """
+    The directories an interpreter searches for imports ahead of its installed packages.
+    """
+
+    NO_BYTECODE = "PYTHONDONTWRITEBYTECODE"
+    """
+    Set to anything, keeps an interpreter from caching the bytecode of what it imports.
+    """
+
+    BYTECODE_DIRECTORY = "PYTHONPYCACHEPREFIX"
+    """
+    The directory an interpreter keeps and looks for cached bytecode in, instead of a
+    ``__pycache__`` beside each source.
+    """
+
+
+class UvVariable(EnvironmentVariable):
+    """
+    The variables ``uv`` reads.
+    """
+
+    PROJECT_ENVIRONMENT = "UV_PROJECT_ENVIRONMENT"
+    """
+    The directory ``uv sync`` installs a project into, in place of its ``.venv``.
+    """
+
+
 class GitBashVariable(EnvironmentVariable):
     """
     The variables Git for Windows' bash (MSYS2) reads before it starts a program.
@@ -151,6 +184,11 @@ class GitHubActionsVariable(GitHubActionsRunnerVariable):
     The runner's variables several distributions read.
     """
 
+    ACTIONS = "GITHUB_ACTIONS"
+    """
+    :attr:`EnvironmentFlag.TRUE` in every step GitHub Actions runs.
+    """
+
     STEP_SUMMARY = "GITHUB_STEP_SUMMARY"
     """
     The file a step appends its Markdown job summary to.
@@ -182,7 +220,7 @@ class UserDirectorySpecification:
     The directory when the variable is unset or empty, relative to the home directory.
     """
 
-    def directory(self, environment: Mapping[str, str]) -> Path:
+    def directory(self, *, environment: Mapping[str, str]) -> Path:
         """
         :param environment: The environment that may set :attr:`variable`.
         :return: The directory it names, or its default.

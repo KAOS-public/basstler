@@ -22,7 +22,7 @@ from basstler.json_model import ValidatedJSONModel
 from basstler.standard_streams import StandardStreamHandler
 from basstler.locations import ActionsWorkflowFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -63,7 +63,10 @@ class RunListing(ValidatedJSONModel):
 
     @staticmethod
     def path(
-        repository: Repository, branch: str, runs_per_page: int = MAXIMUM_RUNS_PER_PAGE
+        *,
+        repository: Repository,
+        branch: str,
+        runs_per_page: int = MAXIMUM_RUNS_PER_PAGE,
     ) -> str:
         """
         :param repository: The repository.
@@ -81,7 +84,7 @@ class RunListing(ValidatedJSONModel):
 
     @classmethod
     def read(
-        cls, client: GitHubReader, repository: Repository, branch: str
+        cls, *, client: GitHubReader, repository: Repository, branch: str
     ) -> RunListing:
         """
         :param client: What reads the listing.
@@ -89,32 +92,36 @@ class RunListing(ValidatedJSONModel):
         :param branch: The branch the runs ran on.
         :return: The listing.
         """
-        return cls.from_json(client.get(cls.path(repository, branch)))
+        return cls.from_json(
+            data=client.get(path=cls.path(repository=repository, branch=branch))
+        )
 
-    def run_for_commit(self, commit: str) -> ListedRun | None:
+    def run_for_commit(self, *, commit: str) -> ListedRun | None:
         """
         :param commit: The commit a run was started for.
         :return: The latest run started for it, ``None`` when none was.
         """
         return next((run for run in self.workflow_runs if run.commit == commit), None)
 
-    def select(self, workflow: ActionsWorkflowFile) -> RunListing:
+    def select(self, *, workflow: ActionsWorkflowFile) -> RunListing:
         """
         :param workflow: The workflow.
         :return: The listing of its runs alone.
         """
         return RunListing(
-            [run for run in self.workflow_runs if run.workflow_file_path == workflow]
+            workflow_runs=[
+                run for run in self.workflow_runs if run.workflow_file_path == workflow
+            ]
         )
 
-    def count(self, outcome: CheckOutcome) -> int:
+    def count(self, *, outcome: CheckOutcome) -> int:
         """
         :param outcome: How a run ended.
         :return: How many listed runs ended so.
         """
         return sum(run.outcome is outcome for run in self.workflow_runs)
 
-    def latest(self, workflow: ActionsWorkflowFile) -> ListedRun | None:
+    def latest(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
         """
         :param workflow: The workflow.
         :return: Its latest run, ``None`` when the listing holds none.
@@ -124,7 +131,7 @@ class RunListing(ValidatedJSONModel):
             None,
         )
 
-    def latest_success(self, workflow: ActionsWorkflowFile) -> ListedRun | None:
+    def latest_success(self, *, workflow: ActionsWorkflowFile) -> ListedRun | None:
         """
         :param workflow: The workflow.
         :return: Its latest run that succeeded, ``None`` when the listing holds none.
@@ -139,10 +146,10 @@ class RunListing(ValidatedJSONModel):
             None,
         )
 
-    def succeeded(self, workflow: ActionsWorkflowFile) -> bool:
+    def succeeded(self, *, workflow: ActionsWorkflowFile) -> bool:
         """
         :param workflow: The workflow.
         :return: Whether its latest run succeeded.
         """
-        latest = self.latest(workflow)
+        latest = self.latest(workflow=workflow)
         return latest is not None and latest.outcome is CheckOutcome.SUCCESS

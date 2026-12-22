@@ -12,7 +12,7 @@ from krrood.exceptions import DataclassException
 from basstler.playbook.component import PlaybookComponent
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ComponentNotInPlaybook(DataclassException, LookupError):
     """
     Raised when a component to leave out of a playbook is not in it.
@@ -33,7 +33,7 @@ class ComponentNotInPlaybook(DataclassException, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlaybookNotDeclared(DataclassException, LookupError):
     """
     Raised when a project's playbook module does not declare its playbook.
@@ -58,3 +58,21 @@ class PlaybookNotDeclared(DataclassException, LookupError):
             f"example {self.variable} = DefaultPlaybook(), or delete the file to use "
             "the default playbook."
         )
+
+
+@dataclass(kw_only=True)
+class ReportLineNotPrintable(DataclassException, ValueError):
+    """
+    Raised when a session-start step reports a line the summary cannot print as one row.
+    """
+
+    line: str
+    """
+    The line the step reported.
+    """
+
+    def error_message(self) -> str:
+        return f"the step reported {self.line!r}, which holds an unprintable character"
+
+    def suggest_correction(self) -> str:
+        return "Report one line of text, without line breaks or control characters."

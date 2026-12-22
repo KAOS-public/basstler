@@ -32,18 +32,18 @@ class PlanTrackingPost(GitHubPost):
     The body a plan's tracking issue is opened with.
     """
 
-    purpose: Annotated[str, PostSection("Purpose")]
+    purpose: Annotated[str, PostSection(label="Purpose")]
     """
     What the issue is for.
     """
 
-    plan_address: Annotated[str, PostSection("Plan")]
+    plan_address: Annotated[str, PostSection(label="Plan")]
     """
     Where the plan is read: its page on the plan site, else its manifest on the notes
     branch.
     """
 
-    proposing_a_change: Annotated[str, PostSection("Proposing a change")]
+    proposing_a_change: Annotated[str, PostSection(label="Proposing a change")]
     """
     How a structural change to the plan is made and announced.
     """
@@ -54,18 +54,18 @@ class PlanChangePost(GitHubPost):
     The comment announcing a change to a plan on its tracking issue.
     """
 
-    changes: Annotated[str, PostSection("Changes")]
+    changes: Annotated[str, PostSection(label="Changes")]
     """
     The parts of the plan that changed, as :attr:`PlanChange.markdown` lists them.
     """
 
-    reason: Annotated[str, PostSection("Why")]
+    reason: Annotated[str, PostSection(label="Why")]
     """
     Why the plan changed, and who agreed to it.
     """
 
     @classmethod
-    def for_change(cls, change: PlanChange, reason: str) -> PlanChangePost:
+    def from_change(cls, *, change: PlanChange, reason: str) -> PlanChangePost:
         """
         :param change: The parts of the plan that changed.
         :param reason: Why the plan changed, and who agreed to it.
@@ -84,8 +84,8 @@ class NewPlanTrackingIssue(NewIssue):
     """
 
     @classmethod
-    def for_plan(
-        cls, repository: Repository, plan_identifier: str, plan_address: str
+    def from_plan(
+        cls, *, repository: Repository, plan_identifier: str, plan_address: str
     ) -> NewPlanTrackingIssue:
         """
         :param repository: The plan's default repository.
@@ -94,9 +94,9 @@ class NewPlanTrackingIssue(NewIssue):
         :return: The plan's tracking issue, linking the plan.
         """
         return cls(
-            repository,
-            f"[{GitHubLabel.PLAN_TRACKING}] {plan_identifier}",
-            PlanTrackingPost(
+            repository=repository,
+            title=f"[{GitHubLabel.PLAN_TRACKING}] {plan_identifier}",
+            body=PlanTrackingPost(
                 purpose=(
                     f"The coordination record of the plan `{plan_identifier}`: every "
                     "structural change to it is announced here. It is not a work item."
@@ -108,7 +108,7 @@ class NewPlanTrackingIssue(NewIssue):
                     "with what changed and why."
                 ),
             ),
-            [GitHubLabel.PLAN_TRACKING],
+            labels=[GitHubLabel.PLAN_TRACKING],
         )
 
     @property
@@ -117,24 +117,29 @@ class NewPlanTrackingIssue(NewIssue):
         The listing of every open tracking issue on :attr:`repository`.
         """
         listing = IssueListing(
-            GitHubLabel.PLAN_TRACKING, IssueState.OPEN, per_page=MAXIMUM_ISSUES_PER_PAGE
+            labels=GitHubLabel.PLAN_TRACKING,
+            state=IssueState.OPEN,
+            per_page=MAXIMUM_ISSUES_PER_PAGE,
         )
-        return self.repository.issue_listing_path(listing.query)
+        return self.repository.issue_listing_path(query=listing.query)
 
-    def existing_or_opened(self, github: GitHubClient) -> Issue:
+    def existing_or_opened(self, *, github: GitHubClient) -> Issue:
         """
         :param github: Lists and opens the issue.
         :return: The open tracking issue titled as this one, opened when there is none.
         """
-        listed = map(Issue.from_json, github.get_entries(self.open_issues_path))
+        listed = (
+            Issue.from_json(data=entry)
+            for entry in github.get_entries(path=self.open_issues_path)
+        )
         existing = next((issue for issue in listed if issue.title == self.title), None)
         if existing is not None:
             return existing
-        return Issue.from_json(github.send(self))
+        return Issue.from_json(data=github.send(write=self))
 
     @classmethod
     def open_and_record(
-        cls, plan_identifier: str, github: GitHubClient, project_root: Path
+        cls, *, plan_identifier: str, github: GitHubClient, project_root: Path
     ) -> Issue:
         """
         Open a plan's tracking issue, or take its open one, and record its number as the
@@ -147,25 +152,31 @@ class NewPlanTrackingIssue(NewIssue):
         :raises PlanAddressUnavailableError: If the plan has nowhere to be linked.
         :return: The recorded issue.
         """
-        documents = PlanDocuments.load(plan_identifier, project_root)
-        manifest = PlanManifest(documents.manifest)
+        documents = PlanDocuments.load(
+            plan_identifier=plan_identifier, project_root=project_root
+        )
+        manifest = PlanManifest(content=documents.manifest)
         recorded = manifest.content.get(ManifestKey.TRACKING_ISSUE.key)
         if recorded is not None:
             raise TrackingIssueAlreadyRecordedError(
                 plan_identifier=plan_identifier, tracking_issue=recorded
             )
-        issue = cls.for_plan(
-            manifest.default_repository,
-            plan_identifier,
-            ProjectCheckout(project_root).plan_address(plan_identifier),
-        ).existing_or_opened(github)
+        issue = cls.from_plan(
+            repository=manifest.default_repository,
+            plan_identifier=plan_identifier,
+            plan_address=ProjectCheckout(project_root=project_root).plan_address(
+                plan_identifier=plan_identifier
+            ),
+        ).existing_or_opened(github=github)
         documents.save(
-            ManifestText.from_text(documents.manifest_text).with_top_level_field(
-                ManifestKey.TRACKING_ISSUE,
-                issue.number,
+            manifest_text=ManifestText.from_text(
+                manifest_text=documents.manifest_text
+            ).set_top_level_field(
+                manifest_key=ManifestKey.TRACKING_ISSUE,
+                value=issue.number,
                 following=ManifestKey.DEFAULT_REPOSITORY,
             ),
-            documents.roadmap_text,
-            project_root,
+            roadmap_text=documents.roadmap_text,
+            project_root=project_root,
         )
         return issue

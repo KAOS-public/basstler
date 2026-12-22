@@ -1,13 +1,7 @@
 """
-Recording the upstream link on every branch ready to be promoted.
-
-The upstream pull request is not opened here - the credential has no write access there.
-What is written is the link that opens it prefilled, into the fork pull request's own
-description, plus the label that stops a later pass rebuilding it.
-
-What the upstream reviewer reads is a reading of the diff, so it is written by the caller
-as a :class:`PromotionSummary`; the title, the link back to the fork pull request and the
-length budget stay here.
+Recording the upstream link on every branch ready to be promoted: the link opening the
+upstream pull request prefilled, written into the fork pull request's description, and
+the label that stops a later pass rebuilding it.
 """
 
 from __future__ import annotations
@@ -52,7 +46,7 @@ class PromotionSummaryField(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PromotionSummary:
     """
     What one upstream pull request opens with, as far as anybody has written it.
@@ -72,7 +66,7 @@ class PromotionSummary:
     """
 
     @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PromotionSummary:
+    def from_json(cls, *, data: Mapping[str, Any]) -> PromotionSummary:
         """
         :param data: One entry of the summaries document.
         :return: The summary it holds.
@@ -82,7 +76,7 @@ class PromotionSummary:
             title=data.get(PromotionSummaryField.TITLE),
         )
 
-    def upstream_description(self, fork_pull_request_url: str) -> str:
+    def upstream_description(self, *, fork_pull_request_url: str) -> str:
         """
         Build what the upstream pull request's description opens with.
 
@@ -97,7 +91,7 @@ class PromotionSummary:
         return f"{bullet_list}\n\n{link_back}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PromotionSummaries:
     """
     The summaries written for one pass, by the fork pull request each belongs to.
@@ -109,29 +103,29 @@ class PromotionSummaries:
     """
 
     @classmethod
-    def read_from(cls, path: Path | None) -> PromotionSummaries:
+    def read_from(cls, *, path: Path | None) -> PromotionSummaries:
         """
         :param path: The summaries document, or ``None`` when the caller wrote none.
         :return: The summaries it holds, none when there is no document.
         """
         if path is None:
             return cls()
-        return cls.from_json(json.loads(TextFile(path).read()))
+        return cls.from_json(data=json.loads(TextFile(path=path).read()))
 
     @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PromotionSummaries:
+    def from_json(cls, *, data: Mapping[str, Any]) -> PromotionSummaries:
         """
         :param data: The summaries document, keyed by fork pull request number.
         :return: The summaries it holds.
         """
         return cls(
-            {
-                int(number): PromotionSummary.from_json(entry)
+            by_pull_request_number={
+                int(number): PromotionSummary.from_json(data=entry)
                 for number, entry in data.items()
             }
         )
 
-    def for_pull_request(self, number: int) -> PromotionSummary:
+    def find_pull_request_summary(self, *, number: int) -> PromotionSummary:
         """
         :param number: A fork pull request.
         :return: Its summary, empty when nobody wrote one.
@@ -142,7 +136,7 @@ class PromotionSummaries:
 # %% recording the link
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Promotion(BranchPullRequest):
     """
     One branch's compare-and-create link, and where it was recorded.
@@ -163,17 +157,8 @@ def promote(
     stack: Stack, fork: ForkPullRequests, summaries: PromotionSummaries
 ) -> list[Promotion]:
     """
-    Build and record the upstream link for every branch ready to be promoted.
-
-    The upstream pull request is not opened here - the app has no write access there, so
-    that call fails every time. What is written is the link that opens it prefilled, into
-    the fork pull request's own description, plus the label stopping a later pass
-    rebuilding it. The upstream pull request does not exist until the developer clicks
-    Create.
-
-    Both the decision and the label write read the labels the branch carries *now*, not
-    the ones the board was exported with: the restack runs between those two moments and
-    withholds a branch by labelling it, so a snapshot is already out of date here.
+    Build and record the upstream link for every branch ready to be promoted, deciding from
+    the labels the branch carries now rather than those the board was exported with.
 
     :param stack: The derived stack.
     :param fork: The fork to read descriptions from and write links back to.
@@ -184,31 +169,38 @@ def promote(
     withheld = stack.configuration.needs_resolution_label
     for branch in stack.awaiting_promotion_link():
         number = branch.pull_request_number
-        pull_request = fork.pull_request(number)
-        labels = PullRequestField.LABELS.read(pull_request, number)
+        pull_request = fork.pull_request(number=number)
+        labels = PullRequestField.LABELS.read(record=pull_request, number=number)
         if GitHubLabel.PROMOTION_LINK_SENT in labels or withheld in labels:
             continue
         description = PullRequestDescription(
-            str(PullRequestField.BODY.read(pull_request, number) or "")
+            text=str(
+                PullRequestField.BODY.read(record=pull_request, number=number) or ""
+            )
         )
-        summary = summaries.for_pull_request(number)
+        summary = summaries.find_pull_request_summary(number=number)
         link = PromotionLink.build(
-            stack.configuration,
-            branch.name,
-            summary.title
-            or str(PullRequestField.TITLE.read(pull_request, number) or branch.name),
-            summary.upstream_description(
-                stack.configuration.fork_repository.pull_request_url(number)
+            configuration=stack.configuration,
+            branch=branch.name,
+            title=summary.title
+            or str(
+                PullRequestField.TITLE.read(record=pull_request, number=number)
+                or branch.name
+            ),
+            body=summary.upstream_description(
+                fork_pull_request_url=stack.configuration.fork_repository.pull_request_url(
+                    number=number
+                )
             ),
         )
         fork.set_description(
-            number,
-            description.with_promotion_link(link.url),
+            number=number,
+            body=description.add_promotion_link(url=link.url),
         )
         fork.replace_labels(
-            number,
-            LabelWrite.replacing(
-                labels, added=[GitHubLabel.PROMOTION_LINK_SENT]
+            number=number,
+            labels=LabelWrite.replacing(
+                current=labels, added=[GitHubLabel.PROMOTION_LINK_SENT]
             ).labels,
         )
         promoted.append(
@@ -240,9 +232,9 @@ def clear_spent_promotion_labels(
     ]
     for branch in spent:
         fork.replace_labels(
-            branch.pull_request_number,
-            LabelWrite.replacing(
-                branch.labels, removed=[GitHubLabel.PROMOTION_LINK_SENT]
+            number=branch.pull_request_number,
+            labels=LabelWrite.replacing(
+                current=branch.labels, removed=[GitHubLabel.PROMOTION_LINK_SENT]
             ).labels,
         )
     return tuple(branch.name for branch in spent)

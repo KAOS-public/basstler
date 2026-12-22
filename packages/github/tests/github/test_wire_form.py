@@ -22,12 +22,12 @@ from basstler.github.wire_form import RepositoryFullName
 from basstler.json_model import ValidatedJSONModel
 
 
-REPOSITORY = Repository("an-owner", "a-project")
+REPOSITORY = Repository(owner="an-owner", name="a-project")
 """
 The repository every payload in these tests is read from.
 """
 
-FORK = Repository("a-forker", "a-project")
+FORK = Repository(owner="a-forker", name="a-project")
 """
 A fork of :data:`REPOSITORY`.
 """
@@ -41,20 +41,31 @@ A repository resource of a repository that is no fork.
 
 
 def test_a_branch_named_by_text_belongs_to_the_repository_read():
-    details = RepositoryDetailsRead(REPOSITORY).parse(DETAILS)
+    """
+    A branch named by text belongs to the repository read.
+    """
+    details = RepositoryDetailsRead(repository=REPOSITORY).parse(body=DETAILS)
 
-    assert details.default_branch == Branch(REPOSITORY, DETAILS["default_branch"])
+    assert details.default_branch == Branch(
+        repository=REPOSITORY, name=DETAILS["default_branch"]
+    )
 
 
 def test_a_branch_named_by_text_outside_a_read_has_no_repository():
+    """
+    A branch named by text outside a read has no repository.
+    """
     with pytest.raises(ValidationError) as raised:
-        RepositoryDetails.from_json(DETAILS)
+        RepositoryDetails.from_json(data=DETAILS)
 
     assert isinstance(raised.value.errors()[0]["ctx"]["error"], RepositoryUnknown)
 
 
 def test_a_branch_named_by_text_is_written_as_its_name():
-    details = RepositoryDetailsRead(REPOSITORY).parse(DETAILS)
+    """
+    A branch named by text is written as its name.
+    """
+    details = RepositoryDetailsRead(repository=REPOSITORY).parse(body=DETAILS)
 
     assert details.to_json()["default_branch"] == details.default_branch.name
 
@@ -63,38 +74,54 @@ def test_a_branch_named_by_text_is_written_as_its_name():
 
 
 def test_a_fork_s_parent_default_branch_belongs_to_the_parent():
-    details = RepositoryDetailsRead(FORK).parse(
-        {
+    """
+    A fork s parent default branch belongs to the parent.
+    """
+    details = RepositoryDetailsRead(repository=FORK).parse(
+        body={
             **DETAILS,
             "fork": True,
             "parent": {"full_name": REPOSITORY.full_name, "default_branch": "main"},
         }
     )
 
-    assert details.parent.default_branch == Branch(REPOSITORY, "main")
+    assert details.parent.default_branch == Branch(repository=REPOSITORY, name="main")
 
 
 def test_a_pull_request_end_belongs_to_the_repository_its_payload_names():
+    """
+    A pull request end belongs to the repository its payload names.
+    """
     end = PullRequestEndForm().read(
-        {"ref": "topic", "sha": "a-commit", "repo": {"full_name": FORK.full_name}},
-        HasRepository(REPOSITORY),
+        value={
+            "ref": "topic",
+            "sha": "a-commit",
+            "repo": {"full_name": FORK.full_name},
+        },
+        read=HasRepository(repository=REPOSITORY),
     )
 
-    assert end == PullRequestEnd(FORK, "topic", "a-commit")
+    assert end == PullRequestEnd(repository=FORK, name="topic", commit="a-commit")
 
 
 def test_a_pull_request_end_whose_repository_was_deleted_cannot_be_read():
+    """
+    A pull request end whose repository was deleted cannot be read.
+    """
     with pytest.raises(RepositoryUnknown):
         PullRequestEndForm().read(
-            {"ref": "topic", "sha": "a-commit", "repo": None}, None
+            value={"ref": "topic", "sha": "a-commit", "repo": None}, read=None
         )
 
 
 def test_a_pull_request_end_is_written_back_as_it_was_read():
-    end = PullRequestEnd(FORK, "topic", "a-commit")
+    """
+    A pull request end is written back as it was read.
+    """
+    end = PullRequestEnd(repository=FORK, name="topic", commit="a-commit")
     form = PullRequestEndForm()
 
-    assert form.read(form.write(end), None) == end
+    assert form.read(value=form.write(owned=end), read=None) == end
 
 
 # %% a repository named by its full name
@@ -115,7 +142,7 @@ def test_a_repository_named_by_its_full_name_is_read_as_that_repository():
     """
     ``owner/name`` reads as the repository of that owner and name.
     """
-    payload = RepositoryNamingPayload.from_json({"repository": FORK.full_name})
+    payload = RepositoryNamingPayload.from_json(data={"repository": FORK.full_name})
 
     assert payload.repository == FORK
 
@@ -124,7 +151,7 @@ def test_a_repository_named_by_its_full_name_is_written_as_its_full_name():
     """
     Writing gives back the ``owner/name`` the payload was read from.
     """
-    payload = RepositoryNamingPayload(FORK)
+    payload = RepositoryNamingPayload(repository=FORK)
 
     assert payload.to_json() == {"repository": FORK.full_name}
 
@@ -134,7 +161,7 @@ def test_a_repository_named_without_its_owner_cannot_be_read():
     A bare name is refused for the reason :meth:`Repository.parse` refuses it.
     """
     with pytest.raises(ValidationError) as raised:
-        RepositoryNamingPayload.from_json({"repository": FORK.name})
+        RepositoryNamingPayload.from_json(data={"repository": FORK.name})
 
     assert isinstance(
         raised.value.errors()[0]["ctx"]["error"], MalformedRepositoryError

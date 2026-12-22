@@ -18,4 +18,4 @@ class OrchestrationContribution(PackageContribution):
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
-        return (CommandGroup(orchestration_app),)
+        return (CommandGroup(app=orchestration_app),)

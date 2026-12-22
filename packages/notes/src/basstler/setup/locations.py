@@ -55,12 +55,12 @@ class SetupUserDataLocation(PathEnumeration):
     The new features' hints, in the form Claude Code reads extra spinner tips from.
     """
 
-    def under_data_directory(self, environment: Mapping[str, str]) -> Path:
+    def under_data_directory(self, *, environment: Mapping[str, str]) -> Path:
         """
         :param environment: The environment that may name the user's data directory.
         :return: The file's path in that directory.
         """
-        return UserDirectoryVariable.DATA_HOME.directory(environment) / self
+        return UserDirectoryVariable.DATA_HOME.directory(environment=environment) / self
 
 
 class BasstlerHomeFile(PathEnumeration):

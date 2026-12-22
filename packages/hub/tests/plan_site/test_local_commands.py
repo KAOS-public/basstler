@@ -36,6 +36,7 @@ from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.locations import LocalBuildLocation, UserServiceLocation
 from basstler.text_file import TextFile
 
+from basstler_testing.network_timeout import forbid_runners_with_network_timeout
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 
 
@@ -46,8 +47,11 @@ def test_the_service_runs_serve_with_the_settings_it_was_installed_with():
     settings = ServeSettings(
         port=9000,
         stale_after_minutes=10,
-        registry=Repository("owner", "notes"),
-        repository=(Repository("owner", "a"), Repository("owner", "b")),
+        registry=Repository(owner="owner", name="notes"),
+        repository=(
+            Repository(owner="owner", name="a"),
+            Repository(owner="owner", name="b"),
+        ),
     )
 
     command = settings.service_command()
@@ -61,7 +65,7 @@ def test_a_directory_that_is_no_checkout_names_no_registry(tmp_path: Path):
     """
     Outside a git checkout, no registry is read from notes.
     """
-    assert ServeSettings().registry_of_checkout(tmp_path) is None
+    assert ServeSettings().registry_of_checkout(project_root=tmp_path) is None
 
 
 # %% where builds are kept
@@ -74,7 +78,7 @@ def test_builds_are_kept_in_the_user_cache_one_directory_per_port(tmp_path: Path
     settings = ServeSettings(port=9000)
 
     directory = settings.builds_directory(
-        {UserDirectoryVariable.CACHE_HOME.variable: str(tmp_path)}
+        environment={UserDirectoryVariable.CACHE_HOME.variable: str(tmp_path)}
     )
 
     assert directory == tmp_path / LocalBuildLocation.BUILDS / "port-9000"
@@ -86,7 +90,7 @@ def test_without_a_cache_directory_set_builds_go_under_the_home_directory(
     """
     With ``XDG_CACHE_HOME`` unset, the user's cache is ``~/.cache``.
     """
-    directory = ServeSettings(port=9000).builds_directory({})
+    directory = ServeSettings(port=9000).builds_directory(environment={})
 
     assert directory.parent == home_directory / ".cache" / LocalBuildLocation.BUILDS
 
@@ -110,10 +114,10 @@ def test_installing_the_service_also_installs_the_launcher(
 
     install_service(settings=settings)
 
-    launcher = DesktopLauncher.for_current_user(
-        LocalSiteServer.url_on_port(settings.port)
+    launcher = DesktopLauncher.from_current_user(
+        url=LocalSiteServer.url_on_port(port=settings.port)
     )
-    assert TextFile(launcher.entry_path).read() == f"{launcher.render()}\n"
+    assert TextFile(path=launcher.entry_path).read() == f"{launcher.render()}\n"
 
 
 def test_opening_the_site_opens_its_address_in_the_browser(
@@ -127,7 +131,7 @@ def test_opening_the_site_opens_its_address_in_the_browser(
 
     open_site(port=9000)
 
-    assert opened == [LocalSiteServer.url_on_port(9000)]
+    assert opened == [LocalSiteServer.url_on_port(port=9000)]
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
@@ -171,7 +175,7 @@ def test_reinstalling_while_the_service_itself_holds_the_port_restarts_it(
 
         install_service(settings=ServeSettings(port=holder.getsockname()[1]))
 
-    assert TextFile(systemctl_log).read().splitlines()[-1] == (
+    assert TextFile(path=systemctl_log).read().splitlines()[-1] == (
         f"{SystemctlWord.USER} {SystemctlWord.RESTART} "
         f"{UserServiceLocation.PLAN_SITE_UNIT.name}"
     )
@@ -185,7 +189,7 @@ def session_release(monkeypatch: pytest.MonkeyPatch) -> ReleaseVersion:
     """
     :return: The release the running package reports itself as.
     """
-    release = ReleaseVersion(4, 8, 0)
+    release = ReleaseVersion(major=4, minor=8, patch=0)
     monkeypatch.setattr(
         ReleaseVersion, "installed", classmethod(lambda cls, distribution: release)
     )
@@ -212,21 +216,23 @@ def test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings(
     The service is installed anew with this interpreter and release, serving as before
     with the ``PATH`` it had.
     """
-    settings = ServeSettings(port=9000, registry=Repository.parse("owner/registry"))
+    settings = ServeSettings(
+        port=9000, registry=Repository.parse(text="owner/registry")
+    )
     older = SystemdUserService(
-        replace(settings.service_command(), program="/gone/python"),
-        user_configuration / UserServiceLocation.UNIT_DIRECTORY,
-        "/the users/bin",
-        release=ReleaseVersion(4, 7, 0),
+        command=replace(settings.service_command(), program="/gone/python"),
+        unit_directory=user_configuration / UserServiceLocation.UNIT_DIRECTORY,
+        search_path="/the users/bin",
+        release=ReleaseVersion(major=4, minor=7, patch=0),
     )
     older.install()
 
     update_service()
 
     assert SystemdUserService.installed_for_current_user() == SystemdUserService(
-        settings.service_command(),
-        older.unit_directory,
-        older.search_path,
+        command=settings.service_command(),
+        unit_directory=older.unit_directory,
+        search_path=older.search_path,
         release=session_release,
     )
 
@@ -238,14 +244,14 @@ def test_a_service_of_this_release_is_left_running(
     """
     A service already on this release is not restarted.
     """
-    SystemdUserService.for_current_user(
-        ServeSettings(port=9000).service_command(), session_release
+    SystemdUserService.from_current_user(
+        command=ServeSettings(port=9000).service_command(), release=session_release
     ).install()
-    calls = TextFile(systemctl_log).read()
+    calls = TextFile(path=systemctl_log).read()
 
     update_service()
 
-    assert TextFile(systemctl_log).read() == calls
+    assert TextFile(path=systemctl_log).read() == calls
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
@@ -270,7 +276,7 @@ def windows_desktop(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Desktop:
         on and its directories under *tmp_path*.
     """
     monkeypatch.setattr(
-        Desktop, "of_this_computer", classmethod(lambda cls: cls.WINDOWS)
+        Desktop, "from_this_computer", classmethod(lambda cls: cls.WINDOWS)
     )
     monkeypatch.setenv(OperatingSystemVariable.WINDOWS_USER_DOMAIN, "WORKSTATION")
     monkeypatch.setenv(OperatingSystemVariable.WINDOWS_USER_NAME, "ada")
@@ -299,13 +305,13 @@ def test_installing_on_windows_starts_a_logon_task_and_adds_a_start_menu_shortcu
 
     installed = LogonTaskService.installed_for_current_user()
     assert installed.command == settings.service_command()
-    assert TextFile(schtasks_log).read().splitlines()[-1] == (
+    assert TextFile(path=schtasks_log).read().splitlines()[-1] == (
         f"{ScheduledTaskWord.RUN} {ScheduledTaskWord.TASK_NAME} {installed.task_name}"
     )
-    shortcut = StartMenuShortcut.for_current_user(
-        LocalSiteServer.url_on_port(settings.port)
+    shortcut = StartMenuShortcut.from_current_user(
+        url=LocalSiteServer.url_on_port(port=settings.port)
     )
-    assert TextFile(shortcut.entry_path).read() == f"{shortcut.render()}\n"
+    assert TextFile(path=shortcut.entry_path).read() == f"{shortcut.render()}\n"
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
@@ -316,19 +322,21 @@ def test_a_logon_task_of_an_older_release_moves_to_this_one_keeping_its_settings
     On Windows too, the service is installed anew with this interpreter and release,
     serving as before.
     """
-    settings = ServeSettings(port=9000, registry=Repository.parse("owner/registry"))
-    older = LogonTaskService.for_current_user(
-        replace(settings.service_command(), program="C:\\gone\\python.exe"),
-        ReleaseVersion(4, 7, 0),
+    settings = ServeSettings(
+        port=9000, registry=Repository.parse(text="owner/registry")
+    )
+    older = LogonTaskService.from_current_user(
+        command=replace(settings.service_command(), program="C:\\gone\\python.exe"),
+        release=ReleaseVersion(major=4, minor=7, patch=0),
     )
     older.install()
 
     update_service()
 
     assert LogonTaskService.installed_for_current_user() == LogonTaskService(
-        settings.service_command(),
-        older.directory,
-        older.account,
+        command=settings.service_command(),
+        directory=older.directory,
+        account=older.account,
         release=session_release,
     )
 
@@ -346,9 +354,9 @@ def test_a_port_held_while_the_service_does_not_run_stops_the_move_and_says_so(
     with socket.socket() as holder:
         holder.bind((LocalSiteServer.loopback_address, 0))
         holder.listen()
-        older = LogonTaskService.for_current_user(
-            ServeSettings(port=holder.getsockname()[1]).service_command(),
-            ReleaseVersion(4, 7, 0),
+        older = LogonTaskService.from_current_user(
+            command=ServeSettings(port=holder.getsockname()[1]).service_command(),
+            release=ReleaseVersion(major=4, minor=7, patch=0),
         )
         older.write_definition()
         monkeypatch.setenv("PATH", str(tmp_path))
@@ -446,3 +454,15 @@ def test_moving_the_running_service_to_a_port_another_server_holds_is_refused(
 
         with pytest.raises(LocalSitePortTaken):
             install_service(settings=ServeSettings(port=holder.getsockname()[1]))
+
+
+def test_reading_the_registry_of_a_checkout_builds_no_runner_with_the_network_timeout(
+    tmp_path: Path, monkeypatch
+):
+    """
+    The commands that serve the site are the user's, not a hook's, so they wait as long
+    as the notes take.
+    """
+    forbid_runners_with_network_timeout(monkeypatch)
+
+    ServeSettings.registry_of_checkout(project_root=tmp_path)

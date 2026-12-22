@@ -62,7 +62,7 @@ def save_of(
     """
     session = directory / "session"
     session.mkdir()
-    plan_manifest.write(session / PlanDocument.MANIFEST)
+    plan_manifest.write(path=session / PlanDocument.MANIFEST)
     shutil.copyfile(
         DatasetLocation.ROADMAP_OF_STANDING_RULES, session / PlanDocument.ROADMAP
     )
@@ -85,7 +85,7 @@ def saved_manifest(save: PlanSave) -> Path:
     :return: Where *save* writes its plan's manifest in the notes checkout.
     """
     return save.notes_checkout / PlanDocument.MANIFEST.path_within_notes_branch(
-        save.plan_identifier
+        plan_identifier=save.plan_identifier
     )
 
 
@@ -103,7 +103,7 @@ def test_a_save_writes_the_plan_without_its_landed_items(
     staged = save.stage()
 
     assert staged == StagedPlan.SAVED
-    assert PlanManifest.from_file(saved_manifest(save)) == (
+    assert PlanManifest.from_file(path=saved_manifest(save)) == (
         plan.manifest.without_landed_items()
     )
 
@@ -117,11 +117,13 @@ def test_a_save_rewrites_the_branch_index(plan: LandedItemsPlan, tmp_path: Path)
     save.stage()
 
     index = BranchIndex(
-        save.notes_checkout, ProjectLocation.PLANS, PlanDocument.MANIFEST
+        scratch_directory=save.notes_checkout,
+        plans_directory=ProjectLocation.PLANS,
+        manifest_filename=PlanDocument.MANIFEST,
     )
-    assert TextFile(save.notes_checkout / ProjectLocation.PLAN_BRANCH_INDEX).read() == (
-        index.render()
-    )
+    assert TextFile(
+        path=save.notes_checkout / ProjectLocation.PLAN_BRANCH_INDEX
+    ).read() == (index.render())
 
 
 def test_a_save_drops_an_item_whose_pull_request_merged(
@@ -130,7 +132,9 @@ def test_a_save_drops_an_item_whose_pull_request_merged(
     """
     An item whose pull request merged is recorded done, so the save prunes it.
     """
-    merged_reference = plan.pull_request_of_item_with_status(ItemStatus.IN_PROGRESS)
+    merged_reference = plan.pull_request_of_item_with_status(
+        status=ItemStatus.IN_PROGRESS
+    )
     save = save_of(
         plan.manifest,
         tmp_path,
@@ -139,9 +143,11 @@ def test_a_save_drops_an_item_whose_pull_request_merged(
 
     save.stage()
 
-    merged_item = plan.item_with_status(ItemStatus.IN_PROGRESS)
-    assert PlanManifest.from_file(saved_manifest(save)) == (
-        plan.manifest.with_items_done({merged_item.identifier}).without_landed_items()
+    merged_item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
+    assert PlanManifest.from_file(path=saved_manifest(save)) == (
+        plan.manifest.mark_items_done(
+            identifiers={merged_item.identifier}
+        ).without_landed_items()
     )
 
 
@@ -151,13 +157,17 @@ def test_a_save_goes_ahead_when_github_cannot_be_read(
     """
     A save GitHub does not answer is still written, without recording merged items.
     """
-    failure = GitHubUnreachableError(HttpMethod.GET, "repos/owner/repo/pulls", "down")
-    save = save_of(plan.manifest, tmp_path, UnreachablePullRequestSource(failure))
+    failure = GitHubUnreachableError(
+        method=HttpMethod.GET, path="repos/owner/repo/pulls", reason="down"
+    )
+    save = save_of(
+        plan.manifest, tmp_path, UnreachablePullRequestSource(failure=failure)
+    )
 
     staged = save.stage()
 
     assert staged == StagedPlan.SAVED
-    assert PlanManifest.from_file(saved_manifest(save)) == (
+    assert PlanManifest.from_file(path=saved_manifest(save)) == (
         plan.manifest.without_landed_items()
     )
 
@@ -169,7 +179,7 @@ def test_a_save_of_a_plan_whose_items_all_merged_removes_it(
     A plan whose every item merged is removed from the checkout instead of written.
     """
     plan_of_pull_requests = PlanManifest(
-        {
+        content={
             **plan.manifest.content,
             ManifestKey.ITEMS.key: [
                 item.content
@@ -178,7 +188,9 @@ def test_a_save_of_a_plan_whose_items_all_merged_removes_it(
             ],
         }
     )
-    merged_reference = plan.pull_request_of_item_with_status(ItemStatus.IN_PROGRESS)
+    merged_reference = plan.pull_request_of_item_with_status(
+        status=ItemStatus.IN_PROGRESS
+    )
     save = save_of(
         plan_of_pull_requests,
         tmp_path,
@@ -198,7 +210,7 @@ def test_a_save_from_a_checkout_of_another_repository_writes_nothing(
     A plan saved from a checkout of another repository is refused before anything is
     written.
     """
-    another_repository = Repository.parse("someone-else/another-project")
+    another_repository = Repository.parse(text="someone-else/another-project")
     save = save_of(
         plan.manifest,
         tmp_path,
@@ -222,7 +234,7 @@ def test_a_save_reports_the_items_left_depending_on_a_deferred_item(tmp_path: Pa
     deferring = DeferredDependencyPlan.DEFERRING
     waiting = DeferredDependencyPlan.WAITING
     save = save_of(
-        PlanManifest.from_file(deferring.manifest),
+        PlanManifest.from_file(path=deferring.manifest),
         tmp_path,
         RecordedPullRequestSource(),
     )
@@ -234,6 +246,6 @@ def test_a_save_reports_the_items_left_depending_on_a_deferred_item(tmp_path: Pa
 
     assert save.deferred_dependency_report.deferred_dependencies == (
         DeferredDependencyReport(
-            deferring.plan, deferred_dependency_plan_directory()
+            plan=deferring.plan, plan_directory=deferred_dependency_plan_directory()
         ).deferred_dependencies
     )

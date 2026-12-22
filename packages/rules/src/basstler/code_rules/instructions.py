@@ -18,7 +18,7 @@ from basstler.render_common import create_template_environment
 from basstler.text_file import TextFile
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AgentsInstructions:
     """
     The ``AGENTS.md`` of one repository, listing the rules of the given sections.
@@ -35,14 +35,17 @@ class AgentsInstructions:
     """
 
     @classmethod
-    def of_repository(cls, repository_root: Path) -> AgentsInstructions:
+    def from_repository(cls, *, repository_root: Path) -> AgentsInstructions:
         """
         :param repository_root: The directory holding the repository's ``AGENTS.md``.
         :return: The file listing the sections of the code rulesets the repository's
             playbook holds.
         """
         return cls(
-            repository_root, ProjectCodeRules.of_project(repository_root).sections
+            repository_root=repository_root,
+            sections=ProjectCodeRules.from_project(
+                project_root=repository_root
+            ).sections,
         )
 
     @property
@@ -73,10 +76,10 @@ class AgentsInstructions:
         """
         if not self.path.is_file():
             return False
-        return TextFile(self.path).read() == self.text
+        return TextFile(path=self.path).read() == self.text
 
     def write(self) -> None:
         """
         Write ``AGENTS.md``, replacing whatever it held.
         """
-        TextFile(self.path).write(self.text)
+        TextFile(path=self.path).write(text=self.text)
