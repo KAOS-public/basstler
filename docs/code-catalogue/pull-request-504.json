@@ -23,7 +23,8 @@
    "module not found": 3,
    "undeclared import root": 1
   },
-  "unreadable_files": []
+  "unreadable_files": [],
+  "unreadable_project_files": []
  },
  "head": {
   "commit": "0ecaedf65e7a627174c51169099b6d31d9141eba",
@@ -46,7 +47,8 @@
    "module not found": 3,
    "undeclared import root": 1
   },
-  "unreadable_files": []
+  "unreadable_files": [],
+  "unreadable_project_files": []
  },
  "changes": [
   {
@@ -76,7 +78,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -1755,6 +1757,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    }
   },
@@ -1874,7 +1877,7 @@
      "first": 1,
      "last": 7
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -2164,7 +2167,7 @@
      "first": 1,
      "last": 7
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -2598,6 +2601,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    }
   },
@@ -2681,6 +2685,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    }
   },
@@ -2838,6 +2843,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    }
   },
@@ -6969,7 +6975,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -7049,7 +7055,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -7738,7 +7744,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -7818,7 +7824,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -8019,6 +8025,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "head": {
@@ -8119,6 +8126,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    }
   },
@@ -8634,7 +8642,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -8840,7 +8848,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -9312,7 +9320,7 @@
      "first": 1,
      "last": 4
     },
-    "body_hash": "77dcbd8661d3d06c9009c407d56b41c8",
+    "body_hash": "0843a1abce2ce64a1400657efc370058",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -9490,7 +9498,7 @@
      "first": 1,
      "last": 4
     },
-    "body_hash": "77dcbd8661d3d06c9009c407d56b41c8",
+    "body_hash": "0843a1abce2ce64a1400657efc370058",
     "import_root": "packages/git/src",
     "name_basis": "derived",
     "imports": [
@@ -10251,7 +10259,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": null,
     "name_basis": "unknown",
     "imports": [
@@ -10341,7 +10349,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": null,
     "name_basis": "unknown",
     "imports": [
@@ -10578,7 +10586,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": null,
     "name_basis": "unknown",
     "imports": [
@@ -11211,7 +11219,7 @@
      "first": 1,
      "last": 7
     },
-    "body_hash": "9d98ac23009a65c9ae0570bd415608a5",
+    "body_hash": "5efb0e182a647bfceb2961d72206a879",
     "import_root": "packages/github/src",
     "name_basis": "derived",
     "imports": [
@@ -11442,7 +11450,7 @@
      {
       "bound_name": "importlib",
       "reference": {
-       "text": "importlib",
+       "text": "importlib.metadata",
        "name": "importlib",
        "qualified_name": "importlib",
        "file": null,
@@ -11501,7 +11509,7 @@
      "first": 1,
      "last": 7
     },
-    "body_hash": "9d98ac23009a65c9ae0570bd415608a5",
+    "body_hash": "5efb0e182a647bfceb2961d72206a879",
     "import_root": "packages/github/src",
     "name_basis": "derived",
     "imports": [
@@ -11746,7 +11754,7 @@
      {
       "bound_name": "importlib",
       "reference": {
-       "text": "importlib",
+       "text": "importlib.metadata",
        "name": "importlib",
        "qualified_name": "importlib",
        "file": null,
@@ -12717,7 +12725,7 @@
      "first": 1,
      "last": 4
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/github/src",
     "name_basis": "derived",
     "imports": [
@@ -12881,7 +12889,7 @@
      "first": 1,
      "last": 4
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/github/src",
     "name_basis": "derived",
     "imports": [
@@ -13299,7 +13307,7 @@
      "first": 2,
      "last": 22
     },
-    "body_hash": "9d98ac23009a65c9ae0570bd415608a5",
+    "body_hash": "5efb0e182a647bfceb2961d72206a879",
     "import_root": "packages/hub/src",
     "name_basis": "derived",
     "imports": [
@@ -13701,7 +13709,7 @@
      "first": 2,
      "last": 22
     },
-    "body_hash": "9d98ac23009a65c9ae0570bd415608a5",
+    "body_hash": "5efb0e182a647bfceb2961d72206a879",
     "import_root": "packages/hub/src",
     "name_basis": "derived",
     "imports": [
@@ -14899,7 +14907,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "1966e121f0134a4a277e62bff70e9083",
+    "body_hash": "99eef70eaf93831b736cbc16b145e021",
     "import_root": "packages/hub/src",
     "name_basis": "derived",
     "imports": [
@@ -15581,7 +15589,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "1966e121f0134a4a277e62bff70e9083",
+    "body_hash": "99eef70eaf93831b736cbc16b145e021",
     "import_root": "packages/hub/src",
     "name_basis": "derived",
     "imports": [
@@ -16443,7 +16451,7 @@
      "first": 1,
      "last": 8
     },
-    "body_hash": "7b5ecc7c31c4eb0d0458a1d4b44b7c9d",
+    "body_hash": "de97e1383380fbf94cfeea9ccaa6af15",
     "import_root": "packages/hub/src",
     "name_basis": "derived",
     "imports": [
@@ -17307,7 +17315,7 @@
      "first": 1,
      "last": 8
     },
-    "body_hash": "7b5ecc7c31c4eb0d0458a1d4b44b7c9d",
+    "body_hash": "de97e1383380fbf94cfeea9ccaa6af15",
     "import_root": "packages/hub/src",
     "name_basis": "derived",
     "imports": [
@@ -18377,7 +18385,7 @@
      "first": 1,
      "last": 6
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/notes/src",
     "name_basis": "derived",
     "imports": [
@@ -18653,7 +18661,7 @@
      "first": 1,
      "last": 6
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/notes/src",
     "name_basis": "derived",
     "imports": [
@@ -19797,7 +19805,7 @@
      "first": 2,
      "last": 26
     },
-    "body_hash": "9d98ac23009a65c9ae0570bd415608a5",
+    "body_hash": "5efb0e182a647bfceb2961d72206a879",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -20073,7 +20081,7 @@
      "first": 2,
      "last": 26
     },
-    "body_hash": "9d98ac23009a65c9ae0570bd415608a5",
+    "body_hash": "5efb0e182a647bfceb2961d72206a879",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -20619,7 +20627,7 @@
      "first": 1,
      "last": 5
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -20909,7 +20917,7 @@
      "first": 1,
      "last": 5
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -21435,7 +21443,7 @@
      "first": 1,
      "last": 5
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -21697,7 +21705,7 @@
      "first": 1,
      "last": 5
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -22105,7 +22113,7 @@
      "first": 1,
      "last": 7
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -22549,7 +22557,7 @@
      "first": 1,
      "last": 7
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -23351,7 +23359,7 @@
      "first": 1,
      "last": 4
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -23837,7 +23845,7 @@
      "first": 1,
      "last": 4
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -24741,7 +24749,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -25070,7 +25078,7 @@
      {
       "bound_name": "urllib",
       "reference": {
-       "text": "urllib",
+       "text": "urllib.error",
        "name": "urllib",
        "qualified_name": "urllib",
        "file": null,
@@ -25084,7 +25092,7 @@
      {
       "bound_name": "urllib",
       "reference": {
-       "text": "urllib",
+       "text": "urllib.request",
        "name": "urllib",
        "qualified_name": "urllib",
        "file": null,
@@ -25115,7 +25123,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -25458,7 +25466,7 @@
      {
       "bound_name": "urllib",
       "reference": {
-       "text": "urllib",
+       "text": "urllib.error",
        "name": "urllib",
        "qualified_name": "urllib",
        "file": null,
@@ -25472,7 +25480,7 @@
      {
       "bound_name": "urllib",
       "reference": {
-       "text": "urllib",
+       "text": "urllib.request",
        "name": "urllib",
        "qualified_name": "urllib",
        "file": null,
@@ -25665,7 +25673,7 @@
      "first": 1,
      "last": 7
     },
-    "body_hash": "7b5ecc7c31c4eb0d0458a1d4b44b7c9d",
+    "body_hash": "de97e1383380fbf94cfeea9ccaa6af15",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -26025,7 +26033,7 @@
      "first": 1,
      "last": 7
     },
-    "body_hash": "7b5ecc7c31c4eb0d0458a1d4b44b7c9d",
+    "body_hash": "de97e1383380fbf94cfeea9ccaa6af15",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -26697,7 +26705,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -26987,7 +26995,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -27423,7 +27431,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -27657,7 +27665,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/plan/src",
     "name_basis": "derived",
     "imports": [
@@ -28077,7 +28085,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/reviews/src",
     "name_basis": "derived",
     "imports": [
@@ -28409,7 +28417,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/reviews/src",
     "name_basis": "derived",
     "imports": [
@@ -28901,7 +28909,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/rules/src",
     "name_basis": "derived",
     "imports": [
@@ -29163,7 +29171,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/rules/src",
     "name_basis": "derived",
     "imports": [
@@ -29629,7 +29637,7 @@
      "first": 1,
      "last": 4
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/rules/src",
     "name_basis": "derived",
     "imports": [
@@ -30028,7 +30036,7 @@
      {
       "bound_name": "importlib",
       "reference": {
-       "text": "importlib",
+       "text": "importlib.metadata",
        "name": "importlib",
        "qualified_name": "importlib",
        "file": null,
@@ -30115,7 +30123,7 @@
      "first": 1,
      "last": 4
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/rules/src",
     "name_basis": "derived",
     "imports": [
@@ -30528,7 +30536,7 @@
      {
       "bound_name": "importlib",
       "reference": {
-       "text": "importlib",
+       "text": "importlib.metadata",
        "name": "importlib",
        "qualified_name": "importlib",
        "file": null,
@@ -31215,7 +31223,7 @@
      "first": 1,
      "last": 4
     },
-    "body_hash": "9d98ac23009a65c9ae0570bd415608a5",
+    "body_hash": "5efb0e182a647bfceb2961d72206a879",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -31449,7 +31457,7 @@
      "first": 1,
      "last": 4
     },
-    "body_hash": "9d98ac23009a65c9ae0570bd415608a5",
+    "body_hash": "5efb0e182a647bfceb2961d72206a879",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -32493,7 +32501,7 @@
      "first": 1,
      "last": 8
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -32657,7 +32665,7 @@
      "first": 1,
      "last": 8
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -33013,7 +33021,7 @@
      "first": 1,
      "last": 5
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -33331,7 +33339,7 @@
      "first": 1,
      "last": 5
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -34243,7 +34251,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "80a4c0c592fb1fa62de8de0bac956d50",
+    "body_hash": "bb6c05150be989d6bf74141305786b2b",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -34407,7 +34415,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "80a4c0c592fb1fa62de8de0bac956d50",
+    "body_hash": "bb6c05150be989d6bf74141305786b2b",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -35094,6 +35102,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "head": {
@@ -35413,6 +35422,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    }
   },
@@ -35495,6 +35505,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "head": null
@@ -37225,7 +37236,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -37389,7 +37400,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -37761,7 +37772,7 @@
      "first": 1,
      "last": 6
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -37953,7 +37964,7 @@
      "first": 1,
      "last": 6
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -38222,6 +38233,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "head": null
@@ -38420,7 +38432,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -38612,7 +38624,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -38934,7 +38946,7 @@
      "first": 1,
      "last": 9
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -39224,7 +39236,7 @@
      "first": 1,
      "last": 9
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "packages/stack/src",
     "name_basis": "derived",
     "imports": [
@@ -41876,6 +41888,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "head": {
@@ -44114,6 +44127,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    }
   }
@@ -44658,6 +44672,7 @@
     "keywords": [],
     "dataclass_options": null,
     "attributes": [],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "relations": [
@@ -44710,6 +44725,7 @@
     "keywords": [],
     "dataclass_options": null,
     "attributes": [],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "relations": [
@@ -44755,6 +44771,7 @@
     "keywords": [],
     "dataclass_options": null,
     "attributes": [],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "relations": [
@@ -44867,6 +44884,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -45048,6 +45066,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -45215,6 +45234,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -45296,6 +45316,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -45623,6 +45644,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "relations": [
@@ -45707,6 +45729,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "relations": [
@@ -45788,6 +45811,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -46001,6 +46025,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -46121,6 +46146,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -46264,6 +46290,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -46393,6 +46420,7 @@
      "generates_initializer": "yes"
     },
     "attributes": [],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -46505,6 +46533,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -46610,6 +46639,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -46685,6 +46715,7 @@
     "keywords": [],
     "dataclass_options": null,
     "attributes": [],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "relations": [
@@ -46828,6 +46859,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -46964,6 +46996,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -47053,6 +47086,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -47220,6 +47254,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -47277,6 +47312,7 @@
      "generates_initializer": "yes"
     },
     "attributes": [],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -47397,6 +47433,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -47494,6 +47531,7 @@
      "generates_initializer": "yes"
     },
     "attributes": [],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -47606,6 +47644,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -47695,6 +47734,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -47908,6 +47948,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -48139,8 +48180,8 @@
        "last": 251
       },
       "dataclass_field": {
-       "is_initialized": "yes",
-       "is_keyword_only": "no"
+       "is_initialized": "unknown",
+       "is_keyword_only": "unknown"
       }
      },
      {
@@ -48294,8 +48335,8 @@
        "last": 280
       },
       "dataclass_field": {
-       "is_initialized": "yes",
-       "is_keyword_only": "no"
+       "is_initialized": "unknown",
+       "is_keyword_only": "unknown"
       }
      },
      {
@@ -48330,6 +48371,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -48442,6 +48484,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -48534,6 +48577,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "relations": [
@@ -48646,6 +48690,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -48699,6 +48744,7 @@
     "keywords": [],
     "dataclass_options": null,
     "attributes": [],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "relations": [
@@ -48811,6 +48857,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -49044,6 +49091,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -49208,6 +49256,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -49351,6 +49400,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -49477,6 +49527,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -49682,6 +49733,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -49894,6 +49946,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -49951,6 +50004,7 @@
      "generates_initializer": "yes"
     },
     "attributes": [],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -50032,6 +50086,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -50338,6 +50393,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -50450,6 +50506,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -50664,6 +50721,7 @@
       "dataclass_field": null
      }
     ],
+    "has_dataclass_decorator": "no",
     "kind": "class"
    },
    "relations": [
@@ -50776,6 +50834,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -50880,6 +50939,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -51026,11 +51086,12 @@
        "last": 51
       },
       "dataclass_field": {
-       "is_initialized": "yes",
-       "is_keyword_only": "no"
+       "is_initialized": "unknown",
+       "is_keyword_only": "unknown"
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -51169,11 +51230,12 @@
        "last": 298
       },
       "dataclass_field": {
-       "is_initialized": "yes",
-       "is_keyword_only": "no"
+       "is_initialized": "unknown",
+       "is_keyword_only": "unknown"
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -51255,6 +51317,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -51350,6 +51413,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -51470,6 +51534,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -51652,6 +51717,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -52051,6 +52117,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -52194,6 +52261,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -52523,6 +52591,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -52759,6 +52828,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -52909,6 +52979,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -53028,6 +53099,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -53379,6 +53451,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -53452,6 +53525,7 @@
      "generates_initializer": "yes"
     },
     "attributes": [],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -53619,6 +53693,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -53791,6 +53866,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -54011,6 +54087,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -54185,6 +54262,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -54462,8 +54540,8 @@
        "last": 162
       },
       "dataclass_field": {
-       "is_initialized": "yes",
-       "is_keyword_only": "no"
+       "is_initialized": "unknown",
+       "is_keyword_only": "unknown"
       }
      },
      {
@@ -54622,6 +54700,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -54864,11 +54943,12 @@
        "last": 324
       },
       "dataclass_field": {
-       "is_initialized": "yes",
-       "is_keyword_only": "no"
+       "is_initialized": "unknown",
+       "is_keyword_only": "unknown"
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -54950,6 +55030,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -55026,11 +55107,12 @@
        "last": 79
       },
       "dataclass_field": {
-       "is_initialized": "yes",
-       "is_keyword_only": "no"
+       "is_initialized": "unknown",
+       "is_keyword_only": "unknown"
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -55360,6 +55442,7 @@
       }
      }
     ],
+    "has_dataclass_decorator": "yes",
     "kind": "class"
    },
    "relations": [
@@ -55415,7 +55498,7 @@
      "first": 1,
      "last": 3
     },
-    "body_hash": "302f4e234ff3e4ca0e09d47b3d8deda3",
+    "body_hash": "ff6e1993fff7d5cb1870736b3ef834c4",
     "import_root": "test_support",
     "name_basis": "derived",
     "imports": [
