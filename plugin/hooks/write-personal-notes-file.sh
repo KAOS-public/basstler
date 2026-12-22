@@ -93,11 +93,11 @@ cp "${SOURCE_FILE}" "${SCRATCH_DIR}/${DESTINATION_PATH}"
 git -C "${SCRATCH_DIR}" add "${DESTINATION_PATH}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
-  echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${ACTIVE_NOTES_REMOTE}')."
+  echo "No changes to '${DESTINATION_PATH}' - already up to date on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}')."
   exit 0
 fi
 
 commit_personal_notes "${SCRATCH_DIR}" "${COMMIT_MESSAGE}"
 git -C "${SCRATCH_DIR}" push "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 
-echo "Wrote '${DESTINATION_PATH}' back to '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}'."
+echo "Wrote '${DESTINATION_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from krrood.exceptions import DataclassException
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
 from basstler.exit_codes import CommandFailure, StackExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandResult
@@ -37,7 +38,9 @@ class NotesRepositoryUnresolvedError(DataclassException, LookupError):
     """
 
     def error_message(self) -> str:
-        return f"the notes remote '{self.notes_remote}' names no GitHub repository"
+        return CredentialRedaction.from_environment().redacted(
+            f"the notes remote '{self.notes_remote}' names no GitHub repository"
+        )
 
     def suggest_correction(self) -> str:
         return (
@@ -165,7 +168,7 @@ class PublicationPushRefusedError(GitCommandFailed):
         refusals = [self.refusal] if self.refusal else list(PushRefusal)
         fixes = " or ".join(f"`{refusal.fix}`" for refusal in refusals)
         ssh_url = self.notes_repository.clone_url_under(GitHubAddress.SSH)
-        return (
+        return CredentialRedaction.from_environment().redacted(
             f"run {fixes}, or reach GitHub over SSH: point the notes remote "
             f"'{self.notes_remote}' at {ssh_url}, and publication pushes every "
             "repository over SSH"

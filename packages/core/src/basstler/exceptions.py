@@ -10,6 +10,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from basstler.credential_redaction import CredentialRedaction
 from krrood.exceptions import DataclassException
 
 from basstler.class_property import classproperty
@@ -91,7 +92,9 @@ class ExternalCallFailed(DataclassException, RuntimeError):
         raise NotImplementedError
 
     def error_message(self) -> str:
-        return f"{self.call} failed with {self.status}: {self.detail}"
+        return CredentialRedaction.from_environment().redacted(
+            f"{self.call} failed with {self.status}: {self.detail}"
+        )
 
     def suggest_correction(self) -> str:
         return ""

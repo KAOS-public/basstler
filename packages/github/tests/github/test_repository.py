@@ -88,6 +88,20 @@ def test_repository_rejects_a_remote_url_naming_no_repository(malformed: str):
         Repository.from_remote_url(malformed)
 
 
+def test_a_refused_remote_url_is_named_without_its_credential():
+    """
+    The refusal shows which address names no repository, never the token in it.
+    """
+    token = "a-token-of-no-known-shape"
+    with pytest.raises(MalformedRepositoryError) as refusal:
+        Repository.from_remote_url(
+            f"https://user:{token}@{GITHUB_HOST}/only-one-segment"
+        )
+
+    assert f"{GITHUB_HOST}/only-one-segment" in str(refusal.value)
+    assert token not in str(refusal.value)
+
+
 def test_a_named_repository_is_taken_as_named(tmp_path: Path):
     assert (
         Repository.from_name_or_remote(REPOSITORY.full_name, GitCommandRunner(tmp_path))

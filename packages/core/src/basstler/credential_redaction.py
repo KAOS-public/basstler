@@ -54,9 +54,16 @@ class GitHubTokenPrefix(StrEnum):
     """
 
 
+SSH_USER = "git"
+"""
+The user name every SSH address of GitHub's holds, which gives nobody access.
+"""
+
+
 CREDENTIAL_PATTERN = RegularExpression.either(
     RegularExpression.sequence(
         RegularExpression.lookbehind("://"),
+        RegularExpression.negative_lookahead(f"{SSH_USER}@"),
         CharacterSet.any_except("/", Separator.WHITESPACE).one_or_more(),
         RegularExpression.lookahead("@"),
     ),

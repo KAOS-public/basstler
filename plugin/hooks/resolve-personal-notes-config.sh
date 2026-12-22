@@ -218,7 +218,8 @@ fetch_personal_notes_branch_from() {
 # requiring NOTES_REMOTE to be configured explicitly for it.
 #
 # On success: sets ACTIVE_NOTES_REMOTE to whichever remote actually served
-# the branch (NOTES_REMOTE or the upstream fallback), keeps the fetched commit
+# the branch (NOTES_REMOTE or the upstream fallback) and SHOWN_NOTES_REMOTE to
+# what messages name it as (see remote_without_credentials), keeps the fetched commit
 # at PERSONAL_NOTES_REFERENCE, and returns 0.
 # On failure: sets ATTEMPTED_NOTES_REMOTES to a human-readable, comma
 # separated list of every remote that was tried (for callers that want to
@@ -230,18 +231,20 @@ fetch_personal_notes_branch_from() {
 # i.e. wherever the branch was actually read from, not unconditionally to
 # NOTES_REMOTE, so a save always lands on the same remote the notes came from.
 fetch_personal_notes_branch() {
-  ATTEMPTED_NOTES_REMOTES="${NOTES_REMOTE}"
+  ATTEMPTED_NOTES_REMOTES="$(remote_without_credentials "${NOTES_REMOTE}")"
   if fetch_personal_notes_branch_from "${NOTES_REMOTE}"; then
     ACTIVE_NOTES_REMOTE="${NOTES_REMOTE}"
+    SHOWN_NOTES_REMOTE="${ATTEMPTED_NOTES_REMOTES}"
     return 0
   fi
 
   local upstream_remote
   upstream_remote="$(current_branch_upstream_remote)"
   if [ -n "${upstream_remote}" ] && [ "${upstream_remote}" != "${NOTES_REMOTE}" ]; then
-    ATTEMPTED_NOTES_REMOTES="${ATTEMPTED_NOTES_REMOTES}, ${upstream_remote}"
+    ATTEMPTED_NOTES_REMOTES="${ATTEMPTED_NOTES_REMOTES}, $(remote_without_credentials "${upstream_remote}")"
     if fetch_personal_notes_branch_from "${upstream_remote}"; then
       ACTIVE_NOTES_REMOTE="${upstream_remote}"
+      SHOWN_NOTES_REMOTE="$(remote_without_credentials "${upstream_remote}")"
       return 0
     fi
   fi
@@ -738,6 +741,12 @@ plan_site_page_url() {
 personal_notes_remote() {
   printf '%s
 ' "${NOTES_REMOTE}"
+}
+
+# remote_without_credentials: remote $1 (a name or a URL) as it may be shown - a URL
+# without the user name and password it holds. Mirrors basstler.credential_redaction.
+remote_without_credentials() {
+  printf '%s\n' "$1" | sed -E '/:\/\/git@/!s#://[^/[:space:]]+@#://***@#'
 }
 
 # repository_name: the repository remote $1 (a name or a URL, default origin)

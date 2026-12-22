@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import CommandFailure
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptReader
@@ -220,13 +221,12 @@ class DefaultBranchReport:
 
     def render(self) -> str:
         """
-        :return: The outcome, then each follow-up row indented beneath it.
+        :return: The outcome, then each follow-up row indented beneath it, naming a
+            remote given as a URL without its credential.
         """
-        return "\n".join(
-            [
-                self.outcome_line,
-                *(f"{FOLLOW_UP_ROW_INDENT}{row}" for row in self.follow_up_rows),
-            ]
+        rows = (f"{FOLLOW_UP_ROW_INDENT}{row}" for row in self.follow_up_rows)
+        return CredentialRedaction.from_environment().redacted(
+            "\n".join([self.outcome_line, *rows])
         )
 
 

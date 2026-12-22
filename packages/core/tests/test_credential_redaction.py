@@ -59,6 +59,14 @@ def test_the_value_of_every_credential_variable_is_left_out(
     assert redaction.redacted(f"sent {SECRET}") == f"sent {redaction.replacement}"
 
 
+def test_an_ssh_address_stays_as_it_is():
+    """
+    Its user name is the same for everybody, and a command naming it stays runnable.
+    """
+    text = "run `git fetch ssh://git@github.com/owner/project`"
+    assert CredentialRedaction(()).redacted(text) == text
+
+
 def test_a_value_too_short_to_be_a_token_leaves_text_as_it_is(
     monkeypatch: pytest.MonkeyPatch,
 ):

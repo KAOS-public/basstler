@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandResult, ProposedPush
@@ -83,8 +84,10 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
         fetched = self.fetch_attempt()
         if not fetched.succeeded:
             logger.warning(
-                f"could not fetch {self.name} from {self.repository.location}: "
-                f"{fetched.error_output}"
+                CredentialRedaction.from_environment().redacted(
+                    f"could not fetch {self.name} from {self.repository.location}: "
+                    f"{fetched.error_output}"
+                )
             )
             return None
         return self.repository.git.commit_at(self.local_reference)
