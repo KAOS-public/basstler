@@ -5,8 +5,12 @@ its name, which Windows resolves to WSL's launcher instead of Git Bash.
 
 from __future__ import annotations
 
+import pytest
+
+from basstler.code_modification.source_file import EditablePythonSourceFile
 from basstler.code_rules.bash_by_name import BashByNameChecker
 from basstler.code_rules.checker import CheckerSuite
+from basstler.code_rules.fixes import SourceFixer
 from basstler_testing.constants.paths import BashByNameSnippet
 
 from .marked_snippet import MarkedSnippet
@@ -44,6 +48,28 @@ def test_the_located_bash_and_a_tuple_of_names_are_not_reported():
     """
     snippet = MarkedSnippet(BashByNameSnippet.LOCATED_BASH)
     assert snippet.reported_lines(BashByNameChecker()) == snippet.marked_lines
+
+
+# %% what the fix leaves
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [BashByNameSnippet.UNNAMED_ENVIRONMENT, BashByNameSnippet.RETURNED_COMMAND],
+    ids=lambda snippet: snippet.stem,
+)
+def test_a_command_in_an_environment_the_code_does_not_name_is_left(snippet):
+    """
+    Where no name says which environment bash runs in, the command is reported and the
+    fix changes nothing, rather than guess one.
+    """
+    marked = MarkedSnippet(snippet)
+    source_file = EditablePythonSourceFile(snippet)
+
+    fixed = SourceFixer((BashByNameChecker(),)).fix_module(source_file)
+
+    assert marked.reported_lines(BashByNameChecker()) == marked.marked_lines
+    assert fixed.result.code == source_file.read()
 
 
 # %% this repository

@@ -6,6 +6,9 @@ read-only entries included, as git leaves its object files on Windows.
 from __future__ import annotations
 
 from pathlib import Path
+from stat import S_IWUSR
+
+import pytest
 
 from basstler.directory_tree import DirectoryTree
 
@@ -30,6 +33,41 @@ def test_a_tree_holding_read_only_entries_is_removed(tmp_path: Path):
     assert not tree.exists()
 
 
+@pytest.mark.parametrize("ignore_non_permission_errors", [False, True])
+def test_an_entry_refused_for_its_permissions_is_made_writable_and_removed_again(
+    tmp_path: Path, ignore_non_permission_errors: bool
+):
+    """
+    The refusal is handed over rather than provoked, because root is refused nothing.
+    """
+    objects = tmp_path / "objects"
+    objects.mkdir()
+    entry = objects / "object"
+    entry.write_text("blob", encoding="utf-8")
+    entry.chmod(FileMode.READ_ONLY_DIRECTORY)
+    objects.chmod(FileMode.READ_ONLY_DIRECTORY)
+    writable_when_removed: list[tuple[bool, bool]] = []
+
+    def remove(path: str) -> None:
+        """
+        Record whether *path* and its directory are writable, then remove it.
+        """
+        writable_when_removed.append(
+            (
+                bool(objects.stat().st_mode & S_IWUSR),
+                bool(entry.stat().st_mode & S_IWUSR),
+            )
+        )
+        Path(path).unlink()
+
+    DirectoryTree(tmp_path, ignore_non_permission_errors).handle_refusal(
+        remove, entry.as_posix(), PermissionError()
+    )
+
+    assert writable_when_removed == [(True, True)]
+    assert list(objects.iterdir()) == []
+
+
 def test_removing_a_tree_that_is_not_there_does_nothing(tmp_path: Path):
     """
     A missing tree is no error.
@@ -39,3 +77,54 @@ def test_removing_a_tree_that_is_not_there_does_nothing(tmp_path: Path):
     DirectoryTree(tmp_path / "never-made").remove()
 
     assert sorted(tmp_path.iterdir()) == before
+
+
+# %% ignoring errors
+
+
+def test_a_refusal_that_is_no_permission_error_is_raised_by_default(tmp_path: Path):
+    """
+    Without :attr:`DirectoryTree.ignore_non_permission_errors`, a refusal making a tree
+    writable does not cure is raised.
+    """
+    refusal = OSError("busy")
+    removals: list[str] = []
+
+    with pytest.raises(OSError) as raised:
+        DirectoryTree(tmp_path).handle_refusal(removals.append, "entry", refusal)
+
+    assert raised.value is refusal
+
+
+def test_a_refusal_that_is_no_permission_error_is_ignored_when_errors_are(
+    tmp_path: Path,
+):
+    """
+    With :attr:`DirectoryTree.ignore_non_permission_errors`, the entry that refuses is
+    left in place.
+    """
+    removals: list[str] = []
+
+    DirectoryTree(tmp_path, ignore_non_permission_errors=True).handle_refusal(
+        removals.append, "entry", OSError("busy")
+    )
+
+    assert removals == []
+
+
+def test_a_tree_holding_read_only_entries_is_removed_when_errors_are_ignored(
+    tmp_path: Path,
+):
+    """
+    Ignoring errors still makes read-only entries writable, which is why the tree is
+    removed rather than left.
+    """
+    tree = tmp_path / "clone"
+    objects = tree / ".git" / "objects"
+    objects.mkdir(parents=True)
+    (objects / "object").write_text("blob", encoding="utf-8")
+    objects.chmod(FileMode.READ_ONLY_DIRECTORY)
+
+    DirectoryTree(tree, ignore_non_permission_errors=True).remove()
+
+    assert not tree.exists()

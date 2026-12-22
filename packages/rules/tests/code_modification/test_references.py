@@ -24,6 +24,9 @@ from basstler_testing.constants.paths import TreeRemovalSnippet
 class CallOfRemovedTree(CodePattern):
     """
     A call of the function :func:`shutil.rmtree`, whichever way it is imported.
+
+        >>> CallOfRemovedTree.sources_in("import shutil; shutil.rmtree(a)")
+        ['shutil.rmtree(a)']
     """
 
     @classproperty
@@ -36,6 +39,9 @@ class CallOfRemovedTree(CodePattern):
 class CallOfShutilMember(CodePattern):
     """
     A call of anything in :mod:`shutil`, whichever way it is imported.
+
+        >>> CallOfShutilMember.sources_in("import shutil; shutil.copy(a, b)")
+        ['shutil.copy(a, b)']
     """
 
     @classproperty
