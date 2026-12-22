@@ -1,11 +1,11 @@
-Plan (#224, piece 5, second half; stacked drafts, judged and merged in order by the orchestrator)
-- #544 the page's look-up, #545 the page's row; #546 setup check, #547 on top of it; merge-workflow follow-up on main
+Plan (#224, piece 5, second half; drafts, judged and merged in order by the orchestrator)
+- #544 the page's look-up, #545 the page's row; #547 setup check; #548 the merge workflow's declined removal
 
 Done
-- #540, #541 and #542 merged; #544 e16c8f06d, #545 cbe26d56c, #546 dc8ffa901, #547 9f16f242d pushed as drafts
-- claude/224-merge-workflow-removal-declined 7545513fc committed, not pushed
+- #540, #541, #542 and #546 merged; #544 c9c2a7450, #545 4ff439a5f and #547 605fc62e8 pushed
+- #548's corrections committed locally as 7d616431c
 
 Next
-- Push that branch and open its draft once its suites pass; no Windows run
-- No Windows on #544 and #545 until each one's turn
+- Push #548 once its suites pass, patch its description, send the head; no Windows run
+- `basstler code-rules check` reads staged lines: stage the whole change against main first; `check origin/main` checks nothing
 - CheckoutChangingStep stays until the user decides whether the stack package's session_start_steps.py may be edited
