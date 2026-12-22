@@ -785,3 +785,8 @@ def test_a_version_that_is_not_three_numbers_is_refused_with_a_correction():
     """A version that is not three numbers is refused with a correction."""
     with pytest.raises(MalformedVersion, match="Suggestion: "):
         ReleaseVersion.parse(text=f"v{ReleaseSampleVersion.RELEASED}")
+
+
+def test_a_release_runs_git_without_a_network_limit(tmp_path):
+    """A release runs git without a network limit."""
+    assert Release(checkout=tmp_path).git.network_timeout is None

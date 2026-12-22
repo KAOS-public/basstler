@@ -7,7 +7,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-import pytest
 from krrood.exceptions import DataclassException
 
 from basstler.package_map import Distribution
@@ -68,29 +67,3 @@ class UnknownFixtureItemError(DataclassException, KeyError):
 
     def suggest_correction(self) -> str:
         return "add the item to the fixture plan's manifest, or ask for one it holds"
-
-
-# %% splitting the suite
-
-
-@dataclass(kw_only=True)
-class ShardOutOfRangeError(DataclassException, pytest.UsageError):
-    """
-    Raised when the suite is asked to run a shard it is not split into.
-    """
-
-    index: int
-    """
-    The shard asked for, counting from zero.
-    """
-
-    count: int
-    """
-    How many shards the suite is split into.
-    """
-
-    def error_message(self) -> str:
-        return f"shard {self.index} is not one of the suite's {self.count} shards"
-
-    def suggest_correction(self) -> str:
-        return f"run a shard from 0 to {self.count - 1}"

@@ -13,7 +13,6 @@ from enum import StrEnum
 import pytest
 import xdist
 
-from basstler_testing.exceptions import ShardOutOfRangeError
 
 # %% the options choosing a shard
 
@@ -55,7 +54,10 @@ class SuiteShard:
 
     def __post_init__(self) -> None:
         if not 0 <= self.index < self.count:
-            raise ShardOutOfRangeError(index=self.index, count=self.count)
+            raise pytest.UsageError(
+                f"{SuiteShardOption.INDEX} {self.index} is not a shard of "
+                f"{SuiteShardOption.COUNT} {self.count}"
+            )
 
     @classmethod
     def from_options(cls, *, config: pytest.Config) -> SuiteShard:

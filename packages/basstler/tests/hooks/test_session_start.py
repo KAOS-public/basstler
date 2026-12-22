@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 from collections.abc import Mapping
+from dataclasses import dataclass
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
@@ -19,8 +20,11 @@ import pytest
 
 from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
+from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.document_references import CitedNames, ShippedModules
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.github.release_version import ReleaseVersion
+from basstler.github.repository import Repository
 from basstler.locations import (
     BasstlerVariable,
     PackageLocation,
@@ -34,6 +38,8 @@ from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.personal_notes import access
 import basstler.github
+import basstler.playbook.session_start
+import basstler_testing
 from basstler.plan.merged_items.every_plan import (
     MergedItemsCommand,
     MergedItemsSummary,
@@ -46,13 +52,15 @@ from basstler.plan_site import (
 )
 from basstler.plan_site.local_commands import LocalSiteCommand
 from basstler.plan_site.hub import SiteAddress
+from basstler.playbook.exceptions import PlaybookNotDeclared
+from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
+from basstler.playbook.session_start import SummaryRow
 from basstler.setup.report import CheckStatus, SetupCheck
 from basstler.shell_configuration import (
     PersonalNotesSetting,
     ShellConfigurationFunction,
 )
 from basstler.text_file import TextFile
-from basstler.upstream_reviews.action.branch import InstallationState
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
     FileMode,
@@ -67,6 +75,7 @@ from basstler_testing.constants.environment import (
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import (
     DatasetLocation,
+    PlaybookSnippet,
     PersonalNotesPath,
     RepositoryLocation,
 )
@@ -91,6 +100,7 @@ from basstler_testing.scratch_repository import (
     write_interpreter_wrapper,
 )
 from basstler_testing.script_runner import configuration_value
+from basstler_testing.session_start_steps import Check
 
 from ..bash_path import BashPath
 
@@ -682,6 +692,90 @@ def test_a_pointer_back_to_origin_from_the_notes_repository_is_never_followed(
     assert pointing_origin.configuration_value(
         variable_name=ConfigurationVariable.NOTES_REMOTE
     ) == str(pointing_origin.notes_remote_path)
+
+
+POINTER_TOKEN = "a-token-of-no-known-shape"
+"""
+A credential only its place in a URL tells apart from other text.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class CredentialPointer:
+    """
+    A pointer whose URL holds a credential, and the row reporting it.
+    """
+
+    situation: SummaryMessage
+    """
+    What the notes repository row says.
+    """
+
+    repository_name: str
+    """
+    The repository the pointer names.
+    """
+
+    points_on: bool = False
+    """
+    Whether the repository it names holds a pointer of its own.
+    """
+
+
+@pytest.mark.parametrize(
+    "pointer",
+    [
+        CredentialPointer(
+            situation=SummaryMessage.NOTES_REPOSITORY_FOLLOWED,
+            repository_name="owner/notes",
+        ),
+        CredentialPointer(
+            situation=SummaryMessage.NOTES_REPOSITORY_POINTER_NAMES_ORIGIN,
+            repository_name="owner/project",
+        ),
+        CredentialPointer(
+            situation=SummaryMessage.NOTES_REPOSITORY_SECOND_POINTER,
+            repository_name="owner/notes",
+            points_on=True,
+        ),
+    ],
+    ids=lambda pointer: pointer.situation.name,
+)
+def test_a_pointer_holding_a_credential_is_reported_without_showing_it(
+    pointing_origin: ScratchRepository, pointer: CredentialPointer
+):
+    """
+    The row names the repository's address, and below it says to replace the credential.
+    """
+    address = f"notes.example/{pointer.repository_name}"
+    url = f"https://user:{POINTER_TOKEN}@{address}"
+    if pointer.points_on:
+        pointing_origin.update_notes_branch_file(
+            relative_path=ProjectLocation.NOTES_REPOSITORY_POINTER,
+            content=pointing_origin.notes_repository_pointer(
+                repository="https://notes.example/a/b"
+            ),
+        )
+    point_origin_at(pointing_origin, url)
+    pointing_origin.serve_origin_as(clone_url="https://notes.example/owner/project")
+    pointing_origin.run_git(
+        "config",
+        pointing_origin.url_rewriting_key(
+            replacement=str(pointing_origin.notes_remote_path)
+        ),
+        url,
+    )
+
+    result = run_session_start(pointing_origin)
+
+    assert result.returncode == 0, result.stderr
+    row = summary_message(pointer.situation, f"https://***@{address}")
+    warning = summary_message(
+        SummaryMessage.NOTES_REPOSITORY_POINTER_HOLDS_CREDENTIAL,
+        ProjectLocation.NOTES_REPOSITORY_POINTER,
+    )
+    assert f"  {SummaryLine.NOTES_REPOSITORY}: {row}\n    {warning}\n" in result.stdout
+    assert POINTER_TOKEN not in result.stdout + result.stderr
 
 
 def test_a_pointer_removed_from_origin_returns_the_notes_to_origin(
@@ -2515,7 +2609,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 20
+SESSION_START_PYTHON_STARTS = 16
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2783,143 +2877,214 @@ def test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails(
     )
 
 
-# %% the plugin updates line
+# %% the playbook's session-start steps
 
 
-def test_says_whether_the_plugin_updates_itself(
-    session_start_repository: ScratchRepository,
-):
+def run_with_playbook(
+    repository: ScratchRepository,
+    playbook_directory: PlaybookSnippet,
+    environment: Mapping[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
     """
-    A plugin run from a checkout is said to be updated by nothing.
-    """
-    result = publish_hub_and_run(session_start_repository, {})
+    Give the project the playbook module in *playbook_directory*, then run the hook.
 
-    assert result.returncode == 0, result.stderr
-    assert (
-        f"plugin updates:  it runs from {session_start_repository.plugin_root},"
-        in result.stdout
+    :param repository: The fixture-built scratch repository.
+    :param playbook_directory: The snippet whose playbook module the project declares.
+    :param environment: Variables to set for this run.
+    :return: The finished session-start.sh process.
+    """
+    TextFile(path=repository.project_root / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(path=playbook_directory / ProjectLocation.PLAYBOOK).read()
+    )
+    return publish_and_run(
+        repository,
+        environment={
+            PythonVariable.IMPORT_PATH: str(
+                Path(basstler_testing.__file__).parent.parent
+            ),
+            **(environment or {}),
+        },
     )
 
 
-# %% the upstream-reviews Action line
-
-
-def run_action_module(repository: ScratchRepository, *arguments: str) -> str:
+def test_the_rows_of_the_playbook_s_steps_are_in_the_summary(
+    session_start_repository: ScratchRepository,
+):
     """
-    Run the upstream-reviews Action module against the scratch notes remote, the fork.
-
-    :param repository: A fixture-built scratch repository.
-    :param arguments: The command and its arguments.
-    :return: What it printed.
+    A step the project's playbook declares reports its row among the summary's lines.
     """
-    return repository.configuration_output(
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_CHECK
+    )
+
+    assert result.returncode == 0, result.stderr
+    (check,) = (
+        PlaybookFile(project_root=session_start_repository.project_root)
+        .read()
+        .components
+    )
+    assert SummaryRow(summary_label=check.summary_label, line=check.line).rendered in (
+        result.stdout.splitlines()
+    )
+
+
+def test_the_steps_bringing_things_up_to_date_run_before_the_setup_check(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The fork's Action is brought to the session's release first, so the setup check
+    finds nothing wrong with it.
+    """
+    session_start_repository.write(
+        relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
+        content=TextFile(path=DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION).read(),
+    )
+    session_start_repository.configuration_output(
         command='"${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" '
-        '--remote "${NOTES_REMOTE}" ' + " ".join(arguments)
-    ).strip()
+        '--remote "${NOTES_REMOTE}" install --branch-or-tag v0.0.1'
+    )
+
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_UPDATES
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "v0.0.1" in summary_value(result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION)
+    assert f"    {SetupCheck.UPSTREAM_REVIEWS_ACTION}: " not in result.stdout
 
 
-def session_release(repository: ScratchRepository) -> str:
-    """
-    :param repository: A fixture-built scratch repository.
-    :return: The basstler branch or tag the session's package is installed at.
-    """
-    return repository.configuration_output(
-        command=ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG
-    ).strip()
-
-
-def test_brings_an_action_at_another_release_to_the_session_s_release(
+def test_every_step_s_row_stands_in_its_place_in_the_summary(
     session_start_repository: ScratchRepository,
 ):
     """
-    Every release would otherwise leave the fork's Action stale until somebody ran the
-    setup step again.
+    The steps run in another order than the summary lists them in.
     """
-    run_action_module(session_start_repository, "install", "--branch-or-tag", "v0.0.1")
-    release = session_release(session_start_repository)
-
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_UPDATES
+    )
 
     assert result.returncode == 0, result.stderr
-    assert (
-        run_action_module(
-            session_start_repository, "status", "--branch-or-tag", release
+    labels = [
+        line.strip().partition(":")[0]
+        for line in result.stdout.splitlines()
+        if line.startswith("  ") and not line.startswith("   ")
+    ]
+    assert labels[labels.index(SummaryLine.PLAN_SITE) :] == [
+        SummaryLine.PLAN_SITE,
+        SummaryLine.DEFAULT_BRANCH,
+        SummaryLine.GIT_IDENTITY,
+        SummaryLine.DEPENDENCIES,
+        SummaryLine.RELEASE,
+        SummaryLine.PLUGIN_UPDATES,
+        SummaryLine.ENVIRONMENTS,
+        SummaryLine.UPSTREAM_REVIEWS_ACTION,
+        Check(line="answered").summary_label,
+        SummaryLine.SETUP,
+        SummaryLine.PLAN_STATE_SHA,
+    ]
+
+
+def test_the_setup_check_waits_for_a_step_slower_than_itself(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The check answers at once, so it finds what the step writes only by waiting.
+    """
+    shutil.copy(
+        DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB,
+        session_start_repository.plugin_root / SetupPluginLocation.SETUP_CHECK_SCRIPT,
+    )
+
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_SLOW_UPDATE
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
+        SummaryMessage.SETUP_OK
+    )
+
+
+def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook(
+    session_start_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    With no module replaced by a stand-in, the runner reads what every distribution
+    contributes, runs, and has its row in the summary.
+    """
+    for module in (
+        basstler.github,
+        merge_workflow_removal,
+        site_workflow_refresh,
+        local_commands,
+    ):
+        session_start_repository.replace_package_module(
+            module=module, stand_in=Path(module.__file__)
         )
-        == f"{InstallationState.CURRENT} {release}"
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.DEFAULT_PLAYBOOK_AND_CHECK,
+        # No local site installed for whoever runs the test is found, so none is moved.
+        {
+            UserDirectoryVariable.CONFIGURATION_HOME.variable: str(
+                tmp_path / "configuration"
+            )
+        },
     )
-    assert summary_value(
-        result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION
-    ) == summary_message(SummaryMessage.ACTION_UPDATED, "v0.0.1", release)
+
+    assert result.returncode == 0, result.stderr
+    assert f"  {SummaryLine.SESSION_START_STEPS}:" not in result.stdout
+    playbook = PlaybookFile(project_root=session_start_repository.project_root).read()
+    (check,) = playbook.components_of(kind=Check)
+    assert SummaryRow(summary_label=check.summary_label, line=check.line).rendered in (
+        result.stdout.splitlines()
+    )
 
 
-def test_installs_no_action_on_a_fork_that_has_none(
+def test_the_checks_of_github_are_not_checked_where_the_repository_is_unknown(
     session_start_repository: ScratchRepository,
 ):
     """
-    Installing the Action is setup's decision; a session start only keeps one current.
+    Neither row reads as a pass where nothing says which repository to ask about.
     """
-    release = session_release(session_start_repository)
-
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.GITHUB_CHECKS)
 
     assert result.returncode == 0, result.stderr
-    assert (
-        run_action_module(
-            session_start_repository, "status", "--branch-or-tag", release
+    with pytest.raises(GitCommandFailed) as unnamed:
+        Repository.from_configured_remote(
+            git=GitCommandRunner(
+                working_directory=session_start_repository.project_root
+            )
         )
-        == InstallationState.MISSING
-    )
-    assert summary_value(
-        result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION
-    ) == summary_message(SummaryMessage.ACTION_NOT_INSTALLED)
+    for label in (SummaryLine.ACTIONS_USAGE, SummaryLine.MAIN_TESTS):
+        row = SummaryRow.from_failure(summary_label=label, error=unnamed.value)
+        assert row.rendered in result.stdout.splitlines()
 
 
-# %% the Actions usage line
-
-
-def test_reports_no_workflow_near_a_ceiling_where_the_budget_sets_none(
+def test_a_runner_that_fails_leaves_one_row_saying_so(
     session_start_repository: ScratchRepository,
 ):
     """
-    A budget without daily ceilings has nothing to compare the runs with, so no run is
-    read and nothing is flagged.
+    A playbook the runner cannot read fails it; the summary says so on one row, and
+    its other lines are still there.
     """
-    session_start_repository.add_remote(
-        name="origin", url="https://github.com/owner/project"
-    )
-
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.UNDECLARED)
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.ACTIONS_USAGE) == summary_message(
-        SummaryMessage.ACTIONS_USAGE_WITHIN_BUDGET
+    error = PlaybookNotDeclared(
+        path=session_start_repository.project_root / ProjectLocation.PLAYBOOK,
+        variable=PlaybookFileVariable.PLAYBOOK,
     )
-
-
-def test_reports_usage_as_not_checked_where_the_repository_is_unknown(
-    session_start_repository: ScratchRepository,
-):
-    """Reports usage as not checked where the repository is unknown."""
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.ACTIONS_USAGE) == summary_message(
-        SummaryMessage.ACTIONS_USAGE_NOT_CHECKED
+    assert summary_value(result.stdout, SummaryLine.SESSION_START_STEPS) == (
+        summary_message(
+            SummaryMessage.SESSION_START_STEPS_NOT_RUN,
+            str(error).splitlines()[-1],
+            f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
+        )
     )
-
-
-# %% the main tests line
-
-
-def test_reports_main_s_tests_as_not_checked_where_the_repository_is_unknown(
-    session_start_repository: ScratchRepository,
-):
-    """Reports main s tests as not checked where the repository is unknown."""
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.MAIN_TESTS) == summary_message(
-        SummaryMessage.MAIN_TESTS_NOT_CHECKED
+    assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == summary_message(
+        SummaryMessage.ENVIRONMENTS_NONE_REMOVED
     )
 
 

@@ -190,6 +190,21 @@ class GitHubUnreachableError(GitHubCallFailed, ConnectionError):
 
 
 @dataclass(kw_only=True)
+class GitHubRequestTimedOut(GitHubUnreachableError):
+    """
+    Raised when a call gets no answer from the API within the time allowed.
+    """
+
+    def error_message(self) -> str:
+        """:meth:`GitHubUnreachableError.error_message`, saying the call ran out of time."""
+        return f"{self.call} got no answer from GitHub in time: {self.reason}"
+
+    def suggest_correction(self) -> str:
+        """:meth:`GitHubUnreachableError.suggest_correction`, for a call that ran out of time."""
+        return "Run the command again when GitHub answers faster."
+
+
+@dataclass(kw_only=True)
 class GraphQLErrorsReturned(DataclassException):
     """
     Raised when GitHub answers a GraphQL request with errors.

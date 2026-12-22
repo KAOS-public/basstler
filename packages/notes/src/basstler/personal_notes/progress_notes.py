@@ -13,6 +13,7 @@ from pathlib import Path
 
 from krrood.exceptions import DataclassException
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.environment import GitHubCredentialVariable
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubRestClient
@@ -179,14 +180,14 @@ class UnreadableRemoteError(PruningSkipped):
     """
 
     def reason(self) -> str:
-        return (
-            f"the URL of remote {self.remote!r} does not name a GitHub repository, so "
+        return CredentialRedaction.from_environment().redacted(
+            text=f"the URL of remote {self.remote!r} does not name a GitHub repository, so "
             "its pull requests cannot be listed"
         )
 
     def suggest_correction(self) -> str:
-        return (
-            f"Make sure remote {self.remote!r} names a GitHub repository, then save "
+        return CredentialRedaction.from_environment().redacted(
+            text=f"Make sure remote {self.remote!r} names a GitHub repository, then save "
             "again."
         )
 

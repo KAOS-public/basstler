@@ -10,9 +10,10 @@ from pathlib import Path
 import pytest
 
 from basstler.git.branch import Branch
-from basstler.git.commands import GitCommandFailed
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.local_repository import LocalRepository
 from basstler.git.worktree import DetachedCheckout, ScratchWorktree
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
@@ -134,3 +135,22 @@ def test_a_scratch_worktree_is_removed_afterwards(fork_checkout: ForkCheckout):
         place: Path = worktree.working_directory
     listed = fork_checkout.run_git("worktree", "list", "--porcelain")
     assert (place.exists(), str(place) in listed) == (False, False)
+
+
+def test_a_scratch_worktree_keeps_the_network_timeout_of_its_checkout(
+    fork_checkout: ForkCheckout,
+):
+    """
+    A network command run in the worktree stops at the limit the checkout's runner has.
+    """
+    limited = GitCommandRunner.build_with_network_timeout(
+        working_directory=fork_checkout.project_root
+    )
+    unlimited = GitCommandRunner(working_directory=fork_checkout.project_root)
+
+    with ScratchWorktree.added_to(git=limited) as limited_worktree:
+        limited_timeout = limited_worktree.network_timeout
+    with ScratchWorktree.added_to(git=unlimited) as unlimited_worktree:
+        unlimited_timeout = unlimited_worktree.network_timeout
+
+    assert (limited_timeout, unlimited_timeout) == (NETWORK_TIMEOUT, None)

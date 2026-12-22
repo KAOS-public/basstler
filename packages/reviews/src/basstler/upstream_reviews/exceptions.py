@@ -7,6 +7,7 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
 from basstler.github.exceptions import UpstreamReadError
 from basstler.github.repository import Repository
@@ -102,7 +103,9 @@ class ActionNotInstalled(ActionUnavailable):
     """
 
     def error_message(self) -> str:
-        return f"'{self.remote}' has no {ActionBranch.NAME} branch"
+        return CredentialRedaction.from_environment().redacted(
+            text=f"'{self.remote}' has no {ActionBranch.NAME} branch"
+        )
 
     def suggest_correction(self) -> str:
         return f"Install it with {ActionBranch.install_command}"
@@ -199,8 +202,8 @@ class MirrorNotInstalled(ActionUnavailable):
     """
 
     def error_message(self) -> str:
-        return (
-            f"'{self.remote}' has no {ActionBranch.NAME} branch carrying "
+        return CredentialRedaction.from_environment().redacted(
+            text=f"'{self.remote}' has no {ActionBranch.NAME} branch carrying "
             f"{ActionFile.MIRROR_WORKFLOW.file_name}"
         )
 

@@ -6,10 +6,12 @@ upstream this fork tracks.
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import CommandFailure
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptReader
@@ -220,13 +222,12 @@ class DefaultBranchReport:
 
     def render(self) -> str:
         """
-        :return: The outcome, then each follow-up row indented beneath it.
+        :return: The outcome, then each follow-up row indented beneath it, naming a
+            remote given as a URL without its credential.
         """
-        return "\n".join(
-            [
-                self.outcome_line,
-                *(f"{FOLLOW_UP_ROW_INDENT}{row}" for row in self.follow_up_rows),
-            ]
+        rows = (f"{FOLLOW_UP_ROW_INDENT}{row}" for row in self.follow_up_rows)
+        return CredentialRedaction.from_environment().redacted(
+            text="\n".join([self.outcome_line, *rows])
         )
 
 
@@ -333,17 +334,68 @@ class DefaultBranchSync:
         :param github: How repository visibility is read.
         :return: What was done.
         """
+        return cls.prepare_checkout(project_root=project_root, github=github)()
+
+    @classmethod
+    def prepare_checkout(
+        cls, *, project_root: Path, github: GitHubAttemptReader
+    ) -> Callable[[], DefaultBranchReport]:
+        """
+        Do the part of :meth:`catch_up_checkout` before any branch or file changes:
+        resolve the upstream and fetch its base.
+
+        :param project_root: The clone to catch up, as in :meth:`catch_up_checkout`.
+        :param github: How repository visibility is read.
+        :return: The rest, which reports what was done.
+        """
+        prepared = cls.or_refusal(
+            part=lambda: cls.fetched(project_root=project_root, github=github)
+        )
+        if isinstance(prepared, DefaultBranchReport):
+            return lambda: prepared
+        return lambda: cls.or_refusal(part=prepared.move_onto_upstream)
+
+    @staticmethod
+    def or_refusal[Answer](
+        *,
+        part: Callable[[], Answer],
+    ) -> Answer | DefaultBranchReport:
+        """
+        :param part: A part of catching a checkout up.
+        :return: Its answer, or the report of what stopped it.
+        """
         try:
-            source = BaseSource.from_configuration(configuration=Configuration.load())
-            return cls(
-                source=source,
-                git=GitCommandRunner(working_directory=project_root),
-                github=github,
-            ).run()
+            return part()
         except (CommandFailure, MalformedRepositoryError) as refusal:
             return DefaultBranchReport(
                 outcome=BaseOutcome.NOT_SYNCED, reason=str(refusal)
             )
+
+    @classmethod
+    def fetched(
+        cls, *, project_root: Path, github: GitHubAttemptReader
+    ) -> DefaultBranchSync | DefaultBranchReport:
+        """
+        :param project_root: The clone to catch up.
+        :param github: How repository visibility is read.
+        :return: The pass over that clone, its upstream's base fetched, or the report
+            that the upstream is unreachable.
+        """
+        sync = cls(
+            source=BaseSource.from_configuration(configuration=Configuration.load()),
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=project_root
+            ),
+            github=github,
+        )
+        source = sync.source
+        if not sync.git.fetch_branch(
+            location=source.location,
+            branch=source.base_branch,
+            tracking_remote=source.remote_name,
+        ).succeeded:
+            return sync.report(outcome=BaseOutcome.UPSTREAM_UNREACHABLE)
+        return sync
 
     @property
     def base_branch(self) -> str:
@@ -381,18 +433,12 @@ class DefaultBranchSync:
             **details,
         )
 
-    def run(self) -> DefaultBranchReport:
+    def move_onto_upstream(self) -> DefaultBranchReport:
         """
-        Catch the base up, then the fork's copy of it.
+        Move the base onto the upstream's fetched tip, then the fork's copy of it.
 
         :return: What was done, and what is left for the session to do.
         """
-        if not self.git.fetch_branch(
-            location=self.source.location,
-            branch=self.base_branch,
-            tracking_remote=self.source.remote_name,
-        ).succeeded:
-            return self.report(outcome=BaseOutcome.UPSTREAM_UNREACHABLE)
         upstream_tip = self.git.commit_at(reference=self.upstream_tracking_reference)
         local_tip = self.git.commit_or_none(reference=self.local_reference)
 

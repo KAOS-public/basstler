@@ -11,6 +11,7 @@ from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.skill import Skill
 from basstler.session_tool import BuiltInTool, SessionTool
+from basstler.upstream_reviews.session_start_steps import UpstreamReviewsActionUpdate
 
 # %% skills
 
@@ -45,9 +46,10 @@ class UpstreamReviewsSkill(Skill):
 
 class ReviewsContribution(PackageContribution):
     """
-    The skill that reads a branch's upstream review threads and checks.
+    The skill that reads a branch's upstream review threads and checks, and the session
+    start's step keeping the fork's Action current.
     """
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
-        return (UpstreamReviewsSkill(),)
+        return (UpstreamReviewsSkill(), UpstreamReviewsActionUpdate())

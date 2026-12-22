@@ -64,6 +64,11 @@ SUITE_JOB = "test"
 The job running the suite on Windows, in either workflow.
 """
 
+SELECTION = "selection"
+"""
+The input through which a workflow tells each shard how to choose its suites.
+"""
+
 PLAYWRIGHT_VERSION_STEP = "playwright"
 """
 The step reading the locked Playwright version.
@@ -190,6 +195,34 @@ def test_a_pull_request_affecting_no_distribution_skips_the_suite():
     )
 
 
+def test_a_pull_request_chooses_its_windows_suites_as_its_linux_ones():
+    """
+    The suites its changes can affect run on both, and all of them under the label that
+    asks for every suite.
+    """
+    windows, linux = (
+        workflow_definition.Workflow.read(path=workflow.value).jobs[SUITE_JOB].inputs
+        for workflow in (
+            RepositoryLocation.WINDOWS_PULL_REQUEST_TESTS_WORKFLOW,
+            RepositoryLocation.TESTS_WORKFLOW,
+        )
+    )
+
+    assert windows[SELECTION] == linux[SELECTION]
+
+
+def test_a_push_to_main_chooses_no_windows_suites():
+    """
+    Passing no choice runs every suite, so what a pull request skipped still runs before
+    the release.
+    """
+    tests = workflow_definition.Workflow.read(
+        path=RepositoryLocation.TESTS_WORKFLOW.value
+    )
+
+    assert SELECTION not in tests.jobs[calling_job().identifier].inputs
+
+
 def test_a_pull_request_marked_ready_runs_the_workflow():
     """
     Marking a draft ready is a run of its own, so its last draft push is tested too.
@@ -216,7 +249,7 @@ def test_the_suite_skips_a_draft_pull_request():
 # %% the command every shard runs
 
 
-SELECTION_INPUT = "${{ inputs.selection }}"
+SELECTION_INPUT = f"${{{{ inputs.{SELECTION} }}}}"
 """
 The words choosing the suites a change can affect, which the caller passes; none runs
 every suite.

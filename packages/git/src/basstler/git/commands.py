@@ -9,13 +9,17 @@ rewritten is decided in one place rather than at each call site.
 from __future__ import annotations
 
 import os
+import signal
 import subprocess
 import tempfile
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
-from enum import StrEnum
+from datetime import timedelta
+from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
+from typing import Self
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
 from basstler.git.environment import GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
@@ -23,6 +27,7 @@ from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 from basstler.locations import RepositoryStateFile
 
@@ -96,6 +101,17 @@ class RemoteSubcommand(StrEnum):
     """
 
 
+class TimedOutStatus(IntEnum):
+    """
+    The status a command that was stopped is given, since git never exited.
+    """
+
+    TIMED_OUT = -1
+    """
+    The command was stopped at the timeout.
+    """
+
+
 @dataclass(kw_only=True)
 class GitCommandFailed(CommandFailure, ExternalCallFailed):
     """
@@ -114,20 +130,32 @@ class GitCommandFailed(CommandFailure, ExternalCallFailed):
 
     @property
     def call(self) -> str:
-        """:return: The git command line, as invoked."""
-        return f"git {' '.join(self.arguments)}"
+        """:return: The git command line as invoked, without any credential in it."""
+        return CredentialRedaction.from_environment().redacted(
+            text=f"git {' '.join(self.arguments)}"
+        )
 
     def suggest_correction(self) -> str:
         """
         :meth:`ExternalCallFailed.suggest_correction`, pointing a refused remote command
         at the session's credential.
         """
+        command = CredentialRedaction.from_environment().redacted_command(
+            command=f"git {' '.join(self.arguments)}"
+        )
         if self.arguments and self.arguments[0] in set(RemoteSubcommand):
             return (
                 f"check that the remote is reachable with this session's credential, "
-                f"then run `{self.call}` to see it succeed"
+                f"then run `{command}` to see it succeed"
             )
-        return f"run `{self.call}` in the checkout to see why git refused it"
+        return f"run `{command}` in the checkout to see why git refused it"
+
+
+@dataclass(kw_only=True)
+class GitCommandTimedOut(GitCommandFailed):
+    """
+    Raised when a git network command gets no answer within the time allowed.
+    """
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -153,7 +181,7 @@ class GitCommandResult:
 
     error_output: str
     """
-    Git's stripped stderr.
+    Git's stripped stderr, without any credential in it.
     """
 
     @property
@@ -161,9 +189,21 @@ class GitCommandResult:
         """:return: Whether git exited zero."""
         return self.exit_status == 0
 
+    @property
+    def timed_out(self) -> bool:
+        """:return: Whether the command was stopped at the network timeout."""
+        return self.exit_status == TimedOutStatus.TIMED_OUT
+
     def raise_if_failed(self) -> GitCommandResult:
         """:return: This result, when the command succeeded.
-        :raises GitCommandFailed: When it did not."""
+        :raises GitCommandTimedOut: When it was stopped at the network timeout.
+        :raises GitCommandFailed: When it failed otherwise."""
+        if self.timed_out:
+            raise GitCommandTimedOut(
+                status=self.exit_status,
+                detail=self.error_output,
+                arguments=self.arguments,
+            )
         if not self.succeeded:
             raise GitCommandFailed(
                 status=self.exit_status,
@@ -265,6 +305,36 @@ class GitCommandRunner:
     The checkout every command runs in.
     """
 
+    network_timeout: timedelta | None = None
+    """
+    How long a command that talks to a remote may run before it is stopped, ``None``
+    for no limit.
+    """
+
+    @classmethod
+    def build_with_network_timeout(cls, *, working_directory: Path) -> Self:
+        """
+        :param working_directory: The checkout every command runs in.
+        :return: A runner that stops a network command at
+            :data:`basstler.network_timeout.NETWORK_TIMEOUT`.
+        """
+        return cls(working_directory=working_directory, network_timeout=NETWORK_TIMEOUT)
+
+    @staticmethod
+    def _subcommand(*, arguments: tuple[str, ...]) -> str | None:
+        """
+        :param arguments: The git subcommand and its arguments, after any global
+            options.
+        :return: The subcommand, ``None`` when there is none.
+        """
+        words = iter(arguments)
+        for word in words:
+            if word == GitOption.CONFIGURATION:
+                next(words, None)
+            elif not word.startswith("-"):
+                return word
+        return None
+
     def attempt(
         self, *arguments: str, environment: Mapping[str, str] | None = None
     ) -> GitCommandResult:
@@ -276,19 +346,57 @@ class GitCommandRunner:
             own.
         :return: The finished command.
         """
-        completed = subprocess.run(
+        talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
+        timeout = (
+            self.network_timeout
+            if talks_to_remote and self.network_timeout is not None
+            else None
+        )
+        process = subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             encoding="utf-8",
             env={**os.environ, **(environment or {})},
+            start_new_session=timeout is not None,
         )
+        try:
+            output, error_output = process.communicate(
+                timeout=None if timeout is None else timeout.total_seconds()
+            )
+        except subprocess.TimeoutExpired:
+            self._kill_process_tree(process=process)
+            process.communicate()
+            return GitCommandResult(
+                arguments=arguments,
+                exit_status=TimedOutStatus.TIMED_OUT,
+                output="",
+                error_output=f"no answer within {timeout.total_seconds():g} s",
+            )
         return GitCommandResult(
             arguments=arguments,
-            exit_status=completed.returncode,
-            output=completed.stdout.strip(),
-            error_output=completed.stderr.strip(),
+            exit_status=process.returncode,
+            output=output.strip(),
+            error_output=CredentialRedaction.from_environment().redacted(
+                text=error_output.strip()
+            ),
         )
+
+    @staticmethod
+    def _kill_process_tree(*, process: subprocess.Popen[str]) -> None:
+        """
+        Stop a command and every process it started, which hold its output open.
+
+        :param process: The command, started in a session of its own where the
+            platform has sessions.
+        """
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True
+            )
+            return
+        os.killpg(process.pid, signal.SIGKILL)
 
     def run(self, *arguments: str, environment: Mapping[str, str] | None = None) -> str:
         """

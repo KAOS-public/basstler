@@ -171,7 +171,9 @@ class ReviewCommentNotes(HasRepository):
             location=PersonalNotesLocation.resolve(
                 project_root=project_root, environment=environment
             ),
-            git=GitCommandRunner(working_directory=project_root),
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=project_root
+            ),
         )
         return cls.from_access(access=access, branch=branch, github=github)
 

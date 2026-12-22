@@ -7,13 +7,16 @@ from __future__ import annotations
 import os
 import shutil
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
+from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.pull_request_state import PullRequestRecord
 from basstler.github.pull_request_source import PullRequestSource
-from basstler.github.repository import Repository
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ProjectLocation
 from basstler.personal_notes.branch import (
     NotesBranchWriter,
@@ -94,6 +97,112 @@ class MergedItemsSummary:
         return line + MergedItemsLine.UNREADABLE.format(repositories=repositories)
 
 
+@dataclass(frozen=True, kw_only=True)
+class RepositoryAnswers:
+    """
+    What a pull request source answered about one repository.
+    """
+
+    failure: GitHubRequestFailed | None
+    """
+    Why the repository cannot be read, ``None`` when it can.
+    """
+
+    records: dict[PullRequestReference, PullRequestRecord | None]
+    """
+    Each asked pull request's record, ``None`` for one the repository does not have.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class PrefetchedPullRequests(PullRequestSource):
+    """
+    Answers from what another source said about every repository, read at the same time.
+    """
+
+    source: PullRequestSource
+    """
+    Where the answers were read from.
+    """
+
+    answers: dict[Repository, RepositoryAnswers]
+    """
+    What :attr:`source` answered about each repository.
+    """
+
+    @classmethod
+    def read(
+        cls, *, source: PullRequestSource, manifests: list[PlanManifest]
+    ) -> PrefetchedPullRequests:
+        """
+        :param source: Where the pull requests are read from.
+        :param manifests: The plans whose repositories and pending items are read.
+        :return: The answers of *source* about every repository the plans name, each
+            repository read at the same time as the others; a read that raises is
+            raised, the first in the order the plans list the repositories.
+        """
+        references: dict[Repository, dict[PullRequestReference, None]] = {}
+        for manifest in manifests:
+            for repository in manifest.repositories:
+                references.setdefault(repository, {})
+            for reference in MergedItems(
+                manifest=manifest, pull_request_source=source
+            ).pending_references.values():
+                references[reference.repository][reference] = None
+        with ThreadPoolExecutor() as executor:
+            reads = {
+                repository: executor.submit(
+                    cls.read_repository,
+                    source=source,
+                    repository=repository,
+                    references=pending,
+                )
+                for repository, pending in references.items()
+            }
+            return cls(
+                source=source,
+                answers={
+                    repository: read.result() for repository, read in reads.items()
+                },
+            )
+
+    @staticmethod
+    def read_repository(
+        *,
+        source: PullRequestSource,
+        repository: Repository,
+        references: dict[PullRequestReference, None],
+    ) -> RepositoryAnswers:
+        """
+        :param source: Where the pull requests are read from.
+        :param repository: The repository.
+        :param references: The pull requests of it to look up.
+        :return: What *source* says of the repository and of those pull requests.
+        """
+        failure = source.read_failure_of(repository=repository)
+        return RepositoryAnswers(
+            failure=failure,
+            records={
+                reference: source.pull_request(reference=reference)
+                for reference in references
+            },
+        )
+
+    def pull_request(
+        self, *, reference: PullRequestReference
+    ) -> PullRequestRecord | None:
+        """:meth:`PullRequestSource.pull_request`, from what :attr:`source` answered."""
+        return self.answers[reference.repository].records[reference]
+
+    def read_failure_of(self, *, repository: Repository) -> GitHubRequestFailed | None:
+        """:meth:`PullRequestSource.read_failure_of`, from what :attr:`source` answered."""
+        return self.answers[repository].failure
+
+    def issue_url(self, *, repository: Repository, number: int) -> str | None:
+        """:meth:`PullRequestSource.issue_url`, asked of :attr:`source`."""
+        return self.source.issue_url(repository=repository, number=number)
+
+
 @dataclass(kw_only=True)
 class MergedItemsInEveryPlan(NotesEdit):
     """
@@ -115,16 +224,21 @@ class MergedItemsInEveryPlan(NotesEdit):
         summary = MergedItemsSummary()
         plans_root = root / ProjectLocation.PLANS
         recorded_manifests = {}
-        for manifest_path in sorted(plans_root.glob(f"*/{PlanDocument.MANIFEST}")):
-            manifest = PlanManifest.from_file(path=manifest_path)
+        manifests = {
+            manifest_path: PlanManifest.from_file(path=manifest_path)
+            for manifest_path in sorted(plans_root.glob(f"*/{PlanDocument.MANIFEST}"))
+        }
+        pull_requests = PrefetchedPullRequests.read(
+            source=self.pull_request_source, manifests=list(manifests.values())
+        )
+        for manifest_path, manifest in manifests.items():
             summary.unreadable_repositories.update(
                 repository
                 for repository in manifest.repositories
-                if self.pull_request_source.read_failure_of(repository=repository)
-                is not None
+                if pull_requests.read_failure_of(repository=repository) is not None
             )
             merged_items = MergedItems(
-                manifest=manifest, pull_request_source=self.pull_request_source
+                manifest=manifest, pull_request_source=pull_requests
             )
             if merged_items.items:
                 recorded_manifests[manifest_path] = merged_items.recorded_manifest
@@ -188,7 +302,9 @@ class MergedItemsInEveryPlan(NotesEdit):
             location=PersonalNotesLocation.resolve(
                 project_root=project_root, environment=os.environ
             ),
-            git=GitCommandRunner(working_directory=project_root),
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=project_root
+            ),
         )
         NotesBranchWriter(branch=branch, push_attempts=push_attempts).write(
             edit=self, message="Record merged plan items"

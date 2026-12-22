@@ -13,8 +13,8 @@ from basstler.github.client import (
     GitHubRestClient,
     HttpMethod,
 )
-from basstler.github.exceptions import GitHubUnreachableError
-from basstler.github.repository import Repository
+from basstler.github.exceptions import GitHubCallFailed, GitHubUnreachableError
+from basstler.github.repository import HasRepository, Repository
 from basstler.github.repository_details import RepositoryDetailsRead
 
 
@@ -47,12 +47,7 @@ class RepositoryVisibility(StrEnum):
         :param repository: The repository to look up.
         :return: Who can read it.
         """
-        details = (
-            RepositoryDetailsRead(repository=repository).attempt(client=github).resource
-        )
-        if details is None:
-            return cls.UNREADABLE
-        return cls.PRIVATE if details.is_private else cls.PUBLIC
+        return VisibilityReading.read(github=github, repository=repository).visibility
 
     @classmethod
     def read_from_fork(
@@ -73,6 +68,46 @@ class RepositoryVisibility(StrEnum):
         if details.parent.default_branch.repository != upstream:
             return cls.UNREADABLE
         return cls.PRIVATE if details.parent.is_private else cls.PUBLIC
+
+
+@dataclass(frozen=True, kw_only=True)
+class VisibilityReading(HasRepository):
+    """
+    What asking GitHub who can read a repository found.
+    """
+
+    visibility: RepositoryVisibility
+    """
+    Who can read it.
+    """
+
+    failure: GitHubCallFailed | None = None
+    """
+    Why GitHub did not say, ``None`` unless :attr:`RepositoryVisibility.UNREADABLE`.
+    """
+
+    @classmethod
+    def read(
+        cls, *, github: GitHubAttemptReader, repository: Repository
+    ) -> VisibilityReading:
+        """
+        :param github: What answers the repository's resource.
+        :param repository: The repository to look up.
+        :return: Who can read it, or why that could not be read.
+        """
+        answer = RepositoryDetailsRead(repository=repository).attempt(client=github)
+        if answer.resource is None:
+            return cls(
+                repository=repository,
+                visibility=RepositoryVisibility.UNREADABLE,
+                failure=answer.response.failure,
+            )
+        return cls(
+            repository=repository,
+            visibility=RepositoryVisibility.PRIVATE
+            if answer.resource.is_private
+            else RepositoryVisibility.PUBLIC,
+        )
 
 
 @dataclass(frozen=True, kw_only=True)

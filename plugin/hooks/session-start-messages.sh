@@ -49,6 +49,13 @@ notes_repository_line_second_pointer() {
   printf "'%s', named by origin's pointer, holds a pointer of its own - not followed, since a pointer is followed one hop; remove that one" "${repository}"
 }
 
+# notes_repository_line_credential_in_pointer: listed below the line when the pointer's
+# URL holds a credential.
+notes_repository_line_credential_in_pointer() {
+  local pointer_path="$1"
+  printf "origin's pointer (%s) holds a credential, which is stored on that branch and stays in its history - remove it from the pointer, revoke it and use a new one" "${pointer_path}"
+}
+
 # %% the plan line
 
 # plan_line_not_applicable: for a branch no plan item could ever track - the
@@ -204,16 +211,6 @@ git_identity_line_written() {
   local identity_path="$2"
   local identity="$3"
   printf "set from '%s' (%s): %s" "${notes_branch}" "${identity_path}" "${identity}"
-}
-
-# %% the default branch line
-
-# default_branch_line_not_synced: the module that catches the default branch
-# up could not run at all, so there is no outcome to report rather than a
-# clean one. Every outcome it can reach is worded by the module itself.
-default_branch_line_not_synced() {
-  local module="$1"
-  printf 'not synced - %s did not run' "${module}"
 }
 
 # %% the setup line
@@ -373,12 +370,6 @@ release_line_package_not_read() {
   printf "could not read the installed package's version - see the dependencies line"
 }
 
-# plugin_updates_line_failed: whether the plugin updates itself could not be read.
-plugin_updates_line_failed() {
-  local error="$1"
-  printf 'could not read whether the plugin updates itself (%s)' "${error}"
-}
-
 # %% the environments line
 
 # environments_line_none_removed: every other package environment still has
@@ -394,84 +385,27 @@ environments_line_removed() {
   printf 'removed %s - their projects are gone' "${removed}"
 }
 
-# %% the Actions usage line
+# %% the session-start steps line
 
-# actions_usage_line_not_checked: the usage could not be measured.
-actions_usage_line_not_checked() {
-  printf 'not checked - could not read the repository'"'"'s workflow runs'
+# session_start_steps_line_not_run: the runner of the session-start steps failed, so
+# none of their rows is in the summary. $1 is its error's last line, $2 the command.
+session_start_steps_line_not_run() {
+  local error="$1"
+  local command="$2"
+  printf 'not run (%s) - run: %s' "${error}" "${command}"
 }
 
-# actions_usage_line_within_budget: no workflow is near a daily ceiling.
-actions_usage_line_within_budget() {
-  printf 'no workflow is near a daily ceiling'
+# %% the rows of the session-start steps
+
+# session_start_rows_labelled: of the rows $2 the runner printed, the one labelled $1
+# with the lines listed below it; nothing where there is none.
+session_start_rows_labelled() {
+  printf '%s\n' "$2" \
+    | awk -v label="  $1:" '/^  [^ ]/ { labelled = index($0, label) == 1 } labelled'
 }
 
-# actions_usage_line_flagged: some workflows are near or over a daily ceiling.
-# $1 is the flagged workflows, one per line.
-actions_usage_line_flagged() {
-  local flagged="$1"
-  printf 'near or over a daily ceiling:\n%s' "$(printf '%s\n' "${flagged}" | sed 's/^/    /')"
-}
-
-# %% the main tests line
-
-# main_tests_line_not_checked: the repository's issues could not be read.
-main_tests_line_not_checked() {
-  printf "not checked - could not read the repository's issues"
-}
-
-# main_tests_line_passing: no issue reports the default branch's tests failing.
-main_tests_line_passing() {
-  printf 'no open issue reports them failing'
-}
-
-# main_tests_line_failing: $1 is the open issue reporting them failing.
-main_tests_line_failing() {
-  printf 'failing - fix them first: %s' "$1"
-}
-
-# %% the upstream-reviews Action line
-
-# upstream_reviews_action_line_not_read: the fork's branches could not be read,
-# so whether it has the Action is unknown.
-upstream_reviews_action_line_not_read() {
-  local remote="$1"
-  printf "not checked - could not read the fork's branches on '%s'" "${remote}"
-}
-
-# upstream_reviews_action_line_release_not_named: the plugin names no release
-# for the Action to run, so it was not checked.
-upstream_reviews_action_line_release_not_named() {
-  printf 'not checked - the plugin names no release for it to run; see the dependencies line'
-}
-
-# upstream_reviews_action_line_not_installed: the fork has no Action branch.
-# Installing one is setup's decision, so a session start never does.
-upstream_reviews_action_line_not_installed() {
-  printf 'not installed on the fork - /setup-personal-notes installs it once an upstream is named'
-}
-
-# upstream_reviews_action_line_current: the Action already runs this release.
-upstream_reviews_action_line_current() {
-  local release="$1"
-  printf 'runs %s, the release this session runs' "${release}"
-}
-
-# upstream_reviews_action_line_updated: the Action ran another release, and
-# now runs this session's.
-upstream_reviews_action_line_updated() {
-  local previous_release="$1"
-  local release="$2"
-  printf 'brought from %s to %s, the release this session runs' \
-    "${previous_release}" "${release}"
-}
-
-# upstream_reviews_action_line_update_failed: the Action runs another release,
-# and bringing it to this session's failed; the run carries on.
-upstream_reviews_action_line_update_failed() {
-  local previous_release="$1"
-  local release="$2"
-  local install_command="$3"
-  printf 'runs %s, not %s, and could not be updated - run: %s' \
-    "${previous_release}" "${release}" "${install_command}"
+# session_start_rows_not_labelled: the rows $2 without the one labelled $1.
+session_start_rows_not_labelled() {
+  printf '%s\n' "$2" \
+    | awk -v label="  $1:" '/^  [^ ]/ { labelled = index($0, label) == 1 } !labelled'
 }

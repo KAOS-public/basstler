@@ -36,6 +36,7 @@ from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.locations import LocalBuildLocation, UserServiceLocation
 from basstler.text_file import TextFile
 
+from basstler_testing.network_timeout import forbid_runners_with_network_timeout
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 
 
@@ -453,3 +454,15 @@ def test_moving_the_running_service_to_a_port_another_server_holds_is_refused(
 
         with pytest.raises(LocalSitePortTaken):
             install_service(settings=ServeSettings(port=holder.getsockname()[1]))
+
+
+def test_reading_the_registry_of_a_checkout_builds_no_runner_with_the_network_timeout(
+    tmp_path: Path, monkeypatch
+):
+    """
+    The commands that serve the site are the user's, not a hook's, so they wait as long
+    as the notes take.
+    """
+    forbid_runners_with_network_timeout(monkeypatch)
+
+    ServeSettings.registry_of_checkout(project_root=tmp_path)

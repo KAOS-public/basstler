@@ -46,7 +46,7 @@ def refresh_site_workflow() -> StackExitCode:
     if site is None:
         return StackExitCode.SUCCESS
     releases = PublishedReleases(
-        git=GitCommandRunner(working_directory=Path.cwd()),
+        git=GitCommandRunner.build_with_network_timeout(working_directory=Path.cwd()),
         remote=BasstlerProject.repository.clone_url,
     )
     if releases.is_ahead_of(installed=ReleaseVersion.installed()):

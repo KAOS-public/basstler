@@ -18,13 +18,14 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.email_address import EmailAddress
 from basstler.environment import GitHubCredentialVariable
 from basstler.exceptions import MalformedEmailAddressError
 from basstler.exit_codes import CommandFailure, PersonalNotesSetupExitCode
-from basstler.git.commands import TransientGitSetting
+from basstler.git.commands import GitCommandRunner, TransientGitSetting
 from basstler.github.client import GitHubRestClient
 from basstler.github.permission_level import PermissionLevel
 from basstler.github.repository_access import GitHubRepository
@@ -304,9 +305,11 @@ class PersonalNotesSetup:
         """
         if self.github is None:
             logger.info(
-                f"Did not verify who owns '{self.request.remote}': it names no GitHub "
-                f"repository, or no GitHub token is set. Continuing, since "
-                f"{SetupOption.REMOTE} named it."
+                CredentialRedaction.from_environment().redacted(
+                    text=f"Did not verify who owns '{self.request.remote}': it names no GitHub "
+                    f"repository, or no GitHub token is set. Continuing, since "
+                    f"{SetupOption.REMOTE} named it."
+                )
             )
             return
         repository = self.github.repository
@@ -329,18 +332,17 @@ class PersonalNotesSetup:
     def point_notes_remote(self) -> None:
         """
         Record the chosen remote in this clone's git config, where every hook reads it.
+
+        :raises GitCommandFailed: If git would not write it.
         """
-        subprocess.run(
-            [
-                "git",
-                "config",
-                PersonalNotesSetting.REMOTE.git_config_key,
-                self.request.remote,
-            ],
-            cwd=self.project_root,
-            check=True,
+        GitCommandRunner(working_directory=self.project_root).run(
+            "config", PersonalNotesSetting.REMOTE.git_config_key, self.request.remote
         )
-        logger.info(f"Notes remote set to '{self.request.remote}'.")
+        logger.info(
+            CredentialRedaction.from_environment().redacted(
+                text=f"Notes remote set to '{self.request.remote}'."
+            )
+        )
 
     def create_notes_branch(self, *, initial_report: SetupReport) -> None:
         """

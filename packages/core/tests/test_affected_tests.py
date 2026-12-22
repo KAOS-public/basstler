@@ -261,6 +261,8 @@ def test_a_suite_runs_in_parallel_with_the_runs_own_arguments(suite_run: SuiteRu
         str(suite.tests),
         PytestWord.PROCESSES,
         PytestWord.ONE_PER_PROCESSOR,
+        PytestWord.DISTRIBUTION,
+        PytestWord.TAKING_WAITING_TESTS,
         *suite_run.pytest_arguments,
     )
 

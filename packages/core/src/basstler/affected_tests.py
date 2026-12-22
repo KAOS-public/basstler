@@ -230,6 +230,8 @@ class PytestWord(StrEnum):
     MODULE = "pytest"
     PROCESSES = "-n"
     ONE_PER_PROCESSOR = "auto"
+    DISTRIBUTION = "--dist"
+    TAKING_WAITING_TESTS = "worksteal"
 
 
 class PytestExitStatus(IntEnum):
@@ -469,6 +471,8 @@ class SuiteRun:
                 str(suite.tests),
                 PytestWord.PROCESSES,
                 PytestWord.ONE_PER_PROCESSOR,
+                PytestWord.DISTRIBUTION,
+                PytestWord.TAKING_WAITING_TESTS,
                 *self.pytest_arguments,
             ),
         )

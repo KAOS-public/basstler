@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 import os
+from datetime import timedelta
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,6 +31,7 @@ from basstler.github.credential import GitHubCommand
 from basstler.github.repository_attachment import RepositoryAttachment
 from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.workflow_run import WorkflowDispatch
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.locations import ClaudeCodeVariable, WorkflowLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.maintenance.landed_closing import ClosedAsLanded
@@ -207,8 +209,12 @@ The command, which takes no arguments.
 """
 
 
-def recorded_site() -> SiteRepository | None:
+def recorded_site(
+    network_timeout: timedelta | None = NETWORK_TIMEOUT,
+) -> SiteRepository | None:
     """
+    :param network_timeout: How long reading the notes branch may wait for the
+        network, ``None`` for no limit.
     :return: The site repository this clone's notes branch records, ``None`` when no
         plan site lists this repository.
     """
@@ -221,7 +227,9 @@ def recorded_site() -> SiteRepository | None:
     return SiteRepository.recorded_on(
         notes_branch=RemoteBranch(
             repository=Remote(
-                git=GitCommandRunner(working_directory=project_root),
+                git=GitCommandRunner(
+                    working_directory=project_root, network_timeout=network_timeout
+                ),
                 location=location.remote,
             ),
             name=location.branch,
@@ -235,7 +243,7 @@ def start_recorded_build() -> str | None:
 
     :return: What happened, ``None`` when no plan site lists this repository.
     """
-    site = recorded_site()
+    site = recorded_site(network_timeout=None)
     if site is None:
         return None
     attempt = BuildStart.attempt(site=site, client=GitHubRestClient())

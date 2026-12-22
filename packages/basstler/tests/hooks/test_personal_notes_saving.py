@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from basstler.locations import PluginLocation, ProjectLocation
+from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import PersonalNotesPath
@@ -82,6 +83,53 @@ def test_first_notes_are_saved_without_the_sections_the_session_start_generated(
         encoding="utf-8"
     )
     assert saved_notes == first_notes
+
+
+# %% a notes remote whose URL holds a credential
+
+
+def test_neither_script_shows_the_credential_of_the_notes_remote(
+    notes_saving_repository: ScratchRepository,
+):
+    """
+    A notes remote set as a URL is shown without the token it holds: in what the session
+    start prints and writes, and in what the save prints.
+    """
+    token = "a-token-of-no-known-shape"
+    address = "notes.example/owner/notes"
+    url = f"https://user:{token}@{address}"
+    notes_saving_repository.run_git(
+        "config",
+        f"url.{notes_saving_repository.notes_remote_path.as_posix()}.insteadOf",
+        url,
+    )
+    notes_saving_repository.run_git(
+        "config", PersonalNotesSetting.REMOTE.git_config_key, url
+    )
+    local_instructions = TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    )
+
+    session_start = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
+    generated = local_instructions.read()
+    local_instructions.write(text="- Open every pull request as a draft.\n" + generated)
+    saving = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+
+    assert (session_start.returncode, saving.returncode) == (0, 0), saving.stderr
+    assert address in generated
+    assert address in saving.stdout
+    for shown in (
+        session_start.stdout,
+        session_start.stderr,
+        generated,
+        saving.stdout,
+        saving.stderr,
+    ):
+        assert token not in shown
 
 
 # %% the project's commit hooks

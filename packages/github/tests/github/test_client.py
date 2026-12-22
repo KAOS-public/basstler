@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.credential_origin import CredentialOrigin
 from basstler.environment import GitHubCredentialVariable
 from basstler.github.client import (
@@ -31,6 +32,7 @@ from basstler.github.exceptions import (
     GitHubCredentialUnavailableError,
     GitHubRepositoryMoved,
     GitHubRequestFailed,
+    GitHubRequestTimedOut,
     GitHubUnreachableError,
 )
 from basstler.github.issue import IssueComment
@@ -40,6 +42,7 @@ from basstler.github.repository import Repository
 from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.github.posts import SummaryAndDetailsPost
 from basstler_testing.constants.environment import SearchPathVariable
+from basstler_testing.silent_server import silent_server
 from .api_stand_in import (
     CannedResponse,
     ReceivedRequest,
@@ -831,3 +834,45 @@ def test_a_refusal_of_an_unauthenticated_call_says_it_sent_no_token(api_server):
     )
 
     assert response.failure.credential_origin is CredentialProvider.NO_TOKEN
+
+
+# %% a request that gets no answer in time
+
+
+def test_a_read_that_hangs_ends_at_the_timeout():
+    """
+    A read that hangs ends at the timeout.
+    """
+    with silent_server() as port:
+        client = GitHubRestClient(
+            token=TOKEN,
+            api_root=f"http://127.0.0.1:{port}",
+            request_timeout=timedelta(seconds=0.2),
+        )
+
+        with pytest.raises(GitHubRequestTimedOut):
+            client.get(path=USER.target)
+
+
+def test_a_read_that_times_out_is_not_asked_again():
+    """
+    A read that times out is not asked again.
+    """
+    with silent_server() as port:
+        client = GitHubRestClient(
+            token=TOKEN,
+            api_root=f"http://127.0.0.1:{port}",
+            request_timeout=timedelta(seconds=0.2),
+        )
+
+        response = client.attempt_get(path=USER.target)
+
+    assert type(response.failure) is GitHubRequestTimedOut
+    assert response.waits == ()
+
+
+def test_a_request_has_the_network_timeout_unless_told_otherwise():
+    """
+    A request has the network timeout unless told otherwise.
+    """
+    assert GitHubRestClient(token=TOKEN).request_timeout == NETWORK_TIMEOUT

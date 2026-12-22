@@ -119,7 +119,13 @@ def main(argv: list[str] | None = None) -> int:
     """
     arguments = _parse_arguments(argv)
     try:
-        git = GitCommandRunner(working_directory=arguments.project_root)
+        git = (
+            GitCommandRunner(working_directory=arguments.project_root)
+            if arguments.command == ActionCommand.RUN
+            else GitCommandRunner.build_with_network_timeout(
+                working_directory=arguments.project_root
+            )
+        )
         if arguments.command == ActionCommand.RUN:
             ActionRun(
                 request_file=arguments.request, git=git, remote=arguments.remote

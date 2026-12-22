@@ -12,6 +12,7 @@ import json
 import shutil
 import subprocess
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from abc import ABC, abstractmethod
@@ -30,12 +31,14 @@ from pydantic import Field
 from basstler.class_property import classproperty
 from basstler.credential_origin import CredentialOrigin
 from basstler.environment import GitHubCredentialVariable
+from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.github.constants import GitHubExecutable
 from basstler.github.credential import CredentialProvider, GitHubCredential
 from basstler.github.exceptions import (
     GitHubCallFailed,
     GitHubCredentialUnavailableError,
     GitHubRequestFailed,
+    GitHubRequestTimedOut,
     GitHubUnreachableError,
 )
 from basstler.github.repository import GitHubAddress, HasRepository
@@ -352,7 +355,10 @@ class GitHubResponse(HasEntityTag):
         :return: Whether a read may succeed if asked again: GitHub answered with a
             server error, or the call got no answer, as when the connection dropped.
         """
-        return self.is_server_error or isinstance(self.failure, GitHubUnreachableError)
+        return self.is_server_error or (
+            isinstance(self.failure, GitHubUnreachableError)
+            and not isinstance(self.failure, GitHubRequestTimedOut)
+        )
 
     @property
     def is_not_found(self) -> bool:
@@ -488,6 +494,12 @@ class GitHubHttpClient(GitHubFullClient, ABC):
     A write is never sent again, since GitHub may have applied it.
     """
 
+    request_timeout: timedelta = NETWORK_TIMEOUT
+    """
+    How long one request may wait for GitHub; a request that waits longer is not asked
+    again.
+    """
+
     response_store: ResponseStore | None = None
     """
     Where tagged answers are kept, so each read of a stored path is conditional;
@@ -587,6 +599,16 @@ class GitHubHttpClient(GitHubFullClient, ABC):
             return response
         return self.response_store.answer(path=path, response=response)
 
+    @staticmethod
+    def _is_timeout(*, error: OSError) -> bool:
+        """
+        :param error: What stopped a request.
+        :return: Whether the request waited longer than allowed, whether for the
+            connection or for the answer.
+        """
+        cause = error.reason if isinstance(error, urllib.error.URLError) else error
+        return isinstance(cause, TimeoutError)
+
     def _exchange(
         self,
         *,
@@ -621,17 +643,22 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         )
         opener = urllib.request.build_opener(ErrorResponsePassThrough)
         try:
-            with opener.open(request) as response:
+            with opener.open(
+                request, timeout=self.request_timeout.total_seconds()
+            ) as response:
                 status = response.status
                 raw_body = response.read()
                 links = response.headers.get(ResponseHeader.LINK) or ""
                 entity_tag = response.headers.get(ResponseHeader.ENTITY_TAG)
         except OSError as error:
+            failure_type = (
+                GitHubRequestTimedOut
+                if self._is_timeout(error=error)
+                else GitHubUnreachableError
+            )
             return GitHubResponse(
                 body=None,
-                failure=GitHubUnreachableError(
-                    method=method, path=path, reason=str(error)
-                ),
+                failure=failure_type(method=method, path=path, reason=str(error)),
             )
         if status == HTTPStatus.NOT_MODIFIED:
             return GitHubResponse(body=None, unchanged=True)

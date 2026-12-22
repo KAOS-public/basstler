@@ -15,7 +15,7 @@ from typing import Any
 from basstler.git.remote import Remote
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
-from basstler.git.commands import CommitTrailer, GitCommandRunner
+from basstler.git.commands import CommitTrailer, GitCommandResult, GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.regular_expression import (
     Anchor,
@@ -85,10 +85,21 @@ class ActionBranch(StrEnum):
         """
         How a reader is told to install the branch or bring it up to date.
         """
+        options = cls.install_module_options(
+            branch_or_tag="<the basstler release the session runs>"
+        )
+        return f'"${{BASSTLER_PYTHON}}" {options} (/setup-personal-notes runs it)'
+
+    @staticmethod
+    def install_module_options(*, branch_or_tag: str) -> str:
+        """
+        :param branch_or_tag: The basstler branch or release tag the Action is to run.
+        :return: What the package's interpreter is started with to install the branch or
+            bring it to *branch_or_tag*.
+        """
         return (
-            '"${BASSTLER_PYTHON}" -m basstler.setup.steps install-upstream-reviews-action '
-            "--branch-or-tag <the basstler release the session runs> "
-            "(/setup-personal-notes runs it)"
+            "-m basstler.setup.steps install-upstream-reviews-action "
+            f"--branch-or-tag {branch_or_tag}"
         )
 
 
@@ -243,8 +254,9 @@ class ActionInstallation:
         :param branch: The fork's branch.
         :return: How it compares, and the branch or tag it runs when it is installed at
             all.
+        :raises GitCommandFailed: If the fork cannot be read.
         """
-        tip = branch.fetch()
+        tip = branch.read_tip()
         workflow = (
             branch.repository.git.file_at(commit=tip, path=ActionFile.WORKFLOW)
             if tip
@@ -269,11 +281,20 @@ class ActionInstallation:
         """
         if self.state(branch=branch)[0] is InstallationState.CURRENT:
             return False
-        branch.write(
+        self.push_to(branch=branch).raise_if_failed()
+        return True
+
+    def push_to(self, *, branch: RemoteBranch) -> GitCommandResult:
+        """
+        Write the Action onto the fork's branch, whatever it runs now.
+
+        :param branch: The fork's branch.
+        :return: The push, failed when the fork refused it.
+        """
+        return branch.attempt_write(
             files=self.files,
             message=f"Run basstler {self.branch_or_tag}'s upstream-reviews Action",
-        )
-        return True
+        ).push
 
 
 # %% pruning

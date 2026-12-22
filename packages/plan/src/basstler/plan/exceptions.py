@@ -14,6 +14,7 @@ from krrood.exceptions import DataclassException
 from krrood.patterns.specificity_ranking import SpecificityRule
 
 from basstler.class_property import classproperty
+from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import CommandFailure, ManifestToolsExitCode
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.plan.difficulty import ItemDifficulty
@@ -1104,8 +1105,8 @@ class OriginNamesNoRepository(ValidationProblem):
     """
 
     def error_message(self) -> str:
-        return (
-            f"this checkout's origin {self.origin_url!r} names no owner/name repository"
+        return CredentialRedaction.from_environment().redacted(
+            text=f"this checkout's origin {self.origin_url!r} names no owner/name repository"
         )
 
     def suggest_correction(self) -> str:

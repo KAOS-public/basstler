@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import sys
 from abc import ABC, abstractmethod
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -31,7 +32,10 @@ from basstler.github.exceptions import (
     GitHubRequestFailed,
 )
 from basstler.github.repository import HasRepository, Repository
-from basstler.github.repository_visibility import RepositoryVisibility
+from basstler.github.repository_visibility import (
+    RepositoryVisibility,
+    VisibilityReading,
+)
 from basstler.github.run_listing import ListedRun, RunListing
 from basstler.github.states import CheckOutcome
 from basstler.json_model import JSONModel
@@ -454,7 +458,12 @@ class RepositoryDispatch(DispatchReading):
                     f"{self.token.describe(repository=self.repository)}"
                 )
             case DispatchState.STARTS_BUILD:
-                return f"{name} starts the plan site's build on every push"
+                starts = f"{name} starts the plan site's build on every push"
+                if self.token.state is SecretState.UNREADABLE:
+                    return (
+                        f"{starts}; {self.token.describe(repository=self.repository)}"
+                    )
+                return starts
 
 
 # %% every repository the plan site publishes
@@ -505,6 +514,86 @@ class DispatchCheck:
     none is.
     """
 
+    visibility_refusals: dict[Repository, ReadRefusal] = field(default_factory=dict)
+    """
+    Why GitHub did not say who can read a repository, for each one it did not.
+    """
+
+    @classmethod
+    def read(
+        cls,
+        *,
+        client: GitHubAttemptReader,
+        notes_repository: Repository,
+        notes_branch_name: str,
+        other_repositories: list[Repository],
+        site: SiteRepository | None,
+        installed_local_site: UserService | None,
+    ) -> DispatchCheck:
+        """
+        Read every repository's dispatch and visibility from GitHub at the same time.
+
+        :param client: What reads GitHub.
+        :param notes_repository: The clone's own repository.
+        :param notes_branch_name: The branch the dispatch workflows run on.
+        :param other_repositories: The other published repositories.
+        :param site: The site repository the notes branch records.
+        :param installed_local_site: The local site's service installed for the user.
+        :return: The check; a read that raises is raised.
+        """
+        with ThreadPoolExecutor() as executor:
+            readings = [
+                executor.submit(
+                    DispatchReading.read,
+                    runs=client,
+                    secrets=client,
+                    repository=repository,
+                    notes_branch=notes_branch_name,
+                )
+                for repository in [notes_repository, *other_repositories]
+            ]
+            visibilities = [
+                executor.submit(
+                    VisibilityReading.read, github=client, repository=repository
+                )
+                for repository in [notes_repository, *other_repositories]
+            ]
+            own_reading, *other_readings = [reading.result() for reading in readings]
+            own_visibility, *other_visibilities = [
+                visibility.result() for visibility in visibilities
+            ]
+        return cls(
+            own_repository_dispatch_reading=own_reading,
+            other_repositories_dispatch_readings=other_readings,
+            site=site,
+            own_repository_visibility=own_visibility.visibility,
+            private_other_repositories=[
+                other.repository
+                for other in other_visibilities
+                if other.visibility is RepositoryVisibility.PRIVATE
+            ],
+            installed_local_site=installed_local_site,
+            visibility_refusals={
+                reading.repository: ReadRefusal(failure=reading.failure)
+                for reading in [own_visibility, *other_visibilities]
+                if reading.failure is not None
+            },
+        )
+
+    def describe(self, *, reading: DispatchReading) -> str:
+        """
+        :param reading: What was read of one repository's dispatch.
+        :return: What was found, and why it is not known whether the repository is
+            private, unless its dispatch could not be read either.
+        """
+        refusal = self.visibility_refusals.get(reading.repository)
+        if refusal is None or isinstance(reading, UnreadableDispatch):
+            return reading.describe()
+        return (
+            f"{reading.describe()}; whether {reading.repository.full_name} is private "
+            f"could not be read: {refusal.describe()}"
+        )
+
     @property
     def local_site_recommendation(self) -> str | None:
         """
@@ -550,7 +639,7 @@ class DispatchCheck:
                 detail=f"{self.own_repository_dispatch_reading.repository.full_name} is "
                 f"private, so {LocalSiteRecommendation.text}",
             )
-        detail = self.own_repository_dispatch_reading.describe()
+        detail = self.describe(reading=self.own_repository_dispatch_reading)
         if self.own_repository_dispatch_reading.status is not CheckStatus.OK:
             detail = f"{detail} - for what is left, run: {self.publication_command}"
         if self.own_repository_dispatch_reading.status is CheckStatus.UNVERIFIED:
@@ -567,7 +656,9 @@ class DispatchCheck:
             was found, whatever that is.
         """
         return [
-            CheckResult(status=CheckStatus.INFORMATIONAL, detail=other.describe())
+            CheckResult(
+                status=CheckStatus.INFORMATIONAL, detail=self.describe(reading=other)
+            )
             for other in self.other_repositories_dispatch_readings
         ]
 
@@ -609,7 +700,9 @@ def report_dispatch() -> int:
     client = GitHubRestClient()
     notes_branch = RemoteBranch(
         repository=Remote(
-            git=GitCommandRunner(working_directory=project_root),
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=project_root
+            ),
             location=location.remote,
         ),
         name=location.branch,
@@ -621,32 +714,12 @@ def report_dispatch() -> int:
         )
         if repository != notes_repository
     ]
-    check = DispatchCheck(
-        own_repository_dispatch_reading=DispatchReading.read(
-            runs=client,
-            secrets=client,
-            repository=notes_repository,
-            notes_branch=location.branch,
-        ),
-        other_repositories_dispatch_readings=[
-            DispatchReading.read(
-                runs=client,
-                secrets=client,
-                repository=repository,
-                notes_branch=location.branch,
-            )
-            for repository in other_repositories
-        ],
+    check = DispatchCheck.read(
+        client=client,
+        notes_repository=notes_repository,
+        notes_branch_name=location.branch,
+        other_repositories=other_repositories,
         site=SiteRepository.recorded_on(notes_branch=notes_branch),
-        own_repository_visibility=RepositoryVisibility.read_from(
-            github=client, repository=notes_repository
-        ),
-        private_other_repositories=[
-            repository
-            for repository in other_repositories
-            if RepositoryVisibility.read_from(github=client, repository=repository)
-            is RepositoryVisibility.PRIVATE
-        ],
         installed_local_site=Desktop.from_this_computer().service_kind.installed_for_current_user(),
     )
     for row in check.rows():

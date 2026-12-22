@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
 from dataclasses import dataclass
 from http import HTTPStatus
 from pathlib import Path
@@ -19,7 +20,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.client import GitHubAttemptReader, GitHubResponse, HttpMethod
 from basstler.github.credential import CredentialProvider
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import GitHubRequestFailed, GitHubRequestTimedOut
 from basstler.github.repository import Repository
 from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.run_listing import RunListing
@@ -37,6 +38,7 @@ from basstler.plan_site.dispatch_check import (
     FailureAfterSuccessCause,
     ReadRefusal,
     RepositoryDispatch,
+    SecretState,
     TokenSecret,
     UnreadableDispatch,
 )
@@ -779,6 +781,292 @@ def test_every_repository_the_registry_s_hub_lists_is_published(
         notes_repository=NOTES_REPOSITORY,
         remote_root=str(tmp_path),
     ) == [NOTES_REPOSITORY, OTHER_REPOSITORY]
+
+
+# %% reading the repositories at the same time
+
+
+THIRD_REPOSITORY = Repository.parse(text="an-owner/a-third-repository")
+"""
+A third repository the plan site publishes.
+"""
+
+BARRIER_TIMEOUT_SECONDS = 10.0
+"""
+How long a read waits for the others before the test fails instead of hanging.
+"""
+
+
+@dataclass(kw_only=True)
+class SimultaneousReadClient(GitHubAttemptReader):
+    """
+    Refuses every read, but only answers a repository's dispatch runs once the runs of
+    every repository are being asked for, which only reads made at the same time reach.
+    """
+
+    barrier: threading.Barrier
+    """
+    Released once every repository's dispatch runs are asked for.
+    """
+
+    run_paths: set[str]
+    """
+    The path of each repository's dispatch runs.
+    """
+
+    def attempt_get(self, path: str) -> GitHubResponse:
+        if path in self.run_paths:
+            self.barrier.wait(BARRIER_TIMEOUT_SECONDS)
+        return GitHubResponse(
+            body=None,
+            failure=GitHubRequestFailed.from_status(
+                status=HTTPStatus.NOT_FOUND,
+                detail="",
+                method=HttpMethod.GET,
+                path=path,
+                credential_origin=CredentialProvider.CALLER,
+            ),
+        )
+
+
+@dataclass(kw_only=True)
+class PathAnsweringClient(SecretAnsweringClient):
+    """
+    Answers each path with a recorded answer, and every other path the same way.
+    """
+
+    other_answer: GitHubResponse
+    """
+    The answer of a path with no recorded one.
+    """
+
+    def attempt_get(self, path: str) -> GitHubResponse:
+        """
+        :meth:`SecretAnsweringClient.attempt_get`, with :attr:`other_answer` for a path
+        with no recorded answer.
+        """
+        return self.answers.get(path, self.other_answer)
+
+
+@dataclass(kw_only=True)
+class RaisingClient(GitHubAttemptReader):
+    """
+    Raises on every read instead of answering.
+    """
+
+    def attempt_get(self, path: str) -> GitHubResponse:
+        raise NotesRepositoryUnresolvedError(notes_remote="origin")
+
+
+def test_every_repository_is_read_at_the_same_time():
+    """
+    The dispatch runs of every published repository are asked for together, and the
+    readings keep the order of the repositories.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY, THIRD_REPOSITORY]
+    client = SimultaneousReadClient(
+        barrier=threading.Barrier(len(repositories)),
+        run_paths={
+            RunListing.path(repository=repository, branch=NOTES_BRANCH)
+            for repository in repositories
+        },
+    )
+
+    check = DispatchCheck.read(
+        client=client,
+        notes_repository=NOTES_REPOSITORY,
+        notes_branch_name=NOTES_BRANCH,
+        other_repositories=repositories[1:],
+        site=None,
+        installed_local_site=None,
+    )
+
+    assert [
+        reading.repository
+        for reading in [
+            check.own_repository_dispatch_reading,
+            *check.other_repositories_dispatch_readings,
+        ]
+    ] == repositories
+
+
+@pytest.mark.parametrize("unanswered", [NOTES_REPOSITORY, OTHER_REPOSITORY], ids=str)
+def test_a_repository_timing_out_beside_one_that_answers_is_not_verified(
+    unanswered: Repository,
+):
+    """
+    A read that times out while the other repository's answers is reported as that
+    repository's own unread runs, never as a dispatch that works or never ran.
+    """
+    (answering,) = {NOTES_REPOSITORY, OTHER_REPOSITORY} - {unanswered}
+    dispatch = dispatch_of(
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
+        TOKEN_BEFORE_FAILURE,
+        answering,
+    )
+    timeout = GitHubRequestTimedOut(
+        method=HttpMethod.GET,
+        path=RunListing.path(repository=unanswered, branch=NOTES_BRANCH),
+        reason="timed out",
+    )
+    answered_path = RunListing.path(repository=answering, branch=NOTES_BRANCH)
+    client = PathAnsweringClient(
+        answers={
+            answered_path: runs_replaying(
+                DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, answering
+            ).attempt_get(path=answered_path),
+            TokenSecret.path(repository=answering): TOKEN_BEFORE_FAILURE,
+        },
+        other_answer=GitHubResponse(body=None, failure=timeout),
+    )
+
+    check = DispatchCheck.read(
+        client=client,
+        notes_repository=NOTES_REPOSITORY,
+        notes_branch_name=NOTES_BRANCH,
+        other_repositories=[OTHER_REPOSITORY],
+        site=None,
+        installed_local_site=None,
+    )
+
+    readings = {
+        reading.repository: reading
+        for reading in [
+            check.own_repository_dispatch_reading,
+            *check.other_repositories_dispatch_readings,
+        ]
+    }
+    assert readings == {
+        answering: dispatch,
+        unanswered: UnreadableDispatch(repository=unanswered, failure=timeout),
+    }
+    assert readings[unanswered].status is CheckStatus.UNVERIFIED
+
+
+@dataclass(frozen=True, kw_only=True)
+class OneRefusedRead:
+    """
+    A check whose every read is answered but those of one kind.
+    """
+
+    check: DispatchCheck
+    """
+    The check read from those answers.
+    """
+
+    refusal: GitHubRequestFailed
+    """
+    Why the refused reads failed.
+    """
+
+
+def check_with_refused(refused_paths: list[str]) -> OneRefusedRead:
+    """
+    :param refused_paths: The paths GitHub refuses to answer.
+    :return: The check of two public repositories starting the build, read with every
+        other path answered.
+    """
+    answers = {}
+    for repository in (NOTES_REPOSITORY, OTHER_REPOSITORY):
+        runs_path = RunListing.path(repository=repository, branch=NOTES_BRANCH)
+        answers[runs_path] = runs_replaying(
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, repository
+        ).attempt_get(path=runs_path)
+        answers[TokenSecret.path(repository=repository)] = TOKEN_BEFORE_FAILURE
+        answers[repository.api_path] = stored(DatasetLocation.REPOSITORY_NOT_FORK)
+    refusal = GitHubRequestFailed(
+        status=HTTPStatus.FORBIDDEN,
+        detail="refused",
+        method=HttpMethod.GET,
+        path="a/path",
+        credential_origin=CredentialProvider.CALLER,
+    )
+    client = PathAnsweringClient(
+        answers={
+            path: answer
+            for path, answer in answers.items()
+            if path not in refused_paths
+        },
+        other_answer=GitHubResponse(body=None, failure=refusal),
+    )
+    check = DispatchCheck.read(
+        client=client,
+        notes_repository=NOTES_REPOSITORY,
+        notes_branch_name=NOTES_BRANCH,
+        other_repositories=[OTHER_REPOSITORY],
+        site=None,
+        installed_local_site=None,
+    )
+    return OneRefusedRead(check=check, refusal=refusal)
+
+
+def test_only_an_unread_visibility_is_said_beside_what_was_found():
+    """
+    Each repository's own row says it is not known to be private or public, and why.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY]
+    read = check_with_refused([repository.api_path for repository in repositories])
+
+    reason = ReadRefusal(failure=read.refusal).describe()
+    assert [row.detail for row in read.check.rows()] == [
+        f"{starting_the_build(repository).describe()}; whether {repository.full_name} "
+        f"is private could not be read: {reason}"
+        for repository in repositories
+    ]
+    assert read.check.result().status is CheckStatus.OK
+
+
+def test_only_an_unread_secret_is_said_of_a_repository_starting_the_build():
+    """
+    Runs that succeed keep their verdict, and the row says the secret is not known.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY]
+    read = check_with_refused(
+        [TokenSecret.path(repository=repository) for repository in repositories]
+    )
+
+    unread = TokenSecret(state=SecretState.UNREADABLE, refusal=read.refusal)
+    assert [row.detail for row in read.check.rows()] == [
+        f"{starting_the_build(repository).describe()}; {unread.describe(repository=repository)}"
+        for repository in repositories
+    ]
+    assert read.check.result().status is CheckStatus.OK
+
+
+def test_a_repository_whose_runs_cannot_be_read_gives_one_reason():
+    """
+    Where nothing of a repository could be read, its row names the unread runs alone.
+    """
+    read = check_with_refused(
+        [
+            RunListing.path(repository=OTHER_REPOSITORY, branch=NOTES_BRANCH),
+            OTHER_REPOSITORY.api_path,
+        ]
+    )
+
+    (row,) = read.check.other_results()
+
+    assert (
+        row.detail
+        == UnreadableDispatch(
+            repository=OTHER_REPOSITORY, failure=read.refusal
+        ).describe()
+    )
+
+
+def test_a_read_that_raises_is_raised_not_turned_into_a_pass():
+    """
+    A read that raises instead of answering ends the check with that error.
+    """
+    with pytest.raises(NotesRepositoryUnresolvedError):
+        DispatchCheck.read(
+            client=RaisingClient(),
+            notes_repository=NOTES_REPOSITORY,
+            notes_branch_name=NOTES_BRANCH,
+            other_repositories=[OTHER_REPOSITORY],
+            site=None,
+            installed_local_site=None,
+        )
 
 
 # %% the command

@@ -13,6 +13,7 @@ from urllib.parse import urlencode, urlsplit
 
 from pydantic import Field
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
 from basstler.git.commands import GitCommandRunner
 from basstler.git.repository import GitRepository
@@ -101,8 +102,12 @@ class MalformedRepositoryError(ValueError):
     """
 
     def __str__(self) -> str:
-        """:return: What was expected and what arrived instead."""
-        return f"expected a repository as 'owner/name', got {self.text!r}"
+        """
+        :return: What was expected and what arrived instead, without any credential.
+        """
+        return CredentialRedaction.from_environment().redacted(
+            text=f"expected a repository as 'owner/name', got {self.text!r}"
+        )
 
 
 @dataclass(frozen=True, kw_only=True)

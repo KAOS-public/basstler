@@ -23,8 +23,10 @@ from basstler.personal_notes.branch import (
     NotesWriteOutcome,
     PersonalNotesBranch,
     PersonalNotesLocation,
+    ScratchWorktree,
 )
-from basstler.shell_configuration import PersonalNotesSetting
+from basstler.network_timeout import NETWORK_TIMEOUT
+from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.scratch_repository import (
@@ -270,3 +272,34 @@ def test_a_push_rejected_every_time_is_refused(notes_repository):
         writer.write(edit=edit, message="Save notes")
 
     assert raised.value.attempts == writer.push_attempts
+
+
+# %% the worktree the notes are written in
+
+
+def test_a_notes_worktree_keeps_the_network_timeout_of_its_checkout(tmp_path: Path):
+    """
+    A push from the worktree stops at the limit the checkout's runner has, and a
+    checkout without one has none.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run(
+        "-c",
+        "user.name=a",
+        "-c",
+        "user.email=a@b",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "x",
+    )
+    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES, "HEAD")
+    limited = GitCommandRunner.build_with_network_timeout(working_directory=tmp_path)
+
+    with ScratchWorktree(git=limited) as limited_worktree:
+        limited_timeout = limited_worktree.network_timeout
+    with ScratchWorktree(git=git) as unlimited_worktree:
+        unlimited_timeout = unlimited_worktree.network_timeout
+
+    assert (limited_timeout, unlimited_timeout) == (NETWORK_TIMEOUT, None)
