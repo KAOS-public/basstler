@@ -20,7 +20,7 @@ from basstler.review_judge.comparison import Comparison, ReviewComparer
 from basstler.review_judge.judgement_log import JudgementLog
 from basstler.review_judge.judging import BriefEntry, Judge, JudgeBrief
 from basstler.review_judge.language_model import LanguageModel
-from basstler.review_judge.owner_comments import OwnerReview
+from basstler.review_judge.owner_comments import ChangeSize, OwnerReview
 from basstler.review_judge.owner_learning import OwnerLearner
 from basstler.review_judge.reviewed_pull_request import ReviewedPullRequestReader
 
@@ -101,6 +101,22 @@ class HeldOutReviews:
             [review for older in touched.values() for review in older],
         )
 
+    def with_fewer_big_ones(self, step: int) -> HeldOutReviews:
+        """
+        :param step: Which of the big pull requests to keep: one in so many, by date.
+        :return: The split, testing on every small pull request and those big ones only.
+        """
+        big = [review for review in self.held_out if review.size is ChangeSize.BIG]
+        kept = {review.pull_request for review in big[::step]}
+        return replace(
+            self,
+            held_out=tuple(
+                review
+                for review in self.held_out
+                if review.size is ChangeSize.SMALL or review.pull_request in kept
+            ),
+        )
+
 
 # %% the comparison without anything learned
 
@@ -156,6 +172,11 @@ class Backtest:
     judgements_at_once: int = field(default=6, kw_only=True)
     """
     How many pull requests are judged side by side.
+    """
+
+    least_chance_in_ten: int = field(default=4, kw_only=True)
+    """
+    See :attr:`Judge.least_chance_in_ten`.
     """
 
     stand_in_count: int = field(default=20, kw_only=True)
@@ -235,9 +256,12 @@ class Backtest:
         if judgement is None:
             changes = self.changes[repository]
             change = changes.read(pull_request, GitCommit(review.first_reviewed_commit))
-            judgement = Judge(self.model, changes, briefs[repository]).judge(
-                change, now
-            )
+            judgement = Judge(
+                self.model,
+                changes,
+                briefs[repository],
+                least_chance_in_ten=self.least_chance_in_ten,
+            ).judge(change, now)
             log.keep_judgement(judgement)
         comparison = ReviewComparer(self.model).compare(
             judgement,

@@ -76,6 +76,11 @@ class BriefEntry[WordingType]:
     What it is about, ``None`` when no comment was counted for it.
     """
 
+    pull_request_count: int = 0
+    """
+    On how many of the owner's reviews it was raised.
+    """
+
     @classmethod
     def from_entry(
         cls,
@@ -101,6 +106,7 @@ class BriefEntry[WordingType]:
             len(own),
             tuple(own[:example_count]),
             None if standing is None else standing.subject,
+            0 if standing is None else standing.pull_request_count,
         )
 
 
@@ -123,6 +129,11 @@ class JudgeBrief:
     habits: tuple[str, ...] = ()
     """
     How the owner reviews, one sentence each.
+    """
+
+    review_count: int = 0
+    """
+    How many of the owner's reviews were learned from.
     """
 
     def ensure_holds(self, names: Iterable[str]) -> None:
@@ -205,6 +216,7 @@ class JudgeBrief:
                 )
             ),
             store.general.habits,
+            len({comment.pull_request for comment in comments}),
         )
 
 
@@ -442,6 +454,11 @@ class Judgement(ValidatedJSONModel):
     What is raised, the surest first.
     """
 
+    held_back: tuple[RaisedPoint, ...]
+    """
+    What holds in the files, but the owner would hardly raise.
+    """
+
     candidate_count: int
     """
     How many comments and decisions were considered.
@@ -453,6 +470,23 @@ class Judgement(ValidatedJSONModel):
         The judgement as Markdown.
         """
         return JudgeTemplate.JUDGEMENT_REPORT.render(judgement=self)
+
+
+@dataclass(frozen=True)
+class CheckedPoints:
+    """
+    The points that hold when looked up in the files.
+    """
+
+    raised: tuple[RaisedPoint, ...]
+    """
+    Those to raise, the surest first.
+    """
+
+    held_back: tuple[RaisedPoint, ...]
+    """
+    Those the owner would hardly raise, or beyond the limit.
+    """
 
 
 @dataclass(frozen=True)
@@ -484,17 +518,17 @@ class PointChecker:
 
     def check(
         self, change: PullRequestChange, candidates: JudgementDraft, files: Path
-    ) -> tuple[RaisedPoint, ...]:
+    ) -> CheckedPoints:
         """
         :param change: The change judged.
         :param candidates: Everything the owner might write on it.
         :param files: The directory holding the files of its commit.
-        :return: The points to raise, the surest first, none without a candidate.
+        :return: The points that hold, none without a candidate.
         :raises UnknownAnswerReferenceError: If a point rests on no entry of
             :attr:`brief`.
         """
         if not candidates.comments and not candidates.decisions:
-            return ()
+            return CheckedPoints((), ())
         draft = self.model.answer(
             ModelQuestion(
                 f"checking the points for #{change.pull_request.number}",
@@ -511,12 +545,17 @@ class PointChecker:
             )
         )
         self.brief.ensure_holds(point.entry for point in draft.points)
-        sure = (
-            point
-            for point in draft.points
-            if point.chance_in_ten >= self.least_chance_in_ten
+        surest_first = sorted(
+            draft.points, key=lambda point: point.chance_in_ten, reverse=True
         )
-        return tuple(sure)[: self.point_limit]
+        raised = [
+            point
+            for point in surest_first
+            if point.chance_in_ten >= self.least_chance_in_ten
+        ][: self.point_limit]
+        return CheckedPoints(
+            tuple(raised), tuple(point for point in surest_first if point not in raised)
+        )
 
 
 # %% judging
@@ -543,7 +582,7 @@ class Judge:
     What to judge by.
     """
 
-    part_character_limit: int = field(default=25_000, kw_only=True)
+    part_character_limit: int = field(default=50_000, kw_only=True)
     """
     How much of the diff the model reads for one answer.
     """
@@ -578,12 +617,12 @@ class Judge:
             design = executor.submit(self._judge_design, change, files)
             drafts = list(
                 executor.map(
-                    partial(self._judge_part, change, files),
+                    partial(self._judge_part, change),
                     change.parts(self.part_character_limit),
                 )
             )
             candidates = JudgementDraft.joining([design.result(), *drafts])
-            points = PointChecker(
+            checked = PointChecker(
                 self.model, self.brief, self.point_limit, self.least_chance_in_ten
             ).check(change, candidates, files)
         return Judgement(
@@ -596,7 +635,8 @@ class Judge:
                 for entry in (*self.brief.criteria, *self.brief.decision_kinds)
             ),
             sensitive_areas=candidates.sensitive_areas,
-            points=points,
+            points=checked.raised,
+            held_back=checked.held_back,
             candidate_count=len(candidates.comments) + len(candidates.decisions),
         )
 
@@ -615,19 +655,16 @@ class Judge:
             change.outline(self.part_character_limit),
         )
 
-    def _judge_part(
-        self, change: PullRequestChange, files: Path, part: str
-    ) -> JudgementDraft:
+    def _judge_part(self, change: PullRequestChange, part: str) -> JudgementDraft:
         """
         :param change: The change judged.
-        :param files: The directory holding the files of its commit.
         :param part: The part of its diff to judge.
         :return: What the owner is expected to write and want to decide on that part.
         :raises UnknownAnswerReferenceError: See :meth:`judge`.
         """
         return self._predict(
             change,
-            files,
+            None,
             JudgeTemplate.PREDICTION_INSTRUCTIONS,
             JudgeTemplate.CHANGE.render(change=change, part=part),
         )
@@ -635,13 +672,14 @@ class Judge:
     def _predict(
         self,
         change: PullRequestChange,
-        files: Path,
+        files: Path | None,
         instructions: JudgeTemplate,
         material: str,
     ) -> JudgementDraft:
         """
         :param change: The change judged.
-        :param files: The directory holding the files of its commit.
+        :param files: The directory holding the files of its commit, ``None`` to judge
+            by what is shown alone.
         :param instructions: What the model is asked to look for.
         :param material: What it is shown of the change.
         :return: What the owner is expected to write and want to decide.

@@ -419,6 +419,8 @@ def backtest(
     *clones: Path,
     share: float = 0.2,
     untouched_share: float = 0.0,
+    big_step: int = 1,
+    least_chance: int = 4,
     options: JudgeOptions = THE_USERS_STORE,
 ) -> JudgeExitCode:
     """
@@ -428,17 +430,22 @@ def backtest(
     :param clones: The clones of the repositories to test on.
     :param share: The share of each repository's reviews held out, the newest by date.
     :param untouched_share: The share newer than those, left alone for a later test.
+    :param big_step: Of the big pull requests held out, test on one in so many by date.
+    :param least_chance: The least chance in ten a point is raised with.
     :param options: The store and the models. Give a store of its own, holding only the
         reviews gathered: what is learned here comes from the older ones.
     :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
     """
     tested = [JudgedClone(clone, GitHubRestClient()) for clone in clones]
     test = Backtest(
-        HeldOutReviews.newest(options.judge_store.reviews, share, untouched_share),
+        HeldOutReviews.newest(
+            options.judge_store.reviews, share, untouched_share
+        ).with_fewer_big_ones(big_step),
         options.learner,
         options.language_model,
         {clone.repository: clone.changes for clone in tested},
         ReviewedPullRequestReader(tested[0].github, tested[0].owner),
+        least_chance_in_ten=least_chance,
     )
     briefs = {clone.repository: test.brief_for(clone.repository) for clone in tested}
     _print_reports(test.run(briefs, datetime.now(UTC)))
