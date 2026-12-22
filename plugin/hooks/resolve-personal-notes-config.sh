@@ -699,18 +699,6 @@ plan_id_for_branch() {
     | awk -F'\t' -v branch="${branch}" '$1 == branch { print $2; exit }'
 }
 
-# item_id_for_branch: the id of the item in plan $1 whose branch is $2, read
-# off the fetched manifest with awk alone - dependency-free, like
-# plan_id_for_branch above. Prints nothing when no item names the branch.
-item_id_for_branch() {
-  local plan_id="$1"
-  local branch="$2"
-  git show "${PERSONAL_NOTES_REFERENCE}:$(plan_manifest_path "${plan_id}")" 2>/dev/null \
-    | awk -v branch="${branch}" '
-        $1 == "-" && $2 == "id:" { item = $3 }
-        $1 == "branch:" && $2 == branch { print item; exit }'
-}
-
 # recorded_site_url: the plan site's address from the fetched hub file. Fails
 # when the notes branch has no hub file; prints nothing when it names no site.
 recorded_site_url() {

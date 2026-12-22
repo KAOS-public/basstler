@@ -1489,7 +1489,12 @@ class PlaybookSnippet(PathEnumeration):
     SITE_REPOSITORY_STEPS = DIRECTORY / "site-repository-steps"
     """
     A project whose playbook module declares only the session start's steps about the
-    repository the plan site is built in.
+    plan site: its page and the repository it is built in.
+    """
+
+    SITE_ACCESS_ALONE = DIRECTORY / "site-access-alone"
+    """
+    A project whose playbook module declares only the check of the plan site's access.
     """
 
     SESSION_START_UPDATES = DIRECTORY / "session-start-updates"

@@ -47,6 +47,7 @@ from basstler.plan.merged_items.every_plan import (
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
 from basstler.plan_site import site_repository
 from basstler.plan_site.local_commands import ServeSettings
+from basstler.plan_site.session_page import SessionPageLine
 from basstler.plan_site.session_start_steps import (
     LocalServiceUpdate,
     MergeWorkflowCleanup,
@@ -54,7 +55,6 @@ from basstler.plan_site.session_start_steps import (
     SiteWorkflowUpdate,
 )
 from basstler.plan_site.user_service import SystemdUserService
-from basstler.plan_site.hub import SiteAddress
 from basstler.playbook.exceptions import PlaybookNotDeclared
 from basstler.package_map import Distribution
 from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
@@ -81,7 +81,6 @@ from basstler_testing.constants.paths import (
     PersonalNotesPath,
     RepositoryLocation,
 )
-from basstler_testing.constants.site import SiteRepository
 from basstler_testing.executable_stubs import (
     NEEDS_SCRIPT_AS_EXECUTABLE,
     ExecutableStubDirectory,
@@ -2650,85 +2649,13 @@ def test_a_session_start_starts_python_exactly_as_often_as_budgeted(
     assert len(runs) == SESSION_START_PYTHON_STARTS, runs
 
 
-# %% the plan site line
+# %% the site's repository
 
 SITE_URL = "https://owner.github.io/site/"
 
 HUB_FILE = (
     f"site_url: {SITE_URL}\nregistry: owner/registry\nrepositories:\n- owner/registry\n"
 )
-
-
-def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
-    session_start_repository: ScratchRepository,
-):
-    """Reports no hub when the notes branch has no hub file."""
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.PLAN_SITE) == summary_message(
-        SummaryMessage.HUB_NOT_REGISTERED, ScratchBranch.PERSONAL_NOTES
-    )
-
-
-def test_links_a_tracked_branch_to_its_plan_on_the_site(
-    session_start_repository: ScratchRepository,
-):
-    """Links a tracked branch to its plan on the site."""
-    declare_playbook(session_start_repository, PlaybookSnippet.EMPTY)
-    result = publish_and_run(
-        session_start_repository,
-        {
-            PersonalNotesPath.BRANCH_INDEX: branch_index(
-                {ScratchBranch.WORK: PLAN_IDENTIFIER}
-            ),
-            MANIFEST_PATH: PLAN_MANIFEST,
-            SiteProjectLocation.PLAN_HUB: HUB_FILE,
-        },
-    )
-
-    assert result.returncode == 0, result.stderr
-    site_line = summary_value(result.stdout, SummaryLine.PLAN_SITE)
-    assert site_line.startswith(SITE_URL)
-    assert site_line.endswith(f"/{PLAN_IDENTIFIER}/")
-
-
-def test_links_the_plan_under_the_notes_repository_the_site_lists(
-    session_start_repository: ScratchRepository,
-):
-    """
-    The site files plans under the notes repository, which need not be the checkout's.
-    """
-    session_start_repository.serve_origin_as(
-        clone_url=SiteRepository.PROJECT.value.clone_url
-    )
-    session_start_repository.serve_notes_remote_as(
-        clone_url=SiteRepository.NOTES.value.clone_url
-    )
-    declare_playbook(session_start_repository, PlaybookSnippet.EMPTY)
-
-    result = publish_and_run(
-        session_start_repository,
-        {
-            PersonalNotesPath.BRANCH_INDEX: branch_index(
-                {ScratchBranch.WORK: PLAN_IDENTIFIER}
-            ),
-            MANIFEST_PATH: PLAN_MANIFEST,
-            SiteProjectLocation.PLAN_HUB: HUB_FILE,
-        },
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.PLAN_SITE) == summary_message(
-        SummaryMessage.HUB_REGISTERED,
-        SITE_URL,
-        SiteAddress(site_url=SITE_URL).plan_url(
-            repository=SiteRepository.NOTES.value, plan_identifier=PLAN_IDENTIFIER
-        ),
-    )
-
-
-# %% the site's repository
 
 
 def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
@@ -2780,6 +2707,29 @@ def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
         assert [line for line in lines if f"{step.summary_label}:" in line] == [listed]
 
 
+def test_a_row_listed_below_the_plan_site_stands_alone_without_it(
+    session_start_repository: ScratchRepository,
+):
+    """
+    A project's own playbook may check the site's access without naming its page.
+    """
+    declare_playbook(session_start_repository, PlaybookSnippet.SITE_ACCESS_ALONE)
+
+    result = publish_and_run(
+        session_start_repository,
+        {
+            SiteProjectLocation.PLAN_HUB: HUB_FILE,
+            SiteWorkflowLocation.PLAN_SITE_DISPATCH: "not a workflow",
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert f"  {SummaryLine.PLAN_SITE}:" not in result.stdout
+    assert summary_value(result.stdout, SiteAccessCheck.summary_label).startswith(
+        NOT_CHECKED_PREFIX
+    )
+
+
 # %% the local site's service
 
 
@@ -2817,8 +2767,8 @@ def test_the_local_service_s_move_is_listed_below_the_plan_site(
     site_row = lines.index(
         SummaryRow(
             summary_label=SummaryLine.PLAN_SITE,
-            line=summary_message(
-                SummaryMessage.HUB_NOT_REGISTERED, ScratchBranch.PERSONAL_NOTES
+            line=SessionPageLine.NOT_REGISTERED.format(
+                branch_name=ScratchBranch.PERSONAL_NOTES
             ),
         ).rendered
     )

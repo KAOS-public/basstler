@@ -277,7 +277,7 @@ class BranchIndex:
         """
         :param text: An index as :meth:`render` writes it, in which blank lines name no
             branch.
-        :return: The plan's id for each branch the index names.
+        :return: The id of the first plan listed for each branch the index names.
         :raises MalformedBranchIndexError: If another line is not a branch and a plan.
         """
         identifiers = {}
@@ -290,7 +290,7 @@ class BranchIndex:
                     index_path=ProjectLocation.PLAN_BRANCH_INDEX, line=line
                 )
             branch, plan_identifier = fields
-            identifiers[branch] = plan_identifier
+            identifiers.setdefault(branch, plan_identifier)
         return identifiers
 
 
