@@ -15,7 +15,7 @@ from basstler.exit_codes import CommandFailure, PersonalNotesSetupExitCode
 from basstler.github.repository import Repository
 
 if TYPE_CHECKING:
-    from basstler.setup.report import SetupCheck
+    from basstler.setup.report import SetupCheckName
 
 
 @dataclass(kw_only=True)
@@ -103,7 +103,7 @@ class CheckSetupFailedError(CommandFailure, DataclassException, RuntimeError):
     """
     What check-setup.sh printed to its standard error.
     """
-    missing_checks: list[SetupCheck]
+    missing_checks: list[SetupCheckName]
     """
     The requested checks the report has no row for.
     """

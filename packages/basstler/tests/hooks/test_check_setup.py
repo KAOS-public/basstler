@@ -38,7 +38,8 @@ from basstler.setup.gate import BasstlerSkill, UpstreamReviews
 from basstler.setup.report import (
     CheckResult,
     CheckStatus,
-    SetupCheck,
+    InspectedClone,
+    SetupCheckName,
     SetupCheckScript,
     SetupReport,
 )
@@ -94,7 +95,7 @@ def check_setup_repository(scratch_repository: ScratchRepository) -> ScratchRepo
 def run_check_setup(
     repository: ScratchRepository,
     *arguments: str,
-    requested_checks: frozenset[SetupCheck] = frozenset(SetupCheck),
+    requested_checks: frozenset[SetupCheckName] = frozenset(SetupCheckName),
     **environment_overrides: str,
 ) -> SetupReport:
     """
@@ -110,7 +111,7 @@ def run_check_setup(
     """
     only_arguments = (
         []
-        if requested_checks == frozenset(SetupCheck)
+        if requested_checks == frozenset(SetupCheckName)
         else [
             argument
             for check in sorted(requested_checks)
@@ -164,7 +165,7 @@ def test_reports_no_work_needed_when_everything_is_in_place(
 def test_reports_every_check_it_documents(check_setup_repository: ScratchRepository):
     """Reports every check it documents."""
     report = run_check_setup(check_setup_repository)
-    assert set(report.results) == set(SetupCheck)
+    assert set(report.results) == set(SetupCheckName)
 
 
 def test_reports_every_check_it_documents_when_the_notes_branch_is_missing(
@@ -177,7 +178,7 @@ def test_reports_every_check_it_documents_when_the_notes_branch_is_missing(
 
     report = run_check_setup(check_setup_repository)
 
-    assert set(report.results) == set(SetupCheck)
+    assert set(report.results) == set(SetupCheckName)
 
 
 # %% the personal-notes branch
@@ -192,8 +193,8 @@ def test_reports_a_missing_notes_branch_and_the_remotes_it_tried(
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheck.NOTES_BRANCH].status == CheckStatus.NEEDS_SETUP
-    assert str(empty_remote) in report.results[SetupCheck.NOTES_BRANCH].detail
+    assert report.results[SetupCheckName.NOTES_BRANCH].status == CheckStatus.NEEDS_SETUP
+    assert str(empty_remote) in report.results[SetupCheckName.NOTES_BRANCH].detail
 
 
 def test_does_not_check_for_the_notes_file_when_its_branch_is_missing(
@@ -205,8 +206,8 @@ def test_does_not_check_for_the_notes_file_when_its_branch_is_missing(
     )
 
     report = run_check_setup(check_setup_repository)
-    assert report.results[SetupCheck.NOTES_FILE].status == CheckStatus.NEEDS_SETUP
-    assert report.results[SetupCheck.NOTES_FILE].detail == (
+    assert report.results[SetupCheckName.NOTES_FILE].status == CheckStatus.NEEDS_SETUP
+    assert report.results[SetupCheckName.NOTES_FILE].detail == (
         "not checked - the branch that would hold it doesn't exist yet"
     )
 
@@ -220,9 +221,9 @@ def test_reports_a_notes_branch_that_exists_but_holds_no_notes_file(
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheck.NOTES_BRANCH].status == CheckStatus.OK
-    assert report.results[SetupCheck.NOTES_FILE].status == CheckStatus.NEEDS_SETUP
-    assert other_notes in report.results[SetupCheck.NOTES_FILE].detail
+    assert report.results[SetupCheckName.NOTES_BRANCH].status == CheckStatus.OK
+    assert report.results[SetupCheckName.NOTES_FILE].status == CheckStatus.NEEDS_SETUP
+    assert other_notes in report.results[SetupCheckName.NOTES_FILE].detail
 
 
 # %% the plan site
@@ -234,8 +235,8 @@ def test_a_notes_branch_without_the_dispatch_workflow_says_how_to_publish(
     """A notes branch without the dispatch workflow says how to publish."""
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SUCCESS
-    assert report.results[SetupCheck.PLAN_SITE].status == CheckStatus.INFORMATIONAL
-    assert publication.__name__ in report.results[SetupCheck.PLAN_SITE].detail
+    assert report.results[SetupCheckName.PLAN_SITE].status == CheckStatus.INFORMATIONAL
+    assert publication.__name__ in report.results[SetupCheckName.PLAN_SITE].detail
 
 
 def test_a_listed_repository_without_the_dispatch_workflow_names_the_site_it_is_missing_from(
@@ -252,7 +253,7 @@ def test_a_listed_repository_without_the_dispatch_workflow_names_the_site_it_is_
 
     report = run_check_setup(check_setup_repository)
 
-    plan_site = report.results[SetupCheck.PLAN_SITE]
+    plan_site = report.results[SetupCheckName.PLAN_SITE]
     assert plan_site.status == CheckStatus.INFORMATIONAL
     assert site_url in plan_site.detail
     assert publication.__name__ in plan_site.detail
@@ -269,7 +270,7 @@ def test_a_dispatch_workflow_whose_runs_cannot_be_read_is_not_verified(
 
     report = run_check_setup(check_setup_repository)
 
-    plan_site = report.results[SetupCheck.PLAN_SITE]
+    plan_site = report.results[SetupCheckName.PLAN_SITE]
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert plan_site.status == CheckStatus.UNVERIFIED
     assert plan_site.detail.startswith(UNVERIFIED_PREFIX)
@@ -301,7 +302,7 @@ def test_a_notes_repository_the_session_cannot_reach_needs_setup(
 
     report = run_check_setup(check_setup_repository)
 
-    reached = report.results[SetupCheck.NOTES_REPOSITORY_ACCESS]
+    reached = report.results[SetupCheckName.NOTES_REPOSITORY_ACCESS]
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert reached.status == CheckStatus.NEEDS_SETUP
     assert reached.detail == access.__name__
@@ -317,7 +318,9 @@ def test_a_notes_repository_the_session_reaches_passes(
 
     report = run_check_setup(check_setup_repository)
 
-    assert report.results[SetupCheck.NOTES_REPOSITORY_ACCESS].status == CheckStatus.OK
+    assert (
+        report.results[SetupCheckName.NOTES_REPOSITORY_ACCESS].status == CheckStatus.OK
+    )
 
 
 def test_a_notes_access_check_that_fails_is_reported_unverified_with_its_error(
@@ -332,7 +335,7 @@ def test_a_notes_access_check_that_fails_is_reported_unverified_with_its_error(
 
     report = run_check_setup(check_setup_repository)
 
-    reached = report.results[SetupCheck.NOTES_REPOSITORY_ACCESS]
+    reached = report.results[SetupCheckName.NOTES_REPOSITORY_ACCESS]
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert reached.status == CheckStatus.UNVERIFIED
     assert "the notes remote names no repository" in reached.detail
@@ -376,7 +379,10 @@ def test_a_build_start_answer_in_windows_lines_is_one_row(
         check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}
     )
 
-    assert report.results[SetupCheck.PLAN_SITE_ACCESS].status == CheckStatus.NEEDS_SETUP
+    assert (
+        report.results[SetupCheckName.PLAN_SITE_ACCESS].status
+        == CheckStatus.NEEDS_SETUP
+    )
 
 
 def test_a_cloud_session_that_cannot_start_the_build_needs_setup(
@@ -391,7 +397,7 @@ def test_a_cloud_session_that_cannot_start_the_build_needs_setup(
         check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}
     )
 
-    access = report.results[SetupCheck.PLAN_SITE_ACCESS]
+    access = report.results[SetupCheckName.PLAN_SITE_ACCESS]
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert access.status == CheckStatus.NEEDS_SETUP
     assert "\n" not in access.detail
@@ -410,7 +416,7 @@ def test_a_cloud_session_that_can_start_the_build_passes(
         check_setup_repository, **{ClaudeCodeVariable.REMOTE: EnvironmentFlag.TRUE}
     )
 
-    assert report.results[SetupCheck.PLAN_SITE_ACCESS].status == CheckStatus.OK
+    assert report.results[SetupCheckName.PLAN_SITE_ACCESS].status == CheckStatus.OK
 
 
 @pytest.mark.parametrize("in_cloud_session", [True, False], ids=["cloud", "local"])
@@ -427,7 +433,7 @@ def test_an_access_check_that_fails_is_reported_unverified_with_its_error(
         **{ClaudeCodeVariable.REMOTE: str(in_cloud_session).lower()},
     )
 
-    access = report.results[SetupCheck.PLAN_SITE_ACCESS]
+    access = report.results[SetupCheckName.PLAN_SITE_ACCESS]
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert access.status == CheckStatus.UNVERIFIED
     assert access.detail.startswith(UNVERIFIED_PREFIX)
@@ -444,7 +450,7 @@ def test_a_local_session_that_cannot_start_the_build_gets_the_issue_and_the_fix(
 
     report = run_check_setup(check_setup_repository)
 
-    access = report.results[SetupCheck.PLAN_SITE_ACCESS]
+    access = report.results[SetupCheckName.PLAN_SITE_ACCESS]
     assert access.status == CheckStatus.INFORMATIONAL
     assert "cannot start the build in an-owner/the-site" in access.detail
     assert "Attach it" in access.detail
@@ -459,7 +465,8 @@ def test_a_clone_no_plan_site_lists_reports_the_access_check_as_context(
     )
 
     assert (
-        report.results[SetupCheck.PLAN_SITE_ACCESS].status == CheckStatus.INFORMATIONAL
+        report.results[SetupCheckName.PLAN_SITE_ACCESS].status
+        == CheckStatus.INFORMATIONAL
     )
 
 
@@ -479,7 +486,7 @@ def test_a_hub_naming_no_site_repository_reports_the_access_check_as_context(
 
     report = run_check_setup(check_setup_repository)
 
-    access = report.results[SetupCheck.PLAN_SITE_ACCESS]
+    access = report.results[SetupCheckName.PLAN_SITE_ACCESS]
     assert access.status == CheckStatus.INFORMATIONAL
 
 
@@ -505,8 +512,8 @@ def test_notes_on_the_branch_s_upstream_only_report_the_access_check_as_context(
 
     report = run_check_setup(repository)
 
-    assert report.results[SetupCheck.NOTES_BRANCH].status == CheckStatus.OK
-    access = report.results[SetupCheck.PLAN_SITE_ACCESS]
+    assert report.results[SetupCheckName.NOTES_BRANCH].status == CheckStatus.OK
+    access = report.results[SetupCheckName.PLAN_SITE_ACCESS]
     assert access.status == CheckStatus.INFORMATIONAL
 
 
@@ -565,7 +572,7 @@ def test_a_dispatch_workflow_is_reported_as_its_runs_say(
     report = run_check_setup(dispatch_needing_setup)
 
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheck.PLAN_SITE].status == CheckStatus.NEEDS_SETUP
+    assert report.results[SetupCheckName.PLAN_SITE].status == CheckStatus.NEEDS_SETUP
 
 
 def test_every_other_repository_on_the_plan_site_gets_a_row_of_its_own(
@@ -574,7 +581,7 @@ def test_every_other_repository_on_the_plan_site_gets_a_row_of_its_own(
     """Every other repository on the plan site gets a row of its own."""
     report = run_check_setup(dispatch_with_other_repository)
 
-    assert report.results[SetupCheck.PLAN_SITE].status == CheckStatus.OK
+    assert report.results[SetupCheckName.PLAN_SITE].status == CheckStatus.OK
     assert report.repository_results == [
         CheckResult(
             status=CheckStatus.INFORMATIONAL,
@@ -589,7 +596,7 @@ def test_a_repository_row_never_fails_the_run(
     """A repository row never fails the run."""
     report = run_check_setup(
         dispatch_with_other_repository,
-        requested_checks=frozenset({SetupCheck.PLAN_SITE}),
+        requested_checks=frozenset({SetupCheckName.PLAN_SITE}),
     )
 
     assert report.exit_code is SetupCheckExitCode.SUCCESS
@@ -601,7 +608,7 @@ def test_a_repository_row_is_not_printed_when_the_plan_site_is_not_requested(
     """A repository row is not printed when the plan site is not requested."""
     report = run_check_setup(
         dispatch_with_other_repository,
-        requested_checks=frozenset({SetupCheck.NOTES_FILE}),
+        requested_checks=frozenset({SetupCheckName.NOTES_FILE}),
     )
 
     assert report.repository_results == []
@@ -631,7 +638,7 @@ def test_the_latest_release_is_reported_beside_the_installed_package(
 
     report = run_check_setup(check_setup_repository)
 
-    version = report.results[SetupCheck.BASSTLER_VERSION]
+    version = report.results[SetupCheckName.BASSTLER_VERSION]
     assert version.status == CheckStatus.INFORMATIONAL
     assert latest_release in version.detail
 
@@ -642,7 +649,7 @@ def test_a_latest_release_that_cannot_be_read_says_where_it_was_looked_for(
     """A latest release that cannot be read says where it was looked for."""
     report = run_check_setup(check_setup_repository)
 
-    version = report.results[SetupCheck.BASSTLER_VERSION]
+    version = report.results[SetupCheckName.BASSTLER_VERSION]
     assert version.status == CheckStatus.INFORMATIONAL
     assert str(check_setup_repository.project_root) in version.detail
 
@@ -659,7 +666,9 @@ def test_a_package_of_another_release_than_the_plugin_s_is_mismatched(
 
     report = run_check_setup(check_setup_repository)
 
-    assert report.results[SetupCheck.BASSTLER_VERSION].status == CheckStatus.MISMATCHED
+    assert (
+        report.results[SetupCheckName.BASSTLER_VERSION].status == CheckStatus.MISMATCHED
+    )
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
 
 
@@ -674,7 +683,9 @@ def test_a_plugin_naming_no_release_outside_a_checkout_is_mismatched(
 
     report = run_check_setup(check_setup_repository)
 
-    assert report.results[SetupCheck.BASSTLER_VERSION].status == CheckStatus.MISMATCHED
+    assert (
+        report.results[SetupCheckName.BASSTLER_VERSION].status == CheckStatus.MISMATCHED
+    )
 
 
 def test_a_package_of_the_plugin_s_release_passes(
@@ -690,10 +701,10 @@ def test_a_package_of_the_plugin_s_release_passes(
 
     report = run_check_setup(
         check_setup_repository,
-        requested_checks=frozenset({SetupCheck.BASSTLER_VERSION}),
+        requested_checks=frozenset({SetupCheckName.BASSTLER_VERSION}),
     )
 
-    assert report.results[SetupCheck.BASSTLER_VERSION].status == CheckStatus.OK
+    assert report.results[SetupCheckName.BASSTLER_VERSION].status == CheckStatus.OK
     assert report.exit_code is SetupCheckExitCode.SUCCESS
 
 
@@ -709,10 +720,10 @@ def test_a_plugin_run_from_a_checkout_is_said_to_update_from_nowhere(
     """
     report = run_check_setup(
         check_setup_repository,
-        requested_checks=frozenset({SetupCheck.PLUGIN_UPDATES}),
+        requested_checks=frozenset({SetupCheckName.PLUGIN_UPDATES}),
     )
 
-    result = report.results[SetupCheck.PLUGIN_UPDATES]
+    result = report.results[SetupCheckName.PLUGIN_UPDATES]
     assert result.status == CheckStatus.INFORMATIONAL
     assert f"runs from {check_setup_repository.plugin_root}," in result.detail
 
@@ -731,7 +742,7 @@ def test_reports_whether_claude_code_shows_the_feature_tips(
     data_directory = tmp_path / "data"
     report = run_check_setup(
         check_setup_repository,
-        requested_checks=frozenset({SetupCheck.FEATURE_TIPS}),
+        requested_checks=frozenset({SetupCheckName.FEATURE_TIPS}),
         **{
             ClaudeCodeVariable.CONFIGURATION_DIRECTORY: str(settings_directory),
             UserDirectoryVariable.DATA_HOME.variable: str(data_directory),
@@ -745,7 +756,7 @@ def test_reports_whether_claude_code_shows_the_feature_tips(
             environment={UserDirectoryVariable.DATA_HOME.variable: str(data_directory)}
         ),
     ).status()
-    assert report.results[SetupCheck.FEATURE_TIPS] == expected
+    assert report.results[SetupCheckName.FEATURE_TIPS] == expected
 
 
 # %% who commits here would be authored as
@@ -756,10 +767,10 @@ def test_reports_a_recorded_identity_that_matches_this_clone(
 ):
     """Reports a recorded identity that matches this clone."""
     report = run_check_setup(check_setup_repository)
-    assert report.results[SetupCheck.GIT_IDENTITY].status == CheckStatus.OK
+    assert report.results[SetupCheckName.GIT_IDENTITY].status == CheckStatus.OK
     assert (
         f"{SCRATCH_IDENTITY.name} <{SCRATCH_IDENTITY.email}>"
-        in report.results[SetupCheck.GIT_IDENTITY].detail
+        in report.results[SetupCheckName.GIT_IDENTITY].detail
     )
 
 
@@ -773,10 +784,10 @@ def test_reports_a_notes_branch_that_records_no_identity(
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheck.GIT_IDENTITY].status == CheckStatus.NEEDS_SETUP
+    assert report.results[SetupCheckName.GIT_IDENTITY].status == CheckStatus.NEEDS_SETUP
     assert (
         f"{SCRATCH_IDENTITY.name} <{SCRATCH_IDENTITY.email}>"
-        in report.results[SetupCheck.GIT_IDENTITY].detail
+        in report.results[SetupCheckName.GIT_IDENTITY].detail
     )
 
 
@@ -788,8 +799,8 @@ def test_reports_a_recorded_identity_this_clone_does_not_commit_as(
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheck.GIT_IDENTITY].status == CheckStatus.NEEDS_SETUP
-    detail = report.results[SetupCheck.GIT_IDENTITY].detail
+    assert report.results[SetupCheckName.GIT_IDENTITY].status == CheckStatus.NEEDS_SETUP
+    detail = report.results[SetupCheckName.GIT_IDENTITY].detail
     assert f"{SCRATCH_IDENTITY.name} <{SCRATCH_IDENTITY.email}>" in detail
     assert f"Somebody Else <{SCRATCH_IDENTITY.email}>" in detail
 
@@ -804,10 +815,10 @@ def test_reads_the_identity_the_environment_overrides_config_with(
         GIT_AUTHOR_EMAIL="environment@example.com",
     )
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheck.GIT_IDENTITY].status == CheckStatus.NEEDS_SETUP
+    assert report.results[SetupCheckName.GIT_IDENTITY].status == CheckStatus.NEEDS_SETUP
     assert (
         "Environment Author <environment@example.com>"
-        in report.results[SetupCheck.GIT_IDENTITY].detail
+        in report.results[SetupCheckName.GIT_IDENTITY].detail
     )
 
 
@@ -820,8 +831,8 @@ def test_does_not_check_the_identity_when_the_notes_branch_is_missing(
     )
 
     report = run_check_setup(check_setup_repository)
-    assert report.results[SetupCheck.GIT_IDENTITY].status == CheckStatus.NEEDS_SETUP
-    assert report.results[SetupCheck.GIT_IDENTITY].detail == (
+    assert report.results[SetupCheckName.GIT_IDENTITY].status == CheckStatus.NEEDS_SETUP
+    assert report.results[SetupCheckName.GIT_IDENTITY].detail == (
         "not checked - the branch that would record it doesn't exist yet"
     )
 
@@ -836,12 +847,12 @@ def test_reports_which_source_each_resolved_setting_came_from(
     report = run_check_setup(check_setup_repository)
     assert (
         "from git config claude.personalNotesRemote"
-        in report.results[SetupCheck.NOTES_REMOTE].detail
+        in report.results[SetupCheckName.NOTES_REMOTE].detail
     )
-    assert report.results[SetupCheck.NOTES_BRANCH_NAME].detail == (
+    assert report.results[SetupCheckName.NOTES_BRANCH_NAME].detail == (
         f"{ScratchBranch.PERSONAL_NOTES} (from built-in default)"
     )
-    assert report.results[SetupCheck.NOTES_PATH].detail == (
+    assert report.results[SetupCheckName.NOTES_PATH].detail == (
         f"{ProjectLocation.PERSONAL_NOTES_DOCUMENT.as_posix()} (from built-in default)"
     )
 
@@ -865,7 +876,7 @@ def test_the_notes_remote_is_reported_without_its_credential(
 
     report = run_check_setup(check_setup_repository)
 
-    assert report.results[SetupCheck.NOTES_REMOTE_URL].detail.endswith(address)
+    assert report.results[SetupCheckName.NOTES_REMOTE_URL].detail.endswith(address)
     assert not [
         check for check, result in report.results.items() if token in result.detail
     ]
@@ -893,10 +904,10 @@ def test_reports_a_notes_remote_resolved_from_origin_s_pointer(
 
     report = run_check_setup(repository)
 
-    assert report.results[SetupCheck.NOTES_REMOTE].detail == (
+    assert report.results[SetupCheckName.NOTES_REMOTE].detail == (
         f"{repository.notes_remote_path} (from {source})"
     )
-    assert report.results[SetupCheck.NOTES_BRANCH].status == CheckStatus.OK
+    assert report.results[SetupCheckName.NOTES_BRANCH].status == CheckStatus.OK
 
 
 def test_reports_a_setting_resolved_from_the_environment(
@@ -907,7 +918,7 @@ def test_reports_a_setting_resolved_from_the_environment(
     report = run_check_setup(
         check_setup_repository, CLAUDE_PERSONAL_NOTES_PATH=notes_path
     )
-    assert report.results[SetupCheck.NOTES_PATH].detail == (
+    assert report.results[SetupCheckName.NOTES_PATH].detail == (
         f"{notes_path} (from environment variable CLAUDE_PERSONAL_NOTES_PATH)"
     )
 
@@ -923,16 +934,18 @@ def test_reports_which_tooling_files_the_plugin_is_missing(
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheck.TOOLING_FILES].status == CheckStatus.NEEDS_SETUP
+    assert (
+        report.results[SetupCheckName.TOOLING_FILES].status == CheckStatus.NEEDS_SETUP
+    )
     assert (
         BashPath(
             path=check_setup_repository.plugin_root / SetupPrerequisiteFile.PLAN_SCHEMA
         ).text
-        in report.results[SetupCheck.TOOLING_FILES].detail
+        in report.results[SetupCheckName.TOOLING_FILES].detail
     )
     assert (
         SetupPrerequisiteFile.PLUGIN_MANIFEST
-        not in report.results[SetupCheck.TOOLING_FILES].detail
+        not in report.results[SetupCheckName.TOOLING_FILES].detail
     )
 
 
@@ -949,7 +962,8 @@ def test_reports_a_session_start_hook_that_is_not_registered(
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert (
-        report.results[SetupCheck.SESSION_START_HOOK].status == CheckStatus.NEEDS_SETUP
+        report.results[SetupCheckName.SESSION_START_HOOK].status
+        == CheckStatus.NEEDS_SETUP
     )
 
 
@@ -962,7 +976,7 @@ def test_reports_a_claude_local_md_that_is_not_gitignored(
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert (
-        report.results[SetupCheck.CLAUDE_LOCAL_MD_IGNORED].status
+        report.results[SetupCheckName.CLAUDE_LOCAL_MD_IGNORED].status
         == CheckStatus.NEEDS_SETUP
     )
 
@@ -985,10 +999,10 @@ def test_reports_declared_dependencies_that_are_not_installed(
     ).dependencies
 
     report = run_check_setup(check_setup_repository)
-    detail = report.results[SetupCheck.PACKAGE_DEPENDENCIES].detail
+    detail = report.results[SetupCheckName.PACKAGE_DEPENDENCIES].detail
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert (
-        report.results[SetupCheck.PACKAGE_DEPENDENCIES].status
+        report.results[SetupCheckName.PACKAGE_DEPENDENCIES].status
         == CheckStatus.NEEDS_SETUP
     )
     assert uninstalled in detail
@@ -1010,7 +1024,7 @@ def test_missing_dependencies_in_windows_lines_are_one_row(
     report = run_check_setup(check_setup_repository)
 
     assert (
-        report.results[SetupCheck.PACKAGE_DEPENDENCIES].status
+        report.results[SetupCheckName.PACKAGE_DEPENDENCIES].status
         == CheckStatus.NEEDS_SETUP
     )
 
@@ -1030,7 +1044,7 @@ def test_reports_a_declaration_it_cannot_read_rather_than_nothing_missing(
 
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert (
-        report.results[SetupCheck.PACKAGE_DEPENDENCIES].status
+        report.results[SetupCheckName.PACKAGE_DEPENDENCIES].status
         == CheckStatus.NEEDS_SETUP
     )
 
@@ -1061,7 +1075,7 @@ def test_reports_dependencies_a_session_start_is_installing_as_in_progress(
 
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
     assert (
-        report.results[SetupCheck.PACKAGE_DEPENDENCIES].status
+        report.results[SetupCheckName.PACKAGE_DEPENDENCIES].status
         == CheckStatus.IN_PROGRESS
     )
 
@@ -1076,7 +1090,7 @@ def test_a_marker_left_by_an_install_that_ended_is_not_in_progress(
 
     report = run_check_setup(check_setup_repository)
 
-    assert report.results[SetupCheck.PACKAGE_DEPENDENCIES].status == CheckStatus.OK
+    assert report.results[SetupCheckName.PACKAGE_DEPENDENCIES].status == CheckStatus.OK
 
 
 def test_waiting_for_an_install_still_running_gives_up_after_its_timeout(
@@ -1118,7 +1132,9 @@ def test_reports_a_claude_local_md_that_was_never_written(
 
     report = run_check_setup(check_setup_repository)
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheck.CLAUDE_LOCAL_MD].status == CheckStatus.NEEDS_SETUP
+    assert (
+        report.results[SetupCheckName.CLAUDE_LOCAL_MD].status == CheckStatus.NEEDS_SETUP
+    )
 
 
 # %% where it runs
@@ -1186,10 +1202,15 @@ def test_only_the_requested_checks_are_reported(
     """Only the requested checks are reported."""
     report = run_check_setup(
         check_setup_repository,
-        requested_checks=frozenset({SetupCheck.NOTES_BRANCH, SetupCheck.NOTES_FILE}),
+        requested_checks=frozenset(
+            {SetupCheckName.NOTES_BRANCH, SetupCheckName.NOTES_FILE}
+        ),
     )
 
-    assert set(report.results) == {SetupCheck.NOTES_BRANCH, SetupCheck.NOTES_FILE}
+    assert set(report.results) == {
+        SetupCheckName.NOTES_BRANCH,
+        SetupCheckName.NOTES_FILE,
+    }
 
 
 def test_a_failing_unrequested_check_does_not_fail_the_requested_one(
@@ -1206,16 +1227,16 @@ def test_a_failing_unrequested_check_does_not_fail_the_requested_one(
     report = run_check_setup(
         dispatch_needing_setup,
         OnlyFlag.REQUIRE_UPSTREAM,
-        requested_checks=frozenset({SetupCheck.STACK_UPSTREAM}),
+        requested_checks=frozenset({SetupCheckName.STACK_UPSTREAM}),
     )
 
     assert report.exit_code is SetupCheckExitCode.SUCCESS
-    assert report.results[SetupCheck.STACK_UPSTREAM].status == CheckStatus.OK
+    assert report.results[SetupCheckName.STACK_UPSTREAM].status == CheckStatus.OK
 
 
-@pytest.mark.parametrize("check", list(SetupCheck))
+@pytest.mark.parametrize("check", list(SetupCheckName))
 def test_every_documented_check_can_be_requested(
-    check_setup_repository: ScratchRepository, check: SetupCheck
+    check_setup_repository: ScratchRepository, check: SetupCheckName
 ):
     """Every documented check can be requested."""
     report = run_check_setup(
@@ -1246,18 +1267,20 @@ def gate_script(repository: ScratchRepository) -> SetupCheckScript:
     :return: Its check-setup.sh, run as :meth:`ScratchRepository.run_hook_script` runs it.
     """
     return SetupCheckScript(
-        project_root=repository.project_root,
+        clone=InspectedClone(
+            project_root=repository.project_root,
+            plugin_root=PluginRoot(directory=repository.plugin_root),
+        ),
         environment=repository.runner_environment(
             **{ConfigurationVariable.REPOSITORY_URL: str(repository.project_root)}
         ),
-        plugin_root=PluginRoot(directory=repository.plugin_root),
     )
 
 
 PLANNING_SKILLS = [
     skill
     for skill in BasstlerSkill.every_skill()
-    if SetupCheck.STACK_UPSTREAM not in skill.required_checks
+    if SetupCheckName.STACK_UPSTREAM not in skill.required_checks
 ]
 """
 The gated skills that need no upstream named.
@@ -1322,7 +1345,9 @@ def test_reading_upstream_reviews_stops_without_a_named_upstream(
     report = UpstreamReviews.gate(script=gate_script(check_setup_repository))
 
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheck.STACK_UPSTREAM].status == CheckStatus.NEEDS_SETUP
+    assert (
+        report.results[SetupCheckName.STACK_UPSTREAM].status == CheckStatus.NEEDS_SETUP
+    )
 
 
 @pytest.mark.parametrize("skill", PLANNING_SKILLS)
@@ -1353,4 +1378,4 @@ def test_every_skill_stops_without_the_notes_branch(
     report = skill.gate(script=gate_script(check_setup_repository))
 
     assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
-    assert report.results[SetupCheck.NOTES_BRANCH].status == CheckStatus.NEEDS_SETUP
+    assert report.results[SetupCheckName.NOTES_BRANCH].status == CheckStatus.NEEDS_SETUP

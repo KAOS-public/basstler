@@ -34,7 +34,7 @@ from basstler.setup.personal_notes import (
     SetupOption,
     SetupRequest,
 )
-from basstler.setup.report import CheckStatus, SetupCheck, SetupReport
+from basstler.setup.report import CheckStatus, SetupCheckName, SetupReport
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler_testing.constants.environment import (
     BashStubVariable,
@@ -472,8 +472,8 @@ def test_finishes_everything_else_when_given_no_identity(
 
     assert exit_code is PersonalNotesSetupExitCode.SETUP_INCOMPLETE
     report = check_setup_report(setup_repository)
-    assert report.results[SetupCheck.GIT_IDENTITY].status is CheckStatus.NEEDS_SETUP
-    assert report.results[SetupCheck.NOTES_FILE].status is CheckStatus.OK
+    assert report.results[SetupCheckName.GIT_IDENTITY].status is CheckStatus.NEEDS_SETUP
+    assert report.results[SetupCheckName.NOTES_FILE].status is CheckStatus.OK
 
 
 # %% a check-setup.sh run that fails

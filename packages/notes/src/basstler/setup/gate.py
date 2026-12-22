@@ -24,8 +24,9 @@ from basstler.locations import ClaudeCodeVariable
 from basstler.plugin_root import PluginRoot
 from basstler.setup.exceptions import UnknownSkillError
 from basstler.setup.report import (
+    InspectedClone,
     ReportRowField,
-    SetupCheck,
+    SetupCheckName,
     SetupCheckScript,
     SetupReport,
 )
@@ -73,32 +74,32 @@ class BasstlerSkill(HyphenatedClassName, ABC):
 
     @classproperty
     @abstractmethod
-    def additional_checks(cls) -> frozenset[SetupCheck]:
+    def additional_checks(cls) -> frozenset[SetupCheckName]:
         """
         The checks this skill needs beyond :attr:`shared_checks`.
         """
 
     @classproperty
-    def shared_checks(cls) -> frozenset[SetupCheck]:
+    def shared_checks(cls) -> frozenset[SetupCheckName]:
         """
         What every gated skill needs: the plugin, the session start it registers, the
         package its commands run at the plugin's own release, and the notes branch.
         """
         return frozenset(
             {
-                SetupCheck.TOOLING_FILES,
-                SetupCheck.SESSION_START_HOOK,
-                SetupCheck.CLAUDE_LOCAL_MD_IGNORED,
-                SetupCheck.PACKAGE_DEPENDENCIES,
-                SetupCheck.BASSTLER_VERSION,
-                SetupCheck.CLAUDE_LOCAL_MD,
-                SetupCheck.NOTES_REPOSITORY_ACCESS,
-                SetupCheck.NOTES_BRANCH,
+                SetupCheckName.TOOLING_FILES,
+                SetupCheckName.SESSION_START_HOOK,
+                SetupCheckName.CLAUDE_LOCAL_MD_IGNORED,
+                SetupCheckName.PACKAGE_DEPENDENCIES,
+                SetupCheckName.BASSTLER_VERSION,
+                SetupCheckName.CLAUDE_LOCAL_MD,
+                SetupCheckName.NOTES_REPOSITORY_ACCESS,
+                SetupCheckName.NOTES_BRANCH,
             }
         )
 
     @classproperty
-    def required_checks(cls) -> frozenset[SetupCheck]:
+    def required_checks(cls) -> frozenset[SetupCheckName]:
         """
         The checks this skill's steps depend on; no other row stops it.
         """
@@ -108,18 +109,18 @@ class BasstlerSkill(HyphenatedClassName, ABC):
     def check_setup_arguments(cls) -> list[str]:
         """
         :return: The flags that make check-setup.sh report exactly :attr:`required_checks`,
-            requiring an upstream when :attr:`SetupCheck.STACK_UPSTREAM` is among them.
+            requiring an upstream when :attr:`SetupCheckName.STACK_UPSTREAM` is among them.
         """
         upstream = (
             [CheckSetupOption.REQUIRE_UPSTREAM]
-            if SetupCheck.STACK_UPSTREAM in cls.required_checks
+            if SetupCheckName.STACK_UPSTREAM in cls.required_checks
             else []
         )
         return [
             *upstream,
             *(
                 argument
-                for check in SetupCheck
+                for check in SetupCheckName
                 if check in cls.required_checks
                 for argument in (CheckSetupOption.ONLY, check)
             ),
@@ -182,12 +183,12 @@ class PlanSavingSkill(BasstlerSkill, ABC):
     """
 
     @classproperty
-    def additional_checks(cls) -> frozenset[SetupCheck]:
+    def additional_checks(cls) -> frozenset[SetupCheckName]:
         return frozenset(
             {
-                SetupCheck.NOTES_FILE,
-                SetupCheck.PLAN_SITE_ACCESS,
-                SetupCheck.GIT_IDENTITY,
+                SetupCheckName.NOTES_FILE,
+                SetupCheckName.PLAN_SITE_ACCESS,
+                SetupCheckName.GIT_IDENTITY,
             }
         )
 
@@ -222,8 +223,8 @@ class PullRequestResolve(BasstlerSkill):
     """
 
     @classproperty
-    def additional_checks(cls) -> frozenset[SetupCheck]:
-        return frozenset({SetupCheck.NOTES_FILE, SetupCheck.GIT_IDENTITY})
+    def additional_checks(cls) -> frozenset[SetupCheckName]:
+        return frozenset({SetupCheckName.NOTES_FILE, SetupCheckName.GIT_IDENTITY})
 
 
 class UpstreamReviews(BasstlerSkill):
@@ -232,9 +233,9 @@ class UpstreamReviews(BasstlerSkill):
     """
 
     @classproperty
-    def additional_checks(cls) -> frozenset[SetupCheck]:
+    def additional_checks(cls) -> frozenset[SetupCheckName]:
         return frozenset(
-            {SetupCheck.STACK_UPSTREAM, SetupCheck.UPSTREAM_REVIEWS_ACTION}
+            {SetupCheckName.STACK_UPSTREAM, SetupCheckName.UPSTREAM_REVIEWS_ACTION}
         )
 
 
@@ -274,9 +275,11 @@ def check_skill_setup(
     )
     report = BasstlerSkill.named(skill_name=skill).gate(
         script=SetupCheckScript(
-            project_root=project_root,
+            clone=InspectedClone(
+                project_root=project_root,
+                plugin_root=PluginRoot.locate(environment=os.environ),
+            ),
             environment=os.environ,
-            plugin_root=PluginRoot.locate(environment=os.environ),
         )
     )
     for check, result in report.results.items():
