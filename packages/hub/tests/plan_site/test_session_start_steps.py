@@ -465,7 +465,7 @@ def site_recording_clone(
         Remote(git, RemoteName.ORIGIN), PersonalNotesSetting.BRANCH.default
     ).write(
         {
-            SiteProjectLocation.PLAN_HUB: (
+            SiteProjectLocation.PLAN_HUB.as_posix(): (
                 f"registry: {SITE.repository.owner}/notes\nsite_url: {SITE.site_url}"
             )
         },
