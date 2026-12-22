@@ -101,25 +101,32 @@ class ReceiverName(StrEnum):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class FunctionDefinition:
+class Definition(ABC):
     """
-    A function or method, as far as a call's binding depends on it.
+    A function, method or class, which a call may refer to by name.
     """
 
     name: str
     """
-    The function's name.
-    """
-
-    owner: str | None
-    """
-    The name of the class whose body defines it directly, ``None`` outside a class.
+    The name it is defined by.
     """
 
     decorators: tuple[str | None, ...]
     """
     The names its decorators are referred to by, ``None`` for one that is no plain
     reference.
+    """
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class FunctionDefinition(Definition):
+    """
+    A function or method, as far as a call's binding depends on it.
+    """
+
+    owner: str | None
+    """
+    The name of the class whose body defines it directly, ``None`` outside a class.
     """
 
     parameters: tuple[str, ...]
@@ -180,20 +187,9 @@ class AttributeType:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class ClassDefinition:
+class ClassDefinition(Definition):
     """
     A class, as far as a call of it or of its methods depends on it.
-    """
-
-    name: str
-    """
-    The class's name.
-    """
-
-    decorators: tuple[str | None, ...]
-    """
-    The names its decorators are referred to by, ``None`` for one that is no plain
-    reference.
     """
 
     bases: tuple[str | None, ...]
@@ -237,12 +233,6 @@ class ClassDefinition:
             defines none.
         """
         return next((method for method in self.methods if method.name == name), None)
-
-
-Definition = FunctionDefinition | ClassDefinition
-"""
-Anything a call may refer to by name.
-"""
 
 
 # %% reading a file
