@@ -53,7 +53,7 @@ class ModeChangeRefusal(StrEnum):
 # %% the refusals
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedDelegationText(DataclassException, ValueError):
     """
     Raised when a text given to a delegation is not of the shape its place requires.
@@ -76,7 +76,7 @@ class MalformedDelegationText(DataclassException, ValueError):
         return f"give {self.shape}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ModeLooserThanSetting(DataclassException, PermissionError):
     """
     Raised when a delegation is asked for in a mode looser than its repository's
@@ -111,7 +111,7 @@ class ModeLooserThanSetting(DataclassException, PermissionError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ModeReservedToOwner(DataclassException, PermissionError):
     """
     Raised when a session sets a mode only the notes repository's owner or admins may

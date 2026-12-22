@@ -16,3 +16,8 @@ class SetupBasstlerVariable(BasstlerShellVariable):
     """
     Where basstler keeps the environments and programs it installs for the user.
     """
+
+    REPOSITORY_URL = "BASSTLER_REPOSITORY_URL"
+    """
+    The repository an installed plugin's package comes from, basstler's own when unset.
+    """

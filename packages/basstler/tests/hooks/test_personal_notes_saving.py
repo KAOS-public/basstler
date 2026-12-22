@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from basstler.locations import PluginLocation, ProjectLocation
+from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import PersonalNotesPath
@@ -38,10 +39,10 @@ def notes_saving_repository(scratch_repository: ScratchRepository) -> ScratchRep
         PluginLocation.SESSION_RULES.name,
         PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name,
     )
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file()}
+        files={ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file()}
     )
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
@@ -59,7 +60,7 @@ def test_first_notes_are_saved_without_the_sections_the_session_start_generated(
     the session rules and the pull request progress stay out of them.
     """
     session_start = notes_saving_repository.run_hook_script(
-        PluginLocation.SESSION_START_SCRIPT.name
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
     )
     assert session_start.returncode == 0, session_start.stderr
     local_instructions = (
@@ -71,15 +72,64 @@ def test_first_notes_are_saved_without_the_sections_the_session_start_generated(
     )
 
     saving = notes_saving_repository.run_hook_script(
-        PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
     )
 
     assert saving.returncode == 0, saving.stderr
-    checkout = notes_saving_repository.clone_notes_branch(tmp_path / "notes")
+    checkout = notes_saving_repository.clone_notes_branch(
+        destination=tmp_path / "notes"
+    )
     saved_notes = (checkout / ProjectLocation.PERSONAL_NOTES_DOCUMENT).read_text(
         encoding="utf-8"
     )
     assert saved_notes == first_notes
+
+
+# %% a notes remote whose URL holds a credential
+
+
+def test_neither_script_shows_the_credential_of_the_notes_remote(
+    notes_saving_repository: ScratchRepository,
+):
+    """
+    A notes remote set as a URL is shown without the token it holds: in what the session
+    start prints and writes, and in what the save prints.
+    """
+    token = "a-token-of-no-known-shape"
+    address = "notes.example/owner/notes"
+    url = f"https://user:{token}@{address}"
+    notes_saving_repository.run_git(
+        "config",
+        f"url.{notes_saving_repository.notes_remote_path.as_posix()}.insteadOf",
+        url,
+    )
+    notes_saving_repository.run_git(
+        "config", PersonalNotesSetting.REMOTE.git_config_key, url
+    )
+    local_instructions = TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    )
+
+    session_start = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
+    generated = local_instructions.read()
+    local_instructions.write(text="- Open every pull request as a draft.\n" + generated)
+    saving = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+
+    assert (session_start.returncode, saving.returncode) == (0, 0), saving.stderr
+    assert address in generated
+    assert address in saving.stdout
+    for shown in (
+        session_start.stdout,
+        session_start.stderr,
+        generated,
+        saving.stdout,
+        saving.stderr,
+    ):
+        assert token not in shown
 
 
 # %% the project's commit hooks
@@ -93,20 +143,25 @@ def test_the_projects_commit_hooks_do_not_stop_the_save(
     of the files they check.
     """
     session_start = notes_saving_repository.run_hook_script(
-        PluginLocation.SESSION_START_SCRIPT.name
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
     )
     assert session_start.returncode == 0, session_start.stderr
     local_instructions = TextFile(
-        notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
     )
     notes = "- Open every pull request as a draft.\n"
-    local_instructions.write(notes + local_instructions.read())
+    local_instructions.write(text=notes + local_instructions.read())
     notes_saving_repository.reject_every_commit()
 
     saving = notes_saving_repository.run_hook_script(
-        PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
     )
 
     assert saving.returncode == 0, saving.stderr
-    checkout = notes_saving_repository.clone_notes_branch(tmp_path / "notes")
-    assert TextFile(checkout / ProjectLocation.PERSONAL_NOTES_DOCUMENT).read() == notes
+    checkout = notes_saving_repository.clone_notes_branch(
+        destination=tmp_path / "notes"
+    )
+    assert (
+        TextFile(path=checkout / ProjectLocation.PERSONAL_NOTES_DOCUMENT).read()
+        == notes
+    )

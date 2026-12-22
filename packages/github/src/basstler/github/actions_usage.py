@@ -71,7 +71,7 @@ class WorkflowCommand(StrEnum):
 # %% what one workflow used
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkflowUsage:
     """
     One workflow's runs and jobs in the window, with the limits they are compared with.
@@ -110,13 +110,13 @@ class WorkflowUsage:
         """
         return max(
             (
-                self._level_of(self.runs, self.limits.runs_per_day),
-                self._level_of(self.jobs, self.limits.jobs_per_day),
+                self._level_of(count=self.runs, ceiling=self.limits.runs_per_day),
+                self._level_of(count=self.jobs, ceiling=self.limits.jobs_per_day),
             ),
             key=lambda level: level.severity,
         )
 
-    def _level_of(self, count: int, ceiling: int | None) -> UsageLevel:
+    def _level_of(self, *, count: int, ceiling: int | None) -> UsageLevel:
         """
         :param count: A count in the window.
         :param ceiling: Its daily ceiling, or ``None`` for no ceiling.
@@ -133,8 +133,12 @@ class WorkflowUsage:
         :return: One line naming the workflow, its level and its counts against the
             ceilings.
         """
-        runs = self._counted(self.runs, self.limits.runs_per_day, "runs")
-        jobs = self._counted(self.jobs, self.limits.jobs_per_day, "jobs")
+        runs = self._counted(
+            count=self.runs, ceiling=self.limits.runs_per_day, noun="runs"
+        )
+        jobs = self._counted(
+            count=self.jobs, ceiling=self.limits.jobs_per_day, noun="jobs"
+        )
         return f"{self.workflow}: {self.level}: {runs} and {jobs} in the last 24 hours"
 
     def annotation(self) -> str:
@@ -147,7 +151,7 @@ class WorkflowUsage:
         return f"{WorkflowCommand.WARNING}{self.summary()}"
 
     @staticmethod
-    def _counted(count: int, ceiling: int | None, noun: str) -> str:
+    def _counted(*, count: int, ceiling: int | None, noun: str) -> str:
         """
         :param count: A count in the window.
         :param ceiling: Its daily ceiling, or ``None`` for no ceiling.
@@ -162,7 +166,7 @@ class WorkflowUsage:
 # %% the report
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UsageReport:
     """
     Every workflow's usage in the window.
@@ -176,6 +180,7 @@ class UsageReport:
     @classmethod
     def measure(
         cls,
+        *,
         client: GitHubReader,
         repository: Repository,
         budget: ActionsBudget,
@@ -191,7 +196,7 @@ class UsageReport:
         since = (now - WINDOW).astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
         query = quote(f">={since}", safe="")
         pages = client.get_pages(
-            f"{repository.api_path}/actions/runs"
+            path=f"{repository.api_path}/actions/runs"
             f"?created={query}&per_page={RUNS_PER_PAGE}"
         )
         runs_by_workflow: dict[str, int] = {}
@@ -200,7 +205,7 @@ class UsageReport:
             for run in page["workflow_runs"]:
                 workflow = PurePosixPath(run["path"].split("@")[0]).name
                 job_count = client.get(
-                    f"{repository.api_path}/actions/runs/{run['id']}/jobs?per_page=1"
+                    path=f"{repository.api_path}/actions/runs/{run['id']}/jobs?per_page=1"
                 )["total_count"]
                 runs_by_workflow[workflow] = runs_by_workflow.get(workflow, 0) + 1
                 jobs_by_workflow[workflow] = (
@@ -212,7 +217,7 @@ class UsageReport:
                     workflow=workflow,
                     runs=runs,
                     jobs=jobs_by_workflow[workflow],
-                    limits=budget.limits_of(workflow),
+                    limits=budget.limits_of(file_name=workflow),
                 )
                 for workflow, runs in runs_by_workflow.items()
             )
@@ -255,7 +260,9 @@ def main() -> None:
     Print the last 24 hours of Actions usage against the repository's budget.
     """
     parser = argparse.ArgumentParser(description=main.__doc__)
-    parser.add_argument("--repository", required=True, type=Repository.parse)
+    parser.add_argument(
+        "--repository", required=True, type=lambda text: Repository.parse(text=text)
+    )
     parser.add_argument(
         "--flagged-only",
         action="store_true",
@@ -271,10 +278,10 @@ def main() -> None:
     if not budget.has_daily_ceilings:
         return
     report = UsageReport.measure(
-        GitHubRestClient(),
-        arguments.repository,
-        budget,
-        datetime.now(UTC),
+        client=GitHubRestClient(),
+        repository=arguments.repository,
+        budget=budget,
+        now=datetime.now(UTC),
     )
     for usage in report.flagged if arguments.flagged_only else report.usages:
         sys.stdout.write(

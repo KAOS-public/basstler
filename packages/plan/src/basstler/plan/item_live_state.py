@@ -70,7 +70,7 @@ class BriefVerdict(StrEnum):
     """
 
     @classmethod
-    def worst_of(cls, verdicts: Iterable[BriefVerdict]) -> BriefVerdict:
+    def worst_of(cls, *, verdicts: Iterable[BriefVerdict]) -> BriefVerdict:
         """
         :param verdicts: The verdicts of every section.
         :return: The worst of them; :attr:`CLEAN` when there are none.
@@ -95,7 +95,7 @@ class SectionReading(JSONSerializable, ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CheckedSection(SectionReading):
     """
     A section that was read, with what it found.
@@ -133,23 +133,23 @@ class CheckedSection(SectionReading):
             line, then how many more there are, under ``found``.
         """
         shown = [
-            self.shortened(finding)
+            self.shortened(finding=finding)
             for finding in self.findings[: self.maximum_shown_findings]
         ]
         hidden = len(self.findings) - len(shown)
         if hidden:
-            shown.append(self.hidden_count(hidden))
+            shown.append(self.hidden_count(hidden=hidden))
         return {"found": shown}
 
     @staticmethod
-    def hidden_count(hidden: int) -> str:
+    def hidden_count(*, hidden: int) -> str:
         """
         :param hidden: How many findings are not shown.
         :return: The line saying so.
         """
         return f"… and {hidden} more"
 
-    def shortened(self, finding: str) -> str:
+    def shortened(self, *, finding: str) -> str:
         """
         :param finding: A finding, possibly over several lines.
         :return: Its first line, cut to :attr:`maximum_finding_length` characters.
@@ -196,7 +196,7 @@ class UncheckedReason(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UncheckedSection(SectionReading):
     """
     A section that was not read, with why.
@@ -209,22 +209,22 @@ class UncheckedSection(SectionReading):
 
     @classmethod
     def unreadable(
-        cls, repository: Repository, failure: GitHubRequestFailed
+        cls, *, repository: Repository, failure: GitHubRequestFailed
     ) -> UncheckedSection:
         """
         :param repository: The repository the section reads.
         :param failure: Why it cannot be read.
         :return: The section, unread for that refusal.
         """
-        return cls(f"{repository} cannot be read: {failure.error_message()}")
+        return cls(reason=f"{repository} cannot be read: {failure.error_message()}")
 
     @classmethod
-    def for_pull_request_state(cls, live_state: LiveState) -> UncheckedSection:
+    def from_pull_request_state(cls, *, live_state: LiveState) -> UncheckedSection:
         """
         :param live_state: The item's pull request state, which has nothing to read.
         :return: The section, unread for that state.
         """
-        return cls(f"pull request: {live_state.display_label}")
+        return cls(reason=f"pull request: {live_state.display_label}")
 
     @property
     def verdict(self) -> BriefVerdict:
@@ -243,14 +243,14 @@ class ConflictSource(ABC):
     """
 
     @abstractmethod
-    def probes(self, repository: Repository) -> bool:
+    def probes(self, *, repository: Repository) -> bool:
         """
         :param repository: The repository a pull request is on.
         :return: Whether its branches can be merged here.
         """
 
     @abstractmethod
-    def conflicting_paths(self, base: str, head: str) -> tuple[str, ...]:
+    def conflicting_paths(self, *, base: str, head: str) -> tuple[str, ...]:
         """
         :param base: The branch merged into.
         :param head: The branch merged.
@@ -258,7 +258,7 @@ class ConflictSource(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergeProbeConflicts(ConflictSource):
     """
     Conflicts found by a merge probe of both branches, freshly fetched from one remote.
@@ -274,23 +274,29 @@ class MergeProbeConflicts(ConflictSource):
     The remote both branches are fetched from.
     """
 
-    def probes(self, repository: Repository) -> bool:
+    def probes(self, *, repository: Repository) -> bool:
         return (
             Repository.from_configured_remote(
-                GitCommandRunner(self.project_root), self.remote
+                git=GitCommandRunner(working_directory=self.project_root),
+                remote=self.remote,
             )
             == repository
         )
 
-    def conflicting_paths(self, base: str, head: str) -> tuple[str, ...]:
+    def conflicting_paths(self, *, base: str, head: str) -> tuple[str, ...]:
         return (
-            MergeProbe(self.remote, self.remote, base, head)
-            .run(self.project_root)
+            MergeProbe(
+                head_location=self.remote,
+                base_location=self.remote,
+                base=base,
+                head=head,
+            )
+            .run(working_directory=self.project_root)
             .conflicting_paths
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LiveStateSources:
     """
     Where an item's live state is read from.
@@ -317,7 +323,7 @@ class LiveStateSources:
     """
 
     @classmethod
-    def from_environment(cls, project_root: Path) -> LiveStateSources:
+    def from_environment(cls, *, project_root: Path) -> LiveStateSources:
         """
         :param project_root: The checkout the item's branches are fetched into.
         :return: Sources reading GitHub with the environment's credential, never a
@@ -332,12 +338,12 @@ class LiveStateSources:
         return cls(
             pull_requests=pull_requests,
             client=pull_requests.client,
-            conflicts=MergeProbeConflicts(project_root),
+            conflicts=MergeProbeConflicts(project_root=project_root),
             reads_review_state=ClaudeCodeVariable.REMOTE.is_true(),
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemLiveContext:
     """
     One plan item, with what its sections share once read.
@@ -363,7 +369,7 @@ class ItemLiveContext:
         """
         The repository the item's pull request is on.
         """
-        return self.manifest.repository_of(self.item)
+        return self.manifest.repository_of(item=self.item)
 
     @cached_property
     def pull_request_reference(self) -> PullRequestReference | None:
@@ -372,7 +378,9 @@ class ItemLiveContext:
         """
         if self.item.pull_request_number is None:
             return None
-        return PullRequestReference(self.repository, self.item.pull_request_number)
+        return PullRequestReference(
+            repository=self.repository, number=self.item.pull_request_number
+        )
 
     @cached_property
     def live_pull_requests(self) -> LivePullRequests:
@@ -382,7 +390,7 @@ class ItemLiveContext:
         references = (
             [self.pull_request_reference] if self.pull_request_reference else []
         )
-        return self.sources.pull_requests.live_pull_requests_of(references)
+        return self.sources.pull_requests.live_pull_requests_of(references=references)
 
     @cached_property
     def live_state(self) -> LiveState:
@@ -390,9 +398,9 @@ class ItemLiveContext:
         Where the item's pull request stands.
         """
         return LiveState.classify(
-            self.item.pull_request_number,
-            str(self.repository),
-            self.live_pull_requests,
+            pull_request_number=self.item.pull_request_number,
+            repository=str(self.repository),
+            live_pull_requests=self.live_pull_requests,
         )
 
     @cached_property
@@ -410,19 +418,21 @@ class ItemLiveContext:
         The checks and review threads of the item's pull request, once it is open.
         """
         return RestPullRequestReader(
-            self.sources.client, self.repository, self.repository.owner
-        ).read_current_state(self.item.pull_request_number)
+            client=self.sources.client,
+            upstream_repository=self.repository,
+            fork_owner=self.repository.owner,
+        ).read_current_state(pull_request_number=self.item.pull_request_number)
 
-    def unreadable(self, repository: Repository) -> UncheckedSection | None:
+    def unreadable(self, *, repository: Repository) -> UncheckedSection | None:
         """
         :param repository: A repository a section reads.
         :return: The section unread for the refusal of *repository*, or ``None`` when it
             can be read.
         """
-        failure = self.sources.pull_requests.read_failure_of(repository)
+        failure = self.sources.pull_requests.read_failure_of(repository=repository)
         if failure is None:
             return None
-        return UncheckedSection.unreadable(repository, failure)
+        return UncheckedSection.unreadable(repository=repository, failure=failure)
 
 
 # %% the sections
@@ -488,7 +498,7 @@ class LiveStateSection(ABC):
         """
         return True
 
-    def unchecked(self, context: ItemLiveContext) -> UncheckedSection | None:
+    def unchecked(self, *, context: ItemLiveContext) -> UncheckedSection | None:
         """
         :param context: The item.
         :return: Why the section cannot be read for it, or ``None`` when it can.
@@ -496,7 +506,7 @@ class LiveStateSection(ABC):
         return None
 
     @abstractmethod
-    def findings(self, context: ItemLiveContext) -> list[str]:
+    def findings(self, *, context: ItemLiveContext) -> list[str]:
         """
         :param context: The item, whose section can be read.
         :return: What the section found, most relevant first.
@@ -516,15 +526,18 @@ class LiveStateSection(ABC):
             for section in subclass.every_section()
         ]
 
-    def read(self, context: ItemLiveContext) -> SectionReading:
+    def read(self, *, context: ItemLiveContext) -> SectionReading:
         """
         :param context: The item.
         :return: What the section found, or why it was not checked.
         """
-        unchecked = self.unchecked(context)
+        unchecked = self.unchecked(context=context)
         if unchecked is not None:
             return unchecked
-        return CheckedSection(self.findings(context), self.findings_need_attention)
+        return CheckedSection(
+            findings=self.findings(context=context),
+            findings_need_attention=self.findings_need_attention,
+        )
 
 
 class OpenPullRequestSection(LiveStateSection, ABC):
@@ -532,14 +545,16 @@ class OpenPullRequestSection(LiveStateSection, ABC):
     A section read off the item's pull request while it is open.
     """
 
-    def unchecked(self, context: ItemLiveContext) -> UncheckedSection | None:
+    def unchecked(self, *, context: ItemLiveContext) -> UncheckedSection | None:
         """
         See :meth:`LiveStateSection.unchecked`: unread unless the pull request is open.
         """
         if context.live_state is LiveState.REPOSITORY_UNREADABLE:
-            return context.unreadable(context.repository)
+            return context.unreadable(repository=context.repository)
         if context.live_state not in {LiveState.OPEN_DRAFT, LiveState.OPEN_READY}:
-            return UncheckedSection.for_pull_request_state(context.live_state)
+            return UncheckedSection.from_pull_request_state(
+                live_state=context.live_state
+            )
         return None
 
 
@@ -548,15 +563,15 @@ class ReviewStateSection(OpenPullRequestSection, ABC):
     A section read off the open pull request's review state.
     """
 
-    def unchecked(self, context: ItemLiveContext) -> UncheckedSection | None:
+    def unchecked(self, *, context: ItemLiveContext) -> UncheckedSection | None:
         """
         See :meth:`OpenPullRequestSection.unchecked`: also unread where review state
         cannot be read.
         """
-        unchecked = super().unchecked(context)
+        unchecked = super().unchecked(context=context)
         if unchecked is not None or context.sources.reads_review_state:
             return unchecked
-        return UncheckedSection(UncheckedReason.OUTSIDE_CLOUD_SESSION)
+        return UncheckedSection(reason=UncheckedReason.OUTSIDE_CLOUD_SESSION)
 
 
 class ChecksSection(ReviewStateSection):
@@ -568,14 +583,14 @@ class ChecksSection(ReviewStateSection):
     def key(cls) -> LiveStateKey:
         return LiveStateKey.CHECKS
 
-    def findings(self, context: ItemLiveContext) -> list[str]:
+    def findings(self, *, context: ItemLiveContext) -> list[str]:
         checks = context.review_state.checks
         if checks is None:
             return []
-        return [self.describe(check) for check in checks.holding_back]
+        return [self.describe(check=check) for check in checks.holding_back]
 
     @staticmethod
-    def describe(check: CheckResult) -> str:
+    def describe(*, check: CheckResult) -> str:
         """
         :param check: A check that did not succeed.
         :return: Its name and where it stands.
@@ -592,13 +607,14 @@ class UnresolvedThreadsSection(ReviewStateSection):
     def key(cls) -> LiveStateKey:
         return LiveStateKey.UNRESOLVED_THREADS
 
-    def findings(self, context: ItemLiveContext) -> list[str]:
+    def findings(self, *, context: ItemLiveContext) -> list[str]:
         return [
-            self.describe(thread) for thread in context.review_state.unresolved_threads
+            self.describe(thread=thread)
+            for thread in context.review_state.unresolved_threads
         ]
 
     @staticmethod
-    def describe(thread: ReviewThread) -> str:
+    def describe(*, thread: ReviewThread) -> str:
         """
         :param thread: An unresolved thread.
         :return: Where it is, and what its first comment says when it has one.
@@ -617,24 +633,24 @@ class ConflictsSection(OpenPullRequestSection):
     def key(cls) -> LiveStateKey:
         return LiveStateKey.CONFLICTS
 
-    def unchecked(self, context: ItemLiveContext) -> UncheckedSection | None:
+    def unchecked(self, *, context: ItemLiveContext) -> UncheckedSection | None:
         """
         See :meth:`OpenPullRequestSection.unchecked`: also unread while either branch
         is unknown.
         """
-        unchecked = super().unchecked(context)
+        unchecked = super().unchecked(context=context)
         if unchecked is not None:
             return unchecked
         if context.pull_request.base is None or context.item.branch is None:
-            return UncheckedSection(UncheckedReason.BRANCHES_UNKNOWN)
-        if not context.sources.conflicts.probes(context.repository):
-            return UncheckedSection(UncheckedReason.REPOSITORY_NOT_CHECKED_OUT)
+            return UncheckedSection(reason=UncheckedReason.BRANCHES_UNKNOWN)
+        if not context.sources.conflicts.probes(repository=context.repository):
+            return UncheckedSection(reason=UncheckedReason.REPOSITORY_NOT_CHECKED_OUT)
         return None
 
-    def findings(self, context: ItemLiveContext) -> list[str]:
+    def findings(self, *, context: ItemLiveContext) -> list[str]:
         return list(
             context.sources.conflicts.conflicting_paths(
-                context.pull_request.base, context.item.branch
+                base=context.pull_request.base, head=context.item.branch
             )
         )
 
@@ -656,47 +672,47 @@ class TrackingIssueMentionsSection(LiveStateSection):
         """
         return False
 
-    def unchecked(self, context: ItemLiveContext) -> UncheckedSection | None:
+    def unchecked(self, *, context: ItemLiveContext) -> UncheckedSection | None:
         """
         See :meth:`LiveStateSection.unchecked`: unread without a tracking issue, or
         where its repository cannot be read.
         """
         if context.manifest.content.get(ManifestKey.TRACKING_ISSUE.key) is None:
-            return UncheckedSection(UncheckedReason.NO_TRACKING_ISSUE)
-        return context.unreadable(context.manifest.default_repository)
+            return UncheckedSection(reason=UncheckedReason.NO_TRACKING_ISSUE)
+        return context.unreadable(repository=context.manifest.default_repository)
 
-    def findings(self, context: ItemLiveContext) -> list[str]:
+    def findings(self, *, context: ItemLiveContext) -> list[str]:
         repository = context.manifest.default_repository
         comments = [
-            PostedIssueComment.from_json(entry)
+            PostedIssueComment.from_json(data=entry)
             for entry in context.sources.client.get_entries(
-                repository.issue_comments_path(
-                    context.manifest.content[ManifestKey.TRACKING_ISSUE.key]
+                path=repository.issue_comments_path(
+                    number=context.manifest.content[ManifestKey.TRACKING_ISSUE.key]
                 )
             )
         ]
-        name = self.naming(context.item.identifier).compiled()
+        name = self.naming(identifier=context.item.identifier).compiled()
         return [
-            self.describe(comment)
+            self.describe(comment=comment)
             for comment in reversed(comments)
             if name.search(comment.body)
         ]
 
     @staticmethod
-    def naming(identifier: str) -> RegularExpression:
+    def naming(*, identifier: str) -> RegularExpression:
         """
         :param identifier: An item's id.
         :return: The id, standing as a whole name rather than inside a longer one.
         """
         name_character = CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "-")
         return RegularExpression.sequence(
-            RegularExpression.negative_lookbehind(name_character),
-            RegularExpression.literal(identifier),
-            RegularExpression.negative_lookahead(name_character),
+            RegularExpression.negative_lookbehind(piece=name_character),
+            RegularExpression.literal(text=identifier),
+            RegularExpression.negative_lookahead(piece=name_character),
         )
 
     @staticmethod
-    def describe(comment: PostedIssueComment) -> str:
+    def describe(*, comment: PostedIssueComment) -> str:
         """
         :param comment: A comment naming the item.
         :return: When and by whom it was posted, and how it starts.
@@ -714,26 +730,29 @@ class UpstreamSection(LiveStateSection):
     def key(cls) -> LiveStateKey:
         return LiveStateKey.UPSTREAM
 
-    def unchecked(self, context: ItemLiveContext) -> UncheckedSection | None:
+    def unchecked(self, *, context: ItemLiveContext) -> UncheckedSection | None:
         """
         See :meth:`LiveStateSection.unchecked`: unread for a fork, whose upstream is
         never read, or where the repository cannot be read.
         """
-        unreadable = context.unreadable(context.repository)
+        unreadable = context.unreadable(repository=context.repository)
         if unreadable is not None:
             return unreadable
-        if context.sources.pull_requests.fork_lineage_of(context.repository) is None:
+        if (
+            context.sources.pull_requests.fork_lineage_of(repository=context.repository)
+            is None
+        ):
             return None
-        return UncheckedSection(UncheckedReason.UPSTREAM_NOT_MIRRORED)
+        return UncheckedSection(reason=UncheckedReason.UPSTREAM_NOT_MIRRORED)
 
-    def findings(self, context: ItemLiveContext) -> list[str]:
+    def findings(self, *, context: ItemLiveContext) -> list[str]:
         return []
 
 
 # %% the whole live state
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestStanding:
     """
     An item's pull request, if it has one, and where it stands.
@@ -759,7 +778,7 @@ class PullRequestStanding:
         return f"{self.state.display_label}, {self.reference.url}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ItemLiveState:
     """
     Every section of one item's live state, as read.
@@ -777,7 +796,7 @@ class ItemLiveState:
 
     @classmethod
     def read(
-        cls, manifest: PlanManifest, item: PlanItem, sources: LiveStateSources
+        cls, *, manifest: PlanManifest, item: PlanItem, sources: LiveStateSources
     ) -> ItemLiveState:
         """
         :param manifest: The plan the item belongs to.
@@ -785,13 +804,13 @@ class ItemLiveState:
         :param sources: Where its live state is read from.
         :return: Every section, read.
         """
-        context = ItemLiveContext(manifest, item, sources)
+        context = ItemLiveContext(manifest=manifest, item=item, sources=sources)
         return cls(
             pull_request=PullRequestStanding(
-                context.pull_request_reference, context.live_state
+                reference=context.pull_request_reference, state=context.live_state
             ),
             readings={
-                section.key: section.read(context)
+                section.key: section.read(context=context)
                 for section in LiveStateSection.every_section()
             },
         )
@@ -802,7 +821,7 @@ class ItemLiveState:
         The worst verdict of any section: never clean while one was not checked.
         """
         return BriefVerdict.worst_of(
-            reading.verdict for reading in self.readings.values()
+            verdicts=(reading.verdict for reading in self.readings.values())
         )
 
     def to_json(self) -> dict[str, Any]:

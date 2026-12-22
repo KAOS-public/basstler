@@ -20,7 +20,7 @@ from basstler.json_model import ObjectReader, ValidatedJSONModel
 # %% the repository a fork was forked from
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ForkParent:
     """
     The repository a fork was forked from, as the fork's resource describes it.
@@ -47,14 +47,14 @@ class ForkParentForm(WireForm[ForkParent], ObjectReader):
     def read_keys(self) -> frozenset[str]:
         return RepositoryDefaultBranch().read_keys | {"private"}
 
-    def read(self, value: Any, read: HasRepository | None) -> ForkParent:
+    def read(self, *, value: Any, read: HasRepository | None) -> ForkParent:
         return ForkParent(
-            default_branch=RepositoryDefaultBranch().read(value, read),
+            default_branch=RepositoryDefaultBranch().read(value=value, read=read),
             is_private=value.get("private"),
         )
 
-    def write(self, owned: ForkParent) -> dict[str, Any]:
-        written = RepositoryDefaultBranch().write(owned.default_branch)
+    def write(self, *, owned: ForkParent) -> dict[str, Any]:
+        written = RepositoryDefaultBranch().write(owned=owned.default_branch)
         if owned.is_private is None:
             return written
         return written | {"private": owned.is_private}
@@ -143,7 +143,7 @@ class RepositoryDetails(ValidatedJSONModel):
 # %% reading it
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryDetailsRead(RepositoryRead[RepositoryDetails]):
     """
     Reads a repository's own resource.

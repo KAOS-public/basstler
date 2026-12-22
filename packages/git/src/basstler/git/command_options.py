@@ -1,0 +1,453 @@
+"""
+The options of the git commands basstler runs.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+# %% the options
+
+
+class GitOption(StrEnum):
+    """
+    An option of a git command, as git spells it.
+
+    An option that takes a value in the same argument holds it after ``=``.
+    """
+
+    END_OF_OPTIONS = "--"
+    """
+    Ends the options, so every argument after it is a path.
+    """
+
+    ABBREVIATED_REFERENCE = "--abbrev-ref"
+    """
+    Prints a reference by its shortest unambiguous name.
+    """
+
+    ABORT = "--abort"
+    """
+    Stops the operation under way and restores the state before it.
+    """
+
+    ABSOLUTE_PATHS = "--path-format=absolute"
+    """
+    Prints the paths asked for as absolute paths.
+    """
+
+    ADD_TO_INDEX = "--add"
+    """
+    Adds a path the index does not hold yet.
+    """
+
+    ALL_CHANGES = "--all"
+    """
+    Stages every change in the working tree, deletions included.
+    """
+
+    ALLOW_EMPTY = "--allow-empty"
+    """
+    Records a commit that changes no file.
+    """
+
+    ATOMIC = "--atomic"
+    """
+    Updates every reference of the push, or none of them.
+    """
+
+    CACHE_INFO = "--cacheinfo"
+    """
+    Sets an index entry from a mode, an object and a path.
+    """
+
+    COMMIT_TIME_AND_REFERENCE_FORMAT = "--format=%(committerdate:unix) %(refname)"
+    """
+    Prints each reference's commit time, in Unix seconds, and its full name.
+    """
+
+    COMMITTER_DATE_FORMAT = "--format=%cI"
+    """
+    Prints each commit's committer date in strict ISO 8601.
+    """
+
+    COMMON_GIT_DIRECTORY = "--git-common-dir"
+    """
+    Prints the directory every worktree of the repository shares.
+    """
+
+    CONFIGURATION = "-c"
+    """
+    Sets the next argument's ``key=value`` for this one command; goes before the
+    subcommand.
+    """
+
+    CONTAINS = "--contains"
+    """
+    Lists only the tags whose history holds the named commit.
+    """
+
+    COUNT = "--count"
+    """
+    Prints how many commits there are instead of listing them.
+    """
+
+    DELETE = "--delete"
+    """
+    Deletes the remote references named.
+    """
+
+    DELETE_REFERENCE = "-d"
+    """
+    Deletes the named reference.
+    """
+
+    DETACH = "--detach"
+    """
+    Checks out a commit without a branch.
+    """
+
+    DROP_EMPTY_COMMITS = "--empty=drop"
+    """
+    Drops a commit a rebase leaves without changes.
+    """
+
+    EMPTY_INDEX = "--empty"
+    """
+    Empties the index instead of reading a tree into it.
+    """
+
+    EXIT_CODE = "--exit-code"
+    """
+    Exits with status 2 when no reference matches.
+    """
+
+    FAST_FORWARD_ONLY = "--ff-only"
+    """
+    Refuses a merge that is not a fast-forward.
+    """
+
+    FIND_RENAMES = "--find-renames"
+    """
+    Pairs a deleted and an added file as one renamed file.
+    """
+
+    FIRST_PARENT = "--first-parent"
+    """
+    Follows only the first parent of each merge.
+    """
+
+    FIXED_STRINGS = "--fixed-strings"
+    """
+    Matches the pattern as text, not as a regular expression.
+    """
+
+    FORCE = "--force"
+    """
+    Overrides the safety check the command makes by default.
+    """
+
+    FORCE_REMOVE = "--force-remove"
+    """
+    Removes the path from the index even when the working tree still holds it.
+    """
+
+    FORCE_WITH_LEASE = "--force-with-lease"
+    """
+    Overwrites a remote reference only while it is where this checkout last saw it.
+    """
+
+    FORMAT = "--format"
+    """
+    Prints each entry in the format given as its value.
+    """
+
+    FULL_REFERENCE_NAME = "--symbolic-full-name"
+    """
+    Prints a reference's full name instead of its object.
+    """
+
+    GET = "--get"
+    """
+    Prints the value of the configuration key named.
+    """
+
+    GIT_DIRECTORY = "--git-dir"
+    """
+    Prints the repository's git directory.
+    """
+
+    HEADS = "--heads"
+    """
+    Lists only branches.
+    """
+
+    IS_ANCESTOR = "--is-ancestor"
+    """
+    Answers in the exit status whether the first commit is contained in the second.
+    """
+
+    LATEST_COMMIT_ONLY = "--depth=1"
+    """
+    Fetches only the latest commit of each reference, without its history.
+    """
+
+    LIST = "--list"
+    """
+    Lists the tags instead of creating one.
+    """
+
+    MERGED = "--merged"
+    """
+    Lists only what the named commit's history holds.
+    """
+
+    MESSAGE = "-m"
+    """
+    Gives the commit message as the next argument.
+    """
+
+    NAME_ONLY = "--name-only"
+    """
+    Lists only paths, without their modes, objects or stages.
+    """
+
+    NAME_STATUS = "--name-status"
+    """
+    Lists each changed path with the letter of its kind of change.
+    """
+
+    NEW_BRANCH = "-b"
+    """
+    Creates the branch named next and checks it out.
+    """
+
+    NO_COLOR = "--no-color"
+    """
+    Leaves colour codes out of the output.
+    """
+
+    NO_CONTEXT = "--unified=0"
+    """
+    Shows each hunk without any unchanged line around it.
+    """
+
+    NO_EDIT = "--no-edit"
+    """
+    Takes the generated commit message without opening an editor.
+    """
+
+    NO_EXTERNAL_DIFF = "--no-ext-diff"
+    """
+    Ignores any external diff program the configuration names.
+    """
+
+    NO_MERGES = "--no-merges"
+    """
+    Leaves merge commits out.
+    """
+
+    NO_MESSAGES = "--no-messages"
+    """
+    Leaves the merge's informational messages out of the output.
+    """
+
+    NO_PEELED_TAGS = "--refs"
+    """
+    Leaves out peeled tags and pseudo-references.
+    """
+
+    NO_SUBMODULES = "--recurse-submodules=no"
+    """
+    Leaves submodules unfetched.
+    """
+
+    NO_TAGS = "--no-tags"
+    """
+    Fetches no tags beside the references named.
+    """
+
+    NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
+    """
+    Leaves ``FETCH_HEAD`` to whoever else fetches.
+    """
+
+    NUL_TERMINATED = "-z"
+    """
+    Ends each path with :attr:`basstler.git.commands.GitOutputMarker.PATH_TERMINATOR`
+    instead of quoting it.
+    """
+
+    NUMSTAT = "--numstat"
+    """
+    Lists each changed file with the lines it adds and removes.
+    """
+
+    OBJECT_NAME_FORMAT = "--format=%(objectname)"
+    """
+    Prints each entry's object hash and nothing else.
+    """
+
+    ONE_COMMIT = "--max-count=1"
+    """
+    Lists at most one commit.
+    """
+
+    ONTO = "--onto"
+    """
+    Replays the commits onto the commit named next.
+    """
+
+    PARENT = "-p"
+    """
+    Names the next argument as a parent of the commit.
+    """
+
+    PARENTS = "--parents"
+    """
+    Prints each commit's parents after it.
+    """
+
+    PATTERN = "-e"
+    """
+    Takes the next argument as the pattern, even when it starts with ``-``.
+    """
+
+    OBJECT_EXISTS = "-e"
+    """
+    Answers in the exit status only whether the object exists; ``cat-file`` spells it as
+    :attr:`PATTERN` does.
+    """
+
+    PORCELAIN = "--porcelain"
+    """
+    Prints the status in the stable format meant for scripts.
+    """
+
+    PREFIX = "--prefix"
+    """
+    Names, as its value, the directory a subtree command works on.
+    """
+
+    PRUNE = "--prune"
+    """
+    Deletes the tracking references whose remote reference is gone.
+    """
+
+    QUIET = "--quiet"
+    """
+    Prints nothing but errors; for a diff, answers only in the exit status.
+    """
+
+    RECURSIVE = "-r"
+    """
+    Lists the files of every subdirectory too.
+    """
+
+    REFERENCE_AND_OBJECT_FORMAT = "--format=%(refname) %(objectname)"
+    """
+    Prints each reference's full name and its object hash.
+    """
+
+    REFERENCE_NAME_FORMAT = "--format=%(refname)"
+    """
+    Prints each reference's full name and nothing else.
+    """
+
+    RELATIVE = "--relative"
+    """
+    Shows paths relative to the current directory, leaving out those outside it.
+    """
+
+    RENAMES_ONLY = "--diff-filter=R"
+    """
+    Lists only renamed files.
+    """
+
+    RESET_BRANCH = "-B"
+    """
+    Creates the branch named next, or resets it when it exists, and checks it out.
+    """
+
+    REVERSE = "--reverse"
+    """
+    Lists the oldest commit first.
+    """
+
+    SET_UPSTREAM = "-u"
+    """
+    Makes the pushed branch track the remote branch.
+    """
+
+    SHOW_CURRENT = "--show-current"
+    """
+    Prints the checked-out branch's name.
+    """
+
+    STAGED = "--cached"
+    """
+    Compares the index instead of the working tree.
+    """
+
+    SUBJECT_FORMAT = "--format=%s"
+    """
+    Prints each commit's subject line and nothing else.
+    """
+
+    SYMBOLIC_REFERENCES = "--symref"
+    """
+    Also shows the reference each symbolic reference points to.
+    """
+
+    TAGS = "--tags"
+    """
+    Lists only tags.
+    """
+
+    TRACKED_FILES_ONLY = "--untracked-files=no"
+    """
+    Leaves untracked files out of the status.
+    """
+
+    UNMERGED_ONLY = "--diff-filter=U"
+    """
+    Lists only the files a merge left unmerged.
+    """
+
+    UPDATE_REFERENCES = "--update-refs"
+    """
+    Moves every branch pointing into the rebased commits along with them.
+    """
+
+    VERIFY = "--verify"
+    """
+    Fails unless the name resolves to exactly one object.
+    """
+
+    WHOLE_WORDS = "--word-regexp"
+    """
+    Matches the pattern only as a whole word.
+    """
+
+    WITHOUT_FILE_CONTENTS = "--filter=blob:none"
+    """
+    Fetches commits and trees, leaving file contents to be fetched when read.
+    """
+
+    WRITE_OBJECT = "-w"
+    """
+    Writes the object into the repository instead of only hashing it.
+    """
+
+    WRITE_TREE = "--write-tree"
+    """
+    Writes the merged tree, prints its object hash and reports conflicts in the exit
+    status.
+    """
+
+    def join_value(self, *, value: str) -> str:
+        """
+        :param value: The option's value.
+        :return: The option and its value as one argument.
+        """
+        return f"{self}={value}"

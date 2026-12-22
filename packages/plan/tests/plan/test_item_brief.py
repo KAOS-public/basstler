@@ -68,30 +68,31 @@ from .test_item_live_state import TRACKING_ISSUE_COMMENTS_PATH, FixedConflicts
 
 # %% the briefed plan
 
-BRIEFED_MANIFEST = PlanManifest.from_file(DatasetLocation.BRIEF_PLAN)
+BRIEFED_MANIFEST = PlanManifest.from_file(path=DatasetLocation.BRIEF_PLAN)
 """
 The plan the tests publish and brief an item of.
 """
 
-BRIEFED_ITEM = BRIEFED_MANIFEST.item_named("briefed-item")
+BRIEFED_ITEM = BRIEFED_MANIFEST.item_named(identifier="briefed-item")
 """
 The item every brief is read for.
 """
 
-BRIEFED_ITEM_SELECTION = ItemByIdentifier(BRIEFED_ITEM.identifier)
+BRIEFED_ITEM_SELECTION = ItemByIdentifier(identifier=BRIEFED_ITEM.identifier)
 """
 The selection a brief is read with unless a test names another.
 """
 
 FOREIGN_MANIFEST = PlanManifest.from_file(
-    DatasetLocation.PLANS / FixturePlanId.OTHER / PlanDocument.MANIFEST
+    path=DatasetLocation.PLANS / FixturePlanId.OTHER / PlanDocument.MANIFEST
 )
 """
 The other plan one of the briefed item's dependencies belongs to.
 """
 
 UNREAD_LIVE_STATE = ItemLiveState(
-    pull_request=PullRequestStanding(None, LiveState.NO_PULL_REQUEST), readings={}
+    pull_request=PullRequestStanding(reference=None, state=LiveState.NO_PULL_REQUEST),
+    readings={},
 )
 """
 The live state of a brief built directly, whose tests are not about it.
@@ -107,8 +108,10 @@ def pull_request_of(
     :return: The item's pull request, on the plan's default repository.
     """
     return PullRequestReference(
-        Repository.parse(manifest.content[ManifestKey.DEFAULT_REPOSITORY.key]),
-        manifest.item_named(item_identifier).content[
+        repository=Repository.parse(
+            text=manifest.content[ManifestKey.DEFAULT_REPOSITORY.key]
+        ),
+        number=manifest.item_named(identifier=item_identifier).content[
             ManifestKey.PULL_REQUEST_NUMBER.key
         ],
     )
@@ -144,21 +147,21 @@ def briefed_repository(scratch_repository: ScratchRepository) -> ScratchReposito
     scratch_repository.install_hook_scripts(
         PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name
     )
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {
+        files={
             PlanDocument.MANIFEST.path_within_notes_branch(
-                BRIEFED_MANIFEST.identifier
+                plan_identifier=BRIEFED_MANIFEST.identifier
             ): DatasetLocation.BRIEF_PLAN.read_text(encoding="utf-8"),
             PlanDocument.ROADMAP.path_within_notes_branch(
-                BRIEFED_MANIFEST.identifier
+                plan_identifier=BRIEFED_MANIFEST.identifier
             ): DatasetLocation.BRIEF_ROADMAP.read_text(encoding="utf-8"),
             ProjectLocation.PLAN_RULES: DatasetLocation.REPOSITORY_RULES.read_text(
                 encoding="utf-8"
             ),
             PlanDocument.MANIFEST.path_within_notes_branch(
-                FOREIGN_MANIFEST.identifier
+                plan_identifier=FOREIGN_MANIFEST.identifier
             ): (
                 DatasetLocation.PLANS / FixturePlanId.OTHER / PlanDocument.MANIFEST
             ).read_text(encoding="utf-8"),
@@ -180,10 +183,10 @@ def read_brief(
     :return: The brief, rendered and parsed back.
     """
     brief = ItemBrief.read(
-        repository.project_root,
-        BRIEFED_MANIFEST.identifier,
-        selection,
-        sources_over(pull_request_source),
+        project_root=repository.project_root,
+        plan_identifier=BRIEFED_MANIFEST.identifier,
+        selection=selection,
+        sources=sources_over(pull_request_source),
     )
     return yaml.safe_load(brief.render())
 
@@ -196,7 +199,7 @@ def sources_over(pull_request_source: RecordedPullRequestSource) -> LiveStateSou
     """
     return LiveStateSources(
         pull_requests=pull_request_source,
-        client=ReplayingRestClient({TRACKING_ISSUE_COMMENTS_PATH: [[]]}),
+        client=ReplayingRestClient(responses={TRACKING_ISSUE_COMMENTS_PATH: [[]]}),
         conflicts=FixedConflicts(),
         reads_review_state=True,
     )
@@ -209,8 +212,11 @@ def test_the_brief_holds_the_plan_header_and_the_item(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief holds the plan header and the item.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
-    header = BRIEFED_MANIFEST.item_header(BRIEFED_ITEM)
+    header = BRIEFED_MANIFEST.item_header(item=BRIEFED_ITEM)
 
     assert {key: brief[key] for key in header} == header
 
@@ -219,6 +225,9 @@ def test_the_brief_says_which_dependencies_are_ready_to_build_on(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief says which dependencies are ready to build on.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert [
@@ -237,11 +246,14 @@ def test_the_brief_resolves_a_dependency_in_another_plan(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief resolves a dependency in another plan.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert (
         brief[ItemBriefKey.DEPENDENCIES][-1][ReadinessField.TITLE]
-        == FOREIGN_MANIFEST.item_named(ForeignItemId.READY).content[
+        == FOREIGN_MANIFEST.item_named(identifier=ForeignItemId.READY).content[
             ManifestKey.TITLE.key
         ]
     )
@@ -251,12 +263,15 @@ def test_the_brief_holds_the_plans_standing_rules(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief holds the plans standing rules.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert (
         brief[ItemSummaryKey.STANDING_RULES]
         == Roadmap.from_text(
-            DatasetLocation.BRIEF_ROADMAP.read_text(encoding="utf-8")
+            text=DatasetLocation.BRIEF_ROADMAP.read_text(encoding="utf-8")
         ).entries
     )
 
@@ -266,7 +281,7 @@ def test_the_standing_rules_are_measured_as_the_brief_prints_them():
     The size the plan save warns on is the size the standing rules take in a brief.
     """
     roadmap = Roadmap.from_text(
-        DatasetLocation.BRIEF_ROADMAP.read_text(encoding="utf-8")
+        text=DatasetLocation.BRIEF_ROADMAP.read_text(encoding="utf-8")
     )
     rendered = ItemBrief(
         manifest=BRIEFED_MANIFEST,
@@ -287,12 +302,15 @@ def test_the_brief_holds_the_repositorys_rules(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief holds the repositorys rules.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert brief[ItemBriefKey.REPOSITORY_RULES] == [
         {"id": rule.identifier, "text": rule.text}
         for rule in RepositoryRules.from_yaml(
-            DatasetLocation.REPOSITORY_RULES.read_text(encoding="utf-8")
+            text=DatasetLocation.REPOSITORY_RULES.read_text(encoding="utf-8")
         ).rules
     ]
 
@@ -301,7 +319,12 @@ def test_a_repository_without_rules_is_briefed_with_none(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
-    briefed_repository.remove_from_notes_branch(ProjectLocation.PLAN_RULES)
+    """
+    A repository without rules is briefed with none.
+    """
+    briefed_repository.remove_from_notes_branch(
+        relative_path=ProjectLocation.PLAN_RULES
+    )
 
     brief = read_brief(briefed_repository, pull_request_source)
 
@@ -312,10 +335,13 @@ def test_an_item_is_briefed_the_same_by_its_branch(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    An item is briefed the same by its branch.
+    """
     by_branch = read_brief(
         briefed_repository,
         pull_request_source,
-        ItemByBranch(BRIEFED_ITEM.content[ManifestKey.BRANCH.key]),
+        ItemByBranch(branch=BRIEFED_ITEM.content[ManifestKey.BRANCH.key]),
     )
 
     assert by_branch == read_brief(briefed_repository, pull_request_source)
@@ -325,8 +351,15 @@ def test_an_item_the_plan_does_not_track_is_refused(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    An item the plan does not track is refused.
+    """
     with pytest.raises(ItemNotTrackedError):
-        read_brief(briefed_repository, pull_request_source, ItemByIdentifier("missing"))
+        read_brief(
+            briefed_repository,
+            pull_request_source,
+            ItemByIdentifier(identifier="missing"),
+        )
 
 
 # %% the item's live state
@@ -341,7 +374,9 @@ def test_the_brief_holds_the_items_live_state(
     """
     brief = read_brief(briefed_repository, pull_request_source)
     live_state = ItemLiveState.read(
-        BRIEFED_MANIFEST, BRIEFED_ITEM, sources_over(pull_request_source)
+        manifest=BRIEFED_MANIFEST,
+        item=BRIEFED_ITEM,
+        sources=sources_over(pull_request_source),
     ).to_json()
 
     assert {key: brief[key] for key in live_state} == live_state
@@ -357,11 +392,13 @@ def test_a_brief_with_a_busy_pull_request_fits_its_size_limit(
     long_finding = "x" * CheckedSection.maximum_finding_length * 2
     busy = ItemLiveState(
         pull_request=PullRequestStanding(
-            pull_request_of(BRIEFED_MANIFEST, "draft-dependency"),
-            LiveState.OPEN_DRAFT,
+            reference=pull_request_of(BRIEFED_MANIFEST, "draft-dependency"),
+            state=LiveState.OPEN_DRAFT,
         ),
         readings={
-            key: CheckedSection([long_finding] * 20, findings_need_attention=True)
+            key: CheckedSection(
+                findings=[long_finding] * 20, findings_need_attention=True
+            )
             for key in (
                 LiveStateKey.CHECKS,
                 LiveStateKey.UNRESOLVED_THREADS,
@@ -371,16 +408,16 @@ def test_a_brief_with_a_busy_pull_request_fits_its_size_limit(
         }
         | {
             LiveStateKey.UPSTREAM: UncheckedSection(
-                UncheckedReason.UPSTREAM_NOT_MIRRORED
+                reason=UncheckedReason.UPSTREAM_NOT_MIRRORED
             )
         },
     )
     brief = replace(
         ItemBrief.read(
-            briefed_repository.project_root,
-            BRIEFED_MANIFEST.identifier,
-            BRIEFED_ITEM_SELECTION,
-            sources_over(pull_request_source),
+            project_root=briefed_repository.project_root,
+            plan_identifier=BRIEFED_MANIFEST.identifier,
+            selection=BRIEFED_ITEM_SELECTION,
+            sources=sources_over(pull_request_source),
         ),
         live_state=busy,
     )
@@ -400,7 +437,8 @@ def test_the_command_prints_the_brief(
     The command line prints the same brief :meth:`ItemBrief.read` builds.
     """
     ItemBriefCommandLine(
-        sources_over(pull_request_source), briefed_repository.project_root
+        sources=sources_over(pull_request_source),
+        project_root=briefed_repository.project_root,
     ).app(
         [
             ItemBriefOption.PLAN,
@@ -424,10 +462,10 @@ def test_the_command_leaves_the_upstream_of_a_forked_plan_repository_unread(
     The command never reads a fork's upstream.
     """
     plan_repository = Repository.parse(
-        BRIEFED_MANIFEST.content[ManifestKey.DEFAULT_REPOSITORY.key]
+        text=BRIEFED_MANIFEST.content[ManifestKey.DEFAULT_REPOSITORY.key]
     )
     fork = json.loads(DatasetLocation.REPOSITORY_FORK.read_text(encoding="utf-8"))
-    upstream = Repository.parse(fork["parent"]["full_name"])
+    upstream = Repository.parse(text=fork["parent"]["full_name"])
     client = RecordedGitHubClient(
         responses={f"/{plan_repository.api_path}": fork},
         pages={
@@ -472,7 +510,7 @@ def test_the_brief_of_an_item_with_external_dependencies_says_what_to_do_with_th
         plan_description="What the other plan is for.",
     )
     item = PlanItem(
-        {
+        content={
             **BRIEFED_ITEM.content,
             ManifestKey.EXTERNAL_DEPENDENCIES.key: [record.content],
         }
@@ -498,6 +536,9 @@ def test_the_brief_of_an_item_without_external_dependencies_has_no_such_guidance
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief of an item without external dependencies has no such guidance.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert ItemBriefKey.EXTERNAL_DEPENDENCIES_GUIDANCE not in brief
@@ -511,7 +552,10 @@ def test_the_brief_of_an_item_with_sources_says_to_read_and_compare_with_them():
     An item naming sources is told to read and compare with them.
     """
     item = PlanItem(
-        {**BRIEFED_ITEM.content, ManifestKey.SOURCES.key: [ITEM_SOURCE.to_json()]}
+        content={
+            **BRIEFED_ITEM.content,
+            ManifestKey.SOURCES.key: [ITEM_SOURCE.to_json()],
+        }
     )
 
     brief = yaml.safe_load(
@@ -532,6 +576,9 @@ def test_the_brief_of_an_item_without_sources_has_no_such_guidance(
     briefed_repository: ScratchRepository,
     pull_request_source: RecordedPullRequestSource,
 ):
+    """
+    The brief of an item without sources has no such guidance.
+    """
     brief = read_brief(briefed_repository, pull_request_source)
 
     assert ItemBriefKey.SOURCES_GUIDANCE not in brief

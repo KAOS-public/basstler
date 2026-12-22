@@ -28,7 +28,7 @@ from basstler.locations import ProjectLocation
 
 from basstler_testing.scratch_repository import ScratchRepository
 
-SHARED_NOTES = Repository.parse("an-owner/a-team-project")
+SHARED_NOTES = Repository.parse(text="an-owner/a-team-project")
 """
 A notes repository its owner shares with colleagues.
 """
@@ -41,7 +41,7 @@ The login of someone who shares :data:`SHARED_NOTES` without owning it.
 # %% a GitHub answering from memory
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AccountReadingClient(GitHubAttemptClient):
     """
     Answers the authenticated account's read with :attr:`login`, or refuses it when that
@@ -58,12 +58,12 @@ class AccountReadingClient(GitHubAttemptClient):
     Every path read, oldest first.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         self.reads.append(path)
         if self.login is not None:
-            return GitHubResponse({AccountField.LOGIN.value: self.login})
+            return GitHubResponse(body={AccountField.LOGIN.value: self.login})
         return GitHubResponse(
-            None,
+            body=None,
             failure=GitHubRequestFailed(
                 status=HTTPStatus.UNAUTHORIZED,
                 detail="",
@@ -73,7 +73,7 @@ class AccountReadingClient(GitHubAttemptClient):
             ),
         )
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         raise AssertionError(f"the identity lookup sent a write: {write}")
 
 
@@ -81,12 +81,18 @@ class AccountReadingClient(GitHubAttemptClient):
 
 
 def test_the_owner_keeps_the_identity_file_it_always_had():
+    """
+    The owner keeps the identity file it always had.
+    """
     record = GitIdentityRecord(notes_repository=SHARED_NOTES, login=SHARED_NOTES.owner)
 
     assert record.path == PurePosixPath(ProjectLocation.GIT_IDENTITY)
 
 
 def test_the_owner_is_recognized_whatever_the_case_of_the_login():
+    """
+    The owner is recognized whatever the case of the login.
+    """
     record = GitIdentityRecord(
         notes_repository=SHARED_NOTES, login=SHARED_NOTES.owner.upper()
     )
@@ -95,6 +101,9 @@ def test_the_owner_is_recognized_whatever_the_case_of_the_login():
 
 
 def test_a_colleague_gets_a_file_named_after_their_login():
+    """
+    A colleague gets a file named after their login.
+    """
     record = GitIdentityRecord(notes_repository=SHARED_NOTES, login=COLLEAGUE)
 
     assert record.path == (
@@ -104,12 +113,18 @@ def test_a_colleague_gets_a_file_named_after_their_login():
 
 
 def test_an_unknown_login_falls_back_to_the_owner_s_file():
+    """
+    An unknown login falls back to the owner s file.
+    """
     record = GitIdentityRecord(notes_repository=SHARED_NOTES, login=None)
 
     assert record.path == PurePosixPath(ProjectLocation.GIT_IDENTITY)
 
 
 def test_a_notes_remote_naming_no_repository_falls_back_to_the_owner_s_file():
+    """
+    A notes remote naming no repository falls back to the owner s file.
+    """
     record = GitIdentityRecord(notes_repository=None, login=COLLEAGUE)
 
     assert record.path == PurePosixPath(ProjectLocation.GIT_IDENTITY)
@@ -152,10 +167,10 @@ def test_the_session_s_login_and_notes_repository_are_read(
     """
     A session's record holds its GitHub login and the repository its notes are on.
     """
-    scratch_repository.serve_notes_remote_as(SHARED_NOTES.clone_url)
+    scratch_repository.serve_notes_remote_as(clone_url=SHARED_NOTES.clone_url)
     client = AccountReadingClient(login=COLLEAGUE)
 
-    record = GitIdentityRecord.of_session(
+    record = GitIdentityRecord.from_session(
         project_root=scratch_repository.project_root, environment={}, client=client
     )
 
@@ -172,7 +187,7 @@ def test_github_is_not_asked_whose_session_it_is_for_notes_off_github(
     """
     client = AccountReadingClient(login=COLLEAGUE)
 
-    record = GitIdentityRecord.of_session(
+    record = GitIdentityRecord.from_session(
         project_root=scratch_repository.project_root, environment={}, client=client
     )
 
@@ -186,9 +201,9 @@ def test_a_refused_account_read_leaves_the_login_unknown(
     """
     A refused account read leaves the login unknown.
     """
-    scratch_repository.serve_notes_remote_as(SHARED_NOTES.clone_url)
+    scratch_repository.serve_notes_remote_as(clone_url=SHARED_NOTES.clone_url)
 
-    record = GitIdentityRecord.of_session(
+    record = GitIdentityRecord.from_session(
         project_root=scratch_repository.project_root,
         environment={},
         client=AccountReadingClient(login=None),

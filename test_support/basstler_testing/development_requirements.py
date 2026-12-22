@@ -40,12 +40,14 @@ class DevelopmentRequirements(ValidatedJSONModel):
     """
 
     @classmethod
-    def read(cls, directory: Path) -> DevelopmentRequirements:
+    def read(cls, *, directory: Path) -> DevelopmentRequirements:
         """
         :param directory: A distribution's directory in the workspace, or the
             workspace's root.
         :return: What its ``pyproject.toml`` lists for its tests.
         """
         return cls.from_json(
-            tomllib.loads(TextFile(directory / WorkspaceLocation.METADATA).read())
+            data=tomllib.loads(
+                TextFile(path=directory / WorkspaceLocation.METADATA).read()
+            )
         )

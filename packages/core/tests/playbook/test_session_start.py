@@ -1,0 +1,501 @@
+"""
+Tests for :mod:`basstler.playbook.session_start`: the playbook's session-start steps,
+each answering one row of the summary whatever the step does.
+"""
+
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import time
+from collections.abc import Iterator
+from concurrent.futures import Future, wait
+from pathlib import Path
+from threading import Barrier, Timer
+
+import pytest
+
+import basstler.playbook.session_start
+import basstler_testing
+from basstler.credential_redaction import CredentialRedaction
+from basstler.environment import PythonVariable
+from basstler.locations import ClaudeCodeVariable, ProjectLocation
+from basstler.playbook.exceptions import ReportLineNotPrintable
+from basstler.playbook.playbook import Playbook, PlaybookFile
+from basstler.playbook.session_start import (
+    NOT_CHECKED_PREFIX,
+    Deadline,
+    SessionStart,
+    SummaryRow,
+)
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import PlaybookSnippet
+from basstler_testing.session_start_steps import (
+    Check,
+    CheckoutChange,
+    ListingCheck,
+    LocalStep,
+    RaisingStep,
+    SilentStep,
+    SlowUpdate,
+    WaitingCheck,
+    WaitingStep,
+)
+
+DEADLINE_SECONDS = 0.5
+"""
+How long the tests wait for the steps, short so a check that never answers costs little.
+"""
+
+LATE_ANSWER_SECONDS = 4 * DEADLINE_SECONDS
+"""
+When a step that should be left behind at the deadline answers after all.
+"""
+
+# %% the order the steps run in
+
+
+def test_the_local_steps_run_and_report_before_the_checks(tmp_path: Path):
+    """
+    A local step runs, and has its row, before a check listed ahead of it.
+    """
+    runs: list[str] = []
+    check, local_step = (
+        Check(line="answered", runs=runs),
+        LocalStep(line="written", runs=runs),
+    )
+    rows = SessionStart(playbook=Playbook(components=(check, local_step))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert (runs, rows) == (
+        [local_step.summary_label, check.summary_label],
+        (
+            SummaryRow(summary_label=local_step.summary_label, line=local_step.line),
+            SummaryRow(summary_label=check.summary_label, line=check.line),
+        ),
+    )
+
+
+def test_the_rows_before_the_checks_are_answered_before_a_check_starts(tmp_path: Path):
+    """
+    A caller can go on once the steps that write are done, while the checks run.
+    """
+    runs: list[str] = []
+    check, local_step = (
+        Check(line="answered", runs=runs),
+        LocalStep(line="written", runs=runs),
+    )
+    answered = SessionStart(
+        playbook=Playbook(components=(check, local_step))
+    ).answered_rows(project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS)
+    assert (next(answered), list(runs)) == (
+        (SummaryRow(summary_label=local_step.summary_label, line=local_step.line),),
+        [local_step.summary_label],
+    )
+    assert list(answered) == [
+        (SummaryRow(summary_label=check.summary_label, line=check.line),)
+    ]
+
+
+def test_the_checks_run_at_the_same_time(tmp_path: Path):
+    """
+    Two checks that each answer only while the other runs both answer.
+    """
+    barrier = Barrier(2, timeout=DEADLINE_SECONDS)
+    checks = (WaitingCheck(line="met", waited_for=barrier),) * 2
+    rows = SessionStart(playbook=Playbook(components=checks)).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert (
+        rows == (SummaryRow(summary_label=WaitingCheck.summary_label, line="met"),) * 2
+    )
+
+
+def test_a_step_with_nothing_to_say_has_no_row(tmp_path: Path):
+    """
+    The summary goes from the row before it to the row after it.
+    """
+    silent_step, check = SilentStep(line="never said"), Check(line="answered")
+    rows = SessionStart(playbook=Playbook(components=(silent_step, check))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert rows == (SummaryRow(summary_label=check.summary_label, line=check.line),)
+
+
+# %% a step that does not answer as it should
+
+
+def test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on(
+    tmp_path: Path,
+):
+    """
+    The step's error becomes its row, and the steps after it still answer.
+    """
+    raising_step = RaisingStep(
+        line="never answered", error=LookupError("no notes branch")
+    )
+    check = Check(line="answered")
+    rows = SessionStart(playbook=Playbook(components=(raising_step, check))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert rows == (
+        SummaryRow.from_failure(
+            summary_label=raising_step.summary_label, error=raising_step.error
+        ),
+        SummaryRow(summary_label=check.summary_label, line=check.line),
+    )
+
+
+def test_a_step_reporting_more_than_one_line_is_reported_not_checked(tmp_path: Path):
+    """
+    A line that would break the summary's layout is refused as the step's error.
+    """
+    step = LocalStep(line="two\nlines")
+    rows = SessionStart(playbook=Playbook(components=(step,))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert rows == (
+        SummaryRow.from_failure(
+            summary_label=step.summary_label,
+            error=ReportLineNotPrintable(line=step.line),
+        ),
+    )
+
+
+@pytest.fixture
+def hanging_check() -> Iterator[WaitingCheck]:
+    """
+    :return: A check that answers only once the test is over.
+    """
+    check = WaitingCheck(line="answered too late")
+    yield check
+    check.waited_for.set()
+
+
+def test_a_check_not_answering_by_the_deadline_is_reported_not_checked(
+    tmp_path: Path, hanging_check: WaitingCheck
+):
+    """
+    The run ends at the deadline, with the late check's row saying so.
+    """
+    check = Check(line="answered")
+    rows = SessionStart(playbook=Playbook(components=(hanging_check, check))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert rows == (
+        SummaryRow.from_lateness(
+            summary_label=hanging_check.summary_label, deadline_seconds=DEADLINE_SECONDS
+        ),
+        SummaryRow(summary_label=check.summary_label, line=check.line),
+    )
+
+
+MORE_CHECKS_THAN_WORKERS = 33
+"""
+One more than the threads a pool has by default on any machine.
+"""
+
+
+def test_a_check_never_started_by_the_deadline_is_reported_not_checked(
+    tmp_path: Path, hanging_check: WaitingCheck
+):
+    """
+    A check still queued behind the others is as unanswered as one still running.
+    """
+    checks = (hanging_check,) * MORE_CHECKS_THAN_WORKERS
+
+    rows = SessionStart(playbook=Playbook(components=checks)).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+
+    assert rows == (
+        (
+            SummaryRow.from_lateness(
+                summary_label=hanging_check.summary_label,
+                deadline_seconds=DEADLINE_SECONDS,
+            ),
+        )
+        * MORE_CHECKS_THAN_WORKERS
+    )
+
+
+@pytest.fixture
+def hanging_local_step() -> Iterator[WaitingStep]:
+    """
+    :return: A local step that answers well after the deadline, so a run that waits for
+        it fails instead of hanging.
+    """
+    step = WaitingStep(line="answered too late")
+    release = Timer(LATE_ANSWER_SECONDS, step.waited_for.set)
+    release.start()
+    yield step
+    release.cancel()
+    step.waited_for.set()
+
+
+def test_a_local_step_not_answering_by_the_deadline_ends_the_run_there(
+    tmp_path: Path, hanging_local_step: WaitingStep
+):
+    """
+    The deadline covers the local steps too: the run ends at it, and the steps that were
+    still to come are reported not checked.
+    """
+    later_step, check = LocalStep(line="written"), Check(line="answered")
+    rows = SessionStart(
+        playbook=Playbook(components=(hanging_local_step, later_step, check))
+    ).run(project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS)
+    assert rows == tuple(
+        SummaryRow.from_lateness(
+            summary_label=step.summary_label, deadline_seconds=DEADLINE_SECONDS
+        )
+        for step in (hanging_local_step, later_step, check)
+    )
+
+
+def wait_ending_early(deadline: Deadline, *answers: Future) -> None:
+    """
+    Stands in for :meth:`Deadline.wait_for`, giving up well before the deadline, as a
+    coarse clock does by a moment.
+    """
+    wait(answers, timeout=DEADLINE_SECONDS)
+
+
+def test_a_local_step_unanswered_by_a_wait_ending_early_ends_the_run_there(
+    tmp_path: Path,
+    hanging_local_step: WaitingStep,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    No step starts beside one still running, though the deadline does not read as
+    passed.
+    """
+    monkeypatch.setattr(Deadline, "wait_for", wait_ending_early)
+    runs: list[str] = []
+    later_step, check = (
+        LocalStep(line="written", runs=runs),
+        Check(line="answered", runs=runs),
+    )
+    deadline_seconds = 60 * DEADLINE_SECONDS
+
+    rows = SessionStart(
+        playbook=Playbook(components=(hanging_local_step, later_step, check))
+    ).run(project_root=tmp_path, deadline_seconds=deadline_seconds)
+
+    assert (runs, rows) == (
+        [],
+        tuple(
+            SummaryRow.from_lateness(
+                summary_label=step.summary_label, deadline_seconds=deadline_seconds
+            )
+            for step in (hanging_local_step, later_step, check)
+        ),
+    )
+
+
+# %% a step that changes the checkout
+
+
+def test_a_change_of_the_checkout_that_has_begun_is_waited_for(tmp_path: Path):
+    """
+    Left halfway, it would go on writing files the user may be editing by then.
+
+    Its row is the answer it gave, and no later step starts, since the deadline has
+    passed.
+    """
+    change = CheckoutChange(line="changed", changing_seconds=2 * DEADLINE_SECONDS)
+    runs: list[str] = []
+    later_step, check = (
+        SlowUpdate(line="written", runs=runs, seconds=0),
+        Check(line="answered", runs=runs),
+    )
+
+    rows = SessionStart(playbook=Playbook(components=(change, later_step, check))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+
+    assert TextFile(path=tmp_path / change.changed_file).read() == change.line
+    assert (runs, rows) == (
+        [],
+        (
+            SummaryRow(summary_label=change.summary_label, line=change.line),
+            SummaryRow.from_lateness(
+                summary_label=later_step.summary_label,
+                deadline_seconds=DEADLINE_SECONDS,
+            ),
+            SummaryRow.from_lateness(
+                summary_label=check.summary_label, deadline_seconds=DEADLINE_SECONDS
+            ),
+        ),
+    )
+
+
+def test_a_change_of_the_checkout_not_begun_by_the_deadline_never_begins(
+    tmp_path: Path,
+):
+    """
+    What prepares it is left behind at the deadline, and ends without changing anything.
+    """
+    change = CheckoutChange(line="changed", preparing_seconds=2 * DEADLINE_SECONDS)
+
+    rows = SessionStart(playbook=Playbook(components=(change,))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+
+    assert rows == (
+        SummaryRow.from_lateness(
+            summary_label=change.summary_label, deadline_seconds=DEADLINE_SECONDS
+        ),
+    )
+    assert change.prepared.wait(LATE_ANSWER_SECONDS)
+    time.sleep(DEADLINE_SECONDS)
+    assert not (tmp_path / change.changed_file).exists()
+
+
+def test_a_preparation_that_raises_changes_nothing(tmp_path: Path):
+    """
+    The row names the error, as of any other step.
+    """
+    change = CheckoutChange(line="changed", preparing_seconds=-1)
+
+    (row,) = SessionStart(playbook=Playbook(components=(change,))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+
+    assert row.line.startswith(NOT_CHECKED_PREFIX)
+    assert not (tmp_path / change.changed_file).exists()
+
+
+def test_what_a_step_lists_stands_below_its_row_s_line(tmp_path: Path):
+    """
+    A step that names several things lists each on a line of its own, indented further
+    than the summary's rows.
+    """
+    step = ListingCheck(line="two of them:", details=("one", "another"))
+    (row,) = SessionStart(playbook=Playbook(components=(step,))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    line = SummaryRow(summary_label=step.summary_label, line=step.line).rendered
+    assert row.rendered.splitlines() == [line, "    one", "    another"]
+
+
+def test_a_listed_text_of_more_than_one_line_is_reported_not_checked(tmp_path: Path):
+    """
+    What a step lists is refused as its line is, when it would break the layout.
+    """
+    step = ListingCheck(line="one of them:", details=("two\nlines",))
+    rows = SessionStart(playbook=Playbook(components=(step,))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+    assert rows == (
+        SummaryRow.from_failure(
+            summary_label=step.summary_label,
+            error=ReportLineNotPrintable(line=step.details[0]),
+        ),
+    )
+
+
+def test_a_failure_s_row_shows_no_credential():
+    """
+    The error a step raised may name a remote's whole URL, its token included.
+    """
+    token = "a-token-of-no-known-shape"
+    error = LookupError(f"nothing at https://user:{token}@github.com/owner/project")
+    row = SummaryRow.from_failure(summary_label="check", error=error)
+    assert row.line == (
+        f"{NOT_CHECKED_PREFIX}{CredentialRedaction(known_credentials=()).redacted(text=str(error))}"
+    )
+    assert token not in row.line
+
+
+def test_every_row_s_line_starts_in_the_same_column():
+    """
+    Rows of labels of different lengths line up, as the summary's other lines do.
+    """
+    rows = (
+        SummaryRow(summary_label="plan", line="tracked"),
+        SummaryRow(summary_label="personal notes", line="tracked"),
+    )
+    assert len({row.rendered.index(row.line) for row in rows}) == 1
+
+
+# %% the command
+
+
+def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
+    tmp_path: Path,
+):
+    """
+    What a step prints, or writes to standard output's descriptor itself or through a
+    child process, stays out of the rows, and the command ends at the deadline though a
+    check is still running.
+    """
+    TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(
+            path=PlaybookSnippet.SESSION_START_MISBEHAVING / ProjectLocation.PLAYBOOK
+        ).read()
+    )
+    result = subprocess.run(
+        (
+            sys.executable,
+            "-m",
+            basstler.playbook.session_start.__name__,
+            "--deadline-seconds",
+            str(DEADLINE_SECONDS),
+        ),
+        capture_output=True,
+        encoding="utf-8",
+        env={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
+        },
+    )
+    printing_step, writing_step, hanging_check, check = (
+        PlaybookFile(project_root=tmp_path).read().components
+    )
+    rows = (
+        SummaryRow(summary_label=printing_step.summary_label, line=printing_step.line),
+        SummaryRow(summary_label=writing_step.summary_label, line=writing_step.line),
+        SummaryRow.from_lateness(
+            summary_label=hanging_check.summary_label, deadline_seconds=DEADLINE_SECONDS
+        ),
+        SummaryRow(summary_label=check.summary_label, line=check.line),
+    )
+    assert (result.returncode, result.stdout) == (
+        0,
+        "".join(f"{row.rendered}\n" for row in rows),
+    ), result.stderr
+
+
+def test_the_command_separates_the_checks_rows_when_asked(tmp_path: Path):
+    """
+    The empty line says every step before the checks is done, even where there is none.
+    """
+    TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(
+            path=PlaybookSnippet.SESSION_START_CHECK / ProjectLocation.PLAYBOOK
+        ).read()
+    )
+    printed = subprocess.check_output(
+        (
+            sys.executable,
+            "-m",
+            basstler.playbook.session_start.__name__,
+            "--separate-checks",
+        ),
+        encoding="utf-8",
+        env={
+            **os.environ,
+            ClaudeCodeVariable.PROJECT_DIRECTORY: str(tmp_path),
+            PythonVariable.IMPORT_PATH: Path(
+                basstler_testing.__file__
+            ).parent.parent.as_posix(),
+        },
+    )
+    (check,) = PlaybookFile(project_root=tmp_path).read().components
+    row = SummaryRow(summary_label=check.summary_label, line=check.line)
+    assert printed == f"\n{row.rendered}\n"

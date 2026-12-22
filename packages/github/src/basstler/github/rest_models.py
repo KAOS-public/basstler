@@ -46,7 +46,7 @@ class RestResponse:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestEnd(Branch[Repository]):
     """
     One end of a pull request - the branch it is opened from or merges into - at the
@@ -63,7 +63,7 @@ class PullRequestEnd(Branch[Repository]):
         """
         :return: The branch itself, apart from the commit it was read at.
         """
-        return Branch(self.repository, self.name)
+        return Branch(repository=self.repository, name=self.name)
 
 
 class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
@@ -76,14 +76,16 @@ class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
     def read_keys(self) -> frozenset[str]:
         return frozenset({"ref", "sha", "repo", "full_name"})
 
-    def read(self, value: Any, read: HasRepository | None) -> PullRequestEnd:
+    def read(self, *, value: Any, read: HasRepository | None) -> PullRequestEnd:
         if value["repo"] is None:
-            raise RepositoryUnknown(value["ref"])
+            raise RepositoryUnknown(owned_text=value["ref"])
         return PullRequestEnd(
-            Repository.parse(value["repo"]["full_name"]), value["ref"], value["sha"]
+            repository=Repository.parse(text=value["repo"]["full_name"]),
+            name=value["ref"],
+            commit=value["sha"],
         )
 
-    def write(self, owned: PullRequestEnd) -> dict[str, Any]:
+    def write(self, *, owned: PullRequestEnd) -> dict[str, Any]:
         return {
             "ref": owned.name,
             "sha": owned.commit,
@@ -118,7 +120,7 @@ class PullRequestAtHead(PullRequestNumber):
     The branch it was opened from.
     """
 
-    def is_at(self, other: PullRequestAtHead) -> bool:
+    def is_at(self, *, other: PullRequestAtHead) -> bool:
         """
         :param other: A pull request.
         :return: Whether it is the same pull request at the same head commit.
@@ -237,7 +239,7 @@ class RestReviewComment(
     ReviewComment,
     config=ConfigDict(
         alias_generator=RenamedKeys(
-            {
+            keys={
                 "database_identifier": "id",
                 "author": "user",
                 "quoted_code": "diff_hunk",
@@ -287,7 +289,7 @@ class RestReviewThread(RestResponse, ValidatedJSONModel):
     The comments in the thread, oldest first.
     """
 
-    def thread(self, comments: dict[int, ThreadComment]) -> ReviewThread:
+    def thread(self, *, comments: dict[int, ThreadComment]) -> ReviewThread:
         """
         Fill the thread in with its comments.
 
@@ -361,6 +363,11 @@ class CheckRunAnnotation(ValidatedJSONModel):
     message: str
     """
     What it says.
+    """
+
+    title: str | None = None
+    """
+    What it is about, when the check run gave it a title.
     """
 
     @property

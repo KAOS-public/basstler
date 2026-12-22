@@ -1,12 +1,6 @@
 """
-Performs the one-time personal-notes setup without a session: points the notes remote at
-a repository you own, creates the notes branch, optionally seeds it and records your git
-identity, picks the notes up in this clone, and checks the pull request labels the
-tooling applies.
-
-Safe to re-run: each step is skipped when check-setup.sh already reports it done. Exits
-with check-setup.sh's own final status, so a setup that only half worked never reports
-success.
+Performs the one-time personal-notes setup without a session, skipping each step
+check-setup.sh reports done, and exits with check-setup.sh's own final status.
 
 Usage:
     "${BASSTLER_PYTHON}" -m basstler.setup.personal_notes --remote <name-or-url> \\
@@ -24,13 +18,14 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.bash import Bash
 from basstler.class_property import classproperty
 from basstler.email_address import EmailAddress
 from basstler.environment import GitHubCredentialVariable
 from basstler.exceptions import MalformedEmailAddressError
 from basstler.exit_codes import CommandFailure, PersonalNotesSetupExitCode
-from basstler.git.commands import TransientGitSetting
+from basstler.git.commands import GitCommandRunner, TransientGitSetting
 from basstler.github.client import GitHubRestClient
 from basstler.github.permission_level import PermissionLevel
 from basstler.github.repository_access import GitHubRepository
@@ -50,7 +45,7 @@ from basstler.setup.steps import resolve_repository
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -89,7 +84,7 @@ class SetupOption(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitIdentity:
     """
     The name and email every clone's commits are authored with.
@@ -106,7 +101,7 @@ class GitIdentity:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupRequest:
     """
     What one run is asked to set up.
@@ -133,7 +128,7 @@ class SetupRequest:
     """
 
     @classmethod
-    def from_arguments(cls, arguments: Sequence[str] | None) -> SetupRequest:
+    def from_arguments(cls, *, arguments: Sequence[str] | None) -> SetupRequest:
         """
         Read a request from the command line.
 
@@ -169,15 +164,17 @@ class SetupRequest:
                 f"{SetupOption.NAME} and {SetupOption.EMAIL} go together: a commit "
                 f"needs both"
             )
-        if parsed.email and not EmailAddress.is_well_formed(parsed.email):
+        if parsed.email and not EmailAddress.is_well_formed(text=parsed.email):
             parser.error(
                 f"{SetupOption.EMAIL}: "
-                f"{MalformedEmailAddressError(parsed.email).error_message()}"
+                f"{MalformedEmailAddressError(text=parsed.email).error_message()}"
             )
         return cls(
             remote=parsed.remote,
             identity=(
-                GitIdentity(parsed.name, EmailAddress.parse(parsed.email))
+                GitIdentity(
+                    name=parsed.name, email=EmailAddress.parse(text=parsed.email)
+                )
                 if parsed.name
                 else None
             ),
@@ -189,7 +186,7 @@ class SetupRequest:
 # %% the run
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PersonalNotesSetup:
     """
     One setup run against one clone, in the order the steps depend on each other.
@@ -230,8 +227,12 @@ class PersonalNotesSetup:
         return "Initialize personal notes from the starter template"
 
     @classmethod
-    def for_clone(
-        cls, project_root: Path, environment: Mapping[str, str], request: SetupRequest
+    def from_clone(
+        cls,
+        *,
+        project_root: Path,
+        environment: Mapping[str, str],
+        request: SetupRequest,
     ) -> PersonalNotesSetup:
         """
         Set up a run with whatever GitHub access the environment offers.
@@ -246,10 +247,16 @@ class PersonalNotesSetup:
         github = (
             None
             if repository is None or token is None
-            else GitHubRepository(repository, GitHubRestClient(token))
+            else GitHubRepository(
+                repository=repository, client=GitHubRestClient(token=token)
+            )
         )
         return cls(
-            project_root, environment, request, github, PluginRoot.locate(environment)
+            project_root=project_root,
+            environment=environment,
+            request=request,
+            github=github,
+            plugin_root=PluginRoot.locate(environment=environment),
         )
 
     def run(self) -> PersonalNotesSetupExitCode:
@@ -265,26 +272,26 @@ class PersonalNotesSetup:
         :raises GitHubRequestFailed: If GitHub refuses a call a step depends on.
         """
         requested_remote = TransientGitSetting(
-            PersonalNotesSetting.REMOTE.git_config_key, self.request.remote
+            key=PersonalNotesSetting.REMOTE.git_config_key, value=self.request.remote
         )
         initial_report = SetupReport.from_completed_process(
-            self.run_check_setup(requested_remote)
+            process=self.run_check_setup(setting=requested_remote)
         )
-        self.verify_notes_remote_access(initial_report)
+        self.verify_notes_remote_access(initial_report=initial_report)
         self.point_notes_remote()
-        self.create_notes_branch(initial_report)
-        self.seed_notes(initial_report)
+        self.create_notes_branch(initial_report=initial_report)
+        self.seed_notes(initial_report=initial_report)
         self.record_identity()
-        self.run_hook_script(PluginLocation.SESSION_START_SCRIPT)
+        self.run_hook_script(script=PluginLocation.SESSION_START_SCRIPT)
         self.check_labels()
         final_check = self.run_check_setup()
         logger.info(
             f"Setup finished. check-setup.sh now reports:\n{final_check.stdout}"
         )
-        final_report = SetupReport.from_completed_process(final_check)
+        final_report = SetupReport.from_completed_process(process=final_check)
         return PersonalNotesSetupExitCode(final_report.exit_code)
 
-    def verify_notes_remote_access(self, initial_report: SetupReport) -> None:
+    def verify_notes_remote_access(self, *, initial_report: SetupReport) -> None:
         """
         Refuse a notes remote GitHub says is somebody else's, unless it holds a notes
         branch the credential's account may push to, which colleagues then share.
@@ -298,9 +305,11 @@ class PersonalNotesSetup:
         """
         if self.github is None:
             logger.info(
-                f"Did not verify who owns '{self.request.remote}': it names no GitHub "
-                f"repository, or no GitHub token is set. Continuing, since "
-                f"{SetupOption.REMOTE} named it."
+                CredentialRedaction.from_environment().redacted(
+                    text=f"Did not verify who owns '{self.request.remote}': it names no GitHub "
+                    f"repository, or no GitHub token is set. Continuing, since "
+                    f"{SetupOption.REMOTE} named it."
+                )
             )
             return
         repository = self.github.repository
@@ -308,13 +317,13 @@ class PersonalNotesSetup:
         if repository.owner.casefold() == login.casefold():
             logger.info(f"'{repository.full_name}' is owned by '{login}'.")
             return
-        details = RepositoryDetailsRead(repository)
+        details = RepositoryDetailsRead(repository=repository)
         access = details.parse(
-            self.github.client.get(details.path)
+            body=self.github.client.get(path=details.path)
         ).account_role.contents_access
         notes_branch = initial_report.results[SetupCheck.NOTES_BRANCH].status
         if notes_branch is not CheckStatus.OK or access is not PermissionLevel.WRITE:
-            raise ForeignNotesRemoteError(repository, login)
+            raise ForeignNotesRemoteError(repository=repository, login=login)
         logger.info(
             f"'{repository.full_name}' is owned by '{repository.owner}'; '{login}' "
             f"may push to it and joins its notes branch."
@@ -323,20 +332,19 @@ class PersonalNotesSetup:
     def point_notes_remote(self) -> None:
         """
         Record the chosen remote in this clone's git config, where every hook reads it.
-        """
-        subprocess.run(
-            [
-                "git",
-                "config",
-                PersonalNotesSetting.REMOTE.git_config_key,
-                self.request.remote,
-            ],
-            cwd=self.project_root,
-            check=True,
-        )
-        logger.info(f"Notes remote set to '{self.request.remote}'.")
 
-    def create_notes_branch(self, initial_report: SetupReport) -> None:
+        :raises GitCommandFailed: If git would not write it.
+        """
+        GitCommandRunner(working_directory=self.project_root).run(
+            "config", PersonalNotesSetting.REMOTE.git_config_key, self.request.remote
+        )
+        logger.info(
+            CredentialRedaction.from_environment().redacted(
+                text=f"Notes remote set to '{self.request.remote}'."
+            )
+        )
+
+    def create_notes_branch(self, *, initial_report: SetupReport) -> None:
         """
         Create the notes branch unless check-setup.sh already found it.
 
@@ -348,9 +356,11 @@ class PersonalNotesSetup:
         ):
             logger.info("The notes branch already exists; left untouched.")
             return
-        self.run_hook_script(PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT)
+        self.run_hook_script(
+            script=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT
+        )
 
-    def seed_notes(self, initial_report: SetupReport) -> None:
+    def seed_notes(self, *, initial_report: SetupReport) -> None:
         """
         Seed a notes file that did not exist before this run from the starter template,
         when asked to.
@@ -366,13 +376,19 @@ class PersonalNotesSetup:
             logger.info("The notes file already exists; not seeding it.")
             return
         self.run_hook_script(
-            PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT,
             "--source",
-            str(self.plugin_root.path_of(SetupPluginSkillLocation.STARTER_NOTES)),
+            str(
+                self.plugin_root.path_of(
+                    location=SetupPluginSkillLocation.STARTER_NOTES
+                )
+            ),
             "--destination",
-            PersonalNotesSetting.PATH.resolve(self.project_root, self.environment),
+            PersonalNotesSetting.PATH.resolve(
+                project_root=self.project_root, environment=self.environment
+            ),
             "--message",
             self.starter_notes_message,
+            script=PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT,
         )
 
     def record_identity(self) -> None:
@@ -382,11 +398,11 @@ class PersonalNotesSetup:
         if self.request.identity is None:
             return
         self.run_hook_script(
-            SetupPluginLocation.GIT_IDENTITY_SAVING_SCRIPT,
             "--name",
             self.request.identity.name,
             "--email",
             str(self.request.identity.email),
+            script=SetupPluginLocation.GIT_IDENTITY_SAVING_SCRIPT,
         )
 
     def check_labels(self) -> None:
@@ -411,11 +427,11 @@ class PersonalNotesSetup:
             )
             return
         for label in missing:
-            self.github.create_label(label)
+            self.github.create_label(label=label)
             logger.info(f"Created '{label}' on '{repository}'.")
 
     def run_check_setup(
-        self, setting: TransientGitSetting | None = None
+        self, *, setting: TransientGitSetting | None = None
     ) -> subprocess.CompletedProcess[str]:
         """
         Run check-setup.sh, whose non-zero status means only that something still needs
@@ -426,10 +442,14 @@ class PersonalNotesSetup:
         """
         environment = dict(self.environment)
         if setting is not None:
-            environment |= setting.variables(environment)
-        return SetupCheckScript(self.project_root, environment, self.plugin_root).run()
+            environment |= setting.variables(environment=environment)
+        return SetupCheckScript(
+            project_root=self.project_root,
+            environment=environment,
+            plugin_root=self.plugin_root,
+        ).run()
 
-    def run_hook_script(self, script: PluginFile, *arguments: str) -> None:
+    def run_hook_script(self, *arguments: str, script: PluginFile) -> None:
         """
         Run one hook script, its output going to this process's own.
 
@@ -437,14 +457,14 @@ class PersonalNotesSetup:
         :param arguments: Its arguments.
         :raises HookScriptFailedError: If it exits with a failure.
         """
-        path = self.plugin_root.path_of(script)
+        path = self.plugin_root.path_of(location=script)
         completed = subprocess.run(
-            Bash.locate(self.environment).command(path, *arguments),
+            Bash.locate(environment=self.environment).command(path, *arguments),
             cwd=self.project_root,
             env=dict(self.environment),
         )
         if completed.returncode != 0:
-            raise HookScriptFailedError(path, completed.returncode)
+            raise HookScriptFailedError(script=path, status=completed.returncode)
 
 
 # %% command line
@@ -458,11 +478,13 @@ def main(arguments: Sequence[str] | None = None) -> int:
         process's own.
     :return: The process exit status.
     """
-    request = SetupRequest.from_arguments(arguments)
+    request = SetupRequest.from_arguments(arguments=arguments)
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    setup = PersonalNotesSetup.for_clone(project_root, os.environ, request)
+    setup = PersonalNotesSetup.from_clone(
+        project_root=project_root, environment=os.environ, request=request
+    )
     try:
         return setup.run()
     except CommandFailure as failure:

@@ -11,7 +11,7 @@ from basstler.github.permission_level import PermissionLevel
 from basstler.github.repository import Repository
 from basstler.github.repository_details import RepositoryDetailsRead
 
-REPOSITORY = Repository("an-owner", "a-project")
+REPOSITORY = Repository(owner="an-owner", name="a-project")
 """
 The repository the resources in these tests are read from.
 """
@@ -36,17 +36,23 @@ The fields of a repository's resource every answer carries.
 def test_the_account_s_role_is_read_as_its_access_to_the_contents(
     role: dict[str, bool], access: PermissionLevel | None
 ):
-    details = RepositoryDetailsRead(REPOSITORY).parse(
-        {**REPOSITORY_RESOURCE, "permissions": role}
+    """
+    The account s role is read as its access to the contents.
+    """
+    details = RepositoryDetailsRead(repository=REPOSITORY).parse(
+        body={**REPOSITORY_RESOURCE, "permissions": role}
     )
 
     assert details.account_role.contents_access is access
 
 
 def test_an_anonymous_answer_grants_no_access():
+    """
+    An anonymous answer grants no access.
+    """
     assert (
-        RepositoryDetailsRead(REPOSITORY)
-        .parse(REPOSITORY_RESOURCE)
+        RepositoryDetailsRead(repository=REPOSITORY)
+        .parse(body=REPOSITORY_RESOURCE)
         .account_role.contents_access
         is None
     )
@@ -63,17 +69,23 @@ def test_an_anonymous_answer_grants_no_access():
 def test_the_account_s_role_says_whether_it_administers_the_repository(
     role: dict[str, bool], is_admin: bool
 ):
-    details = RepositoryDetailsRead(REPOSITORY).parse(
-        {**REPOSITORY_RESOURCE, "permissions": role}
+    """
+    The account's role says whether it administers the repository.
+    """
+    details = RepositoryDetailsRead(repository=REPOSITORY).parse(
+        body={**REPOSITORY_RESOURCE, "permissions": role}
     )
 
     assert details.account_role.is_admin is is_admin
 
 
 def test_an_anonymous_answer_does_not_administer():
+    """
+    An anonymous answer does not administer.
+    """
     assert (
-        RepositoryDetailsRead(REPOSITORY)
-        .parse(REPOSITORY_RESOURCE)
+        RepositoryDetailsRead(repository=REPOSITORY)
+        .parse(body=REPOSITORY_RESOURCE)
         .account_role.is_admin
         is False
     )

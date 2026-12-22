@@ -1,14 +1,7 @@
 """
-Integration tests for session-start.sh's summary report.
-
-Cover the three guards the report exists for: naming which situation a branch with no
-plan item is actually in, surfacing check-setup.sh's verdict rather than leaving it to be
-remembered, and installing the package's dependencies so nothing downstream has to run
-without them. All three stay invisible to anyone who uses neither plans nor personal
-notes.
-
-Run against a scratch project root with a local bare repository standing in for the
-personal-notes remote - no network access or real personal-notes branch involved.
+Integration tests for session-start.sh's summary report: which situation a branch with
+no plan item is in, check-setup.sh's verdict, and installing the package's dependencies.
+A local bare repository stands in for the personal-notes remote.
 """
 
 from __future__ import annotations
@@ -18,6 +11,7 @@ import shutil
 import subprocess
 import sys
 from collections.abc import Mapping
+from dataclasses import dataclass
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
@@ -26,8 +20,11 @@ import pytest
 
 from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
+from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.document_references import CitedNames, ShippedModules
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.github.release_version import ReleaseVersion
+from basstler.github.repository import Repository
 from basstler.locations import (
     BasstlerVariable,
     PackageLocation,
@@ -41,32 +38,35 @@ from basstler.plan.locations import PlanPluginLocation
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.personal_notes import access
 import basstler.github
+import basstler.playbook.session_start
+import basstler_testing
 from basstler.plan.merged_items.every_plan import (
     MergedItemsCommand,
     MergedItemsSummary,
 )
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
-from basstler.plan_site import (
-    local_commands,
-    merge_workflow_removal,
-    site_workflow_refresh,
-)
-from basstler.plan_site.local_commands import LocalSiteCommand
+from basstler.plan_site import merge_workflow_removal, site_workflow_refresh
+from basstler.plan_site.local_commands import ServeSettings
+from basstler.plan_site.session_start_steps import LocalServiceUpdate
+from basstler.plan_site.user_service import SystemdUserService
 from basstler.plan_site.hub import SiteAddress
+from basstler.playbook.exceptions import PlaybookNotDeclared
+from basstler.package_map import Distribution
+from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
+from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.setup.report import CheckStatus, SetupCheck
 from basstler.shell_configuration import (
     PersonalNotesSetting,
     ShellConfigurationFunction,
 )
 from basstler.text_file import TextFile
-from basstler.upstream_reviews.action.branch import InstallationState
 from basstler_testing.constants.environment import (
     ConfigurationVariable,
     FileMode,
     InterpreterStubVariable,
     MergeWorkflowRemovalStubVariable,
     SiteWorkflowRefreshStubVariable,
-    ServiceUpdateStubVariable,
+    ServiceControllerStubVariable,
     PullRequestStubVariable,
     ScrubbedEnvironmentPrefix,
     SearchPathVariable,
@@ -74,11 +74,13 @@ from basstler_testing.constants.environment import (
 from basstler_testing.constants.notes import ClaudeLocalSection, ScratchBranch
 from basstler_testing.constants.paths import (
     DatasetLocation,
+    PlaybookSnippet,
     PersonalNotesPath,
     RepositoryLocation,
 )
 from basstler_testing.constants.site import SiteRepository
 from basstler_testing.executable_stubs import (
+    NEEDS_SCRIPT_AS_EXECUTABLE,
     ExecutableStubDirectory,
     path_hiding_executables,
 )
@@ -88,6 +90,7 @@ from basstler_testing.hooks.session_start_summary import (
     summary_message,
     summary_value,
 )
+from basstler_testing.installed_release import write_installed_release
 from basstler_testing.plan_dataset import LandedItemsPlan
 from basstler_testing.plugin_manifest import PluginManifest
 from basstler_testing.project_declaration import ProjectDeclaration
@@ -98,6 +101,7 @@ from basstler_testing.scratch_repository import (
     write_interpreter_wrapper,
 )
 from basstler_testing.script_runner import configuration_value
+from basstler_testing.session_start_steps import Check
 
 from ..bash_path import BashPath
 
@@ -190,11 +194,11 @@ class PackageManager(StrEnum):
     """
 
 
-PLAN_MANIFEST = (DatasetLocation.DIRECTORY / "plan.yaml").read_text(encoding="utf-8")
+PLAN_MANIFEST = TextFile(path=DatasetLocation.DIRECTORY / "plan.yaml").read()
 
-PLAN_MANIFEST_WITH_TRACKING_ISSUE = (
-    DatasetLocation.DIRECTORY / "plan-with-tracking-issue.yaml"
-).read_text(encoding="utf-8")
+PLAN_MANIFEST_WITH_TRACKING_ISSUE = TextFile(
+    path=DatasetLocation.DIRECTORY / "plan-with-tracking-issue.yaml"
+).read()
 
 TRACKING_ISSUE = "55"
 
@@ -242,20 +246,19 @@ def session_start_repository(
     )
     scratch_repository.install_package()
     scratch_repository.replace_package_module(
-        basstler.github, DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
+        module=basstler.github, stand_in=DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
     )
     scratch_repository.replace_package_module(
-        merge_workflow_removal, DatasetLocation.MERGE_WORKFLOW_REMOVAL_STUB
+        module=merge_workflow_removal,
+        stand_in=DatasetLocation.MERGE_WORKFLOW_REMOVAL_STUB,
     )
     scratch_repository.replace_package_module(
-        site_workflow_refresh, DatasetLocation.SITE_WORKFLOW_REFRESH_STUB
-    )
-    scratch_repository.replace_package_module(
-        local_commands, DatasetLocation.LOCAL_COMMANDS_STUB
+        module=site_workflow_refresh,
+        stand_in=DatasetLocation.SITE_WORKFLOW_REFRESH_STUB,
     )
     scratch_repository.install_package_environment()
     scratch_repository.write_setup_prerequisites()
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
 
@@ -271,7 +274,21 @@ def run_session_start(
     :return: The finished subprocess.
     """
     return repository.run_hook_script(
-        PluginLocation.SESSION_START_SCRIPT.name, **(environment or {})
+        **(environment or {}), script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
+
+
+def declare_playbook(
+    repository: ScratchRepository, playbook_directory: PlaybookSnippet
+) -> None:
+    """
+    Give the project the playbook module in *playbook_directory*.
+
+    :param repository: The fixture-built scratch repository.
+    :param playbook_directory: The snippet whose playbook module the project declares.
+    """
+    TextFile(path=repository.project_root / ProjectLocation.PLAYBOOK).write(
+        text=TextFile(path=playbook_directory / ProjectLocation.PLAYBOOK).read()
     )
 
 
@@ -281,13 +298,8 @@ def publish_and_run(
     environment: Mapping[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """
-    Publish everything a set up notes branch carries, plus *notes_branch_files*, then
-    run session-start.sh against it.
-
-    The recorded git identity is the one this repository already commits with, so the
-    baseline these tests assert against is a clone with nothing left to set up - what
-    the git identity round trip itself does is
-    ``hooks/test_git_identity_sync.py``'s subject, not this module's.
+    Publish everything a set up notes branch carries, plus *notes_branch_files*, then run
+    session-start.sh against it, with this repository's own git identity recorded.
 
     :param repository: The fixture-built scratch repository.
     :param notes_branch_files: Extra file contents, keyed by path relative to the
@@ -296,9 +308,9 @@ def publish_and_run(
     :return: The finished session-start.sh process.
     """
     repository.publish_notes_branch(
-        {
+        files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
-            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file(),
+            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
             **(notes_branch_files or {}),
         }
     )
@@ -316,10 +328,11 @@ def test_runs_in_a_project_with_no_claude_code_directory(
     ``.claude`` directory for the hook's own records - it makes one.
     """
     session_start_repository.publish_notes_branch(
-        {ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n"}
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n"}
     )
     DirectoryTree(
-        session_start_repository.project_root / ProjectLocation.CLAUDE_CODE_DIRECTORY
+        root=session_start_repository.project_root
+        / ProjectLocation.CLAUDE_CODE_DIRECTORY
     ).remove()
 
     result = run_session_start(session_start_repository)
@@ -342,12 +355,16 @@ def test_every_session_loads_the_session_rules(
     """
     result = publish_and_run(session_start_repository)
     assert result.returncode == 0, result.stderr
-    claude_local = (
-        session_start_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
-    ).read_text(encoding="utf-8")
-    assert ClaudeLocalSection.SESSION_RULES.within(claude_local) == (
-        RepositoryLocation.HOOKS / PluginLocation.SESSION_RULES.name
-    ).read_text(encoding="utf-8")
+    claude_local = TextFile(
+        path=session_start_repository.project_root
+        / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    ).read()
+    assert (
+        ClaudeLocalSection.SESSION_RULES.within(text=claude_local)
+        == TextFile(
+            path=RepositoryLocation.HOOKS / PluginLocation.SESSION_RULES.name
+        ).read()
+    )
 
 
 def test_a_session_with_no_personal_notes_still_loads_the_session_rules(
@@ -357,16 +374,20 @@ def test_a_session_with_no_personal_notes_still_loads_the_session_rules(
     The session rules do not depend on the user having written any notes.
     """
     session_start_repository.publish_notes_branch(
-        {ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file()}
+        files={ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file()}
     )
     result = run_session_start(session_start_repository)
     assert result.returncode == 0, result.stderr
-    claude_local = (
-        session_start_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
-    ).read_text(encoding="utf-8")
-    assert ClaudeLocalSection.SESSION_RULES.within(claude_local) == (
-        RepositoryLocation.HOOKS / PluginLocation.SESSION_RULES.name
-    ).read_text(encoding="utf-8")
+    claude_local = TextFile(
+        path=session_start_repository.project_root
+        / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    ).read()
+    assert (
+        ClaudeLocalSection.SESSION_RULES.within(text=claude_local)
+        == TextFile(
+            path=RepositoryLocation.HOOKS / PluginLocation.SESSION_RULES.name
+        ).read()
+    )
 
 
 # %% the names the personal notes cite
@@ -375,6 +396,7 @@ def test_a_session_with_no_personal_notes_still_loads_the_session_rules(
 def test_notes_naming_only_shipped_modules_and_skills_are_reported_current(
     session_start_repository: ScratchRepository,
 ):
+    """Notes naming only shipped modules and skills are reported current."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -390,8 +412,8 @@ def test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed(
     Notes outlive the release they were written against, so a session is told up front
     which of their commands would fail, and what replaced each.
     """
-    notes = DatasetLocation.NOTES_CITING_RETIRED_NAMES.read_text(encoding="utf-8")
-    stale = CitedNames.in_text(notes).stale(ShippedModules.installed())
+    notes = TextFile(path=DatasetLocation.NOTES_CITING_RETIRED_NAMES).read()
+    stale = CitedNames.in_text(text=notes).stale(shipped=ShippedModules.installed())
 
     result = publish_and_run(
         session_start_repository, {ProjectLocation.PERSONAL_NOTES_DOCUMENT: notes}
@@ -402,7 +424,7 @@ def test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed(
         SummaryMessage.CITED_NAMES_STALE, str(len(stale))
     )
     for reference in stale:
-        assert f"    {reference.as_line()}" in result.stdout.splitlines()
+        assert f"    {reference.to_line()}" in result.stdout.splitlines()
 
 
 # %% someone who uses neither plans nor personal notes
@@ -411,6 +433,7 @@ def test_every_name_the_notes_cite_that_is_no_longer_shipped_is_listed(
 def test_reports_nothing_when_no_notes_branch_exists(
     session_start_repository: ScratchRepository,
 ):
+    """Reports nothing when no notes branch exists."""
     session_start_repository.run_git("checkout", "--quiet", "-b", ScratchBranch.WORK)
 
     result = run_session_start(session_start_repository)
@@ -437,7 +460,7 @@ def unreachable_notes_repository(
     :return: The same repository.
     """
     session_start_repository.replace_package_module(
-        access, DatasetLocation.NOTES_ACCESS_STUB
+        module=access, stand_in=DatasetLocation.NOTES_ACCESS_STUB
     )
     return session_start_repository
 
@@ -445,6 +468,7 @@ def unreachable_notes_repository(
 def test_a_notes_repository_it_cannot_reach_is_reported_under_the_notes_line(
     unreachable_notes_repository: ScratchRepository,
 ):
+    """A notes repository it cannot reach is reported under the notes line."""
     result = publish_and_run(unreachable_notes_repository)
 
     assert result.returncode == 0, result.stderr
@@ -500,9 +524,9 @@ def pointing_origin(session_start_repository: ScratchRepository) -> ScratchRepos
     repository = session_start_repository
     repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
     repository.publish_notes_branch(
-        {
+        files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: POINTED_NOTES,
-            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.as_git_config_file(),
+            ProjectLocation.GIT_IDENTITY: SCRATCH_IDENTITY.to_git_config_file(),
         }
     )
     point_origin_at(repository, str(repository.notes_remote_path))
@@ -515,9 +539,9 @@ def point_origin_at(repository: ScratchRepository, notes_repository: str) -> Non
     :param notes_repository: The repository origin's pointer is to name.
     """
     repository.publish_origin_notes_branch(
-        {
+        files={
             ProjectLocation.NOTES_REPOSITORY_POINTER: (
-                repository.notes_repository_pointer(notes_repository)
+                repository.notes_repository_pointer(repository=notes_repository)
             )
         }
     )
@@ -529,7 +553,9 @@ def loaded_notes(repository: ScratchRepository) -> str:
     :return: The personal notes it loaded into the local instructions.
     """
     return ClaudeLocalSection.PERSONAL_NOTES.within(
-        TextFile(repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS).read()
+        text=TextFile(
+            path=repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+        ).read()
     )
 
 
@@ -561,7 +587,7 @@ def test_every_later_notes_read_and_write_goes_to_the_repository_origin_points_t
     run_session_start(pointing_origin)
 
     assert pointing_origin.configuration_value(
-        ConfigurationVariable.NOTES_REMOTE
+        variable_name=ConfigurationVariable.NOTES_REMOTE
     ) == str(pointing_origin.notes_remote_path)
 
 
@@ -578,7 +604,7 @@ def test_the_followed_pointer_is_recorded_where_the_package_reads_it(
     assert (
         Path(
             pointing_origin.configuration_value(
-                ConfigurationVariable.NOTES_REPOSITORY_RECORD
+                variable_name=ConfigurationVariable.NOTES_REPOSITORY_RECORD
             )
         )
         == Path(common_directory) / RepositoryStateLocation.NOTES_REPOSITORY_RECORD
@@ -625,7 +651,9 @@ def test_a_pointer_naming_origin_itself_is_refused(
         str(pointing_origin.work_remote_path),
     )
     assert (
-        pointing_origin.configuration_value(ConfigurationVariable.NOTES_REMOTE)
+        pointing_origin.configuration_value(
+            variable_name=ConfigurationVariable.NOTES_REMOTE
+        )
         == PersonalNotesSetting.REMOTE.default
     )
 
@@ -637,7 +665,7 @@ def test_a_pointer_naming_no_repository_is_reported(
     An empty pointer is refused and reported, and the notes stay on origin.
     """
     pointing_origin.publish_origin_notes_branch(
-        {ProjectLocation.NOTES_REPOSITORY_POINTER: ""}
+        files={ProjectLocation.NOTES_REPOSITORY_POINTER: ""}
     )
 
     result = run_session_start(pointing_origin)
@@ -650,7 +678,9 @@ def test_a_pointer_naming_no_repository_is_reported(
         ProjectLocation.NOTES_REPOSITORY_POINTER,
     )
     assert (
-        pointing_origin.configuration_value(ConfigurationVariable.NOTES_REMOTE)
+        pointing_origin.configuration_value(
+            variable_name=ConfigurationVariable.NOTES_REMOTE
+        )
         == PersonalNotesSetting.REMOTE.default
     )
 
@@ -664,8 +694,10 @@ def test_a_pointer_back_to_origin_from_the_notes_repository_is_never_followed(
     """
     assert pointing_origin.work_remote_path is not None
     pointing_origin.update_notes_branch_file(
-        ProjectLocation.NOTES_REPOSITORY_POINTER,
-        pointing_origin.notes_repository_pointer(str(pointing_origin.work_remote_path)),
+        relative_path=ProjectLocation.NOTES_REPOSITORY_POINTER,
+        content=pointing_origin.notes_repository_pointer(
+            repository=str(pointing_origin.work_remote_path)
+        ),
     )
 
     result = run_session_start(pointing_origin)
@@ -678,8 +710,93 @@ def test_a_pointer_back_to_origin_from_the_notes_repository_is_never_followed(
         str(pointing_origin.notes_remote_path),
     )
     assert pointing_origin.configuration_value(
-        ConfigurationVariable.NOTES_REMOTE
+        variable_name=ConfigurationVariable.NOTES_REMOTE
     ) == str(pointing_origin.notes_remote_path)
+
+
+POINTER_TOKEN = "a-token-of-no-known-shape"
+"""
+A credential only its place in a URL tells apart from other text.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class CredentialPointer:
+    """
+    A pointer whose URL holds a credential, and the row reporting it.
+    """
+
+    situation: SummaryMessage
+    """
+    What the notes repository row says.
+    """
+
+    repository_name: str
+    """
+    The repository the pointer names.
+    """
+
+    points_on: bool = False
+    """
+    Whether the repository it names holds a pointer of its own.
+    """
+
+
+@pytest.mark.parametrize(
+    "pointer",
+    [
+        CredentialPointer(
+            situation=SummaryMessage.NOTES_REPOSITORY_FOLLOWED,
+            repository_name="owner/notes",
+        ),
+        CredentialPointer(
+            situation=SummaryMessage.NOTES_REPOSITORY_POINTER_NAMES_ORIGIN,
+            repository_name="owner/project",
+        ),
+        CredentialPointer(
+            situation=SummaryMessage.NOTES_REPOSITORY_SECOND_POINTER,
+            repository_name="owner/notes",
+            points_on=True,
+        ),
+    ],
+    ids=lambda pointer: pointer.situation.name,
+)
+def test_a_pointer_holding_a_credential_is_reported_without_showing_it(
+    pointing_origin: ScratchRepository, pointer: CredentialPointer
+):
+    """
+    The row names the repository's address, and below it says to replace the credential.
+    """
+    address = f"notes.example/{pointer.repository_name}"
+    url = f"https://user:{POINTER_TOKEN}@{address}"
+    if pointer.points_on:
+        pointing_origin.update_notes_branch_file(
+            relative_path=ProjectLocation.NOTES_REPOSITORY_POINTER,
+            content=pointing_origin.notes_repository_pointer(
+                repository="https://notes.example/a/b"
+            ),
+        )
+    point_origin_at(pointing_origin, url)
+    pointing_origin.serve_origin_as(clone_url="https://notes.example/owner/project")
+    pointing_origin.run_git(
+        "config",
+        pointing_origin.url_rewriting_key(
+            replacement=str(pointing_origin.notes_remote_path)
+        ),
+        url,
+    )
+    declare_playbook(pointing_origin, PlaybookSnippet.EMPTY)
+
+    result = run_session_start(pointing_origin)
+
+    assert result.returncode == 0, result.stderr
+    row = summary_message(pointer.situation, f"https://***@{address}")
+    warning = summary_message(
+        SummaryMessage.NOTES_REPOSITORY_POINTER_HOLDS_CREDENTIAL,
+        ProjectLocation.NOTES_REPOSITORY_POINTER,
+    )
+    assert f"  {SummaryLine.NOTES_REPOSITORY}: {row}\n    {warning}\n" in result.stdout
+    assert POINTER_TOKEN not in result.stdout + result.stderr
 
 
 def test_a_pointer_removed_from_origin_returns_the_notes_to_origin(
@@ -691,7 +808,7 @@ def test_a_pointer_removed_from_origin_returns_the_notes_to_origin(
     """
     run_session_start(pointing_origin)
     pointing_origin.publish_origin_notes_branch(
-        {ProjectLocation.PERSONAL_NOTES_DOCUMENT: "origin's own notes\n"}
+        files={ProjectLocation.PERSONAL_NOTES_DOCUMENT: "origin's own notes\n"}
     )
 
     result = run_session_start(pointing_origin)
@@ -699,7 +816,9 @@ def test_a_pointer_removed_from_origin_returns_the_notes_to_origin(
     assert result.returncode == 0, result.stderr
     assert loaded_notes(pointing_origin) == "origin's own notes\n"
     assert (
-        pointing_origin.configuration_value(ConfigurationVariable.NOTES_REMOTE)
+        pointing_origin.configuration_value(
+            variable_name=ConfigurationVariable.NOTES_REMOTE
+        )
         == PersonalNotesSetting.REMOTE.default
     )
 
@@ -710,6 +829,7 @@ def test_a_pointer_removed_from_origin_returns_the_notes_to_origin(
 def test_reports_no_plans_when_none_are_tracked(
     session_start_repository: ScratchRepository,
 ):
+    """Reports no plans when none are tracked."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -721,6 +841,7 @@ def test_reports_no_plans_when_none_are_tracked(
 def test_names_the_missing_item_when_other_plans_are_tracked(
     session_start_repository: ScratchRepository,
 ):
+    """Names the missing item when other plans are tracked."""
     result = publish_and_run(
         session_start_repository,
         {
@@ -743,6 +864,7 @@ def test_names_the_missing_item_when_other_plans_are_tracked(
 def test_reports_the_plan_that_tracks_this_branch(
     session_start_repository: ScratchRepository,
 ):
+    """Reports the plan that tracks this branch."""
     result = publish_and_run(
         session_start_repository,
         {
@@ -762,6 +884,7 @@ def test_reports_the_plan_that_tracks_this_branch(
 def test_reports_a_tracked_plan_that_has_no_tracking_issue(
     session_start_repository: ScratchRepository,
 ):
+    """Reports a tracked plan that has no tracking issue."""
     result = publish_and_run(
         session_start_repository,
         {
@@ -781,6 +904,7 @@ def test_reports_a_tracked_plan_that_has_no_tracking_issue(
 def test_reports_a_tracked_branch_whose_manifest_is_missing(
     session_start_repository: ScratchRepository,
 ):
+    """Reports a tracked branch whose manifest is missing."""
     result = publish_and_run(
         session_start_repository,
         {
@@ -805,6 +929,7 @@ def test_reports_a_tracked_branch_whose_manifest_is_missing(
 def test_reports_recommended_models_as_not_applicable_when_no_plan_tracks_the_branch(
     session_start_repository: ScratchRepository,
 ):
+    """Reports recommended models as not applicable when no plan tracks the branch."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -829,7 +954,7 @@ def without_difficulty(manifest: PlanManifest, item_identifier: str) -> PlanMani
         )
         for item in manifest.items
     ]
-    return PlanManifest({**manifest.content, ManifestKey.ITEMS.key: items})
+    return PlanManifest(content={**manifest.content, ManifestKey.ITEMS.key: items})
 
 
 def test_reports_every_item_of_the_tracked_plan_as_having_a_recommended_model(
@@ -837,6 +962,7 @@ def test_reports_every_item_of_the_tracked_plan_as_having_a_recommended_model(
     tracked_plan: LandedItemsPlan,
     tmp_path: Path,
 ):
+    """Reports every item of the tracked plan as having a recommended model."""
     result = publish_tracked_plan_and_run(
         session_start_repository, tracked_plan.manifest, tmp_path
     )
@@ -857,7 +983,7 @@ def test_names_the_items_of_the_tracked_plan_without_a_recommended_model(
     """
     An item whose difficulty was never judged has no recommended model to show.
     """
-    queued_item = tracked_plan.item_with_status(ItemStatus.NOT_STARTED)
+    queued_item = tracked_plan.item_with_status(status=ItemStatus.NOT_STARTED)
     manifest = without_difficulty(tracked_plan.manifest, queued_item.identifier)
 
     result = publish_tracked_plan_and_run(session_start_repository, manifest, tmp_path)
@@ -881,7 +1007,7 @@ def tracked_plan() -> LandedItemsPlan:
     The three-item plan, with its open item moved onto the work branch.
     """
     plan = LandedItemsPlan.read()
-    open_item = plan.item_with_status(ItemStatus.IN_PROGRESS)
+    open_item = plan.item_with_status(status=ItemStatus.IN_PROGRESS)
     items = [
         (
             {**item.content, ManifestKey.BRANCH.key: str(ScratchBranch.WORK)}
@@ -891,7 +1017,9 @@ def tracked_plan() -> LandedItemsPlan:
         for item in plan.manifest.items
     ]
     return LandedItemsPlan(
-        PlanManifest({**plan.manifest.content, ManifestKey.ITEMS.key: items})
+        manifest=PlanManifest(
+            content={**plan.manifest.content, ManifestKey.ITEMS.key: items}
+        )
     )
 
 
@@ -909,7 +1037,7 @@ def publish_tracked_plan_and_run(
     :return: The finished session-start.sh process.
     """
     manifest_path = scratch_directory / PlanDocument.MANIFEST
-    manifest.write(manifest_path)
+    manifest.write(path=manifest_path)
     plan_directory = ProjectLocation.PLANS / manifest.identifier
     return publish_and_run(
         repository,
@@ -917,13 +1045,10 @@ def publish_tracked_plan_and_run(
             PersonalNotesPath.BRANCH_INDEX: branch_index(
                 {ScratchBranch.WORK: manifest.identifier}
             ),
-            plan_directory / PlanDocument.MANIFEST: manifest_path.read_text(
-                encoding="utf-8"
-            ),
-            plan_directory
-            / PlanDocument.ROADMAP: DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(
-                encoding="utf-8"
-            ),
+            plan_directory / PlanDocument.MANIFEST: TextFile(path=manifest_path).read(),
+            plan_directory / PlanDocument.ROADMAP: TextFile(
+                path=DatasetLocation.ROADMAP_OF_STANDING_RULES
+            ).read(),
         },
         environment,
     )
@@ -940,16 +1065,18 @@ def run_on_tracked_branch(
     """
     result = publish_tracked_plan_and_run(repository, manifest, scratch_directory)
     assert result.returncode == 0, result.stderr
-    return (repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS).read_text(
-        encoding="utf-8"
-    )
+    return TextFile(
+        path=repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    ).read()
 
 
 def published_manifest(repository: ScratchRepository, plan_identifier: str) -> Path:
     """
     :return: The plan's manifest in a fresh clone of the notes branch.
     """
-    checkout = repository.clone_notes_branch(repository.project_root.parent / "verify")
+    checkout = repository.clone_notes_branch(
+        destination=repository.project_root.parent / "verify"
+    )
     return checkout / ProjectLocation.PLANS / plan_identifier / PlanDocument.MANIFEST
 
 
@@ -958,14 +1085,15 @@ def test_a_tracked_branch_loads_only_its_own_item(
     tracked_plan: LandedItemsPlan,
     tmp_path: Path,
 ):
+    """A tracked branch loads only its own item."""
     claude_local = run_on_tracked_branch(
         session_start_repository, tracked_plan.manifest, tmp_path
     )
     manifest = tracked_plan.manifest
-    assert ClaudeLocalSection.PLAN_ITEM.within(claude_local) == manifest.item_summary(
-        manifest.item_on_branch(ScratchBranch.WORK)
-    )
-    queued_item = tracked_plan.item_with_status(ItemStatus.NOT_STARTED)
+    assert ClaudeLocalSection.PLAN_ITEM.within(
+        text=claude_local
+    ) == manifest.item_summary(item=manifest.item_on_branch(branch=ScratchBranch.WORK))
+    queued_item = tracked_plan.item_with_status(status=ItemStatus.NOT_STARTED)
     assert queued_item.identifier not in claude_local
 
 
@@ -974,12 +1102,12 @@ def test_a_tracked_branch_loads_the_plan_s_standing_rules(
     tracked_plan: LandedItemsPlan,
     tmp_path: Path,
 ):
+    """A tracked branch loads the plan s standing rules."""
     claude_local = run_on_tracked_branch(
         session_start_repository, tracked_plan.manifest, tmp_path
     )
     assert (
-        DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(encoding="utf-8")
-        in claude_local
+        TextFile(path=DatasetLocation.ROADMAP_OF_STANDING_RULES).read() in claude_local
     )
 
 
@@ -1010,7 +1138,7 @@ def test_a_merged_item_of_the_loaded_plan_is_recorded_done_and_dropped(
     """
     The plan tracking the branch is saved without the item whose pull request merged.
     """
-    in_progress = tracked_plan.item_with_status(ItemStatus.IN_PROGRESS)
+    in_progress = tracked_plan.item_with_status(status=ItemStatus.IN_PROGRESS)
 
     result = publish_tracked_plan_and_run(
         session_start_repository,
@@ -1033,12 +1161,14 @@ def test_a_merged_item_of_the_loaded_plan_is_recorded_done_and_dropped(
         ).line
     )
     saved = PlanManifest.from_file(
-        published_manifest(session_start_repository, tracked_plan.manifest.identifier)
+        path=published_manifest(
+            session_start_repository, tracked_plan.manifest.identifier
+        )
     )
     assert (
         saved
-        == tracked_plan.manifest.with_items_done(
-            {in_progress.identifier}
+        == tracked_plan.manifest.mark_items_done(
+            identifiers={in_progress.identifier}
         ).without_landed_items()
     )
 
@@ -1051,21 +1181,18 @@ def test_a_merged_item_of_a_plan_no_branch_here_tracks_is_recorded_done_and_drop
     """
     Every plan on the notes branch is recorded, not only the one tracking this branch.
     """
-    in_progress = tracked_plan.item_with_status(ItemStatus.IN_PROGRESS)
+    in_progress = tracked_plan.item_with_status(status=ItemStatus.IN_PROGRESS)
     manifest_path = tmp_path / PlanDocument.MANIFEST
-    tracked_plan.manifest.write(manifest_path)
+    tracked_plan.manifest.write(path=manifest_path)
     plan_directory = ProjectLocation.PLANS / tracked_plan.manifest.identifier
 
     result = publish_and_run(
         session_start_repository,
         {
-            plan_directory / PlanDocument.MANIFEST: manifest_path.read_text(
-                encoding="utf-8"
-            ),
-            plan_directory
-            / PlanDocument.ROADMAP: DatasetLocation.ROADMAP_OF_STANDING_RULES.read_text(
-                encoding="utf-8"
-            ),
+            plan_directory / PlanDocument.MANIFEST: TextFile(path=manifest_path).read(),
+            plan_directory / PlanDocument.ROADMAP: TextFile(
+                path=DatasetLocation.ROADMAP_OF_STANDING_RULES
+            ).read(),
         },
         {
             PullRequestStubVariable.RECORDING: str(
@@ -1076,12 +1203,14 @@ def test_a_merged_item_of_a_plan_no_branch_here_tracks_is_recorded_done_and_drop
 
     assert result.returncode == 0, result.stderr
     saved = PlanManifest.from_file(
-        published_manifest(session_start_repository, tracked_plan.manifest.identifier)
+        path=published_manifest(
+            session_start_repository, tracked_plan.manifest.identifier
+        )
     )
     assert (
         saved
-        == tracked_plan.manifest.with_items_done(
-            {in_progress.identifier}
+        == tracked_plan.manifest.mark_items_done(
+            identifiers={in_progress.identifier}
         ).without_landed_items()
     )
 
@@ -1091,8 +1220,9 @@ def test_plans_with_nothing_landed_are_left_as_they_were(
     tracked_plan: LandedItemsPlan,
     tmp_path: Path,
 ):
+    """Plans with nothing landed are left as they were."""
     unlanded = PlanManifest(
-        {
+        content={
             **tracked_plan.manifest.content,
             ManifestKey.ITEMS.key: [
                 item.content
@@ -1110,7 +1240,7 @@ def test_plans_with_nothing_landed_are_left_as_they_were(
         == MergedItemsSummary().line
     )
     saved = PlanManifest.from_file(
-        published_manifest(session_start_repository, unlanded.identifier)
+        path=published_manifest(session_start_repository, unlanded.identifier)
     )
     assert saved == unlanded
 
@@ -1135,7 +1265,9 @@ def test_unread_pull_requests_are_reported_and_leave_the_plan_as_it_was(
         SummaryMessage.MERGED_ITEMS_NOT_CHECKED
     )
     saved = PlanManifest.from_file(
-        published_manifest(session_start_repository, tracked_plan.manifest.identifier)
+        path=published_manifest(
+            session_start_repository, tracked_plan.manifest.identifier
+        )
     )
     assert saved == tracked_plan.manifest
 
@@ -1143,14 +1275,16 @@ def test_unread_pull_requests_are_reported_and_leave_the_plan_as_it_was(
 def test_the_every_plan_subcommand_matches_the_shell_configuration(
     session_start_repository: ScratchRepository,
 ):
+    """The every plan subcommand matches the shell configuration."""
     assert session_start_repository.configuration_value(
-        "PLAN_MERGED_ITEMS_EVERY_PLAN_COMMAND"
+        variable_name="PLAN_MERGED_ITEMS_EVERY_PLAN_COMMAND"
     ) == str(MergedItemsCommand.EVERY_PLAN)
 
 
 def test_reports_merged_items_as_not_applicable_when_the_notes_hold_no_plans(
     session_start_repository: ScratchRepository,
 ):
+    """Reports merged items as not applicable when the notes hold no plans."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -1162,8 +1296,9 @@ def test_reports_merged_items_as_not_applicable_when_the_notes_hold_no_plans(
 def test_reports_plan_as_not_applicable_on_the_default_branch(
     session_start_repository: ScratchRepository,
 ):
+    """Reports plan as not applicable on the default branch."""
     session_start_repository.publish_notes_branch(
-        {
+        files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
             PersonalNotesPath.BRANCH_INDEX: branch_index(
                 {ScratchBranch.WORK: PLAN_IDENTIFIER}
@@ -1184,8 +1319,9 @@ def test_reports_plan_as_not_applicable_on_the_default_branch(
 def test_reports_plan_as_not_applicable_on_the_notes_branch(
     session_start_repository: ScratchRepository,
 ):
+    """Reports plan as not applicable on the notes branch."""
     session_start_repository.publish_notes_branch(
-        {
+        files={
             ProjectLocation.PERSONAL_NOTES_DOCUMENT: "personal notes\n",
             PersonalNotesPath.BRANCH_INDEX: branch_index(
                 {ScratchBranch.WORK: PLAN_IDENTIFIER}
@@ -1211,6 +1347,7 @@ def test_reports_plan_as_not_applicable_on_the_notes_branch(
 def test_reports_setup_as_ok_when_every_check_passes(
     session_start_repository: ScratchRepository,
 ):
+    """Reports setup as ok when every check passes."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -1231,6 +1368,7 @@ def unregister_the_session_start_hook(repository: ScratchRepository) -> None:
 def test_names_every_check_that_needs_setup(
     session_start_repository: ScratchRepository,
 ):
+    """Names every check that needs setup."""
     unregister_the_session_start_hook(session_start_repository)
 
     result = publish_and_run(session_start_repository)
@@ -1239,7 +1377,7 @@ def test_names_every_check_that_needs_setup(
     detail = next(
         row.split("\t")[2]
         for row in session_start_repository.run_hook_script(
-            SetupPluginLocation.SETUP_CHECK_SCRIPT.name
+            script_name=SetupPluginLocation.SETUP_CHECK_SCRIPT.name
         ).stdout.splitlines()
         if row.split("\t")[0] == failing_check
     )
@@ -1252,6 +1390,7 @@ def test_names_every_check_that_needs_setup(
 def test_names_every_check_that_could_not_be_verified(
     session_start_repository: ScratchRepository,
 ):
+    """Names every check that could not be verified."""
     result = publish_and_run(
         session_start_repository,
         {SiteWorkflowLocation.PLAN_SITE_DISPATCH: "name: Plan site dispatch\n"},
@@ -1262,7 +1401,7 @@ def test_names_every_check_that_could_not_be_verified(
         for check, status, detail in (
             row.split("\t")
             for row in session_start_repository.run_hook_script(
-                SetupPluginLocation.SETUP_CHECK_SCRIPT.name
+                script_name=SetupPluginLocation.SETUP_CHECK_SCRIPT.name
             ).stdout.splitlines()
         )
         if status == CheckStatus.UNVERIFIED
@@ -1279,6 +1418,7 @@ def test_names_every_check_that_could_not_be_verified(
 def test_a_failing_setup_check_does_not_fail_the_hook(
     session_start_repository: ScratchRepository,
 ):
+    """A failing setup check does not fail the hook."""
     unregister_the_session_start_hook(session_start_repository)
 
     result = publish_and_run(session_start_repository)
@@ -1305,7 +1445,9 @@ def environment_directory(repository: ScratchRepository) -> str:
     :param repository: The fixture-built scratch repository.
     :return: The package's own environment, as the summary line names it.
     """
-    return repository.configuration_value(BasstlerVariable.ENVIRONMENT_DIRECTORY)
+    return repository.configuration_value(
+        variable_name=BasstlerVariable.ENVIRONMENT_DIRECTORY
+    )
 
 
 def package_source(repository: ScratchRepository) -> str:
@@ -1314,11 +1456,11 @@ def package_source(repository: ScratchRepository) -> str:
     :return: What the installer is handed: the scratch checkout the plugin sits in.
     """
     return repository.configuration_output(
-        ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE
+        command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE
     ).strip()
 
 
-SUPPORTED_PYTHON = ProjectDeclaration.of_this_package().requires_python
+SUPPORTED_PYTHON = ProjectDeclaration.from_this_package().requires_python
 """
 The interpreters the package supports, as its metadata states them and so as the
 environment has to be asked for.
@@ -1326,12 +1468,8 @@ environment has to be asked for.
 
 UNINSTALLABLE_REQUIREMENT = "basstler-no-such-distribution>=1"
 """
-A distribution nothing can have installed, so the run has something to install.
-
-Its own name says why it is here, which matters because a real name that happened to be
-installed on the machine running the suite would make the test pass without exercising
-anything. The version bound is part of it: what the summary names is the specifier, not
-the bare name.
+A distribution no machine has installed, with a version bound, so the run has something
+to install and the summary names its specifier.
 """
 
 
@@ -1342,12 +1480,11 @@ def require_the_uninstallable(repository: ScratchRepository) -> None:
 
     :param repository: The fixture-built scratch repository.
     """
-    declaration_file(repository).write_text(
-        ProjectDeclaration(
-            name=ProjectDeclaration.of_this_package().name,
+    TextFile(path=declaration_file(repository)).write(
+        text=ProjectDeclaration(
+            name=ProjectDeclaration.from_this_package().name,
             dependencies=(UNINSTALLABLE_REQUIREMENT,),
-        ).as_toml(),
-        encoding="utf-8",
+        ).to_toml()
     )
 
 
@@ -1356,7 +1493,9 @@ def environment_interpreter(repository: ScratchRepository) -> str:
     :param repository: The fixture-built scratch repository.
     :return: Where the package environment keeps its interpreter, as the shell names it.
     """
-    return repository.configuration_value(ConfigurationVariable.ENVIRONMENT_INTERPRETER)
+    return repository.configuration_value(
+        variable_name=ConfigurationVariable.ENVIRONMENT_INTERPRETER
+    )
 
 
 def uv_installer_call(repository: ScratchRepository, **overrides: str) -> str:
@@ -1367,7 +1506,7 @@ def uv_installer_call(repository: ScratchRepository, **overrides: str) -> str:
         install command after the environment it names and the ``uv`` it runs.
     """
     return repository.configuration_output(
-        f"{ShellConfigurationFunction.BASSTLER_INSTALL_COMMAND}; "
+        command=f"{ShellConfigurationFunction.BASSTLER_INSTALL_COMMAND}; "
         f'printf "%s" "${{{ConfigurationVariable.INSTALL_COMMAND}[*]:3}}"',
         **overrides,
     )
@@ -1393,14 +1532,14 @@ def test_installs_nothing_when_every_requirement_is_already_installed(
     The common case, and the one that decides whether installing on every start is
     affordable: nothing is missing, so no installer runs at all.
     """
-    stub_bin.install(PackageManager.PIP)
+    stub_bin.install(executable_name=PackageManager.PIP)
     call_log = tmp_path / "pip-calls"
 
     result = publish_and_run(
         session_start_repository,
         environment={
             SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
-                path_hiding_executables(tmp_path, PackageManager.UV)
+                search_path=path_hiding_executables(tmp_path, PackageManager.UV)
             ),
             StubVariable.PIP_CALL_LOG: str(call_log),
         },
@@ -1424,10 +1563,10 @@ def test_marks_the_install_in_progress_only_while_it_runs(
     "missing", so it is there while the installer runs and gone once it returns.
     """
     require_the_uninstallable(session_start_repository)
-    stub_bin.install(PackageManager.UV)
+    stub_bin.install(executable_name=PackageManager.UV)
     marker = Path(
         session_start_repository.configuration_value(
-            ConfigurationVariable.INSTALL_MARKER
+            variable_name=ConfigurationVariable.INSTALL_MARKER
         )
     )
     marker_during_install = tmp_path / "marker-during-install"
@@ -1442,7 +1581,7 @@ def test_marks_the_install_in_progress_only_while_it_runs(
     )
 
     assert result.returncode == 0, result.stderr
-    assert marker_during_install.read_text(encoding="utf-8").strip().isdigit()
+    assert TextFile(path=marker_during_install).read().strip().isdigit()
     assert not marker.exists()
 
 
@@ -1456,8 +1595,8 @@ def test_installs_the_package_with_uv_where_there_is_one(
     environment's interpreter, however new that interpreter is.
     """
     require_the_uninstallable(session_start_repository)
-    stub_bin.install(PackageManager.UV)
-    stub_bin.install(PackageManager.PIP)
+    stub_bin.install(executable_name=PackageManager.UV)
+    stub_bin.install(executable_name=PackageManager.PIP)
     install_log = tmp_path / "uv-calls"
     pip_log = tmp_path / "pip-calls"
 
@@ -1476,7 +1615,7 @@ def test_installs_the_package_with_uv_where_there_is_one(
         UNINSTALLABLE_REQUIREMENT,
         environment_directory(session_start_repository),
     )
-    assert install_log.read_text(encoding="utf-8").splitlines() == [
+    assert TextFile(path=install_log).read().splitlines() == [
         uv_installer_call(
             session_start_repository,
             **{
@@ -1500,7 +1639,7 @@ def test_reports_a_failed_install_and_finishes_the_run(
     and no explanation.
     """
     require_the_uninstallable(session_start_repository)
-    stub_bin.install(PackageManager.UV)
+    stub_bin.install(executable_name=PackageManager.UV)
 
     result = publish_and_run(
         session_start_repository,
@@ -1534,8 +1673,8 @@ def test_reports_that_it_could_not_check_when_the_declaration_will_not_parse(
     with nothing missing - which is what an empty answer means, and would install
     nothing while saying everything was already there.
     """
-    declaration_file(session_start_repository).write_text(
-        "this is not toml\n", encoding="utf-8"
+    TextFile(path=declaration_file(session_start_repository)).write(
+        text="this is not toml\n"
     )
 
     result = publish_and_run(session_start_repository)
@@ -1583,12 +1722,14 @@ def test_reinstalls_the_package_when_the_plugin_names_another_source(
     A plugin update names a new source for the package; the environment, installed from
     the old one, is installed into again so the hooks and the package stay one release.
     """
-    Path(
-        session_start_repository.configuration_value(
-            ConfigurationVariable.INSTALLED_SOURCE_FILE
+    TextFile(
+        path=Path(
+            session_start_repository.configuration_value(
+                variable_name=ConfigurationVariable.INSTALLED_SOURCE_FILE
+            )
         )
-    ).write_text("an earlier release\n", encoding="utf-8")
-    stub_bin.install(PackageManager.UV)
+    ).write(text="an earlier release\n")
+    stub_bin.install(executable_name=PackageManager.UV)
     call_log = tmp_path / "uv-calls"
     search_path = {
         SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path()
@@ -1605,7 +1746,7 @@ def test_reinstalls_the_package_when_the_plugin_names_another_source(
         package_source(session_start_repository),
         environment_directory(session_start_repository),
     )
-    assert call_log.read_text(encoding="utf-8").splitlines() == [
+    assert TextFile(path=call_log).read().splitlines() == [
         uv_installer_call(session_start_repository, **search_path)
     ]
 
@@ -1674,15 +1815,15 @@ def test_a_released_plugin_installs_the_package_at_its_own_release(
     never call the package with options from another release.
     """
     session_start_repository.detach_plugin_from_checkout()
-    session_start_repository.release_plugin_as(SampleReleaseTag.OLDER.version)
+    session_start_repository.release_plugin_as(version=SampleReleaseTag.OLDER.version)
 
     source = session_start_repository.configuration_output(
-        ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE,
+        command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE,
         **{ConfigurationVariable.REPOSITORY_URL: tagged_release_repository},
     ).strip()
 
     assert source == (
-        f"{PluginManifest.of_this_plugin().name} @ "
+        f"{PluginManifest.from_this_plugin().name} @ "
         f"git+{tagged_release_repository}@{SampleReleaseTag.OLDER}"
     )
 
@@ -1698,7 +1839,7 @@ def test_a_plugin_naming_no_release_has_no_package_to_install(
 
     with pytest.raises(subprocess.CalledProcessError):
         session_start_repository.configuration_output(
-            ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE
+            command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE
         )
 
 
@@ -1710,10 +1851,10 @@ def test_a_workflow_runs_the_plugin_s_release(
     plugin's release.
     """
     session_start_repository.detach_plugin_from_checkout()
-    session_start_repository.release_plugin_as(SampleReleaseTag.OLDER.version)
+    session_start_repository.release_plugin_as(version=SampleReleaseTag.OLDER.version)
 
     branch_or_tag = session_start_repository.configuration_output(
-        ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG
+        command=ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG
     ).strip()
 
     assert branch_or_tag == SampleReleaseTag.OLDER
@@ -1726,7 +1867,7 @@ def test_a_workflow_runs_the_default_branch_for_a_checkout(
     A checkout's plugin names no release, and runs the default branch's workflows.
     """
     branch_or_tag = session_start_repository.configuration_output(
-        ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG
+        command=ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG
     ).strip()
 
     assert branch_or_tag == BasstlerBranch.MAIN
@@ -1742,7 +1883,7 @@ def test_a_workflow_has_no_release_to_run_for_a_plugin_naming_none(
 
     with pytest.raises(subprocess.CalledProcessError):
         session_start_repository.configuration_output(
-            ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG
+            command=ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG
         )
 
 
@@ -1756,14 +1897,14 @@ def test_a_session_start_installs_nothing_for_a_plugin_naming_no_release(
     some other release for it.
     """
     session_start_repository.detach_plugin_from_checkout()
-    stub_bin.install(PackageManager.PIP)
+    stub_bin.install(executable_name=PackageManager.PIP)
     call_log = tmp_path / "pip-calls"
 
     result = publish_and_run(
         session_start_repository,
         environment={
             SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
-                path_hiding_executables(tmp_path, PackageManager.UV)
+                search_path=path_hiding_executables(tmp_path, PackageManager.UV)
             ),
             StubVariable.PIP_CALL_LOG: str(call_log),
         },
@@ -1772,7 +1913,7 @@ def test_a_session_start_installs_nothing_for_a_plugin_naming_no_release(
     assert result.returncode == 0, result.stderr
     assert summary_value(result.stdout, SummaryLine.DEPENDENCIES) == summary_message(
         SummaryMessage.DEPENDENCIES_RELEASE_NOT_NAMED,
-        BashPath(session_start_repository.plugin_root).text,
+        BashPath(path=session_start_repository.plugin_root).text,
     )
     assert not call_log.exists()
 
@@ -1793,11 +1934,11 @@ def install_latest_release_for_another_plugin(
     :param release_repository: The repository standing in for the package's own.
     """
     repository.detach_plugin_from_checkout()
-    repository.release_plugin_as(SampleReleaseTag.LATEST.version)
+    repository.release_plugin_as(version=SampleReleaseTag.LATEST.version)
     repository.install_package_environment(
         **{ConfigurationVariable.REPOSITORY_URL: release_repository}
     )
-    repository.release_plugin_as(SampleReleaseTag.OLDER.version)
+    repository.release_plugin_as(version=SampleReleaseTag.OLDER.version)
 
 
 def ready_package(
@@ -1817,10 +1958,10 @@ def ready_package(
     :param stub_environment: Variables that steer the stubs.
     :return: The file the ``uv`` stub logs each invocation to.
     """
-    stub_bin.install(PackageManager.UV)
+    stub_bin.install(executable_name=PackageManager.UV)
     call_log = tmp_path / "uv-calls"
     repository.configuration_output(
-        ShellConfigurationFunction.READY_BASSTLER_PYTHON,
+        command=ShellConfigurationFunction.READY_BASSTLER_PYTHON,
         **release_overrides(release_repository, stub_bin),
         **{StubVariable.UV_CALL_LOG: str(call_log)},
         **stub_environment,
@@ -1864,7 +2005,7 @@ def test_a_hook_of_an_older_release_reinstalls_the_package_at_that_release(
         session_start_repository, tagged_release_repository, stub_bin, tmp_path
     )
 
-    assert call_log.read_text(encoding="utf-8").splitlines() == [
+    assert TextFile(path=call_log).read().splitlines() == [
         pypi_install_call(session_start_repository, SampleReleaseTag.OLDER)
     ]
 
@@ -1879,7 +2020,7 @@ def pypi_install_call(repository: ScratchRepository, release: SampleReleaseTag) 
     :return: The arguments ``uv`` is expected to install the release from PyPI with.
     """
     interpreter = repository.configuration_value(
-        ConfigurationVariable.ENVIRONMENT_INTERPRETER
+        variable_name=ConfigurationVariable.ENVIRONMENT_INTERPRETER
     )
     return f"pip install --python {interpreter} basstler=={release.version}"
 
@@ -1901,7 +2042,7 @@ def ready_package_of_an_older_plugin(
     call_log = ready_package(
         repository, release_repository, stub_bin, tmp_path, **stub_environment
     )
-    return call_log.read_text(encoding="utf-8").splitlines()
+    return TextFile(path=call_log).read().splitlines()
 
 
 def test_a_release_pypi_does_not_have_is_installed_from_a_clone_of_its_tag(
@@ -1928,7 +2069,7 @@ def test_a_release_pypi_does_not_have_is_installed_from_a_clone_of_its_tag(
         uv_installer_call(session_start_repository, **overrides),
     ]
     clone = session_start_repository.configuration_output(
-        f"{ShellConfigurationFunction.BASSTLER_INSTALL_COMMAND}; "
+        command=f"{ShellConfigurationFunction.BASSTLER_INSTALL_COMMAND}; "
         f'printf "%s" "${{{ConfigurationVariable.WORKSPACE}}}"',
         **overrides,
     )
@@ -1976,7 +2117,7 @@ def test_an_unchanged_plugin_keeps_the_package_installed_for_it(
     whatever was released since.
     """
     session_start_repository.detach_plugin_from_checkout()
-    session_start_repository.release_plugin_as(SampleReleaseTag.OLDER.version)
+    session_start_repository.release_plugin_as(version=SampleReleaseTag.OLDER.version)
     session_start_repository.install_package_environment(
         **{ConfigurationVariable.REPOSITORY_URL: tagged_release_repository}
     )
@@ -2004,7 +2145,7 @@ def test_a_hook_of_a_plugin_naming_no_release_stops(
         ready_package(
             session_start_repository,
             session_start_repository.configuration_value(
-                ConfigurationVariable.REPOSITORY_URL
+                variable_name=ConfigurationVariable.REPOSITORY_URL
             ),
             stub_bin,
             tmp_path,
@@ -2040,7 +2181,7 @@ def test_a_package_of_another_release_is_named_on_the_release_line(
         SampleReleaseTag.OLDER,
         version(PackageLocation.DIRECTORY.value.name),
         session_start_repository.configuration_output(
-            ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE,
+            command=ShellConfigurationFunction.BASSTLER_PACKAGE_SOURCE,
             **{ConfigurationVariable.REPOSITORY_URL: tagged_release_repository},
         ).strip(),
     )
@@ -2054,7 +2195,7 @@ def test_a_package_of_the_plugin_s_release_is_named_on_the_release_line(
     """
     session_start_repository.detach_plugin_from_checkout()
     installed_version = version(PackageLocation.DIRECTORY.value.name)
-    session_start_repository.release_plugin_as(installed_version)
+    session_start_repository.release_plugin_as(version=installed_version)
     session_start_repository.install_package_environment()
 
     result = publish_and_run(session_start_repository)
@@ -2081,7 +2222,7 @@ def test_tells_the_session_where_the_plugin_is(
     )
 
     exported = subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             f'source "$0" && printf "%s" "${{{BasstlerVariable.PLUGIN_ROOT}}}"',
             environment_file,
@@ -2090,7 +2231,7 @@ def test_tells_the_session_where_the_plugin_is(
         encoding="utf-8",
         check=True,
     ).stdout
-    assert exported == BashPath(session_start_repository.plugin_root).text
+    assert exported == BashPath(path=session_start_repository.plugin_root).text
 
 
 def test_a_later_command_finds_the_plugin_after_its_directory_is_renamed(
@@ -2110,7 +2251,7 @@ def test_a_later_command_finds_the_plugin_after_its_directory_is_renamed(
     renamed = plugin_root.rename(plugin_root.with_name(f"{plugin_root.name}~g2"))
 
     exported = subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             f'source "$0" && printf "%s" "${{{BasstlerVariable.PLUGIN_ROOT}}}"',
             environment_file,
@@ -2119,7 +2260,7 @@ def test_a_later_command_finds_the_plugin_after_its_directory_is_renamed(
         encoding="utf-8",
         check=True,
     ).stdout
-    assert exported == BashPath(renamed).text
+    assert exported == BashPath(path=renamed).text
 
 
 def test_tells_the_session_which_interpreter_runs_the_package(
@@ -2137,7 +2278,7 @@ def test_tells_the_session_which_interpreter_runs_the_package(
     )
 
     exported = subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             f'source "$0" && printf "%s" "${{{SiteBasstlerVariable.PYTHON}}}"',
             environment_file,
@@ -2147,7 +2288,7 @@ def test_tells_the_session_which_interpreter_runs_the_package(
         check=True,
     ).stdout
     assert exported == session_start_repository.configuration_value(
-        ConfigurationVariable.PYTHON
+        variable_name=ConfigurationVariable.PYTHON
     )
 
 
@@ -2161,7 +2302,7 @@ def without_an_environment(repository: ScratchRepository) -> ScratchRepository:
     :param repository: The fixture-built scratch repository.
     :return: The same repository.
     """
-    DirectoryTree(Path(environment_directory(repository))).remove()
+    DirectoryTree(root=Path(environment_directory(repository))).remove()
     return repository
 
 
@@ -2175,8 +2316,8 @@ def test_creates_the_environment_with_uv_and_installs_the_package_into_it(
     package supports, with the package installed into it by ``uv`` too.
     """
     without_an_environment(session_start_repository)
-    stub_bin.install(PackageManager.UV)
-    stub_bin.install(PackageManager.PIP)
+    stub_bin.install(executable_name=PackageManager.UV)
+    stub_bin.install(executable_name=PackageManager.PIP)
     environment_log = tmp_path / "uv-calls"
     install_log = tmp_path / "pip-calls"
 
@@ -2196,7 +2337,7 @@ def test_creates_the_environment_with_uv_and_installs_the_package_into_it(
         environment_directory(session_start_repository),
         package_source(session_start_repository),
     )
-    assert environment_log.read_text(encoding="utf-8").splitlines() == [
+    assert TextFile(path=environment_log).read().splitlines() == [
         environment_call(session_start_repository),
         uv_installer_call(
             session_start_repository,
@@ -2238,7 +2379,9 @@ def installed_uv_directory(repository: ScratchRepository) -> Path:
     :param repository: The fixture-built scratch repository.
     :return: Where the session start installs ``uv`` for itself.
     """
-    return Path(repository.configuration_value(ConfigurationVariable.UV_DIRECTORY))
+    return Path(
+        repository.configuration_value(variable_name=ConfigurationVariable.UV_DIRECTORY)
+    )
 
 
 def test_installs_uv_when_no_supported_interpreter_is_on_the_path(
@@ -2251,12 +2394,12 @@ def test_installs_uv_when_no_supported_interpreter_is_on_the_path(
     an environment: ``uv`` is installed with the ``pip`` there is, and fetches one.
     """
     without_an_environment(session_start_repository)
-    stub_bin.install(PackageManager.PIP)
+    stub_bin.install(executable_name=PackageManager.PIP)
     install_log = tmp_path / "pip-calls"
     environment_log = tmp_path / "uv-calls"
     search_path = {
         SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
-            path_without_a_supported_interpreter(tmp_path)
+            search_path=path_without_a_supported_interpreter(tmp_path)
         )
     }
 
@@ -2266,7 +2409,7 @@ def test_installs_uv_when_no_supported_interpreter_is_on_the_path(
             **search_path,
             StubVariable.PIP_CALL_LOG: str(install_log),
             StubVariable.PIP_INSTALLED_UV: str(
-                ExecutableStubDirectory.stub_for(PackageManager.UV)
+                ExecutableStubDirectory.stub_for(executable_name=PackageManager.UV)
             ),
             StubVariable.UV_CALL_LOG: str(environment_log),
             StubVariable.UV_PYTHON: sys.executable,
@@ -2279,12 +2422,12 @@ def test_installs_uv_when_no_supported_interpreter_is_on_the_path(
         environment_directory(session_start_repository),
         package_source(session_start_repository),
     )
-    assert install_log.read_text(encoding="utf-8").splitlines() == [
+    assert TextFile(path=install_log).read().splitlines() == [
         "install --target "
-        f"{session_start_repository.configuration_value(ConfigurationVariable.UV_DIRECTORY)} "
+        f"{session_start_repository.configuration_value(variable_name=ConfigurationVariable.UV_DIRECTORY)} "
         f"{PackageManager.UV}"
     ]
-    assert environment_log.read_text(encoding="utf-8").splitlines() == [
+    assert TextFile(path=environment_log).read().splitlines() == [
         environment_call(session_start_repository),
         uv_installer_call(session_start_repository, **search_path),
     ]
@@ -2301,13 +2444,13 @@ def test_installs_uv_with_the_pip_of_an_interpreter_found_by_name(
     """
     without_an_environment(session_start_repository)
     newest = configuration_value(ConfigurationVariable.PYTHON_VERSIONS).split()[0]
-    stub_bin.install(f"python{newest}")
-    stub_bin.install(PackageManager.PIP)
+    stub_bin.install(executable_name=f"python{newest}")
+    stub_bin.install(executable_name=PackageManager.PIP)
     install_log = tmp_path / "pip-calls"
     environment_log = tmp_path / "uv-calls"
     search_path = {
         SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
-            path_without_a_supported_interpreter(tmp_path)
+            search_path=path_without_a_supported_interpreter(tmp_path)
         )
     }
 
@@ -2317,7 +2460,7 @@ def test_installs_uv_with_the_pip_of_an_interpreter_found_by_name(
             **search_path,
             StubVariable.PIP_CALL_LOG: str(install_log),
             StubVariable.PIP_INSTALLED_UV: str(
-                ExecutableStubDirectory.stub_for(PackageManager.UV)
+                ExecutableStubDirectory.stub_for(executable_name=PackageManager.UV)
             ),
             StubVariable.UV_CALL_LOG: str(environment_log),
             StubVariable.UV_PYTHON: sys.executable,
@@ -2325,12 +2468,12 @@ def test_installs_uv_with_the_pip_of_an_interpreter_found_by_name(
     )
 
     assert result.returncode == 0, result.stderr
-    assert install_log.read_text(encoding="utf-8").splitlines() == [
+    assert TextFile(path=install_log).read().splitlines() == [
         "install --target "
-        f"{session_start_repository.configuration_value(ConfigurationVariable.UV_DIRECTORY)} "
+        f"{session_start_repository.configuration_value(variable_name=ConfigurationVariable.UV_DIRECTORY)} "
         f"{PackageManager.UV}"
     ]
-    assert environment_log.read_text(encoding="utf-8").splitlines() == [
+    assert TextFile(path=environment_log).read().splitlines() == [
         environment_call(session_start_repository),
         uv_installer_call(session_start_repository, **search_path),
     ]
@@ -2345,18 +2488,21 @@ def test_reuses_the_uv_it_installed_before(
     The ``uv`` a session start installed is used again rather than installed again.
     """
     without_an_environment(session_start_repository)
-    stub_bin.install(PackageManager.PIP)
+    stub_bin.install(executable_name=PackageManager.PIP)
     installed_uv = (
         installed_uv_directory(session_start_repository) / "bin" / PackageManager.UV
     )
     installed_uv.parent.mkdir(parents=True)
-    shutil.copy(ExecutableStubDirectory.stub_for(PackageManager.UV), installed_uv)
+    shutil.copy(
+        ExecutableStubDirectory.stub_for(executable_name=PackageManager.UV),
+        installed_uv,
+    )
     installed_uv.chmod(FileMode.EXECUTABLE)
     pip_log = tmp_path / "pip-calls"
     uv_log = tmp_path / "uv-calls"
     search_path = {
         SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
-            path_without_a_supported_interpreter(tmp_path)
+            search_path=path_without_a_supported_interpreter(tmp_path)
         )
     }
 
@@ -2376,7 +2522,7 @@ def test_reuses_the_uv_it_installed_before(
         environment_directory(session_start_repository),
         package_source(session_start_repository),
     )
-    assert uv_log.read_text(encoding="utf-8").splitlines() == [
+    assert TextFile(path=uv_log).read().splitlines() == [
         environment_call(session_start_repository),
         uv_installer_call(session_start_repository, **search_path),
     ]
@@ -2393,13 +2539,13 @@ def test_reports_uv_it_could_not_install_and_finishes_the_run(
     - the environment is reported as not created, and the run carries on.
     """
     without_an_environment(session_start_repository)
-    stub_bin.install(PackageManager.PIP)
+    stub_bin.install(executable_name=PackageManager.PIP)
 
     result = publish_and_run(
         session_start_repository,
         environment={
             SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
-                path_without_a_supported_interpreter(tmp_path)
+                search_path=path_without_a_supported_interpreter(tmp_path)
             ),
             StubVariable.PIP_STATUS: "1",
         },
@@ -2428,7 +2574,7 @@ def test_reports_an_environment_it_could_not_create_and_finishes_the_run(
     ``uv`` to fetch one - is reported, nothing is installed, and the run carries on.
     """
     without_an_environment(session_start_repository)
-    stub_bin.install(PackageManager.UV)
+    stub_bin.install(executable_name=PackageManager.UV)
 
     result = publish_and_run(
         session_start_repository,
@@ -2469,7 +2615,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
     )
 
     assert session_start_repository.configuration_value(
-        ConfigurationVariable.PYTHON
+        variable_name=ConfigurationVariable.PYTHON
     ) == (
         f"{environment_directory(session_start_repository)}"
         f"/{EnvironmentInterpreterLayout.WINDOWS}"
@@ -2478,7 +2624,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 20
+SESSION_START_PYTHON_STARTS = 15
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2505,7 +2651,7 @@ def test_a_session_start_starts_python_exactly_as_often_as_budgeted(
     )
 
     assert result.returncode == 0, result.stderr
-    runs = TextFile(run_log).read().splitlines()
+    runs = TextFile(path=run_log).read().splitlines()
     assert len(runs) == SESSION_START_PYTHON_STARTS, runs
 
 
@@ -2521,6 +2667,7 @@ HUB_FILE = (
 def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
     session_start_repository: ScratchRepository,
 ):
+    """Reports no hub when the notes branch has no hub file."""
     result = publish_and_run(session_start_repository)
 
     assert result.returncode == 0, result.stderr
@@ -2532,6 +2679,7 @@ def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
 def test_links_a_tracked_branch_to_its_plan_on_the_site(
     session_start_repository: ScratchRepository,
 ):
+    """Links a tracked branch to its plan on the site."""
     result = publish_and_run(
         session_start_repository,
         {
@@ -2555,8 +2703,13 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     """
     The site files plans under the notes repository, which need not be the checkout's.
     """
-    session_start_repository.serve_origin_as(SiteRepository.PROJECT.value.clone_url)
-    session_start_repository.serve_notes_remote_as(SiteRepository.NOTES.value.clone_url)
+    session_start_repository.serve_origin_as(
+        clone_url=SiteRepository.PROJECT.value.clone_url
+    )
+    session_start_repository.serve_notes_remote_as(
+        clone_url=SiteRepository.NOTES.value.clone_url
+    )
+    declare_playbook(session_start_repository, PlaybookSnippet.EMPTY)
 
     result = publish_and_run(
         session_start_repository,
@@ -2573,7 +2726,9 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     assert summary_value(result.stdout, SummaryLine.PLAN_SITE) == summary_message(
         SummaryMessage.HUB_REGISTERED,
         SITE_URL,
-        SiteAddress(SITE_URL).plan_url(SiteRepository.NOTES.value, PLAN_IDENTIFIER),
+        SiteAddress(site_url=SITE_URL).plan_url(
+            repository=SiteRepository.NOTES.value, plan_identifier=PLAN_IDENTIFIER
+        ),
     )
 
 
@@ -2613,9 +2768,7 @@ def test_says_the_pull_request_that_removes_the_merge_workflow(
 
     assert result.returncode == 0, result.stderr
     assert (
-        DatasetLocation.MERGE_WORKFLOW_REMOVAL_OUTPUT.read_text(
-            encoding="utf-8"
-        ).rstrip("\n")
+        TextFile(path=DatasetLocation.MERGE_WORKFLOW_REMOVAL_OUTPUT).read().rstrip("\n")
         in result.stdout
     )
 
@@ -2623,6 +2776,7 @@ def test_says_the_pull_request_that_removes_the_merge_workflow(
 def test_says_nothing_of_the_merge_workflow_when_none_is_installed(
     session_start_repository: ScratchRepository,
 ):
+    """Says nothing of the merge workflow when none is installed."""
     result = publish_hub_and_run(session_start_repository, {})
 
     assert result.returncode == 0, result.stderr
@@ -2632,6 +2786,7 @@ def test_says_nothing_of_the_merge_workflow_when_none_is_installed(
 def test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails(
     session_start_repository: ScratchRepository,
 ):
+    """Says how to remove the merge workflow by hand when the check fails."""
     failure = "GitHub refused the read"
 
     result = publish_hub_and_run(
@@ -2665,9 +2820,7 @@ def test_says_the_site_workflow_was_brought_up_to_date(
 
     assert result.returncode == 0, result.stderr
     assert (
-        DatasetLocation.SITE_WORKFLOW_REFRESH_OUTPUT.read_text(encoding="utf-8").rstrip(
-            "\n"
-        )
+        TextFile(path=DatasetLocation.SITE_WORKFLOW_REFRESH_OUTPUT).read().rstrip("\n")
         in result.stdout
     )
 
@@ -2675,6 +2828,7 @@ def test_says_the_site_workflow_was_brought_up_to_date(
 def test_says_nothing_of_the_site_workflow_when_it_is_current(
     session_start_repository: ScratchRepository,
 ):
+    """Says nothing of the site workflow when it is current."""
     result = publish_hub_and_run(session_start_repository, {})
 
     assert result.returncode == 0, result.stderr
@@ -2684,6 +2838,7 @@ def test_says_nothing_of_the_site_workflow_when_it_is_current(
 def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
     session_start_repository: ScratchRepository,
 ):
+    """Says how to check the site workflow by hand when the check fails."""
     failure = "GitHub refused the read"
 
     result = publish_hub_and_run(
@@ -2699,174 +2854,291 @@ def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
 # %% the local site's service
 
 
-def test_says_when_the_local_sites_service_moved_onto_this_release(
-    session_start_repository: ScratchRepository,
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_the_local_service_s_move_is_listed_below_the_plan_site(
+    session_start_repository: ScratchRepository, tmp_path: Path
 ):
     """
-    A service moved onto this release is said on the plan site's line.
+    A session start moves the service of an older release, and says so where the summary
+    names the plan site, not on a row of its own.
     """
-    moved = "moved the local site's service from 4.7.0 to 4.8.0"
+    older, session_release = (
+        ReleaseVersion(major=4, minor=7, patch=0),
+        ReleaseVersion(major=4, minor=8, patch=0),
+    )
+    write_installed_release(tmp_path / "installed", Distribution.HUB, session_release)
+    user = session_start_repository.layout_variables
+    SystemdUserService.from_current_user(
+        command=ServeSettings().service_command(), release=older, environment=user
+    ).write_definition()
+    stubs = ExecutableStubDirectory.create(parent=tmp_path)
+    stubs.install(executable_name=SystemdUserService.controller)
 
-    result = publish_hub_and_run(
-        session_start_repository, {ServiceUpdateStubVariable.OUTPUT: moved}
+    result = publish_and_run(
+        session_start_repository,
+        environment={
+            PythonVariable.IMPORT_PATH: str(tmp_path / "installed"),
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stubs.ahead_of_inherited_path(),
+            ServiceControllerStubVariable.CALL_LOG: str(tmp_path / "systemctl.log"),
+        },
     )
 
     assert result.returncode == 0, result.stderr
-    assert moved in result.stdout
+    lines = result.stdout.splitlines()
+    site_row = lines.index(
+        SummaryRow(
+            summary_label=SummaryLine.PLAN_SITE,
+            line=summary_message(
+                SummaryMessage.HUB_NOT_REGISTERED, ScratchBranch.PERSONAL_NOTES
+            ),
+        ).rendered
+    )
+    assert lines[site_row + 1].startswith(
+        f"    moved the local site's service from {older} to {session_release}, "
+    )
+    assert SystemdUserService.installed_for_current_user(environment=user).release == (
+        session_release
+    )
 
 
-def test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails(
-    session_start_repository: ScratchRepository,
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_local_service_that_cannot_be_read_is_named_below_the_plan_site(
+    session_start_repository: ScratchRepository, tmp_path: Path
 ):
     """
-    A move systemd refused names the command that retries it.
+    Listed below another row, a line saying nothing was checked says of what.
     """
-    failure = "systemd refused the restart"
+    write_installed_release(
+        tmp_path / "installed",
+        Distribution.HUB,
+        ReleaseVersion(major=4, minor=8, patch=0),
+    )
+    unit = SystemdUserService.from_current_user(
+        command=ServeSettings().service_command(),
+        environment=session_start_repository.layout_variables,
+    )
+    unit.unit_directory.mkdir(parents=True)
+    TextFile(path=unit.unit_path).write(text="ExecStart=python\n")
 
-    result = publish_hub_and_run(
-        session_start_repository, {ServiceUpdateStubVariable.FAILURE: failure}
+    result = publish_and_run(
+        session_start_repository,
+        environment={PythonVariable.IMPORT_PATH: str(tmp_path / "installed")},
     )
 
     assert result.returncode == 0, result.stderr
-    assert failure in result.stdout
     assert (
-        f"{local_commands.__name__} {LocalSiteCommand.UPDATE_SERVICE}" in result.stdout
-    )
-
-
-# %% the plugin updates line
-
-
-def test_says_whether_the_plugin_updates_itself(
-    session_start_repository: ScratchRepository,
-):
-    """
-    A plugin run from a checkout is said to be updated by nothing.
-    """
-    result = publish_hub_and_run(session_start_repository, {})
-
-    assert result.returncode == 0, result.stderr
-    assert (
-        f"plugin updates:  it runs from {session_start_repository.plugin_root},"
+        f"\n    {LocalServiceUpdate.summary_label}: {NOT_CHECKED_PREFIX}"
         in result.stdout
     )
 
 
-# %% the upstream-reviews Action line
+# %% the playbook's session-start steps
 
 
-def run_action_module(repository: ScratchRepository, *arguments: str) -> str:
+def run_with_playbook(
+    repository: ScratchRepository,
+    playbook_directory: PlaybookSnippet,
+    environment: Mapping[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
     """
-    Run the upstream-reviews Action module against the scratch notes remote, the fork.
+    Give the project the playbook module in *playbook_directory*, then run the hook.
 
-    :param repository: A fixture-built scratch repository.
-    :param arguments: The command and its arguments.
-    :return: What it printed.
+    :param repository: The fixture-built scratch repository.
+    :param playbook_directory: The snippet whose playbook module the project declares.
+    :param environment: Variables to set for this run.
+    :return: The finished session-start.sh process.
     """
-    return repository.configuration_output(
-        '"${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" '
-        '--remote "${NOTES_REMOTE}" ' + " ".join(arguments)
-    ).strip()
+    declare_playbook(repository, playbook_directory)
+    return publish_and_run(
+        repository,
+        environment={
+            # Native text: the hook runs through Git Bash, which reads D:/a/x in this
+            # path list as two POSIX paths, D and /a/x.
+            PythonVariable.IMPORT_PATH: os.fspath(
+                Path(basstler_testing.__file__).parent.parent
+            ),
+            **(environment or {}),
+        },
+    )
 
 
-def session_release(repository: ScratchRepository) -> str:
-    """
-    :param repository: A fixture-built scratch repository.
-    :return: The basstler branch or tag the session's package is installed at.
-    """
-    return repository.configuration_output(
-        ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG
-    ).strip()
-
-
-def test_brings_an_action_at_another_release_to_the_session_s_release(
+def test_the_rows_of_the_playbook_s_steps_are_in_the_summary(
     session_start_repository: ScratchRepository,
 ):
     """
-    Every release would otherwise leave the fork's Action stale until somebody ran the
-    setup step again.
+    A step the project's playbook declares reports its row among the summary's lines.
     """
-    run_action_module(session_start_repository, "install", "--branch-or-tag", "v0.0.1")
-    release = session_release(session_start_repository)
-
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_CHECK
+    )
 
     assert result.returncode == 0, result.stderr
-    assert (
-        run_action_module(
-            session_start_repository, "status", "--branch-or-tag", release
+    (check,) = (
+        PlaybookFile(project_root=session_start_repository.project_root)
+        .read()
+        .components
+    )
+    assert SummaryRow(summary_label=check.summary_label, line=check.line).rendered in (
+        result.stdout.splitlines()
+    )
+
+
+def test_the_steps_bringing_things_up_to_date_run_before_the_setup_check(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The fork's Action is brought to the session's release first, so the setup check
+    finds nothing wrong with it.
+    """
+    session_start_repository.write(
+        relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
+        content=TextFile(path=DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION).read(),
+    )
+    session_start_repository.configuration_output(
+        command='"${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" '
+        '--remote "${NOTES_REMOTE}" install --branch-or-tag v0.0.1'
+    )
+
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_UPDATES
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "v0.0.1" in summary_value(result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION)
+    assert f"    {SetupCheck.UPSTREAM_REVIEWS_ACTION}: " not in result.stdout
+
+
+def test_every_step_s_row_stands_in_its_place_in_the_summary(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The steps run in another order than the summary lists them in.
+    """
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_UPDATES
+    )
+
+    assert result.returncode == 0, result.stderr
+    labels = [
+        line.strip().partition(":")[0]
+        for line in result.stdout.splitlines()
+        if line.startswith("  ") and not line.startswith("   ")
+    ]
+    assert labels[labels.index(SummaryLine.PLAN_SITE) :] == [
+        SummaryLine.PLAN_SITE,
+        SummaryLine.DEFAULT_BRANCH,
+        SummaryLine.GIT_IDENTITY,
+        SummaryLine.DEPENDENCIES,
+        SummaryLine.RELEASE,
+        SummaryLine.PLUGIN_UPDATES,
+        SummaryLine.ENVIRONMENTS,
+        SummaryLine.UPSTREAM_REVIEWS_ACTION,
+        Check(line="answered").summary_label,
+        SummaryLine.SETUP,
+        SummaryLine.PLAN_STATE_SHA,
+    ]
+
+
+def test_the_setup_check_waits_for_a_step_slower_than_itself(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The check answers at once, so it finds what the step writes only by waiting.
+    """
+    shutil.copy(
+        DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB,
+        session_start_repository.plugin_root / SetupPluginLocation.SETUP_CHECK_SCRIPT,
+    )
+
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_SLOW_UPDATE
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
+        SummaryMessage.SETUP_OK
+    )
+
+
+def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook(
+    session_start_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    With no module replaced by a stand-in, the runner reads what every distribution
+    contributes, runs, and has its row in the summary.
+    """
+    for module in (
+        basstler.github,
+        merge_workflow_removal,
+        site_workflow_refresh,
+    ):
+        session_start_repository.replace_package_module(
+            module=module, stand_in=Path(module.__file__)
         )
-        == f"{InstallationState.CURRENT} {release}"
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.DEFAULT_PLAYBOOK_AND_CHECK,
+        # No local site installed for whoever runs the test is found, so none is moved.
+        {
+            UserDirectoryVariable.CONFIGURATION_HOME.variable: str(
+                tmp_path / "configuration"
+            )
+        },
     )
-    assert summary_value(
-        result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION
-    ) == summary_message(SummaryMessage.ACTION_UPDATED, "v0.0.1", release)
+
+    assert result.returncode == 0, result.stderr
+    assert f"  {SummaryLine.SESSION_START_STEPS}:" not in result.stdout
+    playbook = PlaybookFile(project_root=session_start_repository.project_root).read()
+    (check,) = playbook.components_of(kind=Check)
+    assert SummaryRow(summary_label=check.summary_label, line=check.line).rendered in (
+        result.stdout.splitlines()
+    )
 
 
-def test_installs_no_action_on_a_fork_that_has_none(
+def test_the_checks_of_github_are_not_checked_where_the_repository_is_unknown(
     session_start_repository: ScratchRepository,
 ):
     """
-    Installing the Action is setup's decision; a session start only keeps one current.
+    Neither row reads as a pass where nothing says which repository to ask about.
     """
-    release = session_release(session_start_repository)
-
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.GITHUB_CHECKS)
 
     assert result.returncode == 0, result.stderr
-    assert (
-        run_action_module(
-            session_start_repository, "status", "--branch-or-tag", release
+    with pytest.raises(GitCommandFailed) as unnamed:
+        Repository.from_configured_remote(
+            git=GitCommandRunner(
+                working_directory=session_start_repository.project_root
+            )
         )
-        == InstallationState.MISSING
-    )
-    assert summary_value(
-        result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION
-    ) == summary_message(SummaryMessage.ACTION_NOT_INSTALLED)
+    for label in (SummaryLine.ACTIONS_USAGE, SummaryLine.MAIN_TESTS):
+        row = SummaryRow.from_failure(summary_label=label, error=unnamed.value)
+        assert row.rendered in result.stdout.splitlines()
 
 
-# %% the Actions usage line
-
-
-def test_reports_no_workflow_near_a_ceiling_where_the_budget_sets_none(
+def test_a_runner_that_fails_leaves_one_row_saying_so(
     session_start_repository: ScratchRepository,
 ):
     """
-    A budget without daily ceilings has nothing to compare the runs with, so no run is
-    read and nothing is flagged.
+    A playbook the runner cannot read fails it; the summary says so on one row, and
+    its other lines are still there.
     """
-    session_start_repository.add_remote("origin", "https://github.com/owner/project")
-
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.UNDECLARED)
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.ACTIONS_USAGE) == summary_message(
-        SummaryMessage.ACTIONS_USAGE_WITHIN_BUDGET
+    error = PlaybookNotDeclared(
+        path=session_start_repository.project_root / ProjectLocation.PLAYBOOK,
+        variable=PlaybookFileVariable.PLAYBOOK,
     )
-
-
-def test_reports_usage_as_not_checked_where_the_repository_is_unknown(
-    session_start_repository: ScratchRepository,
-):
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.ACTIONS_USAGE) == summary_message(
-        SummaryMessage.ACTIONS_USAGE_NOT_CHECKED
+    assert summary_value(result.stdout, SummaryLine.SESSION_START_STEPS) == (
+        summary_message(
+            SummaryMessage.SESSION_START_STEPS_NOT_RUN,
+            str(error).splitlines()[-1],
+            f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
+        )
     )
-
-
-# %% the main tests line
-
-
-def test_reports_main_s_tests_as_not_checked_where_the_repository_is_unknown(
-    session_start_repository: ScratchRepository,
-):
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.MAIN_TESTS) == summary_message(
-        SummaryMessage.MAIN_TESTS_NOT_CHECKED
+    assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == summary_message(
+        SummaryMessage.ENVIRONMENTS_NONE_REMOVED
     )
 
 
@@ -2895,7 +3167,7 @@ def configuration_value_in(
     :return: Its value once the configuration is sourced for *project*.
     """
     return repository.configuration_output(
-        f'printf "%s" "${{{variable_name}}}"',
+        command=f'printf "%s" "${{{variable_name}}}"',
         **{ScrubbedEnvironmentPrefix.PROJECT_DIRECTORY: str(project), **overrides},
     )
 
@@ -2916,7 +3188,7 @@ def environment_of(repository: ScratchRepository, project: Path) -> Path:
     )
     directory.mkdir(parents=True)
     repository.configuration_output(
-        ShellConfigurationFunction.RECORD_BASSTLER_PROJECT,
+        command=ShellConfigurationFunction.RECORD_BASSTLER_PROJECT,
         **{ScrubbedEnvironmentPrefix.PROJECT_DIRECTORY: str(project)},
     )
     return directory
@@ -2944,6 +3216,7 @@ def test_each_project_has_an_environment_of_its_own(
 def test_worktrees_of_one_project_share_its_environment(
     session_start_repository: ScratchRepository,
 ):
+    """Worktrees of one project share its environment."""
     worktree = session_start_repository.project_root.parent / "worktree"
     session_start_repository.run_git("worktree", "add", "--quiet", str(worktree))
 
@@ -2975,6 +3248,7 @@ def test_a_session_keeps_its_environment_in_another_repository(
 def test_tells_the_session_which_environment_runs_the_package(
     session_start_repository: ScratchRepository, tmp_path: Path
 ):
+    """Tells the session which environment runs the package."""
     environment_file = tmp_path / "session-environment"
 
     publish_and_run(
@@ -2983,7 +3257,7 @@ def test_tells_the_session_which_environment_runs_the_package(
     )
 
     exported = subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             'source "$0" && printf "%s" "${!1}"',
             environment_file,
@@ -2999,12 +3273,13 @@ def test_tells_the_session_which_environment_runs_the_package(
 def test_removes_the_environment_of_a_project_that_is_gone(
     session_start_repository: ScratchRepository,
 ):
+    """Removes the environment of a project that is gone."""
     project = other_project(session_start_repository)
     abandoned = environment_of(session_start_repository, project)
     abandoned_as_the_shell_names_it = configuration_value_in(
         session_start_repository, project, BasstlerVariable.ENVIRONMENT_DIRECTORY
     )
-    DirectoryTree(project).remove()
+    DirectoryTree(root=project).remove()
 
     result = publish_and_run(session_start_repository)
 
@@ -3018,6 +3293,7 @@ def test_removes_the_environment_of_a_project_that_is_gone(
 def test_keeps_the_environment_of_a_project_that_still_exists(
     session_start_repository: ScratchRepository,
 ):
+    """Keeps the environment of a project that still exists."""
     kept = environment_of(
         session_start_repository, other_project(session_start_repository)
     )
@@ -3035,6 +3311,7 @@ def test_keeps_the_environment_of_a_project_that_still_exists(
 def test_keeps_the_environment_a_live_install_holds(
     session_start_repository: ScratchRepository, running_shell_process_id: int
 ):
+    """Keeps the environment a live install holds."""
     project = other_project(session_start_repository)
     installing = environment_of(session_start_repository, project)
     marker = Path(
@@ -3043,8 +3320,8 @@ def test_keeps_the_environment_a_live_install_holds(
         )
     )
     marker.parent.mkdir(parents=True)
-    marker.write_text(f"{running_shell_process_id}\n", encoding="utf-8")
-    DirectoryTree(project).remove()
+    TextFile(path=marker).write(text=f"{running_shell_process_id}\n")
+    DirectoryTree(root=project).remove()
 
     result = publish_and_run(session_start_repository)
 
@@ -3063,7 +3340,7 @@ def test_never_removes_the_environment_the_session_runs(
     exported = configuration_value_in(
         session_start_repository, project, BasstlerVariable.ENVIRONMENT_DIRECTORY
     )
-    DirectoryTree(project).remove()
+    DirectoryTree(root=project).remove()
 
     result = publish_and_run(
         session_start_repository,
@@ -3079,16 +3356,8 @@ def test_never_removes_the_environment_the_session_runs(
 
 def test_every_summary_message_renders_something():
     """
-    Check that every message this module can name resolves to a shell function that
-    prints something.
-
-    Deliberately not an assertion about the wording: every other assertion here renders
-    its expectation from session-start-messages.sh, so a reword moves both sides at once
-    and none of them fail. What is still worth catching is a member naming a function
-    that does not exist, or one that prints nothing - neither of which survives here.
-
-    Three placeholder arguments cover the widest message; a shell function ignores the
-    ones it does not read.
+    Every message this module names resolves to a shell function that prints something,
+    given three placeholder arguments.
     """
     for message in SummaryMessage:
         assert summary_message(message, "first", "second", "third").strip() != ""

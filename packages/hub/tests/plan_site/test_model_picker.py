@@ -29,7 +29,7 @@ from .test_live_states import (
 # %% the owner's scale
 
 OWNER_SCALE = ModelScaleSetting.from_file(
-    DatasetLocation.SITE_PLANS.value / ProjectLocation.MODEL_SCALE.name
+    path=DatasetLocation.SITE_PLANS.value / ProjectLocation.MODEL_SCALE.name
 ).scale
 """
 The scale the owner of the dataset's notes picked.
@@ -52,7 +52,7 @@ def open_item_actions(
     :return: The open item's model picker and action button, on the built first plan's
         page.
     """
-    site.build(tmp_path)
+    site.build(output=tmp_path)
     browser_page.add_init_script(path=CLIPBOARD_RECORDER)
     open_first_plan_page(
         browser_page,

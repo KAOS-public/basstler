@@ -63,7 +63,7 @@ A ``pre-receive`` hook making the fork refuse every push.
 """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RestackRun:
     """
     One restack of a stack read from :class:`ListedPullRequests`, and what it wrote to
@@ -101,13 +101,15 @@ def restack(
     :return: The restack of that stack.
     """
     client = listed.client()
-    stack = PullRequestStackReader(client, STACK_REPOSITORY).read_from_branch(
-        stack_branch(branch)
-    )
+    stack = PullRequestStackReader(
+        client=client, repository=STACK_REPOSITORY
+    ).read_from_branch(branch=stack_branch(branch))
     report = StackRestack(
-        stack, Remote(fork_checkout.git, RemoteName.ORIGIN), client
+        stack=stack,
+        remote=Remote(git=fork_checkout.git, location=RemoteName.ORIGIN),
+        client=client,
     ).run()
-    return RestackRun(report, client)
+    return RestackRun(report=report, client=client)
 
 
 def a_chain(fork_checkout: ForkCheckout) -> ListedPullRequests:
@@ -121,8 +123,10 @@ def a_chain(fork_checkout: ForkCheckout) -> ListedPullRequests:
     listed = ListedPullRequests()
     below = StackBranch.BASE
     for branch in (StackBranch.ENGINE, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS):
-        fork_checkout.branch_from(branch, f"{RemoteName.ORIGIN}/{below}")
-        listed.open(branch, below)
+        fork_checkout.branch_from(
+            name=branch, start_point=f"{RemoteName.ORIGIN}/{below}"
+        )
+        listed.open(head=branch, base=below)
         below = branch
     return listed
 
@@ -133,7 +137,8 @@ def holds(fork_checkout: ForkCheckout, ancestor: str, branch: str) -> bool:
     """
     fork_checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
     return fork_checkout.git.contains(
-        f"{RemoteName.ORIGIN}/{ancestor}", f"{RemoteName.ORIGIN}/{branch}"
+        candidate=f"{RemoteName.ORIGIN}/{ancestor}",
+        descendant=f"{RemoteName.ORIGIN}/{branch}",
     )
 
 
@@ -147,7 +152,9 @@ def test_a_moved_branch_is_carried_into_every_branch_above_it(
     Every branch above a moved branch is rebased, the one below left as it is.
     """
     listed = a_chain(fork_checkout)
-    fork_checkout.commit_on(StackBranch.ENGINE, "a-later-file", "the engine moved\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE, name="a-later-file", content="the engine moved\n"
+    )
 
     run = restack(fork_checkout, listed, StackBranch.ENGINE_UI)
 
@@ -174,13 +181,17 @@ def test_a_moved_root_is_carried_into_every_branch_of_a_tree(
     """
     listed = ListedPullRequests()
     fork_checkout.branch_from(
-        StackBranch.ENGINE, f"{RemoteName.ORIGIN}/{StackBranch.BASE}"
+        name=StackBranch.ENGINE, start_point=f"{RemoteName.ORIGIN}/{StackBranch.BASE}"
     )
-    listed.open(StackBranch.ENGINE, StackBranch.BASE)
+    listed.open(head=StackBranch.ENGINE, base=StackBranch.BASE)
     for branch in (StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS):
-        fork_checkout.branch_from(branch, f"{RemoteName.ORIGIN}/{StackBranch.ENGINE}")
-        listed.open(branch, StackBranch.ENGINE)
-    fork_checkout.commit_on(StackBranch.BASE, "a-later-file", "the root moved\n")
+        fork_checkout.branch_from(
+            name=branch, start_point=f"{RemoteName.ORIGIN}/{StackBranch.ENGINE}"
+        )
+        listed.open(head=branch, base=StackBranch.ENGINE)
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
 
     run = restack(fork_checkout, listed, StackBranch.ENGINE)
 
@@ -202,10 +213,14 @@ def test_a_conflict_is_reported_on_the_branch_whose_commit_conflicts(
     The conflict is not resolved: the branches at and above it stay as published.
     """
     listed = a_chain(fork_checkout)
-    fork_checkout.commit_on(StackBranch.ENGINE_UI, SHARED_FILE, "the branch's line\n")
-    fork_checkout.commit_on(StackBranch.BASE, SHARED_FILE, "the root's line\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE_UI, name=SHARED_FILE, content="the branch's line\n"
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name=SHARED_FILE, content="the root's line\n"
+    )
     published_above = {
-        branch: fork_checkout.commit_on_the_fork(branch)
+        branch: fork_checkout.commit_on_the_fork(branch=branch)
         for branch in (StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS)
     }
 
@@ -220,7 +235,7 @@ def test_a_conflict_is_reported_on_the_branch_whose_commit_conflicts(
         run.outcomes,
         conflict.conflicting_paths,
         {
-            branch: fork_checkout.commit_on_the_fork(branch)
+            branch: fork_checkout.commit_on_the_fork(branch=branch)
             for branch in published_above
         },
         holds(fork_checkout, StackBranch.BASE, StackBranch.ENGINE),
@@ -243,8 +258,12 @@ def test_a_branch_above_a_conflict_names_the_branch_that_conflicts(
     A blocked branch names the conflict it waits on, however far below.
     """
     listed = a_chain(fork_checkout)
-    fork_checkout.commit_on(StackBranch.ENGINE, SHARED_FILE, "the branch's line\n")
-    fork_checkout.commit_on(StackBranch.BASE, SHARED_FILE, "the root's line\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE, name=SHARED_FILE, content="the branch's line\n"
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name=SHARED_FILE, content="the root's line\n"
+    )
 
     run = restack(fork_checkout, listed, StackBranch.ENGINE)
 
@@ -266,16 +285,21 @@ def test_a_squash_merged_base_leaves_its_child_on_the_root_with_its_own_work_alo
     """
     listed = ListedPullRequests()
     fork_checkout.branch_from(
-        StackBranch.ENGINE, f"{RemoteName.ORIGIN}/{StackBranch.BASE}"
+        name=StackBranch.ENGINE, start_point=f"{RemoteName.ORIGIN}/{StackBranch.BASE}"
     )
     engine_tip = fork_checkout.commit_on(
-        StackBranch.ENGINE, fork_checkout.own_file(StackBranch.ENGINE), "revised\n"
+        branch=StackBranch.ENGINE,
+        name=fork_checkout.own_file(branch=StackBranch.ENGINE),
+        content="revised\n",
     )
     fork_checkout.branch_from(
-        StackBranch.ENGINE_UI, f"{RemoteName.ORIGIN}/{StackBranch.ENGINE}"
+        name=StackBranch.ENGINE_UI,
+        start_point=f"{RemoteName.ORIGIN}/{StackBranch.ENGINE}",
     )
-    landed = listed.merged(StackBranch.ENGINE, StackBranch.BASE, engine_tip)
-    child = listed.open(StackBranch.ENGINE_UI, StackBranch.ENGINE)
+    landed = listed.merged(
+        head=StackBranch.ENGINE, base=StackBranch.BASE, head_commit=engine_tip
+    )
+    child = listed.open(head=StackBranch.ENGINE_UI, base=StackBranch.ENGINE)
     fork_checkout.run_git(
         "push",
         "--quiet",
@@ -283,7 +307,9 @@ def test_a_squash_merged_base_leaves_its_child_on_the_root_with_its_own_work_alo
         f"{engine_tip}:refs/pull/{landed.number}/head",
     )
     fork_checkout.commit_on(
-        StackBranch.BASE, fork_checkout.own_file(StackBranch.ENGINE), "revised\n"
+        branch=StackBranch.BASE,
+        name=fork_checkout.own_file(branch=StackBranch.ENGINE),
+        content="revised\n",
     )
 
     run = restack(fork_checkout, listed, StackBranch.ENGINE_UI)
@@ -299,12 +325,12 @@ def test_a_squash_merged_base_leaves_its_child_on_the_root_with_its_own_work_alo
         run.client.writes,
     ) == (
         {StackBranch.ENGINE_UI: BranchRestackOutcome.RESTACKED},
-        fork_checkout.own_file(StackBranch.ENGINE_UI),
+        fork_checkout.own_file(branch=StackBranch.ENGINE_UI),
         [
             PullRequestBase(
                 repository=STACK_REPOSITORY,
                 number=child.number,
-                base=Branch(STACK_REPOSITORY, StackBranch.BASE),
+                base=Branch(repository=STACK_REPOSITORY, name=StackBranch.BASE),
             )
         ],
     )
@@ -321,10 +347,14 @@ def test_unpublished_local_commits_hold_their_branch_and_those_above_it_back(
     """
     listed = a_chain(fork_checkout)
     fork_checkout.run_git("checkout", "--quiet", StackBranch.ENGINE)
-    unpublished = fork_checkout.commit("an-unpublished-file", "not on the fork\n")
-    fork_checkout.commit_on(StackBranch.BASE, "a-later-file", "the root moved\n")
+    unpublished = fork_checkout.commit(
+        name="an-unpublished-file", content="not on the fork\n"
+    )
+    fork_checkout.commit_on(
+        branch=StackBranch.BASE, name="a-later-file", content="the root moved\n"
+    )
     published = {
-        branch: fork_checkout.commit_on_the_fork(branch)
+        branch: fork_checkout.commit_on_the_fork(branch=branch)
         for branch in (StackBranch.ENGINE, StackBranch.ENGINE_UI)
     }
 
@@ -332,8 +362,11 @@ def test_unpublished_local_commits_hold_their_branch_and_those_above_it_back(
 
     assert (
         run.outcomes,
-        {branch: fork_checkout.commit_on_the_fork(branch) for branch in published},
-        fork_checkout.git.local_commit(StackBranch.ENGINE),
+        {
+            branch: fork_checkout.commit_on_the_fork(branch=branch)
+            for branch in published
+        },
+        fork_checkout.git.local_commit(branch=StackBranch.ENGINE),
     ) == (
         {
             StackBranch.ENGINE: BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED,
@@ -352,21 +385,23 @@ def test_a_refused_push_publishes_nothing_and_leaves_the_local_branches_alone(
     The push is atomic, so the fork never holds half a restack.
     """
     listed = a_chain(fork_checkout)
-    fork_checkout.commit_on(StackBranch.ENGINE, "a-later-file", "the engine moved\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE, name="a-later-file", content="the engine moved\n"
+    )
     local = {
-        branch: fork_checkout.git.local_commit(branch)
+        branch: fork_checkout.git.local_commit(branch=branch)
         for branch in (StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS)
     }
     hook = fork_checkout.fork_path / GitDirectory.HOOKS / ServerHook.PRE_RECEIVE
-    TextFile(hook).write(REJECTING_HOOK)
+    TextFile(path=hook).write(text=REJECTING_HOOK)
     hook.chmod(FileMode.EXECUTABLE)
 
     run = restack(fork_checkout, listed, StackBranch.ENGINE)
 
     assert (
         run.outcomes,
-        {branch: fork_checkout.commit_on_the_fork(branch) for branch in local},
-        {branch: fork_checkout.git.local_commit(branch) for branch in local},
+        {branch: fork_checkout.commit_on_the_fork(branch=branch) for branch in local},
+        {branch: fork_checkout.git.local_commit(branch=branch) for branch in local},
     ) == (
         {
             StackBranch.ENGINE: BranchRestackOutcome.ALREADY_CURRENT,
@@ -388,15 +423,17 @@ def test_the_invoking_checkout_stays_on_its_branch_at_the_restacked_commit(
     The caller picks up the restack of their own branch.
     """
     listed = a_chain(fork_checkout)
-    fork_checkout.commit_on(StackBranch.ENGINE, "a-later-file", "the engine moved\n")
+    fork_checkout.commit_on(
+        branch=StackBranch.ENGINE, name="a-later-file", content="the engine moved\n"
+    )
     fork_checkout.run_git("checkout", "--quiet", StackBranch.ENGINE_UI)
 
     restack(fork_checkout, listed, StackBranch.ENGINE_UI)
 
     assert (
         fork_checkout.git.checked_out_branch(),
-        fork_checkout.git.commit_at("HEAD"),
+        fork_checkout.git.commit_at(reference="HEAD"),
     ) == (
         StackBranch.ENGINE_UI,
-        fork_checkout.commit_on_the_fork(StackBranch.ENGINE_UI),
+        fork_checkout.commit_on_the_fork(branch=StackBranch.ENGINE_UI),
     )

@@ -1,12 +1,7 @@
 """
-Integration tests for plan-updates-since.sh: the recheck-deltas helper that diffs a
-plan's directory since a baseline commit and prints tracking-issue comments newer than
-that commit's timestamp.
-
-Run against the shared ScratchRepository fixture (see conftest.py/scratch_repository.py)
-and stubbed `gh`/`curl` executables standing in for the two GitHub backends (see
-executable_stubs.py) - no network
-access, no real personal-notes branch, no real GitHub credentials.
+Integration tests for plan-updates-since.sh, which diffs a plan's directory since a
+baseline commit and prints the tracking-issue comments newer than it, run against a
+scratch repository with stubbed ``gh`` and ``curl``.
 """
 
 from __future__ import annotations
@@ -73,17 +68,15 @@ REMOVED_VARIABLE_PREFIXES = (
     *ScrubbedEnvironmentPrefix,
 )
 """
-What every subprocess these tests run must not inherit.
-
-The GitHub credentials because whoever runs this suite may well have real ones set (a
-Claude Code session's own git-proxy credentials do), and a test that reached GitHub with
-them would be neither reproducible nor safe. The personal-notes prefix for the same
-reason one step over: a value set in the environment actually running these tests must
-never change what a test asserts.
+What every subprocess these tests run must not inherit: GitHub credentials, which would
+reach GitHub, and personal-notes settings, which would change what a test asserts.
 """
 
 
 def _run_git(*arguments: str, cwd: Path) -> subprocess.CompletedProcess[str]:
+    """
+    Run git with *arguments* in *cwd*, failing the test if it reports an error.
+    """
     result = subprocess.run(
         ["git", *arguments], cwd=cwd, capture_output=True, encoding="utf-8"
     )
@@ -104,8 +97,8 @@ def install_plan_updates_since(repository: ScratchRepository) -> None:
         PluginLocation.PLAN_UPDATES_SINCE_SCRIPT.name,
     )
     repository.install_package()
-    repository.write("README.md", "scratch repo\n")
-    repository.commit_everything("initial commit")
+    repository.write(relative_path="README.md", content="scratch repo\n")
+    repository.commit_everything(message="initial commit")
 
 
 @pytest.fixture
@@ -119,7 +112,7 @@ def scratch_repo(scratch_repository: ScratchRepository) -> ScratchRepository:
     """
     install_plan_updates_since(scratch_repository)
     scratch_repository.publish_notes_branch(
-        {ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
     )
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
@@ -148,7 +141,7 @@ def write_plan_commit(
     checkout = (
         repository.project_root.parent / f"seed-checkout-{message.replace(' ', '-')}"
     )
-    DirectoryTree(checkout).remove()
+    DirectoryTree(root=checkout).remove()
     _run_git(
         "clone",
         "--quiet",
@@ -168,7 +161,7 @@ def write_plan_commit(
     _run_git("commit", "--quiet", "-m", message, cwd=checkout)
     _run_git("push", "--quiet", "origin", ScratchBranch.PERSONAL_NOTES, cwd=checkout)
     sha = _run_git("rev-parse", "HEAD", cwd=checkout).stdout.strip()
-    DirectoryTree(checkout).remove()
+    DirectoryTree(root=checkout).remove()
     return sha
 
 
@@ -199,6 +192,9 @@ def run_plan_updates_since(
 
 
 def test_missing_plan_id_fails_with_a_clear_message(scratch_repo: ScratchRepository):
+    """
+    Missing plan id fails with a clear message.
+    """
     result = run_plan_updates_since(scratch_repo)
     assert result.returncode == 1
     assert result.stderr.startswith("Usage:")
@@ -207,6 +203,9 @@ def test_missing_plan_id_fails_with_a_clear_message(scratch_repo: ScratchReposit
 def test_unreachable_personal_notes_branch_fails_clearly(
     scratch_repository: ScratchRepository,
 ):
+    """
+    Unreachable personal notes branch fails clearly.
+    """
     install_plan_updates_since(scratch_repository)
     scratch_repository.resolve_notes_remote_to()
 
@@ -217,6 +216,9 @@ def test_unreachable_personal_notes_branch_fails_clearly(
 
 
 def test_unknown_plan_id_fails_clearly(scratch_repo: ScratchRepository):
+    """
+    Unknown plan id fails clearly.
+    """
     result = run_plan_updates_since(scratch_repo, "no-such-plan")
 
     assert result.returncode == 1
@@ -226,6 +228,9 @@ def test_unknown_plan_id_fails_clearly(scratch_repo: ScratchRepository):
 def test_no_since_and_no_stamp_fails_with_a_clear_message(
     scratch_repo: ScratchRepository,
 ):
+    """
+    No since and no stamp fails with a clear message.
+    """
     write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "seed"
     )
@@ -240,6 +245,9 @@ def test_no_since_and_no_stamp_fails_with_a_clear_message(
 
 
 def test_explicit_since_diffs_the_plan_directory(scratch_repo: ScratchRepository):
+    """
+    Explicit since diffs the plan directory.
+    """
     sha_before = write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
     )
@@ -259,6 +267,9 @@ def test_explicit_since_diffs_the_plan_directory(scratch_repo: ScratchRepository
 def test_no_changes_since_the_baseline_prints_a_clear_message(
     scratch_repo: ScratchRepository,
 ):
+    """
+    No changes since the baseline prints a clear message.
+    """
     sha = write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
     )
@@ -275,11 +286,14 @@ def test_no_changes_since_the_baseline_prints_a_clear_message(
 
 
 def test_uses_the_recorded_stamp_when_since_is_omitted(scratch_repo: ScratchRepository):
+    """
+    Uses the recorded stamp when since is omitted.
+    """
     sha_before = write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
     )
     stamp = scratch_repo.git.repository_state_path(
-        RepositoryStateLocation.PLAN_STATE_SYNC_STAMP
+        location=RepositoryStateLocation.PLAN_STATE_SYNC_STAMP
     )
     stamp.parent.mkdir(parents=True)
     stamp.write_text(f"{sha_before}\n", encoding="utf-8")
@@ -294,6 +308,9 @@ def test_uses_the_recorded_stamp_when_since_is_omitted(scratch_repo: ScratchRepo
 
 
 def test_stamp_is_updated_after_running(scratch_repo: ScratchRepository):
+    """
+    Stamp is updated after running.
+    """
     sha = write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
     )
@@ -303,7 +320,7 @@ def test_stamp_is_updated_after_running(scratch_repo: ScratchRepository):
     )
     assert result.returncode == 0, result.stderr
     stamp = scratch_repo.git.repository_state_path(
-        RepositoryStateLocation.PLAN_STATE_SYNC_STAMP
+        location=RepositoryStateLocation.PLAN_STATE_SYNC_STAMP
     )
     assert stamp.read_text(encoding="utf-8").strip() == sha
     assert not (
@@ -321,6 +338,9 @@ def test_stamp_is_updated_after_running(scratch_repo: ScratchRepository):
 
 
 def test_no_tracking_issue_skips_the_comments_step(scratch_repo: ScratchRepository):
+    """
+    No tracking issue skips the comments step.
+    """
     sha = write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
     )
@@ -336,6 +356,9 @@ def test_no_tracking_issue_skips_the_comments_step(scratch_repo: ScratchReposito
 def test_tracking_issue_without_default_repository_fails_clearly(
     scratch_repo: ScratchRepository,
 ):
+    """
+    Tracking issue without default repository fails clearly.
+    """
     sha = write_plan_commit(
         scratch_repo,
         PLAN_ID,
@@ -357,7 +380,10 @@ def test_tracking_issue_without_default_repository_fails_clearly(
 def test_prints_tracking_issue_comments_via_the_gh_backend(
     scratch_repo: ScratchRepository, stub_bin: ExecutableStubDirectory, tmp_path: Path
 ):
-    stub_bin.install(GitHubExecutable.COMMAND_LINE)
+    """
+    Prints tracking issue comments via the gh backend.
+    """
+    stub_bin.install(executable_name=GitHubExecutable.COMMAND_LINE)
     sha = write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_WITH_TRACKING_ISSUE, PLAN_ROADMAP, "v1"
     )
@@ -393,7 +419,10 @@ def test_prints_tracking_issue_comments_via_the_gh_backend(
 def test_prints_tracking_issue_comments_via_the_curl_fallback(
     scratch_repo: ScratchRepository, stub_bin: ExecutableStubDirectory, tmp_path: Path
 ):
-    stub_bin.install(GitHubExecutable.CURL)
+    """
+    Prints tracking issue comments via the curl fallback.
+    """
+    stub_bin.install(executable_name=GitHubExecutable.CURL)
     sha = write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_WITH_TRACKING_ISSUE, PLAN_ROADMAP, "v1"
     )
@@ -411,7 +440,7 @@ def test_prints_tracking_issue_comments_via_the_curl_fallback(
         sha,
         env={
             SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of(
-                hidden_gh_path
+                search_path=hidden_gh_path
             ),
             "GH_TOKEN": "a-token",
             "STUB_CURL_ISSUE_COMMENTS_JSON": comments_json,
@@ -431,6 +460,9 @@ def test_prints_tracking_issue_comments_via_the_curl_fallback(
 def test_fails_when_neither_gh_nor_a_token_is_available(
     scratch_repo: ScratchRepository, tmp_path: Path
 ):
+    """
+    Fails when neither gh nor a token is available.
+    """
     sha = write_plan_commit(
         scratch_repo, PLAN_ID, PLAN_MANIFEST_WITH_TRACKING_ISSUE, PLAN_ROADMAP, "v1"
     )

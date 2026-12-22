@@ -37,7 +37,7 @@ class OrchestrationMode(StrEnum):
         """
         return self is not OrchestrationMode.PRODUCTION
 
-    def is_looser_than(self, other: OrchestrationMode) -> bool:
+    def is_looser_than(self, *, other: OrchestrationMode) -> bool:
         """
         :param other: The mode compared with.
         :return: Whether this mode leaves the orchestrator more than *other* does.

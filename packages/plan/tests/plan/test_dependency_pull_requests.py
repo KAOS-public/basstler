@@ -37,13 +37,13 @@ def test_github_source_finds_a_repository_whose_details_are_refused_unreadable()
     A repository whose details are refused is a read failure, not a pull request.
     """
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses=details_of(PLAN_REPOSITORY),
             pages={listing_path(PLAN_REPOSITORY): [[]]},
         )
     )
     live_pull_requests = source.live_pull_requests_of(
-        DependencyResolver(FIRST_PLAN).pull_request_references
+        references=DependencyResolver(plan=FIRST_PLAN).pull_request_references
     )
     assert list(live_pull_requests.read_failures) == [ELSEWHERE_PULL_REQUEST.repository]
 
@@ -52,24 +52,24 @@ def test_github_source_records_the_upstream_of_each_fork_it_read_pull_requests_o
     """
     Reading a plan's pull requests records the upstream of each fork they are on.
     """
-    fork = json.loads(TextFile(DatasetLocation.REPOSITORY_FORK).read())
+    fork = json.loads(TextFile(path=DatasetLocation.REPOSITORY_FORK).read())
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses={f"/{PLAN_REPOSITORY.api_path}": fork},
             pages={
                 listing_path(PLAN_REPOSITORY): [[]],
                 listing_path(
-                    Repository.parse(fork["parent"]["full_name"]),
+                    Repository.parse(text=fork["parent"]["full_name"]),
                     PullRequestListState.OPEN,
                 ): [[]],
             },
         )
     )
     live_pull_requests = source.live_pull_requests_of(
-        DependencyResolver(FIRST_PLAN).pull_request_references
+        references=DependencyResolver(plan=FIRST_PLAN).pull_request_references
     )
     assert live_pull_requests.fork_lineages == {
-        str(PLAN_REPOSITORY): source.fork_lineage_of(PLAN_REPOSITORY)
+        str(PLAN_REPOSITORY): source.fork_lineage_of(repository=PLAN_REPOSITORY)
     }
 
 
@@ -87,7 +87,7 @@ def an_upstream_pull_request(
     :return: The open pull request, as the pulls API lists it.
     """
     return api_pull_request(
-        PullRequestReference(upstream, number),
+        PullRequestReference(repository=upstream, number=number),
         {
             PullRequestField.HEAD: {
                 PullRequestHeadKey.REFERENCE: branch,
@@ -105,11 +105,11 @@ def test_github_source_records_the_upstream_pull_request_of_each_fork_branch():
     Reading a plan's pull requests records the upstream pull request opened from each
     fork branch.
     """
-    fork = json.loads(TextFile(DatasetLocation.REPOSITORY_FORK).read())
-    upstream = Repository.parse(fork["parent"]["full_name"])
-    elsewhere = Repository("another-owner", "another-fork")
+    fork = json.loads(TextFile(path=DatasetLocation.REPOSITORY_FORK).read())
+    upstream = Repository.parse(text=fork["parent"]["full_name"])
+    elsewhere = Repository(owner="another-owner", name="another-fork")
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses={f"/{PLAN_REPOSITORY.api_path}": fork},
             pages={
                 listing_path(PLAN_REPOSITORY): [[]],
@@ -127,7 +127,7 @@ def test_github_source_records_the_upstream_pull_request_of_each_fork_branch():
         )
     )
     live_pull_requests = source.live_pull_requests_of(
-        DependencyResolver(FIRST_PLAN).pull_request_references
+        references=DependencyResolver(plan=FIRST_PLAN).pull_request_references
     )
     assert live_pull_requests.upstream_pull_requests == {
         str(PLAN_REPOSITORY): {"a-branch": 7}
@@ -138,8 +138,8 @@ def test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unr
     """
     A source told not to read upstream pull requests reads nothing of the upstream.
     """
-    fork = json.loads(TextFile(DatasetLocation.REPOSITORY_FORK).read())
-    upstream = Repository.parse(fork["parent"]["full_name"])
+    fork = json.loads(TextFile(path=DatasetLocation.REPOSITORY_FORK).read())
+    upstream = Repository.parse(text=fork["parent"]["full_name"])
     client = RecordedGitHubClient(
         responses={f"/{PLAN_REPOSITORY.api_path}": fork},
         pages={
@@ -147,8 +147,10 @@ def test_github_source_reading_no_upstream_pull_requests_leaves_the_upstream_unr
             listing_path(upstream, PullRequestListState.OPEN): [[]],
         },
     )
-    source = GitHubPullRequestSource(client, reads_upstream_pull_requests=False)
-    source.live_pull_requests_of(DependencyResolver(FIRST_PLAN).pull_request_references)
+    source = GitHubPullRequestSource(client=client, reads_upstream_pull_requests=False)
+    source.live_pull_requests_of(
+        references=DependencyResolver(plan=FIRST_PLAN).pull_request_references
+    )
     assert [
         path for path in client.reads if path.startswith(f"/{upstream.api_path}/")
     ] == []

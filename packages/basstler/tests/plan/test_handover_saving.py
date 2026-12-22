@@ -75,8 +75,10 @@ def test_the_export_command_writes_the_handover_with_its_guide(
     handover_command.export_plans(list(HandedOverPlan), output=output)
 
     assert (
-        TextFile(output / PlanHandoverLocation.GUIDE).read()
-        == HandoverGuide(handover=PlanHandover.from_directory(output)).render()
+        TextFile(path=output / PlanHandoverLocation.GUIDE).read()
+        == HandoverGuide(
+            handover=PlanHandover.from_directory(directory=output)
+        ).render()
     )
 
 
@@ -88,10 +90,11 @@ def saved_handover_records(
     :param checkout_directory: Where to check its notes branch out.
     :return: What each of the dataset's plans holds as ``handed_over`` on the branch.
     """
-    checkout = repository.clone_notes_branch(checkout_directory)
+    checkout = repository.clone_notes_branch(destination=checkout_directory)
     return {
         identifier: PlanManifest.from_file(
-            checkout / PlanDocument.MANIFEST.path_within_notes_branch(identifier)
+            path=checkout
+            / PlanDocument.MANIFEST.path_within_notes_branch(plan_identifier=identifier)
         ).content.get(ManifestKey.HANDED_OVER.key)
         for identifier in HandedOverPlan
     }
@@ -183,16 +186,20 @@ def test_an_import_saves_every_plan_progress_note_and_rule_onto_the_notes_branch
         project_root=receiving_repository.project_root
     )
 
-    checkout = receiving_repository.clone_notes_branch(tmp_path / "notes")
+    checkout = receiving_repository.clone_notes_branch(destination=tmp_path / "notes")
     assert {
         plan.identifier: (
             PlanManifest.from_file(
-                checkout
-                / PlanDocument.MANIFEST.path_within_notes_branch(plan.identifier)
+                path=checkout
+                / PlanDocument.MANIFEST.path_within_notes_branch(
+                    plan_identifier=plan.identifier
+                )
             ).content,
             TextFile(
-                checkout
-                / PlanDocument.ROADMAP.path_within_notes_branch(plan.identifier)
+                path=checkout
+                / PlanDocument.ROADMAP.path_within_notes_branch(
+                    plan_identifier=plan.identifier
+                )
             ).read(),
         )
         for plan in dataset_handover.plans
@@ -202,14 +209,14 @@ def test_an_import_saves_every_plan_progress_note_and_rule_onto_the_notes_branch
     }
     assert {
         branch: TextFile(
-            checkout
+            path=checkout
             / PlanProjectLocation.PULL_REQUEST_PROGRESS
-            / PlanHandover.progress_note_path(branch)
+            / PlanHandover.progress_note_path(branch=branch)
         ).read()
         for branch in dataset_handover.progress_notes
     } == dataset_handover.progress_notes
     assert (
-        RepositoryRules.from_file(checkout / ProjectLocation.PLAN_RULES)
+        RepositoryRules.from_file(path=checkout / ProjectLocation.PLAN_RULES)
         == dataset_handover.repository_rules
     )
 
@@ -225,7 +232,9 @@ def test_an_import_refuses_a_plan_the_notes_branch_already_holds_and_saves_nothi
     """
     upstream = plan_named(dataset_handover, HandedOverPlan.UPSTREAM)
     exporting_repository.remove_from_notes_branch(
-        PlanDocument.MANIFEST.path_within_notes_branch(HandedOverPlan.DOWNSTREAM)
+        relative_path=PlanDocument.MANIFEST.path_within_notes_branch(
+            plan_identifier=HandedOverPlan.DOWNSTREAM
+        )
     )
 
     with pytest.raises(PlanAlreadyTrackedError):
@@ -233,7 +242,7 @@ def test_an_import_refuses_a_plan_the_notes_branch_already_holds_and_saves_nothi
             project_root=exporting_repository.project_root
         )
 
-    checkout = exporting_repository.clone_notes_branch(tmp_path / "notes")
+    checkout = exporting_repository.clone_notes_branch(destination=tmp_path / "notes")
     assert [
         path.parent.name
         for path in (checkout / ProjectLocation.PLANS).glob(
@@ -256,7 +265,7 @@ def test_removing_handed_over_plans_leaves_only_what_they_do_not_carry(
 
     handover.remove_from_notes_branch(project_root=exporting_repository.project_root)
 
-    checkout = exporting_repository.clone_notes_branch(tmp_path / "notes")
+    checkout = exporting_repository.clone_notes_branch(destination=tmp_path / "notes")
     assert (
         list(
             (checkout / ProjectLocation.PLANS).glob(f"*/{PlanDocument.MANIFEST.value}")
@@ -269,7 +278,7 @@ def test_removing_handed_over_plans_leaves_only_what_they_do_not_carry(
         ).as_posix()
         for path in (checkout / PlanProjectLocation.PULL_REQUEST_PROGRESS).rglob("*")
         if path.is_file()
-    ] == [PlanHandover.progress_note_path(UNRELATED_BRANCH).as_posix()]
+    ] == [PlanHandover.progress_note_path(branch=UNRELATED_BRANCH).as_posix()]
 
 
 def test_a_plan_another_plan_still_depends_on_is_not_removed(
@@ -297,11 +306,11 @@ def test_a_plan_another_plan_still_depends_on_is_not_removed(
         for plan in [downstream]
         for item in plan.manifest.items
         if any(
-            DependencyReference.from_text(entry).plan_id == HandedOverPlan.UPSTREAM
+            DependencyReference.from_text(text=entry).plan_id == HandedOverPlan.UPSTREAM
             for entry in item.dependencies
         )
     )
-    checkout = exporting_repository.clone_notes_branch(tmp_path / "notes")
+    checkout = exporting_repository.clone_notes_branch(destination=tmp_path / "notes")
     assert sorted(
         path.parent.name
         for path in (checkout / ProjectLocation.PLANS).glob(

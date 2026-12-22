@@ -46,7 +46,7 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.github.path_answering_client import PathAnsweringClient
 from basstler_testing.scratch_repository import ScratchRepository
 
-ORCHESTRATOR = CloudSession("session_01orchestrator")
+ORCHESTRATOR = CloudSession(identifier="session_01orchestrator")
 """
 The orchestrator session the user delegated to.
 """
@@ -56,17 +56,17 @@ SETTING_FILE = PurePosixPath(OrchestrationProjectLocation.MODE_SETTING)
 Where the mode setting sits on the notes branch.
 """
 
-PROJECT = Repository.parse("an-owner/a-project")
+PROJECT = Repository.parse(text="an-owner/a-project")
 """
 The repository the scratch clone's ``origin`` names.
 """
 
-OTHER_PROJECT = Repository.parse("an-owner/another-project")
+OTHER_PROJECT = Repository.parse(text="an-owner/another-project")
 """
 Another repository sharing the notes branch.
 """
 
-NOTES = Repository.parse("an-owner/notes")
+NOTES = Repository.parse(text="an-owner/notes")
 """
 The repository holding the notes branch.
 """
@@ -104,7 +104,7 @@ def work_as(
     )
     if administers_notes:
         answers[NOTES.api_path] = json.loads(
-            TextFile(DatasetLocation.ADMINISTERED_REPOSITORY_RESOURCE).read()
+            TextFile(path=DatasetLocation.ADMINISTERED_REPOSITORY_RESOURCE).read()
         )
     monkeypatch.setattr(
         command_line, "GitHubRestClient", lambda: PathAnsweringClient(answers=answers)
@@ -123,11 +123,11 @@ def project(
         :data:`NOTES`, worked on by the owner of :data:`NOTES` outside a cloud session.
     """
     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.resolve_notes_remote_to()
-    scratch_repository.serve_notes_remote_as(NOTES.clone_url)
-    scratch_repository.serve_origin_as(PROJECT.clone_url)
+    scratch_repository.serve_notes_remote_as(clone_url=NOTES.clone_url)
+    scratch_repository.serve_origin_as(clone_url=PROJECT.clone_url)
     monkeypatch.chdir(scratch_repository.project_root)
     work_as(monkeypatch, NOTES.owner)
     return scratch_repository
@@ -138,9 +138,9 @@ def publish_notes_without_mode(project: ScratchRepository) -> None:
     Push a notes branch that holds the repository's rules and no mode setting.
     """
     project.publish_notes_branch(
-        {
+        files={
             PurePosixPath(ProjectLocation.PLAN_RULES): TextFile(
-                DatasetLocation.REPOSITORY_RULES
+                path=DatasetLocation.REPOSITORY_RULES
             ).read()
         }
     )
@@ -155,7 +155,9 @@ def publish_mode(
     Push a notes branch whose mode setting puts *repository*, and only it, in *mode*.
     """
     project.publish_notes_branch(
-        {SETTING_FILE: OrchestrationModeSetting({repository: mode}).render()}
+        files={
+            SETTING_FILE: OrchestrationModeSetting(modes={repository: mode}).render()
+        }
     )
 
 
@@ -164,7 +166,7 @@ def published_setting(project: ScratchRepository) -> OrchestrationModeSetting:
     :return: The mode setting the notes remote carries now.
     """
     return OrchestrationModeSetting.from_yaml(
-        project.published_file(SETTING_FILE) or ""
+        text=project.published_file(path=SETTING_FILE) or ""
     )
 
 
@@ -179,7 +181,7 @@ def delegation_text(mode: OrchestrationMode) -> str:
     """
     :return: The delegation to :data:`ORCHESTRATOR` in *mode*, as printed.
     """
-    return Delegation(ORCHESTRATOR, mode=mode).system_prompt_text.strip()
+    return Delegation(orchestrator=ORCHESTRATOR, mode=mode).system_prompt_text.strip()
 
 
 # %% setting and showing the mode
@@ -198,7 +200,7 @@ def test_a_set_mode_is_pushed_to_the_notes_branch(
 
     assert (status, published_setting(project)) == (
         OrchestrationExitCode.SUCCESS,
-        OrchestrationModeSetting({PROJECT: mode}),
+        OrchestrationModeSetting(modes={PROJECT: mode}),
     )
 
 
@@ -211,7 +213,7 @@ def test_setting_a_mode_keeps_another_repository_s(project: ScratchRepository):
     set_mode(OrchestrationMode.SEMI_AUTONOMOUS, PROJECT)
 
     assert published_setting(project) == OrchestrationModeSetting(
-        {
+        modes={
             OTHER_PROJECT: OrchestrationMode.AUTONOMOUS,
             PROJECT: OrchestrationMode.SEMI_AUTONOMOUS,
         }
@@ -281,7 +283,7 @@ def test_only_the_notes_owner_may_set_a_mode_past_production(
     with pytest.raises(ModeReservedToOwner):
         set_mode(mode)
 
-    assert project.published_file(SETTING_FILE) is None
+    assert project.published_file(path=SETTING_FILE) is None
 
 
 @pytest.mark.parametrize("mode", MODES_RESERVED_TO_OWNER, ids=str)
@@ -299,7 +301,7 @@ def test_an_admin_of_the_notes_repository_may_set_a_mode_past_production(
 
     set_mode(mode)
 
-    assert published_setting(project) == OrchestrationModeSetting({PROJECT: mode})
+    assert published_setting(project) == OrchestrationModeSetting(modes={PROJECT: mode})
 
 
 def test_anyone_may_set_production(
@@ -314,7 +316,7 @@ def test_anyone_may_set_production(
     set_mode(OrchestrationMode.PRODUCTION)
 
     assert published_setting(project) == OrchestrationModeSetting(
-        {PROJECT: OrchestrationMode.PRODUCTION}
+        modes={PROJECT: OrchestrationMode.PRODUCTION}
     )
 
 
@@ -334,7 +336,7 @@ def test_a_cloud_session_may_not_set_a_mode_past_production(
     with pytest.raises(ModeReservedToOwner) as refusal:
         set_mode(mode)
 
-    assert (refusal.value.reason, project.published_file(SETTING_FILE)) == (
+    assert (refusal.value.reason, project.published_file(path=SETTING_FILE)) == (
         ModeChangeRefusal.CLOUD_SESSION,
         None,
     )
@@ -352,7 +354,7 @@ def test_a_cloud_session_may_set_production(
     set_mode(OrchestrationMode.PRODUCTION)
 
     assert published_setting(project) == OrchestrationModeSetting(
-        {PROJECT: OrchestrationMode.PRODUCTION}
+        modes={PROJECT: OrchestrationMode.PRODUCTION}
     )
 
 
@@ -391,7 +393,7 @@ def test_the_option_wins_over_the_repository_s_mode(
         (setting, option)
         for setting in OrchestrationMode
         for option in OrchestrationMode
-        if not option.is_looser_than(setting)
+        if not option.is_looser_than(other=setting)
     ],
     ids=str,
 )
@@ -417,7 +419,7 @@ def test_an_option_no_looser_than_the_setting_is_printed(
         (setting, option)
         for setting in OrchestrationMode
         for option in OrchestrationMode
-        if option.is_looser_than(setting)
+        if option.is_looser_than(other=setting)
     ],
     ids=str,
 )
@@ -466,7 +468,10 @@ def test_a_mode_leaving_the_orchestrator_more_is_looser(
     """
     A mode that leaves the orchestrator more decisions is the looser of two.
     """
-    assert (looser.is_looser_than(stricter), stricter.is_looser_than(looser)) == (
+    assert (
+        looser.is_looser_than(other=stricter),
+        stricter.is_looser_than(other=looser),
+    ) == (
         True,
         False,
     )
@@ -487,14 +492,14 @@ def test_a_mode_not_checked_is_production(
     repository.
     """
     project.publish_notes_branch(
-        {
+        files={
             SETTING_FILE: OrchestrationModeSetting(
-                {PROJECT: mode, OTHER_PROJECT: mode}
+                modes={PROJECT: mode, OTHER_PROJECT: mode}
             ).render()
         }
     )
     show_mode()
-    project.resolve_notes_remote_to(tmp_path / "unreachable.git")
+    project.resolve_notes_remote_to(remote=tmp_path / "unreachable.git")
     capsys.readouterr()
 
     print_delegation(ORCHESTRATOR.identifier, repository=repository)
@@ -539,7 +544,11 @@ def test_a_setting_naming_no_mode_is_refused(project: ScratchRepository):
     choosing one.
     """
     project.publish_notes_branch(
-        {SETTING_FILE: TextFile(DatasetLocation.ORCHESTRATION_MODE_UNKNOWN).read()}
+        files={
+            SETTING_FILE: TextFile(
+                path=DatasetLocation.ORCHESTRATION_MODE_UNKNOWN
+            ).read()
+        }
     )
 
     with pytest.raises(pydantic.ValidationError):

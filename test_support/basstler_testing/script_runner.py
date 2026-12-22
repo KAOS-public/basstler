@@ -1,11 +1,7 @@
 """
-Running one of the things this repository ships, the way a caller runs it.
-
-Every suite here has the same shape to express - invoke a module or a bash script from
-some project root, capture both streams, and read the exit status - and had been writing
-it out again per suite, each with its own environment handling. The shape is here once;
-what differs between callers is the two things below it: what to run, and which variables
-the run must not inherit.
+Running one of the things this repository ships, the way a caller runs it: from a
+project root, both streams captured, with the variables the run must not inherit
+removed.
 """
 
 from __future__ import annotations
@@ -21,7 +17,7 @@ from pathlib import Path
 from basstler.bash import Bash
 from basstler.locations import PluginLocation
 
-from .constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -40,12 +36,8 @@ class ScriptRunner(ABC):
 
     removed_variable_prefixes: tuple[str, ...] = ()
     """
-    Variables the run must not inherit, by the prefix of their name.
-
-    A whole name is its own prefix, so this covers both a family
-    (``CLAUDE_PERSONAL_NOTES_``) and a single variable (``PYTHONPATH``). Removing rather
-    than overriding is the point: a test asserting what happens when a credential is
-    absent cannot express that by setting it to something.
+    Variables the run must not inherit, removed by the prefix of their name, a whole
+    name being its own prefix.
     """
 
     set_variables: Mapping[str, str] = field(default_factory=dict)
@@ -58,7 +50,7 @@ class ScriptRunner(ABC):
     def command(self) -> tuple[str, ...]:
         """:return: What to run, before the arguments of any particular call."""
 
-    def environment(self, overrides: Mapping[str, str]) -> dict[str, str]:
+    def environment(self, *, overrides: Mapping[str, str]) -> dict[str, str]:
         """
         :param overrides: Variables this call sets.
         :return: This process's own environment, minus what
@@ -86,7 +78,7 @@ class ScriptRunner(ABC):
             cwd=self.project_root,
             capture_output=True,
             encoding="utf-8",
-            env=self.environment(environment_overrides),
+            env=self.environment(overrides=environment_overrides),
         )
 
 
@@ -127,7 +119,7 @@ class BashScriptRunner(ScriptRunner):
     @property
     def command(self) -> tuple[str, ...]:
         """:return: bash, running that script."""
-        return tuple(Bash.locate(os.environ).command(str(self.script_path)))
+        return tuple(Bash.locate(environment=os.environ).command(str(self.script_path)))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -144,7 +136,9 @@ class BashCommandRunner(ScriptRunner):
     @property
     def command(self) -> tuple[str, ...]:
         """:return: bash, exiting at the script's first failing command."""
-        return tuple(Bash.locate(os.environ).command("-e", "-c", self.script))
+        return tuple(
+            Bash.locate(environment=os.environ).command("-e", "-c", self.script)
+        )
 
 
 def configuration_value(variable_name: str) -> str:
@@ -154,7 +148,7 @@ def configuration_value(variable_name: str) -> str:
         from the repository root.
     """
     return subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             'source "$0" && printf "%s" "${!1}"',
             RepositoryLocation.HOOKS

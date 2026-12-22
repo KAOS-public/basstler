@@ -10,7 +10,7 @@ from pathlib import Path
 from cyclopts import App
 
 from basstler.code_modification.source_file import EditablePythonSourceFile
-from basstler.code_rules.checker import CodeRulesCheck, StagedLines
+from basstler.code_rules.checker import CheckerSuite, StagedLines
 from basstler.code_rules.commands import CodeRulesCommand
 from basstler.code_rules.fixes import SourceFixer
 from basstler.code_rules.instructions import AgentsInstructions
@@ -24,7 +24,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.code_rules.locations import CodeRulesProjectLocation
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -66,14 +66,17 @@ def check(
     """
     Report the code in *paths* that breaks a rule a checker enforces.
 
-    :param paths: The Python files and ``pyproject.toml`` files to check.
-    :param all_lines: Check every line, not only those the staged change touches.
+    :param paths: The Python files and ``pyproject.toml`` files to check, the files the
+        staged change touches when none are given.
+    :param all_lines: Check every line of each file, not only those the staged change
+        touches; *paths* still decides which files are checked.
     """
-    code_rules_check = CodeRulesCheck(
-        ProjectCodeRules.of_project(Path.cwd()).checkers,
-        None if all_lines else StagedLines(GitCommandRunner(Path.cwd())),
+    staged = StagedLines(git=GitCommandRunner(working_directory=Path.cwd()))
+    checker_suite = CheckerSuite(
+        checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).checkers,
+        staged=None if all_lines else staged,
     )
-    violations = code_rules_check.violations(paths or [])
+    violations = checker_suite.violations(paths=paths or staged.files)
     for violation in violations:
         logger.error(violation.render())
     if violations:
@@ -89,10 +92,12 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
 
     :param paths: The Python files to fix.
     """
-    fixer = SourceFixer(ProjectCodeRules.of_project(Path.cwd()).fixable_checkers)
+    fixer = SourceFixer(
+        checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).fixable_checkers
+    )
     fixed_sources = {
-        source_file: fixer.fix_module(source_file).result.code
-        for source_file in map(EditablePythonSourceFile, paths or [])
+        source_file: fixer.fix_module(source_file=source_file).result.code
+        for source_file in (EditablePythonSourceFile(path=path) for path in paths or [])
     }
     changed = {
         source_file: source
@@ -100,7 +105,7 @@ def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
         if source != source_file.read()
     }
     for source_file, source in changed.items():
-        source_file.write(source)
+        source_file.write(text=source)
         logger.info("Fixed %s", source_file.path)
     if changed:
         return CodeRulesExitCode.CHANGES_NEEDED
@@ -118,9 +123,11 @@ def report_new_crossings(base_commit: str) -> CodeRulesExitCode:
 
     :param base_commit: The commit the checked out package is compared with.
     """
-    git = GitCommandRunner(Path.cwd())
+    git = GitCommandRunner(working_directory=Path.cwd())
     checker = PackageBoundaryChecker()
-    with PackageAtCommit(git, base_commit, checker.workspace.root) as base_checker:
+    with PackageAtCommit(
+        git=git, commit=base_commit, workspace_root=checker.workspace.root
+    ) as base_checker:
         if base_checker is None:
             logger.info(
                 "%s holds no workspace of distributions, so nothing is compared",
@@ -128,8 +135,10 @@ def report_new_crossings(base_commit: str) -> CodeRulesExitCode:
             )
             return CodeRulesExitCode.SUCCESS
         base_crossings = base_checker.package_crossings()
-    renames = checker.module_renames(git, base_commit)
-    added = checker.package_crossings().added_since(base_crossings.renamed(renames))
+    renames = checker.module_renames(git=git, base_commit=base_commit)
+    added = checker.package_crossings().added_since(
+        base=base_crossings.renamed(renames=renames)
+    )
     for crossing in added:
         logger.error(crossing.new_import_message())
     if added:
@@ -144,7 +153,7 @@ def generate_agents_instructions(*, verify: bool = False) -> CodeRulesExitCode:
 
     :param verify: Only report whether the file is current, writing nothing.
     """
-    instructions = AgentsInstructions.of_repository(Path.cwd())
+    instructions = AgentsInstructions.from_repository(repository_root=Path.cwd())
     if instructions.is_current():
         return CodeRulesExitCode.SUCCESS
     if verify:

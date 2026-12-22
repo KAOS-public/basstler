@@ -51,7 +51,7 @@ class UpstreamPullRequestSynchronizationAction(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpstreamPullRequestSynchronizationChange(BranchPullRequest):
     """
     One write bringing a fork pull request's record of its upstream review in step.
@@ -63,7 +63,7 @@ class UpstreamPullRequestSynchronizationChange(BranchPullRequest):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpstreamPullRequestSynchronization(ForkPullRequestAction):
     """
     The in-review label and the upstream pull request link on each fork pull request,
@@ -75,15 +75,17 @@ class UpstreamPullRequestSynchronization(ForkPullRequestAction):
         for branch in self.stack.maintained_branches():
             if branch.status is BranchStatus.MERGED:
                 continue
-            link = self.upstream_link_of(branch)
-            if self.label_in_step(branch.labels, link) and self.link_in_step(
-                branch.upstream_link, link
-            ):
+            link = self.upstream_link_of(branch=branch)
+            if self.label_in_step(
+                labels=branch.labels, link=link
+            ) and self.link_in_step(linked_url=branch.upstream_link, link=link):
                 continue
-            changes.extend(self.write(branch, link))
+            changes.extend(self.write(branch=branch, link=link))
         return changes
 
-    def upstream_link_of(self, branch: StackBranch) -> UpstreamPullRequestLink | None:
+    def upstream_link_of(
+        self, *, branch: StackBranch
+    ) -> UpstreamPullRequestLink | None:
         """
         :param branch: A branch of the stack.
         :return: The link to the open upstream pull request opened from it, ``None``
@@ -92,11 +94,12 @@ class UpstreamPullRequestSynchronization(ForkPullRequestAction):
         if branch.upstream_pull_request is None:
             return None
         return UpstreamPullRequestLink(
-            self.stack.configuration.upstream_repository, branch.upstream_pull_request
+            repository=self.stack.configuration.upstream_repository,
+            number=branch.upstream_pull_request,
         )
 
     def label_in_step(
-        self, labels: list[str], link: UpstreamPullRequestLink | None
+        self, *, labels: list[str], link: UpstreamPullRequestLink | None
     ) -> bool:
         """
         :param labels: The labels a pull request carries.
@@ -109,7 +112,7 @@ class UpstreamPullRequestSynchronization(ForkPullRequestAction):
 
     @staticmethod
     def link_in_step(
-        linked_url: str | None, link: UpstreamPullRequestLink | None
+        *, linked_url: str | None, link: UpstreamPullRequestLink | None
     ) -> bool:
         """
         :param linked_url: The upstream pull request URL a description links.
@@ -119,7 +122,7 @@ class UpstreamPullRequestSynchronization(ForkPullRequestAction):
         return linked_url == (None if link is None else link.url)
 
     def write(
-        self, branch: StackBranch, link: UpstreamPullRequestLink | None
+        self, *, branch: StackBranch, link: UpstreamPullRequestLink | None
     ) -> list[UpstreamPullRequestSynchronizationChange]:
         """
         Write the label and the link that disagree with what *branch*'s pull request
@@ -130,26 +133,28 @@ class UpstreamPullRequestSynchronization(ForkPullRequestAction):
         :return: The writes made.
         """
         number = branch.pull_request_number
-        current = self.fork.pull_request(number)
-        labels = PullRequestField.LABELS.read(current, number)
+        current = self.fork.pull_request(number=number)
+        labels = PullRequestField.LABELS.read(record=current, number=number)
         description = PullRequestDescription(
-            str(PullRequestField.BODY.read(current, number) or "")
+            text=str(PullRequestField.BODY.read(record=current, number=number) or "")
         )
         actions = [
             action
             for action in (
-                self.write_label(number, labels, link),
-                self.write_link(number, description, link),
+                self.write_label(number=number, labels=labels, link=link),
+                self.write_link(number=number, description=description, link=link),
             )
             if action is not None
         ]
         return [
-            UpstreamPullRequestSynchronizationChange(branch.name, number, action)
+            UpstreamPullRequestSynchronizationChange(
+                branch=branch.name, pull_request_number=number, action=action
+            )
             for action in actions
         ]
 
     def write_label(
-        self, number: int, labels: list[str], link: UpstreamPullRequestLink | None
+        self, *, number: int, labels: list[str], link: UpstreamPullRequestLink | None
     ) -> UpstreamPullRequestSynchronizationAction | None:
         """
         :param number: The fork pull request to write.
@@ -157,20 +162,21 @@ class UpstreamPullRequestSynchronization(ForkPullRequestAction):
         :param link: The upstream pull request it should link.
         :return: What was written, ``None`` when its label was already in step.
         """
-        if self.label_in_step(labels, link):
+        if self.label_in_step(labels=labels, link=link):
             return None
         label = self.stack.configuration.in_review_label
         if link is None:
-            write = LabelWrite.replacing(labels, removed=[label])
+            write = LabelWrite.replacing(current=labels, removed=[label])
             action = UpstreamPullRequestSynchronizationAction.LABEL_REMOVED
         else:
-            write = LabelWrite.replacing(labels, added=[label])
+            write = LabelWrite.replacing(current=labels, added=[label])
             action = UpstreamPullRequestSynchronizationAction.LABEL_ADDED
-        self.fork.replace_labels(number, write.labels)
+        self.fork.replace_labels(number=number, labels=write.labels)
         return action
 
     def write_link(
         self,
+        *,
         number: int,
         description: PullRequestDescription,
         link: UpstreamPullRequestLink | None,
@@ -181,9 +187,11 @@ class UpstreamPullRequestSynchronization(ForkPullRequestAction):
         :param link: The upstream pull request it should link.
         :return: What was written, ``None`` when its link was already in step.
         """
-        if self.link_in_step(description.upstream_link, link):
+        if self.link_in_step(linked_url=description.upstream_link, link=link):
             return None
-        self.fork.set_description(number, description.with_upstream_link(link))
+        self.fork.set_description(
+            number=number, body=description.add_upstream_link(link=link)
+        )
         if link is None:
             return UpstreamPullRequestSynchronizationAction.LINK_REMOVED
         return UpstreamPullRequestSynchronizationAction.LINK_WRITTEN

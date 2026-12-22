@@ -32,7 +32,7 @@ True
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CloudSession:
     """
     A claude.ai cloud session.
@@ -50,7 +50,7 @@ class CloudSession:
         """
         if SESSION_IDENTIFIER.fullmatch(self.identifier) is None:
             raise MalformedDelegationText(
-                self.identifier, DelegationTextShape.SESSION_IDENTIFIER
+                text=self.identifier, shape=DelegationTextShape.SESSION_IDENTIFIER
             )
 
 
@@ -226,7 +226,7 @@ class LowRiskCondition(StrEnum):
 # %% the delegation
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Delegation(TemplatePage):
     """
     The authority the user gave one orchestrator session over the sessions it starts.
@@ -254,7 +254,9 @@ class Delegation(TemplatePage):
         """
         for decision in self.project_reserved_decisions:
             if decision.splitlines() != [decision]:
-                raise MalformedDelegationText(decision, DelegationTextShape.SINGLE_LINE)
+                raise MalformedDelegationText(
+                    text=decision, shape=DelegationTextShape.SINGLE_LINE
+                )
 
     @classproperty
     def template(cls) -> str:

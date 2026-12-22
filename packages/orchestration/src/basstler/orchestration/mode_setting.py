@@ -29,7 +29,7 @@ from basstler.personal_notes.git_identity import GitIdentityRecord
 from basstler.plan.notes_document import NotesDocument, NotesDocumentStore
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which reports a setting that was not checked.
 """
@@ -43,7 +43,7 @@ def repository_from_key(key: Repository | str) -> Repository:
     :return: The repository.
     :raises MalformedRepositoryError: If *key* is text that is not ``owner/name``.
     """
-    return Repository.parse(key) if isinstance(key, str) else key
+    return Repository.parse(text=key) if isinstance(key, str) else key
 
 
 RepositoryFullName = Annotated[
@@ -68,22 +68,22 @@ class OrchestrationModeSetting(NotesDocument):
     Each repository's mode; a repository not listed runs in production.
     """
 
-    def mode_of(self, repository: Repository) -> OrchestrationMode:
+    def mode_of(self, *, repository: Repository) -> OrchestrationMode:
         """
         :param repository: The repository whose orchestrations are meant.
         :return: Its mode; :attr:`OrchestrationMode.PRODUCTION` when it is not listed.
         """
         return self.modes.get(repository, OrchestrationMode.PRODUCTION)
 
-    def with_mode(
-        self, repository: Repository, mode: OrchestrationMode
+    def set_repository_mode(
+        self, *, repository: Repository, mode: OrchestrationMode
     ) -> OrchestrationModeSetting:
         """
         :param repository: The repository whose mode is set.
         :param mode: Its new mode.
         :return: This setting with *repository* in *mode* and every other unchanged.
         """
-        return OrchestrationModeSetting({**self.modes, repository: mode})
+        return OrchestrationModeSetting(modes={**self.modes, repository: mode})
 
 
 class ModeSettingNotice(StrEnum):
@@ -103,7 +103,7 @@ class ModeSettingNotice(StrEnum):
 # %% who sets a mode
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModeSetter:
     """
     The session setting a repository's mode: the GitHub account it works as, and where
@@ -129,29 +129,32 @@ class ModeSetter:
     """
 
     @classmethod
-    def of_session(cls, project_root: Path, client: GitHubAttemptClient) -> ModeSetter:
+    def from_session(
+        cls, *, project_root: Path, client: GitHubAttemptClient
+    ) -> ModeSetter:
         """
         :param project_root: The clone whose notes settings are read.
         :param client: Asks GitHub whose credential the session holds.
         :return: The session this process runs in.
         """
-        identity = GitIdentityRecord.of_session(
+        identity = GitIdentityRecord.from_session(
             project_root=project_root, environment=os.environ, client=client
         )
         notes_details = (
             None
             if identity.notes_repository is None
-            else RepositoryDetailsRead(identity.notes_repository)
-            .attempt(client)
+            else RepositoryDetailsRead(repository=identity.notes_repository)
+            .attempt(client=client)
             .resource
         )
         return cls(
-            identity,
-            notes_details is not None and notes_details.account_role.is_admin,
-            ClaudeCodeVariable.REMOTE.is_true(),
+            identity=identity,
+            administers_notes_repository=notes_details is not None
+            and notes_details.account_role.is_admin,
+            in_cloud_session=ClaudeCodeVariable.REMOTE.is_true(),
         )
 
-    def refusal(self, mode: OrchestrationMode) -> ModeChangeRefusal | None:
+    def refusal(self, *, mode: OrchestrationMode) -> ModeChangeRefusal | None:
         """
         :param mode: The mode to set.
         :return: Why this session may not set *mode*, ``None`` when it may.
@@ -168,7 +171,7 @@ class ModeSetter:
 # %% the store
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
     """
     Reads and writes each repository's orchestration mode on a notes branch.
@@ -178,7 +181,7 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
     def document_path(cls) -> PurePosixPath:
         return PurePosixPath(OrchestrationProjectLocation.MODE_SETTING)
 
-    def mode_in_force(self, repository: Repository) -> OrchestrationMode:
+    def mode_in_force(self, *, repository: Repository) -> OrchestrationMode:
         """
         Fetch the notes branch, then read *repository*'s mode.
 
@@ -189,10 +192,10 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
         if self.branch.fetch_if_present() is None:
             logger.warning(ModeSettingNotice.NOT_CHECKED)
             return OrchestrationMode.PRODUCTION
-        return self.read_fetched().mode_of(repository)
+        return self.read_fetched().mode_of(repository=repository)
 
     def delegated_mode(
-        self, repository: Repository, option: OrchestrationMode | None
+        self, *, repository: Repository, option: OrchestrationMode | None
     ) -> OrchestrationMode:
         """
         :param repository: The repository the delegation is for.
@@ -200,15 +203,18 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
         :raises ModeLooserThanSetting: If *option* is looser than *repository*'s mode.
         :return: *option* when given, else *repository*'s mode in force.
         """
-        setting = self.mode_in_force(repository)
+        setting = self.mode_in_force(repository=repository)
         if option is None:
             return setting
-        if option.is_looser_than(setting):
-            raise ModeLooserThanSetting(option, setting, repository)
+        if option.is_looser_than(other=setting):
+            raise ModeLooserThanSetting(
+                mode=option, setting=setting, repository=repository
+            )
         return option
 
     def write_mode(
         self,
+        *,
         repository: Repository,
         mode: OrchestrationMode,
         setter: ModeSetter,
@@ -222,16 +228,16 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
         :raises NotesBranchMissingError: If no remote has the notes branch.
         :return: Whether anything was pushed.
         """
-        refusal = setter.refusal(mode)
+        refusal = setter.refusal(mode=mode)
         if refusal is not None:
             raise ModeReservedToOwner(
-                mode,
-                repository,
-                setter.identity.notes_repository,
-                setter.identity.login,
-                refusal,
+                mode=mode,
+                repository=repository,
+                notes_repository=setter.identity.notes_repository,
+                login=setter.identity.login,
+                reason=refusal,
             )
         return self.write(
-            self.read().with_mode(repository, mode),
-            f"Set the orchestration mode of {repository} to {mode}",
+            document=self.read().set_repository_mode(repository=repository, mode=mode),
+            message=f"Set the orchestration mode of {repository} to {mode}",
         )

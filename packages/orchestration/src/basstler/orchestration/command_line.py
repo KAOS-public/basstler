@@ -22,7 +22,7 @@ from basstler.orchestration.mode import OrchestrationMode
 from basstler.orchestration.mode_setting import ModeSetter, OrchestrationModeStore
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -59,7 +59,9 @@ def named_or_current_repository(repository: Repository | None) -> Repository:
     """
     if repository is not None:
         return repository
-    return Repository.from_configured_remote(GitCommandRunner(Path.cwd()))
+    return Repository.from_configured_remote(
+        git=GitCommandRunner(working_directory=Path.cwd())
+    )
 
 
 @orchestration_app.command(name=OrchestrationCommand.DELEGATION)
@@ -83,17 +85,21 @@ def print_delegation(
         current clone's when not given.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
-    orchestrator = CloudSession(orchestrator_session)
+    orchestrator = CloudSession(identifier=orchestrator_session)
     mode_in_force = (
         mode
         if mode is OrchestrationMode.PRODUCTION
-        else OrchestrationModeStore.from_project_root(Path.cwd()).delegated_mode(
-            named_or_current_repository(repository), mode
+        else OrchestrationModeStore.from_project_root(
+            project_root=Path.cwd()
+        ).delegated_mode(
+            repository=named_or_current_repository(repository), option=mode
         )
     )
     logger.info(
         Delegation(
-            orchestrator, reserved_decision, mode=mode_in_force
+            orchestrator=orchestrator,
+            project_reserved_decisions=reserved_decision,
+            mode=mode_in_force,
         ).system_prompt_text
     )
     return OrchestrationExitCode.SUCCESS
@@ -109,8 +115,8 @@ def show_mode(repository: RepositoryOption = None) -> OrchestrationExitCode:
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
     logger.info(
-        OrchestrationModeStore.from_project_root(Path.cwd()).mode_in_force(
-            named_or_current_repository(repository)
+        OrchestrationModeStore.from_project_root(project_root=Path.cwd()).mode_in_force(
+            repository=named_or_current_repository(repository)
         )
     )
     return OrchestrationExitCode.SUCCESS
@@ -133,9 +139,11 @@ def set_mode(
         given.
     :return: :attr:`OrchestrationExitCode.SUCCESS`; a failure raises instead.
     """
-    OrchestrationModeStore.from_project_root(Path.cwd()).write_mode(
-        named_or_current_repository(repository),
-        mode,
-        ModeSetter.of_session(Path.cwd(), GitHubRestClient()),
+    OrchestrationModeStore.from_project_root(project_root=Path.cwd()).write_mode(
+        repository=named_or_current_repository(repository),
+        mode=mode,
+        setter=ModeSetter.from_session(
+            project_root=Path.cwd(), client=GitHubRestClient()
+        ),
     )
     return OrchestrationExitCode.SUCCESS
