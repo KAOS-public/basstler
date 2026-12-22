@@ -574,6 +574,11 @@ class DatasetLocation(PathEnumeration):
     A script standing in for check-setup.sh, failing before it prints a report.
     """
 
+    WINDOWS_LINES = DIRECTORY / "windows-lines"
+    """
+    The directory a Python finding it on its path prints Windows' line ends for.
+    """
+
     MODULE_FAILING_TO_IMPORT_STUB = STUBS / "module_failing_to_import.py"
     """
     A module that cannot be imported, as one of a package only half installed.

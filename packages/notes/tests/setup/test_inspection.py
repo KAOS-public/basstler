@@ -88,6 +88,21 @@ class RaisingOptionalCheck(RaisingCheck):
         return CheckStatus.INFORMATIONAL
 
 
+@dataclass(frozen=True, kw_only=True)
+class MarkingCheck(PassingCheck):
+    """
+    A check that leaves a file where it ran.
+    """
+
+    @classproperty
+    def check_name(cls) -> SetupCheckName:
+        return SetupCheckName.GIT_IDENTITY
+
+    def result(self, *, clone: InspectedClone) -> CheckResult:
+        (clone.project_root / self.check_name).touch()
+        return super().result(clone=clone)
+
+
 def inspection_with(
     *checks: SetupCheck,
     directory: Path,
@@ -131,10 +146,10 @@ def test_the_requested_checks_are_found_once_in_their_declared_order(tmp_path: P
 
 def test_a_check_that_is_not_requested_is_not_run(tmp_path: Path):
     """
-    One that hangs would otherwise use up the time of those that are.
+    It would use up the time of those that are.
     """
     inspection = dataclasses.replace(
-        inspection_with(PassingCheck(), HangingCheck(), directory=tmp_path),
+        inspection_with(PassingCheck(), MarkingCheck(), directory=tmp_path),
         requested_checks=frozenset({PassingCheck.check_name}),
     )
 
@@ -144,6 +159,7 @@ def test_a_check_that_is_not_requested_is_not_run(tmp_path: Path):
             result=PassingCheck().result(clone=None),
         ),
     )
+    assert not (inspection.clone.project_root / MarkingCheck.check_name).exists()
 
 
 def test_a_requested_check_the_playbook_leaves_out_is_not_said_to_pass(tmp_path: Path):

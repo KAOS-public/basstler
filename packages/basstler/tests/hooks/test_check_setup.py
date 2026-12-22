@@ -1219,6 +1219,37 @@ def test_a_check_that_hangs_does_not_hold_the_command(
     assert report.results[HangingCheck.check_name].detail == late.line
 
 
+# %% the rows as Windows ends them
+
+
+def test_the_rows_of_a_python_on_windows_are_printed_as_bash_reads_them(
+    check_setup_repository: ScratchRepository,
+):
+    """
+    A carriage return would end up in the last field of each.
+    """
+    runner = check_setup_repository.hook_runner(
+        script_path=check_setup_repository.plugin_root
+        / SetupPluginLocation.SETUP_CHECK_SCRIPT
+    )
+
+    # As bytes, since reading text drops the carriage returns this is about.
+    printed = subprocess.run(
+        runner.command,
+        cwd=check_setup_repository.project_root,
+        env=runner.environment(
+            overrides={
+                **check_setup_repository.layout_variables,
+                PythonVariable.IMPORT_PATH: os.fspath(DatasetLocation.WINDOWS_LINES),
+            }
+        ),
+        capture_output=True,
+    ).stdout.decode()
+
+    assert [row.split("\t")[0] for row in printed.splitlines()] == list(SetupCheckName)
+    assert "\r" not in printed
+
+
 # %% the package cannot run the checks
 
 
@@ -1257,7 +1288,7 @@ def test_what_a_package_without_the_command_prints_is_no_row(
     check_setup_repository: ScratchRepository,
 ):
     """
-    It ends with the status of a clone that is not set up, as an older release does.
+    A release older than the command answers this way.
     """
     shutil.copytree(
         PlaybookSnippet.EMPTY, check_setup_repository.project_root, dirs_exist_ok=True
@@ -1270,6 +1301,27 @@ def test_what_a_package_without_the_command_prints_is_no_row(
         f"{NOT_CHECKED_PREFIX}basstler setup check could not run: Unknown command "
         f'"{setup_app.name[0]}". - see {SetupCheckName.PACKAGE_DEPENDENCIES}'
     }
+
+
+def test_a_declaration_it_cannot_read_is_said_without_the_package(
+    package_that_cannot_run: ScratchRepository,
+):
+    """
+    Nothing is said to be installed.
+    """
+    TextFile(path=package_that_cannot_run.package_declaration).write(
+        text="this is not toml\n"
+    )
+
+    report = run_check_setup(
+        package_that_cannot_run,
+        requested_checks=frozenset({SetupCheckName.PACKAGE_DEPENDENCIES}),
+    )
+
+    result = report.results[SetupCheckName.PACKAGE_DEPENDENCIES]
+    assert report.exit_code is SetupCheckExitCode.SETUP_INCOMPLETE
+    assert result.status is CheckStatus.UNVERIFIED
+    assert result.detail.startswith(NOT_CHECKED_PREFIX)
 
 
 def test_an_install_under_way_is_said_while_the_package_cannot_run(
