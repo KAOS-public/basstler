@@ -283,7 +283,9 @@ merge workflow on the default branch, its removal goes on
 `basstler/plan-site-merge`, with a pull request opened for it and a step to
 merge that pull request, so it passes the repository's checks like any other
 change; when GitHub refuses to open it, the step says why and gives the line
-that opens it. A fork's default branch is left as its upstream's.
+that opens it. Closing it unmerged, its title unchanged, means no: the
+removal is not proposed again.
+A fork's default branch is left as its upstream's.
 
 It then prints the steps only the user can take, each with its copyable command
 (where GitHub offers one) and the same steps numbered for github.com: creating
