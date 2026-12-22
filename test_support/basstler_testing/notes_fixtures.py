@@ -1,5 +1,5 @@
 """
-The clones the setup checks' tests check.
+A clone with personal notes for the tests of what reads them.
 """
 
 from __future__ import annotations

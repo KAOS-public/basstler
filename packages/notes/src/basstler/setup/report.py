@@ -241,6 +241,12 @@ class CheckResult:
     The human-readable explanation printed alongside the status.
     """
 
+    other_repositories: tuple[CheckResult, ...] = ()
+    """
+    What the check found of repositories other than the clone's own, each reported in a
+    :class:`RepositoryCheck` row.
+    """
+
     @property
     def fields(self) -> str:
         """

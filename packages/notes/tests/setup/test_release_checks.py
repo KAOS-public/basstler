@@ -24,7 +24,7 @@ from basstler.text_file import TextFile
 
 from basstler_testing.scratch_repository import ScratchRepository
 
-from .inspected_clone import clone_of
+from basstler_testing.inspected_clone import clone_of
 
 # %% the releases
 

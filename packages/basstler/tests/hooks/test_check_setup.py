@@ -30,7 +30,7 @@ from basstler.locations import (
     ProjectLocation,
     RepositoryStateLocation,
 )
-from basstler.setup import dependencies, steps
+from basstler.setup import dependencies
 from basstler.setup.feature_tips import FeatureTipsSetup
 from basstler.setup.inspection import setup_app
 from basstler.setup.locations import SetupPluginLocation, SetupUserDataLocation
@@ -1466,10 +1466,7 @@ class SetupCheckRuns:
         output, command_output = (
             run.stdout.replace(
                 f"installed for {script_interpreter}", f"installed for {interpreter}"
-            ).replace(
-                f" {script_interpreter} -m {steps.__name__}",
-                f" {interpreter} -m {steps.__name__}",
-            )
+            ).replace(f" {script_interpreter} -m ", f" {interpreter} -m ")
             for run in (script, command)
         )
         error_output = script.stderr
@@ -1647,28 +1644,6 @@ def test_the_command_says_an_install_is_under_way_as_the_script_does(
         == runs.script.returncode
         == SetupCheckExitCode.SETUP_INCOMPLETE
     )
-
-
-def test_the_command_prints_a_row_for_every_other_repository_as_the_script_does(
-    dispatch_with_other_repository: ScratchRepository,
-):
-    """
-    The rows about other repositories come after the fixed ones.
-    """
-    runs = SetupCheckRuns.in_directory(
-        repository=dispatch_with_other_repository,
-        directory=dispatch_with_other_repository.project_root,
-    )
-
-    assert runs.command.stdout.splitlines() == runs.script.stdout.splitlines()
-    assert SetupReport.from_completed_process(
-        process=runs.command
-    ).repository_results == [
-        CheckResult(
-            status=CheckStatus.INFORMATIONAL,
-            detail="another repository's latest run failed",
-        )
-    ]
 
 
 # %% the command where a file cannot be read

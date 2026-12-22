@@ -38,7 +38,7 @@ from basstler_testing.scratch_repository import (
     initialize_bare_repository,
 )
 
-from .inspected_clone import clone_of
+from basstler_testing.inspected_clone import clone_of
 
 UPSTREAM_CONFIGURATION = f'{StackSetting.UPSTREAM_REPOSITORY} = "someone/project"\n'
 """
