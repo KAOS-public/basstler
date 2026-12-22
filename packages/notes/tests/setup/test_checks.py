@@ -18,6 +18,7 @@ from basstler.locations import (
     PluginLocation,
     ProjectLocation,
 )
+from basstler.package_map import Distribution
 from basstler.personal_notes.contribution import NotesContribution
 from basstler.plugin_root import PluginRoot
 from basstler.setup.checks import (
@@ -45,11 +46,17 @@ from basstler_testing.constants.paths import DatasetLocation
 
 
 @pytest.fixture
-def clone(tmp_path: Path) -> InspectedClone:
+def clone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> InspectedClone:
     """
     :return: A clone every check answered here finds set up, for a test to break one
-        thing of.
+        thing of; the package it runs is the distribution these tests belong to, which
+        is all their own environment installs.
     """
+    monkeypatch.setattr(
+        RequirementSource,
+        "from_this_package",
+        lambda: InstalledDistribution(name=Distribution.NOTES),
+    )
     plugin_directory = tmp_path / "plugin"
     shutil.copytree(
         DatasetLocation.SET_UP_CHECKOUT / plugin_directory.name, plugin_directory
@@ -182,11 +189,6 @@ def test_a_missing_requirement_is_left_to_the_script(
         InstalledDistribution,
         "requirements",
         lambda self: (Dependency(specifier="a-distribution-nobody-installed"),),
-    )
-    monkeypatch.setattr(
-        RequirementSource,
-        "from_this_package",
-        lambda: InstalledDistribution(name="basstler"),
     )
 
     assert PackageDependenciesCheck().result(clone=clone) is None
