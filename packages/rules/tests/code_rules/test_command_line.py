@@ -68,10 +68,10 @@ def test_checking_a_path_that_does_not_exist_fails_naming_it(
     monkeypatch.chdir(tmp_path)
 
     with pytest.raises(SystemExit) as refusal:
-        code_rules_app([CodeRulesCommand.CHECK, "origin/main"])
+        code_rules_app([CodeRulesCommand.CHECK, "main"])
 
     assert refusal.value.code != CodeRulesExitCode.SUCCESS
-    assert "origin/main" in capsys.readouterr().err
+    assert "main" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
