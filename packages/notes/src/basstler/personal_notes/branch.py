@@ -120,8 +120,7 @@ class PersonalNotesBranch:
     def fetch_if_present(self) -> str | None:
         """
         Fetch the branch into :attr:`FetchedBranchReference.PERSONAL_NOTES` from the
-        first remote that has it, and into that remote's :meth:`source_reference`: both
-        or neither.
+        first remote that has it, and into that remote's :meth:`source_reference`.
 
         :return: That remote, ``None`` when no candidate remote has the branch.
         """
@@ -130,7 +129,6 @@ class PersonalNotesBranch:
                 "fetch",
                 GitOption.QUIET,
                 GitOption.NO_WRITE_FETCH_HEAD,
-                GitOption.ATOMIC,
                 remote,
                 f"+refs/heads/{self.location.branch}:"
                 f"{FetchedBranchReference.PERSONAL_NOTES}",
@@ -170,8 +168,9 @@ class PersonalNotesBranch:
             fetched them. Where several served that same commit, the first candidate.
 
         .. note::
-            The configured remote where none is known to have served them: they were never
-            fetched, or by a release that did not keep it.
+            A remote counts only while its :meth:`source_reference` equals the notes'
+            reference, so a fetch cut off between the two names no wrong remote as known.
+            Where none counts, the configured one is named until the next fetch.
         """
         sources = self.git.attempt(
             "for-each-ref",

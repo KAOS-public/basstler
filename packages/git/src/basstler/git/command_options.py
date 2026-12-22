@@ -53,7 +53,7 @@ class GitOption(StrEnum):
 
     ATOMIC = "--atomic"
     """
-    Updates every reference of the push or fetch, or none of them.
+    Updates every reference of the push, or none of them.
     """
 
     CACHE_INFO = "--cacheinfo"

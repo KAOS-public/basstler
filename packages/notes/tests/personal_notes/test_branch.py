@@ -19,7 +19,7 @@ from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
-from basstler.locations import WorkspaceLocation, RepositoryStateLocation
+from basstler.locations import RepositoryStateLocation
 from basstler.personal_notes.branch import (
     NotesBranchWriter,
     NotesEdit,
@@ -32,7 +32,6 @@ from basstler.personal_notes.branch import (
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.shell_configuration import (
     FetchedBranchReference,
-    NotesSourceReference,
     PersonalNotesSetting,
 )
 from basstler.text_file import TextFile
@@ -276,31 +275,33 @@ def test_notes_fetched_before_their_remote_was_kept_are_the_configured_remotes(
     )
 
 
-def test_a_fetch_that_cannot_keep_the_serving_remote_leaves_the_notes_as_they_were(
-    notes_repository,
+@pytest.mark.parametrize("cut_off_remote_is_configured", [True, False])
+@pytest.mark.parametrize("notes_moved", [True, False])
+def test_a_fetch_cut_off_between_its_two_references_names_no_wrong_remote_as_known(
+    notes_repository, cut_off_remote_is_configured: bool, notes_moved: bool
 ):
     """
-    The notes and the remote they came from are kept together or not at all.
+    With the notes moved alone, no remote is known to have served them, so the configured
+    one is named; with the source moved alone, the notes are still the earlier remote's.
     """
+    track_notes_on_fork(notes_repository)
+    configured = str(notes_repository.notes_remote_path)
+    if cut_off_remote_is_configured:
+        notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
+    earlier = notes_branch(notes_repository).fetch()
+    notes_repository.resolve_notes_remote_to()
     branch = notes_branch(notes_repository)
-    branch.fetch()
-    fetched = branch.git.commit_at(reference=FetchedBranchReference.PERSONAL_NOTES)
     advance_notes(notes_repository)
-    lock = (
-        notes_repository.project_root
-        / WorkspaceLocation.GIT_DIRECTORY
-        / f"{NotesSourceReference.CONFIGURED_REMOTE}.lock"
+    cut_off = configured if cut_off_remote_is_configured else "fork"
+    moved = (
+        FetchedBranchReference.PERSONAL_NOTES
+        if notes_moved
+        else branch.source_reference(remote=cut_off)
     )
-    TextFile(path=lock).write(text="")
+    branch.git.run("fetch", cut_off, f"+{ScratchBranch.PERSONAL_NOTES}:{moved}")
 
-    assert branch.fetch_if_present() is None
-    assert (
-        branch.git.commit_at(reference=FetchedBranchReference.PERSONAL_NOTES) == fetched
-    )
-
-    lock.unlink()
-
-    assert branch.fetch_if_present() == branch.serving_remote()
+    assert earlier != cut_off
+    assert branch.serving_remote() == (configured if notes_moved else earlier)
 
 
 def test_notes_are_written_where_the_repository_state_cannot_be(notes_repository):

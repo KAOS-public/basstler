@@ -12,16 +12,11 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.repository import Repository
-from basstler.locations import WorkspaceLocation, PluginLocation, ProjectLocation
+from basstler.locations import PluginLocation, ProjectLocation
 from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.locations import SiteProjectLocation
-from basstler.shell_configuration import (
-    FetchedBranchReference,
-    NotesSourceReference,
-    ShellConfigurationFunction,
-)
-from basstler.text_file import TextFile
+from basstler.shell_configuration import ShellConfigurationFunction
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.scratch_repository import ScratchRepository
@@ -198,35 +193,4 @@ def test_the_package_names_the_remote_the_hooks_fetched_the_notes_from(
             git=GitCommandRunner(working_directory=repository.project_root),
         ).serving_remote()
         == served
-    )
-
-
-def test_a_hook_that_cannot_keep_the_serving_remote_leaves_the_notes_as_they_were(
-    configured_repository: ScratchRepository,
-):
-    """
-    The hooks' fetch keeps the notes and the remote they came from together or not at all.
-    """
-    repository = configured_repository
-    repository.publish_notes_branch(
-        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
-    )
-    repository.resolve_notes_remote_to()
-    lock = (
-        repository.project_root
-        / WorkspaceLocation.GIT_DIRECTORY
-        / f"{NotesSourceReference.CONFIGURED_REMOTE}.lock"
-    )
-    lock.parent.mkdir(parents=True)
-    TextFile(path=lock).write(text="")
-
-    repository.configuration_output(
-        command=f"! {ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH}"
-    )
-
-    assert (
-        GitCommandRunner(working_directory=repository.project_root).commit_or_none(
-            reference=FetchedBranchReference.PERSONAL_NOTES
-        )
-        is None
     )
