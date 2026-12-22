@@ -76,7 +76,7 @@ whether the plugin and the package are one release, and its `environments:` line
 environments of projects that are gone, which it removes.
 
 Every session start prints its own summary, so none of the three things below has to be
-remembered. Its `setup:` line runs `check-setup.sh` and names any check that still needs setup;
+remembered. Its `setup:` line names any check that still needs setup or could not be verified;
 its `plan:` line distinguishes *no plans are tracked here* from *plans exist and no item tracks
 this branch* — the second being the cue to add the item before starting work, not after; its
 `git identity:` line names whose commits this clone will author. All three lines appear only

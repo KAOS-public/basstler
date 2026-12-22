@@ -175,23 +175,11 @@ git_identity_line_written() {
 
 # %% the setup line
 
-# setup_line_not_checked: check-setup.sh is not in this plugin, so there is
-# no verdict to report rather than a passing one.
+# setup_line_not_checked: no step of the session start gave the setup verdict. $1 is the
+# command that gives it.
 setup_line_not_checked() {
-  local check_setup_script="$1"
-  printf 'not checked - %s is missing' "${check_setup_script}"
-}
-
-# setup_line_ok: every check passed.
-setup_line_ok() {
-  printf 'ok'
-}
-
-# setup_line_needs_setup: the heading above the indented needs-setup and
-# unverified rows, which check-setup.sh itself words.
-setup_line_needs_setup() {
-  local needs_setup_count="$1"
-  printf '%s check(s) need setup or could not be verified - run /setup-personal-notes:' "${needs_setup_count}"
+  local command="$1"
+  printf 'not checked - run: %s' "${command}"
 }
 
 # %% the cited names line

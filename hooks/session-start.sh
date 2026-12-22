@@ -388,45 +388,15 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PERSONAL_SETTINGS_PATH}" 2>/de
   fi
 fi
 
-# The playbook's session-start steps, each printing its own row. An empty line comes
-# once those that write are done: the setup check reads what they wrote, and runs beside
-# the others. Never fatal: a runner that cannot run leaves one row saying so.
-SESSION_START_FINISHED="finished"
+# The playbook's session-start steps, each printing its own row. Never fatal: a runner
+# that cannot run leaves one row saying so.
 SESSION_START_ERRORS="$(mktemp)"
-SESSION_START_ROWS=""
-exec 3< <("${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" --separate-checks \
-  < /dev/null 2> "${SESSION_START_ERRORS}" && printf '%s\n' "${SESSION_START_FINISHED}")
-while IFS= read -r SESSION_START_ROW <&3 && [ -n "${SESSION_START_ROW}" ]; do
-  SESSION_START_ROWS="${SESSION_START_ROWS}${SESSION_START_ROW}"$'\n'
-done
-
-# Setup verdict from check-setup.sh, run last so it sees what this run wrote.
-SUMMARY_SETUP="$(setup_line_not_checked "${CHECK_SETUP_SCRIPT}")"
-if [ -f "${CHECK_SETUP_SCRIPT}" ]; then
-  NEEDS_SETUP_ROWS="$(bash "${CHECK_SETUP_SCRIPT}" 2>/dev/null \
-    | awk -F'\t' '$2 == "needs-setup" { printf "    %s: %s\n", $1, $3 }
-                  $2 == "unverified" { printf "    %s (unverified): %s\n", $1, $3 }
-                  $2 == "mismatched" { printf "    %s (mismatched): %s\n", $1, $3 }' || true)"
-  if [ -z "${NEEDS_SETUP_ROWS}" ]; then
-    SUMMARY_SETUP="$(setup_line_ok)"
-  else
-    SUMMARY_SETUP="$(printf '%s\n%s' \
-      "$(setup_line_needs_setup "$(printf '%s\n' "${NEEDS_SETUP_ROWS}" | wc -l | tr -d ' ')")" \
-      "${NEEDS_SETUP_ROWS}")"
-  fi
+if ! SESSION_START_ROWS="$("${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" \
+    < /dev/null 2> "${SESSION_START_ERRORS}")"; then
+  SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
+    "$(tail -n 1 "${SESSION_START_ERRORS}")" \
+    "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
 fi
-
-SESSION_START_ROWS="${SESSION_START_ROWS}$(cat <&3)"
-exec 3<&-
-case "${SESSION_START_ROWS}" in
-  *"${SESSION_START_FINISHED}")
-    SESSION_START_ROWS="${SESSION_START_ROWS%"${SESSION_START_FINISHED}"}"
-    SESSION_START_ROWS="${SESSION_START_ROWS%$'\n'}" ;;
-  *)
-    SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
-      "$(tail -n 1 "${SESSION_START_ERRORS}")" \
-      "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")" ;;
-esac
 rm -f "${SESSION_START_ERRORS}"
 # The rows with a place of their own in the summary; the others stay together. The site
 # repository's and the local service's are listed below the plan site's, where it has one.
@@ -442,8 +412,12 @@ ${LISTED_LINES}}"
 fi
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
+SETUP_ROW="$(session_start_rows_labelled "setup" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "setup" "${SESSION_START_ROWS}")"
+SETUP_ROW="${SETUP_ROW:-  setup:           $(setup_line_not_checked \
+  "\"\${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh\"")}"
 
 cat <<SUMMARY
 session-start.sh summary:
@@ -463,6 +437,6 @@ ${DEFAULT_BRANCH_ROW}}
 ${PLUGIN_UPDATES_ROW}}
   environments:    ${SUMMARY_ENVIRONMENTS}${SESSION_START_ROWS:+
 ${SESSION_START_ROWS}}
-  setup:           ${SUMMARY_SETUP}
+${SETUP_ROW}
   plan state SHA:  $(last_recorded_plan_state_sha) (run plan-updates-since.sh <plan-id> to recheck from here later)
 SUMMARY

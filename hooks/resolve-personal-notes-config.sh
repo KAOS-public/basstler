@@ -618,17 +618,12 @@ MAINTENANCE_BLOCKER_OWNER="stacked-pr-maintenance"
 # personal-notes-branch helper.
 WRITE_PERSONAL_NOTES_FILE_SCRIPT="${HOOKS_DIR}/write-personal-notes-file.sh"
 
-# SETUP_PERSONAL_NOTES_DIRECTORY / *_DOCUMENT / STARTER_NOTES_FILE /
-# CHECK_SETUP_SCRIPT: the one-time-setup half of this system - the skill a
-# person runs first (/setup-personal-notes), the starter notes it offers, the
-# shared "is this clone set up yet?" procedure every other skill defers to
-# instead of restating it, and the read-only inspection script all of them
-# call. Same defined-once reasoning as every path above.
+# SETUP_PERSONAL_NOTES_DIRECTORY / *_DOCUMENT / STARTER_NOTES_FILE: the
+# one-time-setup half of this system - the skill a person runs first
+# (/setup-personal-notes), the starter notes it offers, and the shared "is this
+# clone set up yet?" procedure every other skill defers to instead of restating
+# it. Same defined-once reasoning as every path above.
 SETUP_PERSONAL_NOTES_DIRECTORY="${PLUGIN_ROOT}/skills/setup-personal-notes"
-# check-setup.sh: reports, as TSV, which parts of the setup are already done -
-# the single source of truth for that question, so no caller re-implements
-# "is the notes branch there?" with its own git plumbing.
-CHECK_SETUP_SCRIPT="${HOOKS_DIR}/check-setup.sh"
 # SESSION_RULES_FILE: the rules every session using basstler's skills follows,
 # which session-start.sh loads into CLAUDE.local.md.
 SESSION_RULES_FILE="${HOOKS_DIR}/session-rules.md"
