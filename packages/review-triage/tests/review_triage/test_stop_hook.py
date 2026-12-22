@@ -44,10 +44,10 @@ class BranchSearchReader(GitHubReader):
     The listing's pull requests, as REST describes them.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         raise AssertionError(f"no single resource is read, but {path}")
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         return [self.pull_requests if path == self.searched_path else []]
 
 

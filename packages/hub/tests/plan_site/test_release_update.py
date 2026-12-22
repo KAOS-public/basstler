@@ -249,7 +249,7 @@ class InstallerOfPythonCalls(ReleaseInstaller):
     The exit code of each step, in order.
     """
 
-    def steps(self, release: ReleaseVersion) -> tuple[ProgramCall, ...]:
+    def steps(self, *, release: ReleaseVersion) -> tuple[ProgramCall, ...]:
         return tuple(
             ProgramCall(
                 program=sys.executable,

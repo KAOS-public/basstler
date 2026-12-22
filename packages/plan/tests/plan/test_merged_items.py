@@ -409,7 +409,7 @@ class SimultaneousRepositorySource(RecordedPullRequestSource):
     Released once every repository's details are asked for.
     """
 
-    def read_failure_of(self, repository: Repository) -> GitHubRequestFailed | None:
+    def read_failure_of(self, *, repository: Repository) -> GitHubRequestFailed | None:
         self.barrier.wait(BARRIER_TIMEOUT_SECONDS)
         return super().read_failure_of(repository=repository)
 
@@ -487,12 +487,12 @@ class TimingOutClient(RecordedGitHubClient):
             method=HttpMethod.GET, path=self.unanswered_path, reason="timed out"
         )
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         if path == self.unanswered_path:
             return GitHubResponse(body=None, failure=self.timeout)
         return super().attempt_get(path=path)
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         if path == self.unanswered_path:
             raise self.timeout
         return super().get_pages(path=path)

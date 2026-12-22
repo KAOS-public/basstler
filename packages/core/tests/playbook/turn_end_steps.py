@@ -41,7 +41,7 @@ class RecordingStep(TurnEndStep):
     """
 
     def run(
-        self, project_root: Path, turn: EndingTurn
+        self, *, project_root: Path, turn: EndingTurn
     ) -> ContinuedTurn | LaterStepsHeld | None:
         self.runs.append(self.label)
         return self.answer

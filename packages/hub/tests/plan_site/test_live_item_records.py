@@ -134,7 +134,7 @@ class BuiltItemRecords(SiteBuild):
     Writes the first plan's page and no item records.
     """
 
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         plan_directory = output / str(NOTES_REPOSITORY) / SitePlan.FIRST
         plan_directory.mkdir(parents=True)
         TextFile(path=plan_directory / SiteFile.PAGE).write(text="the first plan")

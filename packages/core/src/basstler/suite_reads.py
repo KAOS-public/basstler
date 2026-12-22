@@ -791,7 +791,7 @@ class ReadTracer:
             StraceWord.EXPRESSION,
             f"{StraceWord.TRACE}{traced_calls}",
             StraceWord.OUTPUT,
-            str(SystemLocation.FILE_DESCRIPTORS / str(writing_end)),
+            (SystemLocation.FILE_DESCRIPTORS / str(writing_end)).as_posix(),
             *call.words,
         )
         reads = SuiteReads(

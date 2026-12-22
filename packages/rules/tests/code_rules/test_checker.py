@@ -89,7 +89,7 @@ class EveryFileReportingChecker(CodeRuleChecker):
     Reports the first line of every file it is given.
     """
 
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
+    def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
         yield CodeRuleViolation(
             path=path, first_line=1, last_line=1, description="given"
         )

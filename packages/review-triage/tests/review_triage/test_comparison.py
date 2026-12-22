@@ -145,11 +145,11 @@ class GeneratedFileJudgment(FileJudgment):
     Judges every file under a generated directory mechanical.
     """
 
-    def applies_to(self, change: FileVersions) -> bool:
+    def applies_to(self, *, change: FileVersions) -> bool:
         return change.path.parts[0] == "generated"
 
     def changes(
-        self, change: FileVersions, renames: RenameMap
+        self, *, change: FileVersions, renames: RenameMap
     ) -> frozenset[ChangeKind] | None:
         return frozenset({GeneratedChange.GENERATED})
 

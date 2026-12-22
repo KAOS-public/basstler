@@ -66,7 +66,9 @@ class RecordingSecretStore(SecretStore):
     Every secret stored, oldest first.
     """
 
-    def store(self, repository: Repository, secret: PlanSiteSecret, value: str) -> str:
+    def store(
+        self, *, repository: Repository, secret: PlanSiteSecret, value: str
+    ) -> str:
         refusal = self.refusals.get(repository, "")
         if not refusal:
             self.stored.append((repository, secret, value))

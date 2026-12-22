@@ -271,7 +271,7 @@ class RecordedGitHub(GitHubAttemptReader):
     Every path read, first first.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         self.paths.append(path)
         return self.answer
 

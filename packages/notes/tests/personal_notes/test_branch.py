@@ -237,7 +237,7 @@ class RacedEdit(NotesEdit):
     How many times the edit has been applied.
     """
 
-    def apply(self, root: Path) -> None:
+    def apply(self, *, root: Path) -> None:
         self.applications += 1
         if self.applications <= self.raced_applications:
             self.repository.update_notes_branch_file(

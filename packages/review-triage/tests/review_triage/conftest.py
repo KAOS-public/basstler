@@ -65,10 +65,10 @@ class OnePullRequestReader(GitHubReader):
     The pull request's REST payload.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         return self.payload
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         return [self.payload]
 
 
@@ -88,7 +88,7 @@ class RecordingWriter(GitHubWriter):
     Every write sent, oldest first.
     """
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.sent.append(write)
         return GitHubResponse(body=self.answer)
 
@@ -127,7 +127,7 @@ class FileListingWriter(GitHubWriter):
             if request.query == document
         ]
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         assert isinstance(write, GraphQLRequest)
         self.sent.append(write)
         if write.query != ReviewTriageLocation.PULL_REQUEST_FILES.read_text(
@@ -167,7 +167,7 @@ class RefusingWriter(GitHubWriter):
     The status every write is refused with.
     """
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         return refusal(self.status, write.method, write.path)
 
 
@@ -200,12 +200,12 @@ class WorkflowRepositoryClient(GitHubAttemptClient):
     Every write sent, oldest first.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         if self.read_refusal is not None:
             return refusal(self.read_refusal, HttpMethod.GET, path)
         return GitHubResponse(body=WORKFLOW_REPOSITORY_DETAILS)
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.sent.append(write)
         if self.write_refusal is not None:
             return refusal(self.write_refusal, write.method, write.path)

@@ -114,7 +114,7 @@ class GitHubAnsweringFromMemory(GitHubClient):
     Every label creation sent, in order.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         if path == self.repository.api_path:
             return {
                 "default_branch": "main",
@@ -125,7 +125,7 @@ class GitHubAnsweringFromMemory(GitHubClient):
         assert path == str(GitHubPath.AUTHENTICATED_USER)
         return {AccountField.LOGIN: self.login}
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         return [
             [
                 RepositoryLabel(name=label).to_json()
@@ -133,7 +133,7 @@ class GitHubAnsweringFromMemory(GitHubClient):
             ]
         ]
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.created_labels.append(write)
         self.present_labels.add(RepositoryLabel.from_json(data=write.to_json()).name)
         return GitHubResponse(body=write.to_json())

@@ -56,7 +56,7 @@ class AccountReadingClient(GitHubAttemptClient):
     Every path read, oldest first.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         self.reads.append(path)
         if self.login is not None:
             return GitHubResponse(body={AccountField.LOGIN.value: self.login})
@@ -71,7 +71,7 @@ class AccountReadingClient(GitHubAttemptClient):
             ),
         )
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         raise AssertionError(f"the identity lookup sent a write: {write}")
 
 

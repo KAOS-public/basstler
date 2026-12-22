@@ -196,6 +196,8 @@
 - Start bash through `basstler.bash.Bash`, never by its name: Windows resolves a bare `bash` to WSL's launcher instead of Git Bash (checked by `basstler code-rules check`)
 - Read and write text through `basstler.text_file.TextFile`, never with a path's `read_text` and `write_text`: it is always UTF-8, so no caller spells the encoding (checked by `basstler code-rules check`)
 - Read and write text as UTF-8: pass `encoding="utf-8"` to every `read_text`, `write_text`, text-mode `open` and `subprocess` call that decodes its output, never `text=True`. Windows falls back to a code page that cannot encode most of Unicode (checked by `basstler code-rules check`)
+- Build a file URL with `Path.as_uri()`, never by putting a path after `file://`: a Windows path gives no valid URL that way (checked by `basstler code-rules check`)
+- Turn a path into text with `as_posix()`, never with `str()`, an f-string field or a bare `os.path.relpath`: Windows separates the parts with `\`, where git, the documents and every comparison expect `/` (checked by `basstler code-rules check`)
 - Remove a directory through `basstler.directory_tree.DirectoryTree`, never with `shutil.rmtree`: Windows refuses to delete the read-only object files git leaves in a clone (checked by `basstler code-rules check`)
 - Move the home directory in a test by patching `Path.home`, never by setting `HOME`: Windows reads `USERPROFILE`, so a test that sets `HOME` reads the real home there (checked by `basstler code-rules check`)
 
@@ -209,6 +211,7 @@
 - `AGENTS.md` is generated from the sections in `basstler.code_rules.rules`; change a rule there and run `basstler code-rules agents-md`, never edit the file
 - A script that finds code breaking a rule is a `basstler.code_rules.checker.CodeRuleChecker`, set as that rule's `checker`, so the rule and its check are declared together
 - Where every violation of a rule has one correct fix, its checker is a `basstler.code_rules.fixes.FixableChecker`: its `basstler.code_rules.fixes.CodeFix` builds the replacement and declares whether behaviour changes. Give the fix examples as `before.py` and `after.py` in `test_support/basstler_testing/dataset/rule-fixes/<checker class>/<example>/`, which the suite tests, and apply it with `basstler code-rules fix`, never by hand
+- The docstring of every `basstler.code_modification.patterns.CodePattern` shows, as a doctest the suite runs, code it matches, and close to it code it does not where that is not plain (checked by `basstler code-rules check`)
 
 ## Releases
 <!-- from ReleasesRules in basstler/code_rules/rules/project.py -->

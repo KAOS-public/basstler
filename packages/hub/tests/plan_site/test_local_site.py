@@ -35,7 +35,7 @@ class NumberedBuild(SiteBuild):
     How many builds ran.
     """
 
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         self.runs += 1
         if self.failure is not None:
             return self.failure
@@ -430,7 +430,7 @@ class HeldBuild(SiteBuild):
     Set by the test to let the build finish.
     """
 
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         self.started.set()
         self.released.wait()
         output.mkdir(parents=True)
@@ -477,7 +477,7 @@ class RaisingBuild(SiteBuild):
     How many builds ran.
     """
 
-    def build(self, output: Path) -> str | None:
+    def build(self, *, output: Path) -> str | None:
         self.runs += 1
         if self.runs == 1:
             raise self.error

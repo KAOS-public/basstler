@@ -86,10 +86,10 @@ class PullRequestHostingClient(GitHubClient):
     Every write sent, oldest first.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         return self.sender_pull_requests[path]
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)
         heads = query.get(ListingParameter.HEAD.value)
         return [
@@ -106,7 +106,7 @@ class PullRequestHostingClient(GitHubClient):
             ]
         ]
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.sent.append(write)
         if isinstance(write, NewPullRequest):
             return GitHubResponse(body=self.open(write))

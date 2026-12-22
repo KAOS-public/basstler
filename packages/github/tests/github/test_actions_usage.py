@@ -50,11 +50,11 @@ class CannedResponseClient(GitHubReader):
     Every path asked for, oldest first.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         self.requested_paths.append(path)
         return {"total_count": self.jobs_per_run}
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         self.requested_paths.append(path)
         runs = [
             {

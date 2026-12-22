@@ -17,7 +17,8 @@ from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
 from basstler.code_modification.specification import Specification
-from basstler.code_modification.syntax import CallSyntax, ExpressionSyntax
+from basstler.code_modification.symbolic_expression import SymbolicExpression
+from basstler.code_modification.syntax import ExpressionSyntax
 from basstler.code_rules.fixes import (
     BehaviourDeclaration,
     BehaviourEffect,
@@ -45,41 +46,19 @@ class TextFileFix(CodeFix[Specification]):
             "the platform ends lines in a line feed.",
         )
 
-    @classproperty
-    def required_import(cls) -> type:
+    def required_imports(self, *, specification: Specification) -> tuple[type, ...]:
         """
-        :class:`~basstler.text_file.TextFile`.
+        :meth:`CodeFix.required_imports`: :class:`TextFile`.
         """
-        return TextFile
+        return (TextFile,)
 
-    def replacement(self, *, specification: Specification) -> libcst.Call:
+    def replacement(self, *, specification: Specification) -> libcst.BaseExpression:
         call = libcst.ensure_type(specification.node, libcst.Call)
         path_method = libcst.ensure_type(call.func, libcst.Attribute)
-        text_file = libcst.Call(
-            libcst.Name(TextFile.__name__),
-            [
-                CallSyntax.keyword_argument(
-                    keyword=self.sole_parameter(function=TextFile),
-                    value=path_method.value,
-                )
-            ],
-        )
-        method = (
-            TextFile.read
-            if path_method.attr.value == TextFunction.READ_TEXT
-            else TextFile.write
-        )
-        text = [
-            CallSyntax.keyword_argument(
-                keyword=self.sole_parameter(function=TextFile.write),
-                value=argument.value,
-            )
-            for argument in call.args[:1]
-        ]
-        return libcst.Call(
-            libcst.Attribute(text_file, libcst.Name(method.__name__)),
-            text if method is TextFile.write else [],
-        )
+        text_file = SymbolicExpression.naming(named=TextFile)(path=path_method.value)
+        if path_method.attr.value == TextFunction.READ_TEXT:
+            return text_file.read().syntax_tree
+        return text_file.write(text=call.args[0].value).syntax_tree
 
     @staticmethod
     def sole_parameter(*, function: Callable[..., object]) -> str:
@@ -101,6 +80,10 @@ class TextFileFix(CodeFix[Specification]):
 class UTF8EncodingArgument(CodePattern):
     """
     The argument that names UTF-8 as the encoding.
+
+        >>> source = "read(encoding='utf-8'); read(encoding='ascii')"
+        >>> UTF8EncodingArgument.sources_in(source=source)
+        ["encoding='utf-8'"]
     """
 
     @classproperty
@@ -117,6 +100,9 @@ class TextFileCall(CodePattern):
     """
     A read, or a write of one text, of a path, with no encoding or UTF-8 and nothing
     else a text file lacks.
+
+        >>> TextFileCall.sources_in(source="a.read_text(); a.read_text(errors='ignore')")
+        ['a.read_text()']
     """
 
     @classproperty

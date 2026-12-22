@@ -87,7 +87,7 @@ class SecretAnsweringClient(GitHubAttemptReader):
     The answer each path gets.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         return self.answers[path]
 
 
@@ -814,7 +814,7 @@ class SimultaneousReadClient(GitHubAttemptReader):
     The path of each repository's dispatch runs.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         if path in self.run_paths:
             self.barrier.wait(BARRIER_TIMEOUT_SECONDS)
         return GitHubResponse(
@@ -840,7 +840,7 @@ class PathAnsweringClient(SecretAnsweringClient):
     The answer of a path with no recorded one.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         """
         :meth:`SecretAnsweringClient.attempt_get`, with :attr:`other_answer` for a path
         with no recorded answer.
@@ -854,7 +854,7 @@ class RaisingClient(GitHubAttemptReader):
     Raises on every read instead of answering.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         raise NotesRepositoryUnresolvedError(notes_remote="origin")
 
 

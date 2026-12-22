@@ -108,7 +108,7 @@ class UnchangingFix(CodeFix[Specification]):
             effect=BehaviourEffect.PRESERVED, explanation="The code is left as it is."
         )
 
-    def replacement(self, specification: Specification) -> libcst.CSTNode:
+    def replacement(self, *, specification: Specification) -> libcst.CSTNode:
         return specification.node
 
 
@@ -126,7 +126,7 @@ class PrintCallChecker(FixableChecker[Specification]):
         return "calls print"
 
     def specifications_of_module(
-        self, module: PositionedModule
+        self, *, module: PositionedModule
     ) -> Iterator[Specification]:
         for node, location in module.positions.items():
             if isinstance(node, libcst.Call) and node.func.deep_equals(

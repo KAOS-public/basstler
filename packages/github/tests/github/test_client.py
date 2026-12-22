@@ -468,6 +468,7 @@ class ConnectionDroppingClient(GitHubRestClient):
 
     def _exchange(
         self,
+        *,
         method: HttpMethod,
         path: str,
         payload: Mapping[str, Any] | None,

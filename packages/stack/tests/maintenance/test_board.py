@@ -377,7 +377,7 @@ class UnreadableRepository(PullRequestReader):
             credential_origin=CredentialProvider.CALLER,
         )
 
-    def pull_request(self, number: int) -> dict:
+    def pull_request(self, *, number: int) -> dict:
         raise GitHubRequestFailed(
             status=HTTPStatus.FORBIDDEN,
             detail="",

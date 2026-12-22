@@ -46,7 +46,7 @@ class SiteAnsweringClient(GitHubAttemptClient):
     Every write sent, oldest first.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         if self.refusal is None:
             return GitHubResponse(body=SITE_DETAILS)
         return GitHubResponse(
@@ -60,6 +60,6 @@ class SiteAnsweringClient(GitHubAttemptClient):
             ),
         )
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.writes.append(write)
         return GitHubResponse(body=None)

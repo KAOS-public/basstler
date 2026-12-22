@@ -27,6 +27,10 @@ class HomeVariableSetting(CodePattern):
     """
     A call of a method named ``setenv``, as :meth:`pytest.MonkeyPatch.setenv` is, whose
     first argument is the literal name ``HOME``.
+
+        >>> source = "patch.setenv('HOME', home); patch.setenv('PATH', path)"
+        >>> HomeVariableSetting.sources_in(source=source)
+        ["patch.setenv('HOME', home)"]
     """
 
     @classproperty

@@ -27,9 +27,9 @@ from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
+from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
-from basstler.locations import RepositoryStateFile
 
 # %% git's options and output
 
@@ -89,12 +89,10 @@ class RemoteSubcommand(StrEnum):
     """
     Updates references from a remote.
     """
-
     LIST_REMOTE = "ls-remote"
     """
     Lists the references a remote has.
     """
-
     PUSH = "push"
     """
     Publishes references to a remote.
@@ -168,17 +166,14 @@ class GitCommandResult:
     """
     The git subcommand and its arguments, as invoked.
     """
-
     exit_status: int
     """
     The status git exited with.
     """
-
     output: str
     """
     Git's stripped stdout.
     """
-
     error_output: str
     """
     Git's stripped stderr, without any credential in it.
@@ -253,12 +248,10 @@ class ProposedPush:
     """
     The remote to publish to.
     """
-
     refspec: str
     """
     What to publish, as ``<source>:<destination>``.
     """
-
     with_lease: bool = False
     """
     Whether published history may be overwritten, and then only if the remote is where
@@ -548,7 +541,9 @@ class GitCommandRunner:
         """
         with tempfile.TemporaryDirectory() as scratch:
             index = {
-                GitVariable.INDEX_FILE: str(Path(scratch) / CommitScratchFile.INDEX)
+                GitVariable.INDEX_FILE: (
+                    Path(scratch) / CommitScratchFile.INDEX
+                ).as_posix()
             }
             self.run("read-tree", parent or GitOption.EMPTY_INDEX, environment=index)
             blob_file = Path(scratch) / CommitScratchFile.BLOB
@@ -782,7 +777,6 @@ class TransientGitSetting:
     """
     The setting's key, such as ``user.name``.
     """
-
     value: str
     """
     The value it takes.
@@ -816,13 +810,11 @@ class CommitTrailer(StrEnum):
     Names the parent a restack merged in, marking the merge as the restack's own rather
     than one a person made.
     """
-
     RESTACKED_PARENT_COMMIT = "Restacked-parent-commit"
     """
     The commit of the parent a restack merged in, which a restack's own merge records as
     its second parent.
     """
-
     ACTION_REQUEST = "Basstler-request"
     """
     The identifier of the upstream-reviews request whose branch the commit is on,

@@ -88,7 +88,7 @@ def test_a_command_that_omits_its_description_cannot_be_built():
     class CommandWithoutADescription(MaintenanceCommand):
         """A maintenance command that leaves out its description."""
 
-        def run(self, maintenance, arguments):
+        def run(self, *, maintenance, arguments):
             return StackExitCode.SUCCESS
 
     with pytest.raises(TypeError, match="description"):
@@ -109,15 +109,15 @@ def test_a_fork_client_that_cannot_make_one_of_the_writes_cannot_be_built():
         def open_pull_requests(self) -> list[dict]:
             return []
 
-        def pull_request(self, number: int) -> dict:
+        def pull_request(self, *, number: int) -> dict:
             return {}
 
-        def replace_labels(self, number: int, labels: Sequence[str]) -> None:
+        def replace_labels(self, *, number: int, labels: Sequence[str]) -> None:
             """
             Recorded nowhere, since this fork is never expected to be built.
             """
 
-        def set_description(self, number: int, body: str) -> None:
+        def set_description(self, *, number: int, body: str) -> None:
             """
             Recorded nowhere, since this fork is never expected to be built.
             """

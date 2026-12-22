@@ -50,7 +50,7 @@ class PagedAnswers(GitHubWriter):
     Every write sent.
     """
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.writes.append(write)
         return GitHubResponse(body=next(self.answers))
 

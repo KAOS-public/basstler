@@ -585,7 +585,7 @@ class ListedRuns(GitHubReader):
     Every path asked for.
     """
 
-    def get(self, path: str) -> Any:
+    def get(self, *, path: str) -> Any:
         """:return: The listing."""
         self.paths.append(path)
         if self.runs is None:
@@ -598,9 +598,9 @@ class ListedRuns(GitHubReader):
             )
         return {"workflow_runs": self.runs}
 
-    def get_pages(self, path: str) -> list[Any]:
+    def get_pages(self, *, path: str) -> list[Any]:
         """:return: The listing, as its one page."""
-        return [self.get(path)]
+        return [self.get(path=path)]
 
 
 def run(commit: str, conclusion: str | None) -> dict[str, Any]:

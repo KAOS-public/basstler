@@ -161,7 +161,7 @@ class PullRequestOpeningClient(ReplayingRestClient, GitHubWriter):
     The waits every refused read reports it was asked again after.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         """
         Like :meth:`ReplayingRestClient.attempt_get`, but a path in :attr:`refusals` is
         answered with its refusal.
@@ -173,7 +173,7 @@ class PullRequestOpeningClient(ReplayingRestClient, GitHubWriter):
             )
         return super().attempt_get(path=path)
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.writes.append(write)
         if self.failure is not None:
             return GitHubResponse(body=None, failure=self.failure)
@@ -1904,7 +1904,7 @@ class RefusingRestClient(GitHubReader):
     session has no access to.
     """
 
-    def get(self, path: str):
+    def get(self, *, path: str):
         raise GitHubRequestFailed(
             status=HTTPStatus.FORBIDDEN,
             detail="",
@@ -1913,7 +1913,7 @@ class RefusingRestClient(GitHubReader):
             credential_origin=CredentialProvider.CALLER,
         )
 
-    def get_pages(self, path: str):
+    def get_pages(self, *, path: str):
         raise GitHubRequestFailed(
             status=HTTPStatus.FORBIDDEN,
             detail="",
@@ -2405,9 +2405,9 @@ class UnsetUpClient(PullRequestOpeningClient):
     recording for as missing.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         if path in self.responses or path in self.refusals:
-            return super().attempt_get(path)
+            return super().attempt_get(path=path)
         self.calls.append(path)
         return GitHubResponse(body=None, failure=refusal_of(path, HTTPStatus.NOT_FOUND))
 

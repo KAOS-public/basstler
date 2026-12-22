@@ -118,10 +118,10 @@ class FixedConflicts(ConflictSource):
     The one repository whose branches can be merged.
     """
 
-    def probes(self, repository: Repository) -> bool:
+    def probes(self, *, repository: Repository) -> bool:
         return repository == self.probed_repository
 
-    def conflicting_paths(self, base: str, head: str) -> tuple[str, ...]:
+    def conflicting_paths(self, *, base: str, head: str) -> tuple[str, ...]:
         self.probed.append((base, head))
         return self.paths
 

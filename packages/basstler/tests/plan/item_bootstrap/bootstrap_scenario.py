@@ -192,7 +192,9 @@ class RecordingPullRequestOpener(PullRequestOpener):
     Every request this opener was given, in call order.
     """
 
-    def open_pull_request(self, pull_request: NewPullRequest) -> PullRequestReference:
+    def open_pull_request(
+        self, *, pull_request: NewPullRequest
+    ) -> PullRequestReference:
         """
         Record *pull_request* and hand back a pull request as GitHub would.
         """
@@ -208,7 +210,9 @@ class RefusingPullRequestOpener(PullRequestOpener):
     Stands in for a GitHub endpoint that refuses the creation.
     """
 
-    def open_pull_request(self, pull_request: NewPullRequest) -> PullRequestReference:
+    def open_pull_request(
+        self, *, pull_request: NewPullRequest
+    ) -> PullRequestReference:
         """
         Refuse the creation the way the real opener does on a non-success response.
 

@@ -101,7 +101,7 @@ class StepsNamingTheCheckout(SetupSteps):
     """
 
     def steps_for_repository_checkout(
-        self, repository_checkout: RepositoryCheckout
+        self, *, repository_checkout: RepositoryCheckout
     ) -> tuple[SetupStep, ...]:
         return (
             TitledStep(

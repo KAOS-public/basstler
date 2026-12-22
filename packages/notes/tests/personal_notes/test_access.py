@@ -57,7 +57,7 @@ class RepositoryReadingClient(GitHubAttemptClient):
     Every path read, oldest first.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         self.reads.append(path)
         if self.refusal is None:
             return GitHubResponse(body={})
@@ -72,7 +72,7 @@ class RepositoryReadingClient(GitHubAttemptClient):
             ),
         )
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         raise AssertionError(f"the access check sent a write: {write}")
 
 
@@ -132,7 +132,7 @@ def test_the_refusal_is_named_in_the_report():
 
     missing = access.missing_access(client=client, retry_command=RETRY)
 
-    refusal = client.attempt_get(SEPARATE_NOTES.api_path).failure
+    refusal = client.attempt_get(path=SEPARATE_NOTES.api_path).failure
     assert refusal.error_message() in missing
 
 
