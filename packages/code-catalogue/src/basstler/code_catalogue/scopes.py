@@ -10,7 +10,12 @@ from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from functools import cached_property
 
-from basstler.code_catalogue.python_source import FUTURE_MODULE, LineSpan, ParsedSource
+from basstler.code_catalogue.python_source import (
+    FUTURE_MODULE,
+    LineSpan,
+    ParsedSource,
+    SourcePosition,
+)
 
 # %% dotted names
 
@@ -152,6 +157,32 @@ class DefinitionBinding(NameBinding):
     Where the definition is.
     """
 
+    end: SourcePosition = SourcePosition(0, 0)
+    """
+    Where the statement binding the name ends, the start of the file for a name bound
+    before any of its code runs; it tells two definitions of one name apart.
+    """
+
+
+@dataclass(frozen=True)
+class FunctionBinding(DefinitionBinding):
+    """
+    A function, whose overloads count as one definition with it.
+    """
+
+
+@dataclass(frozen=True)
+class ValueBinding(DefinitionBinding):
+    """
+    A value a module assigns.
+    """
+
+    value: ast.expr | None = None
+    """
+    What the one name is assigned, ``None`` when it is only annotated or assigned with
+    others.
+    """
+
 
 @dataclass(frozen=True)
 class ImportedBinding(NameBinding):
@@ -224,7 +255,7 @@ class Scope:
 
     conditional_names: frozenset[str] = frozenset()
     """
-    The names an import binds in a block, such as an ``if`` or a ``try``, that may not
+    The names a module binds in a block, such as an ``if`` or a ``try``, that may not
     run.
     """
 
@@ -272,6 +303,61 @@ A statement defining a function.
 # %% where a definition is read
 
 
+class NameUse(StrEnum):
+    """
+    When what a name stands for is looked up.
+    """
+
+    IMMEDIATE = "immediate"
+    """
+    Where it is written, as in a decorator or a base class.
+    """
+
+    ANNOTATION = "annotation"
+    """
+    Where it is written or once the file is read, which depends on Python's version.
+    """
+
+    DEFERRED = "deferred"
+    """
+    Once the file is read, as in an annotation kept as text.
+    """
+
+
+@dataclass(frozen=True)
+class NameReading:
+    """
+    The place one name is read at, while the code around it still binds names.
+    """
+
+    position: SourcePosition
+    """
+    Where the name is.
+    """
+
+    use: NameUse
+    """
+    When it is looked up.
+    """
+
+    finished_scopes: int = 0
+    """
+    How many of the scopes seen there, the outermost first, have bound all their names,
+    as those around a function have when its body runs.
+    """
+
+    def precedes(self, binding: NameBinding) -> bool:
+        """
+        :param binding: What a scope whose code still runs binds the name to.
+        :return: Whether the name is read before that is bound.
+        """
+        return (
+            self.use is not NameUse.DEFERRED
+            and isinstance(binding, DefinitionBinding)
+            and self.position < binding.end
+        )
+
+
 @dataclass(frozen=True)
 class ReadingContext:
     """
@@ -292,6 +378,25 @@ class ReadingContext:
     """
     Whose body it is.
     """
+
+    finished_scopes: int = 0
+    """
+    As :attr:`NameReading.finished_scopes`, the file's top level among them.
+    """
+
+    use: NameUse = NameUse.IMMEDIATE
+    """
+    When the names read there are looked up.
+    """
+
+    def reading_at(self, expression: ast.expr) -> NameReading:
+        """
+        :param expression: An expression there.
+        :return: The place it reads its first name at.
+        """
+        return NameReading(
+            SourcePosition.start_of(expression), self.use, self.finished_scopes
+        )
 
     def member_path(self, name: str) -> LocalPath:
         """
@@ -315,13 +420,14 @@ class ReadingContext:
         :param scope: The names its body binds.
         :return: Its body, which sees no name of a class around it.
         """
+        around = tuple(seen for seen in self.scopes if seen.kind is not ScopeKind.CLASS)
         return ReadingContext(
             path,
-            (
-                scope,
-                *(seen for seen in self.scopes if seen.kind is not ScopeKind.CLASS),
-            ),
+            (scope, *around),
             scope.kind,
+            len(around) + 1
+            if scope.kind is ScopeKind.FUNCTION
+            else self.finished_scopes,
         )
 
 
@@ -383,11 +489,11 @@ class ScopeReader:
                 *rebound,
             ),
             frozenset(
-                name.bound_name
-                for node in self.own_statements(self.source.tree.body)
-                if isinstance(node, (ast.Import, ast.ImportFrom))
-                and node not in self.source.tree.body
-                for name in self.names_imported_by(node)
+                name
+                for statement in self.source.tree.body
+                if not isinstance(statement, DefinitionNode)
+                for block in self.blocks_of(statement)
+                for name, _ in self.bindings_in(block, LocalPath(), is_module=True)
             ),
         )
 
@@ -439,18 +545,64 @@ class ScopeReader:
         :param is_module: Whether its assignments are definitions of their own.
         :return: Each name it binds, with what it binds it to.
         """
+        declared: dict[str, ValueBinding] = {}
         assigned: set[str] = set()
         for node in self.own_statements(statements):
-            if isinstance(node, DefinitionNode):
-                yield node.name, DefinitionBinding(path.member(node.name))
+            if isinstance(node, ast.ClassDef):
+                yield (
+                    node.name,
+                    DefinitionBinding(
+                        path.member(node.name), SourcePosition.end_of(node)
+                    ),
+                )
+            elif isinstance(node, FunctionNode) and not self.is_overload(node):
+                yield (
+                    node.name,
+                    FunctionBinding(
+                        path.member(node.name), SourcePosition.end_of(node)
+                    ),
+                )
             for imported in self.names_imported_by(node):
                 yield imported.bound_name, ImportedBinding(imported.path)
-            if is_module and isinstance(node, AssignmentNode):
-                assigned |= {name.id for name in self.assigned_names(node)}
-        for name in assigned:
-            yield name, DefinitionBinding(path.member(name))
-        for name in self.names_stored_in(statements) - assigned:
+            if not (is_module and isinstance(node, AssignmentNode)):
+                continue
+            for name in self.assigned_names(node):
+                binding = ValueBinding(
+                    path.member(name.id),
+                    SourcePosition.end_of(node),
+                    node.value if self.assigns_one_name(node) else None,
+                )
+                if isinstance(node, ast.AnnAssign) and node.value is None:
+                    declared.setdefault(name.id, binding)
+                    continue
+                assigned.add(name.id)
+                yield name.id, binding
+        for name, binding in declared.items():
+            if name not in assigned:
+                yield name, binding
+        for name in self.names_stored_in(statements, not is_module):
             yield name, UnrecordedBinding()
+
+    @staticmethod
+    def is_overload(node: FunctionNode) -> bool:
+        """
+        :param node: A function definition.
+        :return: Whether it only declares a signature of the function defined after it.
+        """
+        return any(
+            ParsedSource.referenced_name(decorator) == OVERLOAD
+            for decorator in node.decorator_list
+        )
+
+    @staticmethod
+    def assigns_one_name(node: AssignmentNode) -> bool:
+        """
+        :param node: An assignment.
+        :return: Whether its value is what one plain name is bound to.
+        """
+        if isinstance(node, ast.Assign):
+            return len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+        return isinstance(node, (ast.AnnAssign, ast.TypeAlias))
 
     @staticmethod
     def names_imported_by(node: ast.AST) -> Iterator[ImportedName]:
@@ -513,31 +665,45 @@ class ScopeReader:
             yield node
             if not enters_definitions and isinstance(node, DefinitionNode):
                 continue
-            blocks = [
-                value
-                for _, value in ast.iter_fields(node)
-                if isinstance(value, list)
-                and value
-                and isinstance(value[0], BLOCK_PARTS)
-            ]
-            for block in reversed(blocks):
+            for block in reversed(ScopeReader.blocks_of(node)):
                 pending.extend(reversed(block))
 
-    def names_stored_in(self, statements: list[ast.stmt]) -> set[str]:
+    @staticmethod
+    def blocks_of(node: ast.AST) -> list[list[ast.AST]]:
+        """
+        :param node: A statement, exception handler or ``case``.
+        :return: Each block of statements, handlers or cases it holds directly.
+        """
+        return [
+            value
+            for _, value in ast.iter_fields(node)
+            if isinstance(value, list) and value and isinstance(value[0], BLOCK_PARTS)
+        ]
+
+    def names_stored_in(
+        self, statements: list[ast.stmt], counts_assignments: bool
+    ) -> set[str]:
         """
         :param statements: The body of a module, class or function.
+        :param counts_assignments: Whether the names its assignments bind are among
+            them.
         :return: The names a statement other than a definition or an import binds in it,
             in an assignment, a loop, a ``with``, a handler, a pattern or a walrus.
         """
         names: set[str] = set()
         for node in self.own_statements(statements):
-            if isinstance(node, DefinitionNode):
+            if isinstance(node, DefinitionNode) or (
+                isinstance(node, AssignmentNode) and not counts_assignments
+            ):
                 continue
             if isinstance(node, ast.ExceptHandler) and node.name:
                 names.add(node.name)
             if isinstance(node, ast.match_case):
                 names |= self.names_captured_by(node.pattern)
             for target in self.binding_expressions(node):
+                if isinstance(target, ast.Name):
+                    names.add(target.id)
+                    continue
                 names |= {
                     name.id
                     for name in ast.walk(target)
@@ -606,6 +772,11 @@ class ScopeReader:
 BLOCK_PARTS = (ast.stmt, ast.ExceptHandler, ast.match_case)
 """
 What a block of a statement is a list of.
+"""
+
+OVERLOAD = "overload"
+"""
+The decorator of :mod:`typing` declaring one signature of a function.
 """
 
 WALRUS = ":="

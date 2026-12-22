@@ -17,6 +17,11 @@ FUTURE_MODULE = "__future__"
 The module whose imports change how the rest of the file is compiled.
 """
 
+ANNOTATIONS_FEATURE = "annotations"
+"""
+What a file imports from :data:`FUTURE_MODULE` to keep its annotations as text.
+"""
+
 # %% one import binding
 
 
@@ -114,6 +119,39 @@ class LineSpan(ValidatedJSONModel):
         return range(self.first, self.last + 1)
 
 
+@dataclass(frozen=True, order=True)
+class SourcePosition:
+    """
+    A place in the text of a file, ordered as written.
+    """
+
+    line: int
+    """
+    The line, counted from one.
+    """
+
+    column: int
+    """
+    The bytes of the line before it.
+    """
+
+    @classmethod
+    def start_of(cls, node: ast.expr) -> SourcePosition:
+        """
+        :param node: An expression of the file.
+        :return: Where it starts.
+        """
+        return cls(node.lineno, node.col_offset)
+
+    @classmethod
+    def end_of(cls, node: ast.stmt) -> SourcePosition:
+        """
+        :param node: A statement of the file.
+        :return: Where it ends.
+        """
+        return cls(node.end_lineno, node.end_col_offset)
+
+
 # %% the file
 
 
@@ -152,6 +190,34 @@ class ParsedSource:
             return isinstance(self.tree, ast.Module)
         except SyntaxError:
             return False
+
+    @cached_property
+    def keeps_annotations_as_text(self) -> bool:
+        """
+        Whether the file imports ``annotations`` from ``__future__``, so none of its
+        annotations is evaluated where it stands.
+        """
+        return any(
+            alias.name == ANNOTATIONS_FEATURE
+            for statement in self.tree.body
+            if isinstance(statement, ast.ImportFrom)
+            and statement.module == FUTURE_MODULE
+            for alias in statement.names
+        )
+
+    @staticmethod
+    def dotted_path(expression: ast.expr) -> tuple[str, ...] | None:
+        """
+        :param expression: An expression.
+        :return: The names a plain dotted name holds, ``None`` for anything else.
+        """
+        names: list[str] = []
+        while isinstance(expression, ast.Attribute):
+            names.append(expression.attr)
+            expression = expression.value
+        if not isinstance(expression, ast.Name):
+            return None
+        return (expression.id, *reversed(names))
 
     @property
     def line_count(self) -> int:

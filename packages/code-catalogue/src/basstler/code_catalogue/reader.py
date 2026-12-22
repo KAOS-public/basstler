@@ -56,6 +56,7 @@ from basstler.code_catalogue.scopes import (
     FunctionNode,
     ImportedBinding,
     LocalPath,
+    NameUse,
     ScopeKind,
     ReadingContext,
 )
@@ -177,8 +178,11 @@ class DefinitionReader:
             *self.definitions_in(self.module.source.tree.body, ReadingContext()),
         ):
             occurrences[definition.qualified_name] += 1
+            occurrence = occurrences[definition.qualified_name]
             numbered.append(
-                replace(definition, occurrence=occurrences[definition.qualified_name])
+                definition
+                if occurrence == definition.occurrence
+                else replace(definition, occurrence=occurrence)
             )
         return tuple(numbered)
 
@@ -298,21 +302,12 @@ class DefinitionReader:
                     context,
                 ),
                 ast.unparse(node.value)
-                if node.value is not None and self.assigns_one_name(node)
+                if node.value is not None
+                and self.module.scope_reader.assigns_one_name(node)
                 else None,
                 documentation,
                 NormalisedCode.from_nodes((node,)).hash,
             )
-
-    @staticmethod
-    def assigns_one_name(node: AssignmentNode) -> bool:
-        """
-        :param node: An assignment.
-        :return: Whether its value is what one plain name is bound to.
-        """
-        if isinstance(node, ast.Assign):
-            return len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
-        return isinstance(node, (ast.AnnAssign, ast.TypeAlias))
 
     def value_definition(
         self,
@@ -704,7 +699,7 @@ class DefinitionReader:
                     value=(
                         ast.unparse(statement.value)
                         if statement.value is not None
-                        and self.assigns_one_name(statement)
+                        and self.module.scope_reader.assigns_one_name(statement)
                         else None
                     ),
                     docstring=below and self.text_of(below),
@@ -838,7 +833,22 @@ class DefinitionReader:
         if annotation is None:
             return MissingAnnotation()
         return Annotation(
-            ast.unparse(annotation), tuple(self.types_named_in(annotation, context))
+            ast.unparse(annotation),
+            tuple(
+                self.types_named_in(annotation, self.reading_annotations_in(context))
+            ),
+        )
+
+    def reading_annotations_in(self, context: ReadingContext) -> ReadingContext:
+        """
+        :param context: A place in the file.
+        :return: The same place, for the names its annotations hold.
+        """
+        return replace(
+            context,
+            use=NameUse.DEFERRED
+            if self.module.source.keeps_annotations_as_text
+            else NameUse.ANNOTATION,
         )
 
     def types_named_in(
@@ -892,7 +902,9 @@ class DefinitionReader:
                 ast.unparse(annotation), None, UnknownReason.UNPARSABLE_TEXT
             )
             return
-        yield from self.types_named_in(written.tree.body[0].value, context)
+        yield from self.types_named_in(
+            written.tree.body[0].value, replace(context, use=NameUse.DEFERRED)
+        )
 
     def expression_reference(
         self,
@@ -907,29 +919,19 @@ class DefinitionReader:
         :param written: The expression whose text is recorded, *expression* when none.
         :return: What it refers to, ignoring its type arguments.
         """
-        path = self.dotted_path(
+        path = ParsedSource.dotted_path(
             expression.value if isinstance(expression, ast.Subscript) else expression
         )
         text = ast.unparse(written or expression)
         if path is None:
             return self.reference(text, None, UnknownReason.NOT_A_NAME)
         return self.reference(
-            text, path[-1], self.resolver.referred_to(path, context.scopes)
+            text,
+            path[-1],
+            self.resolver.referred_to(
+                path, context.scopes, context.reading_at(expression)
+            ),
         )
-
-    @staticmethod
-    def dotted_path(expression: ast.expr) -> tuple[str, ...] | None:
-        """
-        :param expression: An expression.
-        :return: The names a plain dotted name holds, ``None`` for anything else.
-        """
-        names: list[str] = []
-        while isinstance(expression, ast.Attribute):
-            names.append(expression.attr)
-            expression = expression.value
-        if not isinstance(expression, ast.Name):
-            return None
-        return (expression.id, *reversed(names))
 
     @staticmethod
     def reference(text: str, name: str | None, resolution: Resolution) -> AnyReference:

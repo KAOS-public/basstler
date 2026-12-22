@@ -60,6 +60,51 @@ def test_each_way_a_name_is_left_open_has_its_own_reason():
     }
 
 
+def test_a_name_bound_more_than_once_or_later_is_never_the_likeliest_definition():
+    """
+    A class is no base of itself: a base read before its name is bound in the file is
+    the builtin of that name, and of two definitions neither is chosen.
+
+    An annotation read before a class hides a builtin may mean either, a quoted one the
+    class only.
+    """
+    definitions = DefinitionReader.for_file_alone(
+        TextFile(CodeCatalogueSample.REPEATED_NAMES).read(), PurePosixPath("module.py")
+    ).definitions()
+    classes = [one for one in definitions if isinstance(one, ClassDefinition)]
+    several = UnknownReason.SEVERAL_BINDINGS
+    assert {one.name: one.bases[0].definition for one in classes if one.bases} == {
+        "Again": several,
+        "str": "builtins.str",
+        "Early": UnknownReason.NAME_NOT_BOUND,
+        "TimeoutError": "builtins.Exception",
+        "InsideIf": several,
+        "OfRepeated": several,
+        "OfAlias": several,
+        "OfDeclaredOnce": "module.Once",
+        "OfLoopVariable": several,
+        "Local": UnknownReason.NAME_NOT_BOUND,
+        "OfLater": "module.Written",
+    }
+    annotated = next(one for one in classes if one.name == "Annotated")
+    assert {
+        attribute.name: attribute.declared_type.references[0].definition
+        for attribute in annotated.attributes
+    } == {
+        "before": several,
+        "quoted": "module.TimeoutError",
+        "itself": "module.Annotated",
+        "after": "module.str",
+        "conditional": several,
+    }
+    assert [
+        decorator.definition
+        for one in classes
+        if one.name == "Decorated"
+        for decorator in one.decorators
+    ] == ["module.decorated"]
+
+
 # %% relative imports
 
 

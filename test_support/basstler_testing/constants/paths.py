@@ -1273,6 +1273,12 @@ class CodeCatalogueSample(PathEnumeration):
     no project file declares, with a class deriving from what each import gives.
     """
 
+    REPEATED_NAMES = DIRECTORY / "repeated-names.py.txt"
+    """
+    Classes deriving from, or annotated with, a name the file binds more than once or
+    only after reading it.
+    """
+
     CONDITIONAL = DIRECTORY / "conditional.py"
     """
     A module defining a class under an ``if``, beside a value.

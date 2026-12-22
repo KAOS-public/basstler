@@ -438,6 +438,28 @@ class ImportRoots:
             if path.name == PythonFileName.PACKAGE_INITIALIZER
         )
 
+    @cached_property
+    def roots_by_directory(self) -> Mapping[PurePosixPath, tuple[ImportRoot, ...]]:
+        """
+        The import roots, by directory.
+        """
+        found: dict[PurePosixPath, tuple[ImportRoot, ...]] = {}
+        for root in self.roots:
+            found[root.directory] = (*found.get(root.directory, ()), root)
+        return found
+
+    def roots_holding(self, path: PurePosixPath) -> tuple[ImportRoot, ...]:
+        """
+        :param path: A Python file.
+        :return: The import roots holding it, the deepest first.
+        """
+        return tuple(
+            root
+            for directory in path.parents
+            for root in self.roots_by_directory.get(directory, ())
+            if root.holds(path)
+        )
+
     @staticmethod
     def module_names(path: PurePosixPath) -> tuple[str, ...]:
         """
@@ -457,8 +479,7 @@ class ImportRoots:
         """
         found = {
             root.dotted_path(path): root.directory
-            for root in reversed(self.roots)
-            if root.holds(path)
+            for root in reversed(self.roots_holding(path))
         }
         return tuple(
             ModulePath(name, directory) for name, directory in reversed(found.items())
@@ -474,8 +495,7 @@ class ImportRoots:
         names = self.module_names(path)
         own_lengths = [
             len(path.parent.relative_to(root.directory).parts) + 1
-            for root in self.roots
-            if root.holds(path)
+            for root in self.roots_holding(path)
         ]
         shortest = (
             max(own_lengths) + 1

@@ -1,0 +1,76 @@
+from typing import overload
+
+if True:
+
+    class Outer:
+        class T: ...
+
+else:
+
+    class Outer:
+        class T: ...
+
+
+if True:
+    from exceptiongroup import ExceptionGroup
+
+
+class Again: ...
+
+
+class Again(Again): ...
+
+
+class str(str): ...
+
+
+class Early(Late): ...
+
+
+class Late: ...
+
+
+class Annotated:
+    before: TimeoutError
+    quoted: "TimeoutError"
+    itself: Annotated
+    after: str
+    conditional: ExceptionGroup
+
+
+class TimeoutError(Exception): ...
+
+
+class InsideIf(Outer.T): ...
+class OfRepeated(Again): ...
+
+
+Alias = Late
+Alias = Again
+Once: type
+Once = Late
+for Looped in (): ...
+Looped = Late
+
+
+class OfAlias(Alias): ...
+class OfDeclaredOnce(Once): ...
+class OfLoopVariable(Looped): ...
+
+
+@overload
+def decorated(argument: int) -> int: ...
+def decorated(argument): ...
+
+
+@decorated
+class Decorated: ...
+
+
+def function():
+    class Local(Local): ...
+
+    class OfLater(Written): ...
+
+
+class Written: ...

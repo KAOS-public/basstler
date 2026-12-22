@@ -53,7 +53,7 @@ class UnknownReason(StrEnum):
 
     NAME_NOT_BOUND = "name not bound"
     """
-    Nothing in the file binds the name, nor is it a builtin.
+    Nothing in the file binds the name before it is read, nor is it a builtin.
     """
 
     SEVERAL_BINDINGS = "several bindings"

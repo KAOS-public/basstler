@@ -566,7 +566,7 @@ Why reading the source alone leaves a fact unknown.
 | `not annotated` | The source declares no type. |
 | `not a name` | The expression is no plain dotted name, as one computed by a call is not. |
 | `unparsable text` | The annotation is a string that is not a Python expression. |
-| `name not bound` | Nothing in the file binds the name, nor is it a builtin. |
+| `name not bound` | Nothing in the file binds the name before it is read, nor is it a builtin. |
 | `several bindings` | The name is bound in several ways, and which one holds is decided when it runs. |
 | `wildcard import` | The name may come from an `import *`. |
 | `value without record` | The name is bound to a value the catalogue holds no definition of, such as a parameter or a loop variable. |

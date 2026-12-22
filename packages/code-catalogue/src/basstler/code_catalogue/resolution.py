@@ -16,10 +16,13 @@ from basstler.code_catalogue.module_paths import PythonFileName
 from basstler.code_catalogue.references import UnknownReason
 from basstler.code_catalogue.scopes import (
     DefinitionBinding,
+    FunctionBinding,
     ImportedBinding,
     ImportPath,
     LocalPath,
     NameBinding,
+    NameReading,
+    NameUse,
     QualifiedNamePart,
     Scope,
     ScopeKind,
@@ -30,6 +33,11 @@ from basstler.locations import FileSuffix
 BUILTINS = "builtins"
 """
 The module defining the names every file may use without importing them.
+"""
+
+BUILTIN_NAMES = frozenset(dir(builtins))
+"""
+The names it defines.
 """
 
 # %% what a name refers to
@@ -197,12 +205,17 @@ class ModuleResolver:
     """
 
     def referred_to(
-        self, path: tuple[str, ...], scopes: tuple[Scope, ...] = ()
+        self,
+        path: tuple[str, ...],
+        scopes: tuple[Scope, ...] = (),
+        reading: NameReading | None = None,
     ) -> Resolution:
         """
         :param path: A dotted name in the module, split at its dots.
         :param scopes: The scopes seen from where it is, innermost first, without the
             module's top level.
+        :param reading: The place its first name is read at, ``None`` to read it once
+            every scope has bound its names.
         :return: What it refers to.
         """
         visible = (*scopes, self.module.top_level)
@@ -212,15 +225,28 @@ class ModuleResolver:
             if bindings is None:
                 continue
             if len(bindings) > 1:
+                return self.bound_to_several(bindings, path[1:])
+            binding = next(iter(bindings))
+            is_early = (
+                reading is not None
+                and position < len(visible) - reading.finished_scopes
+                and reading.precedes(binding)
+            )
+            if is_early and reading.use is NameUse.IMMEDIATE:
+                if scope.kind is ScopeKind.FUNCTION:
+                    return UnknownReason.NAME_NOT_BOUND
+                continue
+            may_be_hidden = (
+                is_early
+                or scope.kind is ScopeKind.CLASS
+                or name in scope.conditional_names
+            )
+            if may_be_hidden and self.is_bound_outside(name, visible[position + 1 :]):
                 return UnknownReason.SEVERAL_BINDINGS
-            if scope.kind is ScopeKind.CLASS and self.is_bound_outside(
-                name, visible[position + 1 :]
-            ):
-                return UnknownReason.SEVERAL_BINDINGS
-            return self.bound_to(next(iter(bindings)), path[1:])
+            return self.bound_to(binding, path[1:])
         if self.module.top_level.has_wildcard_import:
             return UnknownReason.WILDCARD_IMPORT
-        if name in dir(builtins):
+        if name in BUILTIN_NAMES:
             return NameTarget(QualifiedNamePart.SEPARATOR.join((BUILTINS, *path)))
         return UnknownReason.NAME_NOT_BOUND
 
@@ -231,7 +257,22 @@ class ModuleResolver:
         :param scopes: The scopes around the class body.
         :return: Whether the name means something else before the class body binds it.
         """
-        return name in dir(builtins) or any(name in scope.bindings for scope in scopes)
+        return name in BUILTIN_NAMES or any(name in scope.bindings for scope in scopes)
+
+    @staticmethod
+    def bound_to_several(
+        bindings: frozenset[NameBinding], attributes: tuple[str, ...]
+    ) -> UnknownReason:
+        """
+        :param bindings: Everything the first name of a dotted name is bound to.
+        :param attributes: The names after it.
+        :return: Why the dotted name is unknown.
+        """
+        if attributes and all(
+            isinstance(binding, FunctionBinding) for binding in bindings
+        ):
+            return UnknownReason.ATTRIBUTE_OF_VALUE
+        return UnknownReason.SEVERAL_BINDINGS
 
     def member(
         self,
@@ -245,7 +286,7 @@ class ModuleResolver:
         """
         bindings = self.module.top_level.bindings.get(path[0], frozenset())
         if len(bindings) > 1:
-            return UnknownReason.SEVERAL_BINDINGS
+            return self.bound_to_several(bindings, path[1:])
         if bindings:
             return self.bound_to(next(iter(bindings)), path[1:], followed)
         if self.module.top_level.has_wildcard_import:
@@ -279,7 +320,7 @@ class ModuleResolver:
             return UnknownReason.ATTRIBUTE_OF_VALUE
         members = class_scope.bindings.get(attributes[0], frozenset())
         if len(members) > 1:
-            return UnknownReason.SEVERAL_BINDINGS
+            return self.bound_to_several(members, attributes[1:])
         if not members:
             return UnknownReason.MEMBER_NOT_FOUND
         return self.bound_to(next(iter(members)), attributes[1:], followed)
