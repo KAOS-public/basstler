@@ -227,7 +227,7 @@ while :; do
     "${PLAN_BRANCH_INDEX_PATH}"
 
   if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
-    echo "No changes to save - plan '${PLAN_ID}' on '${NOTES_BRANCH}' (remote '${ACTIVE_NOTES_REMOTE}') is already up to date."
+    echo "No changes to save - plan '${PLAN_ID}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') is already up to date."
     exit 0
   fi
 
@@ -236,7 +236,7 @@ while :; do
     break
   fi
   if [ "${ATTEMPT}" -ge "${ATTEMPTS}" ]; then
-    echo "Gave up after ${ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}' - nothing was saved." >&2
+    echo "Gave up after ${ATTEMPTS} rejected pushes to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}' - nothing was saved." >&2
     exit 1
   fi
   ATTEMPT=$((ATTEMPT + 1))
@@ -248,10 +248,10 @@ while :; do
 done
 
 if [ ! -e "${SCRATCH_DIR}/${MANIFEST_PATH}" ]; then
-  echo "Every item of plan '${PLAN_ID}' has landed, so the plan was removed from '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}'."
+  echo "Every item of plan '${PLAN_ID}' has landed, so the plan was removed from '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
   exit 0
 fi
-echo "Saved plan '${PLAN_ID}' (plan.yaml, roadmap.md, and the branch index) back to '${NOTES_BRANCH}' on '${ACTIVE_NOTES_REMOTE}'."
+echo "Saved plan '${PLAN_ID}' (plan.yaml, roadmap.md, and the branch index) back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
 if ! SITE_URL="$(recorded_site_url)" || [ -z "${SITE_URL}" ]; then
   echo "No plan site lists this repository yet - /setup-personal-notes publishes one."
 else
