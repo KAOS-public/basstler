@@ -221,8 +221,8 @@ It makes the commit of `RestReview` required. `main` meanwhile gained tests that
 
 - **Run:** merged with `main` (one unrelated conflict resolved by keeping both sides), exactly
   8 tests of `test_owner_words.py` fail that passed before. One other test of `notes`,
-  `test_printing_the_status_with_record_keeps_the_plugin_for_the_site`, failed too; I did not
-  run it on `main`.
+  `test_printing_the_status_with_record_keeps_the_plugin_for_the_site`, fails here on `main`
+  as well.
 - **The fact that finds it:** *constructor arguments*, joined with the required fields. Two
   constructions give `author, state, body, submitted_at` and no commit. Following calls from
   those two places gives 8 tests, the same 8.
