@@ -726,6 +726,31 @@ def test_reports_which_source_each_resolved_setting_came_from(
     )
 
 
+@pytest.mark.parametrize("named", [True, False], ids=["by name", "by URL"])
+def test_the_notes_remote_is_reported_without_its_credential(
+    check_setup_repository: ScratchRepository, named: bool
+):
+    """
+    The report says which address the notes go to, never the token in the remote's URL.
+    """
+    token = "a-token-of-no-known-shape"
+    address = "127.0.0.1:1/owner/notes"
+    url = f"http://user:{token}@{address}"
+    check_setup_repository.run_git("remote", "add", "notes", url)
+    check_setup_repository.run_git(
+        "config",
+        PersonalNotesSetting.REMOTE.git_config_key,
+        "notes" if named else url,
+    )
+
+    report = run_check_setup(check_setup_repository)
+
+    assert report.results[SetupCheck.NOTES_REMOTE_URL].detail.endswith(address)
+    assert not [
+        check for check, result in report.results.items() if token in result.detail
+    ]
+
+
 def test_reports_a_notes_remote_resolved_from_origin_s_pointer(
     check_setup_repository: ScratchRepository,
 ):

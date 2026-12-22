@@ -272,6 +272,12 @@ class DatasetLocation(PathEnumeration):
     branch does.
     """
 
+    MESSAGE_REFUSING_HOOK = DIRECTORY / "refuse-with-message-pre-receive.sh"
+    """
+    A pre-receive hook that refuses every push with the message its repository's git
+    config names.
+    """
+
     WORKFLOW_SCOPE_REFUSING_HOOK = DIRECTORY / "refuse-workflow-scope-pre-receive.sh"
     """
     A pre-receive hook that refuses every push as GitHub refuses a token without the
@@ -604,6 +610,12 @@ class DatasetLocation(PathEnumeration):
     SITE_WORKFLOW_REFRESH_OUTPUT = DIRECTORY / "site-workflow-refresh-output.txt"
     """
     What the real command prints once it wrote the current site workflow.
+    """
+
+    SETUP_CHECK_READING_THE_UPDATE_STUB = STUBS / "check_setup_reads_the_update.sh"
+    """
+    A script standing in for the setup check, which needs setup until the file of
+    :class:`basstler_testing.session_start_steps.SlowUpdate` is written.
     """
 
     LOCAL_COMMANDS_STUB = STUBS / "local_commands_from_environment.py"
@@ -1439,9 +1451,32 @@ class PlaybookSnippet(PathEnumeration):
     documents of the parts they mix in.
     """
 
+    DEFAULT_PLAYBOOK_AND_CHECK = DIRECTORY / "default-playbook-and-check"
+    """
+    A project whose playbook module adds a session-start check, which answers, to the
+    default playbook.
+    """
+
+    GITHUB_CHECKS = DIRECTORY / "github-checks"
+    """
+    A playbook holding only the session start's checks of GitHub.
+    """
+
     SESSION_START_CHECK = DIRECTORY / "session-start-check"
     """
     A project whose playbook module declares one session-start check, which answers.
+    """
+
+    SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
+    """
+    A project whose playbook module declares one step, which takes a while to write what
+    :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads.
+    """
+
+    SESSION_START_UPDATES = DIRECTORY / "session-start-updates"
+    """
+    A project whose playbook module declares the session start's steps that bring
+    something up to date, and a check, which answers.
     """
 
     SESSION_START_MISBEHAVING = DIRECTORY / "session-start-misbehaving"

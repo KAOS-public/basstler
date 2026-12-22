@@ -19,6 +19,7 @@ from enum import IntEnum, StrEnum
 from pathlib import Path, PurePath, PurePosixPath
 from typing import Self
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
 from basstler.git.environment import GitVariable
 from basstler.exceptions import ExternalCallFailed, UnresolvableReferenceError
@@ -127,16 +128,21 @@ class GitCommandFailed(CommandFailure, ExternalCallFailed):
 
     @property
     def call(self) -> str:
-        """:return: The git command line, as invoked."""
-        return f"git {' '.join(self.arguments)}"
+        """:return: The git command line as invoked, without any credential in it."""
+        return CredentialRedaction.from_environment().redacted(
+            f"git {' '.join(self.arguments)}"
+        )
 
     def suggest_correction(self) -> str:
+        command = CredentialRedaction.from_environment().redacted_command(
+            f"git {' '.join(self.arguments)}"
+        )
         if self.arguments and self.arguments[0] in set(RemoteSubcommand):
             return (
                 f"check that the remote is reachable with this session's credential, "
-                f"then run `{self.call}` to see it succeed"
+                f"then run `{command}` to see it succeed"
             )
-        return f"run `{self.call}` in the checkout to see why git refused it"
+        return f"run `{command}` in the checkout to see why git refused it"
 
 
 @dataclass
@@ -166,7 +172,7 @@ class GitCommandResult:
     """
     error_output: str
     """
-    Git's stripped stderr.
+    Git's stripped stderr, without any credential in it.
     """
 
     @property
@@ -365,7 +371,9 @@ class GitCommandRunner:
             arguments=arguments,
             exit_status=process.returncode,
             output=output.strip(),
-            error_output=error_output.strip(),
+            error_output=CredentialRedaction.from_environment().redacted(
+                error_output.strip()
+            ),
         )
 
     @staticmethod

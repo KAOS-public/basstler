@@ -40,21 +40,33 @@ class MergedItems:
     Where the items' pull requests are read from.
     """
 
+    @property
+    def pending_references(self) -> dict[str, PullRequestReference]:
+        """
+        :return: The pull request of each item not yet done that has one, by the item's
+            identifier, in manifest order.
+        """
+        return {
+            item.identifier: PullRequestReference(
+                self.manifest.repository_of(item), item.pull_request_number
+            )
+            for item in self.manifest.items
+            if item.status is not ItemStatus.DONE
+            and item.pull_request_number is not None
+        }
+
     @cached_property
     def items(self) -> list[PlanItem]:
         """
         :return: The merged items, in manifest order.
         :raises CommandFailure: If a pull request could not be read.
         """
+        references = self.pending_references
         merged = []
         for item in self.manifest.items:
-            if item.status is ItemStatus.DONE or item.pull_request_number is None:
+            if item.identifier not in references:
                 continue
-            record = self.pull_request_source.pull_request(
-                PullRequestReference(
-                    self.manifest.repository_of(item), item.pull_request_number
-                )
-            )
+            record = self.pull_request_source.pull_request(references[item.identifier])
             if record is not None and record.was_merged:
                 merged.append(item)
         return merged

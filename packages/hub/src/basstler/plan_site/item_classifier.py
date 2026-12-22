@@ -113,7 +113,11 @@ class ItemClassifier(HasPublishedPlanPages):
             )
         if item.pull_request_record is not None:
             item.upstream_pull_request_url = item.pull_request_record.upstream_link
-        item.drift_description = self._drift_description_of(item)
+        item.drift_description = (
+            None
+            if self.plan.handover_record is not None
+            else self._drift_description_of(item)
+        )
         if item.live_state is LiveState.REPOSITORY_UNREADABLE:
             repository = self.plan.repository_of(item)
             item.access_warning = self.access_warning_of(
@@ -127,8 +131,11 @@ class ItemClassifier(HasPublishedPlanPages):
     def _promotion_for(self, item: Item) -> PromotionButton | None:
         """
         :return: The button promoting the item's open pull request to the upstream of
-            the fork it is in, ``None`` when it is not open in a fork.
+            the fork it is in, ``None`` when it is not open in a fork or its plan was
+            handed over.
         """
+        if self.plan.handover_record is not None:
+            return None
         lineage = self.live_pull_requests.fork_lineages.get(
             self.plan.repository_of(item).full_name
         )

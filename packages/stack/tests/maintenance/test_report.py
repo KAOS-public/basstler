@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import shutil
 from dataclasses import asdict
 
 import pytest
@@ -36,9 +37,10 @@ from basstler.maintenance.restack_steps import (
 )
 from basstler.stack.checkout import ForkRefresh
 from basstler.stack.model import PullRequest, SkippedPullRequest, SkipReason, Stack
-from basstler.git.commands import IntegrationStrategy
+from basstler.git.commands import GitCommandRunner, IntegrationStrategy
 from basstler.stack.settings import Configuration
 
+from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName, StackBranch
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.github.pull_request_samples import (
@@ -89,6 +91,37 @@ def test_the_report_serialises_every_command_s_outcome(fork_checkout: ForkChecko
     assert document["promotable"] == [StackBranch.PARENT]
     assert document["landed"] == []
     assert document["reparents"] == []
+
+
+def test_a_refused_push_is_printed_with_the_address_git_named_alone(
+    fork_checkout: ForkCheckout, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The summary shows what the fork answered, whatever address the answer names.
+    """
+    token = "a-token-of-no-known-shape"
+    a_parent_and_child(fork_checkout)
+    fork_checkout.commit_on(
+        StackBranch.PARENT,
+        fork_checkout.own_file(StackBranch.PARENT),
+        "the parent moved\n",
+    )
+    shutil.copy(
+        DatasetLocation.MESSAGE_REFUSING_HOOK,
+        fork_checkout.fork_path / "hooks" / "pre-receive",
+    )
+    GitCommandRunner(fork_checkout.fork_path).run(
+        "config", "refusal.message", f"refused by 'https://{token}@github.com'"
+    )
+    stack = a_stack(fork_checkout, the_board())
+
+    MaintenanceReport.of_pass(
+        stack, None, restack(stack, fork_checkout.git, RecordingPullRequests())
+    ).print_summary()
+
+    printed = capsys.readouterr()
+    assert "@github.com'" in printed.out
+    assert token not in printed.out + printed.err
 
 
 def test_a_whole_pass_leaves_no_board_behind(fork_checkout: ForkCheckout):

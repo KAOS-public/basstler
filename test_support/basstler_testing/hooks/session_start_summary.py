@@ -99,6 +99,11 @@ class SummaryLine(StrEnum):
     What became of the default branch every session starts from.
     """
 
+    PLUGIN_UPDATES = "plugin updates"
+    """
+    Whether the plugin updates itself, and the newer release where one is out.
+    """
+
     ENVIRONMENTS = "environments"
     """
     Which package environments of projects that are gone were removed.
@@ -159,6 +164,13 @@ class SummaryMessage(StrEnum):
     """
     The notes repository the pointer named holds a pointer of its own, which is never
     followed.
+    """
+
+    NOTES_REPOSITORY_POINTER_HOLDS_CREDENTIAL = (
+        "notes_repository_line_credential_in_pointer"
+    )
+    """
+    The URL in origin's pointer holds a credential.
     """
 
     PLAN_NOT_APPLICABLE = "plan_line_not_applicable"
@@ -267,11 +279,6 @@ class SummaryMessage(StrEnum):
     The recorded identity was written into this clone's repository-local config.
     """
 
-    DEFAULT_BRANCH_NOT_SYNCED = "default_branch_line_not_synced"
-    """
-    The module that catches the default branch up could not run at all.
-    """
-
     SETUP_SCRIPT_MISSING = "setup_line_not_checked"
     """
     The check-setup.sh script is not in this checkout, so there is no verdict.
@@ -358,56 +365,6 @@ class SummaryMessage(StrEnum):
     RELEASE_NOT_READ = "release_line_package_not_read"
     """
     The installed package's version could not be read.
-    """
-
-    ACTION_NOT_READ = "upstream_reviews_action_line_not_read"
-    """
-    The fork's branches could not be read, so whether it has the Action is unknown.
-    """
-
-    ACTION_NOT_INSTALLED = "upstream_reviews_action_line_not_installed"
-    """
-    The fork has no upstream-reviews Action branch, which only setup installs.
-    """
-
-    ACTION_CURRENT = "upstream_reviews_action_line_current"
-    """
-    The Action already runs the release this session runs.
-    """
-
-    ACTION_UPDATED = "upstream_reviews_action_line_updated"
-    """
-    The Action ran another release, and was just brought to this session's.
-    """
-
-    ACTION_UPDATE_FAILED = "upstream_reviews_action_line_update_failed"
-    """
-    The Action runs another release, and bringing it to this session's failed.
-    """
-
-    ACTIONS_USAGE_NOT_CHECKED = "actions_usage_line_not_checked"
-    """
-    The workflow runs could not be read.
-    """
-
-    ACTIONS_USAGE_WITHIN_BUDGET = "actions_usage_line_within_budget"
-    """
-    No workflow is near a daily ceiling.
-    """
-
-    MAIN_TESTS_NOT_CHECKED = "main_tests_line_not_checked"
-    """
-    The repository's issues could not be read.
-    """
-
-    MAIN_TESTS_PASSING = "main_tests_line_passing"
-    """
-    No issue reports the default branch's tests failing.
-    """
-
-    MAIN_TESTS_FAILING = "main_tests_line_failing"
-    """
-    An open issue reports the default branch's tests failing.
     """
 
     SESSION_START_STEPS_NOT_RUN = "session_start_steps_line_not_run"

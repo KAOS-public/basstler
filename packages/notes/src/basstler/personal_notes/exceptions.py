@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 
 from krrood.exceptions import DataclassException
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.locations import PluginLocation
 
 # %% the personal-notes branch
@@ -31,7 +32,7 @@ class NotesBranchMissingError(DataclassException, RuntimeError):
     """
 
     def error_message(self) -> str:
-        return (
+        return CredentialRedaction.from_environment().redacted(
             f"branch '{self.branch}' doesn't exist yet (tried: "
             f"{', '.join(self.attempted_remotes)})"
         )

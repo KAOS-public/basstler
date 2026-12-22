@@ -8,16 +8,20 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import Barrier, Event
 
 from basstler.class_property import classproperty
 from basstler.playbook.session_start import (
+    CheckoutChangingStep,
     SessionStartPhase,
     SessionStartStep,
     StepReport,
 )
+from basstler.text_file import TextFile
 
 # %% steps that answer
 
@@ -64,6 +68,122 @@ class Check(LocalStep):
     @classproperty
     def summary_label(cls) -> str:
         return "check"
+
+
+@dataclass(frozen=True)
+class ListingCheck(Check):
+    """
+    A check that lists what its line is about.
+    """
+
+    details: tuple[str, ...] = ()
+    """
+    What it lists, in order.
+    """
+
+    def run(self, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, listing :attr:`details` too.
+        """
+        return StepReport(super().run(project_root).line, self.details)
+
+
+@dataclass(frozen=True)
+class SlowUpdate(LocalStep):
+    """
+    A step bringing something up to date that is still at it long after a check started
+    beside it has read what it writes.
+    """
+
+    written_file: str = "slow-update.txt"
+    """
+    The file it writes at the end, relative to the project's root.
+    """
+
+    seconds: float = 2.0
+    """
+    How long it takes.
+    """
+
+    @classproperty
+    def phase(cls) -> SessionStartPhase:
+        """
+        :attr:`LocalStep.phase`, of a step that updates something.
+        """
+        return SessionStartPhase.UPDATE
+
+    @classproperty
+    def summary_label(cls) -> str:
+        """
+        :attr:`LocalStep.summary_label`, naming this step.
+        """
+        return "slow update"
+
+    def run(self, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, after writing :attr:`written_file`.
+        """
+        time.sleep(self.seconds)
+        TextFile(project_root / self.written_file).write(self.line)
+        return super().run(project_root)
+
+
+# %% a step that changes the checkout
+
+
+@dataclass(frozen=True)
+class CheckoutChange(CheckoutChangingStep):
+    """
+    A step whose change of the checkout, and the preparation before it, each take as
+    long as they are given.
+    """
+
+    line: str
+    """
+    What its row says, and what it writes.
+    """
+
+    preparing_seconds: float = 0.0
+    """
+    How long the preparation takes.
+    """
+
+    changing_seconds: float = 0.0
+    """
+    How long the change takes, after which it writes :attr:`changed_file`.
+    """
+
+    prepared: Event = field(default_factory=Event, compare=False)
+    """
+    Set once the preparation is over.
+    """
+
+    changed_file: str = "changed.txt"
+    """
+    The file it writes, relative to the project's root.
+    """
+
+    @classproperty
+    def phase(cls) -> SessionStartPhase:
+        return SessionStartPhase.UPDATE
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "checkout"
+
+    def prepare(self, project_root: Path) -> Callable[[], StepReport]:
+        time.sleep(self.preparing_seconds)
+        self.prepared.set()
+        return lambda: self.change(project_root)
+
+    def change(self, project_root: Path) -> StepReport:
+        """
+        :param project_root: The checkout to write to.
+        :return: The step's row, once the file is written.
+        """
+        time.sleep(self.changing_seconds)
+        TextFile(project_root / self.changed_file).write(self.line)
+        return StepReport(self.line)
 
 
 # %% steps that misbehave

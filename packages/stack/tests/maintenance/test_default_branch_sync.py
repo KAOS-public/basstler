@@ -475,3 +475,28 @@ def test_catches_the_base_up_but_not_the_fork_when_no_token_is_available(
     assert forked.local_default_branch_tip() == upstream_tip
     assert report.fork_fast_forward is FastForwardOutcome.REFUSED_WIDER_VISIBILITY
     assert forked.fork_default_branch_tip() == fork_tip
+
+
+# %% a remote whose URL holds a credential
+
+
+def test_the_report_names_every_remote_without_its_credential():
+    """
+    Whether a remote's URL stopped the pass or is where the base was pushed, the report
+    keeps its address and leaves the token out.
+    """
+    token = "a-token-of-no-known-shape"
+    address = "example.com/owner/project"
+    remote = f"https://user:{token}@{address}"
+    stopped = DefaultBranchReport(
+        BaseOutcome.NOT_SYNCED, reason=f"cannot read {remote}"
+    ).render()
+    pushed = DefaultBranchReport(
+        BaseOutcome.FAST_FORWARDED,
+        upstream=remote,
+        fork_remote=remote,
+        fork_fast_forward=FastForwardOutcome.PUSHED,
+    ).render()
+
+    assert (stopped.count(address), pushed.count(address)) == (1, 2)
+    assert token not in stopped + pushed
