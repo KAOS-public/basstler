@@ -14,9 +14,10 @@ from basstler.git.commands import GitCommandRunner
 from basstler.github.locations import ReleaseRepositoryLocation
 from basstler.locations import PluginLocation, ProjectLocation
 from basstler.playbook.component import PlaybookComponent
+from basstler.setup.basstler_home import BasstlerHome
 from basstler.setup.dependencies import RequirementSource
 from basstler.setup.feature_tips import FeatureTipsSetup
-from basstler.setup.locations import SetupPluginSkillLocation
+from basstler.setup.locations import BasstlerHomeFile, SetupPluginSkillLocation
 from basstler.setup.report import (
     CheckResult,
     CheckStatus,
@@ -193,8 +194,8 @@ class PackageDependenciesCheck(SetupCheck):
     """
     Everything the package requires is installed for the interpreter running it.
 
-    What to do about a missing requirement is check-setup.sh's to say, which knows
-    whether an install is under way and how to run one.
+    While any install is locked, or a requirement is missing, check-setup.sh answers: it
+    knows whose install is still running and how to run one.
     """
 
     @classproperty
@@ -202,7 +203,13 @@ class PackageDependenciesCheck(SetupCheck):
         return SetupCheckName.PACKAGE_DEPENDENCIES
 
     def result(self, *, clone: InspectedClone) -> CheckResult | None:
-        if RequirementSource.from_this_package().missing():
+        install_locks = (
+            BasstlerHome.from_current_user().directory / BasstlerHomeFile.INSTALL_LOCKS
+        )
+        if (
+            any(install_locks.glob("*"))
+            or RequirementSource.from_this_package().missing()
+        ):
             return None
         return CheckResult(
             status=CheckStatus.OK,
