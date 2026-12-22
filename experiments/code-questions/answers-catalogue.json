@@ -1,0 +1,104 @@
+[
+  {
+    "identifier": "basstler-callers-1",
+    "answer": null
+  },
+  {
+    "identifier": "basstler-callers-2",
+    "answer": null
+  },
+  {
+    "identifier": "basstler-reach-1",
+    "answer": [
+      "stack"
+    ]
+  },
+  {
+    "identifier": "basstler-reach-2",
+    "answer": null
+  },
+  {
+    "identifier": "basstler-counterfactual-1",
+    "answer": null
+  },
+  {
+    "identifier": "basstler-counterfactual-2",
+    "answer": null
+  },
+  {
+    "identifier": "basstler-semi_factual-1",
+    "answer": null
+  },
+  {
+    "identifier": "basstler-semi_factual-2",
+    "answer": null
+  },
+  {
+    "identifier": "basstler-hypothetical-1",
+    "answer": null
+  },
+  {
+    "identifier": "basstler-hypothetical-2",
+    "answer": null
+  },
+  {
+    "identifier": "basstler-goal-1",
+    "answer": "basstler.plan.model.PlanManifest.summary_text"
+  },
+  {
+    "identifier": "basstler-goal-2",
+    "answer": "basstler.plan.handover.PlanHandover.progress_note_path"
+  },
+  {
+    "identifier": "krrood-callers-1",
+    "answer": null
+  },
+  {
+    "identifier": "krrood-callers-2",
+    "answer": null
+  },
+  {
+    "identifier": "krrood-reach-1",
+    "answer": [
+      "test_development_tools"
+    ]
+  },
+  {
+    "identifier": "krrood-reach-2",
+    "answer": [
+      "test_development_tools"
+    ]
+  },
+  {
+    "identifier": "krrood-counterfactual-1",
+    "answer": null
+  },
+  {
+    "identifier": "krrood-counterfactual-2",
+    "answer": null
+  },
+  {
+    "identifier": "krrood-semi_factual-1",
+    "answer": null
+  },
+  {
+    "identifier": "krrood-semi_factual-2",
+    "answer": null
+  },
+  {
+    "identifier": "krrood-hypothetical-1",
+    "answer": null
+  },
+  {
+    "identifier": "krrood-hypothetical-2",
+    "answer": null
+  },
+  {
+    "identifier": "krrood-goal-1",
+    "answer": "krrood.entity_query_language.verbalization.vocabulary.parts_of_speech.function_as_noun"
+  },
+  {
+    "identifier": "krrood-goal-2",
+    "answer": "krrood.entity_query_language.verbalization.morphology.plural"
+  }
+]

@@ -6,7 +6,6 @@ score the answers.
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import subprocess
 from collections.abc import Iterator, Mapping, Sequence
