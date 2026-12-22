@@ -31,7 +31,7 @@ from basstler.email_address import EmailAddress
 from basstler.environment import GitHubCredentialVariable
 from basstler.exceptions import MalformedEmailAddressError
 from basstler.exit_codes import CommandFailure, PersonalNotesSetupExitCode
-from basstler.git.commands import TransientGitSetting
+from basstler.git.commands import GitCommandRunner, TransientGitSetting
 from basstler.github.client import GitHubRestClient
 from basstler.github.permission_level import PermissionLevel
 from basstler.github.repository_access import GitHubRepository
@@ -324,16 +324,11 @@ class PersonalNotesSetup:
     def point_notes_remote(self) -> None:
         """
         Record the chosen remote in this clone's git config, where every hook reads it.
+
+        :raises GitCommandFailed: If git would not write it.
         """
-        subprocess.run(
-            [
-                "git",
-                "config",
-                PersonalNotesSetting.REMOTE.git_config_key,
-                self.request.remote,
-            ],
-            cwd=self.project_root,
-            check=True,
+        GitCommandRunner(self.project_root).run(
+            "config", PersonalNotesSetting.REMOTE.git_config_key, self.request.remote
         )
         logger.info(
             CredentialRedaction.from_environment().redacted(
