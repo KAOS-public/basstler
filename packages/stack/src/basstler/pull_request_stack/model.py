@@ -16,7 +16,7 @@ from basstler.github.rest_models import RestPullRequestSummary
 # %% one pull request of the stack
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class StackedPullRequest(Role[RestPullRequestSummary]):
     """
     An open pull request in its place in a stack: with the merged pull requests between
@@ -46,13 +46,13 @@ class StackedPullRequest(Role[RestPullRequestSummary]):
         """
         if not self.landed_bases:
             return None
-        return GitCommit(self.landed_bases[0].head.commit)
+        return GitCommit(object_hash=self.landed_bases[0].head.commit)
 
 
 # %% the stack
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestStack(HasRepository):
     """
     The open pull requests of :attr:`repository` stacked on one pull request opened onto
@@ -76,7 +76,9 @@ class PullRequestStack(HasRepository):
     repository, which the stack cannot push to.
     """
 
-    def children_of(self, branch: Branch[Repository]) -> tuple[StackedPullRequest, ...]:
+    def children_of(
+        self, *, branch: Branch[Repository]
+    ) -> tuple[StackedPullRequest, ...]:
         """
         :param branch: A branch of the stack, or its root.
         :return: The pull requests building on it directly.
@@ -87,7 +89,7 @@ class PullRequestStack(HasRepository):
             if pull_request.parent == branch
         )
 
-    def tracks(self, branch: Branch[Repository]) -> bool:
+    def tracks(self, *, branch: Branch[Repository]) -> bool:
         """
         :param branch: A branch of :attr:`repository`.
         :return: Whether an open pull request of the stack is opened from it.

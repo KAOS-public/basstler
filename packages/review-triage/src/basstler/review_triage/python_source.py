@@ -78,7 +78,7 @@ The module whose imports change how the rest of the file is compiled.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class IdentifierRenamer(ast.NodeVisitor):
     """
     Replaces, in place, every identifier of a syntax tree that a rename map renames.
@@ -99,14 +99,19 @@ class IdentifierRenamer(ast.NodeVisitor):
             if field_name not in IdentifierField:
                 continue
             if isinstance(value, str):
-                setattr(node, field_name, self.renames.renamed_identifier(value))
+                setattr(
+                    node, field_name, self.renames.renamed_identifier(identifier=value)
+                )
             elif isinstance(value, list) and all(
                 isinstance(item, str) for item in value
             ):
                 setattr(
                     node,
                     field_name,
-                    [self.renames.renamed_identifier(item) for item in value],
+                    [
+                        self.renames.renamed_identifier(identifier=item)
+                        for item in value
+                    ],
                 )
         super().generic_visit(node)
 
@@ -114,7 +119,7 @@ class IdentifierRenamer(ast.NodeVisitor):
 # %% one import binding
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ImportBinding:
     """
     A name an import statement binds, and what it binds it to.
@@ -131,7 +136,7 @@ class ImportBinding:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ImportBindings:
     """
     Every name a file's import statements bind.
@@ -142,7 +147,7 @@ class ImportBindings:
     The bindings, wherever in the file their import statement is.
     """
 
-    def sources_of(self, bound_name: str) -> frozenset[str]:
+    def sources_of(self, *, bound_name: str) -> frozenset[str]:
         """
         :param bound_name: A name the imports may bind.
         :return: Everything the imports bind it to.
@@ -153,14 +158,15 @@ class ImportBindings:
             if binding.bound_name == bound_name
         )
 
-    def agrees_with(self, other: ImportBindings) -> bool:
+    def agrees_with(self, *, other: ImportBindings) -> bool:
         """
         :param other: The bindings of another version of the file.
         :return: Whether every name both bind is bound to the same sources by both.
         """
         bound_names = {binding.bound_name for binding in self.bindings}
         return all(
-            self.sources_of(binding.bound_name) == other.sources_of(binding.bound_name)
+            self.sources_of(bound_name=binding.bound_name)
+            == other.sources_of(bound_name=binding.bound_name)
             for binding in other.bindings
             if binding.bound_name in bound_names
         )
@@ -169,7 +175,7 @@ class ImportBindings:
 # %% the file's parts
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PythonSource:
     """
     One version of a Python file, split into the parts a change to it is judged by.
@@ -189,33 +195,35 @@ class PythonSource:
         """
         return ast.parse(self.text)
 
-    def renamed_tree(self, renames: RenameMap) -> ast.Module:
+    def renamed_tree(self, *, renames: RenameMap) -> ast.Module:
         """
         :param renames: The renames to apply.
         :return: A copy of :attr:`tree` with every identifier the renames rename
             replaced.
         """
         tree = copy.deepcopy(self.tree)
-        IdentifierRenamer(renames).visit(tree)
+        IdentifierRenamer(renames=renames).visit(tree)
         return tree
 
-    def code(self, renames: RenameMap) -> str:
+    def code(self, *, renames: RenameMap) -> str:
         """
         :param renames: The renames to apply first.
         :return: The file's syntax tree without its imports, other than those of
             ``__future__``, and with every documentation string emptied, dumped as text.
         """
-        tree = self.renamed_tree(renames)
+        tree = self.renamed_tree(renames=renames)
         for node in list(ast.walk(tree)):
             for field_name, value in ast.iter_fields(node):
                 if isinstance(value, list) and all(
                     isinstance(item, ast.stmt) for item in value
                 ):
-                    setattr(node, field_name, list(self.code_statements(value)))
+                    setattr(
+                        node, field_name, list(self.code_statements(statements=value))
+                    )
         return ast.dump(tree)
 
     @staticmethod
-    def code_statements(statements: list[ast.stmt]) -> Iterator[ast.stmt]:
+    def code_statements(*, statements: list[ast.stmt]) -> Iterator[ast.stmt]:
         """
         :param statements: A block of statements.
         :return: Its statements other than imports, each documentation string emptied.
@@ -226,13 +234,13 @@ class PythonSource:
                 and statement.module != FUTURE_MODULE
             ):
                 continue
-            if PythonSource.is_documentation(statement):
+            if PythonSource.is_documentation(statement=statement):
                 yield ast.Expr(ast.Constant(""))
                 continue
             yield statement
 
     @staticmethod
-    def is_documentation(statement: ast.stmt) -> bool:
+    def is_documentation(*, statement: ast.stmt) -> bool:
         """
         :param statement: A statement.
         :return: Whether it is a bare string, which documents what precedes or holds it.
@@ -243,25 +251,31 @@ class PythonSource:
             and isinstance(statement.value.value, str)
         )
 
-    def imports(self, renames: RenameMap) -> ImportBindings:
+    def imports(self, *, renames: RenameMap) -> ImportBindings:
         """
         :param renames: The renames to apply first.
         :return: The names the file's imports bind, other than those of ``__future__``.
         """
         bindings: set[ImportBinding] = set()
-        for node in ast.walk(self.renamed_tree(renames)):
+        for node in ast.walk(self.renamed_tree(renames=renames)):
             if isinstance(node, ast.Import):
                 bindings |= {
-                    ImportBinding(alias.asname or alias.name.split(".")[0], alias.name)
+                    ImportBinding(
+                        bound_name=alias.asname or alias.name.split(".")[0],
+                        source=alias.name,
+                    )
                     for alias in node.names
                 }
             elif isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE:
                 module = "." * node.level + (node.module or "")
                 bindings |= {
-                    ImportBinding(alias.asname or alias.name, f"{module}.{alias.name}")
+                    ImportBinding(
+                        bound_name=alias.asname or alias.name,
+                        source=f"{module}.{alias.name}",
+                    )
                     for alias in node.names
                 }
-        return ImportBindings(frozenset(bindings))
+        return ImportBindings(bindings=frozenset(bindings))
 
     @cached_property
     def import_statements(self) -> str:
@@ -284,7 +298,7 @@ class PythonSource:
         return tuple(
             node.value.value
             for node in ast.walk(self.tree)
-            if isinstance(node, ast.stmt) and self.is_documentation(node)
+            if isinstance(node, ast.stmt) and self.is_documentation(statement=node)
         )
 
     @cached_property
@@ -312,7 +326,7 @@ class PythonSource:
         )
 
     @staticmethod
-    def is_identifier(token: tokenize.TokenInfo) -> bool:
+    def is_identifier(*, token: tokenize.TokenInfo) -> bool:
         """
         :param token: A token of a Python file.
         :return: Whether it is a name that is not a keyword.

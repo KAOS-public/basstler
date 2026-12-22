@@ -13,11 +13,11 @@ from basstler.upstream_reviews.session_start_steps import UpstreamReviewsActionU
 from basstler_testing.session_start_steps import Check
 
 BASSTLER_PLAYBOOK = Playbook(
-    (
+    components=(
         PluginUpdatesReport(),
         UpstreamReviewsActionUpdate(),
         DefaultBranchCatchUp(),
-        Check("answered"),
+        Check(line="answered"),
     )
 )
 """

@@ -32,7 +32,7 @@ def test_an_attribute_is_read_of_the_whole_expression(operand: str, expected: st
     """
     An expression that binds looser than an attribute is put in parentheses, once.
     """
-    expression = SymbolicExpression(libcst.parse_expression(operand))
+    expression = SymbolicExpression(syntax_tree=libcst.parse_expression(operand))
     assert expression.parent.source == expected
 
 
@@ -40,8 +40,8 @@ def test_a_class_or_module_is_called_and_read_by_its_name():
     """
     What is written reads as the code it gives.
     """
-    environment = SymbolicExpression.naming(os).environ
-    path = SymbolicExpression.naming(Path)(environment.syntax_tree)
+    environment = SymbolicExpression.naming(named=os).environ
+    path = SymbolicExpression.naming(named=Path)(environment.syntax_tree)
 
     assert path.as_posix().source == "Path(os.environ).as_posix()"
 
@@ -53,6 +53,6 @@ def test_a_call_keeps_the_layout_of_the_call_it_follows():
     call = libcst.ensure_type(
         libcst.parse_expression("remove(\n    tree,\n    quietly=True,\n)"), libcst.Call
     )
-    assert SymbolicExpression.naming(Path).called_as_in(call).source == (
+    assert SymbolicExpression.naming(named=Path).called_as_in(call=call).source == (
         "Path(\n    tree,\n    quietly=True,\n)"
     )

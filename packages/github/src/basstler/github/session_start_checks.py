@@ -27,7 +27,7 @@ from basstler.playbook.session_start import (
 # %% a check of the clone's repository
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryCheck(SessionStartStep, ABC):
     """
     A check of the GitHub repository the session's clone was made from.
@@ -42,13 +42,15 @@ class RepositoryCheck(SessionStartStep, ABC):
     def phase(cls) -> SessionStartPhase:
         return SessionStartPhase.CHECK
 
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, *, project_root: Path) -> StepReport:
         return self.report_on(
-            Repository.from_configured_remote(GitCommandRunner(project_root))
+            repository=Repository.from_configured_remote(
+                git=GitCommandRunner(working_directory=project_root)
+            )
         )
 
     @abstractmethod
-    def report_on(self, repository: Repository) -> StepReport:
+    def report_on(self, *, repository: Repository) -> StepReport:
         """
         :param repository: The repository the clone's origin names.
         :return: The check's row.
@@ -74,7 +76,7 @@ class ActionsUsageLine(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionsUsageCheck(RepositoryCheck):
     """
     The last 24 hours of Actions runs against the budget's daily ceilings.
@@ -84,17 +86,21 @@ class ActionsUsageCheck(RepositoryCheck):
     def summary_label(cls) -> str:
         return "Actions usage"
 
-    def report_on(self, repository: Repository) -> StepReport:
+    def report_on(self, *, repository: Repository) -> StepReport:
         budget = ActionsBudget.load()
         if not budget.has_daily_ceilings:
-            return StepReport(ActionsUsageLine.WITHIN_BUDGET)
+            return StepReport(line=ActionsUsageLine.WITHIN_BUDGET)
         flagged = UsageReport.measure(
-            self.github, repository, budget, datetime.now(UTC)
+            client=self.github,
+            repository=repository,
+            budget=budget,
+            now=datetime.now(UTC),
         ).flagged
         if not flagged:
-            return StepReport(ActionsUsageLine.WITHIN_BUDGET)
+            return StepReport(line=ActionsUsageLine.WITHIN_BUDGET)
         return StepReport(
-            ActionsUsageLine.FLAGGED, tuple(usage.summary() for usage in flagged)
+            line=ActionsUsageLine.FLAGGED,
+            details=tuple(usage.summary() for usage in flagged),
         )
 
 
@@ -117,7 +123,7 @@ class MainTestsLine(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MainTestsCheck(RepositoryCheck):
     """
     Whether the issue open while the default branch's tests fail is there.
@@ -127,8 +133,8 @@ class MainTestsCheck(RepositoryCheck):
     def summary_label(cls) -> str:
         return "main tests"
 
-    def report_on(self, repository: Repository) -> StepReport:
-        issue = MainFailureTracker(repository).open_issue(self.github)
+    def report_on(self, *, repository: Repository) -> StepReport:
+        issue = MainFailureTracker(repository=repository).open_issue(github=self.github)
         if issue is None:
-            return StepReport(MainTestsLine.PASSING)
-        return StepReport(MainTestsLine.FAILING.format(issue_url=issue.url))
+            return StepReport(line=MainTestsLine.PASSING)
+        return StepReport(line=MainTestsLine.FAILING.format(issue_url=issue.url))

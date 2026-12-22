@@ -18,7 +18,7 @@ from basstler.session_tool import BuiltInTool, SessionTool
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupReviewTriageSkill(Skill):
     """
     The ``/setup-review-triage`` skill.
@@ -62,7 +62,7 @@ class ReviewTriageContribution(PackageContribution):
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
-            CommandGroup(review_triage_app),
+            CommandGroup(app=review_triage_app),
             SetupReviewTriageSkill(),
             MarkViewedStep(),
         )

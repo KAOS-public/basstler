@@ -22,7 +22,7 @@ class ForkPullRequestTarget(ABC):
     """
 
     @abstractmethod
-    def find(self, github: GitHubReader) -> PullRequestReference:
+    def find(self, *, github: GitHubReader) -> PullRequestReference:
         """
         :param github: What lists the fork's pull requests.
         :return: The fork pull request.
@@ -31,7 +31,7 @@ class ForkPullRequestTarget(ABC):
 
     @staticmethod
     def from_command_line(
-        fork: Repository, pull_request: int | None, branch: str | None
+        *, fork: Repository, pull_request: int | None, branch: str | None
     ) -> ForkPullRequestTarget:
         """
         :param fork: The fork the pull request is opened on.
@@ -41,13 +41,15 @@ class ForkPullRequestTarget(ABC):
         :raises ForkPullRequestNotFound: If they name neither.
         """
         if pull_request is not None:
-            return NumberedForkPullRequest(PullRequestReference(fork, pull_request))
+            return NumberedForkPullRequest(
+                pull_request=PullRequestReference(repository=fork, number=pull_request)
+            )
         if branch is None:
-            raise ForkPullRequestNotFound(None, fork)
-        return OpenPullRequestOfBranch(Branch(fork, branch))
+            raise ForkPullRequestNotFound(branch=None, fork=fork)
+        return OpenPullRequestOfBranch(branch=Branch(repository=fork, name=branch))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NumberedForkPullRequest(ForkPullRequestTarget):
     """
     A fork pull request named by its number.
@@ -58,11 +60,11 @@ class NumberedForkPullRequest(ForkPullRequestTarget):
     The pull request.
     """
 
-    def find(self, github: GitHubReader) -> PullRequestReference:
+    def find(self, *, github: GitHubReader) -> PullRequestReference:
         return self.pull_request
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OpenPullRequestOfBranch(ForkPullRequestTarget):
     """
     The open pull request of a fork branch.
@@ -73,12 +75,17 @@ class OpenPullRequestOfBranch(ForkPullRequestTarget):
     The fork branch the pull request is opened from.
     """
 
-    def find(self, github: GitHubReader) -> PullRequestReference:
+    def find(self, *, github: GitHubReader) -> PullRequestReference:
         listed = github.get_entries(
-            self.branch.repository.open_pull_requests_from_branch_path(self.branch.name)
+            path=self.branch.repository.open_pull_requests_from_branch_path(
+                branch=self.branch.name
+            )
         )
         if not listed:
-            raise ForkPullRequestNotFound(self.branch, self.branch.repository)
+            raise ForkPullRequestNotFound(
+                branch=self.branch, fork=self.branch.repository
+            )
         return PullRequestReference(
-            self.branch.repository, PullRequestNumber.from_json(listed[0]).number
+            repository=self.branch.repository,
+            number=PullRequestNumber.from_json(data=listed[0]).number,
         )

@@ -44,7 +44,7 @@ class LocalServiceLine(StrEnum):
 # %% the step
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LocalServiceUpdate(HasCommand, SessionStartStep):
     """
     Moves the local site's service, where one is installed, onto the session's release.
@@ -55,8 +55,8 @@ class LocalServiceUpdate(HasCommand, SessionStartStep):
 
     command: ProgramCall = field(
         default_factory=lambda: ProgramCall(
-            sys.executable,
-            ("-m", local_commands.__name__, LocalSiteCommand.UPDATE_SERVICE),
+            program=sys.executable,
+            arguments=("-m", local_commands.__name__, LocalSiteCommand.UPDATE_SERVICE),
         )
     )
     """
@@ -71,16 +71,16 @@ class LocalServiceUpdate(HasCommand, SessionStartStep):
     def summary_label(cls) -> str:
         return "local service"
 
-    def run(self, project_root: Path) -> StepReport | None:
+    def run(self, *, project_root: Path) -> StepReport | None:
         if ServiceMove.pending() is None:
             return None
         with TemporaryDirectory() as directory:
             record = RecordedCall(
-                self.command, Path(directory) / "move.json"
+                command=self.command, record_path=Path(directory) / "move.json"
             ).run_outliving_this_process()
         moved = record.output.strip()
         if record.exit_code == 0:
             # Another session may have made the move meanwhile, which prints nothing.
-            return StepReport(moved) if moved else None
+            return StepReport(line=moved) if moved else None
         *_, error = ("", *(record.error_output or record.output).strip().splitlines())
-        return StepReport(LocalServiceLine.MOVE_FAILED.format(error=error))
+        return StepReport(line=LocalServiceLine.MOVE_FAILED.format(error=error))

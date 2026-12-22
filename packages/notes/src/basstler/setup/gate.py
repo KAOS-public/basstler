@@ -31,7 +31,7 @@ from basstler.setup.report import (
 )
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -55,7 +55,7 @@ class CheckSetupOption(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BasstlerSkill(HyphenatedClassName, ABC):
     """
     A skill that checks its setup before its first step.
@@ -126,7 +126,7 @@ class BasstlerSkill(HyphenatedClassName, ABC):
         ]
 
     @classmethod
-    def gate(cls, script: SetupCheckScript) -> SetupReport:
+    def gate(cls, *, script: SetupCheckScript) -> SetupReport:
         """
         :param script: The clone's check-setup.sh.
         :return: What it reports for this skill's checks, exiting for them alone.
@@ -134,7 +134,8 @@ class BasstlerSkill(HyphenatedClassName, ABC):
             or its report lacks one of those checks or holds an unreadable row.
         """
         return SetupReport.from_completed_process(
-            script.run(*cls.check_setup_arguments()), cls.required_checks
+            process=script.run(*cls.check_setup_arguments()),
+            requested_checks=cls.required_checks,
         )
 
     @classmethod
@@ -157,7 +158,7 @@ class BasstlerSkill(HyphenatedClassName, ABC):
         return tuple(skill for subclass in subclasses for skill in subclass.leaves())
 
     @classmethod
-    def named(cls, skill_name: str) -> type[BasstlerSkill]:
+    def named(cls, *, skill_name: str) -> type[BasstlerSkill]:
         """
         :param skill_name: A name a session invokes a skill with.
         :return: The gated skill of that name.
@@ -167,7 +168,10 @@ class BasstlerSkill(HyphenatedClassName, ABC):
             if skill.skill_name == skill_name:
                 return skill
         raise UnknownSkillError(
-            skill_name, [skill.skill_name for skill in BasstlerSkill.every_skill()]
+            skill_name=skill_name,
+            gated_skill_names=[
+                skill.skill_name for skill in BasstlerSkill.every_skill()
+            ],
         )
 
 
@@ -268,8 +272,12 @@ def check_skill_setup(
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    report = BasstlerSkill.named(skill).gate(
-        SetupCheckScript(project_root, os.environ, PluginRoot.locate(os.environ))
+    report = BasstlerSkill.named(skill_name=skill).gate(
+        script=SetupCheckScript(
+            project_root=project_root,
+            environment=os.environ,
+            plugin_root=PluginRoot.locate(environment=os.environ),
+        )
     )
     for check, result in report.results.items():
         logger.info(f"{check}{ReportRowField.SEPARATOR}{result.fields}")

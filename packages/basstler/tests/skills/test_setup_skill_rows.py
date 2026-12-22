@@ -63,10 +63,10 @@ class RowReference:
             BacktickQuoted(
                 CharacterSet.any_of(CharacterRange.ASCII_LOWERCASE_LETTER, "_")
                 .one_or_more()
-                .captured_as(RowReferenceGroup.WORD)
+                .captured_as(group=RowReferenceGroup.WORD)
             ),
             " row",
-            RegularExpression.literal("s").optional(),
+            RegularExpression.literal(text="s").optional(),
             Anchor.WORD_BOUNDARY,
         ).compiled()
 

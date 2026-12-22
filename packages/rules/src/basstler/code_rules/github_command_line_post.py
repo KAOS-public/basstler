@@ -64,7 +64,7 @@ class CommandLineSequence(CodePattern):
     """
     A list or a tuple, the shapes a command line is written in.
 
-        >>> CommandLineSequence.sources_in("run(['gh', 'issue'], {1, 2})")
+        >>> CommandLineSequence.sources_in(source="run(['gh', 'issue'], {1, 2})")
         ["['gh', 'issue']"]
     """
 
@@ -76,7 +76,7 @@ class CommandLineSequence(CodePattern):
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubCommandLinePostChecker(SyntaxTreeChecker):
     """
     Finds lists and tuples holding, one after the other, the words of a
@@ -85,28 +85,28 @@ class GitHubCommandLinePostChecker(SyntaxTreeChecker):
 
     @override
     def violations_of_module(
-        self, path: Path, module: PositionedModule
+        self, *, path: Path, module: PositionedModule
     ) -> Iterator[CodeRuleViolation]:
-        for occurrence in CommandLineSequence.found_in(module):
+        for occurrence in CommandLineSequence.found_in(module=module):
             sequence = libcst.ensure_type(occurrence.node, libcst.List | libcst.Tuple)
             words = tuple(
-                ExpressionSyntax(element.value).literal_text
+                ExpressionSyntax(expression=element.value).literal_text
                 for element in sequence.elements
             )
             for post in GitHubCommandLinePost:
-                if not self.holds_in_order(words, post.words):
+                if not self.holds_in_order(words=words, subcommand=post.words):
                     continue
                 yield CodeRuleViolation(
-                    path,
-                    occurrence.location.start.line,
-                    occurrence.location.end.line,
-                    f"posts through `gh {post}`; send a NewIssue or IssueComment "
+                    path=path,
+                    first_line=occurrence.location.start.line,
+                    last_line=occurrence.location.end.line,
+                    description=f"posts through `gh {post}`; send a NewIssue or IssueComment "
                     "built from a GitHubPost (basstler.github.post) instead",
                 )
 
     @staticmethod
     def holds_in_order(
-        words: tuple[str | None, ...], subcommand: tuple[str, ...]
+        *, words: tuple[str | None, ...], subcommand: tuple[str, ...]
     ) -> bool:
         """
         :param words: The literal text of each element of a command line, ``None`` for

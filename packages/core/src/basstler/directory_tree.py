@@ -14,7 +14,7 @@ from pathlib import Path
 # %% the tree
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DirectoryTree:
     """
     A directory and everything in it, such as a clone whose object files git left read-
@@ -39,10 +39,15 @@ class DirectoryTree:
         """
         if not self.root.exists():
             return
-        shutil.rmtree(self.root, onexc=self.handle_refusal)
+        shutil.rmtree(
+            self.root,
+            onexc=lambda removal, path, refusal: self.handle_refusal(
+                removal=removal, path=path, refusal=refusal
+            ),
+        )
 
     def handle_refusal(
-        self, removal: Callable[[str], object], path: str, refusal: BaseException
+        self, *, removal: Callable[[str], object], path: str, refusal: BaseException
     ) -> None:
         """
         Make *path* and the directory holding it writable, then remove it again.

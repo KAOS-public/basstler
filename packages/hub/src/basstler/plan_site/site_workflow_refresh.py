@@ -21,7 +21,7 @@ from basstler.plan_site.publication import clone_publication
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -46,10 +46,10 @@ def refresh_site_workflow() -> StackExitCode:
     if site is None:
         return StackExitCode.SUCCESS
     releases = PublishedReleases(
-        GitCommandRunner.with_network_timeout(Path.cwd()),
-        BasstlerProject.repository.clone_url,
+        git=GitCommandRunner.build_with_network_timeout(working_directory=Path.cwd()),
+        remote=BasstlerProject.repository.clone_url,
     )
-    if releases.is_ahead_of(ReleaseVersion.installed()):
+    if releases.is_ahead_of(installed=ReleaseVersion.installed()):
         return StackExitCode.SUCCESS
     if not clone_publication(
         BasstlerSource.LATEST_RELEASE.value, site.repository.full_name

@@ -47,9 +47,9 @@ def test_the_row_lists_what_the_catching_up_did(forked: ForkedScratchRepository)
     The base is caught up, and what became of the fork and the checked-out branch is
     listed below the outcome.
     """
-    upstream_tip = forked.advance_upstream(2)
+    upstream_tip = forked.advance_upstream(commit_count=2)
 
-    report = DefaultBranchCatchUp().run(forked.repository.project_root)
+    report = DefaultBranchCatchUp().run(project_root=forked.repository.project_root)
 
     assert forked.local_default_branch_tip() == upstream_tip
     assert "2 commit(s)" in report.line
@@ -64,10 +64,11 @@ def test_the_row_says_what_the_catching_up_s_own_report_says(
     """
     project_root = forked.repository.project_root
 
-    row = DefaultBranchCatchUp().run(project_root)
+    row = DefaultBranchCatchUp().run(project_root=project_root)
 
     report = DefaultBranchSync.catch_up_checkout(
-        project_root, visibility_client(public=[UPSTREAM_REPOSITORY])
+        project_root=project_root,
+        github=visibility_client(public=[UPSTREAM_REPOSITORY]),
     )
     assert (
         "\n".join(
@@ -94,7 +95,7 @@ def make_every_write_slow(forked: ForkedScratchRepository) -> None:
     """
     repository = forked.repository
     repository.run_git("config", "filter.slow.smudge", f"sleep {FILTER_SECONDS}; cat")
-    repository.write(".git/info/attributes", "* filter=slow\n")
+    repository.write(relative_path=".git/info/attributes", content="* filter=slow\n")
 
 
 def test_a_merge_that_outlasts_the_deadline_is_waited_for(
@@ -103,13 +104,13 @@ def test_a_merge_that_outlasts_the_deadline_is_waited_for(
     """
     Left halfway, it would write over what the user edits once the session starts.
     """
-    upstream_tip = forked.advance_upstream(1)
+    upstream_tip = forked.advance_upstream(commit_count=1)
     forked.check_out_default_branch()
     make_every_write_slow(forked)
     started = monotonic()
 
-    (row,) = SessionStart(Playbook((DefaultBranchCatchUp(),))).run(
-        forked.repository.project_root, deadline_seconds=FILTER_SECONDS - 1
+    (row,) = SessionStart(playbook=Playbook(components=(DefaultBranchCatchUp(),))).run(
+        project_root=forked.repository.project_root, deadline_seconds=FILTER_SECONDS - 1
     )
 
     assert monotonic() - started > FILTER_SECONDS
@@ -124,18 +125,20 @@ def test_a_merge_not_begun_by_the_deadline_never_begins(
     """
     The fetch still running then may end, and changes no branch and no file.
     """
-    forked.advance_upstream(1)
+    forked.advance_upstream(commit_count=1)
     forked.check_out_default_branch()
     starting_point = forked.local_default_branch_tip()
     threads_before = set(threading.enumerate())
 
-    (row,) = SessionStart(Playbook((DefaultBranchCatchUp(),))).run(
-        forked.repository.project_root, deadline_seconds=0.01
+    (row,) = SessionStart(playbook=Playbook(components=(DefaultBranchCatchUp(),))).run(
+        project_root=forked.repository.project_root, deadline_seconds=0.01
     )
 
     for left_behind in set(threading.enumerate()) - threads_before:
         left_behind.join()
-    assert row == SummaryRow.from_lateness("default branch", 0.01)
+    assert row == SummaryRow.from_lateness(
+        summary_label="default branch", deadline_seconds=0.01
+    )
     assert forked.local_default_branch_tip() == starting_point
     assert forked.repository.run_git("status", "--porcelain").stdout == ""
 

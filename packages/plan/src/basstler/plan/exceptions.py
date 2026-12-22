@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from krrood.exceptions import DataclassException
@@ -26,7 +27,7 @@ if TYPE_CHECKING:
 # %% the plan changed since it was read
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ConcurrentEditError(CommandFailure, DataclassException, RuntimeError):
     """
     Raised when another writer changed a part of the plan the session also changed,
@@ -42,7 +43,6 @@ class ConcurrentEditError(CommandFailure, DataclassException, RuntimeError):
     """
     The plan being saved.
     """
-
     parts: tuple[PlanPart, ...]
     """
     Every part both writers changed, in the order the plan holds them.
@@ -60,7 +60,7 @@ class ConcurrentEditError(CommandFailure, DataclassException, RuntimeError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanRemovedSinceReadError(CommandFailure, DataclassException, RuntimeError):
     """
     Raised when the plan the session read is no longer on the notes branch.
@@ -89,7 +89,7 @@ class PlanRemovedSinceReadError(CommandFailure, DataclassException, RuntimeError
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MergeDisagreesError(CommandFailure, DataclassException, RuntimeError):
     """
     Raised when the merged manifest does not read back as the merge decided, so writing
@@ -105,7 +105,6 @@ class MergeDisagreesError(CommandFailure, DataclassException, RuntimeError):
     """
     The plan being saved.
     """
-
     parts: tuple[PlanPart, ...]
     """
     Every part whose merged value differs from the one the merge chose.
@@ -127,7 +126,7 @@ class MergeDisagreesError(CommandFailure, DataclassException, RuntimeError):
 # %% the repository's rules
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownRepositoryRuleError(DataclassException, LookupError):
     """
     Raised when a rule is asked for that the repository's rules do not hold.
@@ -150,10 +149,67 @@ class UnknownRepositoryRuleError(DataclassException, LookupError):
         return f"Use one of: {', '.join(self.known_identifiers) or 'none yet'}."
 
 
+@dataclass(kw_only=True)
+class RepeatedRuleIdentifierError(DataclassException, ValueError):
+    """
+    Raised when two of the repository's rules share an id.
+    """
+
+    identifiers: tuple[str, ...]
+    """
+    Every id more than one rule holds.
+    """
+
+    def error_message(self) -> str:
+        return f"rule ids used more than once: {', '.join(self.identifiers)}"
+
+    def suggest_correction(self) -> str:
+        return "give each rule an id of its own"
+
+
+# %% reading plan.yaml
+
+
+@dataclass(kw_only=True)
+class YamlBooleanCoercionError(DataclassException, ValueError):
+    """
+    Raised when a plan.yaml field that must be a string was parsed as a ``bool``:
+
+    PyYAML's YAML 1.1 resolver reads bare tokens like ``no`` or ``on`` as booleans.
+    """
+
+    manifest_path: Path
+    """
+    The plan.yaml the field is in.
+    """
+
+    field_name: str
+    """
+    The field that was parsed as a boolean.
+    """
+
+    value: bool
+    """
+    The boolean it was parsed as.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.manifest_path}: field {self.field_name!r} was parsed as the "
+            f"boolean {self.value!r} instead of a string"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            f'quote its value in plan.yaml (e.g. {self.field_name}: "no") to avoid '
+            "PyYAML's YAML 1.1 bare-token coercion"
+        )
+
+
 # %% the plan's tracking issue
 
 
-@dataclass
+@dataclass(kw_only=True)
 class TrackingIssueAlreadyRecordedError(DataclassException, RuntimeError):
     """
     Raised when a tracking issue is to be opened for a plan that already records one.
@@ -185,7 +241,7 @@ class TrackingIssueAlreadyRecordedError(DataclassException, RuntimeError):
 # %% plan validation
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ValidationProblem(DataclassException):
     """A single problem found while validating a plan.yaml - see plan-schema.md.
 
@@ -208,7 +264,7 @@ class ValidationProblem(DataclassException):
         return None
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InvalidManifestRoot(ValidationProblem):
     """The manifest didn't parse to a mapping - an empty file (``yaml.safe_load``
     returns ``None``) or a manifest whose top level is a list or scalar."""
@@ -222,7 +278,7 @@ class InvalidManifestRoot(ValidationProblem):
         return f"plan.yaml must parse to a mapping, got {type(self.actual_value).__name__}: {self.actual_value!r}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InvalidSchemaVersion(ValidationProblem):
     """
     The manifest's ``schema_version`` is missing or not :attr:`supported_version`.
@@ -247,7 +303,7 @@ class InvalidSchemaVersion(ValidationProblem):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InvalidLandedItemCount(ValidationProblem):
     """
     The manifest's ``landed_item_count`` is not a whole number of at least zero.
@@ -265,7 +321,7 @@ class InvalidLandedItemCount(ValidationProblem):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DuplicateItemId(ValidationProblem):
     """
     Two or more items resolve to the same effective id.
@@ -280,7 +336,7 @@ class DuplicateItemId(ValidationProblem):
         return f"duplicate item id(s): {sorted(self.duplicate_identifiers)}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SharedBranch(ValidationProblem):
     """
     More than one item names the same branch, though a branch carries the work of
@@ -315,7 +371,7 @@ class SharedBranch(ValidationProblem):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RemovedItemStillNamed(ValidationProblem):
     """
     A save removes an item that another plan's item still names.
@@ -335,13 +391,17 @@ class RemovedItemStillNamed(ValidationProblem):
         return f"{self.reference_text!r} is removed but still named by {self.named_by}"
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for the plans still naming the
+        item.
+        """
         return (
             "point each of them at the item's new <plan-id>/<item-id>, or drop it "
             "there, and save them before removing it; mark a finished item done instead"
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownTrack(ValidationProblem):
     """
     An item's ``track`` doesn't resolve to a declared track.
@@ -361,7 +421,7 @@ class UnknownTrack(ValidationProblem):
         return f"item {self.item_identifier!r} has unknown track {self.track!r}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownStatus(ValidationProblem):
     """
     An item's ``status`` isn't one of :class:`ItemStatus`'s values.
@@ -381,7 +441,7 @@ class UnknownStatus(ValidationProblem):
         return f"item {self.item_identifier!r} has unknown status {self.status!r}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownRecommendedModel(ValidationProblem):
     """
     The model an item recorded in place of a difficulty isn't one of
@@ -405,7 +465,7 @@ class UnknownRecommendedModel(ValidationProblem):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownManifestValue(ValidationProblem):
     """
     A ``kind``, ``focus``, ``size``, ``verdict`` or ``difficulty`` holds a value outside
@@ -434,7 +494,7 @@ class UnknownManifestValue(ValidationProblem):
         return f"{owner} has unknown {self.key.key} {self.value!r}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingRequiredKey(ValidationProblem):
     """
     A new item lacks a key the playbook requires of new items.
@@ -454,13 +514,16 @@ class MissingRequiredKey(ValidationProblem):
         return f"new item {self.item_identifier!r} has no {self.key.key}"
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for the missing key.
+        """
         return (
             f"set {self.key.key} in plan.yaml (see plugin/skills/plan-create/"
             "plan-schema.md), or leave it out of the playbook's new item requirements"
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InvalidFocus(ValidationProblem):
     """
     A plan's ``focus`` is not a list of area names, or an item's is neither an area name
@@ -484,12 +547,16 @@ class InvalidFocus(ValidationProblem):
         return f"{owner} has a focus of the wrong shape: {self.value!r}"
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for the plan's or the item's
+        focus.
+        """
         if self.item_identifier is None:
             return "write the plan's focus as a list, one area name per entry"
         return "give the item the name of the one area it serves"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedHandoverRecord(ValidationProblem):
     """
     A plan's ``handed_over`` is not a receiver's login with, at most, the address of the
@@ -516,7 +583,7 @@ class MalformedHandoverRecord(ValidationProblem):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ItemServesSeveralAreas(ValidationProblem):
     """
     An item's ``focus`` lists several areas, where an item serves one.
@@ -536,6 +603,9 @@ class ItemServesSeveralAreas(ValidationProblem):
         return f"item {self.item_identifier!r} serves several areas: {self.areas!r}"
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for an item serving several areas.
+        """
         return (
             "split the item into one item per area, each doing that area's part of the "
             "work; never drop areas until one is left, which hides work the item still "
@@ -543,7 +613,7 @@ class ItemServesSeveralAreas(ValidationProblem):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingDifficulty(ValidationProblem):
     """
     A new item carries no ``difficulty``.
@@ -570,7 +640,7 @@ class MissingDifficulty(ValidationProblem):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InvalidDependsOn(ValidationProblem):
     """
     An item's ``depends_on`` isn't a list.
@@ -594,7 +664,7 @@ class InvalidDependsOn(ValidationProblem):
         return f"item {self.item_identifier!r} depends_on must be a list, got {self.actual_type.__name__}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InvalidBlockers(ValidationProblem):
     """
     An item's ``blockers`` isn't a list.
@@ -618,7 +688,7 @@ class InvalidBlockers(ValidationProblem):
         return f"item {self.item_identifier!r} blockers must be a list, got {self.actual_type.__name__}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InvalidExternalDependencies(ValidationProblem):
     """
     An item's ``external_dependencies`` isn't a list of records of items left out of the
@@ -642,7 +712,7 @@ class InvalidExternalDependencies(ValidationProblem):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class InvalidSources(ValidationProblem):
     """
     An item's ``sources`` isn't a list of pages, each with a title and a web address.
@@ -666,7 +736,7 @@ class InvalidSources(ValidationProblem):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownDependency(ValidationProblem):
     """
     An item's ``depends_on`` names an id that doesn't resolve to another item.
@@ -686,7 +756,7 @@ class UnknownDependency(ValidationProblem):
         return f"item {self.item_identifier!r} depends_on unknown id {self.dependency_identifier!r}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownDependencyPlan(ValidationProblem):
     """
     An item's ``depends_on`` names a plan that isn't in the plans directory.
@@ -706,7 +776,7 @@ class UnknownDependencyPlan(ValidationProblem):
         return f"item {self.item_identifier!r} depends_on {self.dependency_identifier!r}, whose plan is not in the plans directory"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SelfPlanReference(ValidationProblem):
     """
     An item's ``depends_on`` qualifies an id with this plan's own id.
@@ -729,7 +799,7 @@ class SelfPlanReference(ValidationProblem):
         return f"item {self.item_identifier!r} depends_on {self.dependency_identifier!r}, which is this plan - name it by its bare id"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ItemDependsOnOwnPlan(ValidationProblem):
     """
     An item's ``depends_on`` names every item of the plan holding it.
@@ -749,7 +819,7 @@ class ItemDependsOnOwnPlan(ValidationProblem):
         return f"item {self.item_identifier!r} depends_on {self.dependency_identifier!r}, which is the plan holding it - an item can depend on every item of another plan only"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedExperiment(ValidationProblem, SpecificityRule, ABC):
     """
     A plan's or an item's ``experiment`` does not list the questions it answers; each
@@ -768,7 +838,7 @@ class MalformedExperiment(ValidationProblem, SpecificityRule, ABC):
 
     @classmethod
     def from_experiment(
-        cls, experiment: Any, item_identifier: str | None
+        cls, *, experiment: Any, item_identifier: str | None
     ) -> MalformedExperiment | None:
         """
         :param experiment: The value a manifest gives ``experiment``.
@@ -778,10 +848,10 @@ class MalformedExperiment(ValidationProblem, SpecificityRule, ABC):
         problem = cls.most_applicable(experiment=experiment)
         if problem is None:
             return None
-        return problem(experiment, item_identifier)
+        return problem(value=experiment, item_identifier=item_identifier)
 
     @classmethod
-    def questions_in(cls, experiment: Any) -> list[str]:
+    def questions_in(cls, *, experiment: Any) -> list[str]:
         """
         :param experiment: The value a manifest gives ``experiment``, ``None`` when it
             gives none.
@@ -815,7 +885,7 @@ class MalformedExperiment(ValidationProblem, SpecificityRule, ABC):
         return f"the experiment of {owner}, {self.value!r}, {self.fault}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ExperimentNotAList(MalformedExperiment):
     """
     The value is a single value, such as ``true`` or one bare question.
@@ -826,14 +896,17 @@ class ExperimentNotAList(MalformedExperiment):
         return "is not a list of questions"
 
     @classmethod
-    def applies(cls, experiment: Any) -> bool:
+    def applies(cls, *, experiment: Any) -> bool:
         return not isinstance(experiment, list)
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for an experiment that is no list.
+        """
         return "write each question the experiment answers as one '- ' entry beneath experiment:"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ExperimentWithoutQuestions(MalformedExperiment):
     """
     The list is empty.
@@ -844,14 +917,18 @@ class ExperimentWithoutQuestions(MalformedExperiment):
         return "lists no question"
 
     @classmethod
-    def applies(cls, experiment: Any) -> bool:
+    def applies(cls, *, experiment: Any) -> bool:
         return experiment == []
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for an experiment with no
+        question.
+        """
         return "add the question the experiment answers as a '- ' entry, or remove experiment:"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ExperimentQuestionNotText(MalformedExperiment):
     """
     An entry is a number, a list or a mapping.
@@ -862,16 +939,19 @@ class ExperimentQuestionNotText(MalformedExperiment):
         return "holds a question that is not text"
 
     @classmethod
-    def applies(cls, experiment: Any) -> bool:
+    def applies(cls, *, experiment: Any) -> bool:
         return isinstance(experiment, list) and not all(
             isinstance(question, str) for question in experiment
         )
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for a question that is no text.
+        """
         return "write every entry beneath experiment: as the text of one question"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class EmptyExperimentQuestion(MalformedExperiment):
     """
     Every entry is text, and one is empty.
@@ -882,7 +962,7 @@ class EmptyExperimentQuestion(MalformedExperiment):
         return "holds an empty question"
 
     @classmethod
-    def applies(cls, experiment: Any) -> bool:
+    def applies(cls, *, experiment: Any) -> bool:
         return (
             isinstance(experiment, list)
             and all(isinstance(question, str) for question in experiment)
@@ -890,10 +970,13 @@ class EmptyExperimentQuestion(MalformedExperiment):
         )
 
     def suggest_correction(self) -> str:
+        """
+        :meth:`ValidationProblem.suggest_correction`, for an empty question.
+        """
         return "write the question beneath experiment: or remove its empty '- ' entry"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class VerdictWithoutExperiment(ValidationProblem):
     """
     An item marked as a verdict depends on no item or plan marked as an experiment.
@@ -905,10 +988,10 @@ class VerdictWithoutExperiment(ValidationProblem):
     """
 
     def error_message(self) -> str:
-        return f"verdict item {self.item_identifier!r} depends_on no experiment - add the experiment item, or {DependencyReferenceSyntax.every_item_of('<plan-id>')} for an experiment plan, to its depends_on"
+        return f"verdict item {self.item_identifier!r} depends_on no experiment - add the experiment item, or {DependencyReferenceSyntax.every_item_of(plan_id='<plan-id>')} for an experiment plan, to its depends_on"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedDependencyReference(ValidationProblem):
     """
     An item's ``depends_on`` entry is neither a bare id, ``<plan-id>/<item-id>`` nor
@@ -929,7 +1012,7 @@ class MalformedDependencyReference(ValidationProblem):
         return f"item {self.item_identifier!r} depends_on malformed reference {self.dependency_identifier!r}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MissingPlanDirectory(ValidationProblem):
     """
     An item's ``depends_on`` reaches into another plan, with no plans directory given to
@@ -953,7 +1036,7 @@ class MissingPlanDirectory(ValidationProblem):
         return f"item {self.item_identifier!r} depends_on {self.dependency_identifier!r} in another plan, but no plans directory was given to resolve it against"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnknownWave(ValidationProblem):
     """
     A track's ``wave`` doesn't resolve to a declared wave.
@@ -973,7 +1056,7 @@ class UnknownWave(ValidationProblem):
         return f"track {self.track_identifier!r} has unknown wave {self.wave!r}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanInAnotherRepository(ValidationProblem):
     """
     The plan is saved from a checkout of a repository other than the one its work is
@@ -1009,7 +1092,7 @@ class PlanInAnotherRepository(ValidationProblem):
         return f"Save the plan from a checkout of {self.default_repository}."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class OriginNamesNoRepository(ValidationProblem):
     """
     The ``origin`` of the checkout saving the plan names no ``owner/name``, so the
@@ -1023,7 +1106,7 @@ class OriginNamesNoRepository(ValidationProblem):
 
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
-            f"this checkout's origin {self.origin_url!r} names no owner/name repository"
+            text=f"this checkout's origin {self.origin_url!r} names no owner/name repository"
         )
 
     def suggest_correction(self) -> str:
@@ -1033,7 +1116,7 @@ class OriginNamesNoRepository(ValidationProblem):
         return "Set origin to the GitHub URL of the plan's repository."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DependencyCycle(ValidationProblem):
     """
     A ``depends_on`` chain loops back on itself.
@@ -1052,7 +1135,7 @@ class DependencyCycle(ValidationProblem):
         return f"depends_on cycle: {' -> '.join(self.cycle_identifiers)}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanValidationError(CommandFailure, DataclassException):
     """Raised when a plan.yaml fails schema validation - see plan-schema.md."""
 
@@ -1083,7 +1166,7 @@ class PlanValidationError(CommandFailure, DataclassException):
 # %% handing plans over
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanOutsideHandoverError(DataclassException, ValueError):
     """
     Raised when a handed-over plan depends on an item of a plan the handover leaves out,
@@ -1113,7 +1196,7 @@ class PlanOutsideHandoverError(DataclassException, ValueError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HandoverPlanCycleError(DataclassException, ValueError):
     """
     Raised when handed-over plans depend on each other in a cycle, so no plan can be
@@ -1138,7 +1221,7 @@ class HandoverPlanCycleError(DataclassException, ValueError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanAlreadyTrackedError(DataclassException, FileExistsError):
     """
     Raised when the receiving notes branch already holds a plan the handover carries.
@@ -1159,7 +1242,7 @@ class PlanAlreadyTrackedError(DataclassException, FileExistsError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class HandoverPullRequestNotChosenError(DataclassException, LookupError):
     """
     Raised when the open handover pull requests of a repository do not settle which to
@@ -1211,7 +1294,7 @@ class HandoverPullRequestNotChosenError(DataclassException, LookupError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanStillNamedError(DataclassException, ValueError):
     """
     Raised when a plan to be removed from the notes branch holds an item that a plan

@@ -90,13 +90,13 @@ class MatrixVariable(StrEnum):
 
 # %% the tests workflow
 
-TESTS = Workflow.read(RepositoryLocation.TESTS_WORKFLOW.value)
+TESTS = Workflow.read(path=RepositoryLocation.TESTS_WORKFLOW.value)
 """
 The workflow running the lint and the suites on every push.
 """
 
 
-LINUX_TESTS = Workflow.read(RepositoryLocation.LINUX_TESTS_WORKFLOW.value)
+LINUX_TESTS = Workflow.read(path=RepositoryLocation.LINUX_TESTS_WORKFLOW.value)
 """
 The workflow running every suite on one Python.
 """
@@ -113,9 +113,9 @@ def declared_suite_job() -> dict:
     """
     :return: The same job as the workflow file writes it.
     """
-    return yaml.safe_load(TextFile(RepositoryLocation.TESTS_WORKFLOW.value).read())[
-        WorkflowKey.JOBS
-    ][WorkflowJobKey.SUITE]
+    return yaml.safe_load(
+        TextFile(path=RepositoryLocation.TESTS_WORKFLOW.value).read()
+    )[WorkflowKey.JOBS][WorkflowJobKey.SUITE]
 
 
 def test_the_suites_run_from_the_lock_and_at_the_lowest_versions_allowed():
@@ -165,7 +165,7 @@ def test_each_run_installs_at_its_own_resolution():
 
 # %% lower bounds
 
-WORKSPACE = Workspace(PackageLocation.SOURCE_TREE.value)
+WORKSPACE = Workspace(root=PackageLocation.SOURCE_TREE.value)
 """
 This checkout's workspace.
 """
@@ -195,7 +195,7 @@ def test_every_library_the_tests_need_has_a_lower_bound(directory):
     requirements = (
         Requirement(specifier)
         for specifier in DevelopmentRequirements.read(
-            directory
+            directory=directory
         ).dependency_groups.development
     )
 

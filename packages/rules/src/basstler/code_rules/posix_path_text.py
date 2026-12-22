@@ -84,14 +84,16 @@ class PathExpression(SpecificityRule, ABC):
 
     @classmethod
     def describes(
-        cls, expression: libcst.BaseExpression, enumeration_names: frozenset[str]
+        cls, *, expression: libcst.BaseExpression, enumeration_names: frozenset[str]
     ) -> bool:
         """
         :return: Whether *expression* has any of the shapes, as :meth:`applies` tells.
 
         >>> def gives_path(source: str) -> bool:
         ...     expression = libcst.parse_expression(source)
-        ...     return PathExpression.describes(expression, frozenset({"Location"}))
+        ...     return PathExpression.describes(
+        ...         expression=expression, enumeration_names=frozenset({"Location"})
+        ...     )
         >>> [gives_path(source) for source in ("Location.NOTES", "Path(name) / name",
         ...     "Location.NOTES.parent", "Path(name).resolve()")]
         [True, True, True, True]
@@ -149,7 +151,9 @@ class JoinedPath(PathExpression):
         return (
             isinstance(expression, libcst.BinaryOperation)
             and isinstance(expression.operator, libcst.Divide)
-            and PathExpression.describes(expression.left, enumeration_names)
+            and PathExpression.describes(
+                expression=expression.left, enumeration_names=enumeration_names
+            )
         )
 
 
@@ -165,7 +169,9 @@ class ParentOfPath(PathExpression):
         return (
             isinstance(expression, libcst.Attribute)
             and expression.attr.value == PARENT_ATTRIBUTE
-            and PathExpression.describes(expression.value, enumeration_names)
+            and PathExpression.describes(
+                expression=expression.value, enumeration_names=enumeration_names
+            )
         )
 
 
@@ -182,7 +188,9 @@ class DerivedPath(PathExpression):
             isinstance(expression, libcst.Call)
             and isinstance(expression.func, libcst.Attribute)
             and expression.func.attr.value in PATH_METHODS
-            and PathExpression.describes(expression.func.value, enumeration_names)
+            and PathExpression.describes(
+                expression=expression.func.value, enumeration_names=enumeration_names
+            )
         )
 
 
@@ -193,7 +201,7 @@ class StringConversion(CodePattern):
     """
     A call of :class:`str` on one value.
 
-        >>> StringConversion.sources_in("str(path); str(data, 'ascii'); str(*parts)")
+        >>> StringConversion.sources_in(source="str(path); str(data, 'ascii'); str(*parts)")
         ['str(path)']
     """
 
@@ -209,7 +217,7 @@ class RelativePathCall(CodePattern):
     """
     A call of :func:`os.path.relpath`.
 
-        >>> RelativePathCall.sources_in("os.path.relpath(page, root); relpath(page)")
+        >>> RelativePathCall.sources_in(source="os.path.relpath(page, root); relpath(page)")
         ['os.path.relpath(page, root)']
     """
 
@@ -228,7 +236,7 @@ class WrappedRelativePath(CodePattern):
     """
     A :mod:`pathlib` class called on the text :func:`os.path.relpath` returns.
 
-        >>> WrappedRelativePath.sources_in("Path(os.path.relpath(page)); Path(page)")
+        >>> WrappedRelativePath.sources_in(source="Path(os.path.relpath(page)); Path(page)")
         ['Path(os.path.relpath(page))']
     """
 
@@ -245,7 +253,7 @@ class WrappedRelativePath(CodePattern):
 # %% the places
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PathText(Specification, ABC):
     """
     A place turning a path into text; each subclass is one way to.
@@ -254,7 +262,7 @@ class PathText(Specification, ABC):
     @classmethod
     @abstractmethod
     def found_in(
-        cls, module: PositionedModule, enumeration_names: frozenset[str]
+        cls, *, module: PositionedModule, enumeration_names: frozenset[str]
     ) -> Iterator[PathText]:
         """
         :param enumeration_names: The names *module* binds to a
@@ -277,7 +285,7 @@ class PathText(Specification, ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ConvertedPath(PathText):
     """
     A path passed to :class:`str`.
@@ -290,19 +298,25 @@ class ConvertedPath(PathText):
 
     @classmethod
     def found_in(
-        cls, module: PositionedModule, enumeration_names: frozenset[str]
+        cls, *, module: PositionedModule, enumeration_names: frozenset[str]
     ) -> Iterator[ConvertedPath]:
-        for occurrence in StringConversion.found_in(module):
+        for occurrence in StringConversion.found_in(module=module):
             conversion = libcst.ensure_type(occurrence.node, libcst.Call)
-            if PathExpression.describes(conversion.args[0].value, enumeration_names):
-                yield cls(occurrence.location, conversion)
+            if PathExpression.describes(
+                expression=conversion.args[0].value, enumeration_names=enumeration_names
+            ):
+                yield cls(location=occurrence.location, node=conversion)
 
     @property
     def posix_text(self) -> libcst.BaseExpression:
-        return SymbolicExpression(self.node.args[0].value).as_posix().syntax_tree
+        return (
+            SymbolicExpression(syntax_tree=self.node.args[0].value)
+            .as_posix()
+            .syntax_tree
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class InterpolatedPath(PathText):
     """
     A path interpolated in an f-string field.
@@ -315,22 +329,24 @@ class InterpolatedPath(PathText):
 
     @classmethod
     def found_in(
-        cls, module: PositionedModule, enumeration_names: frozenset[str]
+        cls, *, module: PositionedModule, enumeration_names: frozenset[str]
     ) -> Iterator[InterpolatedPath]:
-        for occurrence in PlainInterpolation.found_in(module):
+        for occurrence in PlainInterpolation.found_in(module=module):
             interpolation = libcst.ensure_type(
                 occurrence.node, libcst.FormattedStringExpression
             )
-            if PathExpression.describes(interpolation.expression, enumeration_names):
-                yield cls(occurrence.location, interpolation)
+            if PathExpression.describes(
+                expression=interpolation.expression, enumeration_names=enumeration_names
+            ):
+                yield cls(location=occurrence.location, node=interpolation)
 
     @property
     def posix_text(self) -> libcst.FormattedStringExpression:
-        path = SymbolicExpression(self.node.expression)
+        path = SymbolicExpression(syntax_tree=self.node.expression)
         return self.node.with_changes(expression=path.as_posix().syntax_tree)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RelativePathText(PathText):
     """
     A relative path computed by :func:`os.path.relpath`, which returns text, and not
@@ -344,26 +360,29 @@ class RelativePathText(PathText):
 
     @classmethod
     def found_in(
-        cls, module: PositionedModule, enumeration_names: frozenset[str]
+        cls, *, module: PositionedModule, enumeration_names: frozenset[str]
     ) -> Iterator[RelativePathText]:
         wrapped = {
             libcst.ensure_type(occurrence.node, libcst.Call).args[0].value
-            for occurrence in WrappedRelativePath.found_in(module)
+            for occurrence in WrappedRelativePath.found_in(module=module)
         }
-        for occurrence in RelativePathCall.found_in(module):
+        for occurrence in RelativePathCall.found_in(module=module):
             if occurrence.node not in wrapped:
                 yield cls(
-                    occurrence.location,
-                    libcst.ensure_type(occurrence.node, libcst.Call),
+                    location=occurrence.location,
+                    node=libcst.ensure_type(occurrence.node, libcst.Call),
                 )
 
     @property
     def required_imports(self) -> tuple[type, ...]:
+        """
+        :attr:`PathText.required_imports`: :class:`~pathlib.Path`.
+        """
         return (Path,)
 
     @property
     def posix_text(self) -> libcst.BaseExpression:
-        return SymbolicExpression.naming(Path)(self.node).as_posix().syntax_tree
+        return SymbolicExpression.naming(named=Path)(self.node).as_posix().syntax_tree
 
 
 # %% the fix
@@ -377,22 +396,25 @@ class AsPosixFix(CodeFix[PathText]):
     @classproperty
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
-            BehaviourEffect.CHANGED,
-            "The text separates the parts of a Windows path with / instead of \\; "
+            effect=BehaviourEffect.CHANGED,
+            explanation="The text separates the parts of a Windows path with / instead of \\; "
             "nothing changes on POSIX.",
         )
 
-    def required_imports(self, specification: PathText) -> tuple[type, ...]:
+    def required_imports(self, *, specification: PathText) -> tuple[type, ...]:
+        """
+        :meth:`CodeFix.required_imports`: what the path text's replacement needs.
+        """
         return specification.required_imports
 
-    def replacement(self, specification: PathText) -> libcst.CSTNode:
+    def replacement(self, *, specification: PathText) -> libcst.CSTNode:
         return specification.posix_text
 
 
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PosixPathTextChecker(FixableChecker[PathText]):
     """
     Finds paths turned into text other than by :meth:`pathlib.PurePath.as_posix`, where
@@ -400,7 +422,8 @@ class PosixPathTextChecker(FixableChecker[PathText]):
     """
 
     enumerations: SubclassNameFinder = field(
-        default_factory=lambda: SubclassNameFinder(PathEnumeration), compare=False
+        default_factory=lambda: SubclassNameFinder(base_class=PathEnumeration),
+        compare=False,
     )
     """
     Finds the path enumeration classes each module binds, reading each module it imports
@@ -419,7 +442,9 @@ class PosixPathTextChecker(FixableChecker[PathText]):
         )
 
     @override
-    def specifications_of_module(self, module: PositionedModule) -> Iterator[PathText]:
-        enumeration_names = self.enumerations.names_in(module.module)
+    def specifications_of_module(
+        self, *, module: PositionedModule
+    ) -> Iterator[PathText]:
+        enumeration_names = self.enumerations.names_in(module=module.module)
         for way in concrete_subclasses(PathText):
-            yield from way.found_in(module, enumeration_names)
+            yield from way.found_in(module=module, enumeration_names=enumeration_names)

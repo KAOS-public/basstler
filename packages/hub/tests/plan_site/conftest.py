@@ -47,8 +47,8 @@ def systemctl_log(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """
     :return: Where the stub ``systemctl`` first on ``PATH`` records its calls.
     """
-    stubs = ExecutableStubDirectory.create(tmp_path)
-    stubs.install("systemctl")
+    stubs = ExecutableStubDirectory.create(parent=tmp_path)
+    stubs.install(executable_name="systemctl")
     monkeypatch.setenv("PATH", stubs.ahead_of_inherited_path())
     log = tmp_path / "systemctl.log"
     monkeypatch.setenv("STUB_SYSTEMCTL_LOG", str(log))
@@ -61,9 +61,9 @@ def schtasks_log(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     :return: Where the stubs ``schtasks`` and ``powershell`` first on ``PATH`` record
         their calls, in the order they were called.
     """
-    stubs = ExecutableStubDirectory.create(tmp_path)
-    stubs.install("schtasks")
-    stubs.install("powershell")
+    stubs = ExecutableStubDirectory.create(parent=tmp_path)
+    stubs.install(executable_name="schtasks")
+    stubs.install(executable_name="powershell")
     monkeypatch.setenv("PATH", stubs.ahead_of_inherited_path())
     log = tmp_path / "schtasks.log"
     monkeypatch.setenv("STUB_SCHTASKS_LOG", str(log))
@@ -87,8 +87,8 @@ def pull_request_source() -> RecordedPullRequestSource:
         },
         issue_urls={
             PullRequestReference(
-                PLAN_REPOSITORY, FIRST_PLAN.tracking_issue
-            ): PLAN_REPOSITORY.issue_url(FIRST_PLAN.tracking_issue)
+                repository=PLAN_REPOSITORY, number=FIRST_PLAN.tracking_issue
+            ): PLAN_REPOSITORY.issue_url(number=FIRST_PLAN.tracking_issue)
         },
     )
 
@@ -122,10 +122,10 @@ def dataset_notes(
     The notes branch :func:`dataset_remotes` published, fetched.
     """
     return NotesBranch.fetch(
-        NOTES_REPOSITORY,
-        PersonalNotesSetting.BRANCH.default,
-        str(dataset_remotes),
-        tmp_path_factory.mktemp("scratch"),
+        repository=NOTES_REPOSITORY,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=str(dataset_remotes),
+        scratch=tmp_path_factory.mktemp("scratch"),
     )
 
 
@@ -137,7 +137,7 @@ def site(
     A site over the dataset's plans directory.
     """
     return RepositorySite(
-        address=SiteAddress(SiteSampleText.SITE_URL),
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=pull_request_source,
         notes=dataset_notes,
     )

@@ -22,36 +22,36 @@ class SiteTemplate(PathEnumeration):
     The templates the plan site's pages and stylesheet are rendered from.
     """
 
-    STYLESHEET = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "site.css")
+    STYLESHEET = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "site.css")
     """
     The one stylesheet every page of the site links.
     """
 
-    LAYOUT = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "site_layout.html")
+    LAYOUT = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "site_layout.html")
     """
     The document every page of the site fills in.
     """
 
-    PARTS = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "site_parts.html")
+    PARTS = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "site_parts.html")
     """
     The markup the site's pages share: progress cards, the health banner, dependency
     chips and action buttons.
     """
 
-    HUB = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "hub.html")
+    HUB = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "hub.html")
     """
     The hub: a card per repository.
     """
 
     REPOSITORY_INDEX = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "site_index.html"
+        path=ShippedPath.TEMPLATES / "site_index.html"
     )
     """
     One repository's index: a card per plan.
     """
 
     RANKING_PARTS = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "site_ranking_parts.html"
+        path=ShippedPath.TEMPLATES / "site_ranking_parts.html"
     )
     """
     The hub's view of the ranking of what to work on next: the day's tasks, the ranked
@@ -59,32 +59,32 @@ class SiteTemplate(PathEnumeration):
     """
 
     RANKING_SCRIPT = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "site_ranking.js"
+        path=ShippedPath.TEMPLATES / "site_ranking.js"
     )
     """
     The hub's script that switches its tabs and keeps its ranking current.
     """
 
     COPY_COMMAND_SCRIPT = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "site_copy_command.js"
+        path=ShippedPath.TEMPLATES / "site_copy_command.js"
     )
     """
     The script that copies a command to the clipboard and says whether it did.
     """
 
-    PLAN = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "site_plan.html")
+    PLAN = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "site_plan.html")
     """
     One plan's page: a column per wave, a card per item.
     """
 
-    PLAN_SCRIPT = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "site_plan.js")
+    PLAN_SCRIPT = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "site_plan.js")
     """
     A plan page's behaviour: copying an item's commands, choosing a model, revealing an
     item.
     """
 
     LIVE_STATE_SCRIPT = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "site_live_state.js"
+        path=ShippedPath.TEMPLATES / "site_live_state.js"
     )
     """
     The script every site page reads a pull request's live state from GitHub's answer
@@ -92,7 +92,7 @@ class SiteTemplate(PathEnumeration):
     """
 
     LIVE_PROGRESS_SCRIPT = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "site_live_progress.js"
+        path=ShippedPath.TEMPLATES / "site_live_progress.js"
     )
     """
     The hub's and repository indexes' script that recounts every progress card from
@@ -100,7 +100,7 @@ class SiteTemplate(PathEnumeration):
     """
 
     PLAN_PULL_REQUEST_RECHECK_SCRIPT = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "site_plan_pull_request_recheck.js"
+        path=ShippedPath.TEMPLATES / "site_plan_pull_request_recheck.js"
     )
     """
     The plan page's script that reads every pull request's state from GitHub in the
@@ -108,7 +108,7 @@ class SiteTemplate(PathEnumeration):
     """
 
     PLAN_ITEM_RECORDS_SCRIPT = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "site_plan_item_records.js"
+        path=ShippedPath.TEMPLATES / "site_plan_item_records.js"
     )
     """
     The plan page's script that re-reads its items' records and shows each changed
@@ -116,7 +116,7 @@ class SiteTemplate(PathEnumeration):
     """
 
     LOCAL_BUILD_STATUS = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "local_build_status.html"
+        path=ShippedPath.TEMPLATES / "local_build_status.html"
     )
     """
     The build's status every locally served page shows in its top right corner: when
@@ -124,7 +124,7 @@ class SiteTemplate(PathEnumeration):
     """
 
     LOCAL_BUILD_RELOAD_SCRIPT = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "local_build_reload.js"
+        path=ShippedPath.TEMPLATES / "local_build_reload.js"
     )
     """
     The script of a locally served page served while the site rebuilds, which reloads
@@ -132,42 +132,42 @@ class SiteTemplate(PathEnumeration):
     """
 
     USER_SERVICE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "plan_site_user_service.service"
+        path=ShippedPath.TEMPLATES / "plan_site_user_service.service"
     )
     """
     The systemd user unit that keeps the locally served site running.
     """
 
     LAUNCHER = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "plan_site_launcher.desktop"
+        path=ShippedPath.TEMPLATES / "plan_site_launcher.desktop"
     )
     """
     The desktop entry that opens the locally served site in the browser.
     """
 
     LOGON_TASK = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "plan_site_logon_task.xml"
+        path=ShippedPath.TEMPLATES / "plan_site_logon_task.xml"
     )
     """
     The Task Scheduler task that keeps the locally served site running on Windows.
     """
 
     END_LOGON_TASK = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "plan_site_end_logon_task.ps1"
+        path=ShippedPath.TEMPLATES / "plan_site_end_logon_task.ps1"
     )
     """
     The PowerShell script ending a running task together with every process it started.
     """
 
     START_MENU_SHORTCUT = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "plan_site_start_menu_shortcut.url"
+        path=ShippedPath.TEMPLATES / "plan_site_start_menu_shortcut.url"
     )
     """
     The Internet shortcut that opens the locally served site in the browser on Windows.
     """
 
     REPOSITORIES_WITH_PLANS = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "repositories_with_plans.graphql"
+        path=ShippedPath.TEMPLATES / "repositories_with_plans.graphql"
     )
     """
     The query listing the repositories the viewer owns or collaborates on, and whether
@@ -175,14 +175,14 @@ class SiteTemplate(PathEnumeration):
     """
 
     VIEWER_ORGANIZATIONS = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "viewer_organizations.graphql"
+        path=ShippedPath.TEMPLATES / "viewer_organizations.graphql"
     )
     """
     The query listing the organizations the viewer is a member of.
     """
 
     ORGANIZATION_REPOSITORIES_WITH_PLANS = INSTALLED_PACKAGE.shipped(
-        ShippedPath.TEMPLATES / "organization_repositories_with_plans.graphql"
+        path=ShippedPath.TEMPLATES / "organization_repositories_with_plans.graphql"
     )
     """
     The query listing an organization's repositories, and whether their notes hold plans.

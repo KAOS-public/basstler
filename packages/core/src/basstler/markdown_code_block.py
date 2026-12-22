@@ -35,9 +35,9 @@ class CodeBlockLanguage(StrEnum):
         """
         return f"{CodeBlockLanguage.fence}{self}"
 
-    def fenced(self, content: str) -> str:
+    def fenced(self, *, content: str) -> str:
         """
-        >>> print(CodeBlockLanguage.BASH.fenced("ls"))
+        >>> print(CodeBlockLanguage.BASH.fenced(content="ls"))
         ```bash
         ls
         ```

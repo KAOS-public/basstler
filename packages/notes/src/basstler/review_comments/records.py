@@ -43,6 +43,7 @@ class PullRequestReviewRecord(ValidatedJSONModel):
     @classmethod
     def from_threads(
         cls,
+        *,
         pull_request: PullRequestReference,
         threads: list[ReviewThread],
         read_at: datetime,
@@ -63,7 +64,7 @@ class PullRequestReviewRecord(ValidatedJSONModel):
             },
         )
 
-    def was_read_since(self, update: datetime) -> bool:
+    def was_read_since(self, *, update: datetime) -> bool:
         """
         :param update: When the pull request last changed.
         :return: Whether this record was read no earlier than that change.

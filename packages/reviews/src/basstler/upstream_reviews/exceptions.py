@@ -16,7 +16,7 @@ from basstler.upstream_reviews.action.branch import ActionBranch, ActionFile
 # %% errors
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GitHubCommandFailed(UpstreamReadError):
     """
     Raised when the ``gh`` invocation itself exits non-zero.
@@ -47,7 +47,7 @@ class GitHubCommandFailed(UpstreamReadError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UpstreamPullRequestNotFound(UpstreamReadError):
     """
     Raised when a branch has no pull request open on the upstream.
@@ -91,7 +91,7 @@ class ActionUnavailable(UpstreamReadError, ABC):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActionNotInstalled(ActionUnavailable):
     """
     Raised when a read is requested from a fork whose Action branch does not exist.
@@ -104,14 +104,14 @@ class ActionNotInstalled(ActionUnavailable):
 
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
-            f"'{self.remote}' has no {ActionBranch.NAME} branch"
+            text=f"'{self.remote}' has no {ActionBranch.NAME} branch"
         )
 
     def suggest_correction(self) -> str:
         return f"Install it with {ActionBranch.install_command}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActionRunNotStarted(ActionUnavailable):
     """
     Raised when GitHub started no run for the pushed request.
@@ -138,7 +138,7 @@ class ActionRunNotStarted(ActionUnavailable):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActionResultMissing(ActionUnavailable):
     """
     Raised when no run answered the request in time.
@@ -171,7 +171,7 @@ class ActionResultMissing(ActionUnavailable):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActionRunFailed(UpstreamReadError):
     """
     Raised when the run answered the request with an error rather than a recording.
@@ -189,7 +189,7 @@ class ActionRunFailed(UpstreamReadError):
         return ""
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MirrorNotInstalled(ActionUnavailable):
     """
     Raised when a refresh is asked of a fork whose Action branch is missing or predates
@@ -203,7 +203,7 @@ class MirrorNotInstalled(ActionUnavailable):
 
     def error_message(self) -> str:
         return CredentialRedaction.from_environment().redacted(
-            f"'{self.remote}' has no {ActionBranch.NAME} branch carrying "
+            text=f"'{self.remote}' has no {ActionBranch.NAME} branch carrying "
             f"{ActionFile.MIRROR_WORKFLOW.file_name}"
         )
 
@@ -211,7 +211,7 @@ class MirrorNotInstalled(ActionUnavailable):
         return f"Install it with {ActionBranch.install_command}"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ForkPullRequestNotFound(UpstreamReadError):
     """
     Raised when no fork pull request to mirror onto is named, or a branch has no open

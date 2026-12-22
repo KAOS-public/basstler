@@ -26,7 +26,7 @@ from basstler.text_file import TextFile
 # %% steps that answer
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LocalStep(SessionStartStep):
     """
     A step writing the clone's own files, answering its line and recording its label.
@@ -50,12 +50,12 @@ class LocalStep(SessionStartStep):
     def summary_label(cls) -> str:
         return "local files"
 
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, *, project_root: Path) -> StepReport:
         self.runs.append(self.summary_label)
-        return StepReport(self.line)
+        return StepReport(line=self.line)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Check(LocalStep):
     """
     A step reading what it reports.
@@ -63,14 +63,20 @@ class Check(LocalStep):
 
     @classproperty
     def phase(cls) -> SessionStartPhase:
+        """
+        :attr:`SessionStartStep.phase`: a check.
+        """
         return SessionStartPhase.CHECK
 
     @classproperty
     def summary_label(cls) -> str:
+        """
+        :attr:`SessionStartStep.summary_label` of a check.
+        """
         return "check"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ListingCheck(Check):
     """
     A check that lists what its line is about.
@@ -81,27 +87,29 @@ class ListingCheck(Check):
     What it lists, in order.
     """
 
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, *, project_root: Path) -> StepReport:
         """
         :meth:`LocalStep.run`, listing :attr:`details` too.
         """
-        return StepReport(super().run(project_root).line, self.details)
+        return StepReport(
+            line=super().run(project_root=project_root).line, details=self.details
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SilentStep(LocalStep):
     """
     A step with nothing to say.
     """
 
-    def run(self, project_root: Path) -> None:
+    def run(self, *, project_root: Path) -> None:
         """
         :meth:`LocalStep.run`, answering nothing.
         """
-        super().run(project_root)
+        super().run(project_root=project_root)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SlowUpdate(LocalStep):
     """
     A step bringing something up to date that is still at it long after a check started
@@ -132,19 +140,19 @@ class SlowUpdate(LocalStep):
         """
         return "slow update"
 
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, *, project_root: Path) -> StepReport:
         """
         :meth:`LocalStep.run`, after writing :attr:`written_file`.
         """
         time.sleep(self.seconds)
-        TextFile(project_root / self.written_file).write(self.line)
-        return super().run(project_root)
+        TextFile(path=project_root / self.written_file).write(text=self.line)
+        return super().run(project_root=project_root)
 
 
 # %% a step that changes the checkout
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CheckoutChange(CheckoutChangingStep):
     """
     A step whose change of the checkout, and the preparation before it, each take as
@@ -184,25 +192,25 @@ class CheckoutChange(CheckoutChangingStep):
     def summary_label(cls) -> str:
         return "checkout"
 
-    def prepare(self, project_root: Path) -> Callable[[], StepReport]:
+    def prepare(self, *, project_root: Path) -> Callable[[], StepReport]:
         time.sleep(self.preparing_seconds)
         self.prepared.set()
-        return lambda: self.change(project_root)
+        return lambda: self.change(project_root=project_root)
 
-    def change(self, project_root: Path) -> StepReport:
+    def change(self, *, project_root: Path) -> StepReport:
         """
         :param project_root: The checkout to write to.
         :return: The step's row, once the file is written.
         """
         time.sleep(self.changing_seconds)
-        TextFile(project_root / self.changed_file).write(self.line)
-        return StepReport(self.line)
+        TextFile(path=project_root / self.changed_file).write(text=self.line)
+        return StepReport(line=self.line)
 
 
 # %% steps that misbehave
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RaisingStep(LocalStep):
     """
     A local step that raises instead of answering.
@@ -213,35 +221,44 @@ class RaisingStep(LocalStep):
     What it raises.
     """
 
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, *, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, raising :attr:`error` instead.
+        """
         raise self.error
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PrintingStep(LocalStep):
     """
     A local step that prints its line before answering it.
     """
 
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, *, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, printing the line first.
+        """
         print(self.line)
-        return super().run(project_root)
+        return super().run(project_root=project_root)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OutputWritingStep(LocalStep):
     """
     A local step that writes its line to standard output's descriptor, itself and
     through a child process, before answering it.
     """
 
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, *, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, writing the line to standard output first.
+        """
         os.write(sys.__stdout__.fileno(), f"{self.line}\n".encode())
         subprocess.run((sys.executable, "-c", f"print({self.line!r})"), check=True)
-        return super().run(project_root)
+        return super().run(project_root=project_root)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WaitingStep(LocalStep):
     """
     A local step answering only once what it waits for lets it.
@@ -254,14 +271,20 @@ class WaitingStep(LocalStep):
 
     @classproperty
     def summary_label(cls) -> str:
+        """
+        :attr:`SessionStartStep.summary_label` of a waiting step.
+        """
         return "waiting step"
 
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, *, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, once :attr:`waited_for` lets it.
+        """
         self.waited_for.wait()
-        return super().run(project_root)
+        return super().run(project_root=project_root)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WaitingCheck(WaitingStep, Check):
     """
     A check answering only once what it waits for lets it.
@@ -269,4 +292,7 @@ class WaitingCheck(WaitingStep, Check):
 
     @classproperty
     def summary_label(cls) -> str:
+        """
+        :attr:`SessionStartStep.summary_label` of a waiting check.
+        """
         return "waiting check"
