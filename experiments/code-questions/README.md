@@ -136,7 +136,15 @@ finds it. Any function that gives the same results counts. In the pilot, reading
 4, search 3 and the catalogue 3 with 1 wrong. The wrong one matched by its description and
 failed when run.
 
-**Smallest version.** Signature search, then running the candidates. **Kill it** if search
+**What the literature session found.** It tried four goals by hand on basstler (section 4 of
+`docs/research/explicit-code-standards.md`, branch `experiment/code-standards-research`,
+`86b1b494`). Words in names and docstrings found the right functions; types alone left about
+500 candidates. Finding was not the hard part. Knowing whether the function was safe to use
+was: where it acts, how it fails, what its result leaves out, what form a text must have.
+That was one reader and four goals, so it is a lead, not a result.
+
+**Smallest version.** Search by words, narrow by types, then run the candidates. A function
+that changes something outside the program is never run to try it. **Kill it** if search
 finds as many on 50 examples. This is `explicit-code/question-planner`, started from single
 functions instead of chains.
 
@@ -207,6 +215,25 @@ that nothing can.
 
 "Why" for decisions and "history" can be keyed but were not piloted: they need a rule engine
 with recorded cases, and krrood's full history.
+
+### Real goals, not only examples
+
+The pilot's goals are recorded inputs and outputs, so running them settles the answer. They
+do not show whether a function is safe to use. For that, the benchmark takes over the
+literature session's test (section 3.1 of the same document) instead of a second one:
+
+- **Goal:** the title of each of 20 merged pull requests, asked of the commit before it.
+  Titles that name the function are left out.
+- **Compared:** text search, an agent with search, an agent with the catalogue, and the
+  catalogue with the missing facts added.
+- **Key:** the existing functions the merged change really uses. This is one good answer, not
+  the only one, so another function counts as unconfirmed, not as wrong. A script reads them
+  from the difference. The literature session also lets a person add functions; that part is
+  left out here, because it is an opinion.
+- **Safety:** use the function as the answer says and run the pull request's own tests. A
+  failure shows a trap. A pass does not show that there is none.
+
+Results of the two kinds are reported apart, because the second key is weaker.
 
 ### Scoring
 
