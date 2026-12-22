@@ -52,7 +52,7 @@ from basstler.plan.merged_items.every_plan import (
     MergedItemsSummary,
 )
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
-from basstler.plan_site import merge_workflow_removal
+from basstler.plan_site import merge_workflow_removal, site_repository
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.session_start_steps import (
     LocalServiceUpdate,
@@ -2692,6 +2692,7 @@ def publish_hub_and_run(
     :param environment: Variables to set for the hook's run.
     :return: The finished session-start.sh process.
     """
+    declare_playbook(repository, PlaybookSnippet.EMPTY)
     return publish_and_run(
         repository, {SiteProjectLocation.PLAN_HUB: HUB_FILE}, environment
     )
@@ -2757,12 +2758,13 @@ def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
     they ask GitHub anything.
     """
     declare_playbook(session_start_repository, PlaybookSnippet.SITE_REPOSITORY_STEPS)
+    unreadable_workflow = "not a workflow"
 
     result = publish_and_run(
         session_start_repository,
         {
             SiteProjectLocation.PLAN_HUB: HUB_FILE,
-            SiteWorkflowLocation.PLAN_SITE_DISPATCH: "not a workflow",
+            SiteWorkflowLocation.PLAN_SITE_DISPATCH: unreadable_workflow,
         },
         {
             MergeWorkflowRemovalStubVariable.FAILURE: "refused the merge workflow",
@@ -2777,13 +2779,16 @@ def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
         if line.startswith(f"  {SummaryLine.PLAN_SITE}:")
     )
     access, workflow, removal = lines[site_row + 1 : site_row + 4]
-    assert access.startswith(
-        f"    {SiteAccessCheck.summary_label}: {NOT_CHECKED_PREFIX}"
+    with pytest.raises(TypeError) as untold:
+        site_repository.SiteRepository.from_dispatch_workflow(unreadable_workflow)
+    failed_access = SummaryRow.from_failure(SiteAccessCheck.summary_label, untold.value)
+    failed_workflow = SummaryRow.from_failure(
+        SiteWorkflowUpdate.summary_label,
+        untold.value,
+        SiteWorkflowUpdate.retry_command,
     )
-    assert workflow.startswith(
-        f"    {SiteWorkflowUpdate.summary_label}: {NOT_CHECKED_PREFIX}"
-    )
-    assert workflow.endswith(f" - run: {SiteWorkflowUpdate.retry_command}")
+    assert access == f"    {failed_access.summary_label}: {failed_access.line}"
+    assert workflow == f"    {failed_workflow.summary_label}: {failed_workflow.line}"
     assert merge_workflow_removal.__name__ in removal
 
 

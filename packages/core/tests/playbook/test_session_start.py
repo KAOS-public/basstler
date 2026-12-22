@@ -27,6 +27,7 @@ from basstler.playbook.session_start import (
     NOT_CHECKED_PREFIX,
     Deadline,
     SessionStart,
+    StepReport,
     SummaryRow,
 )
 from basstler.text_file import TextFile
@@ -330,6 +331,30 @@ def test_a_listed_text_of_more_than_one_line_is_reported_not_checked(tmp_path: P
             step.summary_label, ReportLineNotPrintable(step.details[0])
         ),
     )
+
+
+@pytest.mark.parametrize(
+    ("answered", "printed"),
+    [
+        ("a\ttab", "a tab"),
+        ("a\u00a0no-break space", "a no-break space"),
+        ("a zero-width\u200b space", "a zero-width space"),
+        ("a carriage return\r", "a carriage return"),
+    ],
+)
+def test_a_text_a_service_answered_is_reported_without_what_does_not_print(
+    answered: str, printed: str
+):
+    """
+    A proxy's page in a refusal hides neither the refusal nor the remedy after it.
+    """
+    report = StepReport.from_text(f"refused: {answered}\n  {answered}\nthe remedy")
+
+    assert report.line == f"refused: {printed}"
+    assert [detail for detail in report.details if detail] == [
+        f"  {printed}",
+        "the remedy",
+    ]
 
 
 def test_a_failure_s_row_shows_no_credential():
