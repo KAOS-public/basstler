@@ -268,6 +268,9 @@ class CommitLease(PushLease):
 
     @property
     def option(self) -> str:
+        """
+        :attr:`PushLease.option`, limited to :attr:`reference` at :attr:`commit`.
+        """
         return f"{super().option}={self.reference}:{self.commit.object_hash}"
 
 
