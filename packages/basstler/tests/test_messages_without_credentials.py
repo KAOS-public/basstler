@@ -15,7 +15,7 @@ from krrood.exceptions import DataclassException
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import SetupCheckExitCode
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.github.repository import Repository
 from basstler.personal_notes.exceptions import NotesBranchMissingError
 from basstler.personal_notes.progress_notes import UnreadableRemoteError
@@ -143,3 +143,24 @@ def test_the_notes_setup_names_the_remote_without_its_credential(
     assert REMOTE in git.run("config", "--list")
     assert printed.count(ADDRESS) == 2
     assert TOKEN not in printed
+
+
+def test_a_notes_remote_git_would_not_record_is_named_without_its_credential(
+    tmp_path: Path,
+):
+    """
+    Outside a repository git refuses the setting, and the error leaves the token out.
+    """
+    setup = PersonalNotesSetup(
+        project_root=tmp_path,
+        environment={},
+        request=SetupRequest.from_arguments([SetupOption.REMOTE, REMOTE]),
+        github=None,
+        plugin_root=PluginRoot(RepositoryLocation.PLUGIN.value),
+    )
+
+    with pytest.raises(GitCommandFailed) as refusal:
+        setup.point_notes_remote()
+
+    assert ADDRESS in str(refusal.value)
+    assert TOKEN not in str(refusal.value)
