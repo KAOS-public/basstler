@@ -51,8 +51,7 @@ class LocalServiceLine(StrEnum):
 
     MOVE_FAILED = (
         "could not move the local site's service onto this release ({error}) - run: "
-        f'"${{{{{SiteBasstlerVariable.PYTHON}}}}}" -m {local_commands.__name__} '
-        f"{LocalSiteCommand.UPDATE_SERVICE}"
+        "{retry_command}"
     )
     """
     The move failed, so the service may serve an older release or not run.
@@ -89,6 +88,16 @@ class LocalServiceUpdate(HasCommand, SessionStartStep):
     def summary_label(cls) -> str:
         return "local service"
 
+    @classproperty
+    def retry_command(cls) -> str:
+        """
+        :attr:`SessionStartStep.retry_command`, of the move.
+        """
+        return (
+            f'"${{{SiteBasstlerVariable.PYTHON}}}" -m {local_commands.__name__} '
+            f"{LocalSiteCommand.UPDATE_SERVICE}"
+        )
+
     def run(self, *, project_root: Path) -> StepReport | None:
         if ServiceMove.pending() is None:
             return None
@@ -101,7 +110,11 @@ class LocalServiceUpdate(HasCommand, SessionStartStep):
             # Another session may have made the move meanwhile, which prints nothing.
             return StepReport(line=moved) if moved else None
         *_, error = ("", *(record.error_output or record.output).strip().splitlines())
-        return StepReport(line=LocalServiceLine.MOVE_FAILED.format(error=error))
+        return StepReport(
+            line=LocalServiceLine.MOVE_FAILED.format(
+                error=error, retry_command=self.retry_command
+            )
+        )
 
 
 # %% the repository the published site is built in
@@ -115,7 +128,7 @@ class SiteRepositoryStep(SessionStartStep, ABC):
     """
 
     @staticmethod
-    def site(*, project_root: Path) -> SiteRepository | None:
+    def read_site(*, project_root: Path) -> SiteRepository | None:
         """
         :param project_root: The checkout the session works in.
         :return: The site repository the notes record, read from their remote only where
@@ -149,7 +162,7 @@ class SiteAccessCheck(SiteRepositoryStep):
         return "site access"
 
     def run(self, *, project_root: Path) -> StepReport | None:
-        site = self.site(project_root=project_root)
+        site = self.read_site(project_root=project_root)
         if site is None:
             return None
         missing = SiteAccess(site=site).missing_access(
@@ -194,7 +207,7 @@ class SiteRepositoryChange(SiteRepositoryStep, ChangingStep, ABC):
         """
 
     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:
-        site = self.site(project_root=project_root)
+        site = self.read_site(project_root=project_root)
         change = None if site is None else self.prepare_change(site=site)
         if change is None:
             return lambda: None

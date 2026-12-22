@@ -10,9 +10,8 @@ import signal
 import socket
 import subprocess
 import sys
-import time
-from collections.abc import Callable, Iterator
-from concurrent.futures import Future, ThreadPoolExecutor
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from http import HTTPStatus
 from pathlib import Path
@@ -45,7 +44,6 @@ from basstler.plan_site.user_service import SystemctlWord, UserService
 from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.session_start import (
-    Deadline,
     SessionStart,
     SessionStartPhase,
     StepReport,
@@ -62,6 +60,7 @@ from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
 from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.installed_release import write_installed_release
 
+from .marked_deadline import PATIENCE_SECONDS, DeadlineOnceMarked, wait_until
 from .site_answering_client import SiteAnsweringClient
 
 SESSION_RELEASE = ReleaseVersion(major=4, minor=8, patch=0)
@@ -278,22 +277,6 @@ class HeldMove:
         return calls_in(self.controller_log)
 
 
-PATIENCE_SECONDS = 120
-"""
-How long a test waits for what is certain to happen, so a slow computer fails none.
-"""
-
-
-def wait_until(condition: Callable[[], bool]) -> None:
-    """
-    :param condition: What to wait for, for at most :data:`PATIENCE_SECONDS`.
-    """
-    give_up = time.monotonic() + PATIENCE_SECONDS
-    while not condition():
-        assert time.monotonic() < give_up
-        time.sleep(0.05)
-
-
 def calls_in(controller_log: Path) -> list[str]:
     """
     :param controller_log: The calls the service's controller was given.
@@ -325,24 +308,6 @@ def let_go(tmp_path: Path) -> Iterator[Path]:
 # %% a move the session start does not wait for
 
 
-@dataclass(frozen=True, kw_only=True)
-class DeadlineOnceHeld(Deadline):
-    """
-    A deadline that passes when the service's controller is given its first call.
-    """
-
-    controller_log: Path
-    """
-    The calls the service's controller was given.
-    """
-
-    def wait_for(self, *answers: Future) -> None:
-        """
-        :meth:`Deadline.wait_for`, until the first call.
-        """
-        wait_until(self.controller_log.exists)
-
-
 @NEEDS_SCRIPT_AS_EXECUTABLE
 def test_a_move_that_outlasts_the_deadline_still_ends(
     service_kind: type[UserService],
@@ -360,7 +325,7 @@ def test_a_move_that_outlasts_the_deadline_still_ends(
 
     with ThreadPoolExecutor() as executor:
         answer = LocalServiceUpdate().answer_by(
-            deadline=DeadlineOnceHeld(end=0.0, controller_log=systemctl_log),
+            deadline=DeadlineOnceMarked(end=0.0, marker=systemctl_log),
             executor=executor,
             project_root=tmp_path,
         )
