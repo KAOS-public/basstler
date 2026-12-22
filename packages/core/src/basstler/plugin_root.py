@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from basstler.exceptions import PluginRootNotADirectoryError, PluginRootUnsetError
-from basstler.locations import BasstlerVariable, PluginFile
+from basstler.locations import BasstlerVariable, PluginFile, WorkspaceLocation
 
 # %% the plugin root
 
@@ -43,6 +43,19 @@ class PluginRoot:
         if not directory.is_dir():
             raise PluginRootNotADirectoryError(directory)
         return cls(directory)
+
+    @property
+    def source_checkout(self) -> Path | None:
+        """
+        The basstler source checkout the plugin sits in, ``None`` for one installed on
+        its own.
+        """
+        root = self.directory.parent
+        if (root / WorkspaceLocation.LOCK).is_file() and (
+            root / WorkspaceLocation.PACKAGES
+        ).is_dir():
+            return root
+        return None
 
     def path_of(self, location: PluginFile) -> Path:
         """

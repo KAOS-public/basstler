@@ -14,16 +14,15 @@ from pathlib import Path
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
+from basstler.github.basstler_project import BasstlerProject
 from basstler.github.remote import GitHubRemote
 from basstler.playbook.session_start import (
     SessionStartPhase,
     SessionStartStep,
     StepReport,
 )
-from basstler.shell_configuration import (
-    PersonalNotesSetting,
-    ShellConfigurationFunction,
-)
+from basstler.plugin_root import PluginRoot
+from basstler.shell_configuration import PersonalNotesSetting
 from basstler.upstream_reviews.action.branch import (
     ActionBranch,
     ActionInstallation,
@@ -93,15 +92,17 @@ class UpstreamReviewsActionUpdate(SessionStartStep):
         return "reviews Action"
 
     def run(self, project_root: Path) -> StepReport:
-        named = ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG.run(project_root)
-        if named.returncode != 0:
+        branch_or_tag = BasstlerProject.branch_or_tag_matching(
+            PluginRoot.locate(os.environ)
+        )
+        if branch_or_tag is None:
             return StepReport(ActionLine.RELEASE_NOT_NAMED)
         fork = GitHubRemote(
             GitCommandRunner.with_network_timeout(project_root),
             PersonalNotesSetting.REMOTE.resolve(project_root, os.environ),
         )
         return self.report_on(
-            ActionInstallation(named.stdout.strip()),
+            ActionInstallation(branch_or_tag),
             RemoteBranch(fork, ActionBranch.NAME),
         )
 

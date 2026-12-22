@@ -6,14 +6,20 @@ from __future__ import annotations
 
 import functools
 import importlib.metadata
+import json
 from enum import StrEnum
 
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
 from basstler.github.exceptions import BasstlerSourceUnknown
+from basstler.github.locations import ReleaseRepositoryLocation
+from basstler.github.release_version import ReleaseVersion
 from basstler.github.repository import Repository
+from basstler.json_model import ValidatedJSONModel
 from basstler.locations import PackageLocation
 from basstler.package_map import Distribution
+from basstler.plugin_root import PluginRoot
+from basstler.text_file import TextFile
 
 # %% the package metadata
 
@@ -27,6 +33,33 @@ class ProjectUrlLabel(StrEnum):
     """
     The repository basstler is developed in.
     """
+
+
+# %% the plugin's manifest
+
+
+class PluginManifest(ValidatedJSONModel):
+    """
+    The part of the plugin's ``plugin.json`` that says which release it is.
+    """
+
+    version: str | None = None
+    """
+    The plugin's release, ``None`` where the manifest names none, as the source tree's.
+    """
+
+    @classmethod
+    def of_plugin(cls, plugin: PluginRoot) -> PluginManifest:
+        """
+        :param plugin: The plugin whose manifest to read.
+        :return: Its manifest, naming no release where the plugin has none.
+        """
+        path = (
+            plugin.directory / ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin
+        )
+        if not path.is_file():
+            return cls()
+        return cls.from_json(json.loads(TextFile(path).read()))
 
 
 # %% the project
@@ -69,6 +102,19 @@ class BasstlerProject:
         The branch of :attr:`repository` that holds what is developed next.
         """
         return Branch(cls.repository, "main")
+
+    @classmethod
+    def branch_or_tag_matching(cls, plugin: PluginRoot) -> str | None:
+        """
+        :param plugin: The plugin a session runs.
+        :return: The branch or release tag a workflow runs to match the session's
+            package: the plugin's release, or the default branch in a source checkout.
+            ``None`` for any other plugin naming no release.
+        """
+        release = PluginManifest.of_plugin(plugin).version
+        if release:
+            return ReleaseVersion.parse(release).tag
+        return cls.default_branch.name if plugin.source_checkout else None
 
     @staticmethod
     @functools.cache

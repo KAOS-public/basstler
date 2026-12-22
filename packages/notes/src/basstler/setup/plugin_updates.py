@@ -21,9 +21,9 @@ from basstler.locations import (
     ClaudeCodeStateLocation,
     ClaudeCodeVariable,
     ProjectLocation,
-    WorkspaceLocation,
 )
 from basstler.package_map import Distribution
+from basstler.plugin_root import PluginRoot
 from basstler.setup.basstler_home import BasstlerHome
 from basstler.setup.locations import BasstlerHomeFile
 from basstler.setup.report import CheckResult, CheckStatus
@@ -209,16 +209,13 @@ class PluginInstallation:
         """
         Where the plugin comes from.
         """
-        checkout = self.plugin_root.parent
         if self.in_cloud_session:
             return PluginSource.CLOUD
         if self.marketplace is not None:
             return PluginSource.MARKETPLACE
         if self.is_account_copy:
             return PluginSource.ACCOUNT_COPY
-        if (checkout / WorkspaceLocation.LOCK).is_file() and (
-            checkout / WorkspaceLocation.PACKAGES
-        ).is_dir():
+        if PluginRoot(self.plugin_root).source_checkout is not None:
             return PluginSource.CHECKOUT
         return PluginSource.DIRECTORY
 
