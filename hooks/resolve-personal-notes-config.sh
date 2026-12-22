@@ -204,11 +204,21 @@ current_branch_upstream_remote() {
 # create. Equal to basstler.shell_configuration.FetchedBranchReference.
 PERSONAL_NOTES_REFERENCE="refs/basstler/personal-notes"
 
+# CONFIGURED_NOTES_SOURCE, UPSTREAM_NOTES_SOURCES: the ref keeping what NOTES_REMOTE last
+# served of the branch, and the directory of one such ref per upstream remote, by its name.
+# The one at PERSONAL_NOTES_REFERENCE's commit tells which remote the notes came from.
+# Equal to basstler.shell_configuration.NotesSourceReference.
+CONFIGURED_NOTES_SOURCE="refs/basstler/personal-notes-source/configured"
+UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
+
 # fetch_personal_notes_branch_from: fetches NOTES_BRANCH from the remote $1 into
-# PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches.
+# PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches, then keeps the
+# commit in that remote's own ref $2. The notes are read even where that ref cannot be
+# written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
 fetch_personal_notes_branch_from() {
   git fetch --quiet --no-write-fetch-head "$1" \
-    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null
+    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || return 1
+  git update-ref "$2" "${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || true
 }
 
 # fetch_personal_notes_branch: fetches NOTES_BRANCH from NOTES_REMOTE. If that
@@ -222,7 +232,7 @@ fetch_personal_notes_branch_from() {
 # On success: sets ACTIVE_NOTES_REMOTE to whichever remote actually served
 # the branch (NOTES_REMOTE or the upstream fallback) and SHOWN_NOTES_REMOTE to
 # what messages name it as (see remote_without_credentials), keeps the fetched commit
-# at PERSONAL_NOTES_REFERENCE, and returns 0.
+# at PERSONAL_NOTES_REFERENCE and in that remote's own ref, and returns 0.
 # On failure: sets ATTEMPTED_NOTES_REMOTES to a human-readable, comma
 # separated list of every remote that was tried (for callers that want to
 # report it), and returns 1.
@@ -234,7 +244,7 @@ fetch_personal_notes_branch_from() {
 # NOTES_REMOTE, so a save always lands on the same remote the notes came from.
 fetch_personal_notes_branch() {
   ATTEMPTED_NOTES_REMOTES="$(remote_without_credentials "${NOTES_REMOTE}")"
-  if fetch_personal_notes_branch_from "${NOTES_REMOTE}"; then
+  if fetch_personal_notes_branch_from "${NOTES_REMOTE}" "${CONFIGURED_NOTES_SOURCE}"; then
     ACTIVE_NOTES_REMOTE="${NOTES_REMOTE}"
     SHOWN_NOTES_REMOTE="${ATTEMPTED_NOTES_REMOTES}"
     return 0
@@ -244,7 +254,8 @@ fetch_personal_notes_branch() {
   upstream_remote="$(current_branch_upstream_remote)"
   if [ -n "${upstream_remote}" ] && [ "${upstream_remote}" != "${NOTES_REMOTE}" ]; then
     ATTEMPTED_NOTES_REMOTES="${ATTEMPTED_NOTES_REMOTES}, $(remote_without_credentials "${upstream_remote}")"
-    if fetch_personal_notes_branch_from "${upstream_remote}"; then
+    if fetch_personal_notes_branch_from "${upstream_remote}" \
+        "${UPSTREAM_NOTES_SOURCES}/${upstream_remote}"; then
       ACTIVE_NOTES_REMOTE="${upstream_remote}"
       SHOWN_NOTES_REMOTE="$(remote_without_credentials "${upstream_remote}")"
       return 0
