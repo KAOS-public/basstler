@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from enum import StrEnum
@@ -708,14 +709,25 @@ class PlanSitePublication:
         self, *, notes_details: RepositoryDetails | None = None
     ) -> PendingStep | None:
         """
-        Propose removing the merge workflow an earlier release put on the notes
-        repository's default branch, in a pull request from :attr:`merge_workflow_branch`
-        so the removal passes the repository's checks like any other change.
+        Make the proposal of :meth:`prepare_merge_workflow_removal`.
 
         :param notes_details: The notes repository's details, read when not given.
-        :return: The step merging the proposal, ``None`` when the default branch holds no
-            merge workflow or belongs to a fork, whose default branch stays as its
-            upstream's.
+        :return: The step merging the proposal, ``None`` when there is none to make.
+        """
+        propose = self.prepare_merge_workflow_removal(notes_details=notes_details)
+        return None if propose is None else propose()
+
+    def prepare_merge_workflow_removal(
+        self, *, notes_details: RepositoryDetails | None = None
+    ) -> Callable[[], PendingStep] | None:
+        """
+        Read whether an earlier release put a merge workflow on the notes repository's
+        default branch, changing nothing.
+
+        :param notes_details: The notes repository's details, read when not given.
+        :return: What proposes its removal and answers the step merging the proposal,
+            ``None`` when the default branch holds no merge workflow or belongs to a
+            fork, whose default branch stays as its upstream's.
         """
         notes_repository = self.dispatch_workflow.notes_repository
         location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()
@@ -732,6 +744,22 @@ class PlanSitePublication:
             )
         if notes_details.is_fork:
             return None
+        return lambda: self.propose_merge_workflow_removal(
+            default_branch=default_branch, default_tip=default_tip
+        )
+
+    def propose_merge_workflow_removal(
+        self, *, default_branch: RemoteBranch[GitHubRemote], default_tip: str
+    ) -> PendingStep:
+        """
+        Propose the removal in a pull request from :attr:`merge_workflow_branch`, so it
+        passes the repository's checks like any other change.
+
+        :param default_branch: The notes repository's default branch.
+        :param default_tip: Its tip, which holds the merge workflow.
+        :return: The step merging the proposal.
+        """
+        location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()
         head = RemoteBranch(
             repository=GitHubRemote(git=self.git, location=self.notes_remote),
             name=self.merge_workflow_branch,
@@ -754,34 +782,52 @@ class PlanSitePublication:
                 ).push
             )
         return MergeWorkflowRemoval(
-            base=Branch(repository=notes_repository, name=default_branch.name),
-            head=Branch(repository=notes_repository, name=head.name),
+            base=Branch(
+                repository=self.dispatch_workflow.notes_repository,
+                name=default_branch.name,
+            ),
+            head=Branch(
+                repository=self.dispatch_workflow.notes_repository, name=head.name
+            ),
         ).pending(github=self.github)
 
     def refresh_site_workflow(self) -> bool:
         """
-        Write the site workflow as this release writes it in place of an older one the
-        site repository holds, keeping the branch or tag it runs and its registry.
+        Make the change of :meth:`prepare_site_workflow_refresh`.
 
-        :return: Whether it was written: not when the site repository is missing or holds
+        :return: Whether there was one to make.
+        """
+        write = self.prepare_site_workflow_refresh()
+        if write is None:
+            return False
+        write()
+        return True
+
+    def prepare_site_workflow_refresh(self) -> Callable[[], None] | None:
+        """
+        Read whether the site repository holds an older site workflow than this release
+        writes, changing nothing.
+
+        :return: What writes the current one in its place, keeping the branch or tag it
+            runs and its registry; ``None`` when the site repository is missing or holds
             no site workflow (writing the first one is publishing's), or the current one.
         """
         site_branch = self.site_branch()
         if site_branch is None:
-            return False
+            return None
         installed = site_branch.read_latest(path=SiteWorkflow.location)
         if not installed:
-            return False
+            return None
         workflow = SiteWorkflow.from_yaml(workflow_text=installed)
-        report = PublicationReport(site_url=self.dispatch_workflow.site.site_url)
-        self.write(
+        if installed == workflow.text:
+            return None
+        return lambda: self.write_file(
             branch=site_branch,
-            workflow=workflow,
+            path=workflow.location.as_posix(),
+            text=workflow.text,
             message=f"Build the plan site with basstler {workflow.branch_or_tag} as this "
             "release calls it",
-            report=report,
         )
-        return bool(report.written)
 
     def register(self, *, registry: Repository, report: PublicationReport) -> PlanHub:
         """

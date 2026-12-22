@@ -285,6 +285,20 @@ class WaitingStep(LocalStep):
 
 
 @dataclass(frozen=True, kw_only=True)
+class RepeatableWaitingStep(WaitingStep):
+    """
+    A waiting step a command does by hand.
+    """
+
+    @classproperty
+    def retry_command(cls) -> str:
+        """
+        :attr:`SessionStartStep.retry_command`, of this step.
+        """
+        return "do-by-hand"
+
+
+@dataclass(frozen=True, kw_only=True)
 class WaitingCheck(WaitingStep, Check):
     """
     A check answering only once what it waits for lets it.
