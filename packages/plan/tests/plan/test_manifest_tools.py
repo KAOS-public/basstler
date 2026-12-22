@@ -33,6 +33,7 @@ from basstler.plan.model import (
     PlanDocument,
 )
 
+
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.fixture_plans import (
     FixturePlanId,
@@ -168,6 +169,15 @@ def test_a_blank_line_of_the_index_names_no_branch():
     assert BranchIndex.plan_identifiers_by_branch(
         text="branch-1\tplan-a\n\nbranch-2\tplan-b\n"
     ) == {"branch-1": "plan-a", "branch-2": "plan-b"}
+
+
+def test_a_branch_listed_twice_is_its_first_plan_s():
+    """
+    As in the hooks' own lookup.
+    """
+    assert BranchIndex.plan_identifiers_by_branch(
+        text="branch-1\tplan-a\nbranch-1\tplan-b\n"
+    ) == {"branch-1": "plan-a"}
 
 
 @pytest.mark.parametrize("line", ["branch-2 plan-b", "branch-2\tplan-b\textra"])

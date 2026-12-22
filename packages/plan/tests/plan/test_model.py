@@ -323,3 +323,19 @@ def test_a_sources_file_spelling_a_key_otherwise_than_csl_is_refused(tmp_path: P
         ("missing", address_key),
         ("unexpected_keyword_argument", address_key.lower()),
     }
+
+
+# %% a manifest that cannot be parsed
+
+
+def test_a_manifest_file_that_is_no_yaml_is_named_by_its_path(tmp_path: Path):
+    """
+    Several plans have a manifest of the same name.
+    """
+    manifest_path = tmp_path / PlanDocument.MANIFEST
+    TextFile(path=manifest_path).write(text="items: [")
+
+    with pytest.raises(yaml.MarkedYAMLError) as raised:
+        PlanManifest.from_file(path=manifest_path)
+
+    assert raised.value.problem_mark.name == manifest_path.as_posix()

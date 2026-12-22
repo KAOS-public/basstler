@@ -1148,7 +1148,7 @@ class PlanManifest:
         :param path: A ``plan.yaml`` file.
         :return: The manifest it holds.
         """
-        return cls.from_yaml(text=TextFile(path=path).read())
+        return cls.from_yaml(text=TextFile(path=path).read(), path=path)
 
     @classmethod
     def from_yaml(cls, *, text: str, path: PurePath | None = None) -> PlanManifest:

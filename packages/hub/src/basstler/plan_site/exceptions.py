@@ -231,7 +231,7 @@ class NoRegistryNamed(DataclassException, LookupError):
 
 
 @dataclass(kw_only=True)
-class MissingHubFileKeyError(DataclassException, LookupError):
+class MissingHubFileKeyError(DataclassException, KeyError):
     """
     Raised when a hub file lacks a key it cannot be read without.
     """
