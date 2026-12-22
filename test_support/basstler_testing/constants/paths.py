@@ -439,6 +439,25 @@ class DatasetLocation(PathEnumeration):
     workflow.
     """
 
+    MERGE_WORKFLOW_REMOVAL_CLOSED = DIRECTORY / "merge-workflow-removal-closed.json"
+    """
+    The REST response for the pull request proposing to remove the plan site's merge
+    workflow, closed without merging.
+    """
+
+    MERGE_WORKFLOW_REMOVAL_MERGED = DIRECTORY / "merge-workflow-removal-merged.json"
+    """
+    The REST response for the pull request that removed the plan site's merge workflow.
+    """
+
+    MERGE_WORKFLOW_INSTALLATION_CLOSED = (
+        DIRECTORY / "merge-workflow-installation-closed.json"
+    )
+    """
+    The REST response for the pull request an earlier release installed the plan site's
+    merge workflow with, closed without merging.
+    """
+
     FORMER_MERGE_WORKFLOW = DIRECTORY / "plan-site-merge-workflow-former.yml"
     """
     The plan site's merge workflow as an earlier release wrote it, starting the build

@@ -11,7 +11,12 @@ from dataclasses import replace
 import pytest
 
 from basstler.exit_codes import StackExitCode
-from basstler.git.commands import GitCommandFailed, IntegrationStrategy, ProposedPush
+from basstler.git.commands import (
+    GitCommandFailed,
+    IntegrationStrategy,
+    ProposedPush,
+    PushLease,
+)
 from basstler.stack.commit_move import RefusalReason
 from basstler.maintenance.commands import RestackCommand
 from basstler.maintenance.fast_forward import (
@@ -459,8 +464,8 @@ def test_only_the_rebase_strategy_authorises_rewriting_published_history():
         strategy=IntegrationStrategy.REBASE,
     )
 
-    assert not merging.with_lease
-    assert rebasing.with_lease
+    assert merging.lease is None
+    assert rebasing.lease == PushLease()
 
 
 def test_a_branch_that_moved_under_the_pass_is_incorporated_rather_than_overwritten(

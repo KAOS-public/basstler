@@ -236,6 +236,45 @@ class MergeCommit(GitCommit):
 
 
 @dataclass(frozen=True, kw_only=True)
+class PushLease:
+    """
+    The right to overwrite published history, as long as the remote is where this
+    checkout last saw it.
+    """
+
+    @property
+    def option(self) -> str:
+        """
+        :return: The option of ``git push`` granting it.
+        """
+        return GitOption.FORCE_WITH_LEASE
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommitLease(PushLease):
+    """
+    The right to overwrite or delete one reference, as long as it is at one commit.
+    """
+
+    reference: str
+    """
+    The full name of the reference on the remote, such as ``refs/heads/main``.
+    """
+
+    commit: GitCommit
+    """
+    The only commit the push may replace.
+    """
+
+    @property
+    def option(self) -> str:
+        """
+        :attr:`PushLease.option`, limited to :attr:`reference` at :attr:`commit`.
+        """
+        return f"{super().option}={self.reference}:{self.commit.object_hash}"
+
+
+@dataclass(frozen=True, kw_only=True)
 class ProposedPush:
     """
     One publication, and whether it is authorised to overwrite what is published.
@@ -252,11 +291,17 @@ class ProposedPush:
     """
     What to publish, as ``<source>:<destination>``.
     """
-    with_lease: bool = False
+    lease: PushLease | None = None
     """
-    Whether published history may be overwritten, and then only if the remote is where
-    this checkout last saw it.
+    What published history may be overwritten, ``None`` for a push that rewrites none.
     """
+
+    @property
+    def lease_options(self) -> tuple[str, ...]:
+        """
+        :return: The options naming what the push may overwrite.
+        """
+        return () if self.lease is None else (self.lease.option,)
 
     @classmethod
     def publishing(
@@ -279,11 +324,13 @@ class ProposedPush:
             authorised to make.
         :return: The push.
         """
+        rewrites_history = (
+            strategy is IntegrationStrategy.REBASE or replaces_superseded_merges
+        )
         return cls(
             remote=remote,
             refspec=f"{branch}:{branch}",
-            with_lease=strategy is IntegrationStrategy.REBASE
-            or replaces_superseded_merges,
+            lease=PushLease() if rewrites_history else None,
         )
 
 
@@ -724,9 +771,12 @@ class GitCommandRunner:
         :param proposed: What to publish, and whether a rewrite is authorised.
         :return: The finished push, whose failure the caller reports rather than forces.
         """
-        lease = [GitOption.FORCE_WITH_LEASE] if proposed.with_lease else []
         return self.attempt(
-            "push", GitOption.QUIET, *lease, proposed.remote, proposed.refspec
+            "push",
+            GitOption.QUIET,
+            *proposed.lease_options,
+            proposed.remote,
+            proposed.refspec,
         )
 
     def contains(self, *, candidate: str, descendant: str) -> bool:

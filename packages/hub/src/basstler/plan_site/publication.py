@@ -24,6 +24,7 @@ from basstler.git.remote_branch import RemoteBranch
 from basstler.git.branch import Branch
 from basstler.exit_codes import CommandFailure
 from basstler.git.commands import GitCommandResult, GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.remote import GitHubRemote
 from basstler.github.exceptions import GitHubCallFailed
@@ -53,7 +54,7 @@ from basstler.plan_site.site_read import SiteReadFix
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_steps import (
     LocalSiteRecommendation,
-    MergeWorkflowRemoval,
+    MergeWorkflowRemovalPullRequest,
     PendingStep,
     PrivateRepositoryAccess,
     UserStep,
@@ -727,7 +728,8 @@ class PlanSitePublication:
         :param notes_details: The notes repository's details, read when not given.
         :return: What proposes its removal and answers the step merging the proposal,
             ``None`` when the default branch holds no merge workflow or belongs to a
-            fork, whose default branch stays as its upstream's.
+            fork, whose default branch stays as its upstream's, or when the user
+            declined the removal.
         """
         notes_repository = self.dispatch_workflow.notes_repository
         location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()
@@ -744,52 +746,52 @@ class PlanSitePublication:
             )
         if notes_details.is_fork:
             return None
+        removal = MergeWorkflowRemovalPullRequest(
+            base=Branch(repository=notes_repository, name=default_branch.name),
+            head=Branch(repository=notes_repository, name=self.merge_workflow_branch),
+        )
+        if removal.is_declined(github=self.github):
+            return None
         return lambda: self.propose_merge_workflow_removal(
-            default_branch=default_branch, default_tip=default_tip
+            removal=removal, default_tip=GitCommit(object_hash=default_tip)
         )
 
     def propose_merge_workflow_removal(
-        self, *, default_branch: RemoteBranch[GitHubRemote], default_tip: str
+        self, *, removal: MergeWorkflowRemovalPullRequest, default_tip: GitCommit
     ) -> PendingStep:
         """
         Propose the removal in a pull request from :attr:`merge_workflow_branch`, so it
         passes the repository's checks like any other change.
 
-        :param default_branch: The notes repository's default branch.
-        :param default_tip: Its tip, which holds the merge workflow.
+        :param removal: The pull request to propose it in.
+        :param default_tip: The default branch's tip, which holds the merge workflow.
         :return: The step merging the proposal.
         """
         location = SiteWorkflowLocation.PLAN_SITE_MERGE.as_posix()
         head = RemoteBranch(
             repository=GitHubRemote(git=self.git, location=self.notes_remote),
-            name=self.merge_workflow_branch,
+            name=removal.head.name,
         )
         head_tip = head.fetch()
         removed_on_head = (
             head_tip is not None
-            and self.git.share_history(first=head_tip, second=default_tip)
+            and self.git.share_history(first=head_tip, second=default_tip.object_hash)
             and self.git.file_at(commit=head_tip, path=location) is None
         )
         if not removed_on_head:
             if head_tip is not None:
-                self.raise_if_refused(push=head.delete())
+                self.raise_if_refused(
+                    push=head.delete(tip=GitCommit(object_hash=head_tip))
+                )
             self.raise_if_refused(
                 push=head.attempt_create(
-                    parent=default_tip,
+                    parent=default_tip.object_hash,
                     files={},
                     message="Stop starting the plan site build on every merge",
                     removed_paths=(location,),
                 ).push
             )
-        return MergeWorkflowRemoval(
-            base=Branch(
-                repository=self.dispatch_workflow.notes_repository,
-                name=default_branch.name,
-            ),
-            head=Branch(
-                repository=self.dispatch_workflow.notes_repository, name=head.name
-            ),
-        ).pending(github=self.github)
+        return removal.pending(github=self.github)
 
     def refresh_site_workflow(self) -> bool:
         """
