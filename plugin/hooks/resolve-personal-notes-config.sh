@@ -212,12 +212,13 @@ CONFIGURED_NOTES_SOURCE="refs/basstler/personal-notes-source/configured"
 UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
 
 # fetch_personal_notes_branch_from: fetches NOTES_BRANCH from the remote $1 into
-# PERSONAL_NOTES_REFERENCE and that remote's own ref $2, leaving FETCH_HEAD to whoever
-# else fetches. A fetch cut off between the two leaves them unequal, so neither is trusted.
+# PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches, then keeps the
+# commit in that remote's own ref $2. The notes are read even where that ref cannot be
+# written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
 fetch_personal_notes_branch_from() {
   git fetch --quiet --no-write-fetch-head "$1" \
-    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" \
-    "+refs/heads/${NOTES_BRANCH}:$2" 2>/dev/null
+    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || return 1
+  git update-ref "$2" "${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || true
 }
 
 # fetch_personal_notes_branch: fetches NOTES_BRANCH from NOTES_REMOTE. If that

@@ -126,19 +126,6 @@ def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
     assert notes_branch(notes_repository).fetch() == "fork"
 
 
-def track_notes_on_fork(repository: ScratchRepository) -> None:
-    """
-    Make the current branch's upstream a second remote that has the notes branch too.
-
-    :param repository: The repository whose current branch is to track it.
-    """
-    repository.run_git("remote", "add", "fork", str(repository.notes_remote_path))
-    repository.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
-    repository.run_git(
-        "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
-    )
-
-
 @pytest.mark.parametrize("configured_has_the_branch", [True, False])
 def test_the_serving_remote_is_the_one_the_branch_was_fetched_from(
     notes_repository, configured_has_the_branch: bool
@@ -153,7 +140,7 @@ def test_the_serving_remote_is_the_one_the_branch_was_fetched_from(
                 notes_repository.project_root.parent / "empty.git"
             )
         )
-    track_notes_on_fork(notes_repository)
+    notes_repository.track_notes_on_fork()
     branch = notes_branch(notes_repository)
 
     assert branch.fetch() == branch.serving_remote()
@@ -166,7 +153,7 @@ def test_a_remote_refusing_the_connection_after_the_fetch_still_served_the_branc
     """
     The upstream has notes too, which need not be the ones fetched.
     """
-    track_notes_on_fork(notes_repository)
+    notes_repository.track_notes_on_fork()
     branch = notes_branch(notes_repository)
     served = branch.fetch()
     notes_repository.notes_remote_path.rename(
@@ -189,7 +176,7 @@ def test_the_upstream_serves_the_branch_where_the_configured_remote_does_not_exi
     Until the configured remote serves it again.
     """
     configured = notes_repository.notes_remote_path
-    track_notes_on_fork(notes_repository)
+    notes_repository.track_notes_on_fork()
     notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
     branch = notes_branch(notes_repository)
     branch.fetch()
@@ -226,7 +213,7 @@ def test_the_last_of_two_fetches_decides_the_serving_remote(
     """
     What an earlier session start fetched from the other remote no longer counts.
     """
-    track_notes_on_fork(notes_repository)
+    notes_repository.track_notes_on_fork()
     configured, unreachable = notes_repository.notes_remote_path, Path("no-such-remote")
     first, last = (
         (configured, unreachable)
@@ -250,7 +237,7 @@ def test_the_serving_remote_stays_known_on_a_branch_with_another_upstream(
     """
     The notes stay the ones the fetch read, whatever is checked out since.
     """
-    track_notes_on_fork(notes_repository)
+    notes_repository.track_notes_on_fork()
     notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
     branch = notes_branch(notes_repository)
     served = branch.fetch()
@@ -266,7 +253,7 @@ def test_notes_fetched_before_their_remote_was_kept_are_the_configured_remotes(
     """
     An earlier release kept the notes alone.
     """
-    track_notes_on_fork(notes_repository)
+    notes_repository.track_notes_on_fork()
     git = GitCommandRunner(working_directory=notes_repository.project_root)
     git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES, "HEAD")
 
@@ -276,15 +263,13 @@ def test_notes_fetched_before_their_remote_was_kept_are_the_configured_remotes(
 
 
 @pytest.mark.parametrize("cut_off_remote_is_configured", [True, False])
-@pytest.mark.parametrize("notes_moved", [True, False])
-def test_a_fetch_cut_off_between_its_two_references_names_no_wrong_remote_as_known(
-    notes_repository, cut_off_remote_is_configured: bool, notes_moved: bool
+def test_a_fetch_cut_off_before_its_remote_is_kept_leaves_the_configured_one_named(
+    notes_repository, cut_off_remote_is_configured: bool
 ):
     """
-    With the notes moved alone, no remote is known to have served them, so the configured
-    one is named; with the source moved alone, the notes are still the earlier remote's.
+    The earlier fetch's remote did not serve the notes that are there now.
     """
-    track_notes_on_fork(notes_repository)
+    notes_repository.track_notes_on_fork()
     configured = str(notes_repository.notes_remote_path)
     if cut_off_remote_is_configured:
         notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
@@ -293,15 +278,29 @@ def test_a_fetch_cut_off_between_its_two_references_names_no_wrong_remote_as_kno
     branch = notes_branch(notes_repository)
     advance_notes(notes_repository)
     cut_off = configured if cut_off_remote_is_configured else "fork"
-    moved = (
-        FetchedBranchReference.PERSONAL_NOTES
-        if notes_moved
-        else branch.source_reference(remote=cut_off)
+    branch.git.run(
+        "fetch",
+        cut_off,
+        f"+{ScratchBranch.PERSONAL_NOTES}:{FetchedBranchReference.PERSONAL_NOTES}",
     )
-    branch.git.run("fetch", cut_off, f"+{ScratchBranch.PERSONAL_NOTES}:{moved}")
 
     assert earlier != cut_off
-    assert branch.serving_remote() == (configured if notes_moved else earlier)
+    assert branch.serving_remote() == configured
+
+
+def test_a_remote_that_cannot_be_kept_still_serves_the_notes(notes_repository):
+    """
+    The upstream has the branch too, and is no fallback for a fetch that worked.
+    """
+    notes_repository.track_notes_on_fork()
+    configured = str(notes_repository.notes_remote_path)
+    branch = notes_branch(notes_repository)
+    notes_repository.lock_reference(
+        reference=branch.source_reference(remote=configured)
+    )
+
+    assert branch.fetch() == configured
+    assert branch.serving_remote() == configured
 
 
 def test_notes_are_written_where_the_repository_state_cannot_be(notes_repository):
@@ -312,7 +311,7 @@ def test_notes_are_written_where_the_repository_state_cannot_be(notes_repository
     state = branch.git.repository_state_path(location=RepositoryStateLocation.DIRECTORY)
     DirectoryTree(root=state).remove()
     TextFile(path=state).write(text="a file where the directory belongs")
-    track_notes_on_fork(notes_repository)
+    notes_repository.track_notes_on_fork()
     notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
 
     assert (

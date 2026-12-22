@@ -120,22 +120,27 @@ class PersonalNotesBranch:
     def fetch_if_present(self) -> str | None:
         """
         Fetch the branch into :attr:`FetchedBranchReference.PERSONAL_NOTES` from the
-        first remote that has it, and into that remote's :meth:`source_reference`.
+        first remote that has it, and keep it in that remote's :meth:`source_reference`
+        where that can be written.
 
         :return: That remote, ``None`` when no candidate remote has the branch.
         """
         for remote in self.candidate_remotes():
-            if self.git.attempt(
+            if not self.git.attempt(
                 "fetch",
                 GitOption.QUIET,
                 GitOption.NO_WRITE_FETCH_HEAD,
                 remote,
                 f"+refs/heads/{self.location.branch}:"
                 f"{FetchedBranchReference.PERSONAL_NOTES}",
-                f"+refs/heads/{self.location.branch}:"
-                f"{self.source_reference(remote=remote)}",
             ).succeeded:
-                return remote
+                continue
+            self.git.attempt(
+                "update-ref",
+                self.source_reference(remote=remote),
+                FetchedBranchReference.PERSONAL_NOTES,
+            )
+            return remote
         return None
 
     def fetch(self) -> str:
@@ -169,7 +174,7 @@ class PersonalNotesBranch:
 
         .. note::
             A remote counts only while its :meth:`source_reference` equals the notes'
-            reference, so a fetch cut off between the two names no wrong remote as known.
+            reference, so one whose reference could not be written is not taken as known.
             Where none counts, the configured one is named until the next fetch.
         """
         sources = self.git.attempt(

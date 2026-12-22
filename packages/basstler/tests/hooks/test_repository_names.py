@@ -16,7 +16,10 @@ from basstler.locations import PluginLocation, ProjectLocation
 from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.locations import SiteProjectLocation
-from basstler.shell_configuration import ShellConfigurationFunction
+from basstler.shell_configuration import (
+    NotesSourceReference,
+    ShellConfigurationFunction,
+)
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.scratch_repository import ScratchRepository
@@ -162,11 +165,7 @@ def test_the_package_names_the_remote_the_hooks_fetched_the_notes_from(
     repository.publish_notes_branch(
         files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
     )
-    repository.run_git("remote", "add", "fork", str(repository.notes_remote_path))
-    repository.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
-    repository.run_git(
-        "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
-    )
+    repository.track_notes_on_fork()
     for fetch_number, configured_exists in enumerate(configured_exists_at_each_fetch):
         RemoteBranch(
             repository=Remote(
@@ -194,3 +193,26 @@ def test_the_package_names_the_remote_the_hooks_fetched_the_notes_from(
         ).serving_remote()
         == served
     )
+
+
+def test_the_hooks_take_the_notes_from_a_remote_that_cannot_be_kept(
+    configured_repository: ScratchRepository,
+):
+    """
+    The upstream has the branch too, and is no fallback for a fetch that worked: a save
+    pushes to the remote the notes came from.
+    """
+    repository = configured_repository
+    repository.write(relative_path="README.md", content="scratch repo\n")
+    repository.commit_everything(message="initial commit")
+    repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+    )
+    repository.track_notes_on_fork()
+    repository.resolve_notes_remote_to()
+    repository.lock_reference(reference=NotesSourceReference.CONFIGURED_REMOTE)
+
+    assert repository.configuration_output(
+        command=f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} && "
+        'printf "%s" "${ACTIVE_NOTES_REMOTE}"'
+    ) == str(repository.notes_remote_path)

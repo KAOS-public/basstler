@@ -248,15 +248,33 @@ def initialize_bare_repository(path: Path) -> Path:
 
 
 @dataclass(kw_only=True)
-class ScratchRepository:
+class ScratchClone:
     """
-    A scratch project root, a bare repository standing in for its notes remote, and the
-    git operations the hook tests perform on the pair.
+    A clone a test works in.
     """
 
     project_root: Path
     """
-    The working clone the hook scripts under test are run against.
+    The clone's own directory.
+    """
+
+    def lock_reference(self, *, reference: str) -> None:
+        """
+        Hold the lock git takes on a reference while it updates it, as another git
+        process doing so at the same moment does, so updating it fails.
+
+        :param reference: The full reference, such as ``refs/heads/main``.
+        """
+        lock = self.project_root / ".git" / f"{reference}.lock"
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=lock).write(text="")
+
+
+@dataclass(kw_only=True)
+class ScratchRepository(ScratchClone):
+    """
+    A scratch project root, a bare repository standing in for its notes remote, and the
+    git operations the hook tests perform on the pair.
     """
 
     notes_remote_path: Path
@@ -885,4 +903,15 @@ class ScratchRepository:
             "config",
             PersonalNotesSetting.REMOTE.git_config_key,
             str(self.notes_remote_path if remote is None else remote),
+        )
+
+    def track_notes_on_fork(self) -> None:
+        """
+        Make the current branch's upstream a second remote, ``fork``, that has the notes
+        branch too.
+        """
+        self.run_git("remote", "add", "fork", str(self.notes_remote_path))
+        self.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
+        self.run_git(
+            "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
         )
