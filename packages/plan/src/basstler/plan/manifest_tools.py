@@ -281,15 +281,13 @@ class BranchIndex:
         :raises MalformedBranchIndexError: If another line is not a branch and a plan.
         """
         identifiers = {}
-        for line_number, line in enumerate(text.splitlines(), start=1):
+        for line in text.splitlines():
             if not line.strip():
                 continue
             fields = line.split("\t")
             if len(fields) != 2:
                 raise MalformedBranchIndexError(
-                    index_path=ProjectLocation.PLAN_BRANCH_INDEX,
-                    line_number=line_number,
-                    line=line,
+                    index_path=ProjectLocation.PLAN_BRANCH_INDEX, line=line
                 )
             branch, plan_identifier = fields
             identifiers[branch] = plan_identifier

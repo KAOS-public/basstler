@@ -6,10 +6,12 @@ and this session's page on it.
 from __future__ import annotations
 
 import os
+from pathlib import PurePath, PurePosixPath
 
 import pytest
+import yaml
 
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.remote import GitHubRemote
@@ -21,11 +23,12 @@ from basstler.plan_site.contribution import HubContribution
 from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.session_page import (
+    UNPUBLISHED_SITE_ADDRESS,
+    SessionNotes,
     SessionPageLine,
     SessionPageReport,
-    SessionNotes,
 )
-from basstler.playbook.session_start import StepReport
+from basstler.playbook.session_start import SessionStartPhase, StepReport
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
 from basstler.text_file import TextFile
 
@@ -33,6 +36,7 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import ForkCheckout
+from basstler_testing.lost_git_object import lose_file
 
 SITE = SiteAddress(site_url=SiteSampleText.SITE_URL.value)
 """
@@ -66,6 +70,7 @@ def fetch_notes(
     checkout: ForkCheckout,
     site_url: str | None,
     remote_name: RemoteName = RemoteName.ORIGIN,
+    manifest_text: str = PLAN_MANIFEST,
 ) -> Repository:
     """
     Publish notes holding :data:`PLAN` and fetch them as a session start does.
@@ -73,6 +78,7 @@ def fetch_notes(
     :param checkout: The checkout the session works in.
     :param site_url: The site address the hub file names, ``None`` before one is chosen.
     :param remote_name: The remote the notes are published to.
+    :param manifest_text: What the notes hold as the plan's manifest.
     :return: The repository holding the notes.
     """
     remote = GitHubRemote(
@@ -92,7 +98,7 @@ def fetch_notes(
             ),
             PlanDocument.MANIFEST.path_within_notes_branch(
                 plan_identifier=PLAN.identifier
-            ): PLAN_MANIFEST,
+            ): manifest_text,
         },
         message="Write the notes",
     )
@@ -168,6 +174,25 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     )
 
 
+def test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configured_one(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The configured remote has no notes, so they come from the branch's upstream remote.
+    """
+    notes = fetch_notes(fork_checkout, SITE.site_url, RemoteName.UPSTREAM)
+    GitCommandRunner(working_directory=fork_checkout.project_root).run(
+        "checkout", "-b", ITEMLESS_BRANCH, "--track", f"{RemoteName.UPSTREAM}/main"
+    )
+    session = session_notes(fork_checkout)
+
+    assert session.notes_branch.location.remote == RemoteName.ORIGIN
+    assert session.notes_branch.fetch() == RemoteName.UPSTREAM
+    assert session.page_url(site=SITE) == (
+        SITE.plan_url(repository=notes, plan_identifier=PLAN.identifier)
+    )
+
+
 def test_names_the_site_alone_where_the_notes_remote_names_no_repository(
     fork_checkout: ForkCheckout,
 ):
@@ -200,6 +225,33 @@ def test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it(
     )
 
 
+@pytest.mark.parametrize(
+    "lost",
+    [
+        ProjectLocation.PLAN_BRANCH_INDEX,
+        PurePosixPath(
+            PlanDocument.MANIFEST.path_within_notes_branch(
+                plan_identifier=PLAN.identifier
+            )
+        ),
+    ],
+    ids=["index", "manifest"],
+)
+def test_notes_that_cannot_be_read_give_no_wider_page(
+    fork_checkout: ForkCheckout, lost: PurePath
+):
+    """
+    Naming the repository's or the plan's page instead would hide the failure.
+    """
+    fetch_notes(fork_checkout, SITE.site_url)
+    git = GitCommandRunner(working_directory=fork_checkout.project_root)
+    git.run("checkout", "-b", ITEM.branch)
+    lose_file(git=git, commit=FetchedBranchReference.PERSONAL_NOTES, path=lost)
+
+    with pytest.raises(GitCommandFailed):
+        session_notes(fork_checkout).page_url(site=SITE)
+
+
 # %% the row
 
 
@@ -209,6 +261,10 @@ def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
     """
     The row names the notes branch and the skill that registers the repository.
     """
+    GitCommandRunner(working_directory=fork_checkout.project_root).run(
+        "update-ref", FetchedBranchReference.PERSONAL_NOTES, "HEAD"
+    )
+
     assert SessionPageReport().run(
         project_root=fork_checkout.project_root
     ) == StepReport(
@@ -247,7 +303,7 @@ def test_a_site_without_an_address_yet_has_no_page(fork_checkout: ForkCheckout):
         project_root=fork_checkout.project_root
     ) == StepReport(
         line=SessionPageLine.REGISTERED.format(
-            site=SessionPageLine.NOT_PUBLISHED, position=""
+            site=UNPUBLISHED_SITE_ADDRESS, position=""
         )
     )
 
@@ -257,3 +313,45 @@ def test_the_page_is_in_the_default_playbook():
     Every session start without a playbook of its own names the plan site.
     """
     assert SessionPageReport() in HubContribution.playbook_components
+
+
+def test_a_hub_file_that_cannot_be_read_is_not_reported_as_missing(
+    fork_checkout: ForkCheckout,
+):
+    """
+    Registering the repository again would not help.
+    """
+    fetch_notes(fork_checkout, SITE.site_url)
+    lose_file(
+        git=GitCommandRunner(working_directory=fork_checkout.project_root),
+        commit=FetchedBranchReference.PERSONAL_NOTES,
+        path=SiteProjectLocation.PLAN_HUB,
+    )
+
+    with pytest.raises(GitCommandFailed):
+        SessionPageReport().run(project_root=fork_checkout.project_root)
+
+
+def test_a_manifest_that_is_no_yaml_is_named_by_its_path(fork_checkout: ForkCheckout):
+    """
+    The reader is told which of the notes' files to correct.
+    """
+    manifest = PurePosixPath(
+        PlanDocument.MANIFEST.path_within_notes_branch(plan_identifier=PLAN.identifier)
+    )
+    fetch_notes(fork_checkout, SITE.site_url, manifest_text="items: [")
+    GitCommandRunner(working_directory=fork_checkout.project_root).run(
+        "checkout", "-b", ITEM.branch
+    )
+
+    with pytest.raises(yaml.MarkedYAMLError) as raised:
+        session_notes(fork_checkout).page_url(site=SITE)
+
+    assert raised.value.problem_mark.name == manifest.as_posix()
+
+
+def test_the_page_is_looked_up_beside_the_other_checks():
+    """
+    The look-up changes nothing, so it need not wait for the steps that do.
+    """
+    assert SessionPageReport().phase is SessionStartPhase.CHECK

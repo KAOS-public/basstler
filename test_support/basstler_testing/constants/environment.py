@@ -137,6 +137,16 @@ class ConfigurationVariable(StrEnum):
     The ref the personal-notes branch is fetched into.
     """
 
+    CONFIGURED_NOTES_SOURCE = "CONFIGURED_NOTES_SOURCE"
+    """
+    The ref keeping what the configured remote last served of the notes branch.
+    """
+
+    UPSTREAM_NOTES_SOURCES = "UPSTREAM_NOTES_SOURCES"
+    """
+    The directory of the refs keeping what each upstream remote last served of it.
+    """
+
     PULL_REQUEST_PROGRESS_DIRECTORY = "PR_PROGRESS_DIRECTORY"
     """
     The notes branch's directory of progress notes.

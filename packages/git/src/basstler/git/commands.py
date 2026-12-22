@@ -498,6 +498,16 @@ class GitCommandRunner:
         shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
         return shown.output if shown.succeeded else None
 
+    def read_file_at(self, *, commit: str, path: str | PurePath) -> str | None:
+        """
+        :meth:`file_at`, except that a commit or a file git cannot read is an error.
+
+        :raises GitCommandFailed: If git cannot read the commit or the file it holds.
+        """
+        if not self.paths_at(path, commit=commit):
+            return None
+        return self.run("show", f"{commit}:{PurePosixPath(path)}")
+
     def paths_at(
         self, *paths: str | PurePath, commit: str
     ) -> tuple[PurePosixPath, ...]:

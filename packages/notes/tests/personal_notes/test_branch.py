@@ -15,7 +15,11 @@ from basstler.personal_notes.exceptions import (
     NotesPushRejectedError,
     UnsafeNotesPathError,
 )
+from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandRunner
+from basstler.git.remote import Remote
+from basstler.git.remote_branch import RemoteBranch
+from basstler.locations import RepositoryStateLocation
 from basstler.personal_notes.branch import (
     NotesBranchWriter,
     NotesEdit,
@@ -26,7 +30,11 @@ from basstler.personal_notes.branch import (
     ScratchWorktree,
 )
 from basstler.network_timeout import NETWORK_TIMEOUT
-from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
+from basstler.shell_configuration import (
+    FetchedBranchReference,
+    PersonalNotesSetting,
+)
+from basstler.text_file import TextFile
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.scratch_repository import (
@@ -193,6 +201,127 @@ def test_the_upstream_serves_the_branch_where_the_configured_remote_does_not_exi
     recovered.fetch()
 
     assert recovered.serving_remote() == str(configured)
+
+
+def advance_notes(repository: ScratchRepository) -> str:
+    """
+    Publish one more commit to the notes branch, without fetching it.
+
+    :param repository: The repository whose notes remote gets it.
+    :return: The commit.
+    """
+    return RemoteBranch(
+        repository=Remote(
+            git=GitCommandRunner(working_directory=repository.project_root),
+            location=str(repository.notes_remote_path),
+        ),
+        name=ScratchBranch.PERSONAL_NOTES,
+    ).write(files={"another-note.md": "more notes"}, message="Add a note")
+
+
+@pytest.mark.parametrize("last_served_by_upstream", [True, False])
+def test_the_last_of_two_fetches_decides_the_serving_remote(
+    notes_repository, last_served_by_upstream: bool
+):
+    """
+    What an earlier session start fetched from the other remote no longer counts.
+    """
+    track_notes_on_fork(notes_repository)
+    configured, unreachable = notes_repository.notes_remote_path, Path("no-such-remote")
+    first, last = (
+        (configured, unreachable)
+        if last_served_by_upstream
+        else (unreachable, configured)
+    )
+    notes_repository.resolve_notes_remote_to(remote=first)
+    notes_branch(notes_repository).fetch()
+    advance_notes(notes_repository)
+    notes_repository.resolve_notes_remote_to(remote=last)
+    branch = notes_branch(notes_repository)
+    served = branch.fetch()
+
+    assert served == ("fork" if last_served_by_upstream else str(configured))
+    assert branch.serving_remote() == served
+
+
+def test_the_serving_remote_stays_known_on_a_branch_with_another_upstream(
+    notes_repository,
+):
+    """
+    The notes stay the ones the fetch read, whatever is checked out since.
+    """
+    track_notes_on_fork(notes_repository)
+    notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
+    branch = notes_branch(notes_repository)
+    served = branch.fetch()
+    notes_repository.run_git("checkout", "--quiet", "-b", "a-branch-without-upstream")
+
+    assert branch.candidate_remotes() == ["no-such-remote"]
+    assert branch.serving_remote() == served
+
+
+def test_notes_fetched_before_their_remote_was_kept_are_the_configured_remotes(
+    notes_repository,
+):
+    """
+    An earlier release kept the notes alone.
+    """
+    track_notes_on_fork(notes_repository)
+    git = GitCommandRunner(working_directory=notes_repository.project_root)
+    git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES, "HEAD")
+
+    assert notes_branch(notes_repository).serving_remote() == str(
+        notes_repository.notes_remote_path
+    )
+
+
+@pytest.mark.parametrize("cut_off_remote_is_configured", [True, False])
+@pytest.mark.parametrize("notes_moved", [True, False])
+def test_a_fetch_cut_off_between_its_two_references_names_no_wrong_remote_as_known(
+    notes_repository, cut_off_remote_is_configured: bool, notes_moved: bool
+):
+    """
+    With the notes moved alone, no remote is known to have served them, so the configured
+    one is named; with the source moved alone, the notes are still the earlier remote's.
+    """
+    track_notes_on_fork(notes_repository)
+    configured = str(notes_repository.notes_remote_path)
+    if cut_off_remote_is_configured:
+        notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
+    earlier = notes_branch(notes_repository).fetch()
+    notes_repository.resolve_notes_remote_to()
+    branch = notes_branch(notes_repository)
+    advance_notes(notes_repository)
+    cut_off = configured if cut_off_remote_is_configured else "fork"
+    moved = (
+        FetchedBranchReference.PERSONAL_NOTES
+        if notes_moved
+        else branch.source_reference(remote=cut_off)
+    )
+    branch.git.run("fetch", cut_off, f"+{ScratchBranch.PERSONAL_NOTES}:{moved}")
+
+    assert earlier != cut_off
+    assert branch.serving_remote() == (configured if notes_moved else earlier)
+
+
+def test_notes_are_written_where_the_repository_state_cannot_be(notes_repository):
+    """
+    Writing the notes needs the clone's references only.
+    """
+    branch = notes_branch(notes_repository)
+    state = branch.git.repository_state_path(location=RepositoryStateLocation.DIRECTORY)
+    DirectoryTree(root=state).remove()
+    TextFile(path=state).write(text="a file where the directory belongs")
+    track_notes_on_fork(notes_repository)
+    notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
+
+    assert (
+        NotesBranchWriter(branch=notes_branch(notes_repository)).write(
+            edit=NotesFileChanges(changes={PurePosixPath("a-note.md"): "a note\n"}),
+            message="Add a note",
+        )
+        is NotesWriteOutcome.PUSHED
+    )
 
 
 def test_fetching_a_missing_branch_names_every_remote_tried(notes_repository):

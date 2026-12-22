@@ -16,7 +16,7 @@ from abc import abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum, StrEnum
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import Annotated, Any
 
 import pydantic
@@ -33,7 +33,7 @@ from basstler.plan.citation_type import CitationType
 from basstler.plan.difficulty import ItemDifficulty
 from basstler.plan.model_alias import ModelAlias
 from basstler.regular_expression import Anchor, RegularExpression, Separator, Wildcard
-from basstler.text_file import TextFile
+from basstler.text_file import NamedTextStream, TextFile
 
 
 class ItemStatus(StrEnum):
@@ -1151,12 +1151,18 @@ class PlanManifest:
         return cls.from_yaml(text=TextFile(path=path).read())
 
     @classmethod
-    def from_yaml(cls, *, text: str) -> PlanManifest:
+    def from_yaml(cls, *, text: str, path: PurePath | None = None) -> PlanManifest:
         """
         :param text: The YAML text of a ``plan.yaml``.
+        :param path: What an error calls the file, its own name when none is given.
         :return: The manifest it holds, empty for an empty text.
         """
-        return cls(content=yaml.safe_load(text) or {})
+        return cls(
+            content=yaml.safe_load(
+                NamedTextStream(text=text, path=path or PurePath(PlanDocument.MANIFEST))
+            )
+            or {}
+        )
 
     @property
     def text(self) -> str:

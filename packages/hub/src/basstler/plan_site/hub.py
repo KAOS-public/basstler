@@ -33,13 +33,14 @@ from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
 from basstler.plan_site.exceptions import (
+    HubFileKeyMissingError,
     PlansCheckoutFailedError,
     RegistryUnreadableError,
 )
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
-from basstler.text_file import TextFile
+from basstler.text_file import NamedTextStream, TextFile
 from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -227,7 +228,12 @@ class PlanHub:
         """
         :param data: The parsed hub file.
         :return: The hub it describes.
+        :raises HubFileKeyMissingError: If the file names no registry.
         """
+        if HubFileKey.REGISTRY not in data:
+            raise HubFileKeyMissingError(
+                hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY
+            )
         return cls(
             registry=data[HubFileKey.REGISTRY],
             repositories=list(data.get(HubFileKey.REPOSITORIES) or []),
@@ -242,7 +248,9 @@ class PlanHub:
         :param text: The hub file's content, which may be absent.
         :return: The hub, or ``None`` when there is no file or it is empty.
         """
-        data = yaml.safe_load(text) if text else None
+        data = yaml.safe_load(
+            NamedTextStream(text=text or "", path=SiteProjectLocation.PLAN_HUB)
+        )
         return cls.from_mapping(data=data) if data else None
 
     @classmethod

@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+import yaml
 
 from basstler.git.commands import GitCommandRunner
 from basstler.github.login_lending import GitHubLoginLendingRunner
@@ -17,9 +18,13 @@ from basstler.github.repository import GitHubAddress, Repository
 from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.model import PlanDocument
-from basstler.plan_site.exceptions import RegistryUnreadableError
+from basstler.plan_site.exceptions import (
+    HubFileKeyMissingError,
+    RegistryUnreadableError,
+)
 from basstler.plan_site.hub import (
     HubCommand,
+    HubFileKey,
     NotesBranch,
     PlanHistory,
     PlanHub,
@@ -451,3 +456,29 @@ def test_the_page_url_command_fails_when_the_hub_names_no_site(
 
     assert status != 0
     assert capsys.readouterr().out == ""
+
+
+# %% a hub file that says too little
+
+
+def test_a_hub_file_without_its_registry_says_so():
+    """
+    The reader is told which file to correct, and what it lacks.
+    """
+    with pytest.raises(HubFileKeyMissingError) as raised:
+        PlanHub.from_yaml(text=f"{HubFileKey.SITE_URL}: https://an-owner.github.io/\n")
+
+    assert raised.value == HubFileKeyMissingError(
+        hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY
+    )
+    assert SiteProjectLocation.PLAN_HUB.as_posix() in str(raised.value)
+
+
+def test_a_hub_file_that_is_no_yaml_is_named_by_its_path():
+    """
+    PyYAML names the text it was given only where that has a name.
+    """
+    with pytest.raises(yaml.MarkedYAMLError) as raised:
+        PlanHub.from_yaml(text="repositories: [")
+
+    assert raised.value.problem_mark.name == SiteProjectLocation.PLAN_HUB.as_posix()

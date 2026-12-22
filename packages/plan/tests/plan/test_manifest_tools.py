@@ -173,13 +173,13 @@ def test_a_blank_line_of_the_index_names_no_branch():
 @pytest.mark.parametrize("line", ["branch-2 plan-b", "branch-2\tplan-b\textra"])
 def test_a_malformed_line_of_the_index_is_named(line: str):
     """
-    The reader is told which file to correct, and where in it.
+    The reader is told which file to correct, and which line of it.
     """
     with pytest.raises(MalformedBranchIndexError) as raised:
         BranchIndex.plan_identifiers_by_branch(text=f"branch-1\tplan-a\n{line}\n")
 
     assert raised.value == MalformedBranchIndexError(
-        index_path=ProjectLocation.PLAN_BRANCH_INDEX, line_number=2, line=line
+        index_path=ProjectLocation.PLAN_BRANCH_INDEX, line=line
     )
     assert ProjectLocation.PLAN_BRANCH_INDEX.as_posix() in str(raised.value)
 

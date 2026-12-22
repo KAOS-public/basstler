@@ -220,11 +220,6 @@ class MalformedBranchIndexError(DataclassException, ValueError):
     The index, relative to the notes branch's root.
     """
 
-    line_number: int
-    """
-    The line's number, counted from 1.
-    """
-
     line: str
     """
     The line.
@@ -232,8 +227,8 @@ class MalformedBranchIndexError(DataclassException, ValueError):
 
     def error_message(self) -> str:
         return (
-            f"{self.index_path.as_posix()}, line {self.line_number}: expected a branch "
-            f"and a plan's id with one tab between them, got {self.line!r}"
+            f"{self.index_path.as_posix()}: expected a branch and a plan's id with one "
+            f"tab between them on every line, got {self.line!r}"
         )
 
     def suggest_correction(self) -> str:

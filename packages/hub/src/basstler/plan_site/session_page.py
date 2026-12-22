@@ -7,7 +7,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path, PurePath
+from pathlib import Path, PurePath, PurePosixPath
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
@@ -46,10 +46,11 @@ class SessionPageLine(StrEnum):
     The plan site, and where this session's work sits on it.
     """
 
-    NOT_PUBLISHED = "not published yet"
-    """
-    What stands for the address of a site none was chosen for.
-    """
+
+UNPUBLISHED_SITE_ADDRESS = "not published yet"
+"""
+What stands for the address of a site none was chosen for.
+"""
 
 
 # %% the notes that place this session on the site
@@ -66,12 +67,13 @@ class SessionNotes:
     The branch holding them, reached from the checkout the session works in.
     """
 
-    def fetched_file(self, *, path: str | PurePath) -> str | None:
+    def read_fetched_file(self, *, path: str | PurePath) -> str | None:
         """
         :param path: A file's path on the notes branch.
         :return: Its text, ``None`` when the fetched notes have no such file.
+        :raises GitCommandFailed: If git cannot read the notes or the file they hold.
         """
-        return self.notes_branch.git.file_at(
+        return self.notes_branch.git.read_file_at(
             commit=FetchedBranchReference.PERSONAL_NOTES.value, path=path
         )
 
@@ -89,18 +91,20 @@ class SessionNotes:
             return site.site_url
         repository = Repository.from_remote_url(url=remote_url)
         branch_name = git.checked_out_branch()
-        index = self.fetched_file(path=ProjectLocation.PLAN_BRANCH_INDEX) or ""
+        index = self.read_fetched_file(path=ProjectLocation.PLAN_BRANCH_INDEX) or ""
         plan_identifier = BranchIndex.plan_identifiers_by_branch(text=index).get(
             branch_name
         )
         if plan_identifier is None:
             return site.page_url(repository=repository)
-        manifest = self.fetched_file(
-            path=PlanDocument.MANIFEST.path_within_notes_branch(
+        manifest_path = PurePosixPath(
+            PlanDocument.MANIFEST.path_within_notes_branch(
                 plan_identifier=plan_identifier
             )
         )
-        items = PlanManifest.from_yaml(text=manifest or "").items
+        items = PlanManifest.from_yaml(
+            text=self.read_fetched_file(path=manifest_path) or "", path=manifest_path
+        ).items
         return site.page_url(
             repository=repository,
             plan_identifier=plan_identifier,
@@ -134,13 +138,13 @@ class SessionPageReport(SessionStartStep):
             )
         )
         hub = PlanHub.from_yaml(
-            text=notes.fetched_file(path=SiteProjectLocation.PLAN_HUB)
+            text=notes.read_fetched_file(path=SiteProjectLocation.PLAN_HUB)
         )
         if hub is None:
             return StepReport(
                 line=SessionPageLine.NOT_REGISTERED.format(branch_name=location.branch)
             )
-        site = hub.site_url or SessionPageLine.NOT_PUBLISHED
+        site = hub.site_url or UNPUBLISHED_SITE_ADDRESS
         position = (
             notes.page_url(site=SiteAddress(site_url=hub.site_url))
             if hub.site_url

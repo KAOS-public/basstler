@@ -319,6 +319,11 @@ class GitOption(StrEnum):
     :attr:`PATTERN` does.
     """
 
+    POINTS_AT = "--points-at"
+    """
+    Lists only the references at the commit given as its value.
+    """
+
     PORCELAIN = "--porcelain"
     """
     Prints the status in the stable format meant for scripts.

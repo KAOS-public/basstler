@@ -22,9 +22,11 @@ from basstler.personal_notes.exceptions import (
     UnsafeNotesPathError,
 )
 from basstler.git.commands import GitCommandRunner
-from basstler.locations import RepositoryStateLocation
-from basstler.shell_configuration import PersonalNotesSetting
-from basstler.shell_configuration import FetchedBranchReference
+from basstler.shell_configuration import (
+    FetchedBranchReference,
+    NotesSourceReference,
+    PersonalNotesSetting,
+)
 from basstler.text_file import TextFile
 from basstler.git.command_options import GitOption
 
@@ -118,7 +120,7 @@ class PersonalNotesBranch:
     def fetch_if_present(self) -> str | None:
         """
         Fetch the branch into :attr:`FetchedBranchReference.PERSONAL_NOTES` from the
-        first remote that has it.
+        first remote that has it, and into that remote's :meth:`source_reference`.
 
         :return: That remote, ``None`` when no candidate remote has the branch.
         """
@@ -130,8 +132,9 @@ class PersonalNotesBranch:
                 remote,
                 f"+refs/heads/{self.location.branch}:"
                 f"{FetchedBranchReference.PERSONAL_NOTES}",
+                f"+refs/heads/{self.location.branch}:"
+                f"{self.source_reference(remote=remote)}",
             ).succeeded:
-                self.record_serving_remote(remote=remote)
                 return remote
         return None
 
@@ -150,40 +153,44 @@ class PersonalNotesBranch:
             )
         return remote
 
-    @property
-    def fallback_remote_record(self) -> TextFile:
+    def source_reference(self, *, remote: str) -> str:
         """
-        :return: The file naming the upstream remote the last fetch fell back to, there
-            only when it did.
+        :param remote: One of the candidates.
+        :return: The reference keeping what the remote last served.
         """
-        return TextFile(
-            path=self.git.repository_state_path(
-                location=RepositoryStateLocation.NOTES_FALLBACK_REMOTE_RECORD
-            )
-        )
-
-    def record_serving_remote(self, *, remote: str) -> None:
-        """
-        Keep which remote served the branch, for :meth:`serving_remote`.
-
-        :param remote: The candidate the branch was just fetched from.
-        """
-        record = self.fallback_remote_record
         if remote == self.location.remote:
-            record.path.unlink(missing_ok=True)
-            return
-        record.path.parent.mkdir(parents=True, exist_ok=True)
-        record.write(text=f"{remote}\n")
+            return NotesSourceReference.CONFIGURED_REMOTE
+        return f"{NotesSourceReference.UPSTREAM_REMOTES}/{remote}"
 
     def serving_remote(self) -> str:
         """
-        :return: The remote the branch was last fetched from, by a hook or by
-            :meth:`fetch`; the configured one where it was never fetched.
+        :return: The remote the fetched notes came from, whether a hook or :meth:`fetch`
+            fetched them. Where several served that same commit, the first candidate.
+
+        .. note::
+            A remote counts only while its :meth:`source_reference` equals the notes'
+            reference, so a fetch cut off between the two names no wrong remote as known.
+            Where none counts, the configured one is named until the next fetch.
         """
-        record = self.fallback_remote_record
-        if not record.path.is_file():
-            return self.location.remote
-        return record.read().strip()
+        sources = self.git.attempt(
+            "for-each-ref",
+            GitOption.REFERENCE_NAME_FORMAT,
+            f"{GitOption.POINTS_AT}={FetchedBranchReference.PERSONAL_NOTES}",
+            NotesSourceReference.CONFIGURED_REMOTE,
+            NotesSourceReference.UPSTREAM_REMOTES,
+        ).output.splitlines()
+        served_by = (
+            source.removeprefix(f"{NotesSourceReference.UPSTREAM_REMOTES}/")
+            for source in sources
+        )
+        return next(
+            (
+                remote
+                for remote in (*self.candidate_remotes(), *served_by)
+                if self.source_reference(remote=remote) in sources
+            ),
+            self.location.remote,
+        )
 
 
 # %% writing
