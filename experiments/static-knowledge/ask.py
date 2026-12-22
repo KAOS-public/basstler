@@ -107,7 +107,11 @@ class Facts:
             for fact in facts:
                 if fact["kind"] in ENTERED or fact["kind"] == "unresolved":
                     kind = fact["kind"]
-                    key = f"?.{fact['target']}" if kind == "unresolved" else fact["target"]
+                    key = (
+                        f"?.{fact['target']}"
+                        if kind == "unresolved"
+                        else fact["target"]
+                    )
                     found[key].append((scope, fact))
         return found
 
@@ -137,24 +141,34 @@ class Facts:
         owner, _, name = target.rpartition(".")
         for declared in self.declared_above(target):
             for scope, fact in self.users.get(declared, ()):
-                yield Step(scope, f"{fact['kind']} {declared} at line {fact['line']}", True)
+                yield Step(
+                    scope, f"{fact['kind']} {declared} at line {fact['line']}", True
+                )
         if name in BUILT_BY:
             for built in {owner, *self.subclasses[owner]}:
                 for scope, fact in self.users.get(built, ()):
-                    yield Step(scope, f"{fact['kind']} {built} at line {fact['line']}", True)
+                    yield Step(
+                        scope, f"{fact['kind']} {built} at line {fact['line']}", True
+                    )
         if self.is_test_scope(target):
             module = target.rpartition(".")[0]
             folder = module.rpartition(".")[0]
             for function in self.functions_by_parameter.get(name, ()):
-                if function.startswith((f"{module}.", f"{folder}.")) and self.is_test_scope(
-                    function
-                ):
+                if function.startswith(
+                    (f"{module}.", f"{folder}.")
+                ) and self.is_test_scope(function):
                     yield Step(function, f"takes the fixture {name}", True)
         if guess and not name.startswith("__"):
             for scope, fact in self.users.get(f"?.{name}", ()):
-                yield Step(scope, f"uses .{name} of an unknown value, line {fact['line']}", False)
+                yield Step(
+                    scope,
+                    f"uses .{name} of an unknown value, line {fact['line']}",
+                    False,
+                )
 
-    def reached_from(self, target: str, guess: bool) -> dict[str, tuple[str, str] | None]:
+    def reached_from(
+        self, target: str, guess: bool
+    ) -> dict[str, tuple[str, str] | None]:
         """
         Every scope from which a definition can be reached, with the next step towards it.
         """
@@ -184,7 +198,11 @@ def group_of(scope: str) -> str:
     The test group a scope of the tests belongs to.
     """
     parts = scope.split(".")
-    return parts[0].removeprefix("tests_").replace("_", "-") if parts[0] != "test" else parts[2]
+    return (
+        parts[0].removeprefix("tests_").replace("_", "-")
+        if parts[0] != "test"
+        else parts[2]
+    )
 
 
 def main() -> None:
@@ -206,13 +224,19 @@ def main() -> None:
             print(*sorted(facts.family(options.name)), sep="\n")
         case "users":
             for step in facts.steps_into(options.name, options.guess):
-                print("certain" if step.is_certain else "by name", step.scope, "|", step.reason)
+                print(
+                    "certain" if step.is_certain else "by name",
+                    step.scope,
+                    "|",
+                    step.reason,
+                )
         case "tests":
             seen = facts.reached_from(options.name, options.guess)
             tests = [
                 scope
                 for scope in seen
-                if facts.is_test_scope(scope) and scope.rpartition(".")[2].startswith("test")
+                if facts.is_test_scope(scope)
+                and scope.rpartition(".")[2].startswith("test")
             ]
             by_group = Counter(map(group_of, tests))
             for group, count in sorted(by_group.items()):

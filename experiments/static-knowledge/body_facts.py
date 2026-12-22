@@ -21,9 +21,12 @@ from mypy.types import (
     AnyType,
     CallableType,
     Instance,
+    LiteralType,
     Overloaded,
     ProperType,
+    TupleType,
     Type,
+    TypedDictType,
     TypeType,
     TypeVarType,
     UnionType,
@@ -218,7 +221,9 @@ class BodyReader(TraverserVisitor):
         """
         return ".".join([self.prefix, *self.scopes])
 
-    def add(self, kind: FactKind, target: str, node: nodes.Context, detail: str = "") -> None:
+    def add(
+        self, kind: FactKind, target: str, node: nodes.Context, detail: str = ""
+    ) -> None:
         """
         Record a fact of the scope being read.
         """
@@ -234,7 +239,9 @@ class BodyReader(TraverserVisitor):
             if argument.initializer is not None:
                 argument.initializer.accept(self)
         self.scopes.append(o.name)
-        self.parameters[self.scope] = [argument.variable.name for argument in o.arguments]
+        self.parameters[self.scope] = [
+            argument.variable.name for argument in o.arguments
+        ]
         o.body.accept(self)
         self.scopes.pop()
 
@@ -280,12 +287,12 @@ class BodyReader(TraverserVisitor):
                 yield found.type_object()
             case AnyType():
                 yield None
-            case _:
-                fallback = getattr(found, "partial_fallback", None) or getattr(
-                    found, "fallback", None
-                )
-                if isinstance(fallback, Instance):
-                    yield fallback.type
+            case TupleType():
+                yield found.partial_fallback.type
+            case CallableType() | LiteralType() | TypedDictType():
+                yield found.fallback.type
+            case Overloaded():
+                yield found.fallback.type
 
     def member(self, owner: nodes.TypeInfo, name: str) -> tuple[str, bool]:
         """
@@ -299,11 +306,17 @@ class BodyReader(TraverserVisitor):
         holder = next(
             (base.fullname for base in owner.mro if name in base.names), owner.fullname
         )
-        runs = isinstance(node, nodes.FuncDef | nodes.OverloadedFuncDef | nodes.Decorator)
+        runs = isinstance(
+            node, nodes.FuncDef | nodes.OverloadedFuncDef | nodes.Decorator
+        )
         return f"{holder}.{name}", runs
 
     def use_member(
-        self, expression: nodes.Expression, name: str, node: nodes.Context, detail: str = ""
+        self,
+        expression: nodes.Expression,
+        name: str,
+        node: nodes.Context,
+        detail: str = "",
     ) -> None:
         """
         Record the use of a member of a value.
@@ -336,7 +349,9 @@ class BodyReader(TraverserVisitor):
         """
         given = []
         for kind, name in zip(call.arg_kinds, call.arg_names, strict=True):
-            given.append(name or {nodes.ARG_STAR: "*", nodes.ARG_STAR2: "**"}.get(kind, "_"))
+            given.append(
+                name or {nodes.ARG_STAR: "*", nodes.ARG_STAR2: "**"}.get(kind, "_")
+            )
         return ", ".join(given)
 
     def visit_call_expr(self, o: nodes.CallExpr) -> None:
@@ -359,7 +374,9 @@ class BodyReader(TraverserVisitor):
         for argument in o.args:
             argument.accept(self)
 
-    def use_name(self, o: nodes.RefExpr, detail: str = "", is_called: bool = False) -> None:
+    def use_name(
+        self, o: nodes.RefExpr, detail: str = "", is_called: bool = False
+    ) -> None:
         """
         Record what a resolved name stands for.
         """
@@ -368,8 +385,12 @@ class BodyReader(TraverserVisitor):
         if isinstance(node, nodes.TypeInfo):
             kind = FactKind.CONSTRUCTS if is_called else FactKind.MENTIONS
             self.add(kind, node.fullname, o, detail)
-        elif isinstance(node, nodes.FuncDef | nodes.OverloadedFuncDef | nodes.Decorator):
-            self.add(FactKind.CALLS if is_called else FactKind.MENTIONS, name, o, detail)
+        elif isinstance(
+            node, nodes.FuncDef | nodes.OverloadedFuncDef | nodes.Decorator
+        ):
+            self.add(
+                FactKind.CALLS if is_called else FactKind.MENTIONS, name, o, detail
+            )
         elif isinstance(node, nodes.Var) and o.kind == nodes.GDEF:
             self.add(FactKind.READS_MODULE_VALUE, name, o)
         elif is_called and isinstance(node, nodes.Var):
@@ -419,18 +440,24 @@ class BodyReader(TraverserVisitor):
         """
         Record the methods the comparisons call.
         """
-        for left, operator, right in zip(o.operands, o.operators, o.operands[1:], strict=False):
+        for left, operator, right in zip(
+            o.operands, o.operators, o.operands[1:], strict=False
+        ):
             self.use_operator(right if "in" in operator else left, operator, o)
         super().visit_comparison_expr(o)
 
-    def use_operator(self, operand: nodes.Expression, operator: str, node: nodes.Context) -> None:
+    def use_operator(
+        self, operand: nodes.Expression, operator: str, node: nodes.Context
+    ) -> None:
         """
         Record the call an operator makes on an operand.
         """
         if operator in OPERATOR_METHODS:
             self.use_implicit(operand, OPERATOR_METHODS[operator], node)
 
-    def use_implicit(self, operand: nodes.Expression, name: str, node: nodes.Context) -> None:
+    def use_implicit(
+        self, operand: nodes.Expression, name: str, node: nodes.Context
+    ) -> None:
         """
         Record a method the language calls on a value, where its class defines one.
         """
@@ -522,7 +549,9 @@ class SourceTree:
             if parts[-1] == "__init__":
                 parts = parts[:-1]
             if parts:
-                yield BuildSource(str(path), ".".join((*filter(None, [self.prefix]), *parts)))
+                yield BuildSource(
+                    str(path), ".".join((*filter(None, [self.prefix]), *parts))
+                )
 
 
 def basstler_sources(root: Path) -> Iterator[BuildSource]:
@@ -571,7 +600,7 @@ def read(
     facts: dict[str, list[dict[str, object]]] = {}
     parameters: dict[str, list[str]] = {}
     classes: dict[str, dict[str, object]] = {}
-    for module, path in wanted.items():
+    for module in wanted:
         tree = result.files.get(module)
         if tree is None:
             continue
@@ -580,8 +609,15 @@ def read(
         parameters |= reader.parameters
         for scope, found in reader.facts.items():
             facts[scope] = [
-                {"kind": fact.kind, "target": fact.target, "line": fact.line, "detail": fact.detail}
-                for fact in sorted(found, key=lambda fact: (fact.line, fact.kind, fact.target))
+                {
+                    "kind": fact.kind,
+                    "target": fact.target,
+                    "line": fact.line,
+                    "detail": fact.detail,
+                }
+                for fact in sorted(
+                    found, key=lambda fact: (fact.line, fact.kind, fact.target)
+                )
             ]
         for name, node, _ in tree.local_definitions():
             if isinstance(node.node, nodes.TypeInfo):
@@ -613,14 +649,24 @@ def main() -> None:
     root = options.root.resolve()
     if options.repository == "basstler":
         sources = list(basstler_sources(root))
-        search = [*map(str, sorted(root.glob("packages/*/src"))), str(root / "test_support")]
+        search = [
+            *map(str, sorted(root.glob("packages/*/src"))),
+            str(root / "test_support"),
+        ]
     else:
         sources = list(krrood_sources(root))
         search = [*map(str, sorted(root.glob("krrood/*/src"))), str(root)]
     content = read(sources, options.python, search)
     options.output.write_text(json.dumps(content), encoding="utf-8")
     facts = content["facts"]
-    print(len(sources), "modules,", len(facts), "scopes,", sum(map(len, facts.values())), "facts")
+    print(
+        len(sources),
+        "modules,",
+        len(facts),
+        "scopes,",
+        sum(map(len, facts.values())),
+        "facts",
+    )
 
 
 if __name__ == "__main__":

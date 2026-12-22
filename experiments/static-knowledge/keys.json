@@ -1,0 +1,91 @@
+[
+  {
+    "identifier": "basstler-callers-1",
+    "function": "basstler.plan.merge.PlanVersion.manifest_content",
+    "answer": [
+      "basstler.plan.merge.ManifestFieldPart.parts_of",
+      "basstler.plan.merge.ManifestFieldPart.value_in",
+      "basstler.plan.merge.PlanMerge.plan_identifier",
+      "basstler.plan.merge.PlanVersion.items_by_identifier"
+    ],
+    "refuted": []
+  },
+  {
+    "identifier": "basstler-reach-1",
+    "function": "basstler.plan.save_staging.PlanSave.stage",
+    "answer": [
+      "plan"
+    ]
+  },
+  {
+    "identifier": "basstler-counterfactual-1",
+    "function": "basstler.github.post.GitHubPost.from_markdown",
+    "answer": "no",
+    "is_settled": true
+  },
+  {
+    "identifier": "basstler-semi_factual-1",
+    "function": "basstler.git.commands.GitCommandRunner.merge_base",
+    "answer": "no",
+    "test_runs_the_function": true,
+    "passes_when_it_raises": false,
+    "is_settled": true
+  },
+  {
+    "identifier": "basstler-hypothetical-1",
+    "function": "basstler.code_rules.package_boundaries.PackageBoundaryChecker.violations",
+    "answer": [
+      "rules"
+    ],
+    "failing_tests": {
+      "rules": 61
+    },
+    "failing_tests_that_do_not_run_it": 50
+  },
+  {
+    "identifier": "basstler-goal-1",
+    "function": "basstler.github.repository.Repository._remote_url_segments",
+    "answer": "basstler.github.repository.Repository._remote_url_segments"
+  },
+  {
+    "identifier": "krrood-callers-1",
+    "function": "krrood.entity_query_language.verbalization.grammar.match.assembler.MatchAssembler._where_block",
+    "answer": [
+      "krrood.entity_query_language.verbalization.grammar.match.assembler.MatchAssembler.realize"
+    ],
+    "refuted": []
+  },
+  {
+    "identifier": "krrood-reach-1",
+    "function": "krrood.ormatic.data_access_objects.from_dao_conversion.FromDataAccessObjectConversion._alternative_parent",
+    "answer": [
+      "test_ormatic"
+    ]
+  },
+  {
+    "identifier": "krrood-counterfactual-1",
+    "function": "krrood.rustworkx_utils.graph_visualizer.GraphVisualizer._order_layers_barycentric",
+    "answer": "yes",
+    "is_settled": true
+  },
+  {
+    "identifier": "krrood-semi_factual-1",
+    "function": "krrood.development_tools.agents.positional_parameters.PositionalParametersChecker.may_be_called_positionally",
+    "answer": "yes",
+    "test_runs_the_function": false,
+    "passes_when_it_raises": true,
+    "is_settled": true
+  },
+  {
+    "identifier": "krrood-hypothetical-2",
+    "function": "krrood.entity_query_language.verbalization.grammar.conditions.assembler.ConditionAssembler.attribute_modifier",
+    "answer": [],
+    "failing_tests": {},
+    "failing_tests_that_do_not_run_it": 0
+  },
+  {
+    "identifier": "krrood-goal-1",
+    "function": "krrood.code_generation.object_to_source.value_to_source",
+    "answer": "krrood.code_generation.object_to_source.value_to_source"
+  }
+]

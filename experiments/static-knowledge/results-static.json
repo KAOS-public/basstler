@@ -1,0 +1,50 @@
+[
+  {
+    "identifier": "basstler-callers-1",
+    "result": "right"
+  },
+  {
+    "identifier": "basstler-reach-1",
+    "result": "right"
+  },
+  {
+    "identifier": "basstler-counterfactual-1",
+    "result": "don't know"
+  },
+  {
+    "identifier": "basstler-semi_factual-1",
+    "result": "right"
+  },
+  {
+    "identifier": "basstler-hypothetical-1",
+    "result": "wrong"
+  },
+  {
+    "identifier": "basstler-goal-1",
+    "result": "right"
+  },
+  {
+    "identifier": "krrood-callers-1",
+    "result": "right"
+  },
+  {
+    "identifier": "krrood-reach-1",
+    "result": "right"
+  },
+  {
+    "identifier": "krrood-counterfactual-1",
+    "result": "right"
+  },
+  {
+    "identifier": "krrood-semi_factual-1",
+    "result": "right"
+  },
+  {
+    "identifier": "krrood-hypothetical-2",
+    "result": "right"
+  },
+  {
+    "identifier": "krrood-goal-1",
+    "result": "right"
+  }
+]
