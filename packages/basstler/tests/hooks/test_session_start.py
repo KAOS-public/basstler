@@ -28,7 +28,9 @@ from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.document_references import CitedNames, ShippedModules
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.github.release_version import ReleaseVersion
+from basstler.github.repository import Repository
 from basstler.locations import (
     BasstlerVariable,
     PackageLocation,
@@ -2486,7 +2488,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 21
+SESSION_START_PYTHON_STARTS = 19
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2833,51 +2835,6 @@ def test_installs_no_action_on_a_fork_that_has_none(
     ) == summary_message(SummaryMessage.ACTION_NOT_INSTALLED)
 
 
-# %% the Actions usage line
-
-
-def test_reports_no_workflow_near_a_ceiling_where_the_budget_sets_none(
-    session_start_repository: ScratchRepository,
-):
-    """
-    A budget without daily ceilings has nothing to compare the runs with, so no run is
-    read and nothing is flagged.
-    """
-    session_start_repository.add_remote("origin", "https://github.com/owner/project")
-
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.ACTIONS_USAGE) == summary_message(
-        SummaryMessage.ACTIONS_USAGE_WITHIN_BUDGET
-    )
-
-
-def test_reports_usage_as_not_checked_where_the_repository_is_unknown(
-    session_start_repository: ScratchRepository,
-):
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.ACTIONS_USAGE) == summary_message(
-        SummaryMessage.ACTIONS_USAGE_NOT_CHECKED
-    )
-
-
-# %% the main tests line
-
-
-def test_reports_main_s_tests_as_not_checked_where_the_repository_is_unknown(
-    session_start_repository: ScratchRepository,
-):
-    result = publish_and_run(session_start_repository)
-
-    assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.MAIN_TESTS) == summary_message(
-        SummaryMessage.MAIN_TESTS_NOT_CHECKED
-    )
-
-
 # %% the playbook's session-start steps
 
 
@@ -2960,6 +2917,24 @@ def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook
     )
 
 
+def test_the_checks_of_github_are_not_checked_where_the_repository_is_unknown(
+    session_start_repository: ScratchRepository,
+):
+    """
+    Neither row reads as a pass where nothing says which repository to ask about.
+    """
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.GITHUB_CHECKS)
+
+    assert result.returncode == 0, result.stderr
+    with pytest.raises(GitCommandFailed) as unnamed:
+        Repository.from_configured_remote(
+            GitCommandRunner(session_start_repository.project_root)
+        )
+    for label in (SummaryLine.ACTIONS_USAGE, SummaryLine.MAIN_TESTS):
+        row = SummaryRow.from_failure(label, unnamed.value)
+        assert row.rendered in result.stdout.splitlines()
+
+
 def test_a_runner_that_fails_leaves_one_row_saying_so(
     session_start_repository: ScratchRepository,
 ):
@@ -2981,8 +2956,8 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
             f'"${{BASSTLER_PYTHON}}" -m {basstler.playbook.session_start.__name__}',
         )
     )
-    assert summary_value(result.stdout, SummaryLine.MAIN_TESTS) == summary_message(
-        SummaryMessage.MAIN_TESTS_NOT_CHECKED
+    assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == summary_message(
+        SummaryMessage.ENVIRONMENTS_NONE_REMOVED
     )
 
 

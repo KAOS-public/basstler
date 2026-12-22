@@ -385,31 +385,6 @@ class SummaryMessage(StrEnum):
     The Action runs another release, and bringing it to this session's failed.
     """
 
-    ACTIONS_USAGE_NOT_CHECKED = "actions_usage_line_not_checked"
-    """
-    The workflow runs could not be read.
-    """
-
-    ACTIONS_USAGE_WITHIN_BUDGET = "actions_usage_line_within_budget"
-    """
-    No workflow is near a daily ceiling.
-    """
-
-    MAIN_TESTS_NOT_CHECKED = "main_tests_line_not_checked"
-    """
-    The repository's issues could not be read.
-    """
-
-    MAIN_TESTS_PASSING = "main_tests_line_passing"
-    """
-    No issue reports the default branch's tests failing.
-    """
-
-    MAIN_TESTS_FAILING = "main_tests_line_failing"
-    """
-    An open issue reports the default branch's tests failing.
-    """
-
     SESSION_START_STEPS_NOT_RUN = "session_start_steps_line_not_run"
     """
     The runner of the playbook's session-start steps failed.

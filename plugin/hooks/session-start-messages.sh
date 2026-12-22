@@ -394,42 +394,6 @@ environments_line_removed() {
   printf 'removed %s - their projects are gone' "${removed}"
 }
 
-# %% the Actions usage line
-
-# actions_usage_line_not_checked: the usage could not be measured.
-actions_usage_line_not_checked() {
-  printf 'not checked - could not read the repository'"'"'s workflow runs'
-}
-
-# actions_usage_line_within_budget: no workflow is near a daily ceiling.
-actions_usage_line_within_budget() {
-  printf 'no workflow is near a daily ceiling'
-}
-
-# actions_usage_line_flagged: some workflows are near or over a daily ceiling.
-# $1 is the flagged workflows, one per line.
-actions_usage_line_flagged() {
-  local flagged="$1"
-  printf 'near or over a daily ceiling:\n%s' "$(printf '%s\n' "${flagged}" | sed 's/^/    /')"
-}
-
-# %% the main tests line
-
-# main_tests_line_not_checked: the repository's issues could not be read.
-main_tests_line_not_checked() {
-  printf "not checked - could not read the repository's issues"
-}
-
-# main_tests_line_passing: no issue reports the default branch's tests failing.
-main_tests_line_passing() {
-  printf 'no open issue reports them failing'
-}
-
-# main_tests_line_failing: $1 is the open issue reporting them failing.
-main_tests_line_failing() {
-  printf 'failing - fix them first: %s' "$1"
-}
-
 # %% the session-start steps line
 
 # session_start_steps_line_not_run: the runner of the session-start steps failed, so

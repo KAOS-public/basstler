@@ -561,12 +561,6 @@ UPSTREAM_REVIEWS_MIRROR_MODULE="basstler.upstream_reviews.mirror"
 # holds the caller workflows and nothing of the project's.
 UPSTREAM_REVIEWS_ACTION_MODULE="basstler.upstream_reviews.action"
 UPSTREAM_REVIEWS_ACTION_BRANCH="basstler/upstream-reviews"
-# basstler.github.actions_usage: the last 24 hours of Actions runs and jobs per workflow against
-# the budget's daily ceilings - run by session-start.sh and by the test workflow.
-ACTIONS_USAGE_MODULE="basstler.github.actions_usage"
-# basstler.github.main_failure: the one issue open while the default branch's tests fail -
-# recorded by the test workflow, shown by session-start.sh.
-MAIN_FAILURE_MODULE="basstler.github.main_failure"
 # basstler.playbook.session_start: runs the playbook's session-start steps and prints
 # their rows of session-start.sh's summary.
 SESSION_START_MODULE="basstler.playbook.session_start"
