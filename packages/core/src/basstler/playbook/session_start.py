@@ -296,7 +296,7 @@ class StepRun:
         :param deadline_seconds: How long the run was waited for.
         :return: The step's row: its report, or why its subject was not checked.
         """
-        if not self.answer.done():
+        if not self.answer.done() or self.answer.cancelled():
             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)
         error = self.answer.exception()
         if error is not None:
