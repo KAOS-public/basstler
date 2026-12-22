@@ -147,16 +147,18 @@ class PersonalNotesBranch:
         """
         :return: The remote :meth:`fetch` gets a branch that exists from, without fetching
             it; no remote is asked where there is only one candidate.
+        :raises GitCommandTimedOut: If a remote asked does not answer in time.
         """
         *preferred, last = self.candidate_remotes()
-        return next(
-            (
-                remote
-                for remote in preferred
-                if RemoteBranch(Remote(self.git, remote), self.location.branch).exists()
-            ),
-            last,
-        )
+        for remote in preferred:
+            listing = RemoteBranch(
+                Remote(self.git, remote), self.location.branch
+            ).listing_attempt()
+            if listing.timed_out:
+                listing.raise_if_failed()
+            if listing.output:
+                return remote
+        return last
 
 
 # %% writing
