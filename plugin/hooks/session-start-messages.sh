@@ -213,16 +213,6 @@ git_identity_line_written() {
   printf "set from '%s' (%s): %s" "${notes_branch}" "${identity_path}" "${identity}"
 }
 
-# %% the default branch line
-
-# default_branch_line_not_synced: the module that catches the default branch
-# up could not run at all, so there is no outcome to report rather than a
-# clean one. Every outcome it can reach is worded by the module itself.
-default_branch_line_not_synced() {
-  local module="$1"
-  printf 'not synced - %s did not run' "${module}"
-}
-
 # %% the setup line
 
 # setup_line_not_checked: check-setup.sh is not in this plugin, so there is
@@ -380,12 +370,6 @@ release_line_package_not_read() {
   printf "could not read the installed package's version - see the dependencies line"
 }
 
-# plugin_updates_line_failed: whether the plugin updates itself could not be read.
-plugin_updates_line_failed() {
-  local error="$1"
-  printf 'could not read whether the plugin updates itself (%s)' "${error}"
-}
-
 # %% the environments line
 
 # environments_line_none_removed: every other package environment still has
@@ -409,4 +393,19 @@ session_start_steps_line_not_run() {
   local error="$1"
   local command="$2"
   printf 'not run (%s) - run: %s' "${error}" "${command}"
+}
+
+# %% the rows of the session-start steps
+
+# session_start_rows_labelled: of the rows $2 the runner printed, the one labelled $1
+# with the lines listed below it; nothing where there is none.
+session_start_rows_labelled() {
+  printf '%s\n' "$2" \
+    | awk -v label="  $1:" '/^  [^ ]/ { labelled = index($0, label) == 1 } labelled'
+}
+
+# session_start_rows_not_labelled: the rows $2 without the one labelled $1.
+session_start_rows_not_labelled() {
+  printf '%s\n' "$2" \
+    | awk -v label="  $1:" '/^  [^ ]/ { labelled = index($0, label) == 1 } !labelled'
 }

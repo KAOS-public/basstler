@@ -9,12 +9,14 @@ import os
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import Barrier, Event
 
 from basstler.class_property import classproperty
 from basstler.playbook.session_start import (
+    CheckoutChangingStep,
     SessionStartPhase,
     SessionStartStep,
     StepReport,
@@ -124,6 +126,64 @@ class SlowUpdate(LocalStep):
         time.sleep(self.seconds)
         TextFile(project_root / self.written_file).write(self.line)
         return super().run(project_root)
+
+
+# %% a step that changes the checkout
+
+
+@dataclass(frozen=True)
+class CheckoutChange(CheckoutChangingStep):
+    """
+    A step whose change of the checkout, and the preparation before it, each take as
+    long as they are given.
+    """
+
+    line: str
+    """
+    What its row says, and what it writes.
+    """
+
+    preparing_seconds: float = 0.0
+    """
+    How long the preparation takes.
+    """
+
+    changing_seconds: float = 0.0
+    """
+    How long the change takes, after which it writes :attr:`changed_file`.
+    """
+
+    prepared: Event = field(default_factory=Event, compare=False)
+    """
+    Set once the preparation is over.
+    """
+
+    changed_file: str = "changed.txt"
+    """
+    The file it writes, relative to the project's root.
+    """
+
+    @classproperty
+    def phase(cls) -> SessionStartPhase:
+        return SessionStartPhase.UPDATE
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "checkout"
+
+    def prepare(self, project_root: Path) -> Callable[[], StepReport]:
+        time.sleep(self.preparing_seconds)
+        self.prepared.set()
+        return lambda: self.change(project_root)
+
+    def change(self, project_root: Path) -> StepReport:
+        """
+        :param project_root: The checkout to write to.
+        :return: The step's row, once the file is written.
+        """
+        time.sleep(self.changing_seconds)
+        TextFile(project_root / self.changed_file).write(self.line)
+        return StepReport(self.line)
 
 
 # %% steps that misbehave

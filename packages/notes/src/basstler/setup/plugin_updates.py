@@ -172,6 +172,20 @@ class PluginInstallation:
     organization installs, beyond the reach of ``/plugin``'s settings.
     """
 
+    @classmethod
+    def of_session(cls, plugin_root: Path, project_root: Path) -> PluginInstallation:
+        """
+        :param plugin_root: The running plugin's directory.
+        :param project_root: The project the session runs in.
+        :return: The plugin as the session running this was started with it.
+        """
+        return cls(
+            plugin_root,
+            ClaudeCodeStateLocation.state_directory(),
+            project_root,
+            ClaudeCodeVariable.REMOTE.is_true(),
+        )
+
     @property
     def marketplace(self) -> str | None:
         """
@@ -233,6 +247,16 @@ class PluginInstallation:
             *(settings.marketplaces.get(marketplace) for settings in declared),
         ]
         return any(entry.auto_update for entry in entries if entry is not None)
+
+    def record(self, running: ReleaseVersion | None) -> None:
+        """
+        Keep the plugin's release and source as the user's :class:`SessionPluginRecord`.
+
+        :param running: The release this session runs, ``None`` for no release.
+        """
+        SessionPluginRecord(self.source, running).write(
+            SessionPluginRecord.path_for_current_user()
+        )
 
     def update_status(
         self, running: ReleaseVersion | None, latest: ReleaseVersion | None
@@ -302,17 +326,13 @@ def print_update_status(
     :param record: Whether to keep the plugin's release and source as the
         :class:`SessionPluginRecord` of the user.
     """
-    installation = PluginInstallation(
+    installation = PluginInstallation.of_session(
         plugin_root,
-        ClaudeCodeStateLocation.state_directory(),
         Path(os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())),
-        ClaudeCodeVariable.REMOTE.is_true(),
     )
     running = ReleaseVersion.installed(Distribution.NOTES)
     if record:
-        SessionPluginRecord(installation.source, running).write(
-            SessionPluginRecord.path_for_current_user()
-        )
+        installation.record(running)
     status = installation.update_status(
         running, ReleaseVersion.from_tag(latest_release)
     )

@@ -163,18 +163,6 @@ case "${BASSTLER_RELEASE_STATE}" in
     SUMMARY_RELEASE="$(release_line_package_not_read)" ;;
 esac
 
-# Whether Claude Code updates the plugin by itself, and a newer release when one is
-# out: a plugin that does not update itself falls behind every release unnoticed.
-# --record keeps its release and source for the local site, which has no session.
-if PLUGIN_UPDATES_ROW="$("${BASSTLER_PYTHON}" -m "${PLUGIN_UPDATES_MODULE}" \
-    --plugin-root "${PLUGIN_ROOT}" --latest-release "$(latest_basstler_release || true)" \
-    --record 2>&1)"; then
-  SUMMARY_PLUGIN_UPDATES="$(printf '%s\n' "${PLUGIN_UPDATES_ROW}" | cut -f 2-)"
-else
-  SUMMARY_PLUGIN_UPDATES="$(plugin_updates_line_failed \
-    "$(printf '%s\n' "${PLUGIN_UPDATES_ROW}" | tail -n 1)")"
-fi
-
 # After the install, so it names the environment's interpreter once one exists.
 # The environment's directory too, so a command run in another repository the
 # session has attached runs this one rather than creating its own.
@@ -453,15 +441,6 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PERSONAL_SETTINGS_PATH}" 2>/de
   fi
 fi
 
-# Default branch, caught up with the upstream this fork tracks: a stale base is
-# invisible from inside the clone. Fast-forward only, never fatal; the
-# checked-out branch moves along only when it has no commits of its own.
-SUMMARY_DEFAULT_BRANCH="$(default_branch_line_not_synced "${DEFAULT_BRANCH_SYNC_MODULE}")"
-if DEFAULT_BRANCH_REPORT="$("${BASSTLER_PYTHON}" -m "${DEFAULT_BRANCH_SYNC_MODULE}" \
-    2>/dev/null)"; then
-  SUMMARY_DEFAULT_BRANCH="${DEFAULT_BRANCH_REPORT}"
-fi
-
 # The playbook's session-start steps, each printing its own row. An empty line comes
 # once those that write are done: the setup check reads what they wrote, and runs beside
 # the others. Never fatal: a runner that cannot run leaves one row saying so.
@@ -502,6 +481,11 @@ case "${SESSION_START_ROWS}" in
       "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")" ;;
 esac
 rm -f "${SESSION_START_ERRORS}"
+# The rows with a place of their own in the summary; the others stay together.
+DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
+PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
 
 cat <<SUMMARY
 session-start.sh summary:
@@ -513,12 +497,12 @@ session-start.sh summary:
   plan:            ${SUMMARY_PLAN}
   merged items:    ${SUMMARY_MERGED_ITEMS}
   recommended models: ${SUMMARY_RECOMMENDED_MODELS}
-  plan site:       ${SUMMARY_HUB}
-  default branch:  ${SUMMARY_DEFAULT_BRANCH}
+  plan site:       ${SUMMARY_HUB}${DEFAULT_BRANCH_ROW:+
+${DEFAULT_BRANCH_ROW}}
   git identity:    ${SUMMARY_GIT_IDENTITY}
   dependencies:    ${SUMMARY_DEPENDENCIES}
-  release:         ${SUMMARY_RELEASE}
-  plugin updates:  ${SUMMARY_PLUGIN_UPDATES}
+  release:         ${SUMMARY_RELEASE}${PLUGIN_UPDATES_ROW:+
+${PLUGIN_UPDATES_ROW}}
   environments:    ${SUMMARY_ENVIRONMENTS}${SESSION_START_ROWS:+
 ${SESSION_START_ROWS}}
   setup:           ${SUMMARY_SETUP}

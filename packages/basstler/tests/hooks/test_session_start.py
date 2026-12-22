@@ -2564,7 +2564,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 18
+SESSION_START_PYTHON_STARTS = 16
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2820,24 +2820,6 @@ def test_says_how_to_move_the_local_sites_service_by_hand_when_it_fails(
     )
 
 
-# %% the plugin updates line
-
-
-def test_says_whether_the_plugin_updates_itself(
-    session_start_repository: ScratchRepository,
-):
-    """
-    A plugin run from a checkout is said to be updated by nothing.
-    """
-    result = publish_hub_and_run(session_start_repository, {})
-
-    assert result.returncode == 0, result.stderr
-    assert (
-        f"plugin updates:  it runs from {session_start_repository.plugin_root},"
-        in result.stdout
-    )
-
-
 # %% the playbook's session-start steps
 
 
@@ -2908,6 +2890,37 @@ def test_the_steps_bringing_things_up_to_date_run_before_the_setup_check(
     assert result.returncode == 0, result.stderr
     assert "v0.0.1" in summary_value(result.stdout, SummaryLine.UPSTREAM_REVIEWS_ACTION)
     assert f"    {SetupCheck.UPSTREAM_REVIEWS_ACTION}: " not in result.stdout
+
+
+def test_every_step_s_row_stands_in_its_place_in_the_summary(
+    session_start_repository: ScratchRepository,
+):
+    """
+    The steps run in another order than the summary lists them in.
+    """
+    result = run_with_playbook(
+        session_start_repository, PlaybookSnippet.SESSION_START_UPDATES
+    )
+
+    assert result.returncode == 0, result.stderr
+    labels = [
+        line.strip().partition(":")[0]
+        for line in result.stdout.splitlines()
+        if line.startswith("  ") and not line.startswith("   ")
+    ]
+    assert labels[labels.index(SummaryLine.PLAN_SITE) :] == [
+        SummaryLine.PLAN_SITE,
+        SummaryLine.DEFAULT_BRANCH,
+        SummaryLine.GIT_IDENTITY,
+        SummaryLine.DEPENDENCIES,
+        SummaryLine.RELEASE,
+        SummaryLine.PLUGIN_UPDATES,
+        SummaryLine.ENVIRONMENTS,
+        SummaryLine.UPSTREAM_REVIEWS_ACTION,
+        Check("answered").summary_label,
+        SummaryLine.SETUP,
+        SummaryLine.PLAN_STATE_SHA,
+    ]
 
 
 def test_the_setup_check_waits_for_a_step_slower_than_itself(
