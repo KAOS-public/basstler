@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 import basstler.setup.checks
+import basstler.setup.notes_checks
 import basstler.setup.notes_location_checks
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
@@ -241,6 +242,7 @@ def test_every_check_is_in_the_default_playbook():
         if check.__module__
         in {
             basstler.setup.checks.__name__,
+            basstler.setup.notes_checks.__name__,
             basstler.setup.notes_location_checks.__name__,
         }
         and not inspect.isabstract(check)

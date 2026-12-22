@@ -99,6 +99,27 @@ class RemoteSubcommand(StrEnum):
     """
 
 
+class AddressSeparator(StrEnum):
+    """
+    What only a remote's URL or path holds, never the plain name of one.
+    """
+
+    HOST_OR_DRIVE = ":"
+    """
+    Ends a URL's scheme, an SSH address's host or a Windows drive.
+    """
+
+    DIRECTORY = "/"
+    """
+    Separates the parts of a path.
+    """
+
+    WINDOWS_DIRECTORY = "\\"
+    """
+    :attr:`DIRECTORY` as Windows writes it.
+    """
+
+
 class TimedOutStatus(IntEnum):
     """
     The status a command that was stopped is given, since git never exited.
@@ -499,6 +520,16 @@ class GitCommandRunner:
         """
         read = self.attempt("config", GitOption.GET, f"remote.{remote}.url")
         return read.output if read.succeeded else None
+
+    def is_unknown_remote_name(self, *, remote: str) -> bool:
+        """
+        :param remote: A remote's name, URL or path.
+        :return: Whether it is a name, and of no remote the clone configures.
+        """
+        return (
+            not any(separator in remote for separator in AddressSeparator)
+            and self.configured_remote_url(remote=remote) is None
+        )
 
     def commit_or_none(self, *, reference: str) -> str | None:
         """:param reference: A ref that may not exist.

@@ -132,9 +132,12 @@ class SetupInspection:
     """
 
     @classmethod
-    def from_project(cls, *, project_root: Path) -> SetupInspection:
+    def from_project(
+        cls, *, project_root: Path, has_fetched_notes: bool = False
+    ) -> SetupInspection:
         """
         :param project_root: The root of the clone to check.
+        :param has_fetched_notes: Whether the clone fetched its notes just before.
         :return: The inspection with the checks the project's playbook holds.
         """
         return cls(
@@ -145,6 +148,7 @@ class SetupInspection:
                 clone=InspectedClone(
                     project_root=project_root,
                     plugin_root=PluginRoot.locate(environment=os.environ),
+                    has_fetched_notes=has_fetched_notes,
                 ),
                 environment=os.environ,
             ),

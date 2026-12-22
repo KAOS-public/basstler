@@ -105,7 +105,7 @@ class SetupVerdict(SessionStartStep):
         listed = tuple(
             StepReport.printable(text=finding.summary_line)
             for finding in SetupInspection.from_project(
-                project_root=project_root
+                project_root=project_root, has_fetched_notes=True
             ).findings()
             if finding.result.status in CheckStatus.left_to_the_user
         )

@@ -30,6 +30,11 @@ from basstler.setup.checks import (
     WrittenLocalInstructionsCheck,
 )
 from basstler.setup.inspection import setup_app
+from basstler.setup.notes_checks import (
+    NotesBranchCheck,
+    NotesFileCheck,
+    StackUpstreamCheck,
+)
 from basstler.setup.notes_location_checks import (
     NotesBranchNameCheck,
     NotesPathCheck,
@@ -108,6 +113,9 @@ class NotesContribution(PackageContribution):
             NotesRemoteUrlCheck(),
             NotesBranchNameCheck(),
             NotesPathCheck(),
+            NotesBranchCheck(),
+            NotesFileCheck(),
+            StackUpstreamCheck(),
             ToolingFilesCheck(),
             SessionStartHookCheck(),
             IgnoredLocalInstructionsCheck(),

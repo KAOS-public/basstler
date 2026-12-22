@@ -1,0 +1,145 @@
+"""
+The setup checks of what the personal-notes branch holds.
+"""
+
+from __future__ import annotations
+
+import sys
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+
+from basstler.class_property import classproperty
+from basstler.credential_redaction import CredentialRedaction
+from basstler.github.stack_configuration import CommittedStackConfiguration
+from basstler.locations import ProjectLocation
+from basstler.setup import steps
+from basstler.setup.checks import SetupCheck
+from basstler.setup.report import (
+    CheckResult,
+    CheckStatus,
+    InspectedClone,
+    SetupCheckName,
+)
+from basstler.setup.steps import SetupCommand, SetupCommandOption
+from basstler.text_file import TextFile
+
+# %% what the notes branch holds
+
+
+@dataclass(frozen=True, kw_only=True)
+class NotesBranchCheck(SetupCheck):
+    """
+    A remote has the notes branch.
+    """
+
+    @classproperty
+    def check_name(cls) -> SetupCheckName:
+        return SetupCheckName.NOTES_BRANCH
+
+    def result(self, *, clone: InspectedClone) -> CheckResult:
+        notes = clone.fetched_notes()
+        branch_name = notes.branch.location.branch
+        redaction = CredentialRedaction.from_environment()
+        if notes.serving_remote is None:
+            tried = redaction.redacted(text=", ".join(notes.branch.candidate_remotes()))
+            return CheckResult(
+                status=CheckStatus.NEEDS_SETUP,
+                detail=f"no '{branch_name}' branch on any of: {tried} - run "
+                "./create-personal-notes-branch.sh (after pointing the remote at your "
+                "own fork if it isn't already)",
+            )
+        return CheckResult(
+            status=CheckStatus.OK,
+            detail=f"'{branch_name}' found on "
+            f"'{redaction.redacted(text=notes.serving_remote)}'",
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class NotesFileCheck(SetupCheck):
+    """
+    The notes branch has the notes file.
+    """
+
+    @classproperty
+    def check_name(cls) -> SetupCheckName:
+        return SetupCheckName.NOTES_FILE
+
+    def result(self, *, clone: InspectedClone) -> CheckResult:
+        notes = clone.fetched_notes()
+        location = notes.branch.location
+        if notes.serving_remote is None:
+            return CheckResult(
+                status=CheckStatus.NEEDS_SETUP,
+                detail="not checked - the branch that would hold it doesn't exist yet",
+            )
+        if notes.text_of(path=PurePosixPath(location.notes_path)) is None:
+            return CheckResult(
+                status=CheckStatus.NEEDS_SETUP,
+                detail=f"'{location.branch}' exists but has no '{location.notes_path}'"
+                " - session-start.sh will write no notes",
+            )
+        return CheckResult(
+            status=CheckStatus.OK,
+            detail=f"'{location.notes_path}' exists on '{location.branch}'",
+        )
+
+
+# %% the upstream the notes can name
+
+
+@dataclass(frozen=True, kw_only=True)
+class StackUpstreamCheck(SetupCheck):
+    """
+    The project or the notes name the upstream, which only ``/upstream-reviews`` needs.
+    """
+
+    @classproperty
+    def check_name(cls) -> SetupCheckName:
+        return SetupCheckName.STACK_UPSTREAM
+
+    def result(self, *, clone: InspectedClone) -> CheckResult:
+        project_file = CommittedStackConfiguration(
+            project_root=clone.project_root
+        ).project_file
+        if project_file.is_file() and self.names_upstream(
+            stack_configuration=TextFile(path=project_file).read()
+        ):
+            return CheckResult(
+                status=CheckStatus.OK,
+                detail="named in the project's committed "
+                f"{ProjectLocation.PROJECT_STACK_CONFIGURATION.as_posix()}",
+            )
+        notes = clone.fetched_notes()
+        personal_file = ProjectLocation.PERSONAL_STACK_CONFIGURATION
+        if self.names_upstream(
+            stack_configuration=notes.text_of(path=personal_file) or ""
+        ):
+            return CheckResult(
+                status=CheckStatus.OK,
+                detail=f"named in {personal_file.as_posix()} on "
+                f"'{notes.branch.location.branch}'",
+            )
+        return CheckResult(
+            status=CheckStatus.INFORMATIONAL,
+            detail="no upstream named - the stack pass follows the clone's own remote; "
+            "only /upstream-reviews needs one, set with: "
+            f"{Path(sys.executable).as_posix()} -m {steps.__name__} "
+            f"{SetupCommand.CONFIGURE_UPSTREAM} {SetupCommandOption.REPOSITORY} "
+            "<owner>/<name>",
+        )
+
+    @staticmethod
+    def names_upstream(*, stack_configuration: str) -> bool:
+        """
+        :param stack_configuration: The text of a ``stack.toml``.
+        :return: Whether it names the upstream.
+        :raises tomllib.TOMLDecodeError: If the text is no TOML.
+        """
+        return (
+            CommittedStackConfiguration.named_upstream_repository(
+                values=tomllib.loads(stack_configuration)
+            )
+            is not None
+        )
