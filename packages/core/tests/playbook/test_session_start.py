@@ -39,6 +39,7 @@ from basstler_testing.session_start_steps import (
     ListingCheck,
     LocalStep,
     RaisingStep,
+    RepeatableWaitingStep,
     SilentStep,
     SlowUpdate,
     WaitingCheck,
@@ -252,6 +253,33 @@ def test_a_local_step_not_answering_by_the_deadline_ends_the_run_there(
             summary_label=step.summary_label, deadline_seconds=DEADLINE_SECONDS
         )
         for step in (hanging_local_step, later_step, check)
+    )
+
+
+@pytest.fixture
+def hanging_repeatable_step() -> Iterator[RepeatableWaitingStep]:
+    """
+    :return: A step with a command, answering only once the test is over.
+    """
+    step = RepeatableWaitingStep(line="answered too late")
+    yield step
+    step.waited_for.set()
+
+
+def test_a_step_still_running_at_the_deadline_names_its_command(
+    tmp_path: Path, hanging_repeatable_step: RepeatableWaitingStep
+):
+    """
+    What the step left undone can then be done by hand.
+    """
+    (row,) = SessionStart(playbook=Playbook(components=(hanging_repeatable_step,))).run(
+        project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS
+    )
+
+    assert row == SummaryRow.from_lateness(
+        summary_label=hanging_repeatable_step.summary_label,
+        deadline_seconds=DEADLINE_SECONDS,
+        retry_command=hanging_repeatable_step.retry_command,
     )
 
 

@@ -2772,6 +2772,12 @@ def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
             retry_command=step.retry_command,
         )
         assert line == f"    {failure.summary_label}: {failure.line}"
+    for listed, step in (
+        (access, SiteAccessCheck),
+        (workflow, SiteWorkflowUpdate),
+        (removal, MergeWorkflowCleanup),
+    ):
+        assert [line for line in lines if f"{step.summary_label}:" in line] == [listed]
 
 
 # %% the local site's service

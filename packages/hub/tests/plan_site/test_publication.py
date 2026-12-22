@@ -11,7 +11,8 @@ import shutil
 import subprocess
 import sys
 import textwrap
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from enum import Enum, StrEnum
@@ -116,6 +117,7 @@ from basstler.plan_site.workflows import (
 from basstler.review_triage.viewed_request import ReviewTriageSecret
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.session_start import (
+    Deadline,
     NOT_CHECKED_PREFIX,
     SessionStart,
     SummaryRow,
@@ -129,6 +131,8 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.upstream_reviews.replay import ReplayingRestClient
+
+from .marked_deadline import PATIENCE_SECONDS, DeadlineOnceMarked, wait_until
 
 BRANCH_OR_TAG = "v9.9.9"
 """
@@ -1490,13 +1494,6 @@ def test_reading_whether_the_site_workflow_is_out_of_date_writes_nothing(
 # %% a session start keeping the plan site's workflows current
 
 
-ANSWER_SECONDS = 120.0
-"""
-How long a session start waits for what is certain to answer, so a slow computer fails
-no test.
-"""
-
-
 @pytest.fixture
 def session_start_rows(
     published: Publishing, monkeypatch: pytest.MonkeyPatch
@@ -1524,7 +1521,7 @@ def session_start_rows(
             lambda *arguments: published.publication(runs=published.runs_none()),
         )
     return lambda step: SessionStart(playbook=Playbook(components=(step,))).run(
-        project_root=project_root, deadline_seconds=ANSWER_SECONDS
+        project_root=project_root, deadline_seconds=PATIENCE_SECONDS
     )
 
 
@@ -1650,6 +1647,137 @@ def test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing(
     assert client.writes == []
     propose()
     assert client.writes == [installed_merge_workflow.merge_workflow_removal.opening]
+
+
+@dataclass(frozen=True, kw_only=True)
+class HeldPush:
+    """
+    A push to a bare repository, which its hook holds until it is let go.
+    """
+
+    repository: Path
+    """
+    The bare repository.
+    """
+
+    @property
+    def arrival(self) -> Path:
+        """
+        The file the hook writes when a push has arrived.
+        """
+        return self.repository / "push-held"
+
+    def install(self) -> None:
+        """
+        Hold every push to the repository from now on.
+        """
+        hook = self.repository / "hooks" / "pre-receive"
+        hook.parent.mkdir(exist_ok=True)
+        shutil.copyfile(Path(__file__).parent / "push-held-until-let-go.sh", hook)
+        hook.chmod(0o755)
+
+    def let_go(self) -> None:
+        """
+        Let the held push, and every later one, through.
+        """
+        (self.repository / "let-push-go").touch()
+
+
+@pytest.fixture
+def hold_pushes() -> Iterator[Callable[[Path], HeldPush]]:
+    """
+    :return: What holds every push to a bare repository, let go of at the latest once
+        the test is over.
+    """
+    held = []
+
+    def hold(repository: Path) -> HeldPush:
+        """
+        :param repository: The bare repository.
+        :return: The next push to it.
+        """
+        held.append(HeldPush(repository=repository))
+        held[-1].install()
+        return held[-1]
+
+    yield hold
+    for push in held:
+        push.let_go()
+
+
+def row_waited_for(
+    *,
+    session_start: Callable[[], tuple[SummaryRow, ...]],
+    held_push: HeldPush,
+    monkeypatch: pytest.MonkeyPatch,
+) -> SummaryRow:
+    """
+    :param session_start: A session start whose one step pushes.
+    :param held_push: The push, during which the deadline passes.
+    :return: The step's row, once the session start waited for the push to be let go.
+    """
+    monkeypatch.setattr(
+        Deadline,
+        "after",
+        lambda *, seconds: DeadlineOnceMarked(end=0.0, marker=held_push.arrival),
+    )
+    with ThreadPoolExecutor() as executor:
+        rows = executor.submit(session_start)
+        wait_until(held_push.arrival.exists)
+        # Long enough for a session start that does not wait to end; one that does
+        # wait cannot end before the push is let go.
+        wait((rows,), timeout=1.0)
+        ended_before_the_push = rows.done()
+        held_push.let_go()
+    assert not ended_before_the_push
+    (row,) = rows.result()
+    return row
+
+
+def test_a_write_of_the_site_workflow_that_has_begun_is_waited_for(
+    former_address_site_workflow, session_start_rows, hold_pushes, monkeypatch
+):
+    """
+    The deadline passes while the site repository holds the push, and the session start
+    still ends only with the workflow written.
+    """
+    publishing = former_address_site_workflow
+    site_repository = publishing.site.repository
+
+    row = row_waited_for(
+        session_start=lambda: session_start_rows(SiteWorkflowUpdate()),
+        held_push=hold_pushes(publishing.path_of(repository=site_repository)),
+        monkeypatch=monkeypatch,
+    )
+
+    assert not row.line.startswith(NOT_CHECKED_PREFIX)
+    assert (
+        publishing.file(
+            repository=site_repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
+        )
+        == FORMER_SITE_WORKFLOW.text
+    )
+
+
+def test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for(
+    installed_merge_workflow, session_start_rows, hold_pushes, monkeypatch
+):
+    """
+    The deadline passes while the notes repository holds the push of the branch, and the
+    session start still ends only with the pull request opened.
+    """
+    row = row_waited_for(
+        session_start=lambda: session_start_rows(MergeWorkflowCleanup()),
+        held_push=hold_pushes(installed_merge_workflow.checkout.fork_path),
+        monkeypatch=monkeypatch,
+    )
+
+    assert not row.line.startswith(NOT_CHECKED_PREFIX)
+    assert installed_merge_workflow.tip_on_notes(
+        branch=PlanSitePublication.merge_workflow_branch
+    )
 
 
 # %% a private repository the build reads
