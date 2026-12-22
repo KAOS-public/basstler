@@ -9,7 +9,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated
 
 import yaml
 
@@ -19,7 +18,7 @@ from basstler.locations import PathEnumeration, ProjectFile
 from basstler.review_criteria.catalogue import CatalogueEntry, Criterion
 from basstler.review_criteria.catalogue import CriterionCatalogue, EvidencedEntry
 from basstler.review_criteria.decision_kinds import DecisionKind, DecisionKindCatalogue
-from basstler.review_criteria.evidence import CommentLink, CommentUrl
+from basstler.review_judge.concerns import Concern
 from basstler.review_judge.exceptions import (
     EvidenceOfAnotherRepositoryError,
     StoreInsideRepositoryError,
@@ -30,8 +29,12 @@ from basstler.review_judge.proposals import (
     CriterionProposal,
     DecisionKindProposal,
     Proposal,
+    RefusedEntry,
     ReviewingHabits,
 )
+from basstler.review_judge.learning import LearnedProposals
+from basstler.review_judge.owner_comments import OwnerComment, OwnerReview
+from basstler.review_judge.standing import CriterionStanding
 from basstler.setup.basstler_home import BasstlerHome
 from basstler.text_file import TextFile
 
@@ -50,7 +53,7 @@ class StoreLocation(PathEnumeration):
 
     GENERAL = Path("general")
     """
-    The set confirmed for every repository.
+    The set every repository's judge reads.
     """
 
     REPOSITORIES = Path("repositories")
@@ -70,22 +73,37 @@ class StoreLocation(PathEnumeration):
 
     CRITERION_PROPOSALS = Path("criterion-proposals.yaml")
     """
-    The criteria a model proposes from one repository's comments.
+    A set's criteria a model proposes.
     """
 
     DECISION_KIND_PROPOSALS = Path("decision-kind-proposals.yaml")
     """
-    The decision kinds a model proposes from one repository's comments.
+    A set's decision kinds a model proposes.
     """
 
     HABITS = Path("reviewing-habits.yaml")
     """
-    How the owner reviews in one repository, as a model sees it.
+    How the owner reviews, as a model sees it.
     """
 
-    COMMENTS_WITHOUT_LESSON = Path("comments-without-lesson.yaml")
+    REVIEWS = Path("reviews.yaml")
     """
-    The comments of one repository no proposal cites, for the owner to look at.
+    Everything the owner wrote on one repository's pull requests.
+    """
+
+    CONCERNS = Path("concerns.yaml")
+    """
+    The concern behind each comment read so far, whatever its repository.
+    """
+
+    STANDINGS = Path("standings.yaml")
+    """
+    How often the owner raised each criterion, whatever its set.
+    """
+
+    REFUSED = Path("refused.yaml")
+    """
+    The proposals the owner refused.
     """
 
     GATE_PROPOSALS = Path("gate-proposals.yaml")
@@ -101,17 +119,6 @@ class StoreLocation(PathEnumeration):
     COMPARISONS = Path("comparisons")
     """
     One comparison with the owner's review per pull request of a repository.
-    """
-
-
-class CitedComment(ValidatedJSONModel):
-    """
-    One comment in a list of comments.
-    """
-
-    comment: Annotated[CommentLink, CommentUrl()]
-    """
-    The comment.
     """
 
 
@@ -172,9 +179,9 @@ class StoredList[EntryType: ValidatedJSONModel]:
 
 
 @dataclass(frozen=True)
-class ConfirmedSet:
+class EntrySet:
     """
-    The entries the owner confirmed for one reach.
+    The entries of one reach: those a model proposes and those the owner confirmed.
     """
 
     directory: Path
@@ -210,27 +217,6 @@ class ConfirmedSet:
             self.stored_list(StoreLocation.DECISION_KINDS, DecisionKind).read()
         )
 
-    def add(self, entry: CatalogueEntry) -> None:
-        """
-        :param entry: An entry the owner just confirmed.
-        :raises InconsistentCatalogueError: If it contradicts the confirmed ones.
-        """
-        if isinstance(entry, Criterion):
-            criteria = CriterionCatalogue((*self.criteria.entries, entry))
-            self.stored_list(StoreLocation.CRITERIA, Criterion).write(criteria.entries)
-            return
-        kinds = DecisionKindCatalogue((*self.decision_kinds.entries, entry))
-        self.stored_list(StoreLocation.DECISION_KINDS, DecisionKind).write(
-            kinds.entries
-        )
-
-
-@dataclass(frozen=True)
-class RepositorySet(ConfirmedSet, HasRepository):
-    """
-    What was learned from one repository's comments, and what became of it there.
-    """
-
     @property
     def criterion_proposals(self) -> tuple[CriterionProposal, ...]:
         """
@@ -259,7 +245,7 @@ class RepositorySet(ConfirmedSet, HasRepository):
     @property
     def habits(self) -> tuple[str, ...]:
         """
-        How the owner reviews in the repository, one sentence each.
+        How the owner reviews, one sentence each.
         """
         return tuple(
             statement
@@ -273,14 +259,6 @@ class RepositorySet(ConfirmedSet, HasRepository):
         """
         self.stored_list(StoreLocation.HABITS, ReviewingHabits).write([habits])
 
-    def replace_comments_without_lesson(self, links: Sequence[CommentLink]) -> None:
-        """
-        :param links: The comments nothing was learned from.
-        """
-        self.stored_list(StoreLocation.COMMENTS_WITHOUT_LESSON, CitedComment).write(
-            [CitedComment(link) for link in links]
-        )
-
     def replace_proposals(
         self,
         criteria: Sequence[CriterionProposal],
@@ -289,10 +267,7 @@ class RepositorySet(ConfirmedSet, HasRepository):
         """
         :param criteria: The criteria now proposed.
         :param decision_kinds: The decision kinds now proposed.
-        :raises EvidenceOfAnotherRepositoryError: If one was learned elsewhere.
         """
-        for proposal in (*criteria, *decision_kinds):
-            self._ensure_learned_here(proposal)
         self.stored_list(StoreLocation.CRITERION_PROPOSALS, CriterionProposal).write(
             criteria
         )
@@ -300,9 +275,60 @@ class RepositorySet(ConfirmedSet, HasRepository):
             StoreLocation.DECISION_KIND_PROPOSALS, DecisionKindProposal
         ).write(decision_kinds)
 
+    def remove_proposal(self, name: str) -> None:
+        """
+        :param name: The name of a proposal the owner answered.
+        """
+        self.replace_proposals(
+            [kept for kept in self.criterion_proposals if kept.name != name],
+            [kept for kept in self.decision_kind_proposals if kept.name != name],
+        )
+
     def add(self, entry: CatalogueEntry) -> None:
         """
-        See :meth:`ConfirmedSet.add`.
+        :param entry: An entry the owner just confirmed.
+        :raises InconsistentCatalogueError: If it contradicts the confirmed ones.
+        """
+        if isinstance(entry, Criterion):
+            criteria = CriterionCatalogue((*self.criteria.entries, entry))
+            self.stored_list(StoreLocation.CRITERIA, Criterion).write(criteria.entries)
+            return
+        kinds = DecisionKindCatalogue((*self.decision_kinds.entries, entry))
+        self.stored_list(StoreLocation.DECISION_KINDS, DecisionKind).write(
+            kinds.entries
+        )
+
+
+@dataclass(frozen=True)
+class RepositorySet(EntrySet, HasRepository):
+    """
+    The entries only one repository's judge reads, learned from its own comments.
+    """
+
+    @property
+    def reviews(self) -> StoredList[OwnerReview]:
+        """
+        The file keeping the owner's reviews of its pull requests.
+        """
+        return self.stored_list(StoreLocation.REVIEWS, OwnerReview)
+
+    def replace_proposals(
+        self,
+        criteria: Sequence[CriterionProposal],
+        decision_kinds: Sequence[DecisionKindProposal],
+    ) -> None:
+        """
+        See :meth:`EntrySet.replace_proposals`.
+
+        :raises EvidenceOfAnotherRepositoryError: If one was learned elsewhere.
+        """
+        for proposal in (*criteria, *decision_kinds):
+            self._ensure_learned_here(proposal)
+        super().replace_proposals(criteria, decision_kinds)
+
+    def add(self, entry: CatalogueEntry) -> None:
+        """
+        See :meth:`EntrySet.add`.
 
         :raises EvidenceOfAnotherRepositoryError: If it was learned elsewhere.
         """
@@ -352,11 +378,122 @@ class JudgeStore:
         return cls(BasstlerHome.for_current_user().directory / StoreLocation.ROOT)
 
     @property
-    def general(self) -> ConfirmedSet:
+    def general(self) -> EntrySet:
         """
         The set every repository's judge reads.
         """
-        return ConfirmedSet(self.root / StoreLocation.GENERAL)
+        return EntrySet(self.root / StoreLocation.GENERAL)
+
+    @property
+    def concerns(self) -> StoredList[Concern]:
+        """
+        The file keeping the concern behind each comment read so far.
+        """
+        return self.general.stored_list(StoreLocation.CONCERNS, Concern)
+
+    @property
+    def standings(self) -> StoredList[CriterionStanding]:
+        """
+        The file keeping how often each criterion was raised.
+        """
+        return self.general.stored_list(StoreLocation.STANDINGS, CriterionStanding)
+
+    @property
+    def refused(self) -> StoredList[RefusedEntry]:
+        """
+        The file keeping the proposals the owner refused.
+        """
+        return self.general.stored_list(StoreLocation.REFUSED, RefusedEntry)
+
+    @property
+    def repositories(self) -> tuple[RepositorySet, ...]:
+        """
+        The set of every repository something was gathered or learned from.
+        """
+        return tuple(
+            self.of_repository(Repository(directory.parent.name, directory.name))
+            for directory in sorted(
+                (self.root / StoreLocation.REPOSITORIES).glob("*/*")
+            )
+        )
+
+    @property
+    def sets(self) -> tuple[EntrySet, ...]:
+        """
+        Every set, the general one first.
+        """
+        return (self.general, *self.repositories)
+
+    @property
+    def reviews(self) -> tuple[OwnerReview, ...]:
+        """
+        Everything the owner wrote in any repository gathered.
+        """
+        return tuple(
+            review
+            for repository_set in self.repositories
+            for review in repository_set.reviews.read(repository_set)
+        )
+
+    @property
+    def comments(self) -> list[OwnerComment]:
+        """
+        Every comment of :attr:`reviews`.
+        """
+        return [comment for review in self.reviews for comment in review.comments]
+
+    @property
+    def answered_questions(self) -> dict[str, str]:
+        """
+        What the entries the owner confirmed or refused ask, by name.
+        """
+        return {
+            **{
+                entry.name: entry.question
+                for entry_set in self.sets
+                for entry in entry_set.criteria.effective_entries()
+            },
+            **{
+                entry.name: entry.recognised_by
+                for entry_set in self.sets
+                for entry in entry_set.decision_kinds.effective_entries()
+            },
+            **{entry.name: entry.question for entry in self.refused.read()},
+        }
+
+    def replace_learned(self, learned: LearnedProposals) -> None:
+        """
+        Keep what was learned in place of every proposal kept before, each in the set of
+        the reach it proposes; one holding for a single repository keeps only the
+        evidence of the repository most of it comes from.
+
+        :param learned: What was learned.
+        """
+        homes = {
+            proposal.name: proposal.home
+            for proposal in (*learned.criteria, *learned.decision_kinds)
+        }
+        repositories = {
+            entry_set.repository: entry_set
+            for entry_set in (
+                *self.repositories,
+                *(self.of_repository(home) for home in homes.values() if home),
+            )
+        }
+        for home, entry_set in ((None, self.general), *repositories.items()):
+            entry_set.replace_proposals(
+                [
+                    proposal.citing_only(home)
+                    for proposal in learned.criteria
+                    if homes[proposal.name] == home
+                ],
+                [
+                    proposal.citing_only(home)
+                    for proposal in learned.decision_kinds
+                    if homes[proposal.name] == home
+                ],
+            )
+        self.general.replace_habits(learned.habits)
 
     def of_repository(self, repository: Repository) -> RepositorySet:
         """
@@ -380,31 +517,58 @@ class JudgeStore:
         question: str | None = None,
     ) -> CatalogueEntry:
         """
-        Move a proposal into the set of the reach the owner chose.
+        Move a proposal into the confirmed entries of the reach the owner chose.
 
-        :param repository: The repository the proposal was learned in.
+        :param repository: The repository whose set is looked in besides the general
+            one, and the one a repository's entry is kept for.
         :param name: The proposal's name.
         :param reach: The reach the owner chose.
         :param at: When the owner confirmed it.
         :param question: The owner's own wording of what it asks, ``None`` to keep the
             proposed one.
         :return: The confirmed entry.
-        :raises UnknownProposalError: If the repository has no such proposal.
+        :raises UnknownProposalError: If neither set keeps such a proposal.
         """
         repository_set = self.of_repository(repository)
-        proposals = repository_set.proposals
-        proposal = next((entry for entry in proposals if entry.name == name), None)
-        if proposal is None:
-            raise UnknownProposalError(name, tuple(entry.name for entry in proposals))
+        home, proposal = self._find_proposal(repository_set, name)
         entry = proposal.confirmed(at, question)
         chosen = self.general if reach is CatalogueReach.GENERAL else repository_set
         chosen.add(entry)
-        repository_set.replace_proposals(
-            [kept for kept in repository_set.criterion_proposals if kept.name != name],
-            [
-                kept
-                for kept in repository_set.decision_kind_proposals
-                if kept.name != name
-            ],
-        )
+        home.remove_proposal(name)
         return entry
+
+    def refuse(self, repository: Repository, name: str, at: datetime) -> RefusedEntry:
+        """
+        Drop a proposal the owner said no to, and remember that.
+
+        :param repository: The repository whose set is looked in besides the general
+            one.
+        :param name: The proposal's name.
+        :param at: When the owner refused it.
+        :return: What is remembered.
+        :raises UnknownProposalError: If neither set keeps such a proposal.
+        """
+        home, proposal = self._find_proposal(self.of_repository(repository), name)
+        refused = RefusedEntry(name, proposal.asked, at)
+        self.refused.write((*self.refused.read(), refused))
+        home.remove_proposal(name)
+        return refused
+
+    def _find_proposal(
+        self, repository_set: RepositorySet, name: str
+    ) -> tuple[EntrySet, Proposal]:
+        """
+        :param repository_set: The set looked in besides the general one.
+        :param name: A proposal's name.
+        :return: The set keeping it, and the proposal.
+        :raises UnknownProposalError: If neither set keeps such a proposal.
+        """
+        found = [
+            (entry_set, proposal)
+            for entry_set in (repository_set, self.general)
+            for proposal in entry_set.proposals
+        ]
+        for entry_set, proposal in found:
+            if proposal.name == name:
+                return entry_set, proposal
+        raise UnknownProposalError(name, tuple(entry.name for _, entry in found))

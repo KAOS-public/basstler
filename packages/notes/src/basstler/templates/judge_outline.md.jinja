@@ -1,0 +1,7 @@
+# {{ change.title }}
+
+The files the change touches, each with the classes, functions and headings it adds.
+
+~~~~
+{{ files | map("join", "\n") | join("\n\n") | truncate(character_limit, True) }}
+~~~~

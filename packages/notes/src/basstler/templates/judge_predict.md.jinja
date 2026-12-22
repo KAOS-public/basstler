@@ -38,10 +38,10 @@ In `sensitive_areas`, list which of these the change touches: `hooks`, `stored f
 - Nothing to say when: {{ criterion.wording.passes_when }}
 - Asked when: {{ criterion.wording.applies_when }}
 {% if criterion.evidence_count %}
-- Raised {{ criterion.evidence_count }} times in this repository
+- Raised {{ criterion.evidence_count }} times
 {% endif %}
 {% for example in criterion.examples %}
-- The owner wrote: "{{ example }}"
+- The owner wrote: "{{ example | truncate(400) }}"
 {% endfor %}
 {% endfor %}
 
@@ -53,6 +53,6 @@ In `sensitive_areas`, list which of these the change touches: `hooks`, `stored f
 
 {{ kind.wording.recognised_by }}
 {% for example in kind.examples %}
-- The owner wrote: "{{ example }}"
+- The owner wrote: "{{ example | truncate(400) }}"
 {% endfor %}
 {% endfor %}

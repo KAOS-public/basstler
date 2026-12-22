@@ -202,6 +202,29 @@ class NotJudgedError(CommandFailure, DataclassException, LookupError):
         return "Judge the pull request before the owner reviews it."
 
 
+@dataclass
+class NotReviewedError(CommandFailure, DataclassException, LookupError):
+    """
+    Raised when a judgement is compared with a review the owner has not made.
+    """
+
+    @classproperty
+    def exit_code(cls) -> JudgeExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return JudgeExitCode.MISSING
+
+    pull_request: PullRequestReference
+    """
+    The pull request.
+    """
+
+    def error_message(self) -> str:
+        return f"The owner has written nothing on {self.pull_request.url} yet."
+
+    def suggest_correction(self) -> str:
+        return "Compare once the owner has reviewed it."
+
+
 # %% a model's answer
 
 

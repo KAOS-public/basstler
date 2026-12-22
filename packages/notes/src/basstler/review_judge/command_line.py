@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time
+from datetime import UTC, datetime
 from functools import cached_property
 from pathlib import Path
 
@@ -19,15 +19,10 @@ from cyclopts import App, Parameter
 from basstler.git.commands import GitCommandRunner
 from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubPath, GitHubRestClient
-from basstler.github.repository import PullRequestReference
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.locations import ClaudeCodeVariable
 from basstler.review_comments.notes import ReviewCommentNotes
-from basstler.review_comments.records import PullRequestReviewRecord
-from basstler.review_judge.backtest import (
-    Backtest,
-    HeldOutReviews,
-    brief_without_learning,
-)
+from basstler.review_judge.backtest import Backtest, HeldOutReviews
 from basstler.review_judge.change import ChangeReader
 from basstler.review_judge.command_names import JudgeCommand
 from basstler.review_judge.comparison import (
@@ -35,19 +30,23 @@ from basstler.review_judge.comparison import (
     RepositoryReport,
     ReviewComparer,
 )
-from basstler.review_judge.exceptions import JudgeExitCode, NotJudgedError
+from basstler.review_judge.exceptions import (
+    JudgeExitCode,
+    NotJudgedError,
+    NotReviewedError,
+)
 from basstler.review_judge.gates import GateProposal, GateProposer
 from basstler.review_judge.judgement_log import JudgementLog
 from basstler.review_judge.judging import Judge, JudgeBrief
 from basstler.review_judge.language_model import HeadlessClaudeCode
-from basstler.review_judge.learning import CatalogueLearner
-from basstler.review_judge.owner_comments import OwnerComment, OwnerCommentReader
+from basstler.review_judge.owner_comments import OwnerCommentReader
+from basstler.review_judge.owner_learning import OwnerLearner
 from basstler.review_judge.proposals import CatalogueReach
 from basstler.review_judge.reviewed_pull_request import ReviewedPullRequestReader
+from basstler.review_judge.review_posts import ReviewPostReader
 from basstler.review_judge.store import JudgedProjectFile, JudgeStore, StoreLocation
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
-from basstler.upstream_reviews.readers import ReadSource
 
 logger = StandardStreamHandler.logger_for(__name__)
 """
@@ -61,7 +60,7 @@ This module's logger, which is also what its commands print through.
 @dataclass(frozen=True)
 class JudgeOptions:
     """
-    Where the judge keeps what it learned, and which model it asks.
+    Where the judge keeps what it learned, and which models it asks.
     """
 
     store: Path | None = None
@@ -69,14 +68,19 @@ class JudgeOptions:
     The judge's store, in basstler's home directory when not given.
     """
 
-    model: str = HeadlessClaudeCode.model
+    model: str = "sonnet"
     """
-    The model asked.
+    The model that reads comments and changes and matches points.
     """
 
-    effort: str = HeadlessClaudeCode.effort
+    generalising_model: str = "opus"
     """
-    How much the model thinks before answering.
+    The model that drafts criteria.
+    """
+
+    effort: str = "medium"
+    """
+    How much either model thinks before answering.
     """
 
     @property
@@ -91,21 +95,32 @@ class JudgeOptions:
     @property
     def language_model(self) -> HeadlessClaudeCode:
         """
-        The model asked.
+        The model that reads and matches.
         """
         return HeadlessClaudeCode(self.model, self.effort)
+
+    @property
+    def learner(self) -> OwnerLearner:
+        """
+        Learns into the store named.
+        """
+        return OwnerLearner(
+            self.judge_store,
+            self.language_model,
+            HeadlessClaudeCode(self.generalising_model, self.effort),
+        )
 
 
 THE_USERS_STORE = JudgeOptions()
 """
-The user's own store and the default model.
+The user's own store and the default models.
 """
 
 
 @dataclass(frozen=True)
 class JudgedClone:
     """
-    The clone whose repository is judged, with the owner's comments its notes keep.
+    The clone whose repository is judged.
     """
 
     project_root: Path
@@ -129,30 +144,21 @@ class JudgedClone:
         )
 
     @cached_property
-    def notes(self) -> ReviewCommentNotes:
+    def repository(self) -> Repository:
         """
-        The review comments kept in the clone's personal notes, fetched now.
+        The clone's repository.
         """
-        notes = ReviewCommentNotes.of_clone(self.project_root, os.environ, self.github)
-        notes.branch.fetch()
-        return notes
+        return ReviewCommentNotes.of_clone(
+            self.project_root, os.environ, self.github
+        ).repository
 
     @cached_property
     def owner(self) -> GitHubAccount:
         """
-        The account whose comments are learned from: the credential's own.
+        The account whose reviews are learned from: the credential's own.
         """
         return GitHubAccount.from_json(
             self.github.get(str(GitHubPath.AUTHENTICATED_USER))
-        )
-
-    @cached_property
-    def comments(self) -> list[OwnerComment]:
-        """
-        Everything the owner wrote in the threads the notes keep, oldest first.
-        """
-        return OwnerCommentReader(self.owner).comments_of_every(
-            self.notes.every_saved()
         )
 
     @property
@@ -167,7 +173,7 @@ class JudgedClone:
         :param number: A pull request's number.
         :return: That pull request of the clone's repository.
         """
-        return PullRequestReference(self.notes.repository, number)
+        return PullRequestReference(self.repository, number)
 
     def written_rules(self) -> str:
         """
@@ -189,39 +195,60 @@ The ``judge`` command group.
 """
 
 
-@judge_app.command(name=JudgeCommand.LEARN)
-def learn(*, options: JudgeOptions = THE_USERS_STORE) -> JudgeExitCode:
+@judge_app.command(name=JudgeCommand.GATHER)
+def gather(
+    repository: str, *, options: JudgeOptions = THE_USERS_STORE
+) -> JudgeExitCode:
     """
-    Propose criteria and decision kinds from the owner's saved review comments, in place
-    of the ones proposed before; confirmed ones stay.
+    Read everything the owner wrote in reviews of a repository's pull requests, and keep
+    it to learn from.
 
-    :param options: The store and the model.
+    :param repository: The repository, as OWNER/NAME.
+    :param options: The store and the models.
     :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
     """
     clone = JudgedClone.of_session()
-    repository_set = options.judge_store.of_repository(clone.notes.repository)
-    general_set = options.judge_store.general
-    learned = CatalogueLearner(options.language_model).learn(
-        clone.comments,
-        [
-            entry.name
-            for confirmed in (general_set, repository_set)
-            for entry in (
-                *confirmed.criteria.entries,
-                *confirmed.decision_kinds.entries,
-            )
-        ],
+    reviewed = Repository.parse(repository)
+    reader = OwnerCommentReader(clone.owner)
+    reviews = [
+        review
+        for posts in ReviewPostReader(clone.github, reviewed).read_reviewed_by(
+            clone.owner
+        )
+        if (review := reader.review_in(posts)) is not None
+    ]
+    options.judge_store.of_repository(reviewed).reviews.write(reviews)
+    logger.info(
+        f"Kept {sum(len(review.comments) for review in reviews)} comments on "
+        f"{len(reviews)} pull requests of {reviewed.full_name}."
     )
-    repository_set.replace_proposals(learned.criteria, learned.decision_kinds)
-    repository_set.replace_habits(learned.habits)
-    without_lesson = learned.without_lesson(clone.comments)
-    repository_set.replace_comments_without_lesson(without_lesson)
+    return JudgeExitCode.SUCCESS
+
+
+@judge_app.command(name=JudgeCommand.LEARN)
+def learn(*, options: JudgeOptions = THE_USERS_STORE) -> JudgeExitCode:
+    """
+    Propose criteria and decision kinds from every review gathered, in place of the ones
+    proposed before; those the owner answered stay.
+
+    .. warning:: What holds for every repository is learned from all of them together:
+        gather no private repository into a store also used for public ones.
+
+    :param options: The store and the models.
+    :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
+    """
+    store = options.judge_store
+    learned = options.learner.learn(store.reviews)
     logger.info(
         f"Proposed {len(learned.criteria)} criteria and {len(learned.decision_kinds)} "
-        f"decision kinds from {len(clone.comments)} comments, all unconfirmed, in "
-        f"{repository_set.directory}. {len(without_lesson)} comments taught nothing: "
-        f"see {StoreLocation.COMMENTS_WITHOUT_LESSON}."
+        f"decision kinds, all unconfirmed, in {store.root}."
     )
+    for standing in store.standings.read():
+        logger.info(
+            f"{standing.name}: weight {standing.weight}, {standing.subject}, "
+            f"{standing.raised_on_others_work} on others' work, "
+            f"{standing.raised_on_own_work} on the owner's own"
+        )
     return JudgeExitCode.SUCCESS
 
 
@@ -239,13 +266,14 @@ def predict(
     :param pull_request_number: The pull request to judge.
     :param unconfirmed: The name of a proposed criterion to judge by as if the owner had
         confirmed it; repeatable.
-    :param options: The store and the model.
+    :param options: The store and the models.
     :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
     """
     clone = JudgedClone.of_session()
     pull_request = clone.pull_request(pull_request_number)
+    store = options.judge_store
     brief = JudgeBrief.from_store(
-        options.judge_store, pull_request.repository, clone.comments, unconfirmed
+        store, pull_request.repository, store.comments, unconfirmed
     )
     judgement = Judge(options.language_model, clone.changes, brief).judge(
         clone.changes.read(pull_request), datetime.now(UTC)
@@ -268,9 +296,10 @@ def compare(
     GitHub has it now, and print what was caught, missed and raised without need.
 
     :param pull_request_number: A pull request judged before the owner reviewed it.
-    :param options: The store and the model.
+    :param options: The store and the models.
     :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
     :raises NotJudgedError: If the store holds no prediction for it.
+    :raises NotReviewedError: If the owner wrote nothing on it yet.
     """
     clone = JudgedClone.of_session()
     pull_request = clone.pull_request(pull_request_number)
@@ -278,17 +307,14 @@ def compare(
     judgement = log.judgement(pull_request_number)
     if judgement is None:
         raise NotJudgedError(pull_request)
-    threads = (
-        ReadSource.detect()
-        .reader(pull_request.repository, pull_request.repository.owner)
-        .read_review_threads(pull_request_number)
+    review = OwnerCommentReader(clone.owner).review_in(
+        ReviewPostReader(clone.github, pull_request.repository).read(pull_request)
     )
-    comments = OwnerCommentReader(clone.owner).comments_of(
-        PullRequestReviewRecord.from_threads(pull_request, threads, datetime.now(UTC))
-    )
+    if review is None:
+        raise NotReviewedError(pull_request)
     comparison = ReviewComparer(options.language_model).compare(
         judgement,
-        comments,
+        review,
         ReviewedPullRequestReader(clone.github, clone.owner).decision_records(
             pull_request
         ),
@@ -304,10 +330,10 @@ def report(*, options: JudgeOptions = THE_USERS_STORE) -> JudgeExitCode:
     Print what was caught, missed and raised without need on every pull request of the
     repository compared so far, by kind of change.
 
-    :param options: The store and the model.
+    :param options: The store and the models.
     :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
     """
-    repository = JudgedClone.of_session().notes.repository
+    repository = JudgedClone.of_session().repository
     _print_reports(
         JudgementLog(options.judge_store.of_repository(repository)).comparisons()
     )
@@ -323,18 +349,22 @@ def propose_gates(
     Propose a check, a test or a fix for each criterion a script could ask, and keep the
     proposals for the owner to accept.
 
-    :param options: The store and the model.
+    :param options: The store and the models.
     :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
     """
     clone = JudgedClone.of_session()
     store = options.judge_store
-    repository_set = store.of_repository(clone.notes.repository)
+    repository_set = store.of_repository(clone.repository)
     gates = GateProposer(options.language_model).propose(
         JudgeBrief.from_store(
             store,
-            clone.notes.repository,
-            clone.comments,
-            [proposal.name for proposal in repository_set.proposals],
+            clone.repository,
+            store.comments,
+            [
+                proposal.name
+                for entry_set in (store.general, repository_set)
+                for proposal in entry_set.proposals
+            ],
         ),
         clone.written_rules(),
     )
@@ -359,51 +389,59 @@ def confirm(
     :param reach: Whether the owner wants it asked of this repository only, or of every
         one.
     :param question: The owner's own wording of what it asks, when it was reworded.
-    :param options: The store and the model.
+    :param options: The store and the models.
     :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
     """
-    repository = JudgedClone.of_session().notes.repository
+    repository = JudgedClone.of_session().repository
     options.judge_store.confirm(repository, name, reach, datetime.now(UTC), question)
     logger.info(f"Confirmed {name} ({reach}).")
     return JudgeExitCode.SUCCESS
 
 
+@judge_app.command(name=JudgeCommand.REFUSE)
+def refuse(name: str, *, options: JudgeOptions = THE_USERS_STORE) -> JudgeExitCode:
+    """
+    Record that the owner said no to a proposed criterion or decision kind, which is
+    then never proposed again.
+
+    :param name: The proposal's name.
+    :param options: The store and the models.
+    :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
+    """
+    repository = JudgedClone.of_session().repository
+    options.judge_store.refuse(repository, name, datetime.now(UTC))
+    logger.info(f"Dropped {name}: the owner refused it.")
+    return JudgeExitCode.SUCCESS
+
+
 @judge_app.command(name=JudgeCommand.BACKTEST)
 def backtest(
-    *,
-    since: date,
-    until: date | None = None,
-    without_learning: bool = False,
+    *clones: Path,
+    share: float = 0.2,
+    untouched_share: float = 0.0,
     options: JudgeOptions = THE_USERS_STORE,
 ) -> JudgeExitCode:
     """
-    Learn from the reviews made before a day, judge the pull requests reviewed since as
+    Learn from the older reviews, judge the newest pull requests of each repository as
     they were at the owner's first comment, and print how that compares.
 
-    :param since: The first day held out, in UTC.
-    :param until: The day from which on pull requests are left out of the test.
-    :param without_learning: Judge with one general question instead of what was
-        learned, to see what the learning adds.
-    :param options: The store and the model. Give a store of its own: it holds what was
-        learned from the older reviews only.
+    :param clones: The clones of the repositories to test on.
+    :param share: The share of each repository's reviews held out, the newest by date.
+    :param untouched_share: The share newer than those, left alone for a later test.
+    :param options: The store and the models. Give a store of its own, holding only the
+        reviews gathered: what is learned here comes from the older ones.
     :return: :attr:`JudgeExitCode.SUCCESS`; a failure raises instead.
     """
-    clone = JudgedClone.of_session()
+    tested = [JudgedClone(clone, GitHubRestClient()) for clone in clones]
     test = Backtest(
-        clone.notes.repository,
-        HeldOutReviews.split_at(
-            datetime.combine(since, time.min, UTC),
-            clone.notes.every_saved(),
-            OwnerCommentReader(clone.owner),
-            None if until is None else datetime.combine(until, time.min, UTC),
-        ),
+        HeldOutReviews.newest(options.judge_store.reviews, share, untouched_share),
+        options.learner,
         options.language_model,
-        clone.changes,
-        ReviewedPullRequestReader(clone.github, clone.owner),
-        options.judge_store,
+        {clone.repository: clone.changes for clone in tested},
+        ReviewedPullRequestReader(tested[0].github, tested[0].owner),
     )
-    brief = brief_without_learning() if without_learning else test.learn()
-    _print_reports(test.run(brief, datetime.now(UTC)))
+    briefs = {clone.repository: test.brief_for(clone.repository) for clone in tested}
+    _print_reports(test.run(briefs, datetime.now(UTC)))
     return JudgeExitCode.SUCCESS
 
 

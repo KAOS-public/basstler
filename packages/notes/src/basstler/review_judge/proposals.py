@@ -6,9 +6,13 @@ it.
 from __future__ import annotations
 
 from abc import abstractmethod
+from collections import Counter
+from dataclasses import replace
 from datetime import datetime
 from enum import StrEnum
+from typing import Self
 
+from basstler.github.repository import Repository
 from basstler.json_model import ValidatedJSONModel
 from basstler.review_criteria.catalogue import (
     CatalogueEntry,
@@ -48,6 +52,30 @@ class ConfirmationStatus(StrEnum):
     """
 
 
+# %% what the owner refused
+
+
+class RefusedEntry(ValidatedJSONModel):
+    """
+    A proposal the owner said no to, kept so that it is never proposed again.
+    """
+
+    name: str
+    """
+    The proposal's name.
+    """
+
+    question: str
+    """
+    What it asked.
+    """
+
+    refused_at: datetime
+    """
+    When the owner refused it.
+    """
+
+
 # %% how the owner reviews
 
 
@@ -73,8 +101,7 @@ class ReviewingHabits(ValidatedJSONModel):
 
 class Proposal(EvidencedEntry):
     """
-    One entry a model proposes, kept with the repository its evidence comes from
-    whatever reach it proposes.
+    One entry a model proposes.
     """
 
     proposed_reach: CatalogueReach
@@ -86,6 +113,37 @@ class Proposal(EvidencedEntry):
     """
     Marks the entry as an opinion wherever it is read.
     """
+
+    @property
+    def home(self) -> Repository | None:
+        """
+        The repository it holds for, the one most of its evidence comes from; ``None``
+        when it holds for every one.
+        """
+        if self.proposed_reach is CatalogueReach.GENERAL:
+            return None
+        cited = Counter(link.repository for link in self.evidence)
+        [(repository, _)] = cited.most_common(1)
+        return repository
+
+    def citing_only(self, repository: Repository | None) -> Self:
+        """
+        :param repository: A repository, ``None`` for every one.
+        :return: The proposal, citing only comments of that repository.
+        """
+        return replace(
+            self,
+            evidence=tuple(
+                link for link in self.evidence if repository in (None, link.repository)
+            ),
+        )
+
+    @property
+    @abstractmethod
+    def asked(self) -> str:
+        """
+        What the owner is asked to confirm.
+        """
 
     @abstractmethod
     def confirmed(self, at: datetime, question: str | None = None) -> CatalogueEntry:
@@ -102,6 +160,10 @@ class CriterionProposal(CriterionWording, Proposal):
     A question a model proposes a judge asks.
     """
 
+    @property
+    def asked(self) -> str:
+        return self.question
+
     def confirmed(self, at: datetime, question: str | None = None) -> Criterion:
         return Criterion(
             name=self.name,
@@ -117,6 +179,10 @@ class DecisionKindProposal(DecisionKindWording, Proposal):
     """
     A kind of decision a model proposes the owner takes.
     """
+
+    @property
+    def asked(self) -> str:
+        return self.recognised_by
 
     def confirmed(self, at: datetime, question: str | None = None) -> DecisionKind:
         return DecisionKind(

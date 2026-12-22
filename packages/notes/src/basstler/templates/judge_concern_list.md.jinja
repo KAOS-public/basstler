@@ -1,0 +1,3 @@
+{% for concern in concerns %}
+{{ loop.index }}. ({{ concern.subject }}, {{ concern.reach }}) {{ concern.concern }}
+{% endfor %}

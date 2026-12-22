@@ -1,24 +1,32 @@
 """
-The points the owner raised in the review threads of a pull request.
+The points the owner raised in the review of a pull request: in its threads, in the
+bodies of the reviews and in the comments below it.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from functools import cache
 from re import Pattern
+from typing import Annotated
+
+from pydantic import Field
 
 from basstler.github.account import GitHubAccount
 from basstler.github.repository import PullRequestReference
-from basstler.github.review_models import ReviewThread, ThreadComment
+from basstler.github.wire_form import PullRequestNumber
+from basstler.json_model import ValidatedJSONModel
 from basstler.regular_expression import Anchor, CharacterRange, CharacterSet
 from basstler.regular_expression import RegularExpression
 from basstler.review_comments.owner_words import WrittenWords
-from basstler.review_comments.records import PullRequestReviewRecord
-from basstler.review_criteria.evidence import CommentLink
+from basstler.review_criteria.evidence import CommentLink, CommentUrl
+from basstler.review_judge.review_posts import (
+    PostedThreadComment,
+    PostedWords,
+    PullRequestPosts,
+)
 
 # %% what the review page words
 
@@ -48,29 +56,29 @@ class ReviewPageOpening(StrEnum):
 
 
 @dataclass(frozen=True)
-class SingleCommentWords(WrittenWords):
+class SinglePostWords(WrittenWords):
     """
-    The words of one comment of a review thread.
+    The words of one post on a pull request.
     """
 
-    comment: ThreadComment
+    post: PostedWords
     """
-    The comment.
+    The post.
     """
 
     @property
     def text(self) -> str:
         """
-        The comment's body.
+        The post's body.
         """
-        return self.comment.body
+        return self.post.body
 
     @property
     def written_at(self) -> datetime:
         """
-        When the comment was posted.
+        When it was posted.
         """
-        return datetime.fromisoformat(self.comment.created_at)
+        return self.post.written_at
 
     @property
     def names_a_commit(self) -> bool:
@@ -84,7 +92,7 @@ class SingleCommentWords(WrittenWords):
     @cache
     def commit_hash_pattern() -> Pattern[str]:
         """
-        >>> [f[0] for f in SingleCommentWords.commit_hash_pattern().finditer("in 42ecb6c4.")]
+        >>> [f[0] for f in SinglePostWords.commit_hash_pattern().finditer("in 42ecb6c4.")]
         ['42ecb6c4']
 
         :return: The pattern matching a commit hash of eight characters or more.
@@ -97,25 +105,26 @@ class SingleCommentWords(WrittenWords):
         ).compiled()
 
 
-@dataclass(frozen=True)
-class OwnerComment:
+class OwnerComment(ValidatedJSONModel):
     """
-    One point the owner raised in a review thread, with what the owner added to it.
+    One point the owner raised in a review, with what the owner added to it.
     """
 
-    pull_request: PullRequestReference
+    pull_request: Annotated[
+        PullRequestReference, Field(alias="number"), PullRequestNumber()
+    ]
     """
     The pull request it was raised on.
     """
 
-    link: CommentLink
+    link: Annotated[CommentLink, CommentUrl()]
     """
     Where it can be read.
     """
 
     path: str
     """
-    The file its thread is on.
+    The file its thread is on, empty for a point on the whole change.
     """
 
     quoted_code: str
@@ -131,6 +140,11 @@ class OwnerComment:
     written_at: datetime
     """
     When it was raised.
+    """
+
+    commit_hash: str | None = None
+    """
+    The commit the owner was looking at, ``None`` where GitHub does not say.
     """
 
     follow_ups: tuple[str, ...] = ()
@@ -153,13 +167,106 @@ class OwnerComment:
         return "\n".join(self.quoted_code.splitlines()[-count:])
 
 
+# %% one review
+
+
+class ChangeSize(StrEnum):
+    """
+    How big a pull request is.
+    """
+
+    BIG = "over 400 lines"
+    """
+    One that is hard to read in one sitting.
+    """
+
+    SMALL = "up to 400 lines"
+    """
+    Any other.
+    """
+
+    @classmethod
+    def from_line_count(
+        cls, changed_line_count: int, small_line_limit: int = 400
+    ) -> ChangeSize:
+        """
+        :param changed_line_count: How many lines a change adds and removes.
+        :param small_line_limit: The most lines a small change has.
+        :return: Its size.
+        """
+        return cls.BIG if changed_line_count > small_line_limit else cls.SMALL
+
+
+class OwnerReview(ValidatedJSONModel):
+    """
+    Everything the owner wrote on one pull request.
+    """
+
+    pull_request: Annotated[
+        PullRequestReference, Field(alias="number"), PullRequestNumber()
+    ]
+    """
+    The pull request.
+    """
+
+    is_own_work: bool
+    """
+    Whether the owner opened it.
+    """
+
+    changed_line_count: int
+    """
+    How many lines it adds and removes.
+    """
+
+    comments: Annotated[tuple[OwnerComment, ...], Field(min_length=1)]
+    """
+    The points raised, oldest first.
+    """
+
+    @property
+    def size(self) -> ChangeSize:
+        """
+        How big the pull request is.
+        """
+        return ChangeSize.from_line_count(self.changed_line_count)
+
+    @property
+    def first_reviewed_commit(self) -> str | None:
+        """
+        The hash of the commit the first point naming one was raised at.
+        """
+        return next(
+            (comment.commit_hash for comment in self.comments if comment.commit_hash),
+            None,
+        )
+
+    @property
+    def comments_at_first_commit(self) -> tuple[OwnerComment, ...]:
+        """
+        What the owner wrote looking at :attr:`first_reviewed_commit`; a point naming no
+        commit counts when a later one still names that commit.
+        """
+        at_first = [
+            comment.written_at
+            for comment in self.comments
+            if comment.commit_hash == self.first_reviewed_commit
+        ]
+        return tuple(
+            comment
+            for comment in self.comments
+            if comment.commit_hash == self.first_reviewed_commit
+            or (comment.commit_hash is None and comment.written_at <= max(at_first))
+        )
+
+
 # %% the reader
 
 
 @dataclass(frozen=True)
 class OwnerCommentReader:
     """
-    Reads the points one owner raised out of saved review threads.
+    Reads the points one owner raised out of what was posted on a pull request.
     """
 
     owner: GitHubAccount
@@ -167,72 +274,81 @@ class OwnerCommentReader:
     The account the owner writes under, which the owner's sessions post under as well.
     """
 
-    def comments_of(
-        self, record: PullRequestReviewRecord, before: datetime | None = None
-    ) -> list[OwnerComment]:
+    def review_in(self, posts: PullRequestPosts) -> OwnerReview | None:
         """
-        :param record: A pull request's saved review threads.
-        :param before: The time from which on the owner's words are left out.
-        :return: The owner's point in each thread holding one, oldest first.
+        :param posts: What was posted on a pull request.
+        :return: The owner's review of it, ``None`` when the owner raised no point.
         """
-        comments = (
-            self._comment_in(record.pull_request, thread, before)
-            for thread in record.threads.values()
+        comments = self.comments_of(posts)
+        if not comments:
+            return None
+        return OwnerReview(
+            pull_request=posts.pull_request,
+            is_own_work=self._opened(posts),
+            changed_line_count=posts.change.changed_line_count,
+            comments=tuple(comments),
         )
+
+    def comments_of(self, posts: PullRequestPosts) -> list[OwnerComment]:
+        """
+        :param posts: What was posted on a pull request.
+        :return: The owner's point in each thread holding one, and each of the owner's
+            posts on the whole change, oldest first.
+        """
+        comments = [
+            *(self._point_in(posts, thread) for thread in posts.threads),
+            *(self._point_in(posts, (post,)) for post in posts.on_whole_change),
+        ]
         return sorted(
             (comment for comment in comments if comment is not None),
             key=lambda comment: comment.written_at,
         )
 
-    def comments_of_every(
-        self,
-        records: Iterable[PullRequestReviewRecord],
-        before: datetime | None = None,
-    ) -> list[OwnerComment]:
+    def _opened(self, posts: PullRequestPosts) -> bool:
         """
-        :param records: The saved review threads of several pull requests.
-        :param before: See :meth:`comments_of`.
-        :return: The owner's points in all of them, oldest first.
+        :param posts: What was posted on a pull request.
+        :return: Whether the owner opened that pull request.
         """
-        return sorted(
-            (
-                comment
-                for record in records
-                for comment in self.comments_of(record, before)
-            ),
-            key=lambda comment: comment.written_at,
-        )
+        return self._is_owner(posts.change.author.login)
 
-    def _comment_in(
-        self,
-        pull_request: PullRequestReference,
-        thread: ReviewThread,
-        before: datetime | None,
+    def _is_owner(self, login: str) -> bool:
+        """
+        :param login: A GitHub login.
+        :return: Whether it is the owner's.
+        """
+        return self.owner.is_same_account(GitHubAccount(login))
+
+    def _point_in(
+        self, posts: PullRequestPosts, thread: tuple[PostedWords, ...]
     ) -> OwnerComment | None:
         """
-        :param pull_request: The pull request the thread is on.
-        :param thread: A review thread.
-        :param before: See :meth:`comments_of`.
-        :return: The point the owner raised in it, ``None`` when it holds none.
+        :param posts: What was posted on the pull request.
+        :param thread: Posts answering one another, oldest first.
+        :return: The point the owner raised in them, ``None`` when they hold none: on
+            the owner's own work, words in another person's thread only answer it.
         """
+        if self._opened(posts) and not self._is_owner(thread[0].author.login):
+            return None
         own_words = [
             words
-            for words in map(SingleCommentWords, thread.comments)
-            if self.owner.is_same_account(GitHubAccount(words.comment.author.login))
+            for words in map(SinglePostWords, thread)
+            if self._is_owner(words.post.author.login)
             and words.says_something
             and not words.is_written_by_session
-            and (before is None or words.written_at < before)
         ]
         if not own_words:
             return None
         opening, *replies = own_words
+        place = opening.post
+        is_on_line = isinstance(place, PostedThreadComment)
         return OwnerComment(
-            pull_request=pull_request,
-            link=CommentLink.from_url(opening.comment.page_url),
-            path=thread.path,
-            quoted_code=opening.comment.quoted_code,
+            pull_request=posts.pull_request,
+            link=CommentLink.from_url(place.web_url),
+            path=place.path if is_on_line else "",
+            quoted_code=place.quoted_code if is_on_line else "",
             text=opening.text,
             written_at=opening.written_at,
+            commit_hash=place.commit_hash,
             follow_ups=tuple(
                 reply.text for reply in replies if not reply.names_a_commit
             ),

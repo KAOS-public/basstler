@@ -15,9 +15,24 @@ class JudgeTemplate(StrEnum):
     The templates of the judge's questions and reports, by file name.
     """
 
+    CONCERN_INSTRUCTIONS = "judge_concerns.md.jinja"
+    """
+    How the concern behind each comment is read.
+    """
+
+    CONCERNS = "judge_concern_list.md.jinja"
+    """
+    The concerns, numbered.
+    """
+
+    SORTING_INSTRUCTIONS = "judge_sort.md.jinja"
+    """
+    How each concern finds its criteria.
+    """
+
     LEARNING_INSTRUCTIONS = "judge_learn.md.jinja"
     """
-    How comments become a catalogue.
+    How concerns become a catalogue.
     """
 
     COMMENTS = "judge_comments.md.jinja"
@@ -28,6 +43,16 @@ class JudgeTemplate(StrEnum):
     PREDICTION_INSTRUCTIONS = "judge_predict.md.jinja"
     """
     How a change is judged, with the criteria to judge it by.
+    """
+
+    DESIGN_INSTRUCTIONS = "judge_design.md.jinja"
+    """
+    How the design of a whole change is judged.
+    """
+
+    OUTLINE = "judge_outline.md.jinja"
+    """
+    The files a change touches and what it defines in them.
     """
 
     CHANGE = "judge_change.md.jinja"

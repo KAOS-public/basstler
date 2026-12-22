@@ -9,6 +9,9 @@
 {% for area, tally in report.by_area.items() %}
 {{ row(area or "no sensitive area", tally) -}}
 {% endfor %}
+{% for size, tally in report.by_size.items() %}
+{{ row(size, tally) -}}
+{% endfor %}
 
 A pull request touching several sensitive areas is counted under each. A point the owner wrote nothing near is not proven wrong, only not raised.
 

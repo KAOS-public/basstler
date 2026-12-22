@@ -7,9 +7,9 @@ Check each candidate you consider in the files before you raise it:
 - Open the place itself. Drop the candidate when the code does not do what it says.
 - Find what proves it: the other class that declares the same field, the existing type for that concept, the list that must be edited. Drop the candidate when you do not find it.
 - Look for the reason the code is as it is: a docstring, a base class or a rule of the project that settles it. Drop the candidate when there is one.
-- Drop a candidate that is a matter of opinion, that asks for a redesign, or that the author could answer with "that is intended".
+- Drop a candidate that is a matter of opinion, or that the author could answer with "that is intended". A candidate on the design of the whole change stays when the files show the problem, such as the existing class it repeats.
 
-Then choose, among those that hold, the ones this owner would raise. How the owner reviews and how often each concern was raised, below, tell you which. Prefer what a reader of the diff notices at once on the line itself.
+Then choose, among those that hold, the ones this owner would raise. How the owner reviews and how often each concern was raised, below, tell you which. Weigh them by what they are worth to the owner: one point on the design outweighs several on names. Otherwise prefer what a reader of the diff notices at once on the line itself.
 
 A point is one problem with one fix. When several places have the same problem and the same fix, they are one point: list each such place, the clearest first, and only places you opened.
 
@@ -37,10 +37,10 @@ For each point, the surest first:
 {{ entry.wording.question }} Nothing to say when: {{ entry.wording.passes_when }}
 
 {% if entry.evidence_count %}
-Raised {{ entry.evidence_count }} times in this repository.
+About {{ entry.subject or "unknown" }}. Raised {{ entry.evidence_count }} times.
 {% endif %}
 {% for example in entry.examples %}
-- The owner wrote: "{{ example }}"
+- The owner wrote: "{{ example | truncate(400) }}"
 {% endfor %}
 {% endfor %}
 {% for entry in brief.decision_kinds %}

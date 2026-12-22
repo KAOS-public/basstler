@@ -19,7 +19,7 @@ from basstler.review_criteria.evidence import CommentLink, CommentUrl
 from basstler.review_judge.exceptions import UnknownAnswerReferenceError
 from basstler.review_judge.judging import Judgement, SensitiveArea
 from basstler.review_judge.language_model import LanguageModel, ModelQuestion
-from basstler.review_judge.owner_comments import OwnerComment
+from basstler.review_judge.owner_comments import ChangeSize, OwnerReview
 from basstler.review_judge.prompts import JudgeTemplate
 
 # %% how close a prediction came
@@ -184,6 +184,11 @@ class Comparison(ValidatedJSONModel):
     How many points the judge raised.
     """
 
+    size: ChangeSize
+    """
+    How big the pull request is.
+    """
+
     def points_matched(self, *closeness: Closeness) -> frozenset[int]:
         """
         :param closeness: How close a match has to be to count.
@@ -219,17 +224,18 @@ class ReviewComparer:
     def compare(
         self,
         judgement: Judgement,
-        comments: Sequence[OwnerComment],
+        review: OwnerReview,
         answers: Sequence[str] = (),
     ) -> Comparison:
         """
         :param judgement: What was predicted.
-        :param comments: What the owner wrote on the pull request.
+        :param review: What the owner wrote on the pull request.
         :param answers: The posts recording the decisions the owner took on it.
         :return: What was caught, missed and raised without need.
         :raises UnknownAnswerReferenceError: If the model skips a comment of the owner's
             or names a prediction never made.
         """
+        comments = review.comments
         draft = self.model.answer(
             ModelQuestion(
                 f"comparing #{judgement.pull_request.number}",
@@ -261,6 +267,7 @@ class ReviewComparer:
             ),
             decisions=draft.decisions,
             raised=len(judgement.points),
+            size=review.size,
         )
 
 
@@ -362,6 +369,11 @@ class RepositoryReport:
     A pull request touching several is counted under each.
     """
 
+    by_size: dict[ChangeSize, ReviewTally]
+    """
+    The pull requests of each size.
+    """
+
     @classmethod
     def from_comparisons(
         cls, comparisons: Iterable[Comparison]
@@ -413,6 +425,16 @@ class RepositoryReport:
                 )
                 for area in (*SensitiveArea, None)
                 if touched[area]
+            },
+            {
+                size: ReviewTally(
+                    tuple(
+                        comparison
+                        for comparison in comparisons
+                        if comparison.size is size
+                    )
+                )
+                for size in ChangeSize
             },
         )
 

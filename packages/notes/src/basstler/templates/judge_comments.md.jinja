@@ -1,11 +1,15 @@
 {% for comment in comments %}
 ## Comment {{ loop.index }}
 
+{% if comment.path %}
 Pull request {{ comment.pull_request.number }}, `{{ comment.path }}`
 
 ~~~~
 {{ comment.last_quoted_lines(quoted_line_count) }}
 ~~~~
+{% else %}
+Pull request {{ comment.pull_request.number }}, on the whole change
+{% endif %}
 
 The owner: {{ comment.text }}
 {% for follow_up in comment.follow_ups %}

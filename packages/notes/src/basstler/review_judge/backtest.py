@@ -4,24 +4,25 @@ Testing the judge on reviews the owner already made, learning only from older on
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from functools import partial
+from math import ceil
 
-from basstler.github.repository import PullRequestReference, Repository
-from basstler.review_comments.records import PullRequestReviewRecord
+from basstler.git.commit import GitCommit
+from basstler.github.repository import Repository
 from basstler.review_criteria.catalogue import CriterionWording
 from basstler.review_judge.change import ChangeReader
 from basstler.review_judge.comparison import Comparison, ReviewComparer
 from basstler.review_judge.judgement_log import JudgementLog
 from basstler.review_judge.judging import BriefEntry, Judge, JudgeBrief
 from basstler.review_judge.language_model import LanguageModel
-from basstler.review_judge.learning import CatalogueLearner
-from basstler.review_judge.owner_comments import OwnerComment, OwnerCommentReader
+from basstler.review_judge.owner_comments import OwnerReview
+from basstler.review_judge.owner_learning import OwnerLearner
 from basstler.review_judge.reviewed_pull_request import ReviewedPullRequestReader
-from basstler.review_judge.store import JudgeStore
 
 # %% the split
 
@@ -29,51 +30,75 @@ from basstler.review_judge.store import JudgeStore
 @dataclass(frozen=True)
 class HeldOutReviews:
     """
-    One owner's reviews, split at a moment into those learned from and those tested on.
+    One owner's reviews, split into those learned from and those tested on.
     """
 
-    learned_from: tuple[OwnerComment, ...]
+    learned_from: tuple[OwnerReview, ...]
     """
-    What the owner wrote before the moment.
+    What the owner wrote before the split, of any repository.
     """
 
-    held_out: dict[PullRequestReference, tuple[OwnerComment, ...]]
+    held_out: tuple[OwnerReview, ...]
     """
-    The comments of each pull request the owner first commented on at or after it.
+    The reviews begun at or after the split of their repository, by date.
     """
 
     @classmethod
     def split_at(
         cls,
-        moment: datetime,
-        records: Iterable[PullRequestReviewRecord],
-        reader: OwnerCommentReader,
-        until: datetime | None = None,
+        moments: Mapping[Repository, datetime],
+        reviews: Iterable[OwnerReview],
     ) -> HeldOutReviews:
         """
-        :param moment: The moment splitting them.
-        :param records: The saved review threads.
-        :param reader: Reads the owner's comments out of them.
-        :param until: Leaves out the pull requests first commented on from then on.
-        :return: The split. A pull request reviewed on both sides is not tested on, and
-            only what was written before the moment is learned from.
+        :param moments: The moment splitting the reviews of each repository.
+        :param reviews: The owner's reviews.
+        :return: The split.
         """
-        saved = tuple(records)
-        every_comment = {
-            record.pull_request: tuple(reader.comments_of(record)) for record in saved
-        }
+        learned_from: list[OwnerReview] = []
+        held_out: list[OwnerReview] = []
+        for review in reviews:
+            moment = moments[review.pull_request.repository]
+            older = tuple(
+                comment for comment in review.comments if comment.written_at < moment
+            )
+            if older:
+                learned_from.append(replace(review, comments=older))
+            else:
+                held_out.append(review)
         return cls(
-            tuple(reader.comments_of_every(saved, before=moment)),
+            tuple(learned_from),
+            tuple(sorted(held_out, key=lambda review: review.comments[0].written_at)),
+        )
+
+    @classmethod
+    def newest(
+        cls,
+        reviews: Iterable[OwnerReview],
+        share: float,
+        untouched_share: float = 0.0,
+    ) -> HeldOutReviews:
+        """
+        :param reviews: The owner's reviews.
+        :param share: The share of each repository's reviews to test on.
+        :param untouched_share: The share newer than those, neither learned from nor
+            tested on, so that a later test can still use them.
+        :return: The newest reviews of each repository held out, by when they began.
+        """
+        by_repository: defaultdict[Repository, list[OwnerReview]] = defaultdict(list)
+        for review in sorted(reviews, key=lambda review: review.comments[0].written_at):
+            by_repository[review.pull_request.repository].append(review)
+        touched = {
+            repository: every[: len(every) - ceil(len(every) * untouched_share)]
+            for repository, every in by_repository.items()
+        }
+        return cls.split_at(
             {
-                pull_request: comments
-                for pull_request, comments in sorted(
-                    every_comment.items(),
-                    key=lambda reviewed: reviewed[0].number,
-                )
-                if comments
-                and comments[0].written_at >= moment
-                and (until is None or comments[0].written_at < until)
+                repository: older[-ceil(len(by_repository[repository]) * share)]
+                .comments[0]
+                .written_at
+                for repository, older in touched.items()
             },
+            [review for older in touched.values() for review in older],
         )
 
 
@@ -103,35 +128,29 @@ class Backtest:
     they were when the owner first commented.
     """
 
-    repository: Repository
-    """
-    The repository the reviews were made in.
-    """
-
     reviews: HeldOutReviews
     """
     What is learned from and what is tested on.
     """
 
-    model: LanguageModel
+    learner: OwnerLearner
     """
-    Learns, judges and compares.
+    Learns from the older reviews, into a store apart from the judge's own.
     """
 
-    changes: ChangeReader
+    model: LanguageModel
     """
-    Reads the held-out changes.
+    Judges and compares.
+    """
+
+    changes: Mapping[Repository, ChangeReader]
+    """
+    Reads the held-out changes of each repository tested on.
     """
 
     reviewed: ReviewedPullRequestReader
     """
-    Reads at which commit each was reviewed and what was decided on it.
-    """
-
-    store: JudgeStore
-    """
-    Keeps what this test learned, predicted and compared, apart from the judge's own
-    store.
+    Reads what was decided on each.
     """
 
     judgements_at_once: int = field(default=6, kw_only=True)
@@ -139,76 +158,91 @@ class Backtest:
     How many pull requests are judged side by side.
     """
 
-    stand_in_count: int = field(default=10, kw_only=True)
+    stand_in_count: int = field(default=20, kw_only=True)
     """
-    How many of the proposals with the most evidence stand in for the criteria the owner
-    would have confirmed.
+    How many of the heaviest proposals stand in for the criteria the owner would have
+    confirmed.
     """
 
-    def learn(self) -> JudgeBrief:
+    def brief_for(self, repository: Repository) -> JudgeBrief:
         """
-        :return: What the judge judges by once it learned from the older reviews; kept
+        :param repository: A repository tested on.
+        :return: What its judge judges by once it learned from the older reviews; kept
             proposals are used again.
         """
-        repository_set = self.store.of_repository(self.repository)
-        if not repository_set.criterion_proposals:
-            learned = CatalogueLearner(self.model).learn(self.reviews.learned_from)
-            repository_set.replace_proposals(learned.criteria, learned.decision_kinds)
-            repository_set.replace_habits(learned.habits)
-        by_evidence = sorted(
-            repository_set.criterion_proposals,
-            key=lambda proposal: len(proposal.evidence),
-            reverse=True,
-        )
+        store = self.learner.store
+        if not store.standings.read():
+            self.learner.learn(self.reviews.learned_from)
+        asked_there = {
+            proposal.name
+            for entry_set in (store.general, store.of_repository(repository))
+            for proposal in entry_set.criterion_proposals
+        }
+        heaviest = [
+            standing.name
+            for standing in store.standings.read()
+            if standing.name in asked_there
+        ]
         return JudgeBrief.from_store(
-            self.store,
-            self.repository,
-            self.reviews.learned_from,
-            [proposal.name for proposal in by_evidence[: self.stand_in_count]],
+            store,
+            repository,
+            [
+                comment
+                for review in self.reviews.learned_from
+                for comment in review.comments
+            ],
+            heaviest[: self.stand_in_count],
         )
 
-    def run(self, brief: JudgeBrief, now: datetime) -> list[Comparison]:
+    def run(
+        self, briefs: Mapping[Repository, JudgeBrief], now: datetime
+    ) -> list[Comparison]:
         """
-        :param brief: What to judge by.
+        :param briefs: What to judge each repository by; one without a brief is not
+            tested on.
         :param now: When the test runs.
-        :return: How each held-out pull request came out; one already compared in
-            :attr:`store` is not judged again.
+        :return: How each held-out pull request came out; one already compared in the
+            learner's store is not judged again.
         """
+        tested = [
+            review
+            for review in self.reviews.held_out
+            if review.pull_request.repository in briefs
+            and review.first_reviewed_commit is not None
+        ]
         with ThreadPoolExecutor(self.judgements_at_once) as executor:
-            return list(
-                executor.map(
-                    partial(self._test_on, brief, now),
-                    self.reviews.held_out.keys(),
-                    self.reviews.held_out.values(),
-                )
-            )
+            return list(executor.map(partial(self._test_on, briefs, now), tested))
 
     def _test_on(
         self,
-        brief: JudgeBrief,
+        briefs: Mapping[Repository, JudgeBrief],
         now: datetime,
-        pull_request: PullRequestReference,
-        comments: Sequence[OwnerComment],
+        review: OwnerReview,
     ) -> Comparison:
         """
-        :param brief: What to judge by.
+        :param briefs: See :meth:`run`.
         :param now: When the test runs.
-        :param pull_request: A held-out pull request.
-        :param comments: What the owner wrote on it.
+        :param review: A held-out review.
         :return: How it came out.
         """
-        log = JudgementLog(self.store.of_repository(self.repository))
+        pull_request = review.pull_request
+        repository = pull_request.repository
+        log = JudgementLog(self.learner.store.of_repository(repository))
         kept = log.comparison(pull_request.number)
         if kept is not None:
             return kept
-        reviewed = self.reviewed.first_reviewed(pull_request, comments)
         judgement = log.judgement(pull_request.number)
         if judgement is None:
-            change = self.changes.read(pull_request, reviewed.commit)
-            judgement = Judge(self.model, self.changes, brief).judge(change, now)
+            changes = self.changes[repository]
+            change = changes.read(pull_request, GitCommit(review.first_reviewed_commit))
+            judgement = Judge(self.model, changes, briefs[repository]).judge(
+                change, now
+            )
             log.keep_judgement(judgement)
         comparison = ReviewComparer(self.model).compare(
-            judgement, reviewed.comments, self.reviewed.decision_records(pull_request)
+            judgement,
+            replace(review, comments=review.comments_at_first_commit),
+            self.reviewed.decision_records(pull_request),
         )
         log.keep_comparison(comparison)
         return comparison

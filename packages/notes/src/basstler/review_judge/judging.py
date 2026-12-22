@@ -15,7 +15,7 @@ from typing import Annotated, Self
 
 from pydantic import ConfigDict, Field
 
-from basstler.github.repository import PullRequestReference
+from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.wire_form import PullRequestNumber
 from basstler.json_model import ValidatedJSONModel
 from basstler.review_criteria.catalogue import (
@@ -25,6 +25,7 @@ from basstler.review_criteria.catalogue import (
 )
 from basstler.review_criteria.decision_kinds import DecisionKindWording
 from basstler.review_judge.change import ChangeReader, PullRequestChange
+from basstler.review_judge.concerns import ConcernSubject
 from basstler.review_judge.exceptions import (
     NothingLearnedError,
     UnknownAnswerReferenceError,
@@ -33,8 +34,8 @@ from basstler.review_judge.exceptions import (
 from basstler.review_judge.language_model import LanguageModel, ModelQuestion
 from basstler.review_judge.owner_comments import OwnerComment
 from basstler.review_judge.prompts import JudgeTemplate
+from basstler.review_judge.standing import CriterionStanding
 from basstler.review_judge.store import JudgeStore
-from basstler.github.repository import Repository
 
 # %% what the judge is told
 
@@ -62,7 +63,7 @@ class BriefEntry[WordingType]:
 
     evidence_count: int = 0
     """
-    How many comments of the judged repository it was learned from.
+    How many comments raise it.
     """
 
     examples: tuple[str, ...] = ()
@@ -70,23 +71,36 @@ class BriefEntry[WordingType]:
     The owner's words in some of those comments.
     """
 
+    subject: ConcernSubject | None = None
+    """
+    What it is about, ``None`` when no comment was counted for it.
+    """
+
     @classmethod
     def from_entry(
-        cls, entry: EvidencedEntry, texts: Mapping[str, str], example_count: int
+        cls,
+        entry: EvidencedEntry,
+        texts: Mapping[str, str],
+        standings: Mapping[str, CriterionStanding],
+        example_count: int,
     ) -> Self:
         """
         :param entry: A confirmed or proposed entry.
         :param texts: The owner's words that may be quoted, by the link to them.
-        :param example_count: How many of them to quote.
+        :param standings: How often each criterion was raised, by its name.
+        :param example_count: How many of the owner's words to quote.
         :return: The entry as the judge reads it.
         """
-        own = [texts[link.web_url] for link in entry.evidence if link.web_url in texts]
+        standing = standings.get(entry.name)
+        evidence = entry.evidence if standing is None else standing.evidence
+        own = [texts[link.web_url] for link in evidence if link.web_url in texts]
         return cls(
             entry.name,
             entry,
             isinstance(entry, CatalogueEntry),
             len(own),
             tuple(own[:example_count]),
+            None if standing is None else standing.subject,
         )
 
 
@@ -133,7 +147,7 @@ class JudgeBrief:
         """
         :param store: What was learned.
         :param repository: The repository judged.
-        :param comments: The owner's comments on that repository, the only ones quoted.
+        :param comments: The owner's comments that may be quoted and counted.
         :param unconfirmed_names: The proposals to judge by as if the owner had
             confirmed them.
         :param example_count: How many comments to quote for one entry.
@@ -142,22 +156,29 @@ class JudgeBrief:
         :raises UnknownProposalError: If a name is no proposal's.
         :raises NothingLearnedError: If there is no criterion among them.
         """
-        repository_set = store.of_repository(repository)
-        proposal_names = tuple(entry.name for entry in repository_set.proposals)
+        sets = (store.general, store.of_repository(repository))
+        proposal_names = tuple(
+            entry.name for entry_set in sets for entry in entry_set.proposals
+        )
         for name in unconfirmed_names:
             if name not in proposal_names:
                 raise UnknownProposalError(name, proposal_names)
         brief_entry = partial(
             BriefEntry.from_entry,
             texts={comment.link.web_url: comment.text for comment in comments},
+            standings={standing.name: standing for standing in store.standings.read()},
             example_count=example_count,
         )
         criteria = (
-            *store.general.criteria.effective_entries(),
-            *repository_set.criteria.effective_entries(),
+            *(
+                entry
+                for entry_set in sets
+                for entry in entry_set.criteria.effective_entries()
+            ),
             *(
                 proposal
-                for proposal in repository_set.criterion_proposals
+                for entry_set in sets
+                for proposal in entry_set.criterion_proposals
                 if proposal.name in unconfirmed_names
             ),
         )
@@ -169,17 +190,21 @@ class JudgeBrief:
                 map(
                     brief_entry,
                     (
-                        *store.general.decision_kinds.effective_entries(),
-                        *repository_set.decision_kinds.effective_entries(),
+                        *(
+                            entry
+                            for entry_set in sets
+                            for entry in entry_set.decision_kinds.effective_entries()
+                        ),
                         *(
                             proposal
-                            for proposal in repository_set.decision_kind_proposals
+                            for entry_set in sets
+                            for proposal in entry_set.decision_kind_proposals
                             if proposal.name in unconfirmed_names
                         ),
                     ),
                 )
             ),
-            repository_set.habits,
+            store.general.habits,
         )
 
 
@@ -550,13 +575,14 @@ class Judge:
             self.changes.files_at(change.commit) as files,
             ThreadPoolExecutor(self.parts_at_once) as executor,
         ):
+            design = executor.submit(self._judge_design, change, files)
             drafts = list(
                 executor.map(
                     partial(self._judge_part, change, files),
                     change.parts(self.part_character_limit),
                 )
             )
-            candidates = JudgementDraft.joining(drafts)
+            candidates = JudgementDraft.joining([design.result(), *drafts])
             points = PointChecker(
                 self.model, self.brief, self.point_limit, self.least_chance_in_ten
             ).check(change, candidates, files)
@@ -574,6 +600,21 @@ class Judge:
             candidate_count=len(candidates.comments) + len(candidates.decisions),
         )
 
+    def _judge_design(self, change: PullRequestChange, files: Path) -> JudgementDraft:
+        """
+        :param change: The change judged.
+        :param files: The directory holding the files of its commit.
+        :return: What the owner is expected to write and want to decide on the design of
+            the whole change.
+        :raises UnknownAnswerReferenceError: See :meth:`judge`.
+        """
+        return self._predict(
+            change,
+            files,
+            JudgeTemplate.DESIGN_INSTRUCTIONS,
+            change.outline(self.part_character_limit),
+        )
+
     def _judge_part(
         self, change: PullRequestChange, files: Path, part: str
     ) -> JudgementDraft:
@@ -584,11 +625,33 @@ class Judge:
         :return: What the owner is expected to write and want to decide on that part.
         :raises UnknownAnswerReferenceError: See :meth:`judge`.
         """
+        return self._predict(
+            change,
+            files,
+            JudgeTemplate.PREDICTION_INSTRUCTIONS,
+            JudgeTemplate.CHANGE.render(change=change, part=part),
+        )
+
+    def _predict(
+        self,
+        change: PullRequestChange,
+        files: Path,
+        instructions: JudgeTemplate,
+        material: str,
+    ) -> JudgementDraft:
+        """
+        :param change: The change judged.
+        :param files: The directory holding the files of its commit.
+        :param instructions: What the model is asked to look for.
+        :param material: What it is shown of the change.
+        :return: What the owner is expected to write and want to decide.
+        :raises UnknownAnswerReferenceError: See :meth:`judge`.
+        """
         draft = self.model.answer(
             ModelQuestion(
                 f"judging #{change.pull_request.number}",
-                JudgeTemplate.PREDICTION_INSTRUCTIONS.render(brief=self.brief),
-                JudgeTemplate.CHANGE.render(change=change, part=part),
+                instructions.render(brief=self.brief),
+                material,
                 JudgementDraft,
                 files,
             )

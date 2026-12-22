@@ -18,9 +18,13 @@ class JudgeCommand(BasstlerCommand):
         """:return: The word that invokes the group."""
         return "judge"
 
+    GATHER = "gather"
+    """
+    Read the owner's reviews of a repository's pull requests.
+    """
     LEARN = "learn"
     """
-    Propose criteria and decision kinds from the owner's saved comments.
+    Propose criteria and decision kinds from the reviews gathered.
     """
     PREDICT = "predict"
     """
@@ -41,6 +45,10 @@ class JudgeCommand(BasstlerCommand):
     CONFIRM = "confirm"
     """
     Confirm a proposed entry for the owner.
+    """
+    REFUSE = "refuse"
+    """
+    Drop a proposed entry the owner said no to.
     """
     BACKTEST = "backtest"
     """

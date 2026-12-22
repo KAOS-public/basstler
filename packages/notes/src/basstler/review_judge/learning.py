@@ -1,10 +1,10 @@
 """
-Turning the owner's comments into proposed criteria and decision kinds.
+Turning the concerns behind the owner's comments into proposed criteria and decision kinds.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Annotated
 
@@ -17,7 +17,7 @@ from basstler.review_criteria.evidence import CommentLink
 from basstler.review_criteria.exceptions import DuplicateEntryNameError
 from basstler.review_judge.exceptions import UnknownAnswerReferenceError
 from basstler.review_judge.language_model import LanguageModel, ModelQuestion
-from basstler.review_judge.owner_comments import OwnerComment
+from basstler.review_judge.concerns import Concern
 from basstler.review_judge.prompts import JudgeTemplate
 from basstler.review_judge.proposals import (
     CatalogueReach,
@@ -46,22 +46,23 @@ class EntryDraft(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     Which repositories the model believes it holds for.
     """
 
-    comment_numbers: Annotated[tuple[int, ...], Field(min_length=1)]
+    concern_numbers: Annotated[tuple[int, ...], Field(min_length=1)]
     """
-    The comments it came from, by their number in the question.
+    The concerns it came from, by their number in the question.
     """
 
-    def evidence(self, comments: Sequence[OwnerComment]) -> tuple[CommentLink, ...]:
+    def evidence(self, concerns: Sequence[Concern]) -> tuple[CommentLink, ...]:
         """
-        :param comments: The comments shown to the model, in order.
-        :return: The links of those it came from, each once.
-        :raises UnknownAnswerReferenceError: If it names a comment not shown.
+        :param concerns: The concerns shown to the model, in order.
+        :return: The links of the comments it came from, each once.
+        :raises UnknownAnswerReferenceError: If it names a concern not shown.
         """
-        for number in self.comment_numbers:
-            if not 1 <= number <= len(comments):
-                raise UnknownAnswerReferenceError(str(number), "comment")
+        for number in self.concern_numbers:
+            if not 1 <= number <= len(concerns):
+                raise UnknownAnswerReferenceError(str(number), "concern")
         return tuple(
-            comments[number - 1].link for number in dict.fromkeys(self.comment_numbers)
+            concerns[number - 1].comment
+            for number in dict.fromkeys(self.concern_numbers)
         )
 
 
@@ -84,7 +85,7 @@ class DecisionKindDraft(EntryDraft):
 
 class CatalogueDraft(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     """
-    Everything the model drafts from the comments.
+    Everything the model drafts from the concerns.
     """
 
     criteria: tuple[CriterionDraft, ...]
@@ -109,7 +110,7 @@ class CatalogueDraft(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
 @dataclass(frozen=True)
 class LearnedProposals:
     """
-    What was learned from one repository's comments, unconfirmed.
+    What was learned from the owner's comments, unconfirmed.
     """
 
     criteria: tuple[CriterionProposal, ...]
@@ -134,18 +135,6 @@ class LearnedProposals:
         self._ensure_names_differ(self.criteria)
         self._ensure_names_differ(self.decision_kinds)
 
-    def without_lesson(self, comments: Sequence[OwnerComment]) -> list[CommentLink]:
-        """
-        :param comments: The comments learned from.
-        :return: Those no proposal cites, in their order.
-        """
-        cited = {
-            link
-            for proposal in (*self.criteria, *self.decision_kinds)
-            for link in proposal.evidence
-        }
-        return [comment.link for comment in comments if comment.link not in cited]
-
     @classmethod
     def _ensure_names_differ(cls, proposals: Sequence[Proposal]) -> None:
         """
@@ -162,7 +151,7 @@ class LearnedProposals:
 @dataclass(frozen=True)
 class CatalogueLearner:
     """
-    Generalises an owner's comments into proposals.
+    Generalises the concerns behind an owner's comments into proposals.
     """
 
     model: LanguageModel
@@ -170,30 +159,27 @@ class CatalogueLearner:
     Drafts the entries.
     """
 
-    quoted_line_count: int = 12
-    """
-    How many lines of the commented code the model is shown.
-    """
-
     def learn(
-        self, comments: Sequence[OwnerComment], confirmed_names: Sequence[str] = ()
+        self,
+        concerns: Sequence[Concern],
+        answered_questions: Mapping[str, str] | None = None,
     ) -> LearnedProposals:
         """
-        :param comments: The comments to learn from.
-        :param confirmed_names: The entries the owner confirmed already, which are not
-            proposed again.
+        :param concerns: The concerns to learn from; one without a sentence is not
+            shown.
+        :param answered_questions: What the entries the owner confirmed or refused ask,
+            by name; they are not proposed again.
         :return: What they teach.
-        :raises UnknownAnswerReferenceError: If the model cites a comment not shown.
+        :raises UnknownAnswerReferenceError: If the model cites a concern not shown.
         """
+        stated = [concern for concern in concerns if concern.concern is not None]
         draft = self.model.answer(
             ModelQuestion(
-                f"learning from {len(comments)} comments",
+                f"learning from {len(stated)} concerns",
                 JudgeTemplate.LEARNING_INSTRUCTIONS.render(
-                    confirmed_names=confirmed_names
+                    answered_questions=answered_questions or {}
                 ),
-                JudgeTemplate.COMMENTS.render(
-                    comments=comments, quoted_line_count=self.quoted_line_count
-                ),
+                JudgeTemplate.CONCERNS.render(concerns=stated),
                 CatalogueDraft,
             )
         )
@@ -201,7 +187,7 @@ class CatalogueLearner:
             tuple(
                 CriterionProposal(
                     name=entry.name,
-                    evidence=entry.evidence(comments),
+                    evidence=entry.evidence(stated),
                     proposed_reach=entry.proposed_reach,
                     status=ConfirmationStatus.UNCONFIRMED,
                     question=entry.question,
@@ -213,7 +199,7 @@ class CatalogueLearner:
             tuple(
                 DecisionKindProposal(
                     name=entry.name,
-                    evidence=entry.evidence(comments),
+                    evidence=entry.evidence(stated),
                     proposed_reach=entry.proposed_reach,
                     status=ConfirmationStatus.UNCONFIRMED,
                     recognised_by=entry.recognised_by,

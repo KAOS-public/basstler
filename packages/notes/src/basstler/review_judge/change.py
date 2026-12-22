@@ -9,6 +9,7 @@ import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from basstler.git.command_options import GitOption
@@ -17,6 +18,21 @@ from basstler.git.commit import GitCommit
 from basstler.github.client import GitHubReader
 from basstler.github.repository import PullRequestReference
 from basstler.github.rest_models import RestPullRequestSummary
+from basstler.review_judge.prompts import JudgeTemplate
+
+# %% what an outline shows
+
+
+class DefinitionKeyword(StrEnum):
+    """
+    How an added line opens that defines something, in Python or in a Markdown document.
+    """
+
+    CLASS = "class "
+    FUNCTION = "def "
+    COROUTINE = "async def "
+    HEADING = "#"
+
 
 # %% the change
 
@@ -69,6 +85,31 @@ class PullRequestChange:
                 parts.append(difference)
         return tuple(parts)
 
+    def outline(self, character_limit: int) -> str:
+        """
+        :param character_limit: How long the list of definitions may be.
+        :return: The files the change touches, and the classes, functions and headings
+            it adds to them.
+        """
+        return JudgeTemplate.OUTLINE.render(
+            change=self,
+            files=[
+                [
+                    difference.partition("\n")[0],
+                    *(
+                        line.removeprefix("+")
+                        for line in difference.splitlines()
+                        if line.startswith("+")
+                        and line.removeprefix("+")
+                        .lstrip()
+                        .startswith(tuple(DefinitionKeyword))
+                    ),
+                ]
+                for difference in self.file_differences
+            ],
+            character_limit=character_limit,
+        )
+
 
 # %% reading it
 
@@ -87,6 +128,11 @@ class ChangeReader:
     github: GitHubReader
     """
     Answers what a pull request is at.
+    """
+
+    file_character_limit: int = 60_000
+    """
+    How much is shown of one file's diff; a longer one is mostly generated.
     """
 
     remote: str = "origin"
@@ -138,7 +184,7 @@ class ChangeReader:
         )
         header = GitOutputMarker.FILE_DIFFERENCE_HEADER
         return tuple(
-            f"{header}{file_difference}".rstrip()
+            f"{header}{file_difference}"[: self.file_character_limit].rstrip()
             for file_difference in f"\n{difference}".split(f"\n{header}")[1:]
         )
 
