@@ -16,7 +16,7 @@ from threading import Barrier, Event
 
 from basstler.class_property import classproperty
 from basstler.playbook.session_start import (
-    CheckoutChangingStep,
+    ChangingStep,
     SessionStartPhase,
     SessionStartStep,
     StepReport,
@@ -153,7 +153,7 @@ class SlowUpdate(LocalStep):
 
 
 @dataclass(frozen=True, kw_only=True)
-class CheckoutChange(CheckoutChangingStep):
+class CheckoutChange(ChangingStep):
     """
     A step whose change of the checkout, and the preparation before it, each take as
     long as they are given.

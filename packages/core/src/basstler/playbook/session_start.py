@@ -68,7 +68,7 @@ class SessionStartPhase(IntEnum):
     UPDATE = 4
     """
     A step bringing what the session relies on up to date, in the clone or outside it; one
-    that changes files of the checkout is a :class:`CheckoutChangingStep`.
+    that changes files of the checkout is a :class:`ChangingStep`.
     """
 
     CHECK = 5
@@ -246,13 +246,6 @@ class ChangingStep(SessionStartStep, ABC):
         change = executor.submit(preparation.result())
         wait((change,))
         return change
-
-
-@dataclass(frozen=True, kw_only=True)
-class CheckoutChangingStep(ChangingStep, ABC):
-    """
-    A step whose change is of files the user works on.
-    """
 
 
 # %% the summary
