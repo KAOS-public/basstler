@@ -505,7 +505,7 @@ class ItemCard:
     promotion: PromotionButton | None = None
     """
     The button opening the item's pull request on the upstream; ``None`` unless the pull
-    request is open in a fork.
+    request is open in a fork and the plan is its owner's.
     """
 
     set_aside: SetAside | None = None

@@ -14,7 +14,7 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.states import RestPullRequestState
-from basstler.plan.model import ItemStatus
+from basstler.plan.model import HandoverRecord, ItemStatus
 
 from .plan_page_builders import (
     item,
@@ -144,5 +144,21 @@ def test_matching_status_and_live_state_is_not_drifted():
         [item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)],
         pull_requests_by_repository=pull_requests_by_repository,
     )
+    summary = renderer.render().overview
+    assert summary.drift_items == []
+
+
+def test_a_handed_over_plans_closed_pull_request_is_not_drift():
+    """
+    The handover closes the sender's pull requests, so their page asks for no fix.
+    """
+    pull_requests_by_repository = {
+        "owner/repo": {"1": PullRequestRecord(state=RestPullRequestState.CLOSED)}
+    }
+    renderer = make_renderer(
+        [item("a", ItemStatus.IN_PROGRESS, pull_request_number=1)],
+        pull_requests_by_repository=pull_requests_by_repository,
+    )
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
     summary = renderer.render().overview
     assert summary.drift_items == []

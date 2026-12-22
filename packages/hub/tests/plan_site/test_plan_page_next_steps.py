@@ -123,6 +123,21 @@ def test_no_item_of_a_handed_over_plan_is_ready_to_start():
     assert renderer.render().overview.ready_to_start == []
 
 
+def test_no_blocker_of_a_handed_over_plan_may_be_cleared():
+    """
+    The receiver unblocks the plan's items, so its sender's page lists none.
+    """
+    renderer = make_renderer(
+        [
+            item("a", ItemStatus.DONE),
+            item("b", ItemStatus.BLOCKED),
+            item("c", ItemStatus.BLOCKED, depends_on=["a", "b"]),
+        ]
+    )
+    renderer.plan.handover_record = HandoverRecord(receiver_login="receiver")
+    assert renderer.render().overview.blocker_maybe_cleared == []
+
+
 def test_dependency_free_blocked_item_is_neither_list():
     items = [item("a", ItemStatus.BLOCKED)]
     renderer = make_renderer(items)
