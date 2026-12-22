@@ -347,15 +347,6 @@ PLAN_HEADER
   fi
 fi
 
-# This session's page on the plan site, from the hub file.
-SUMMARY_HUB="$(hub_line_not_registered "${NOTES_BRANCH}")"
-if SITE_URL="$(recorded_site_url)"; then
-  ITEM_ID=""
-  [ -n "${PLAN_ID}" ] && ITEM_ID="$(item_id_for_branch "${PLAN_ID}" "${CURRENT_BRANCH}")"
-  HUB_POSITION="$(plan_site_page_url "${PLAN_ID}" "${ITEM_ID}")" || HUB_POSITION="${SITE_URL}"
-  SUMMARY_HUB="$(hub_line_registered "${SITE_URL}" "${HUB_POSITION}")"
-fi
-
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
 else
@@ -438,17 +429,19 @@ case "${SESSION_START_ROWS}" in
 esac
 rm -f "${SESSION_START_ERRORS}"
 # The rows with a place of their own in the summary; the others stay together. The site
-# repository's and the local service's are listed below the plan site's.
-SITE_ACCESS_LINES="$(session_start_row_as_listed "site access" "${SESSION_START_ROWS}")"
-SITE_WORKFLOW_LINES="$(session_start_row_as_listed "site workflow" "${SESSION_START_ROWS}")"
-MERGE_WORKFLOW_LINES="$(session_start_row_as_listed "merge workflow" "${SESSION_START_ROWS}")"
-LOCAL_SERVICE_LINES="$(session_start_row_as_listed "local service" "${SESSION_START_ROWS}")"
+# repository's and the local service's are listed below the plan site's, where it has one.
+PLAN_SITE_ROWS="$(session_start_rows_labelled "plan site" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "plan site" "${SESSION_START_ROWS}")"
+if [ -n "${PLAN_SITE_ROWS}" ]; then
+  for LISTED_LABEL in "site access" "site workflow" "merge workflow" "local service"; do
+    LISTED_LINES="$(session_start_row_as_listed "${LISTED_LABEL}" "${SESSION_START_ROWS}")"
+    PLAN_SITE_ROWS="${PLAN_SITE_ROWS}${LISTED_LINES:+
+${LISTED_LINES}}"
+    SESSION_START_ROWS="$(session_start_rows_not_labelled "${LISTED_LABEL}" "${SESSION_START_ROWS}")"
+  done
+fi
 DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
 PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
-SESSION_START_ROWS="$(session_start_rows_not_labelled "site access" "${SESSION_START_ROWS}")"
-SESSION_START_ROWS="$(session_start_rows_not_labelled "site workflow" "${SESSION_START_ROWS}")"
-SESSION_START_ROWS="$(session_start_rows_not_labelled "merge workflow" "${SESSION_START_ROWS}")"
-SESSION_START_ROWS="$(session_start_rows_not_labelled "local service" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
 SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
 
@@ -461,12 +454,8 @@ session-start.sh summary:
   PR progress:     ${SUMMARY_PROGRESS}
   plan:            ${SUMMARY_PLAN}
   merged items:    ${SUMMARY_MERGED_ITEMS}
-  recommended models: ${SUMMARY_RECOMMENDED_MODELS}
-  plan site:       ${SUMMARY_HUB}${SITE_ACCESS_LINES:+
-${SITE_ACCESS_LINES}}${SITE_WORKFLOW_LINES:+
-${SITE_WORKFLOW_LINES}}${MERGE_WORKFLOW_LINES:+
-${MERGE_WORKFLOW_LINES}}${LOCAL_SERVICE_LINES:+
-${LOCAL_SERVICE_LINES}}${DEFAULT_BRANCH_ROW:+
+  recommended models: ${SUMMARY_RECOMMENDED_MODELS}${PLAN_SITE_ROWS:+
+${PLAN_SITE_ROWS}}${DEFAULT_BRANCH_ROW:+
 ${DEFAULT_BRANCH_ROW}}
   git identity:    ${SUMMARY_GIT_IDENTITY}
   dependencies:    ${SUMMARY_DEPENDENCIES}
