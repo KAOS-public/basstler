@@ -13,7 +13,8 @@ import yaml
 
 import basstler.plan.manifest_tools
 from basstler.plan.dependencies import PlanDirectory
-from basstler.plan.exceptions import PlanValidationError
+from basstler.locations import ProjectLocation
+from basstler.plan.exceptions import MalformedBranchIndexError, PlanValidationError
 from basstler.github.repository import Repository
 from basstler.plan.manifest_tools import (
     BranchIndex,
@@ -158,6 +159,29 @@ def test_the_index_names_the_plan_of_each_of_its_branches(tmp_path):
         "branch-1": "plan-a",
         "branch-10": "plan-b",
     }
+
+
+def test_a_blank_line_of_the_index_names_no_branch():
+    """
+    The hooks' own lookup skips it too.
+    """
+    assert BranchIndex.plan_identifiers_by_branch(
+        text="branch-1\tplan-a\n\nbranch-2\tplan-b\n"
+    ) == {"branch-1": "plan-a", "branch-2": "plan-b"}
+
+
+@pytest.mark.parametrize("line", ["branch-2 plan-b", "branch-2\tplan-b\textra"])
+def test_a_malformed_line_of_the_index_is_named(line: str):
+    """
+    The reader is told which file to correct, and where in it.
+    """
+    with pytest.raises(MalformedBranchIndexError) as raised:
+        BranchIndex.plan_identifiers_by_branch(text=f"branch-1\tplan-a\n{line}\n")
+
+    assert raised.value == MalformedBranchIndexError(
+        index_path=ProjectLocation.PLAN_BRANCH_INDEX, line_number=2, line=line
+    )
+    assert ProjectLocation.PLAN_BRANCH_INDEX.as_posix() in str(raised.value)
 
 
 def test_empty_when_no_plans_exist(tmp_path):

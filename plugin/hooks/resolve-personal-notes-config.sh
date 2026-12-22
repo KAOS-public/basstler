@@ -204,6 +204,11 @@ current_branch_upstream_remote() {
 # create. Equal to basstler.shell_configuration.FetchedBranchReference.
 PERSONAL_NOTES_REFERENCE="refs/basstler/personal-notes"
 
+# NOTES_FALLBACK_REMOTE_RECORD: the name of the upstream remote the last fetch fell back
+# to, absent when NOTES_REMOTE served the branch
+# (basstler.locations.RepositoryStateLocation.NOTES_FALLBACK_REMOTE_RECORD).
+NOTES_FALLBACK_REMOTE_RECORD="$(repository_state_file notes-fallback-remote)" || true
+
 # fetch_personal_notes_branch_from: fetches NOTES_BRANCH from the remote $1 into
 # PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches.
 fetch_personal_notes_branch_from() {
@@ -222,7 +227,8 @@ fetch_personal_notes_branch_from() {
 # On success: sets ACTIVE_NOTES_REMOTE to whichever remote actually served
 # the branch (NOTES_REMOTE or the upstream fallback) and SHOWN_NOTES_REMOTE to
 # what messages name it as (see remote_without_credentials), keeps the fetched commit
-# at PERSONAL_NOTES_REFERENCE, and returns 0.
+# at PERSONAL_NOTES_REFERENCE and a fallback's name in NOTES_FALLBACK_REMOTE_RECORD, and
+# returns 0.
 # On failure: sets ATTEMPTED_NOTES_REMOTES to a human-readable, comma
 # separated list of every remote that was tried (for callers that want to
 # report it), and returns 1.
@@ -237,6 +243,7 @@ fetch_personal_notes_branch() {
   if fetch_personal_notes_branch_from "${NOTES_REMOTE}"; then
     ACTIVE_NOTES_REMOTE="${NOTES_REMOTE}"
     SHOWN_NOTES_REMOTE="${ATTEMPTED_NOTES_REMOTES}"
+    rm -f "${NOTES_FALLBACK_REMOTE_RECORD}"
     return 0
   fi
 
@@ -247,6 +254,8 @@ fetch_personal_notes_branch() {
     if fetch_personal_notes_branch_from "${upstream_remote}"; then
       ACTIVE_NOTES_REMOTE="${upstream_remote}"
       SHOWN_NOTES_REMOTE="$(remote_without_credentials "${upstream_remote}")"
+      mkdir -p "$(dirname "${NOTES_FALLBACK_REMOTE_RECORD}")"
+      printf '%s\n' "${upstream_remote}" > "${NOTES_FALLBACK_REMOTE_RECORD}"
       return 0
     fi
   fi

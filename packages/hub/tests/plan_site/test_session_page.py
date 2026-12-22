@@ -23,7 +23,7 @@ from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan_site.session_page import (
     SessionPageLine,
     SessionPageReport,
-    SessionPlace,
+    SessionNotes,
 )
 from basstler.playbook.session_start import StepReport
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
@@ -100,13 +100,13 @@ def fetch_notes(
     return remote.github_repository
 
 
-def session_place(checkout: ForkCheckout) -> SessionPlace:
+def session_notes(checkout: ForkCheckout) -> SessionNotes:
     """
     :param checkout: The checkout the session works in.
-    :return: The session's place in the notes fetched there.
+    :return: The notes fetched there.
     """
     project_root = checkout.project_root
-    return SessionPlace(
+    return SessionNotes(
         notes_branch=PersonalNotesBranch(
             location=PersonalNotesLocation.resolve(
                 project_root=project_root, environment=os.environ
@@ -141,7 +141,7 @@ def test_links_a_tracked_branch_to_its_plan_on_the_site(
         "checkout", "-b", branch_name
     )
 
-    assert session_place(fork_checkout).page_url(site=SITE) == (
+    assert session_notes(fork_checkout).page_url(site=SITE) == (
         SITE.page_url(
             repository=notes,
             plan_identifier=plan_identifier,
@@ -163,7 +163,7 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     git.run("checkout", "-b", ITEMLESS_BRANCH)
 
     assert notes != GitHubRemote(git=git, location=RemoteName.ORIGIN).github_repository
-    assert session_place(fork_checkout).page_url(site=SITE) == (
+    assert session_notes(fork_checkout).page_url(site=SITE) == (
         SITE.plan_url(repository=notes, plan_identifier=PLAN.identifier)
     )
 
@@ -179,7 +179,25 @@ def test_names_the_site_alone_where_the_notes_remote_names_no_repository(
         "remote", "set-url", RemoteName.ORIGIN, str(fork_checkout.fork_path)
     )
 
-    assert session_place(fork_checkout).page_url(site=SITE) == (SITE.site_url)
+    assert session_notes(fork_checkout).page_url(site=SITE) == (SITE.site_url)
+
+
+def test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The site files the plans under the owner the notes remote was given with.
+    """
+    notes = fetch_notes(fork_checkout, SITE.site_url)
+    git = GitCommandRunner(working_directory=fork_checkout.project_root)
+    configured = git.configured_remote_url(remote=RemoteName.ORIGIN)
+    rewritten = configured.replace(notes.owner, "another-owner")
+    git.run("config", f"url.{rewritten}.insteadOf", configured)
+
+    assert Remote(git=git, location=RemoteName.ORIGIN).url == rewritten
+    assert session_notes(fork_checkout).page_url(site=SITE) == (
+        SITE.repository_url(repository=notes)
+    )
 
 
 # %% the row
@@ -214,7 +232,7 @@ def test_the_row_names_the_site_and_this_session_s_page(fork_checkout: ForkCheck
     assert report == StepReport(
         line=SessionPageLine.REGISTERED.format(
             site=SITE.site_url,
-            position=session_place(fork_checkout).page_url(site=SITE),
+            position=session_notes(fork_checkout).page_url(site=SITE),
         )
     )
 

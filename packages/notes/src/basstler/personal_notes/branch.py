@@ -22,8 +22,7 @@ from basstler.personal_notes.exceptions import (
     UnsafeNotesPathError,
 )
 from basstler.git.commands import GitCommandRunner
-from basstler.git.remote import Remote
-from basstler.git.remote_branch import RemoteBranch
+from basstler.locations import RepositoryStateLocation
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.text_file import TextFile
@@ -132,6 +131,7 @@ class PersonalNotesBranch:
                 f"+refs/heads/{self.location.branch}:"
                 f"{FetchedBranchReference.PERSONAL_NOTES}",
             ).succeeded:
+                self.record_serving_remote(remote=remote)
                 return remote
         return None
 
@@ -150,23 +150,40 @@ class PersonalNotesBranch:
             )
         return remote
 
+    @property
+    def fallback_remote_record(self) -> TextFile:
+        """
+        :return: The file naming the upstream remote the last fetch fell back to, there
+            only when it did.
+        """
+        return TextFile(
+            path=self.git.repository_state_path(
+                location=RepositoryStateLocation.NOTES_FALLBACK_REMOTE_RECORD
+            )
+        )
+
+    def record_serving_remote(self, *, remote: str) -> None:
+        """
+        Keep which remote served the branch, for :meth:`serving_remote`.
+
+        :param remote: The candidate the branch was just fetched from.
+        """
+        record = self.fallback_remote_record
+        if remote == self.location.remote:
+            record.path.unlink(missing_ok=True)
+            return
+        record.path.parent.mkdir(parents=True, exist_ok=True)
+        record.write(text=f"{remote}\n")
+
     def serving_remote(self) -> str:
         """
-        :return: The remote :meth:`fetch` gets a branch that exists from, without fetching
-            it; no remote is asked where there is only one candidate.
-        :raises GitCommandTimedOut: If a remote asked does not answer in time.
+        :return: The remote the branch was last fetched from, by a hook or by
+            :meth:`fetch`; the configured one where it was never fetched.
         """
-        *preferred, last = self.candidate_remotes()
-        for remote in preferred:
-            listing = RemoteBranch(
-                repository=Remote(git=self.git, location=remote),
-                name=self.location.branch,
-            ).listing_attempt()
-            if listing.timed_out:
-                listing.raise_if_failed()
-            if listing.output:
-                return remote
-        return last
+        record = self.fallback_remote_record
+        if not record.path.is_file():
+            return self.location.remote
+        return record.read().strip()
 
 
 # %% writing
