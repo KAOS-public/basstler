@@ -1290,6 +1290,12 @@ class CodeCatalogueSample(PathEnumeration):
     Dataclasses of a module whose annotations are kept as text.
     """
 
+    RECEIVER_ATTRIBUTES = DIRECTORY / "receiver-attributes.py.txt"
+    """
+    A class whose methods assign attributes in each way a statement can, on their
+    receiver and on something else.
+    """
+
     CONDITIONAL = DIRECTORY / "conditional.py"
     """
     A module defining a class under an ``if``, beside a value.

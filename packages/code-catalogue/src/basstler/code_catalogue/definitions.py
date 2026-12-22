@@ -191,7 +191,7 @@ class AttributePlace(StrEnum):
 
     METHOD_BODY = "method body"
     """
-    On the instance, in the body of one of its methods.
+    In the body of one of its methods, on the instance or class the method is called on.
     """
 
 
@@ -231,7 +231,7 @@ class Parameter(ValidatedJSONModel):
 
     is_receiver: bool
     """
-    Whether it is the first parameter of a method that is not static, taking the
+    Whether it is the first parameter of a method not known to be static, taking the
     instance or class the method is called on.
     """
 
@@ -317,7 +317,8 @@ class Attribute(ValidatedJSONModel):
 
     declared_type: DeclaredType
     """
-    What it is annotated with.
+    What it is annotated with: by the class body, the last annotation there holding, or
+    else by a method.
     """
 
     value: str | None
@@ -625,7 +626,10 @@ class ClassDefinition(Definition):
 
     attributes: tuple[Attribute, ...]
     """
-    The attributes it declares itself, in the order they are first declared.
+    The attributes it declares itself: those its body assigns or annotates, in order,
+    then those its methods assign on their receiver, but for a method that is static or
+    binds the receiver's name again. What a loop, a ``with`` or an import of its body
+    binds is left out, as is an augmented assignment in a method.
     """
 
     has_dataclass_decorator: StaticTruth = StaticTruth.UNKNOWN

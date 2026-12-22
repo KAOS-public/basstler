@@ -1,0 +1,42 @@
+import abc
+
+
+class Node:
+    late = None
+    annotated: int
+
+    if late is None:
+
+        def conditional(self):
+            self.in_conditional_method = 1
+
+    def __init__(self, other):
+        self.late: int = 1
+        self.annotated: str = ""
+        self.first, (self.second, *self.rest) = other
+        self.shared = self.also_shared = 1
+        with other as self.opened:
+            pass
+        for self.looped in other:
+            pass
+        self.child.on_child = 1
+        self.items[0] = 1
+        self.counted += 1
+        other.on_other = 1
+        del self.deleted
+
+    @classmethod
+    def build(cls):
+        cls.on_class = 1
+
+    @staticmethod
+    def static(node):
+        node.on_argument = 1
+
+    @abc.abstractstaticmethod
+    def abstract(node):
+        node.on_argument = 1
+
+    def rebound(self, other):
+        self = other
+        self.on_other = 1

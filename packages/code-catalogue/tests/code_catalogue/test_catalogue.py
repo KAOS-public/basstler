@@ -288,6 +288,41 @@ def test_attributes_a_method_assigns_on_the_instance_are_listed(base: CatalogueL
     assert label.declared_type == MissingAnnotation()
 
 
+def test_every_attribute_a_method_assigns_on_its_receiver_is_listed_and_no_other():
+    """
+    An unpacking, a ``with`` and a loop assign attributes too; a static method has no
+    receiver, and one assigned another object is none any more.
+
+    An attribute the class body leaves without a type has the one a method gives it.
+    """
+    definitions = DefinitionReader.for_file_alone(
+        TextFile(CodeCatalogueSample.RECEIVER_ATTRIBUTES).read(),
+        PurePosixPath("module.py"),
+    ).definitions()
+    (node,) = [one for one in definitions if isinstance(one, ClassDefinition)]
+    assert {
+        attribute.name: (attribute.place, attribute.declared_type.text)
+        for attribute in node.attributes
+    } == {
+        "late": (AttributePlace.CLASS_BODY, "int"),
+        "annotated": (AttributePlace.CLASS_BODY, "int"),
+        **dict.fromkeys(
+            (
+                "in_conditional_method",
+                "first",
+                "second",
+                "rest",
+                "shared",
+                "also_shared",
+                "opened",
+                "looped",
+                "on_class",
+            ),
+            (AttributePlace.METHOD_BODY, None),
+        ),
+    }
+
+
 def test_what_literal_and_annotated_list_is_no_type(base: CatalogueLookup):
     """
     The values of ``Literal`` and the metadata of ``Annotated`` are left out.

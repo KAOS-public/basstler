@@ -207,7 +207,7 @@ One parameter of a function.
 | `declared_type` | `DeclaredType` | What it is annotated with; a receiver without an annotation is not counted among the unknown types. |
 | `default` | `str \| None` | Its default as written, `None` when it has none. |
 | `lines` | `LineSpan` | Its lines, its annotation and default included. |
-| `is_receiver` | `bool` | Whether it is the first parameter of a method that is not static, taking the instance or class the method is called on. |
+| `is_receiver` | `bool` | Whether it is the first parameter of a method not known to be static, taking the instance or class the method is called on. |
 
 ### Signature
 
@@ -247,7 +247,7 @@ One attribute a class declares itself, other than its methods.
 | `name` | `str` | The attribute's name. |
 | `place` | `AttributePlace` | Where the class declares it. |
 | `lines` | `LineSpan` | The lines of its first declaration, the string documenting it included. |
-| `declared_type` | `DeclaredType` | What it is annotated with. |
+| `declared_type` | `DeclaredType` | What it is annotated with: by the class body, the last annotation there holding, or else by a method. |
 | `value` | `str \| None` | What the class body assigns to it, as written; `None` when it assigns nothing, assigns other names at once or assigns it more than once, or a method declares it. |
 | `docstring` | `str \| None` | The string right below its declaration. |
 | `docstring_lines` | `LineSpan \| None` | The lines of that string. |
@@ -328,7 +328,7 @@ A class.
 | `bases` | `tuple[AnyReference, ...]` | Its base classes, in order, each referring to the class without its type arguments. |
 | `keywords` | `tuple[str, ...]` | The keywords its header passes, such as a metaclass, as written. |
 | `dataclass_options` | `DataclassOptions \| None` | What it passes to the standard dataclass decorator, `None` unless `has_dataclass_decorator` is `yes`. |
-| `attributes` | `tuple[Attribute, ...]` | The attributes it declares itself, in the order they are first declared. |
+| `attributes` | `tuple[Attribute, ...]` | The attributes it declares itself: those its body assigns or annotates, in order, then those its methods assign on their receiver, but for a method that is static or binds the receiver's name again. What a loop, a `with` or an import of its body binds is left out, as is an augmented assignment in a method. |
 | `has_dataclass_decorator` | `StaticTruth` | Whether it is decorated with the standard dataclass decorator, unknown when what one of its decorators refers to is; without it, a base or another decorator may still make it a dataclass. |
 | `kind` | `Literal[DefinitionKind.CLASS]` | That it is a class. |
 
@@ -548,7 +548,7 @@ Where a class declares an attribute.
 | Value | Meaning |
 |---|---|
 | `class body` | In the class's own body. |
-| `method body` | On the instance, in the body of one of its methods. |
+| `method body` | In the body of one of its methods, on the instance or class the method is called on. |
 
 ### Basis
 

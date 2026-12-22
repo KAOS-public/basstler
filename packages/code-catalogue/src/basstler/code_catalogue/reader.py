@@ -217,6 +217,29 @@ class AttributeDeclaration:
         )
 
 
+@dataclass(frozen=True)
+class ReceiverAssignment:
+    """
+    An attribute a method assigns on its receiver.
+    """
+
+    name: str
+    """
+    The attribute's name.
+    """
+
+    lines: LineSpan
+    """
+    The lines of the assignment; of the attribute alone where a loop or a ``with``
+    assigns it.
+    """
+
+    annotation: ast.expr | None
+    """
+    What the assignment annotates it with, ``None`` when it does not.
+    """
+
+
 # %% the reader
 
 
@@ -782,16 +805,20 @@ class DefinitionReader:
         :param body: Its body.
         :param options: What it passes to the standard dataclass decorator.
         :return: Every attribute it declares, once each: those of its body, then those
-            its methods declare on the instance.
+            its methods declare on their receiver. One its body does not annotate has
+            the type a method annotates it with.
         """
-        declared: set[str] = set()
-        for attribute in (
-            *self.body_attributes(node, body, options),
-            *self.instance_attributes(node, body),
-        ):
-            if attribute.name not in declared:
-                declared.add(attribute.name)
-                yield attribute
+        declared = {
+            attribute.name: attribute
+            for attribute in self.body_attributes(node, body, options)
+        }
+        for attribute in self.receiver_attributes(node, body):
+            known = declared.setdefault(attribute.name, attribute)
+            if known.declared_type.basis is Basis.UNKNOWN:
+                declared[attribute.name] = replace(
+                    known, declared_type=attribute.declared_type
+                )
+        yield from declared.values()
 
     def body_attributes(
         self, node: ast.ClassDef, body: ReadingContext, options: DataclassOptions | None
@@ -979,43 +1006,31 @@ class DefinitionReader:
         named = self.meaning(value, body)
         return not (isinstance(named, NameTarget) and (named.is_standard or named.file))
 
-    def instance_attributes(
+    def receiver_attributes(
         self, node: ast.ClassDef, body: ReadingContext
     ) -> Iterator[Attribute]:
         """
         :param node: A class definition.
         :param body: Its body.
-        :return: Each attribute one of its methods assigns on its first parameter, the
+        :return: Each attribute one of its methods assigns on its receiver, the
             annotated assignments first.
         """
-        assignments = [
-            (statement, target, method)
-            for method in node.body
+        found = [
+            (declaration, method)
+            for method in self.module.scope_reader.own_statements(node.body)
             if isinstance(method, FunctionNode)
-            for receiver in [*method.args.posonlyargs, *method.args.args][:1]
-            for statement in self.module.scope_reader.own_statements(method.body)
-            if isinstance(statement, (ast.Assign, ast.AnnAssign))
-            for target in (
-                statement.targets
-                if isinstance(statement, ast.Assign)
-                else [statement.target]
-            )
-            if isinstance(target, ast.Attribute)
-            and isinstance(target.value, ast.Name)
-            and target.value.id == receiver.arg
+            for declaration in self.receiver_assignments(method, body)
         ]
-        for statement, target, method in sorted(
-            assignments, key=lambda found: isinstance(found[0], ast.Assign)
+        for declaration, method in sorted(
+            found, key=lambda one: one[0].annotation is None
         ):
             path = body.member_path(method.name)
             yield Attribute(
-                name=target.attr,
+                name=declaration.name,
                 place=AttributePlace.METHOD_BODY,
-                lines=LineSpan(statement.lineno, statement.end_lineno),
+                lines=declaration.lines,
                 declared_type=self.declared_type(
-                    statement.annotation
-                    if isinstance(statement, ast.AnnAssign)
-                    else None,
+                    declaration.annotation,
                     body.body(
                         path, self.module.scope_reader.function_scope(method, path)
                     ),
@@ -1025,6 +1040,48 @@ class DefinitionReader:
                 docstring_lines=None,
                 dataclass_field=None,
             )
+
+    def receiver_assignments(
+        self, method: FunctionNode, body: ReadingContext
+    ) -> Iterator[ReceiverAssignment]:
+        """
+        :param method: A function a class body holds.
+        :param body: The class's body.
+        :return: Each attribute it assigns on its receiver, none for a static method or
+            one that binds the receiver's name to something else.
+        """
+        receivers = [*method.args.posonlyargs, *method.args.args][:1]
+        reader = self.module.scope_reader
+        if (
+            not receivers
+            or self.is_static(method, body)
+            or receivers[0].arg
+            in reader.names_stored_in(method.body, counts_assignments=True)
+        ):
+            return
+        for statement in reader.own_statements(method.body):
+            if isinstance(statement, (ast.Delete, ast.AugAssign)):
+                continue
+            for target in reader.binding_expressions(statement):
+                for assigned in ast.walk(target):
+                    if (
+                        isinstance(assigned, ast.Attribute)
+                        and isinstance(assigned.ctx, ast.Store)
+                        and isinstance(assigned.value, ast.Name)
+                        and assigned.value.id == receivers[0].arg
+                    ):
+                        written = (
+                            statement
+                            if isinstance(statement, AssignmentNode)
+                            else assigned
+                        )
+                        yield ReceiverAssignment(
+                            assigned.attr,
+                            LineSpan(written.lineno, written.end_lineno),
+                            statement.annotation
+                            if isinstance(statement, ast.AnnAssign)
+                            else None,
+                        )
 
     # %%% names
 
