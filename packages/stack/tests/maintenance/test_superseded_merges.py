@@ -5,7 +5,7 @@ waits through.
 
 from __future__ import annotations
 
-from basstler.git.commands import IntegrationStrategy, ProposedPush
+from basstler.git.commands import IntegrationStrategy, ProposedPush, PushLease
 from basstler.maintenance.restack_procedure import restack
 from basstler.maintenance.restack_steps import (
     BranchOutcome,
@@ -421,7 +421,7 @@ def test_replacing_superseded_merges_authorises_rewriting_published_history():
         replaces_superseded_merges=True,
     )
 
-    assert replacing.with_lease
+    assert replacing.lease == PushLease()
 
 
 # %% a repository naming no upstream

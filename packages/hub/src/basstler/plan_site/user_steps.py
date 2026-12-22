@@ -468,7 +468,10 @@ class MergeWorkflowRemovalPullRequest(PullRequestOpening):
 
     title: str = "Stop starting the plan site build on every merge"
     """
-    The title of the pull request proposing it.
+    The title of the pull request proposing it, which :meth:`is_declined` recognises.
+
+    .. warning::
+        Once it is reworded, every removal closed under the old title is proposed again.
     """
 
     body: str = (

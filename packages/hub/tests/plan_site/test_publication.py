@@ -395,7 +395,7 @@ class Publishing:
                     for listed in open_pull_requests
                 ],
                 PullRequestListState.ALL.path_between(ends=removal): [
-                    json.loads(listed.read_text(encoding="utf-8"))
+                    json.loads(TextFile(path=listed).read())
                     for listed in (*open_pull_requests, *closed_pull_requests)
                 ],
             },

@@ -13,7 +13,7 @@ from typing import Any
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
-from basstler.git.commands import GitCommandResult, ProposedPush
+from basstler.git.commands import CommitLease, GitCommandResult, ProposedPush
 from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.json_model import JSONSerializable
@@ -286,7 +286,9 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             proposed=ProposedPush(
                 remote=self.repository.location,
                 refspec=f":{self.reference}",
-                replaced_commit=tip,
+                lease=None
+                if tip is None
+                else CommitLease(reference=self.reference, commit=tip),
             )
         )
 
