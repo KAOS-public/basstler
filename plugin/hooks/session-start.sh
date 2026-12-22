@@ -44,14 +44,19 @@ fi
 follow_notes_repository_pointer
 case "${NOTES_REPOSITORY_POINTER_STATE}" in
   followed)
-    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${NOTES_REPOSITORY_POINTED}")" ;;
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
   names-origin)
-    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_names_origin "${NOTES_REPOSITORY_POINTED}")" ;;
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_names_origin "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
   unreadable)
     SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_unreadable "${NOTES_REPOSITORY_POINTER_PATH}")" ;;
   *)
     SUMMARY_NOTES_REPOSITORY="" ;;
 esac
+POINTER_CREDENTIAL_WARNING=""
+if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; then
+  POINTER_CREDENTIAL_WARNING="$(printf '\n    %s' \
+    "$(notes_repository_line_credential_in_pointer "${NOTES_REPOSITORY_POINTER_PATH}")")"
+fi
 
 # In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
 NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
@@ -65,7 +70,8 @@ if ! fetch_personal_notes_branch; then
       printf '  personal notes:  %s\n    %s\n' "$(notes_line_not_reached)" "${NOTES_ACCESS}"
     fi
     if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
-      printf '  notes repository: %s\n' "${SUMMARY_NOTES_REPOSITORY}"
+      printf '  notes repository: %s\n' \
+        "${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}"
     fi
   fi
   exit 0
@@ -74,7 +80,7 @@ fi
 # One hop only: a notes repository pointing on again is reported, never followed.
 if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] \
     && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
-  SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${NOTES_REPOSITORY_POINTED}")"
+  SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${SHOWN_NOTES_REPOSITORY_POINTED}")"
 fi
 
 # Reads below use PERSONAL_NOTES_REFERENCE, which later fetches leave alone.
@@ -193,7 +199,7 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null; then
   cat <<HEADER >> "${OUTPUT_FILE}"
 <!--
 Personal notes, synced from '${NOTES_BRANCH}' (${NOTES_PATH}) on remote
-'${ACTIVE_NOTES_REMOTE}' by session-start.sh.
+'${SHOWN_NOTES_REMOTE}' by session-start.sh.
 To edit: change the notes between the markers below, then run
   "\${BASSTLER_PLUGIN_ROOT}/hooks/save-personal-notes.sh"
 to push the change back. This header and the markers are regenerated every
@@ -206,7 +212,7 @@ HEADER
   git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
   echo "<!-- END-PERSONAL-NOTES -->" >> "${OUTPUT_FILE}"
   WROTE_ANYTHING=1
-  SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${ACTIVE_NOTES_REMOTE}'"
+  SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${SHOWN_NOTES_REMOTE}'"
   # A notes repository read without being attached still refuses this session's saves.
   if [ -n "${NOTES_ACCESS}" ]; then
     SUMMARY_NOTES="$(printf '%s\n    %s' "${SUMMARY_NOTES}" "${NOTES_ACCESS}")"
@@ -234,7 +240,7 @@ if [ -n "${PROGRESS_PATH}" ]; then
   cat <<PROGRESS_HEADER >> "${OUTPUT_FILE}"
 <!--
 PR progress for branch '${CURRENT_BRANCH_FOR_COMMENT}', from '${NOTES_BRANCH}'
-(${PROGRESS_PATH}) on '${ACTIVE_NOTES_REMOTE}'. Holds only the plan, what is
+(${PROGRESS_PATH}) on '${SHOWN_NOTES_REMOTE}'. Holds only the plan, what is
 done and what is next - history belongs in the commits and on the pull
 request; save-pr-progress.sh refuses notes over the limit in
 ${PLAN_SIZE_LIMITS_MODULE}. Edit between the markers, then run
@@ -323,7 +329,7 @@ mailbox for structural changes yet - edit the manifest directly as usual."
     cat <<PLAN_HEADER >> "${OUTPUT_FILE}"
 <!--
 This branch's item in plan '${PLAN_ID}', read from '${NOTES_BRANCH}'
-(${PLAN_MANIFEST_PATH}) on remote '${ACTIVE_NOTES_REMOTE}' by
+(${PLAN_MANIFEST_PATH}) on remote '${SHOWN_NOTES_REMOTE}' by
 session-start.sh, followed by the plan's standing rules (${PLAN_ROADMAP_PATH}).
 Read-only: editing it here changes nothing. To read another item, run
   "\${BASSTLER_PYTHON}" -m ${PLAN_MANIFEST_TOOLS_MODULE} item <manifest-file> --id <item-id>
@@ -460,7 +466,8 @@ fi
 # the run and the session replaying it must run the same package, so every
 # release would otherwise leave it stale. Only a branch already there is
 # touched - installing one is setup's decision. Never fatal.
-SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_not_read "${NOTES_REMOTE}")"
+SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_not_read \
+  "$(remote_without_credentials "${NOTES_REMOTE}")")"
 if ! SESSION_RELEASE="$(basstler_branch_or_tag)"; then
   SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_release_not_named)"
 elif ACTION_STATE="$("${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" \
@@ -521,7 +528,7 @@ rm -f "${SESSION_START_OUTPUT}" "${SESSION_START_ERRORS}"
 cat <<SUMMARY
 session-start.sh summary:
   personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
-  notes repository: ${SUMMARY_NOTES_REPOSITORY}}
+  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}}
   cited names:     ${SUMMARY_CITED_NAMES}
   local settings:  ${SUMMARY_SETTINGS}
   PR progress:     ${SUMMARY_PROGRESS}

@@ -161,6 +161,13 @@ class SummaryMessage(StrEnum):
     followed.
     """
 
+    NOTES_REPOSITORY_POINTER_HOLDS_CREDENTIAL = (
+        "notes_repository_line_credential_in_pointer"
+    )
+    """
+    The URL in origin's pointer holds a credential.
+    """
+
     PLAN_NOT_APPLICABLE = "plan_line_not_applicable"
     """
     The branch is one no plan item could ever track.

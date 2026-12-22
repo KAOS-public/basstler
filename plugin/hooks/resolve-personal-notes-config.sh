@@ -110,9 +110,11 @@ resolve_notes_remote
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
 # pointer is not read), not-read (origin's notes branch could not be fetched, the record
 # kept), none, followed, names-origin or unreadable (the last two refused) - and
-# NOTES_REPOSITORY_POINTED to the repository the pointer names.
+# NOTES_REPOSITORY_POINTED to the repository the pointer names, with
+# SHOWN_NOTES_REPOSITORY_POINTED what messages name it as.
 follow_notes_repository_pointer() {
   NOTES_REPOSITORY_POINTED=""
+  SHOWN_NOTES_REPOSITORY_POINTED=""
   if [ -n "$(git config --get claude.personalNotesRemote || true)" ] \
       || [ -n "${CLAUDE_PERSONAL_NOTES_REMOTE:-}" ]; then
     NOTES_REPOSITORY_POINTER_STATE="overridden"
@@ -130,6 +132,7 @@ follow_notes_repository_pointer() {
   else
     NOTES_REPOSITORY_POINTED="$(git config --blob "${pointer}" \
       --get "${NOTES_REPOSITORY_POINTER_KEY}" 2>/dev/null || true)"
+    SHOWN_NOTES_REPOSITORY_POINTED="$(remote_without_credentials "${NOTES_REPOSITORY_POINTED}")"
     if [ -z "${NOTES_REPOSITORY_POINTED}" ]; then
       NOTES_REPOSITORY_POINTER_STATE="unreadable"
     elif [ "$(repository_name "${NOTES_REPOSITORY_POINTED}" | tr '[:upper:]' '[:lower:]')" \
@@ -218,7 +221,8 @@ fetch_personal_notes_branch_from() {
 # requiring NOTES_REMOTE to be configured explicitly for it.
 #
 # On success: sets ACTIVE_NOTES_REMOTE to whichever remote actually served
-# the branch (NOTES_REMOTE or the upstream fallback), keeps the fetched commit
+# the branch (NOTES_REMOTE or the upstream fallback) and SHOWN_NOTES_REMOTE to
+# what messages name it as (see remote_without_credentials), keeps the fetched commit
 # at PERSONAL_NOTES_REFERENCE, and returns 0.
 # On failure: sets ATTEMPTED_NOTES_REMOTES to a human-readable, comma
 # separated list of every remote that was tried (for callers that want to
@@ -230,18 +234,20 @@ fetch_personal_notes_branch_from() {
 # i.e. wherever the branch was actually read from, not unconditionally to
 # NOTES_REMOTE, so a save always lands on the same remote the notes came from.
 fetch_personal_notes_branch() {
-  ATTEMPTED_NOTES_REMOTES="${NOTES_REMOTE}"
+  ATTEMPTED_NOTES_REMOTES="$(remote_without_credentials "${NOTES_REMOTE}")"
   if fetch_personal_notes_branch_from "${NOTES_REMOTE}"; then
     ACTIVE_NOTES_REMOTE="${NOTES_REMOTE}"
+    SHOWN_NOTES_REMOTE="${ATTEMPTED_NOTES_REMOTES}"
     return 0
   fi
 
   local upstream_remote
   upstream_remote="$(current_branch_upstream_remote)"
   if [ -n "${upstream_remote}" ] && [ "${upstream_remote}" != "${NOTES_REMOTE}" ]; then
-    ATTEMPTED_NOTES_REMOTES="${ATTEMPTED_NOTES_REMOTES}, ${upstream_remote}"
+    ATTEMPTED_NOTES_REMOTES="${ATTEMPTED_NOTES_REMOTES}, $(remote_without_credentials "${upstream_remote}")"
     if fetch_personal_notes_branch_from "${upstream_remote}"; then
       ACTIVE_NOTES_REMOTE="${upstream_remote}"
+      SHOWN_NOTES_REMOTE="$(remote_without_credentials "${upstream_remote}")"
       return 0
     fi
   fi
@@ -254,6 +260,15 @@ fetch_personal_notes_branch() {
 # none of the files they check.
 commit_personal_notes() {
   git -C "$1" -c core.hooksPath=/dev/null commit --quiet -m "$2"
+}
+
+# push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
+# any credential in it, and returns git's own status.
+push_notes_branch() {
+  {
+    git -C "$1" push "$2" "$3" 2>&1 >&3 3>&- | text_without_credentials >&2
+    return "${PIPESTATUS[0]}"
+  } 3>&1
 }
 
 # default_branch_name: prints the repo's actual default branch name, with no
@@ -732,6 +747,17 @@ plan_site_page_url() {
 personal_notes_remote() {
   printf '%s
 ' "${NOTES_REMOTE}"
+}
+
+# text_without_credentials: standard input with no URL's user name and password, but for
+# the user every SSH address of GitHub's names. Mirrors basstler.credential_redaction.
+text_without_credentials() {
+  sed -E 's#://git@#:git@//#g; s#://[^/[:space:]]+@#://***@#g; s#:git@//#://git@#g'
+}
+
+# remote_without_credentials: remote $1 (a name or a URL) as it may be shown.
+remote_without_credentials() {
+  printf '%s\n' "$1" | text_without_credentials
 }
 
 # repository_name: the repository remote $1 (a name or a URL, default origin)

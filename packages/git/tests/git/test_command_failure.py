@@ -43,3 +43,42 @@ def test_the_message_names_the_command_its_status_and_what_git_said_then_the_sug
         f"{failure.call} failed with {failure.status}: {failure.detail}\n"
         f"Suggestion: {failure.suggest_correction()}"
     )
+
+
+# %% credentials
+
+
+TOKEN = "a-token-of-no-known-shape"
+"""
+A credential only its place in a URL tells apart from other text.
+"""
+
+
+def test_the_message_shows_no_credential_of_a_remote_given_as_a_url():
+    """
+    A remote's URL is among the arguments, and git repeats a token given as its user
+    name; the message and the command it suggests keep the address alone.
+    """
+    failure = GitCommandFailed(
+        status=128,
+        detail=f"could not read Password for 'https://{TOKEN}@github.com'",
+        arguments=("fetch", f"https://user:{TOKEN}@github.com/owner/project"),
+    )
+
+    assert "github.com/owner/project" in failure.call
+    assert TOKEN not in str(failure)
+
+
+def test_the_suggested_command_runs_with_the_reader_s_own_login():
+    """
+    The command suggested names the remote with no user, not with a stand-in for one.
+    """
+    failure = GitCommandFailed(
+        status=128,
+        detail="",
+        arguments=("fetch", f"https://user:{TOKEN}@github.com/owner/project"),
+    )
+
+    assert (
+        "`git fetch https://github.com/owner/project`" in failure.suggest_correction()
+    )

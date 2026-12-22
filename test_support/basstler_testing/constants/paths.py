@@ -272,6 +272,12 @@ class DatasetLocation(PathEnumeration):
     branch does.
     """
 
+    MESSAGE_REFUSING_HOOK = DIRECTORY / "refuse-with-message-pre-receive.sh"
+    """
+    A pre-receive hook that refuses every push with the message its repository's git
+    config names.
+    """
+
     WORKFLOW_SCOPE_REFUSING_HOOK = DIRECTORY / "refuse-workflow-scope-pre-receive.sh"
     """
     A pre-receive hook that refuses every push as GitHub refuses a token without the
