@@ -13,7 +13,7 @@ from basstler.plan.structure import Item, Plan
 # %% next steps
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NextSteps:
     """
     The items a plan's page lists as next steps.
@@ -36,7 +36,7 @@ class NextSteps:
     """
 
     @classmethod
-    def of_plan(cls, plan: Plan, dependencies: DependencyResolver) -> NextSteps:
+    def from_plan(cls, *, plan: Plan, dependencies: DependencyResolver) -> NextSteps:
         """
         :param plan: A plan whose items' live state is filled in.
         :param dependencies: The resolver of the plan's dependencies.
@@ -47,7 +47,7 @@ class NextSteps:
                 item
                 for item in plan.items_worked_on
                 if item.status is ItemStatus.NOT_STARTED
-                and dependencies.dependencies_are_ready(item)
+                and dependencies.dependencies_are_ready(item=item)
             ],
             blocker_maybe_cleared=[
                 item
@@ -55,7 +55,7 @@ class NextSteps:
                 if item.status is ItemStatus.BLOCKED
                 and any(
                     dependency.is_ready_to_unblock_dependents()
-                    for dependency in dependencies.dependencies_of(item)
+                    for dependency in dependencies.dependencies_of(item=item)
                 )
             ],
             ready_to_review=[
@@ -65,7 +65,7 @@ class NextSteps:
                 and item.status is not ItemStatus.BLOCKED
                 and all(
                     dependency.is_ready_for_dependent_review()
-                    for dependency in dependencies.dependencies_of(item)
+                    for dependency in dependencies.dependencies_of(item=item)
                 )
             ],
         )
@@ -74,7 +74,7 @@ class NextSteps:
 # %% the overview
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PlanOverview:
     """
     A plan's state as its page shows it: how many items stand where, and which need
@@ -107,7 +107,7 @@ class PlanOverview:
     """
 
     @classmethod
-    def of_plan(cls, plan: Plan, next_steps: NextSteps) -> PlanOverview:
+    def from_plan(cls, *, plan: Plan, next_steps: NextSteps) -> PlanOverview:
         """
         :param plan: A plan whose items' live state is filled in.
         :param next_steps: The plan's next steps.

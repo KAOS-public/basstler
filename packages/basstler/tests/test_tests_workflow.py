@@ -92,17 +92,17 @@ PASSED_JOB_NAME = "Tests passed"
 The name of the one job a branch protection can require.
 """
 
-TESTS = Workflow.at(RepositoryLocation.TESTS_WORKFLOW.value)
+TESTS = Workflow.at(path=RepositoryLocation.TESTS_WORKFLOW.value)
 """
 The workflow running the lint and the suites.
 """
 
-LINUX_TESTS = ParsedWorkflow.read(RepositoryLocation.LINUX_TESTS_WORKFLOW.value)
+LINUX_TESTS = ParsedWorkflow.read(path=RepositoryLocation.LINUX_TESTS_WORKFLOW.value)
 """
 The workflow running one Python's shards, with the steps of its job.
 """
 
-PARSED_TESTS = ParsedWorkflow.read(RepositoryLocation.TESTS_WORKFLOW.value)
+PARSED_TESTS = ParsedWorkflow.read(path=RepositoryLocation.TESTS_WORKFLOW.value)
 """
 The tests workflow, with the steps and environments of its jobs.
 """
@@ -387,6 +387,6 @@ def test_a_push_to_main_runs_the_shards_whatever_the_files_changed():
     """
     The release waits for a run of everything, so no filter narrows a push.
     """
-    push = TESTS.trigger(TriggerEvent.PUSH)
+    push = TESTS.trigger(event=TriggerEvent.PUSH)
 
     assert (push.branches, push.paths) == (frozenset({"main"}), frozenset())

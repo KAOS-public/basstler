@@ -12,7 +12,7 @@ from basstler.exceptions import MalformedEmailAddressError
 # %% the address
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EmailAddress:
     """
     An email address, written as its text wherever a string is expected.
@@ -36,7 +36,7 @@ class EmailAddress:
         return "@"
 
     @classmethod
-    def parse(cls, text: str) -> EmailAddress:
+    def parse(cls, *, text: str) -> EmailAddress:
         """
         Parse a ``local-part@domain`` address.
 
@@ -44,13 +44,13 @@ class EmailAddress:
         :return: The parsed address.
         :raises MalformedEmailAddressError: If *text* lacks a local part or a domain.
         """
-        if not cls.is_well_formed(text):
-            raise MalformedEmailAddressError(text)
+        if not cls.is_well_formed(text=text):
+            raise MalformedEmailAddressError(text=text)
         local_part, _, domain = text.rpartition(cls.separator)
-        return cls(local_part, domain)
+        return cls(local_part=local_part, domain=domain)
 
     @classmethod
-    def is_well_formed(cls, text: str) -> bool:
+    def is_well_formed(cls, *, text: str) -> bool:
         """
         :param text: The text to test.
         :return: Whether *text* has a local part and a domain, so :meth:`parse` accepts

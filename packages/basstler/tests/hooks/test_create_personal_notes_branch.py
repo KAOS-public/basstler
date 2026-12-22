@@ -31,8 +31,8 @@ def branch_creation_repository(
         PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
         PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name,
     )
-    scratch_repository.write("README.md", "scratch project\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch project\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.resolve_notes_remote_to()
     return scratch_repository
 
@@ -45,7 +45,7 @@ def test_creates_the_branch_from_a_branch_with_no_upstream(
     an error - so the script goes on to create the notes branch rather than exiting.
     """
     result = branch_creation_repository.run_hook_script(
-        PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name
+        script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name
     )
 
     assert result.returncode == 0, result.stderr
@@ -72,7 +72,7 @@ def test_the_projects_commit_hooks_do_not_stop_creating_the_branch(
     branch_creation_repository.reject_every_commit()
 
     result = branch_creation_repository.run_hook_script(
-        PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name
+        script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name
     )
 
     assert result.returncode == 0, result.stderr

@@ -85,7 +85,7 @@ class ClaudeLocalSection(StrEnum):
     A plan's roadmap, as edited for :file:`save-plan.sh`.
     """
 
-    def around(self, content: str, label: str | None = None) -> str:
+    def around(self, *, content: str, label: str | None = None) -> str:
         """
         :param content: The section's content, ending in a newline.
         :param label: What the opening marker names after its colon, if anything.
@@ -93,19 +93,19 @@ class ClaudeLocalSection(StrEnum):
         """
         opening = self if label is None else f"{self}: {label}"
         return (
-            f"{self.comment('BEGIN-' + opening)}\n"
-            f"{content}{self.comment('END-' + self)}\n"
+            f"{self.comment(text='BEGIN-' + opening)}\n"
+            f"{content}{self.comment(text='END-' + self)}\n"
         )
 
     @staticmethod
-    def comment(text: str) -> str:
+    def comment(*, text: str) -> str:
         """
         :param text: What the comment says.
         :return: The HTML comment saying it.
         """
         return f"<!-- {text} -->"
 
-    def within(self, text: str) -> str:
+    def within(self, *, text: str) -> str:
         """
         :param text: A document holding this section once.
         :return: The section's content, without its markers.
@@ -118,7 +118,7 @@ class ClaudeLocalSection(StrEnum):
             HtmlComment(f" BEGIN-{self}", label.optional(), " "),
             Separator.LINE_BREAK,
             Wildcard.ANY_CHARACTER.zero_or_more(shortest=True).captured_as(
-                SectionGroup.CONTENT
+                group=SectionGroup.CONTENT
             ),
             HtmlComment(f" END-{self} "),
         )

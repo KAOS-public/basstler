@@ -9,18 +9,18 @@ from types import ModuleType
 
 import libcst
 
-from basstler.code_modification.syntax import ExpressionSyntax
+from basstler.code_modification.syntax import CallSyntax, ExpressionSyntax
 
 # %% the expression
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SymbolicExpression:
     """
     An expression that is written, not evaluated: reading an attribute of it or calling
     it gives the expression that does so.
 
-        >>> path = SymbolicExpression(libcst.parse_expression("root / name"))
+        >>> path = SymbolicExpression(syntax_tree=libcst.parse_expression("root / name"))
         >>> path.as_posix().source
         '(root / name).as_posix()'
     """
@@ -31,12 +31,12 @@ class SymbolicExpression:
     """
 
     @classmethod
-    def naming(cls, named: type | ModuleType) -> SymbolicExpression:
+    def naming(cls, *, named: type | ModuleType) -> SymbolicExpression:
         """
         :param named: A class or module, which the code has to import.
         :return: The expression that is its name.
         """
-        return cls(libcst.parse_expression(named.__name__))
+        return cls(syntax_tree=libcst.parse_expression(named.__name__))
 
     @property
     def source(self) -> str:
@@ -54,37 +54,51 @@ class SymbolicExpression:
         if attribute_name.startswith("__"):
             raise AttributeError(attribute_name)
         return SymbolicExpression(
-            libcst.Attribute(
-                ExpressionSyntax(self.syntax_tree).as_operand,
+            syntax_tree=libcst.Attribute(
+                ExpressionSyntax(expression=self.syntax_tree).operand,
                 libcst.Name(attribute_name),
             )
         )
 
     def __call__(
-        self, *arguments: libcst.BaseExpression | libcst.Arg
+        self,
+        *arguments: libcst.BaseExpression | libcst.Arg,
+        **keyword_arguments: libcst.BaseExpression,
     ) -> SymbolicExpression:
         """
         :param arguments: The arguments passed, each an expression passed by position or
             an argument as another call passes it.
+        :param keyword_arguments: The expressions passed by keyword, after *arguments*.
         :return: The expression calling this one with them.
         """
         return self.called_as_in(
-            libcst.Call(
+            call=libcst.Call(
                 self.syntax_tree,
                 [
-                    argument
-                    if isinstance(argument, libcst.Arg)
-                    else libcst.Arg(argument)
-                    for argument in arguments
+                    *(
+                        argument
+                        if isinstance(argument, libcst.Arg)
+                        else libcst.Arg(argument)
+                        for argument in arguments
+                    ),
+                    *(
+                        CallSyntax.keyword_argument(
+                            keyword=keyword,
+                            value=ExpressionSyntax(expression=value).argument,
+                        )
+                        for keyword, value in keyword_arguments.items()
+                    ),
                 ],
             )
         )
 
-    def called_as_in(self, call: libcst.Call) -> SymbolicExpression:
+    def called_as_in(self, *, call: libcst.Call) -> SymbolicExpression:
         """
         :param call: A call of anything.
         :return: The expression calling this one with the arguments and layout of *call*.
         """
         return SymbolicExpression(
-            call.with_changes(func=ExpressionSyntax(self.syntax_tree).as_operand)
+            syntax_tree=call.with_changes(
+                func=ExpressionSyntax(expression=self.syntax_tree).operand
+            )
         )

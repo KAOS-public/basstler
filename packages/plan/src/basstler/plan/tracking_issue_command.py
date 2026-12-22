@@ -15,7 +15,7 @@ from basstler.github.client import GitHubRestClient
 from basstler.plan.tracking_issue import NewPlanTrackingIssue
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -70,7 +70,9 @@ def open_tracking_issue(plan: str) -> PlanTrackingIssueExitCode:
     :raises TrackingIssueAlreadyRecordedError: If the plan already records one.
     :raises PlanAddressUnavailableError: If the plan has nowhere to be linked.
     """
-    opened = NewPlanTrackingIssue.open_and_record(plan, GitHubRestClient(), Path.cwd())
+    opened = NewPlanTrackingIssue.open_and_record(
+        plan_identifier=plan, github=GitHubRestClient(), project_root=Path.cwd()
+    )
     logger.info(opened.url)
     return PlanTrackingIssueExitCode.SUCCESS
 

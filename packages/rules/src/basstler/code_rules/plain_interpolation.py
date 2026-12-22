@@ -17,7 +17,7 @@ class PlainInterpolation(CodePattern):
     """
     An f-string field interpolating a value as it is, unconverted and unformatted.
 
-        >>> PlainInterpolation.sources_in("f'{path} {path!r} {path:>9} {path=}'")
+        >>> PlainInterpolation.sources_in(source="f'{path} {path!r} {path:>9} {path=}'")
         ['{path}']
     """
 

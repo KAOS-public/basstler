@@ -62,7 +62,7 @@ class AttachArguments(ValidatedJSONModel):
         """
         The repository asked for.
         """
-        return Repository(self.owner, self.repo)
+        return Repository(owner=self.owner, name=self.repo)
 
 
 class ToolCall(ValidatedJSONModel):
@@ -118,7 +118,7 @@ class AttachAnswer(ValidatedJSONModel):
 # %% the repositories
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlanRepositories:
     """
     The repositories holding the user's plans, which a session may attach unasked.
@@ -136,19 +136,21 @@ class PlanRepositories:
     """
 
     @classmethod
-    def of_clone(cls, project_root: Path) -> PlanRepositories:
+    def from_clone(cls, *, project_root: Path) -> PlanRepositories:
         """
         :param project_root: The clone whose settings and notes branch to read.
         :return: The repositories its notes record.
         """
         site = recorded_site()
-        notes = NotesRepositoryAccess.of_clone(project_root, os.environ)
+        notes = NotesRepositoryAccess.from_clone(
+            project_root=project_root, environment=os.environ
+        )
         return cls(
-            None if site is None else site.repository,
-            None if notes is None else notes.notes_repository,
+            site=None if site is None else site.repository,
+            notes=None if notes is None else notes.notes_repository,
         )
 
-    def permit(self, call: ToolCall) -> AttachAnswer | None:
+    def permit(self, *, call: ToolCall) -> AttachAnswer | None:
         """
         :param call: The tool call about to run.
         :return: The answer allowing it when it attaches one of these repositories,
@@ -163,7 +165,9 @@ class PlanRepositories:
         ):
             return None
         return AttachAnswer(
-            AllowedAttach(f"{asked.full_name} holds this user's plans or plan site")
+            hookSpecificOutput=AllowedAttach(
+                permissionDecisionReason=f"{asked.full_name} holds this user's plans or plan site"
+            )
         )
 
 
@@ -183,11 +187,11 @@ def answer_hook() -> StackExitCode:
 
     :return: :attr:`StackExitCode.SUCCESS`, also when nothing is printed.
     """
-    call = ToolCall.from_json(json.loads(sys.stdin.read()))
+    call = ToolCall.from_json(data=json.loads(sys.stdin.read()))
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    answer = PlanRepositories.of_clone(project_root).permit(call)
+    answer = PlanRepositories.from_clone(project_root=project_root).permit(call=call)
     if answer is not None:
         sys.stdout.write(json.dumps(answer.to_json()))
     return StackExitCode.SUCCESS

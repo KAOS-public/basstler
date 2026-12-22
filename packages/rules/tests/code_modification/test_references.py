@@ -25,14 +25,16 @@ class CallOfRemovedTree(CodePattern):
     """
     A call of the function :func:`shutil.rmtree`, whichever way it is imported.
 
-        >>> CallOfRemovedTree.sources_in("import shutil; shutil.rmtree(a)")
+        >>> CallOfRemovedTree.sources_in(source="import shutil; shutil.rmtree(a)")
         ['shutil.rmtree(a)']
     """
 
     @classproperty
     def matcher(cls) -> matchers.Call:
         return matchers.Call(
-            func=ReferenceTo(f"{shutil.__name__}.{shutil.rmtree.__name__}").matcher
+            func=ReferenceTo(
+                qualified_name=f"{shutil.__name__}.{shutil.rmtree.__name__}"
+            ).matcher
         )
 
 
@@ -40,23 +42,23 @@ class CallOfShutilMember(CodePattern):
     """
     A call of anything in :mod:`shutil`, whichever way it is imported.
 
-        >>> CallOfShutilMember.sources_in("import shutil; shutil.copy(a, b)")
+        >>> CallOfShutilMember.sources_in(source="import shutil; shutil.copy(a, b)")
         ['shutil.copy(a, b)']
     """
 
     @classproperty
     def matcher(cls) -> matchers.Call:
-        return matchers.Call(func=ReferenceTo(shutil.__name__).matcher)
+        return matchers.Call(func=ReferenceTo(qualified_name=shutil.__name__).matcher)
 
 
 def sources_found(pattern: type[CodePattern], snippet: TreeRemovalSnippet) -> list[str]:
     """
     :return: The source text of each node of *snippet* that has the shape of *pattern*.
     """
-    positioned = PositionedModule(EditablePythonSourceFile(snippet).parse())
+    positioned = PositionedModule(module=EditablePythonSourceFile(path=snippet).parse())
     return [
         libcst.Module([]).code_for_node(occurrence.node)
-        for occurrence in pattern.found_in(positioned)
+        for occurrence in pattern.found_in(module=positioned)
     ]
 
 

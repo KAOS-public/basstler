@@ -1,12 +1,6 @@
 """
-The GitHub labels this tooling reads or applies, in one table.
-
-The plan site reads some of them, a maintenance pass writes one, and setup creates all
-of them on a fork. One enum names them all, so a label one part recognizes cannot be
-missing from the set setup creates.
-
-Kept free of third-party imports, so the setup script can read it before the plan site's
-dependencies are installed.
+The GitHub labels this tooling reads or applies, in one table, free of third-party
+imports so the setup script can read it before any dependency is installed.
 """
 
 from __future__ import annotations
@@ -77,7 +71,7 @@ class GitHubLabel(StrEnum):
     later pass does not rebuild it.
     """
 
-    def creation_command(self, repository: Repository) -> str:
+    def creation_command(self, *, repository: Repository) -> str:
         """
         The ``gh`` command that creates this label.
 

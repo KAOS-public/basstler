@@ -18,7 +18,7 @@ from basstler.session_tool import BuiltInTool, GitHubTool, SessionTool
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StackedPRMaintenanceSkill(Skill):
     """
     The ``/stacked-pr-maintenance`` skill.
@@ -58,7 +58,7 @@ class StackContribution(PackageContribution):
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
-            CommandGroup(stack_app),
+            CommandGroup(app=stack_app),
             StackedPRMaintenanceSkill(),
             DefaultBranchCatchUp(),
         )

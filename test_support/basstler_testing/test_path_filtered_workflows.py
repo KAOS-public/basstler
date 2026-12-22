@@ -9,13 +9,13 @@ import pytest
 
 from basstler.github.workflows import TriggerEvent, Workflow
 
-from .constants.paths import RepositoryLocation
+from basstler_testing.constants.paths import RepositoryLocation
 
 PATH_FILTERED_WORKFLOWS = tuple(
     workflow
     for workflow in Workflow.every_workflow_in_the_repository()
     if TriggerEvent.PULL_REQUEST in workflow.events
-    and workflow.trigger(TriggerEvent.PULL_REQUEST).paths
+    and workflow.trigger(event=TriggerEvent.PULL_REQUEST).paths
 )
 """
 The workflows whose pull-request trigger names the files it runs for.
@@ -29,7 +29,7 @@ The workflows whose pull-request trigger names the files it runs for.
     [
         pytest.param(workflow, pattern, id=f"{workflow.file_name}:{pattern}")
         for workflow in PATH_FILTERED_WORKFLOWS
-        for pattern in sorted(workflow.trigger(TriggerEvent.PULL_REQUEST).paths)
+        for pattern in sorted(workflow.trigger(event=TriggerEvent.PULL_REQUEST).paths)
     ],
 )
 def test_every_path_filter_matches_a_file_in_the_repository(
@@ -54,7 +54,9 @@ def test_the_workflow_runs_when_it_changes(workflow: Workflow):
     """
     own_file = workflow.path.relative_to(RepositoryLocation.ROOT.value)
 
-    assert own_file.as_posix() in workflow.trigger(TriggerEvent.PULL_REQUEST).paths
+    assert (
+        own_file.as_posix() in workflow.trigger(event=TriggerEvent.PULL_REQUEST).paths
+    )
 
 
 def test_the_windows_setup_workflow_is_path_filtered():

@@ -64,7 +64,7 @@ def repository_name(repository: ScratchRepository, remote: str) -> str:
     :return: The repository the shell configuration reads from it.
     """
     return repository.configuration_output(
-        f"{ShellConfigurationFunction.REPOSITORY_NAME} '{remote}'"
+        command=f"{ShellConfigurationFunction.REPOSITORY_NAME} '{remote}'"
     ).strip()
 
 
@@ -72,6 +72,7 @@ def repository_name(repository: ScratchRepository, remote: str) -> str:
 def test_the_owner_and_name_are_read_whatever_the_url_s_form(
     configured_repository: ScratchRepository, url: str
 ):
+    """The owner and name are read whatever the url s form."""
     assert repository_name(configured_repository, url) == "owner/project"
 
 
@@ -79,8 +80,9 @@ def test_the_owner_and_name_are_read_whatever_the_url_s_form(
 def test_a_url_naming_no_owner_and_name_is_never_printed(
     configured_repository: ScratchRepository, url: str
 ):
+    """A url naming no owner and name is never printed."""
     assert repository_name(configured_repository, url) == (
-        configured_repository.configuration_output(f'echo "{UNNAMED}"').strip()
+        configured_repository.configuration_output(command=f'echo "{UNNAMED}"').strip()
     )
 
 
@@ -96,8 +98,9 @@ def test_a_url_naming_no_owner_and_name_is_never_printed(
 def test_two_remotes_naming_no_repository_are_the_same_only_by_their_url(
     configured_repository: ScratchRepository, first: str, second: str, same: bool
 ):
+    """Two remotes naming no repository are the same only by their url."""
     answer = configured_repository.configuration_output(
-        f"are_the_same_repository '{first}' '{second}' && echo same || echo different"
+        command=f"are_the_same_repository '{first}' '{second}' && echo same || echo different"
     )
 
     assert (answer.strip() == "same") is same
@@ -110,23 +113,23 @@ def test_a_notes_remote_naming_no_repository_has_no_page_on_the_plan_site(
     No address is made up from the remote's URL.
     """
     hub = PlanHub(
-        registry=Repository("owner", "registry").full_name,
+        registry=Repository(owner="owner", name="registry").full_name,
         site_url=SiteSampleText.SITE_URL.value,
     )
-    configured_repository.write("README.md", "scratch repo\n")
-    configured_repository.commit_everything("initial commit")
+    configured_repository.write(relative_path="README.md", content="scratch repo\n")
+    configured_repository.commit_everything(message="initial commit")
     configured_repository.publish_notes_branch(
-        {
+        files={
             ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n",
             SiteProjectLocation.PLAN_HUB: hub.to_text(),
         }
     )
     configured_repository.serve_notes_remote_as(
-        "https://a-made-up-token@notes.example/notes"
+        clone_url="https://a-made-up-token@notes.example/notes"
     )
 
     answer = configured_repository.configuration_output(
-        f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} && "
+        command=f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} && "
         f"{ShellConfigurationFunction.PLAN_SITE_PAGE_URL} || echo none"
     )
 

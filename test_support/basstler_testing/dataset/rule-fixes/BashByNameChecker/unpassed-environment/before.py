@@ -9,8 +9,8 @@ import subprocess
 from collections.abc import Mapping
 
 
-def run(script: str, environment: Mapping[str, str]) -> None:
+def run(code: str, environment: Mapping[str, str]) -> None:
     """
-    Run *script*, whatever *environment* is.
+    Run *code*, whatever *environment* is.
     """
-    subprocess.run(["bash", "-c", script], check=True)
+    subprocess.run(["bash", "-c", code], check=True)

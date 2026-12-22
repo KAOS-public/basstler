@@ -11,8 +11,8 @@ import os
 from basstler.bash import Bash
 
 
-def run(script: str, environment: Mapping[str, str]) -> None:
+def run(code: str, environment: Mapping[str, str]) -> None:
     """
-    Run *script*, whatever *environment* is.
+    Run *code*, whatever *environment* is.
     """
-    subprocess.run(Bash.locate(os.environ).command("-c", script), check=True)
+    subprocess.run(Bash.locate(environment=os.environ).command("-c", code), check=True)

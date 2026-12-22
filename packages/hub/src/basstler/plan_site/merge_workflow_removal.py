@@ -21,7 +21,7 @@ from basstler.plan_site.user_steps import PendingStep
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -29,7 +29,7 @@ This module's logger, which is also what its command prints through.
 # %% the proposal
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergeWorkflowRemovalProposal:
     """
     Proposes removing the merge workflow that started :attr:`site`'s build.
@@ -50,10 +50,10 @@ class MergeWorkflowRemovalProposal:
         propose = clone_publication(
             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name
         ).prepare_merge_workflow_removal()
-        return None if propose is None else lambda: self.step_left(propose())
+        return None if propose is None else lambda: self.step_left(step=propose())
 
     @staticmethod
-    def step_left(step: PendingStep) -> str:
+    def step_left(*, step: PendingStep) -> str:
         """
         :param step: The step merging the proposal.
         :return: Why the removal is proposed, and the step.
@@ -86,7 +86,7 @@ def remove_merge_workflow() -> StackExitCode:
     site = recorded_site()
     if site is None:
         return StackExitCode.SUCCESS
-    propose = MergeWorkflowRemovalProposal(site).prepare()
+    propose = MergeWorkflowRemovalProposal(site=site).prepare()
     if propose is not None:
         logger.info(propose())
     return StackExitCode.SUCCESS

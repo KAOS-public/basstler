@@ -22,7 +22,7 @@ from basstler_testing.release_workflow import WorkflowFileKey, release_workflow_
 from basstler_testing.workflow_definition import Workflow as ParsedWorkflow
 from basstler_testing.workflow_definition import WorkflowJob
 
-SUITE_READS = Workflow.at(RepositoryLocation.SUITE_READS_WORKFLOW.value)
+SUITE_READS = Workflow.at(path=RepositoryLocation.SUITE_READS_WORKFLOW.value)
 """
 The workflow recording what each suite reads.
 """
@@ -72,7 +72,9 @@ class ArtifactInput(StrEnum):
     PATH = "path"
 
 
-PARSED_SUITE_READS = ParsedWorkflow.read(RepositoryLocation.SUITE_READS_WORKFLOW.value)
+PARSED_SUITE_READS = ParsedWorkflow.read(
+    path=RepositoryLocation.SUITE_READS_WORKFLOW.value
+)
 """
 The workflow, with the steps of its jobs.
 """
@@ -136,7 +138,7 @@ def test_every_push_to_main_records_the_reads():
     """
     The record is of what was merged, whatever the files changed.
     """
-    push = SUITE_READS.trigger(TriggerEvent.PUSH)
+    push = SUITE_READS.trigger(event=TriggerEvent.PUSH)
 
     assert (push.branches, push.paths) == (frozenset({"main"}), frozenset())
 
@@ -148,9 +150,9 @@ def test_no_release_waits_for_the_record():
     followed = release_workflow_file()[True][TriggerEvent.WORKFLOW_RUN][
         WorkflowFileKey.WORKFLOWS
     ]
-    name = yaml.safe_load(TextFile(RepositoryLocation.SUITE_READS_WORKFLOW).read())[
-        WorkflowFileKey.NAME
-    ]
+    name = yaml.safe_load(
+        TextFile(path=RepositoryLocation.SUITE_READS_WORKFLOW).read()
+    )[WorkflowFileKey.NAME]
 
     assert name not in followed
 
@@ -165,7 +167,9 @@ def test_a_pull_request_changing_the_recording_runs_it(module):
     """
     source = Path(module.__file__).relative_to(RepositoryLocation.ROOT.value)
 
-    assert source.as_posix() in SUITE_READS.trigger(TriggerEvent.PULL_REQUEST).paths
+    assert (
+        source.as_posix() in SUITE_READS.trigger(event=TriggerEvent.PULL_REQUEST).paths
+    )
 
 
 # %% what it runs
@@ -177,7 +181,7 @@ def test_each_shard_runs_every_suite_with_the_suite_command_recording_reads():
     record lands where the shard uploads its records from.
     """
     function, arguments = parsed_command(RECORD_JOB)
-    upload = RECORD_JOB.step_using(ArtifactAction.UPLOAD)
+    upload = RECORD_JOB.step_using(action=ArtifactAction.UPLOAD)
 
     assert (function, arguments["record_reads"]) == (
         affected_tests.run_suites,
@@ -208,7 +212,7 @@ def test_a_shard_uploads_its_records_even_when_a_suite_failed():
     A failing test does not make what its suite read before it unknown; each shard's
     records are an artifact of its own.
     """
-    upload = RECORD_JOB.step_using(ArtifactAction.UPLOAD)
+    upload = RECORD_JOB.step_using(action=ArtifactAction.UPLOAD)
 
     assert (
         upload.condition,
@@ -234,8 +238,8 @@ def test_the_join_reads_the_records_of_as_many_shards_as_the_matrix_runs():
     It downloads every shard's artifact and expects a record of each suite from each
     shard, so a missing one is lost, never nothing read.
     """
-    download = JOIN_JOB.step_using(ArtifactAction.DOWNLOAD)
-    upload_name = RECORD_JOB.step_using(ArtifactAction.UPLOAD).inputs[
+    download = JOIN_JOB.step_using(action=ArtifactAction.DOWNLOAD)
+    upload_name = RECORD_JOB.step_using(action=ArtifactAction.UPLOAD).inputs[
         ArtifactInput.NAME
     ]
     function, arguments = parsed_command(JOIN_JOB)

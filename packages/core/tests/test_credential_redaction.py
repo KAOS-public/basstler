@@ -28,8 +28,8 @@ def test_the_credential_of_a_url_is_left_out_and_its_address_stays(url: str):
     """
     Whatever stands between a URL's scheme and its host is replaced.
     """
-    redaction = CredentialRedaction(())
-    assert redaction.redacted(f"cannot read {url}") == (
+    redaction = CredentialRedaction(known_credentials=())
+    assert redaction.redacted(text=f"cannot read {url}") == (
         f"cannot read https://{redaction.replacement}@github.com/owner/project"
     )
 
@@ -39,8 +39,8 @@ def test_a_github_token_is_left_out_wherever_it_stands(prefix: GitHubTokenPrefix
     """
     A token GitHub issued is told by its prefix, whoever holds it.
     """
-    redaction = CredentialRedaction(())
-    assert redaction.redacted(f"Bearer {prefix}0aZ_9.b-C refused") == (
+    redaction = CredentialRedaction(known_credentials=())
+    assert redaction.redacted(text=f"Bearer {prefix}0aZ_9.b-C refused") == (
         f"Bearer {redaction.replacement} refused"
     )
 
@@ -56,7 +56,7 @@ def test_the_value_of_every_credential_variable_is_left_out(
         monkeypatch.delenv(other, raising=False)
     monkeypatch.setenv(variable, SECRET)
     redaction = CredentialRedaction.from_environment()
-    assert redaction.redacted(f"sent {SECRET}") == f"sent {redaction.replacement}"
+    assert redaction.redacted(text=f"sent {SECRET}") == f"sent {redaction.replacement}"
 
 
 def test_an_ssh_address_stays_as_it_is():
@@ -64,7 +64,7 @@ def test_an_ssh_address_stays_as_it_is():
     Its user name is the same for everybody, and a command naming it stays runnable.
     """
     text = "run `git fetch ssh://git@github.com/owner/project`"
-    assert CredentialRedaction(()).redacted(text) == text
+    assert CredentialRedaction(known_credentials=()).redacted(text=text) == text
 
 
 def test_a_value_too_short_to_be_a_token_leaves_text_as_it_is(
@@ -76,7 +76,7 @@ def test_a_value_too_short_to_be_a_token_leaves_text_as_it_is(
     for variable in GitHubCredentialVariable:
         monkeypatch.setenv(variable, "test")
     text = "the latest tests failed"
-    assert CredentialRedaction.from_environment().redacted(text) == text
+    assert CredentialRedaction.from_environment().redacted(text=text) == text
 
 
 def test_a_credential_starting_with_another_is_left_out_whole(
@@ -89,7 +89,7 @@ def test_a_credential_starting_with_another_is_left_out_whole(
     monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, SECRET)
     monkeypatch.setenv(GitHubCredentialVariable.GITHUB_TOKEN, longer)
     redaction = CredentialRedaction.from_environment()
-    assert redaction.redacted(f"sent {longer}") == f"sent {redaction.replacement}"
+    assert redaction.redacted(text=f"sent {longer}") == f"sent {redaction.replacement}"
 
 
 def test_a_credential_read_with_a_line_break_is_left_out(
@@ -100,7 +100,7 @@ def test_a_credential_read_with_a_line_break_is_left_out(
     """
     monkeypatch.setenv(GitHubCredentialVariable.GH_TOKEN, f"{SECRET}\n")
     redaction = CredentialRedaction.from_environment()
-    assert redaction.redacted(f"sent {SECRET}") == f"sent {redaction.replacement}"
+    assert redaction.redacted(text=f"sent {SECRET}") == f"sent {redaction.replacement}"
 
 
 def test_text_without_a_credential_stays_as_it_is(monkeypatch: pytest.MonkeyPatch):
@@ -110,7 +110,7 @@ def test_text_without_a_credential_stays_as_it_is(monkeypatch: pytest.MonkeyPatc
     for variable in GitHubCredentialVariable:
         monkeypatch.setenv(variable, "")
     text = "GET https://github.com/owner/project failed: git@github.com refused"
-    assert CredentialRedaction.from_environment().redacted(text) == text
+    assert CredentialRedaction.from_environment().redacted(text=text) == text
 
 
 @pytest.mark.parametrize(
@@ -125,14 +125,14 @@ def test_the_ssh_user_alone_before_the_host_stays(address: str):
     """
     A later ``@``, past a slash or a space, is no part of who the address names.
     """
-    assert CredentialRedaction(()).redacted(address) == address
+    assert CredentialRedaction(known_credentials=()).redacted(text=address) == address
 
 
 def test_the_ssh_user_followed_by_more_before_the_host_is_replaced():
     """
     Only the user name on its own is the same for everybody.
     """
-    redaction = CredentialRedaction(())
-    assert redaction.redacted(f"https://git@{SECRET}@github.com/owner/project") == (
-        f"https://{redaction.replacement}@github.com/owner/project"
-    )
+    redaction = CredentialRedaction(known_credentials=())
+    assert redaction.redacted(
+        text=f"https://git@{SECRET}@github.com/owner/project"
+    ) == (f"https://{redaction.replacement}@github.com/owner/project")

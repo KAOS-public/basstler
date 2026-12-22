@@ -24,7 +24,7 @@ from basstler.plan_site.site_repository import SiteRepository
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.action.branch import BasstlerSource
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -32,7 +32,7 @@ This module's logger, which is also what its command prints through.
 # %% the refresh
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SiteWorkflowRefresh:
     """
     Brings the site workflow :attr:`site` holds up to date with this release.
@@ -52,17 +52,19 @@ class SiteWorkflowRefresh:
             this one is published, whose workflow this one would revert.
         """
         releases = PublishedReleases(
-            GitCommandRunner.with_network_timeout(Path.cwd()),
-            BasstlerProject.repository.clone_url,
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=Path.cwd()
+            ),
+            remote=BasstlerProject.repository.clone_url,
         )
-        if releases.is_ahead_of(ReleaseVersion.installed()):
+        if releases.is_ahead_of(installed=ReleaseVersion.installed()):
             return None
         write = clone_publication(
             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name
         ).prepare_site_workflow_refresh()
-        return None if write is None else lambda: self.outcome_of(write)
+        return None if write is None else lambda: self.outcome_of(write=write)
 
-    def outcome_of(self, write: Callable[[], None]) -> str:
+    def outcome_of(self, *, write: Callable[[], None]) -> str:
         """
         :param write: What writes the current site workflow.
         :return: What was written, once it is.
@@ -94,7 +96,7 @@ def refresh_site_workflow() -> StackExitCode:
     site = recorded_site()
     if site is None:
         return StackExitCode.SUCCESS
-    write = SiteWorkflowRefresh(site).prepare()
+    write = SiteWorkflowRefresh(site=site).prepare()
     if write is not None:
         logger.info(write())
     return StackExitCode.SUCCESS

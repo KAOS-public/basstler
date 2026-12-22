@@ -13,6 +13,7 @@ import pytest
 from basstler.directory_tree import DirectoryTree
 
 from basstler_testing.constants.environment import FileMode
+from basstler.text_file import TextFile
 
 # %% removal
 
@@ -25,10 +26,10 @@ def test_a_tree_holding_read_only_entries_is_removed(tmp_path: Path):
     tree = tmp_path / "clone"
     objects = tree / ".git" / "objects"
     objects.mkdir(parents=True)
-    (objects / "object").write_text("blob", encoding="utf-8")
+    TextFile(path=objects / "object").write(text="blob")
     objects.chmod(FileMode.READ_ONLY_DIRECTORY)
 
-    DirectoryTree(tree).remove()
+    DirectoryTree(root=tree).remove()
 
     assert not tree.exists()
 
@@ -43,7 +44,7 @@ def test_an_entry_refused_for_its_permissions_is_made_writable_and_removed_again
     objects = tmp_path / "objects"
     objects.mkdir()
     entry = objects / "object"
-    entry.write_text("blob", encoding="utf-8")
+    TextFile(path=entry).write(text="blob")
     entry.chmod(FileMode.READ_ONLY_DIRECTORY)
     objects.chmod(FileMode.READ_ONLY_DIRECTORY)
     writable_when_removed: list[tuple[bool, bool]] = []
@@ -60,9 +61,9 @@ def test_an_entry_refused_for_its_permissions_is_made_writable_and_removed_again
         )
         Path(path).unlink()
 
-    DirectoryTree(tmp_path, ignore_non_permission_errors).handle_refusal(
-        remove, entry.as_posix(), PermissionError()
-    )
+    DirectoryTree(
+        root=tmp_path, ignore_non_permission_errors=ignore_non_permission_errors
+    ).handle_refusal(removal=remove, path=entry.as_posix(), refusal=PermissionError())
 
     assert writable_when_removed == [(True, True)]
     assert list(objects.iterdir()) == []
@@ -74,7 +75,7 @@ def test_removing_a_tree_that_is_not_there_does_nothing(tmp_path: Path):
     """
     before = sorted(tmp_path.iterdir())
 
-    DirectoryTree(tmp_path / "never-made").remove()
+    DirectoryTree(root=tmp_path / "never-made").remove()
 
     assert sorted(tmp_path.iterdir()) == before
 
@@ -91,7 +92,9 @@ def test_a_refusal_that_is_no_permission_error_is_raised_by_default(tmp_path: Pa
     removals: list[str] = []
 
     with pytest.raises(OSError) as raised:
-        DirectoryTree(tmp_path).handle_refusal(removals.append, "entry", refusal)
+        DirectoryTree(root=tmp_path).handle_refusal(
+            removal=removals.append, path="entry", refusal=refusal
+        )
 
     assert raised.value is refusal
 
@@ -105,8 +108,8 @@ def test_a_refusal_that_is_no_permission_error_is_ignored_when_errors_are(
     """
     removals: list[str] = []
 
-    DirectoryTree(tmp_path, ignore_non_permission_errors=True).handle_refusal(
-        removals.append, "entry", OSError("busy")
+    DirectoryTree(root=tmp_path, ignore_non_permission_errors=True).handle_refusal(
+        removal=removals.append, path="entry", refusal=OSError("busy")
     )
 
     assert removals == []
@@ -122,9 +125,9 @@ def test_a_tree_holding_read_only_entries_is_removed_when_errors_are_ignored(
     tree = tmp_path / "clone"
     objects = tree / ".git" / "objects"
     objects.mkdir(parents=True)
-    (objects / "object").write_text("blob", encoding="utf-8")
+    TextFile(path=objects / "object").write(text="blob")
     objects.chmod(FileMode.READ_ONLY_DIRECTORY)
 
-    DirectoryTree(tree, ignore_non_permission_errors=True).remove()
+    DirectoryTree(root=tree, ignore_non_permission_errors=True).remove()
 
     assert not tree.exists()

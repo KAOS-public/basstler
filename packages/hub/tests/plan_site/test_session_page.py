@@ -27,17 +27,17 @@ from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import ForkCheckout
 
-SITE = SiteAddress(SiteSampleText.SITE_URL.value)
+SITE = SiteAddress(site_url=SiteSampleText.SITE_URL.value)
 """
 The plan site the notes name.
 """
 
-PLAN_MANIFEST = TextFile(DatasetLocation.DIRECTORY / "plan.yaml").read()
+PLAN_MANIFEST = TextFile(path=DatasetLocation.DIRECTORY / "plan.yaml").read()
 """
 The plan the notes hold.
 """
 
-PLAN = PlanManifest.from_yaml(PLAN_MANIFEST)
+PLAN = PlanManifest.from_yaml(text=PLAN_MANIFEST)
 """
 :data:`PLAN_MANIFEST`, read.
 """
@@ -68,9 +68,14 @@ def fetch_notes(
     :param remote_name: The remote the notes are published to.
     :return: The repository holding the notes.
     """
-    remote = GitHubRemote(GitCommandRunner(checkout.project_root), remote_name)
-    tip = RemoteBranch(remote, PersonalNotesSetting.BRANCH.default).write(
-        {
+    remote = GitHubRemote(
+        git=GitCommandRunner(working_directory=checkout.project_root),
+        location=remote_name,
+    )
+    tip = RemoteBranch(
+        repository=remote, name=PersonalNotesSetting.BRANCH.default
+    ).write(
+        files={
             SiteProjectLocation.PLAN_HUB.as_posix(): PlanHub(
                 registry="owner/registry", site_url=site_url
             ).to_text(),
@@ -79,10 +84,10 @@ def fetch_notes(
                 for branch_name in (ITEM.branch, ITEMLESS_BRANCH)
             ),
             PlanDocument.MANIFEST.path_within_notes_branch(
-                PLAN.identifier
+                plan_identifier=PLAN.identifier
             ): PLAN_MANIFEST,
         },
-        "Write the notes",
+        message="Write the notes",
     )
     remote.git.run("update-ref", FetchedBranchReference.PERSONAL_NOTES.value, tip)
     return remote.github_repository
@@ -94,7 +99,9 @@ def registered(position: str, site: str = SITE.site_url) -> StepReport:
     :param site: The site's address, or what stands for it.
     :return: What the row says where the notes list a plan site.
     """
-    return StepReport(SessionPageLine.REGISTERED.format(site=site, position=position))
+    return StepReport(
+        line=SessionPageLine.REGISTERED.format(site=site, position=position)
+    )
 
 
 # %% the row
@@ -103,32 +110,48 @@ def registered(position: str, site: str = SITE.site_url) -> StepReport:
 def test_reports_no_hub_when_the_notes_branch_has_no_hub_file(
     fork_checkout: ForkCheckout,
 ):
-    assert SessionPageReport().run(fork_checkout.project_root) == StepReport(
-        SessionPageLine.NOT_REGISTERED.format(
+    """
+    The row names the notes branch and the skill that registers the repository.
+    """
+    assert SessionPageReport().run(
+        project_root=fork_checkout.project_root
+    ) == StepReport(
+        line=SessionPageLine.NOT_REGISTERED.format(
             branch_name=PersonalNotesSetting.BRANCH.default
         )
     )
 
 
 @pytest.mark.parametrize(
-    ("branch_name", "identifiers"),
+    ("branch_name", "plan_identifier", "item_identifier"),
     [
-        (ITEM.branch, (PLAN.identifier, ITEM.identifier)),
-        (ITEMLESS_BRANCH, (PLAN.identifier,)),
-        ("an-untracked-branch", ()),
+        (ITEM.branch, PLAN.identifier, ITEM.identifier),
+        (ITEMLESS_BRANCH, PLAN.identifier, None),
+        ("an-untracked-branch", None, None),
     ],
 )
 def test_links_a_tracked_branch_to_its_plan_on_the_site(
-    fork_checkout: ForkCheckout, branch_name: str, identifiers: tuple[str, ...]
+    fork_checkout: ForkCheckout,
+    branch_name: str,
+    plan_identifier: str | None,
+    item_identifier: str | None,
 ):
     """
     To its item's card where it has one; an untracked branch to its repository's plans.
     """
     notes = fetch_notes(fork_checkout, SITE.site_url)
-    GitCommandRunner(fork_checkout.project_root).run("checkout", "-b", branch_name)
+    GitCommandRunner(working_directory=fork_checkout.project_root).run(
+        "checkout", "-b", branch_name
+    )
 
-    assert SessionPageReport().run(fork_checkout.project_root) == registered(
-        SITE.page_url(notes, *identifiers)
+    assert SessionPageReport().run(
+        project_root=fork_checkout.project_root
+    ) == registered(
+        SITE.page_url(
+            repository=notes,
+            plan_identifier=plan_identifier,
+            item_identifier=item_identifier,
+        )
     )
 
 
@@ -139,36 +162,42 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     The site files plans under the notes repository, which need not be the checkout's.
     """
     notes = fetch_notes(fork_checkout, SITE.site_url, RemoteName.UPSTREAM)
-    git = GitCommandRunner(fork_checkout.project_root)
-    notes_url = Remote(git, RemoteName.UPSTREAM).url
+    git = GitCommandRunner(working_directory=fork_checkout.project_root)
+    notes_url = Remote(git=git, location=RemoteName.UPSTREAM).url
     git.run("config", PersonalNotesSetting.REMOTE.git_config_key, notes_url)
     git.run("checkout", "-b", ITEMLESS_BRANCH)
 
-    assert notes != GitHubRemote(git, RemoteName.ORIGIN).github_repository
-    assert SessionPageReport().run(fork_checkout.project_root) == registered(
-        SITE.plan_url(notes, PLAN.identifier)
-    )
+    assert notes != GitHubRemote(git=git, location=RemoteName.ORIGIN).github_repository
+    assert SessionPageReport().run(
+        project_root=fork_checkout.project_root
+    ) == registered(SITE.plan_url(repository=notes, plan_identifier=PLAN.identifier))
 
 
 def test_names_the_site_alone_where_the_notes_remote_names_no_repository(
     fork_checkout: ForkCheckout,
 ):
+    """
+    No page can be told without the repository the site files the plans under.
+    """
     fetch_notes(fork_checkout, SITE.site_url)
-    GitCommandRunner(fork_checkout.project_root).run(
+    GitCommandRunner(working_directory=fork_checkout.project_root).run(
         "remote", "set-url", RemoteName.ORIGIN, str(fork_checkout.fork_path)
     )
 
-    assert SessionPageReport().run(fork_checkout.project_root) == registered(
-        SITE.site_url
-    )
+    assert SessionPageReport().run(
+        project_root=fork_checkout.project_root
+    ) == registered(SITE.site_url)
 
 
 def test_a_site_without_an_address_yet_has_no_page(fork_checkout: ForkCheckout):
+    """
+    The address is chosen when the site is first published.
+    """
     fetch_notes(fork_checkout, None)
 
-    assert SessionPageReport().run(fork_checkout.project_root) == registered(
-        "", SessionPageLine.NOT_PUBLISHED
-    )
+    assert SessionPageReport().run(
+        project_root=fork_checkout.project_root
+    ) == registered("", SessionPageLine.NOT_PUBLISHED)
 
 
 def test_the_page_is_in_the_default_playbook():

@@ -14,7 +14,7 @@ from basstler.plan_site.session_start_steps import (
 from basstler.playbook.playbook import Playbook
 
 BASSTLER_PLAYBOOK = Playbook(
-    (
+    components=(
         SiteWorkflowUpdate(),
         MergeWorkflowCleanup(),
         SessionPageReport(),

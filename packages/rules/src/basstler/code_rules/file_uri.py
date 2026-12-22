@@ -32,7 +32,7 @@ The text a file URL starts with.
 # %% the places
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PathAfterFileScheme(Specification):
     """
     A formatted string that is :data:`FILE_SCHEME` followed by nothing but one path.
@@ -61,20 +61,20 @@ class AsUriFix(CodeFix[PathAfterFileScheme]):
     @classproperty
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
-            BehaviourEffect.CHANGED,
-            "The URL percent-encodes characters such as spaces, writes a Windows path "
+            effect=BehaviourEffect.CHANGED,
+            explanation="The URL percent-encodes characters such as spaces, writes a Windows path "
             "as file:///C:/..., and raises ValueError for a relative path; the "
             "interpolated value must be a path, not a string.",
         )
 
-    def replacement(self, specification: PathAfterFileScheme) -> libcst.CSTNode:
-        return SymbolicExpression(specification.path).as_uri().syntax_tree
+    def replacement(self, *, specification: PathAfterFileScheme) -> libcst.CSTNode:
+        return SymbolicExpression(syntax_tree=specification.path).as_uri().syntax_tree
 
 
 # %% the check
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileUriChecker(FixableChecker[PathAfterFileScheme]):
     """
     Finds formatted strings that put one path after :data:`FILE_SCHEME`, leaving out
@@ -95,7 +95,7 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
 
     @override
     def specifications_of_module(
-        self, module: PositionedModule
+        self, *, module: PositionedModule
     ) -> Iterator[PathAfterFileScheme]:
         concatenated = {
             part
@@ -106,12 +106,13 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
         for node, location in module.positions.items():
             if not isinstance(node, libcst.FormattedString) or node in concatenated:
                 continue
-            path = self.path_after_scheme(node)
+            path = self.path_after_scheme(formatted=node)
             if path is not None:
-                yield PathAfterFileScheme(location, node, path)
+                yield PathAfterFileScheme(location=location, node=node, path=path)
 
     @staticmethod
     def path_after_scheme(
+        *,
         formatted: libcst.FormattedString,
     ) -> libcst.BaseExpression | None:
         """
@@ -125,7 +126,7 @@ class FileUriChecker(FixableChecker[PathAfterFileScheme]):
             FILE_SCHEME
         ):
             return None
-        if not PlainInterpolation.matches(replacement):
+        if not PlainInterpolation.matches(node=replacement):
             return None
         return libcst.ensure_type(
             replacement, libcst.FormattedStringExpression

@@ -18,7 +18,7 @@ from basstler.code_modification.positions import PositionedModule
 # %% occurrences
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Occurrence:
     """
     A node that satisfies a pattern, and where it lies in its module.
@@ -53,7 +53,7 @@ class CodePattern(ABC):
 
     @classmethod
     def matches(
-        cls, node: libcst.CSTNode, metadata: MetadataWrapper | None = None
+        cls, *, node: libcst.CSTNode, metadata: MetadataWrapper | None = None
     ) -> bool:
         """
         :param metadata: Resolves the metadata of *node*, which only a pattern matching
@@ -64,7 +64,7 @@ class CodePattern(ABC):
 
     @classmethod
     def captures(
-        cls, node: libcst.CSTNode, metadata: MetadataWrapper | None = None
+        cls, *, node: libcst.CSTNode, metadata: MetadataWrapper | None = None
     ) -> Mapping[str, libcst.CSTNode | Sequence[libcst.CSTNode]] | None:
         """
         :param metadata: Resolves the metadata of *node*, which only a pattern matching
@@ -75,7 +75,7 @@ class CodePattern(ABC):
         return matchers.extract(node, cls.matcher, metadata_resolver=metadata)
 
     @classmethod
-    def found_in(cls, module: PositionedModule) -> Iterator[Occurrence]:
+    def found_in(cls, *, module: PositionedModule) -> Iterator[Occurrence]:
         """
         :return: Every node of *module* with the shape of the pattern, in the order of
             the source.
@@ -83,16 +83,16 @@ class CodePattern(ABC):
         for node in matchers.findall(
             module.module, cls.matcher, metadata_resolver=module.metadata
         ):
-            yield Occurrence(node, module.positions[node])
+            yield Occurrence(node=node, location=module.positions[node])
 
     @classmethod
-    def sources_in(cls, source: str) -> list[str]:
+    def sources_in(cls, *, source: str) -> list[str]:
         """
         :param source: The source text of a module.
         :return: The source text of every node in it with the shape of the pattern.
         """
-        module = PositionedModule(libcst.parse_module(source))
+        module = PositionedModule(module=libcst.parse_module(source))
         return [
             module.module.code_for_node(occurrence.node)
-            for occurrence in cls.found_in(module)
+            for occurrence in cls.found_in(module=module)
         ]
