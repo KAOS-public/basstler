@@ -9,6 +9,7 @@ import pytest
 
 import os
 
+import shlex
 import subprocess
 from enum import StrEnum
 from pathlib import PurePath
@@ -259,19 +260,9 @@ class SummaryMessage(StrEnum):
     The recorded identity was written into this clone's repository-local config.
     """
 
-    SETUP_SCRIPT_MISSING = "setup_line_not_checked"
+    SETUP_NOT_CHECKED = "setup_line_not_checked"
     """
-    The check-setup.sh script is not in this checkout, so there is no verdict.
-    """
-
-    SETUP_OK = "setup_line_ok"
-    """
-    Every setup check passed.
-    """
-
-    CHECKS_NEED_SETUP = "setup_line_needs_setup"
-    """
-    The heading above the indented rows naming each check that needs setup.
+    No step of the session start gave the setup verdict.
     """
 
     DEPENDENCIES_NOT_CHECKED = "dependencies_line_not_checked"
@@ -379,21 +370,22 @@ def summary_message(message: SummaryMessage, *arguments: str | PurePath) -> str:
         slashes, as the shell writes it.
     :return: The rendered line.
     """
-    result = subprocess.run(
-        Bash.locate(environment=os.environ).command(
-            "-c",
-            'source "$1"; shift; "$@"',
-            "_",
-            str(MESSAGES_SCRIPT),
+    call = shlex.join(
+        (
             message,
             *(
                 argument.as_posix() if isinstance(argument, PurePath) else argument
                 for argument in arguments
             ),
-        ),
+        )
+    )
+    # Read from standard input, as bytes: Git Bash drops quotes of a command line's
+    # arguments, and a carriage return would become part of the last one.
+    result = subprocess.run(
+        Bash.locate(environment=os.environ).command("-s", MESSAGES_SCRIPT),
+        input=f'source "$1"\n{call}\n'.encode(),
         capture_output=True,
-        encoding="utf-8",
     )
     if result.returncode != 0:
-        pytest.fail(result.stderr)
-    return result.stdout
+        pytest.fail(result.stderr.decode())
+    return result.stdout.decode()

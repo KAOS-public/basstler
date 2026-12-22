@@ -1482,8 +1482,14 @@ class PlaybookSnippet(PathEnumeration):
 
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
     """
-    A project whose playbook module declares one step, which takes a while to write what
-    :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads.
+    A project whose playbook module declares a step that takes a while to write what
+    :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads, and the setup
+    verdict.
+    """
+
+    SETUP_VERDICT = DIRECTORY / "setup-verdict"
+    """
+    A project whose playbook module declares only the setup verdict and its checks.
     """
 
     LOCAL_SERVICE_UPDATE = DIRECTORY / "local-service-update"

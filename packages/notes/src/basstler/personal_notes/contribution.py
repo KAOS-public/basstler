@@ -30,7 +30,7 @@ from basstler.setup.checks import (
     WrittenLocalInstructionsCheck,
 )
 from basstler.setup.inspection import setup_app
-from basstler.setup.session_start_steps import PluginUpdatesReport
+from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
 from basstler.setup.steps import ForkSetupSteps
 
 # %% skills
@@ -79,8 +79,8 @@ class NotesContribution(PackageContribution):
     """
     The session-start hooks that load the personal notes, write the new features' tips
     and collect the review comments, the report on the plugin's updates, the setup
-    checks and the ``basstler setup`` command, the notes' setup skill and the setup steps
-    left to the user.
+    checks with their verdict and the ``basstler setup`` command, the notes' setup skill
+    and the setup steps left to the user.
     """
 
     @classproperty
@@ -97,6 +97,7 @@ class NotesContribution(PackageContribution):
                 command=PackageModuleCommand(module=basstler.review_comments)
             ),
             PluginUpdatesReport(),
+            SetupVerdict(),
             ToolingFilesCheck(),
             SessionStartHookCheck(),
             IgnoredLocalInstructionsCheck(),

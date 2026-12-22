@@ -12,11 +12,10 @@ import importlib
 import os
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable
 from concurrent.futures import Executor, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from enum import IntEnum
-from itertools import chain
 from pathlib import Path
 from time import monotonic
 from typing import NoReturn
@@ -187,6 +186,13 @@ class SessionStartStep(PlaybookComponent, ABC):
         """
         return None
 
+    @classproperty
+    def outlasts_deadline(cls) -> bool:
+        """
+        Whether a check runs, and is waited for, however long the session start takes.
+        """
+        return False
+
     @abstractmethod
     def run(self, *, project_root: Path) -> StepReport | None:
         """
@@ -343,7 +349,7 @@ class SummaryRow:
 @dataclass(frozen=True, kw_only=True)
 class StepRun:
     """
-    One step started by a session start, and the answer it will give.
+    One step of a session start, and the answer it will give.
     """
 
     step: SessionStartStep
@@ -353,7 +359,7 @@ class StepRun:
 
     answer: Future[StepReport | None]
     """
-    Its report, once it answers.
+    Its report, once it answers; never answered where the step was not started.
     """
 
     def row(self, *, deadline_seconds: float) -> SummaryRow | None:
@@ -413,86 +419,54 @@ class SessionStart:
         self, *, project_root: Path, deadline_seconds: float
     ) -> tuple[SummaryRow, ...]:
         """
-        Run every step, as :meth:`answered_rows` does.
+        Run the steps before the checks one after another, then the checks at the same
+        time, until the deadline; a step still running then is left to run on, but for
+        one making its change. A step before the checks left running starts no check but
+        those that outlast the deadline, which are waited for.
 
         :param project_root: The checkout the session works in.
         :param deadline_seconds: How long the whole run is waited for.
         :return: A row for each step with something to say, in :attr:`ordered_steps`
             order.
         """
-        return tuple(
-            chain.from_iterable(
-                self.answered_rows(
-                    project_root=project_root, deadline_seconds=deadline_seconds
-                )
-            )
-        )
-
-    def answered_rows(
-        self, *, project_root: Path, deadline_seconds: float
-    ) -> Iterator[tuple[SummaryRow, ...]]:
-        """
-        Run the steps before the checks one after another, then the checks at the same
-        time, until the deadline; a step still running then is left to run on, but for
-        one making its change, and a step before the checks left running ends the run.
-
-        :param project_root: The checkout the session works in.
-        :param deadline_seconds: How long the whole run is waited for.
-        :return: The rows of the steps before the checks once those are done, then the
-            rows of the checks started, each in :attr:`ordered_steps` order. The first
-            holds the checks' rows too where a late step kept them from starting.
-        """
         deadline = Deadline.after(seconds=deadline_seconds)
         steps = self.ordered_steps
         checks = [step for step in steps if step.phase is SessionStartPhase.CHECK]
         local_steps = steps[: len(steps) - len(checks)]
         executor = ThreadPoolExecutor()
-        runs = []
-        left_running = False
+        runs: list[StepRun] = []
         for step in local_steps:
-            if left_running or deadline.has_passed:
-                break
-            runs.append(
-                StepRun(
-                    step=step,
-                    answer=step.answer_by(
-                        deadline=deadline, executor=executor, project_root=project_root
-                    ),
+            is_late = deadline.has_passed or not all(run.answer.done() for run in runs)
+            answer = (
+                Future()
+                if is_late
+                else step.answer_by(
+                    deadline=deadline, executor=executor, project_root=project_root
                 )
             )
-            left_running = not runs[-1].answer.done()
-        unstarted = local_steps[len(runs) :]
-        if left_running or deadline.has_passed:
-            unstarted += checks
-            checks = []
-        yield self.rows_of(runs=runs, deadline_seconds=deadline_seconds) + tuple(
-            SummaryRow.from_lateness(
-                summary_label=step.summary_label,
-                deadline_seconds=deadline_seconds,
-                retry_command=step.retry_command,
-            )
-            for step in unstarted
-        )
-        runs = [
+            runs.append(StepRun(step=step, answer=answer))
+        is_late = deadline.has_passed or not all(run.answer.done() for run in runs)
+        # Hanging checks can fill the shared pool, so a check that is waited for past the
+        # deadline has a thread no other check can take.
+        outlasting_executor = ThreadPoolExecutor(max_workers=max(1, len(checks)))
+        check_runs = [
             StepRun(
-                step=step, answer=executor.submit(step.run, project_root=project_root)
+                step=step,
+                answer=Future()
+                if is_late and not step.outlasts_deadline
+                else (
+                    outlasting_executor if step.outlasts_deadline else executor
+                ).submit(step.run, project_root=project_root),
             )
             for step in checks
         ]
-        deadline.wait_for(*(run.answer for run in runs))
+        deadline.wait_for(*(run.answer for run in check_runs))
+        wait([run.answer for run in check_runs if run.step.outlasts_deadline])
+        outlasting_executor.shutdown()
         executor.shutdown(wait=False, cancel_futures=True)
-        yield self.rows_of(runs=runs, deadline_seconds=deadline_seconds)
-
-    @staticmethod
-    def rows_of(
-        *, runs: Sequence[StepRun], deadline_seconds: float
-    ) -> tuple[SummaryRow, ...]:
-        """
-        :param runs: Steps that were started.
-        :param deadline_seconds: How long the whole run was waited for.
-        :return: The row of each, in order, but for those with nothing to say.
-        """
-        rows = (run.row(deadline_seconds=deadline_seconds) for run in runs)
+        rows = (
+            run.row(deadline_seconds=deadline_seconds) for run in (*runs, *check_runs)
+        )
         return tuple(row for row in rows if row is not None)
 
 
@@ -505,17 +479,14 @@ The command, which prints the summary rows of the project's session-start steps.
 
 
 @app.default
-def start_session(
-    deadline_seconds: float = 20.0, separate_checks: bool = False
-) -> NoReturn:
+def start_session(deadline_seconds: float = 20.0) -> NoReturn:
     """
     Run the project's session-start steps and print their rows; whatever a step or a
     process it starts writes to standard output goes to standard error, and a step still
-    running at the deadline is not waited for unless it is making a change.
+    running at the deadline is not waited for, unless it is making a change or outlasts
+    the deadline.
 
     :param deadline_seconds: How long the whole run is waited for.
-    :param separate_checks: Whether to print an empty line between the rows of the steps
-        before the checks, as soon as those are done, and the rows of the checks.
     """
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
@@ -528,13 +499,11 @@ def start_session(
     session_start = SessionStart(
         playbook=PlaybookFile(project_root=project_root).read()
     )
-    endings = ("\n" if separate_checks else "", "")
-    answered = session_start.answered_rows(
+    rows = session_start.run(
         project_root=project_root, deadline_seconds=deadline_seconds
     )
-    for rows, ending in zip(answered, endings, strict=True):
-        summary.write("".join(f"{row.rendered}\n" for row in rows) + ending)
-        summary.flush()
+    summary.write("".join(f"{row.rendered}\n" for row in rows))
+    summary.flush()
     sys.stdout.flush()
     sys.stderr.flush()
     os._exit(StackExitCode.SUCCESS)

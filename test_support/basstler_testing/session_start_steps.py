@@ -310,3 +310,29 @@ class WaitingCheck(WaitingStep, Check):
         :attr:`SessionStartStep.summary_label` of a waiting check.
         """
         return "waiting check"
+
+
+@dataclass(frozen=True, kw_only=True)
+class SlowCheck(Check):
+    """
+    A check whose answer is waited for past the deadline.
+    """
+
+    seconds: float
+    """
+    How long it takes.
+    """
+
+    @classproperty
+    def outlasts_deadline(cls) -> bool:
+        """
+        :attr:`SessionStartStep.outlasts_deadline`, of this check.
+        """
+        return True
+
+    def run(self, *, project_root: Path) -> StepReport:
+        """
+        :meth:`LocalStep.run`, after :attr:`seconds`.
+        """
+        time.sleep(self.seconds)
+        return super().run(project_root=project_root)
