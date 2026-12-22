@@ -53,11 +53,11 @@ class NotesSettingCheck(SetupCheck, ABC):
         )
         return CheckResult(
             status=CheckStatus.INFORMATIONAL,
-            detail=f"{shown_value} (from {self.origin_of(resolved, clone=clone)})",
+            detail=f"{shown_value} (from {self.origin_of(resolved=resolved, clone=clone)})",
         )
 
     def origin_of(
-        self, resolved: ResolvedPersonalNotesSetting, *, clone: InspectedClone
+        self, *, resolved: ResolvedPersonalNotesSetting, clone: InspectedClone
     ) -> str:
         """
         :param resolved: The setting's value, and the kind of source that named it.
