@@ -38,6 +38,7 @@ from basstler.plan_site.dispatch_check import (
     FailureAfterSuccessCause,
     ReadRefusal,
     RepositoryDispatch,
+    SecretState,
     TokenSecret,
     UnreadableDispatch,
 )
@@ -813,6 +814,100 @@ def test_a_repository_timing_out_beside_one_that_answers_is_not_verified(
         unanswered: UnreadableDispatch(unanswered, timeout),
     }
     assert readings[unanswered].status is CheckStatus.UNVERIFIED
+
+
+@dataclass(frozen=True)
+class OneRefusedRead:
+    """
+    A check whose every read is answered but those of one kind.
+    """
+
+    check: DispatchCheck
+    """
+    The check read from those answers.
+    """
+
+    refusal: GitHubRequestFailed
+    """
+    Why the refused reads failed.
+    """
+
+
+def check_with_refused(refused_paths: list[str]) -> OneRefusedRead:
+    """
+    :param refused_paths: The paths GitHub refuses to answer.
+    :return: The check of two public repositories starting the build, read with every
+        other path answered.
+    """
+    answers = {}
+    for repository in (NOTES_REPOSITORY, OTHER_REPOSITORY):
+        runs_path = RunListing.path(repository, NOTES_BRANCH)
+        answers[runs_path] = runs_replaying(
+            DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, repository
+        ).attempt_get(runs_path)
+        answers[TokenSecret.path(repository)] = TOKEN_BEFORE_FAILURE
+        answers[repository.api_path] = stored(DatasetLocation.REPOSITORY_NOT_FORK)
+    refusal = GitHubRequestFailed(
+        status=HTTPStatus.FORBIDDEN,
+        detail="refused",
+        method=HttpMethod.GET,
+        path="a/path",
+        credential_origin=CredentialProvider.CALLER,
+    )
+    client = PathAnsweringClient(
+        {path: answer for path, answer in answers.items() if path not in refused_paths},
+        GitHubResponse(None, failure=refusal),
+    )
+    check = DispatchCheck.read(
+        client, NOTES_REPOSITORY, NOTES_BRANCH, [OTHER_REPOSITORY], None, None
+    )
+    return OneRefusedRead(check, refusal)
+
+
+def test_only_an_unread_visibility_is_said_beside_what_was_found():
+    """
+    Each repository's own row says it is not known to be private or public, and why.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY]
+    read = check_with_refused([repository.api_path for repository in repositories])
+
+    reason = ReadRefusal(read.refusal).describe()
+    assert [row.detail for row in read.check.rows()] == [
+        f"{starting_the_build(repository).describe()}; whether {repository.full_name} "
+        f"is private could not be read: {reason}"
+        for repository in repositories
+    ]
+    assert read.check.result().status is CheckStatus.OK
+
+
+def test_only_an_unread_secret_is_said_of_a_repository_starting_the_build():
+    """
+    Runs that succeed keep their verdict, and the row says the secret is not known.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY]
+    read = check_with_refused(
+        [TokenSecret.path(repository) for repository in repositories]
+    )
+
+    unread = TokenSecret(SecretState.UNREADABLE, refusal=read.refusal)
+    assert [row.detail for row in read.check.rows()] == [
+        f"{starting_the_build(repository).describe()}; {unread.describe(repository)}"
+        for repository in repositories
+    ]
+    assert read.check.result().status is CheckStatus.OK
+
+
+def test_a_repository_whose_runs_cannot_be_read_gives_one_reason():
+    """
+    Where nothing of a repository could be read, its row names the unread runs alone.
+    """
+    read = check_with_refused(
+        [RunListing.path(OTHER_REPOSITORY, NOTES_BRANCH), OTHER_REPOSITORY.api_path]
+    )
+
+    (row,) = read.check.other_results()
+
+    assert row.detail == UnreadableDispatch(OTHER_REPOSITORY, read.refusal).describe()
 
 
 def test_a_read_that_raises_is_raised_not_turned_into_a_pass():
