@@ -28,7 +28,9 @@ from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
 from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.document_references import CitedNames, ShippedModules
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.github.release_version import ReleaseVersion
+from basstler.github.repository import Repository
 from basstler.locations import (
     BasstlerVariable,
     PackageLocation,
@@ -58,7 +60,7 @@ from basstler.plan_site.local_commands import LocalSiteCommand
 from basstler.plan_site.hub import SiteAddress
 from basstler.playbook.exceptions import PlaybookNotDeclared
 from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
-from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
+from basstler.playbook.session_start import SummaryRow
 from basstler.setup.report import CheckStatus, SetupCheck
 from basstler.shell_configuration import (
     PersonalNotesSetting,
@@ -2924,8 +2926,13 @@ def test_the_checks_of_github_are_not_checked_where_the_repository_is_unknown(
     result = run_with_playbook(session_start_repository, PlaybookSnippet.GITHUB_CHECKS)
 
     assert result.returncode == 0, result.stderr
-    for line in (SummaryLine.ACTIONS_USAGE, SummaryLine.MAIN_TESTS):
-        assert summary_value(result.stdout, line).startswith(NOT_CHECKED_PREFIX)
+    with pytest.raises(GitCommandFailed) as unnamed:
+        Repository.from_configured_remote(
+            GitCommandRunner(session_start_repository.project_root)
+        )
+    for label in (SummaryLine.ACTIONS_USAGE, SummaryLine.MAIN_TESTS):
+        row = SummaryRow.from_failure(label, unnamed.value)
+        assert row.rendered in result.stdout.splitlines()
 
 
 def test_a_runner_that_fails_leaves_one_row_saying_so(

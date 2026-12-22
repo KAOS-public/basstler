@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from basstler.environment import GitHubCredentialVariable
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.github.actions_budget import ActionsBudget, WorkflowLimits
 from basstler.github.actions_usage import UsageReport
 from basstler.github.contribution import GitHubContribution
@@ -33,6 +33,7 @@ from basstler.playbook.session_start import (
     SessionStart,
     SessionStartStep,
     StepReport,
+    SummaryRow,
 )
 from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
@@ -179,7 +180,9 @@ def test_a_repository_that_is_unknown_is_never_reported_as_passing(
         clone.working_directory, DEADLINE_SECONDS
     )
 
-    assert row.line.startswith(NOT_CHECKED_PREFIX)
+    with pytest.raises(GitCommandFailed) as unnamed:
+        Repository.from_configured_remote(clone)
+    assert row == SummaryRow.from_failure(check.summary_label, unnamed.value)
 
 
 @pytest.mark.parametrize("check", CHECKS, ids=lambda check: check.summary_label)
