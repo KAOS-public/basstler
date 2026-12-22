@@ -1,0 +1,135 @@
+"""
+What a session start does for upstream reviews: keep the fork's Action at the release
+the session runs.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+
+from basstler.class_property import classproperty
+from basstler.git.commands import GitCommandRunner
+from basstler.git.remote_branch import RemoteBranch
+from basstler.github.remote import GitHubRemote
+from basstler.playbook.session_start import (
+    SessionStartPhase,
+    SessionStartStep,
+    StepReport,
+)
+from basstler.shell_configuration import (
+    PersonalNotesSetting,
+    ShellConfigurationFunction,
+)
+from basstler.upstream_reviews.action.branch import (
+    ActionBranch,
+    ActionInstallation,
+    InstallationState,
+)
+
+# %% the row
+
+
+class ActionLine(StrEnum):
+    """
+    What the reviews Action row says.
+    """
+
+    RELEASE_NOT_NAMED = (
+        "not checked - the plugin names no release for it to run; see the "
+        "dependencies line"
+    )
+    """
+    The plugin names no release for the Action to run.
+    """
+
+    NOT_INSTALLED = (
+        "not installed on the fork - /setup-personal-notes installs it once an "
+        "upstream is named"
+    )
+    """
+    The fork has no Action branch, which only setup installs.
+    """
+
+    CURRENT = "runs {release}, the release this session runs"
+    """
+    The Action already runs the session's release.
+    """
+
+    UPDATED = (
+        "brought from {previous_release} to {release}, the release this session runs"
+    )
+    """
+    The Action ran another release, and now runs the session's.
+    """
+
+    UPDATE_REFUSED = (
+        "runs {previous_release}, not {release}, and could not be updated - run: "
+        "{interpreter} {install_command}"
+    )
+    """
+    The fork refused the push bringing the Action to the session's release.
+    """
+
+
+# %% the step
+
+
+@dataclass(frozen=True)
+class UpstreamReviewsActionUpdate(SessionStartStep):
+    """
+    Brings an Action the fork already has to the release the session runs.
+    """
+
+    @classproperty
+    def phase(cls) -> SessionStartPhase:
+        return SessionStartPhase.UPDATE
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "reviews Action"
+
+    def run(self, project_root: Path) -> StepReport:
+        named = ShellConfigurationFunction.BASSTLER_BRANCH_OR_TAG.run(project_root)
+        if named.returncode != 0:
+            return StepReport(ActionLine.RELEASE_NOT_NAMED)
+        fork = GitHubRemote(
+            GitCommandRunner.with_network_timeout(project_root),
+            PersonalNotesSetting.REMOTE.resolve(project_root, os.environ),
+        )
+        return self.report_on(
+            ActionInstallation(named.stdout.strip()),
+            RemoteBranch(fork, ActionBranch.NAME),
+        )
+
+    @staticmethod
+    def report_on(
+        installation: ActionInstallation, branch: RemoteBranch[GitHubRemote]
+    ) -> StepReport:
+        """
+        :param installation: The Action as the session's release writes it.
+        :param branch: The fork's Action branch.
+        :return: What the Action ran, and runs now.
+        """
+        state, installed = installation.state(branch)
+        release = installation.branch_or_tag
+        if state is InstallationState.MISSING:
+            return StepReport(ActionLine.NOT_INSTALLED)
+        if state is InstallationState.CURRENT:
+            return StepReport(ActionLine.CURRENT.format(release=release))
+        line = (
+            ActionLine.UPDATED
+            if installation.push_to(branch).succeeded
+            else ActionLine.UPDATE_REFUSED
+        )
+        return StepReport(
+            line.format(
+                previous_release=installed or state,
+                release=release,
+                interpreter=sys.executable,
+                install_command=ActionBranch.install_module_options(release),
+            )
+        )

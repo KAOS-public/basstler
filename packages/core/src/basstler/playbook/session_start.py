@@ -63,7 +63,12 @@ class SessionStartPhase(IntEnum):
     A step recording in the notes what merged since the last session.
     """
 
-    CHECK = 4
+    UPDATE = 4
+    """
+    A step bringing what the session relies on up to date, in the clone or outside it.
+    """
+
+    CHECK = 5
     """
     A step reading what it reports, run at the same time as the other checks.
     """

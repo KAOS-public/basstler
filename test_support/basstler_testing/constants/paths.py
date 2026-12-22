@@ -1449,6 +1449,12 @@ class PlaybookSnippet(PathEnumeration):
     A project whose playbook module declares one session-start check, which answers.
     """
 
+    SESSION_START_UPDATES = DIRECTORY / "session-start-updates"
+    """
+    A project whose playbook module declares the session start's steps that bring
+    something up to date.
+    """
+
     SESSION_START_MISBEHAVING = DIRECTORY / "session-start-misbehaving"
     """
     A project whose playbook module declares a session-start step that prints, one that

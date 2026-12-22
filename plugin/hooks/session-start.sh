@@ -462,43 +462,17 @@ if DEFAULT_BRANCH_REPORT="$("${BASSTLER_PYTHON}" -m "${DEFAULT_BRANCH_SYNC_MODUL
   SUMMARY_DEFAULT_BRANCH="${DEFAULT_BRANCH_REPORT}"
 fi
 
-# The fork's upstream-reviews Action, kept at the release this session runs:
-# the run and the session replaying it must run the same package, so every
-# release would otherwise leave it stale. Only a branch already there is
-# touched - installing one is setup's decision. Never fatal.
-SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_not_read \
-  "$(remote_without_credentials "${NOTES_REMOTE}")")"
-if ! SESSION_RELEASE="$(basstler_branch_or_tag)"; then
-  SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_release_not_named)"
-elif ACTION_STATE="$("${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" \
-    --remote "${NOTES_REMOTE}" status --branch-or-tag "${SESSION_RELEASE}" 2>/dev/null)"; then
-  case "${ACTION_STATE}" in
-    missing*)
-      SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_not_installed)" ;;
-    current*)
-      SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_current \
-        "${SESSION_RELEASE}")" ;;
-    stale*)
-      if "${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" \
-          --remote "${NOTES_REMOTE}" install --branch-or-tag "${SESSION_RELEASE}" \
-          > /dev/null 2>&1; then
-        SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_updated \
-          "${ACTION_STATE#stale }" "${SESSION_RELEASE}")"
-      else
-        SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_update_failed \
-          "${ACTION_STATE#stale }" "${SESSION_RELEASE}" \
-          "${BASSTLER_PYTHON} -m ${SETUP_STEPS_MODULE} install-upstream-reviews-action --branch-or-tag ${SESSION_RELEASE}")"
-      fi ;;
-  esac
-fi
-
-# The playbook's session-start steps, each printing its own row, run while the setup
-# check below runs. Never fatal: a runner that cannot run leaves one row saying so.
-SESSION_START_OUTPUT="$(mktemp)"
+# The playbook's session-start steps, each printing its own row. Run before the setup
+# check, which reads what some of them write. Never fatal: a runner that cannot run
+# leaves one row saying so.
 SESSION_START_ERRORS="$(mktemp)"
-"${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" \
-  < /dev/null > "${SESSION_START_OUTPUT}" 2> "${SESSION_START_ERRORS}" &
-SESSION_START_PROCESS=$!
+if ! SESSION_START_ROWS="$("${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" \
+    < /dev/null 2> "${SESSION_START_ERRORS}")"; then
+  SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
+    "$(tail -n 1 "${SESSION_START_ERRORS}")" \
+    "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
+fi
+rm -f "${SESSION_START_ERRORS}"
 
 # Setup verdict from check-setup.sh, run last so it sees what this run wrote.
 SUMMARY_SETUP="$(setup_line_not_checked "${CHECK_SETUP_SCRIPT}")"
@@ -516,15 +490,6 @@ if [ -f "${CHECK_SETUP_SCRIPT}" ]; then
   fi
 fi
 
-if wait "${SESSION_START_PROCESS}"; then
-  SESSION_START_ROWS="$(cat "${SESSION_START_OUTPUT}")"
-else
-  SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
-    "$(tail -n 1 "${SESSION_START_ERRORS}")" \
-    "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
-fi
-rm -f "${SESSION_START_OUTPUT}" "${SESSION_START_ERRORS}"
-
 cat <<SUMMARY
 session-start.sh summary:
   personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
@@ -541,8 +506,7 @@ session-start.sh summary:
   dependencies:    ${SUMMARY_DEPENDENCIES}
   release:         ${SUMMARY_RELEASE}
   plugin updates:  ${SUMMARY_PLUGIN_UPDATES}
-  environments:    ${SUMMARY_ENVIRONMENTS}
-  reviews Action:  ${SUMMARY_UPSTREAM_REVIEWS_ACTION}${SESSION_START_ROWS:+
+  environments:    ${SUMMARY_ENVIRONMENTS}${SESSION_START_ROWS:+
 ${SESSION_START_ROWS}}
   setup:           ${SUMMARY_SETUP}
   plan state SHA:  $(last_recorded_plan_state_sha) (run plan-updates-since.sh <plan-id> to recheck from here later)

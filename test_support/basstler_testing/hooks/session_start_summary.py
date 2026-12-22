@@ -367,31 +367,6 @@ class SummaryMessage(StrEnum):
     The installed package's version could not be read.
     """
 
-    ACTION_NOT_READ = "upstream_reviews_action_line_not_read"
-    """
-    The fork's branches could not be read, so whether it has the Action is unknown.
-    """
-
-    ACTION_NOT_INSTALLED = "upstream_reviews_action_line_not_installed"
-    """
-    The fork has no upstream-reviews Action branch, which only setup installs.
-    """
-
-    ACTION_CURRENT = "upstream_reviews_action_line_current"
-    """
-    The Action already runs the release this session runs.
-    """
-
-    ACTION_UPDATED = "upstream_reviews_action_line_updated"
-    """
-    The Action ran another release, and was just brought to this session's.
-    """
-
-    ACTION_UPDATE_FAILED = "upstream_reviews_action_line_update_failed"
-    """
-    The Action runs another release, and bringing it to this session's failed.
-    """
-
     SESSION_START_STEPS_NOT_RUN = "session_start_steps_line_not_run"
     """
     The runner of the playbook's session-start steps failed.
