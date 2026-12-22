@@ -283,6 +283,33 @@ def test_a_check_outlasting_the_deadline_is_waited_for(
     )
 
 
+def test_a_check_outlasting_the_deadline_answers_beside_more_hanging_checks_than_workers(
+    tmp_path: Path,
+):
+    """
+    Checks that hang well past the deadline do not keep it from starting, though they
+    are listed first.
+    """
+    hanging_check = WaitingCheck(line="answered too late")
+    release = Timer(5 * LATE_ANSWER_SECONDS, hanging_check.waited_for.set)
+    release.start()
+    slow_check = SlowCheck(line="answered", seconds=2 * DEADLINE_SECONDS)
+
+    rows = SessionStart(
+        playbook=Playbook(
+            components=(*(hanging_check,) * MORE_CHECKS_THAN_WORKERS, slow_check)
+        )
+    ).run(project_root=tmp_path, deadline_seconds=DEADLINE_SECONDS)
+    is_released = hanging_check.waited_for.is_set()
+    release.cancel()
+    hanging_check.waited_for.set()
+
+    assert not is_released
+    assert rows[-1] == SummaryRow(
+        summary_label=slow_check.summary_label, line=slow_check.line
+    )
+
+
 def test_a_check_outlasting_the_deadline_runs_after_a_late_local_step(
     tmp_path: Path, hanging_local_step: WaitingStep
 ):

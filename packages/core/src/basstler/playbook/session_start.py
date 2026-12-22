@@ -446,17 +446,23 @@ class SessionStart:
             )
             runs.append(StepRun(step=step, answer=answer))
         is_late = deadline.has_passed or not all(run.answer.done() for run in runs)
+        # Hanging checks can fill the shared pool, so a check that is waited for past the
+        # deadline has a thread no other check can take.
+        outlasting_executor = ThreadPoolExecutor(max_workers=max(1, len(checks)))
         check_runs = [
             StepRun(
                 step=step,
                 answer=Future()
                 if is_late and not step.outlasts_deadline
-                else executor.submit(step.run, project_root=project_root),
+                else (
+                    outlasting_executor if step.outlasts_deadline else executor
+                ).submit(step.run, project_root=project_root),
             )
             for step in checks
         ]
         deadline.wait_for(*(run.answer for run in check_runs))
         wait([run.answer for run in check_runs if run.step.outlasts_deadline])
+        outlasting_executor.shutdown()
         executor.shutdown(wait=False, cancel_futures=True)
         rows = (
             run.row(deadline_seconds=deadline_seconds) for run in (*runs, *check_runs)

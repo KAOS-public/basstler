@@ -1381,6 +1381,10 @@ def test_names_every_check_that_needs_setup(
         ).stdout.splitlines()
         if row.split("\t")[0] == failing_check
     )
+    # The script names a directory as Git Bash writes it on Windows, the verdict by its
+    # native path.
+    plugin_root = session_start_repository.plugin_root
+    detail = detail.replace(BashPath(path=plugin_root).text, plugin_root.as_posix())
     assert summary_value(result.stdout, SummaryLine.SETUP) == ONE_CHECK_NEEDS_SETUP
     assert f"    {failing_check}: {detail}" in result.stdout
 
