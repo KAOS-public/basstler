@@ -44,14 +44,19 @@ fi
 follow_notes_repository_pointer
 case "${NOTES_REPOSITORY_POINTER_STATE}" in
   followed)
-    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${NOTES_REPOSITORY_POINTED}")" ;;
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
   names-origin)
-    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_names_origin "${NOTES_REPOSITORY_POINTED}")" ;;
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_names_origin "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
   unreadable)
     SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_unreadable "${NOTES_REPOSITORY_POINTER_PATH}")" ;;
   *)
     SUMMARY_NOTES_REPOSITORY="" ;;
 esac
+POINTER_CREDENTIAL_WARNING=""
+if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; then
+  POINTER_CREDENTIAL_WARNING="$(printf '\n    %s' \
+    "$(notes_repository_line_credential_in_pointer "${NOTES_REPOSITORY_POINTER_PATH}")")"
+fi
 
 # In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
 NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
@@ -65,7 +70,8 @@ if ! fetch_personal_notes_branch; then
       printf '  personal notes:  %s\n    %s\n' "$(notes_line_not_reached)" "${NOTES_ACCESS}"
     fi
     if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
-      printf '  notes repository: %s\n' "${SUMMARY_NOTES_REPOSITORY}"
+      printf '  notes repository: %s\n' \
+        "${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}"
     fi
   fi
   exit 0
@@ -74,7 +80,7 @@ fi
 # One hop only: a notes repository pointing on again is reported, never followed.
 if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] \
     && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
-  SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${NOTES_REPOSITORY_POINTED}")"
+  SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${SHOWN_NOTES_REPOSITORY_POINTED}")"
 fi
 
 # Reads below use PERSONAL_NOTES_REFERENCE, which later fetches leave alone.
@@ -157,18 +163,6 @@ case "${BASSTLER_RELEASE_STATE}" in
     SUMMARY_RELEASE="$(release_line_package_not_read)" ;;
 esac
 
-# Whether Claude Code updates the plugin by itself, and a newer release when one is
-# out: a plugin that does not update itself falls behind every release unnoticed.
-# --record keeps its release and source for the local site, which has no session.
-if PLUGIN_UPDATES_ROW="$("${BASSTLER_PYTHON}" -m "${PLUGIN_UPDATES_MODULE}" \
-    --plugin-root "${PLUGIN_ROOT}" --latest-release "$(latest_basstler_release || true)" \
-    --record 2>&1)"; then
-  SUMMARY_PLUGIN_UPDATES="$(printf '%s\n' "${PLUGIN_UPDATES_ROW}" | cut -f 2-)"
-else
-  SUMMARY_PLUGIN_UPDATES="$(plugin_updates_line_failed \
-    "$(printf '%s\n' "${PLUGIN_UPDATES_ROW}" | tail -n 1)")"
-fi
-
 # After the install, so it names the environment's interpreter once one exists.
 # The environment's directory too, so a command run in another repository the
 # session has attached runs this one rather than creating its own.
@@ -193,7 +187,7 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null; then
   cat <<HEADER >> "${OUTPUT_FILE}"
 <!--
 Personal notes, synced from '${NOTES_BRANCH}' (${NOTES_PATH}) on remote
-'${ACTIVE_NOTES_REMOTE}' by session-start.sh.
+'${SHOWN_NOTES_REMOTE}' by session-start.sh.
 To edit: change the notes between the markers below, then run
   "\${BASSTLER_PLUGIN_ROOT}/hooks/save-personal-notes.sh"
 to push the change back. This header and the markers are regenerated every
@@ -206,7 +200,7 @@ HEADER
   git show "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" >> "${OUTPUT_FILE}"
   echo "<!-- END-PERSONAL-NOTES -->" >> "${OUTPUT_FILE}"
   WROTE_ANYTHING=1
-  SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${ACTIVE_NOTES_REMOTE}'"
+  SUMMARY_NOTES="loaded from '${NOTES_BRANCH}' (${NOTES_PATH}) on '${SHOWN_NOTES_REMOTE}'"
   # A notes repository read without being attached still refuses this session's saves.
   if [ -n "${NOTES_ACCESS}" ]; then
     SUMMARY_NOTES="$(printf '%s\n    %s' "${SUMMARY_NOTES}" "${NOTES_ACCESS}")"
@@ -234,7 +228,7 @@ if [ -n "${PROGRESS_PATH}" ]; then
   cat <<PROGRESS_HEADER >> "${OUTPUT_FILE}"
 <!--
 PR progress for branch '${CURRENT_BRANCH_FOR_COMMENT}', from '${NOTES_BRANCH}'
-(${PROGRESS_PATH}) on '${ACTIVE_NOTES_REMOTE}'. Holds only the plan, what is
+(${PROGRESS_PATH}) on '${SHOWN_NOTES_REMOTE}'. Holds only the plan, what is
 done and what is next - history belongs in the commits and on the pull
 request; save-pr-progress.sh refuses notes over the limit in
 ${PLAN_SIZE_LIMITS_MODULE}. Edit between the markers, then run
@@ -323,7 +317,7 @@ mailbox for structural changes yet - edit the manifest directly as usual."
     cat <<PLAN_HEADER >> "${OUTPUT_FILE}"
 <!--
 This branch's item in plan '${PLAN_ID}', read from '${NOTES_BRANCH}'
-(${PLAN_MANIFEST_PATH}) on remote '${ACTIVE_NOTES_REMOTE}' by
+(${PLAN_MANIFEST_PATH}) on remote '${SHOWN_NOTES_REMOTE}' by
 session-start.sh, followed by the plan's standing rules (${PLAN_ROADMAP_PATH}).
 Read-only: editing it here changes nothing. To read another item, run
   "\${BASSTLER_PYTHON}" -m ${PLAN_MANIFEST_TOOLS_MODULE} item <manifest-file> --id <item-id>
@@ -447,67 +441,17 @@ if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PERSONAL_SETTINGS_PATH}" 2>/de
   fi
 fi
 
-# Default branch, caught up with the upstream this fork tracks: a stale base is
-# invisible from inside the clone. Fast-forward only, never fatal; the
-# checked-out branch moves along only when it has no commits of its own.
-SUMMARY_DEFAULT_BRANCH="$(default_branch_line_not_synced "${DEFAULT_BRANCH_SYNC_MODULE}")"
-if DEFAULT_BRANCH_REPORT="$("${BASSTLER_PYTHON}" -m "${DEFAULT_BRANCH_SYNC_MODULE}" \
-    2>/dev/null)"; then
-  SUMMARY_DEFAULT_BRANCH="${DEFAULT_BRANCH_REPORT}"
-fi
-
-# The fork's upstream-reviews Action, kept at the release this session runs:
-# the run and the session replaying it must run the same package, so every
-# release would otherwise leave it stale. Only a branch already there is
-# touched - installing one is setup's decision. Never fatal.
-SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_not_read "${NOTES_REMOTE}")"
-if ! SESSION_RELEASE="$(basstler_branch_or_tag)"; then
-  SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_release_not_named)"
-elif ACTION_STATE="$("${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" \
-    --remote "${NOTES_REMOTE}" status --branch-or-tag "${SESSION_RELEASE}" 2>/dev/null)"; then
-  case "${ACTION_STATE}" in
-    missing*)
-      SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_not_installed)" ;;
-    current*)
-      SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_current \
-        "${SESSION_RELEASE}")" ;;
-    stale*)
-      if "${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" \
-          --remote "${NOTES_REMOTE}" install --branch-or-tag "${SESSION_RELEASE}" \
-          > /dev/null 2>&1; then
-        SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_updated \
-          "${ACTION_STATE#stale }" "${SESSION_RELEASE}")"
-      else
-        SUMMARY_UPSTREAM_REVIEWS_ACTION="$(upstream_reviews_action_line_update_failed \
-          "${ACTION_STATE#stale }" "${SESSION_RELEASE}" \
-          "${BASSTLER_PYTHON} -m ${SETUP_STEPS_MODULE} install-upstream-reviews-action --branch-or-tag ${SESSION_RELEASE}")"
-      fi ;;
-  esac
-fi
-
-# Actions usage: the last 24 hours of runs against the budget's daily ceilings, so a
-# workflow nearing its ceiling is seen at the start of a session. Never fatal.
-SUMMARY_ACTIONS_USAGE="$(actions_usage_line_not_checked)"
-if ACTIONS_USAGE_REPORT="$("${BASSTLER_PYTHON}" -m "${ACTIONS_USAGE_MODULE}" \
-    --repository "$(repository_name)" --flagged-only 2>/dev/null)"; then
-  if [ -z "${ACTIONS_USAGE_REPORT}" ]; then
-    SUMMARY_ACTIONS_USAGE="$(actions_usage_line_within_budget)"
-  else
-    SUMMARY_ACTIONS_USAGE="$(actions_usage_line_flagged "${ACTIONS_USAGE_REPORT}")"
-  fi
-fi
-
-# Main's tests: the issue the test workflow keeps open while they fail, so a failing
-# default branch is seen at the start of a session. Never fatal.
-SUMMARY_MAIN_TESTS="$(main_tests_line_not_checked)"
-if MAIN_FAILURE_ISSUE="$("${BASSTLER_PYTHON}" -m "${MAIN_FAILURE_MODULE}" show \
-    --repository "$(repository_name)" 2>/dev/null)"; then
-  if [ -z "${MAIN_FAILURE_ISSUE}" ]; then
-    SUMMARY_MAIN_TESTS="$(main_tests_line_passing)"
-  else
-    SUMMARY_MAIN_TESTS="$(main_tests_line_failing "${MAIN_FAILURE_ISSUE}")"
-  fi
-fi
+# The playbook's session-start steps, each printing its own row. An empty line comes
+# once those that write are done: the setup check reads what they wrote, and runs beside
+# the others. Never fatal: a runner that cannot run leaves one row saying so.
+SESSION_START_FINISHED="finished"
+SESSION_START_ERRORS="$(mktemp)"
+SESSION_START_ROWS=""
+exec 3< <("${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" --separate-checks \
+  < /dev/null 2> "${SESSION_START_ERRORS}" && printf '%s\n' "${SESSION_START_FINISHED}")
+while IFS= read -r SESSION_START_ROW <&3 && [ -n "${SESSION_START_ROW}" ]; do
+  SESSION_START_ROWS="${SESSION_START_ROWS}${SESSION_START_ROW}"$'\n'
+done
 
 # Setup verdict from check-setup.sh, run last so it sees what this run wrote.
 SUMMARY_SETUP="$(setup_line_not_checked "${CHECK_SETUP_SCRIPT}")"
@@ -525,26 +469,42 @@ if [ -f "${CHECK_SETUP_SCRIPT}" ]; then
   fi
 fi
 
+SESSION_START_ROWS="${SESSION_START_ROWS}$(cat <&3)"
+exec 3<&-
+case "${SESSION_START_ROWS}" in
+  *"${SESSION_START_FINISHED}")
+    SESSION_START_ROWS="${SESSION_START_ROWS%"${SESSION_START_FINISHED}"}"
+    SESSION_START_ROWS="${SESSION_START_ROWS%$'\n'}" ;;
+  *)
+    SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
+      "$(tail -n 1 "${SESSION_START_ERRORS}")" \
+      "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")" ;;
+esac
+rm -f "${SESSION_START_ERRORS}"
+# The rows with a place of their own in the summary; the others stay together.
+DEFAULT_BRANCH_ROW="$(session_start_rows_labelled "default branch" "${SESSION_START_ROWS}")"
+PLUGIN_UPDATES_ROW="$(session_start_rows_labelled "plugin updates" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "default branch" "${SESSION_START_ROWS}")"
+SESSION_START_ROWS="$(session_start_rows_not_labelled "plugin updates" "${SESSION_START_ROWS}")"
+
 cat <<SUMMARY
 session-start.sh summary:
   personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
-  notes repository: ${SUMMARY_NOTES_REPOSITORY}}
+  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}}
   cited names:     ${SUMMARY_CITED_NAMES}
   local settings:  ${SUMMARY_SETTINGS}
   PR progress:     ${SUMMARY_PROGRESS}
   plan:            ${SUMMARY_PLAN}
   merged items:    ${SUMMARY_MERGED_ITEMS}
   recommended models: ${SUMMARY_RECOMMENDED_MODELS}
-  plan site:       ${SUMMARY_HUB}
-  default branch:  ${SUMMARY_DEFAULT_BRANCH}
+  plan site:       ${SUMMARY_HUB}${DEFAULT_BRANCH_ROW:+
+${DEFAULT_BRANCH_ROW}}
   git identity:    ${SUMMARY_GIT_IDENTITY}
   dependencies:    ${SUMMARY_DEPENDENCIES}
-  release:         ${SUMMARY_RELEASE}
-  plugin updates:  ${SUMMARY_PLUGIN_UPDATES}
-  environments:    ${SUMMARY_ENVIRONMENTS}
-  reviews Action:  ${SUMMARY_UPSTREAM_REVIEWS_ACTION}
-  Actions usage:   ${SUMMARY_ACTIONS_USAGE}
-  main tests:      ${SUMMARY_MAIN_TESTS}
+  release:         ${SUMMARY_RELEASE}${PLUGIN_UPDATES_ROW:+
+${PLUGIN_UPDATES_ROW}}
+  environments:    ${SUMMARY_ENVIRONMENTS}${SESSION_START_ROWS:+
+${SESSION_START_ROWS}}
   setup:           ${SUMMARY_SETUP}
   plan state SHA:  $(last_recorded_plan_state_sha) (run plan-updates-since.sh <plan-id> to recheck from here later)
 SUMMARY
