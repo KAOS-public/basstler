@@ -167,6 +167,11 @@ class GitOption(StrEnum):
     Prints a reference's full name instead of its object.
     """
 
+    FULL_TREE = "--full-tree"
+    """
+    Lists a commit from its root, wherever git runs.
+    """
+
     GET = "--get"
     """
     Prints the value of the configuration key named.
@@ -317,6 +322,11 @@ class GitOption(StrEnum):
     """
     Answers in the exit status only whether the object exists; ``cat-file`` spells it as
     :attr:`PATTERN` does.
+    """
+
+    POINTS_AT = "--points-at"
+    """
+    Lists only the references at the commit given as its value.
     """
 
     PORCELAIN = "--porcelain"

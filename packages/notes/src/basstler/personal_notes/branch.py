@@ -22,8 +22,11 @@ from basstler.personal_notes.exceptions import (
     UnsafeNotesPathError,
 )
 from basstler.git.commands import GitCommandRunner
-from basstler.shell_configuration import PersonalNotesSetting
-from basstler.shell_configuration import FetchedBranchReference
+from basstler.shell_configuration import (
+    FetchedBranchReference,
+    NotesSourceReference,
+    PersonalNotesSetting,
+)
 from basstler.text_file import TextFile
 from basstler.git.command_options import GitOption
 
@@ -117,12 +120,13 @@ class PersonalNotesBranch:
     def fetch_if_present(self) -> str | None:
         """
         Fetch the branch into :attr:`FetchedBranchReference.PERSONAL_NOTES` from the
-        first remote that has it.
+        first remote that has it, and keep it in that remote's :meth:`source_reference`
+        where that can be written.
 
         :return: That remote, ``None`` when no candidate remote has the branch.
         """
         for remote in self.candidate_remotes():
-            if self.git.attempt(
+            if not self.git.attempt(
                 "fetch",
                 GitOption.QUIET,
                 GitOption.NO_WRITE_FETCH_HEAD,
@@ -130,7 +134,13 @@ class PersonalNotesBranch:
                 f"+refs/heads/{self.location.branch}:"
                 f"{FetchedBranchReference.PERSONAL_NOTES}",
             ).succeeded:
-                return remote
+                continue
+            self.git.attempt(
+                "update-ref",
+                self.source_reference(remote=remote),
+                FetchedBranchReference.PERSONAL_NOTES,
+            )
+            return remote
         return None
 
     def fetch(self) -> str:
@@ -147,6 +157,45 @@ class PersonalNotesBranch:
                 attempted_remotes=tuple(self.candidate_remotes()),
             )
         return remote
+
+    def source_reference(self, *, remote: str) -> str:
+        """
+        :param remote: One of the candidates.
+        :return: The reference keeping what the remote last served.
+        """
+        if remote == self.location.remote:
+            return NotesSourceReference.CONFIGURED_REMOTE
+        return f"{NotesSourceReference.UPSTREAM_REMOTES}/{remote}"
+
+    def serving_remote(self) -> str:
+        """
+        :return: The remote the fetched notes came from, whether a hook or :meth:`fetch`
+            fetched them. Where several served that same commit, the first candidate.
+
+        .. note::
+            A remote counts only while its :meth:`source_reference` equals the notes'
+            reference, so one whose reference could not be written is not taken as known.
+            Where none counts, the configured one is named until the next fetch.
+        """
+        sources = self.git.attempt(
+            "for-each-ref",
+            GitOption.REFERENCE_NAME_FORMAT,
+            f"{GitOption.POINTS_AT}={FetchedBranchReference.PERSONAL_NOTES}",
+            NotesSourceReference.CONFIGURED_REMOTE,
+            NotesSourceReference.UPSTREAM_REMOTES,
+        ).output.splitlines()
+        served_by = (
+            source.removeprefix(f"{NotesSourceReference.UPSTREAM_REMOTES}/")
+            for source in sources
+        )
+        return next(
+            (
+                remote
+                for remote in (*self.candidate_remotes(), *served_by)
+                if self.source_reference(remote=remote) in sources
+            ),
+            self.location.remote,
+        )
 
 
 # %% writing

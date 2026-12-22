@@ -157,6 +157,30 @@ class SiteAddress:
             f"#{Item.anchor_of(identifier=item_identifier)}"
         )
 
+    def page_url(
+        self,
+        *,
+        repository: Repository | str,
+        plan_identifier: str | None = None,
+        item_identifier: str | None = None,
+    ) -> str:
+        """
+        :param repository: The repository whose notes hold the plan.
+        :param plan_identifier: The plan's directory name, ``None`` for no plan.
+        :param item_identifier: The plan's item, ``None`` for no item; it names no page
+            without its plan, so it is left out then.
+        :return: The address of the narrowest page those name.
+        """
+        if plan_identifier is None:
+            return self.repository_url(repository=repository)
+        if item_identifier is None:
+            return self.plan_url(repository=repository, plan_identifier=plan_identifier)
+        return self.item_url(
+            repository=repository,
+            plan_identifier=plan_identifier,
+            item_identifier=item_identifier,
+        )
+
 
 @dataclass(kw_only=True)
 class PlanHub:
@@ -545,23 +569,13 @@ def print_page_url(arguments: argparse.Namespace) -> int:
     if hub is None or not hub.site_url:
         logger.error(f"{arguments.hub} names no plan site.")
         return 1
-    site = SiteAddress(site_url=hub.site_url)
-    if arguments.plan is None:
-        logger.info(site.repository_url(repository=arguments.repository))
-    elif arguments.item is None:
-        logger.info(
-            site.plan_url(
-                repository=arguments.repository, plan_identifier=arguments.plan
-            )
+    logger.info(
+        SiteAddress(site_url=hub.site_url).page_url(
+            repository=arguments.repository,
+            plan_identifier=arguments.plan,
+            item_identifier=arguments.item,
         )
-    else:
-        logger.info(
-            site.item_url(
-                repository=arguments.repository,
-                plan_identifier=arguments.plan,
-                item_identifier=arguments.item,
-            )
-        )
+    )
     return 0
 
 

@@ -45,6 +45,26 @@ class FetchedBranchReference(StrEnum):
         return f"{self}:{PurePosixPath(path)}"
 
 
+class NotesSourceReference(StrEnum):
+    """
+    Where a fetch of the notes branch keeps, beside
+    :attr:`FetchedBranchReference.PERSONAL_NOTES`, the commit a remote served: the
+    remote whose reference is at the same commit is the one the notes came from.
+    """
+
+    CONFIGURED_REMOTE = "refs/basstler/personal-notes-source/configured"
+    """
+    What the configured remote last served; the shell configuration's
+    ``CONFIGURED_NOTES_SOURCE``.
+    """
+
+    UPSTREAM_REMOTES = "refs/basstler/personal-notes-source/upstream"
+    """
+    The directory of one reference per upstream remote fallen back to, by its name; the
+    shell configuration's ``UPSTREAM_NOTES_SOURCES``.
+    """
+
+
 class ShellConfigurationFunction(StrEnum):
     """
     The functions of the shell configuration, named once here for every caller.

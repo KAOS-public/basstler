@@ -22,11 +22,12 @@ from basstler.github.repository import Repository
 from basstler.plan import model
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.exceptions import (
+    MalformedBranchIndexError,
     OriginNamesNoRepository,
     PlanValidationError,
     YamlBooleanCoercionError,
 )
-from basstler.locations import ClaudeCodeVariable
+from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.plan.validation import PlanValidator
 from basstler.plan.validation_configuration import ValidationConfiguration
 from basstler.standard_streams import StandardStreamHandler
@@ -270,6 +271,27 @@ class BranchIndex:
                 seen_branches.add(branch)
                 lines.append(f"{branch}\t{plan_id}")
         return "\n".join(lines) + ("\n" if lines else "")
+
+    @staticmethod
+    def plan_identifiers_by_branch(*, text: str) -> dict[str, str]:
+        """
+        :param text: An index as :meth:`render` writes it, in which blank lines name no
+            branch.
+        :return: The plan's id for each branch the index names.
+        :raises MalformedBranchIndexError: If another line is not a branch and a plan.
+        """
+        identifiers = {}
+        for line in text.splitlines():
+            if not line.strip():
+                continue
+            fields = line.split("\t")
+            if len(fields) != 2:
+                raise MalformedBranchIndexError(
+                    index_path=ProjectLocation.PLAN_BRANCH_INDEX, line=line
+                )
+            branch, plan_identifier = fields
+            identifiers[branch] = plan_identifier
+        return identifiers
 
 
 # %% command line
