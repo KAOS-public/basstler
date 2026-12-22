@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
 from dataclasses import dataclass
 from http import HTTPStatus
 from pathlib import Path
@@ -19,7 +20,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.client import GitHubAttemptReader, GitHubResponse, HttpMethod
 from basstler.github.credential import CredentialProvider
-from basstler.github.exceptions import GitHubRequestFailed
+from basstler.github.exceptions import GitHubRequestFailed, GitHubRequestTimedOut
 from basstler.github.repository import Repository
 from basstler.github.repository_visibility import RepositoryVisibility
 from basstler.github.run_listing import RunListing
@@ -667,6 +668,166 @@ def test_every_repository_the_registry_s_hub_lists_is_published(
         NOTES_REPOSITORY,
         str(tmp_path),
     ) == [NOTES_REPOSITORY, OTHER_REPOSITORY]
+
+
+# %% reading the repositories at the same time
+
+
+THIRD_REPOSITORY = Repository.parse("an-owner/a-third-repository")
+"""
+A third repository the plan site publishes.
+"""
+
+BARRIER_TIMEOUT_SECONDS = 10.0
+"""
+How long a read waits for the others before the test fails instead of hanging.
+"""
+
+
+@dataclass
+class SimultaneousReadClient(GitHubAttemptReader):
+    """
+    Refuses every read, but only answers a repository's dispatch runs once the runs of
+    every repository are being asked for, which only reads made at the same time reach.
+    """
+
+    barrier: threading.Barrier
+    """
+    Released once every repository's dispatch runs are asked for.
+    """
+
+    run_paths: set[str]
+    """
+    The path of each repository's dispatch runs.
+    """
+
+    def attempt_get(self, path: str) -> GitHubResponse:
+        if path in self.run_paths:
+            self.barrier.wait(BARRIER_TIMEOUT_SECONDS)
+        return GitHubResponse(
+            None,
+            failure=GitHubRequestFailed.for_status(
+                status=HTTPStatus.NOT_FOUND,
+                detail="",
+                method=HttpMethod.GET,
+                path=path,
+                credential_origin=CredentialProvider.CALLER,
+            ),
+        )
+
+
+@dataclass
+class PathAnsweringClient(SecretAnsweringClient):
+    """
+    Answers each path with a recorded answer, and every other path the same way.
+    """
+
+    other_answer: GitHubResponse
+    """
+    The answer of a path with no recorded one.
+    """
+
+    def attempt_get(self, path: str) -> GitHubResponse:
+        """
+        :meth:`SecretAnsweringClient.attempt_get`, with :attr:`other_answer` for a path
+        with no recorded answer.
+        """
+        return self.answers.get(path, self.other_answer)
+
+
+@dataclass
+class RaisingClient(GitHubAttemptReader):
+    """
+    Raises on every read instead of answering.
+    """
+
+    def attempt_get(self, path: str) -> GitHubResponse:
+        raise NotesRepositoryUnresolvedError("origin")
+
+
+def test_every_repository_is_read_at_the_same_time():
+    """
+    The dispatch runs of every published repository are asked for together, and the
+    readings keep the order of the repositories.
+    """
+    repositories = [NOTES_REPOSITORY, OTHER_REPOSITORY, THIRD_REPOSITORY]
+    client = SimultaneousReadClient(
+        threading.Barrier(len(repositories)),
+        {RunListing.path(repository, NOTES_BRANCH) for repository in repositories},
+    )
+
+    check = DispatchCheck.read(
+        client, NOTES_REPOSITORY, NOTES_BRANCH, repositories[1:], None, None
+    )
+
+    assert [
+        reading.repository
+        for reading in [
+            check.own_repository_dispatch_reading,
+            *check.other_repositories_dispatch_readings,
+        ]
+    ] == repositories
+
+
+@pytest.mark.parametrize("unanswered", [NOTES_REPOSITORY, OTHER_REPOSITORY], ids=str)
+def test_a_repository_timing_out_beside_one_that_answers_is_not_verified(
+    unanswered: Repository,
+):
+    """
+    A read that times out while the other repository's answers is reported as that
+    repository's own unread runs, never as a dispatch that works or never ran.
+    """
+    (answering,) = {NOTES_REPOSITORY, OTHER_REPOSITORY} - {unanswered}
+    dispatch = dispatch_of(
+        DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED,
+        TOKEN_BEFORE_FAILURE,
+        answering,
+    )
+    timeout = GitHubRequestTimedOut(
+        HttpMethod.GET, RunListing.path(unanswered, NOTES_BRANCH), "timed out"
+    )
+    answered_path = RunListing.path(answering, NOTES_BRANCH)
+    client = PathAnsweringClient(
+        {
+            answered_path: runs_replaying(
+                DatasetLocation.PLAN_SITE_DISPATCH_RUNS_SUCCEEDED, answering
+            ).attempt_get(answered_path),
+            TokenSecret.path(answering): TOKEN_BEFORE_FAILURE,
+        },
+        GitHubResponse(None, failure=timeout),
+    )
+
+    check = DispatchCheck.read(
+        client, NOTES_REPOSITORY, NOTES_BRANCH, [OTHER_REPOSITORY], None, None
+    )
+
+    readings = {
+        reading.repository: reading
+        for reading in [
+            check.own_repository_dispatch_reading,
+            *check.other_repositories_dispatch_readings,
+        ]
+    }
+    assert readings == {
+        answering: dispatch,
+        unanswered: UnreadableDispatch(unanswered, timeout),
+    }
+    assert readings[unanswered].status is CheckStatus.UNVERIFIED
+
+
+def test_a_read_that_raises_is_raised_not_turned_into_a_pass():
+    """
+    A read that raises instead of answering ends the check with that error.
+    """
+    with pytest.raises(NotesRepositoryUnresolvedError):
+        DispatchCheck.read(
+            RaisingClient(),
+            NOTES_REPOSITORY,
+            NOTES_BRANCH,
+            [OTHER_REPOSITORY],
+            None,
+            None,
+        )
 
 
 # %% the command

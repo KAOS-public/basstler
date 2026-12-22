@@ -1427,6 +1427,12 @@ class PlaybookSnippet(PathEnumeration):
     documents of the parts they mix in.
     """
 
+    DEFAULT_PLAYBOOK_AND_CHECK = DIRECTORY / "default-playbook-and-check"
+    """
+    A project whose playbook module adds a session-start check, which answers, to the
+    default playbook.
+    """
+
     SESSION_START_CHECK = DIRECTORY / "session-start-check"
     """
     A project whose playbook module declares one session-start check, which answers.

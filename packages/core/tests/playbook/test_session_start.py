@@ -16,16 +16,22 @@ import pytest
 
 import basstler.playbook.session_start
 import basstler_testing
+from basstler.credential_redaction import CredentialRedaction
 from basstler.environment import PythonVariable
 from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.playbook.exceptions import ReportLineNotPrintable
 from basstler.playbook.playbook import Playbook, PlaybookFile
-from basstler.playbook.session_start import SessionStart, SummaryRow
+from basstler.playbook.session_start import (
+    NOT_CHECKED_PREFIX,
+    SessionStart,
+    SummaryRow,
+)
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import PlaybookSnippet
 from basstler_testing.session_start_steps import (
     Check,
+    ListingCheck,
     LocalStep,
     RaisingStep,
     WaitingCheck,
@@ -155,6 +161,43 @@ def test_a_local_step_not_answering_by_the_deadline_ends_the_run_there(
         SummaryRow.from_lateness(step.summary_label, DEADLINE_SECONDS)
         for step in (hanging_local_step, later_step, check)
     )
+
+
+def test_what_a_step_lists_stands_below_its_row_s_line(tmp_path: Path):
+    """
+    A step that names several things lists each on a line of its own, indented further
+    than the summary's rows.
+    """
+    step = ListingCheck("two of them:", details=("one", "another"))
+    (row,) = SessionStart(Playbook((step,))).run(tmp_path, DEADLINE_SECONDS)
+    line = SummaryRow(step.summary_label, step.line).rendered
+    assert row.rendered.splitlines() == [line, "    one", "    another"]
+
+
+def test_a_listed_text_of_more_than_one_line_is_reported_not_checked(tmp_path: Path):
+    """
+    What a step lists is refused as its line is, when it would break the layout.
+    """
+    step = ListingCheck("one of them:", details=("two\nlines",))
+    rows = SessionStart(Playbook((step,))).run(tmp_path, DEADLINE_SECONDS)
+    assert rows == (
+        SummaryRow.from_failure(
+            step.summary_label, ReportLineNotPrintable(step.details[0])
+        ),
+    )
+
+
+def test_a_failure_s_row_shows_no_credential():
+    """
+    The error a step raised may name a remote's whole URL, its token included.
+    """
+    token = "a-token-of-no-known-shape"
+    error = LookupError(f"nothing at https://user:{token}@github.com/owner/project")
+    row = SummaryRow.from_failure("check", error)
+    assert row.line == (
+        f"{NOT_CHECKED_PREFIX}{CredentialRedaction(()).redacted(str(error))}"
+    )
+    assert token not in row.line
 
 
 def test_every_row_s_line_starts_in_the_same_column():
