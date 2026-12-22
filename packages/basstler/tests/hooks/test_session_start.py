@@ -2847,6 +2847,8 @@ def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
     assert access == f"    {failed_access.summary_label}: {failed_access.line}"
     assert workflow == f"    {failed_workflow.summary_label}: {failed_workflow.line}"
     assert merge_workflow_removal.__name__ in removal
+    for step, listed in ((SiteAccessCheck, access), (SiteWorkflowUpdate, workflow)):
+        assert [line for line in lines if f"{step.summary_label}:" in line] == [listed]
 
 
 # %% the local site's service

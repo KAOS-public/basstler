@@ -62,9 +62,9 @@ class SiteWorkflowRefresh:
         write = clone_publication(
             BasstlerSource.LATEST_RELEASE.value, self.site.repository.full_name
         ).prepare_site_workflow_refresh()
-        return None if write is None else lambda: self.outcome_of(write=write)
+        return None if write is None else lambda: self.write_and_describe(write=write)
 
-    def outcome_of(self, *, write: Callable[[], None]) -> str:
+    def write_and_describe(self, *, write: Callable[[], None]) -> str:
         """
         :param write: What writes the current site workflow.
         :return: What was written, once it is.

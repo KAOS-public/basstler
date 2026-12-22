@@ -11,7 +11,8 @@ import shutil
 import subprocess
 import sys
 import textwrap
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from enum import Enum, StrEnum
@@ -107,6 +108,7 @@ from basstler.plan_site.workflows import (
 from basstler.review_triage.viewed_request import ReviewTriageSecret
 from basstler.playbook.playbook import Playbook
 from basstler.playbook.session_start import (
+    Deadline,
     NOT_CHECKED_PREFIX,
     SessionStart,
     SummaryRow,
@@ -120,6 +122,8 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout
 from basstler_testing.upstream_reviews.replay import ReplayingRestClient
+
+from .marked_deadline import PATIENCE_SECONDS, DeadlineOnceMarked, wait_until
 
 BRANCH_OR_TAG = "v9.9.9"
 """
@@ -1481,13 +1485,6 @@ def test_reading_whether_the_site_workflow_is_out_of_date_writes_nothing(
 # %% a session start refreshing the site workflow
 
 
-ANSWER_SECONDS = 120.0
-"""
-How long a session start waits for what is certain to answer, so a slow computer fails
-no test.
-"""
-
-
 @pytest.fixture
 def session_start_rows(
     published: Publishing, monkeypatch: pytest.MonkeyPatch
@@ -1515,7 +1512,7 @@ def session_start_rows(
     )
     session_start = SessionStart(playbook=Playbook(components=(SiteWorkflowUpdate(),)))
     return lambda: session_start.run(
-        project_root=project_root, deadline_seconds=ANSWER_SECONDS
+        project_root=project_root, deadline_seconds=PATIENCE_SECONDS
     )
 
 
@@ -1571,6 +1568,95 @@ def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
     assert row.line.startswith(NOT_CHECKED_PREFIX)
     assert failure in row.line
     assert site_workflow_refresh.__name__ in row.line
+
+
+@dataclass(frozen=True, kw_only=True)
+class HeldPush:
+    """
+    A push to a bare repository, which its hook holds until it is let go.
+    """
+
+    site_repository: Path
+    """
+    The bare repository.
+    """
+
+    @property
+    def arrival(self) -> Path:
+        """
+        The file the hook writes when a push has arrived.
+        """
+        return self.site_repository / "push-held"
+
+    def install(self) -> None:
+        """
+        Hold every push to the repository from now on.
+        """
+        hook = self.site_repository / "hooks" / "pre-receive"
+        hook.parent.mkdir(exist_ok=True)
+        shutil.copyfile(Path(__file__).parent / "push-held-until-let-go.sh", hook)
+        hook.chmod(0o755)
+
+    def let_go(self) -> None:
+        """
+        Let the held push, and every later one, through.
+        """
+        (self.site_repository / "let-push-go").touch()
+
+
+@pytest.fixture
+def held_push(former_address_site_workflow: Publishing) -> Iterator[HeldPush]:
+    """
+    :return: What the site repository does with a push, let go of at the latest once
+        the test is over.
+    """
+    push = HeldPush(
+        site_repository=former_address_site_workflow.path_of(
+            repository=former_address_site_workflow.site.repository
+        )
+    )
+    push.install()
+    yield push
+    push.let_go()
+
+
+def test_a_write_of_the_site_workflow_that_has_begun_is_waited_for(
+    former_address_site_workflow: Publishing,
+    session_start_rows: Callable[[], tuple[SummaryRow, ...]],
+    held_push: HeldPush,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The deadline passes while the site repository holds the push, and the session start
+    still ends only with the workflow written.
+    """
+    monkeypatch.setattr(
+        Deadline,
+        "after",
+        lambda *, seconds: DeadlineOnceMarked(end=0.0, marker=held_push.arrival),
+    )
+    publishing = former_address_site_workflow
+
+    with ThreadPoolExecutor() as executor:
+        session_start = executor.submit(session_start_rows)
+        wait_until(held_push.arrival.exists)
+        # Long enough for a session start that does not wait to end; one that does
+        # wait cannot end before the push is let go.
+        wait((session_start,), timeout=1.0)
+        ended_before_the_write = session_start.done()
+        held_push.let_go()
+
+    assert not ended_before_the_write
+    (row,) = session_start.result()
+    assert not row.line.startswith(NOT_CHECKED_PREFIX)
+    assert (
+        publishing.file(
+            repository=publishing.site.repository,
+            branch=PlanSitePublication.initial_branch,
+            path=SiteWorkflow.location.as_posix(),
+        )
+        == FORMER_SITE_WORKFLOW.text
+    )
 
 
 # %% a private repository the build reads

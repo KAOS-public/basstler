@@ -867,7 +867,6 @@ def clone_publication(
     branch_or_tag: str,
     site_repository: str | None = None,
     mark_viewed_on: str | None = None,
-    network_timeout: timedelta | None = None,
 ) -> PlanSitePublication:
     """
     :param branch_or_tag: The basstler branch or release tag the site's build runs.
@@ -876,8 +875,6 @@ def clone_publication(
     :param mark_viewed_on: The ``owner/name`` repository whose pull requests' files
         the notes repository's Actions also mark viewed, with one token for that and
         the build where the owners match.
-    :param network_timeout: How long each git command may wait for the network, ``None``
-        for no limit.
     :return: Publishing this clone's notes repository on its site.
     :raises NotesRepositoryUnresolvedError: If the notes remote is not on GitHub.
     """
@@ -890,9 +887,7 @@ def clone_publication(
     notes_repository = resolve_repository(project_root, notes_remote)
     if notes_repository is None:
         raise NotesRepositoryUnresolvedError(notes_remote=notes_remote)
-    git = GitHubLoginLendingRunner(
-        working_directory=project_root, network_timeout=network_timeout
-    )
+    git = GitHubLoginLendingRunner(working_directory=project_root)
     notes_branch = RemoteBranch(
         repository=GitHubRemote(git=git, location=notes_remote),
         name=PersonalNotesSetting.BRANCH.resolve(
