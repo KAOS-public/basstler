@@ -135,8 +135,7 @@ follow_notes_repository_pointer() {
     SHOWN_NOTES_REPOSITORY_POINTED="$(remote_without_credentials "${NOTES_REPOSITORY_POINTED}")"
     if [ -z "${NOTES_REPOSITORY_POINTED}" ]; then
       NOTES_REPOSITORY_POINTER_STATE="unreadable"
-    elif [ "$(repository_name "${NOTES_REPOSITORY_POINTED}" | tr '[:upper:]' '[:lower:]')" \
-        = "$(repository_name origin | tr '[:upper:]' '[:lower:]')" ]; then
+    elif are_the_same_repository "${NOTES_REPOSITORY_POINTED}" origin; then
       NOTES_REPOSITORY_POINTER_STATE="names-origin"
     else
       mkdir -p "$(dirname "${NOTES_REPOSITORY_RECORD}")"
@@ -730,19 +729,26 @@ recorded_site_url() {
 # plan_site_page_url: the address of the notes repository's page on the plan site,
 # of one of its plans ([<plan-id>]), or of one item's card ([<plan-id>
 # <item-id>]), from the fetched hub file. Fails when the notes branch has no
-# hub file, it names no site, or the package cannot run; the lookup's own error
+# hub file, it names no site, the notes remote names no repository, or the package
+# cannot run; the lookup's own error
 # goes to stderr, so a caller that checked recorded_site_url first can tell a
 # failed lookup from a missing site.
 plan_site_page_url() {
   local plan_id="${1:-}"
   local item_id="${2:-}"
   local hub_file
+  local notes_repository
   local status=0
   git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${PLAN_HUB_PATH}" 2>/dev/null || return 1
+  notes_repository="$(repository_name "${ACTIVE_NOTES_REMOTE:-${NOTES_REMOTE}}")"
+  if [ "${notes_repository}" = "${UNNAMED_REPOSITORY}" ]; then
+    echo "The notes remote names no owner/repo, so its plans have no page." >&2
+    return 1
+  fi
   hub_file="$(mktemp)"
   git show "${PERSONAL_NOTES_REFERENCE}:${PLAN_HUB_PATH}" > "${hub_file}"
   "${BASSTLER_PYTHON}" -m "${PLAN_HUB_MODULE}" page-url --hub "${hub_file}" \
-    --repository "$(repository_name "${ACTIVE_NOTES_REMOTE:-${NOTES_REMOTE}}")" \
+    --repository "${notes_repository}" \
     ${plan_id:+--plan "${plan_id}"} ${item_id:+--item "${item_id}"} \
     || status=$?
   rm -f "${hub_file}"
@@ -766,20 +772,41 @@ remote_without_credentials() {
   printf '%s\n' "$1" | text_without_credentials
 }
 
-# repository_name: the repository remote $1 (a name or a URL, default origin)
-# configures, as owner/repo whatever URL form it takes, or "this repository" for none.
-repository_name() {
-  local remote="${1:-origin}"
-  local url
-  case "${remote}" in
-    */*|*:*) url="${remote}" ;;
-    *) url="$(git config --get "remote.${remote}.url" 2>/dev/null || true)" ;;
+# UNNAMED_REPOSITORY: what repository_name prints for a remote naming no repository.
+UNNAMED_REPOSITORY="this repository"
+
+# remote_url: the URL of remote $1 (a name or a URL) as configured, empty for none.
+remote_url() {
+  case "$1" in
+    */*|*:*) printf '%s\n' "$1" ;;
+    *) git config --get "remote.$1.url" 2>/dev/null || true ;;
   esac
-  if [ -z "${url}" ]; then
-    printf 'this repository\n'
-    return
+}
+
+# repository_name: the repository remote $1 (a name or a URL, default origin)
+# configures, as owner/repo whatever URL form it takes, or UNNAMED_REPOSITORY for none.
+repository_name() {
+  local path
+  # What follows the host of a URL, or of an SSH address without a scheme.
+  path="$(remote_url "${1:-origin}" | sed -E \
+    's#\\#/#g; s#/+$##; s#\.git$##; s#^[^/:]+://[^/]*##; s#^[^/]*:##; s#^/+##')"
+  case "${path}" in
+    */*) printf '%s\n' "${path}" | sed -E 's#^.*/([^/]+/[^/]+)$#\1#' ;;
+    *) printf '%s\n' "${UNNAMED_REPOSITORY}" ;;
+  esac
+}
+
+# are_the_same_repository: whether remotes $1 and $2 (names or URLs) name one repository,
+# by its URL where that names none.
+are_the_same_repository() {
+  local first second
+  first="$(repository_name "$1" | tr '[:upper:]' '[:lower:]')"
+  second="$(repository_name "$2" | tr '[:upper:]' '[:lower:]')"
+  if [ "${first}" = "${UNNAMED_REPOSITORY}" ]; then
+    first="$(remote_url "$1")"
+    second="$(remote_url "$2")"
   fi
-  printf '%s\n' "${url}" | sed -E 's#\.git$##; s#^.*[/:]([^/:]+/[^/]+)$#\1#'
+  [ "${first}" = "${second}" ]
 }
 
 # branch_can_hold_plan_item: whether a plan item could ever track the given
