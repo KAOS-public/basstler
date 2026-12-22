@@ -23,9 +23,9 @@ from basstler.exit_codes import CommandFailure, ExitCode
 from basstler.locations import ClaudeCodeVariable
 from basstler.plugin_root import PluginRoot
 from basstler.setup.exceptions import UnknownSkillError
+from basstler.setup.inspection import SetupFinding
 from basstler.setup.report import (
     InspectedClone,
-    ReportRowField,
     SetupCheckName,
     SetupCheckScript,
     SetupReport,
@@ -247,7 +247,7 @@ def check_skill_setup(
         )
     )
     for check, result in report.results.items():
-        logger.info(f"{check}{ReportRowField.SEPARATOR}{result.fields}")
+        logger.info(SetupFinding(subject=check, result=result).report_row)
     return report.exit_code
 
 

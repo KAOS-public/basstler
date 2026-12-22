@@ -152,8 +152,9 @@ class SetupInspection:
 
     def findings(self) -> tuple[SetupFinding, ...]:
         """
-        :return: One finding for each check, in the order of :class:`SetupCheckName`,
-            then those about other repositories, then check-setup.sh's own failure.
+        :return: One finding for each check, in the order of :class:`SetupCheckName`
+            with those about other repositories after the plan site's, then
+            check-setup.sh's own failure.
         """
         with ThreadPoolExecutor() as executor:
             answers = [
@@ -170,9 +171,9 @@ class SetupInspection:
             }
             scripted = executor.submit(self.script.report, requested_checks=unanswered)
             error = scripted.exception()
-        after_the_checks = []
+        script_failures = []
         if error is not None:
-            after_the_checks.append(
+            script_failures.append(
                 SetupFinding.from_failure(
                     subject=SetupPluginLocation.SETUP_CHECK_SCRIPT.name, error=error
                 )
@@ -183,7 +184,7 @@ class SetupInspection:
                 SetupFinding(subject=check, result=result)
                 for check, result in report.results.items()
             ]
-            after_the_checks += [
+            found += [
                 SetupFinding(
                     subject=RepositoryCheck.PLAN_SITE_REPOSITORY, result=result
                 )
@@ -191,8 +192,15 @@ class SetupInspection:
             ]
         order = list(SetupCheckName)
         return (
-            *sorted(found, key=lambda finding: order.index(finding.subject)),
-            *after_the_checks,
+            *sorted(
+                found,
+                key=lambda finding: order.index(
+                    SetupCheckName.PLAN_SITE
+                    if finding.subject in RepositoryCheck
+                    else finding.subject
+                ),
+            ),
+            *script_failures,
         )
 
 
@@ -209,16 +217,21 @@ def check() -> SetupCheckExitCode:
     """
     Print the rows of check-setup.sh, one for each check, changing nothing.
 
-    :return: Whether anything is left to set up.
+    :return: Whether anything is left to set up, or that this is no git work tree.
     """
     project_directory = ClaudeCodeVariable.PROJECT_DIRECTORY.read()
-    findings = SetupInspection.from_project(
-        project_root=Path(
-            project_directory
-            or GitCommandRunner(working_directory=Path.cwd()).run(
-                "rev-parse", "--show-toplevel"
-            )
+    directory = Path(project_directory or Path.cwd())
+    work_tree = GitCommandRunner(working_directory=directory).attempt(
+        "rev-parse", "--show-toplevel"
+    )
+    if not work_tree.succeeded:
+        logger.error(
+            f"basstler: {directory.as_posix()} is not inside a git work tree, so "
+            "nothing was checked - run this from the project's checkout"
         )
+        return SetupCheckExitCode.NOT_IN_REPOSITORY
+    findings = SetupInspection.from_project(
+        project_root=Path(project_directory or work_tree.output)
     ).findings()
     for finding in findings:
         logger.info(finding.report_row)
