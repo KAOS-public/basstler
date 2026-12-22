@@ -153,6 +153,28 @@ def test_a_check_not_answering_by_the_deadline_is_reported_not_checked(
     )
 
 
+MORE_CHECKS_THAN_WORKERS = 33
+"""
+One more than the threads a pool has by default on any machine.
+"""
+
+
+def test_a_check_never_started_by_the_deadline_is_reported_not_checked(
+    tmp_path: Path, hanging_check: WaitingCheck
+):
+    """
+    A check still queued behind the others is as unanswered as one still running.
+    """
+    checks = (hanging_check,) * MORE_CHECKS_THAN_WORKERS
+
+    rows = SessionStart(Playbook(checks)).run(tmp_path, DEADLINE_SECONDS)
+
+    assert rows == (
+        (SummaryRow.from_lateness(hanging_check.summary_label, DEADLINE_SECONDS),)
+        * MORE_CHECKS_THAN_WORKERS
+    )
+
+
 @pytest.fixture
 def hanging_local_step() -> Iterator[WaitingStep]:
     """
