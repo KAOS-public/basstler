@@ -5,12 +5,14 @@ setup.sh.
 
 from __future__ import annotations
 
+import inspect
 import shutil
 from pathlib import Path
 
 import pytest
 
 import basstler.setup.checks
+import basstler.setup.notes_location_checks
 from basstler.directory_tree import DirectoryTree
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.github.locations import ReleaseRepositoryLocation
@@ -38,6 +40,7 @@ from basstler.setup.dependencies import (
 from basstler.setup.environment import SetupBasstlerVariable
 from basstler.setup.feature_tips import FeatureTipsSetup
 from basstler.setup.locations import BasstlerHomeFile, SetupPluginSkillLocation
+from basstler.setup.notes_location_checks import NotesSettingCheck
 from basstler.setup.report import CheckStatus, InspectedClone, SetupCheckName
 from basstler.text_file import TextFile
 
@@ -231,6 +234,14 @@ def test_every_check_is_in_the_default_playbook():
         if isinstance(component, SetupCheck)
     } == {
         check
-        for check in SetupCheck.__subclasses__()
-        if check.__module__ == basstler.setup.checks.__name__
+        for check in (
+            *SetupCheck.__subclasses__(),
+            *NotesSettingCheck.__subclasses__(),
+        )
+        if check.__module__
+        in {
+            basstler.setup.checks.__name__,
+            basstler.setup.notes_location_checks.__name__,
+        }
+        and not inspect.isabstract(check)
     }

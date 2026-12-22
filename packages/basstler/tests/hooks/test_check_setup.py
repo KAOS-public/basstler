@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from importlib.metadata import version
@@ -19,6 +20,7 @@ import pytest
 from basstler.bash import Bash
 from basstler.environment import EnvironmentFlag, UserDirectoryVariable
 from basstler.exit_codes import SetupCheckExitCode
+from basstler.github.stack_configuration import StackSetting
 from basstler.locations import (
     BasstlerVariable,
     ClaudeCodeStateLocation,
@@ -26,8 +28,9 @@ from basstler.locations import (
     PackageLocation,
     PluginLocation,
     ProjectLocation,
+    RepositoryStateLocation,
 )
-from basstler.setup import dependencies
+from basstler.setup import dependencies, steps
 from basstler.setup.feature_tips import FeatureTipsSetup
 from basstler.setup.inspection import setup_app
 from basstler.setup.locations import SetupPluginLocation, SetupUserDataLocation
@@ -1459,9 +1462,15 @@ class SetupCheckRuns:
         script_interpreter = repository.configuration_value(
             variable_name=ConfigurationVariable.PYTHON
         )
-        output = script.stdout.replace(
-            f"installed for {script_interpreter}",
-            f"installed for {Path(sys.executable).as_posix()}",
+        interpreter = Path(sys.executable).as_posix()
+        output, command_output = (
+            run.stdout.replace(
+                f"installed for {script_interpreter}", f"installed for {interpreter}"
+            ).replace(
+                f" {script_interpreter} -m {steps.__name__}",
+                f" {interpreter} -m {steps.__name__}",
+            )
+            for run in (script, command)
         )
         error_output = script.stderr
         for path in (repository.plugin_root, repository.project_root, directory):
@@ -1470,7 +1479,12 @@ class SetupCheckRuns:
                 BashPath(path=path).text, path.as_posix()
             )
         return cls(
-            command=command,
+            command=subprocess.CompletedProcess(
+                args=command.args,
+                returncode=command.returncode,
+                stdout=command_output,
+                stderr=command.stderr,
+            ),
             script=subprocess.CompletedProcess(
                 args=script.args,
                 returncode=script.returncode,
@@ -1504,6 +1518,109 @@ def test_the_command_prints_the_script_s_rows(
             else SetupCheckExitCode.SETUP_INCOMPLETE
         )
     )
+
+
+def keep_notes_on_an_empty_remote(repository: ScratchRepository) -> None:
+    """
+    Give the clone a notes remote without a notes branch.
+    """
+    repository.resolve_notes_remote_to(
+        remote=initialize_bare_repository(repository.project_root.parent / "empty.git")
+    )
+
+
+def keep_notes_on_the_tracked_remote(repository: ScratchRepository) -> None:
+    """
+    Leave the notes branch to the remote the current branch tracks.
+    """
+    keep_notes_on_an_empty_remote(repository)
+    repository.add_remote(name="mine", url=str(repository.notes_remote_path))
+    repository.run_git("push", "--quiet", "--set-upstream", "mine", ScratchBranch.WORK)
+
+
+def forget_the_notes_remote(repository: ScratchRepository) -> None:
+    """
+    Leave the notes to the default remote, which the clone does not have.
+    """
+    repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
+
+
+def follow_a_pointer(repository: ScratchRepository) -> None:
+    """
+    Name the notes remote in the record session start keeps of origin's pointer.
+    """
+    forget_the_notes_remote(repository)
+    record = repository.git.repository_state_path(
+        location=RepositoryStateLocation.NOTES_REPOSITORY_RECORD
+    )
+    record.parent.mkdir(parents=True, exist_ok=True)
+    TextFile(path=record).write(text=f"{repository.notes_remote_path.as_posix()}\n")
+
+
+def name_the_upstream_in_the_notes(repository: ScratchRepository) -> None:
+    """
+    Name the upstream in the personal ``stack.toml``.
+    """
+    repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_STACK_CONFIGURATION,
+        content=f'{StackSetting.UPSTREAM_REPOSITORY} = "someone/project"\n',
+    )
+
+
+def name_the_upstream_in_the_project(repository: ScratchRepository) -> None:
+    """
+    Name the upstream in the project's own ``stack.toml``.
+    """
+    repository.write(
+        relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
+        content=f'{StackSetting.UPSTREAM_REPOSITORY} = "someone/project"\n',
+    )
+
+
+def detach_the_head(repository: ScratchRepository) -> None:
+    """
+    Leave the clone on a commit, with no branch to track a remote.
+    """
+    repository.run_git("checkout", "--quiet", "--detach")
+
+
+def lose_the_notes_file(repository: ScratchRepository) -> None:
+    """
+    Name a notes file the notes branch does not have.
+    """
+    repository.run_git(
+        "config", PersonalNotesSetting.PATH.git_config_key, "other notes.md"
+    )
+
+
+@pytest.mark.parametrize(
+    "arrange",
+    [
+        keep_notes_on_an_empty_remote,
+        keep_notes_on_the_tracked_remote,
+        forget_the_notes_remote,
+        follow_a_pointer,
+        name_the_upstream_in_the_notes,
+        name_the_upstream_in_the_project,
+        detach_the_head,
+        lose_the_notes_file,
+    ],
+)
+def test_the_command_prints_the_script_s_rows_wherever_the_notes_are(
+    check_setup_repository: ScratchRepository,
+    arrange: Callable[[ScratchRepository], None],
+):
+    """
+    Every row, of the checks answered here and of those they decide, is the script's.
+    """
+    arrange(check_setup_repository)
+
+    runs = SetupCheckRuns.in_directory(
+        repository=check_setup_repository, directory=check_setup_repository.project_root
+    )
+
+    assert runs.command.stdout.splitlines() == runs.script.stdout.splitlines()
+    assert runs.command.returncode == runs.script.returncode
 
 
 def test_the_command_says_an_install_is_under_way_as_the_script_does(
