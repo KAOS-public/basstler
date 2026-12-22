@@ -23,9 +23,12 @@ from basstler.setup.notes_checks import (
     NotesBranchCheck,
     NotesFileCheck,
     StackUpstreamCheck,
+    UpstreamReviewsActionCheck,
 )
 from basstler.setup.report import CheckResult, CheckStatus
 from basstler.shell_configuration import FetchedBranchReference, PersonalNotesSetting
+from basstler.upstream_reviews.action.branch import ActionInstallation
+from basstler.upstream_reviews.session_start_steps import UpstreamReviewsActionUpdate
 
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.stack import RemoteName
@@ -348,3 +351,99 @@ def test_a_stack_configuration_that_does_not_parse_names_nothing_for_certain(
 
     with pytest.raises(tomllib.TOMLDecodeError):
         StackUpstreamCheck().result(clone=clone_of(notes_repository))
+
+
+# %% the Action reading the upstream
+
+
+@pytest.fixture
+def fork_naming_the_upstream(
+    notes_repository: ScratchRepository,
+) -> ScratchRepository:
+    """
+    :return: A repository naming its upstream, whose notes remote is also its fork, with
+        a plugin of release 1.0.0.
+    """
+    notes_repository.write(
+        relative_path=ProjectLocation.PROJECT_STACK_CONFIGURATION,
+        content=UPSTREAM_CONFIGURATION,
+    )
+    notes_repository.write_setup_prerequisites()
+    notes_repository.release_plugin_as(version="1.0.0")
+    return notes_repository
+
+
+def test_an_action_nobody_asked_for_is_not_looked_for(
+    notes_repository: ScratchRepository, git_calls: list[tuple[str, ...]]
+):
+    """
+    Only a project with an upstream has a use for it.
+    """
+    result = UpstreamReviewsActionCheck().result(clone=clone_of(notes_repository))
+
+    assert result.status is CheckStatus.INFORMATIONAL
+    assert result.detail.startswith("not checked - no upstream named")
+    assert "ls-remote" not in {call[0] for call in git_calls}
+
+
+@pytest.mark.parametrize(
+    ("installed_release", "status", "says"),
+    [
+        (None, CheckStatus.INFORMATIONAL, "not installed on "),
+        ("v0.9.0", CheckStatus.NEEDS_SETUP, "runs the Action at v0.9.0, not v1.0.0 "),
+        ("v1.0.0", CheckStatus.OK, "runs basstler v1.0.0's Action on "),
+    ],
+)
+def test_the_action_is_compared_with_the_session_s_release(
+    installed_release: str | None,
+    status: CheckStatus,
+    says: str,
+    fork_naming_the_upstream: ScratchRepository,
+):
+    """
+    The skill reads the upstream without one, but never through another release's.
+    """
+    clone = clone_of(fork_naming_the_upstream)
+    if installed_release is not None:
+        ActionInstallation(branch_or_tag=installed_release).install(
+            branch=UpstreamReviewsActionUpdate.fork_branch(
+                project_root=clone.project_root
+            )
+        )
+
+    result = UpstreamReviewsActionCheck().result(clone=clone)
+
+    assert result.status is status
+    assert says in result.detail
+
+
+def test_a_plugin_naming_no_release_compares_no_action(
+    fork_naming_the_upstream: ScratchRepository,
+):
+    """
+    There is no release the Action should run.
+    """
+    fork_naming_the_upstream.write_setup_prerequisites()
+
+    result = UpstreamReviewsActionCheck().result(
+        clone=clone_of(fork_naming_the_upstream)
+    )
+
+    assert result.status is CheckStatus.INFORMATIONAL
+    assert result.detail.startswith("not checked - the plugin names no release")
+
+
+def test_a_fork_that_cannot_be_read_has_no_action_said_to_be_missing(
+    fork_naming_the_upstream: ScratchRepository,
+):
+    """
+    The row then is context, as the skill can do without the Action.
+    """
+    lose_the_remote(fork_naming_the_upstream)
+
+    with pytest.raises(GitCommandFailed):
+        UpstreamReviewsActionCheck().result(clone=clone_of(fork_naming_the_upstream))
+
+    assert (
+        UpstreamReviewsActionCheck.status_when_unreadable is CheckStatus.INFORMATIONAL
+    )

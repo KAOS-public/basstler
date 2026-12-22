@@ -1,5 +1,5 @@
 """
-The setup checks of what the personal-notes branch holds.
+The setup checks of what the personal-notes branch holds, and of what needs it.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 
 from basstler.class_property import classproperty
 from basstler.credential_redaction import CredentialRedaction
+from basstler.github.basstler_project import BasstlerProject
 from basstler.github.stack_configuration import CommittedStackConfiguration
 from basstler.locations import ProjectLocation
 from basstler.setup import steps
@@ -23,6 +24,12 @@ from basstler.setup.report import (
 )
 from basstler.setup.steps import SetupCommand, SetupCommandOption
 from basstler.text_file import TextFile
+from basstler.upstream_reviews.action.branch import (
+    ActionBranch,
+    ActionInstallation,
+    InstallationState,
+)
+from basstler.upstream_reviews.session_start_steps import UpstreamReviewsActionUpdate
 
 # %% what the notes branch holds
 
@@ -143,3 +150,70 @@ class StackUpstreamCheck(SetupCheck):
             )
             is not None
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class UpstreamReviewsActionCheck(SetupCheck):
+    """
+    The fork's upstream-reviews Action, where it is installed, runs the session's
+    release.
+    """
+
+    @classproperty
+    def check_name(cls) -> SetupCheckName:
+        return SetupCheckName.UPSTREAM_REVIEWS_ACTION
+
+    @classproperty
+    def status_when_unreadable(cls) -> CheckStatus:
+        """
+        :attr:`SetupCheck.status_when_unreadable`, of an Action ``/upstream-reviews``
+        can do without.
+        """
+        return CheckStatus.INFORMATIONAL
+
+    def result(self, *, clone: InspectedClone) -> CheckResult:
+        if StackUpstreamCheck().result(clone=clone).status is not CheckStatus.OK:
+            return CheckResult(
+                status=CheckStatus.INFORMATIONAL,
+                detail="not checked - no upstream named for it to read",
+            )
+        branch_or_tag = BasstlerProject.branch_or_tag_matching(plugin=clone.plugin_root)
+        if branch_or_tag is None:
+            return CheckResult(
+                status=CheckStatus.INFORMATIONAL,
+                detail="not checked - the plugin names no release for it to run; see "
+                f"{SetupCheckName.BASSTLER_VERSION}",
+            )
+        branch = UpstreamReviewsActionUpdate.fork_branch(
+            project_root=clone.project_root
+        )
+        state, installed = ActionInstallation(branch_or_tag=branch_or_tag).state(
+            branch=branch
+        )
+        fork = CredentialRedaction.from_environment().redacted(
+            text=branch.repository.location
+        )
+        install_command = (
+            f"{Path(sys.executable).as_posix()} "
+            f"{ActionBranch.install_module_options(branch_or_tag=branch_or_tag)}"
+        )
+        match state:
+            case InstallationState.CURRENT:
+                return CheckResult(
+                    status=CheckStatus.OK,
+                    detail=f"'{fork}' runs basstler {branch_or_tag}'s Action on "
+                    f"{branch.name}",
+                )
+            case InstallationState.STALE:
+                return CheckResult(
+                    status=CheckStatus.NEEDS_SETUP,
+                    detail=f"'{fork}' runs the Action at {installed or state}, not "
+                    f"{branch_or_tag} - run: {install_command}",
+                )
+            case InstallationState.MISSING:
+                return CheckResult(
+                    status=CheckStatus.INFORMATIONAL,
+                    detail=f"not installed on '{fork}' - /upstream-reviews reads the "
+                    "upstream from the session instead; to read it in the fork's "
+                    f"Actions, run: {install_command}",
+                )
