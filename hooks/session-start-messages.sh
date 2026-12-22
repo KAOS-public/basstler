@@ -146,22 +146,6 @@ hub_line_not_registered() {
     "${notes_branch}"
 }
 
-# merge_workflow_removal_line_failed: the check for a plan site merge workflow an earlier
-# release installed could not run, so one may still fail on every pull request.
-merge_workflow_removal_line_failed() {
-  local error="$1"
-  local command="$2"
-  printf "could not check for a merge workflow to remove (%s) - run: %s" "${error}" "${command}"
-}
-
-# site_workflow_refresh_line_failed: the check that the plan site's workflow is current
-# could not run, so its builds may fail.
-site_workflow_refresh_line_failed() {
-  local error="$1"
-  local command="$2"
-  printf "could not check that the site workflow is current (%s) - run: %s" "${error}" "${command}"
-}
-
 # hub_line_registered: the plan site, and where this session's work sits on it.
 hub_line_registered() {
   local site_url="$1"
