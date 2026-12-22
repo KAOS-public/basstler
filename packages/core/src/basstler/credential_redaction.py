@@ -123,3 +123,11 @@ class CredentialRedaction:
         for credential in sorted(self.known_credentials, key=len, reverse=True):
             text = text.replace(credential, self.replacement)
         return CREDENTIAL_PATTERN.compiled().sub(self.replacement, text)
+
+    def redacted_command(self, command: str) -> str:
+        """
+        :param command: A command line.
+        :return: The command without any credential, each URL naming no user in its
+            place, so running it asks for the login of whoever runs it.
+        """
+        return self.redacted(command).replace(f"://{self.replacement}@", "://")

@@ -44,14 +44,19 @@ fi
 follow_notes_repository_pointer
 case "${NOTES_REPOSITORY_POINTER_STATE}" in
   followed)
-    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${NOTES_REPOSITORY_POINTED}")" ;;
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_followed "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
   names-origin)
-    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_names_origin "${NOTES_REPOSITORY_POINTED}")" ;;
+    SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_names_origin "${SHOWN_NOTES_REPOSITORY_POINTED}")" ;;
   unreadable)
     SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_unreadable "${NOTES_REPOSITORY_POINTER_PATH}")" ;;
   *)
     SUMMARY_NOTES_REPOSITORY="" ;;
 esac
+POINTER_CREDENTIAL_WARNING=""
+if [ "${SHOWN_NOTES_REPOSITORY_POINTED}" != "${NOTES_REPOSITORY_POINTED}" ]; then
+  POINTER_CREDENTIAL_WARNING="$(printf '\n    %s' \
+    "$(notes_repository_line_credential_in_pointer "${NOTES_REPOSITORY_POINTER_PATH}")")"
+fi
 
 # In a cloud session, how to attach a notes repository it cannot reach; empty otherwise.
 NOTES_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
@@ -65,7 +70,8 @@ if ! fetch_personal_notes_branch; then
       printf '  personal notes:  %s\n    %s\n' "$(notes_line_not_reached)" "${NOTES_ACCESS}"
     fi
     if [ -n "${SUMMARY_NOTES_REPOSITORY}" ]; then
-      printf '  notes repository: %s\n' "${SUMMARY_NOTES_REPOSITORY}"
+      printf '  notes repository: %s\n' \
+        "${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}"
     fi
   fi
   exit 0
@@ -74,7 +80,7 @@ fi
 # One hop only: a notes repository pointing on again is reported, never followed.
 if [ "${NOTES_REPOSITORY_POINTER_STATE}" = followed ] \
     && git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_REPOSITORY_POINTER_PATH}" 2>/dev/null; then
-  SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${NOTES_REPOSITORY_POINTED}")"
+  SUMMARY_NOTES_REPOSITORY="$(notes_repository_line_second_pointer "${SHOWN_NOTES_REPOSITORY_POINTED}")"
 fi
 
 # Reads below use PERSONAL_NOTES_REFERENCE, which later fetches leave alone.
@@ -546,7 +552,7 @@ rm -f "${SESSION_START_OUTPUT}" "${SESSION_START_ERRORS}"
 cat <<SUMMARY
 session-start.sh summary:
   personal notes:  ${SUMMARY_NOTES}${SUMMARY_NOTES_REPOSITORY:+
-  notes repository: ${SUMMARY_NOTES_REPOSITORY}}
+  notes repository: ${SUMMARY_NOTES_REPOSITORY}${POINTER_CREDENTIAL_WARNING}}
   cited names:     ${SUMMARY_CITED_NAMES}
   local settings:  ${SUMMARY_SETTINGS}
   PR progress:     ${SUMMARY_PROGRESS}

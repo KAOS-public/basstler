@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 from collections.abc import Mapping
+from dataclasses import dataclass
 from enum import StrEnum
 from importlib.metadata import version
 from pathlib import Path
@@ -688,6 +689,82 @@ def test_a_pointer_back_to_origin_from_the_notes_repository_is_never_followed(
     assert pointing_origin.configuration_value(
         ConfigurationVariable.NOTES_REMOTE
     ) == str(pointing_origin.notes_remote_path)
+
+
+POINTER_TOKEN = "a-token-of-no-known-shape"
+"""
+A credential only its place in a URL tells apart from other text.
+"""
+
+
+@dataclass(frozen=True)
+class CredentialPointer:
+    """
+    A pointer whose URL holds a credential, and the row reporting it.
+    """
+
+    situation: SummaryMessage
+    """
+    What the notes repository row says.
+    """
+
+    repository_name: str
+    """
+    The repository the pointer names.
+    """
+
+    points_on: bool = False
+    """
+    Whether the repository it names holds a pointer of its own.
+    """
+
+
+@pytest.mark.parametrize(
+    "pointer",
+    [
+        CredentialPointer(SummaryMessage.NOTES_REPOSITORY_FOLLOWED, "owner/notes"),
+        CredentialPointer(
+            SummaryMessage.NOTES_REPOSITORY_POINTER_NAMES_ORIGIN, "owner/project"
+        ),
+        CredentialPointer(
+            SummaryMessage.NOTES_REPOSITORY_SECOND_POINTER,
+            "owner/notes",
+            points_on=True,
+        ),
+    ],
+    ids=lambda pointer: pointer.situation.name,
+)
+def test_a_pointer_holding_a_credential_is_reported_without_showing_it(
+    pointing_origin: ScratchRepository, pointer: CredentialPointer
+):
+    """
+    The row names the repository's address, and below it says to replace the credential.
+    """
+    address = f"notes.example/{pointer.repository_name}"
+    url = f"https://user:{POINTER_TOKEN}@{address}"
+    if pointer.points_on:
+        pointing_origin.update_notes_branch_file(
+            ProjectLocation.NOTES_REPOSITORY_POINTER,
+            pointing_origin.notes_repository_pointer("https://notes.example/a/b"),
+        )
+    point_origin_at(pointing_origin, url)
+    pointing_origin.serve_origin_as("https://notes.example/owner/project")
+    pointing_origin.run_git(
+        "config",
+        pointing_origin.url_rewriting_key(str(pointing_origin.notes_remote_path)),
+        url,
+    )
+
+    result = run_session_start(pointing_origin)
+
+    assert result.returncode == 0, result.stderr
+    row = summary_message(pointer.situation, f"https://***@{address}")
+    warning = summary_message(
+        SummaryMessage.NOTES_REPOSITORY_POINTER_HOLDS_CREDENTIAL,
+        ProjectLocation.NOTES_REPOSITORY_POINTER,
+    )
+    assert f"  {SummaryLine.NOTES_REPOSITORY}: {row}\n    {warning}\n" in result.stdout
+    assert POINTER_TOKEN not in result.stdout + result.stderr
 
 
 def test_a_pointer_removed_from_origin_returns_the_notes_to_origin(

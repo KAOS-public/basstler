@@ -136,12 +136,15 @@ class GitCommandFailed(CommandFailure, ExternalCallFailed):
         )
 
     def suggest_correction(self) -> str:
+        command = CredentialRedaction.from_environment().redacted_command(
+            f"git {' '.join(self.arguments)}"
+        )
         if self.arguments and self.arguments[0] in set(RemoteSubcommand):
             return (
                 f"check that the remote is reachable with this session's credential, "
-                f"then run `{self.call}` to see it succeed"
+                f"then run `{command}` to see it succeed"
             )
-        return f"run `{self.call}` in the checkout to see why git refused it"
+        return f"run `{command}` in the checkout to see why git refused it"
 
 
 @dataclass

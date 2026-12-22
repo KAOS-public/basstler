@@ -67,3 +67,18 @@ def test_the_message_shows_no_credential_of_a_remote_given_as_a_url():
 
     assert "github.com/owner/project" in failure.call
     assert TOKEN not in str(failure)
+
+
+def test_the_suggested_command_runs_with_the_reader_s_own_login():
+    """
+    The command suggested names the remote with no user, not with a stand-in for one.
+    """
+    failure = GitCommandFailed(
+        status=128,
+        detail="",
+        arguments=("fetch", f"https://user:{TOKEN}@github.com/owner/project"),
+    )
+
+    assert (
+        "`git fetch https://github.com/owner/project`" in failure.suggest_correction()
+    )

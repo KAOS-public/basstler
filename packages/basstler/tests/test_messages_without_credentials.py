@@ -5,14 +5,22 @@ without the credential it holds.
 
 from __future__ import annotations
 
+import importlib
+import inspect
+from dataclasses import fields, is_dataclass
 from pathlib import Path
 
 import pytest
+from krrood.exceptions import DataclassException
 
+from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import SetupCheckExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
+from basstler.personal_notes.exceptions import NotesBranchMissingError
 from basstler.personal_notes.progress_notes import UnreadableRemoteError
+from basstler.plan.exceptions import OriginNamesNoRepository
+from basstler.plan.item_bootstrap.exceptions import BranchAlreadyPublishedError
 from basstler.plan_site.exceptions import (
     NotesRepositoryUnresolvedError,
     PublicationPushRefusedError,
@@ -26,6 +34,8 @@ from basstler.setup.personal_notes import (
 from basstler.setup.report import SetupReport
 from basstler.upstream_reviews.exceptions import ActionNotInstalled, MirrorNotInstalled
 from basstler_testing.constants.paths import RepositoryLocation
+
+from .whole_package import whole_package_modules
 
 TOKEN = "a-token-of-no-known-shape"
 """
@@ -47,6 +57,9 @@ A remote configured as a URL holding a credential.
     "error",
     [
         UnreadableRemoteError(remote=REMOTE),
+        NotesBranchMissingError("notes", (REMOTE,)),
+        OriginNamesNoRepository(REMOTE),
+        BranchAlreadyPublishedError(branch="work", remote=REMOTE),
         ActionNotInstalled(REMOTE),
         MirrorNotInstalled(REMOTE),
         NotesRepositoryUnresolvedError(REMOTE),
@@ -66,6 +79,45 @@ def test_an_error_names_the_remote_without_its_credential(error: Exception):
     """
     assert ADDRESS in str(error)
     assert TOKEN not in str(error)
+
+
+def errors_naming_a_remote() -> list[type[DataclassException]]:
+    """
+    :return: Every error of the package with a field for a remote as configured, which
+        may be a URL.
+    """
+    for module in whole_package_modules():
+        importlib.import_module(module.import_path)
+    found: set[type[DataclassException]] = set()
+    pending = list(DataclassException.__subclasses__())
+    while pending:
+        error = pending.pop()
+        pending.extend(error.__subclasses__())
+        found.add(error)
+    return [
+        error
+        for error in found
+        if error.__module__.startswith("basstler.")
+        and is_dataclass(error)
+        and any(
+            field.name.endswith(("remote", "remotes", "origin_url"))
+            for field in fields(error)
+        )
+    ]
+
+
+def test_every_error_naming_a_remote_leaves_its_credential_out():
+    """
+    An error added with a field for a remote redacts its message as the others do.
+    """
+    errors = errors_naming_a_remote()
+
+    assert OriginNamesNoRepository in errors
+    assert [
+        error
+        for error in errors
+        if CredentialRedaction.__name__ not in inspect.getsource(error)
+    ] == []
 
 
 def test_the_notes_setup_names_the_remote_without_its_credential(

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from krrood.exceptions import DataclassException
 
 from basstler.class_property import classproperty
+from basstler.credential_redaction import CredentialRedaction
 from basstler.exit_codes import CommandFailure
 from basstler.locations import PluginLocation
 from basstler.plan.item_bootstrap.vocabulary import PlanItemBootstrapExitCode
@@ -148,7 +149,7 @@ class BranchAlreadyPublishedError(BootstrapError):
     """
 
     def error_message(self) -> str:
-        return (
+        return CredentialRedaction.from_environment().redacted(
             f"branch {self.branch!r} already exists on {self.remote!r} - it is already "
             "being worked, and republishing it would discard those commits"
         )

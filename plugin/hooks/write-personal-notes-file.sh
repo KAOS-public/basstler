@@ -98,6 +98,6 @@ if git -C "${SCRATCH_DIR}" diff --cached --quiet; then
 fi
 
 commit_personal_notes "${SCRATCH_DIR}" "${COMMIT_MESSAGE}"
-git -C "${SCRATCH_DIR}" push "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
 
 echo "Wrote '${DESTINATION_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."

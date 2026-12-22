@@ -1,0 +1,241 @@
+"""
+Tests of what every script pushing to the personal-notes branch prints and returns when
+the push is refused, run against a local bare repository that refuses every push.
+"""
+
+from __future__ import annotations
+
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+
+import basstler.github
+from basstler.locations import PluginLocation, ProjectLocation
+from basstler.plan.locations import PlanPluginLocation
+from basstler_testing.constants.notes import ClaudeLocalSection
+from basstler_testing.constants.paths import (
+    DatasetLocation,
+    PersonalNotesPath,
+    RepositoryLocation,
+)
+from basstler_testing.fixture_plans import dataset_plan_repository
+from basstler_testing.scratch_repository import ScratchRepository
+
+from .test_save_plan import DatasetPlan
+
+TOKEN = "a-token-of-no-known-shape"
+"""
+A credential only its place in a URL tells apart from other text.
+"""
+
+ADDRESS = "notes.example"
+"""
+What stays of the URL the refusal names.
+"""
+
+
+@dataclass(frozen=True)
+class PushingScript:
+    """
+    A script that pushes to the personal-notes branch, and what makes it push.
+    """
+
+    location: PluginLocation | PlanPluginLocation
+    """
+    The script.
+    """
+
+    arguments: tuple[str, ...] = ()
+    """
+    Its arguments.
+    """
+
+    creates_the_branch: bool = False
+    """
+    Whether it runs only while the notes branch does not exist.
+    """
+
+    @property
+    def script_name(self) -> str:
+        """
+        :return: The script's file name.
+        """
+        return self.location.name
+
+
+PUSHING_SCRIPTS = (
+    PushingScript(PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT),
+    PushingScript(PluginLocation.PULL_REQUEST_PROGRESS_SAVING_SCRIPT),
+    PushingScript(
+        PluginLocation.PERSONAL_NOTES_WRITER_SCRIPT,
+        ("--source", "README.md", "--destination", "a-file", "--message", "Write it"),
+    ),
+    PushingScript(
+        PlanPluginLocation.PLAN_SAVING_SCRIPT,
+        (
+            DatasetPlan.IDENTIFIER,
+            "--manifest",
+            str(DatasetLocation.PLAN.value),
+            "--roadmap",
+            str(DatasetLocation.ROADMAP.value),
+        ),
+    ),
+    PushingScript(
+        PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT, creates_the_branch=True
+    ),
+)
+"""
+Every script that pushes to the notes branch.
+"""
+
+
+@pytest.fixture
+def pushing_repository(scratch_repository: ScratchRepository) -> ScratchRepository:
+    """
+    A scratch repository carrying every pushing script, with something for each to save.
+    """
+    scratch_repository.install_hook_scripts(
+        PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT.name,
+        *(script.script_name for script in PUSHING_SCRIPTS),
+    )
+    scratch_repository.install_package()
+    scratch_repository.replace_package_module(
+        basstler.github, DatasetLocation.PULL_REQUEST_SOURCE_RECORDING
+    )
+    scratch_repository.write("README.md", "scratch repo\n")
+    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(
+        PersonalNotesPath.LOCAL_INSTRUCTIONS,
+        ClaudeLocalSection.PERSONAL_NOTES.around("notes\n")
+        + ClaudeLocalSection.PULL_REQUEST_PROGRESS.around("- Next: a step.\n"),
+    )
+    scratch_repository.serve_origin_as(dataset_plan_repository().clone_url)
+    return scratch_repository
+
+
+def refuse_every_push(repository: ScratchRepository, message: str) -> None:
+    """
+    :param repository: The repository whose notes remote is to refuse every push.
+    :param message: What the refusal says.
+    """
+    remote = repository.notes_remote_path
+    shutil.copy(DatasetLocation.MESSAGE_REFUSING_HOOK, remote / "hooks" / "pre-receive")
+    repository.run_git("config", "refusal.message", message, cwd=remote)
+
+
+@pytest.mark.parametrize(
+    "script", PUSHING_SCRIPTS, ids=lambda script: script.script_name
+)
+def test_a_refused_push_fails_the_script_and_is_shown_without_a_credential(
+    pushing_repository: ScratchRepository, script: PushingScript
+):
+    """
+    What the remote answered is printed with its address alone, and the script fails.
+    """
+    if not script.creates_the_branch:
+        pushing_repository.publish_notes_branch(
+            {ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+        )
+    pushing_repository.serve_notes_remote_as(f"https://user:{TOKEN}@{ADDRESS}/a/notes")
+    refuse_every_push(pushing_repository, f"refused by 'https://{TOKEN}@{ADDRESS}'")
+
+    result = pushing_repository.run_hook_script(script.script_name, *script.arguments)
+
+    assert result.returncode == 1
+    assert f"refused by 'https://***@{ADDRESS}'" in result.stderr
+    assert TOKEN not in result.stdout + result.stderr
+
+
+# %% every message of the scripts
+
+RAW_REMOTES = (
+    "${NOTES_REMOTE}",
+    "${ACTIVE_NOTES_REMOTE}",
+    "${UPSTREAM_REMOTE}",
+    "${upstream_remote}",
+    "${NOTES_REPOSITORY_POINTED}",
+)
+"""
+The variables holding a remote as configured, credential included.
+"""
+
+
+def statements(script: Path) -> list[str]:
+    """
+    :param script: A shell script.
+    :return: Its lines, each joined with those it continues on, without comments.
+    """
+    text = script.read_text(encoding="utf-8").replace("\\\n", " ")
+    return [line for line in text.splitlines() if not line.lstrip().startswith("#")]
+
+
+def shows_a_raw_remote(statement: str) -> bool:
+    """
+    :param statement: One statement of a script, or one line of a text it prints.
+    :return: Whether it shows a remote without leaving its credential out: quoted in a
+        message, or passed to what prints one.
+    """
+    if "remote_without_credentials" in statement or "> " in statement:
+        return False
+    printing = any(
+        word in statement for word in ("echo ", "printf ", "report ", "_line_")
+    )
+    return any(
+        f"'{remote}'" in statement or (printing and remote in statement)
+        for remote in RAW_REMOTES
+    )
+
+
+@pytest.mark.parametrize(
+    ("statement", "shown"),
+    [
+        ("echo \"Saved to '${NOTES_REMOTE}'.\"", True),
+        ("on remote '${ACTIVE_NOTES_REMOTE}' by session-start.sh.", True),
+        ('LINE="$(notes_line_read "${NOTES_REPOSITORY_POINTED}")"', True),
+        ('echo "$(remote_without_credentials "${NOTES_REMOTE}")"', False),
+        ("echo \"Saved to '${SHOWN_NOTES_REMOTE}'.\"", False),
+        ('git fetch --quiet "${NOTES_REMOTE}"', False),
+    ],
+)
+def test_a_statement_showing_a_remote_as_configured_is_told(
+    statement: str, shown: bool
+):
+    assert shows_a_raw_remote(statement) is shown
+
+
+@pytest.mark.parametrize(
+    "script",
+    sorted(RepositoryLocation.HOOKS.value.glob("*.sh")),
+    ids=lambda script: script.name,
+)
+def test_no_script_shows_a_remote_as_configured(script: Path):
+    """
+    Every message names a remote through ``remote_without_credentials``, and every push
+    goes through ``push_notes_branch``.
+    """
+    found = statements(script)
+
+    assert [statement for statement in found if shows_a_raw_remote(statement)] == []
+    assert [
+        statement
+        for statement in found
+        if "git " in statement
+        and " push " in statement
+        and "text_without_credentials" not in statement
+    ] == []
+
+
+def test_a_remote_is_shown_with_its_ssh_user_and_without_a_credential(
+    pushing_repository: ScratchRepository,
+):
+    """
+    Both on one line, each is told apart.
+    """
+    shown = pushing_repository.configuration_output(
+        "remote_without_credentials "
+        f"'ssh://git@{ADDRESS}/a/b https://{TOKEN}@{ADDRESS}/a/b'"
+    )
+
+    assert shown.strip() == f"ssh://git@{ADDRESS}/a/b https://***@{ADDRESS}/a/b"

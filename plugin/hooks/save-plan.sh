@@ -232,7 +232,7 @@ while :; do
   fi
 
   commit_personal_notes "${SCRATCH_DIR}" "Update plan manifest for ${PLAN_ID}"
-  if git -C "${SCRATCH_DIR}" push "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; then
+  if push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"; then
     break
   fi
   if [ "${ATTEMPT}" -ge "${ATTEMPTS}" ]; then
