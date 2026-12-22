@@ -6,11 +6,10 @@ pull request's commits record.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import StrEnum
-from typing import Self
 
 from basstler.class_property import classproperty
 from basstler.code_modification.actions import PlanBuilder
+from basstler.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.git.command_options import GitOption
 from basstler.code_modification.source_tree import SourceTree
 from basstler.git.commands import CommitTrailer
@@ -22,10 +21,15 @@ from basstler.review_triage.workspace_packages import WorkspacePackagesPlan
 # %% the plans
 
 
-class RecordedPlan(StrEnum):
+@dataclass(frozen=True, kw_only=True)
+class ReplayablePlan:
     """
-    A code modification plan the triage rebuilds on a pull request's base and replays,
-    by the name a commit records it under.
+    A code modification plan the triage rebuilds on a pull request's base and replays.
+    """
+
+    recorded_name: str
+    """
+    The name a commit records the plan under.
     """
 
     builder: PlanBuilder[SourceTree]
@@ -33,17 +37,15 @@ class RecordedPlan(StrEnum):
     Builds the plan for the tree it is replayed on.
     """
 
-    def __new__(cls, name: str, builder: PlanBuilder[SourceTree]) -> Self:
-        """
-        :param name: The name a commit records the plan under, the member's value.
-        :param builder: Builds the plan.
-        """
-        member = str.__new__(cls, name)
-        member._value_ = name
-        member.builder = builder
-        return member
 
-    WORKSPACE_PACKAGES = "workspace-packages", WorkspacePackagesPlan()
+class RecordedPlan(ReplayablePlan, DataclassInstanceEnum):
+    """
+    The plans a commit can record having applied.
+    """
+
+    WORKSPACE_PACKAGES = ReplayablePlan(
+        recorded_name="workspace-packages", builder=WorkspacePackagesPlan()
+    )
     """
     Splits the single package into a directory per distribution.
     """
@@ -55,11 +57,13 @@ class RecordedPlan(StrEnum):
         :return: The plan of that name.
         :raises UnknownRecordedPlanError: If no plan has that name.
         """
-        if name not in cls._value2member_map_:
+        plan = next((plan for plan in cls if plan.recorded_name == name), None)
+        if plan is None:
             raise UnknownRecordedPlanError(
-                print_stack_trace=name, raised_from=tuple(cls)
+                plan_name=name,
+                known_names=tuple(plan.recorded_name for plan in cls),
             )
-        return cls(name)
+        return plan
 
 
 # %% the records
