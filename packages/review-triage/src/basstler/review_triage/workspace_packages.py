@@ -128,16 +128,30 @@ class DeclaredDistributions:
         The directory under :attr:`WorkspaceLocation.PACKAGES` of each distribution.
         """
         return frozenset(
-            directory_name(distribution) for distribution in self.distributions.values()
+            self.directory_name(distribution=distribution)
+            for distribution in self.distributions.values()
         )
 
+    @staticmethod
+    def directory_name(*, distribution: str) -> str:
+        """
+        :param distribution: A distribution's name.
+        :return: Its directory under :attr:`WorkspaceLocation.PACKAGES`.
+        """
+        return distribution.removeprefix(NamePrefix.DISTRIBUTION)
 
-def directory_name(distribution: str) -> str:
-    """
-    :param distribution: A distribution's name.
-    :return: Its directory under :attr:`WorkspaceLocation.PACKAGES`.
-    """
-    return distribution.removeprefix(NamePrefix.DISTRIBUTION)
+    def source_distribution(self, *, path: Path) -> str | None:
+        """
+        :param path: A file of the tree.
+        :return: The distribution of the module or subpackage holding *path* under
+            :attr:`SinglePackageLocation.SOURCE`, ``None`` for a file outside one.
+        """
+        if not path.is_relative_to(SinglePackageLocation.SOURCE):
+            return None
+        relative = path.relative_to(SinglePackageLocation.SOURCE)
+        if len(relative.parts) == 1:
+            return self.distribution_of(module=(relative.stem,))
+        return self.distribution_of(module=relative.parent.parts)
 
 
 # %% the templates
@@ -219,7 +233,7 @@ class TemplateReaders:
         """
         readers: dict[str, set[str]] = {}
         for path, content in self.tree.files.items():
-            distribution = source_distribution(self.declared, path)
+            distribution = self.declared.source_distribution(path=path)
             if (
                 distribution is None
                 or path.suffix != FileSuffix.PYTHON
@@ -231,21 +245,6 @@ class TemplateReaders:
                 if word is not None:
                     readers.setdefault(word, set()).add(distribution)
         return {word: frozenset(found) for word, found in readers.items()}
-
-
-def source_distribution(declared: DeclaredDistributions, path: Path) -> str | None:
-    """
-    :param declared: The distribution of each module.
-    :param path: A file of the tree.
-    :return: The distribution of the module or subpackage holding *path* under
-        :attr:`SinglePackageLocation.SOURCE`, ``None`` for a file outside one.
-    """
-    if not path.is_relative_to(SinglePackageLocation.SOURCE):
-        return None
-    relative = path.relative_to(SinglePackageLocation.SOURCE)
-    if len(relative.parts) == 1:
-        return declared.distribution_of(module=(relative.stem,))
-    return declared.distribution_of(module=relative.parent.parts)
 
 
 # %% the tests and their helpers
@@ -291,6 +290,17 @@ class TestHomes:
             self.declared.distribution_of(module=(tested,)) or Distribution.META_PACKAGE
         )
 
+    @staticmethod
+    def module_name(*, path: Path) -> str:
+        """
+        :param path: A Python file of the tests' package.
+        :return: The dotted name it is imported by.
+        """
+        parts = path.with_suffix("").parts
+        return ".".join(
+            parts[:-1] if path.name == PythonFileName.PACKAGE_INITIALIZER else parts
+        )
+
     @cached_property
     def helpers(self) -> frozenset[Path]:
         """
@@ -319,7 +329,7 @@ class TestHomes:
         The Python files of the tests' package outside its dataset, by dotted name.
         """
         return {
-            module_name(path): path
+            self.module_name(path=path): path
             for path in self.tree.files
             if path.suffix == FileSuffix.PYTHON
             and path.is_relative_to(SinglePackageLocation.TESTS)
@@ -342,7 +352,7 @@ class TestHomes:
         :param importer: A file of :attr:`modules`.
         :return: The files of :attr:`modules` it imports.
         """
-        name = module_name(importer).split(".")
+        name = self.module_name(path=importer).split(".")
         package = (
             name if importer.name == PythonFileName.PACKAGE_INITIALIZER else name[:-1]
         )
@@ -394,17 +404,6 @@ class TestHomes:
         return frozenset(homes)
 
 
-def module_name(path: Path) -> str:
-    """
-    :param path: A Python file of the tests' package.
-    :return: The dotted name it is imported by.
-    """
-    parts = path.with_suffix("").parts
-    return ".".join(
-        parts[:-1] if path.name == PythonFileName.PACKAGE_INITIALIZER else parts
-    )
-
-
 # %% the plan
 
 
@@ -437,7 +436,7 @@ class PackageSplit:
             return self.source_path(distribution=distribution, path=path)
         if path.is_relative_to(SinglePackageLocation.SOURCE):
             return self.source_path(
-                distribution=source_distribution(self.declared, path), path=path
+                distribution=self.declared.source_distribution(path=path), path=path
             )
         if path.is_relative_to(SinglePackageLocation.TESTS):
             return self.test_path(home=self.test_homes.home_of(path=path), path=path)
@@ -468,7 +467,7 @@ class PackageSplit:
             return None
         return (
             WorkspaceLocation.PACKAGES
-            / directory_name(distribution)
+            / DeclaredDistributions.directory_name(distribution=distribution)
             / WorkspaceLocation.PACKAGE_SOURCE
             / path.relative_to(SinglePackageLocation.SOURCE)
         )
@@ -489,7 +488,7 @@ class PackageSplit:
             return WorkspaceLocation.TEST_SUPPORT_PACKAGE / relative
         return (
             WorkspaceLocation.PACKAGES
-            / directory_name(home)
+            / DeclaredDistributions.directory_name(distribution=home)
             / WorkspaceLocation.TESTS
             / relative
         )
