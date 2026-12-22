@@ -63,7 +63,7 @@ are the hook scripts here, which also work one at a time:
 
 `check-setup.sh` prints one row per check and exits non-zero if anything still needs doing. It
 answers before the `basstler` package is installed; once it is, `basstler setup check` prints the
-same findings.
+same findings, and says `not checked` where a file cannot be read.
 
 Every session start also gives the `basstler` package an environment of the project's own,
 under `~/.local/share/basstler/environments` (`$BASSTLER_HOME/environments` when set), with every
