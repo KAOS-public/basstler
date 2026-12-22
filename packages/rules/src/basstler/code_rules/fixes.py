@@ -10,8 +10,10 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+from types import ModuleType
 
 import libcst
+from libcst.metadata import CodeRange
 
 from basstler.class_property import classproperty
 from basstler.code_modification.actions import (
@@ -80,12 +82,14 @@ class CodeFix[SpecificationType: Specification](ABC):
         How the fixed code behaves compared with the code it replaces.
         """
 
-    @classproperty
-    def required_import(cls) -> type | None:
+    def required_imports(
+        self, specification: SpecificationType
+    ) -> tuple[type | ModuleType, ...]:
         """
-        The class the replacement needs imported in the module, if any.
+        :param specification: A place breaking the fix's rule.
+        :return: The classes and modules its replacement needs imported in the module.
         """
-        return None
+        return ()
 
     @abstractmethod
     def replacement(self, specification: SpecificationType) -> libcst.CSTNode:
@@ -141,9 +145,27 @@ class KeywordArgumentFix(CodeFix[CallLackingKeywordArgument], ABC):
         return call.with_argument_replaced(specification.superseded_argument, argument)
 
 
+@dataclass(frozen=True)
+class UnfixablePlace:
+    """
+    A place breaking a rule that its fix leaves to a person or an agent.
+    """
+
+    location: CodeRange
+    """
+    The code range of the offending code.
+    """
+
+    reason: str
+    """
+    Why the fix leaves it, as one clause.
+    """
+
+
 class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
     """
-    A checker each place it reports specifies the change its fix makes there.
+    A checker whose fix changes the places it reports, but for the ones it leaves to a
+    person or an agent.
     """
 
     @classproperty
@@ -166,8 +188,15 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
     ) -> Iterator[SpecificationType]:
         """
         :param module: A module to check.
-        :return: Every place in it that breaks the rule.
+        :return: Every place in it that breaks the rule and that the fix removes.
         """
+
+    def unfixable_places(self, module: PositionedModule) -> Iterator[UnfixablePlace]:
+        """
+        :param module: A module to check.
+        :return: Every place in it that breaks the rule and that the fix leaves.
+        """
+        yield from ()
 
     def checks(self, path: Path) -> bool:
         """
@@ -187,6 +216,14 @@ class FixableChecker[SpecificationType: Specification](CodeRuleChecker, ABC):
                 specification.location.end.line,
                 f"{self.violation_description}; `{CodeRulesCommand.FIX.invocation}` "
                 "fixes it",
+            )
+        for place in self.unfixable_places(module):
+            yield CodeRuleViolation(
+                path,
+                place.location.start.line,
+                place.location.end.line,
+                f"{self.violation_description}; {place.reason}, so "
+                f"`{CodeRulesCommand.FIX.invocation}` leaves it",
             )
 
 
@@ -244,14 +281,14 @@ class SourceFixer:
             places breaking a rule as there were before it.
         """
         inverses: list[Action[libcst.Module]] = []
-        imports: list[type] = []
+        imports: list[type | ModuleType] = []
         module = source_file.parse()
         places = self.places(module, source_file.path)
         while places:
             imports.extend(
-                place.fix.required_import
+                imported
                 for place in places
-                if place.fix.required_import is not None
+                for imported in place.fix.required_imports(place.specification)
             )
             applied = self.round_of_fixes(places).apply(module)
             module = applied.result

@@ -113,6 +113,9 @@ class UTF8EncodingFix(KeywordArgumentFix):
 class NonEncodingArgument(CodePattern):
     """
     An argument that is not the encoding.
+
+        >>> NonEncodingArgument.sources_in("open(path, encoding='ascii')")
+        ['path, ']
     """
 
     @classproperty
@@ -125,6 +128,9 @@ class NonEncodingArgument(CodePattern):
 class ConstantPositionalArgument(CodePattern):
     """
     A positional argument given a constant, as :meth:`pathlib.Path.open` is.
+
+        >>> ConstantPositionalArgument.sources_in("opener.open('r', request, mode='w')")
+        ["'r', "]
     """
 
     @classproperty
@@ -142,6 +148,12 @@ class SubprocessTextSwitch(CodePattern):
     """
     A call of a :mod:`subprocess` function that decodes its output in the locale
     encoding; the ``text=True`` argument is saved as :attr:`saved_switch_name`.
+
+        >>> start = "import subprocess; subprocess.run(command, text=True"
+        >>> SubprocessTextSwitch.sources_in(f"{start})")
+        ['subprocess.run(command, text=True)']
+        >>> SubprocessTextSwitch.sources_in(f"{start}, encoding='utf-8')")
+        []
     """
 
     @classproperty
@@ -171,6 +183,9 @@ class SubprocessTextSwitch(CodePattern):
 class BinaryModeArgument(CodePattern):
     """
     An argument that names a binary mode.
+
+        >>> BinaryModeArgument.sources_in("open(path, 'rb'); open(path, 'r')")
+        ["'rb'"]
     """
 
     @classproperty
@@ -188,6 +203,9 @@ class BinaryOpen(CodePattern):
     """
     A call of :func:`open` or :meth:`pathlib.Path.open` that names a binary mode: by
     keyword, as the second argument of the function or the first of the method.
+
+        >>> BinaryOpen.sources_in("open(path, 'rb'); path.open(mode='wb'); path.open()")
+        ["open(path, 'rb')", "path.open(mode='wb')"]
     """
 
     @classproperty
@@ -216,6 +234,9 @@ class FileOpen(CodePattern):
     A call of :func:`open`, or of a method named so that is given nothing but constants
     as :meth:`pathlib.Path.open` is, unlike an opener handed a request; unless it names
     its encoding.
+
+        >>> FileOpen.sources_in("open(path); path.open('w'); opener.open(request)")
+        ['open(path)', "path.open('w')"]
     """
 
     @classproperty
@@ -250,6 +271,10 @@ class FileOpen(CodePattern):
 class PathReadOrWrite(CodePattern):
     """
     A call of ``read_text`` or ``write_text`` that names no encoding.
+
+        >>> source = "a.read_text(); a.write_text(text, encoding='utf-8')"
+        >>> PathReadOrWrite.sources_in(source)
+        ['a.read_text()']
     """
 
     @classproperty
@@ -267,6 +292,9 @@ class PathReadOrWrite(CodePattern):
 class LocaleTextCall(CodePattern):
     """
     A call that reads or writes text without naming its encoding.
+
+        >>> LocaleTextCall.sources_in("open(path); a.read_text(); a.read_bytes()")
+        ['open(path)', 'a.read_text()']
     """
 
     @classproperty
