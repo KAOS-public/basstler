@@ -142,19 +142,19 @@ report_upstream_reviews_action() {
   if ! state="$("${BASSTLER_PYTHON}" -m "${UPSTREAM_REVIEWS_ACTION_MODULE}" \
       --remote "${NOTES_REMOTE}" status --branch-or-tag "${branch_or_tag}" 2>/dev/null)"; then
     report upstream_reviews_action info \
-      "could not read the ${UPSTREAM_REVIEWS_ACTION_BRANCH} branch on '${NOTES_REMOTE}' - to install it, run: ${install_command}"
+      "could not read the ${UPSTREAM_REVIEWS_ACTION_BRANCH} branch on '$(remote_without_credentials "${NOTES_REMOTE}")' - to install it, run: ${install_command}"
     return 0
   fi
   case "${state}" in
     current*)
       report upstream_reviews_action ok \
-        "'${NOTES_REMOTE}' runs basstler ${branch_or_tag}'s Action on ${UPSTREAM_REVIEWS_ACTION_BRANCH}" ;;
+        "'$(remote_without_credentials "${NOTES_REMOTE}")' runs basstler ${branch_or_tag}'s Action on ${UPSTREAM_REVIEWS_ACTION_BRANCH}" ;;
     stale*)
       report upstream_reviews_action needs-setup \
-        "'${NOTES_REMOTE}' runs the Action at ${state#stale }, not ${branch_or_tag} - run: ${install_command}" ;;
+        "'$(remote_without_credentials "${NOTES_REMOTE}")' runs the Action at ${state#stale }, not ${branch_or_tag} - run: ${install_command}" ;;
     *)
       report upstream_reviews_action info \
-        "not installed on '${NOTES_REMOTE}' - /upstream-reviews reads the upstream from the session instead; to read it in the fork's Actions, run: ${install_command}" ;;
+        "not installed on '$(remote_without_credentials "${NOTES_REMOTE}")' - /upstream-reviews reads the upstream from the session instead; to read it in the fork's Actions, run: ${install_command}" ;;
   esac
 }
 
@@ -286,12 +286,13 @@ fi
 
 # %% where the notes live
 
-report notes_remote info "${NOTES_REMOTE} (from ${NOTES_REMOTE_SOURCE})"
+report notes_remote info "$(remote_without_credentials "${NOTES_REMOTE}") (from ${NOTES_REMOTE_SOURCE})"
 # The URL matters to a caller that can tell whose repository it is (a session
 # with GitHub access can, this script can't): a remote name says nothing about
 # whether it points at the reader's own fork or at a shared upstream they
 # cannot push notes to.
-report notes_remote_url info "$(git remote get-url "${NOTES_REMOTE}" 2>/dev/null || printf '%s\n' "${NOTES_REMOTE}")"
+report notes_remote_url info "$(remote_without_credentials \
+  "$(git remote get-url "${NOTES_REMOTE}" 2>/dev/null || printf '%s\n' "${NOTES_REMOTE}")")"
 report notes_branch_name info "${NOTES_BRANCH} (from $(resolution_source claude.personalNotesBranch CLAUDE_PERSONAL_NOTES_BRANCH))"
 report notes_path info "${NOTES_PATH} (from $(resolution_source claude.personalNotesPath CLAUDE_PERSONAL_NOTES_PATH))"
 
@@ -309,7 +310,7 @@ fi
 # %% the personal-notes branch and its contents
 
 if fetch_personal_notes_branch; then
-  report notes_branch ok "'${NOTES_BRANCH}' found on '${ACTIVE_NOTES_REMOTE}'"
+  report notes_branch ok "'${NOTES_BRANCH}' found on '${SHOWN_NOTES_REMOTE}'"
 
   if git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null; then
     report notes_file ok "'${NOTES_PATH}' exists on '${NOTES_BRANCH}'"
