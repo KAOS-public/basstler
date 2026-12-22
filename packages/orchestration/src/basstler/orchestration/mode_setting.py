@@ -75,7 +75,7 @@ class OrchestrationModeSetting(NotesDocument):
         """
         return self.modes.get(repository, OrchestrationMode.PRODUCTION)
 
-    def set_repository_mode(
+    def copy_with_repository_mode(
         self, *, repository: Repository, mode: OrchestrationMode
     ) -> OrchestrationModeSetting:
         """
@@ -238,6 +238,8 @@ class OrchestrationModeStore(NotesDocumentStore[OrchestrationModeSetting]):
                 reason=refusal,
             )
         return self.write(
-            document=self.read().set_repository_mode(repository=repository, mode=mode),
+            document=self.read().copy_with_repository_mode(
+                repository=repository, mode=mode
+            ),
             message=f"Set the orchestration mode of {repository} to {mode}",
         )
