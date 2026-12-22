@@ -1,0 +1,5 @@
+[tool.hatch.build.targets.wheel]
+packages = ["src/shapes"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src/shapes"]

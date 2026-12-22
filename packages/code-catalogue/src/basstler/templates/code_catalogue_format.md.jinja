@@ -52,15 +52,18 @@ documents.
 The `pyproject.toml` files of the commit say which directories its modules are imported
 from, and which packages each holds. These forms are read:
 
-- `tool.hatch.build.targets.wheel.packages`;
+- `packages` and `sources` of `tool.hatch.build.targets.wheel`, or of
+  `tool.hatch.build` where the wheel has none;
 - `tool.setuptools.packages.find` with `where`, `include` and `exclude`;
-- `tool.setuptools.packages` as a list, and the empty name of
-  `tool.setuptools.package-dir`;
+- `tool.setuptools.packages` as a list, and `tool.setuptools.package-dir`;
 - `tool.pytest.ini_options.pythonpath`.
 
 A file under none of them has a `null` `import_root`, an unknown `name_basis` and a path
-made of its enclosing packages; an absolute import of it stays unknown. `setup.cfg`,
-`setup.py`, other build backends and a build backend's own search are not read.
+made of its enclosing packages; an absolute import that may reach it, from whichever
+directory above it, stays unknown. A file under several is known by the path from the
+deepest and found by each. `setup.cfg`, `setup.py`, other build backends and a build
+backend's own search are not read. A `pyproject.toml` that cannot be read declares
+nothing and is listed in `unreadable_project_files`.
 
 ## What is not in it
 

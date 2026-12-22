@@ -1,0 +1,5 @@
+[tool.setuptools]
+packages = ["setuptools_renamed"]
+
+[tool.setuptools.package-dir]
+setuptools_renamed = "code"

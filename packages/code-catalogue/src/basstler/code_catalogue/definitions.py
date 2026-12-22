@@ -481,7 +481,8 @@ class ModuleDefinition(Definition):
     import_root: PurePosixPath | None
     """
     The directory of the commit its dotted path starts from, as a ``pyproject.toml``
-    declares it; ``None`` when none does, which leaves how it is imported unknown.
+    declares it, the deepest when it is imported from several; ``None`` when none does,
+    which leaves how it is imported unknown.
     """
 
     name_basis: Basis

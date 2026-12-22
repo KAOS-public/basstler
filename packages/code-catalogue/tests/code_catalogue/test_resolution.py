@@ -22,6 +22,7 @@ from basstler.text_file import TextFile
 
 from basstler_testing.code_catalogue_sample import SampleCommits, SampleFile
 from basstler_testing.constants.paths import CodeCatalogueSample
+from basstler_testing.symbolic_link import SymbolicLink
 
 from .samples import CatalogueLookup
 
@@ -149,6 +150,49 @@ def test_a_namespace_package_of_several_distributions_is_one_package(tmp_path: P
             PurePosixPath("core/src/figures/areas.py"),
         ),
     )
+
+
+def test_a_path_that_may_reach_a_file_of_the_commit_is_never_taken_for_outside_it(
+    tmp_path: Path,
+):
+    """
+    A module is found by the path from every import root declared; one reached from a
+    directory none declares is unknown rather than missing from the commit.
+    """
+    git = SampleCommits.empty_repository(tmp_path)
+    files = SampleCommits.snippets_in(CodeCatalogueSample.IMPORTED_PATHS)
+    commit = SymbolicLink(PurePosixPath("linked/link"), "target").commit_on(
+        git, git.commit_files(None, files, "Files")
+    )
+    catalogue = CommitCatalogueReader.at_revision(git, commit).catalogue()
+    areas = ("areas.Defined", PurePosixPath("src/shapes/areas.py"))
+    unknown = (UnknownReason.UNDECLARED_IMPORT_ROOT, None)
+    assert {
+        one.name: (
+            one.bases[0].definition,
+            one.bases[0].file if isinstance(one.bases[0], DerivedReference) else None,
+        )
+        for one in catalogue.definitions
+        if isinstance(one, ClassDefinition) and one.bases
+    } == {
+        "DeepestRoot": areas,
+        "OtherRoot": areas,
+        "Source": ("tool.names.Defined", PurePosixPath("hatch/lib/tool/names.py")),
+        "RenamedSource": (
+            "hatch_renamed.names.Defined",
+            PurePosixPath("renamed/parts/names.py"),
+        ),
+        "RenamedPackage": (
+            "setuptools_renamed.names.Defined",
+            PurePosixPath("mapped/code/names.py"),
+        ),
+        "Script": unknown,
+        "ScriptReadFromItsPackage": unknown,
+        "AboveTheRoot": unknown,
+        "BesideTheStandardLibrary": unknown,
+        "ThroughALink": unknown,
+        "External": ("numpy.ndarray", None),
+    }
 
 
 # %% a package's names and its modules

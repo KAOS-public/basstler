@@ -62,6 +62,12 @@ class ImportRoot:
     import path.
     """
 
+    package_prefix: tuple[str, ...] = ()
+    """
+    The names a project puts before the dotted path of what the directory holds, as one
+    shipping it under another package's name does.
+    """
+
     def holds(self, path: PurePosixPath) -> bool:
         """
         :param path: A file, relative to where :attr:`directory` is.
@@ -70,11 +76,23 @@ class ImportRoot:
         directory, parts = self.directory.parts, path.parts[:-1]
         if parts[: len(directory)] != directory:
             return False
-        package = ".".join(parts[len(directory) :])
+        package = ".".join((*self.package_prefix, *parts[len(directory) :]))
         if not package:
             return self.holds_top_level_modules
         return any(fnmatchcase(package, name) for name in self.included) and not any(
             fnmatchcase(package, name) for name in self.excluded
+        )
+
+    def dotted_path(self, path: PurePosixPath) -> str:
+        """
+        :param path: A Python file the root holds.
+        :return: The path it is imported by from the root.
+        """
+        return ".".join(
+            (
+                *self.package_prefix,
+                *ImportRoots.module_names(path.relative_to(self.directory)),
+            )
         )
 
 
@@ -90,18 +108,85 @@ class PathList(RawValueReader):
         return value.split() if isinstance(value, str) else value
 
 
+class HatchBuildOptions(ValidatedJSONModel):
+    """
+    What hatch reads of the files it builds from.
+    """
+
+    packages: tuple[PurePosixPath, ...] | None = None
+    """
+    The packages shipped, each imported from the directory holding it.
+    """
+
+    sources: tuple[PurePosixPath, ...] | dict[PurePosixPath, PurePosixPath] | None = (
+        None
+    )
+    """
+    The directories whose content is shipped without their own path, or the path each
+    is shipped at instead.
+    """
+
+
+class HatchTargets(ValidatedJSONModel):
+    """
+    What hatch builds, each with options in place of the general ones.
+    """
+
+    wheel: HatchBuildOptions = HatchBuildOptions()
+    """
+    The wheel's options.
+    """
+
+
+class HatchBuild(HatchBuildOptions):
+    """
+    Hatch's options for every target.
+    """
+
+    targets: HatchTargets = HatchTargets()
+    """
+    The options of single targets.
+    """
+
+
 class HatchTable(ValidatedJSONModel):
     """
     The build backend's table of a ``pyproject.toml``.
     """
 
-    wheel_packages: Annotated[
-        tuple[PurePosixPath, ...],
-        Field(validation_alias=AliasPath("build", "targets", "wheel", "packages")),
-    ] = ()
+    build: HatchBuild = HatchBuild()
     """
-    The packages hatch puts in the wheel, each imported from the directory holding it.
+    What is built.
     """
+
+    @property
+    def import_roots(self) -> tuple[ImportRoot, ...]:
+        """
+        The import roots it declares for the wheel.
+        """
+        wheel = self.build.targets.wheel
+        packages = wheel.packages if wheel.packages is not None else self.build.packages
+        sources = wheel.sources if wheel.sources is not None else self.build.sources
+        shipped_at = (
+            sources
+            if isinstance(sources, dict)
+            else dict.fromkeys(sources or (), PurePosixPath())
+        )
+        return (
+            *(
+                ImportRoot(package.parent, (package.name, f"{package.name}.*"))
+                for package in packages or ()
+                if package not in shipped_at
+            ),
+            *(
+                ImportRoot(
+                    directory,
+                    holds_top_level_modules=True,
+                    package_prefix=destination.parts,
+                )
+                for directory, destination in shipped_at.items()
+            ),
+        )
 
 
 class PytestTable(ValidatedJSONModel):
@@ -171,8 +256,24 @@ class SetuptoolsTable(ValidatedJSONModel):
     @property
     def import_roots(self) -> tuple[ImportRoot, ...]:
         """
-        The import roots it declares; without packages, those of the directory the empty
-        name is mapped to.
+        The import roots it declares: those of its packages, and one for each package
+        mapped to a directory of its own.
+        """
+        listed = self.packages if isinstance(self.packages, tuple) else ("*",)
+        return (
+            *self.shared_roots,
+            *(
+                ImportRoot(directory, listed, package_prefix=tuple(package.split(".")))
+                for package, directory in self.package_directories.items()
+                if package
+            ),
+        )
+
+    @property
+    def shared_roots(self) -> tuple[ImportRoot, ...]:
+        """
+        The import roots of the packages without a directory of their own; without
+        packages, that of the directory the empty name is mapped to.
         """
         if isinstance(self.packages, PackageDiscovery):
             search = self.packages.find
@@ -237,10 +338,7 @@ class ProjectImportRoots(ValidatedJSONModel):
         Every import root it declares, relative to its own directory.
         """
         return (
-            *(
-                ImportRoot(package.parent, (package.name, f"{package.name}.*"))
-                for package in self.tool.hatch.wheel_packages
-            ),
+            *self.tool.hatch.import_roots,
             *self.tool.setuptools.import_roots,
             *(
                 ImportRoot(directory, holds_top_level_modules=True)
@@ -340,22 +438,65 @@ class ImportRoots:
             if path.name == PythonFileName.PACKAGE_INITIALIZER
         )
 
+    @staticmethod
+    def module_names(path: PurePosixPath) -> tuple[str, ...]:
+        """
+        :param path: A Python file, from some directory.
+        :return: The names an import from that directory reaches it by.
+        """
+        names = path.with_suffix("").parts
+        if path.name == PythonFileName.PACKAGE_INITIALIZER and names[:-1]:
+            return names[:-1]
+        return names
+
+    def declared_paths(self, path: PurePosixPath) -> tuple[ModulePath, ...]:
+        """
+        :param path: A Python file.
+        :return: The dotted path it is imported by from each import root holding it, the
+            deepest root's first.
+        """
+        found = {
+            root.dotted_path(path): root.directory
+            for root in reversed(self.roots)
+            if root.holds(path)
+        }
+        return tuple(
+            ModulePath(name, directory) for name, directory in reversed(found.items())
+        )
+
+    def possible_paths(self, path: PurePosixPath) -> frozenset[str]:
+        """
+        :param path: A Python file, or a link to a directory of them.
+        :return: The dotted paths no project file declares that still reach it from a
+            directory above its import root, or, without one, from the first directory
+            that is no package.
+        """
+        names = self.module_names(path)
+        own_lengths = [
+            len(path.parent.relative_to(root.directory).parts) + 1
+            for root in self.roots
+            if root.holds(path)
+        ]
+        shortest = (
+            max(own_lengths) + 1
+            if own_lengths
+            else self.module_path(path).name.count(".") + 1
+        )
+        return frozenset(
+            ".".join(names[-length:]) for length in range(shortest, len(names) + 1)
+        )
+
     def module_path(self, path: PurePosixPath) -> ModulePath:
         """
         :param path: A Python file.
-        :return: The dotted path it is imported by from the import root holding it;
-            without one, the path through every enclosing directory that is a package.
+        :return: The dotted path it is known by: the one it is imported by from the
+            deepest import root holding it; without one, the path through every
+            enclosing directory that is a package.
         """
-        root = next((root.directory for root in self.roots if root.holds(path)), None)
-        start = root
-        if start is None:
-            start = path.parent
-            while start in self.package_directories:
-                start = start.parent
-        module = path.relative_to(start).with_suffix("")
-        parts = (
-            module.parts[:-1]
-            if path.name == PythonFileName.PACKAGE_INITIALIZER and module.parts[:-1]
-            else module.parts
-        )
-        return ModulePath(".".join(parts), root)
+        declared = self.declared_paths(path)
+        if declared:
+            return declared[0]
+        start = path.parent
+        while start in self.package_directories:
+            start = start.parent
+        return ModulePath(".".join(self.module_names(path.relative_to(start))), None)

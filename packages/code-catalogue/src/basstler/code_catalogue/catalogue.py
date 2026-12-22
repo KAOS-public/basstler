@@ -344,10 +344,9 @@ class CommitCatalogueReader:
         What follows the imports of the commit's files.
         """
         declared: dict[str, tuple[ModuleScopes, ...]] = {}
-        for module in self.modules.values():
-            if module.path.import_root is not None:
-                name = module.path.name
-                declared[name] = (*declared.get(name, ()), module.scopes)
+        for file, module in self.modules.items():
+            for path in self.import_roots.declared_paths(file):
+                declared[path.name] = (*declared.get(path.name, ()), module.scopes)
         return CommitImportResolver(
             modules=declared,
             files={file: module.scopes for file, module in self.modules.items()},
@@ -357,9 +356,25 @@ class CommitCatalogueReader:
                 if module.path.import_root is None
             ),
             unreadable={
-                self.import_roots.module_path(unreadable.file).name: unreadable.file
+                path.name: unreadable.file
                 for unreadable in self.unreadable_files
+                for path in (
+                    self.import_roots.module_path(unreadable.file),
+                    *self.import_roots.declared_paths(unreadable.file),
+                )
             },
+            possible=frozenset(
+                name
+                for path in (
+                    *(
+                        path
+                        for path in self.contents
+                        if path.suffix == FileSuffix.PYTHON
+                    ),
+                    *self.tree.symbolic_links,
+                )
+                for name in self.import_roots.possible_paths(path)
+            ),
         )
 
     @cached_property

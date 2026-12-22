@@ -312,7 +312,13 @@ class CommitImportResolver(ImportResolver):
 
     unreadable: Mapping[str, PurePosixPath] = field(default_factory=dict)
     """
-    The files that are not valid Python, by dotted path.
+    The Python files that cannot be read, by dotted path.
+    """
+
+    possible: frozenset[str] = frozenset()
+    """
+    The dotted paths that may reach a file of the commit though no project file declares
+    them.
     """
 
     def imported(
@@ -433,9 +439,14 @@ class CommitImportResolver(ImportResolver):
         :return: The path itself, unless the commit may hold the module.
         """
         package = path.parts[0]
+        if any(
+            QualifiedNamePart.SEPARATOR.join(path.parts[:length]) in self.possible
+            for length in range(2, len(path.parts) + 1)
+        ):
+            return UnknownReason.UNDECLARED_IMPORT_ROOT
         if package in sys.stdlib_module_names:
             return NameTarget(str(path))
-        if package in self.undeclared_packages:
+        if package in self.undeclared_packages or package in self.possible:
             return UnknownReason.UNDECLARED_IMPORT_ROOT
         if str(path) in self.namespace_packages:
             return NameTarget(str(path))

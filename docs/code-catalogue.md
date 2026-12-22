@@ -52,15 +52,18 @@ documents.
 The `pyproject.toml` files of the commit say which directories its modules are imported
 from, and which packages each holds. These forms are read:
 
-- `tool.hatch.build.targets.wheel.packages`;
+- `packages` and `sources` of `tool.hatch.build.targets.wheel`, or of
+  `tool.hatch.build` where the wheel has none;
 - `tool.setuptools.packages.find` with `where`, `include` and `exclude`;
-- `tool.setuptools.packages` as a list, and the empty name of
-  `tool.setuptools.package-dir`;
+- `tool.setuptools.packages` as a list, and `tool.setuptools.package-dir`;
 - `tool.pytest.ini_options.pythonpath`.
 
 A file under none of them has a `null` `import_root`, an unknown `name_basis` and a path
-made of its enclosing packages; an absolute import of it stays unknown. `setup.cfg`,
-`setup.py`, other build backends and a build backend's own search are not read.
+made of its enclosing packages; an absolute import that may reach it, from whichever
+directory above it, stays unknown. A file under several is known by the path from the
+deepest and found by each. `setup.cfg`, `setup.py`, other build backends and a build
+backend's own search are not read. A `pyproject.toml` that cannot be read declares
+nothing and is listed in `unreadable_project_files`.
 
 ## What is not in it
 
@@ -276,7 +279,7 @@ A Python file as the module it is imported as.
 | `docstring` | `str \| None` | Its documentation, without its indentation, `None` when it has none. |
 | `docstring_lines` | `LineSpan \| None` | The lines of its documentation. |
 | `body_hash` | `str` | A hash of its body that ignores formatting, comments and documentation; what a class, or a module, holds as definitions of their own is left out of its hash. |
-| `import_root` | `PurePosixPath \| None` | The directory of the commit its dotted path starts from, as a `pyproject.toml` declares it; `None` when none does, which leaves how it is imported unknown. |
+| `import_root` | `PurePosixPath \| None` | The directory of the commit its dotted path starts from, as a `pyproject.toml` declares it, the deepest when it is imported from several; `None` when none does, which leaves how it is imported unknown. |
 | `name_basis` | `Basis` | Whether a declared import root decides its dotted path; when unknown, the path only follows the enclosing directories that are packages. |
 | `imports` | `tuple[Import, ...]` | What its imports bind, wherever in the file they are, ordered by name, text and line, each statement's apart. |
 | `kind` | `Literal[DefinitionKind.MODULE]` | That it is a module. |
@@ -571,5 +574,5 @@ Why reading the source alone leaves a fact unknown.
 | `member not found` | The module or class it is read from does not define it itself. |
 | `module not found` | The commit holds part of the package it is imported from, but not that module. |
 | `several modules` | Several files of the commit are imported by that module's name. |
-| `undeclared import root` | Only a file outside every declared import root has that module's name. |
+| `undeclared import root` | A file of the commit may be that module, but no project file declares the import root it would be imported from. |
 | `unreadable module` | The module it is imported from is not valid Python. |

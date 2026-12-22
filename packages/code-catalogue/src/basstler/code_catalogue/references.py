@@ -94,7 +94,8 @@ class UnknownReason(StrEnum):
 
     UNDECLARED_IMPORT_ROOT = "undeclared import root"
     """
-    Only a file outside every declared import root has that module's name.
+    A file of the commit may be that module, but no project file declares the import root
+    it would be imported from.
     """
 
     UNREADABLE_MODULE = "unreadable module"

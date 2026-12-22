@@ -1267,6 +1267,12 @@ class CodeCatalogueSample(PathEnumeration):
     too, with a class deriving from what each import of the name gives.
     """
 
+    IMPORTED_PATHS = DIRECTORY / "imported-paths"
+    """
+    Modules imported by a path each way of declaring import roots gives them, or by one
+    no project file declares, with a class deriving from what each import gives.
+    """
+
     CONDITIONAL = DIRECTORY / "conditional.py"
     """
     A module defining a class under an ``if``, beside a value.
