@@ -33,8 +33,9 @@ class SessionNotes:
         """
         :param path: A file's path on the notes branch.
         :return: Its text, ``None`` when the fetched notes have no such file.
+        :raises GitCommandFailed: If git cannot read the notes or the file they hold.
         """
-        return self.notes_branch.git.file_at(
+        return self.notes_branch.git.read_file_at(
             commit=FetchedBranchReference.PERSONAL_NOTES.value, path=path
         )
 

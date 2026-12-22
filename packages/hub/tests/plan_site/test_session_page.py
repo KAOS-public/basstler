@@ -5,10 +5,11 @@ Tests for :mod:`basstler.plan_site.session_page`.
 from __future__ import annotations
 
 import os
+from pathlib import PurePath, PurePosixPath
 
 import pytest
 
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.remote import GitHubRemote
@@ -26,6 +27,7 @@ from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.constants.stack import RemoteName
 from basstler_testing.fork_checkout import ForkCheckout
+from basstler_testing.lost_git_object import lose_file
 
 SITE = SiteAddress(site_url=SiteSampleText.SITE_URL.value)
 """
@@ -210,3 +212,30 @@ def test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it(
     assert session_notes(fork_checkout).page_url(site=SITE) == (
         SITE.repository_url(repository=notes)
     )
+
+
+@pytest.mark.parametrize(
+    "lost",
+    [
+        ProjectLocation.PLAN_BRANCH_INDEX,
+        PurePosixPath(
+            PlanDocument.MANIFEST.path_within_notes_branch(
+                plan_identifier=PLAN.identifier
+            )
+        ),
+    ],
+    ids=["index", "manifest"],
+)
+def test_notes_that_cannot_be_read_give_no_wider_page(
+    fork_checkout: ForkCheckout, lost: PurePath
+):
+    """
+    Naming the repository's or the plan's page instead would hide the failure.
+    """
+    fetch_notes(fork_checkout, SITE.site_url)
+    git = GitCommandRunner(working_directory=fork_checkout.project_root)
+    git.run("checkout", "-b", ITEM.branch)
+    lose_file(git=git, commit=FetchedBranchReference.PERSONAL_NOTES, path=lost)
+
+    with pytest.raises(GitCommandFailed):
+        session_notes(fork_checkout).page_url(site=SITE)
