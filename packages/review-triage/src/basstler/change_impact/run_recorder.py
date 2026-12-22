@@ -391,14 +391,14 @@ class RunRecorder:
         if report.failed:
             self.outcomes[report.nodeid] = report.outcome
 
-    def pytest_sessionfinish(self) -> None:
+    def pytest_sessionfinish(self, session: Any) -> None:
         """
         Write what ran, as a worker may be stopped before it exits, and, in the process
         gathering them, how the tests ended.
         """
         if self.records_runs:
             self.write_record()
-        if "PYTEST_XDIST_WORKER" not in os.environ:
+        if "workerinput" not in vars(session.config):
             self.write(
                 ProbeFile.OUTCOMES,
                 {"outcomes": self.outcomes, "seconds": self.seconds},

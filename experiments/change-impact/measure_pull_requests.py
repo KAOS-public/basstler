@@ -44,7 +44,7 @@ def main(record: Path, *, count: int = 24) -> None:
     print(f"{len(seconds)} tests, {all_seconds:.0f} test seconds")
     print(
         "pull request | changed | no test | run a change | selected | present choice "
-        "| test seconds, selected and present | not answered"
+        "| test seconds: run a change, selected, present | not answered"
     )
     merges = git.run(
         "log", GitOption.FIRST_PARENT, "--merges", "--format=%H %s", run_record.commit
@@ -81,6 +81,7 @@ def main(record: Path, *, count: int = 24) -> None:
             f"{subject.split()[3]} | {len(impact.changed_functions)} | "
             f"{sum(not impact.tests_running(c) for c in impact.changed_functions)} | "
             f"{len(running)} | {len(selected)} | {len(present_tests)} | "
+            f"{sum(seconds[test] for test in running):.0f} "
             f"{sum(seconds[test] for test in selected):.0f} "
             f"{sum(seconds[test] for test in present_tests):.0f} | "
             f"{len(impact.unanswered)}"
