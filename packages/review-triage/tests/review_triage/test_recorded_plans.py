@@ -7,6 +7,7 @@ from __future__ import annotations
 import pytest
 
 from basstler.git.commands import CommitTrailer
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
 from basstler.review_triage.exceptions import UnknownRecordedPlanError
 from basstler.review_triage.recorded_plans import PlanRecord, RecordedPlan
@@ -56,7 +57,9 @@ def test_a_commit_records_the_plan_it_applied_in_a_trailer(
     )
     head_commit = scratch_repository.git.commit_at(reference="HEAD")
     commits = CommitRange(
-        git=scratch_repository.git, base_commit=base_commit, head_commit=head_commit
+        git=scratch_repository.git,
+        base_commit=GitCommit(object_hash=base_commit),
+        head_commit=GitCommit(object_hash=head_commit),
     )
     assert PlanRecord.recorded_in(commits=commits) == (
         PlanRecord(

@@ -65,16 +65,20 @@ class BaseBranchMergeDetection:
         start = changes.commits.base_commit
         head = changes.commits.head_commit
         base_branch = changes.pull_request.base.commit
-        merge_base = git.merge_base(first=base_branch, second=head)
+        merge_base = GitCommit(
+            object_hash=git.merge_base(first=base_branch, second=head.object_hash)
+        )
         if start == merge_base:
             return SeparatedChanges(merged=(), own=changes)
         reviewed_on_base = git.merge_commit(
-            first=GitCommit(object_hash=start),
-            second=GitCommit(object_hash=merge_base),
+            first=start,
+            second=merge_base,
             message=SeparationCommitMessage.REVIEWED_ON_BASE,
         )
         own_commits = CommitRange(
-            git=git, base_commit=reviewed_on_base.object_hash, head_commit=head
+            git=git,
+            base_commit=GitCommit(object_hash=reviewed_on_base.object_hash),
+            head_commit=head,
         )
         own_versions = {
             file.path: file
@@ -84,7 +88,9 @@ class BaseBranchMergeDetection:
         }
         own_change_at_start = CommitRange(
             git=git,
-            base_commit=git.merge_base(first=base_branch, second=start),
+            base_commit=GitCommit(
+                object_hash=git.merge_base(first=base_branch, second=start.object_hash)
+            ),
             head_commit=start,
         )
         own_change = CommitRange(git=git, base_commit=merge_base, head_commit=head)

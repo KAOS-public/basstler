@@ -130,7 +130,7 @@ class PlanRecord:
             GitOption.FORMAT.join_value(
                 value=f"%H%x1f%(trailers:key={CommitTrailer.CODE_MODIFICATION_PLAN},valueonly,separator=%x1f)"
             ),
-            f"{commits.base_commit}..{commits.head_commit}",
+            f"{commits.base_commit.object_hash}..{commits.head_commit.object_hash}",
         )
         return tuple(
             cls.from_trailer(commit=commit, value=value)

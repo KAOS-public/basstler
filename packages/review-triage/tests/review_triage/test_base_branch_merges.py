@@ -21,6 +21,7 @@ from basstler.github.pull_request_changes import (
     StartCommit,
     StartReason,
 )
+from basstler.git.commit import GitCommit
 from basstler.github.rest_models import RestReview
 from basstler.github.review_models import Author
 from basstler.review_triage.comparison import ChangeKinds, MechanicalChange
@@ -45,17 +46,17 @@ class ReviewedHistory:
     The repository holding the history.
     """
 
-    base_branch_commit: str
+    base_branch_commit: GitCommit
     """
     The base branch's commit after its update.
     """
 
-    reviewed_commit: str
+    reviewed_commit: GitCommit
     """
     The pull request's head commit when it was reviewed.
     """
 
-    head_commit: str
+    head_commit: GitCommit
     """
     The pull request's head commit now.
     """
@@ -67,9 +68,9 @@ class ReviewedHistory:
         against.
         """
         commits = {
-            "base_branch_commit": self.base_branch_commit,
-            "reviewed_commit": self.reviewed_commit,
-            "head_commit": self.head_commit,
+            "base_branch_commit": self.base_branch_commit.object_hash,
+            "reviewed_commit": self.reviewed_commit.object_hash,
+            "head_commit": self.head_commit.object_hash,
         }
         return tuple(
             RestReview.from_json(
@@ -92,8 +93,8 @@ class ReviewedHistory:
         :return: The pull request's changes.
         """
         payload = PullRequestSample.PAYLOAD.payload()
-        payload["base"]["sha"] = self.base_branch_commit
-        payload["head"]["sha"] = self.head_commit
+        payload["base"]["sha"] = self.base_branch_commit.object_hash
+        payload["head"]["sha"] = self.head_commit.object_hash
         payload["body"] = DescriptionSample.WITHOUT_DECLARATION.read()
         reader = ReviewedPullRequestReader(
             payload=payload,
@@ -111,7 +112,7 @@ class ReviewedHistory:
 
 def commit_tree(
     scratch_repository: ScratchRepository, tree: BaseBranchMergeSample
-) -> str:
+) -> GitCommit:
     """
     :param scratch_repository: The repository to commit in.
     :param tree: The files the commit holds, in place of the checkout's.
@@ -121,7 +122,7 @@ def commit_tree(
     for path, text in tree.files().items():
         scratch_repository.write(relative_path=path, content=text)
     scratch_repository.commit_everything(message=tree)
-    return scratch_repository.git.commit_at(reference="HEAD")
+    return GitCommit(object_hash=scratch_repository.git.commit_at(reference="HEAD"))
 
 
 @pytest.fixture
@@ -132,11 +133,11 @@ def reviewed_history(scratch_repository: ScratchRepository) -> ReviewedHistory:
     start = commit_tree(scratch_repository, BaseBranchMergeSample.BASE_TREE)
     scratch_repository.run_git("checkout", "--quiet", "-b", "feature")
     reviewed = commit_tree(scratch_repository, BaseBranchMergeSample.REVIEWED_TREE)
-    scratch_repository.run_git("checkout", "--quiet", start)
+    scratch_repository.run_git("checkout", "--quiet", start.object_hash)
     update = commit_tree(scratch_repository, BaseBranchMergeSample.BASE_BRANCH_UPDATE)
     scratch_repository.run_git("checkout", "--quiet", "feature")
     scratch_repository.run_git(
-        "merge", "--quiet", "--no-edit", "--strategy-option=theirs", update
+        "merge", "--quiet", "--no-edit", "--strategy-option=theirs", update.object_hash
     )
     head = commit_tree(scratch_repository, BaseBranchMergeSample.HEAD_TREE)
     return ReviewedHistory(
@@ -155,7 +156,7 @@ def test_the_changes_start_at_the_commit_given(reviewed_history: ReviewedHistory
     The changes start at the commit given.
     """
     changes = reviewed_history.read(
-        start=CommitStart(reference=reviewed_history.reviewed_commit)
+        start=CommitStart(reference=reviewed_history.reviewed_commit.object_hash)
     )
     assert changes.commits.base_commit == reviewed_history.reviewed_commit
 
@@ -182,9 +183,11 @@ def test_without_a_review_of_the_viewer_the_changes_start_at_the_merge_base(
     """
     changes = reviewed_history.read(start=LastReviewStart())
     assert changes.start == StartCommit(
-        commit=reviewed_history.repository.git.merge_base(
-            first=reviewed_history.base_branch_commit,
-            second=reviewed_history.head_commit,
+        commit=GitCommit(
+            object_hash=reviewed_history.repository.git.merge_base(
+                first=reviewed_history.base_branch_commit.object_hash,
+                second=reviewed_history.head_commit.object_hash,
+            )
         ),
         reason=StartReason.MERGE_BASE,
     )
@@ -219,7 +222,7 @@ def test_only_files_the_pull_request_changes_are_read_since_a_commit(
     not mark it viewed.
     """
     changes = reviewed_history.read(
-        start=CommitStart(reference=reviewed_history.reviewed_commit)
+        start=CommitStart(reference=reviewed_history.reviewed_commit.object_hash)
     )
     assert [file.path for file in changes.files] == [
         PurePosixPath("greeting.py"),
@@ -241,7 +244,7 @@ def triage_since_review(reviewed_history: ReviewedHistory) -> TriageOutcome:
     """
     return PullRequestTriager().triage(
         changes=reviewed_history.read(
-            start=CommitStart(reference=reviewed_history.reviewed_commit)
+            start=CommitStart(reference=reviewed_history.reviewed_commit.object_hash)
         )
     )
 

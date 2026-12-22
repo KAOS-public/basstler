@@ -23,6 +23,7 @@ from basstler.github.client import (
     GitHubWriter,
     HttpMethod,
 )
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange
 from basstler.github.exceptions import GitHubRequestFailed
 from basstler.github.graphql import GraphQLRequest, GraphQLResponse
@@ -345,8 +346,10 @@ def commit_trees(
     scratch_repository.commit_everything(message=head_message)
     return CommitRange(
         git=scratch_repository.git,
-        base_commit=base_commit,
-        head_commit=scratch_repository.git.commit_at(reference="HEAD"),
+        base_commit=GitCommit(object_hash=base_commit),
+        head_commit=GitCommit(
+            object_hash=scratch_repository.git.commit_at(reference="HEAD")
+        ),
     )
 
 
@@ -374,8 +377,8 @@ def pull_request_between(commits: CommitRange) -> PullRequestChanges:
     :return: The sample pull request between them.
     """
     payload = PullRequestSample.PAYLOAD.payload()
-    payload["base"]["sha"] = commits.base_commit
-    payload["head"]["sha"] = commits.head_commit
+    payload["base"]["sha"] = commits.base_commit.object_hash
+    payload["head"]["sha"] = commits.head_commit.object_hash
     return PullRequestChanges(
         pull_request=RestPullRequest.from_json(data=payload),
         commits=commits,
@@ -398,8 +401,8 @@ def committed_payload(
         scratch_repository, sample.base_tree.files(), sample.head_tree.files()
     )
     payload = PullRequestSample.PAYLOAD.payload()
-    payload["base"]["sha"] = commits.base_commit
-    payload["head"]["sha"] = commits.head_commit
+    payload["base"]["sha"] = commits.base_commit.object_hash
+    payload["head"]["sha"] = commits.head_commit.object_hash
     return payload
 
 

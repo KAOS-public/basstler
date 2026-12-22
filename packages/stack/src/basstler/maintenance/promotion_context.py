@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileChange
 from basstler.github.pull_request_record import (
     PullRequestField,
@@ -197,8 +198,10 @@ class PromotionContextReader:
         ).splitlines()
         commits = CommitRange(
             git=self.git,
-            base_commit=self.git.merge_base(first=compared_with, second=tip),
-            head_commit=tip,
+            base_commit=GitCommit(
+                object_hash=self.git.merge_base(first=compared_with, second=tip)
+            ),
+            head_commit=GitCommit(object_hash=self.git.commit_at(reference=tip)),
         )
         return PromotionContext(
             pull_request_number=number,

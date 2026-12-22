@@ -13,6 +13,7 @@ from typing import Annotated
 from pydantic import Field
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.client import GitHubFullReader
 from basstler.github.repository import Repository
@@ -108,13 +109,23 @@ class FetchedPullRequest:
     """
 
     @property
-    def merge_base(self) -> str:
+    def merge_base(self) -> GitCommit:
         """
         The commit its whole change is read from.
         """
-        return self.git.merge_base(
-            first=self.pull_request.base.commit, second=self.pull_request.head.commit
+        return GitCommit(
+            object_hash=self.git.merge_base(
+                first=self.pull_request.base.commit,
+                second=self.pull_request.head.commit,
+            )
         )
+
+    @property
+    def head_commit(self) -> GitCommit:
+        """
+        The commit its head branch points at.
+        """
+        return GitCommit(object_hash=self.pull_request.head.commit)
 
 
 class StartReason(StrEnum):
@@ -149,7 +160,7 @@ class StartCommit:
     The commit a pull request's changes are read from, and why.
     """
 
-    commit: str
+    commit: GitCommit
     """
     The commit.
     """
@@ -196,7 +207,9 @@ class CommitStart(ComparisonStart):
 
     def start_commit(self, *, fetched: FetchedPullRequest) -> StartCommit:
         return StartCommit(
-            commit=fetched.git.commit_at(reference=self.reference),
+            commit=GitCommit(
+                object_hash=fetched.git.commit_at(reference=self.reference)
+            ),
             reason=StartReason.GIVEN_COMMIT,
         )
 
@@ -215,8 +228,10 @@ class LastCommitsStart(ComparisonStart):
 
     def start_commit(self, *, fetched: FetchedPullRequest) -> StartCommit:
         return StartCommit(
-            commit=fetched.git.commit_at(
-                reference=f"{fetched.pull_request.head.commit}~{self.count}"
+            commit=GitCommit(
+                object_hash=fetched.git.commit_at(
+                    reference=f"{fetched.pull_request.head.commit}~{self.count}"
+                )
             ),
             reason=StartReason.LAST_COMMITS,
         )
@@ -249,9 +264,12 @@ class LastReviewStart(ComparisonStart):
         ]
         if not reviewed_commits:
             return MergeBaseStart().start_commit(fetched=fetched)
-        commit = reviewed_commits[-1].object_hash
-        if fetched.git.commit_or_none(reference=f"{commit}^{{commit}}") is None:
-            fetched.git.fetch(commit, remote=fetched.repository.clone_url)
+        commit = reviewed_commits[-1]
+        if (
+            fetched.git.commit_or_none(reference=f"{commit.object_hash}^{{commit}}")
+            is None
+        ):
+            fetched.git.fetch(commit.object_hash, remote=fetched.repository.clone_url)
         return StartCommit(commit=commit, reason=StartReason.LAST_REVIEW)
 
 
@@ -333,7 +351,7 @@ class PullRequestChangesReader:
         whole_change = CommitRange(
             git=self.git,
             base_commit=fetched.merge_base,
-            head_commit=pull_request.head.commit,
+            head_commit=fetched.head_commit,
         )
         start_commit = start.start_commit(fetched=fetched)
         if start_commit.commit == whole_change.base_commit:
@@ -346,7 +364,7 @@ class PullRequestChangesReader:
         commits = CommitRange(
             git=self.git,
             base_commit=start_commit.commit,
-            head_commit=pull_request.head.commit,
+            head_commit=fetched.head_commit,
         )
         own_paths = frozenset(change.path for change in whole_change.file_changes())
         return PullRequestChanges(
