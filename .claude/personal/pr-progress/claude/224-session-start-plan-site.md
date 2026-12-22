@@ -1,11 +1,10 @@
-Plan (#224, piece 5, second half; stacked drafts against main, each holding #523)
-- #540 site access, #541 site workflow, #542 merge workflow, #544 the page's look-up, #545 the page's row
+Plan (#224, piece 5, second half; stacked drafts, judged and merged in order by the orchestrator)
+- #542 merge workflow, #544 the page's look-up, #545 the page's row; #546 setup check, on its own
 
 Done
-- #540 merged. #541 9eaac3715: Linux and Windows green, 440 lines added
-- #542 8c4914998, #544 561c7296c, #545 dc51f4915 pushed, suites passed here
+- #540 and #541 merged
+- #542 415afb57f, #544 e16c8f06d, #545 cbe26d56c on main f61aeaf78, #546 dc8ffa901; suites passed here
 
 Next
-- Read the Windows runs: 51060258267 (#542), 51063855257 (#544), 51063860420 (#545), then put their results in the descriptions
-- When one merges, check the next still merges cleanly
-- Open question to the orchestrator: check-setup says "ok" for the plan site's build without a token
+- Read #542's Windows run 51076658716; no Windows on #544 and #545 until each one's turn
+- CheckoutChangingStep stays until the user decides whether the stack package's session_start_steps.py may be edited
