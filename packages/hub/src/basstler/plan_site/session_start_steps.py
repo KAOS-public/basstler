@@ -1,28 +1,34 @@
 """
 What a session start does for the plan site: keep the one served on this computer and
-the workflow building the published one at the release the session runs, and say how to
-reach the repository that workflow is in.
+the workflow building the published one at the release the session runs, propose removing
+the merge workflow no longer needed, and say how to reach the site's repository.
 """
 
 from __future__ import annotations
 
 import sys
-from abc import ABC
+from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import ModuleType
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.github.client import GitHubAttemptClient, GitHubRestClient
 from basstler.locations import ClaudeCodeVariable
-from basstler.plan_site import local_commands, site_workflow_refresh
+from basstler.plan_site import (
+    local_commands,
+    merge_workflow_removal,
+    site_workflow_refresh,
+)
 from basstler.plan_site.build_start import SiteAccess, recorded_site
 from basstler.plan_site.environment import SiteBasstlerVariable
 from basstler.plan_site.local_commands import LocalSiteCommand, ServiceMove
 from basstler.plan_site.locations import SiteProjectLocation
+from basstler.plan_site.merge_workflow_removal import MergeWorkflowRemovalProposal
 from basstler.plan_site.recorded_call import RecordedCall
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.site_workflow_refresh import SiteWorkflowRefresh
@@ -166,10 +172,10 @@ class SiteAccessCheck(SiteRepositoryStep):
 
 
 @dataclass(frozen=True, kw_only=True)
-class SiteWorkflowUpdate(SiteRepositoryStep, ChangingStep):
+class SiteRepositoryChange(SiteRepositoryStep, ChangingStep, ABC):
     """
-    Writes the site workflow as this release writes it in place of an older one, which
-    may call basstler's build where it no longer lives.
+    A step changing what a repository holds for the plan site's build, naming the module
+    that makes the same change by hand.
     """
 
     @classproperty
@@ -177,21 +183,70 @@ class SiteWorkflowUpdate(SiteRepositoryStep, ChangingStep):
         return SessionStartPhase.UPDATE
 
     @classproperty
-    def summary_label(cls) -> str:
-        return "site workflow"
+    @abstractmethod
+    def command_module(cls) -> ModuleType:
+        """
+        The module whose command makes the change by hand.
+        """
 
     @classproperty
     def retry_command(cls) -> str:
         """
-        :attr:`SessionStartStep.retry_command`, of the refresh.
+        :attr:`SessionStartStep.retry_command`, running :attr:`command_module`.
         """
-        return (
-            f'"${{{SiteBasstlerVariable.PYTHON}}}" -m {site_workflow_refresh.__name__}'
-        )
+        return f'"${{{SiteBasstlerVariable.PYTHON}}}" -m {cls.command_module.__name__}'
+
+    @abstractmethod
+    def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:
+        """
+        Read whether there is something to change, changing nothing.
+
+        :param site: The site repository the notes record.
+        :return: What makes the change and answers what the row says, ``None`` where
+            nothing is to be changed.
+        """
 
     def prepare(self, *, project_root: Path) -> Callable[[], StepReport | None]:
         site = self.read_site(project_root=project_root)
-        write = None if site is None else SiteWorkflowRefresh(site=site).prepare()
-        if write is None:
+        change = None if site is None else self.prepare_change(site=site)
+        if change is None:
             return lambda: None
-        return lambda: StepReport(line=write())
+        return lambda: StepReport.from_text(text=change())
+
+
+@dataclass(frozen=True, kw_only=True)
+class SiteWorkflowUpdate(SiteRepositoryChange):
+    """
+    Writes the site workflow as this release writes it in place of an older one, which
+    may call basstler's build where it no longer lives.
+    """
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "site workflow"
+
+    @classproperty
+    def command_module(cls) -> ModuleType:
+        return site_workflow_refresh
+
+    def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:
+        return SiteWorkflowRefresh(site=site).prepare()
+
+
+@dataclass(frozen=True, kw_only=True)
+class MergeWorkflowCleanup(SiteRepositoryChange):
+    """
+    Proposes removing the merge workflow an earlier release installed, which fails to
+    start on every pull request, and says the pull request to merge.
+    """
+
+    @classproperty
+    def summary_label(cls) -> str:
+        return "merge workflow"
+
+    @classproperty
+    def command_module(cls) -> ModuleType:
+        return merge_workflow_removal
+
+    def prepare_change(self, *, site: SiteRepository) -> Callable[[], str] | None:
+        return MergeWorkflowRemovalProposal(site=site).prepare()

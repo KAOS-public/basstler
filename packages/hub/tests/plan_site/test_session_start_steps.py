@@ -35,6 +35,7 @@ from basstler.plan_site.local_commands import Desktop, LocalSiteCommand, ServeSe
 from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.session_start_steps import (
     LocalServiceUpdate,
+    MergeWorkflowCleanup,
     SiteAccessCheck,
     SiteWorkflowUpdate,
 )
@@ -507,6 +508,7 @@ def test_nothing_is_asked_of_a_remote_where_the_notes_list_no_plan_site(
     for step in (
         SiteAccessCheck(client=SiteAnsweringClient(refusal=HTTPStatus.FORBIDDEN)),
         SiteWorkflowUpdate(),
+        MergeWorkflowCleanup(),
     ):
         assert step.run(project_root=fork_checkout.project_root) is None
 
@@ -534,10 +536,10 @@ def test_a_site_workflow_not_read_in_time_is_said_with_how_to_check_it_by_hand(
 
 def test_the_steps_about_the_site_repository_are_in_the_default_playbook():
     """
-    Every session start without a playbook of its own checks the access and refreshes
-    the workflow.
+    Every session start without a playbook of its own checks the access and keeps
+    the workflows current.
     """
-    for step in (SiteAccessCheck(), SiteWorkflowUpdate()):
+    for step in (SiteAccessCheck(), SiteWorkflowUpdate(), MergeWorkflowCleanup()):
         assert step in HubContribution.playbook_components
     assert SiteAccessCheck.phase is SessionStartPhase.CHECK
 

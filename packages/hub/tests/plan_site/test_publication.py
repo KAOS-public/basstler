@@ -66,7 +66,11 @@ from basstler.locations import ClaudeCodeVariable, ProjectLocation
 from basstler.plan_site.user_steps import LocalSiteRecommendation
 from basstler.plan_site.locations import SiteWorkflowLocation, SiteProjectLocation
 from basstler.plan.model import PlanDocument
-from basstler.plan_site import site_workflow_refresh, token_storage
+from basstler.plan_site import (
+    merge_workflow_removal,
+    site_workflow_refresh,
+    token_storage,
+)
 from basstler.plan_site.build_start import SiteAccess
 from basstler.plan_site.exceptions import (
     PublicationPushRefusedError,
@@ -74,6 +78,7 @@ from basstler.plan_site.exceptions import (
     SiteRepositoryUnreachableError,
 )
 from basstler.plan_site.hub import PlanHub
+from basstler.plan_site.merge_workflow_removal import MergeWorkflowRemovalProposal
 from basstler.plan_site.publication import (
     PUBLICATION_COMMAND,
     PlanSitePublication,
@@ -87,7 +92,11 @@ from basstler.plan_site.site_read import (
     RepositoryAttachmentFix,
     SiteReadFix,
 )
-from basstler.plan_site.session_start_steps import SiteWorkflowUpdate
+from basstler.plan_site.session_start_steps import (
+    MergeWorkflowCleanup,
+    SiteRepositoryChange,
+    SiteWorkflowUpdate,
+)
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.user_steps import (
     MergeWorkflowRemoval,
@@ -1482,16 +1491,16 @@ def test_reading_whether_the_site_workflow_is_out_of_date_writes_nothing(
     assert publishing.git("for-each-ref", directory=site_repository).stdout != before
 
 
-# %% a session start refreshing the site workflow
+# %% a session start keeping the plan site's workflows current
 
 
 @pytest.fixture
 def session_start_rows(
     published: Publishing, monkeypatch: pytest.MonkeyPatch
-) -> Callable[[], tuple[SummaryRow, ...]]:
+) -> Callable[[SiteRepositoryChange], tuple[SummaryRow, ...]]:
     """
     :return: What runs, in the published clone, a session start of the latest release
-        whose only step keeps the site workflow current, and answers its rows.
+        with only the step it is given, and answers its rows.
     """
     project_root = published.checkout.project_root
     GitCommandRunner(working_directory=project_root).run(
@@ -1505,13 +1514,13 @@ def session_start_rows(
         ReleaseVersion, "installed", lambda: ReleaseVersion(major=4, minor=8, patch=0)
     )
     monkeypatch.setattr(PublishedReleases, "is_ahead_of", lambda self, installed: False)
-    monkeypatch.setattr(
-        site_workflow_refresh,
-        "clone_publication",
-        lambda *arguments: published.publication(runs=published.runs_none()),
-    )
-    session_start = SessionStart(playbook=Playbook(components=(SiteWorkflowUpdate(),)))
-    return lambda: session_start.run(
+    for module in (site_workflow_refresh, merge_workflow_removal):
+        monkeypatch.setattr(
+            module,
+            "clone_publication",
+            lambda *arguments: published.publication(runs=published.runs_none()),
+        )
+    return lambda step: SessionStart(playbook=Playbook(components=(step,))).run(
         project_root=project_root, deadline_seconds=PATIENCE_SECONDS
     )
 
@@ -1526,7 +1535,7 @@ def test_says_the_site_workflow_was_brought_up_to_date(
     publishing = former_address_site_workflow
     site_repository = publishing.site.repository
 
-    rows = session_start_rows()
+    rows = session_start_rows(SiteWorkflowUpdate())
 
     written = TextFile(path=DatasetLocation.SITE_WORKFLOW_REFRESH_OUTPUT).read().strip()
     assert rows == (
@@ -1549,7 +1558,7 @@ def test_says_nothing_of_the_site_workflow_when_it_is_current(session_start_rows
     """
     Most sessions find nothing to write.
     """
-    assert session_start_rows() == ()
+    assert session_start_rows(SiteWorkflowUpdate()) == ()
 
 
 def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
@@ -1563,11 +1572,81 @@ def test_says_how_to_check_the_site_workflow_by_hand_when_the_check_fails(
         PublishedReleases, "is_ahead_of", Mock(side_effect=ConnectionError(failure))
     )
 
-    (row,) = session_start_rows()
+    (row,) = session_start_rows(SiteWorkflowUpdate())
 
     assert row.line.startswith(NOT_CHECKED_PREFIX)
     assert failure in row.line
     assert site_workflow_refresh.__name__ in row.line
+
+
+def test_says_the_pull_request_that_removes_the_merge_workflow(
+    installed_merge_workflow, session_start_rows
+):
+    """
+    The merge workflow an earlier release installed fails to start on every pull
+    request, so the session says what to merge to remove it.
+    """
+    (row,) = session_start_rows(MergeWorkflowCleanup())
+
+    step = installed_merge_workflow.merge_workflow_removal.pending(
+        github=installed_merge_workflow.runs_none()
+    )
+    assert "\n".join((row.line, *row.details)) == (
+        MergeWorkflowRemovalProposal.step_left(step=step)
+    )
+    assert any(step.line in detail for detail in row.details)
+    assert installed_merge_workflow.tip_on_notes(
+        branch=PlanSitePublication.merge_workflow_branch
+    )
+
+
+def test_says_nothing_of_the_merge_workflow_when_none_is_installed(session_start_rows):
+    """
+    No release since installs one.
+    """
+    assert session_start_rows(MergeWorkflowCleanup()) == ()
+
+
+def test_says_how_to_remove_the_merge_workflow_by_hand_when_the_check_fails(
+    session_start_rows, monkeypatch
+):
+    """
+    A merge workflow left unseen fails on every pull request.
+    """
+    failure = "GitHub refused the read"
+    monkeypatch.setattr(
+        merge_workflow_removal,
+        "clone_publication",
+        Mock(side_effect=ConnectionError(failure)),
+    )
+
+    (row,) = session_start_rows(MergeWorkflowCleanup())
+
+    assert row.line.startswith(NOT_CHECKED_PREFIX)
+    assert failure in row.line
+    assert merge_workflow_removal.__name__ in row.line
+
+
+def test_reading_whether_there_is_a_merge_workflow_to_remove_writes_nothing(
+    installed_merge_workflow,
+):
+    """
+    A session start leaves the reading behind at its deadline.
+    """
+    client = installed_merge_workflow.runs_none()
+    notes = installed_merge_workflow.checkout.fork_path
+    before = installed_merge_workflow.git("for-each-ref", directory=notes).stdout
+
+    propose = installed_merge_workflow.publication(
+        runs=client
+    ).prepare_merge_workflow_removal()
+
+    assert (
+        installed_merge_workflow.git("for-each-ref", directory=notes).stdout == before
+    )
+    assert client.writes == []
+    propose()
+    assert client.writes == [installed_merge_workflow.merge_workflow_removal.opening]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -1576,7 +1655,7 @@ class HeldPush:
     A push to a bare repository, which its hook holds until it is let go.
     """
 
-    site_repository: Path
+    repository: Path
     """
     The bare repository.
     """
@@ -1586,13 +1665,13 @@ class HeldPush:
         """
         The file the hook writes when a push has arrived.
         """
-        return self.site_repository / "push-held"
+        return self.repository / "push-held"
 
     def install(self) -> None:
         """
         Hold every push to the repository from now on.
         """
-        hook = self.site_repository / "hooks" / "pre-receive"
+        hook = self.repository / "hooks" / "pre-receive"
         hook.parent.mkdir(exist_ok=True)
         shutil.copyfile(Path(__file__).parent / "push-held-until-let-go.sh", hook)
         hook.chmod(0o755)
@@ -1601,61 +1680,103 @@ class HeldPush:
         """
         Let the held push, and every later one, through.
         """
-        (self.site_repository / "let-push-go").touch()
+        (self.repository / "let-push-go").touch()
 
 
 @pytest.fixture
-def held_push(former_address_site_workflow: Publishing) -> Iterator[HeldPush]:
+def hold_pushes() -> Iterator[Callable[[Path], HeldPush]]:
     """
-    :return: What the site repository does with a push, let go of at the latest once
+    :return: What holds every push to a bare repository, let go of at the latest once
         the test is over.
     """
-    push = HeldPush(
-        site_repository=former_address_site_workflow.path_of(
-            repository=former_address_site_workflow.site.repository
-        )
-    )
-    push.install()
-    yield push
-    push.let_go()
+    held = []
+
+    def hold(repository: Path) -> HeldPush:
+        """
+        :param repository: The bare repository.
+        :return: The next push to it.
+        """
+        held.append(HeldPush(repository=repository))
+        held[-1].install()
+        return held[-1]
+
+    yield hold
+    for push in held:
+        push.let_go()
 
 
-def test_a_write_of_the_site_workflow_that_has_begun_is_waited_for(
-    former_address_site_workflow: Publishing,
-    session_start_rows: Callable[[], tuple[SummaryRow, ...]],
+def row_waited_for(
+    *,
+    session_start: Callable[[], tuple[SummaryRow, ...]],
     held_push: HeldPush,
     monkeypatch: pytest.MonkeyPatch,
-):
+) -> SummaryRow:
     """
-    The deadline passes while the site repository holds the push, and the session start
-    still ends only with the workflow written.
+    :param session_start: A session start whose one step pushes.
+    :param held_push: The push, during which the deadline passes.
+    :return: The step's row, once the session start waited for the push to be let go.
     """
     monkeypatch.setattr(
         Deadline,
         "after",
         lambda *, seconds: DeadlineOnceMarked(end=0.0, marker=held_push.arrival),
     )
-    publishing = former_address_site_workflow
-
     with ThreadPoolExecutor() as executor:
-        session_start = executor.submit(session_start_rows)
+        rows = executor.submit(session_start)
         wait_until(held_push.arrival.exists)
         # Long enough for a session start that does not wait to end; one that does
         # wait cannot end before the push is let go.
-        wait((session_start,), timeout=1.0)
-        ended_before_the_write = session_start.done()
+        wait((rows,), timeout=1.0)
+        ended_before_the_push = rows.done()
         held_push.let_go()
+    assert not ended_before_the_push
+    (row,) = rows.result()
+    return row
 
-    assert not ended_before_the_write
-    (row,) = session_start.result()
+
+def test_a_write_of_the_site_workflow_that_has_begun_is_waited_for(
+    former_address_site_workflow, session_start_rows, hold_pushes, monkeypatch
+):
+    """
+    The deadline passes while the site repository holds the push, and the session start
+    still ends only with the workflow written.
+    """
+    publishing = former_address_site_workflow
+    site_repository = publishing.site.repository
+
+    row = row_waited_for(
+        session_start=lambda: session_start_rows(SiteWorkflowUpdate()),
+        held_push=hold_pushes(publishing.path_of(repository=site_repository)),
+        monkeypatch=monkeypatch,
+    )
+
     assert not row.line.startswith(NOT_CHECKED_PREFIX)
     assert (
         publishing.file(
-            repository=publishing.site.repository,
+            repository=site_repository,
             branch=PlanSitePublication.initial_branch,
             path=SiteWorkflow.location.as_posix(),
         )
         == FORMER_SITE_WORKFLOW.text
+    )
+
+
+def test_a_proposal_to_remove_the_merge_workflow_that_has_begun_is_waited_for(
+    installed_merge_workflow, session_start_rows, hold_pushes, monkeypatch
+):
+    """
+    The deadline passes while the notes repository holds the push of the branch, and the
+    session start still ends only with the pull request opened.
+    """
+    row = row_waited_for(
+        session_start=lambda: session_start_rows(MergeWorkflowCleanup()),
+        held_push=hold_pushes(installed_merge_workflow.checkout.fork_path),
+        monkeypatch=monkeypatch,
+    )
+
+    assert not row.line.startswith(NOT_CHECKED_PREFIX)
+    assert installed_merge_workflow.tip_on_notes(
+        branch=PlanSitePublication.merge_workflow_branch
     )
 
 
