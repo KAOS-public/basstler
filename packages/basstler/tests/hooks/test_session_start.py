@@ -26,7 +26,7 @@ import pytest
 
 from basstler.bash import Bash
 from basstler.directory_tree import DirectoryTree
-from basstler.environment import PythonVariable
+from basstler.environment import PythonVariable, UserDirectoryVariable
 from basstler.document_references import CitedNames, ShippedModules
 from basstler.github.release_version import ReleaseVersion
 from basstler.locations import (
@@ -105,6 +105,7 @@ from basstler_testing.scratch_repository import (
     write_interpreter_wrapper,
 )
 from basstler_testing.script_runner import configuration_value
+from basstler_testing.session_start_steps import Check
 
 from ..bash_path import BashPath
 
@@ -2881,13 +2882,16 @@ def test_reports_main_s_tests_as_not_checked_where_the_repository_is_unknown(
 
 
 def run_with_playbook(
-    repository: ScratchRepository, playbook_directory: PlaybookSnippet
+    repository: ScratchRepository,
+    playbook_directory: PlaybookSnippet,
+    environment: Mapping[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """
     Give the project the playbook module in *playbook_directory*, then run the hook.
 
     :param repository: The fixture-built scratch repository.
     :param playbook_directory: The snippet whose playbook module the project declares.
+    :param environment: Variables to set for this run.
     :return: The finished session-start.sh process.
     """
     TextFile(repository.project_root / ProjectLocation.PLAYBOOK).write(
@@ -2898,7 +2902,8 @@ def run_with_playbook(
         environment={
             PythonVariable.IMPORT_PATH: str(
                 Path(basstler_testing.__file__).parent.parent
-            )
+            ),
+            **(environment or {}),
         },
     )
 
@@ -2915,6 +2920,41 @@ def test_the_rows_of_the_playbook_s_steps_are_in_the_summary(
 
     assert result.returncode == 0, result.stderr
     (check,) = PlaybookFile(session_start_repository.project_root).read().components
+    assert SummaryRow(check.summary_label, check.line).rendered in (
+        result.stdout.splitlines()
+    )
+
+
+def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook(
+    session_start_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    With no module replaced by a stand-in, the runner reads what every distribution
+    contributes, runs, and has its row in the summary.
+    """
+    for module in (
+        basstler.github,
+        merge_workflow_removal,
+        site_workflow_refresh,
+        local_commands,
+    ):
+        session_start_repository.replace_package_module(module, Path(module.__file__))
+
+    result = run_with_playbook(
+        session_start_repository,
+        PlaybookSnippet.DEFAULT_PLAYBOOK_AND_CHECK,
+        # No local site installed for whoever runs the test is found, so none is moved.
+        {
+            UserDirectoryVariable.CONFIGURATION_HOME.variable: str(
+                tmp_path / "configuration"
+            )
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert f"  {SummaryLine.SESSION_START_STEPS}:" not in result.stdout
+    playbook = PlaybookFile(session_start_repository.project_root).read()
+    (check,) = playbook.components_of(Check)
     assert SummaryRow(check.summary_label, check.line).rendered in (
         result.stdout.splitlines()
     )
