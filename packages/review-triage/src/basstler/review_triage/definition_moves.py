@@ -29,6 +29,7 @@ from basstler.review_triage.python_source import LineSpan, PythonSource
 from basstler.review_triage.rename_sources import RenameSource
 from basstler.review_triage.renames import (
     DOTTED_NAME_SEPARATOR,
+    DottedPath,
     Rename,
     RenameDecisions,
     RenameMap,
@@ -144,8 +145,8 @@ class DefinitionMoveDetection(RenameSource):
                     source_path=source.previous_path or source.path,
                     source_text=source.base_text,
                     target_path=target.path,
-                    old_path=rename.old,
-                    new_path=rename.new,
+                    old_path=DottedPath.parse(text=rename.old),
+                    new_path=DottedPath.parse(text=rename.new),
                 )
             )
         return MovedDefinitions(definitions=tuple(moved))
@@ -331,7 +332,9 @@ class DefinitionMoveComparison(FileJudgment):
             if name in base_names:
                 continue
             allowed = {
-                definition.new_path for definition in leaving if definition.name == name
+                definition.new_path.text
+                for definition in leaving
+                if definition.name == name
             }
             for definition in arriving:
                 source = definition.source
@@ -339,7 +342,7 @@ class DefinitionMoveComparison(FileJudgment):
                 if name in source.defined_names:
                     allowed.add(
                         renames.renamed_identifier(
-                            identifier=f"{definition.source_module}.{name}"
+                            identifier=definition.old_path.parent.member(name=name).text
                         )
                     )
             if binding.source not in allowed:

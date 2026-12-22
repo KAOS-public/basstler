@@ -158,6 +158,47 @@ What separates the components of a dotted module or attribute path.
 """
 
 
+@dataclass(frozen=True, kw_only=True)
+class DottedPath:
+    """
+    The dotted path of a module, or of a definition within its module.
+    """
+
+    names: tuple[str, ...]
+    """
+    The names along the path, the outermost first.
+    """
+
+    @classmethod
+    def parse(cls, *, text: str) -> DottedPath:
+        """
+        :param text: The path as Python writes it.
+        :return: The path.
+        """
+        return cls(names=tuple(text.split(DOTTED_NAME_SEPARATOR)))
+
+    @property
+    def text(self) -> str:
+        """
+        The path as Python writes it.
+        """
+        return DOTTED_NAME_SEPARATOR.join(self.names)
+
+    @property
+    def parent(self) -> DottedPath:
+        """
+        The path of what defines the last name.
+        """
+        return DottedPath(names=self.names[:-1])
+
+    def member(self, *, name: str) -> DottedPath:
+        """
+        :param name: A name defined in what this path leads to.
+        :return: The path of that name.
+        """
+        return DottedPath(names=(*self.names, name))
+
+
 class ImportLineGroup(StrEnum):
     """
     The parts of an import statement's start in prose, read back from its match.

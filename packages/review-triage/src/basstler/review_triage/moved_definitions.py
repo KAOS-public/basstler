@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from basstler.review_triage.python_source import PythonSource
-from basstler.review_triage.renames import DOTTED_NAME_SEPARATOR
+from basstler.review_triage.renames import DottedPath
 
 # %% one moved definition
 
@@ -40,22 +40,15 @@ class MovedDefinition:
     The file of the module it moved into, in the head commit.
     """
 
-    old_path: str
+    old_path: DottedPath
     """
-    Its dotted path in the module it left.
-    """
-
-    new_path: str
-    """
-    Its dotted path in the module it moved into.
+    Its path in the module it left.
     """
 
-    @property
-    def source_module(self) -> str:
-        """
-        The dotted path of the module it left.
-        """
-        return self.old_path.rpartition(DOTTED_NAME_SEPARATOR)[0]
+    new_path: DottedPath
+    """
+    Its path in the module it moved into.
+    """
 
     @property
     def source(self) -> PythonSource:

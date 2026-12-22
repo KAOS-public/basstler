@@ -9,7 +9,12 @@ import pytest
 from basstler.dataclass_instance_enumeration import DataclassInstanceEnum
 from basstler.review_triage.declaration import DescriptionDeclaration
 from basstler.review_triage.detection import RenameDetection
-from basstler.review_triage.renames import Rename, RenameDecisions, RenameMap
+from basstler.review_triage.renames import (
+    DottedPath,
+    Rename,
+    RenameDecisions,
+    RenameMap,
+)
 
 
 # %% combining sources
@@ -190,3 +195,31 @@ def test_an_old_identifier_is_replaced_only_where_it_is_a_whole_word(
     Each prose is listed beside the text it becomes.
     """
     assert RenameMap(renames=(DETECTED, OTHER)).renamed_prose(text=prose) == renamed
+
+
+# %% dotted paths
+
+
+def test_a_dotted_path_reads_back_as_the_text_it_was_parsed_from() -> None:
+    """
+    A dotted path reads back as the text it was parsed from.
+    """
+    assert DottedPath.parse(text="package.module.Name").text == "package.module.Name"
+
+
+def test_a_dotted_paths_parent_holds_its_last_name() -> None:
+    """
+    A dotted path's parent holds its last name.
+    """
+    assert DottedPath.parse(text="package.module.Name").parent == DottedPath(
+        names=("package", "module")
+    )
+
+
+def test_a_member_of_a_dotted_path_follows_it() -> None:
+    """
+    A member of a dotted path follows it.
+    """
+    assert DottedPath(names=("package", "module")).member(name="Name") == DottedPath(
+        names=("package", "module", "Name")
+    )
