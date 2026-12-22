@@ -1255,6 +1255,12 @@ class CodeCatalogueSample(PathEnumeration):
     A class with an attribute annotated in each way the source does not decide.
     """
 
+    INVALID_PROJECT_FILES = DIRECTORY / "invalid-project-files"
+    """
+    A project whose test data holds a project file that is not TOML and one whose table
+    has another shape.
+    """
+
     CONDITIONAL = DIRECTORY / "conditional.py"
     """
     A module defining a class under an ``if``, beside a value.

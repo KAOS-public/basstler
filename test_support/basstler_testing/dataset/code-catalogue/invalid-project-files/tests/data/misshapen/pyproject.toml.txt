@@ -1,0 +1,2 @@
+[tool.setuptools]
+packages = 3

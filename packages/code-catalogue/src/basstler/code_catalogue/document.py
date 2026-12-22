@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 from enum import StrEnum
+from pathlib import PurePosixPath
 from typing import Annotated, Any, Literal, Self
 
 from pydantic import Field, TypeAdapter
@@ -113,6 +114,12 @@ class CommitSummary(ValidatedJSONModel):
     The Python files whose definitions are missing, ordered by path.
     """
 
+    unreadable_project_files: tuple[PurePosixPath, ...] = ()
+    """
+    The ``pyproject.toml`` files that cannot be read, so whose import roots are missing,
+    ordered by path.
+    """
+
     @classmethod
     def from_catalogue(cls, catalogue: CommitCatalogue) -> CommitSummary:
         """
@@ -138,6 +145,7 @@ class CommitSummary(ValidatedJSONModel):
             {basis: bases[basis] for basis in Basis},
             {reason: unknown[reason] for reason in UnknownReason if unknown[reason]},
             catalogue.unreadable_files,
+            catalogue.unreadable_project_files,
         )
 
 

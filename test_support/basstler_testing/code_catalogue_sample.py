@@ -9,6 +9,7 @@ from enum import StrEnum
 from pathlib import Path, PurePosixPath
 
 from basstler.git.commands import GitCommandRunner
+from basstler.code_catalogue.catalogue import CommitCatalogue, CommitCatalogueReader
 from basstler.text_file import TextFile
 
 from .constants.paths import CodeCatalogueSample
@@ -79,6 +80,27 @@ class SampleCommits:
         git.run("config", "user.name", "Test Author")
         git.run("config", "user.email", "author@example.com")
         return git
+
+    @classmethod
+    def catalogue_of(cls, directory: Path, tree: Path) -> CommitCatalogue:
+        """
+        :param directory: An empty directory.
+        :param tree: A project's files, each named with a further ``.txt``.
+        :return: The catalogue of a commit of them, made in a repository there.
+        """
+        git = cls.empty_repository(directory)
+        commit = git.commit_files(None, cls.snippets_in(tree), "Files")
+        return CommitCatalogueReader.at_revision(git, commit).catalogue()
+
+    @classmethod
+    def snippets_in(cls, tree: Path) -> dict[str, str]:
+        """
+        :param tree: A project's files, each named with a further ``.txt``.
+        :return: The text of each, by its path in the project.
+        """
+        return {
+            path.removesuffix(".txt"): text for path, text in cls.files_in(tree).items()
+        }
 
     @classmethod
     def files(cls, tree: Path) -> dict[str, str]:

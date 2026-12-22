@@ -40,6 +40,12 @@ class GitOutputMarker(StrEnum):
     Separates the counts and the path of a ``--numstat`` entry.
     """
 
+    TYPE_CHANGED = "T"
+    """
+    The letter :attr:`basstler.git.command_options.GitOption.NAME_STATUS` prints for a
+    path that becomes another kind of file, such as a symbolic link.
+    """
+
     FILE_HEADER = "diff --git "
     """
     Opens each file of a patch.
@@ -71,6 +77,34 @@ class GitOutputMarker(StrEnum):
     UNCOUNTED_LINES = "-"
     """
     Stands in a ``--numstat`` entry for the line counts of a binary file.
+    """
+
+
+class GitFileMode(StrEnum):
+    """
+    The modes git gives a path that is no regular file.
+    """
+
+    SYMBOLIC_LINK = "120000"
+    """
+    A symbolic link, whose content is the path it points to.
+    """
+
+
+@dataclass(frozen=True)
+class TreeEntry:
+    """
+    One path a commit holds.
+    """
+
+    path: PurePosixPath
+    """
+    The path, from the commit's root.
+    """
+
+    is_symbolic_link: bool = False
+    """
+    Whether it is a symbolic link rather than a file.
     """
 
 
@@ -468,15 +502,34 @@ class GitCommandRunner:
         :return: The path of every file the commit holds among them, in path order.
         :raises GitCommandFailed: If the commit does not resolve.
         """
+        return tuple(entry.path for entry in self.tree_entries(commit, *paths))
+
+    def tree_entries(
+        self, commit: str, *paths: str | PurePath
+    ) -> tuple[TreeEntry, ...]:
+        """
+        :param commit: The commit to list.
+        :param paths: As :meth:`paths_at`.
+        :return: The entry of every file the commit holds among them, in path order.
+        :raises GitCommandFailed: If the commit does not resolve.
+        """
         listed = self.run(
             "ls-tree",
             GitOption.RECURSIVE,
-            GitOption.NAME_ONLY,
+            GitOption.NUL_TERMINATED,
             commit,
             GitOption.END_OF_OPTIONS,
             *(PurePath(path).as_posix() for path in paths),
         )
-        return tuple(PurePosixPath(path) for path in listed.splitlines())
+        entries: list[TreeEntry] = []
+        for line in listed.split(GitOutputMarker.PATH_TERMINATOR):
+            description, _, path = line.partition(GitOutputMarker.FIELD_SEPARATOR)
+            if path:
+                mode = description.partition(" ")[0]
+                entries.append(
+                    TreeEntry(PurePosixPath(path), mode == GitFileMode.SYMBOLIC_LINK)
+                )
+        return tuple(entries)
 
     def commit_files(
         self,

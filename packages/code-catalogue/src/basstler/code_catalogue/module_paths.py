@@ -219,6 +219,18 @@ class ProjectImportRoots(ValidatedJSONModel):
     The tables of the project's tools.
     """
 
+    @classmethod
+    def from_text(cls, text: str) -> ProjectImportRoots | None:
+        """
+        :param text: The text of a ``pyproject.toml``.
+        :return: What it says, ``None`` when it is not TOML or gives one of the tables
+            read another shape.
+        """
+        try:
+            return cls.from_json(tomllib.loads(text))
+        except ValueError:
+            return None
+
     @property
     def import_roots(self) -> tuple[ImportRoot, ...]:
         """
@@ -273,23 +285,34 @@ class ImportRoots:
     The import roots the commit's project files declare, the longest path first.
     """
 
+    unreadable_project_files: tuple[PurePosixPath, ...] = ()
+    """
+    The project files that cannot be read, ordered by path.
+    """
+
     @classmethod
     def from_project_files(
         cls,
         paths: Collection[PurePosixPath],
-        project_files: Mapping[PurePosixPath, str],
+        project_files: Mapping[PurePosixPath, str | None],
     ) -> ImportRoots:
         """
         :param paths: Every file of the commit.
-        :param project_files: The text of each ``pyproject.toml`` among them.
+        :param project_files: The text of each ``pyproject.toml`` among them, ``None``
+            for one that is not UTF-8.
         :return: The import roots they declare; a project file under an import root
             another declares is data of that root's modules and declares none.
         """
         roots: list[ImportRoot] = []
+        unreadable: list[PurePosixPath] = []
         for path in sorted(project_files, key=lambda path: (len(path.parts), path)):
             if any(root.holds(path) for root in roots):
                 continue
-            declared = ProjectImportRoots.from_json(tomllib.loads(project_files[path]))
+            text = project_files[path]
+            declared = None if text is None else ProjectImportRoots.from_text(text)
+            if declared is None:
+                unreadable.append(path)
+                continue
             roots.extend(
                 replace(root, directory=path.parent / root.directory)
                 for root in declared.import_roots
@@ -303,6 +326,7 @@ class ImportRoots:
                     reverse=True,
                 )
             ),
+            tuple(sorted(unreadable)),
         )
 
     @cached_property

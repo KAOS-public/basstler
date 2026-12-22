@@ -395,6 +395,15 @@
      },
      "title": "Unreadable Files",
      "type": "array"
+    },
+    "unreadable_project_files": {
+     "default": [],
+     "items": {
+      "format": "path",
+      "type": "string"
+     },
+     "title": "Unreadable Project Files",
+     "type": "array"
     }
    },
    "required": [
@@ -1384,7 +1393,8 @@
    "description": "Why a file's definitions are not in the catalogue.",
    "enum": [
     "not UTF-8",
-    "not valid Python"
+    "not valid Python",
+    "symbolic link"
    ],
    "title": "UnreadableFileReason",
    "type": "string"

@@ -49,6 +49,11 @@ class UnreadableFileReason(StrEnum):
     Its text does not parse.
     """
 
+    SYMBOLIC_LINK = "symbolic link"
+    """
+    It is a symbolic link, whose target is not followed.
+    """
+
 
 class UnreadableFile(ValidatedJSONModel):
     """
@@ -89,6 +94,12 @@ class CommitCatalogue:
     unreadable_files: tuple[UnreadableFile, ...] = ()
     """
     The Python files whose definitions are missing, ordered by path.
+    """
+
+    unreadable_project_files: tuple[PurePosixPath, ...] = ()
+    """
+    The ``pyproject.toml`` files that cannot be read, so whose import roots are missing,
+    ordered by path.
     """
 
 
@@ -212,6 +223,7 @@ class CommitCatalogueReader:
                 for definition in reading.definitions
             ),
             self.unreadable_files,
+            self.import_roots.unreadable_project_files,
         )
 
     @cached_property
@@ -231,12 +243,15 @@ class CommitCatalogueReader:
     @cached_property
     def sources(self) -> Mapping[PurePosixPath, ParsedSource]:
         """
-        Every Python file that is UTF-8 text, parsed when first asked for.
+        Every Python file that is UTF-8 text and no symbolic link, parsed when first
+        asked for.
         """
         return {
             path: self.sources_by_content[content]
             for path, content in self.contents.items()
-            if path.suffix == FileSuffix.PYTHON and content in self.sources_by_content
+            if path.suffix == FileSuffix.PYTHON
+            and path not in self.tree.symbolic_links
+            and content in self.sources_by_content
         }
 
     @cached_property
@@ -271,16 +286,22 @@ class CommitCatalogueReader:
         The Python files whose definitions cannot be read, ordered by path.
         """
         return tuple(
-            UnreadableFile(
-                path,
-                UnreadableFileReason.NOT_PYTHON
-                if path in self.sources
-                else UnreadableFileReason.NOT_UTF_8,
-            )
+            UnreadableFile(path, self.reason_unread(path))
             for path in self.contents
             if path.suffix == FileSuffix.PYTHON
             and not (path in self.sources and self.sources[path].parses)
         )
+
+    def reason_unread(self, path: PurePosixPath) -> UnreadableFileReason:
+        """
+        :param path: A Python file whose definitions cannot be read.
+        :return: Why.
+        """
+        if path in self.tree.symbolic_links:
+            return UnreadableFileReason.SYMBOLIC_LINK
+        if path in self.sources:
+            return UnreadableFileReason.NOT_PYTHON
+        return UnreadableFileReason.NOT_UTF_8
 
     @cached_property
     def import_roots(self) -> ImportRoots:
@@ -290,7 +311,7 @@ class CommitCatalogueReader:
         return ImportRoots.from_project_files(
             self.tree.file_paths,
             {
-                path: content.decode(UTF_8)
+                path: content.decode(UTF_8) if self.is_text(content) else None
                 for path, content in self.contents.items()
                 if path.name == WorkspaceLocation.METADATA.name
             },

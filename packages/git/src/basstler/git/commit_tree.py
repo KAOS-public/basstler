@@ -10,7 +10,7 @@ from functools import cached_property
 from pathlib import PurePosixPath
 
 from basstler.exit_codes import ExitCode
-from basstler.git.commands import GitCommandRunner
+from basstler.git.commands import GitCommandRunner, TreeEntry
 from basstler.git.command_options import GitOption
 
 # %% the search
@@ -55,7 +55,25 @@ class CommitTree:
 
         :raises GitCommandFailed: If listing the files fails.
         """
-        return frozenset(self.git.paths_at(self.commit))
+        return frozenset(entry.path for entry in self.entries)
+
+    @cached_property
+    def symbolic_links(self) -> frozenset[PurePosixPath]:
+        """
+        The paths among :attr:`file_paths` that are symbolic links.
+
+        :raises GitCommandFailed: If listing the files fails.
+        """
+        return frozenset(entry.path for entry in self.entries if entry.is_symbolic_link)
+
+    @cached_property
+    def entries(self) -> tuple[TreeEntry, ...]:
+        """
+        Everything the commit holds, in path order.
+
+        :raises GitCommandFailed: If listing the files fails.
+        """
+        return self.git.tree_entries(self.commit)
 
     @cached_property
     def path_names(self) -> frozenset[str]:

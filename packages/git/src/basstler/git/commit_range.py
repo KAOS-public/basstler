@@ -186,25 +186,28 @@ class CommitRange:
             GitOption.NO_LINES_BETWEEN_HUNKS,
         )
         commits = (self.base_commit, self.head_commit)
-        paths = self.git.printed_bytes(
-            "diff", *comparison, GitOption.NAME_ONLY, GitOption.NUL_TERMINATED, *commits
-        ).decode(UTF_8)
+        listed = iter(
+            self.git.printed_bytes(
+                "diff",
+                *comparison,
+                GitOption.NAME_STATUS,
+                GitOption.NUL_TERMINATED,
+                *commits,
+            )
+            .decode(UTF_8)
+            .split(GitOutputMarker.PATH_TERMINATOR)[:-1]
+        )
         patch = self.git.printed_bytes(
             "diff", *comparison, GitOption.NO_CONTEXT, *commits
         )
-        return tuple(
-            sorted(
-                (
-                    ChangedLines(PurePosixPath(path), *hunks)
-                    for path, hunks in zip(
-                        paths.split(GitOutputMarker.PATH_TERMINATOR)[:-1],
-                        self.hunks_by_file(patch),
-                        strict=True,
-                    )
-                ),
-                key=lambda changed: changed.path,
-            )
-        )
+        hunks = iter(self.hunks_by_file(patch))
+        changes: list[ChangedLines] = []
+        for status, path in zip(listed, listed, strict=True):
+            removed, added = next(hunks)
+            if status == GitOutputMarker.TYPE_CHANGED:
+                _, added = next(hunks)
+            changes.append(ChangedLines(PurePosixPath(path), removed, added))
+        return tuple(sorted(changes, key=lambda changed: changed.path))
 
     @staticmethod
     def hunks_by_file(

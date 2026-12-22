@@ -83,6 +83,7 @@ Which commit was read, and how much of it is unknown.
 | `reference_counts` | `dict[Basis, int]` | How many references its definitions make to another, by whether what they refer to is derived or unknown. |
 | `unknown_counts` | `dict[UnknownReason, int]` | How many facts are unknown for each reason, reasons without one left out. |
 | `unreadable_files` | `tuple[UnreadableFile, ...]` | The Python files whose definitions are missing, ordered by path. |
+| `unreadable_project_files` | `tuple[PurePosixPath, ...]` | The `pyproject.toml` files that cannot be read, so whose import roots are missing, ordered by path. |
 
 ### CommitDocument
 
@@ -429,6 +430,7 @@ Why a file's definitions are not in the catalogue.
 |---|---|
 | `not UTF-8` | Its bytes are not UTF-8 text. |
 | `not valid Python` | Its text does not parse. |
+| `symbolic link` | It is a symbolic link, whose target is not followed. |
 
 ### MatchRule
 

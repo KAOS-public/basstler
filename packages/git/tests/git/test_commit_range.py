@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler_testing.symbolic_link import SymbolicLink
 from basstler.git.commit_range import ChangedLines, CommitRange
 
 # %% a range of two commits
@@ -141,4 +142,22 @@ def test_changed_lines_are_the_runs_each_commit_holds_alone(tmp_path: Path):
         ),
         ChangedLines(PurePosixPath("removed.txt"), base=(range(1, 2),)),
         ChangedLines(PurePosixPath("with space.txt"), head=(range(1, 3),)),
+    )
+
+
+def test_a_file_that_becomes_a_symbolic_link_has_the_lines_of_both(tmp_path: Path):
+    """
+    Git prints such a file as one removed and one added, and lists its path once; the
+    file listed after it keeps its own lines.
+    """
+    git = GitCommandRunner(tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    base = git.commit_files(None, {"linked.py": "one\ntwo", "other.py": "one"}, "Files")
+    edited = git.commit_files(base, {"other.py": "one\ntwo"}, "Edit")
+    head = SymbolicLink(PurePosixPath("linked.py"), "other.py").commit_on(git, edited)
+    assert CommitRange(git, base, head).changed_lines() == (
+        ChangedLines(PurePosixPath("linked.py"), (range(1, 3),), (range(1, 2),)),
+        ChangedLines(PurePosixPath("other.py"), head=(range(2, 3),)),
     )

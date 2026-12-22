@@ -11,6 +11,8 @@ import pytest
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_tree import CommitTree
 
+from basstler_testing.symbolic_link import SymbolicLink
+
 # %% a commit of three files
 
 BLANK_LINES_AROUND = PurePosixPath("blank-lines.txt")
@@ -64,3 +66,21 @@ def test_a_path_the_commit_does_not_hold_is_left_out(tree: CommitTree):
     assert tree.contents((PurePosixPath("missing.txt"), NOT_TEXT)) == {
         NOT_TEXT: CONTENTS[NOT_TEXT]
     }
+
+
+def test_a_path_is_read_as_it_is_named_and_a_symbolic_link_is_told_from_a_file(
+    tmp_path: Path,
+):
+    """
+    A name outside ASCII is not quoted, so the file is found by it.
+    """
+    git = GitCommandRunner(tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    named = PurePosixPath("café.py")
+    base = git.commit_files(None, {str(named): "text"}, "File")
+    link = PurePosixPath("link.py")
+    tree = CommitTree(git, SymbolicLink(link, str(named)).commit_on(git, base))
+    assert tree.contents((named,)) == {named: b"text\n"}
+    assert (tree.file_paths, tree.symbolic_links) == ({named, link}, {link})
