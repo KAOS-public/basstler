@@ -23,6 +23,7 @@ from basstler.code_catalogue.scopes import (
     QualifiedNamePart,
     Scope,
     ScopeKind,
+    WILDCARD,
 )
 from basstler.locations import FileSuffix
 
@@ -85,6 +86,13 @@ class ModuleScopes:
     """
     The names the body of each of its classes binds, by where the class is.
     """
+
+    @property
+    def is_package(self) -> bool:
+        """
+        Whether the file is a package's initializer, so modules can lie in it.
+        """
+        return self.file.name == PythonFileName.PACKAGE_INITIALIZER
 
 
 # %% following imports
@@ -317,48 +325,90 @@ class CommitImportResolver(ImportResolver):
         if step in followed:
             return UnknownReason.MEMBER_NOT_FOUND
         followed |= {step}
-        if path.level:
-            return self.imported_relatively(path, importer, followed)
-        for length in range(len(path.parts), 0, -1):
-            name = QualifiedNamePart.SEPARATOR.join(path.parts[:length])
-            if name in self.unreadable:
-                return UnknownReason.UNREADABLE_MODULE
-            found = self.modules.get(name, ())
-            if len(found) > 1:
-                return UnknownReason.SEVERAL_MODULES
-            if found:
-                return self.within(found[0], path.parts[length:], followed)
-        return self.imported_from_outside(path)
-
-    def imported_relatively(
-        self,
-        path: ImportPath,
-        importer: PurePosixPath,
-        followed: frozenset[FollowedImport],
-    ) -> Resolution:
-        """
-        :param path: A path starting with dots.
-        :param importer: The file importing it.
-        :param followed: As :meth:`ImportResolver.imported`.
-        :return: What it refers to, looked up from the importer's directory.
-        """
         if path.level > len(importer.parents):
             return UnknownReason.MODULE_NOT_FOUND
-        directory = importer.parents[path.level - 1]
-        unreadable = set(self.unreadable.values())
-        for length in range(len(path.parts), -1, -1):
-            module = directory.joinpath(*path.parts[:length])
-            candidates = [module / PythonFileName.PACKAGE_INITIALIZER]
-            if length:
-                candidates.append(module.with_name(f"{module.name}{FileSuffix.PYTHON}"))
-            for candidate in candidates:
-                if candidate in unreadable:
-                    return UnknownReason.UNREADABLE_MODULE
-                if candidate in self.files:
-                    return self.within(
-                        self.files[candidate], path.parts[length:], followed
-                    )
-        return UnknownReason.MODULE_NOT_FOUND
+        module = self.module_at(path, importer, path.module_length)
+        for length, name in enumerate(
+            path.parts[path.module_length :], path.module_length
+        ):
+            if isinstance(module, UnknownReason):
+                return module
+            submodule = self.module_at(path, importer, length + 1)
+            if module is None:
+                module = submodule
+                continue
+            attribute = PackageAttribute(self, module, name, submodule)
+            if attribute.is_from_package:
+                return self.within(module, path.parts[length:], followed)
+            module = attribute.module
+        if isinstance(module, UnknownReason):
+            return module
+        if module is not None:
+            return NameTarget(module.name, module.file)
+        if path.level:
+            return UnknownReason.MODULE_NOT_FOUND
+        return self.imported_from_outside(path)
+
+    def module_at(
+        self, path: ImportPath, importer: PurePosixPath, length: int
+    ) -> ModuleScopes | UnknownReason | None:
+        """
+        :param path: What an import names.
+        :param importer: The file importing it.
+        :param length: How many of the path's parts name the module; none for the
+            package a relative path starts from.
+        :return: The commit's module of that path, why it is unknown, or ``None`` when
+            no file of the commit is it.
+        """
+        if path.level:
+            return self.module_in(
+                importer.parents[path.level - 1].joinpath(*path.parts[:length]),
+                is_package=not length,
+            )
+        name = QualifiedNamePart.SEPARATOR.join(path.parts[:length])
+        if name in self.unreadable:
+            return UnknownReason.UNREADABLE_MODULE
+        found = self.modules.get(name, ())
+        if len(found) > 1:
+            return UnknownReason.SEVERAL_MODULES
+        return found[0] if found else None
+
+    def module_in(
+        self, location: PurePosixPath, is_package: bool
+    ) -> ModuleScopes | UnknownReason | None:
+        """
+        :param location: A module's file without its suffix, or a package's directory.
+        :param is_package: Whether it can only be a package.
+        :return: As :meth:`module_at`.
+        """
+        candidates = [location / PythonFileName.PACKAGE_INITIALIZER]
+        if not is_package:
+            candidates.append(location.with_name(f"{location.name}{FileSuffix.PYTHON}"))
+        for candidate in candidates:
+            if candidate in self.unreadable_files:
+                return UnknownReason.UNREADABLE_MODULE
+            if candidate in self.files:
+                return self.files[candidate]
+        return None
+
+    def holds_in(self, package: ModuleScopes, name: str) -> bool:
+        """
+        :param package: A module of the commit.
+        :param name: A name.
+        :return: Whether it is a package with a module or directory of that name.
+        """
+        location = package.file.parent / name
+        return package.is_package and (
+            location in self.directories
+            or self.module_in(location, is_package=False) is not None
+        )
+
+    @cached_property
+    def unreadable_files(self) -> frozenset[PurePosixPath]:
+        """
+        The files among :attr:`unreadable`.
+        """
+        return frozenset(self.unreadable.values())
 
     def within(
         self,
@@ -368,12 +418,10 @@ class CommitImportResolver(ImportResolver):
     ) -> Resolution:
         """
         :param module: A module of the commit.
-        :param names: Names read from it, each from the one before.
+        :param names: Names read from it, each from the one before, at least one.
         :param followed: As :meth:`ImportResolver.imported`.
-        :return: What the last of them refers to, the module itself without any.
+        :return: What the last of them refers to.
         """
-        if not names:
-            return NameTarget(module.name, module.file)
         names_a_module = len(names) > 1 and names[0] not in module.top_level.bindings
         if names_a_module and not module.top_level.has_wildcard_import:
             return UnknownReason.MODULE_NOT_FOUND
@@ -394,6 +442,13 @@ class CommitImportResolver(ImportResolver):
         if package in self.packages:
             return UnknownReason.MODULE_NOT_FOUND
         return NameTarget(str(path))
+
+    @cached_property
+    def directories(self) -> frozenset[PurePosixPath]:
+        """
+        Every directory holding a module of the commit, at any depth.
+        """
+        return frozenset(parent for file in self.files for parent in file.parents)
 
     @cached_property
     def packages(self) -> frozenset[str]:
@@ -431,3 +486,139 @@ class CommitImportResolver(ImportResolver):
         return frozenset(
             path.partition(QualifiedNamePart.SEPARATOR)[0] for path in dotted_paths
         )
+
+
+# %% a package's names and its modules
+
+
+@dataclass(frozen=True)
+class PackageAttribute:
+    """
+    A name read from a module, which its file may bind and a module in it may have.
+    """
+
+    resolver: CommitImportResolver
+    """
+    What finds the commit's modules.
+    """
+
+    package: ModuleScopes
+    """
+    The module it is read from.
+    """
+
+    name: str
+    """
+    The name.
+    """
+
+    submodule: ModuleScopes | UnknownReason | None
+    """
+    The module of that name in the package, why it is unknown, or ``None`` without one.
+    """
+
+    @property
+    def is_from_package(self) -> bool:
+        """
+        Whether what the package's file binds decides it, which importing the module of
+        the same name later does not replace.
+        """
+        if not self.package.is_package or self.submodule is None:
+            return not self.is_namespace_package
+        return (
+            len(self.bindings) == 1
+            and not self.binds_only_submodule
+            and self.loads_submodule_before_binding
+        )
+
+    @property
+    def module(self) -> ModuleScopes | UnknownReason | None:
+        """
+        The module it is when :attr:`is_from_package` does not hold, or why that is
+        unknown; ``None`` for a directory of modules without a file of its own.
+        """
+        if self.bindings and not self.binds_only_submodule:
+            return UnknownReason.SEVERAL_BINDINGS
+        if not self.bindings and self.may_be_bound_by_wildcard(self.package):
+            return UnknownReason.WILDCARD_IMPORT
+        return self.submodule
+
+    @property
+    def is_namespace_package(self) -> bool:
+        """
+        Whether it can only be a directory of modules without a file of its own.
+        """
+        return not self.bindings and self.resolver.holds_in(self.package, self.name)
+
+    @property
+    def bindings(self) -> frozenset[NameBinding]:
+        """
+        What the package's file binds the name to.
+        """
+        return self.package.top_level.bindings.get(self.name, frozenset())
+
+    @property
+    def binds_only_submodule(self) -> bool:
+        """
+        Whether every binding is an import of the module of that name.
+        """
+        return all(
+            isinstance(binding, ImportedBinding)
+            and self.is_submodule(binding.path, len(binding.path.parts))
+            for binding in self.bindings
+        )
+
+    @property
+    def loads_submodule_before_binding(self) -> bool:
+        """
+        Whether every binding is an import from the module of that name, or from one in
+        it, and always runs.
+        """
+        return self.name not in self.package.top_level.conditional_names and all(
+            isinstance(binding, ImportedBinding)
+            and any(
+                self.is_submodule(binding.path, length)
+                for length in range(1, binding.path.module_length + 1)
+            )
+            for binding in self.bindings
+        )
+
+    def is_submodule(self, path: ImportPath, length: int) -> bool:
+        """
+        :param path: What an import of the package's file names.
+        :param length: How many of its parts to read.
+        :return: Whether they name the module of the name.
+        """
+        return (
+            path.level <= len(self.package.file.parents)
+            and self.resolver.module_at(path, self.package.file, length)
+            is self.submodule
+        )
+
+    def may_be_bound_by_wildcard(
+        self, module: ModuleScopes, seen: frozenset[PurePosixPath] = frozenset()
+    ) -> bool:
+        """
+        :param module: The package, or a module an ``import *`` of it reads.
+        :param seen: The files already looked at, so a cycle ends.
+        :return: Whether an ``import *`` in the module may bind the name.
+        """
+        if module.file in seen:
+            return False
+        for binding in module.top_level.bindings.get(WILDCARD, ()):
+            if not isinstance(binding, ImportedBinding):
+                continue
+            path = binding.path
+            source = (
+                self.resolver.module_at(path, module.file, len(path.parts))
+                if path.level <= len(module.file.parents)
+                else None
+            )
+            if (
+                not isinstance(source, ModuleScopes)
+                or self.name in source.top_level.bindings
+                or self.resolver.holds_in(source, self.name)
+                or self.may_be_bound_by_wildcard(source, seen | {module.file})
+            ):
+                return True
+        return False

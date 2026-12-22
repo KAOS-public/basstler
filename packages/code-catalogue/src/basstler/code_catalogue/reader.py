@@ -32,7 +32,7 @@ from basstler.code_catalogue.definitions import (
     ValueDefinition,
 )
 from basstler.code_catalogue.module_paths import ModulePath
-from basstler.code_catalogue.python_source import LineSpan, ParsedSource
+from basstler.code_catalogue.python_source import FUTURE_MODULE, LineSpan, ParsedSource
 from basstler.code_catalogue.references import (
     Annotation,
     AnyReference,
@@ -230,12 +230,7 @@ class DefinitionReader:
             docstring=ast.get_docstring(self.module.source.tree),
             docstring_lines=self.docstring_lines(self.module.source.tree),
             body_hash=NormalisedCode.from_nodes(
-                statement
-                for statement in body
-                if not isinstance(
-                    statement,
-                    (DefinitionNode, AssignmentNode, ast.Import, ast.ImportFrom),
-                )
+                statement for statement in body if not self.is_recorded_apart(statement)
             ).hash,
             import_root=self.module.path.import_root,
             name_basis=(
@@ -243,6 +238,17 @@ class DefinitionReader:
             ),
             imports=self.imported_names(),
         )
+
+    @staticmethod
+    def is_recorded_apart(statement: ast.stmt) -> bool:
+        """
+        :param statement: A statement of the file's top level.
+        :return: Whether it is a definition or one of the module's imports, which those
+            of ``__future__`` are not.
+        """
+        if isinstance(statement, ast.ImportFrom):
+            return statement.module != FUTURE_MODULE
+        return isinstance(statement, (DefinitionNode, AssignmentNode, ast.Import))
 
     def imported_names(self) -> tuple[Import, ...]:
         """
@@ -252,7 +258,7 @@ class DefinitionReader:
             Import(
                 name.bound_name,
                 self.reference(
-                    str(name.path),
+                    name.written_path,
                     name.path.parts[-1] if name.path.parts else None,
                     self.resolver.bound_to(ImportedBinding(name.path), ()),
                 ),
@@ -260,7 +266,7 @@ class DefinitionReader:
             )
             for name in sorted(
                 self.module.scope_reader.imported_names,
-                key=lambda name: (name.bound_name, str(name.path), name.lines.first),
+                key=lambda name: (name.bound_name, name.written_path, name.lines.first),
             )
         )
 

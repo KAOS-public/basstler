@@ -354,8 +354,8 @@ class Import(ValidatedJSONModel):
 
     reference: AnyReference
     """
-    What it is bound to, its text the dotted path the statement names; the module read
-    by a wildcard import.
+    What it is bound to, its text the dotted path the statement names: the package ``a``
+    for ``import a.b``, whose text is ``a.b``; the module read by a wildcard import.
     """
 
     lines: LineSpan

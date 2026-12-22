@@ -256,7 +256,7 @@ One name an import statement binds.
 | Field | Type | Meaning |
 |---|---|---|
 | `bound_name` | `str` | The name the rest of the file uses; `*` for a wildcard import. |
-| `reference` | `AnyReference` | What it is bound to, its text the dotted path the statement names; the module read by a wildcard import. |
+| `reference` | `AnyReference` | What it is bound to, its text the dotted path the statement names: the package `a` for `import a.b`, whose text is `a.b`; the module read by a wildcard import. |
 | `lines` | `LineSpan` | The lines naming it, not those of the rest of its statement. |
 
 ### ModuleDefinition

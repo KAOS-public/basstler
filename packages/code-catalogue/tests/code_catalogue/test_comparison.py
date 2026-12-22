@@ -299,3 +299,38 @@ def test_a_file_both_commits_hold_the_same_is_read_again_when_its_import_moved(
     )
     row = CatalogueLookup(reader.catalogue()).one("figures.rows.shape_row.ShapeRow")
     assert [reference.file for reference in row.references] == [PurePosixPath(moved_to)]
+
+
+# %% what a changed import names
+
+
+@pytest.mark.parametrize(
+    ("base", "head", "changed_part"),
+    [
+        ("import p.a", "import p.b", DefinitionPart.IMPORTS),
+        ("import p.a", "import p", DefinitionPart.IMPORTS),
+        (
+            "from __future__ import annotations",
+            "from __future__ import division",
+            DefinitionPart.BODY,
+        ),
+    ],
+)
+def test_an_import_naming_another_module_is_a_change(
+    tmp_path: Path, base: str, head: str, changed_part: DefinitionPart
+):
+    """
+    A module binding the same name through another module, or compiled in another way,
+    is changed, and the line is not taken for formatting.
+    """
+    git = SampleCommits.empty_repository(tmp_path)
+    file = "module.py"
+    first = git.commit_files(None, {file: base}, "Base")
+    comparison = CatalogueComparison.between(
+        git, first, git.commit_files(first, {file: head}, "Head")
+    )
+    (change,) = comparison.changes
+    assert change.changed_parts == (changed_part,)
+    assert [uncovered.reason for uncovered in comparison.uncovered] == [
+        UncoveredReason.ONLY_IN_MODULE
+    ]

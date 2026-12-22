@@ -149,3 +149,33 @@ def test_a_namespace_package_of_several_distributions_is_one_package(tmp_path: P
             PurePosixPath("core/src/figures/areas.py"),
         ),
     )
+
+
+# %% a package's names and its modules
+
+
+def test_a_name_a_package_binds_is_told_from_its_module_of_that_name(tmp_path: Path):
+    """
+    What the package's file imports from the module is the class; a name only a module
+    has is the module; where Python's answer depends on what else was imported, or on a
+    block that may not run, it is unknown.
+    """
+    catalogue = SampleCommits.catalogue_of(tmp_path, CodeCatalogueSample.PACKAGE_NAMES)
+    assert {
+        one.name: one.bases[0].definition
+        for one in catalogue.definitions
+        if isinstance(one, ClassDefinition) and one.bases
+    } == {
+        "ImportedName": "figures.areas.areas",
+        "ReadFromThePackage": "figures.areas.areas",
+        "RenamedModule": "figures.areas.areas",
+        "FromTheModule": "figures.areas.areas",
+        "InAnImportedModule": "figures.colours.colours",
+        "InAModuleReadFromThePackage": "figures.colours.colours",
+        "InAnUnboundModule": "figures.unbound.unbound",
+        "InADirectory": "figures.nested.parts.Part",
+        "FromAShadowedModule": "figures.defined.defined",
+        "DefinedInThePackage": UnknownReason.SEVERAL_BINDINGS,
+        "BoundForTypeCheckers": UnknownReason.SEVERAL_BINDINGS,
+        "BoundByAWildcard": UnknownReason.WILDCARD_IMPORT,
+    }

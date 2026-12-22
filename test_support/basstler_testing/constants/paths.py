@@ -1261,6 +1261,12 @@ class CodeCatalogueSample(PathEnumeration):
     has another shape.
     """
 
+    PACKAGE_NAMES = DIRECTORY / "package-names"
+    """
+    A package whose initializer binds a name in each way one of its modules may have it
+    too, with a class deriving from what each import of the name gives.
+    """
+
     CONDITIONAL = DIRECTORY / "conditional.py"
     """
     A module defining a class under an ``if``, beside a value.

@@ -81,12 +81,18 @@ class ImportPath:
     How many dots it starts with; none for an absolute path.
     """
 
+    module_length: int = 0
+    """
+    How many of :attr:`parts` the statement names a module by; each part after them is
+    read from the one before, as an attribute or else as a submodule.
+    """
+
     def attribute(self, names: tuple[str, ...]) -> ImportPath:
         """
         :param names: Names read from what this path names, each from the one before.
         :return: The path of the last of them.
         """
-        return ImportPath((*self.parts, *names), self.level)
+        return replace(self, parts=(*self.parts, *names))
 
     def __str__(self) -> str:
         """
@@ -111,6 +117,12 @@ class ImportedName:
     path: ImportPath
     """
     What it is bound to; the module read by an ``import *``.
+    """
+
+    written_path: str
+    """
+    The dotted path the statement names, which for ``import a.b`` is more than the
+    package it binds.
     """
 
     lines: LineSpan
@@ -210,13 +222,23 @@ class Scope:
     Whether an ``import *`` may bind further names.
     """
 
+    conditional_names: frozenset[str] = frozenset()
+    """
+    The names an import binds in a block, such as an ``if`` or a ``try``, that may not
+    run.
+    """
+
     @classmethod
     def from_bindings(
-        cls, kind: ScopeKind, bindings: Iterable[tuple[str, NameBinding]]
+        cls,
+        kind: ScopeKind,
+        bindings: Iterable[tuple[str, NameBinding]],
+        conditional_names: frozenset[str] = frozenset(),
     ) -> Scope:
         """
         :param kind: Whose names they are.
         :param bindings: Each name bound, with what it is bound to.
+        :param conditional_names: As :attr:`conditional_names`.
         :return: The scope of those names.
         """
         collected: dict[str, set[NameBinding]] = {}
@@ -226,6 +248,7 @@ class Scope:
             kind,
             {name: frozenset(bound) for name, bound in collected.items()},
             WILDCARD in collected,
+            conditional_names,
         )
 
 
@@ -359,6 +382,13 @@ class ScopeReader:
                 *self.bindings_in(self.source.tree.body, LocalPath(), is_module=True),
                 *rebound,
             ),
+            frozenset(
+                name.bound_name
+                for node in self.own_statements(self.source.tree.body)
+                if isinstance(node, (ast.Import, ast.ImportFrom))
+                and node not in self.source.tree.body
+                for name in self.names_imported_by(node)
+            ),
         )
 
     def class_scope(self, node: ast.ClassDef, path: LocalPath) -> Scope:
@@ -433,7 +463,8 @@ class ScopeReader:
                 path = tuple(alias.name.split(QualifiedNamePart.SEPARATOR))
                 yield ImportedName(
                     alias.asname or path[0],
-                    ImportPath(path if alias.asname else path[:1]),
+                    ImportPath(path if alias.asname else path[:1], module_length=1),
+                    alias.name,
                     LineSpan(alias.lineno, alias.end_lineno),
                 )
         if isinstance(node, ast.ImportFrom) and node.module != FUTURE_MODULE:
@@ -441,12 +472,15 @@ class ScopeReader:
                 node.module.split(QualifiedNamePart.SEPARATOR) if node.module else ()
             )
             for alias in node.names:
+                path = ImportPath(
+                    module if alias.name == WILDCARD else (*module, alias.name),
+                    node.level,
+                    len(module),
+                )
                 yield ImportedName(
                     alias.asname or alias.name,
-                    ImportPath(
-                        module if alias.name == WILDCARD else (*module, alias.name),
-                        node.level,
-                    ),
+                    path,
+                    str(path),
                     LineSpan(alias.lineno, alias.end_lineno),
                 )
 
