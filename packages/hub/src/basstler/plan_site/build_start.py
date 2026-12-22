@@ -269,13 +269,19 @@ def start_build() -> StackExitCode:
 def check_access() -> StackExitCode:
     """
     Print how this session gets access to the site repository, and nothing when it
-    already has it or no plan site lists this repository.
+    already has it.
 
-    :return: :attr:`StackExitCode.SUCCESS`, also when the access is missing: the line printed is the answer.
+    :return: :attr:`StackExitCode.SUCCESS`, also when the access is missing: the line
+        printed is the answer; :attr:`StackExitCode.PLAN_SITE_UNRESOLVED` when there is
+        no site repository to reach.
     """
     site = recorded_site()
     if site is None:
-        return StackExitCode.SUCCESS
+        logger.info(
+            "the notes a plan save reads name no repository the plan site is built in, "
+            "so it starts no build"
+        )
+        return StackExitCode.PLAN_SITE_UNRESOLVED
     missing = SiteAccess(site=site).missing_access(
         client=GitHubRestClient(), in_cloud_session=ClaudeCodeVariable.REMOTE.is_true()
     )

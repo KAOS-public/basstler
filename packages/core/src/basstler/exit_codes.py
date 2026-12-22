@@ -114,6 +114,11 @@ class StackExitCode(ExitCode):
     The two branches compared conflict; the report names every conflicting path.
     """
 
+    PLAN_SITE_UNRESOLVED = 14
+    """
+    The notes name no repository the plan site is built in; the output says so.
+    """
+
     @property
     def name_for_a_caller(self) -> str:
         """
