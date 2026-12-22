@@ -462,17 +462,17 @@ if DEFAULT_BRANCH_REPORT="$("${BASSTLER_PYTHON}" -m "${DEFAULT_BRANCH_SYNC_MODUL
   SUMMARY_DEFAULT_BRANCH="${DEFAULT_BRANCH_REPORT}"
 fi
 
-# The playbook's session-start steps, each printing its own row. Run before the setup
-# check, which reads what some of them write. Never fatal: a runner that cannot run
-# leaves one row saying so.
+# The playbook's session-start steps, each printing its own row. An empty line comes
+# once those that write are done: the setup check reads what they wrote, and runs beside
+# the others. Never fatal: a runner that cannot run leaves one row saying so.
+SESSION_START_FINISHED="finished"
 SESSION_START_ERRORS="$(mktemp)"
-if ! SESSION_START_ROWS="$("${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" \
-    < /dev/null 2> "${SESSION_START_ERRORS}")"; then
-  SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
-    "$(tail -n 1 "${SESSION_START_ERRORS}")" \
-    "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")"
-fi
-rm -f "${SESSION_START_ERRORS}"
+SESSION_START_ROWS=""
+exec 3< <("${BASSTLER_PYTHON}" -m "${SESSION_START_MODULE}" --separate-checks \
+  < /dev/null 2> "${SESSION_START_ERRORS}" && printf '%s\n' "${SESSION_START_FINISHED}")
+while IFS= read -r SESSION_START_ROW <&3 && [ -n "${SESSION_START_ROW}" ]; do
+  SESSION_START_ROWS="${SESSION_START_ROWS}${SESSION_START_ROW}"$'\n'
+done
 
 # Setup verdict from check-setup.sh, run last so it sees what this run wrote.
 SUMMARY_SETUP="$(setup_line_not_checked "${CHECK_SETUP_SCRIPT}")"
@@ -489,6 +489,19 @@ if [ -f "${CHECK_SETUP_SCRIPT}" ]; then
       "${NEEDS_SETUP_ROWS}")"
   fi
 fi
+
+SESSION_START_ROWS="${SESSION_START_ROWS}$(cat <&3)"
+exec 3<&-
+case "${SESSION_START_ROWS}" in
+  *"${SESSION_START_FINISHED}")
+    SESSION_START_ROWS="${SESSION_START_ROWS%"${SESSION_START_FINISHED}"}"
+    SESSION_START_ROWS="${SESSION_START_ROWS%$'\n'}" ;;
+  *)
+    SESSION_START_ROWS="  steps:           $(session_start_steps_line_not_run \
+      "$(tail -n 1 "${SESSION_START_ERRORS}")" \
+      "\"\${BASSTLER_PYTHON}\" -m ${SESSION_START_MODULE}")" ;;
+esac
+rm -f "${SESSION_START_ERRORS}"
 
 cat <<SUMMARY
 session-start.sh summary:

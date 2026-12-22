@@ -12,9 +12,11 @@ import importlib
 import os
 import sys
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from enum import IntEnum
+from itertools import chain
 from pathlib import Path
 from time import monotonic
 from typing import NoReturn
@@ -244,32 +246,56 @@ class SessionStart:
         self, project_root: Path, deadline_seconds: float
     ) -> tuple[SummaryRow, ...]:
         """
+        Run every step, as :meth:`answered_rows` does.
+
+        :param project_root: The checkout the session works in.
+        :param deadline_seconds: How long the whole run is waited for.
+        :return: A row for each step, in :attr:`ordered_steps` order.
+        """
+        return tuple(
+            chain.from_iterable(self.answered_rows(project_root, deadline_seconds))
+        )
+
+    def answered_rows(
+        self, project_root: Path, deadline_seconds: float
+    ) -> Iterator[tuple[SummaryRow, ...]]:
+        """
         Run the steps before the checks one after another, then the checks at the same
         time, until the deadline; a step still running then is left to run on, and the
         steps after a local one still running are not started.
 
         :param project_root: The checkout the session works in.
         :param deadline_seconds: How long the whole run is waited for.
-        :return: A row for each step, in :attr:`ordered_steps` order.
+        :return: The rows of the steps before the checks once those are done, then the
+            rows of the checks started, each in :attr:`ordered_steps` order. The first
+            holds the checks' rows too where a late step kept them from starting.
         """
         end = monotonic() + deadline_seconds
+        steps = self.ordered_steps
+        checks = [step for step in steps if step.phase is SessionStartPhase.CHECK]
+        local_steps = steps[: len(steps) - len(checks)]
         executor = ThreadPoolExecutor()
         runs = []
-        for step in self.ordered_steps:
+        for step in local_steps:
             run = StepRun(step, executor.submit(step.run, project_root))
             runs.append(run)
-            if step.phase is SessionStartPhase.CHECK:
-                continue
             wait((run.answer,), timeout=max(0.0, end - monotonic()))
             if not run.answer.done():
                 break
-        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))
-        executor.shutdown(wait=False, cancel_futures=True)
-        unstarted = self.ordered_steps[len(runs) :]
-        return tuple(run.row(deadline_seconds) for run in runs) + tuple(
+        unstarted = local_steps[len(runs) :]
+        if not all(run.answer.done() for run in runs):
+            unstarted += checks
+            checks = []
+        yield tuple(run.row(deadline_seconds) for run in runs) + tuple(
             SummaryRow.from_lateness(step.summary_label, deadline_seconds)
             for step in unstarted
         )
+        runs = [
+            StepRun(step, executor.submit(step.run, project_root)) for step in checks
+        ]
+        wait([run.answer for run in runs], timeout=max(0.0, end - monotonic()))
+        executor.shutdown(wait=False, cancel_futures=True)
+        yield tuple(run.row(deadline_seconds) for run in runs)
 
 
 # %% the command line
@@ -281,25 +307,32 @@ The command, which prints the summary rows of the project's session-start steps.
 
 
 @app.default
-def start_session(deadline_seconds: float = 20.0) -> NoReturn:
+def start_session(
+    deadline_seconds: float = 20.0, separate_checks: bool = False
+) -> NoReturn:
     """
     Run the project's session-start steps and print their rows; whatever a step or a
     process it starts writes to standard output goes to standard error, and a step still
     running at the deadline is not waited for.
 
     :param deadline_seconds: How long the whole run is waited for.
+    :param separate_checks: Whether to print an empty line between the rows of the steps
+        before the checks, as soon as those are done, and the rows of the checks.
     """
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
     sys.stdout.flush()
-    summary = os.fdopen(os.dup(sys.stdout.fileno()), "w", encoding="utf-8")
-    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
-    rows = SessionStart(PlaybookFile(project_root).read()).run(
-        project_root, deadline_seconds
+    summary = os.fdopen(
+        os.dup(sys.stdout.fileno()), "w", encoding="utf-8", newline="\n"
     )
-    summary.write("".join(f"{row.rendered}\n" for row in rows))
-    summary.flush()
+    os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+    session_start = SessionStart(PlaybookFile(project_root).read())
+    endings = ("\n" if separate_checks else "", "")
+    answered = session_start.answered_rows(project_root, deadline_seconds)
+    for rows, ending in zip(answered, endings, strict=True):
+        summary.write("".join(f"{row.rendered}\n" for row in rows) + ending)
+        summary.flush()
     sys.stdout.flush()
     sys.stderr.flush()
     os._exit(StackExitCode.SUCCESS)
