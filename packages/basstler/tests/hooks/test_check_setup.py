@@ -1172,7 +1172,75 @@ def test_a_file_that_is_not_text_costs_its_own_row_only(
     assert report.results == readable.results
 
 
-# %% a check that hangs
+# %% the command by itself
+
+
+def run_setup_command(
+    repository: ScratchRepository,
+    *arguments: str,
+    directory: Path,
+    **environment_overrides: str,
+) -> subprocess.CompletedProcess[str]:
+    """
+    Run ``basstler setup check``.
+
+    :param repository: The repository whose plugin is checked.
+    :param arguments: What the command is given.
+    :param directory: Where it runs.
+    :param environment_overrides: Variables to set for the run.
+    :return: The finished command, which has a minute to end.
+    """
+    return subprocess.run(
+        (
+            sys.executable,
+            "-m",
+            PackageLocation.DIRECTORY.name,
+            setup_app.name[0],
+            "check",
+            *arguments,
+        ),
+        cwd=directory,
+        env=repository.runner_environment(
+            **{
+                BasstlerVariable.PLUGIN_ROOT: str(repository.plugin_root),
+                **environment_overrides,
+            }
+        ),
+        capture_output=True,
+        encoding="utf-8",
+        timeout=HangingCheck.seconds / 60,
+    )
+
+
+@pytest.mark.parametrize("names_project", [False, True], ids=["here", "by session"])
+def test_the_command_refuses_outside_a_repository_as_the_script_does(
+    check_setup_repository: ScratchRepository,
+    outside_any_repository: Path,
+    names_project: bool,
+):
+    """
+    One line says why nothing was checked, whether the session names its project or the
+    command runs where it is.
+    """
+    by_the_script = run_check_setup_outside(
+        check_setup_repository, outside_any_repository
+    )
+
+    by_the_command = run_setup_command(
+        check_setup_repository,
+        directory=outside_any_repository,
+        **{
+            ClaudeCodeVariable.PROJECT_DIRECTORY: (
+                str(outside_any_repository) if names_project else ""
+            )
+        },
+    )
+
+    assert (by_the_command.stdout, by_the_command.stderr) == (
+        by_the_script.stdout,
+        by_the_script.stderr,
+    )
+    assert by_the_command.returncode == SetupCheckExitCode.NOT_IN_REPOSITORY
 
 
 def test_a_check_that_hangs_does_not_hold_the_command(
@@ -1188,28 +1256,16 @@ def test_a_check_that_hangs_does_not_hold_the_command(
         dirs_exist_ok=True,
     )
 
-    process = subprocess.run(
-        (
-            sys.executable,
-            "-m",
-            PackageLocation.DIRECTORY.name,
-            setup_app.name[0],
-            "check",
-            "--time-limit-seconds",
-            f"{time_limit_seconds}",
-        ),
-        cwd=check_setup_repository.project_root,
-        env=check_setup_repository.runner_environment(
-            **{
-                BasstlerVariable.PLUGIN_ROOT: str(check_setup_repository.plugin_root),
-                PythonVariable.IMPORT_PATH: os.fspath(
-                    Path(basstler_testing.__file__).parent.parent
-                ),
-            }
-        ),
-        capture_output=True,
-        encoding="utf-8",
-        timeout=HangingCheck.seconds / 60,
+    process = run_setup_command(
+        check_setup_repository,
+        "--time-limit-seconds",
+        f"{time_limit_seconds}",
+        directory=check_setup_repository.project_root,
+        **{
+            PythonVariable.IMPORT_PATH: os.fspath(
+                Path(basstler_testing.__file__).parent.parent
+            )
+        },
     )
 
     report = SetupReport.from_completed_process(process=process)
