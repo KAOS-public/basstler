@@ -257,7 +257,8 @@ def test_an_install_still_running_is_waited_for_rather_than_repeated(
         stdout=subprocess.PIPE,
         encoding="utf-8",
     )
-    hold_install_lock(entry_point_repository, running_install.pid)
+    assert running_install.stdout is not None
+    hold_install_lock(entry_point_repository, int(running_install.stdout.readline()))
     call_log = tmp_path / "uv-calls"
 
     result = run_entry_point(
