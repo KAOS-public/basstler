@@ -295,9 +295,14 @@ class ServiceControllerStubVariable(StrEnum):
     The status each call exits with; unset, 0.
     """
 
-    SECONDS = "STUB_SYSTEMCTL_SECONDS"
+    HELD_CALL = "STUB_SYSTEMCTL_HELD_CALL"
     """
-    How long each call takes once it is logged; unset, no time.
+    The word of the calls that wait, once logged, for :attr:`LET_GO`; unset, none does.
+    """
+
+    LET_GO = "STUB_SYSTEMCTL_LET_GO"
+    """
+    The file whose existence lets the held calls go on.
     """
 
 

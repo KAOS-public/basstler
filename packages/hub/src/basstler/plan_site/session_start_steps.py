@@ -78,7 +78,9 @@ class LocalServiceUpdate(HasCommand, SessionStartStep):
             record = RecordedCall(
                 self.command, Path(directory) / "move.json"
             ).run_outliving_this_process()
+        moved = record.output.strip()
         if record.exit_code == 0:
-            return StepReport(record.output.strip())
+            # Another session may have made the move meanwhile, which prints nothing.
+            return StepReport(moved) if moved else None
         *_, error = ("", *(record.error_output or record.output).strip().splitlines())
         return StepReport(LocalServiceLine.MOVE_FAILED.format(error=error))

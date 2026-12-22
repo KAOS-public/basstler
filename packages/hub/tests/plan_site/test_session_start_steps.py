@@ -7,10 +7,13 @@ from __future__ import annotations
 
 import os
 import signal
+import socket
 import subprocess
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -23,10 +26,11 @@ from basstler.package_map import Distribution
 from basstler.plan_site import local_commands
 from basstler.plan_site.contribution import HubContribution
 from basstler.plan_site.local_commands import Desktop, LocalSiteCommand, ServeSettings
+from basstler.plan_site.local_server import LocalSiteServer
 from basstler.plan_site.session_start_steps import LocalServiceUpdate
 from basstler.plan_site.user_service import SystemctlWord, UserService
 from basstler.playbook.contribution import PackageContribution
-from basstler.playbook.session_start import StepReport, SummaryRow
+from basstler.playbook.session_start import Deadline, StepReport
 from basstler.program_call import ProgramCall
 from basstler.text_file import TextFile
 
@@ -148,69 +152,165 @@ def test_says_nothing_of_a_service_already_on_this_release(
     assert LocalServiceUpdate(printing("moved", 0)).run(tmp_path) is None
 
 
-# %% a move the session start does not wait for
-
-CONTROLLER_SECONDS = 1.5
-"""
-How long each of the three calls of the service's controller takes.
-"""
-
-
-def start_session_moving_the_service(
-    project_root: Path, deadline_seconds: float
-) -> subprocess.Popen[str]:
+def test_says_nothing_where_another_session_finished_the_move_meanwhile(
+    service_kind: type[UserService], tmp_path: Path
+):
     """
-    :param project_root: The project, given a playbook that only moves the service.
-    :param deadline_seconds: How long the session start waits for the move.
-    :return: The started runner of the session-start steps, in a process group of its
-        own.
+    The command then finds nothing to move, and prints nothing.
     """
-    TextFile(project_root / ProjectLocation.PLAYBOOK).write(
-        TextFile(PlaybookSnippet.LOCAL_SERVICE_UPDATE / ProjectLocation.PLAYBOOK).read()
-    )
-    return subprocess.Popen(
-        (
-            sys.executable,
-            "-m",
-            basstler.playbook.session_start.__name__,
-            "--deadline-seconds",
-            str(deadline_seconds),
-        ),
-        stdout=subprocess.PIPE,
-        encoding="utf-8",
-        env={**os.environ, ClaudeCodeVariable.PROJECT_DIRECTORY: str(project_root)},
-        start_new_session=True,
-    )
+    write_service(service_kind, OLDER_RELEASE)
+
+    assert LocalServiceUpdate(printing("", 0)).run(tmp_path) is None
+
+
+# %% a move held on its way
+
+
+@dataclass(frozen=True)
+class HeldMove:
+    """
+    A session start's move of the service, held at one call of the service's controller.
+    """
+
+    session_start: subprocess.Popen[str]
+    """
+    The runner of the session-start steps, in a process group of its own.
+    """
+
+    controller_log: Path
+    """
+    The calls the service's controller was given.
+    """
+
+    let_go: Path
+    """
+    The file whose existence lets the move go on.
+    """
+
+    @classmethod
+    def begin(
+        cls, project_root: Path, controller_log: Path, let_go: Path, held_call: str
+    ) -> HeldMove:
+        """
+        Start a session that only moves the service, and wait until its move is held.
+
+        :param project_root: The project the session works in.
+        :param controller_log: The calls the service's controller is given.
+        :param let_go: The file whose existence lets the move go on.
+        :param held_call: The word of the call the move is held at.
+        :return: The held move.
+        """
+        TextFile(project_root / ProjectLocation.PLAYBOOK).write(
+            TextFile(
+                PlaybookSnippet.LOCAL_SERVICE_UPDATE / ProjectLocation.PLAYBOOK
+            ).read()
+        )
+        session_start = subprocess.Popen(
+            (
+                sys.executable,
+                "-m",
+                basstler.playbook.session_start.__name__,
+                "--deadline-seconds",
+                str(PATIENCE_SECONDS),
+            ),
+            stdout=subprocess.PIPE,
+            encoding="utf-8",
+            env={
+                **os.environ,
+                ClaudeCodeVariable.PROJECT_DIRECTORY: str(project_root),
+                ServiceControllerStubVariable.HELD_CALL: held_call,
+                ServiceControllerStubVariable.LET_GO: str(let_go),
+            },
+            start_new_session=True,
+        )
+        wait_until(
+            lambda: (
+                controller_log.exists() and held_call in calls_in(controller_log)[-1]
+            )
+        )
+        return cls(session_start, controller_log, let_go)
+
+    def finish(self) -> list[str]:
+        """
+        Let the move go on, and wait for its last call.
+
+        :return: Every call the service's controller was given.
+        """
+        self.let_go.touch()
+        wait_until(lambda: SystemctlWord.RESTART in calls_in(self.controller_log)[-1])
+        return calls_in(self.controller_log)
+
+
+PATIENCE_SECONDS = 120
+"""
+How long a test waits for what is certain to happen, so a slow computer fails none.
+"""
 
 
 def wait_until(condition: Callable[[], bool]) -> None:
     """
-    :param condition: What to wait for, for at most 30 seconds.
+    :param condition: What to wait for, for at most :data:`PATIENCE_SECONDS`.
     """
-    give_up = time.monotonic() + 30
-    while not condition() and time.monotonic() < give_up:
+    give_up = time.monotonic() + PATIENCE_SECONDS
+    while not condition():
+        assert time.monotonic() < give_up
         time.sleep(0.05)
 
 
-def assert_the_service_was_moved(kind: type[UserService], controller_log: Path) -> None:
+def calls_in(controller_log: Path) -> list[str]:
     """
-    Wait for the move to end, then check that it is whole.
-
-    :param kind: The kind of service.
     :param controller_log: The calls the service's controller was given.
+    :return: Each call's arguments, at least one line.
     """
-    wait_until(lambda: kind.installed_for_current_user().release == SESSION_RELEASE)
-    service = kind.installed_for_current_user()
-    assert service.release == SESSION_RELEASE
-    assert TextFile(controller_log).read().splitlines() == [
-        " ".join(step.arguments) for step in service.starting_steps()
-    ]
+    return TextFile(controller_log).read().splitlines() or [""]
+
+
+def starting_calls(kind: type[UserService]) -> list[str]:
+    """
+    :param kind: The kind of service.
+    :return: The calls that start the installed service once.
+    """
+    steps = kind.installed_for_current_user().starting_steps()
+    return [" ".join(step.arguments) for step in steps]
+
+
+@pytest.fixture
+def let_go(tmp_path: Path) -> Iterator[Path]:
+    """
+    :return: The file that lets held calls go on, written once the test is over at the
+        latest.
+    """
+    file = tmp_path / "let-go"
+    yield file
+    file.touch()
+
+
+# %% a move the session start does not wait for
+
+
+@dataclass(frozen=True)
+class DeadlineOnceHeld(Deadline):
+    """
+    A deadline that passes when the service's controller is given its first call.
+    """
+
+    controller_log: Path
+    """
+    The calls the service's controller was given.
+    """
+
+    def wait_for(self, *answers: Future) -> None:
+        """
+        :meth:`Deadline.wait_for`, until the first call.
+        """
+        wait_until(self.controller_log.exists)
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
 def test_a_move_that_outlasts_the_deadline_still_ends(
     service_kind: type[UserService],
     systemctl_log: Path,
+    let_go: Path,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ):
@@ -218,39 +318,104 @@ def test_a_move_that_outlasts_the_deadline_still_ends(
     The session goes on at the deadline, and the service is started all the same.
     """
     write_service(service_kind, OLDER_RELEASE)
-    monkeypatch.setenv(ServiceControllerStubVariable.SECONDS, str(CONTROLLER_SECONDS))
+    monkeypatch.setenv(ServiceControllerStubVariable.HELD_CALL, SystemctlWord.USER)
+    monkeypatch.setenv(ServiceControllerStubVariable.LET_GO, str(let_go))
 
-    session_start = start_session_moving_the_service(tmp_path, CONTROLLER_SECONDS)
-    rows, _ = session_start.communicate()
+    with ThreadPoolExecutor() as executor:
+        answer = LocalServiceUpdate().answer_by(
+            DeadlineOnceHeld(0.0, systemctl_log), executor, tmp_path
+        )
+        answered_by_the_deadline = answer.done()
+        let_go.touch()
 
-    late = SummaryRow.from_lateness(
-        LocalServiceUpdate.summary_label, CONTROLLER_SECONDS
-    )
-    assert rows == f"{late.rendered}\n"
-    assert service_kind.installed_for_current_user().release != SESSION_RELEASE
-    assert_the_service_was_moved(service_kind, systemctl_log)
+    assert not answered_by_the_deadline
+    assert answer.exception() is None
+    assert service_kind.installed_for_current_user().release == SESSION_RELEASE
+    assert calls_in(systemctl_log) == starting_calls(service_kind)
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
 def test_a_move_survives_the_session_start_that_began_it(
-    service_kind: type[UserService],
-    systemctl_log: Path,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    service_kind: type[UserService], systemctl_log: Path, let_go: Path, tmp_path: Path
 ):
     """
     A session start killed with every process of its group leaves no service stopped.
     """
     write_service(service_kind, OLDER_RELEASE)
-    monkeypatch.setenv(ServiceControllerStubVariable.SECONDS, str(CONTROLLER_SECONDS))
+    move = HeldMove.begin(
+        tmp_path, systemctl_log, let_go, held_call=SystemctlWord.DAEMON_RELOAD
+    )
 
-    session_start = start_session_moving_the_service(tmp_path, 30)
-    wait_until(systemctl_log.exists)
-    os.killpg(session_start.pid, signal.SIGKILL)
+    os.killpg(move.session_start.pid, signal.SIGKILL)
 
-    assert session_start.wait() == -signal.SIGKILL
-    assert SystemctlWord.RESTART not in TextFile(systemctl_log).read()
-    assert_the_service_was_moved(service_kind, systemctl_log)
+    assert move.session_start.wait() == -signal.SIGKILL
+    assert move.finish() == starting_calls(service_kind)
+    assert service_kind.installed_for_current_user().release == SESSION_RELEASE
+
+
+# %% a session that starts while another one moves the service
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.parametrize(
+    "later_session_release",
+    [ReleaseVersion(4, 7, 5), SESSION_RELEASE],
+    ids=["older-release", "same-release"],
+)
+def test_a_session_starting_during_a_move_leaves_the_service_to_it(
+    service_kind: type[UserService],
+    systemctl_log: Path,
+    let_go: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    later_session_release: ReleaseVersion,
+):
+    """
+    A second move would restart the service twice, or end on the older release.
+    """
+    write_service(service_kind, OLDER_RELEASE)
+    move = HeldMove.begin(
+        tmp_path, systemctl_log, let_go, held_call=SystemctlWord.DAEMON_RELOAD
+    )
+    monkeypatch.setattr(
+        ReleaseVersion, "installed", lambda distribution: later_session_release
+    )
+
+    report = LocalServiceUpdate(printing("moved again", 0)).run(tmp_path)
+
+    assert report is None
+    assert move.finish() == starting_calls(service_kind)
+    assert service_kind.installed_for_current_user().release == SESSION_RELEASE
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_session_starting_while_the_old_server_stops_does_not_find_its_port_taken(
+    service_kind: type[UserService],
+    systemctl_log: Path,
+    let_go: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    The server on the port is the user's own site, which the first move is replacing.
+    """
+    with socket.socket() as old_server:
+        old_server.bind((LocalSiteServer.loopback_address, 0))
+        service_kind.for_current_user(
+            ServeSettings(port=old_server.getsockname()[1]).service_command(),
+            OLDER_RELEASE,
+        ).write_definition()
+        move = HeldMove.begin(
+            tmp_path, systemctl_log, let_go, held_call=SystemctlWord.RESTART
+        )
+        old_server.listen()
+        # The controller no longer calls the stopping service active.
+        monkeypatch.setenv(ServiceControllerStubVariable.EXIT_CODE, "3")
+
+        report = LocalServiceUpdate().run(tmp_path)
+
+    assert report is None
+    assert move.finish() == starting_calls(service_kind)
 
 
 # %% the default playbook

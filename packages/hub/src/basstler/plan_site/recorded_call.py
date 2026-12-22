@@ -18,6 +18,11 @@ from basstler.plan_site import detached_start
 from basstler.program_call import HasCommand, ProgramCall
 from basstler.text_file import TextFile
 
+POLL_SECONDS = 0.05
+"""
+How long to wait between looks at whether a command has ended.
+"""
+
 # %% the record
 
 
@@ -66,12 +71,11 @@ class RecordedCall(HasCommand):
         unfinished.write(json.dumps(record.to_json()))
         unfinished.path.replace(self.record_path)
 
-    def run_outliving_this_process(self, poll_seconds: float = 0.05) -> CallRecord:
+    def run_outliving_this_process(self) -> CallRecord:
         """
         Run the command where ending this process, or its whole process tree, leaves it
         running, and wait for its end.
 
-        :param poll_seconds: How long to wait between looks at whether it has ended.
         :return: How it ended.
         """
         ProgramCall(
@@ -87,7 +91,7 @@ class RecordedCall(HasCommand):
             ),
         ).run().check_returncode()
         while not self.record_path.exists():
-            time.sleep(poll_seconds)
+            time.sleep(POLL_SECONDS)
         return CallRecord.from_json(json.loads(TextFile(self.record_path).read()))
 
 

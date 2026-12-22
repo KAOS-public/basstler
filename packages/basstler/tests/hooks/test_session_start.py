@@ -283,6 +283,20 @@ def run_session_start(
     )
 
 
+def declare_playbook(
+    repository: ScratchRepository, playbook_directory: PlaybookSnippet
+) -> None:
+    """
+    Give the project the playbook module in *playbook_directory*.
+
+    :param repository: The fixture-built scratch repository.
+    :param playbook_directory: The snippet whose playbook module the project declares.
+    """
+    TextFile(repository.project_root / ProjectLocation.PLAYBOOK).write(
+        TextFile(playbook_directory / ProjectLocation.PLAYBOOK).read()
+    )
+
+
 def publish_and_run(
     repository: ScratchRepository,
     notes_branch_files: Mapping[str, str] | None = None,
@@ -753,6 +767,7 @@ def test_a_pointer_holding_a_credential_is_reported_without_showing_it(
         pointing_origin.url_rewriting_key(str(pointing_origin.notes_remote_path)),
         url,
     )
+    declare_playbook(pointing_origin, PlaybookSnippet.EMPTY)
 
     result = run_session_start(pointing_origin)
 
@@ -2641,6 +2656,7 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     """
     session_start_repository.serve_origin_as(SiteRepository.PROJECT.value.clone_url)
     session_start_repository.serve_notes_remote_as(SiteRepository.NOTES.value.clone_url)
+    declare_playbook(session_start_repository, PlaybookSnippet.EMPTY)
 
     result = publish_and_run(
         session_start_repository,
@@ -2872,9 +2888,7 @@ def run_with_playbook(
     :param environment: Variables to set for this run.
     :return: The finished session-start.sh process.
     """
-    TextFile(repository.project_root / ProjectLocation.PLAYBOOK).write(
-        TextFile(playbook_directory / ProjectLocation.PLAYBOOK).read()
-    )
+    declare_playbook(repository, playbook_directory)
     return publish_and_run(
         repository,
         environment={
