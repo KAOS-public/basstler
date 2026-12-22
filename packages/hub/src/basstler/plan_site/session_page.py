@@ -29,7 +29,7 @@ class SessionNotes:
     The branch holding them, reached from the checkout the session works in.
     """
 
-    def fetched_file(self, *, path: str | PurePath) -> str | None:
+    def read_fetched_file(self, *, path: str | PurePath) -> str | None:
         """
         :param path: A file's path on the notes branch.
         :return: Its text, ``None`` when the fetched notes have no such file.
@@ -52,13 +52,13 @@ class SessionNotes:
             return site.site_url
         repository = Repository.from_remote_url(url=remote_url)
         branch_name = git.checked_out_branch()
-        index = self.fetched_file(path=ProjectLocation.PLAN_BRANCH_INDEX) or ""
+        index = self.read_fetched_file(path=ProjectLocation.PLAN_BRANCH_INDEX) or ""
         plan_identifier = BranchIndex.plan_identifiers_by_branch(text=index).get(
             branch_name
         )
         if plan_identifier is None:
             return site.page_url(repository=repository)
-        manifest = self.fetched_file(
+        manifest = self.read_fetched_file(
             path=PlanDocument.MANIFEST.path_within_notes_branch(
                 plan_identifier=plan_identifier
             )

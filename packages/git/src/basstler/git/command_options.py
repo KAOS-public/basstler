@@ -53,7 +53,7 @@ class GitOption(StrEnum):
 
     ATOMIC = "--atomic"
     """
-    Updates every reference of the push, or none of them.
+    Updates every reference of the push or fetch, or none of them.
     """
 
     CACHE_INFO = "--cacheinfo"
@@ -317,6 +317,11 @@ class GitOption(StrEnum):
     """
     Answers in the exit status only whether the object exists; ``cat-file`` spells it as
     :attr:`PATTERN` does.
+    """
+
+    POINTS_AT = "--points-at"
+    """
+    Lists only the references at the commit given as its value.
     """
 
     PORCELAIN = "--porcelain"

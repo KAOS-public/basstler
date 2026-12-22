@@ -161,6 +161,25 @@ def test_links_the_plan_under_the_notes_repository_the_site_lists(
     )
 
 
+def test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configured_one(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The configured remote has no notes, so they come from the branch's upstream remote.
+    """
+    notes = fetch_notes(fork_checkout, SITE.site_url, RemoteName.UPSTREAM)
+    GitCommandRunner(working_directory=fork_checkout.project_root).run(
+        "checkout", "-b", ITEMLESS_BRANCH, "--track", f"{RemoteName.UPSTREAM}/main"
+    )
+    session = session_notes(fork_checkout)
+
+    assert session.notes_branch.location.remote == RemoteName.ORIGIN
+    assert session.notes_branch.fetch() == RemoteName.UPSTREAM
+    assert session.page_url(site=SITE) == (
+        SITE.plan_url(repository=notes, plan_identifier=PLAN.identifier)
+    )
+
+
 def test_names_the_site_alone_where_the_notes_remote_names_no_repository(
     fork_checkout: ForkCheckout,
 ):

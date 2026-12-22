@@ -273,13 +273,6 @@ class RepositoryStateLocation(RepositoryStateFile):
     The shell configuration's ``NOTES_REPOSITORY_RECORD`` spells the same name.
     """
 
-    NOTES_FALLBACK_REMOTE_RECORD = DIRECTORY / "notes-fallback-remote"
-    """
-    The name of the upstream remote the notes branch was last fetched from, absent when
-    the configured remote served it. The shell configuration's
-    ``NOTES_FALLBACK_REMOTE_RECORD`` spells the same name.
-    """
-
 
 class BasstlerShellVariable(EnvironmentVariable):
     """

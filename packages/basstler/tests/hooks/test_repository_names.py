@@ -9,12 +9,19 @@ from pathlib import Path
 import pytest
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.remote import Remote
+from basstler.git.remote_branch import RemoteBranch
 from basstler.github.repository import Repository
-from basstler.locations import PluginLocation, ProjectLocation
+from basstler.locations import WorkspaceLocation, PluginLocation, ProjectLocation
 from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 from basstler.plan_site.hub import PlanHub
 from basstler.plan_site.locations import SiteProjectLocation
-from basstler.shell_configuration import ShellConfigurationFunction
+from basstler.shell_configuration import (
+    FetchedBranchReference,
+    NotesSourceReference,
+    ShellConfigurationFunction,
+)
+from basstler.text_file import TextFile
 from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.site import SiteSampleText
 from basstler_testing.scratch_repository import ScratchRepository
@@ -141,9 +148,14 @@ def test_a_notes_remote_naming_no_repository_has_no_page_on_the_plan_site(
     assert answer.strip() == "none"
 
 
-@pytest.mark.parametrize("configured_exists", [True, False])
+@pytest.mark.parametrize(
+    "configured_exists_at_each_fetch",
+    [(True,), (False,), (False, True), (True, False)],
+    ids=["configured", "fallback", "configured again", "fallback since"],
+)
 def test_the_package_names_the_remote_the_hooks_fetched_the_notes_from(
-    configured_repository: ScratchRepository, configured_exists: bool
+    configured_repository: ScratchRepository,
+    configured_exists_at_each_fetch: tuple[bool, ...],
 ):
     """
     The hooks fall back to the current branch's upstream remote, and the package reads
@@ -160,14 +172,21 @@ def test_the_package_names_the_remote_the_hooks_fetched_the_notes_from(
     repository.run_git(
         "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
     )
-    repository.resolve_notes_remote_to(
-        remote=None if configured_exists else Path("no-such-remote")
-    )
-
-    served = repository.configuration_output(
-        command=f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} && "
-        'printf "%s" "${ACTIVE_NOTES_REMOTE}"'
-    )
+    for fetch_number, configured_exists in enumerate(configured_exists_at_each_fetch):
+        RemoteBranch(
+            repository=Remote(
+                git=GitCommandRunner(working_directory=repository.project_root),
+                location="fork",
+            ),
+            name=ScratchBranch.PERSONAL_NOTES,
+        ).write(files={"a-note.md": f"note {fetch_number}"}, message="Add a note")
+        repository.resolve_notes_remote_to(
+            remote=None if configured_exists else Path("no-such-remote")
+        )
+        served = repository.configuration_output(
+            command=f"{ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH} && "
+            'printf "%s" "${ACTIVE_NOTES_REMOTE}"'
+        )
     repository.run_git("remote", "set-url", "fork", "no-such-remote")
 
     assert (served == "fork") is not configured_exists
@@ -179,4 +198,35 @@ def test_the_package_names_the_remote_the_hooks_fetched_the_notes_from(
             git=GitCommandRunner(working_directory=repository.project_root),
         ).serving_remote()
         == served
+    )
+
+
+def test_a_hook_that_cannot_keep_the_serving_remote_leaves_the_notes_as_they_were(
+    configured_repository: ScratchRepository,
+):
+    """
+    The hooks' fetch keeps the notes and the remote they came from together or not at all.
+    """
+    repository = configured_repository
+    repository.publish_notes_branch(
+        files={ProjectLocation.PERSONAL_NOTES / "placeholder.md": "notes\n"}
+    )
+    repository.resolve_notes_remote_to()
+    lock = (
+        repository.project_root
+        / WorkspaceLocation.GIT_DIRECTORY
+        / f"{NotesSourceReference.CONFIGURED_REMOTE}.lock"
+    )
+    lock.parent.mkdir(parents=True)
+    TextFile(path=lock).write(text="")
+
+    repository.configuration_output(
+        command=f"! {ShellConfigurationFunction.FETCH_PERSONAL_NOTES_BRANCH}"
+    )
+
+    assert (
+        GitCommandRunner(working_directory=repository.project_root).commit_or_none(
+            reference=FetchedBranchReference.PERSONAL_NOTES
+        )
+        is None
     )
