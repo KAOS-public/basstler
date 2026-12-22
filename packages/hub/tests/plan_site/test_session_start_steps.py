@@ -47,6 +47,7 @@ from basstler.playbook.playbook import Playbook
 from basstler.playbook.session_start import (
     Deadline,
     SessionStart,
+    SessionStartPhase,
     StepReport,
     SummaryRow,
 )
@@ -538,6 +539,7 @@ def test_the_steps_about_the_site_repository_are_in_the_default_playbook():
     """
     for step in (SiteAccessCheck(), SiteWorkflowUpdate(), MergeWorkflowCleanup()):
         assert step in HubContribution.playbook_components
+    assert SiteAccessCheck.phase is SessionStartPhase.CHECK
 
 
 def test_the_move_is_in_the_default_playbook():

@@ -52,6 +52,7 @@ from basstler.plan.merged_items.every_plan import (
     MergedItemsSummary,
 )
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
+from basstler.plan_site import site_repository
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.session_start_steps import (
     LocalServiceUpdate,
@@ -2678,12 +2679,13 @@ def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
     it asks GitHub anything.
     """
     declare_playbook(session_start_repository, PlaybookSnippet.SITE_REPOSITORY_STEPS)
+    unreadable_workflow = "not a workflow"
 
     result = publish_and_run(
         session_start_repository,
         {
             SiteProjectLocation.PLAN_HUB: HUB_FILE,
-            SiteWorkflowLocation.PLAN_SITE_DISPATCH: "not a workflow",
+            SiteWorkflowLocation.PLAN_SITE_DISPATCH: unreadable_workflow,
         },
     )
 
@@ -2695,12 +2697,15 @@ def test_what_is_said_of_the_site_s_repository_is_listed_below_the_plan_site(
         if line.startswith(f"  {SummaryLine.PLAN_SITE}:")
     )
     access, workflow, removal = lines[site_row + 1 : site_row + 4]
-    assert access.startswith(
-        f"    {SiteAccessCheck.summary_label}: {NOT_CHECKED_PREFIX}"
-    )
+    with pytest.raises(TypeError) as untold:
+        site_repository.SiteRepository.from_dispatch_workflow(unreadable_workflow)
+    failure = SummaryRow.from_failure(SiteAccessCheck.summary_label, untold.value)
+    assert access == f"    {failure.summary_label}: {failure.line}"
     for line, step in ((workflow, SiteWorkflowUpdate), (removal, MergeWorkflowCleanup)):
-        assert line.startswith(f"    {step.summary_label}: {NOT_CHECKED_PREFIX}")
-        assert line.endswith(f" - run: {step.retry_command}")
+        failure = SummaryRow.from_failure(
+            step.summary_label, untold.value, step.retry_command
+        )
+        assert line == f"    {failure.summary_label}: {failure.line}"
 
 
 # %% the local site's service
