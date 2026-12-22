@@ -129,7 +129,7 @@ class CheckStatus(ValidatedJSONModel):
     """
 
     @classmethod
-    def over(cls, results: list[CheckResult]) -> CheckStatus | None:
+    def over(cls, *, results: list[CheckResult]) -> CheckStatus | None:
         """
         Gather checks read one by one, computing the verdict GitHub would give them.
 
@@ -139,7 +139,9 @@ class CheckStatus(ValidatedJSONModel):
         if not results:
             return None
         return cls(
-            state=CombinedCheckState.over([result.outcome for result in results]),
+            state=CombinedCheckState.over(
+                outcomes=[result.outcome for result in results]
+            ),
             results=results,
         )
 
@@ -240,7 +242,7 @@ class PullRequest(ValidatedJSONModel):
         return self.commits[-1].commit.checks
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpstreamPullRequestSnapshot:
     """
     Everything read from one upstream pull request in a single run.
@@ -274,6 +276,7 @@ class UpstreamPullRequestSnapshot:
     @classmethod
     def assemble(
         cls,
+        *,
         pull_request: PullRequest,
         threads: list[ReviewThread],
         reviews: list[Review],
@@ -299,7 +302,7 @@ class UpstreamPullRequestSnapshot:
         """:return: The threads still awaiting action."""
         return [thread for thread in self.threads if not thread.is_resolved]
 
-    def thread(self, identifier: str) -> ReviewThread:
+    def thread(self, *, identifier: str) -> ReviewThread:
         """
         Look one thread up by its node identifier.
 

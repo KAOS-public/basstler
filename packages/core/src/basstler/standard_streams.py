@@ -14,15 +14,11 @@ from dataclasses import dataclass
 from typing import TextIO
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class StandardStreamHandler(logging.Handler):
     """
-    Writes each record's bare message to standard output, or to standard error from a
-    warning upward.
-
-    The stream is looked up when a record is written rather than when the handler is
-    made, so a record goes wherever ``sys.stdout`` or ``sys.stderr`` points at that
-    moment.
+    Writes each record's bare message to the standard output, or to the standard error
+    from a warning upward, whichever stream ``sys`` names when the record is written.
 
     .. note:: Compared by identity, as every handler is, so that the logging module can
         tell two of them apart.
@@ -34,11 +30,14 @@ class StandardStreamHandler(logging.Handler):
     """
 
     def __post_init__(self) -> None:
+        """
+        Set the handler up, formatting each record with :attr:`message_format`.
+        """
         super().__init__()
         self.setFormatter(logging.Formatter(self.message_format))
 
     @staticmethod
-    def stream_for(record: logging.LogRecord) -> TextIO:
+    def stream_for(*, record: logging.LogRecord) -> TextIO:
         """
         :param record: The record to write.
         :return: The standard stream a record of its level belongs on.
@@ -52,12 +51,12 @@ class StandardStreamHandler(logging.Handler):
 
         :param record: The record to write.
         """
-        stream = self.stream_for(record)
+        stream = self.stream_for(record=record)
         stream.write(f"{self.format(record)}\n")
         stream.flush()
 
     @staticmethod
-    def import_name(module_name: str) -> str:
+    def import_name(*, module_name: str) -> str:
         """
         A module run with ``python -m`` is named ``__main__``, which no package logger
         is the parent of, so the name is read from the module's spec, which holds the
@@ -69,7 +68,7 @@ class StandardStreamHandler(logging.Handler):
         return sys.modules[module_name].__spec__.name
 
     @classmethod
-    def logger_for(cls, module_name: str) -> logging.Logger:
+    def logger_for(cls, *, module_name: str) -> logging.Logger:
         """
         A module's logger, under a package logger that writes through this handler.
 
@@ -84,4 +83,4 @@ class StandardStreamHandler(logging.Handler):
             package_logger.addHandler(cls())
             package_logger.setLevel(logging.INFO)
             package_logger.propagate = False
-        return logging.getLogger(cls.import_name(module_name))
+        return logging.getLogger(cls.import_name(module_name=module_name))

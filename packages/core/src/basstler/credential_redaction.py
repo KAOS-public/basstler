@@ -67,7 +67,7 @@ A character that may stand between a URL's scheme and its host.
 SSH_USER_ALONE = RegularExpression.sequence(
     f"{SSH_USER}@",
     RegularExpression.negative_lookahead(
-        RegularExpression.sequence(BEFORE_HOST_CHARACTER.zero_or_more(), "@")
+        piece=RegularExpression.sequence(BEFORE_HOST_CHARACTER.zero_or_more(), "@")
     ),
 )
 """
@@ -76,10 +76,10 @@ SSH_USER_ALONE = RegularExpression.sequence(
 
 CREDENTIAL_PATTERN = RegularExpression.either(
     RegularExpression.sequence(
-        RegularExpression.lookbehind("://"),
-        RegularExpression.negative_lookahead(SSH_USER_ALONE),
+        RegularExpression.lookbehind(piece="://"),
+        RegularExpression.negative_lookahead(piece=SSH_USER_ALONE),
         BEFORE_HOST_CHARACTER.one_or_more(),
-        RegularExpression.lookahead("@"),
+        RegularExpression.lookahead(piece="@"),
     ),
     RegularExpression.sequence(
         RegularExpression.either(*GitHubTokenPrefix),
@@ -100,7 +100,7 @@ GitHub token's length, and longer than a placeholder or an ordinary word.
 """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CredentialRedaction:
     """
     Replaces every credential in a text.
@@ -126,10 +126,12 @@ class CredentialRedaction:
             (variable.read() or "").strip() for variable in GitHubCredentialVariable
         )
         return cls(
-            tuple(value for value in values if len(value) >= SHORTEST_CREDENTIAL_LENGTH)
+            known_credentials=tuple(
+                value for value in values if len(value) >= SHORTEST_CREDENTIAL_LENGTH
+            )
         )
 
-    def redacted(self, text: str) -> str:
+    def redacted(self, *, text: str) -> str:
         """
         :param text: Any text.
         :return: The text with :attr:`replacement` in place of each credential.
@@ -138,10 +140,10 @@ class CredentialRedaction:
             text = text.replace(credential, self.replacement)
         return CREDENTIAL_PATTERN.compiled().sub(self.replacement, text)
 
-    def redacted_command(self, command: str) -> str:
+    def redacted_command(self, *, command: str) -> str:
         """
         :param command: A command line.
         :return: The command without any credential, each URL naming no user in its
             place, so running it asks for the login of whoever runs it.
         """
-        return self.redacted(command).replace(f"://{self.replacement}@", "://")
+        return self.redacted(text=command).replace(f"://{self.replacement}@", "://")

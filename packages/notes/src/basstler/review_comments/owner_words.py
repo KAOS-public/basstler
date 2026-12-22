@@ -46,7 +46,7 @@ class PullRequestWordsSource(StrEnum):
     PULL_REQUEST_COMMENT = "pull request comment"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestWords:
     """
     Something written on a pull request, outside its review threads.
@@ -91,14 +91,14 @@ class PullRequestWords:
         with a post marker.
         """
         return any(link in self.text for link in SessionLink) or GitHubPost.is_marked(
-            self.text
+            markdown=self.text
         )
 
 
 # %% the reader
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class OwnerWordsReader:
     """
     Reads what the owner wrote on a pull request in its review bodies and comments.
@@ -114,7 +114,7 @@ class OwnerWordsReader:
     Lists the pull request's reviews and comments.
     """
 
-    def read(self, pull_request: PullRequestReference) -> list[PullRequestWords]:
+    def read(self, *, pull_request: PullRequestReference) -> list[PullRequestWords]:
         """
         :param pull_request: The pull request to read.
         :return: The owner's words on it, review bodies first and then comments, each
@@ -122,56 +122,62 @@ class OwnerWordsReader:
         """
         return [
             words
-            for words in self._review_bodies(pull_request)
-            + self._comments(pull_request)
-            if self.owner.is_same_account(words.author)
+            for words in self._review_bodies(pull_request=pull_request)
+            + self._comments(pull_request=pull_request)
+            if self.owner.is_same_account(other=words.author)
             and words.says_something
             and not words.is_written_by_session
         ]
 
     def _review_bodies(
-        self, pull_request: PullRequestReference
+        self, *, pull_request: PullRequestReference
     ) -> list[PullRequestWords]:
         """
         :param pull_request: The pull request to read.
         :return: The body of every submitted review on it, oldest first.
         """
         reviews = [
-            RestReview.from_json(entry)
+            RestReview.from_json(data=entry)
             for entry in self.github.get_entries(
-                UpstreamRestRoute(pull_request.repository).reviews(pull_request.number)
+                path=UpstreamRestRoute(repository=pull_request.repository).reviews(
+                    number=pull_request.number
+                )
             )
         ]
         return [
             PullRequestWords(
-                pull_request,
-                PullRequestWordsSource.REVIEW_BODY,
-                GitHubAccount(review.author.login),
-                review.body or "",
-                datetime.fromisoformat(review.submitted_at),
+                pull_request=pull_request,
+                source=PullRequestWordsSource.REVIEW_BODY,
+                author=GitHubAccount(login=review.author.login),
+                text=review.body or "",
+                written_at=datetime.fromisoformat(review.submitted_at),
             )
             for review in reviews
             if review.submitted_at is not None
         ]
 
-    def _comments(self, pull_request: PullRequestReference) -> list[PullRequestWords]:
+    def _comments(
+        self, *, pull_request: PullRequestReference
+    ) -> list[PullRequestWords]:
         """
         :param pull_request: The pull request to read.
         :return: Every comment on it, oldest first.
         """
         comments = [
-            PostedIssueComment.from_json(entry)
+            PostedIssueComment.from_json(data=entry)
             for entry in self.github.get_entries(
-                pull_request.repository.issue_comments_path(pull_request.number)
+                path=pull_request.repository.issue_comments_path(
+                    number=pull_request.number
+                )
             )
         ]
         return [
             PullRequestWords(
-                pull_request,
-                PullRequestWordsSource.PULL_REQUEST_COMMENT,
-                GitHubAccount(comment.author_login),
-                comment.body,
-                datetime.fromisoformat(comment.created_at),
+                pull_request=pull_request,
+                source=PullRequestWordsSource.PULL_REQUEST_COMMENT,
+                author=GitHubAccount(login=comment.author_login),
+                text=comment.body,
+                written_at=datetime.fromisoformat(comment.created_at),
             )
             for comment in comments
         ]

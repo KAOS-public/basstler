@@ -49,14 +49,20 @@ The manifest a published notes branch carries.
 
 
 def test_register_lists_a_repository_once():
+    """
+    Register lists a repository once.
+    """
     hub = PlanHub(registry=str(REGISTRY))
 
-    assert hub.register(str(REGISTRY))
-    assert not hub.register(str(REGISTRY))
+    assert hub.register(repository=str(REGISTRY))
+    assert not hub.register(repository=str(REGISTRY))
     assert hub.repositories == [str(REGISTRY)]
 
 
 def test_the_hub_file_round_trips(tmp_path: Path):
+    """
+    The hub file round trips.
+    """
     hub = PlanHub(
         registry=str(REGISTRY),
         repositories=[str(REGISTRY)],
@@ -65,31 +71,45 @@ def test_the_hub_file_round_trips(tmp_path: Path):
     path = tmp_path / SiteProjectLocation.PLAN_HUB.name
     path.write_text(hub.to_text(), encoding="utf-8")
 
-    assert PlanHub.load(path) == hub
+    assert PlanHub.load(path=path) == hub
 
 
 def test_a_missing_hub_file_loads_as_none(tmp_path: Path):
-    assert PlanHub.load(tmp_path / SiteProjectLocation.PLAN_HUB.name) is None
+    """
+    A missing hub file loads as none.
+    """
+    assert PlanHub.load(path=tmp_path / SiteProjectLocation.PLAN_HUB.name) is None
 
 
 def test_the_hub_file_is_read_off_the_registry_notes_branch(tmp_path: Path):
+    """
+    The hub file is read off the registry notes branch.
+    """
     hub = PlanHub(registry=str(REGISTRY), repositories=[str(REGISTRY)])
     publish_notes(
         tmp_path, REGISTRY, {Path(SiteProjectLocation.PLAN_HUB.name): hub.to_text()}
     )
 
-    assert PlanHub.from_registry(REGISTRY, str(tmp_path)) == hub
+    assert PlanHub.from_registry(registry=REGISTRY, remote_root=str(tmp_path)) == hub
 
 
 def test_a_registry_without_a_hub_file_reads_as_none(tmp_path: Path):
+    """
+    A registry without a hub file reads as none.
+    """
     publish_notes(tmp_path, REGISTRY, {})
 
-    assert PlanHub.from_registry(REGISTRY, str(tmp_path)) is None
+    assert PlanHub.from_registry(registry=REGISTRY, remote_root=str(tmp_path)) is None
 
 
 def test_a_registry_whose_notes_cannot_be_fetched_is_refused(tmp_path: Path):
+    """
+    A registry whose notes cannot be fetched is refused.
+    """
     with pytest.raises(RegistryUnreadableError) as refused:
-        PlanHub.from_registry(SiteRepository.MISSING.value, str(tmp_path))
+        PlanHub.from_registry(
+            registry=SiteRepository.MISSING.value, remote_root=str(tmp_path)
+        )
     assert refused.value.registry == SiteRepository.MISSING.value
 
 
@@ -100,7 +120,9 @@ def test_an_unreadable_registry_says_how_the_build_reads_a_private_one(
     A private registry fails the same way, so the correction names the read token.
     """
     with pytest.raises(RegistryUnreadableError) as refused:
-        PlanHub.from_registry(SiteRepository.MISSING.value, str(tmp_path))
+        PlanHub.from_registry(
+            registry=SiteRepository.MISSING.value, remote_root=str(tmp_path)
+        )
     assert PlanSiteSecret.private_repository_correction in (
         refused.value.suggest_correction()
     )
@@ -110,20 +132,23 @@ def test_an_unreadable_registry_says_how_the_build_reads_a_private_one(
 
 
 def test_a_fetched_notes_branch_reads_and_checks_out_its_plans(tmp_path: Path):
+    """
+    A fetched notes branch reads and checks out its plans.
+    """
     manifest_path = Path(SitePlan.FIRST) / PlanDocument.MANIFEST
     publish_notes(
         tmp_path, REGISTRY, {manifest_path: PLAN_MANIFEST.read_text(encoding="utf-8")}
     )
 
     notes = NotesBranch.fetch(
-        REGISTRY,
-        PersonalNotesSetting.BRANCH.default,
-        str(tmp_path),
-        tmp_path / "scratch",
+        repository=REGISTRY,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=str(tmp_path),
+        scratch=tmp_path / "scratch",
     )
     plans_directory = notes.check_out_plans()
 
-    assert notes.read(ProjectLocation.PLANS / manifest_path) == (
+    assert notes.read(path=ProjectLocation.PLANS / manifest_path) == (
         PLAN_MANIFEST.read_text(encoding="utf-8").strip()
     )
     assert (plans_directory / manifest_path).read_text(
@@ -139,10 +164,10 @@ def test_a_notes_branch_is_read_with_the_viewers_github_login(tmp_path: Path):
     publish_notes(tmp_path, REGISTRY, {})
 
     notes = NotesBranch.fetch(
-        REGISTRY,
-        PersonalNotesSetting.BRANCH.default,
-        str(tmp_path),
-        tmp_path / "scratch",
+        repository=REGISTRY,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=str(tmp_path),
+        scratch=tmp_path / "scratch",
     )
     helpers = notes.git.run(
         "config", "--get-urlmatch", "credential.helper", f"{GitHubAddress.WEB}/o/n.git"
@@ -156,12 +181,14 @@ def test_a_file_is_read_off_the_registry_notes_branch(tmp_path: Path):
     Any file of the notes branch, not only the hub file, as git prints it.
     """
     manifest_path = Path(SitePlan.FIRST) / PlanDocument.MANIFEST
-    manifest = TextFile(PLAN_MANIFEST).read()
+    manifest = TextFile(path=PLAN_MANIFEST).read()
     publish_notes(tmp_path, REGISTRY, {manifest_path: manifest})
 
     assert (
         NotesBranch.read_registry_file(
-            REGISTRY, ProjectLocation.PLANS / manifest_path, str(tmp_path)
+            registry=REGISTRY,
+            path=ProjectLocation.PLANS / manifest_path,
+            remote_root=str(tmp_path),
         )
         == manifest.strip()
     )
@@ -175,7 +202,9 @@ def test_a_file_the_registry_notes_branch_lacks_reads_as_none(tmp_path: Path):
 
     assert (
         NotesBranch.read_registry_file(
-            REGISTRY, ProjectLocation.PLANS / PlanDocument.MANIFEST, str(tmp_path)
+            registry=REGISTRY,
+            path=ProjectLocation.PLANS / PlanDocument.MANIFEST,
+            remote_root=str(tmp_path),
         )
         is None
     )
@@ -186,10 +215,10 @@ def test_a_repository_that_cannot_be_fetched_reads_as_none(tmp_path: Path):
     A repository with no notes branch to fetch gives no branch to read.
     """
     notes = NotesBranch.fetch(
-        SiteRepository.MISSING.value,
-        PersonalNotesSetting.BRANCH.default,
-        str(tmp_path),
-        tmp_path / "scratch",
+        repository=SiteRepository.MISSING.value,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=str(tmp_path),
+        scratch=tmp_path / "scratch",
     )
 
     assert notes is None
@@ -207,14 +236,14 @@ def commit_plan_change(
     :param relative_path: The file's path inside the plans directory.
     :param committed_at: The commit time, in ISO 8601.
     """
-    work = Path(repository.clone_url_under(str(remote_root))).with_suffix(".work")
+    work = Path(repository.clone_url_under(root=str(remote_root))).with_suffix(".work")
     path = work / ProjectLocation.PLANS / relative_path
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         f"{path.read_text(encoding='utf-8') if path.exists() else ''}# {committed_at}\n",
         encoding="utf-8",
     )
-    git = GitCommandRunner(work)
+    git = GitCommandRunner(working_directory=work)
     git.run("add", "--all")
     dates = {"GIT_AUTHOR_DATE": committed_at, "GIT_COMMITTER_DATE": committed_at}
     git.run(
@@ -231,12 +260,15 @@ def commit_plan_change(
     git.run(
         "push",
         "--quiet",
-        Path(repository.clone_url_under(str(remote_root))).as_posix(),
+        Path(repository.clone_url_under(root=str(remote_root))).as_posix(),
         f"HEAD:{PersonalNotesSetting.BRANCH.default}",
     )
 
 
 def test_a_plan_is_dated_by_its_first_and_latest_commit(tmp_path: Path):
+    """
+    A plan is dated by its first and latest commit.
+    """
     manifest_path = Path(SitePlan.FIRST) / PlanDocument.MANIFEST
     created, modified = "2026-10-01T09:00:00+00:00", "2026-11-03T17:30:00+01:00"
     publish_notes(tmp_path, REGISTRY, {})
@@ -247,58 +279,75 @@ def test_a_plan_is_dated_by_its_first_and_latest_commit(tmp_path: Path):
     commit_plan_change(tmp_path, REGISTRY, manifest_path, modified)
 
     notes = NotesBranch.fetch(
-        REGISTRY,
-        PersonalNotesSetting.BRANCH.default,
-        str(tmp_path),
-        tmp_path / "scratch",
+        repository=REGISTRY,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=str(tmp_path),
+        scratch=tmp_path / "scratch",
     )
 
-    assert notes.history_of(SitePlan.FIRST) == PlanHistory(
-        datetime.fromisoformat(created), datetime.fromisoformat(modified)
+    assert notes.history_of(plan_directory_name=SitePlan.FIRST) == PlanHistory(
+        created_at=datetime.fromisoformat(created),
+        modified_at=datetime.fromisoformat(modified),
     )
 
 
 def test_a_plan_the_branch_never_held_has_no_history(tmp_path: Path):
+    """
+    A plan the branch never held has no history.
+    """
     publish_notes(tmp_path, REGISTRY, {})
 
     notes = NotesBranch.fetch(
-        REGISTRY,
-        PersonalNotesSetting.BRANCH.default,
-        str(tmp_path),
-        tmp_path / "scratch",
+        repository=REGISTRY,
+        branch=PersonalNotesSetting.BRANCH.default,
+        remote_root=str(tmp_path),
+        scratch=tmp_path / "scratch",
     )
 
-    assert notes.history_of(SitePlan.FIRST) is None
+    assert notes.history_of(plan_directory_name=SitePlan.FIRST) is None
 
 
 # %% the address of every page on the site
 
-SITE = SiteAddress(SiteSampleText.SITE_URL.value)
+SITE = SiteAddress(site_url=SiteSampleText.SITE_URL.value)
 """
 The site under test's address.
 """
 
 
 def test_every_page_address_joins_the_site_address_whether_or_not_it_ends_in_a_slash():
-    without_slash = SiteAddress(SiteSampleText.SITE_URL.rstrip("/"))
+    """
+    Every page address joins the site address whether or not it ends in a slash.
+    """
+    without_slash = SiteAddress(site_url=SiteSampleText.SITE_URL.rstrip("/"))
 
-    assert without_slash.plan_url(REGISTRY, SitePlan.FIRST) == SITE.plan_url(
-        REGISTRY, SitePlan.FIRST
-    )
-    assert SITE.plan_url(REGISTRY, SitePlan.FIRST) == (
+    assert without_slash.plan_url(
+        repository=REGISTRY, plan_identifier=SitePlan.FIRST
+    ) == SITE.plan_url(repository=REGISTRY, plan_identifier=SitePlan.FIRST)
+    assert SITE.plan_url(repository=REGISTRY, plan_identifier=SitePlan.FIRST) == (
         f"{SiteSampleText.SITE_URL}{REGISTRY}/{SitePlan.FIRST}/"
     )
 
 
 def test_a_plan_page_sits_under_its_repository_page():
-    assert SITE.plan_url(REGISTRY, SitePlan.FIRST) == (
-        f"{SITE.repository_url(REGISTRY)}{SitePlan.FIRST}/"
+    """
+    A plan page sits under its repository page.
+    """
+    assert SITE.plan_url(repository=REGISTRY, plan_identifier=SitePlan.FIRST) == (
+        f"{SITE.repository_url(repository=REGISTRY)}{SitePlan.FIRST}/"
     )
 
 
 def test_an_item_address_names_its_card_on_the_plan_page():
-    assert SITE.item_url(REGISTRY, SitePlan.FIRST, ForeignItemId.READY) == (
-        f"{SITE.plan_url(REGISTRY, SitePlan.FIRST)}#{Item.anchor_of(ForeignItemId.READY)}"
+    """
+    An item address names its card on the plan page.
+    """
+    assert SITE.item_url(
+        repository=REGISTRY,
+        plan_identifier=SitePlan.FIRST,
+        item_identifier=ForeignItemId.READY,
+    ) == (
+        f"{SITE.plan_url(repository=REGISTRY, plan_identifier=SitePlan.FIRST)}#{Item.anchor_of(identifier=ForeignItemId.READY)}"
     )
 
 
@@ -342,17 +391,25 @@ def run_page_url(
 def test_the_page_url_command_prints_a_plan_page_address(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
 ):
+    """
+    The page url command prints a plan page address.
+    """
     hub_path = write_hub(tmp_path, SiteSampleText.SITE_URL.value)
 
     status = run_page_url(monkeypatch, hub_path, f"--plan={SitePlan.FIRST}")
 
     assert status == 0
-    assert capsys.readouterr().out.strip() == SITE.plan_url(REGISTRY, SitePlan.FIRST)
+    assert capsys.readouterr().out.strip() == SITE.plan_url(
+        repository=REGISTRY, plan_identifier=SitePlan.FIRST
+    )
 
 
 def test_the_page_url_command_prints_an_item_address(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
 ):
+    """
+    The page url command prints an item address.
+    """
     hub_path = write_hub(tmp_path, SiteSampleText.SITE_URL.value)
 
     run_page_url(
@@ -363,23 +420,31 @@ def test_the_page_url_command_prints_an_item_address(
     )
 
     assert capsys.readouterr().out.strip() == SITE.item_url(
-        REGISTRY, SitePlan.FIRST, ForeignItemId.READY
+        repository=REGISTRY,
+        plan_identifier=SitePlan.FIRST,
+        item_identifier=ForeignItemId.READY,
     )
 
 
 def test_the_page_url_command_prints_the_repository_page_without_a_plan(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
 ):
+    """
+    The page url command prints the repository page without a plan.
+    """
     hub_path = write_hub(tmp_path, SiteSampleText.SITE_URL.value)
 
     run_page_url(monkeypatch, hub_path)
 
-    assert capsys.readouterr().out.strip() == SITE.repository_url(REGISTRY)
+    assert capsys.readouterr().out.strip() == SITE.repository_url(repository=REGISTRY)
 
 
 def test_the_page_url_command_fails_when_the_hub_names_no_site(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
 ):
+    """
+    The page url command fails when the hub names no site.
+    """
     hub_path = write_hub(tmp_path, None)
 
     status = run_page_url(monkeypatch, hub_path, f"--plan={SitePlan.FIRST}")

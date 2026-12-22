@@ -18,7 +18,12 @@ def forbid_runners_with_network_timeout(monkeypatch: pytest.MonkeyPatch) -> None
     :param monkeypatch: The fixture undoing the change after the test.
     """
 
-    def refuse(cls: type[GitCommandRunner], working_directory: Path) -> None:
-        raise AssertionError(f"{cls.__name__} built with a network timeout")
+    def refuse(cls: type[GitCommandRunner], *, working_directory: Path) -> None:
+        """
+        Fail the test: a runner was built with the network timeout.
+        """
+        pytest.fail(f"{cls.__name__} built with a network timeout")
 
-    monkeypatch.setattr(GitCommandRunner, "with_network_timeout", classmethod(refuse))
+    monkeypatch.setattr(
+        GitCommandRunner, "build_with_network_timeout", classmethod(refuse)
+    )

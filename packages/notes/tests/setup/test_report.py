@@ -45,7 +45,7 @@ def every_check_reported(*left_out: SetupCheck) -> list[str]:
     :return: One passing row for every other check, in the order they are declared.
     """
     return [
-        row(check, CheckResult(CheckStatus.OK, f"{check} is set up"))
+        row(check, CheckResult(status=CheckStatus.OK, detail=f"{check} is set up"))
         for check in SetupCheck
         if check not in left_out
     ]
@@ -71,12 +71,18 @@ def finished(
 
 
 def test_every_repository_row_is_read_in_the_order_printed():
-    first = CheckResult(CheckStatus.INFORMATIONAL, "a-first repository")
-    second = CheckResult(CheckStatus.INFORMATIONAL, "a-second repository")
+    """
+    Every repository row is read in the order printed.
+    """
+    first = CheckResult(status=CheckStatus.INFORMATIONAL, detail="a-first repository")
+    second = CheckResult(status=CheckStatus.INFORMATIONAL, detail="a-second repository")
 
     report = SetupReport.from_completed_process(
-        finished(
-            row(SetupCheck.PLAN_SITE, CheckResult(CheckStatus.OK, "the own one")),
+        process=finished(
+            row(
+                SetupCheck.PLAN_SITE,
+                CheckResult(status=CheckStatus.OK, detail="the own one"),
+            ),
             row(RepositoryCheck.PLAN_SITE_REPOSITORY, first),
             row(RepositoryCheck.PLAN_SITE_REPOSITORY, second),
         ),
@@ -87,14 +93,19 @@ def test_every_repository_row_is_read_in_the_order_printed():
 
 
 def test_a_repository_row_is_not_a_fixed_check():
-    plan_site = CheckResult(CheckStatus.OK, "the own repository")
+    """
+    A repository row is not a fixed check.
+    """
+    plan_site = CheckResult(status=CheckStatus.OK, detail="the own repository")
 
     report = SetupReport.from_completed_process(
-        finished(
+        process=finished(
             row(SetupCheck.PLAN_SITE, plan_site),
             row(
                 RepositoryCheck.PLAN_SITE_REPOSITORY,
-                CheckResult(CheckStatus.INFORMATIONAL, "another repository"),
+                CheckResult(
+                    status=CheckStatus.INFORMATIONAL, detail="another repository"
+                ),
             ),
         ),
         requested_checks=frozenset({SetupCheck.PLAN_SITE}),
@@ -104,16 +115,24 @@ def test_a_repository_row_is_not_a_fixed_check():
 
 
 def test_a_report_of_every_check_is_read_whole():
-    report = SetupReport.from_completed_process(finished(*every_check_reported()))
+    """
+    A report of every check is read whole.
+    """
+    report = SetupReport.from_completed_process(
+        process=finished(*every_check_reported())
+    )
 
     assert set(report.results) == set(SetupCheck)
 
 
 def test_only_the_requested_checks_need_a_row():
-    notes_branch = CheckResult(CheckStatus.NEEDS_SETUP, "no notes branch")
+    """
+    Only the requested checks need a row.
+    """
+    notes_branch = CheckResult(status=CheckStatus.NEEDS_SETUP, detail="no notes branch")
 
     report = SetupReport.from_completed_process(
-        finished(row(SetupCheck.NOTES_BRANCH, notes_branch)),
+        process=finished(row(SetupCheck.NOTES_BRANCH, notes_branch)),
         requested_checks=frozenset({SetupCheck.NOTES_BRANCH}),
     )
 
@@ -135,9 +154,12 @@ def test_only_the_requested_checks_need_a_row():
 def test_a_run_exiting_with_no_report_status_is_refused_with_its_error(
     exit_code: int,
 ):
+    """
+    A run exiting with no report status is refused with its error.
+    """
     with pytest.raises(CheckSetupFailedError) as refusal:
         SetupReport.from_completed_process(
-            finished(
+            process=finished(
                 *every_check_reported(),
                 exit_code=exit_code,
                 standard_error=STANDARD_ERROR,
@@ -149,9 +171,12 @@ def test_a_run_exiting_with_no_report_status_is_refused_with_its_error(
 
 
 def test_a_report_missing_a_requested_row_is_refused():
+    """
+    A report missing a requested row is refused.
+    """
     with pytest.raises(CheckSetupFailedError) as refusal:
         SetupReport.from_completed_process(
-            finished(
+            process=finished(
                 *every_check_reported(SetupCheck.NOTES_BRANCH),
                 standard_error=STANDARD_ERROR,
             )
@@ -164,7 +189,10 @@ def test_a_report_missing_a_requested_row_is_refused():
 @pytest.mark.parametrize(
     "unreadable_row",
     [
-        row("no_such_check", CheckResult(CheckStatus.OK, "an unknown check")),
+        row(
+            "no_such_check",
+            CheckResult(status=CheckStatus.OK, detail="an unknown check"),
+        ),
         f"{SetupCheck.NOTES_FILE}{ReportRowField.SEPARATOR}no-such-status"
         f"{ReportRowField.SEPARATOR}an unknown status",
         f"{SetupCheck.NOTES_FILE}{ReportRowField.SEPARATOR}{CheckStatus.OK}",
@@ -172,9 +200,12 @@ def test_a_report_missing_a_requested_row_is_refused():
     ids=["unknown check", "unknown status", "no detail"],
 )
 def test_a_report_with_an_unreadable_row_is_refused(unreadable_row: str):
+    """
+    A report with an unreadable row is refused.
+    """
     with pytest.raises(CheckSetupFailedError) as refusal:
         SetupReport.from_completed_process(
-            finished(*every_check_reported(), unreadable_row)
+            process=finished(*every_check_reported(), unreadable_row)
         )
 
     assert refusal.value.unreadable_rows == [unreadable_row]

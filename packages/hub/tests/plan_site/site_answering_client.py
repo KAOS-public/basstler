@@ -29,7 +29,7 @@ The resource the stand-in site repository answers with.
 # %% a site repository answering from memory
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SiteAnsweringClient(GitHubAttemptClient):
     """
     Answers the site repository's resource, or refuses it with :attr:`refusal`, and
@@ -46,11 +46,11 @@ class SiteAnsweringClient(GitHubAttemptClient):
     Every write sent, oldest first.
     """
 
-    def attempt_get(self, path: str) -> GitHubResponse:
+    def attempt_get(self, *, path: str) -> GitHubResponse:
         if self.refusal is None:
-            return GitHubResponse(SITE_DETAILS)
+            return GitHubResponse(body=SITE_DETAILS)
         return GitHubResponse(
-            None,
+            body=None,
             failure=GitHubRequestFailed(
                 status=self.refusal,
                 detail="",
@@ -60,6 +60,6 @@ class SiteAnsweringClient(GitHubAttemptClient):
             ),
         )
 
-    def attempt_send(self, write: GitHubWrite) -> GitHubResponse:
+    def attempt_send(self, *, write: GitHubWrite) -> GitHubResponse:
         self.writes.append(write)
-        return GitHubResponse(None)
+        return GitHubResponse(body=None)

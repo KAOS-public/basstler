@@ -16,7 +16,7 @@ from basstler.upstream_reviews.session_start_steps import UpstreamReviewsActionU
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpstreamReviewsSkill(Skill):
     """
     The ``/upstream-reviews`` skill.

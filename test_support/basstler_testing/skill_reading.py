@@ -19,7 +19,7 @@ from basstler_testing.constants.patterns import DocumentGroup, MarkdownLinkPatte
 # %% a skill, the skill it extends and its parts
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SkillReading:
     """
     A shipped skill's instructions, followed by its base's reading when it extends
@@ -60,19 +60,19 @@ class SkillReading:
         The skill's instructions, then every document its generated lines link, the
         base's own generated links followed in turn.
         """
-        return self.reading_of(self.instructions_path)
+        return self.reading_of(document=self.instructions_path)
 
-    def reading_of(self, document: Path) -> str:
+    def reading_of(self, *, document: Path) -> str:
         """
         :param document: A skill's ``SKILL.md`` or a part's document.
         :return: The document, then the reading of each document its generated lines
             link, once each.
         """
-        text = TextFile(document).read()
+        text = TextFile(path=document).read()
         targets = dict.fromkeys(
             match[DocumentGroup.LINK_TARGET]
             for match in self.generated_link_pattern.finditer(text)
         )
         return text + "".join(
-            self.reading_of(document.parent / target) for target in targets
+            self.reading_of(document=document.parent / target) for target in targets
         )

@@ -24,7 +24,7 @@ def test_a_basstler_requirement_is_pinned_to_the_built_version(tmp_path):
     )
     metadata = {"version": "1.2.3"}
 
-    hook.update(metadata)
+    hook.update(metadata=metadata)
 
     assert metadata["dependencies"] == [
         "pyyaml>=6",
@@ -42,7 +42,7 @@ def test_a_distribution_merely_named_alike_is_not_pinned(tmp_path):
     )
     metadata = {"version": "1.2.3"}
 
-    hook.update(metadata)
+    hook.update(metadata=metadata)
 
     assert metadata["dependencies"] == ["basstlerish>=2"]
 
@@ -58,6 +58,6 @@ def test_only_the_named_family_is_pinned(tmp_path):
     )
     metadata = {"version": "1.2.3"}
 
-    hook.update(metadata)
+    hook.update(metadata=metadata)
 
     assert metadata["dependencies"] == ["other-core==1.2.3", "basstler-core"]

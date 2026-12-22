@@ -49,7 +49,7 @@ class PluginManifest(ValidatedJSONModel):
     """
 
     @classmethod
-    def of_plugin(cls, plugin: PluginRoot) -> PluginManifest:
+    def from_plugin(cls, *, plugin: PluginRoot) -> PluginManifest:
         """
         :param plugin: The plugin whose manifest to read.
         :return: Its manifest, naming no release where the plugin has none.
@@ -59,7 +59,7 @@ class PluginManifest(ValidatedJSONModel):
         )
         if not path.is_file():
             return cls()
-        return cls.from_json(json.loads(TextFile(path).read()))
+        return cls.from_json(data=json.loads(TextFile(path=path).read()))
 
 
 # %% the project
@@ -94,31 +94,31 @@ class BasstlerProject:
         The repository basstler is developed in, whose reusable workflows users' callers
         run.
         """
-        return cls._source_repository(Distribution.GITHUB)
+        return cls._source_repository(distribution=Distribution.GITHUB)
 
     @classproperty
     def default_branch(cls) -> Branch[Repository]:
         """
         The branch of :attr:`repository` that holds what is developed next.
         """
-        return Branch(cls.repository, "main")
+        return Branch(repository=cls.repository, name="main")
 
     @classmethod
-    def branch_or_tag_matching(cls, plugin: PluginRoot) -> str | None:
+    def branch_or_tag_matching(cls, *, plugin: PluginRoot) -> str | None:
         """
         :param plugin: The plugin a session runs.
         :return: The branch or release tag a workflow runs to match the session's
             package: the plugin's release, or the default branch in a source checkout.
             ``None`` for any other plugin naming no release.
         """
-        release = PluginManifest.of_plugin(plugin).version
+        release = PluginManifest.from_plugin(plugin=plugin).version
         if release:
-            return ReleaseVersion.parse(release).tag
+            return ReleaseVersion.parse(text=release).tag
         return cls.default_branch.name if plugin.source_checkout else None
 
     @staticmethod
     @functools.cache
-    def _source_repository(distribution: Distribution) -> Repository:
+    def _source_repository(*, distribution: Distribution) -> Repository:
         """
         :param distribution: The installed distribution whose metadata is read.
         :return: The repository its ``Project-URL`` labels as the source.
@@ -128,5 +128,7 @@ class BasstlerProject:
         for entry in entries:
             label, _, url = entry.partition(", ")
             if label == ProjectUrlLabel.SOURCE:
-                return Repository.from_remote_url(url)
-        raise BasstlerSourceUnknown(distribution, tuple(entries))
+                return Repository.from_remote_url(url=url)
+        raise BasstlerSourceUnknown(
+            distribution=distribution, project_urls=tuple(entries)
+        )

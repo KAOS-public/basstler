@@ -26,7 +26,7 @@ def installed_requirement_names(name: str) -> list[str]:
     """
     return [
         requirement.distribution_name
-        for requirement in InstalledDistribution(name).requirements()
+        for requirement in InstalledDistribution(name=name).requirements()
     ]
 
 
@@ -35,13 +35,13 @@ def test_the_package_requires_every_distribution_the_command_tree_reaches():
     The ``basstler`` distribution requires each distribution its metadata lists, and
     each of those what its own lists, down to the core.
     """
-    package_map = Workspace(PackageLocation.SOURCE_TREE.value).package_map
+    package_map = Workspace(root=PackageLocation.SOURCE_TREE.value).package_map
     reached = set(reachable_distributions(package_map, Distribution.META_PACKAGE))
 
     assert {
         name
         for name in installed_requirement_names(Distribution.META_PACKAGE.value)
-        if Dependency(name).is_basstler_distribution
+        if Dependency(specifier=name).is_basstler_distribution
     } == {distribution.value for distribution in reached}
 
 
@@ -50,12 +50,12 @@ def test_a_checkout_requires_what_its_declarations_reach_from_the_command_tree()
     Run from a checkout, the package requires what the workspace's declarations list, so
     a dependency a pull adds is missing before anything reinstalls the package.
     """
-    package_map = Workspace(PackageLocation.SOURCE_TREE.value).package_map
+    package_map = Workspace(root=PackageLocation.SOURCE_TREE.value).package_map
     reached = reachable_distributions(package_map, Distribution.META_PACKAGE)
 
     assert {
         requirement.distribution_name
-        for requirement in RequirementSource.for_this_package().requirements()
+        for requirement in RequirementSource.from_this_package().requirements()
         if requirement.is_basstler_distribution
     } == {distribution.value for distribution in reached}
 
@@ -83,7 +83,7 @@ def metadata_requirement_names(path) -> tuple[str, ...]:
     :return: The names of the requirements it lists.
     """
     return DistributionMetadata.from_json(
-        tomllib.loads(TextFile(path).read())
+        data=tomllib.loads(TextFile(path=path).read())
     ).requirement_names
 
 
@@ -106,4 +106,4 @@ def test_an_installed_distribution_this_environment_has_misses_nothing():
     """
     The suite's own environment has the package installed with everything it needs.
     """
-    assert InstalledDistribution(Distribution.META_PACKAGE.value).missing() == ()
+    assert InstalledDistribution(name=Distribution.META_PACKAGE.value).missing() == ()

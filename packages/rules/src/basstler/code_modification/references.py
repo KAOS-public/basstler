@@ -12,7 +12,7 @@ from libcst.metadata import QualifiedName, QualifiedNameProvider
 # %% the reference
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReferenceTo:
     """
     A name or attribute that refers to a module, or to something in it, through the
@@ -31,9 +31,11 @@ class ReferenceTo:
         :attr:`qualified_name` or to a member of it; a pattern using it is found with
         the metadata of its module.
         """
-        return matchers.MatchMetadataIfTrue(QualifiedNameProvider, self.is_referred_to)
+        return matchers.MatchMetadataIfTrue(
+            QualifiedNameProvider, lambda names: self.is_referred_to(names=names)
+        )
 
-    def is_referred_to(self, names: set[QualifiedName]) -> bool:
+    def is_referred_to(self, *, names: set[QualifiedName]) -> bool:
         """
         :param names: The qualified names a node refers to.
         :return: Whether one of them is :attr:`qualified_name` or a member of it.

@@ -31,7 +31,7 @@ from basstler.recommender.work_task import (
 # %% what a source reads
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryWork(HasRepository):
     """
     What one repository holds to work on: its plans and its open issues.
@@ -58,7 +58,7 @@ class RepositoryWork(HasRepository):
         """
         Which items of :attr:`plans` wait on which.
         """
-        return DependentItems.from_plans(self.plans)
+        return DependentItems.from_plans(plans=self.plans)
 
     @cached_property
     def tracking_issue_numbers(self) -> frozenset[int]:
@@ -85,17 +85,17 @@ class TaskSource[Task: WorkTask](TypeBinding, ABC):
         """
         The name a slot of the policy's daily queue gives this source.
         """
-        return cls.bound_type_argument(TaskSource).source_name
+        return cls.bound_type_argument(generic_base=TaskSource).source_name
 
     @abstractmethod
-    def tasks_in(self, work: RepositoryWork) -> list[Task]:
+    def tasks_in(self, *, work: RepositoryWork) -> list[Task]:
         """
         :param work: One repository's work.
         :return: Each task the owner can act on there now.
         """
 
     @abstractmethod
-    def waiting_work_in(self, work: RepositoryWork) -> list[WaitingWork]:
+    def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
         """
         :param work: One repository's work.
         :return: What this source finds there that waits on someone else.
@@ -108,24 +108,24 @@ class StartableItemSource(TaskSource[StartableItemTask]):
     dependencies are ready to build on; waiting, those whose dependency was handed over.
     """
 
-    def tasks_in(self, work: RepositoryWork) -> list[StartableItemTask]:
+    def tasks_in(self, *, work: RepositoryWork) -> list[StartableItemTask]:
         return [
             StartableItemTask(
-                work.repository,
-                resolver.plan,
-                item,
+                repository=work.repository,
+                plan=resolver.plan,
+                item=item,
                 leverage=work.dependent_items.count_committed_items_waiting_on(
-                    resolver.plan, item
+                    plan=resolver.plan, item=item
                 ),
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
             if item.status is ItemStatus.NOT_STARTED
             and not item.has_open_pull_request
-            and resolver.dependencies_are_ready(item)
+            and resolver.dependencies_are_ready(item=item)
         ]
 
-    def waiting_work_in(self, work: RepositoryWork) -> list[WaitingWork]:
+    def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
         return [
             WaitingWork(
                 work.repository,
@@ -137,7 +137,7 @@ class StartableItemSource(TaskSource[StartableItemTask]):
             for item in resolver.plan.items_worked_on
             if item.status is ItemStatus.NOT_STARTED
             and not item.has_open_pull_request
-            and (handover := resolver.handover_waited_on(item)) is not None
+            and (handover := resolver.handover_waited_on(item=item)) is not None
         ]
 
 
@@ -147,36 +147,36 @@ class PullRequestStageSource(TaskSource[PullRequestStageTask]):
     its owner at, the others waiting.
     """
 
-    def tasks_in(self, work: RepositoryWork) -> list[PullRequestStageTask]:
+    def tasks_in(self, *, work: RepositoryWork) -> list[PullRequestStageTask]:
         return [
             PullRequestStageTask(
-                work.repository,
-                resolver.plan,
-                item,
-                stage,
+                repository=work.repository,
+                plan=resolver.plan,
+                item=item,
+                stage=stage,
                 leverage=work.dependent_items.count_committed_items_waiting_on(
-                    resolver.plan, item
+                    plan=resolver.plan, item=item
                 ),
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
-            if (stage := self.stage_due_on(item)) is not None
+            if (stage := self.stage_due_on(item=item)) is not None
         ]
 
-    def waiting_work_in(self, work: RepositoryWork) -> list[WaitingWork]:
+    def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
         return [
             WaitingWork(
                 work.repository,
                 item.title,
                 item.pull_request_reference.url,
-                WaitingReason.of_item(item),
+                WaitingReason.from_item(item=item),
             )
             for resolver in work.plans
             for item in resolver.plan.items_worked_on
-            if item.has_open_pull_request and self.stage_due_on(item) is None
+            if item.has_open_pull_request and self.stage_due_on(item=item) is None
         ]
 
-    def stage_due_on(self, item: Item) -> type[PullRequestStage] | None:
+    def stage_due_on(self, *, item: Item) -> type[PullRequestStage] | None:
         """
         :param item: A plan item holding its live state.
         :return: The stage the item's open pull request is at, ``None`` when it is at
@@ -193,21 +193,21 @@ class IssueSource(TaskSource[IssueTask]):
     to, the others waiting.
     """
 
-    def tasks_in(self, work: RepositoryWork) -> list[IssueTask]:
+    def tasks_in(self, *, work: RepositoryWork) -> list[IssueTask]:
         return [
-            IssueTask(work.repository, issue)
-            for issue in self.issues_to_take_in(work)
-            if not issue.is_assigned_only_to_others(work.owner)
+            IssueTask(repository=work.repository, issue=issue)
+            for issue in self.issues_to_take_in(work=work)
+            if not issue.is_assigned_only_to_others(account=work.owner)
         ]
 
-    def waiting_work_in(self, work: RepositoryWork) -> list[WaitingWork]:
+    def waiting_work_in(self, *, work: RepositoryWork) -> list[WaitingWork]:
         return [
             WaitingWork(work.repository, issue.title, issue.url, WaitingReason.ASSIGNEE)
-            for issue in self.issues_to_take_in(work)
-            if issue.is_assigned_only_to_others(work.owner)
+            for issue in self.issues_to_take_in(work=work)
+            if issue.is_assigned_only_to_others(account=work.owner)
         ]
 
-    def issues_to_take_in(self, work: RepositoryWork) -> list[AuthoredIssue]:
+    def issues_to_take_in(self, *, work: RepositoryWork) -> list[AuthoredIssue]:
         """
         :param work: One repository's work.
         :return: Its open issues, those its plans are tracked in left out.

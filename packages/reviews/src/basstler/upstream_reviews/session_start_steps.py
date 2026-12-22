@@ -77,7 +77,7 @@ class ActionLine(StrEnum):
 # %% the step
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpstreamReviewsActionUpdate(SessionStartStep):
     """
     Brings an Action the fork already has to the release the session runs.
@@ -91,46 +91,52 @@ class UpstreamReviewsActionUpdate(SessionStartStep):
     def summary_label(cls) -> str:
         return "reviews Action"
 
-    def run(self, project_root: Path) -> StepReport:
+    def run(self, *, project_root: Path) -> StepReport:
         branch_or_tag = BasstlerProject.branch_or_tag_matching(
-            PluginRoot.locate(os.environ)
+            plugin=PluginRoot.locate(environment=os.environ)
         )
         if branch_or_tag is None:
-            return StepReport(ActionLine.RELEASE_NOT_NAMED)
+            return StepReport(line=ActionLine.RELEASE_NOT_NAMED)
         fork = GitHubRemote(
-            GitCommandRunner.with_network_timeout(project_root),
-            PersonalNotesSetting.REMOTE.resolve(project_root, os.environ),
+            git=GitCommandRunner.build_with_network_timeout(
+                working_directory=project_root
+            ),
+            location=PersonalNotesSetting.REMOTE.resolve(
+                project_root=project_root, environment=os.environ
+            ),
         )
         return self.report_on(
-            ActionInstallation(branch_or_tag),
-            RemoteBranch(fork, ActionBranch.NAME),
+            installation=ActionInstallation(branch_or_tag=branch_or_tag),
+            branch=RemoteBranch(repository=fork, name=ActionBranch.NAME),
         )
 
     @staticmethod
     def report_on(
-        installation: ActionInstallation, branch: RemoteBranch[GitHubRemote]
+        *, installation: ActionInstallation, branch: RemoteBranch[GitHubRemote]
     ) -> StepReport:
         """
         :param installation: The Action as the session's release writes it.
         :param branch: The fork's Action branch.
         :return: What the Action ran, and runs now.
         """
-        state, installed = installation.state(branch)
+        state, installed = installation.state(branch=branch)
         release = installation.branch_or_tag
         if state is InstallationState.MISSING:
-            return StepReport(ActionLine.NOT_INSTALLED)
+            return StepReport(line=ActionLine.NOT_INSTALLED)
         if state is InstallationState.CURRENT:
-            return StepReport(ActionLine.CURRENT.format(release=release))
+            return StepReport(line=ActionLine.CURRENT.format(release=release))
         line = (
             ActionLine.UPDATED
-            if installation.push_to(branch).succeeded
+            if installation.push_to(branch=branch).succeeded
             else ActionLine.UPDATE_REFUSED
         )
         return StepReport(
-            line.format(
+            line=line.format(
                 previous_release=installed or state,
                 release=release,
                 interpreter=sys.executable,
-                install_command=ActionBranch.install_module_options(release),
+                install_command=ActionBranch.install_module_options(
+                    branch_or_tag=release
+                ),
             )
         )

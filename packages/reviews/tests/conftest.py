@@ -43,4 +43,4 @@ def fork(tmp_path, monkeypatch) -> Fork:
     git(clone, "add", "project.txt")
     git(clone, "commit", "--quiet", "-m", "Project")
     git(clone, "push", "--quiet", "origin", "HEAD:main")
-    return Fork(clone, remote)
+    return Fork(clone=clone, remote=remote)

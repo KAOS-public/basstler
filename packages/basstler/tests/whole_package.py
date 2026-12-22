@@ -20,7 +20,7 @@ def distributions_not_installed(
     """
     installed = {
         claimed.distribution
-        for claimed in (package_map.claiming(module.name) for module in modules)
+        for claimed in (package_map.claiming(module=module.name) for module in modules)
         if claimed is not None
     }
     return {
@@ -38,7 +38,7 @@ def whole_package_modules() -> tuple[PackageModule, ...]:
     """
     modules = package_modules()
     missing = distributions_not_installed(
-        Workspace(PackageLocation.SOURCE_TREE.value).package_map, modules
+        Workspace(root=PackageLocation.SOURCE_TREE.value).package_map, modules
     )
     assert missing == set(), (
         f"not installed here, so a whole-package check would skip them: {missing}"

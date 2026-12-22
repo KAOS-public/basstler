@@ -108,7 +108,7 @@ class ContinuedTurn(ValidatedJSONModel):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LaterStepsHeld:
     """
     A step's answer that lets the turn end but leaves the steps after it for a later
@@ -135,7 +135,7 @@ class TurnEndPhase(IntEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TurnEndStep(PlaybookComponent, ABC):
     """
     One thing a playbook does when a turn ends.
@@ -150,7 +150,7 @@ class TurnEndStep(PlaybookComponent, ABC):
 
     @abstractmethod
     def run(
-        self, project_root: Path, turn: EndingTurn
+        self, *, project_root: Path, turn: EndingTurn
     ) -> ContinuedTurn | LaterStepsHeld | None:
         """
         :param project_root: The checkout the session works in.
@@ -160,7 +160,7 @@ class TurnEndStep(PlaybookComponent, ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TurnEnd:
     """
     The turn-end steps of a playbook.
@@ -177,10 +177,10 @@ class TurnEnd:
         The steps by phase, in playbook order within one.
         """
         return sorted(
-            self.playbook.components_of(TurnEndStep), key=lambda step: step.phase
+            self.playbook.components_of(kind=TurnEndStep), key=lambda step: step.phase
         )
 
-    def run(self, project_root: Path, turn: EndingTurn) -> ContinuedTurn | None:
+    def run(self, *, project_root: Path, turn: EndingTurn) -> ContinuedTurn | None:
         """
         Run :attr:`ordered_steps` up to the first that keeps the turn going or holds the
         later steps; those run at a later turn's end.
@@ -190,7 +190,7 @@ class TurnEnd:
         :return: What keeps the turn going, ``None`` when the turn ends.
         """
         for step in self.ordered_steps:
-            answer = step.run(project_root, turn)
+            answer = step.run(project_root=project_root, turn=turn)
             if isinstance(answer, LaterStepsHeld):
                 return None
             if answer is not None:
@@ -213,11 +213,13 @@ def end_turn() -> StackExitCode:
 
     :return: :attr:`StackExitCode.SUCCESS`, also when nothing is printed.
     """
-    turn = EndingTurn.from_json(json.loads(sys.stdin.read()))
+    turn = EndingTurn.from_json(data=json.loads(sys.stdin.read()))
     project_root = Path(
         os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
     )
-    continued = TurnEnd(PlaybookFile(project_root).read()).run(project_root, turn)
+    continued = TurnEnd(playbook=PlaybookFile(project_root=project_root).read()).run(
+        project_root=project_root, turn=turn
+    )
     if continued is not None:
         sys.stdout.write(json.dumps(continued.to_json()))
     return StackExitCode.SUCCESS

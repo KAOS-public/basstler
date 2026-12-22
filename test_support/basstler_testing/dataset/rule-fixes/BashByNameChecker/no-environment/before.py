@@ -11,4 +11,5 @@ def exit_status(script: str) -> int:
     """
     :return: The status *script* exits with.
     """
-    return subprocess.run(["bash", script]).returncode
+    finished = subprocess.run(["bash", script])
+    return finished.returncode

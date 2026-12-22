@@ -46,13 +46,14 @@ from basstler.package_map import Workspace
 from basstler_testing.constants.paths import DatasetLocation, RepositoryLocation
 from basstler_testing.github.issue_opening_client import IssueOpeningClient
 from basstler_testing.github.recorded_client import RecordedGitHubClient
+from basstler.text_file import TextFile
 
 # %% a repository whose issues are recorded
 
 REPOSITORY = Repository(owner="owner", name="project")
 RUN_ID = 42
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
-RUN_JOBS_PATH = RunJobPage.path(REPOSITORY, RUN_ID)
+RUN_JOBS_PATH = RunJobPage.path(repository=REPOSITORY, run=RUN_ID)
 
 
 def recorded(location: DatasetLocation) -> Any:
@@ -60,7 +61,7 @@ def recorded(location: DatasetLocation) -> Any:
     :param location: A recorded response.
     :return: It, parsed.
     """
-    return json.loads(location.read_text(encoding="utf-8"))
+    return json.loads(TextFile(path=location).read())
 
 
 def client_listing(*issues: DatasetLocation) -> IssueOpeningClient:
@@ -72,7 +73,7 @@ def client_listing(*issues: DatasetLocation) -> IssueOpeningClient:
     return IssueOpeningClient(
         opened_issue=recorded(DatasetLocation.MAIN_FAILURE_OPENED_ISSUE),
         responses={
-            MainFailureTracker(REPOSITORY).open_issues_path: [
+            MainFailureTracker(repository=REPOSITORY).open_issues_path: [
                 recorded(issue) for issue in issues
             ],
             RUN_JOBS_PATH: recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS),
@@ -87,7 +88,9 @@ def finished_run(outcome: CheckOutcome) -> FinishedRun:
         :func:`client_listing`.
     """
     return FinishedRun.read(
-        REPOSITORY, WorkflowRun(RUN_ID, COMMIT, outcome), client_listing()
+        repository=REPOSITORY,
+        workflow_run=WorkflowRun(id=RUN_ID, head_sha=COMMIT, conclusion=outcome),
+        github=client_listing(),
     )
 
 
@@ -95,7 +98,7 @@ def open_issue() -> Issue:
     """
     :return: The issue the recorded listing holds.
     """
-    return Issue.from_json(recorded(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE))
+    return Issue.from_json(data=recorded(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE))
 
 
 def comment_on(issue: Issue, run: FinishedRun) -> IssueComment:
@@ -104,7 +107,7 @@ def comment_on(issue: Issue, run: FinishedRun) -> IssueComment:
     :param run: The run the comment describes.
     :return: The write posting the comment.
     """
-    return IssueComment(REPOSITORY, issue.number, run.describe())
+    return IssueComment(repository=REPOSITORY, number=issue.number, body=run.describe())
 
 
 # %% what a run concludes
@@ -122,11 +125,19 @@ def comment_on(issue: Issue, run: FinishedRun) -> IssueComment:
     ],
 )
 def test_an_outcome_decides_what_the_run_says_about_main(outcome, verdict):
-    assert main_failure.TestsRunVerdict.from_run_check(outcome) is verdict
+    """
+    An outcome decides what the run says about main.
+    """
+    assert main_failure.TestsRunVerdict.from_run_check(outcome=outcome) is verdict
 
 
 def test_a_failed_run_names_the_jobs_that_failed_or_timed_out():
-    jobs = RunJobPage.from_json(recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS)).jobs
+    """
+    A failed run names the jobs that failed or timed out.
+    """
+    jobs = RunJobPage.from_json(
+        data=recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS)
+    ).jobs
 
     run = finished_run(CheckOutcome.FAILURE)
 
@@ -134,10 +145,15 @@ def test_a_failed_run_names_the_jobs_that_failed_or_timed_out():
 
 
 def test_a_passed_run_reads_no_jobs():
+    """
+    A passed run reads no jobs.
+    """
     run = FinishedRun.read(
-        REPOSITORY,
-        WorkflowRun(RUN_ID, COMMIT, CheckOutcome.SUCCESS),
-        RecordedGitHubClient(),
+        repository=REPOSITORY,
+        workflow_run=WorkflowRun(
+            id=RUN_ID, head_sha=COMMIT, conclusion=CheckOutcome.SUCCESS
+        ),
+        github=RecordedGitHubClient(),
     )
 
     assert run.failed_jobs == ()
@@ -152,28 +168,33 @@ def test_the_first_failure_opens_the_issue():
     """
     client = client_listing()
     run = finished_run(CheckOutcome.FAILURE)
-    issue = MainFailureTracker(REPOSITORY)
+    issue = MainFailureTracker(repository=REPOSITORY)
 
-    recorded_issue = issue.record(run, client)
+    recorded_issue = issue.record(run=run, github=client)
 
     assert recorded_issue == Issue.from_json(
-        recorded(DatasetLocation.MAIN_FAILURE_OPENED_ISSUE)
+        data=recorded(DatasetLocation.MAIN_FAILURE_OPENED_ISSUE)
     )
     assert client.writes == [
         NewIssue(
-            REPOSITORY,
-            issue.title,
-            run.describe(),
-            [GitHubLabel.BUG, GitHubLabel.MAIN_RED],
+            repository=REPOSITORY,
+            title=issue.title,
+            body=run.describe(),
+            labels=[GitHubLabel.BUG, GitHubLabel.MAIN_RED],
         )
     ]
 
 
 def test_a_later_failure_comments_on_the_open_issue():
+    """
+    A later failure comments on the open issue.
+    """
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
     run = finished_run(CheckOutcome.FAILURE)
 
-    recorded_issue = MainFailureTracker(REPOSITORY).record(run, client)
+    recorded_issue = MainFailureTracker(repository=REPOSITORY).record(
+        run=run, github=client
+    )
 
     assert recorded_issue == open_issue()
     assert client.writes == [comment_on(open_issue(), run)]
@@ -185,18 +206,25 @@ def test_a_pass_closes_the_open_issue():
     """
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
 
-    MainFailureTracker(REPOSITORY).record(finished_run(CheckOutcome.SUCCESS), client)
+    MainFailureTracker(repository=REPOSITORY).record(
+        run=finished_run(CheckOutcome.SUCCESS), github=client
+    )
 
     assert client.writes[-1] == IssueClosing(
-        REPOSITORY, open_issue().number, ClosingReason.COMPLETED
+        repository=REPOSITORY,
+        number=open_issue().number,
+        state_reason=ClosingReason.COMPLETED,
     )
 
 
 def test_a_pass_with_no_open_issue_writes_nothing():
+    """
+    A pass with no open issue writes nothing.
+    """
     client = client_listing()
 
-    recorded_issue = MainFailureTracker(REPOSITORY).record(
-        finished_run(CheckOutcome.SUCCESS), client
+    recorded_issue = MainFailureTracker(repository=REPOSITORY).record(
+        run=finished_run(CheckOutcome.SUCCESS), github=client
     )
 
     assert recorded_issue is None
@@ -205,10 +233,13 @@ def test_a_pass_with_no_open_issue_writes_nothing():
 
 @pytest.mark.parametrize("conclusion", [CheckOutcome.CANCELLED, CheckOutcome.SKIPPED])
 def test_an_undecided_run_leaves_the_open_issue_alone(conclusion):
+    """
+    An undecided run leaves the open issue alone.
+    """
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
 
-    recorded_issue = MainFailureTracker(REPOSITORY).record(
-        finished_run(conclusion), client
+    recorded_issue = MainFailureTracker(repository=REPOSITORY).record(
+        run=finished_run(conclusion), github=client
     )
 
     assert recorded_issue is None
@@ -219,13 +250,25 @@ def test_an_undecided_run_leaves_the_open_issue_alone(conclusion):
 
 
 def test_the_open_issue_is_read_from_the_listing():
+    """
+    The open issue is read from the listing.
+    """
     client = client_listing(DatasetLocation.MAIN_FAILURE_OPEN_ISSUE)
 
-    assert MainFailureTracker(REPOSITORY).open_issue(client) == open_issue()
+    assert (
+        MainFailureTracker(repository=REPOSITORY).open_issue(github=client)
+        == open_issue()
+    )
 
 
 def test_no_open_issue_while_the_tests_pass():
-    assert MainFailureTracker(REPOSITORY).open_issue(client_listing()) is None
+    """
+    No open issue while the tests pass.
+    """
+    assert (
+        MainFailureTracker(repository=REPOSITORY).open_issue(github=client_listing())
+        is None
+    )
 
 
 # %% the workflow recording each run
@@ -237,7 +280,7 @@ def test_the_issue_follows_the_same_runs_of_the_tests_as_the_release():
     exactly the runs the release reads.
     """
     recording, release = (
-        yaml.safe_load(location.read_text(encoding="utf-8"))[True]
+        yaml.safe_load(TextFile(path=location).read())[True]
         for location in (
             RepositoryLocation.MAIN_FAILURE_WORKFLOW,
             RepositoryLocation.RELEASE_WORKFLOW,
@@ -282,7 +325,7 @@ def test_the_escapes_are_written_from_the_tested_commit_by_a_step_that_cannot_st
     may fail without stopping the step filing the issue, which reads what it wrote.
     """
     workflow = yaml.safe_load(
-        RepositoryLocation.MAIN_FAILURE_WORKFLOW.value.read_text(encoding="utf-8")
+        TextFile(path=RepositoryLocation.MAIN_FAILURE_WORKFLOW.value).read()
     )
     (steps,) = (job["steps"] for job in workflow["jobs"].values())
     (checkout,) = (
@@ -386,7 +429,9 @@ def failed_suites_annotation(*suites: PurePosixPath) -> dict[str, Any]:
     """
     :return: The annotation a run of the suites leaves naming *suites* as failed.
     """
-    return annotation(AnnotationTitle.FAILED_SUITES, FailedSuites(suites).message)
+    return annotation(
+        AnnotationTitle.FAILED_SUITES, FailedSuites(suite_directories=suites).message
+    )
 
 
 def unrelated_annotation() -> dict[str, Any]:
@@ -401,7 +446,9 @@ def failed_jobs() -> list[RunJob]:
     :return: The recorded run's jobs that failed: ``ruff`` and ``pytest on Python
         3.12``.
     """
-    jobs = RunJobPage.from_json(recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS)).jobs
+    jobs = RunJobPage.from_json(
+        data=recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS)
+    ).jobs
     return [jobs[1], jobs[2]]
 
 
@@ -415,15 +462,19 @@ def client_annotating(
     """
     ruff, tests = failed_jobs()
     annotation_pages = {
-        REPOSITORY.check_run_annotations_path(tests.identifier, page): entries
+        REPOSITORY.check_run_annotations_path(
+            check_run=tests.identifier, page=page
+        ): entries
         for page, entries in enumerate(pages_of_the_tests_job, start=1)
     }
     return IssueOpeningClient(
         opened_issue=recorded(DatasetLocation.MAIN_FAILURE_OPENED_ISSUE),
         responses={
-            MainFailureTracker(REPOSITORY).open_issues_path: [],
+            MainFailureTracker(repository=REPOSITORY).open_issues_path: [],
             RUN_JOBS_PATH: recorded(DatasetLocation.MAIN_FAILURE_RUN_JOBS),
-            REPOSITORY.check_run_annotations_path(ruff.identifier, 1): [],
+            REPOSITORY.check_run_annotations_path(
+                check_run=ruff.identifier, page=1
+            ): [],
             **annotation_pages,
         },
     )
@@ -435,9 +486,9 @@ def documentation_selection() -> SuiteSelection:
         the shared helpers' suite runs, the hub's and the notes' are skipped.
     """
     return SuiteSelection(
-        SuiteRun(Workspace(RepositoryLocation.ROOT.value)),
-        DOCUMENTATION_CHANGE,
-        UnreadFile.RUNS_NO_SUITE,
+        run=SuiteRun(workspace=Workspace(root=RepositoryLocation.ROOT.value)),
+        changed_files=DOCUMENTATION_CHANGE,
+        unread_file=UnreadFile.RUNS_NO_SUITE,
     )
 
 
@@ -450,7 +501,7 @@ def test_the_failed_suites_are_read_from_the_annotations_of_the_failed_jobs():
         [unrelated_annotation(), failed_suites_annotation(HUB_SUITE, SHARED_SUITE)]
     )
 
-    assert finished_run(CheckOutcome.FAILURE).failed_suites(client) == (
+    assert finished_run(CheckOutcome.FAILURE).failed_suites(github=client) == (
         HUB_SUITE,
         SHARED_SUITE,
     )
@@ -463,7 +514,9 @@ def test_an_annotation_on_a_later_page_is_read():
     full_page = [unrelated_annotation()] * MAXIMUM_ANNOTATIONS_PER_PAGE
     client = client_annotating(full_page, [failed_suites_annotation(HUB_SUITE)])
 
-    assert finished_run(CheckOutcome.FAILURE).failed_suites(client) == (HUB_SUITE,)
+    assert finished_run(CheckOutcome.FAILURE).failed_suites(github=client) == (
+        HUB_SUITE,
+    )
 
 
 def test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape():
@@ -473,8 +526,8 @@ def test_a_failed_suite_the_selection_would_have_skipped_is_a_candidate_escape()
     """
     client = client_annotating([failed_suites_annotation(HUB_SUITE, SHARED_SUITE)])
 
-    run = finished_run(CheckOutcome.FAILURE).with_candidate_escapes(
-        documentation_selection(), client
+    run = finished_run(CheckOutcome.FAILURE).record_candidate_escapes(
+        selection=documentation_selection(), github=client
     )
 
     assert run.candidate_escapes == (HUB_SUITE,)
@@ -489,8 +542,8 @@ def test_a_run_whose_failed_suites_cannot_be_read_names_no_escape(pages):
     """
     The issue is still filed, without the escapes it cannot tell.
     """
-    run = finished_run(CheckOutcome.FAILURE).with_candidate_escapes(
-        documentation_selection(), client_annotating(*pages)
+    run = finished_run(CheckOutcome.FAILURE).record_candidate_escapes(
+        selection=documentation_selection(), github=client_annotating(*pages)
     )
 
     assert (run.candidate_escapes, run.describe().candidate_escapes) == ((), None)
@@ -548,7 +601,9 @@ def test_the_escape_step_writes_each_failed_suite_the_selection_skips(
         output=output,
     )
 
-    assert CandidateEscapes.read(output) == CandidateEscapes((HUB_SUITE,))
+    assert CandidateEscapes.read(path=output) == CandidateEscapes(
+        suite_directories=(HUB_SUITE,)
+    )
 
 
 @pytest.mark.parametrize("written", [True, False], ids=["written", "not written"])
@@ -562,7 +617,7 @@ def test_the_record_files_the_issue_with_the_escapes_the_escape_step_wrote(
     monkeypatch.setattr(main_failure, "GitHubRestClient", lambda: client)
     escapes = tmp_path / "escapes.txt"
     if written:
-        CandidateEscapes((HUB_SUITE,)).write(escapes)
+        CandidateEscapes(suite_directories=(HUB_SUITE,)).write(path=escapes)
 
     main_failure.record(**recording_command_arguments(), escapes=escapes)
 

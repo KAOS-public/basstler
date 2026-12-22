@@ -30,7 +30,7 @@ from basstler.regular_expression import CharacterSet, Separator
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -154,7 +154,7 @@ class DependencyExitCode(ExitCode):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnreadableDependencyDeclarationError(CommandFailure):
     """
     Raised when the declaration cannot be read, so nothing can be said about what is
@@ -182,7 +182,7 @@ class UnreadableDependencyDeclarationError(CommandFailure):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedDependencyDeclarationError(UnreadableDependencyDeclarationError):
     """
     Raised when the declaration exists but is not valid TOML.
@@ -196,7 +196,7 @@ class MalformedDependencyDeclarationError(UnreadableDependencyDeclarationError):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Dependency:
     """
     One requirement this package declares.
@@ -270,17 +270,17 @@ class RequirementSource(ABC):
         )
 
     @staticmethod
-    def for_this_package() -> RequirementSource:
+    def from_this_package() -> RequirementSource:
         """
         :return: The checkout's workspace where the package runs from one, else the
             installed ``basstler`` distribution.
         """
         if PackageLocation.META_PACKAGE_METADATA.value.is_file():
-            return WorkspaceDeclaration(PackageLocation.SOURCE_TREE.value)
-        return InstalledDistribution(PackageLocation.DIRECTORY.value.name)
+            return WorkspaceDeclaration(root=PackageLocation.SOURCE_TREE.value)
+        return InstalledDistribution(name=PackageLocation.DIRECTORY.value.name)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class InstalledDistribution(RequirementSource):
     """
     An installed distribution, and the dependencies its metadata states.
@@ -299,14 +299,14 @@ class InstalledDistribution(RequirementSource):
         """
         installed = next(iter(distributions(name=self.name)), None)
         if installed is None:
-            return (Dependency(self.name),)
-        found = [Dependency(self.name)]
+            return (Dependency(specifier=self.name),)
+        found = [Dependency(specifier=self.name)]
         for specifier in installed.requires or []:
             if RequirementMarker.EXTRA in specifier:
                 continue
-            dependency = Dependency(specifier)
+            dependency = Dependency(specifier=specifier)
             stated = (
-                InstalledDistribution(dependency.distribution_name).requirements()
+                InstalledDistribution(name=dependency.distribution_name).requirements()
                 if dependency.is_basstler_distribution
                 else (dependency,)
             )
@@ -316,7 +316,7 @@ class InstalledDistribution(RequirementSource):
         return tuple(found)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DependencyDeclaration(RequirementSource):
     """
     A ``pyproject.toml`` and the dependencies it declares.
@@ -333,7 +333,7 @@ class DependencyDeclaration(RequirementSource):
             runs it.
         :raises UnreadableDependencyDeclarationError: If the file is absent.
         """
-        return Dependency(self._project_table()[PyprojectKey.NAME])
+        return Dependency(specifier=self._project_table()[PyprojectKey.NAME])
 
     def dependencies(self) -> tuple[Dependency, ...]:
         """
@@ -350,7 +350,7 @@ class DependencyDeclaration(RequirementSource):
             .get(PyprojectKey.SIBLING_PINS, {})
         )
         return tuple(
-            Dependency(specifier)
+            Dependency(specifier=specifier)
             for specifier in (
                 *document[PyprojectKey.PROJECT].get(PyprojectKey.DEPENDENCIES, []),
                 *hook.get(PyprojectKey.DEPENDENCIES, []),
@@ -380,14 +380,14 @@ class DependencyDeclaration(RequirementSource):
         :raises MalformedDependencyDeclarationError: If the file is not valid TOML.
         """
         if not self.path.is_file():
-            raise UnreadableDependencyDeclarationError(self.path)
+            raise UnreadableDependencyDeclarationError(declaration=self.path)
         try:
-            return tomllib.loads(TextFile(self.path).read())
+            return tomllib.loads(TextFile(path=self.path).read())
         except tomllib.TOMLDecodeError as error:
-            raise MalformedDependencyDeclarationError(self.path) from error
+            raise MalformedDependencyDeclarationError(declaration=self.path) from error
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkspaceDeclaration(RequirementSource):
     """
     A checkout's workspace, whose ``basstler`` distribution requires what its own
@@ -408,7 +408,7 @@ class WorkspaceDeclaration(RequirementSource):
         declarations = {
             declaration.project().specifier: declaration
             for declaration in (
-                DependencyDeclaration(path)
+                DependencyDeclaration(path=path)
                 for path in sorted(
                     (self.root / WorkspaceLocation.PACKAGES).glob(
                         f"*/{WorkspaceLocation.METADATA}"
@@ -417,11 +417,14 @@ class WorkspaceDeclaration(RequirementSource):
             )
         }
         return self.reached(
-            declarations, Dependency(PackageLocation.DIRECTORY.value.name), []
+            declarations=declarations,
+            requirement=Dependency(specifier=PackageLocation.DIRECTORY.value.name),
+            found=[],
         )
 
     def reached(
         self,
+        *,
         declarations: dict[str, DependencyDeclaration],
         requirement: Dependency,
         found: list[Dependency],
@@ -438,12 +441,12 @@ class WorkspaceDeclaration(RequirementSource):
             if requirement not in found:
                 found.append(requirement)
             return tuple(found)
-        own = Dependency(requirement.distribution_name)
+        own = Dependency(specifier=requirement.distribution_name)
         if own in found:
             return tuple(found)
         found.append(own)
         for dependency in declaration.dependencies():
-            self.reached(declarations, dependency, found)
+            self.reached(declarations=declarations, requirement=dependency, found=found)
         return tuple(found)
 
 
@@ -463,11 +466,11 @@ def main() -> DependencyExitCode:
     declaration_path = parser.parse_args().declaration
     try:
         if declaration_path is None:
-            source = RequirementSource.for_this_package()
+            source = RequirementSource.from_this_package()
         elif declaration_path.is_file():
-            source = DependencyDeclaration(declaration_path)
+            source = DependencyDeclaration(path=declaration_path)
         else:
-            raise UnreadableDependencyDeclarationError(declaration_path)
+            raise UnreadableDependencyDeclarationError(declaration=declaration_path)
         missing = source.missing()
     except CommandFailure as error:
         logger.error(str(error))

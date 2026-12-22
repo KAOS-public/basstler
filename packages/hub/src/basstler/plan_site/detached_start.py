@@ -14,7 +14,7 @@ from basstler.program_call import HasCommand, ProgramCall
 # %% the start
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DetachedStart(HasCommand):
     """
     A command started in a session of its own - on Windows, in a console of its own that
@@ -42,4 +42,8 @@ class DetachedStart(HasCommand):
 
 
 if __name__ == "__main__":
-    DetachedStart(ProgramCall.from_command_line(sys.argv[1:], __doc__)).start()
+    DetachedStart(
+        command=ProgramCall.from_command_line(
+            arguments=sys.argv[1:], description=__doc__
+        )
+    ).start()

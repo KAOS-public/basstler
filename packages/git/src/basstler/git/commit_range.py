@@ -15,7 +15,7 @@ from basstler.git.commit_tree import CommitTree
 # %% one file's change
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileChange:
     """
     One file changed between two commits, and by how many lines.
@@ -54,7 +54,7 @@ class FileChange:
         return self.insertions + self.deletions
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FileVersions(FileChange):
     """
     A file's change, with the file's text in both commits.
@@ -74,7 +74,7 @@ class FileVersions(FileChange):
 # %% the changed files
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CommitRange:
     """
     The change from a base commit to a head commit.
@@ -100,14 +100,14 @@ class CommitRange:
         """
         The files of :attr:`base_commit`.
         """
-        return CommitTree(self.git, self.base_commit)
+        return CommitTree(git=self.git, commit=self.base_commit)
 
     @cached_property
     def head_tree(self) -> CommitTree:
         """
         The files of :attr:`head_commit`.
         """
-        return CommitTree(self.git, self.head_commit)
+        return CommitTree(git=self.git, commit=self.head_commit)
 
     def file_changes(self) -> tuple[FileChange, ...]:
         """
@@ -137,16 +137,16 @@ class CommitRange:
             is_binary = insertions == GitOutputMarker.UNCOUNTED_LINES
             changes.append(
                 FileChange(
-                    PurePosixPath(path),
-                    0 if is_binary else int(insertions),
-                    0 if is_binary else int(deletions),
-                    previous_path,
-                    is_binary,
+                    path=PurePosixPath(path),
+                    insertions=0 if is_binary else int(insertions),
+                    deletions=0 if is_binary else int(deletions),
+                    previous_path=previous_path,
+                    is_binary=is_binary,
                 )
             )
         return tuple(changes)
 
-    def edited_lines(self, path: PurePosixPath) -> tuple[str, ...]:
+    def edited_lines(self, *, path: PurePosixPath) -> tuple[str, ...]:
         """
         :param path: A file's path in both commits.
         :return: The lines the range removes from and adds to the file, each behind its
@@ -178,7 +178,7 @@ class CommitRange:
         )
 
     def file_versions(
-        self, paths: frozenset[PurePosixPath] | None = None
+        self, *, paths: frozenset[PurePosixPath] | None = None
     ) -> tuple[FileVersions, ...]:
         """
         :param paths: The head paths of the files to read, every changed file when
@@ -191,9 +191,9 @@ class CommitRange:
             else FileVersions(
                 **asdict(change),
                 base_text=self.git.file_at(
-                    self.base_commit, change.previous_path or change.path
+                    commit=self.base_commit, path=change.previous_path or change.path
                 ),
-                head_text=self.git.file_at(self.head_commit, change.path),
+                head_text=self.git.file_at(commit=self.head_commit, path=change.path),
             )
             for change in self.file_changes()
             if paths is None or change.path in paths

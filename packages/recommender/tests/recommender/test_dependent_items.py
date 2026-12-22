@@ -48,9 +48,12 @@ def test_items_wait_on_an_item_directly_and_through_other_items(
     ``c`` waits on ``a`` through ``b``.
     """
     plan = chain_of_three()
-    dependents = DependentItems.from_plans([plan])
+    dependents = DependentItems.from_plans(plans=[plan])
     item = plan.plan.items_by_identifier[item_identifier]
-    assert dependents.count_committed_items_waiting_on(plan.plan, item) == waiting_count
+    assert (
+        dependents.count_committed_items_waiting_on(plan=plan.plan, item=item)
+        == waiting_count
+    )
 
 
 @pytest.mark.parametrize(
@@ -68,10 +71,11 @@ def test_only_an_item_still_to_be_done_counts_as_waiting(last_status, waiting_co
     Of the two items behind ``a``, the last counts unless it landed or was set aside.
     """
     plan = chain_of_three(last_status)
-    dependents = DependentItems.from_plans([plan])
+    dependents = DependentItems.from_plans(plans=[plan])
     first = plan.plan.items_by_identifier["a"]
     assert (
-        dependents.count_committed_items_waiting_on(plan.plan, first) == waiting_count
+        dependents.count_committed_items_waiting_on(plan=plan.plan, item=first)
+        == waiting_count
     )
 
 
@@ -81,9 +85,9 @@ def test_an_item_whose_pull_request_merged_does_not_count_as_waiting():
     """
     plan = chain_of_three()
     plan.plan.items_by_identifier["c"].live_state = LiveState.MERGED
-    dependents = DependentItems.from_plans([plan])
+    dependents = DependentItems.from_plans(plans=[plan])
     first = plan.plan.items_by_identifier["a"]
-    assert dependents.count_committed_items_waiting_on(plan.plan, first) == 1
+    assert dependents.count_committed_items_waiting_on(plan=plan.plan, item=first) == 1
 
 
 # %% across plans
@@ -93,18 +97,22 @@ def test_an_item_of_another_plan_counts_as_waiting():
     """
     The plan under test's item depends on an item of the fixture's other plan.
     """
-    plan_directory = PlanDirectory(DatasetLocation.PLANS.value)
+    plan_directory = PlanDirectory(directory=DatasetLocation.PLANS.value)
     other_plan = DependencyResolver(
-        plan_directory.plan(FixturePlanId.OTHER), plan_directory
+        plan=plan_directory.plan(plan_id=FixturePlanId.OTHER),
+        plan_directory=plan_directory,
     )
     depending_plan = resolved_plan(
         manifest_item("a", depends_on=[foreign_reference(ForeignItemId.NOT_STARTED)]),
         plan_directory=plan_directory,
     )
-    dependents = DependentItems.from_plans([other_plan, depending_plan])
+    dependents = DependentItems.from_plans(plans=[other_plan, depending_plan])
     depended_on = other_plan.plan.items_by_identifier[ForeignItemId.NOT_STARTED]
     assert (
-        dependents.count_committed_items_waiting_on(other_plan.plan, depended_on) == 1
+        dependents.count_committed_items_waiting_on(
+            plan=other_plan.plan, item=depended_on
+        )
+        == 1
     )
 
 
@@ -113,19 +121,23 @@ def test_an_item_of_a_handed_over_plan_does_not_count_as_waiting():
     The plan depending on the fixture's other plan was handed over, so its receiver
     waits, not its owner.
     """
-    plan_directory = PlanDirectory(DatasetLocation.PLANS.value)
+    plan_directory = PlanDirectory(directory=DatasetLocation.PLANS.value)
     other_plan = DependencyResolver(
-        plan_directory.plan(FixturePlanId.OTHER), plan_directory
+        plan=plan_directory.plan(plan_id=FixturePlanId.OTHER),
+        plan_directory=plan_directory,
     )
     depending_plan = resolved_plan(
         manifest_item("a", depends_on=[foreign_reference(ForeignItemId.NOT_STARTED)]),
         plan_directory=plan_directory,
     )
     depending_plan.plan.handover_record = HandoverRecord(receiver_login="receiver")
-    dependents = DependentItems.from_plans([other_plan, depending_plan])
+    dependents = DependentItems.from_plans(plans=[other_plan, depending_plan])
     depended_on = other_plan.plan.items_by_identifier[ForeignItemId.NOT_STARTED]
     assert (
-        dependents.count_committed_items_waiting_on(other_plan.plan, depended_on) == 0
+        dependents.count_committed_items_waiting_on(
+            plan=other_plan.plan, item=depended_on
+        )
+        == 0
     )
 
 
@@ -138,17 +150,20 @@ def test_an_item_depending_on_a_whole_plan_waits_on_every_item_of_it(
     """
     The plan under test's item depends on the whole of the fixture's experiment plan.
     """
-    plan_directory = PlanDirectory(DatasetLocation.PLANS.value)
+    plan_directory = PlanDirectory(directory=DatasetLocation.PLANS.value)
     experiment_plan = DependencyResolver(
-        plan_directory.plan(FixturePlanId.EXPERIMENT), plan_directory
+        plan=plan_directory.plan(plan_id=FixturePlanId.EXPERIMENT),
+        plan_directory=plan_directory,
     )
     depending_plan = resolved_plan(
         manifest_item("a", depends_on=[whole_plan_reference()]),
         plan_directory=plan_directory,
     )
-    dependents = DependentItems.from_plans([experiment_plan, depending_plan])
+    dependents = DependentItems.from_plans(plans=[experiment_plan, depending_plan])
     depended_on = experiment_plan.plan.items_by_identifier[item_identifier]
     assert (
-        dependents.count_committed_items_waiting_on(experiment_plan.plan, depended_on)
+        dependents.count_committed_items_waiting_on(
+            plan=experiment_plan.plan, item=depended_on
+        )
         == 1
     )

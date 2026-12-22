@@ -62,7 +62,7 @@ class ReviewEffort(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReviewEffortBounds:
     """
     The lowest and highest effort a code review runs at, whatever effort the session
@@ -103,7 +103,7 @@ class CodeReviewFlag(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CodeReviewInvocation(SkillInvocation):
     """
     A run of ``/code-review`` on one pull request.
