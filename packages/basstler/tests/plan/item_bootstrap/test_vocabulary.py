@@ -80,10 +80,12 @@ def test_patching_a_field_matches_the_items_own_indentation_rather_than_a_fixed_
     instead of beside it, the moment a manifest's own indentation differs from the
     module's assumed one - which stops the result parsing as YAML at all.
     """
-    patched = ManifestText.from_text(NARROWLY_INDENTED_MANIFEST).with_item_fields(
-        "narrow-plan",
-        "an-item",
-        {ManifestKey.STATUS: ItemStatus.IN_PROGRESS.value},
+    patched = ManifestText.from_text(
+        manifest_text=NARROWLY_INDENTED_MANIFEST
+    ).set_item_fields(
+        plan_identifier="narrow-plan",
+        item_identifier="an-item",
+        values_by_key={ManifestKey.STATUS: ItemStatus.IN_PROGRESS.value},
     )
 
     item = yaml.safe_load(patched)[ManifestKey.ITEMS.key][0]
@@ -105,9 +107,11 @@ def test_a_new_item_matches_the_existing_items_indentation_rather_than_a_fixed_o
         track="a-track",
         difficulty=ItemDifficulty.ROUTINE,
     )
-    manifest = ManifestText.from_text(NARROWLY_INDENTED_MANIFEST)
+    manifest = ManifestText.from_text(manifest_text=NARROWLY_INDENTED_MANIFEST)
 
-    extended = manifest.with_item(request.render_new_item(manifest.item_indentation()))
+    extended = manifest.add_item(
+        block=request.render_new_item(indentation=manifest.item_indentation())
+    )
 
     items = yaml.safe_load(extended)[ManifestKey.ITEMS.key]
     assert [item[ManifestKey.IDENTIFIER.key] for item in items] == ["an-item", NEW_ITEM]
@@ -119,10 +123,10 @@ def test_a_key_quotes_its_own_value_when_its_style_says_to():
     Quoting is the key's to decide, so no caller has to know that a title is prose and a
     track is a bare identifier.
     """
-    assert ManifestKey.TITLE.render("A brand new item").endswith(
+    assert ManifestKey.TITLE.render(value="A brand new item").endswith(
         ': "A brand new item"\n'
     )
-    assert ManifestKey.TRACK.render("a-track").endswith(": a-track\n")
+    assert ManifestKey.TRACK.render(value="a-track").endswith(": a-track\n")
     assert ManifestKey.TITLE.style is ValueStyle.DOUBLE_QUOTED
     assert ManifestKey.TRACK.style is ValueStyle.PLAIN
 
@@ -170,7 +174,7 @@ def test_the_plans_directory_matches_the_shell_configuration_that_owns_it(
     mirrors drifting, since each pair is edited in different files.
     """
     resolved = subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             f'source "{RepositoryLocation.PLUGIN / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT}" && '
             'printf "%s\\n%s\\n%s\\n" "${PLANS_DIR}" "$(plan_manifest_path "$1")" '
@@ -187,7 +191,7 @@ def test_the_plans_directory_matches_the_shell_configuration_that_owns_it(
     assert plans_directory == (ProjectLocation.PLANS).as_posix()
     assert hub_path == (SiteProjectLocation.PLAN_HUB).as_posix()
     assert manifest_path == PlanDocument.MANIFEST.path_within_notes_branch(
-        PLAN_IDENTIFIER
+        plan_identifier=PLAN_IDENTIFIER
     )
 
 
@@ -198,7 +202,7 @@ def test_the_branch_index_matches_the_shell_configuration_that_owns_it(
     ``ProjectLocation.PLAN_BRANCH_INDEX`` mirrors ``PLAN_BRANCH_INDEX_PATH``.
     """
     resolved = subprocess.run(
-        Bash.locate(os.environ).command(
+        Bash.locate(environment=os.environ).command(
             "-c",
             f'source "{RepositoryLocation.PLUGIN / PluginLocation.PERSONAL_NOTES_CONFIGURATION_SCRIPT}" && '
             'printf "%s" "${PLAN_BRANCH_INDEX_PATH}"',
@@ -236,7 +240,10 @@ the writer quotes and escapes them.
 def test_a_rendered_scalar_reads_back_as_the_value_it_was_given(
     manifest_key: ManifestKey, hostile_value: str
 ):
-    written = yaml.safe_load(manifest_key.render(hostile_value))
+    """
+    A rendered scalar reads back as the value it was given.
+    """
+    written = yaml.safe_load(manifest_key.render(value=hostile_value))
 
     assert written[manifest_key.key] == hostile_value
 
@@ -246,25 +253,36 @@ def test_a_word_wrapped_at_its_hyphen_is_written_whole():
     A hyphen at the end of a hard-wrapped line is where the author broke a word they
     wrote whole.
     """
-    written = Prose("the paragraphs have to be blank-\nline separated").folded("")
+    written = Prose(text="the paragraphs have to be blank-\nline separated").folded(
+        indent=""
+    )
 
     assert written == "the paragraphs have to be blank-line separated\n"
 
 
 def test_a_suspended_hyphen_typed_on_one_line_keeps_its_space():
-    written = Prose("all network- and credential-free tests").folded("")
+    """
+    A suspended hyphen typed on one line keeps its space.
+    """
+    written = Prose(text="all network- and credential-free tests").folded(indent="")
 
     assert written == "all network- and credential-free tests\n"
 
 
 def test_a_paragraph_break_still_separates_paragraphs_after_a_hyphen():
-    assert Prose("ends in a-\n\nnew paragraph").paragraphs == [
+    """
+    A paragraph break still separates paragraphs after a hyphen.
+    """
+    assert Prose(text="ends in a-\n\nnew paragraph").paragraphs == [
         "ends in a-",
         "new paragraph",
     ]
 
 
 def test_only_the_keys_whose_values_run_over_lines_are_block_styled():
+    """
+    Only the keys whose values run over lines are block styled.
+    """
     assert ManifestKey.block_styled() == {
         ManifestKey.NOTES,
         ManifestKey.BLOCKERS,
@@ -280,11 +298,17 @@ def test_only_the_keys_whose_values_run_over_lines_are_block_styled():
 
 
 def test_every_exit_code_names_itself_from_its_own_member():
+    """
+    Every exit code names itself from its own member.
+    """
     for exit_code in PlanItemBootstrapExitCode:
         assert exit_code.name_for_a_caller == exit_code.name.lower()
 
 
 def test_each_refusal_carries_its_own_exit_code():
+    """
+    Each refusal carries its own exit code.
+    """
     codes = {
         UnknownPlanError: PlanItemBootstrapExitCode.UNKNOWN_PLAN,
         UnknownItemError: PlanItemBootstrapExitCode.UNKNOWN_ITEM,
@@ -303,6 +327,9 @@ def test_each_refusal_carries_its_own_exit_code():
 
 
 def test_a_refusal_composes_its_message_from_its_own_fields():
+    """
+    A refusal composes its message from its own fields.
+    """
     refusal = UnknownItemError(
         plan_identifier=PLAN_IDENTIFIER, item_identifier="no-such-item"
     )

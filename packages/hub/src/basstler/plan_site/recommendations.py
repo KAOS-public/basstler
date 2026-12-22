@@ -38,7 +38,7 @@ from basstler.recommender.work_task import (
 # %% where a task is taken up
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TaskEntryPoint:
     """
     Where the owner takes one task up.
@@ -57,7 +57,7 @@ class TaskEntryPoint:
 
     @classmethod
     def on_item_card(
-        cls, task: PlanItemTask, card: ItemCard, card_url: str
+        cls, *, task: PlanItemTask, card: ItemCard, card_url: str
     ) -> TaskEntryPoint:
         """
         :param task: A task on a plan item.
@@ -67,13 +67,13 @@ class TaskEntryPoint:
             resolves the item, whatever status the item records.
         """
         if task.starts_new_work or isinstance(card.action, ResolveAction):
-            return cls(card_url, card.action)
+            return cls(page_url=card_url, action=card.action)
         return cls(
-            card_url,
-            ResolveAction(
-                ResolveLabel.RESOLVE,
-                task.plan.id,
-                task.item.identifier,
+            page_url=card_url,
+            action=ResolveAction(
+                label=ResolveLabel.RESOLVE,
+                plan_id=task.plan.id,
+                item_identifier=task.item.identifier,
                 difficulty=task.item.difficulty,
             ),
         )
@@ -98,7 +98,7 @@ class RankingFinding(ValidatedJSONModel):
     """
 
     @classmethod
-    def from_exception(cls, exception: DataclassException) -> RankingFinding:
+    def from_exception(cls, *, exception: DataclassException) -> RankingFinding:
         """
         :param exception: What the ranking found wrong with a task.
         :return: The finding as published.
@@ -183,7 +183,7 @@ class RecommendedTask(LinkedWork):
 
     @classmethod
     def from_ranked_task(
-        cls, ranked: RankedTask, entry_point: TaskEntryPoint
+        cls, *, ranked: RankedTask, entry_point: TaskEntryPoint
     ) -> RecommendedTask:
         """
         :param ranked: A task at its place in the ranking.
@@ -207,7 +207,10 @@ class RecommendedTask(LinkedWork):
             pull_request_url=ranked.pull_request_url,
             action_label=None if action is None else action.label,
             command=None if action is None else action.command,
-            findings=tuple(map(RankingFinding.from_exception, ranked.findings)),
+            findings=tuple(
+                RankingFinding.from_exception(exception=finding)
+                for finding in ranked.findings
+            ),
         )
 
 
@@ -291,6 +294,7 @@ class Recommendations(ValidatedJSONModel):
     @classmethod
     def from_ranked_work(
         cls,
+        *,
         ranked_work: RankedWork,
         locate_entry_point: Callable[[WorkTask], TaskEntryPoint],
         awaiting_review_limit: int,
@@ -307,7 +311,8 @@ class Recommendations(ValidatedJSONModel):
         queue = ranked_work.diverse_day
         published = tuple(
             RecommendedTask.from_ranked_task(
-                ranked, locate_entry_point(ranked.root_persistent_entity)
+                ranked=ranked,
+                entry_point=locate_entry_point(ranked.root_persistent_entity),
             )
             for ranked in ranked_work.tasks
         )
@@ -315,7 +320,7 @@ class Recommendations(ValidatedJSONModel):
             built_at=built_at,
             tasks=published,
             day_queues=tuple(
-                cls.published_day(day, ranked_work, published)
+                cls.published_day(day=day, ranked_work=ranked_work, published=published)
                 for day in ranked_work.day_queues
             ),
             maximum_point_budget_for_the_day=queue.maximum_point_budget_for_the_day,
@@ -326,6 +331,7 @@ class Recommendations(ValidatedJSONModel):
 
     @staticmethod
     def published_day(
+        *,
         day: QueueOfTheDay,
         ranked_work: RankedWork,
         published: tuple[RecommendedTask, ...],
@@ -478,7 +484,7 @@ class HubTab(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RankingPanel:
     """
     The hub's view of the ranking: the day's tasks beside the repositories, the ranked

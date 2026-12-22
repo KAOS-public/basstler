@@ -19,16 +19,19 @@ def listed_other_repository() -> tuple[ListedRepositoryPlans, PlanDirectory]:
     :return: A listing of :attr:`NotesRepository.OTHER`'s plans, and those plans.
     """
     plans = PlanDirectory(
-        DatasetLocation.PLANS, repository=NotesRepository.OTHER.repository
+        directory=DatasetLocation.PLANS, repository=NotesRepository.OTHER.repository
     )
     listed = ListedRepositoryPlans()
-    listed.add(NotesRepository.OTHER.repository, plans)
+    listed.add(repository=NotesRepository.OTHER.repository, plans=plans)
     return listed, plans
 
 
 def test_a_listed_repository_s_plans_are_read_from_the_listing():
+    """
+    A listed repository s plans are read from the listing.
+    """
     listed, plans = listed_other_repository()
-    assert listed.read(NotesRepository.OTHER.repository) is plans
+    assert listed.read(repository=NotesRepository.OTHER.repository) is plans
 
 
 def test_a_listed_repository_named_in_another_case_is_read_too():
@@ -37,9 +40,14 @@ def test_a_listed_repository_named_in_another_case_is_read_too():
     """
     listed, plans = listed_other_repository()
     other = NotesRepository.OTHER.repository
-    assert listed.read(Repository.parse(other.full_name.upper())) is plans
+    assert (
+        listed.read(repository=Repository.parse(text=other.full_name.upper())) is plans
+    )
 
 
 def test_a_repository_not_listed_cannot_be_read():
+    """
+    A repository not listed cannot be read.
+    """
     listed, _ = listed_other_repository()
-    assert listed.read(NotesRepository.UNREADABLE.repository) is None
+    assert listed.read(repository=NotesRepository.UNREADABLE.repository) is None

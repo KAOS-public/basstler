@@ -43,6 +43,9 @@ from .plan_page_builders import (
 
 
 def test_item_is_ready_to_start_once_a_foreign_dependency_is_out_of_draft():
+    """
+    Item is ready to start once a foreign dependency is out of draft.
+    """
     renderer = make_renderer_over_plan_directory(
         [
             item(
@@ -78,6 +81,9 @@ def test_item_is_not_ready_to_start_while_a_foreign_dependency_is_a_draft():
 
 
 def test_item_is_ready_to_start_once_a_foreign_dependency_has_landed():
+    """
+    Item is ready to start once a foreign dependency has landed.
+    """
     renderer = make_renderer_over_plan_directory(
         [
             item(
@@ -92,6 +98,9 @@ def test_item_is_ready_to_start_once_a_foreign_dependency_has_landed():
 
 
 def test_foreign_dependency_live_state_comes_from_its_own_plans_repository():
+    """
+    Foreign dependency live state comes from its own plans repository.
+    """
     # The number 91 exists only under other-plan's repository; read against
     # the rendered plan's own, it would classify as not_found.
     renderer = make_renderer_over_plan_directory(
@@ -105,7 +114,9 @@ def test_foreign_dependency_live_state_comes_from_its_own_plans_repository():
         FOREIGN_PULL_REQUESTS,
     )
     renderer.render()
-    resolved = renderer.dependencies.resolve(foreign_reference(ForeignItemId.READY))
+    resolved = renderer.dependencies.resolve(
+        dependency_identifier=foreign_reference(ForeignItemId.READY)
+    )
     assert resolved.live_state is LiveState.OPEN_READY
 
 
@@ -125,6 +136,9 @@ def test_item_is_not_ready_to_start_when_a_dependency_cannot_be_resolved():
 
 
 def test_item_is_ready_to_review_once_a_foreign_dependency_has_a_pull_request():
+    """
+    Item is ready to review once a foreign dependency has a pull request.
+    """
     renderer = make_renderer_over_plan_directory(
         [
             item(
@@ -146,6 +160,9 @@ def test_item_is_ready_to_review_once_a_foreign_dependency_has_a_pull_request():
 
 
 def test_item_is_not_ready_to_review_while_a_foreign_dependency_has_no_pull_request():
+    """
+    Item is not ready to review while a foreign dependency has no pull request.
+    """
     renderer = make_renderer_over_plan_directory(
         [
             item(
@@ -199,7 +216,9 @@ def test_chip_tooltip_carries_the_foreign_items_title_plan_and_live_state():
     )
     page = renderer.render()
     chip = page.cards_by_identifier["a"].dependency_chips[0]
-    foreign = renderer.dependencies.resolve(foreign_reference(ForeignItemId.DRAFT))
+    foreign = renderer.dependencies.resolve(
+        dependency_identifier=foreign_reference(ForeignItemId.DRAFT)
+    )
     assert foreign.title in chip.tooltip
     assert foreign.plan.title in chip.tooltip
     assert LiveState.OPEN_DRAFT.display_label in chip.tooltip
@@ -216,10 +235,10 @@ def test_chip_links_to_the_foreign_items_card_on_its_plans_page():
     )
     page = renderer.render()
     chip = page.cards_by_identifier["a"].dependency_chips[0]
-    foreign = renderer.dependencies.resolve(reference)
+    foreign = renderer.dependencies.resolve(dependency_identifier=reference)
     assert (
         chip.card_url
-        == f"{SITE_PLAN_PAGES.plan_page_url(FixturePlanId.OTHER)}#{foreign.item.anchor}"
+        == f"{SITE_PLAN_PAGES.plan_page_url(plan_id=FixturePlanId.OTHER)}#{foreign.item.anchor}"
     )
     assert chip.dependency.is_in_another_plan is True
 
@@ -283,6 +302,9 @@ def test_chip_for_a_dependency_in_notes_not_read_shows_its_entry():
 
 
 def test_render_gives_each_item_card_its_anchor():
+    """
+    Render gives each item card its anchor.
+    """
     renderer = renderer_with_cards([item("a", ItemStatus.NOT_STARTED)])
     output = renderer.render().html
     assert f'id="{renderer.plan.items_by_identifier["a"].anchor}"' in output
@@ -338,6 +360,9 @@ def test_item_is_not_ready_to_start_while_one_item_of_a_plan_depended_on_is_not(
 
 
 def test_chip_for_a_whole_plan_reads_its_reference_and_links_to_its_page():
+    """
+    Chip for a whole plan reads its reference and links to its page.
+    """
     reference = whole_plan_reference()
     renderer = make_renderer_over_plan_directory(
         [item("a", ItemStatus.NOT_STARTED, depends_on=[reference])],
@@ -345,22 +370,33 @@ def test_chip_for_a_whole_plan_reads_its_reference_and_links_to_its_page():
     )
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
     assert chip.dependency.reference.text == reference
-    assert chip.card_url == SITE_PLAN_PAGES.plan_page_url(FixturePlanId.EXPERIMENT)
+    assert chip.card_url == SITE_PLAN_PAGES.plan_page_url(
+        plan_id=FixturePlanId.EXPERIMENT
+    )
 
 
 def test_chip_tooltip_of_a_whole_plan_carries_its_title():
+    """
+    Chip tooltip of a whole plan carries its title.
+    """
     reference = whole_plan_reference()
     renderer = make_renderer_over_plan_directory(
         [item("a", ItemStatus.NOT_STARTED, depends_on=[reference])]
     )
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
-    assert chip.tooltip == renderer.dependencies.resolve(reference).plan.title
+    assert (
+        chip.tooltip
+        == renderer.dependencies.resolve(dependency_identifier=reference).plan.title
+    )
 
 
 # %% experiments and verdicts
 
 
 def test_render_labels_an_item_marked_as_an_experiment():
+    """
+    Render labels an item marked as an experiment.
+    """
     experiment_item = item("a", ItemStatus.NOT_STARTED)
     experiment_item.experiment_questions = experiment_plan_questions()
     output = renderer_with_cards([experiment_item]).render().html
@@ -368,6 +404,9 @@ def test_render_labels_an_item_marked_as_an_experiment():
 
 
 def test_render_shows_an_experiment_item_questions_on_its_label():
+    """
+    Render shows an experiment item questions on its label.
+    """
     experiment_item = item("a", ItemStatus.NOT_STARTED)
     experiment_item.experiment_questions = experiment_plan_questions()
     output = renderer_with_cards([experiment_item]).render().html
@@ -376,6 +415,9 @@ def test_render_shows_an_experiment_item_questions_on_its_label():
 
 
 def test_render_labels_an_item_marked_as_a_verdict():
+    """
+    Render labels an item marked as a verdict.
+    """
     verdict_item = item("a", ItemStatus.NOT_STARTED)
     verdict_item.is_verdict = True
     output = renderer_with_cards([verdict_item]).render().html
@@ -383,11 +425,17 @@ def test_render_labels_an_item_marked_as_a_verdict():
 
 
 def test_render_labels_no_item_that_is_neither():
+    """
+    Render labels no item that is neither.
+    """
     output = renderer_with_cards([item("a", ItemStatus.NOT_STARTED)]).render().html
     assert all(f">{label}</span>" not in output for label in ExperimentLabel)
 
 
 def test_render_labels_a_plan_marked_as_an_experiment():
+    """
+    Render labels a plan marked as an experiment.
+    """
     renderer = renderer_with_cards([item("a", ItemStatus.NOT_STARTED)])
     renderer.plan.experiment_questions = experiment_plan_questions()
     output = renderer.render().html
@@ -408,13 +456,13 @@ def plans_with_other_repository_published() -> PlanDirectory:
     """
     listed = ListedRepositoryPlans()
     listed.add(
-        NotesRepository.OTHER.repository,
-        PlanDirectory(
-            DatasetLocation.PLANS, repository=NotesRepository.OTHER.repository
+        repository=NotesRepository.OTHER.repository,
+        plans=PlanDirectory(
+            directory=DatasetLocation.PLANS, repository=NotesRepository.OTHER.repository
         ),
     )
     return PlanDirectory(
-        DatasetLocation.PLANS,
+        directory=DatasetLocation.PLANS,
         repository=NotesRepository.THIS.repository,
         other_repositories=listed,
     )
@@ -432,13 +480,15 @@ def test_chip_for_an_item_in_a_published_repository_links_its_card_there():
         published_plan_pages=SITE_PLAN_PAGES,
     )
     dependency = renderer.dependencies.dependencies_of(
-        renderer.plan.items_by_identifier["a"]
+        item=renderer.plan.items_by_identifier["a"]
     )[0]
 
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
 
     assert chip.card_url == (
-        SITE_PLAN_PAGES.plan_page_url(reference.plan_id, reference.notes_repository)
+        SITE_PLAN_PAGES.plan_page_url(
+            plan_id=reference.plan_id, notes_repository=reference.notes_repository
+        )
         + f"#{dependency.item.anchor}"
     )
     assert NotesRepository.OTHER.repository.full_name in chip.tooltip.split(
@@ -460,5 +510,5 @@ def test_chip_for_a_plan_in_a_published_repository_links_its_page():
     chip = renderer.render().cards_by_identifier["a"].dependency_chips[0]
 
     assert chip.card_url == SITE_PLAN_PAGES.plan_page_url(
-        reference.plan_id, reference.notes_repository
+        plan_id=reference.plan_id, notes_repository=reference.notes_repository
     )

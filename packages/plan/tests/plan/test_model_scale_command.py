@@ -43,7 +43,7 @@ RULES_FILE = PurePosixPath(ProjectLocation.PLAN_RULES)
 A file the notes branch holds beside the scale setting.
 """
 
-SHARED_NOTES = Repository.parse("an-owner/a-team-project")
+SHARED_NOTES = Repository.parse(text="an-owner/a-team-project")
 """
 A notes repository shared by the people below.
 """
@@ -98,13 +98,13 @@ def notes_repository(
     """
     :return: A scratch repository, entered, whose notes branch holds no scale setting.
     """
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {RULES_FILE: TextFile(DatasetLocation.REPOSITORY_RULES).read()}
+        files={RULES_FILE: TextFile(path=DatasetLocation.REPOSITORY_RULES).read()}
     )
     scratch_repository.resolve_notes_remote_to()
-    scratch_repository.serve_notes_remote_as(SHARED_NOTES.clone_url)
+    scratch_repository.serve_notes_remote_as(clone_url=SHARED_NOTES.clone_url)
     monkeypatch.chdir(scratch_repository.project_root)
     work_as(monkeypatch, MAX_SUBSCRIBER)
     return scratch_repository
@@ -117,7 +117,7 @@ def published_setting(
     :param file: A scale setting's path on the notes branch.
     :return: The scale setting the notes remote carries there now.
     """
-    return ModelScaleSetting.from_yaml(repository.published_file(file) or "")
+    return ModelScaleSetting.from_yaml(text=repository.published_file(path=file) or "")
 
 
 # %% picking a scale
@@ -148,7 +148,7 @@ def test_picking_a_scale_leaves_the_branch_default_alone(
     """
     set_scale(ModelScale.MAX)
 
-    assert notes_repository.published_file(SETTING_FILE) is None
+    assert notes_repository.published_file(path=SETTING_FILE) is None
 
 
 @pytest.mark.parametrize("file_of", [personal_file, lambda login: SETTING_FILE])
@@ -164,7 +164,7 @@ def test_the_owner_s_pick_is_also_the_branch_default(
     set_scale(ModelScale.MAX)
 
     assert published_setting(notes_repository, file_of(NOTES_OWNER)) == (
-        ModelScaleSetting(ModelScale.MAX)
+        ModelScaleSetting(scale=ModelScale.MAX)
     )
 
 
@@ -181,7 +181,7 @@ def test_picking_a_scale_leaves_a_colleague_s_as_it_was(
 
     assert published_setting(
         notes_repository, personal_file(MAX_SUBSCRIBER)
-    ) == ModelScaleSetting(ModelScale.MAX)
+    ) == ModelScaleSetting(scale=ModelScale.MAX)
 
 
 def test_without_a_login_the_scale_is_picked_for_the_branch(
@@ -196,7 +196,7 @@ def test_without_a_login_the_scale_is_picked_for_the_branch(
     set_scale(ModelScale.MAX)
 
     assert published_setting(notes_repository, SETTING_FILE) == ModelScaleSetting(
-        ModelScale.MAX
+        scale=ModelScale.MAX
     )
 
 
@@ -209,7 +209,8 @@ def test_without_a_login_the_branch_default_is_shown(
     With no login, ``show`` prints the branch's default scale.
     """
     notes_repository.update_notes_branch_file(
-        SETTING_FILE, ModelScaleSetting(ModelScale.MAX).render()
+        relative_path=SETTING_FILE,
+        content=ModelScaleSetting(scale=ModelScale.MAX).render(),
     )
     work_as(monkeypatch, None)
 
@@ -227,8 +228,8 @@ def test_picking_a_scale_leaves_the_other_notes_as_they_are(
     set_scale(ModelScale.MAX)
 
     assert (
-        notes_repository.published_file(RULES_FILE)
-        == TextFile(DatasetLocation.REPOSITORY_RULES).read()
+        notes_repository.published_file(path=RULES_FILE)
+        == TextFile(path=DatasetLocation.REPOSITORY_RULES).read()
     )
 
 
@@ -255,7 +256,8 @@ def test_the_branch_default_is_shown_to_a_person_who_picked_none(
     The branch's setting file applies to everyone who has no file of their own.
     """
     notes_repository.update_notes_branch_file(
-        SETTING_FILE, ModelScaleSetting(ModelScale.MAX).render()
+        relative_path=SETTING_FILE,
+        content=ModelScaleSetting(scale=ModelScale.MAX).render(),
     )
     work_as(monkeypatch, PRO_SUBSCRIBER)
 
@@ -271,7 +273,8 @@ def test_a_person_s_own_scale_wins_over_the_branch_default(
     A person who picked a scale reads it, whatever the branch default says.
     """
     notes_repository.update_notes_branch_file(
-        SETTING_FILE, ModelScaleSetting(ModelScale.MAX).render()
+        relative_path=SETTING_FILE,
+        content=ModelScaleSetting(scale=ModelScale.MAX).render(),
     )
     set_scale(ModelScale.STANDARD)
     capsys.readouterr()
@@ -302,7 +305,7 @@ INCOMPLETE_TABLE_FILE = OWN_TABLE_FILE.parent / "table_without_design.yaml"
 A table file that leaves a difficulty out.
 """
 
-OWN_TABLE = ModelScaleSetting.from_file(OWN_TABLE_FILE)
+OWN_TABLE = ModelScaleSetting.from_file(path=OWN_TABLE_FILE)
 """
 The setting :data:`OWN_TABLE_FILE` holds.
 """
@@ -331,7 +334,7 @@ def test_a_table_missing_a_difficulty_is_not_pushed(
     with pytest.raises(pydantic.ValidationError):
         set_table(INCOMPLETE_TABLE_FILE)
 
-    assert notes_repository.published_file(personal_file(MAX_SUBSCRIBER)) is None
+    assert notes_repository.published_file(path=personal_file(MAX_SUBSCRIBER)) is None
 
 
 def test_a_table_file_that_does_not_exist_is_not_pushed(
@@ -343,7 +346,7 @@ def test_a_table_file_that_does_not_exist_is_not_pushed(
     with pytest.raises(FileNotFoundError):
         set_table(OWN_TABLE_FILE.parent / "absent.yaml")
 
-    assert notes_repository.published_file(personal_file(MAX_SUBSCRIBER)) is None
+    assert notes_repository.published_file(path=personal_file(MAX_SUBSCRIBER)) is None
 
 
 @pytest.mark.parametrize(
@@ -359,7 +362,7 @@ def test_a_file_without_a_table_is_not_pushed(
     with pytest.raises(ModelScaleTableMissingError):
         set_table(OWN_TABLE_FILE.parent / file_name)
 
-    assert notes_repository.published_file(personal_file(MAX_SUBSCRIBER)) is None
+    assert notes_repository.published_file(path=personal_file(MAX_SUBSCRIBER)) is None
 
 
 def test_the_picked_table_is_shown_difficulty_by_difficulty(

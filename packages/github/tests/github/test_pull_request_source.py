@@ -58,21 +58,27 @@ from basstler_testing.github.recorded_client import RecordedGitHubClient
 
 
 def test_github_source_answers_a_listed_pull_request_from_the_listing():
+    """
+    Github source answers a listed pull request from the listing.
+    """
     listed = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses=details_of(OPEN_PULL_REQUEST.repository),
             pages={listing_path(OPEN_PULL_REQUEST.repository): [[listed]]},
         )
     )
-    record = source.pull_request(OPEN_PULL_REQUEST)
-    assert record == PullRequestRecord.from_api(listed)
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
+    assert record == PullRequestRecord.from_api(api_record=listed)
 
 
 def test_github_source_reads_an_unlisted_pull_request_on_its_own():
+    """
+    Github source reads an unlisted pull request on its own.
+    """
     unlisted = api_pull_request(OPEN_PULL_REQUEST, {PullRequestField.DRAFT: True})
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses={
                 **details_of(OPEN_PULL_REQUEST.repository),
                 pull_request_path(OPEN_PULL_REQUEST): unlisted,
@@ -80,8 +86,8 @@ def test_github_source_reads_an_unlisted_pull_request_on_its_own():
             pages={listing_path(OPEN_PULL_REQUEST.repository): [[]]},
         )
     )
-    record = source.pull_request(OPEN_PULL_REQUEST)
-    assert record == PullRequestRecord.from_api(unlisted)
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
+    assert record == PullRequestRecord.from_api(api_record=unlisted)
 
 
 def test_github_source_listing_no_pull_requests_reads_each_on_its_own():
@@ -95,24 +101,27 @@ def test_github_source_listing_no_pull_requests_reads_each_on_its_own():
             pull_request_path(OPEN_PULL_REQUEST): single,
         },
     )
-    source = GitHubPullRequestSource(client, lists_pull_requests=False)
+    source = GitHubPullRequestSource(client=client, lists_pull_requests=False)
 
-    record = source.pull_request(OPEN_PULL_REQUEST)
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
 
     assert (record, listing_path(OPEN_PULL_REQUEST.repository) in client.reads) == (
-        PullRequestRecord.from_api(single),
+        PullRequestRecord.from_api(api_record=single),
         False,
     )
 
 
 def test_github_source_answers_none_for_a_pull_request_that_does_not_exist():
+    """
+    Github source answers none for a pull request that does not exist.
+    """
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses=details_of(ELSEWHERE_PULL_REQUEST.repository),
             pages={listing_path(ELSEWHERE_PULL_REQUEST.repository): [[]]},
         )
     )
-    assert source.pull_request(ELSEWHERE_PULL_REQUEST) is None
+    assert source.pull_request(reference=ELSEWHERE_PULL_REQUEST) is None
 
 
 def commit_report_path(report: CommitReport) -> str:
@@ -145,8 +154,11 @@ def api_pull_request_at_head(state: RestPullRequestState) -> dict[str, Any]:
 
 
 def test_github_source_reads_the_checks_of_an_open_pull_request():
+    """
+    Github source reads the checks of an open pull request.
+    """
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses=details_of(OPEN_PULL_REQUEST.repository),
             pages={
                 listing_path(OPEN_PULL_REQUEST.repository): [
@@ -170,13 +182,17 @@ def test_github_source_reads_the_checks_of_an_open_pull_request():
         )
     )
     assert (
-        source.pull_request(OPEN_PULL_REQUEST).check_state is CombinedCheckState.FAILURE
+        source.pull_request(reference=OPEN_PULL_REQUEST).check_state
+        is CombinedCheckState.FAILURE
     )
 
 
 def test_github_source_leaves_the_checks_of_a_closed_pull_request_unread():
+    """
+    Github source leaves the checks of a closed pull request unread.
+    """
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses=details_of(OPEN_PULL_REQUEST.repository),
             pages={
                 listing_path(OPEN_PULL_REQUEST.repository): [
@@ -185,12 +201,15 @@ def test_github_source_leaves_the_checks_of_a_closed_pull_request_unread():
             },
         )
     )
-    assert source.pull_request(OPEN_PULL_REQUEST).check_state is None
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).check_state is None
 
 
 def test_github_source_reading_no_check_states_leaves_an_open_pull_requests_unread():
+    """
+    Github source reading no check states leaves an open pull requests unread.
+    """
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses=details_of(OPEN_PULL_REQUEST.repository),
             pages={
                 listing_path(OPEN_PULL_REQUEST.repository): [
@@ -200,7 +219,7 @@ def test_github_source_reading_no_check_states_leaves_an_open_pull_requests_unre
         ),
         reads_check_states=False,
     )
-    assert source.pull_request(OPEN_PULL_REQUEST).check_state is None
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).check_state is None
 
 
 # %% reading mergeable states
@@ -218,7 +237,7 @@ def a_source_reading_mergeable_states(
     :return: A source that reads no check states.
     """
     return GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses={
                 **details_of(OPEN_PULL_REQUEST.repository),
                 pull_request_path(OPEN_PULL_REQUEST): own_read,
@@ -234,16 +253,25 @@ def a_source_reading_mergeable_states(
 def test_github_source_reads_the_mergeable_state_of_an_open_pull_request_on_its_own(
     mergeable_state: MergeableState,
 ):
+    """
+    Github source reads the mergeable state of an open pull request on its own.
+    """
     source = a_source_reading_mergeable_states(
         listed=api_pull_request(OPEN_PULL_REQUEST),
         own_read=api_pull_request(
             OPEN_PULL_REQUEST, {PullRequestField.MERGEABLE_STATE: mergeable_state.value}
         ),
     )
-    assert source.pull_request(OPEN_PULL_REQUEST).mergeable_state is mergeable_state
+    assert (
+        source.pull_request(reference=OPEN_PULL_REQUEST).mergeable_state
+        is mergeable_state
+    )
 
 
 def test_github_source_reading_no_mergeable_states_leaves_them_unread():
+    """
+    Github source reading no mergeable states leaves them unread.
+    """
     source = a_source_reading_mergeable_states(
         listed=api_pull_request(OPEN_PULL_REQUEST),
         own_read=api_pull_request(
@@ -251,7 +279,7 @@ def test_github_source_reading_no_mergeable_states_leaves_them_unread():
         ),
         reads_mergeable_states=False,
     )
-    assert source.pull_request(OPEN_PULL_REQUEST).mergeable_state is None
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).mergeable_state is None
 
 
 @pytest.mark.parametrize(
@@ -264,13 +292,16 @@ def test_github_source_reading_no_mergeable_states_leaves_them_unread():
 def test_github_source_leaves_the_mergeable_state_of_a_closed_or_draft_pull_request_unread(
     overrides: dict[PullRequestField, Any],
 ):
+    """
+    Github source leaves the mergeable state of a closed or draft pull request unread.
+    """
     source = a_source_reading_mergeable_states(
         listed=api_pull_request(OPEN_PULL_REQUEST, overrides),
         own_read=api_pull_request(
             OPEN_PULL_REQUEST, {PullRequestField.MERGEABLE_STATE: MergeableState.DIRTY}
         ),
     )
-    assert source.pull_request(OPEN_PULL_REQUEST).mergeable_state is None
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).mergeable_state is None
 
 
 def test_github_source_reads_the_changed_lines_of_an_open_pull_request_on_its_own():
@@ -287,7 +318,9 @@ def test_github_source_reads_the_changed_lines_of_an_open_pull_request_on_its_ow
     )
     source.reads_changed_line_counts = True
 
-    assert source.pull_request(OPEN_PULL_REQUEST).changed_line_count == 120 + 30
+    assert (
+        source.pull_request(reference=OPEN_PULL_REQUEST).changed_line_count == 120 + 30
+    )
 
 
 def test_github_source_reads_a_pull_request_on_its_own_once_for_both_of_its_reads():
@@ -307,7 +340,7 @@ def test_github_source_reads_a_pull_request_on_its_own_once_for_both_of_its_read
     )
     source.reads_changed_line_counts = True
 
-    source.pull_request(OPEN_PULL_REQUEST)
+    source.pull_request(reference=OPEN_PULL_REQUEST)
 
     assert source.client.reads.count(pull_request_path(OPEN_PULL_REQUEST)) == 1
 
@@ -324,7 +357,7 @@ def test_github_source_reading_no_changed_lines_leaves_them_unread():
         ),
     )
 
-    assert source.pull_request(OPEN_PULL_REQUEST).changed_line_count is None
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).changed_line_count is None
 
 
 # %% reading unresolved review threads
@@ -335,7 +368,7 @@ def recorded_answer(answer: RecordedRankedWorkAnswer) -> Any:
     :param answer: One of GitHub's recorded answers.
     :return: It, parsed.
     """
-    return json.loads(TextFile(answer.value).read())
+    return json.loads(TextFile(path=answer.value).read())
 
 
 def a_source_reading_review_threads(
@@ -347,7 +380,7 @@ def a_source_reading_review_threads(
     :return: A source that reads review threads and no check states.
     """
     return GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses=details_of(reference.repository),
             pages={listing_path(reference.repository): [[api_pull_request(reference)]]},
             write_answers=[recorded_answer(answer) for answer in answers],
@@ -371,7 +404,9 @@ def test_github_source_counts_the_reviews_and_unresolved_threads_of_each_open_pu
     """
     The numbers, thread states and review counts are those of the two recorded pages.
     """
-    reference = PullRequestReference(OPEN_PULL_REQUEST.repository, number)
+    reference = PullRequestReference(
+        repository=OPEN_PULL_REQUEST.repository, number=number
+    )
     source = a_source_reading_review_threads(
         reference,
         [
@@ -380,7 +415,7 @@ def test_github_source_counts_the_reviews_and_unresolved_threads_of_each_open_pu
         ],
     )
 
-    record = source.pull_request(reference)
+    record = source.pull_request(reference=reference)
 
     assert record.unresolved_review_thread_count == unresolved_count
     assert record.review_count == review_count
@@ -396,7 +431,7 @@ def test_github_source_leaves_review_threads_unread_when_their_listing_is_refuse
         OPEN_PULL_REQUEST, [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_REFUSED]
     )
 
-    record = source.pull_request(OPEN_PULL_REQUEST)
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
 
     assert record.unresolved_review_thread_count is None
     assert record.review_count is None
@@ -408,7 +443,7 @@ def test_github_source_reading_no_review_threads_sends_no_listing():
     Reading review threads is off unless asked for.
     """
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses=details_of(OPEN_PULL_REQUEST.repository),
             pages={
                 listing_path(OPEN_PULL_REQUEST.repository): [
@@ -419,7 +454,7 @@ def test_github_source_reading_no_review_threads_sends_no_listing():
         reads_check_states=False,
     )
 
-    source.pull_request(OPEN_PULL_REQUEST)
+    source.pull_request(reference=OPEN_PULL_REQUEST)
 
     assert source.client.writes == []
 
@@ -432,7 +467,7 @@ def issue_listing_path(repository: Repository) -> str:
     :param repository: The repository whose open issues are listed.
     :return: The path they are listed from.
     """
-    return f"/{repository.issue_listing_path(IssueListing().query)}"
+    return f"/{repository.issue_listing_path(query=IssueListing().query)}"
 
 
 def test_github_source_lists_the_open_issues_that_are_no_pull_requests():
@@ -442,15 +477,15 @@ def test_github_source_lists_the_open_issues_that_are_no_pull_requests():
     repository = OPEN_PULL_REQUEST.repository
     listed = recorded_answer(RecordedRankedWorkAnswer.OPEN_ISSUES)
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses=details_of(repository),
             pages={issue_listing_path(repository): [listed]},
         )
     )
 
-    issues = source.open_issues(repository)
+    issues = source.open_issues(repository=repository)
 
-    assert issues == [AuthoredIssue.from_json(entry) for entry in listed[:4]]
+    assert issues == [AuthoredIssue.from_json(data=entry) for entry in listed[:4]]
 
 
 def test_github_source_lists_no_issues_of_a_repository_that_refuses_the_listing(
@@ -461,10 +496,12 @@ def test_github_source_lists_no_issues_of_a_repository_that_refuses_the_listing(
     """
     repository = OPEN_PULL_REQUEST.repository
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(responses=details_of(repository), refusal=HTTPStatus.GONE)
+        client=RecordedGitHubClient(
+            responses=details_of(repository), refusal=HTTPStatus.GONE
+        )
     )
 
-    assert source.open_issues(repository) == []
+    assert source.open_issues(repository=repository) == []
     assert str(repository) in caplog.text
 
 
@@ -474,10 +511,12 @@ def test_github_source_reads_the_account_it_reads_github_with():
     """
     account = recorded_answer(RecordedRankedWorkAnswer.AUTHENTICATED_ACCOUNT)
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(responses={str(GitHubPath.AUTHENTICATED_USER): account})
+        client=RecordedGitHubClient(
+            responses={str(GitHubPath.AUTHENTICATED_USER): account}
+        )
     )
 
-    assert source.account() == GitHubAccount.from_json(account)
+    assert source.account() == GitHubAccount.from_json(data=account)
 
 
 def test_github_source_reads_no_account_when_github_names_none(
@@ -486,7 +525,7 @@ def test_github_source_reads_no_account_when_github_names_none(
     """
     An Actions token is refused the account, which is reported.
     """
-    source = GitHubPullRequestSource(RecordedGitHubClient())
+    source = GitHubPullRequestSource(client=RecordedGitHubClient())
 
     assert source.account() is None
     assert "which account" in caplog.text
@@ -499,9 +538,9 @@ def test_github_source_reads_an_issue_url():
     """
     An issue's web address is read from the issue itself.
     """
-    issue_url = UPSTREAM_REPOSITORY.issue_url(TRACKING_ISSUE)
+    issue_url = UPSTREAM_REPOSITORY.issue_url(number=TRACKING_ISSUE)
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses={
                 **details_of(UPSTREAM_REPOSITORY),
                 f"/{UPSTREAM_REPOSITORY.api_path}/issues/{TRACKING_ISSUE}": {
@@ -510,7 +549,10 @@ def test_github_source_reads_an_issue_url():
             }
         )
     )
-    assert source.issue_url(UPSTREAM_REPOSITORY, TRACKING_ISSUE) == issue_url
+    assert (
+        source.issue_url(repository=UPSTREAM_REPOSITORY, number=TRACKING_ISSUE)
+        == issue_url
+    )
 
 
 def test_github_source_reraises_a_refusal_other_than_not_found():
@@ -519,10 +561,10 @@ def test_github_source_reraises_a_refusal_other_than_not_found():
     """
     with pytest.raises(GitHubRequestFailed) as refused:
         GitHubPullRequestSource(
-            RecordedGitHubClient(
+            client=RecordedGitHubClient(
                 responses=details_of(UPSTREAM_REPOSITORY), refusal=HTTPStatus.FORBIDDEN
             )
-        ).issue_url(UPSTREAM_REPOSITORY, TRACKING_ISSUE)
+        ).issue_url(repository=UPSTREAM_REPOSITORY, number=TRACKING_ISSUE)
     assert refused.value.status == HTTPStatus.FORBIDDEN
 
 
@@ -530,8 +572,11 @@ def test_github_source_reraises_a_refusal_other_than_not_found():
 
 
 def test_github_source_answers_none_for_a_pull_request_on_a_repository_it_cannot_read():
-    source = GitHubPullRequestSource(RecordedGitHubClient())
-    assert source.pull_request(ELSEWHERE_PULL_REQUEST) is None
+    """
+    Github source answers none for a pull request on a repository it cannot read.
+    """
+    source = GitHubPullRequestSource(client=RecordedGitHubClient())
+    assert source.pull_request(reference=ELSEWHERE_PULL_REQUEST) is None
 
 
 @pytest.mark.parametrize(
@@ -543,9 +588,9 @@ def test_github_source_raises_a_failure_that_is_not_a_refused_repository(
     """
     A failure other than a refused repository is raised, not kept as unreadable.
     """
-    source = GitHubPullRequestSource(RecordedGitHubClient(refusal=status))
+    source = GitHubPullRequestSource(client=RecordedGitHubClient(refusal=status))
     with pytest.raises(GitHubRequestFailed) as failed:
-        source.read_failure_of(UPSTREAM_REPOSITORY)
+        source.read_failure_of(repository=UPSTREAM_REPOSITORY)
     assert failed.value.status == status
 
 
@@ -554,7 +599,9 @@ def test_github_source_keeps_why_a_repository_cannot_be_read():
     An unreadable repository keeps the status its read was refused with.
     """
     client = RecordedGitHubClient(refusal=HTTPStatus.FORBIDDEN)
-    failure = GitHubPullRequestSource(client).read_failure_of(UPSTREAM_REPOSITORY)
+    failure = GitHubPullRequestSource(client=client).read_failure_of(
+        repository=UPSTREAM_REPOSITORY
+    )
     assert failure.status == client.refusal
 
 
@@ -564,8 +611,8 @@ def test_github_source_reports_a_repository_it_cannot_read(
     """
     An unreadable repository is reported on standard error.
     """
-    source = GitHubPullRequestSource(RecordedGitHubClient())
-    failure = source.read_failure_of(UPSTREAM_REPOSITORY)
+    source = GitHubPullRequestSource(client=RecordedGitHubClient())
+    failure = source.read_failure_of(repository=UPSTREAM_REPOSITORY)
     assert failure.error_message() in capsys.readouterr().err
 
 
@@ -573,8 +620,12 @@ def test_github_source_answers_no_issue_url_on_a_repository_it_cannot_read():
     """
     No issue address is answered on a repository the source cannot read.
     """
-    source = GitHubPullRequestSource(RecordedGitHubClient(refusal=HTTPStatus.FORBIDDEN))
-    assert source.issue_url(UPSTREAM_REPOSITORY, TRACKING_ISSUE) is None
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(refusal=HTTPStatus.FORBIDDEN)
+    )
+    assert (
+        source.issue_url(repository=UPSTREAM_REPOSITORY, number=TRACKING_ISSUE) is None
+    )
 
 
 # %% whether an open pull request's commits are already in the upstream
@@ -591,7 +642,7 @@ def landing_source(
     """
     fork = json.loads(DatasetLocation.REPOSITORY_FORK.read_text(encoding="utf-8"))
     return GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses={f"/{UPSTREAM_REPOSITORY.api_path}": fork, **answers},
             pages={
                 listing_path(OPEN_PULL_REQUEST.repository): [
@@ -609,7 +660,7 @@ def comparison_path(base: str) -> str:
     :return: The path the comparison of that with the pull request's head is read from.
     """
     return (
-        f"/{OPEN_PULL_REQUEST.repository.compare_path(base)}"
+        f"/{OPEN_PULL_REQUEST.repository.compare_path(base=base)}"
         f"...{SiteSampleText.HEAD_COMMIT}"
     )
 
@@ -621,7 +672,7 @@ def upstream_base() -> str:
     parent = json.loads(DatasetLocation.REPOSITORY_FORK.read_text(encoding="utf-8"))[
         "parent"
     ]
-    owner = Repository.parse(parent["full_name"]).owner
+    owner = Repository.parse(text=parent["full_name"]).owner
     return f"{owner}:{parent['default_branch']}"
 
 
@@ -636,6 +687,9 @@ def a_comparison(status: ComparisonStatus, ahead_by: int, behind_by: int = 0) ->
 
 
 def test_a_pull_request_whose_commits_are_in_the_upstream_is_read_as_landed():
+    """
+    A pull request whose commits are in the upstream is read as landed.
+    """
     source = landing_source(
         {
             comparison_path(upstream_base()): a_comparison(
@@ -645,10 +699,13 @@ def test_a_pull_request_whose_commits_are_in_the_upstream_is_read_as_landed():
         }
     )
 
-    assert source.pull_request(OPEN_PULL_REQUEST).landed_upstream is True
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).landed_upstream is True
 
 
 def test_a_pull_request_with_commits_the_upstream_lacks_is_read_as_not_landed():
+    """
+    A pull request with commits the upstream lacks is read as not landed.
+    """
     source = landing_source(
         {
             comparison_path(upstream_base()): a_comparison(
@@ -657,10 +714,13 @@ def test_a_pull_request_with_commits_the_upstream_lacks_is_read_as_not_landed():
         }
     )
 
-    assert source.pull_request(OPEN_PULL_REQUEST).landed_upstream is False
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).landed_upstream is False
 
 
 def test_a_pull_request_with_no_commits_beyond_its_own_base_is_read_as_not_landed():
+    """
+    A pull request with no commits beyond its own base is read as not landed.
+    """
     source = landing_source(
         {
             comparison_path(upstream_base()): a_comparison(
@@ -672,24 +732,30 @@ def test_a_pull_request_with_no_commits_beyond_its_own_base_is_read_as_not_lande
         }
     )
 
-    assert source.pull_request(OPEN_PULL_REQUEST).landed_upstream is False
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).landed_upstream is False
 
 
 def test_a_comparison_that_cannot_be_read_leaves_the_pull_request_unread_and_says_so(
     capsys: pytest.CaptureFixture[str],
 ):
+    """
+    A comparison that cannot be read leaves the pull request unread and says so.
+    """
     source = landing_source({})
 
-    record = source.pull_request(OPEN_PULL_REQUEST)
+    record = source.pull_request(reference=OPEN_PULL_REQUEST)
 
     assert record.landed_upstream is None
     assert comparison_path(upstream_base()) in capsys.readouterr().err
 
 
 def test_a_closed_pull_request_is_not_compared():
+    """
+    A closed pull request is not compared.
+    """
     source = landing_source({}, RestPullRequestState.CLOSED)
 
-    assert source.pull_request(OPEN_PULL_REQUEST).landed_upstream is None
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).landed_upstream is None
 
 
 def test_a_pull_request_of_a_repository_that_is_not_a_fork_is_not_compared():
@@ -697,7 +763,7 @@ def test_a_pull_request_of_a_repository_that_is_not_a_fork_is_not_compared():
     A pull request on a repository that is no fork has no upstream to be compared with.
     """
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(
+        client=RecordedGitHubClient(
             responses=details_of(OPEN_PULL_REQUEST.repository),
             pages={
                 listing_path(OPEN_PULL_REQUEST.repository): [
@@ -708,7 +774,7 @@ def test_a_pull_request_of_a_repository_that_is_not_a_fork_is_not_compared():
         reads_check_states=False,
     )
 
-    assert source.pull_request(OPEN_PULL_REQUEST).landed_upstream is None
+    assert source.pull_request(reference=OPEN_PULL_REQUEST).landed_upstream is None
 
 
 # %% reading a fork's upstream
@@ -720,10 +786,12 @@ def test_github_source_reads_the_upstream_of_a_fork():
     """
     fork = json.loads(DatasetLocation.REPOSITORY_FORK.read_text(encoding="utf-8"))
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(responses={f"/{UPSTREAM_REPOSITORY.api_path}": fork})
+        client=RecordedGitHubClient(
+            responses={f"/{UPSTREAM_REPOSITORY.api_path}": fork}
+        )
     )
-    assert source.fork_lineage_of(UPSTREAM_REPOSITORY) == ForkLineage(
-        upstream_repository=Repository.parse(fork["parent"]["full_name"]),
+    assert source.fork_lineage_of(repository=UPSTREAM_REPOSITORY) == ForkLineage(
+        upstream_repository=Repository.parse(text=fork["parent"]["full_name"]),
         upstream_default_branch=fork["parent"]["default_branch"],
         fork_default_branch=fork["default_branch"],
     )
@@ -734,6 +802,6 @@ def test_github_source_finds_no_upstream_for_a_repository_that_is_not_a_fork():
     A repository that is no fork has no upstream.
     """
     source = GitHubPullRequestSource(
-        RecordedGitHubClient(responses=details_of(UPSTREAM_REPOSITORY))
+        client=RecordedGitHubClient(responses=details_of(UPSTREAM_REPOSITORY))
     )
-    assert source.fork_lineage_of(UPSTREAM_REPOSITORY) is None
+    assert source.fork_lineage_of(repository=UPSTREAM_REPOSITORY) is None

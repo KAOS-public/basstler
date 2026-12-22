@@ -174,11 +174,6 @@ class SearchPathVariable(EnvironmentVariable):
     The directories a shell searches for a command.
     """
 
-    IMPORT_PATH = "PYTHONPATH"
-    """
-    The directories an interpreter searches for imports ahead of its installed packages.
-    """
-
 
 class FileMode(IntEnum):
     """
@@ -285,20 +280,29 @@ class PullRequestStubVariable(StrEnum):
     """
 
 
-class ServiceUpdateStubVariable(StrEnum):
+class ServiceControllerStubVariable(StrEnum):
     """
-    The variables ``dataset/stubs/local_commands_from_environment.py`` reads.
-    """
-
-    OUTPUT = "STUB_SERVICE_UPDATE_OUTPUT"
-    """
-    What the stub prints; unset, it prints nothing.
+    The variables ``dataset/stubs/systemctl.sh`` reads.
     """
 
-    FAILURE = "STUB_SERVICE_UPDATE_FAILURE"
+    CALL_LOG = "STUB_SYSTEMCTL_LOG"
     """
-    What the stub prints to the error stream before exiting with status 1; unset, it
-    does not fail.
+    The file each call's arguments are appended to, one line a call.
+    """
+
+    EXIT_CODE = "STUB_SYSTEMCTL_EXIT_CODE"
+    """
+    The status each call exits with; unset, 0.
+    """
+
+    HELD_CALL = "STUB_SYSTEMCTL_HELD_CALL"
+    """
+    The word of the calls that wait, once logged, for :attr:`LET_GO`; unset, none does.
+    """
+
+    LET_GO = "STUB_SYSTEMCTL_LET_GO"
+    """
+    The file whose existence lets the held calls go on.
     """
 
 

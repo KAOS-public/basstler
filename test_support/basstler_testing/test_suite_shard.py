@@ -1,5 +1,6 @@
 """
-Tests for :mod:`tests.suite_shard`: splitting the suite between parallel runs.
+Tests for :mod:`basstler_testing.suite_shard`: splitting the suite between parallel
+runs.
 """
 
 from __future__ import annotations
@@ -11,10 +12,10 @@ import sys
 
 import pytest
 
-from .constants.environment import InterpreterVariable
-from .constants.paths import RepositoryLocation
-from .dataset import suite_shard_holdings
-from .suite_shard import SuiteShard
+from basstler_testing.constants.environment import InterpreterVariable
+from basstler_testing.constants.paths import RepositoryLocation, ShardSuite
+from basstler_testing.dataset import suite_shard_holdings
+from basstler_testing.suite_shard import SuiteShard, SuiteShardOption
 
 TEST_IDENTIFIERS = [
     f"tests/test_module_{number}.py::test_case" for number in range(400)
@@ -32,10 +33,13 @@ The module printing which identifiers the second of four shards holds.
 
 
 def test_every_test_runs_in_exactly_one_shard():
+    """
+    Every test runs in exactly one shard.
+    """
     shards = [SuiteShard(index=index, count=4) for index in range(4)]
 
     holders = [
-        sum(shard.holds(identifier) for shard in shards)
+        sum(shard.holds(test_identifier=identifier) for shard in shards)
         for identifier in TEST_IDENTIFIERS
     ]
 
@@ -43,9 +47,14 @@ def test_every_test_runs_in_exactly_one_shard():
 
 
 def test_the_whole_suite_is_one_shard():
+    """
+    The whole suite is one shard.
+    """
     shard = SuiteShard(index=0, count=1)
 
-    assert all(shard.holds(identifier) for identifier in TEST_IDENTIFIERS)
+    assert all(
+        shard.holds(test_identifier=identifier) for identifier in TEST_IDENTIFIERS
+    )
 
 
 def test_a_test_falls_in_the_same_shard_in_every_process():
@@ -54,7 +63,9 @@ def test_a_test_falls_in_the_same_shard_in_every_process():
     agree, though each process hashes strings with a seed of its own.
     """
     shard = SuiteShard(index=1, count=4)
-    held_here = [shard.holds(identifier) for identifier in TEST_IDENTIFIERS]
+    held_here = [
+        shard.holds(test_identifier=identifier) for identifier in TEST_IDENTIFIERS
+    ]
 
     held_in_another_process = subprocess.run(
         [sys.executable, "-m", SUITE_SHARD_HOLDINGS_MODULE],
@@ -70,10 +81,13 @@ def test_a_test_falls_in_the_same_shard_in_every_process():
 
 
 def test_the_shards_take_shares_of_the_suite_near_an_even_split():
+    """
+    The shards take shares of the suite near an even split.
+    """
     shards = [SuiteShard(index=index, count=4) for index in range(4)]
 
     sizes = [
-        sum(shard.holds(identifier) for identifier in TEST_IDENTIFIERS)
+        sum(shard.holds(test_identifier=identifier) for identifier in TEST_IDENTIFIERS)
         for shard in shards
     ]
 
@@ -86,10 +100,83 @@ def test_the_shards_take_shares_of_the_suite_near_an_even_split():
 
 @pytest.mark.parametrize("index", [-1, 4])
 def test_a_shard_outside_the_count_is_refused(index):
+    """
+    A shard outside the count is refused.
+    """
     with pytest.raises(pytest.UsageError):
         SuiteShard(index=index, count=4)
 
 
 def test_no_shards_are_refused():
+    """
+    No shards are refused.
+    """
     with pytest.raises(pytest.UsageError):
         SuiteShard(index=0, count=0)
+
+
+# %% the status a shard exits with
+
+ONE_PROCESS: tuple[str, ...] = ()
+"""
+The run's own process runs every test.
+"""
+
+TWO_WORKERS = ("-n", "2")
+"""
+Two xdist workers run the tests, as CI's ``-n auto`` does.
+"""
+
+
+def exit_statuses_of_shards(
+    suite: ShardSuite, workers: tuple[str, ...], shard_count: int = 2
+) -> list[int]:
+    """
+    :return: The status pytest exits with for each shard of *suite*, in shard order.
+    """
+    return [
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                str(suite.value),
+                "-p",
+                "basstler_testing.suite_shard",
+                "-p",
+                "no:cacheprovider",
+                SuiteShardOption.INDEX,
+                str(index),
+                SuiteShardOption.COUNT,
+                str(shard_count),
+                *workers,
+            ],
+            cwd=RepositoryLocation.ROOT.value,
+            capture_output=True,
+            check=False,
+        ).returncode
+        for index in range(shard_count)
+    ]
+
+
+@pytest.mark.parametrize("workers", [ONE_PROCESS, TWO_WORKERS], ids=str)
+def test_a_shard_left_empty_by_the_split_exits_as_a_pass(workers):
+    """
+    One of two shards holds the suite's only test and the other is left empty on
+    purpose; neither is a failure.
+    """
+    assert exit_statuses_of_shards(ShardSuite.ONE_TEST, workers) == [
+        pytest.ExitCode.OK,
+        pytest.ExitCode.OK,
+    ]
+
+
+@pytest.mark.parametrize("workers", [ONE_PROCESS, TWO_WORKERS], ids=str)
+def test_a_suite_with_no_tests_still_exits_as_nothing_collected(workers):
+    """
+    Nothing the split left out: no shard may turn the suite's emptiness into a pass.
+    """
+    assert exit_statuses_of_shards(ShardSuite.NO_TESTS, workers) == [
+        pytest.ExitCode.NO_TESTS_COLLECTED,
+        pytest.ExitCode.NO_TESTS_COLLECTED,
+    ]

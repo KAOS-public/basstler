@@ -12,7 +12,7 @@ from basstler.git.repository import GitRepository
 # %% the repository
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class LocalRepository(HasGitCommandRunner, GitRepository):
     """
     The repository :attr:`git` runs in, as opposed to any remote of it.

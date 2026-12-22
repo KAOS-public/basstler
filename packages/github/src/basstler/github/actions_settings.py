@@ -33,7 +33,7 @@ class ActionsPermissions(ValidatedJSONModel):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionsPermissionsRead(RepositoryRead[ActionsPermissions]):
     """
     Reads whether a repository runs Actions.
@@ -64,7 +64,7 @@ class ActionsEnabling(SettingWrite[ActionsPermissions]):
 
     @property
     def manual_step(self) -> UserStep:
-        return AllowActions(self.repository, known_off=True)
+        return AllowActions(repository=self.repository, known_off=True)
 
 
 # %% whether one workflow runs
@@ -93,7 +93,7 @@ class WorkflowDetails(ValidatedJSONModel):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class WorkflowRead(RepositoryWorkflow, RepositoryRead[WorkflowDetails]):
     """
     Reads one workflow of a repository.
@@ -101,7 +101,7 @@ class WorkflowRead(RepositoryWorkflow, RepositoryRead[WorkflowDetails]):
 
     @property
     def path(self) -> str:
-        return self.repository.workflow_resource_path(self.workflow_path)
+        return self.repository.workflow_resource_path(workflow=self.workflow_path)
 
 
 class WorkflowEnabling(RepositoryWorkflow, SettingWrite[WorkflowDetails]):
@@ -115,11 +115,13 @@ class WorkflowEnabling(RepositoryWorkflow, SettingWrite[WorkflowDetails]):
 
     @property
     def path(self) -> str:
-        return f"{self.repository.workflow_resource_path(self.workflow_path)}/enable"
+        return f"{self.repository.workflow_resource_path(workflow=self.workflow_path)}/enable"
 
     @property
     def manual_step(self) -> UserStep:
-        return EnableWorkflow(self.repository, self.workflow_path)
+        return EnableWorkflow(
+            repository=self.repository, workflow_path=self.workflow_path
+        )
 
 
 # %% whether one secret is stored
@@ -136,7 +138,7 @@ class StoredSecretMetadata[Secret: ActionsSecret](ValidatedJSONModel):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ActionsSecretRead[Secret: ActionsSecret](
     RepositoryRead[StoredSecretMetadata[Secret]]
 ):
@@ -151,9 +153,9 @@ class ActionsSecretRead[Secret: ActionsSecret](
 
     @property
     def path(self) -> str:
-        return self.secret.path_on(self.repository)
+        return self.secret.path_on(repository=self.repository)
 
-    def parse(self, body: Any) -> StoredSecretMetadata[Secret]:
+    def parse(self, *, body: Any) -> StoredSecretMetadata[Secret]:
         """
         :meth:`RepositoryRead.parse`, into the metadata of :attr:`secret`'s own kind.
         """

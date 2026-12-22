@@ -20,12 +20,13 @@ from basstler.playbook.plugin import (
 )
 from basstler.playbook.skill import Skill
 from basstler.session_tool import BuiltInTool, GitHubTool, SessionTool
+from basstler.setup.session_start_steps import PluginUpdatesReport
 from basstler.setup.steps import ForkSetupSteps
 
 # %% skills
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SetupPersonalNotesSkill(Skill):
     """
     The ``/setup-personal-notes`` skill.
@@ -67,16 +68,23 @@ class SetupPersonalNotesSkill(Skill):
 class NotesContribution(PackageContribution):
     """
     The session-start hooks that load the personal notes, write the new features' tips
-    and collect the review comments, the notes' setup skill and the setup steps left to
-    the user.
+    and collect the review comments, the report on the plugin's updates, the notes'
+    setup skill and the setup steps left to the user.
     """
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
             SetupPersonalNotesSkill(),
-            SessionStartHook(PluginScriptCommand(PluginLocation.SESSION_START_SCRIPT)),
-            SessionStartHook(PackageModuleCommand(basstler.setup.feature_tips)),
-            SessionStartHook(PackageModuleCommand(basstler.review_comments)),
+            SessionStartHook(
+                command=PluginScriptCommand(script=PluginLocation.SESSION_START_SCRIPT)
+            ),
+            SessionStartHook(
+                command=PackageModuleCommand(module=basstler.setup.feature_tips)
+            ),
+            SessionStartHook(
+                command=PackageModuleCommand(module=basstler.review_comments)
+            ),
+            PluginUpdatesReport(),
             ForkSetupSteps(),
         )

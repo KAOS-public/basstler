@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 import pytest
+import xdist
+
 
 # %% the options choosing a shard
 
@@ -34,7 +36,7 @@ class SuiteShardOption(StrEnum):
 # %% the shard
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class SuiteShard:
     """
     One of :attr:`count` shards of the suite; every test falls in exactly one.
@@ -58,7 +60,7 @@ class SuiteShard:
             )
 
     @classmethod
-    def from_options(cls, config: pytest.Config) -> SuiteShard:
+    def from_options(cls, *, config: pytest.Config) -> SuiteShard:
         """
         :param config: The run's configuration.
         :return: The shard its options choose, the whole suite when they choose none.
@@ -68,7 +70,7 @@ class SuiteShard:
             count=config.getoption(SuiteShardOption.COUNT),
         )
 
-    def holds(self, test_identifier: str) -> bool:
+    def holds(self, *, test_identifier: str) -> bool:
         """
         :param test_identifier: A test's node id.
         :return: Whether the test falls in this shard, the same in every process.
@@ -108,9 +110,56 @@ def pytest_collection_modifyitems(
     :param config: The run's configuration.
     :param items: The collected tests, narrowed in place.
     """
-    shard = SuiteShard.from_options(config)
-    held = [item for item in items if shard.holds(item.nodeid)]
-    left_out = [item for item in items if not shard.holds(item.nodeid)]
+    shard = SuiteShard.from_options(config=config)
+    held = [item for item in items if shard.holds(test_identifier=item.nodeid)]
+    left_out = [item for item in items if not shard.holds(test_identifier=item.nodeid)]
     if left_out:
         config.hook.pytest_deselected(items=left_out)
         items[:] = held
+        config.stash[LEFT_OUT_TESTS] = len(left_out)
+
+
+# %% the status of a shard the split emptied
+
+LEFT_OUT_TESTS = pytest.StashKey[int]()
+"""
+How many tests this process's shard left out, which is what makes an empty shard a
+pass.
+"""
+
+WORKER_OUTPUT_KEY = "suite_shard_left_out_tests"
+"""
+The key a worker reports :data:`LEFT_OUT_TESTS` under to the run controlling it.
+"""
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_sessionfinish(session: pytest.Session) -> None:
+    """
+    Exit as a pass when the split left this run's shard empty on purpose, while a suite
+    with no tests at all keeps the status for nothing collected.
+
+    :param session: The run's session, whose exit status is changed in place.
+    """
+    config = session.config
+    left_out = config.stash.get(LEFT_OUT_TESTS, 0)
+    if xdist.is_xdist_worker(session):
+        config.workeroutput[WORKER_OUTPUT_KEY] = left_out
+        return
+    if session.exitstatus == pytest.ExitCode.NO_TESTS_COLLECTED and left_out:
+        session.exitstatus = pytest.ExitCode.OK
+
+
+def pytest_testnodedown(node: object, error: object) -> None:
+    """
+    Take what a finished worker left out, as the controlling run cannot collect.
+
+    :param node: The finished worker, which reports :data:`WORKER_OUTPUT_KEY`.
+    :param error: Why the worker died, none when it finished.
+    """
+    if error is not None:
+        return
+    config = node.config
+    config.stash[LEFT_OUT_TESTS] = config.stash.get(LEFT_OUT_TESTS, 0) + (
+        node.workeroutput.get(WORKER_OUTPUT_KEY, 0)
+    )

@@ -12,6 +12,9 @@ from basstler_testing.constants.site import SiteSampleText
 
 
 def test_a_header_keeps_http_breadcrumb_links():
+    """
+    A header keeps http breadcrumb links.
+    """
     header = PlanPageHeader(
         hub_url=SiteSampleText.SITE_URL, index_url=SiteSampleText.SITE_URL
     )
@@ -23,6 +26,9 @@ def test_a_header_keeps_http_breadcrumb_links():
 
 
 def test_a_header_drops_breadcrumb_links_that_are_not_http():
+    """
+    A header drops breadcrumb links that are not http.
+    """
     header = PlanPageHeader(hub_url="javascript:alert(1)", index_url="data:text/html,x")
 
     assert (header.hub_url, header.index_url) == (None, None)

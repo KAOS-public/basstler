@@ -1,11 +1,6 @@
 """
-Tests that the starter personal notes name nothing of basstler's, and that what they
-once carried is shipped with basstler instead.
-
-Notes a user is seeded with are copied once and never updated, so anything in them that
-names a script, skill or module of basstler goes stale unnoticed when basstler changes.
-What counts as basstler's is *derived* from the plugin and the package, so a name added
-later is covered without this file being edited.
+Tests that the starter personal notes name nothing of basstler's, which would go stale
+in a user's copy, and that what they once carried ships with basstler instead.
 """
 
 from __future__ import annotations
@@ -84,7 +79,7 @@ class SectionHeading:
             Anchor.LINE_START,
             cls.prefix,
             Wildcard.ANY_CHARACTER_EXCEPT_LINE_BREAK.one_or_more().captured_as(
-                SectionGroup.TITLE
+                group=SectionGroup.TITLE
             ),
             Anchor.LINE_END,
         ).compiled()
@@ -108,6 +103,9 @@ The name of every skill the plugin ships.
 
 
 def test_the_starter_notes_name_no_script_of_the_plugin():
+    """
+    The starter notes name no script of the plugin.
+    """
     assert [name for name in HOOK_SCRIPT_NAMES if name in STARTER_NOTES] == []
 
 
@@ -118,22 +116,28 @@ def test_the_starter_notes_invoke_no_skill_of_the_plugin(skill_name: str):
     """
     name_boundary = CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "-")
     skill_mention = RegularExpression.sequence(
-        RegularExpression.negative_lookbehind(name_boundary),
-        RegularExpression.literal(SlashCommand.PREFIX).optional(),
+        RegularExpression.negative_lookbehind(piece=name_boundary),
+        RegularExpression.literal(text=SlashCommand.PREFIX).optional(),
         skill_name,
-        RegularExpression.negative_lookahead(name_boundary),
+        RegularExpression.negative_lookahead(piece=name_boundary),
     )
     assert skill_mention.compiled().search(STARTER_NOTES) is None
 
 
 def test_the_starter_notes_cite_no_module_of_the_package():
-    assert CitedNames.in_text(STARTER_NOTES).modules == frozenset()
+    """
+    The starter notes cite no module of the package.
+    """
+    assert CitedNames.in_text(text=STARTER_NOTES).modules == frozenset()
 
 
 @pytest.mark.parametrize(
     "name", [PACKAGE_NAME, PersonalNotesPath.LOCAL_INSTRUCTIONS.name]
 )
 def test_the_starter_notes_do_not_name_the_package_or_its_local_file(name: str):
+    """
+    The starter notes do not name the package or its local file.
+    """
     assert name.lower() not in STARTER_NOTES.lower()
 
 
@@ -150,6 +154,9 @@ def test_the_starter_notes_do_not_name_the_package_or_its_local_file(name: str):
 def test_the_session_rules_carry_the_instruction_that_names_each_script(
     script: PluginFile,
 ):
+    """
+    The session rules carry the instruction that names each script.
+    """
     rules = (RepositoryLocation.PLUGIN / PluginLocation.SESSION_RULES).read_text(
         encoding="utf-8"
     )

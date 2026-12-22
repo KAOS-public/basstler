@@ -23,15 +23,17 @@ def notes_branch(scratch_repository: ScratchRepository) -> PersonalNotesBranch:
     """
     The personal-notes branch of a scratch clone, published on its notes remote.
     """
-    scratch_repository.write("README.md", "scratch repo\n")
-    scratch_repository.commit_everything("initial commit")
+    scratch_repository.write(relative_path="README.md", content="scratch repo\n")
+    scratch_repository.commit_everything(message="initial commit")
     scratch_repository.publish_notes_branch(
-        {PurePosixPath(".claude/personal/notes.md"): "- a rule\n"}
+        files={PurePosixPath(".claude/personal/notes.md"): "- a rule\n"}
     )
     scratch_repository.resolve_notes_remote_to()
     return PersonalNotesBranch(
-        PersonalNotesLocation.resolve(scratch_repository.project_root, {}),
-        GitCommandRunner(scratch_repository.project_root),
+        location=PersonalNotesLocation.resolve(
+            project_root=scratch_repository.project_root, environment={}
+        ),
+        git=GitCommandRunner(working_directory=scratch_repository.project_root),
     )
 
 
@@ -40,4 +42,4 @@ def notes(notes_branch: PersonalNotesBranch) -> ReviewCommentNotes:
     """
     The recorded upstream's review comments, kept on :func:`notes_branch`.
     """
-    return ReviewCommentNotes(UPSTREAM, notes_branch)
+    return ReviewCommentNotes(repository=UPSTREAM, branch=notes_branch)

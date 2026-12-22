@@ -28,13 +28,15 @@ from basstler.code_rules.rule_module import RuleModule
 from basstler_testing.constants.paths import CodeModificationSnippet
 from .fix_example import FixExample
 
-FIXABLE_CHECKERS = RuleModule(rules).fixable_checkers
+FIXABLE_CHECKERS = RuleModule(module=rules).fixable_checkers
 """
 Every checker of the repository's rules that has a fix.
 """
 
 EXAMPLES = [
-    example for checker in FIXABLE_CHECKERS for example in FixExample.all_of(checker)
+    example
+    for checker in FIXABLE_CHECKERS
+    for example in FixExample.all_of(checker=checker)
 ]
 """
 The examples of every fix.
@@ -46,8 +48,8 @@ def fixed(example: FixExample) -> libcst.Module:
     :return: The example's code breaking the rule, fixed.
     """
     return (
-        SourceFixer((example.checker,))
-        .fix_module(EditablePythonSourceFile(example.before))
+        SourceFixer(checkers=(example.checker,))
+        .fix_module(source_file=EditablePythonSourceFile(path=example.before))
         .result
     )
 
@@ -62,7 +64,7 @@ def test_every_fix_has_an_example(checker):
     """
     A fix is declared together with code it is shown to fix.
     """
-    assert FixExample.all_of(checker) != []
+    assert FixExample.all_of(checker=checker) != []
 
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda example: example.identifier)
@@ -70,7 +72,7 @@ def test_a_fix_turns_each_example_into_its_fixed_code(example):
     """
     Fixing the code breaking the rule gives the fixed code, character for character.
     """
-    assert fixed(example).code == EditablePythonSourceFile(example.after).read()
+    assert fixed(example).code == EditablePythonSourceFile(path=example.after).read()
 
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda example: example.identifier)
@@ -78,10 +80,10 @@ def test_undoing_a_fix_restores_each_example_exactly(example):
     """
     The inverse of a fix turns the fixed code back into the code it fixed.
     """
-    before = EditablePythonSourceFile(example.before)
-    applied = SourceFixer((example.checker,)).fix_module(before)
+    before = EditablePythonSourceFile(path=example.before)
+    applied = SourceFixer(checkers=(example.checker,)).fix_module(source_file=before)
 
-    assert applied.inverse.apply(applied.result).result.code == before.read()
+    assert applied.inverse.apply(target=applied.result).result.code == before.read()
 
 
 @pytest.mark.parametrize("example", EXAMPLES, ids=lambda example: example.identifier)
@@ -89,7 +91,7 @@ def test_fixed_code_breaks_the_rule_no_longer(example):
     """
     The checker reports nothing in an example's fixed code.
     """
-    assert list(example.checker.violations(example.after)) == []
+    assert list(example.checker.violations(path=example.after)) == []
 
 
 # %% fixing that never ends
@@ -103,10 +105,10 @@ class UnchangingFix(CodeFix[Specification]):
     @classproperty
     def behaviour(cls) -> BehaviourDeclaration:
         return BehaviourDeclaration(
-            BehaviourEffect.PRESERVED, "The code is left as it is."
+            effect=BehaviourEffect.PRESERVED, explanation="The code is left as it is."
         )
 
-    def replacement(self, specification: Specification) -> libcst.CSTNode:
+    def replacement(self, *, specification: Specification) -> libcst.CSTNode:
         return specification.node
 
 
@@ -124,13 +126,13 @@ class PrintCallChecker(FixableChecker[Specification]):
         return "calls print"
 
     def specifications_of_module(
-        self, module: PositionedModule
+        self, *, module: PositionedModule
     ) -> Iterator[Specification]:
         for node, location in module.positions.items():
             if isinstance(node, libcst.Call) and node.func.deep_equals(
                 libcst.Name(print.__name__)
             ):
-                yield Specification(location, node)
+                yield Specification(location=location, node=node)
 
 
 def test_a_fix_leaving_its_rule_broken_raises():
@@ -139,6 +141,8 @@ def test_a_fix_leaving_its_rule_broken_raises():
     forever.
     """
     with pytest.raises(FixDoesNotConvergeError):
-        SourceFixer((PrintCallChecker(),)).fix_module(
-            EditablePythonSourceFile(CodeModificationSnippet.PRINT_CALL)
+        SourceFixer(checkers=(PrintCallChecker(),)).fix_module(
+            source_file=EditablePythonSourceFile(
+                path=CodeModificationSnippet.PRINT_CALL
+            )
         )

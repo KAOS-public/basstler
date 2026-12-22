@@ -16,7 +16,7 @@ from basstler.setup.locations import BasstlerHomeFile
 # %% the home directory
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BasstlerHome:
     """
     Basstler's home directory, shared by every project and the local site's service.
@@ -28,8 +28,8 @@ class BasstlerHome:
     """
 
     @classmethod
-    def for_current_user(
-        cls, environment: Mapping[str, str] = os.environ
+    def from_current_user(
+        cls, *, environment: Mapping[str, str] = os.environ
     ) -> BasstlerHome:
         """
         :param environment: The environment that may name the directory.
@@ -38,8 +38,8 @@ class BasstlerHome:
         """
         named = environment.get(SetupBasstlerVariable.HOME)
         if named:
-            return cls(Path(named))
+            return cls(directory=Path(named))
         return cls(
-            UserDirectoryVariable.DATA_HOME.directory(environment)
+            directory=UserDirectoryVariable.DATA_HOME.directory(environment=environment)
             / BasstlerHomeFile.HOME_UNDER_DATA
         )

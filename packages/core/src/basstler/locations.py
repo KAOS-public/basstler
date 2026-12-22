@@ -76,7 +76,7 @@ class ShippedPath(PathEnumeration):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NamespacePackage:
     """
     The parts of the ``basstler`` namespace package, one for each installed distribution
@@ -88,7 +88,7 @@ class NamespacePackage:
     Each part's directory, in the order imports search them.
     """
 
-    def shipped(self, path: Path) -> Path:
+    def shipped(self, *, path: Path) -> Path:
         """
         :param path: A path relative to the package.
         :return: *path* in the first part shipping it; in the first part when none does.
@@ -102,7 +102,7 @@ class NamespacePackage:
             self.directories[0] / path,
         )
 
-    def every(self, path: Path) -> tuple[Path, ...]:
+    def every(self, *, path: Path) -> tuple[Path, ...]:
         """
         :param path: A path relative to the package.
         :return: *path* in every part shipping it, in the order imports search them.
@@ -114,7 +114,9 @@ class NamespacePackage:
         )
 
 
-INSTALLED_PACKAGE = NamespacePackage(tuple(Path(entry) for entry in basstler.__path__))
+INSTALLED_PACKAGE = NamespacePackage(
+    directories=tuple(Path(entry) for entry in basstler.__path__)
+)
 """
 The parts of the ``basstler`` package this interpreter imports.
 """
@@ -157,6 +159,27 @@ class WorkspaceLocation(PathEnumeration):
     relative to the root.
     """
 
+    SUITE_ENVIRONMENTS = Path(".venv") / "suites"
+    """
+    The environments each suite of tests runs in, one per distribution.
+    """
+
+    GIT_DIRECTORY = Path(".git")
+    """
+    Git's own records of the repository, relative to the root, which no change holds.
+    """
+
+
+class SystemLocation(PathEnumeration):
+    """
+    The operating system's own paths.
+    """
+
+    FILE_DESCRIPTORS = Path("/dev/fd")
+    """
+    A file for each descriptor the reading process holds open, named by its number.
+    """
+
 
 class PackageFile(PathEnumeration):
     """
@@ -183,7 +206,9 @@ class PackageLocation(PackageFile):
     Meaningless for a package installed as a copy.
     """
 
-    STACK_CONFIGURATION = INSTALLED_PACKAGE.shipped(ShippedPath.STACK_CONFIGURATION)
+    STACK_CONFIGURATION = INSTALLED_PACKAGE.shipped(
+        path=ShippedPath.STACK_CONFIGURATION
+    )
     """
     :attr:`ShippedPath.STACK_CONFIGURATION`, where the github distribution ships it.
     """
@@ -205,7 +230,7 @@ class PackageLocation(PackageFile):
     """
 
     REGULAR_EXPRESSION_MODULE = INSTALLED_PACKAGE.shipped(
-        ShippedPath.REGULAR_EXPRESSION_MODULE
+        path=ShippedPath.REGULAR_EXPRESSION_MODULE
     )
     """
     :attr:`ShippedPath.REGULAR_EXPRESSION_MODULE`, where the core distribution ships it.
@@ -411,7 +436,7 @@ class InstructionsTemplate(InstructionsTemplateFile):
     The template of every skill's ``SKILL.md``.
     """
 
-    SKILL = INSTALLED_PACKAGE.shipped(ShippedPath.TEMPLATES / "skill.md.jinja")
+    SKILL = INSTALLED_PACKAGE.shipped(path=ShippedPath.TEMPLATES / "skill.md.jinja")
     """
     The content of a skill's ``SKILL.md``: its frontmatter and title above its body.
     """
@@ -544,6 +569,32 @@ class ProjectLocation(ProjectFile):
     repository, naming that repository in git's config format.
 
     Mirrors ``NOTES_REPOSITORY_POINTER_PATH`` in ``resolve-personal-notes-config.sh``.
+    """
+
+
+class WholeRunLocation(BasstlerRepositoryFile):
+    """
+    What every suite installs or runs with, so a change to it runs every suite.
+    """
+
+    LOCK = WorkspaceLocation.LOCK.value
+    """
+    The versions every suite installs.
+    """
+
+    TEST_SUPPORT = WorkspaceLocation.TEST_SUPPORT.value
+    """
+    The helpers every suite's tests share.
+    """
+
+    ACTIONS = Path(".github")
+    """
+    The workflows that run the suites and their settings.
+    """
+
+    SCRIPTS = Path("scripts")
+    """
+    The scripts the workflows and the development tools run.
     """
 
 

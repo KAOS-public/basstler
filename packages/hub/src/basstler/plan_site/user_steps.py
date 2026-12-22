@@ -43,7 +43,7 @@ from basstler.plan_site.workflows import (
 )
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -93,7 +93,7 @@ class UserStep(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PendingStep:
     """
     One step left to the user, with the command line and the browser steps that take it.
@@ -152,13 +152,13 @@ class PendingStep:
         if self.line is None:
             lines.append("  GitHub offers no command for this; in the browser:")
         else:
-            command = CodeBlockLanguage.BASH.fenced(self.line)
+            command = CodeBlockLanguage.BASH.fenced(content=self.line)
             lines.extend([textwrap.indent(command, "    "), "  Or in the browser:"])
         lines.append(numbered)
         return "\n".join(lines)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UserSteps:
     """
     The command line and the browser steps for each step left to the user.
@@ -197,14 +197,16 @@ class UserSteps:
         share, ``None`` when it shares none.
         """
         token = SharedToken.from_requested_use(
-            BasstlerProject.name,
-            self.site.token_use([Repository.parse(name) for name in self.registered]),
-            self.shared_uses,
+            name=BasstlerProject.name,
+            requested_use=self.site.token_use(
+                stored_on=[Repository.parse(text=name) for name in self.registered]
+            ),
+            candidate_uses=self.shared_uses,
         )
         return token if len(token.uses) > 1 else None
 
     def pending(
-        self, step: UserStep, latest_run: ListedRun | None = None
+        self, *, step: UserStep, latest_run: ListedRun | None = None
     ) -> PendingStep:
         """
         :param step: The step.
@@ -215,9 +217,9 @@ class UserSteps:
         site = self.site.repository
         steps = {
             UserStep.CREATE_SITE_REPOSITORY: PendingStep(
-                step,
-                f"gh repo create {site.full_name} --public",
-                (
+                step=step,
+                line=f"gh repo create {site.full_name} --public",
+                browser_steps=(
                     f"Open {GitHubAddress.WEB}/new.",
                     f"Set the owner to {site.owner} and the repository name to "
                     f"{site.name}.",
@@ -225,18 +227,18 @@ class UserSteps:
                 ),
             ),
             UserStep.TURN_ON_PAGES: PendingStep(
-                step,
-                f"gh api -X POST {site.api_path}/pages -f build_type=workflow",
-                (
+                step=step,
+                line=f"gh api -X POST {site.api_path}/pages -f build_type=workflow",
+                browser_steps=(
                     f"Open {site.settings_url}/pages.",
                     "Under Build and deployment, set Source to GitHub Actions.",
                 ),
-                latest_run,
+                latest_run=latest_run,
             ),
             UserStep.CREATE_TOKEN: PendingStep(
-                step,
-                None,
-                (
+                step=step,
+                line=None,
+                browser_steps=(
                     f"Open {self.site.token_form_url()} - its name, owner "
                     "and Actions write access are filled in. To reuse the token you "
                     "already have for the plan site, open it instead and click "
@@ -246,27 +248,27 @@ class UserSteps:
                     "Click Generate token and copy the token now; GitHub shows it "
                     "once.",
                 ),
-                latest_run,
+                latest_run=latest_run,
             ),
             UserStep.STORE_TOKEN: PendingStep(
-                step,
-                self.store_token_command,
-                tuple(
-                    f"Open {Repository.parse(repository).new_actions_secret_url}, "
+                step=step,
+                line=self.store_token_command,
+                browser_steps=tuple(
+                    f"Open {Repository.parse(text=repository).new_actions_secret_url}, "
                     f"set the name to {PlanSiteSecret.TOKEN}, paste the token as the "
                     "secret, then click Add secret."
                     for repository in self.registered
                 ),
-                latest_run,
+                latest_run=latest_run,
             ),
         }
         shared = self.shared_token
         if shared is not None:
-            steps |= self.shared_token_steps(shared, latest_run)
+            steps |= self.shared_token_steps(token=shared, latest_run=latest_run)
         return steps[step]
 
     def shared_token_steps(
-        self, token: SharedToken, latest_run: ListedRun | None
+        self, *, token: SharedToken, latest_run: ListedRun | None
     ) -> dict[UserStep, PendingStep]:
         """
         :param token: The token shared with other jobs.
@@ -274,16 +276,19 @@ class UserSteps:
             has not run.
         :return: Creating that token and storing it as every job's secret.
         """
-        creating, storing = CreateToken(token), StoreToken(token)
+        creating, storing = CreateToken(token=token), StoreToken(token=token)
         return {
             UserStep.CREATE_TOKEN: PendingStep(
-                UserStep.CREATE_TOKEN, None, creating.browser_steps, latest_run
+                step=UserStep.CREATE_TOKEN,
+                line=None,
+                browser_steps=creating.browser_steps,
+                latest_run=latest_run,
             ),
             UserStep.STORE_TOKEN: PendingStep(
-                UserStep.STORE_TOKEN,
-                storing.command,
-                storing.browser_steps,
-                latest_run,
+                step=UserStep.STORE_TOKEN,
+                line=storing.command,
+                browser_steps=storing.browser_steps,
+                latest_run=latest_run,
             ),
         }
 
@@ -341,7 +346,7 @@ class LocalSiteRecommendation:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PrivateRepositoryAccess:
     """
     The repositories the site's build reads that it may need a read-only token for.
@@ -381,7 +386,7 @@ class PrivateRepositoryAccess:
             "revoked. Give it an expiry and revoke it once the build no longer needs it."
         )
 
-    def holds_back(self, registered: Collection[Repository]) -> bool:
+    def holds_back(self, *, registered: Collection[Repository]) -> bool:
         """
         :param registered: The repositories a registration adds to the site.
         :return: Whether one of them is known to be private and the token known to be
@@ -427,10 +432,10 @@ class PrivateRepositoryAccess:
                 f"not be read: {self.secret_refusal}"
             )
         return PendingStep(
-            UserStep.GIVE_BUILD_READ_ACCESS,
-            f'read -rsp "Token: " token; printf %s "$token" | gh secret set '
+            step=UserStep.GIVE_BUILD_READ_ACCESS,
+            line=f'read -rsp "Token: " token; printf %s "$token" | gh secret set '
             f"{PlanSiteSecret.READ_TOKEN} --repo {site.full_name}",
-            (
+            browser_steps=(
                 *token_steps,
                 f"Open {site.new_actions_secret_url}, set the name to "
                 f"{PlanSiteSecret.READ_TOKEN}, paste the token as the secret, then "
@@ -452,7 +457,7 @@ class PrivateRepositoryAccess:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergeWorkflowRemoval(PullRequestOpening):
     """
     The merge workflow's removal waiting on a branch of its own, for the user to merge
@@ -477,7 +482,13 @@ class MergeWorkflowRemoval(PullRequestOpening):
     @property
     def opening(self) -> NewPullRequest:
         """:return: The pull request proposing the removal, opened ready to merge."""
-        return NewPullRequest(self.base, self.head, self.title, self.body, draft=False)
+        return NewPullRequest(
+            base=self.base,
+            head=self.head,
+            title=self.title,
+            body=self.body,
+            draft=False,
+        )
 
     @property
     def open_pull_requests_path(self) -> str:
@@ -485,41 +496,48 @@ class MergeWorkflowRemoval(PullRequestOpening):
         The REST path listing the open pull requests from :attr:`head` into
         :attr:`base`.
         """
-        return PullRequestListState.OPEN.path_between(self)
+        return PullRequestListState.OPEN.path_between(ends=self)
 
-    def pending(self, github: GitHubClient) -> PendingStep:
+    def pending(self, *, github: GitHubClient) -> PendingStep:
         """
         :param github: What reads and opens pull requests.
         :return: The step merging the pull request proposing the removal, opened unless
             one already is, or, when it cannot be opened, the step opening and
             merging it, with why it could not be opened.
         """
-        listed = github.get(self.open_pull_requests_path)
+        listed = github.get(path=self.open_pull_requests_path)
         if listed:
-            return self.merging(RestPullRequestSummary.from_json(listed[0]))
-        opened = github.attempt_send(self.opening)
+            return self.merging(
+                pull_request=RestPullRequestSummary.from_json(data=listed[0])
+            )
+        opened = github.attempt_send(write=self.opening)
         if opened.failure is not None:
             return PendingStep(
-                UserStep.REMOVE_MERGE_WORKFLOW,
-                f"gh pr create --repo {self.base.repository.full_name} "
+                step=UserStep.REMOVE_MERGE_WORKFLOW,
+                line=f"gh pr create --repo {self.base.repository.full_name} "
                 f"--base {self.base.name} --head {self.head.name} --fill, then merge it",
-                (
+                browser_steps=(
                     f"Open {self.compare_url}?expand=1.",
                     "Click Create pull request.",
                     "Merge the pull request.",
                 ),
                 failure=str(opened.failure),
             )
-        return self.merging(RestPullRequestSummary.from_json(opened.body))
+        return self.merging(
+            pull_request=RestPullRequestSummary.from_json(data=opened.body)
+        )
 
     @staticmethod
-    def merging(pull_request: RestPullRequestSummary) -> PendingStep:
+    def merging(*, pull_request: RestPullRequestSummary) -> PendingStep:
         """
         :param pull_request: The pull request proposing the removal.
         :return: The step that merges it.
         """
         return PendingStep(
-            UserStep.REMOVE_MERGE_WORKFLOW,
-            f"gh pr merge {pull_request.web_url} --merge",
-            (f"Open {pull_request.web_url}.", "Click Merge pull request."),
+            step=UserStep.REMOVE_MERGE_WORKFLOW,
+            line=f"gh pr merge {pull_request.web_url} --merge",
+            browser_steps=(
+                f"Open {pull_request.web_url}.",
+                "Click Merge pull request.",
+            ),
         )

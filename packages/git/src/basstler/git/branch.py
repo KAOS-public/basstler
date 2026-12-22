@@ -12,7 +12,7 @@ from basstler.git.repository import GitRepository
 # %% the branch
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Branch[RepositoryType: GitRepository]:
     """
     A named branch of one git repository.

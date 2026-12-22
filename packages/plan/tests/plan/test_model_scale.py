@@ -18,8 +18,8 @@ from basstler.plan.model_scale import (
     ModelChoice,
     ModelScale,
     ModelScaleSetting,
-    OwnScale,
 )
+from basstler.plan.own_scale import OwnScale
 from basstler.text_file import TextFile
 
 # %% scales
@@ -38,11 +38,21 @@ def test_the_max_scale_chooses_level_by_level():
     The scale for a Claude Max subscription, level by level.
     """
     assert ModelScale.MAX.choices == {
-        ItemDifficulty.MECHANICAL: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
-        ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
-        ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
-        ItemDifficulty.DESIGN: ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH),
-        ItemDifficulty.OPEN_ENDED: ModelChoice(ModelAlias.FABLE, EffortLevel.MEDIUM),
+        ItemDifficulty.MECHANICAL: ModelChoice(
+            model=ModelAlias.SONNET, effort=EffortLevel.MEDIUM
+        ),
+        ItemDifficulty.ROUTINE: ModelChoice(
+            model=ModelAlias.OPUS, effort=EffortLevel.MEDIUM
+        ),
+        ItemDifficulty.INTRICATE: ModelChoice(
+            model=ModelAlias.OPUS, effort=EffortLevel.HIGH
+        ),
+        ItemDifficulty.DESIGN: ModelChoice(
+            model=ModelAlias.OPUS, effort=EffortLevel.EXTRA_HIGH
+        ),
+        ItemDifficulty.OPEN_ENDED: ModelChoice(
+            model=ModelAlias.FABLE, effort=EffortLevel.MEDIUM
+        ),
     }
 
 
@@ -64,7 +74,7 @@ def test_a_choice_is_labelled_by_its_model_and_its_effort():
     """
     The label a picker shows names both halves of the choice.
     """
-    choice = ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH)
+    choice = ModelChoice(model=ModelAlias.OPUS, effort=EffortLevel.EXTRA_HIGH)
 
     assert choice.label == f"{ModelAlias.OPUS.label} · {EffortLevel.EXTRA_HIGH}"
 
@@ -92,7 +102,9 @@ def test_no_setting_is_the_standard_scale():
     """
     A person who picked no scale is on the standard one.
     """
-    assert ModelScaleSetting.from_yaml("") == ModelScaleSetting(ModelScale.STANDARD)
+    assert ModelScaleSetting.from_yaml(text="") == ModelScaleSetting(
+        scale=ModelScale.STANDARD
+    )
 
 
 @pytest.mark.parametrize("scale", list(ModelScale))
@@ -100,26 +112,29 @@ def test_a_setting_reads_back_what_it_renders(scale: ModelScale):
     """
     The file a setting writes is one it reads.
     """
-    setting = ModelScaleSetting(scale)
+    setting = ModelScaleSetting(scale=scale)
 
-    assert ModelScaleSetting.from_yaml(setting.render()) == setting
+    assert ModelScaleSetting.from_yaml(text=setting.render()) == setting
 
 
 def test_a_setting_naming_no_shipped_scale_is_refused():
     """
     A scale basstler does not ship is an error, not a fallback to the default.
     """
-    rendered = ModelScaleSetting(ModelScale.MAX).render()
+    rendered = ModelScaleSetting(scale=ModelScale.MAX).render()
 
     with pytest.raises(pydantic.ValidationError):
-        ModelScaleSetting.from_yaml(rendered.replace(ModelScale.MAX, "unlimited"))
+        ModelScaleSetting.from_yaml(text=rendered.replace(ModelScale.MAX, "unlimited"))
 
 
 def test_a_missing_setting_file_is_the_default_setting(tmp_path: Path):
     """
     The plan site builds for an owner who never picked a scale.
     """
-    assert ModelScaleSetting.from_file(tmp_path / "absent.yaml") == ModelScaleSetting()
+    assert (
+        ModelScaleSetting.from_file(path=tmp_path / "absent.yaml")
+        == ModelScaleSetting()
+    )
 
 
 # %% a person's own setting in a checked-out plans directory
@@ -147,14 +162,14 @@ def plans_directory(tmp_path: Path) -> Path:
     :return: A plans directory whose branch default is :data:`BRANCH_DEFAULT` and whose
         builder picked :data:`OWN_PICK`.
     """
-    TextFile(tmp_path / ProjectLocation.MODEL_SCALE.name).write(
-        ModelScaleSetting(BRANCH_DEFAULT).render()
+    TextFile(path=tmp_path / ProjectLocation.MODEL_SCALE.name).write(
+        text=ModelScaleSetting(scale=BRANCH_DEFAULT).render()
     )
     personal = tmp_path / ProjectLocation.PERSONAL_MODEL_SCALES.name
     personal.mkdir()
-    TextFile(personal / ModelScaleSetting.personal_file_name(BUILDER_LOGIN)).write(
-        ModelScaleSetting(OWN_PICK).render()
-    )
+    TextFile(
+        path=personal / ModelScaleSetting.personal_file_name(login=BUILDER_LOGIN)
+    ).write(text=ModelScaleSetting(scale=OWN_PICK).render())
     return tmp_path
 
 
@@ -177,7 +192,10 @@ def test_a_plans_directory_gives_a_person_their_own_scale_else_the_default(
     The person's own file wins; with none, or with no login, the branch default applies.
     """
     assert (
-        ModelScaleSetting.from_plans_directory(plans_directory, login).scale == expected
+        ModelScaleSetting.from_plans_directory(
+            plans_directory=plans_directory, login=login
+        ).scale
+        == expected
     )
 
 
@@ -196,7 +214,9 @@ def test_the_scale_is_standard_when_neither_the_person_nor_the_branch_picked_one
     side, the standard scale.
     """
     assert (
-        ModelScaleSetting.from_plans_directory(tmp_path, login).scale
+        ModelScaleSetting.from_plans_directory(
+            plans_directory=tmp_path, login=login
+        ).scale
         == ModelScale.STANDARD
     )
 
@@ -204,11 +224,21 @@ def test_the_scale_is_standard_when_neither_the_person_nor_the_branch_picked_one
 # %% a person's own table
 
 OWN_TABLE = {
-    ItemDifficulty.MECHANICAL: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
-    ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
-    ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
-    ItemDifficulty.DESIGN: ModelChoice(ModelAlias.FABLE, EffortLevel.MEDIUM),
-    ItemDifficulty.OPEN_ENDED: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
+    ItemDifficulty.MECHANICAL: ModelChoice(
+        model=ModelAlias.SONNET, effort=EffortLevel.MEDIUM
+    ),
+    ItemDifficulty.ROUTINE: ModelChoice(
+        model=ModelAlias.SONNET, effort=EffortLevel.MEDIUM
+    ),
+    ItemDifficulty.INTRICATE: ModelChoice(
+        model=ModelAlias.OPUS, effort=EffortLevel.MEDIUM
+    ),
+    ItemDifficulty.DESIGN: ModelChoice(
+        model=ModelAlias.FABLE, effort=EffortLevel.MEDIUM
+    ),
+    ItemDifficulty.OPEN_ENDED: ModelChoice(
+        model=ModelAlias.OPUS, effort=EffortLevel.MEDIUM
+    ),
 }
 """
 A table that differs from every shipped scale.
@@ -224,7 +254,7 @@ def test_a_setting_reads_the_table_a_person_wrote():
     """
     A file with ``choices`` carries one model and effort per difficulty.
     """
-    setting = ModelScaleSetting.from_yaml(TextFile(OWN_TABLE_FILE).read())
+    setting = ModelScaleSetting.from_yaml(text=TextFile(path=OWN_TABLE_FILE).read())
 
     assert setting.choices == OWN_TABLE
 
@@ -233,7 +263,7 @@ def test_an_own_scale_chooses_by_its_table():
     """
     With ``scale: own`` the choices in force are the table's.
     """
-    setting = ModelScaleSetting(OwnScale.OWN, choices=OWN_TABLE)
+    setting = ModelScaleSetting(scale=OwnScale.OWN, choices=OWN_TABLE)
 
     assert setting.choices_in_force == OWN_TABLE
 
@@ -244,7 +274,7 @@ def test_a_table_beside_a_named_scale_is_refused(scale: ModelScale):
     A file cannot name a scale and carry a table, so no reader has to pick one.
     """
     with pytest.raises(pydantic.ValidationError, match="choices"):
-        ModelScaleSetting(scale, choices=OWN_TABLE)
+        ModelScaleSetting(scale=scale, choices=OWN_TABLE)
 
 
 def test_an_own_scale_without_a_table_is_refused():
@@ -252,7 +282,7 @@ def test_an_own_scale_without_a_table_is_refused():
     ``scale: own`` with no table to choose by is an error, not the standard scale.
     """
     with pytest.raises(pydantic.ValidationError, match="choices"):
-        ModelScaleSetting.from_yaml("scale: own\n")
+        ModelScaleSetting.from_yaml(text="scale: own\n")
 
 
 @pytest.mark.parametrize("scale", list(ModelScale))
@@ -260,16 +290,16 @@ def test_without_a_table_the_choices_in_force_are_the_scales(scale: ModelScale):
     """
     ``scale: standard | max`` works as it always did.
     """
-    assert ModelScaleSetting(scale).choices_in_force == scale.choices
+    assert ModelScaleSetting(scale=scale).choices_in_force == scale.choices
 
 
 def test_a_setting_reads_back_the_table_it_renders():
     """
     The file a table setting writes is one it reads.
     """
-    setting = ModelScaleSetting(OwnScale.OWN, choices=OWN_TABLE)
+    setting = ModelScaleSetting(scale=OwnScale.OWN, choices=OWN_TABLE)
 
-    assert ModelScaleSetting.from_yaml(setting.render()) == setting
+    assert ModelScaleSetting.from_yaml(text=setting.render()) == setting
 
 
 @pytest.mark.parametrize("missing", list(ItemDifficulty))
@@ -284,7 +314,7 @@ def test_a_table_missing_a_difficulty_is_refused(missing: ItemDifficulty):
     }
 
     with pytest.raises(pydantic.ValidationError, match=missing.value):
-        ModelScaleSetting(OwnScale.OWN, choices=table)
+        ModelScaleSetting(scale=OwnScale.OWN, choices=table)
 
 
 @pytest.mark.parametrize(
@@ -299,10 +329,10 @@ def test_a_table_naming_something_unknown_is_refused(old: str, new: str):
     """
     A model, an effort or a difficulty basstler does not know is an error.
     """
-    text = TextFile(OWN_TABLE_FILE).read().replace(old, new, 1)
+    text = TextFile(path=OWN_TABLE_FILE).read().replace(old, new, 1)
 
     with pytest.raises(pydantic.ValidationError):
-        ModelScaleSetting.from_yaml(text)
+        ModelScaleSetting.from_yaml(text=text)
 
 
 @pytest.mark.parametrize(
@@ -315,7 +345,7 @@ def test_a_table_set_out_wrong_is_refused(table_file: Path):
     A malformed table never reads as the standard scale.
     """
     with pytest.raises(pydantic.ValidationError):
-        ModelScaleSetting.from_yaml(TextFile(table_file).read())
+        ModelScaleSetting.from_yaml(text=TextFile(path=table_file).read())
 
 
 def test_a_table_that_is_not_a_mapping_is_refused():
@@ -323,14 +353,16 @@ def test_a_table_that_is_not_a_mapping_is_refused():
     A malformed table is an error, not an empty one.
     """
     with pytest.raises(pydantic.ValidationError):
-        ModelScaleSetting.from_yaml("choices: [sonnet, opus]")
+        ModelScaleSetting.from_yaml(text="choices: [sonnet, opus]")
 
 
 def test_a_setting_with_a_table_describes_it_difficulty_by_difficulty():
     """
     What ``basstler model-scale show`` prints for a person's own table.
     """
-    lines = ModelScaleSetting(OwnScale.OWN, choices=OWN_TABLE).describe().splitlines()
+    lines = (
+        ModelScaleSetting(scale=OwnScale.OWN, choices=OWN_TABLE).describe().splitlines()
+    )
 
     assert lines[1:] == [
         f"  {difficulty}: {choice.label}" for difficulty, choice in OWN_TABLE.items()
@@ -341,7 +373,9 @@ def test_a_setting_without_a_table_describes_its_scale():
     """
     ``show`` prints a named scale as it always did.
     """
-    assert ModelScaleSetting(ModelScale.MAX).describe() == ModelScale.MAX.describe()
+    assert (
+        ModelScaleSetting(scale=ModelScale.MAX).describe() == ModelScale.MAX.describe()
+    )
 
 
 def test_a_plans_directory_gives_a_person_their_own_table(tmp_path: Path):
@@ -350,10 +384,12 @@ def test_a_plans_directory_gives_a_person_their_own_table(tmp_path: Path):
     """
     personal = tmp_path / ProjectLocation.PERSONAL_MODEL_SCALES.name
     personal.mkdir()
-    TextFile(personal / ModelScaleSetting.personal_file_name(BUILDER_LOGIN)).write(
-        ModelScaleSetting(OwnScale.OWN, choices=OWN_TABLE).render()
-    )
+    TextFile(
+        path=personal / ModelScaleSetting.personal_file_name(login=BUILDER_LOGIN)
+    ).write(text=ModelScaleSetting(scale=OwnScale.OWN, choices=OWN_TABLE).render())
 
-    setting = ModelScaleSetting.from_plans_directory(tmp_path, BUILDER_LOGIN)
+    setting = ModelScaleSetting.from_plans_directory(
+        plans_directory=tmp_path, login=BUILDER_LOGIN
+    )
 
     assert setting.choices_in_force == OWN_TABLE

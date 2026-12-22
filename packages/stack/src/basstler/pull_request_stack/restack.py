@@ -21,6 +21,7 @@ from basstler.github.client import GitHubWriter
 from basstler.github.pull_request import PullRequestBase
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.pull_request_stack.model import PullRequestStack, StackedPullRequest
+from basstler.git.command_options import GitOption
 
 # %% what became of each branch
 
@@ -74,7 +75,7 @@ class RestackResult(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BranchRestack(RestackResult):
     """
     What a restack did with the branch of one pull request, and why.
@@ -119,7 +120,7 @@ class BranchRestack(RestackResult):
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RestackReport(RestackResult):
     """
     What a restack did with every branch of one stack.
@@ -143,7 +144,7 @@ class RestackReport(RestackResult):
 # %% a chain of branches rebased at once
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RebasedChain:
     """
     Branches rebased by one ``git rebase --update-refs``: each the parent of the next.
@@ -165,7 +166,7 @@ class RebasedChain:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RebaseConflict:
     """
     Where a rebase stopped on a conflict.
@@ -196,7 +197,7 @@ class RebaseState(StrEnum):
 # %% the restack
 
 
-@dataclass
+@dataclass(kw_only=True)
 class StackRestack:
     """
     Restacks one stack from the checkout :attr:`remote` is reached from: every branch is
@@ -248,19 +249,21 @@ class StackRestack:
         """
         self._fetch()
         with (
-            DetachedCheckout.detaching(self.remote.git),
-            ScratchWorktree.added_to(self.remote.git) as worktree,
+            DetachedCheckout.detaching(git=self.remote.git),
+            ScratchWorktree.added_to(git=self.remote.git) as worktree,
         ):
             self._set_local_branches_to_published()
             for pull_request in self.stack.pull_requests:
                 if pull_request.head.branch not in self.outcomes:
-                    self._restack_chain(worktree, self._chain_from(pull_request))
+                    self._restack_chain(
+                        worktree=worktree, chain=self._chain_from(bottom=pull_request)
+                    )
             self._publish()
             self._restore_local_branches_not_published()
         self._retarget_landed_bases()
         return RestackReport(
-            self.stack.root,
-            tuple(
+            root=self.stack.root,
+            branches=tuple(
                 self.outcomes[pull_request.head.branch]
                 for pull_request in self.stack.pull_requests
             ),
@@ -268,12 +271,12 @@ class StackRestack:
 
     # %% reading what is published
 
-    def _fetched(self, branch: Branch[Repository]) -> RemoteBranch[Remote]:
+    def _fetched(self, *, branch: Branch[Repository]) -> RemoteBranch[Remote]:
         """
         :param branch: A branch of the stack, or its root.
         :return: The same branch of :attr:`remote`, whose fetch keeps it locally.
         """
-        return RemoteBranch(self.remote, branch.name)
+        return RemoteBranch(repository=self.remote, name=branch.name)
 
     def _fetch(self) -> None:
         """
@@ -287,27 +290,30 @@ class StackRestack:
         )
         landed_heads = {
             PullRequestReference(
-                self.stack.repository, pull_request.landed_bases[0].number
+                repository=self.stack.repository,
+                number=pull_request.landed_bases[0].number,
             ).head_reference
             for pull_request in self.stack.pull_requests
             if pull_request.landed_bases
         }
         git.fetch(
-            self.remote.location,
-            "--no-tags",
+            GitOption.NO_TAGS,
             *(
-                f"+{branch.reference}:{self._fetched(branch).local_reference}"
+                f"+{branch.reference}:{self._fetched(branch=branch).local_reference}"
                 for branch in branches
             ),
             *sorted(landed_heads),
+            remote=self.remote.location,
         )
         for pull_request in self.stack.pull_requests:
             head = pull_request.head.branch
             self.published[head] = GitCommit(
-                git.commit_at(self._fetched(head).local_reference)
+                object_hash=git.commit_at(
+                    reference=self._fetched(branch=head).local_reference
+                )
             )
-            local = git.local_commit(head.name)
-            self.local_before[head] = GitCommit(local) if local else None
+            local = git.local_commit(branch=head.name)
+            self.local_before[head] = GitCommit(object_hash=local) if local else None
 
     def _set_local_branches_to_published(self) -> None:
         """
@@ -319,17 +325,20 @@ class StackRestack:
             head = pull_request.head.branch
             published = self.published[head]
             local = self.local_before[head]
-            if local is None or git.contains(local.object_hash, published.object_hash):
-                git.restore_branch(head.name, published.object_hash)
+            if local is None or git.contains(
+                candidate=local.object_hash, descendant=published.object_hash
+            ):
+                git.restore_branch(branch=head.name, commit=published.object_hash)
                 continue
             self.outcomes[head] = BranchRestack(
-                pull_request, BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED
+                pull_request=pull_request,
+                outcome=BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED,
             )
-            self._block_above(head, head)
+            self._block_above(branch=head, blocking_branch=head)
 
     # %% rebasing
 
-    def _chain_from(self, bottom: StackedPullRequest) -> RebasedChain:
+    def _chain_from(self, *, bottom: StackedPullRequest) -> RebasedChain:
         """
         :param bottom: A pull request whose parent is the root or was rebased.
         :return: It and, while the top has a child published on top of its published
@@ -339,26 +348,34 @@ class StackRestack:
         chain = [bottom]
         while children := [
             child
-            for child in self.stack.children_of(chain[-1].head.branch)
+            for child in self.stack.children_of(branch=chain[-1].head.branch)
             if child.head.branch not in self.outcomes
             and child.work_start is None
             and git.contains(
-                self.published[chain[-1].head.branch].object_hash,
-                self.published[child.head.branch].object_hash,
+                candidate=self.published[chain[-1].head.branch].object_hash,
+                descendant=self.published[child.head.branch].object_hash,
             )
         ]:
             chain.append(children[0])
         parent = bottom.parent
-        if self.stack.tracks(parent):
+        if self.stack.tracks(branch=parent):
             onto = self.rebased_tips[parent]
             parent_published = self.published[parent]
         else:
             onto = parent_published = GitCommit(
-                git.commit_at(self._fetched(parent).local_reference)
+                object_hash=git.commit_at(
+                    reference=self._fetched(branch=parent).local_reference
+                )
             )
-        return RebasedChain(tuple(chain), onto, bottom.work_start or parent_published)
+        return RebasedChain(
+            pull_requests=tuple(chain),
+            onto=onto,
+            work_start=bottom.work_start or parent_published,
+        )
 
-    def _restack_chain(self, worktree: GitCommandRunner, chain: RebasedChain) -> None:
+    def _restack_chain(
+        self, *, worktree: GitCommandRunner, chain: RebasedChain
+    ) -> None:
         """
         Rebase a chain; on a conflict, conclude the branch whose commit conflicts and
         those above it, and rebase the part of the chain below it again.
@@ -367,30 +384,30 @@ class StackRestack:
         :param chain: The branches to rebase.
         """
         while chain.pull_requests:
-            conflict = self._rebase(worktree, chain)
+            conflict = self._rebase(worktree=worktree, chain=chain)
             if conflict is None:
                 for pull_request in chain.pull_requests:
-                    self._conclude_rebased(pull_request)
+                    self._conclude_rebased(pull_request=pull_request)
                 return
             index, conflicting = next(
                 (index, pull_request)
                 for index, pull_request in enumerate(chain.pull_requests)
                 if self.remote.git.contains(
-                    conflict.commit.object_hash,
-                    self.published[pull_request.head.branch].object_hash,
+                    candidate=conflict.commit.object_hash,
+                    descendant=self.published[pull_request.head.branch].object_hash,
                 )
             )
             head = conflicting.head.branch
             self.outcomes[head] = BranchRestack(
-                conflicting,
-                BranchRestackOutcome.CONFLICTS,
+                pull_request=conflicting,
+                outcome=BranchRestackOutcome.CONFLICTS,
                 conflicting_paths=conflict.paths,
             )
-            self._block_above(head, head)
+            self._block_above(branch=head, blocking_branch=head)
             chain = replace(chain, pull_requests=chain.pull_requests[:index])
 
     def _rebase(
-        self, worktree: GitCommandRunner, chain: RebasedChain
+        self, *, worktree: GitCommandRunner, chain: RebasedChain
     ) -> RebaseConflict | None:
         """
         Rebase the chain's top with ``--update-refs``, then put back every other local
@@ -404,22 +421,22 @@ class StackRestack:
         before = self._branch_heads()
         rebase = worktree.attempt(
             "rebase",
-            "--update-refs",
-            "--empty=drop",
-            "--onto",
+            GitOption.UPDATE_REFERENCES,
+            GitOption.DROP_EMPTY_COMMITS,
+            GitOption.ONTO,
             chain.onto.object_hash,
             chain.work_start.object_hash,
             chain.pull_requests[-1].head.name,
         )
         if rebase.succeeded:
-            self._restore_branch_heads(before, kept=chain.pull_requests)
+            self._restore_branch_heads(before=before, kept=chain.pull_requests)
             return None
         paths = tuple(PurePosixPath(path) for path in worktree.unmerged_paths())
-        stopped_at = worktree.commit_or_none(RebaseState.STOPPED_AT)
-        worktree.attempt("rebase", "--abort")
-        self._restore_branch_heads(before, kept=())
+        stopped_at = worktree.commit_or_none(reference=RebaseState.STOPPED_AT)
+        worktree.attempt("rebase", GitOption.ABORT)
+        self._restore_branch_heads(before=before, kept=())
         if paths and stopped_at is not None:
-            return RebaseConflict(GitCommit(stopped_at), paths)
+            return RebaseConflict(commit=GitCommit(object_hash=stopped_at), paths=paths)
         raise GitCommandFailed(
             status=rebase.exit_status,
             detail=rebase.error_output,
@@ -432,12 +449,12 @@ class StackRestack:
             reference.
         """
         listed = self.remote.git.run(
-            "for-each-ref", "--format=%(refname) %(objectname)", Branch.namespace
+            "for-each-ref", GitOption.REFERENCE_AND_OBJECT_FORMAT, Branch.namespace
         )
         return dict(line.split(" ", 1) for line in listed.splitlines())
 
     def _restore_branch_heads(
-        self, before: dict[str, str], kept: tuple[StackedPullRequest, ...]
+        self, *, before: dict[str, str], kept: tuple[StackedPullRequest, ...]
     ) -> None:
         """
         Put every local branch a rebase moved back where it was, except *kept*'s.
@@ -450,37 +467,37 @@ class StackRestack:
             if reference not in kept_references and before.get(reference) != commit:
                 self.remote.git.run("update-ref", reference, before[reference])
 
-    def _conclude_rebased(self, pull_request: StackedPullRequest) -> None:
+    def _conclude_rebased(self, *, pull_request: StackedPullRequest) -> None:
         """
         :param pull_request: A pull request whose branch was rebased without conflict.
         """
         head = pull_request.head.branch
-        tip = GitCommit(self.remote.git.commit_at(head.reference))
+        tip = GitCommit(object_hash=self.remote.git.commit_at(reference=head.reference))
         self.rebased_tips[head] = tip
         self.outcomes[head] = BranchRestack(
-            pull_request,
-            BranchRestackOutcome.RESTACKED
+            pull_request=pull_request,
+            outcome=BranchRestackOutcome.RESTACKED
             if tip != self.published[head]
             else BranchRestackOutcome.ALREADY_CURRENT,
         )
 
     def _block_above(
-        self, branch: Branch[Repository], blocking_branch: Branch[Repository]
+        self, *, branch: Branch[Repository], blocking_branch: Branch[Repository]
     ) -> None:
         """
         Conclude every branch stacked on *branch* not yet concluded as blocked by
         *blocking_branch*.
         """
-        for child in self.stack.children_of(branch):
+        for child in self.stack.children_of(branch=branch):
             head = child.head.branch
             if head in self.outcomes:
                 continue
             self.outcomes[head] = BranchRestack(
-                child,
-                BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
+                pull_request=child,
+                outcome=BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
                 blocking_branch=blocking_branch,
             )
-            self._block_above(head, blocking_branch)
+            self._block_above(branch=head, blocking_branch=blocking_branch)
 
     # %% publishing
 
@@ -498,10 +515,12 @@ class StackRestack:
             return
         push = self.remote.git.attempt(
             "push",
-            "--quiet",
-            "--atomic",
+            GitOption.QUIET,
+            GitOption.ATOMIC,
             *(
-                f"--force-with-lease={head.name}:{self.published[head].object_hash}"
+                GitOption.FORCE_WITH_LEASE.join_value(
+                    value=f"{head.name}:{self.published[head].object_hash}"
+                )
                 for head in moved
             ),
             self.remote.location,
@@ -525,7 +544,7 @@ class StackRestack:
                 continue
             local = self.local_before[branch]
             self.remote.git.restore_branch(
-                branch.name, local.object_hash if local else None
+                branch=branch.name, commit=local.object_hash if local else None
             )
 
     def _retarget_landed_bases(self) -> None:
@@ -540,7 +559,7 @@ class StackRestack:
                 continue
             parent = pull_request.parent
             self.client.send(
-                PullRequestBase(
+                write=PullRequestBase(
                     repository=self.stack.repository,
                     number=pull_request.number,
                     base=parent,

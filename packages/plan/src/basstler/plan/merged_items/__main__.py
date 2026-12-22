@@ -20,7 +20,7 @@ from basstler.plan.merged_items.every_plan import (
 )
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -47,10 +47,14 @@ def record_merged_items_in_every_plan(
         keeps moving.
     """
     recording = MergedItemsInEveryPlan(
-        GitHubPullRequestSource.from_environment(reads_check_states=False)
+        pull_request_source=GitHubPullRequestSource.from_environment(
+            reads_check_states=False
+        )
     )
     logger.info(
-        recording.record_on_notes_branch(project_root, push_attempts=push_attempts)
+        recording.record_on_notes_branch(
+            project_root=project_root, push_attempts=push_attempts
+        )
     )
 
 

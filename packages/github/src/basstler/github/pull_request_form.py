@@ -42,7 +42,7 @@ class PullRequestFormParameter(UrlQueryParameter):
 # %% the filled-in form
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PrefilledPullRequestLink:
     """
     A link opening the pull request form with its title and description filled in.
@@ -59,7 +59,7 @@ class PrefilledPullRequestLink:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestForm(PrefilledForm, PullRequestOpening):
     """
     The pull request form joining two branches, filled in from its address.
@@ -90,14 +90,14 @@ class PullRequestForm(PrefilledForm, PullRequestOpening):
 
     @property
     def filled_fields(self) -> Mapping[UrlQueryParameter, str]:
-        return self._fields_with_description(self.body)
+        return self._fields_with_description(description=self.body)
 
     @property
     def url_without_description(self) -> str:
         """
         The form's address with the title alone filled in, the shortest it can be.
         """
-        return self.url_filling(self._fields_with_description(""))
+        return self.url_filling(fields=self._fields_with_description(description=""))
 
     @property
     def link(self) -> PrefilledPullRequestLink | None:
@@ -106,8 +106,10 @@ class PullRequestForm(PrefilledForm, PullRequestOpening):
         :attr:`url_character_limit`; ``None`` when even the title does not fit.
         """
         if len(self.url) <= self.url_character_limit:
-            return PrefilledPullRequestLink(self.url, body_was_truncated=False)
-        marked = self.url_filling(self._fields_with_description(self.truncation_marker))
+            return PrefilledPullRequestLink(url=self.url, body_was_truncated=False)
+        marked = self.url_filling(
+            fields=self._fields_with_description(description=self.truncation_marker)
+        )
         room = self.url_character_limit - len(marked)
         if room < 0:
             return None
@@ -116,14 +118,16 @@ class PullRequestForm(PrefilledForm, PullRequestOpening):
         )
         kept = bisect_right(list(encoded_lengths), room)
         return PrefilledPullRequestLink(
-            self.url_filling(
-                self._fields_with_description(self.body[:kept] + self.truncation_marker)
+            url=self.url_filling(
+                fields=self._fields_with_description(
+                    description=self.body[:kept] + self.truncation_marker
+                )
             ),
             body_was_truncated=True,
         )
 
     def _fields_with_description(
-        self, description: str
+        self, *, description: str
     ) -> dict[UrlQueryParameter, str]:
         """
         :param description: The description to prefill.

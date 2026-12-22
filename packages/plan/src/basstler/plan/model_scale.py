@@ -13,12 +13,19 @@ from types import MappingProxyType
 from typing import Any, Self
 
 import pydantic
+from krrood.patterns.called_positionally import called_positionally
 from pydantic import ConfigDict
 
 from basstler.locations import ProjectLocation
 from basstler.plan.difficulty import ItemDifficulty
+from basstler.plan.exceptions import (
+    ChoicesNotMatchingScaleError,
+    ChoicesWithoutValueError,
+    DifficultyWithoutChoiceError,
+)
 from basstler.plan.model_alias import ModelAlias
 from basstler.plan.notes_document import NotesDocument
+from basstler.plan.own_scale import OwnScale
 
 # %% model choices
 
@@ -54,7 +61,7 @@ class EffortLevel(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ModelChoice:
     """
     A model together with the effort it runs at.
@@ -81,7 +88,7 @@ class ModelChoice:
 
     @staticmethod
     def describe_table(
-        heading: str, choices: Mapping[ItemDifficulty, ModelChoice]
+        *, heading: str, choices: Mapping[ItemDifficulty, ModelChoice]
     ) -> str:
         """
         :param heading: What the table is called.
@@ -127,12 +134,20 @@ class ModelScale(StrEnum):
         "standard",
         {
             ItemDifficulty.MECHANICAL: ModelChoice(
-                ModelAlias.HAIKU, EffortLevel.MEDIUM
+                model=ModelAlias.HAIKU, effort=EffortLevel.MEDIUM
             ),
-            ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.SONNET, EffortLevel.MEDIUM),
-            ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.SONNET, EffortLevel.HIGH),
-            ItemDifficulty.DESIGN: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
-            ItemDifficulty.OPEN_ENDED: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
+            ItemDifficulty.ROUTINE: ModelChoice(
+                model=ModelAlias.SONNET, effort=EffortLevel.MEDIUM
+            ),
+            ItemDifficulty.INTRICATE: ModelChoice(
+                model=ModelAlias.SONNET, effort=EffortLevel.HIGH
+            ),
+            ItemDifficulty.DESIGN: ModelChoice(
+                model=ModelAlias.OPUS, effort=EffortLevel.MEDIUM
+            ),
+            ItemDifficulty.OPEN_ENDED: ModelChoice(
+                model=ModelAlias.OPUS, effort=EffortLevel.HIGH
+            ),
         },
     )
     """
@@ -143,13 +158,19 @@ class ModelScale(StrEnum):
         "max",
         {
             ItemDifficulty.MECHANICAL: ModelChoice(
-                ModelAlias.SONNET, EffortLevel.MEDIUM
+                model=ModelAlias.SONNET, effort=EffortLevel.MEDIUM
             ),
-            ItemDifficulty.ROUTINE: ModelChoice(ModelAlias.OPUS, EffortLevel.MEDIUM),
-            ItemDifficulty.INTRICATE: ModelChoice(ModelAlias.OPUS, EffortLevel.HIGH),
-            ItemDifficulty.DESIGN: ModelChoice(ModelAlias.OPUS, EffortLevel.EXTRA_HIGH),
+            ItemDifficulty.ROUTINE: ModelChoice(
+                model=ModelAlias.OPUS, effort=EffortLevel.MEDIUM
+            ),
+            ItemDifficulty.INTRICATE: ModelChoice(
+                model=ModelAlias.OPUS, effort=EffortLevel.HIGH
+            ),
+            ItemDifficulty.DESIGN: ModelChoice(
+                model=ModelAlias.OPUS, effort=EffortLevel.EXTRA_HIGH
+            ),
             ItemDifficulty.OPEN_ENDED: ModelChoice(
-                ModelAlias.FABLE, EffortLevel.MEDIUM
+                model=ModelAlias.FABLE, effort=EffortLevel.MEDIUM
             ),
         },
     )
@@ -169,21 +190,10 @@ class ModelScale(StrEnum):
         """
         :return: The scale's name, then one line per difficulty with the choice it makes.
         """
-        return ModelChoice.describe_table(str(self), self.choices)
+        return ModelChoice.describe_table(heading=str(self), choices=self.choices)
 
 
 # %% the personal setting
-
-
-class OwnScale(StrEnum):
-    """
-    The value of ``scale`` that says a setting chooses by its own table.
-    """
-
-    OWN = "own"
-    """
-    The setting's ``choices`` are the choice for each difficulty.
-    """
 
 
 class ModelScaleSetting(NotesDocument, config=ConfigDict(extra="forbid")):
@@ -203,18 +213,20 @@ class ModelScaleSetting(NotesDocument, config=ConfigDict(extra="forbid")):
     :attr:`scale` is :attr:`OwnScale.OWN`.
     """
 
+    @called_positionally
     @pydantic.model_validator(mode="before")
     @classmethod
     def refuse_choices_without_value(cls, data: object) -> object:
         """
         :param data: The setting as read.
-        :raises ValueError: If ``choices`` is written without a table.
+        :raises ChoicesWithoutValueError: If ``choices`` is written without a table.
         :return: The same data.
         """
         if isinstance(data, dict) and "choices" in data and data["choices"] is None:
-            raise ValueError("choices has no value: write the table under it")
+            raise ChoicesWithoutValueError()
         return data
 
+    @called_positionally
     @pydantic.field_validator("choices")
     @classmethod
     def refuse_missing_difficulty(
@@ -222,35 +234,33 @@ class ModelScaleSetting(NotesDocument, config=ConfigDict(extra="forbid")):
     ) -> Mapping[ItemDifficulty, ModelChoice] | None:
         """
         :param choices: The table as read.
-        :raises ValueError: If a difficulty has no choice, which no other choice may
-            stand in for.
+        :raises DifficultyWithoutChoiceError: If a difficulty has no choice, which no
+            other choice may stand in for.
         :return: The same table.
         """
         if choices is None:
             return None
-        missing = [
+        missing = tuple(
             difficulty for difficulty in ItemDifficulty if difficulty not in choices
-        ]
+        )
         if missing:
-            raise ValueError(f"no model and effort for: {', '.join(missing)}")
+            raise DifficultyWithoutChoiceError(difficulties=missing)
         return choices
 
     @pydantic.model_validator(mode="after")
     def require_choices_exactly_for_an_own_scale(self) -> Self:
         """
-        :raises ValueError: If ``choices`` is missing from an own scale, or given beside a
-            named one.
+        :raises ChoicesNotMatchingScaleError: If ``choices`` is missing from an own
+            scale, or given beside a named one.
         :return: The same setting.
         """
         if (self.scale is OwnScale.OWN) != (self.choices is not None):
-            raise ValueError(
-                f"choices must be given exactly when scale is {OwnScale.OWN}"
-            )
+            raise ChoicesNotMatchingScaleError()
         return self
 
     def to_json(self) -> dict[str, Any]:
         """
-        See :meth:`ValidatedJSONModel.to_json`.
+        See :meth:`~basstler.json_model.ValidatedJSONModel.to_json`.
 
         A named scale is written without ``choices``, which a reader refuses as empty.
         """
@@ -271,10 +281,12 @@ class ModelScaleSetting(NotesDocument, config=ConfigDict(extra="forbid")):
         """
         :return: The scale or table in force, one line per difficulty with its choice.
         """
-        return ModelChoice.describe_table(str(self.scale), self.choices_in_force)
+        return ModelChoice.describe_table(
+            heading=str(self.scale), choices=self.choices_in_force
+        )
 
     @classmethod
-    def personal_file_name(cls, login: str) -> str:
+    def personal_file_name(cls, *, login: str) -> str:
         """
         :param login: A person's GitHub login.
         :return: The name of the file holding that person's own setting.
@@ -282,7 +294,7 @@ class ModelScaleSetting(NotesDocument, config=ConfigDict(extra="forbid")):
         return f"{login}.yaml"
 
     @classmethod
-    def from_plans_directory(cls, plans_directory: Path, login: str | None) -> Self:
+    def from_plans_directory(cls, *, plans_directory: Path, login: str | None) -> Self:
         """
         :param plans_directory: The notes branch's ``plans`` directory, checked out.
         :param login: The GitHub login of the person whose scale applies, ``None`` when
@@ -294,8 +306,8 @@ class ModelScaleSetting(NotesDocument, config=ConfigDict(extra="forbid")):
             personal = (
                 plans_directory
                 / ProjectLocation.PERSONAL_MODEL_SCALES.name
-                / cls.personal_file_name(login)
+                / cls.personal_file_name(login=login)
             )
             if personal.exists():
-                return cls.from_file(personal)
-        return cls.from_file(plans_directory / ProjectLocation.MODEL_SCALE.name)
+                return cls.from_file(path=personal)
+        return cls.from_file(path=plans_directory / ProjectLocation.MODEL_SCALE.name)

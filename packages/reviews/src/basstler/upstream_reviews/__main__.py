@@ -1,19 +1,8 @@
 #!/usr/bin/env python3
 """
 Report the checks, failing job logs and review threads a fork's pull request has
-collected upstream.
-
-It reads through whichever API the place it runs in can reach. A Claude Code cloud
-session's proxy refuses GitHub's GraphQL API but answers REST for the repositories the
-session has attached, with a review-threads route of its own carrying the resolved
-state GitHub otherwise keeps behind GraphQL; anywhere else - a runner, a developer's
-machine - reads through GraphQL. Both readers parse into the same models, so the report
-is the same either way. ``gh`` is what talks to GitHub, rather than a hand-rolled client:
-runners ship it, ``GITHUB_TOKEN`` or the session proxy authenticates it, so no access
-rule is implemented here a fourth time.
-
-Every repository name comes from configuration or the runner's own environment, so the
-script works unchanged in any contributor's fork.
+collected upstream, read over REST in a Claude Code cloud session and over GraphQL
+elsewhere, through ``gh``.
 """
 
 from __future__ import annotations
@@ -40,7 +29,7 @@ from basstler.upstream_reviews.readers import (
 )
 from basstler.upstream_reviews.request import UpstreamReadRequest
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command print through.
 """
@@ -65,7 +54,7 @@ def resolve_upstream_repository(
         given.
     """
     if override:
-        return Repository.parse(override)
+        return Repository.parse(text=override)
     return configuration.upstream_repository()
 
 
@@ -139,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     logger.info(report)
     summary_path = GitHubActionsVariable.STEP_SUMMARY.read()
     if summary_path:
-        TextFile(Path(summary_path)).write(report)
+        TextFile(path=Path(summary_path)).write(text=report)
     return 0
 
 
@@ -155,10 +144,14 @@ def _build_report(arguments: argparse.Namespace) -> str:
         CommittedStackConfiguration(), override=arguments.upstream
     )
     source = arguments.source or ReadSource.detect()
-    return UpstreamReadRequest.from_arguments(arguments, upstream).report(
-        source.reader(upstream, arguments.fork_owner),
-        client,
-        arguments.include_resolved,
+    return UpstreamReadRequest.from_arguments(
+        arguments=arguments, upstream=upstream
+    ).report(
+        reader=source.reader(
+            upstream_repository=upstream, fork_owner=arguments.fork_owner
+        ),
+        failed_jobs=client,
+        include_resolved=arguments.include_resolved,
     )
 
 

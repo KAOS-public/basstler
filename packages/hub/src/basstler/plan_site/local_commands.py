@@ -47,8 +47,9 @@ from basstler.program_call import ProgramCall
 from basstler.setup.plugin_updates import SessionPluginRecord
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
+from basstler.git.command_options import GitOption
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its commands print through.
 """
@@ -90,7 +91,7 @@ class Desktop(LoginIntegration, Enum):
     """
 
     @classmethod
-    def of_this_computer(cls) -> Desktop:
+    def from_this_computer(cls) -> Desktop:
         """
         :return: The desktop of the computer this runs on.
         """
@@ -138,7 +139,7 @@ class ServeOption(StrEnum):
 
 
 @Parameter(name="*")
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ServeSettings:
     """
     How the plan site is served on this computer.
@@ -167,34 +168,43 @@ class ServeSettings:
     """
 
     @staticmethod
-    def registry_of_checkout(project_root: Path) -> Repository | None:
+    def registry_of_checkout(*, project_root: Path) -> Repository | None:
         """
         :param project_root: The directory the command runs in.
         :return: The registry the checkout's notes name, ``None`` when it is no
             checkout or its notes hold no hub file.
         """
-        git = GitCommandRunner(project_root)
-        if not git.attempt("rev-parse", "--git-dir").succeeded:
+        git = GitCommandRunner(working_directory=project_root)
+        if not git.attempt("rev-parse", GitOption.GIT_DIRECTORY).succeeded:
             return None
-        notes_remote = PersonalNotesSetting.REMOTE.resolve(project_root, os.environ)
-        if git.configured_remote_url(notes_remote) is None:
+        notes_remote = PersonalNotesSetting.REMOTE.resolve(
+            project_root=project_root, environment=os.environ
+        )
+        if git.configured_remote_url(remote=notes_remote) is None:
             return None
         notes_branch = RemoteBranch(
-            GitHubRemote(GitHubLoginLendingRunner(project_root), notes_remote),
-            PersonalNotesSetting.BRANCH.resolve(project_root, os.environ),
+            repository=GitHubRemote(
+                git=GitHubLoginLendingRunner(working_directory=project_root),
+                location=notes_remote,
+            ),
+            name=PersonalNotesSetting.BRANCH.resolve(
+                project_root=project_root, environment=os.environ
+            ),
         )
-        hub = PlanHub.from_yaml(notes_branch.read_latest(SiteProjectLocation.PLAN_HUB))
+        hub = PlanHub.from_yaml(
+            text=notes_branch.read_latest(path=SiteProjectLocation.PLAN_HUB)
+        )
         if hub is None or hub.registry is None:
             return None
-        return Repository.parse(hub.registry)
+        return Repository.parse(text=hub.registry)
 
-    def builds_directory(self, environment: Mapping[str, str] = os.environ) -> Path:
+    def builds_directory(self, *, environment: Mapping[str, str] = os.environ) -> Path:
         """
         :param environment: The environment naming the user's cache directory.
         :return: Where the server on :attr:`port` keeps its builds across restarts.
         """
         return (
-            UserDirectoryVariable.CACHE_HOME.directory(environment)
+            UserDirectoryVariable.CACHE_HOME.directory(environment=environment)
             / LocalBuildLocation.BUILDS
             / f"port-{self.port}"
         )
@@ -218,8 +228,8 @@ class ServeSettings:
         :return: The command that serves with these settings from any directory.
         """
         return ProgramCall(
-            sys.executable,
-            (
+            program=sys.executable,
+            arguments=(
                 *self.module_options(),
                 LocalSiteCommand.SERVE,
                 ServeOption.PORT,
@@ -238,7 +248,7 @@ class ServeSettings:
         return ("-m", __spec__.name)
 
     @classmethod
-    def from_service_command(cls, command: ProgramCall) -> ServeSettings:
+    def from_service_command(cls, *, command: ProgramCall) -> ServeSettings:
         """
         :param command: A command :meth:`service_command` made.
         :return: The settings it serves with.
@@ -247,7 +257,7 @@ class ServeSettings:
         _, bound, _ = plan_site_app.parse_args(list(served))
         return bound.kwargs.get("settings", cls())
 
-    def served_by(self, service: UserService) -> bool:
+    def served_by(self, *, service: UserService) -> bool:
         """
         :return: Whether *service* runs now and serves :attr:`port`, so installing it
             anew frees that port.
@@ -257,17 +267,76 @@ class ServeSettings:
         installed = service.installed_command()
         # A running service that cannot be read is trusted to be on its port.
         return (
-            installed is None or self.from_service_command(installed).port == self.port
+            installed is None
+            or self.from_service_command(command=installed).port == self.port
         )
 
-    def with_checkout_registry(self) -> ServeSettings:
+    def add_checkout_registry(self) -> ServeSettings:
         """
         :return: These settings, naming the current checkout's registry when none was
             given.
         """
         if self.registry is not None:
             return self
-        return replace(self, registry=self.registry_of_checkout(Path.cwd()))
+        return replace(
+            self, registry=self.registry_of_checkout(project_root=Path.cwd())
+        )
+
+
+# %% following the session's release
+
+
+@dataclass(frozen=True, kw_only=True)
+class ServiceMove:
+    """
+    The installed service's move onto the release this interpreter runs.
+    """
+
+    installed: UserService
+    """
+    The service as it is installed.
+    """
+
+    release: ReleaseVersion
+    """
+    The release it is to serve.
+    """
+
+    @classmethod
+    def pending(cls) -> ServiceMove | None:
+        """
+        :return: The move still to make, ``None`` when no service is installed or it
+            already serves this release.
+        """
+        release = ReleaseVersion.installed(distribution=Distribution.HUB)
+        installed = (
+            Desktop.from_this_computer().service_kind.installed_for_current_user()
+        )
+        if (
+            release is None
+            or installed is None
+            or not installed.should_move_to(release=release)
+        ):
+            return None
+        return cls(installed=installed, release=release)
+
+    def carry_out(self) -> None:
+        """
+        Serve the service from this interpreter, with the settings and ``PATH`` it had.
+
+        :raises UserServiceInstallError: If the service's controller refuses to restart
+            it.
+        :raises LocalSitePortTaken: If a server the service does not run listens on its
+            port, so the service moved would find it taken.
+        """
+        settings = ServeSettings.from_service_command(command=self.installed.command)
+        if LocalSiteServer.port_is_taken(port=settings.port) and not settings.served_by(
+            service=self.installed
+        ):
+            raise LocalSitePortTaken(port=settings.port)
+        replace(
+            self.installed, command=settings.service_command(), release=self.release
+        ).install()
 
 
 # %% the commands
@@ -294,43 +363,47 @@ def serve(*, settings: Annotated[ServeSettings | None, Parameter()] = None) -> N
         given.
     :raises LocalSitePortTaken: If another server listens on its port.
     """
-    settings = (settings or ServeSettings()).with_checkout_registry()
-    if LocalSiteServer.port_is_taken(settings.port):
-        raise LocalSitePortTaken(settings.port)
+    settings = (settings or ServeSettings()).add_checkout_registry()
+    if LocalSiteServer.port_is_taken(port=settings.port):
+        raise LocalSitePortTaken(port=settings.port)
     build = local_build.SubprocessSiteBuild(
-        (
+        command=(
             sys.executable,
             "-m",
             local_build.__name__,
             LocalBuildOption.SITE_URL,
-            LocalSiteServer.url_on_port(settings.port),
+            LocalSiteServer.url_on_port(port=settings.port),
             *settings.selection_options(),
         )
     )
     site = LocalSite(
-        build,
-        settings.builds_directory(),
+        site_build=build,
+        directory=settings.builds_directory(),
         stale_after=timedelta(minutes=settings.stale_after_minutes),
     )
     notice = ReleaseNotice(
-        ReleaseVersion.installed(Distribution.HUB),
-        PublishedReleases(
-            GitCommandRunner(Path.cwd()), BasstlerProject.repository.clone_url
+        served_release=ReleaseVersion.installed(distribution=Distribution.HUB),
+        published=PublishedReleases(
+            git=GitCommandRunner(working_directory=Path.cwd()),
+            remote=BasstlerProject.repository.clone_url,
         ),
         plugin_record=SessionPluginRecord.path_for_current_user(),
     )
     threading.Thread(target=notice.keep_checking, daemon=True).start()
-    installer = ReleaseInstaller.for_running_service(
-        Desktop.of_this_computer().service_kind.installed_for_current_user(),
-        (*ServeSettings.module_options(), LocalSiteCommand.UPDATE_SERVICE),
+    installer = ReleaseInstaller.from_running_service(
+        service=Desktop.from_this_computer().service_kind.installed_for_current_user(),
+        move_arguments=(
+            *ServeSettings.module_options(),
+            LocalSiteCommand.UPDATE_SERVICE,
+        ),
     )
     update = (
         None
         if installer is None or notice.served_release is None
-        else ReleaseUpdate(installer)
+        else ReleaseUpdate(installer=installer)
     )
     with LocalSiteServer(
-        site, settings.port, release_notice=notice, release_update=update
+        site=site, port=settings.port, release_notice=notice, release_update=update
     ) as server:
         site.start()
         logger.info(f"The plan site is served at {server.url}")
@@ -352,16 +425,19 @@ def install_service(
     :raises LocalSitePortTaken: If a server other than the installed service listens on
         its port.
     """
-    settings = (settings or ServeSettings()).with_checkout_registry()
-    desktop = Desktop.of_this_computer()
-    service = desktop.service_kind.for_current_user(
-        settings.service_command(), ReleaseVersion.installed(Distribution.HUB)
+    settings = (settings or ServeSettings()).add_checkout_registry()
+    desktop = Desktop.from_this_computer()
+    service = desktop.service_kind.from_current_user(
+        command=settings.service_command(),
+        release=ReleaseVersion.installed(distribution=Distribution.HUB),
     )
-    if LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(service):
-        raise LocalSitePortTaken(settings.port)
+    if LocalSiteServer.port_is_taken(port=settings.port) and not settings.served_by(
+        service=service
+    ):
+        raise LocalSitePortTaken(port=settings.port)
     service.install()
-    url = LocalSiteServer.url_on_port(settings.port)
-    launcher = desktop.launcher_kind.for_current_user(url)
+    url = LocalSiteServer.url_on_port(port=settings.port)
+    launcher = desktop.launcher_kind.from_current_user(url=url)
     launcher.install()
     logger.info(
         f"Installed the service; the plan site is served at {url}. Open it from your "
@@ -380,19 +456,14 @@ def update_service() -> None:
     :raises LocalSitePortTaken: If a server the service does not run listens on its
         port, so the service moved would find it taken.
     """
-    release = ReleaseVersion.installed(Distribution.HUB)
-    installed = Desktop.of_this_computer().service_kind.installed_for_current_user()
-    if release is None or installed is None or not installed.should_move_to(release):
+    move = ServiceMove.pending()
+    if move is None:
         return
-    settings = ServeSettings.from_service_command(installed.command)
-    if LocalSiteServer.port_is_taken(settings.port) and not settings.served_by(
-        installed
-    ):
-        raise LocalSitePortTaken(settings.port)
-    replace(installed, command=settings.service_command(), release=release).install()
+    move.carry_out()
     logger.info(
-        f"moved the local site's service from {installed.release or 'an unknown release'} "
-        f"to {release}, run by {sys.executable}"
+        f"moved the local site's service from "
+        f"{move.installed.release or 'an unknown release'} to {move.release}, run by "
+        f"{sys.executable}"
     )
 
 
@@ -403,7 +474,7 @@ def open_site(*, port: int = ServeSettings.port) -> None:
 
     :param port: The port it is served from.
     """
-    webbrowser.open(LocalSiteServer.url_on_port(port))
+    webbrowser.open(LocalSiteServer.url_on_port(port=port))
 
 
 if __name__ == "__main__":

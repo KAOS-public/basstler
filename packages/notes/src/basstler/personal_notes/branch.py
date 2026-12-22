@@ -10,7 +10,7 @@ from __future__ import annotations
 import tempfile
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
 from types import TracebackType
@@ -25,6 +25,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.shell_configuration import FetchedBranchReference
 from basstler.text_file import TextFile
+from basstler.git.command_options import GitOption
 
 NO_HOOKS_DIRECTORY = "/dev/null"
 """
@@ -34,7 +35,7 @@ A hooks directory holding no hooks, so git runs none.
 # %% where the notes live
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PersonalNotesLocation:
     """
     Where a clone's personal notes are kept.
@@ -57,7 +58,7 @@ class PersonalNotesLocation:
 
     @classmethod
     def resolve(
-        cls, project_root: Path, environment: Mapping[str, str]
+        cls, *, project_root: Path, environment: Mapping[str, str]
     ) -> PersonalNotesLocation:
         """
         :param project_root: The clone whose git config to read.
@@ -65,16 +66,22 @@ class PersonalNotesLocation:
         :return: The location the hooks resolve for that clone.
         """
         return cls(
-            remote=PersonalNotesSetting.REMOTE.resolve(project_root, environment),
-            branch=PersonalNotesSetting.BRANCH.resolve(project_root, environment),
-            notes_path=PersonalNotesSetting.PATH.resolve(project_root, environment),
+            remote=PersonalNotesSetting.REMOTE.resolve(
+                project_root=project_root, environment=environment
+            ),
+            branch=PersonalNotesSetting.BRANCH.resolve(
+                project_root=project_root, environment=environment
+            ),
+            notes_path=PersonalNotesSetting.PATH.resolve(
+                project_root=project_root, environment=environment
+            ),
         )
 
 
 # %% fetching
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PersonalNotesBranch:
     """
     The personal-notes branch, as one clone reaches it.
@@ -97,7 +104,10 @@ class PersonalNotesBranch:
         """
         remotes = [self.location.remote]
         upstream = self.git.attempt(
-            "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"
+            "rev-parse",
+            GitOption.ABBREVIATED_REFERENCE,
+            GitOption.FULL_REFERENCE_NAME,
+            "@{upstream}",
         )
         upstream_remote = upstream.output.split("/", 1)[0] if upstream.succeeded else ""
         if upstream_remote and upstream_remote not in remotes:
@@ -114,8 +124,8 @@ class PersonalNotesBranch:
         for remote in self.candidate_remotes():
             if self.git.attempt(
                 "fetch",
-                "--quiet",
-                "--no-write-fetch-head",
+                GitOption.QUIET,
+                GitOption.NO_WRITE_FETCH_HEAD,
                 remote,
                 f"+refs/heads/{self.location.branch}:"
                 f"{FetchedBranchReference.PERSONAL_NOTES}",
@@ -133,7 +143,8 @@ class PersonalNotesBranch:
         remote = self.fetch_if_present()
         if remote is None:
             raise NotesBranchMissingError(
-                self.location.branch, tuple(self.candidate_remotes())
+                branch=self.location.branch,
+                attempted_remotes=tuple(self.candidate_remotes()),
             )
         return remote
 
@@ -157,7 +168,7 @@ class NotesWriteOutcome(StrEnum):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ScratchWorktree:
     """
     A detached worktree of :attr:`FetchedBranchReference.PERSONAL_NOTES` in a temporary
@@ -182,12 +193,12 @@ class ScratchWorktree:
         self.git.run(
             "worktree",
             "add",
-            "--detach",
-            "--quiet",
+            GitOption.DETACH,
+            GitOption.QUIET,
             str(self.directory),
             FetchedBranchReference.PERSONAL_NOTES,
         )
-        return GitCommandRunner(self.directory)
+        return replace(self.git, working_directory=self.directory)
 
     def __exit__(
         self,
@@ -198,8 +209,8 @@ class ScratchWorktree:
         """
         Remove the worktree, whether or not the write succeeded.
         """
-        self.git.attempt("worktree", "remove", "--force", str(self.directory))
-        DirectoryTree(self.directory).remove()
+        self.git.attempt("worktree", "remove", GitOption.FORCE, str(self.directory))
+        DirectoryTree(root=self.directory).remove()
 
 
 class NotesEdit(ABC):
@@ -208,7 +219,7 @@ class NotesEdit(ABC):
     """
 
     @abstractmethod
-    def apply(self, root: Path) -> None:
+    def apply(self, *, root: Path) -> None:
         """
         Make the change.
 
@@ -216,7 +227,7 @@ class NotesEdit(ABC):
         """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NotesFileChanges(NotesEdit):
     """
     New contents for files on the notes branch.
@@ -234,22 +245,22 @@ class NotesFileChanges(NotesEdit):
         """
         for path in self.changes:
             if path.is_absolute() or ".." in path.parts:
-                raise UnsafeNotesPathError(path)
+                raise UnsafeNotesPathError(path=path)
 
-    def apply(self, root: Path) -> None:
+    def apply(self, *, root: Path) -> None:
         for path, content in self.changes.items():
             target = root / path
             if content is None and target.is_dir():
-                DirectoryTree(target).remove()
+                DirectoryTree(root=target).remove()
                 continue
             if content is None:
                 target.unlink(missing_ok=True)
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
-            TextFile(target).write(content)
+            TextFile(path=target).write(text=content)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class NotesBranchWriter:
     """
     Commits edits onto the personal-notes branch and pushes them.
@@ -266,7 +277,7 @@ class NotesBranchWriter:
     remote keeps rejecting is given up on.
     """
 
-    def write(self, edit: NotesEdit, message: str) -> NotesWriteOutcome:
+    def write(self, *, edit: NotesEdit, message: str) -> NotesWriteOutcome:
         """
         Apply *edit* to the latest notes branch in one commit, and push it to the remote
         it was fetched from; a rejected push is retried from a fresh fetch. The
@@ -281,21 +292,28 @@ class NotesBranchWriter:
         """
         for _ in range(self.push_attempts):
             remote = self.branch.fetch()
-            with ScratchWorktree(self.branch.git) as worktree:
-                edit.apply(worktree.working_directory)
-                worktree.run("add", "--all")
-                if worktree.attempt("diff", "--cached", "--quiet").succeeded:
+            with ScratchWorktree(git=self.branch.git) as worktree:
+                edit.apply(root=worktree.working_directory)
+                worktree.run("add", GitOption.ALL_CHANGES)
+                if worktree.attempt(
+                    "diff", GitOption.STAGED, GitOption.QUIET
+                ).succeeded:
                     return NotesWriteOutcome.UNCHANGED
                 worktree.run(
-                    "-c",
+                    GitOption.CONFIGURATION,
                     f"core.hooksPath={NO_HOOKS_DIRECTORY}",
                     "commit",
-                    "--quiet",
-                    "-m",
+                    GitOption.QUIET,
+                    GitOption.MESSAGE,
                     message,
                 )
                 if worktree.attempt(
-                    "push", "--quiet", remote, f"HEAD:{self.branch.location.branch}"
+                    "push",
+                    GitOption.QUIET,
+                    remote,
+                    f"HEAD:{self.branch.location.branch}",
                 ).succeeded:
                     return NotesWriteOutcome.PUSHED
-        raise NotesPushRejectedError(self.branch.location.branch, self.push_attempts)
+        raise NotesPushRejectedError(
+            branch=self.branch.location.branch, attempts=self.push_attempts
+        )

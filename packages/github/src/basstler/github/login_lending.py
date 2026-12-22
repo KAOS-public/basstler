@@ -19,7 +19,7 @@ from basstler.github.repository import GitHubAddress
 # %% the runner
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubLoginLendingRunner(GitCommandRunner):
     """
     Runs git in one checkout, answering its request for a GitHub credential over HTTPS
@@ -41,6 +41,6 @@ class GitHubLoginLendingRunner(GitCommandRunner):
         GitHub after every helper git is already configured with.
         """
         lent = TransientGitSetting(
-            f"credential.{GitHubAddress.WEB}.helper", self.credential_helper
-        ).variables(os.environ)
+            key=f"credential.{GitHubAddress.WEB}.helper", value=self.credential_helper
+        ).variables(environment=os.environ)
         return super().attempt(*arguments, environment={**lent, **(environment or {})})

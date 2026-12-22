@@ -27,8 +27,9 @@ from basstler.locations import BasstlerRepositoryLocation
 from basstler.package_map import Distribution
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
+from basstler.git.command_options import GitOption
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -107,7 +108,7 @@ class VersionPart(StrEnum):
         return f"{self.label_prefix}{self}"
 
     @classmethod
-    def labelled(cls, label: str) -> VersionPart:
+    def labelled(cls, *, label: str) -> VersionPart:
         """
         :param label: A pull request label's name.
         :return: The part it is the label of, else the patch.
@@ -140,7 +141,7 @@ class PullRequestLabel(ValidatedJSONModel):
     @property
     def part(self) -> VersionPart:
         """:return: The part it asks a release to increment."""
-        return VersionPart.labelled(self.name)
+        return VersionPart.labelled(label=self.name)
 
 
 class MergedPullRequest(ValidatedJSONModel):
@@ -159,13 +160,16 @@ class MergedPullRequest(ValidatedJSONModel):
     """
 
     @classmethod
-    def read_all(cls, path: Path) -> tuple[MergedPullRequest, ...]:
+    def read_all(cls, *, path: Path) -> tuple[MergedPullRequest, ...]:
         """
         :param path: A JSON array of pull request objects, one per entry GitHub returned;
             a pull request reached by several commits appears more than once.
         :return: Each pull request once.
         """
-        parsed = (cls.from_json(entry) for entry in json.loads(TextFile(path).read()))
+        parsed = (
+            cls.from_json(data=entry)
+            for entry in json.loads(TextFile(path=path).read())
+        )
         return tuple({pull.number: pull for pull in parsed}.values())
 
     @property
@@ -178,7 +182,7 @@ class MergedPullRequest(ValidatedJSONModel):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MalformedVersion(CommandFailure, DataclassException, ValueError):
     """
     Raised when a version is not ``<major>.<minor>.<patch>``.
@@ -204,7 +208,7 @@ class MalformedVersion(CommandFailure, DataclassException, ValueError):
         )
 
 
-@dataclass(frozen=True, order=True)
+@dataclass(frozen=True, order=True, kw_only=True)
 class ReleaseVersion:
     """
     A ``<major>.<minor>.<patch>`` version, ordered as releases are.
@@ -231,7 +235,7 @@ class ReleaseVersion:
         return "v"
 
     @classmethod
-    def parse(cls, text: str) -> ReleaseVersion:
+    def parse(cls, *, text: str) -> ReleaseVersion:
         """
         :param text: A version as written, e.g. ``"0.1.1"``.
         :raises MalformedVersion: If it is not three dot-separated numbers.
@@ -239,11 +243,12 @@ class ReleaseVersion:
         """
         parts = text.split(".")
         if len(parts) != 3 or not all(part.isdigit() for part in parts):
-            raise MalformedVersion(text)
-        return cls(*(int(part) for part in parts))
+            raise MalformedVersion(text=text)
+        major, minor, patch = (int(part) for part in parts)
+        return cls(major=major, minor=minor, patch=patch)
 
     @classmethod
-    def from_tag(cls, tag: str) -> ReleaseVersion | None:
+    def from_tag(cls, *, tag: str) -> ReleaseVersion | None:
         """
         :param tag: A git tag.
         :return: The version it releases, or ``None`` if it is not a release tag.
@@ -251,13 +256,13 @@ class ReleaseVersion:
         if not tag.startswith(cls.tag_prefix):
             return None
         try:
-            return cls.parse(tag.removeprefix(cls.tag_prefix))
+            return cls.parse(text=tag.removeprefix(cls.tag_prefix))
         except MalformedVersion:
             return None
 
     @classmethod
     def installed(
-        cls, distribution: Distribution = Distribution.META_PACKAGE
+        cls, *, distribution: Distribution = Distribution.META_PACKAGE
     ) -> ReleaseVersion | None:
         """
         :param distribution: The installed distribution to read the release of.
@@ -265,19 +270,19 @@ class ReleaseVersion:
             checkout past one.
         """
         return cls.from_tag(
-            f"{cls.tag_prefix}{importlib.metadata.version(distribution)}"
+            tag=f"{cls.tag_prefix}{importlib.metadata.version(distribution)}"
         )
 
-    def bumped(self, part: VersionPart) -> ReleaseVersion:
+    def bumped(self, *, part: VersionPart) -> ReleaseVersion:
         """
         :param part: The part to increment; every part after it resets to zero.
         :return: The next version.
         """
         if part is VersionPart.MAJOR:
-            return ReleaseVersion(self.major + 1, 0, 0)
+            return ReleaseVersion(major=self.major + 1, minor=0, patch=0)
         if part is VersionPart.MINOR:
-            return ReleaseVersion(self.major, self.minor + 1, 0)
-        return ReleaseVersion(self.major, self.minor, self.patch + 1)
+            return ReleaseVersion(major=self.major, minor=self.minor + 1, patch=0)
+        return ReleaseVersion(major=self.major, minor=self.minor, patch=self.patch + 1)
 
     @property
     def tag(self) -> str:
@@ -285,10 +290,11 @@ class ReleaseVersion:
         return f"{self.tag_prefix}{self}"
 
     def __str__(self) -> str:
+        """:return: The version as ``major.minor.patch``."""
         return f"{self.major}.{self.minor}.{self.patch}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class HasRelease:
     """
     Something installed by one basstler release.
@@ -300,7 +306,7 @@ class HasRelease:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PublishedReleases:
     """
     The releases a remote repository has tagged.
@@ -321,7 +327,9 @@ class PublishedReleases:
         :return: The highest released version, ``None`` before the first release.
         """
         return self.latest_listed(
-            self.git.run("ls-remote", "--tags", "--refs", self.remote)
+            listed=self.git.run(
+                "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
+            )
         )
 
     def latest_if_reachable(self) -> ReleaseVersion | None:
@@ -329,11 +337,13 @@ class PublishedReleases:
         :return: The highest released version, ``None`` before the first release or
             when the remote cannot be reached.
         """
-        listed = self.git.attempt("ls-remote", "--tags", "--refs", self.remote)
-        return self.latest_listed(listed.output) if listed.succeeded else None
+        listed = self.git.attempt(
+            "ls-remote", GitOption.TAGS, GitOption.NO_PEELED_TAGS, self.remote
+        )
+        return self.latest_listed(listed=listed.output) if listed.succeeded else None
 
     @staticmethod
-    def latest_listed(listed: str) -> ReleaseVersion | None:
+    def latest_listed(*, listed: str) -> ReleaseVersion | None:
         """
         :param listed: What ``git ls-remote --tags`` lists.
         :return: The highest version the listed tags release.
@@ -341,9 +351,9 @@ class PublishedReleases:
         tags = "\n".join(
             line.rpartition("refs/tags/")[2] for line in listed.splitlines()
         )
-        return max(Release.released(tags), default=None)
+        return max(Release.released(tags=tags), default=None)
 
-    def is_ahead_of(self, installed: ReleaseVersion | None) -> bool:
+    def is_ahead_of(self, *, installed: ReleaseVersion | None) -> bool:
         """
         :param installed: The release a session runs, ``None`` when it runs none.
         :return: Whether a release newer than it is published.
@@ -352,7 +362,7 @@ class PublishedReleases:
         return installed is not None and latest is not None and installed < latest
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PlannedRelease:
     """
     What ``release`` decided to release.
@@ -368,7 +378,7 @@ class PlannedRelease:
         return f"{ReleaseOutputKey.TAG}={self.version.tag}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Release:
     """
     One checkout, the commit checked out in it, and the releases before it.
@@ -382,7 +392,7 @@ class Release:
     @classproperty
     def first(cls) -> ReleaseVersion:
         """:return: The version a repository with no release yet releases."""
-        return ReleaseVersion(0, 1, 0)
+        return ReleaseVersion(major=0, minor=1, patch=0)
 
     @property
     def git(self) -> GitCommandRunner:
@@ -390,12 +400,12 @@ class Release:
         return GitCommandRunner(working_directory=self.checkout)
 
     @staticmethod
-    def released(tags: str) -> list[ReleaseVersion]:
+    def released(*, tags: str) -> list[ReleaseVersion]:
         """
         :param tags: Tag names, one per line.
         :return: The versions those that are release tags release.
         """
-        versions = (ReleaseVersion.from_tag(tag) for tag in tags.splitlines())
+        versions = (ReleaseVersion.from_tag(tag=tag) for tag in tags.splitlines())
         return [version for version in versions if version]
 
     def latest_release(self) -> ReleaseVersion | None:
@@ -403,22 +413,28 @@ class Release:
         :return: The highest version whose tag the checked-out commit contains, or
             ``None`` before the first release.
         """
-        tags = self.git.run("tag", "--merged", "HEAD", "--list")
-        return max(self.released(tags), default=None)
+        tags = self.git.run("tag", GitOption.MERGED, "HEAD", GitOption.LIST)
+        return max(self.released(tags=tags), default=None)
 
     def is_released(self) -> bool:
         """
         :return: Whether a release tag already contains the checked-out commit, as when
             a later merge's run has released it, or this run is run again.
         """
-        return bool(self.released(self.git.run("tag", "--contains", "HEAD", "--list")))
+        return bool(
+            self.released(
+                tags=self.git.run("tag", GitOption.CONTAINS, "HEAD", GitOption.LIST)
+            )
+        )
 
-    def changed_since(self, release: ReleaseVersion) -> bool:
+    def changed_since(self, *, release: ReleaseVersion) -> bool:
         """
         :param release: A released version.
         :return: Whether the checked-out commit differs from that release.
         """
-        return not self.git.attempt("diff", "--quiet", release.tag, "HEAD").succeeded
+        return not self.git.attempt(
+            "diff", GitOption.QUIET, release.tag, "HEAD"
+        ).succeeded
 
     def unreleased_commits(self) -> tuple[str, ...]:
         """
@@ -427,10 +443,12 @@ class Release:
         """
         latest = self.latest_release()
         revisions = f"{latest.tag}..HEAD" if latest else "HEAD"
-        listed = self.git.run("rev-list", "--first-parent", "--reverse", revisions)
+        listed = self.git.run(
+            "rev-list", GitOption.FIRST_PARENT, GitOption.REVERSE, revisions
+        )
         return tuple(listed.splitlines())
 
-    def plan(self, merged: tuple[MergedPullRequest, ...]) -> PlannedRelease | None:
+    def plan(self, *, merged: tuple[MergedPullRequest, ...]) -> PlannedRelease | None:
         """
         Decide the release of everything since the latest one: the latest release with
         the most significant part any merged pull request's labels ask for, else its
@@ -443,18 +461,18 @@ class Release:
             return None
         latest = self.latest_release()
         if latest is None:
-            return PlannedRelease(self.first)
-        if not self.changed_since(latest):
+            return PlannedRelease(version=self.first)
+        if not self.changed_since(release=latest):
             return None
         part = max(
             (pull.part for pull in merged),
             key=lambda part: part.significance,
             default=VersionPart.PATCH,
         )
-        return PlannedRelease(latest.bumped(part))
+        return PlannedRelease(version=latest.bumped(part=part))
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PluginRelease:
     """
     The checked-out commit's plugin, alone at the root of a commit whose manifest names
@@ -485,18 +503,20 @@ class PluginRelease:
         plugin = git.run(
             "subtree",
             "split",
-            "--quiet",
-            f"--prefix={BasstlerRepositoryLocation.PLUGIN}",
+            GitOption.QUIET,
+            GitOption.PREFIX.join_value(
+                value=BasstlerRepositoryLocation.PLUGIN.as_posix()
+            ),
             "HEAD",
         )
         manifest_path = ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin
-        manifest = json.loads(git.file_at(plugin, manifest_path))
+        manifest = json.loads(git.file_at(commit=plugin, path=manifest_path))
         manifest["version"] = str(self.version)
-        previous = git.commit_or_none(self.previous)
+        previous = git.commit_or_none(reference=self.previous)
         return git.commit_files(
-            plugin,
-            {manifest_path.as_posix(): json.dumps(manifest, indent=2)},
-            f"Release the plugin at {self.version.tag}",
+            parent=plugin,
+            files={manifest_path.as_posix(): json.dumps(manifest, indent=2)},
+            message=f"Release the plugin at {self.version.tag}",
             merged_parents=(previous,) if previous else (),
         )
 
@@ -552,14 +572,14 @@ class ReleaseCommandLine:
         return parser
 
     @classmethod
-    def run(cls, arguments: argparse.Namespace) -> ReleaseVersionExitCode:
+    def run(cls, *, arguments: argparse.Namespace) -> ReleaseVersionExitCode:
         """
         Carry out the subcommand *arguments* name.
 
         :param arguments: The parsed command line.
         :return: How the subcommand ended.
         """
-        release = Release(arguments.checkout)
+        release = Release(checkout=arguments.checkout)
         try:
             match arguments.subcommand:
                 case ReleaseCommand.UNRELEASED:
@@ -567,20 +587,22 @@ class ReleaseCommandLine:
                         logger.info(commit)
                 case ReleaseCommand.RELEASE:
                     merged = (
-                        MergedPullRequest.read_all(arguments.pull_requests)
+                        MergedPullRequest.read_all(path=arguments.pull_requests)
                         if arguments.pull_requests
                         else ()
                     )
-                    planned = release.plan(merged)
+                    planned = release.plan(merged=merged)
                     if planned is None:
                         logger.warning("Nothing changed since the latest release.")
                     else:
                         logger.info(planned.output_lines())
                 case ReleaseCommand.PLUGIN:
                     released = ReleaseVersion.parse(
-                        arguments.tag.removeprefix(ReleaseVersion.tag_prefix)
+                        text=arguments.tag.removeprefix(ReleaseVersion.tag_prefix)
                     )
-                    plugin = PluginRelease(release, released, arguments.previous)
+                    plugin = PluginRelease(
+                        release=release, version=released, previous=arguments.previous
+                    )
                     logger.info(plugin.commit())
         except MalformedVersion as error:
             logger.error(str(error))
@@ -592,7 +614,7 @@ def main() -> ReleaseVersionExitCode:
     """
     Parse arguments and dispatch to the requested subcommand.
     """
-    return ReleaseCommandLine.run(ReleaseCommandLine.parser().parse_args())
+    return ReleaseCommandLine.run(arguments=ReleaseCommandLine.parser().parse_args())
 
 
 if __name__ == "__main__":
