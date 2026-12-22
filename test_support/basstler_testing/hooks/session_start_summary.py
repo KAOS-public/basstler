@@ -259,19 +259,9 @@ class SummaryMessage(StrEnum):
     The recorded identity was written into this clone's repository-local config.
     """
 
-    SETUP_SCRIPT_MISSING = "setup_line_not_checked"
+    SETUP_NOT_CHECKED = "setup_line_not_checked"
     """
-    The check-setup.sh script is not in this checkout, so there is no verdict.
-    """
-
-    SETUP_OK = "setup_line_ok"
-    """
-    Every setup check passed.
-    """
-
-    CHECKS_NEED_SETUP = "setup_line_needs_setup"
-    """
-    The heading above the indented rows naming each check that needs setup.
+    No step of the session start gave the setup verdict.
     """
 
     DEPENDENCIES_NOT_CHECKED = "dependencies_line_not_checked"

@@ -1,10 +1,11 @@
 """
 Tests for :mod:`basstler.setup.session_start_steps`: a session start saying whether the
-plugin updates itself.
+plugin updates itself, and what is left to set up.
 """
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 import pytest
@@ -15,14 +16,22 @@ from basstler.locations import BasstlerVariable, ClaudeCodeVariable
 from basstler.package_map import Distribution
 from basstler.personal_notes.contribution import NotesContribution
 from basstler.playbook.contribution import PackageContribution
-from basstler.playbook.session_start import StepReport
+from basstler.playbook.playbook import Playbook
+from basstler.playbook.session_start import (
+    SessionStart,
+    SessionStartPhase,
+    StepReport,
+    SummaryRow,
+)
 from basstler.setup.environment import SetupBasstlerVariable
+from basstler.setup.inspection import SetupFinding, SetupInspection
 from basstler.setup.plugin_updates import (
     PluginInstallation,
     PluginSource,
     SessionPluginRecord,
 )
-from basstler.setup.session_start_steps import PluginUpdatesReport
+from basstler.setup.report import CheckResult, CheckStatus, SetupCheckName
+from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict
 
 RUNNING = ReleaseVersion(major=1, minor=0, patch=0)
 """
@@ -145,3 +154,95 @@ def test_the_report_is_in_the_default_playbook():
     """
     assert NotesContribution in PackageContribution.installed_package_contributions()
     assert PluginUpdatesReport() in NotesContribution.playbook_components
+
+
+# %% the setup verdict
+
+
+@pytest.mark.parametrize(
+    ("status", "is_listed"),
+    [
+        (CheckStatus.OK, False),
+        (CheckStatus.NEEDS_SETUP, True),
+        (CheckStatus.IN_PROGRESS, False),
+        (CheckStatus.UNVERIFIED, True),
+        (CheckStatus.MISMATCHED, True),
+        (CheckStatus.INFORMATIONAL, False),
+    ],
+)
+def test_the_verdict_lists_what_is_left_to_the_user(
+    status: CheckStatus,
+    is_listed: bool,
+    tmp_path: Path,
+    plugin_root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Context, and what another process is setting up, leave the setup as it should be.
+    """
+    finding = SetupFinding(
+        subject=SetupCheckName.PLAN_SITE,
+        result=CheckResult(status=status, detail="why"),
+    )
+    monkeypatch.setattr(SetupInspection, "findings", lambda self: (finding,))
+
+    report = SetupVerdict().run(project_root=tmp_path)
+
+    assert report == (
+        StepReport(
+            line="1 check(s) need setup or could not be verified - run "
+            "/setup-personal-notes:",
+            details=(finding.summary_line,),
+        )
+        if is_listed
+        else StepReport(line="ok")
+    )
+
+
+def test_a_finding_quoting_a_service_does_not_break_the_verdict_s_layout(
+    tmp_path: Path, plugin_root: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    What a service answered may hold characters that do not print.
+    """
+    finding = SetupFinding(
+        subject=SetupCheckName.PLAN_SITE,
+        result=CheckResult(status=CheckStatus.UNVERIFIED, detail="\x1b[31mrefused"),
+    )
+    monkeypatch.setattr(SetupInspection, "findings", lambda self: (finding,))
+
+    report = SetupVerdict().run(project_root=tmp_path)
+
+    assert report.details == (StepReport.printable(text=finding.summary_line),)
+
+
+def test_the_verdict_is_waited_for_past_the_deadline(
+    tmp_path: Path, plugin_root: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A slow network costs the session start time, never the findings.
+    """
+
+    def find_slowly(inspection: SetupInspection) -> tuple[SetupFinding, ...]:
+        """
+        :param inspection: The inspection asked.
+        :return: No finding, well after the deadline.
+        """
+        time.sleep(0.2)
+        return ()
+
+    monkeypatch.setattr(SetupInspection, "findings", find_slowly)
+
+    rows = SessionStart(playbook=Playbook(components=(SetupVerdict(),))).run(
+        project_root=tmp_path, deadline_seconds=0.05
+    )
+
+    assert rows == (SummaryRow(summary_label=SetupVerdict.summary_label, line="ok"),)
+
+
+def test_the_verdict_is_a_check_in_the_default_playbook():
+    """
+    The verdict runs beside the other checks, once every step that writes is done.
+    """
+    assert SetupVerdict() in NotesContribution.playbook_components
+    assert SetupVerdict.phase is SessionStartPhase.CHECK

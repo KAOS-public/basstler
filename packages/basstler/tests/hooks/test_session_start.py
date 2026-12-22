@@ -60,6 +60,7 @@ from basstler.package_map import Distribution
 from basstler.playbook.playbook import PlaybookFile, PlaybookFileVariable
 from basstler.playbook.session_start import NOT_CHECKED_PREFIX, SummaryRow
 from basstler.setup.report import CheckStatus, SetupCheckName
+from basstler.setup.session_start_steps import SetupVerdict
 from basstler.shell_configuration import (
     PersonalNotesSetting,
     ShellConfigurationFunction,
@@ -1337,17 +1338,22 @@ def test_reports_plan_as_not_applicable_on_the_notes_branch(
 
 # %% the setup line
 
+ONE_CHECK_NEEDS_SETUP = (
+    "1 check(s) need setup or could not be verified - run /setup-personal-notes:"
+)
+"""
+The setup verdict where one check is listed below it.
+"""
+
 
 def test_reports_setup_as_ok_when_every_check_passes(
     session_start_repository: ScratchRepository,
 ):
     """Reports setup as ok when every check passes."""
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.SETUP_VERDICT)
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
-        SummaryMessage.SETUP_OK
-    )
+    assert summary_value(result.stdout, SummaryLine.SETUP) == "ok"
 
 
 def unregister_the_session_start_hook(repository: ScratchRepository) -> None:
@@ -1365,7 +1371,7 @@ def test_names_every_check_that_needs_setup(
     """Names every check that needs setup."""
     unregister_the_session_start_hook(session_start_repository)
 
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.SETUP_VERDICT)
 
     failing_check = "session_start_hook"
     detail = next(
@@ -1375,9 +1381,7 @@ def test_names_every_check_that_needs_setup(
         ).stdout.splitlines()
         if row.split("\t")[0] == failing_check
     )
-    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
-        SummaryMessage.CHECKS_NEED_SETUP, "1"
-    )
+    assert summary_value(result.stdout, SummaryLine.SETUP) == ONE_CHECK_NEEDS_SETUP
     assert f"    {failing_check}: {detail}" in result.stdout
 
 
@@ -1385,9 +1389,12 @@ def test_names_every_check_that_could_not_be_verified(
     session_start_repository: ScratchRepository,
 ):
     """Names every check that could not be verified."""
-    result = publish_and_run(
+    result = run_with_playbook(
         session_start_repository,
-        {SiteWorkflowLocation.PLAN_SITE_DISPATCH: "name: Plan site dispatch\n"},
+        PlaybookSnippet.SETUP_VERDICT,
+        notes_branch_files={
+            SiteWorkflowLocation.PLAN_SITE_DISPATCH: "name: Plan site dispatch\n"
+        },
     )
 
     unverified_check, detail = next(
@@ -1401,9 +1408,7 @@ def test_names_every_check_that_could_not_be_verified(
         if status == CheckStatus.UNVERIFIED
     )
     assert unverified_check == SetupCheckName.PLAN_SITE
-    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
-        SummaryMessage.CHECKS_NEED_SETUP, "1"
-    )
+    assert summary_value(result.stdout, SummaryLine.SETUP) == ONE_CHECK_NEEDS_SETUP
     assert (
         f"    {unverified_check} ({CheckStatus.UNVERIFIED}): {detail}" in result.stdout
     )
@@ -1415,7 +1420,7 @@ def test_a_failing_setup_check_does_not_fail_the_hook(
     """A failing setup check does not fail the hook."""
     unregister_the_session_start_hook(session_start_repository)
 
-    result = publish_and_run(session_start_repository)
+    result = run_with_playbook(session_start_repository, PlaybookSnippet.SETUP_VERDICT)
 
     assert result.returncode == 0, result.stderr
     assert (
@@ -2618,7 +2623,7 @@ def test_runs_the_package_with_the_interpreter_of_a_windows_environment(
 
 # %% how often a session start starts Python
 
-SESSION_START_PYTHON_STARTS = 15
+SESSION_START_PYTHON_STARTS = 12
 """
 How many times a session start of a set up clone runs the package's interpreter.
 """
@@ -2818,6 +2823,7 @@ def run_with_playbook(
     repository: ScratchRepository,
     playbook_directory: PlaybookSnippet,
     environment: Mapping[str, str] | None = None,
+    notes_branch_files: Mapping[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     """
     Give the project the playbook module in *playbook_directory*, then run the hook.
@@ -2825,11 +2831,14 @@ def run_with_playbook(
     :param repository: The fixture-built scratch repository.
     :param playbook_directory: The snippet whose playbook module the project declares.
     :param environment: Variables to set for this run.
+    :param notes_branch_files: Extra files of the notes branch, as
+        :func:`publish_and_run` takes them.
     :return: The finished session-start.sh process.
     """
     declare_playbook(repository, playbook_directory)
     return publish_and_run(
         repository,
+        notes_branch_files,
         environment={
             # Native text: the hook runs through Git Bash, which reads D:/a/x in this
             # path list as two POSIX paths, D and /a/x.
@@ -2934,9 +2943,7 @@ def test_the_setup_check_waits_for_a_step_slower_than_itself(
     )
 
     assert result.returncode == 0, result.stderr
-    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
-        SummaryMessage.SETUP_OK
-    )
+    assert summary_value(result.stdout, SummaryLine.SETUP) == "ok"
 
 
 def test_a_session_start_with_the_package_as_installed_runs_the_default_playbook(
@@ -3013,6 +3020,9 @@ def test_a_runner_that_fails_leaves_one_row_saying_so(
     )
     assert summary_value(result.stdout, SummaryLine.ENVIRONMENTS) == summary_message(
         SummaryMessage.ENVIRONMENTS_NONE_REMOVED
+    )
+    assert summary_value(result.stdout, SummaryLine.SETUP) == summary_message(
+        SummaryMessage.SETUP_NOT_CHECKED, SetupVerdict.retry_command
     )
 
 
