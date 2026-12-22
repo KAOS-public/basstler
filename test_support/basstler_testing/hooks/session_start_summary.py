@@ -99,6 +99,11 @@ class SummaryLine(StrEnum):
     What became of the default branch every session starts from.
     """
 
+    PLUGIN_UPDATES = "plugin updates"
+    """
+    Whether the plugin updates itself, and the newer release where one is out.
+    """
+
     ENVIRONMENTS = "environments"
     """
     Which package environments of projects that are gone were removed.
@@ -272,11 +277,6 @@ class SummaryMessage(StrEnum):
     GIT_IDENTITY_WRITTEN = "git_identity_line_written"
     """
     The recorded identity was written into this clone's repository-local config.
-    """
-
-    DEFAULT_BRANCH_NOT_SYNCED = "default_branch_line_not_synced"
-    """
-    The module that catches the default branch up could not run at all.
     """
 
     SETUP_SCRIPT_MISSING = "setup_line_not_checked"

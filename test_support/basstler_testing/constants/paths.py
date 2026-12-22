@@ -1452,7 +1452,7 @@ class PlaybookSnippet(PathEnumeration):
     SESSION_START_UPDATES = DIRECTORY / "session-start-updates"
     """
     A project whose playbook module declares the session start's steps that bring
-    something up to date.
+    something up to date, and a check, which answers.
     """
 
     SESSION_START_MISBEHAVING = DIRECTORY / "session-start-misbehaving"

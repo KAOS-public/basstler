@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from basstler.class_property import classproperty
+from basstler.maintenance.session_start_steps import DefaultBranchCatchUp
 from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
@@ -50,9 +51,14 @@ class StackedPRMaintenanceSkill(Skill):
 
 class StackContribution(PackageContribution):
     """
-    The ``basstler stack`` commands and the skill that maintains stacked pull requests.
+    The ``basstler stack`` commands, the skill that maintains stacked pull requests, and
+    the session start's step catching the default branch up.
     """
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
-        return (CommandGroup(stack_app), StackedPRMaintenanceSkill())
+        return (
+            CommandGroup(stack_app),
+            StackedPRMaintenanceSkill(),
+            DefaultBranchCatchUp(),
+        )
