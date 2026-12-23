@@ -9,7 +9,11 @@ import time
 
 import pytest
 
-from basstler.credential_redaction import CredentialRedaction, GitHubTokenPrefix
+from basstler.credential_redaction import (
+    CredentialParameterWholeWord,
+    CredentialRedaction,
+    GitHubTokenPrefix,
+)
 from basstler.environment import GitHubCredentialVariable
 
 SECRET = "a-secret-of-no-known-shape"
@@ -205,6 +209,18 @@ def test_long_text_without_spaces_is_read_in_time(repeated: str):
     text = "?" + repeated * (200_000 // len(repeated))
     started = time.process_time()
     redaction.redacted(text=text)
+    assert time.process_time() - started < 2
+
+
+@pytest.mark.parametrize("ending", ["", "=&"])
+def test_a_long_parameter_name_is_read_in_time(ending: str):
+    """
+    A name holding many words, each of which may name a credential, is read once.
+    """
+    redaction = CredentialRedaction(known_credentials=())
+    text = "?" + f"_{CredentialParameterWholeWord.KEY}" * 50_000 + ending
+    started = time.process_time()
+    assert redaction.redacted(text=text) == text
     assert time.process_time() - started < 2
 
 

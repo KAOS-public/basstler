@@ -319,11 +319,25 @@ PASSWORD_BEFORE_HOST_WITH_DOT = RegularExpression.sequence(
 A password of an address without a scheme, holding any character an address may.
 """
 
+AT_SIGN_WITHIN_PASSWORD_LENGTH = RegularExpression.lookahead(
+    piece=RegularExpression.sequence(
+        CharacterSet.any_except("@").repeated(
+            minimum=0, maximum=LONGEST_PASSWORD_LENGTH, keeping_all=True
+        ),
+        "@",
+    )
+)
+"""
+A position near enough to an ``@`` for a password of an address without a scheme, told by
+reading what follows once.
+"""
+
 USER_BEFORE_HOST_AND_PATH = RegularExpression.sequence(
     RegularExpression.negative_lookbehind(
         piece=CharacterSet.any_except("=(<,\"'`", Separator.WHITESPACE)
     ),
     USER_AND_COLON,
+    AT_SIGN_WITHIN_PASSWORD_LENGTH,
     RegularExpression.either(PASSWORD_BEFORE_HOST_WITH_DOT, PASSWORD_BEFORE_HOST),
 )
 """
@@ -342,8 +356,18 @@ LETTER = CharacterSet.any_of(CharacterRange.ASCII_LETTER)
 A letter, which joins a word to the one beside it.
 """
 
+PARAMETER_VALUE_CHARACTER = CharacterSet.any_except('&#`"', Separator.WHITESPACE)
+"""
+A character of a URL parameter's value.
+"""
+
 CREDENTIAL_PARAMETER_NAME = RegularExpression.sequence(
     CharacterSet.any_of("?&"),
+    RegularExpression.lookahead(
+        piece=RegularExpression.sequence(
+            PARAMETER_NAME_CHARACTER.zero_or_more(), "=", PARAMETER_VALUE_CHARACTER
+        )
+    ),
     PARAMETER_NAME_CHARACTER.zero_or_more(shortest=True),
     RegularExpression.either(
         RegularExpression.either(*CredentialParameterWord),
@@ -358,12 +382,13 @@ CREDENTIAL_PARAMETER_NAME = RegularExpression.sequence(
     "=",
 )
 """
-The start of a URL parameter holding a credential, up to its value.
+The start of a URL parameter holding a credential, up to its value; that it has one is
+told first, so its name is not read again for every word in it.
 """
 
 CREDENTIAL_PARAMETER = RegularExpression.sequence(
     CREDENTIAL_PARAMETER_NAME.captured_as(group=CredentialParameterPart.NAME),
-    CharacterSet.any_except('&#`"', Separator.WHITESPACE).one_or_more(),
+    PARAMETER_VALUE_CHARACTER.one_or_more(),
 )
 """
 A URL parameter holding a credential.
