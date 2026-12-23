@@ -50,7 +50,7 @@ class MergeWorkflowRemovalNotice:
             the proposal without merging it.
         """
         propose = clone_publication(
-            BasstlerSource.LATEST_RELEASE.value, self.site.hosting_repository.full_name
+            BasstlerSource.LATEST_RELEASE.value, self.site.publisher.full_name
         ).prepare_merge_workflow_removal()
         return None if propose is None else lambda: self.explain(step=propose())
 

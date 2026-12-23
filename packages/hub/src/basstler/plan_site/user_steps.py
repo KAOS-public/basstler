@@ -216,7 +216,7 @@ class UserSteps:
             necessary, ``None`` when it has not run.
         :return: The step with its line and its browser steps.
         """
-        site = self.site.hosting_repository
+        site = self.site.publisher
         steps = {
             UserStep.CREATE_SITE_REPOSITORY: PendingStep(
                 step=step,
@@ -308,7 +308,7 @@ class UserSteps:
             token_variable=GitHubCredentialVariable.GH_TOKEN,
             site_workflow_name=SiteWorkflow.location.name,
             repository_option=GitHubCommandLineOption.REPOSITORY,
-            site_repository=self.site.hosting_repository.full_name,
+            site_repository=self.site.publisher.full_name,
             repositories=" ".join(self.registered),
         )
 
@@ -401,7 +401,7 @@ class PrivateRepositoryAccess:
     @property
     def pending(self) -> PendingStep:
         """:return: The step storing the token, or making the repositories public."""
-        site = self.site.hosting_repository
+        site = self.site.publisher
         repositories = [*self.private_repositories, *self.unreadable_repositories]
         names = ", ".join(repository.full_name for repository in repositories)
         owners = list(dict.fromkeys(repository.owner for repository in repositories))

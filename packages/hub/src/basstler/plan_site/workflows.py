@@ -463,7 +463,7 @@ class DispatchWorkflow(PlanSiteWorkflow):
             "repository_option": GitHubCommandLineOption.REPOSITORY,
             "notes_repository": self.notes_repository.full_name,
             "notes_branch": self.notes_branch,
-            "site_repository": self.site.hosting_repository.full_name,
+            "site_repository": self.site.publisher.full_name,
             "site_workflow_name": SiteWorkflow.location.name,
             "token_variable": GitHubCredentialVariable.GH_TOKEN,
             "token_secret": PlanSiteSecret.TOKEN,

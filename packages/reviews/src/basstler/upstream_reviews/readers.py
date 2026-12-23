@@ -211,7 +211,7 @@ class UpstreamPullRequestReader(PullRequestSource):
 @dataclass(frozen=True, kw_only=True)
 class UpstreamRestRoute(HasRepository):
     """
-    The REST paths reading one upstream repository's pull requests takes.
+    The REST paths reading the pull requests of one repository, which owns them, takes.
     """
 
     @classproperty

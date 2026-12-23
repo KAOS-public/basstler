@@ -1104,9 +1104,7 @@ def test_the_recorded_site_repository_is_named_in_the_command():
     """
     The publication command names the site repository the notes branch records.
     """
-    site = SiteRepository(
-        hosting_repository=Repository(owner="An-Owner", name="a-site")
-    )
+    site = SiteRepository(publisher=Repository(owner="An-Owner", name="a-site"))
     check = DispatchCheck(
         own_repository_dispatch_reading=dispatch_of(
             DatasetLocation.PLAN_SITE_DISPATCH_RUNS_NEVER_SUCCEEDED,
@@ -1117,7 +1115,7 @@ def test_the_recorded_site_repository_is_named_in_the_command():
     )
 
     assert (
-        f"{PublicationOption.SITE_REPOSITORY} {site.hosting_repository.full_name}"
+        f"{PublicationOption.SITE_REPOSITORY} {site.publisher.full_name}"
         in check.result().detail
     )
 

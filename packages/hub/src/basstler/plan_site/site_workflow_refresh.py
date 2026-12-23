@@ -60,7 +60,7 @@ class SiteWorkflowRefresh:
         if releases.is_ahead_of(installed=ReleaseVersion.installed()):
             return None
         write = clone_publication(
-            BasstlerSource.LATEST_RELEASE.value, self.site.hosting_repository.full_name
+            BasstlerSource.LATEST_RELEASE.value, self.site.publisher.full_name
         ).prepare_site_workflow_refresh()
         return None if write is None else lambda: self.write_and_describe(write=write)
 
@@ -71,7 +71,7 @@ class SiteWorkflowRefresh:
         """
         write()
         return (
-            f"the site workflow on {self.site.hosting_repository.full_name} was out of date, so "
+            f"the site workflow on {self.site.publisher.full_name} was out of date, so "
             "its builds could fail; it now calls basstler's current build"
         )
 

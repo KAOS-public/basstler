@@ -37,7 +37,7 @@ class SiteRepository:
     The repository the user owns that builds and serves the plan site.
     """
 
-    hosting_repository: Repository
+    publisher: Repository
     """
     The repository building the site, whose GitHub Pages serve it.
     """
@@ -51,9 +51,7 @@ class SiteRepository:
         :param name: The site repository's name.
         :return: The repository of that name under the same owner.
         """
-        return cls(
-            hosting_repository=Repository(owner=notes_repository.owner, name=name)
-        )
+        return cls(publisher=Repository(owner=notes_repository.owner, name=name))
 
     @classmethod
     def from_site_url(cls, *, site_url: str) -> SiteRepository | None:
@@ -68,7 +66,7 @@ class SiteRepository:
             return None
         owner = address.hostname.removesuffix(PAGES_HOST_SUFFIX)
         name = address.path.strip("/") or address.hostname
-        return cls(hosting_repository=Repository(owner=owner, name=name))
+        return cls(publisher=Repository(owner=owner, name=name))
 
     @classmethod
     def from_dispatch_workflow(cls, *, workflow_text: str) -> SiteRepository:
@@ -83,7 +81,7 @@ class SiteRepository:
         )
         words = shlex.split(step.command)
         site = words[words.index(GitHubCommandLineOption.REPOSITORY) + 1]
-        return cls(hosting_repository=Repository.parse(text=site))
+        return cls(publisher=Repository.parse(text=site))
 
     @classmethod
     def recorded_on(cls, *, notes_branch: RemoteBranch) -> SiteRepository | None:
@@ -122,8 +120,8 @@ class SiteRepository:
         """
         return token_form.FineGrainedTokenForm(
             name=token_name,
-            description=f"Starts the plan site build in {self.hosting_repository.full_name}",
-            resource_owner=self.hosting_repository.owner,
+            description=f"Starts the plan site build in {self.publisher.full_name}",
+            resource_owner=self.publisher.owner,
             permissions={
                 token_form.RepositoryPermission.ACTIONS: PermissionLevel.WRITE
             },
@@ -135,8 +133,8 @@ class SiteRepository:
         :return: What the token starting the build reaches, and where it is stored.
         """
         return token_form.TokenUse(
-            purpose=f"starts the plan site build in {self.hosting_repository.full_name}",
-            repositories=(self.hosting_repository,),
+            purpose=f"starts the plan site build in {self.publisher.full_name}",
+            repositories=(self.publisher,),
             permissions={
                 token_form.RepositoryPermission.ACTIONS: PermissionLevel.WRITE
             },
@@ -149,7 +147,7 @@ class SiteRepository:
         """
         :return: The address GitHub Pages serves the repository's site from.
         """
-        host = f"{self.hosting_repository.owner.lower()}{PAGES_HOST_SUFFIX}"
-        if self.hosting_repository.name.lower() == host:
+        host = f"{self.publisher.owner.lower()}{PAGES_HOST_SUFFIX}"
+        if self.publisher.name.lower() == host:
             return f"https://{host}/"
-        return f"https://{host}/{self.hosting_repository.name}/"
+        return f"https://{host}/{self.publisher.name}/"

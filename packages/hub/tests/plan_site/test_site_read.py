@@ -25,7 +25,7 @@ from basstler.plan_site.site_repository import SiteRepository
 
 # %% the site repository and a refusal of it
 
-SITE = SiteRepository(hosting_repository=Repository.parse(text="an-owner/plans"))
+SITE = SiteRepository(publisher=Repository.parse(text="an-owner/plans"))
 """
 The site repository that could not be read.
 """
@@ -44,7 +44,7 @@ REJECTED = GitHubCredentialRejected(
     status=HTTPStatus.UNAUTHORIZED,
     detail="",
     method=HttpMethod.GET,
-    path=SITE.hosting_repository.api_path,
+    path=SITE.publisher.api_path,
     credential_origin=CredentialProvider.CALLER,
 )
 """
@@ -118,7 +118,7 @@ def test_the_error_s_correction_ends_with_its_fix():
     """
     fix = GitHubOutageFix(waits=(), retry_command=RETRY_COMMAND)
     error = SiteRepositoryUnreachableError(
-        site_repository=SITE.hosting_repository, refusal=REJECTED, fix=fix
+        site_repository=SITE.publisher, refusal=REJECTED, fix=fix
     )
 
     assert error.suggest_correction().endswith(fix.describe())

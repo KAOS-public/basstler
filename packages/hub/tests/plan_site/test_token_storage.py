@@ -27,7 +27,7 @@ from basstler.plan_site.workflows import PlanSiteSecret
 
 from .site_answering_client import SiteAnsweringClient
 
-SITE = SiteRepository(hosting_repository=Repository(owner="an-owner", name="plans"))
+SITE = SiteRepository(publisher=Repository(owner="an-owner", name="plans"))
 """
 The site repository whose build the token starts.
 """

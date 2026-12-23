@@ -55,7 +55,7 @@ class Remote:
     A git remote, identified by the repository its URL names rather than by its name.
     """
 
-    remote_repository: Repository
+    addressed_repository: Repository
     """
     The repository its URL names.
     """
@@ -182,7 +182,7 @@ class RemoteResolution:
             disambiguate.
         """
         remotes = [
-            Remote(remote_repository=Repository.from_remote_url(url=url), name=name)
+            Remote(addressed_repository=Repository.from_remote_url(url=url), name=name)
             for name, url in remote_urls.items()
             if Repository.names_a_repository(url=url)
         ]
@@ -190,14 +190,15 @@ class RemoteResolution:
             (
                 remote
                 for remote in remotes
-                if remote.remote_repository == upstream_repository
+                if remote.addressed_repository == upstream_repository
             ),
             None,
         )
         candidates = tuple(
             remote
             for remote in remotes
-            if remote.remote_repository not in (upstream_repository, notes_repository)
+            if remote.addressed_repository
+            not in (upstream_repository, notes_repository)
         )
         return cls(
             fork=cls._select_fork(
@@ -292,7 +293,7 @@ class RemoteResolution:
             named = [
                 remote
                 for remote in candidates
-                if remote.remote_repository == fork_repository
+                if remote.addressed_repository == fork_repository
             ]
             if not named:
                 raise ForkRemoteNotFoundError(upstream_repository=upstream_repository)
@@ -398,7 +399,7 @@ class Configuration:
             in_review_label=values[StackSetting.IN_REVIEW_LABEL],
             rebase_label=values[StackSetting.REBASE_LABEL],
             needs_resolution_label=values[StackSetting.NEEDS_RESOLUTION_LABEL],
-            fork_repository=resolution.fork.remote_repository,
+            fork_repository=resolution.fork.addressed_repository,
             fork_remote=resolution.fork.name,
             upstream_repository=upstream_repository,
             upstream_remote=resolution.upstream_name,
