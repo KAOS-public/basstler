@@ -43,12 +43,13 @@ class NamedAsGitHub(StrEnum):
     @classmethod
     def from_github_name(cls, *, spelling: str) -> Self:
         """
-        :param spelling: A value as GitHub spells it, or a member already.
+        :param spelling: A value as GitHub spells it, or a member's own value, which is
+            how a saved model holds it.
         :return: The member it names.
         :raises KeyError: If no member has that name.
         """
-        if isinstance(spelling, cls):
-            return spelling
+        if spelling in cls:
+            return cls(spelling)
         return cls[spelling.upper()]
 
     @classmethod

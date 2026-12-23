@@ -23,7 +23,6 @@ from basstler.github.repository import PullRequestReference
 from basstler.locations import ClaudeCodeVariable
 from basstler.review_comments.collection import ReviewCommentCollection
 from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
-from basstler.review_comments.records import PullRequestReviewRecord
 from basstler.standard_streams import StandardStreamHandler
 from basstler.upstream_reviews.readers import ReadSource
 
@@ -40,16 +39,25 @@ The commands: collecting by default, and saving one pull request's comments.
 """
 
 
-def clone_notes(github: GitHubRestClient) -> ReviewCommentNotes:
+def clone_collection(github: GitHubRestClient) -> ReviewCommentCollection:
     """
-    :param github: Reads who can read the clone's repository and its notes repository.
-    :return: The review comments of the clone the session works in.
+    :param github: Reads the clone's repository and who can read it.
+    :return: What reads the pull requests of the clone the session works in, and saves
+        what was said on them in its notes.
     """
-    project_root = Path(
-        os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+    notes = ReviewCommentNotes.from_clone(
+        project_root=Path(
+            os.environ.get(ClaudeCodeVariable.PROJECT_DIRECTORY, Path.cwd())
+        ),
+        environment=os.environ,
+        github=github,
     )
-    return ReviewCommentNotes.from_clone(
-        project_root=project_root, environment=os.environ, github=github
+    return ReviewCommentCollection(
+        notes=notes,
+        pull_request_source=ReadSource.detect().reader(
+            upstream_repository=notes.repository, fork_owner=notes.repository.owner
+        ),
+        github=github,
     )
 
 
@@ -65,14 +73,7 @@ def collect() -> StackExitCode:
     if github.found_credential is None:
         logger.info("Review comments were not collected: no GitHub token is available.")
         return StackExitCode.SUCCESS
-    notes = clone_notes(github)
-    collected = ReviewCommentCollection(
-        notes=notes,
-        pull_request_source=ReadSource.detect().reader(
-            upstream_repository=notes.repository, fork_owner=notes.repository.owner
-        ),
-        github=github,
-    ).collect(now=datetime.now(UTC))
+    collected = clone_collection(github).collect(now=datetime.now(UTC))
     if collected is None:
         logger.info("Review comments were not collected: there are no personal notes.")
         return StackExitCode.SUCCESS
@@ -88,20 +89,18 @@ def collect() -> StackExitCode:
 @app.command
 def save(*, pull_request: int) -> StackExitCode:
     """
-    Save and print the review threads of one of the clone's own pull requests.
+    Save and print what was said on one of the clone's own pull requests: its review
+    threads, its reviews and the comments on it.
 
     :param pull_request: The pull request's number on the clone's repository.
     :return: :attr:`StackExitCode.SUCCESS`.
     """
-    notes = clone_notes(GitHubRestClient())
-    reader = ReadSource.detect().reader(
-        upstream_repository=notes.repository, fork_owner=notes.repository.owner
-    )
-    record = PullRequestReviewRecord.from_threads(
+    collection = clone_collection(GitHubRestClient())
+    notes = collection.notes
+    record = collection.read_record(
         pull_request=PullRequestReference(
             repository=notes.repository, number=pull_request
         ),
-        threads=reader.read_review_threads(pull_request_number=pull_request),
         read_at=datetime.now(UTC),
     )
     notes.save(write=ReviewCommentWrite(records=(record,)))

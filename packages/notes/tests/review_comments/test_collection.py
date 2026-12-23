@@ -11,8 +11,9 @@ from datetime import UTC, datetime
 import pytest
 
 from basstler.git.commands import GitCommandRunner
-from basstler.github.issue import IssueListing, IssueState
+from basstler.github.issue import IssueListing, IssueState, PostedIssueComment
 from basstler.github.repository import PullRequestReference
+from basstler.github.rest_models import RestReview
 from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 from basstler.review_comments.collection import ReviewCommentCollection
 from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
@@ -26,10 +27,12 @@ from basstler_testing.scratch_repository import ScratchRepository
 from basstler_testing.upstream_reviews.recorded_rest_pull_request import (
     NUMBER,
     PULL_REQUEST,
+    ROUTE,
     UPSTREAM,
     make_reader,
     pull_request_responses,
 )
+from basstler_testing.upstream_reviews.replay import RecordedRestResponse
 
 LAST_COLLECTION = datetime(2026, 8, 6, 10, tzinfo=UTC)
 """
@@ -49,6 +52,15 @@ The recorded pull request a resolve read after its last update.
 RESOLVED_AT = datetime(2026, 8, 6, 10, 45, tzinfo=UTC)
 """
 When that resolve read it, after its update at half past ten.
+"""
+
+COMMENT = PostedIssueComment(
+    body="Fit to merge.",
+    author_login="second-reviewer",
+    created_at="2026-08-06T11:30:00Z",
+)
+"""
+The one comment on the recorded pull request itself.
 """
 
 
@@ -74,7 +86,9 @@ def collection(notes: ReviewCommentNotes) -> ReviewCommentCollection:
         pages={
             UPSTREAM.issue_listing_path(
                 query=IssueListing(state=IssueState.ALL, since=LAST_COLLECTION).query
-            ): json.loads(TextFile(path=DatasetLocation.ISSUES_UPDATED_SINCE).read())
+            ): json.loads(TextFile(path=DatasetLocation.ISSUES_UPDATED_SINCE).read()),
+            ROUTE.reviews(number=NUMBER): RecordedRestResponse.REVIEWS.load(),
+            UPSTREAM.issue_comments_path(number=NUMBER): [[COMMENT.to_json()]],
         }
     )
     return ReviewCommentCollection(
@@ -135,9 +149,10 @@ def test_only_pull_requests_updated_since_and_read_by_no_resolve_are_read(
     ]
 
 
-def test_a_collected_pull_request_s_comments_are_saved(collected_before):
+def test_everything_said_on_a_collected_pull_request_is_saved(collected_before):
     """
-    The pull request read is saved as read at the collection's time.
+    The pull request read is saved with its threads, reviews and comments, as read at
+    the collection's time.
     """
     collection(collected_before).collect(now=NOW)
     collected_before.branch.fetch()
@@ -150,6 +165,12 @@ def test_a_collected_pull_request_s_comments_are_saved(collected_before):
             pull_request_number=NUMBER
         ),
         read_at=NOW,
+        reviews=[
+            RestReview.from_json(data=entry).review
+            for page in RecordedRestResponse.REVIEWS.load()
+            for entry in page
+        ],
+        comments=[COMMENT],
     )
 
 

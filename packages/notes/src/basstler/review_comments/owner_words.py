@@ -10,13 +10,10 @@ from datetime import datetime
 from enum import StrEnum
 
 from basstler.github.account import GitHubAccount
-from basstler.github.client import GitHubReader
 from basstler.github.constants import ClaudeCodeSessionLink
-from basstler.github.issue import PostedIssueComment
 from basstler.github.post import GitHubPost
 from basstler.github.repository import PullRequestReference
-from basstler.github.rest_models import RestReview
-from basstler.upstream_reviews.readers import UpstreamRestRoute
+from basstler.review_comments.discussion import PullRequestDiscussionReader
 
 # %% what a session's words carry
 
@@ -99,7 +96,7 @@ class PullRequestWords:
 
 
 @dataclass(frozen=True, kw_only=True)
-class OwnerWordsReader:
+class OwnerWordsReader(PullRequestDiscussionReader):
     """
     Reads what the owner wrote on a pull request in its review bodies and comments.
     """
@@ -107,11 +104,6 @@ class OwnerWordsReader:
     owner: GitHubAccount
     """
     The account the owner writes under, which the owner's sessions post under as well.
-    """
-
-    github: GitHubReader
-    """
-    Lists the pull request's reviews and comments.
     """
 
     def read(self, *, pull_request: PullRequestReference) -> list[PullRequestWords]:
@@ -123,7 +115,7 @@ class OwnerWordsReader:
         return [
             words
             for words in self._review_bodies(pull_request=pull_request)
-            + self._comments(pull_request=pull_request)
+            + self._comment_words(pull_request=pull_request)
             if self.owner.is_same_account(other=words.author)
             and words.says_something
             and not words.is_written_by_session
@@ -136,14 +128,6 @@ class OwnerWordsReader:
         :param pull_request: The pull request to read.
         :return: The body of every submitted review on it, oldest first.
         """
-        reviews = [
-            RestReview.from_json(data=entry)
-            for entry in self.github.get_entries(
-                path=UpstreamRestRoute(repository=pull_request.repository).reviews(
-                    number=pull_request.number
-                )
-            )
-        ]
         return [
             PullRequestWords(
                 pull_request=pull_request,
@@ -152,25 +136,16 @@ class OwnerWordsReader:
                 text=review.body or "",
                 written_at=datetime.fromisoformat(review.submitted_at),
             )
-            for review in reviews
-            if review.submitted_at is not None
+            for review in self.submitted_reviews(pull_request=pull_request)
         ]
 
-    def _comments(
+    def _comment_words(
         self, *, pull_request: PullRequestReference
     ) -> list[PullRequestWords]:
         """
         :param pull_request: The pull request to read.
         :return: Every comment on it, oldest first.
         """
-        comments = [
-            PostedIssueComment.from_json(data=entry)
-            for entry in self.github.get_entries(
-                path=pull_request.repository.issue_comments_path(
-                    number=pull_request.number
-                )
-            )
-        ]
         return [
             PullRequestWords(
                 pull_request=pull_request,
@@ -179,5 +154,5 @@ class OwnerWordsReader:
                 text=comment.body,
                 written_at=datetime.fromisoformat(comment.created_at),
             )
-            for comment in comments
+            for comment in self.comments(pull_request=pull_request)
         ]

@@ -13,6 +13,7 @@ from basstler.github.client import GitHubReader
 from basstler.github.issue import IssueListing, IssueState
 from basstler.github.repository import PullRequestReference
 from basstler.github.rest_models import IssueUpdate
+from basstler.review_comments.discussion import PullRequestDiscussionReader
 from basstler.review_comments.notes import ReviewCommentNotes, ReviewCommentWrite
 from basstler.review_comments.records import PullRequestReviewRecord
 from basstler.upstream_reviews.readers import PullRequestSource
@@ -36,7 +37,8 @@ class ReviewCommentCollection:
 
     github: GitHubReader
     """
-    Lists the repository's updated pull requests.
+    Lists the repository's updated pull requests, and what was said on one outside its
+    review threads.
     """
 
     def collect(self, *, now: datetime) -> list[PullRequestReference] | None:
@@ -63,20 +65,39 @@ class ReviewCommentCollection:
         if not pull_requests:
             return []
         with ThreadPoolExecutor() as executor:
-            threads = executor.map(
-                lambda number: self.pull_request_source.read_review_threads(
-                    pull_request_number=number
-                ),
-                [pull_request.number for pull_request in pull_requests],
-            )
             records = tuple(
-                PullRequestReviewRecord.from_threads(
-                    pull_request=pull_request, threads=read, read_at=now
+                executor.map(
+                    lambda pull_request: self.read_record(
+                        pull_request=pull_request, read_at=now
+                    ),
+                    pull_requests,
                 )
-                for pull_request, read in zip(pull_requests, threads, strict=True)
             )
         self.notes.save(write=ReviewCommentWrite(records=records, collected_at=now))
         return pull_requests
+
+    def read_record(
+        self, *, pull_request: PullRequestReference, read_at: datetime
+    ) -> PullRequestReviewRecord:
+        """
+        :param pull_request: One of the repository's pull requests.
+        :param read_at: When it is read.
+        :return: Everything said on it: its review threads, its reviews' own texts and
+            verdicts, and the comments on the pull request itself.
+        """
+        discussion = PullRequestDiscussionReader(github=self.github)
+        return PullRequestReviewRecord.from_threads(
+            pull_request=pull_request,
+            threads=self.pull_request_source.read_review_threads(
+                pull_request_number=pull_request.number
+            ),
+            read_at=read_at,
+            reviews=[
+                review.review
+                for review in discussion.submitted_reviews(pull_request=pull_request)
+            ],
+            comments=discussion.comments(pull_request=pull_request),
+        )
 
     def unread_since(self, *, last_collection: datetime) -> list[int]:
         """
