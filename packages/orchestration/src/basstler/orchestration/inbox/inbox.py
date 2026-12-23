@@ -76,6 +76,13 @@ class Inbox:
     The day the inbox was made on.
     """
 
+    @property
+    def unknown_count(self) -> int:
+        """
+        How many rows, or boards without any, may ask something the inbox does not show.
+        """
+        return sum(problem.may_hide_a_matter for problem in self.problems)
+
     @classmethod
     def from_boards(
         cls, *, boards: tuple[Board, ...], rule: UrgencyRule, today: date

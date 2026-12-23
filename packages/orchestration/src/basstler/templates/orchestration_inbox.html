@@ -28,7 +28,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Inbox: {{ "at least " if page.unknown_count }}{{ inbox.matters|length }} need you</title>
+<title>Inbox: {{ "at least " if inbox.unknown_count }}{{ inbox.matters|length }} need you</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 {% include "orchestration_inbox.css" %}
@@ -37,12 +37,12 @@
 <body>
 <main>
 <nav aria-label="What to look at">
-  <a href="#needs-you" data-view="needs-you">{{ "at least " if page.unknown_count }}<b class="left">{{ inbox.matters|length }}</b> need you</a>
+  <a href="#needs-you" data-view="needs-you">{{ "at least " if inbox.unknown_count }}<b class="left">{{ inbox.matters|length }}</b> need you</a>
   <a href="#stuck" data-view="stuck"><b>{{ inbox.standing|length }}</b> otherwise stuck</a>
 </nav>
 
-{% if page.unknown_count %}
-<details id="unknown" class="warned"><summary>{{ counted(page.unknown_count, "row or board", "rows or boards") }} could not be read, and may need you too</summary>
+{% if inbox.unknown_count %}
+<details id="unknown" class="warned"><summary>{{ counted(inbox.unknown_count, "row or board", "rows or boards") }} could not be read, and may need you too</summary>
   <ul>{% for problem in inbox.problems if problem.may_hide_a_matter %}<li>{{ problem }}</li>{% endfor %}</ul>
 </details>
 {% endif %}
@@ -103,7 +103,7 @@
       <button class="plain scripted" data-later>Not now</button>
     </article>
     {% endfor %}
-    <article class="card" id="nothing"{{ " hidden" if inbox.matters }}><h1>{{ "Nothing that could be read needs you." if page.unknown_count else "Nothing needs you." }}</h1></article>
+    <article class="card" id="nothing"{{ " hidden" if inbox.matters }}><h1>{{ "Nothing that could be read needs you." if inbox.unknown_count else "Nothing needs you." }}</h1></article>
     <p id="said" class="scripted" role="status"></p>
     <div id="time" class="scripted" role="group" aria-label="How much time you have"><span>I have</span>
       {% for minutes in page.sitting_minutes %}
@@ -141,7 +141,7 @@
     {% endfor %}
   </ul>
   {% else %}
-  <h2>Nothing {{ "that could be read " if page.unknown_count }}is stuck for another reason.</h2>
+  <h2>Nothing {{ "that could be read " if inbox.unknown_count }}is stuck for another reason.</h2>
   {% endfor %}
 </section>
 

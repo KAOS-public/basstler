@@ -113,8 +113,9 @@ def print_inbox(
         logger.info(str(problem))
     for path in inbox.unread_files:
         logger.info(f"{path.as_posix()}: not read, it names none of the collections")
+    lower_bound = "at least " if inbox.unknown_count else ""
     logger.info(
-        f"need you: {len(inbox.matters)}, stuck for another reason: "
+        f"need you: {lower_bound}{len(inbox.matters)}, stuck for another reason: "
         f"{len(inbox.standing)}, answered already: {len(inbox.answered)}"
     )
     logger.info(output.as_posix())

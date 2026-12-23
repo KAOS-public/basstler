@@ -156,7 +156,7 @@ def test_the_page_does_not_say_that_nothing_is_asked_when_it_cannot_know():
     """
     page = InboxPage(inbox=BoardCase.UNREADABLE_ITEMS.inbox())
 
-    assert page.unknown_count == 3
+    assert page.inbox.unknown_count == 3
     assert "Nothing needs you." not in page.html
     assert "Nothing that could be read needs you." in page.html
 
@@ -167,7 +167,7 @@ def test_a_page_whose_every_item_was_read_makes_no_reservation(sample_inbox: Inb
     """
     page = InboxPage(inbox=sample_inbox)
 
-    assert page.unknown_count == 0
+    assert page.inbox.unknown_count == 0
     assert "Nothing needs you." in page.html
 
 
@@ -210,6 +210,21 @@ def test_the_command_writes_the_page_and_names_what_it_left_out(
     assert TextFile(path=output).read() == InboxPage(inbox=inbox).html
     for problem in inbox.problems:
         assert str(problem) in printed
+
+
+def test_the_command_does_not_count_nothing_when_it_cannot_know(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):
+    """
+    The number printed is a lower bound where items could not be read.
+    """
+    print_inbox(
+        DatasetLocation.ORCHESTRATOR_BOARD_CASES / BoardCase.UNREADABLE_ITEMS,
+        output=tmp_path / "inbox.html",
+        today=SAMPLE_DAY,
+    )
+
+    assert "need you: at least 0" in capsys.readouterr().out
 
 
 def test_the_command_takes_the_reading_speed_it_is_given(tmp_path: Path):
