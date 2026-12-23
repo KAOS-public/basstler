@@ -142,10 +142,30 @@ class ShellConfigurationFunction(StrEnum):
     the plugin's own release, else ``main``.
     """
 
+    PACKAGE_DECLARATIONS_DIGEST = "package_declarations_digest"
+    """
+    Prints a checksum of what the checkout's distributions declare.
+    """
+
     PLUGIN_CONTENT_DIGEST = "plugin_content_digest"
     """
     Prints a checksum of the plugin's hooks, skills and manifest, which changes whenever
     the plugin is synced at another commit.
+    """
+
+    ENSURE_BASSTLER_PACKAGE = "ensure_basstler_package"
+    """
+    Installs what the package's environment is missing, also after an install failed.
+    """
+
+    ACQUIRE_INSTALL_LOCK = "acquire_basstler_install_lock"
+    """
+    Takes the install lock, or fails saying why in a variable.
+    """
+
+    INSTALL_PACKAGE_AFTER = "install_basstler_package_after"
+    """
+    Installs what the package's environment is missing once a process has ended.
     """
 
     READY_BASSTLER_PYTHON = "ready_basstler_python"

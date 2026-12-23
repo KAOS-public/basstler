@@ -750,6 +750,22 @@ def test_a_pull_request_carrying_another_version_is_not_taken_for_it():
     assert len(sent_of(client, NewPullRequest)) == 1
 
 
+def test_a_pull_request_whose_fork_was_deleted_is_not_taken_for_it():
+    """A pull request whose fork was deleted is not taken for it."""
+    setup = MarkViewedSetup(workflow_repository=FORK)
+    client = unforked_answers()
+    proposal = setup.workflow_proposal(
+        details=RepositoryDetailsRead(repository=FORK).parse(
+            body=fork_details(is_fork=False)
+        )
+    )
+    of_deleted_fork = carrying_pull_request(STAND_IN_DEFAULT_BRANCH.name)
+    of_deleted_fork["head"]["repo"] = None
+    client.answers[proposal.open_pull_requests_path] = [of_deleted_fork]
+    setup.run(client=client)
+    assert len(sent_of(client, NewPullRequest)) == 1
+
+
 def test_a_carrying_pull_request_on_another_base_says_what_it_merges_into():
     """A carrying pull request on another base says what it merges into."""
     setup = MarkViewedSetup(workflow_repository=FORK)

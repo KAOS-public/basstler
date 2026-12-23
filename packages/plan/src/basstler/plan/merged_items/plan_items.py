@@ -12,8 +12,10 @@ from pathlib import Path
 from basstler.exit_codes import CommandFailure, ExitCode, ManifestToolsExitCode
 from basstler.github.pull_request_source import PullRequestSource
 from basstler.github.repository import PullRequestReference
+from basstler.plan.manifest_change import ManifestChange
 from basstler.plan.model import ItemStatus, PlanItem, PlanManifest
 from basstler.standard_streams import StandardStreamHandler
+from basstler.text_file import TextFile
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
@@ -96,8 +98,9 @@ class MergedItems:
         :return: :attr:`ManifestToolsExitCode.SUCCESS`, or the status of the failed
             read.
         """
+        written_text = TextFile(path=manifest_path).read()
         merged_items = cls(
-            manifest=PlanManifest.from_file(path=manifest_path),
+            manifest=PlanManifest.from_yaml(text=written_text, path=manifest_path),
             pull_request_source=pull_request_source,
         )
         try:
@@ -107,7 +110,9 @@ class MergedItems:
             return failure.exit_code
         if not items:
             return ManifestToolsExitCode.SUCCESS
-        merged_items.recorded_manifest.write(path=manifest_path)
+        ManifestChange(
+            written_text=written_text, changed_manifest=merged_items.recorded_manifest
+        ).write(path=manifest_path)
         for item in items:
             logger.info(
                 f"{item.identifier}: pull request #{item.pull_request_number} merged, "
