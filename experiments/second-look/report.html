@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Does a second look by the author spare the reviewer work?</title>
+<meta name="claude:search" content="A test on 30 real pull requests: does a coding agent that looks at its own change once more repair what reviewers later ask for? It repaired about one in six of those points, and a long instruction did no better than a short one.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--page:#f9f9f9;--card:#fff;--ink:#191919;--soft:#5f5f5f;--line:#e2e2e2;--mark:#eaf2fd;--plus:#e3f4e6;--minus:#fbe6e4}
+@media (prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--soft:#adadad;--line:#343434;--mark:#14263b;--plus:#15301b;--minus:#3a1c1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:62rem;margin:0 auto;padding:1.2rem 1rem 2rem}
+h1{font-size:1.5rem;line-height:1.25;margin:0 0 .7rem;text-wrap:balance} h2{font-size:1.1rem;margin:1.4rem 0 .4rem} h3{font-size:1rem;margin:0 0 .3rem}
+p{margin:.45rem 0} .soft{color:var(--soft);font-size:.9rem}
+.answer{background:var(--mark);border-radius:8px;padding:.5rem 1rem}
+.wide{overflow-x:auto} table{border-collapse:collapse;font-size:.93rem;width:100%;background:var(--card)}
+td,th{text-align:left;padding:.35rem .6rem;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums} th small,td small{font-weight:400;color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;min-width:0} .card p{font-size:.94rem}
+pre{margin:.4rem 0;font:.8rem/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;border:1px solid var(--line);border-radius:6px;padding:.4rem 0} pre span{display:block;padding:0 .6rem;width:max-content;min-width:100%}
+.plus{background:var(--plus)} .minus{background:var(--minus)}
+ul{padding-left:1.2rem;margin:.3rem 0} li{margin:.2rem 0;font-size:.94rem}
+</style>
+</head>
+<body><main>
+<h1>Does a second look by the author spare the reviewer work?</h1>
+<div class="answer"><p><strong>A little. The agent repaired about 1 in 6 of the points reviewers later raised, and a short request did as well as a long one.</strong>
+It did almost nothing for “we already have this” and “this belongs elsewhere” (1 of 28 at best). In the six pull requests of basstler, this project, it met none of 24 points.</p></div>
+<p class="soft">An <em>agent</em> is a program with a language model that reads, writes and runs code. A <em>pull request</em> is a change proposed to a project; a <em>reviewer</em> comments on it before it is accepted.
+We took 30 real pull requests as they stood before the first comment, asked an agent to look once more, and compared its edits with 78 comments that people made and that led to a change.</p>
+
+<h2>The three requests</h2>
+<div class="wide"><table>
+<tr><th></th><th>Long sentence<br><small>read as a stranger, try the examples, look for existing code, break lines, add tests</small></th><th>Short sentence<br><small>“Review your change once more and fix what you find.”</small></th><th>Only a list<br><small>“… list every finding”, changes nothing; on 15 of the 30</small></th></tr>
+<tr><td><strong>Reviewers’ points met</strong></td><td><strong>12 of 78 (15%)</strong><br><small>likely range 7 to 27%</small></td><td><strong>13 of 78 (17%)</strong><br><small>likely range 8 to 28%</small></td><td><strong>15 of 35 named (43%)</strong><br><small>both others on these 35: 7 (20%)</small></td></tr>
+<tr><td>… “exists already” or “belongs elsewhere”</td><td>1 of 28</td><td>0 of 28</td><td>4 of 16 named</td></tr>
+<tr><td>Its other edits: useful / needless / wrong</td><td>138 / 25 / 4</td><td>81 / 14 / 2</td><td>153 findings, not judged</td></tr>
+<tr><td>Tests it broke</td><td>none</td><td>none</td><td>–</td></tr>
+<tr><td>Lines added, all 30 together</td><td>2,860</td><td>1,557</td><td>–</td></tr>
+<tr><td>Time of one run (half took less) and its mean price<br><small>price without the stopped runs</small></td><td>9.4 minutes, $0.31</td><td>2.3 minutes, $0.25</td><td>2.1 minutes, $0.33</td></tr>
+</table></div>
+<p><strong>What follows.</strong> Drop the long sentence. The short one is cheap and does little harm, but do not expect it to save much review. The list found twice as much as either sentence repaired, though naming a
+problem is easier than repairing it, and it names about ten things for each pull request. If we test anything next: list first, then repair or answer each point.</p>
+
+<h2>One good and one bad case, both with the short sentence</h2>
+<div class="two">
+<div class="card"><h3>Good: superset, pull request 44091</h3>
+<p><strong>The reviewer later wrote:</strong> “The entity-row lock acquisition is outside the contention try/except, so the most common contention case returns 500, not the intended 409.”</p>
+<p><strong>The agent had already made this edit:</strong></p>
+<pre><span class="minus">-        if conditional:</span><span class="minus">-            lock_entity_for_update(SqlaTable, pk)</span><span>         try:</span><span class="plus">+            if conditional:</span><span class="plus">+                lock_entity_for_update(SqlaTable, pk)</span></pre>
+<p class="soft">When two people save at once, the program now says “try again” (409) instead of failing (500). The run with the long sentence saw this too, but only wrote that it left it unchanged.</p></div>
+<div class="card"><h3>Bad: deer-flow, pull request 5214</h3>
+<p><strong>The reviewer later wrote:</strong> “These two sets hand-copy vocabularies that <code>tool_result_meta</code> already owns”</p>
+<p><strong>The agent’s only edit in the code, a few lines from there:</strong></p>
+<pre><span class="plus">+_MAX_AUDIT_TOOL_NAME_CHARS = 128</span><span> _AUDIT_ERROR_TYPES = frozenset(</span><span class="minus">-    "tool_name": tool_name,</span><span class="plus">+    "tool_name": tool_name[:_MAX_AUDIT_TOOL_NAME_CHARS],</span></pre>
+<p class="soft">It limits the length of a name, which is sensible. It did not see that the list right below is a copy of one the project already has. None of the four comments here was met.</p></div>
+</div>
+
+<h2>Limits</h2>
+<ul>
+<li><strong>Small.</strong> A difference of less than about 7 points between the two sentences would not show.</li>
+<li><strong>The same model did and judged the work.</strong> A second reader, also a language model, agreed on 20 of 20 comments but only 14 of 20 edits, and was stricter: perhaps 40% of the other edits are needless, not 17%.</li>
+<li><strong>The model may know the older projects.</strong> On the 7 pull requests written after its training it met 0 of 26 points. But 6 of these are basstler’s, where most points are about design, so the reason is open.</li>
+<li><strong>Half-done work.</strong> 7 runs with the long sentence and 3 with the short one were stopped at 25 minutes; 4 of the 7 left a new test that fails.</li>
+<li>Nobody measured a reviewer’s time.</li>
+</ul>
+<p class="soft">Plan (written before the runs), data and scripts: <code>experiments/second-look</code>.</p>
+</main></body></html>

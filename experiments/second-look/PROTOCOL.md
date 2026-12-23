@@ -120,3 +120,6 @@ All of these were made before any grade of a counted run was made or read.
   than 40 test files match the changed files by name, only those in a matching folder are run, because one project has hundreds of files of the same name.
 - **No second go was needed** (17:45 UTC): all 75 runs ended with 77% of the weekly limit used. The grading started after the last of them.
 - **Graders** (`grade.py`): a grader that is cut off or returns no list leaves no grade and is started again; before, it stopped the whole script.
+- **The project's tests, again** (before any total was computed): where files of the same name in several packages stop the tests before the first one, each file is
+  run on its own. Four pull requests were tested again for this.
+- **Added numbers, not planned**: B minus R on the same pull requests, and the total of the money.

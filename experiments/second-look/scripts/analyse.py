@@ -179,6 +179,18 @@ def main() -> None:
         return share(met(case, "S") for case in cases) - share(met(case, "R") for case in cases)  # fmt: skip
 
     results["S minus R"] = {"difference": round(advantage(complete), 3), "interval": interval(complete, advantage)}  # fmt: skip
+
+    def list_advantage(cases: list[str]) -> float:
+        """:return: How much larger the share that B names is than the share R meets."""
+        return share(met(case, "B") for case in cases) - share(met(case, "R") for case in cases)  # fmt: skip
+
+    results["B minus R, same pull requests"] = {"difference": round(list_advantage(with_list), 3), "interval": interval(with_list, list_advantage)}  # fmt: skip
+    results["each pull request"] = {
+        case: {arm: "{} of {}".format(*met(case, arm)) for arm in "SRB" if f"{case}-{arm}" in graded}
+        for case in complete
+    }  # fmt: skip
+    results["dollars of all runs with a price"] = round(sum(one["answer"]["total_cost_usd"] for one in runs.values() if one["answer"]), 2)  # fmt: skip
+    results["dollars of the grading"] = round(sum(one["dollars"] for one in graded.values()), 2)  # fmt: skip
     pairs = Counter()
     for case in complete:
         by_arm = [{one["comment_id"]: one["met"] == "yes" for one in graded[f"{case}-{arm}"]["points"] if one["own"]} for arm in "SR"]  # fmt: skip

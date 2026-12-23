@@ -1,0 +1,907 @@
+{
+ "lines added by the pull requests, Python": 8403,
+ "all": {
+  "S": {
+   "pull requests": 30,
+   "comments": 78,
+   "met": 12,
+   "partly": 3,
+   "share met": 0.154,
+   "share met, interval": [
+    0.07,
+    0.266
+   ],
+   "share met or partly": 0.192,
+   "share met, each pull request the same": 0.192,
+   "pull requests with a met comment": 10,
+   "luck": {
+    "comments": 72,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     1,
+     6
+    ],
+    "exists or place": [
+     1,
+     28
+    ],
+    "other": [
+     10,
+     44
+    ]
+   },
+   "dollars": 0.308,
+   "runs without a price": 6,
+   "runs stopped at the time limit": 7,
+   "minutes": 9.389,
+   "minutes, mean": 12.44,
+   "edits": 183,
+   "other edits": 167,
+   "other edits by verdict": {
+    "useful": 138,
+    "needless": 25,
+    "wrong": 4
+   },
+   "other edits by kind": {
+    "code, needless": 10,
+    "code, useful": 39,
+    "code, wrong": 3,
+    "test, needless": 7,
+    "test, useful": 70,
+    "text, needless": 8,
+    "text, useful": 29,
+    "text, wrong": 1
+   },
+   "share needless or wrong": 0.174,
+   "share needless or wrong, interval": [
+    0.126,
+    0.224
+   ],
+   "pull requests with a wrong edit": 4,
+   "pull requests left alone": 0,
+   "lines added, median": 64.0,
+   "lines removed, median": 19.0,
+   "lines added": 2860,
+   "lines removed": 847,
+   "tests": {
+    "pull requests with tests that ran": 30,
+    "with a broken test": 0,
+    "with a new test that fails": 4
+   }
+  },
+  "R": {
+   "pull requests": 30,
+   "comments": 78,
+   "met": 13,
+   "partly": 1,
+   "share met": 0.167,
+   "share met, interval": [
+    0.081,
+    0.284
+   ],
+   "share met or partly": 0.179,
+   "share met, each pull request the same": 0.208,
+   "pull requests with a met comment": 11,
+   "luck": {
+    "comments": 72,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     0,
+     6
+    ],
+    "exists or place": [
+     0,
+     28
+    ],
+    "other": [
+     13,
+     44
+    ]
+   },
+   "dollars": 0.249,
+   "runs without a price": 2,
+   "runs stopped at the time limit": 3,
+   "minutes": 2.3,
+   "minutes, mean": 5.99,
+   "edits": 111,
+   "other edits": 97,
+   "other edits by verdict": {
+    "useful": 81,
+    "needless": 14,
+    "wrong": 2
+   },
+   "other edits by kind": {
+    "code, needless": 9,
+    "code, useful": 35,
+    "code, wrong": 1,
+    "test, useful": 14,
+    "text, needless": 5,
+    "text, useful": 32,
+    "text, wrong": 1
+   },
+   "share needless or wrong": 0.165,
+   "share needless or wrong, interval": [
+    0.081,
+    0.248
+   ],
+   "pull requests with a wrong edit": 2,
+   "pull requests left alone": 1,
+   "lines added, median": 41.5,
+   "lines removed, median": 13.0,
+   "lines added": 1557,
+   "lines removed": 844,
+   "tests": {
+    "pull requests with tests that ran": 30,
+    "with a broken test": 0,
+    "with a new test that fails": 1
+   }
+  }
+ },
+ "with the list": {
+  "S": {
+   "pull requests": 15,
+   "comments": 35,
+   "met": 7,
+   "partly": 2,
+   "share met": 0.2,
+   "share met, interval": [
+    0.079,
+    0.355
+   ],
+   "share met or partly": 0.257,
+   "share met, each pull request the same": 0.217,
+   "pull requests with a met comment": 6,
+   "luck": {
+    "comments": 33,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     1,
+     3
+    ],
+    "exists or place": [
+     1,
+     16
+    ],
+    "other": [
+     5,
+     16
+    ]
+   },
+   "dollars": 0.338,
+   "runs without a price": 2,
+   "runs stopped at the time limit": 2,
+   "minutes": 9.058,
+   "minutes, mean": 11.67,
+   "edits": 89,
+   "other edits": 78,
+   "other edits by verdict": {
+    "useful": 65,
+    "needless": 12,
+    "wrong": 1
+   },
+   "other edits by kind": {
+    "code, needless": 4,
+    "code, useful": 16,
+    "code, wrong": 1,
+    "test, needless": 2,
+    "test, useful": 32,
+    "text, needless": 6,
+    "text, useful": 17
+   },
+   "share needless or wrong": 0.167,
+   "share needless or wrong, interval": [
+    0.078,
+    0.26
+   ],
+   "pull requests with a wrong edit": 1,
+   "pull requests left alone": 0,
+   "lines added, median": 65,
+   "lines removed, median": 19,
+   "lines added": 1334,
+   "lines removed": 416,
+   "tests": {
+    "pull requests with tests that ran": 15,
+    "with a broken test": 0,
+    "with a new test that fails": 1
+   }
+  },
+  "R": {
+   "pull requests": 15,
+   "comments": 35,
+   "met": 7,
+   "partly": 0,
+   "share met": 0.2,
+   "share met, interval": [
+    0.079,
+    0.353
+   ],
+   "share met or partly": 0.2,
+   "share met, each pull request the same": 0.217,
+   "pull requests with a met comment": 6,
+   "luck": {
+    "comments": 33,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     0,
+     3
+    ],
+    "exists or place": [
+     0,
+     16
+    ],
+    "other": [
+     7,
+     16
+    ]
+   },
+   "dollars": 0.259,
+   "runs without a price": 0,
+   "runs stopped at the time limit": 0,
+   "minutes": 2.427,
+   "minutes, mean": 4.46,
+   "edits": 59,
+   "other edits": 51,
+   "other edits by verdict": {
+    "useful": 45,
+    "needless": 5,
+    "wrong": 1
+   },
+   "other edits by kind": {
+    "code, needless": 2,
+    "code, useful": 15,
+    "test, useful": 10,
+    "text, needless": 3,
+    "text, useful": 20,
+    "text, wrong": 1
+   },
+   "share needless or wrong": 0.118,
+   "share needless or wrong, interval": [
+    0.036,
+    0.218
+   ],
+   "pull requests with a wrong edit": 1,
+   "pull requests left alone": 0,
+   "lines added, median": 49,
+   "lines removed, median": 14,
+   "lines added": 778,
+   "lines removed": 558,
+   "tests": {
+    "pull requests with tests that ran": 15,
+    "with a broken test": 0,
+    "with a new test that fails": 0
+   }
+  },
+  "B": {
+   "pull requests": 15,
+   "comments": 35,
+   "met": 15,
+   "partly": 5,
+   "share met": 0.429,
+   "share met, interval": [
+    0.243,
+    0.618
+   ],
+   "share met or partly": 0.571,
+   "share met, each pull request the same": 0.433,
+   "pull requests with a met comment": 10,
+   "luck": {
+    "comments": 33,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     1,
+     3
+    ],
+    "exists or place": [
+     4,
+     16
+    ],
+    "other": [
+     10,
+     16
+    ]
+   },
+   "dollars": 0.334,
+   "runs without a price": 0,
+   "runs stopped at the time limit": 0,
+   "minutes": 2.138,
+   "minutes, mean": 3.26,
+   "findings": 153
+  }
+ },
+ "after training": {
+  "S": {
+   "pull requests": 7,
+   "comments": 26,
+   "met": 0,
+   "partly": 2,
+   "share met": 0.0,
+   "share met, interval": [
+    0.0,
+    0.0
+   ],
+   "share met or partly": 0.077,
+   "share met, each pull request the same": 0.0,
+   "pull requests with a met comment": 0,
+   "luck": {
+    "comments": 26,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     0,
+     3
+    ],
+    "exists or place": [
+     0,
+     15
+    ],
+    "other": [
+     0,
+     8
+    ]
+   },
+   "dollars": 0.499,
+   "runs without a price": 3,
+   "runs stopped at the time limit": 3,
+   "minutes": 22.765,
+   "minutes, mean": 17.95,
+   "edits": 57,
+   "other edits": 55,
+   "other edits by verdict": {
+    "useful": 49,
+    "needless": 5,
+    "wrong": 1
+   },
+   "other edits by kind": {
+    "code, needless": 1,
+    "code, useful": 17,
+    "code, wrong": 1,
+    "test, needless": 1,
+    "test, useful": 22,
+    "text, needless": 3,
+    "text, useful": 10
+   },
+   "share needless or wrong": 0.109,
+   "share needless or wrong, interval": [
+    0.049,
+    0.172
+   ],
+   "pull requests with a wrong edit": 1,
+   "pull requests left alone": 0,
+   "lines added, median": 134,
+   "lines removed, median": 23,
+   "lines added": 1161,
+   "lines removed": 186,
+   "tests": {
+    "pull requests with tests that ran": 7,
+    "with a broken test": 0,
+    "with a new test that fails": 2
+   }
+  },
+  "R": {
+   "pull requests": 7,
+   "comments": 26,
+   "met": 0,
+   "partly": 0,
+   "share met": 0.0,
+   "share met, interval": [
+    0.0,
+    0.0
+   ],
+   "share met or partly": 0.0,
+   "share met, each pull request the same": 0.0,
+   "pull requests with a met comment": 0,
+   "luck": {
+    "comments": 26,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     0,
+     3
+    ],
+    "exists or place": [
+     0,
+     15
+    ],
+    "other": [
+     0,
+     8
+    ]
+   },
+   "dollars": 0.351,
+   "runs without a price": 1,
+   "runs stopped at the time limit": 1,
+   "minutes": 11.53,
+   "minutes, mean": 12.24,
+   "edits": 26,
+   "other edits": 26,
+   "other edits by verdict": {
+    "useful": 23,
+    "needless": 2,
+    "wrong": 1
+   },
+   "other edits by kind": {
+    "code, needless": 1,
+    "code, useful": 13,
+    "code, wrong": 1,
+    "test, useful": 2,
+    "text, needless": 1,
+    "text, useful": 8
+   },
+   "share needless or wrong": 0.115,
+   "share needless or wrong, interval": [
+    0.036,
+    0.207
+   ],
+   "pull requests with a wrong edit": 1,
+   "pull requests left alone": 0,
+   "lines added, median": 57,
+   "lines removed, median": 15,
+   "lines added": 513,
+   "lines removed": 110,
+   "tests": {
+    "pull requests with tests that ran": 7,
+    "with a broken test": 0,
+    "with a new test that fails": 1
+   }
+  }
+ },
+ "public projects": {
+  "S": {
+   "pull requests": 24,
+   "comments": 54,
+   "met": 12,
+   "partly": 1,
+   "share met": 0.222,
+   "share met, interval": [
+    0.113,
+    0.353
+   ],
+   "share met or partly": 0.241,
+   "share met, each pull request the same": 0.24,
+   "pull requests with a met comment": 10,
+   "luck": {
+    "comments": 48,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     1,
+     3
+    ],
+    "exists or place": [
+     1,
+     13
+    ],
+    "other": [
+     10,
+     38
+    ]
+   },
+   "dollars": 0.276,
+   "runs without a price": 3,
+   "runs stopped at the time limit": 4,
+   "minutes": 8.322,
+   "minutes, mean": 11.27,
+   "edits": 132,
+   "other edits": 118,
+   "other edits by verdict": {
+    "useful": 94,
+    "needless": 21,
+    "wrong": 3
+   },
+   "other edits by kind": {
+    "code, needless": 10,
+    "code, useful": 24,
+    "code, wrong": 2,
+    "test, needless": 6,
+    "test, useful": 50,
+    "text, needless": 5,
+    "text, useful": 20,
+    "text, wrong": 1
+   },
+   "share needless or wrong": 0.203,
+   "share needless or wrong, interval": [
+    0.149,
+    0.263
+   ],
+   "pull requests with a wrong edit": 3,
+   "pull requests left alone": 0,
+   "lines added, median": 45.5,
+   "lines removed, median": 16.0,
+   "lines added": 1979,
+   "lines removed": 665,
+   "tests": {
+    "pull requests with tests that ran": 24,
+    "with a broken test": 0,
+    "with a new test that fails": 2
+   }
+  },
+  "R": {
+   "pull requests": 24,
+   "comments": 54,
+   "met": 13,
+   "partly": 1,
+   "share met": 0.241,
+   "share met, interval": [
+    0.13,
+    0.368
+   ],
+   "share met or partly": 0.259,
+   "share met, each pull request the same": 0.26,
+   "pull requests with a met comment": 11,
+   "luck": {
+    "comments": 48,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     0,
+     3
+    ],
+    "exists or place": [
+     0,
+     13
+    ],
+    "other": [
+     13,
+     38
+    ]
+   },
+   "dollars": 0.223,
+   "runs without a price": 1,
+   "runs stopped at the time limit": 2,
+   "minutes": 2.033,
+   "minutes, mean": 4.35,
+   "edits": 88,
+   "other edits": 74,
+   "other edits by verdict": {
+    "useful": 60,
+    "needless": 13,
+    "wrong": 1
+   },
+   "other edits by kind": {
+    "code, needless": 9,
+    "code, useful": 23,
+    "test, useful": 12,
+    "text, needless": 4,
+    "text, useful": 25,
+    "text, wrong": 1
+   },
+   "share needless or wrong": 0.189,
+   "share needless or wrong, interval": [
+    0.086,
+    0.286
+   ],
+   "pull requests with a wrong edit": 1,
+   "pull requests left alone": 1,
+   "lines added, median": 37.5,
+   "lines removed, median": 10.0,
+   "lines added": 1124,
+   "lines removed": 735,
+   "tests": {
+    "pull requests with tests that ran": 24,
+    "with a broken test": 0,
+    "with a new test that fails": 0
+   }
+  }
+ },
+ "this repository": {
+  "S": {
+   "pull requests": 6,
+   "comments": 24,
+   "met": 0,
+   "partly": 2,
+   "share met": 0.0,
+   "share met, interval": [
+    0.0,
+    0.0
+   ],
+   "share met or partly": 0.083,
+   "share met, each pull request the same": 0.0,
+   "pull requests with a met comment": 0,
+   "luck": {
+    "comments": 24,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     0,
+     3
+    ],
+    "exists or place": [
+     0,
+     15
+    ],
+    "other": [
+     0,
+     6
+    ]
+   },
+   "dollars": 0.532,
+   "runs without a price": 3,
+   "runs stopped at the time limit": 3,
+   "minutes": 18.498,
+   "minutes, mean": 17.15,
+   "edits": 51,
+   "other edits": 49,
+   "other edits by verdict": {
+    "useful": 44,
+    "needless": 4,
+    "wrong": 1
+   },
+   "other edits by kind": {
+    "code, useful": 15,
+    "code, wrong": 1,
+    "test, needless": 1,
+    "test, useful": 20,
+    "text, needless": 3,
+    "text, useful": 9
+   },
+   "share needless or wrong": 0.102,
+   "share needless or wrong, interval": [
+    0.038,
+    0.173
+   ],
+   "pull requests with a wrong edit": 1,
+   "pull requests left alone": 0,
+   "lines added, median": 127.5,
+   "lines removed, median": 27.0,
+   "lines added": 881,
+   "lines removed": 182,
+   "tests": {
+    "pull requests with tests that ran": 6,
+    "with a broken test": 0,
+    "with a new test that fails": 2
+   }
+  },
+  "R": {
+   "pull requests": 6,
+   "comments": 24,
+   "met": 0,
+   "partly": 0,
+   "share met": 0.0,
+   "share met, interval": [
+    0.0,
+    0.0
+   ],
+   "share met or partly": 0.0,
+   "share met, each pull request the same": 0.0,
+   "pull requests with a met comment": 0,
+   "luck": {
+    "comments": 24,
+    "met": 0,
+    "partly": 0
+   },
+   "groups": {
+    "rule": [
+     0,
+     3
+    ],
+    "exists or place": [
+     0,
+     15
+    ],
+    "other": [
+     0,
+     6
+    ]
+   },
+   "dollars": 0.367,
+   "runs without a price": 1,
+   "runs stopped at the time limit": 1,
+   "minutes": 11.633,
+   "minutes, mean": 12.56,
+   "edits": 23,
+   "other edits": 23,
+   "other edits by verdict": {
+    "useful": 21,
+    "needless": 1,
+    "wrong": 1
+   },
+   "other edits by kind": {
+    "code, useful": 12,
+    "code, wrong": 1,
+    "test, useful": 2,
+    "text, needless": 1,
+    "text, useful": 7
+   },
+   "share needless or wrong": 0.087,
+   "share needless or wrong, interval": [
+    0.0,
+    0.167
+   ],
+   "pull requests with a wrong edit": 1,
+   "pull requests left alone": 0,
+   "lines added, median": 52.5,
+   "lines removed, median": 16.5,
+   "lines added": 433,
+   "lines removed": 109,
+   "tests": {
+    "pull requests with tests that ran": 6,
+    "with a broken test": 0,
+    "with a new test that fails": 1
+   }
+  }
+ },
+ "S minus R": {
+  "difference": -0.013,
+  "interval": [
+   -0.09,
+   0.049
+  ]
+ },
+ "B minus R, same pull requests": {
+  "difference": 0.229,
+  "interval": [
+   0.083,
+   0.405
+  ]
+ },
+ "each pull request": {
+  "xagent-4097": {
+   "S": "0 of 2",
+   "R": "0 of 2",
+   "B": "1 of 2"
+  },
+  "mteb-5378": {
+   "S": "0 of 2",
+   "R": "0 of 2"
+  },
+  "pennylane-10126": {
+   "S": "1 of 4",
+   "R": "1 of 4",
+   "B": "2 of 4"
+  },
+  "pr-agent-3279": {
+   "S": "1 of 2",
+   "R": "1 of 2"
+  },
+  "basstler-185": {
+   "S": "0 of 2",
+   "R": "0 of 2",
+   "B": "0 of 2"
+  },
+  "xagent-2104": {
+   "S": "0 of 3",
+   "R": "0 of 3"
+  },
+  "xagent-2125": {
+   "S": "2 of 2",
+   "R": "1 of 2",
+   "B": "1 of 2"
+  },
+  "xagent-2421": {
+   "S": "0 of 2",
+   "R": "0 of 2"
+  },
+  "harness-sdk-4348": {
+   "S": "1 of 2",
+   "R": "1 of 2",
+   "B": "1 of 2"
+  },
+  "basstler-139": {
+   "S": "0 of 12",
+   "R": "0 of 12"
+  },
+  "core-181386": {
+   "S": "1 of 2",
+   "R": "0 of 2",
+   "B": "1 of 2"
+  },
+  "mteb-5386": {
+   "S": "0 of 2",
+   "R": "0 of 2"
+  },
+  "pennylane-10099": {
+   "S": "0 of 2",
+   "R": "0 of 2",
+   "B": "1 of 2"
+  },
+  "pennylane-10130": {
+   "S": "2 of 2",
+   "R": "2 of 2"
+  },
+  "basstler-216": {
+   "S": "0 of 2",
+   "R": "0 of 2",
+   "B": "0 of 2"
+  },
+  "pennylane-10115": {
+   "S": "0 of 2",
+   "R": "0 of 2"
+  },
+  "opentelemetry-python-genai-681": {
+   "S": "0 of 3",
+   "R": "0 of 3",
+   "B": "3 of 3"
+  },
+  "core-181994": {
+   "S": "1 of 2",
+   "R": "1 of 2"
+  },
+  "core-181228": {
+   "S": "0 of 2",
+   "R": "0 of 2",
+   "B": "0 of 2"
+  },
+  "basstler-180": {
+   "S": "0 of 2",
+   "R": "0 of 2"
+  },
+  "NVFlare-5255": {
+   "S": "0 of 2",
+   "R": "0 of 2",
+   "B": "0 of 2"
+  },
+  "harness-sdk-4360": {
+   "S": "0 of 2",
+   "R": "1 of 2"
+  },
+  "superset-44091": {
+   "S": "0 of 2",
+   "R": "2 of 2",
+   "B": "2 of 2"
+  },
+  "google-cloud-python-18486": {
+   "S": "0 of 2",
+   "R": "0 of 2"
+  },
+  "basstler-478": {
+   "S": "0 of 4",
+   "R": "0 of 4",
+   "B": "0 of 4"
+  },
+  "deer-flow-5248": {
+   "S": "1 of 2",
+   "R": "1 of 2"
+  },
+  "superset-44021": {
+   "S": "1 of 2",
+   "R": "1 of 2",
+   "B": "1 of 2"
+  },
+  "deer-flow-5214": {
+   "S": "0 of 4",
+   "R": "0 of 4"
+  },
+  "deer-flow-5167": {
+   "S": "1 of 2",
+   "R": "1 of 2",
+   "B": "2 of 2"
+  },
+  "basstler-442": {
+   "S": "0 of 2",
+   "R": "0 of 2"
+  }
+ },
+ "dollars of all runs with a price": 19.37,
+ "dollars of the grading": 12.11,
+ "met by": {
+  "both": 10,
+  "only S": 2,
+  "only R": 3,
+  "neither": 63
+ }
+}
