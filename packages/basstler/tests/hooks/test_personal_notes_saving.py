@@ -16,6 +16,7 @@ from basstler.locations import PluginLocation, ProjectLocation
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.text_file import TextFile
 
+from basstler_testing.constants.notes import ScratchBranch
 from basstler_testing.constants.paths import PersonalNotesPath
 from basstler_testing.scratch_repository import SCRATCH_IDENTITY, ScratchRepository
 
@@ -296,3 +297,42 @@ def test_the_projects_commit_hooks_do_not_stop_the_save(
         TextFile(path=checkout / ProjectLocation.PERSONAL_NOTES_DOCUMENT).read()
         == notes
     )
+
+
+# %% a separate notes repository that cannot be reached
+
+
+def test_notes_kept_elsewhere_are_never_saved_to_the_projects_own_repository(
+    notes_saving_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    The project may be public: origin's notes branch, which the checked-out branch's
+    upstream leads to, holds only the pointer to the notes repository.
+    """
+    repository = notes_saving_repository
+    repository.run_git("config", "--unset", PersonalNotesSetting.REMOTE.git_config_key)
+    repository.publish_origin_notes_branch(
+        files={
+            ProjectLocation.NOTES_REPOSITORY_POINTER: (
+                repository.notes_repository_pointer(
+                    repository=str(tmp_path / "unreachable-notes.git")
+                )
+            )
+        }
+    )
+    repository.run_git(
+        "push", "--quiet", "--set-upstream", "origin", ScratchBranch.WORK
+    )
+    read_origin_notes = ("ls-remote", "origin", ScratchBranch.PERSONAL_NOTES)
+    notes_before = repository.run_git(*read_origin_notes).stdout
+    repository.run_hook_script(script_name=PluginLocation.SESSION_START_SCRIPT.name)
+    repository.write(
+        relative_path=PersonalNotesPath.LOCAL_INSTRUCTIONS, content="- Private.\n"
+    )
+
+    saving = repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+
+    assert saving.returncode != 0
+    assert repository.run_git(*read_origin_notes).stdout == notes_before

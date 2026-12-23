@@ -126,6 +126,23 @@ def test_fetching_falls_back_to_the_current_branchs_upstream(notes_repository):
     assert notes_branch(notes_repository).fetch() == "fork"
 
 
+def test_notes_kept_elsewhere_are_never_fetched_from_the_projects_own_repository(
+    notes_repository,
+):
+    """
+    A save writes back to the remote the notes came from, and the project may be public.
+    """
+    notes_repository.run_git(
+        "remote", "add", "origin", str(notes_repository.notes_remote_path)
+    )
+    notes_repository.run_git(
+        "push", "--quiet", "--set-upstream", "origin", ScratchBranch.WORK
+    )
+    notes_repository.resolve_notes_remote_to(remote=Path("no-such-remote"))
+
+    assert notes_branch(notes_repository).candidate_remotes() == ["no-such-remote"]
+
+
 @pytest.mark.parametrize("configured_has_the_branch", [True, False])
 def test_the_serving_remote_is_the_one_the_branch_was_fetched_from(
     notes_repository, configured_has_the_branch: bool
