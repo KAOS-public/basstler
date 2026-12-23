@@ -29,6 +29,11 @@ NONE_TYPE = InstanceShape(DefinitionPlace("builtins.NoneType"))
 What ``None`` is.
 """
 
+TEXT = InstanceShape(DefinitionPlace("builtins.str"))
+"""
+What a text is.
+"""
+
 TRANSPARENT_FORMS = frozenset(
     (
         "typing.Annotated",
@@ -130,7 +135,24 @@ class TypeReading:
         :return: What it names in the end, ``None`` when that is unknown.
         """
         meaning = self.reader.meaning(expression, self.context)
-        return meaning if isinstance(meaning, NameTarget) else None
+        if not isinstance(meaning, NameTarget):
+            return None
+        is_text = DefinitionPlace(meaning.qualified_name, meaning.file) == (
+            TEXT.class_place
+        )
+        return None if is_text and self.is_of_commit(expression) else meaning
+
+    def is_of_commit(self, expression: ast.expr) -> bool:
+        """
+        :param expression: A name in an annotation.
+        :return: Whether the commit defines it, so that one meaning text may be the
+            alias of a type written in quotes.
+        """
+        path = ParsedSource.dotted_path(self.reader.without_arguments(expression))
+        named = path and self.reader.resolver.referred_to(
+            path, self.context.scopes, self.context.reading_at(expression)
+        )
+        return isinstance(named, NameTarget) and named.file is not None
 
     def shapes_of_subscript(self, annotation: ast.Subscript) -> Iterator[Shape]:
         """

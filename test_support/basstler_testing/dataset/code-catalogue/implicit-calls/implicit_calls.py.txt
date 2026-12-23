@@ -543,3 +543,20 @@ def distance_measured():
 
 def bytes_extended():
     return bytearray().extend(Everything())
+
+
+class Answering(dict):
+    """
+    A dictionary with an answer for every key.
+    """
+
+    def __missing__(self, key):
+        return key
+
+
+def reads_a_missing_key():
+    Answering()["missing"]
+
+
+def asks_for_a_missing_key():
+    Answering().get("missing")

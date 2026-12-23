@@ -36,7 +36,7 @@ from basstler.code_catalogue.effects.observations import (
     DeferredUse,
     VariableChange,
 )
-from basstler.code_catalogue.effects.type_reading import NONE_TYPE, TypeReading
+from basstler.code_catalogue.effects.type_reading import NONE_TYPE, TEXT, TypeReading
 from basstler.code_catalogue.effects.text_templates import (
     CONVERSIONS,
     FORMATTED,
@@ -147,11 +147,6 @@ NUMBERS = frozenset(
 )
 """
 The numbers a program writes.
-"""
-
-TEXT = InstanceShape(DefinitionPlace("builtins.str"))
-"""
-A string.
 """
 
 TRUTH = InstanceShape(DefinitionPlace("builtins.bool"))
@@ -536,7 +531,10 @@ class ExpressionReading(CallReading, ABC):
                 found.append(self.subscripted_class(one, shape, index, node))
                 continue
             is_plain = self.note_failed_lookup(shape, node)
-            if isinstance(shape, InstanceShape) and shape.class_place.file is None:
+            if isinstance(shape, InstanceShape) and (
+                shape.class_place.file is None
+                or self.is_handled_by_collection(shape, ("__getitem__",))
+            ):
                 self.look_up(shape, index, node.slice)
             given = None
             if not is_plain:
@@ -546,6 +544,14 @@ class ExpressionReading(CallReading, ABC):
             found.append(
                 given if given is not None else self.item(one, shape, node.slice)
             )
+            if isinstance(shape, InstanceShape) and self.is_handled_by_collection(
+                shape, ("__getitem__",)
+            ):
+                with self.perhaps():
+                    missing = self.operate(
+                        one, ("__missing__",), CallArguments((index,)), node
+                    )
+                found += [] if missing is None else [missing]
         joined = found[0].joined(*found[1:]) if found else NOTHING
         return joined.decided_by(index.sources)
 
@@ -1306,6 +1312,7 @@ class ExpressionReading(CallReading, ABC):
                     shape.class_place in self.knowledge.classes.entries
                     or shape.class_place.qualified_name == "os.environ"
                 )
+                and not self.is_handled_by_collection(shape, ("__contains__",))
             )
             if is_own:
                 given = self.operate(
@@ -1760,7 +1767,11 @@ class ExpressionReading(CallReading, ABC):
                 )
             elif not isinstance(shape, InstanceShape) or self.is_open(shape):
                 self.assume(Assumption.OPERATIONS_ARE_PLAIN)
-            elif shape.class_place.file is None:
+            if isinstance(shape, InstanceShape) and (
+                self.is_handled_by_collection(shape, (name,))
+                or not has_code
+                and not self.is_open(shape)
+            ):
                 self.look_up(shape, index, target.slice)
                 if isinstance(target.slice, ast.Slice) and value.is_reached:
                     self.iterate(value, target, ArgumentUse.COLLECT)

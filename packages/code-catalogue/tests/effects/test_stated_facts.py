@@ -8,6 +8,7 @@ import ast
 
 import pytest
 
+from basstler.code_catalogue.effects.certainty import Assumption
 from basstler.code_catalogue.effects.facts import FactsOfCommit
 
 from basstler_testing.constants.paths import CodeCatalogueSample
@@ -45,3 +46,14 @@ def test_functions_do_what_their_docstrings_state(
         for key, function in functions.items()
     }
     assert found == stated
+
+
+def test_comparing_inherited_collections_rests_on_plain_operations(
+    sample_facts: FactsOfCommit,
+):
+    """
+    Comparing two tuples runs the ``__eq__`` of what they hold, whose class is not
+    followed, so the answer says on what it rests.
+    """
+    (function,) = sample_facts.named("inheriting.compares_pairs")
+    assert Assumption.OPERATIONS_ARE_PLAIN in function.known.assumptions

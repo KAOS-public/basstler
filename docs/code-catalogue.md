@@ -68,7 +68,8 @@ nothing and is listed in `unreadable_project_files`.
 
 ## What is not in it
 
-- What the code of a body refers to or calls. The body is only hashed.
+- What the code of a body refers to or calls. The body is only hashed. It is read apart
+  from the catalogue: see [what the functions of a commit do](function-effects.md).
 - Fields a base class or a decorator other than the standard dataclass decorator adds.
 - What a type alias stands for: a reference names the alias, whose record holds its value
   as written.

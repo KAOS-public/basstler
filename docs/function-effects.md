@@ -48,8 +48,9 @@ able to turn out either way. The assumptions are:
 | branches are taken | Each condition on the way there can turn out as needed. |
 | no faults | No step fails for a wrong type, a missing name, or a lack of memory. |
 
-A step calling code outside the commit and the described standard library is open. So
-is every function that calls one with an open step. Nothing is concluded from silence
+A step calling code outside the commit and the described standard library is open. Of
+other libraries only krrood's base class for exceptions is described. Every function
+that calls one with an open step is open too. Nothing is concluded from silence
 there: "does not change files" is then undecided, not true.
 
 ## Asking
@@ -104,6 +105,8 @@ only, so each condition gives two queries: where it surely holds, and where it m
 - Remembering a result, as `functools.cache` does, is not told as a change.
 - Exceptions thrown into a generator from outside it, by closing it for example.
 - Changes to an object put more than two collections deep: those are unknown.
+- When Python deletes an object. What its `__del__` does is told of the function creating
+  the object, as unknown.
 - That an exception or the time a step takes says something of a result.
 - Names a star import brings, and modules imported from a directory no `pyproject.toml`
   declares: they are unknown.

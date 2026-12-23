@@ -122,10 +122,20 @@ HELD_OPERATIONS = MappingProxyType(
         "__repr__": ("__repr__",),
         "__str__": ("__repr__",),
         "__format__": ("__repr__",),
+        "__and__": ("__hash__", "__eq__"),
+        "__or__": ("__hash__", "__eq__"),
+        "__sub__": ("__hash__", "__eq__"),
+        "__xor__": ("__hash__", "__eq__"),
     }
 )
 """
 The methods each method of a library's collection runs on what the collection holds.
+"""
+
+ABSTRACT_COLLECTIONS = "collections.abc."
+"""
+How the paths of the abstract collections start, whose methods run those of the class
+inheriting them instead of handling what it holds themselves.
 """
 
 EXPLICIT_METHODS = frozenset(
@@ -2103,7 +2113,10 @@ class CallReading(ObjectReading, ABC):
             )
         if not isinstance(shape, InstanceShape):
             return None
-        if self.is_library_collection(shape) and names[0] in HELD_OPERATIONS:
+        running = names[:1] if names[0] == "__ne__" else names
+        if names[0] in HELD_OPERATIONS and self.is_handled_by_collection(
+            shape, running
+        ):
             for name in HELD_OPERATIONS[names[0]]:
                 self.operate_on_held(self.instance(shape, value), (name,), node)
         if self.is_exception(shape) and names[-1] == "__repr__":
@@ -2151,17 +2164,26 @@ class CallReading(ObjectReading, ABC):
                 return
             self.call_in_subclasses(shape, value, name, arguments, node)
 
-    def is_library_collection(self, shape: InstanceShape) -> bool:
+    def is_handled_by_collection(
+        self, shape: InstanceShape, names: tuple[str, ...]
+    ) -> bool:
         """
         :param shape: What an object is.
-        :return: Whether the library's own code compares and writes what it holds.
+        :param names: Methods, as :meth:`operate`.
+        :return: Whether they are those of a collection of the library, whose own code
+            compares, looks for and writes what the object holds.
         """
-        described = self.knowledge.library.classes.get(shape.class_place.qualified_name)
-        return (
-            shape.class_place.file is None
-            and described is not None
-            and described.held is not None
-        )
+        for base in self.knowledge.classes.lookup_order(shape.class_place):
+            if isinstance(base, ClassEntry) and base.method_names.intersection(names):
+                return False
+            if (
+                isinstance(base, DescribedBase)
+                and self.knowledge.library.classes[base.path].held is not None
+            ):
+                return shape.class_place.file is None or not base.path.startswith(
+                    ABSTRACT_COLLECTIONS
+                )
+        return False
 
     def is_exception(self, shape: InstanceShape) -> bool:
         """

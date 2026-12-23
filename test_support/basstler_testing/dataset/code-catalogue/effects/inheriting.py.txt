@@ -1,0 +1,140 @@
+"""
+Classes inheriting from the library's collections, whose code runs that of what they
+hold.
+"""
+
+from collections import OrderedDict
+from typing import NamedTuple
+
+SEEN = []
+
+
+class Part:
+    def __eq__(self, other):
+        """
+        calls: builtins.list.append
+        reads: inheriting.SEEN
+        changes: inheriting.SEEN
+        """
+        SEEN.append(other)
+        return True
+
+    def __hash__(self):
+        """
+        calls: builtins.list.append
+        reads: inheriting.SEEN
+        changes: inheriting.SEEN
+        """
+        SEEN.append(self)
+        return 1
+
+    def __repr__(self):
+        """
+        calls: builtins.list.append
+        reads: inheriting.SEEN
+        changes: inheriting.SEEN
+        """
+        SEEN.append(self)
+        return ""
+
+
+class Pair(NamedTuple):
+    first: Part
+    second: Part
+
+
+class Parts(list):
+    pass
+
+
+class PartsWithOwnMethods(list):
+    def __eq__(self, other):
+        """
+        """
+        return True
+
+    def __repr__(self):
+        """
+        """
+        return ""
+
+    def __contains__(self, item):
+        """
+        """
+        return True
+
+
+class Named(OrderedDict):
+    pass
+
+
+def compares_pairs(pair: Pair, other: Pair):
+    """
+    """
+    return pair == other
+
+
+def looks_in_a_pair(part: Part, pair: Pair):
+    """
+    calls: inheriting.Part.__eq__
+    reads: inheriting.SEEN
+    changes: inheriting.SEEN
+    """
+    return part in pair
+
+
+def looks_in_parts(part: Part, parts: Parts):
+    """
+    calls: inheriting.Part.__eq__
+    reads: inheriting.SEEN
+    changes: inheriting.SEEN
+    """
+    return part in parts
+
+
+def looks_in_parts_with_own_methods(part: Part, parts: PartsWithOwnMethods):
+    """
+    calls: inheriting.PartsWithOwnMethods.__contains__
+    """
+    return part in parts
+
+
+def compares_parts_with_own_methods(parts: PartsWithOwnMethods, others: list):
+    """
+    calls: inheriting.PartsWithOwnMethods.__eq__
+    """
+    return parts == others
+
+
+def writes_parts_with_own_methods(parts: PartsWithOwnMethods):
+    """
+    calls: builtins.str, inheriting.PartsWithOwnMethods.__repr__
+    """
+    return str(parts)
+
+
+def reads_by_a_key(named: Named, part: Part):
+    """
+    calls: inheriting.Part.__eq__, inheriting.Part.__hash__
+    reads: inheriting.SEEN
+    changes: inheriting.SEEN
+    """
+    return named[part]
+
+
+def writes_by_a_key(named: Named, part: Part):
+    """
+    calls: inheriting.Part.__eq__, inheriting.Part.__hash__
+    reads: inheriting.SEEN
+    changes: argument named, inheriting.SEEN
+    """
+    named[part] = 1
+
+
+def takes_common_parts(parts: set[Part], others: set[Part]):
+    """
+    calls: inheriting.Part.__eq__, inheriting.Part.__hash__
+    reads: inheriting.SEEN
+    changes: inheriting.SEEN
+    """
+    return parts & others

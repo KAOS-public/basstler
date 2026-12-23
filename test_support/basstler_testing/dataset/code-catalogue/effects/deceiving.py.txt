@@ -5,8 +5,11 @@ Functions doing something else than a quick reading of them suggests.
 import builtins
 import os
 import sys
+from typing import TypeAlias
 
 COUNT = 0
+
+QuotedLoud: TypeAlias = "Loud"
 
 
 class Quiet:
@@ -270,3 +273,10 @@ def reads_through_a_descriptor(thing: Described):
     changes: deceiving.COUNT
     """
     return thing.field
+
+
+def runs_what_a_quoted_alias_names(loud: QuotedLoud):
+    """
+    open: unknown class run
+    """
+    loud.run()

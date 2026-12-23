@@ -11,6 +11,9 @@ basstler code-questions functions-using-type <type> --commit <commit>
 basstler code-questions changed-bodies <base> <head>
 ```
 
+Two more commands, `effects` and `functions`, answer what functions call, read, change
+and raise: see [what the functions of a commit do](function-effects.md).
+
 A class or type is named by its full dotted path, one the commit only imports by the
 path it is imported by. When several files of the commit define the name, as two scripts
 of one name may, the question is refused until `--file <path>` says which. `--commit` is
