@@ -8,7 +8,12 @@ from __future__ import annotations
 import pytest
 
 from basstler.github.pull_request_state import LiveState
-from basstler.plan.dependencies import DependencyResolver, PlanDirectory
+from basstler.plan.dependencies import (
+    DependencyResolver,
+    ItemReference,
+    PlanDirectory,
+    UnresolvedDependency,
+)
 from basstler.plan.model import HandoverRecord, ItemStatus
 from basstler.recommender.dependent_items import DependentItems
 
@@ -166,4 +171,21 @@ def test_an_item_depending_on_a_whole_plan_waits_on_every_item_of_it(
             plan=experiment_plan.plan, item=depended_on
         )
         == 1
+    )
+
+
+# %% entries naming no item
+
+
+def test_an_entry_naming_nothing_is_kept_beside_the_items():
+    """
+    A mistyped entry holds its item for as long as nobody corrects it.
+    """
+    plan = resolved_plan(manifest_item("a", depends_on=["mistyped"]))
+    dependents = DependentItems.from_plans(plans=[plan])
+    [awaited_index] = dependents.itemless_node_indices_by_reference.values()
+    [waiting] = dependents.graph.predecessors(awaited_index)
+    assert waiting.item is plan.plan.items_by_identifier["a"]
+    assert dependents.graph[awaited_index] == UnresolvedDependency(
+        reference=ItemReference(item_identifier="mistyped", plan_id=plan.plan.id)
     )

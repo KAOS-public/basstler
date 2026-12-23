@@ -18,12 +18,12 @@ from pathlib import Path
 from typing import Any
 
 from declared_pairs import DeclaredPairs, PullRequestPair
+from dependency_use import DependencyUse, MergedChange
 from plan_history import NotesHistory
 from public_files import DATA, PublicFiles
 from pull_requests import PullRequestListing
 
 from basstler.git.commands import GitCommandRunner
-from basstler.plan.waits.dependency_use import DependencyUse, MergedChange
 
 SEED = 20261223
 """

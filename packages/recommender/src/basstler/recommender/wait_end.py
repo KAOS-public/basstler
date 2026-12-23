@@ -6,12 +6,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from functools import cached_property
 from typing import Any
 
 from basstler.github.repository import PullRequestReference
 from basstler.json_model import JSONSerializable
 from basstler.plan.dependencies import Dependency, ItemDependency
+from basstler.recommender.review_queue import ReviewQueue
 
 # %% the kinds of end
 
@@ -67,17 +67,24 @@ class WaitEndKind(StrEnum):
     """
 
     @property
-    def is_worked_on_by_nobody(self) -> bool:
+    def is_stuck(self) -> bool:
         """
-        Whether no session and no person is about to end the wait.
+        Whether the wait was begun or planned and then stopped, unlike one on work that
+        is only next in the backlog.
         """
         return self in {
-            WaitEndKind.NOT_STARTED,
             WaitEndKind.STALLED,
             WaitEndKind.DEFERRED,
             WaitEndKind.CIRCLE,
             WaitEndKind.MISSING,
         }
+
+    @property
+    def is_worked_on_by_nobody(self) -> bool:
+        """
+        Whether no session and no person is about to end the wait.
+        """
+        return self.is_stuck or self is WaitEndKind.NOT_STARTED
 
     @property
     def holds_whatever_it_waits_on(self) -> bool:
@@ -89,6 +96,79 @@ class WaitEndKind(StrEnum):
             WaitEndKind.MISSING,
             WaitEndKind.ELSEWHERE,
         }
+
+
+# %% what a plan warns of
+
+
+class CaveatCue(StrEnum):
+    """
+    Words, in lower case, by which an item's note says to settle something before it is
+    begun.
+    """
+
+    OVERLAP = "overlaps"
+    """
+    Names work that changes the same code.
+    """
+
+    WAIT = "waits for"
+    """
+    Names something its ``depends_on`` does not.
+    """
+
+    QUESTION = "ask the"
+    """
+    Sends a question to the owner.
+    """
+
+    PERMISSION = "ask before"
+    """
+    Asks for permission.
+    """
+
+    CHOICE_LEFT_OPEN = "decide in"
+    """
+    Leaves a choice to whoever begins the item.
+    """
+
+    CHOICE_TO_BE_MADE = "decided in"
+    """
+    :attr:`CHOICE_LEFT_OPEN`, of the choice itself.
+    """
+
+    JOINT_DECISION = "decide with"
+    """
+    Leaves a choice to be made with the owner.
+    """
+
+    USER_DECISION = "user decides"
+    """
+    Leaves a choice to the user.
+    """
+
+    PAST_DECISION = "owner's decision"
+    """
+    Quotes a decision that binds the item.
+    """
+
+    OWNER_STEP = "only the owner"
+    """
+    Names a step no session can take.
+    """
+
+    @classmethod
+    def sentences_with_one(cls, *, note: str) -> tuple[str, ...]:
+        """
+        :param note: An item's note.
+        :return: Each of its sentences holding a cue, on one line.
+        """
+        sentences = " ".join(note.split()).split(". ")
+        return tuple(
+            sentence.removesuffix(".")
+            for sentence in sentences
+            if any(cue in sentence.lower() for cue in cls)
+        )
 
 
 # %% one end
@@ -121,6 +201,11 @@ class WaitEnd(JSONSerializable):
     Those of :attr:`held_items` that wait on no other end.
     """
 
+    freed_items: frozenset[str]
+    """
+    Those of :attr:`held_items` with nothing left to wait for once it lands.
+    """
+
     direct_dependents: tuple[str, ...]
     """
     The open items whose ``depends_on`` names it, or its whole plan.
@@ -134,7 +219,7 @@ class WaitEnd(JSONSerializable):
     @property
     def names(self) -> tuple[str, ...]:
         """
-        Each of :attr:`dependencies` as ``<plan-id>/<item-id>``.
+        Each of :attr:`dependencies` as an entry of any plan names it.
         """
         return tuple(dependency.reference.text for dependency in self.dependencies)
 
@@ -199,10 +284,20 @@ class WaitEnd(JSONSerializable):
             return ()
         return tuple(self.item_dependency.item.blockers)
 
-    @cached_property
-    def way_out(self) -> str:
+    @property
+    def caveats(self) -> tuple[str, ...]:
         """
-        One sentence saying what ends the wait.
+        What its plan entry says to settle before beginning it, while nobody did.
+        """
+        if self.kind is not WaitEndKind.NOT_STARTED:
+            return ()
+        return CaveatCue.sentences_with_one(note=self.item_dependency.item.notes or "")
+
+    def way_out(self, *, review_queue: ReviewQueue) -> str:
+        """
+        :param review_queue: The owner's pull requests waiting for review.
+        :return: One sentence saying what ends the wait; never to begin new work while
+            the owner's own limit forbids it.
         """
         dependents = ", ".join(self.direct_dependents)
         plan_and_item = " ".join(self.dependencies[0].reference.named_parts)
@@ -215,16 +310,14 @@ class WaitEnd(JSONSerializable):
                     if self.conflicts_with_base
                     else "R"
                 )
-                return (
-                    f"{resolving}eview pull request {self.pull_request.number}. "
-                    f"Until it merges, "
-                    f"build on its branch {self.item_dependency.item.branch}: "
-                    f"{dependents}."
-                )
+                return f"{resolving}eview pull request {self.pull_request.number}."
             case WaitEndKind.AWAITING_ANSWER:
                 return f"Settle what the plan writes down as holding {self.name}."
             case WaitEndKind.NOT_STARTED:
-                return f"Start it: /plan-item-kickoff {plan_and_item}"
+                kickoff = f"/plan-item-kickoff {plan_and_item}"
+                if review_queue.is_over_limit:
+                    return f"Not now, by your own limit: review first, then {kickoff}"
+                return f"Start it: {kickoff}"
             case WaitEndKind.STALLED:
                 return f"Take it up again: /plan-item-resolve {plan_and_item}"
             case WaitEndKind.DEFERRED:
@@ -244,6 +337,10 @@ class WaitEnd(JSONSerializable):
                 return "Look it up in the repository it belongs to."
 
     def to_json(self) -> dict[str, Any]:
+        """
+        :return: The end without what its plan entry says, which may quote what only the
+            plan's owner may read.
+        """
         return {
             "kind": self.kind.value,
             "names": list(self.shareable_names),
@@ -253,8 +350,10 @@ class WaitEnd(JSONSerializable):
                 if self.pull_request is None or self.kind is WaitEndKind.ELSEWHERE
                 else self.pull_request.number
             ),
+            "conflicts_with_base": self.conflicts_with_base,
+            "freed_items": sorted(self.freed_items),
             "held_items": sorted(self.held_items),
             "items_held_by_it_alone": sorted(self.items_held_by_it_alone),
             "direct_dependents": list(self.direct_dependents),
-            "way_out": self.way_out,
+            "caveat_count": len(self.caveats),
         }

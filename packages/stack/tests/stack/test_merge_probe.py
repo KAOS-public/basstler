@@ -45,24 +45,6 @@ def probe(
     )
 
 
-def conflicting_feature(checkout: ForkCheckout) -> str:
-    """
-    Publish a feature branch and a base that both rewrite the same file differently.
-
-    :param checkout: The checkout to build them in.
-    :return: The file both sides changed.
-    """
-    shared_file = checkout.own_file(branch=StackBranch.BASE)
-    checkout.commit_on(
-        branch=StackBranch.BASE, name=shared_file, content="the base's line\n"
-    )
-    checkout.branch_from(name=StackBranch.FEATURE, start_point=f"{StackBranch.BASE}~1")
-    checkout.commit_on(
-        branch=StackBranch.FEATURE, name=shared_file, content="the feature's line\n"
-    )
-    return shared_file
-
-
 # %% the verdict
 
 
@@ -87,7 +69,7 @@ def test_a_conflicting_branch_names_every_conflicting_path(
     """
     A conflicting branch names every conflicting path.
     """
-    shared_file = conflicting_feature(fork_checkout)
+    shared_file = fork_checkout.publish_conflicting_feature()
 
     result = probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
 
@@ -101,7 +83,7 @@ def test_the_probe_reports_the_commits_it_merged(fork_checkout: ForkCheckout):
     """
     The probe reports the commits it merged.
     """
-    conflicting_feature(fork_checkout)
+    fork_checkout.publish_conflicting_feature()
 
     report = json.loads(
         probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE).stdout
@@ -140,7 +122,7 @@ def test_two_probes_of_the_same_state_report_the_same(fork_checkout: ForkCheckou
     """
     Two probes of the same state report the same.
     """
-    conflicting_feature(fork_checkout)
+    fork_checkout.publish_conflicting_feature()
 
     first = probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
     second = probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
@@ -164,7 +146,7 @@ def test_a_conflict_is_described_on_stderr(fork_checkout: ForkCheckout):
     """
     A conflict is described in words on stderr, not only by its exit status.
     """
-    conflicting_feature(fork_checkout)
+    fork_checkout.publish_conflicting_feature()
 
     result = probe(fork_checkout, StackBranch.BASE, StackBranch.FEATURE)
 

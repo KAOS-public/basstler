@@ -1,14 +1,14 @@
 """
-Tests for :mod:`basstler.plan.waits.graph`: what each open item's wait ends in.
+Tests for :mod:`basstler.recommender.waits`: what each open item's wait ends in.
 """
 
 from __future__ import annotations
 
 import pytest
 
-from basstler.plan.waits.ends import WaitEnd, WaitEndKind
+from basstler.recommender.wait_end import WaitEnd, WaitEndKind
 
-from basstler_testing.plan.endless_waits import AwaitedItem, read_wait_graph
+from basstler_testing.endless_waits import AwaitedItem, read_waits
 
 # %% the ends
 
@@ -18,7 +18,7 @@ def end_named(*, name: str) -> WaitEnd:
     :param name: What an end of the dataset waits on.
     :return: That end.
     """
-    return next(end for end in read_wait_graph().ends() if name in end.names)
+    return next(end for end in read_waits().ends() if name in end.names)
 
 
 @pytest.mark.parametrize(
@@ -28,6 +28,7 @@ def end_named(*, name: str) -> WaitEnd:
         (AwaitedItem.DRAFTED_AND_PASSING, WaitEndKind.AWAITING_REVIEW),
         (AwaitedItem.DRAFTED_LONG_AGO, WaitEndKind.AWAITING_REVIEW),
         (AwaitedItem.DRAFTED_AND_FAILING, WaitEndKind.STALLED),
+        (AwaitedItem.DRAFTED_AND_CONFLICTING, WaitEndKind.STALLED),
         (AwaitedItem.OPEN_FOR_REVIEW, WaitEndKind.AWAITING_REVIEW),
         (AwaitedItem.CLOSED, WaitEndKind.MISSING),
         (AwaitedItem.UNDECIDED, WaitEndKind.AWAITING_ANSWER),
@@ -94,7 +95,7 @@ def test_a_landed_dependency_holds_nothing():
     """
     An item whose every dependency merged is not held.
     """
-    assert AwaitedItem.WAITS_ON_MERGED not in read_wait_graph().held_items
+    assert AwaitedItem.WAITS_ON_MERGED not in read_waits().held_items
 
 
 def test_a_deferred_item_ends_the_wait_though_it_waits_itself():
@@ -120,12 +121,87 @@ def test_an_item_of_a_repository_not_followed_is_not_counted():
     """
     Only followed items are open items.
     """
-    assert AwaitedItem.ELSEWHERE not in read_wait_graph().open_items
+    assert AwaitedItem.ELSEWHERE not in read_waits().open_items
 
 
-def test_the_end_holding_the_most_comes_first():
+# %% what an end frees
+
+
+def test_an_end_frees_what_waits_on_nothing_else():
     """
-    The ends are ranked by how many items they hold.
+    What only waits on it through another item still waits on that item.
     """
-    held_counts = [len(end.held_items) for end in read_wait_graph().ends()]
-    assert held_counts == sorted(held_counts, reverse=True)
+    assert end_named(name=AwaitedItem.STARTABLE).freed_items == {AwaitedItem.WAITS_ONCE}
+
+
+def test_an_item_that_still_needs_an_answer_is_not_freed():
+    """
+    A written question holds an item as much as a dependency does.
+    """
+    assert end_named(name=AwaitedItem.OPEN_FOR_REVIEW).freed_items == {
+        AwaitedItem.BEGUN,
+        AwaitedItem.STACKED,
+    }
+
+
+def test_a_circle_frees_only_what_is_outside_it():
+    """
+    Its members are what has to land.
+    """
+    assert end_named(name=AwaitedItem.EGG).freed_items == {AwaitedItem.FARMER}
+
+
+def test_the_end_freeing_the_most_comes_first():
+    """
+    Of two ends freeing as many items, the one holding more comes first.
+    """
+    ranks = [(len(end.freed_items), len(end.held_items)) for end in read_waits().ends()]
+    assert ranks == sorted(ranks, reverse=True)
+
+
+# %% what a session could begin
+
+
+@pytest.mark.parametrize(
+    ("held", "is_buildable"),
+    [
+        (AwaitedItem.BUILDABLE, True),
+        (AwaitedItem.BUILDABLE_AFTER_MERGING, True),
+        (AwaitedItem.BUILDABLE_ON_THE_STACK, True),
+        (AwaitedItem.BEGUN, False),
+        (AwaitedItem.UNDECIDED_AND_HELD, False),
+        (AwaitedItem.WAITS_ONCE, False),
+        (AwaitedItem.WAITS_TWICE, False),
+        (AwaitedItem.WAITS_ON_THE_REST, False),
+    ],
+)
+def test_only_an_item_nobody_began_on_finished_branches_could_be_begun(
+    held: AwaitedItem, is_buildable: bool
+):
+    """
+    Every branch it would build on holds finished work, and nothing else holds it.
+    """
+    found = {buildable.name for buildable in read_waits().buildable_items()}
+    assert (held in found) is is_buildable
+
+
+@pytest.mark.parametrize(
+    ("held", "branch_names"),
+    [
+        (AwaitedItem.BUILDABLE, ()),
+        (AwaitedItem.BUILDABLE_AFTER_MERGING, ("drafted-and-conflicting",)),
+        (AwaitedItem.BUILDABLE_ON_THE_STACK, ("stacked",)),
+    ],
+)
+def test_an_item_that_could_be_begun_names_the_branches_that_conflict(
+    held: AwaitedItem, branch_names: tuple[str, ...]
+):
+    """
+    Building on a branch that no longer merges passes its conflicts on.
+    """
+    [buildable] = [
+        buildable
+        for buildable in read_waits().buildable_items()
+        if buildable.name == held
+    ]
+    assert buildable.conflicting_branch_names == branch_names

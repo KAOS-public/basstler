@@ -16,7 +16,7 @@ from basstler.git.commands import GitCommandRunner
 from basstler.locations import ProjectLocation
 
 from basstler_testing.constants.paths import DatasetLocation
-from basstler_testing.constants.stack import RemoteName
+from basstler_testing.constants.stack import RemoteName, StackBranch
 from basstler_testing.scratch_repository import (
     ScratchClone,
     initialize_bare_repository,
@@ -182,6 +182,22 @@ class ForkCheckout(ScratchClone):
         self.run_git("push", "--quiet", RemoteName.ORIGIN, f"{branch}:{branch}")
         self.run_git("fetch", "--quiet", RemoteName.ORIGIN)
         return commit
+
+    def publish_conflicting_feature(self) -> str:
+        """
+        Publish a feature branch and a base that both rewrite the same file differently.
+
+        :return: The file both sides changed.
+        """
+        shared_file = self.own_file(branch=StackBranch.BASE)
+        self.commit_on(
+            branch=StackBranch.BASE, name=shared_file, content="the base's line\n"
+        )
+        self.branch_from(name=StackBranch.FEATURE, start_point=f"{StackBranch.BASE}~1")
+        self.commit_on(
+            branch=StackBranch.FEATURE, name=shared_file, content="the feature's line\n"
+        )
+        return shared_file
 
     def published_commit(self, *, remote: str, branch: str) -> str:
         """

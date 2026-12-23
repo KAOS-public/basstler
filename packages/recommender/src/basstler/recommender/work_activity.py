@@ -5,8 +5,9 @@ Whether anybody is working on a planned item, read from its pull request and its
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timedelta
+from functools import cached_property
 
 from basstler.github.pull_request_state import (
     LivePullRequests,
@@ -14,14 +15,11 @@ from basstler.github.pull_request_state import (
     PullRequestRecord,
 )
 from basstler.github.repository import Repository
-from basstler.github.stack_configuration import (
-    CommittedStackConfiguration,
-    StackSetting,
-)
 from basstler.github.states import CombinedCheckState
-from basstler.plan.dependencies import Dependency, ItemDependency, PlanDependency
+from basstler.plan.dependencies import Dependency, ItemDependency
+from basstler.plan.item_live_state import ConflictSource
 from basstler.plan.model import HandoverRecord, ItemStatus
-from basstler.plan.waits.ends import WaitEndKind
+from basstler.recommender.wait_end import WaitEndKind
 
 # %% what was read
 
@@ -47,9 +45,14 @@ class WorkActivity:
     The moment both were read.
     """
 
-    followed_repository: Repository | None = None
+    conflict_source: ConflictSource
     """
-    The one repository whose items are followed, ``None`` to follow every one.
+    Whether a pull request of :attr:`followed_repository` merges into its base.
+    """
+
+    followed_repository: Repository
+    """
+    The one repository whose items are followed.
     """
 
     quiet_after: timedelta = timedelta(days=7)
@@ -57,21 +60,12 @@ class WorkActivity:
     How long after its last commit a branch counts as no longer worked on.
     """
 
-    needs_resolution_label: str = field(
-        default_factory=lambda: CommittedStackConfiguration().values()[
-            StackSetting.NEEDS_RESOLUTION_LABEL
-        ]
-    )
-    """
-    The label marking a pull request that conflicts with its base.
-    """
-
     def is_followed(self, *, dependency: ItemDependency) -> bool:
         """
         :param dependency: A planned item.
         :return: Whether its repository is one whose items are followed.
         """
-        return self.followed_repository in (None, dependency.repository)
+        return dependency.repository == self.followed_repository
 
     def has_recent_commit(self, *, branch_name: str | None) -> bool:
         """
@@ -93,17 +87,75 @@ class WorkActivity:
             dependency.repository.full_name
         ][str(dependency.item.pull_request_number)]
 
-    def conflicts(self, *, dependency: Dependency) -> bool:
+    def conflicts(self, *, dependency: ItemDependency) -> bool:
         """
-        :param dependency: Something waited on.
-        :return: Whether it is an item whose open pull request conflicts with its base.
+        :param dependency: A followed item with an open pull request.
+        :return: Whether the pull request does not merge into its base.
+        """
+        return self.is_kept_apart(
+            branch_name=dependency.item.branch,
+            base_name=self.record_of(dependency=dependency).base,
+        )
+
+    def conflicts_with_default_branch(self, *, dependency: ItemDependency) -> bool:
+        """
+        :param dependency: A followed item with an open pull request.
+        :return: Whether its branch does not merge into the default branch, which a
+            branch stacked on another may not though it merges into that one.
+        """
+        return self.is_kept_apart(
+            branch_name=dependency.item.branch, base_name=self.default_branch_name
+        )
+
+    @cached_property
+    def default_branch_name(self) -> str | None:
+        """
+        The default branch of :attr:`followed_repository`, ``None`` when no pull request
+        read merges into it.
+        """
+        records = self.live_pull_requests.pull_requests_by_repository.get(
+            self.followed_repository.full_name, {}
+        )
+        return next(
+            (
+                record.base
+                for record in records.values()
+                if record.merges_into_default_branch
+            ),
+            None,
+        )
+
+    def is_kept_apart(self, *, branch_name: str | None, base_name: str | None) -> bool:
+        """
+        :param branch_name: The branch to merge.
+        :param base_name: The branch to merge it into.
+        :return: Whether merging them conflicts, or cannot be tried because either is
+            gone or not known.
+        """
+        return not self.last_commit_times.keys() >= {base_name, branch_name} or bool(
+            self.conflict_source.conflicting_paths(base=base_name, head=branch_name)
+        )
+
+    def checks_failed(self, *, dependency: ItemDependency) -> bool:
+        """
+        :param dependency: A followed item with an open pull request.
+        :return: Whether a check on the pull request's head failed.
+        """
+        checks = self.record_of(dependency=dependency).check_state
+        return checks is not None and checks.failed
+
+    def holds_finished_work(self, *, dependency: Dependency) -> bool:
+        """
+        :param dependency: Something waited on that has not landed.
+        :return: Whether it is an item whose open pull request nobody is still building
+            and whose checks did not fail, so that other work can be built on it.
         """
         return (
             isinstance(dependency, ItemDependency)
             and dependency.item.has_open_pull_request
-            and self.record_of(dependency=dependency).conflicts_with_base(
-                needs_resolution_label=self.needs_resolution_label
-            )
+            and self.kind_of(dependency=dependency)
+            in {WaitEndKind.AWAITING_REVIEW, WaitEndKind.STALLED}
+            and not self.checks_failed(dependency=dependency)
         )
 
     # %% the state of a dependency
@@ -111,13 +163,10 @@ class WorkActivity:
     def kind_of(self, *, dependency: Dependency) -> WaitEndKind:
         """
         :param dependency: Something waited on that has not landed.
-        :return: The kind of end a wait on it is once nothing else holds it; a plan's
-            items hold it for as long as one is open.
+        :return: The kind of end a wait on it is once nothing else holds it.
         """
         if dependency.is_deferred:
             return WaitEndKind.DEFERRED
-        if isinstance(dependency, PlanDependency) and dependency.plan.items:
-            return WaitEndKind.NOT_STARTED
         if not isinstance(dependency, ItemDependency):
             return (
                 WaitEndKind.ELSEWHERE
@@ -149,8 +198,10 @@ class WorkActivity:
         checks = self.record_of(dependency=dependency).check_state
         if is_recent and checks is not CombinedCheckState.SUCCESS:
             return WaitEndKind.BEING_BUILT
-        checks_fail = checks is not None and checks.failed
-        if not is_recent and (checks_fail or self.conflicts(dependency=dependency)):
+        if not is_recent and (
+            self.checks_failed(dependency=dependency)
+            or self.conflicts(dependency=dependency)
+        ):
             return WaitEndKind.STALLED
         return WaitEndKind.AWAITING_REVIEW
 

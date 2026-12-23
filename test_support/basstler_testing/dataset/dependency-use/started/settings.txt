@@ -1,3 +1,0 @@
-colour = red
-wheels = 4
-doors = 2

@@ -7,19 +7,40 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 from difflib import SequenceMatcher
+from enum import StrEnum
 from functools import cached_property
 from pathlib import PurePosixPath
+
+from python_definitions import PythonDefinitions
 
 from basstler.git.command_options import GitOption
 from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange, FileVersions
-from basstler.plan.waits.python_definitions import PythonDefinitions
 from basstler.regular_expression import CharacterClass
 
 SHORTEST_TELLING_NAME = 4
 """
 How many characters a name needs for its appearance in a change to say anything.
 """
+
+# %% reading who wrote a line
+
+
+class BlameOption(StrEnum):
+    """
+    The options git's blame is run with.
+    """
+
+    FULL_COMMIT_NAMES = "-l"
+    """
+    Names each commit in full.
+    """
+
+    IGNORE_WHITESPACE = "-w"
+    """
+    Credits a line to the commit that last changed more than its whitespace.
+    """
+
 
 # %% one file of a change
 
@@ -349,8 +370,8 @@ class MergedChange:
                 continue
             authorship = self.git.run(
                 "blame",
-                GitOption.FULL_COMMIT_NAMES,
-                GitOption.IGNORE_WHITESPACE,
+                BlameOption.FULL_COMMIT_NAMES,
+                BlameOption.IGNORE_WHITESPACE,
                 self.commit_range.base_commit,
                 GitOption.END_OF_OPTIONS,
                 (file.versions.previous_path or file.versions.path).as_posix(),

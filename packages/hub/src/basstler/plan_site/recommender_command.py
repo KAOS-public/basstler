@@ -1,31 +1,43 @@
 """
 The ``basstler recommender`` commands: checking the owner's priority policy and the plans
-against it.
+against it, and following what the plans' items wait on.
 """
 
 from __future__ import annotations
 
+import json
+import os
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Annotated
 
 import yaml
-from cyclopts import App
+from cyclopts import App, Parameter, validators
 
 from basstler.exit_codes import ExitCode
+from basstler.git.commands import GitCommandRunner
+from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.repository import GitHubAddress, Repository
 from basstler.github.repository_option import RepositoryOption
+from basstler.personal_notes.access import NotesRepositoryAccess
 from basstler.plan.dependencies import PlanDirectory
 from basstler.plan.exceptions import UnknownManifestValue
 from basstler.plan.structure import Plan
 from basstler.plan.validation import PlanValidator
 from basstler.plan_site.__main__ import HubSite, PlanSource
-from basstler.plan_site.exceptions import NoRegistryNamed, RegistryFileMissing
+from basstler.plan_site.exceptions import (
+    NoRegistryNamed,
+    RegistryFileMissing,
+    UnwritableOutputFile,
+)
 from basstler.plan_site.hub import NotesBranch, PlanHub
 from basstler.plan_site.local_commands import ServeSettings
 from basstler.plan_site.locations import SiteProjectLocation
+from basstler.plan_site.wait_reading import WaitReader
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.recommender.priority_policy import PriorityPolicy
+from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
 from basstler.text_file import TextFile
 
@@ -189,6 +201,20 @@ def report_undeclared_focus(
     return RecommenderExitCode.UNDECLARED_FOCUS
 
 
+# %% what the waits command is given
+
+PositiveCount = Annotated[int, Parameter(validator=validators.Number(gt=0))]
+"""
+How many of something to print, at least one.
+"""
+
+OutputFileOption = Annotated[
+    Path | None, Parameter(validator=UnwritableOutputFile.refuse)
+]
+"""
+Where to write something, refused before anything is read when it cannot be written.
+"""
+
 # %% the commands
 
 recommender_app = App(
@@ -263,6 +289,53 @@ def check_plan_focus(manifest: Path, policy: Path) -> RecommenderExitCode:
     return report_undeclared_focus(
         {plan.id: undeclared} if undeclared else {}, priority_policy
     )
+
+
+@recommender_app.command(name="waits")
+def show_waits(
+    repository: RepositoryOption = None,
+    limit: PositiveCount = 15,
+    data: OutputFileOption = None,
+    remote_root: str = GitHubAddress.WEB.value,
+) -> RecommenderExitCode:
+    """
+    Follow what every open plan item waits on to the end, and print the ends, the one
+    freeing the most items first, each with a way out.
+
+    :param repository: Whose plans to read, by default this checkout's.
+    :param limit: How many ends to print.
+    :param data: Where to write the ends as JSON.
+    :param remote_root: Where repositories are fetched from: GitHub, or a directory
+        standing in for it.
+    :raises NotesBranchUnavailableError: If the plans cannot be fetched.
+    """
+    project_root = Path.cwd()
+    git = GitCommandRunner(working_directory=project_root)
+    access = (
+        NotesRepositoryAccess.from_clone(
+            project_root=project_root, environment=os.environ
+        )
+        if repository is None
+        else None
+    )
+    followed = repository or Repository.from_configured_remote(git=git)
+    with tempfile.TemporaryDirectory() as scratch:
+        report = WaitReader(
+            repository=followed,
+            notes_repository=followed if access is None else access.notes_repository,
+            notes_branch_name=PersonalNotesSetting.BRANCH.resolve(
+                project_root=project_root, environment=os.environ
+            ),
+            pull_requests=GitHubPullRequestSource.from_environment(
+                reads_upstream_pull_requests=False
+            ),
+            scratch=Path(scratch),
+            remote_root=remote_root,
+        ).read()
+        logger.info(report.text(limit=limit))
+        if data is not None:
+            TextFile(path=data).write(text=json.dumps(report.to_json(), indent=1))
+    return RecommenderExitCode.SUCCESS
 
 
 if __name__ == "__main__":

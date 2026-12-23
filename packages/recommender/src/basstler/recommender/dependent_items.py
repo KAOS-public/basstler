@@ -6,11 +6,17 @@ from.
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import rustworkx
 
-from basstler.plan.dependencies import DependencyResolver, ItemReference
+from basstler.plan.dependencies import (
+    Dependency,
+    DependencyReference,
+    DependencyResolver,
+    ItemDependency,
+    ItemReference,
+)
 from basstler.plan.structure import Item, Plan
 
 # %% the dependents of an item
@@ -25,18 +31,23 @@ class DependentItems:
 
     graph: rustworkx.PyDiGraph = field(default_factory=rustworkx.PyDiGraph)
     """
-    Each item as a node holding it, with an edge from an item to each item it depends
-    on.
+    Each item as a node holding the :class:`~basstler.plan.dependencies.Dependency` on
+    it, with an edge from an item to each item it depends on.
+
+    An entry naming no item to wait on, such as a mistyped one, is a node of its own.
     """
 
     node_indices_by_reference: dict[ItemReference, int] = field(default_factory=dict)
     """
-    Each node's index in :attr:`graph`, by the reference naming its item and plan.
+    The index in :attr:`graph` of each item's node, by the reference naming the item and
+    its plan.
     """
 
-    set_aside_node_indices: set[int] = field(default_factory=set)
+    itemless_node_indices_by_reference: dict[DependencyReference, int] = field(
+        default_factory=dict
+    )
     """
-    The indices of the nodes whose item is set aside.
+    The index in :attr:`graph` of the node of each entry naming no item to wait on.
     """
 
     @classmethod
@@ -47,12 +58,6 @@ class DependentItems:
         :return: The graph over all of their items.
         """
         dependents = cls()
-        plans = tuple(plans)
-        for resolver in plans:
-            for item in resolver.plan.items:
-                index = dependents._node_index_of(plan=resolver.plan, item=item)
-                if resolver.plan.set_aside_of(item=item) is not None:
-                    dependents.set_aside_node_indices.add(index)
         for resolver in plans:
             for item in resolver.plan.items:
                 dependents._add_dependencies_of(item=item, resolver=resolver)
@@ -66,37 +71,79 @@ class DependentItems:
             other items.
         """
         waiting = rustworkx.ancestors(
-            self.graph, self._node_index_of(plan=plan, item=item)
+            self.graph,
+            self._node_index_of(dependency=self._dependency_on(plan=plan, item=item)),
         )
         return sum(
-            not self.graph[index].is_effectively_done()
-            and index not in self.set_aside_node_indices
+            not self.graph[index].target.is_effectively_done()
+            and self.graph[index].set_aside is None
             for index in waiting
         )
 
     def _add_dependencies_of(self, *, item: Item, resolver: DependencyResolver) -> None:
         """
-        Record an edge from one item to each item its ``depends_on`` names, every item
-        of a plan it depends on as a whole included.
+        Record an edge from one item to each item its ``depends_on`` names, or to the
+        entry itself when it names no item to wait on.
 
-        :param item: An item whose node the graph holds.
+        :param item: An item of the plan.
         :param resolver: The item's plan with its dependencies resolved.
         """
-        item_index = self._node_index_of(plan=resolver.plan, item=item)
+        item_index = self._node_index_of(
+            dependency=self._dependency_on(plan=resolver.plan, item=item)
+        )
         for dependency in resolver.dependencies_of(item=item):
-            for item_dependency in dependency.item_dependencies:
-                depended_on_index = self._node_index_of(
-                    plan=item_dependency.plan, item=item_dependency.item
+            for awaited in self._awaited_through(
+                dependency=dependency, plan=resolver.plan
+            ):
+                self.graph.add_edge(
+                    item_index, self._node_index_of(dependency=awaited), None
                 )
-                self.graph.add_edge(item_index, depended_on_index, None)
 
-    def _node_index_of(self, *, plan: Plan, item: Item) -> int:
+    @classmethod
+    def _awaited_through(
+        cls, *, dependency: Dependency, plan: Plan
+    ) -> list[Dependency]:
+        """
+        :param dependency: What an entry names.
+        :param plan: The plan writing the entry.
+        :return: Each item it names - of a whole plan those that are not deferred, which
+            is all a plan waits on to be done - or the entry itself when there is none.
+        """
+        awaited_items = [
+            cls._dependency_on(plan=awaited.plan, item=awaited.item)
+            for awaited in dependency.item_dependencies
+            if isinstance(dependency, ItemDependency) or not awaited.is_deferred
+        ]
+        return awaited_items or [
+            replace(
+                dependency,
+                reference=dependency.reference.qualified_in(plan_id=plan.id),
+            )
+        ]
+
+    @staticmethod
+    def _dependency_on(*, plan: Plan, item: Item) -> ItemDependency:
         """
         :param plan: The plan holding the item.
         :param item: An item of that plan.
-        :return: The index of the item's node, added when the item is new to the graph.
+        :return: The dependency on it, named as any plan may name it.
         """
-        reference = ItemReference(item_identifier=item.identifier, plan_id=plan.id)
-        if reference not in self.node_indices_by_reference:
-            self.node_indices_by_reference[reference] = self.graph.add_node(item)
-        return self.node_indices_by_reference[reference]
+        return ItemDependency(
+            reference=ItemReference(item_identifier=item.identifier, plan_id=plan.id),
+            item=item,
+            plan=plan,
+        )
+
+    def _node_index_of(self, *, dependency: Dependency) -> int:
+        """
+        :param dependency: What an entry names, its reference naming its plan.
+        :return: The index of its node, added when it is new to the graph.
+        """
+        indices = (
+            self.node_indices_by_reference
+            if isinstance(dependency, ItemDependency)
+            else self.itemless_node_indices_by_reference
+        )
+        if dependency.reference not in indices:
+            indices[dependency.reference] = self.graph.add_node(dependency)
+        return indices[dependency.reference]

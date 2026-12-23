@@ -4,12 +4,14 @@ The errors publishing and building the plan site raise.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path, PurePath
 from typing import TYPE_CHECKING
 
 from krrood.exceptions import DataclassException
+from krrood.patterns.called_positionally import called_positionally
 
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
@@ -396,3 +398,39 @@ class LocalSitePortTaken(DataclassException):
             f":{self.port}` names it, and on Windows `netstat -ano | findstr "
             f":{self.port}` its process id."
         )
+
+
+# %% writing what a command read
+
+
+@dataclass(kw_only=True)
+class UnwritableOutputFile(DataclassException, ValueError):
+    """
+    Raised when a command is told to write to a file it cannot write.
+    """
+
+    path: Path
+    """
+    The file named.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.path.as_posix()} cannot be written"
+
+    def suggest_correction(self) -> str:
+        return "name a file, not a directory, in a directory you may write to"
+
+    @called_positionally
+    @classmethod
+    def refuse(cls, path: Path | None) -> None:
+        """
+        Validate a command's option naming an output file, as cyclopts calls it.
+
+        :param path: The file named, ``None`` when the option was not given.
+        :raises UnwritableOutputFile: If it cannot be written.
+        """
+        if path is None:
+            return
+        written = path if path.exists() else path.parent
+        if path.is_dir() or not os.access(written, os.W_OK):
+            raise cls(path=path)

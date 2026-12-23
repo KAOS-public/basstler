@@ -35,6 +35,12 @@ items:
   pull_request_number: 3
   track: track
   status: in progress
+- id: drafted-and-conflicting
+  title: A quiet draft that no longer merges into its base
+  branch: drafted-and-conflicting
+  pull_request_number: 8
+  track: track
+  status: in progress
 - id: open-for-review
   title: A pull request out of draft
   branch: open-for-review
@@ -63,6 +69,9 @@ items:
   title: An item anyone could start
   track: track
   status: not started
+  notes: >-
+    Writes the list to a file. Overlaps the export item, which edits the same
+    module. Ask the user which format they want. It has no other effect.
 - id: put-off
   title: A deferred item
   track: track
@@ -98,6 +107,49 @@ items:
   depends_on:
   - waits-once
   - open-for-review
+- id: buildable
+  title: Held by reviews alone
+  track: track
+  status: not started
+  depends_on:
+  - drafted-long-ago
+  - open-for-review
+- id: buildable-after-merging
+  title: Held by a branch that conflicts
+  track: track
+  status: not started
+  depends_on:
+  - drafted-and-conflicting
+- id: begun
+  title: Held by a review, and begun all the same
+  branch: begun
+  pull_request_number: 9
+  track: track
+  status: in progress
+  depends_on:
+  - open-for-review
+- id: stacked
+  title: Held by a review of the branch it is stacked on
+  branch: stacked
+  pull_request_number: 10
+  track: track
+  status: in progress
+  depends_on:
+  - open-for-review
+- id: buildable-on-the-stack
+  title: Held by a branch stacked on another
+  track: track
+  status: not started
+  depends_on:
+  - stacked
+- id: undecided-and-held
+  title: Held by a review and by a question
+  track: track
+  status: not started
+  depends_on:
+  - open-for-review
+  blockers:
+  - Is it still wanted?
 - id: waits-on-the-rest
   title: Held by one end of every other kind
   track: track
@@ -107,6 +159,7 @@ items:
   - drafted-and-passing
   - drafted-long-ago
   - drafted-and-failing
+  - drafted-and-conflicting
   - closed
   - undecided
   - put-off

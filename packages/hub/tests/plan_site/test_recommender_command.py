@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from cyclopts import ValidationError
 
 from basstler.github.repository import Repository
 from basstler.plan.exceptions import UnknownManifestValue
@@ -28,6 +29,7 @@ from basstler.plan_site.recommender_command import (
     check_plan_focus,
     recommender_app,
     show_policy,
+    show_waits,
 )
 from basstler.playbook.command_group import CommandGroup
 from basstler.recommender.locations import RecommenderProjectLocation
@@ -266,3 +268,44 @@ def test_the_hub_adds_the_recommender_commands_to_the_default_playbook():
     Installing basstler mounts ``basstler recommender`` with no playbook opt-in.
     """
     assert CommandGroup(app=recommender_app) in HubContribution.playbook_components
+
+
+# %% the waits
+
+
+@pytest.mark.parametrize(
+    "refused",
+    [
+        ("--limit", "0"),
+        ("--limit", "-1"),
+        ("--data", "no-such-directory/waits.json"),
+        ("--data", "."),
+    ],
+)
+def test_a_value_the_command_cannot_use_is_refused_before_anything_is_read(
+    refused: tuple[str, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Reading takes most of a minute, so a file that cannot be written is told first.
+    """
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ValidationError):
+        recommender_app.parse_args(
+            ["waits", *refused], exit_on_error=False, print_error=False
+        )
+
+
+def test_a_file_that_can_be_written_is_accepted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    The file need not exist yet.
+    """
+    monkeypatch.chdir(tmp_path)
+    command, bound, _ = recommender_app.parse_args(
+        ["waits", "--limit", "1", "--data", "waits.json"],
+        exit_on_error=False,
+        print_error=False,
+    )
+    assert command is show_waits
+    assert bound.arguments["data"] == Path("waits.json")
