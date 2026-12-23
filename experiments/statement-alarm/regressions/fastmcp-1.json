@@ -964,5 +964,464 @@
   "repaired": [
    "tests/events/test_emit.py::test_a_model_without_for_subscription_takes_no_arguments"
   ]
+ },
+ "022dcfebfa53c90aa434f733dcf58b1cc2ecbe77": {
+  "date": "2026-11-25",
+  "title": "fix(skills): skip legacy backends and drop invalid entries in proxied skills/list (#6828)",
+  "tests": [
+   "tests/server/providers/proxy/test_skills.py"
+  ],
+  "regressions": {},
+  "ran": 33,
+  "repaired": [
+   "tests/server/providers/proxy/test_skills.py::test_invalid_backend_entry_is_omitted",
+   "tests/server/providers/proxy/test_skills.py::test_invalid_backend_page_is_an_internal_error",
+   "tests/server/providers/proxy/test_skills.py::test_legacy_backend_is_not_asked_for_skills"
+  ]
+ },
+ "5d39cc3be8faf1fa10f071c1667f3a948e8d0837": {
+  "date": "2026-11-24",
+  "title": "Declare event types as models, with emit or a reader (#6762)",
+  "tests": [
+   "tests/experimental/events/test_cli.py",
+   "tests/experimental/events/test_emit.py",
+   "tests/experimental/events/test_extension.py",
+   "tests/experimental/events/test_param_headers.py",
+   "tests/experimental/events/test_push_lifecycle.py",
+   "tests/experimental/events/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 97,
+  "repaired": [
+   "tests/experimental/events/test_cli.py::test_list_json",
+   "tests/experimental/events/test_cli.py::test_list_shows_event_types",
+   "tests/experimental/events/test_cli.py::test_watch_escapes_markup_in_a_server_error",
+   "tests/experimental/events/test_cli.py::test_watch_escapes_markup_in_what_the_server_sends",
+   "tests/experimental/events/test_cli.py::test_watch_prints_events_and_the_cursor_to_resume_from[poll]",
+   "tests/experimental/events/test_cli.py::test_watch_prints_events_and_the_cursor_to_resume_from[push]",
+   "tests/experimental/events/test_cli.py::test_watch_resumes_from_a_cursor",
+   "tests/experimental/events/test_cli.py::test_watch_unknown_event_exits",
+   "tests/experimental/events/test_emit.py::test_a_cursor_from_another_process_replays_the_buffer_as_a_gap",
+   "tests/experimental/events/test_emit.py::test_a_cursor_older_than_the_buffer_is_a_gap",
+   "tests/experimental/events/test_emit.py::test_a_generated_event_id_is_the_same_on_every_poll",
+   "tests/experimental/events/test_emit.py::test_a_model_declares_the_event_type",
+   "tests/experimental/events/test_emit.py::test_a_model_registers_as_one_event_type_only",
+   "tests/experimental/events/test_emit.py::test_a_model_without_for_subscription_takes_no_arguments",
+   "tests/experimental/events/test_emit.py::test_aliases_and_nested_values_survive_delivery",
+   "tests/experimental/events/test_emit.py::test_an_inherited_for_subscription_is_the_hook",
+   "tests/experimental/events/test_emit.py::test_arguments_that_do_not_fit_for_subscription_are_rejected",
+   "tests/experimental/events/test_emit.py::test_each_subscription_gets_its_own_copy",
+   "tests/experimental/events/test_emit.py::test_emitting_an_unregistered_model_is_an_error",
+   "tests/experimental/events/test_emit.py::test_for_subscription_must_be_a_sync_instance_method",
+   "tests/experimental/events/test_emit.py::test_for_subscription_must_return_the_model_or_none",
+   "tests/experimental/events/test_emit.py::test_for_subscription_sees_the_payload_as_emitted",
+   "tests/experimental/events/test_emit.py::test_max_age_skips_older_events_as_a_gap",
+   "tests/experimental/events/test_emit.py::test_max_events_pages_through_the_buffer",
+   "tests/experimental/events/test_emit.py::test_poll_returns_emitted_events_that_match_the_subscription",
+   "tests/experimental/events/test_emit.py::test_push_delivers_an_emit_without_waiting_for_the_poll_interval",
+   "tests/experimental/events/test_extension.py::test_a_json_response_app_refuses_a_stream_it_cannot_carry",
+   "tests/experimental/events/test_extension.py::test_a_push_consumer_that_falls_behind_ends_with_an_error",
+   "tests/experimental/events/test_extension.py::test_a_push_stream_with_no_interval_still_lets_other_tasks_run",
+   "tests/experimental/events/test_extension.py::test_a_refused_stream_falls_back_to_poll_unless_push_was_asked_for",
+   "tests/experimental/events/test_extension.py::test_a_server_without_push_is_polled_and_refuses_a_stream",
+   "tests/experimental/events/test_extension.py::test_a_sync_reader_runs_off_the_event_loop",
+   "tests/experimental/events/test_extension.py::test_a_terminated_push_subscription_does_not_fall_back_to_poll",
+   "tests/experimental/events/test_extension.py::test_advertises_events_capability",
+   "tests/experimental/events/test_extension.py::test_an_events_own_meta_reaches_the_client[poll]",
+   "tests/experimental/events/test_extension.py::test_an_events_own_meta_reaches_the_client[push]",
+   "tests/experimental/events/test_extension.py::test_arguments_outside_the_input_schema_are_invalid_params",
+   "tests/experimental/events/test_extension.py::test_client_requires_explicit_opt_in",
+   "tests/experimental/events/test_extension.py::test_duplicate_event_name_is_rejected",
+   "tests/experimental/events/test_extension.py::test_events_without_an_id_or_timestamp_get_generated_ones",
+   "tests/experimental/events/test_extension.py::test_first_poll_starts_from_now",
+   "tests/experimental/events/test_extension.py::test_iterating_again_after_stopping_partway_yields_the_rest[poll]",
+   "tests/experimental/events/test_extension.py::test_iterating_again_after_stopping_partway_yields_the_rest[push]",
+   "tests/experimental/events/test_extension.py::test_list_events_describes_delivery_and_schemas",
+   "tests/experimental/events/test_extension.py::test_list_events_paginates",
+   "tests/experimental/events/test_extension.py::test_max_events_leaves_a_backlog_to_drain",
+   "tests/experimental/events/test_extension.py::test_poll_is_served_by_a_stateless_http_app",
+   "tests/experimental/events/test_extension.py::test_poll_rejects_a_missing_or_mismatched_name_header[None]",
+   "tests/experimental/events/test_extension.py::test_poll_rejects_a_missing_or_mismatched_name_header[other.event]",
+   "tests/experimental/events/test_extension.py::test_poll_returns_events_after_the_cursor",
+   "tests/experimental/events/test_extension.py::test_push_delivers_events_as_the_log_grows",
+   "tests/experimental/events/test_extension.py::test_push_is_delivered_over_streamable_http",
+   "tests/experimental/events/test_extension.py::test_push_rejects_an_unknown_event_before_any_stream_opens",
+   "tests/experimental/events/test_extension.py::test_push_reports_a_gap_and_keeps_the_stream_through_a_failed_read",
+   "tests/experimental/events/test_extension.py::test_push_resumes_from_a_cursor_and_drains_the_backlog",
+   "tests/experimental/events/test_extension.py::test_push_terminates_when_a_reader_reports_access_revoked",
+   "tests/experimental/events/test_extension.py::test_server_rejects_events_method_on_legacy_protocol",
+   "tests/experimental/events/test_extension.py::test_stopping_partway_through_a_batch_keeps_the_rest_resumable",
+   "tests/experimental/events/test_extension.py::test_stopping_partway_through_a_pushed_backlog_keeps_the_rest",
+   "tests/experimental/events/test_extension.py::test_subscription_drains_backlog_resumes_and_drops_repeats",
+   "tests/experimental/events/test_extension.py::test_subscription_reports_a_gap",
+   "tests/experimental/events/test_extension.py::test_unknown_event_is_not_found",
+   "tests/experimental/events/test_param_headers.py::test_a_header_mismatch_is_retried_only_once[poll]",
+   "tests/experimental/events/test_param_headers.py::test_a_header_mismatch_is_retried_only_once[push]",
+   "tests/experimental/events/test_param_headers.py::test_a_header_mismatch_lists_again_and_retries[poll]",
+   "tests/experimental/events/test_param_headers.py::test_a_header_mismatch_lists_again_and_retries[push]",
+   "tests/experimental/events/test_param_headers.py::test_a_subscription_with_a_chosen_delivery_sends_param_headers[poll]",
+   "tests/experimental/events/test_param_headers.py::test_a_subscription_with_a_chosen_delivery_sends_param_headers[push]",
+   "tests/experimental/events/test_param_headers.py::test_client_drops_an_event_type_with_an_invalid_annotation",
+   "tests/experimental/events/test_param_headers.py::test_poll_mirrors_annotated_arguments_into_headers",
+   "tests/experimental/events/test_param_headers.py::test_push_mirrors_annotated_arguments_into_headers",
+   "tests/experimental/events/test_param_headers.py::test_registering_an_invalid_annotation_is_an_error",
+   "tests/experimental/events/test_param_headers.py::test_server_accepts_a_matching_param_header",
+   "tests/experimental/events/test_param_headers.py::test_server_rejects_a_param_header_that_disagrees_with_the_body[mismatched]",
+   "tests/experimental/events/test_param_headers.py::test_server_rejects_a_param_header_that_disagrees_with_the_body[missing]",
+   "tests/experimental/events/test_push_lifecycle.py::test_a_closed_session_is_not_reconnected",
+   "tests/experimental/events/test_push_lifecycle.py::test_a_dropped_stream_reconnects_from_its_cursor_without_repeats",
+   "tests/experimental/events/test_push_lifecycle.py::test_a_mid_stream_gap_keeps_the_cursor_before_its_events",
+   "tests/experimental/events/test_push_lifecycle.py::test_a_stream_that_drops_after_making_progress_keeps_reconnecting",
+   "tests/experimental/events/test_push_lifecycle.py::test_a_stream_that_keeps_dropping_gives_up_after_a_few_attempts",
+   "tests/experimental/events/test_push_lifecycle.py::test_a_stream_that_never_answers_is_retried_a_bounded_number_of_times",
+   "tests/experimental/events/test_push_lifecycle.py::test_an_error_response_to_a_reconnect_ends_the_subscription",
+   "tests/experimental/events/test_push_lifecycle.py::test_an_overflowing_stream_is_stopped_before_the_consumer_drains_it",
+   "tests/experimental/events/test_push_lifecycle.py::test_cancelling_a_subscription_while_it_waits_to_reconnect",
+   "tests/experimental/events/test_push_lifecycle.py::test_frames_reach_the_stream_in_the_order_they_were_received",
+   "tests/experimental/events/test_reader.py::test_a_read_event_that_does_not_fit_the_model_fails_the_poll",
+   "tests/experimental/events/test_reader.py::test_a_read_type_is_not_emitted_into",
+   "tests/experimental/events/test_reader.py::test_a_reader_needs_a_registered_model",
+   "tests/experimental/events/test_reader.py::test_a_type_has_one_reader",
+   "tests/experimental/events/test_reader.py::test_push_reads_on_the_interval",
+   "tests/experimental/events/test_reader.py::test_the_model_declares_a_read_event_type",
+   "tests/experimental/events/test_reader.py::test_the_reader_reads_and_for_subscription_shapes"
+  ]
+ },
+ "40e044700e22ce6d25c74b890763f90c04b2394b": {
+  "date": "2026-11-23",
+  "title": "Forward security= from @mcp_resource to resource templates (#6749)",
+  "tests": [
+   "tests/contrib/test_mcp_mixin.py"
+  ],
+  "regressions": {},
+  "ran": 40,
+  "repaired": [
+   "tests/contrib/test_mcp_mixin.py::TestMCPMixinNewParams::test_resource_security_param_forwarded_to_template"
+  ]
+ },
+ "e218003bf37ccc2fc05165c6e03355846b5cf26a": {
+  "date": "2026-11-23",
+  "title": "Recreate OpenAPIProvider's default client on each lifespan (#6745)",
+  "tests": [
+   "tests/server/providers/openapi/test_server.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "tests/server/providers/openapi/test_server.py::TestOpenAPIProviderDefaultClientLifespan::test_server_can_be_connected_more_than_once"
+  ]
+ },
+ "1ff6a8b691e0b0d5495fb40d8cbe66169daf5518": {
+  "date": "2026-11-23",
+  "title": "generate-cli: keep SKILL.md parameter rows on one line (#6742)",
+  "tests": [
+   "tests/cli/test_generate_cli.py"
+  ],
+  "regressions": {},
+  "ran": 101,
+  "repaired": [
+   "tests/cli/test_generate_cli.py::TestSkillParameterTableRows::test_crlf_description_stays_on_one_row",
+   "tests/cli/test_generate_cli.py::TestSkillParameterTableRows::test_newline_in_type_stays_on_one_row",
+   "tests/cli/test_generate_cli.py::TestSkillParameterTableRows::test_non_string_type_does_not_crash"
+  ]
+ },
+ "043801e5188c32be963416ca50e2fc65e1accb3f": {
+  "date": "2026-11-23",
+  "title": "Report the inner session ID from a single-server MCPConfigTransport (#6738)",
+  "tests": [
+   "tests/client/transports/test_transports.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "repaired": [
+   "tests/client/transports/test_transports.py::test_single_server_config_transport_reports_inner_session_id"
+  ]
+ },
+ "46ad83eb33351fd62041b3754a63277a6519e38d": {
+  "date": "2026-11-23",
+  "title": "Keep a shared keep_alive=False stdio subprocess until its last client exits (#6727)",
+  "tests": [
+   "tests/client/test_stdio.py"
+  ],
+  "regressions": {
+   "33c7401f7e4fa716b1d5731e9f6105d711c3ac43": {
+    "date": "2026-11-23",
+    "title": "Document that the client runs on asyncio (#6724)",
+    "tests": [
+     "tests/client/test_stdio.py::TestLogFile::test_log_file_captures_stderr_output_with_textio"
+    ],
+    "same failure": false,
+    "message": "mcp.shared.exceptions.ConnectionClosedError: Connection closed",
+    "message at the change": ""
+   }
+  },
+  "ran": 52,
+  "repaired": [
+   "tests/client/test_stdio.py::TestKeepAlive::test_keep_alive_false_subprocess_outlives_all_but_last_client",
+   "tests/client/test_stdio.py::TestLogFile::test_log_file_captures_stderr_output_with_path",
+   "tests/client/test_stdio.py::TestLogFile::test_log_file_captures_stderr_output_with_textio",
+   "tests/client/test_stdio.py::TestLogFile::test_log_file_none_uses_default_behavior"
+  ]
+ },
+ "8c836c4f733d74017ce92a377420d766f9a5e888": {
+  "date": "2026-11-23",
+  "title": "Flatten discriminated OpenAPI schemas nested below the request body (#6718)",
+  "tests": [
+   "tests/server/providers/openapi/test_openapi_discriminator.py"
+  ],
+  "regressions": {},
+  "ran": 20,
+  "repaired": [
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestNestedDiscriminatorRequestBodies::test_directly_referenced_subtype_keeps_only_its_own_fields",
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestNestedDiscriminatorRequestBodies::test_self_referencing_parent_keeps_subtypes_exact",
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestNestedDiscriminatorRequestBodies::test_subtype_fields_are_advertised[array_items]",
+   "tests/server/providers/openapi/test_openapi_discriminator.py::TestNestedDiscriminatorRequestBodies::test_subtype_fields_are_advertised[property]"
+  ]
+ },
+ "c6ca0a73fd2b0b9ab922157b075e42e7f05e98dd": {
+  "date": "2026-11-23",
+  "title": "Resolve postponed annotations when describing prompt arguments (#5333)",
+  "tests": [
+   "tests/prompts/test_prompt.py"
+  ],
+  "regressions": {},
+  "ran": 78,
+  "repaired": [
+   "tests/prompts/test_prompt.py::TestPromptArgumentDescriptions::test_callable_postponed_string_parameters_no_enhancement",
+   "tests/prompts/test_prompt.py::TestPromptArgumentDescriptions::test_partial_postponed_string_parameters_no_enhancement",
+   "tests/prompts/test_prompt.py::TestPromptArgumentDescriptions::test_string_parameters_no_enhancement_with_postponed_annotations"
+  ]
+ },
+ "cf1aac13f51c40960561bd4e7a2bdabec094db01": {
+  "date": "2026-11-23",
+  "title": "fix: enforce const and enum constraints on root object schemas (#5658)",
+  "tests": [
+   "tests/utilities/json_schema_type/test_object_literals.py"
+  ],
+  "regressions": {},
+  "ran": 38,
+  "repaired": [
+   "tests/utilities/json_schema_type/test_object_literals.py::test_literal_root_without_properties_resolves_recursive_values",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_object_literal_distinguishes_boolean_from_number[False-const]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_object_literal_distinguishes_boolean_from_number[False-enum]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_object_literal_distinguishes_boolean_from_number[True-const]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_object_literal_distinguishes_boolean_from_number[True-enum]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_object_literal_enforces_const_and_enum[False-False]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_object_literal_enforces_const_and_enum[False-True]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_object_literal_enforces_const_and_enum[True-False]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_object_literal_enforces_const_and_enum[True-True]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_object_literal_returns_cached_named_class[False]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_object_literal_returns_cached_named_class[True]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_empty_const",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_empty_enum",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal[False-False-const]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal[False-False-enum]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal[False-True-const]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal[False-True-enum]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal[True-False-const]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal[True-False-enum]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal[True-True-const]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal[True-True-enum]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal_checks_before_default_insertion[False-const]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal_checks_before_default_insertion[False-enum]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal_checks_before_default_insertion[True-const]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal_checks_before_default_insertion[True-enum]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal_does_not_share_mutable_values[const]",
+   "tests/utilities/json_schema_type/test_object_literals.py::test_root_object_literal_does_not_share_mutable_values[enum]"
+  ]
+ },
+ "a524628b7e841c3ee9904ddee9aadecc40388533": {
+  "date": "2026-11-23",
+  "title": "Return invalid params for unconvertible prompt and template arguments (#6193)",
+  "tests": [
+   "tests/client/client/test_client.py",
+   "tests/prompts/test_prompt.py",
+   "tests/resources/test_resource_template_query_params.py",
+   "tests/server/middleware/test_error_handling.py"
+  ],
+  "regressions": {},
+  "ran": 262,
+  "repaired": [
+   "tests/prompts/test_prompt.py::TestPromptTypeConversion::test_type_conversion_error_handling",
+   "tests/prompts/test_prompt.py::TestUnconvertibleArguments::test_get_prompt_unconvertible_argument_is_invalid_params[arguments0-False]",
+   "tests/prompts/test_prompt.py::TestUnconvertibleArguments::test_get_prompt_unconvertible_argument_is_invalid_params[arguments0-True]",
+   "tests/prompts/test_prompt.py::TestUnconvertibleArguments::test_get_prompt_unconvertible_argument_is_invalid_params[arguments1-False]",
+   "tests/prompts/test_prompt.py::TestUnconvertibleArguments::test_get_prompt_unconvertible_argument_is_invalid_params[arguments1-True]",
+   "tests/resources/test_resource_template_query_params.py::TestBooleanQueryParameterValidation::test_invalid_boolean_value_raises_error",
+   "tests/resources/test_resource_template_query_params.py::TestBooleanQueryParameterValidation::test_various_invalid_boolean_values[2]",
+   "tests/resources/test_resource_template_query_params.py::TestBooleanQueryParameterValidation::test_various_invalid_boolean_values[]",
+   "tests/resources/test_resource_template_query_params.py::TestBooleanQueryParameterValidation::test_various_invalid_boolean_values[banana]",
+   "tests/resources/test_resource_template_query_params.py::TestBooleanQueryParameterValidation::test_various_invalid_boolean_values[nope]",
+   "tests/resources/test_resource_template_query_params.py::TestBooleanQueryParameterValidation::test_various_invalid_boolean_values[truee]",
+   "tests/resources/test_resource_template_query_params.py::TestCallableInstanceAnnotationParity::test_invalid_boolean_value_raises_error[eager-off]",
+   "tests/resources/test_resource_template_query_params.py::TestCallableInstanceAnnotationParity::test_invalid_boolean_value_raises_error[eager-on]",
+   "tests/resources/test_resource_template_query_params.py::TestCallableInstanceAnnotationParity::test_invalid_boolean_value_raises_error[eager-t]",
+   "tests/resources/test_resource_template_query_params.py::TestCallableInstanceAnnotationParity::test_invalid_boolean_value_raises_error[eager-y]",
+   "tests/resources/test_resource_template_query_params.py::TestCallableInstanceAnnotationParity::test_invalid_boolean_value_raises_error[postponed-off]",
+   "tests/resources/test_resource_template_query_params.py::TestCallableInstanceAnnotationParity::test_invalid_boolean_value_raises_error[postponed-on]",
+   "tests/resources/test_resource_template_query_params.py::TestCallableInstanceAnnotationParity::test_invalid_boolean_value_raises_error[postponed-t]",
+   "tests/resources/test_resource_template_query_params.py::TestCallableInstanceAnnotationParity::test_invalid_boolean_value_raises_error[postponed-y]",
+   "tests/resources/test_resource_template_query_params.py::TestCallableInstanceAnnotationParity::test_values_coerce_and_defaults_apply[eager]",
+   "tests/resources/test_resource_template_query_params.py::TestCallableInstanceAnnotationParity::test_values_coerce_and_defaults_apply[postponed]",
+   "tests/resources/test_resource_template_query_params.py::TestPostponedAnnotationCoercion::test_invalid_boolean_value_raises_error[off]",
+   "tests/resources/test_resource_template_query_params.py::TestPostponedAnnotationCoercion::test_invalid_boolean_value_raises_error[on]",
+   "tests/resources/test_resource_template_query_params.py::TestPostponedAnnotationCoercion::test_invalid_boolean_value_raises_error[t]",
+   "tests/resources/test_resource_template_query_params.py::TestPostponedAnnotationCoercion::test_invalid_boolean_value_raises_error[y]",
+   "tests/resources/test_resource_template_query_params.py::TestPostponedAnnotationCoercion::test_values_coerce_like_real_annotations",
+   "tests/resources/test_resource_template_query_params.py::TestUnconvertibleParameters::test_read_resource_unconvertible_parameter_is_invalid_params[data://x/1?enabled=banana-Invalid boolean value for enabled: 'banana'-False]",
+   "tests/resources/test_resource_template_query_params.py::TestUnconvertibleParameters::test_read_resource_unconvertible_parameter_is_invalid_params[data://x/1?enabled=banana-Invalid boolean value for enabled: 'banana'-True]",
+   "tests/resources/test_resource_template_query_params.py::TestUnconvertibleParameters::test_read_resource_unconvertible_parameter_is_invalid_params[data://x/1?ratio=abc-Invalid float value for ratio: 'abc'-False]",
+   "tests/resources/test_resource_template_query_params.py::TestUnconvertibleParameters::test_read_resource_unconvertible_parameter_is_invalid_params[data://x/1?ratio=abc-Invalid float value for ratio: 'abc'-True]",
+   "tests/resources/test_resource_template_query_params.py::TestUnconvertibleParameters::test_read_resource_unconvertible_parameter_is_invalid_params[data://x/notint-Invalid int value for count: 'notint'-False]",
+   "tests/resources/test_resource_template_query_params.py::TestUnconvertibleParameters::test_read_resource_unconvertible_parameter_is_invalid_params[data://x/notint-Invalid int value for count: 'notint'-True]",
+   "tests/server/middleware/test_error_handling.py::test_unconvertible_arguments_preserve_invalid_params[False-False-auto]",
+   "tests/server/middleware/test_error_handling.py::test_unconvertible_arguments_preserve_invalid_params[False-False-legacy]",
+   "tests/server/middleware/test_error_handling.py::test_unconvertible_arguments_preserve_invalid_params[False-True-auto]",
+   "tests/server/middleware/test_error_handling.py::test_unconvertible_arguments_preserve_invalid_params[False-True-legacy]",
+   "tests/server/middleware/test_error_handling.py::test_unconvertible_arguments_preserve_invalid_params[True-False-auto]",
+   "tests/server/middleware/test_error_handling.py::test_unconvertible_arguments_preserve_invalid_params[True-False-legacy]",
+   "tests/server/middleware/test_error_handling.py::test_unconvertible_arguments_preserve_invalid_params[True-True-auto]",
+   "tests/server/middleware/test_error_handling.py::test_unconvertible_arguments_preserve_invalid_params[True-True-legacy]"
+  ]
+ },
+ "12e6bba4bcb69ee5229e7d82c71fbb3bd9c0cfb4": {
+  "date": "2026-11-23",
+  "title": "Stop forwarding MCP transport headers to OpenAPI backends; add forward_client_headers (#6705)",
+  "tests": [
+   "tests/client/test_openapi.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "repaired": [
+   "tests/client/test_openapi.py::test_forward_client_headers_option[False-expected1]",
+   "tests/client/test_openapi.py::test_forward_client_headers_option[True-expected0]",
+   "tests/client/test_openapi.py::test_forward_client_headers_option[forward2-expected2]",
+   "tests/client/test_openapi.py::test_mcp_transport_headers_are_not_forwarded"
+  ]
+ },
+ "3fc20fc1724a24f78bcd590ebf954732fa151b46": {
+  "date": "2026-11-23",
+  "title": "Add the experimental Events extension with poll and push delivery (SEP-3415) (#6489)",
+  "tests": [
+   "tests/experimental/events/test_cli.py",
+   "tests/experimental/events/test_extension.py",
+   "tests/experimental/events/test_param_headers.py",
+   "tests/experimental/events/test_push_lifecycle.py"
+  ],
+  "regressions": {},
+  "ran": 72,
+  "repaired": []
+ },
+ "e7318fca4fea530f5a520ba8bcfdef8554fab8cb": {
+  "date": "2026-11-22",
+  "title": "Relay proxy input requests the front client can answer (#6516)",
+  "tests": [
+   "tests/server/providers/proxy/test_relayed_capabilities.py"
+  ],
+  "regressions": {},
+  "ran": 16,
+  "repaired": [
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_backend_sees_only_front_capabilities[auto]",
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_backend_sees_only_front_capabilities[legacy]",
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_resource_and_prompt_input_through_pinned_backend[False-ask the user in chat]",
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_resource_and_prompt_input_through_pinned_backend[True-confirmed: accept]",
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_shared_client_declares_each_callers_capabilities",
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_stateful_proxy_mirrors_initialize_capabilities[False-ask the user in chat]",
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_tool_input_reaches_front_client_or_falls_back[False-ask the user in chat-auto-mirrored]",
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_tool_input_reaches_front_client_or_falls_back[False-ask the user in chat-auto-pinned]",
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_tool_input_reaches_front_client_or_falls_back[False-ask the user in chat-legacy-mirrored]",
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_tool_input_reaches_front_client_or_falls_back[False-ask the user in chat-legacy-pinned]",
+   "tests/server/providers/proxy/test_relayed_capabilities.py::test_tool_input_reaches_front_client_or_falls_back[True-confirmed: accept-legacy-pinned]"
+  ]
+ },
+ "5b90b96f91a7eb07fd5121ba67156347c8f81cdc": {
+  "date": "2026-11-22",
+  "title": "Accept plain values for optional parameters in generated CLIs (#6106)",
+  "tests": [
+   "tests/cli/test_generate_cli_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "repaired": [
+   "tests/cli/test_generate_cli_arguments.py::test_optional_string_any_of_parameter_is_a_plain_flag[value_schema0]",
+   "tests/cli/test_generate_cli_arguments.py::test_optional_string_any_of_parameter_is_a_plain_flag[value_schema1]",
+   "tests/cli/test_generate_cli_arguments.py::test_optional_string_parameter_distinguishes_null_from_omission[arguments2-expected2]",
+   "tests/cli/test_generate_cli_arguments.py::test_optional_string_parameter_takes_plain_text[-]",
+   "tests/cli/test_generate_cli_arguments.py::test_optional_string_parameter_takes_plain_text[123-123]",
+   "tests/cli/test_generate_cli_arguments.py::test_optional_string_parameter_takes_plain_text[Howdy-Howdy]",
+   "tests/cli/test_generate_cli_arguments.py::test_optional_string_parameter_takes_plain_text[NULL-NULL]",
+   "tests/cli/test_generate_cli_arguments.py::test_optional_string_parameter_takes_plain_text[true-true]",
+   "tests/cli/test_generate_cli_arguments.py::test_optional_string_parameter_takes_plain_text[{\"a\": 1}-{\"a\": 1}]",
+   "tests/cli/test_generate_cli_arguments.py::test_skill_documents_optional_strings_as_plain_flags"
+  ]
+ },
+ "dc8789330d39a9783b0457730d907a2a6221d30d": {
+  "date": "2026-11-22",
+  "title": "Match the query component when validating redirect URIs against allowed patterns (#6000)",
+  "tests": [
+   "tests/server/auth/test_redirect_validation.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "343dd862db806a1be0f5c0761161ce044c82a8f0": {
+  "date": "2026-11-22",
+  "title": "Skip the Docket total update when report_progress total is below 1 (#5905)",
+  "tests": [
+   "tests/tasks/server/test_context_background_task.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "repaired": [
+   "tests/tasks/server/test_context_background_task.py::TestBackgroundTaskIntegration::test_report_progress_with_item_count_total_in_background_task[empty-batch]"
+  ]
+ },
+ "d21010ed5ca3c1bbc3e8aea4d65a0282d7e03f79": {
+  "date": "2026-11-22",
+  "title": "fix(auth): reject malformed URL ports as SSRFError in validate_url (#5773)",
+  "tests": [
+   "tests/server/auth/test_ssrf_protection.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "fb06522f118032db6853f76c829977e8847027df": {
+  "date": "2026-11-22",
+  "title": "Fix TokenCache handling for expired access tokens (#5195)",
+  "tests": [
+   "tests/utilities/test_token_cache.py"
+  ],
+  "regressions": {},
+  "ran": 25,
+  "repaired": [
+   "tests/utilities/test_token_cache.py::TestTokenCacheTTL::test_expired_distinct_token_does_not_evict_valid_entry_when_full",
+   "tests/utilities/test_token_cache.py::TestTokenCacheTTL::test_expired_token_replaces_existing_entry_with_miss",
+   "tests/utilities/test_token_cache.py::TestTokenCacheTTL::test_token_expired_at_epoch_is_not_cached"
+  ]
+ },
+ "1734e59acf752672931cbc2e07d702a51e86f0dd": {
+  "date": "2026-11-21",
+  "title": "Keep a revoked OAuth proxy access token revoked after a refresh (#6620)",
+  "tests": [
+   "tests/pbt/test_oauth_proxy_machine.py",
+   "tests/server/auth/oauth_proxy/test_revocation.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "repaired": []
+ },
+ "70c0bfee939502491a942ad9726c76a1ee69a7e0": {
+  "date": "2026-11-20",
+  "title": "Warn when a mount mixes versioned and unversioned components under one name (#6613)",
+  "tests": [
+   "tests/server/mount/test_mount.py"
+  ],
+  "regressions": {},
+  "ran": 31,
+  "repaired": [
+   "tests/server/mount/test_mount.py::TestCrossProviderDuplicateDetection::test_versioned_and_unversioned_across_providers_warns"
+  ]
  }
 }

@@ -1813,14 +1813,13 @@
    "tests/admin_views/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 564,
   "probed": {
-   "2026-10-01": "failed",
-   "2026-09-19": "failed",
-   "2026-09-02": "failed",
-   "2026-07-10": "did not run",
-   "2026-04-15": "did not run",
-   "2025-09-17": "did not run"
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
   },
   "repaired": [
    "django::admin_inlines.tests.TestInline.test_delete_protected_message_lists_nothing_when_limit_zero",
@@ -1835,14 +1834,13 @@
    "tests/auth_tests/test_management.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 79,
   "probed": {
-   "2026-09-29": "failed",
-   "2026-09-18": "failed",
-   "2026-09-01": "failed",
-   "2026-07-10": "failed",
-   "2026-04-15": "did not run",
-   "2025-09-17": "did not run"
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
   },
   "repaired": [
    "django::auth_tests.test_management.PermissionRenameOperationsTests.test_permission_rename_chain",
@@ -1868,14 +1866,13 @@
    "tests/mail/tests.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 281,
   "probed": {
-   "2026-09-28": "failed",
-   "2026-09-17": "failed",
-   "2026-08-31": "did not run",
-   "2026-07-08": "did not run",
-   "2026-04-13": "did not run",
-   "2025-09-17": "did not run"
+   "2025-12-29": "did not run",
+   "2025-11-12": "did not run",
+   "2025-08-25": "did not run",
+   "2025-01-21": "did not run"
   },
   "repaired": [
    "django::mail.tests.EmailMessageTests.test_message_keeps_address_objects_unconverted",

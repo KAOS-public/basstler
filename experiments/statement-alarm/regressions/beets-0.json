@@ -809,5 +809,366 @@
    "test/plugins/test_lastgenre.py::test_get_genre_album[albumartist-genres]",
    "test/plugins/test_lastgenre.py::test_get_genre_album[multi-valued-albumartist-genres]"
   ]
+ },
+ "b8711d880c5d88534ac0be9769fce1c2f1d9d1a0": {
+  "date": "2026-10-26",
+  "title": "replaygain: stop exception watcher from busy-waiting (#7112)",
+  "tests": [
+   "test/plugins/test_replaygain.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "probed": {
+   "2026-10-20": "failed",
+   "2026-09-29": "failed",
+   "2026-08-31": "failed",
+   "2026-06-01": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_replaygain.py::TestExceptionWatcher::test_does_not_busy_wait"
+  ]
+ },
+ "fd101acca2fe2be008dfe29acd5c316dd28fa6bd": {
+  "date": "2026-10-25",
+  "title": "musicbrainz: fetch work credits for singleton imports (#7075)",
+  "tests": [
+   "test/plugins/test_musicbrainz.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "d7397566b00dd7ca01c604c3329decce59f060a2": {
+  "date": "2026-10-24",
+  "title": "deezer: store track rank instead of 1 in deezerupdate (#7110)",
+  "tests": [
+   "test/plugins/test_deezer.py"
+  ],
+  "regressions": {},
+  "ran": 11,
+  "probed": {
+   "2026-10-09": "failed",
+   "2026-09-28": "failed",
+   "2026-08-31": "failed",
+   "2026-05-29": "failed"
+  },
+  "repaired": [
+   "test/plugins/test_deezer.py::TestDeezerUpdate::test_stores_track_rank"
+  ]
+ },
+ "50f6d62892ad8a420ae9b04e4a676590a59844e0": {
+  "date": "2026-10-22",
+  "title": "tests: fix `pytest` warnings (#7099)",
+  "tests": [
+   "test/autotag/test_distance.py",
+   "test/autotag/test_hooks.py",
+   "test/dbcore/test_query.py",
+   "test/dbcore/test_sort.py",
+   "test/plugins/test_art.py",
+   "test/plugins/test_aura.py",
+   "test/plugins/test_bpd.py",
+   "test/plugins/test_edit.py",
+   "test/plugins/test_listenbrainz.py",
+   "test/plugins/test_lyrics.py",
+   "test/plugins/test_mbpseudo.py",
+   "test/plugins/test_thumbnails.py"
+  ],
+  "regressions": {},
+  "ran": 479,
+  "probed": {},
+  "repaired": []
+ },
+ "9c1e95bd6ae47b8108f708db489865e90450a381": {
+  "date": "2026-10-21",
+  "title": "Drop support for Python 3.10 (#7093)",
+  "tests": [
+   "test/extra/test_release.py",
+   "test/ui/commands/test_update.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "probed": {},
+  "repaired": []
+ },
+ "4442a420b4f80d10a35ac642a72d3fb61c699a95": {
+  "date": "2026-10-21",
+  "title": "update: continue when an item or album can't be moved (#2419) (#7076)",
+  "tests": [
+   "test/ui/commands/test_update.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "probed": {
+   "2026-10-08": "failed",
+   "2026-09-20": "failed",
+   "2026-08-22": "failed",
+   "2026-05-27": "failed"
+  },
+  "repaired": [
+   "test/ui/commands/test_update.py::UpdateTest::test_move_error_does_not_abort_other_albums",
+   "test/ui/commands/test_update.py::UpdateTest::test_singleton_move_error_does_not_abort_update"
+  ]
+ },
+ "8490066f209d0b8bac21a3cb7e89393af1a40d2b": {
+  "date": "2026-10-20",
+  "title": "Enable skipped tests (#7041)",
+  "tests": [
+   "test/plugins/test_bpd.py",
+   "test/plugins/test_convert.py",
+   "test/plugins/test_hook.py",
+   "test/plugins/test_importadded_convert.py",
+   "test/plugins/test_replaygain.py",
+   "test/test_importer.py",
+   "test/test_util.py",
+   "test/ui/commands/test_completion.py",
+   "test/util/test_art_resize.py",
+   "test/util/test_extension.py",
+   "test/util/test_hidden.py",
+   "test/util/test_m3ufile.py"
+  ],
+  "regressions": {},
+  "ran": 364,
+  "probed": {
+   "2026-10-07": "failed",
+   "2026-09-17": "failed",
+   "2026-08-18": "failed",
+   "2026-05-24": "did not run"
+  },
+  "repaired": [
+   "test/util/test_art_resize.py::TestIMBackendVersion::test_version[both]",
+   "test/util/test_art_resize.py::TestIMBackendVersion::test_version[magick]",
+   "test/util/test_extension.py::test_fix_extension[crlf]"
+  ]
+ },
+ "d42b25eec78c00a3fd6fb2fb83cd4a2a653be555": {
+  "date": "2026-10-20",
+  "title": "tests: implement pieces of functionality behind some skipped tests (#7086)",
+  "tests": [
+   "test/plugins/test_hook.py",
+   "test/plugins/test_play.py",
+   "test/test_importer.py",
+   "test/test_library.py",
+   "test/test_util.py",
+   "test/ui/test_ui.py"
+  ],
+  "regressions": {},
+  "ran": 527,
+  "probed": {
+   "2026-10-06": "failed",
+   "2026-09-17": "failed",
+   "2026-08-18": "failed",
+   "2026-05-24": "failed"
+  },
+  "repaired": [
+   "test/plugins/test_play.py::PlayPluginTest::test_relative_to_path_without_relative_form",
+   "test/test_library.py::TestDestination::test_destination_with_empty_component",
+   "test/test_library.py::TestDestination::test_destination_with_empty_final_component",
+   "test/test_util.py::TestSanitizePath::test_sanitize_path[posix-leading]",
+   "test/test_util.py::TestSanitizePath::test_sanitize_path[posix-middle]",
+   "test/test_util.py::TestSanitizePath::test_sanitize_path[posix-only-component]",
+   "test/test_util.py::TestSanitizePath::test_sanitize_path[posix-trailing]",
+   "test/test_util.py::TestSanitizePath::test_sanitize_path[windows-leading]",
+   "test/test_util.py::TestSanitizePath::test_sanitize_path[windows-native-separator]",
+   "test/test_util.py::TestSanitizePath::test_sanitize_path[windows-template-separator]",
+   "test/test_util.py::TestSanitizePath::test_sanitize_path[windows-trailing]",
+   "test/ui/test_ui.py::ConfigTest::test_multiple_cli_config_files"
+  ]
+ },
+ "b8c9661fe10463cc761b83f8efd861cb49224224": {
+  "date": "2026-10-09",
+  "title": "Bump python3-discogs-client and catch MalformedResponseError (#7073)",
+  "tests": [
+   "test/plugins/test_discogs.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "c70fddcc1472d4ed208ced459f9ab3c95c07e18e": {
+  "date": "2026-10-09",
+  "title": "pathlib migration: migrate art utils to `pathlib` (#6976)",
+  "tests": [
+   "test/plugins/test_art.py",
+   "test/plugins/test_embedart.py",
+   "test/plugins/test_play.py",
+   "test/plugins/test_thumbnails.py",
+   "test/test_files.py",
+   "test/util/test_art_resize.py"
+  ],
+  "regressions": {
+   "2c9937ea3a75b10204c7a69720a1b4771a83b814": {
+    "date": "2026-10-08",
+    "title": "Enable pytest-xdist (#6482)",
+    "tests": [],
+    "same failure": false,
+    "message": "failed on setup with \"confuse.exceptions.ConfigValueError: fetchart.enforce_ratio: must be one of [TypeTemplate(), String(pattern='(0|[1-9][0-9]*)px'), String(pattern='(100(\\\\.00?)?|[1-9]?[0-9](\\\\.[0-9]{1,2})?)%')], not '100.1%'\"",
+    "message at the change": ""
+   }
+  },
+  "ran": 173,
+  "probed": {
+   "2026-09-30": "passed"
+  },
+  "repaired": [
+   "test/plugins/test_art.py::TestCombined::test_local_only_gets_fs_image",
+   "test/plugins/test_art.py::TestCombined::test_main_interface_falls_back_to_aao",
+   "test/plugins/test_art.py::TestCombined::test_main_interface_falls_back_to_amazon",
+   "test/plugins/test_art.py::TestCombined::test_main_interface_gives_precedence_to_fs_art",
+   "test/plugins/test_art.py::TestCombined::test_main_interface_tries_amazon_before_aao",
+   "test/plugins/test_art.py::TestDeprecatedConfig::test_moves_filesystem_to_end",
+   "test/plugins/test_art.py::TestFSArt::test_appropriately_named_file_takes_precedence",
+   "test/plugins/test_art.py::TestFSArt::test_cautious_skips_fallback",
+   "test/plugins/test_art.py::TestFSArt::test_configured_fallback_is_used",
+   "test/plugins/test_art.py::TestFSArt::test_cover_name_matches_stem_not_extension",
+   "test/plugins/test_art.py::TestFSArt::test_empty_dir",
+   "test/plugins/test_art.py::TestFSArt::test_finds_jpg_in_directory",
+   "test/plugins/test_art.py::TestFSArt::test_ignores_art_in_subdirectories",
+   "test/plugins/test_art.py::TestFSArt::test_is_candidate_fallback_os_error",
+   "test/plugins/test_art.py::TestFSArt::test_non_image_file_not_identified",
+   "test/plugins/test_art.py::TestFSArt::test_precedence_amongst_correct_files",
+   "test/plugins/test_art.py::TestFSArt::test_uppercase_extension",
+   "test/plugins/test_art.py::TestFetchImage::test_does_not_rely_on_server_content_type",
+   "test/plugins/test_art.py::TestFetchImage::test_extension_set_by_content_type",
+   "test/plugins/test_play.py::PlayOnImportTest::test_play_on_import",
+   "test/util/test_art_resize.py::ArtResizerFileSizeTest::test_im_file_deinterlace",
+   "test/util/test_art_resize.py::ArtResizerFileSizeTest::test_im_file_resize",
+   "test/util/test_art_resize.py::ArtResizerFileSizeTest::test_pil_file_resize",
+   "test/util/test_art_resize.py::test_resize_legacy_path"
+  ]
+ },
+ "2c9937ea3a75b10204c7a69720a1b4771a83b814": {
+  "date": "2026-10-08",
+  "title": "Enable pytest-xdist (#6482)",
+  "tests": [
+   "test/dbcore/test_datequery.py",
+   "test/dbcore/test_query.py",
+   "test/dbcore/test_sort.py",
+   "test/plugins/test_discogs.py",
+   "test/plugins/test_musicbrainz.py",
+   "test/test_plugins.py",
+   "test/test_util.py",
+   "test/ui/test_ui.py"
+  ],
+  "regressions": {},
+  "ran": 470,
+  "probed": {},
+  "repaired": []
+ },
+ "450402dcbd1e313a9760791960303d26a191cc5d": {
+  "date": "2026-10-08",
+  "title": "subsonicupdate: add a command to trigger a library scan on demand (#7087)",
+  "tests": [
+   "test/plugins/test_subsonicupdate.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "probed": {
+   "2026-09-29": "failed",
+   "2026-09-12": "failed",
+   "2026-08-13": "failed",
+   "2026-05-21": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_subsonicupdate.py::TestSubsonicUpdate::test_auto_disabled_does_not_start_scan",
+   "test/plugins/test_subsonicupdate.py::TestSubsonicUpdate::test_cli_command_rejects_arguments",
+   "test/plugins/test_subsonicupdate.py::TestSubsonicUpdate::test_cli_command_starts_scan",
+   "test/plugins/test_subsonicupdate.py::TestSubsonicUpdate::test_cli_command_starts_scan_when_auto_disabled"
+  ]
+ },
+ "a04c5f5bd7f6bba3144db045cec9b1fd0810c4a1": {
+  "date": "2026-10-08",
+  "title": "Fixes #7031 (#7092)",
+  "tests": [
+   "test/plugins/test_mbsubmit.py"
+  ],
+  "regressions": {
+   "09e06f3efb34aeb8d2c4ad8f6d0dc50c57be39bc": {
+    "date": "2026-08-18",
+    "title": "typing: type `plugins.send` and `BeetsPlugin.register_listener` explicitly (#6886)",
+    "tests": [
+     "test/plugins/test_mbsubmit.py::MBSubmitPluginTest::test_choices_offered_with_no_recommendation"
+    ],
+    "same failure": true,
+    "message": "AssertionError: assert [] == ['p', 'o']\n  \n  Right contains 2 more items, first extra item: 'p'\n  Use -v to get more diff",
+    "message at the change": "AssertionError: assert [] == ['p', 'o']\n  \n  Right contains 2 more items, first extra item: 'p'\n  Use -v to get more diff"
+   }
+  },
+  "ran": 4,
+  "probed": {
+   "2026-09-29": "failed",
+   "2026-09-12": "failed",
+   "2026-08-11": "passed"
+  },
+  "repaired": [
+   "test/plugins/test_mbsubmit.py::MBSubmitPluginTest::test_choices_offered_with_no_recommendation"
+  ]
+ },
+ "1a56ed566cf92c8072f768a27f5043cc8ecba896": {
+  "date": "2026-10-07",
+  "title": "lastgenre: raise UserError for an empty whitelist or canonical setting (#7065)",
+  "tests": [
+   "test/plugins/test_lastgenre.py"
+  ],
+  "regressions": {},
+  "ran": 155,
+  "probed": {
+   "2026-09-28": "failed",
+   "2026-09-12": "failed",
+   "2026-08-10": "failed",
+   "2026-05-19": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_lastgenre.py::LastGenrePluginTest::test_empty_canonical_raises_user_error",
+   "test/plugins/test_lastgenre.py::LastGenrePluginTest::test_empty_whitelist_raises_user_error"
+  ]
+ },
+ "6bd3e541bfd33d2b79efa3d6037e27099616529a": {
+  "date": "2026-10-06",
+  "title": "lyrics: Store metadata for instrumental matches (#7080)",
+  "tests": [
+   "test/plugins/test_lyrics.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "dc3c20df750653807dfee612b1a5bf69255352c6": {
+  "date": "2026-10-03",
+  "title": "fetchart: use 3000x3000bb token for high-resolution iTunes artwork (#7045)",
+  "tests": [
+   "test/plugins/test_art.py"
+  ],
+  "regressions": {},
+  "ran": 63,
+  "probed": {
+   "2026-09-25": "failed",
+   "2026-09-12": "failed",
+   "2026-08-04": "failed",
+   "2026-05-17": "did not run"
+  },
+  "repaired": [
+   "test/plugins/test_art.py::TestITunesStore::test_itunesstore_artwork_url_resolution"
+  ]
+ },
+ "ad758c1ceb4e84adcd0508751a6ba4224ee28954": {
+  "date": "2026-10-01",
+  "title": "fix: stop replacing `\\` with `/` in `util.path_as_posix` on Unix (#7062)",
+  "tests": [
+   "test/test_util.py"
+  ],
+  "regressions": {},
+  "ran": 76,
+  "probed": {
+   "2026-09-23": "failed",
+   "2026-09-12": "failed",
+   "2026-08-04": "failed",
+   "2026-05-16": "failed"
+  },
+  "repaired": [
+   "test/test_util.py::HelperTest::test_forward_slash"
+  ]
  }
 }

@@ -11,7 +11,9 @@
    "test/sql/test_returning.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1438,
+  "probed": {},
   "repaired": [
    "<string>::test::sql::test_insert_exec::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_return_defaults_composite_pk[not_sort_by_parameter_order-randomize_returning-client_default]",
    "<string>::test::sql::test_insert_exec::IMVSentinelTest_sqlite+pysqlite_3_45_1::test_return_defaults_composite_pk[not_sort_by_parameter_order-randomize_returning-explicit]",
@@ -79,7 +81,9 @@
    "test/dialect/mysql/test_types.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 321,
+  "probed": {},
   "repaired": [
    "test/dialect/mssql/test_compiler.py::CompileTest::test_collation_name_invalid[Latin1-General-ddl]",
    "test/dialect/mssql/test_compiler.py::CompileTest::test_collation_name_invalid[Latin1-General-expression]",
@@ -112,7 +116,9 @@
    "test/base/test_testing_provision.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 8,
+  "probed": {},
   "repaired": [
    "test/base/test_testing_provision.py::GenerateDBURLsTest::test_backends_kept_separate",
    "test/base/test_testing_provision.py::GenerateDBURLsTest::test_dburi_drivers_used_with_each_url",
@@ -142,7 +148,9 @@
    "test/orm/dml/test_orm_upd_del_basic.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 254,
+  "probed": {},
   "repaired": [
    "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_boolean[and]",
    "<string>::test::orm::dml::test_evaluator::EvaluateAgainstDatabaseTest_sqlite+pysqlite_3_45_1::test_set_boolean[in_empty]",
@@ -235,7 +243,9 @@
    "test/dialect/oracle/test_compiler.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 142,
+  "probed": {},
   "repaired": [
    "test/dialect/oracle/test_compiler.py::JSONCompileTest::test_json_path_is_literal_execute[postcompile-<lambda>-CASE JSON_VALUE(t.data, {path}) WHEN 'true' THEN...fcc07d03-'$.\"k1\"']",
    "test/dialect/oracle/test_compiler.py::JSONCompileTest::test_json_path_is_literal_execute[postcompile-<lambda>-JSON_QUERY(t.data, {path})-'$.\"k1\"']",
@@ -255,7 +265,9 @@
    "test/sql/test_quote.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1300,
+  "probed": {},
   "repaired": [
    "test/sql/test_insert_exec.py::InsertManyValuesTest_sqlite+pysqlite_3_45_1::test_names_resembling_former_tokens",
    "test/sql/test_quote.py::ReservedTokenTest::test_identifier_rejected[alias-default-__[SCHEMA_]",
@@ -430,7 +442,9 @@
    "test/dialect/mysql/test_dialect.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 99,
+  "probed": {},
   "repaired": [
    "test/dialect/mysql/test_dialect.py::DialectTest_sqlite+pysqlite_3_45_1::test_is_disconnect[None-Packet sequence number wrong - got 2 expected 1-InternalError-aiomysql-True]",
    "test/dialect/mysql/test_dialect.py::DialectTest_sqlite+pysqlite_3_45_1::test_is_disconnect[None-Packet sequence number wrong - got 2 expected 1-InternalError-asyncmy-True]",
@@ -445,7 +459,9 @@
    "test/orm/test_core_compilation.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 456,
+  "probed": {},
   "repaired": [
    "test/ext/test_hybrid.py::PropertyExpressionTest::test_access_from_unmapped",
    "test/ext/test_hybrid.py::PropertyExpressionTest::test_entity_namespace_annotation[not_use_aliased]",
@@ -481,7 +497,9 @@
    "test/orm/declarative/test_dc_transforms_future_anno_sync.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 806,
+  "probed": {},
   "repaired": [
    "test/orm/declarative/test_dc_transforms.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[ordering_list_separate_function]",
    "test/orm/declarative/test_dc_transforms.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[ordering_list_set]",
@@ -504,7 +522,9 @@
    "test/base/test_events.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 89,
+  "probed": {},
   "repaired": [
    "test/base/test_events.py::RemovalTest::test_collection_gced_during_stored_in_collection"
   ]
@@ -569,7 +589,9 @@
    "test/sql/test_external_traversal.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 207,
+  "probed": {},
   "repaired": [
    "test/sql/test_external_traversal.py::ClauseTest::test_clone_cte_not_in_columns[cloned_traverse-columns_with_only_columns]",
    "test/sql/test_external_traversal.py::ClauseTest::test_clone_cte_not_in_columns[cloned_traverse-join_from]",
@@ -588,7 +610,9 @@
    "test/engine/test_parseconnect.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 154,
+  "probed": {},
   "repaired": [
    "test/engine/test_parseconnect.py::URLTest::test_update_query_pairs",
    "test/engine/test_parseconnect.py::URLTest::test_update_query_pairs_append"
@@ -601,7 +625,9 @@
    "test/sql/test_operators.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 814,
+  "probed": {},
   "repaired": [
    "test/sql/test_operators.py::OperatorClassTest::test_list_hstore[<lambda>-(xyz NOT IN (:xyz_1_1))]",
    "test/sql/test_operators.py::OperatorClassTest::test_list_hstore[<lambda>-:param_1 = ALL (xyz)]",
@@ -620,7 +646,9 @@
    "test/orm/test_ac_relationships.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 24,
+  "probed": {},
   "repaired": [
    "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_from_aliased_parent[join]",
    "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_from_aliased_parent[joinedload]",
@@ -636,7 +664,9 @@
    "test/sql/test_external_traversal.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 211,
+  "probed": {},
   "repaired": [
    "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_joinedload_wrapped[m2o_distinct]",
    "test/orm/test_ac_relationships.py::LateralRelationshipCompileTest::test_joinedload_wrapped[m2o_group_by]",
@@ -697,7 +727,9 @@
    "test/orm/test_cycles.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 40,
+  "probed": {},
   "repaired": [
    "test/orm/test_cycles.py::OneToManyManyToOneTest_legacy_style::test_no_double_update_on_delete_bidirectional_post_update",
    "test/orm/test_cycles.py::OneToManyManyToOneTest_legacy_style::test_no_double_update_on_delete_bidirectional_post_update_dirty",
@@ -713,7 +745,9 @@
    "test/orm/inheritance/test_poly_loading.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 80,
+  "probed": {},
   "repaired": [
    "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[defer-aliased]",
    "test/orm/inheritance/test_poly_loading.py::OptionsAgainstOtherRootEntityTest::test_options_against_aliased_root[defer-wp]",
@@ -743,7 +777,9 @@
    "test/orm/test_subquery_relations.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 123,
+  "probed": {},
   "repaired": [
    "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts[alias_root-load_only]",
    "test/orm/test_subquery_relations.py::NestedOptsUnderAliasedSubqloadCachedTest::test_nested_opts[alias_root-selectinload]",
@@ -768,7 +804,9 @@
    "test/orm/inheritance/test_poly_loading.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 61,
+  "probed": {},
   "repaired": [
    "test/orm/inheritance/test_poly_loading.py::NestedOptsUnderSelectinPolyCachedTest::test_nested_opts_w_different_parent_stmts[not_use_criteria-order0]",
    "test/orm/inheritance/test_poly_loading.py::NestedOptsUnderSelectinPolyCachedTest::test_nested_opts_w_different_parent_stmts[not_use_criteria-order1]",
@@ -783,7 +821,9 @@
    "test/engine/test_pool.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 151,
+  "probed": {},
   "repaired": [
    "test/engine/test_pool.py::QueuePoolTest::test_close_connection_logging[has_terminate-terminate-cancelled]"
   ]
@@ -796,7 +836,9 @@
    "test/sql/test_compare.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 436,
+  "probed": {},
   "repaired": [
    "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_local_criteria_aliased_subquery_cached[lazyload]",
    "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_local_criteria_aliased_subquery_cached[selectinload]",
@@ -825,7 +867,9 @@
    "test/sql/test_compiler.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 785,
+  "probed": {},
   "repaired": [
    "test/sql/test_compare.py::CacheKeyTest::test_cache_key",
    "test/sql/test_compare.py::CompareAndCopyTest::test_compare_labels",
@@ -841,7 +885,9 @@
    "test/dialect/postgresql/test_reflection.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 36,
+  "probed": {},
   "repaired": [
    "test/dialect/postgresql/test_reflection.py::CustomTypeReflectionTest::test_tsquery_and_regconfig_reflected"
   ]
@@ -854,7 +900,9 @@
    "test/orm/test_transaction.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 394,
+  "probed": {},
   "repaired": [
    "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_closed_transaction",
    "test/orm/test_transaction.py::TransactionConnectionsTest_sqlite+pysqlite_3_45_1::test_connection_bind",
@@ -876,7 +924,9 @@
    "test/engine/test_parseconnect.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 151,
+  "probed": {},
   "repaired": [
    "test/engine/test_parseconnect.py::URLTest::test_difference_update_query_generator"
   ]
@@ -898,7 +948,9 @@
    "test/orm/test_of_type.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 123,
+  "probed": {},
   "repaired": [
    "test/orm/test_of_type.py::MultipleOfTypeTest::test_differing_targets_raise[aliased_aliased-contains_eager]",
    "test/orm/test_of_type.py::MultipleOfTypeTest::test_differing_targets_raise[aliased_aliased-joined]",
@@ -916,7 +968,9 @@
    "test/sql/test_compare.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 431,
+  "probed": {},
   "repaired": [
    "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_local_criteria_or_grouping_cached[lazyload]",
    "test/orm/test_relationship_criteria.py::RelationshipCriteriaTest::test_local_criteria_or_grouping_cached[selectinload]",
@@ -955,7 +1009,9 @@
    "test/sql/test_metadata.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1470,
+  "probed": {},
   "repaired": [
    "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_column_property_default_persisted[True]",
    "test/orm/declarative/test_dc_transforms.py::UseDescriptorDefaultsTest::test_use_existing_column_default[True-not_use_attr_init-not_parent_default]",
@@ -1008,7 +1064,9 @@
    "test/sql/test_compiler.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 952,
+  "probed": {},
   "repaired": [
    "test/dialect/oracle/test_compiler.py::CompileTest::test_fk_ondelete_validated",
    "test/dialect/postgresql/test_compiler.py::CompileTest::test_create_foreign_key_constraint_ondelete_column_list_validated[SET NULL (a)); DROP TABLE pktable; --(b)-None]",
@@ -1038,7 +1096,9 @@
    "test/engine/test_execute.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 178,
+  "probed": {},
   "repaired": [
    "test/engine/test_execute.py::EngineEventsTest::test_connection_clslevel_events[not_engine_has_events]",
    "test/engine/test_execute.py::EngineEventsTest::test_connection_clslevel_events_after_connect[not_engine_has_events]"
@@ -1051,7 +1111,9 @@
    "test/sql/test_operators.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 805,
+  "probed": {},
   "repaired": [
    "test/sql/test_operators.py::OperatorClassTest::test_is_is_not_are_base_operators[is_-IS NULL]",
    "test/sql/test_operators.py::OperatorClassTest::test_is_is_not_are_base_operators[is_not-IS NOT NULL]",
@@ -1065,7 +1127,9 @@
    "test/engine/test_logging.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 79,
+  "probed": {},
   "repaired": [
    "test/engine/test_logging.py::LogParamsTest_sqlite+pysqlite_3_45_1::test_log_column_default_large_parameter",
    "test/engine/test_logging.py::LogParamsTest_sqlite+pysqlite_3_45_1::test_log_column_default_parameters[hide_parameters]"
@@ -1078,7 +1142,9 @@
    "test/orm/test_selectin_relations.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 139,
+  "probed": {},
   "repaired": [
    "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_plain[aliased]",
    "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_plain[subclass]",
@@ -1097,7 +1163,9 @@
    "test/orm/declarative/test_dc_transforms_future_anno_sync.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 738,
+  "probed": {},
   "repaired": [
    "test/orm/declarative/test_dc_transforms.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[keyed_dict_list]",
    "test/orm/declarative/test_dc_transforms.py::RelationshipDefaultFactoryTest::test_no_funny_business_custom_collection[keyed_dict_separate_class]",
@@ -1130,7 +1198,9 @@
    "test/orm/test_merge.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 151,
+  "probed": {},
   "repaired": [
    "test/orm/test_merge.py::MergeTest::test_resolve_conflicts_pending[merge_all]",
    "test/orm/test_merge.py::MergeTest::test_resolve_conflicts_persistent[merge_all]",
@@ -1144,7 +1214,9 @@
    "test/orm/test_relationship_criteria.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 153,
+  "probed": {},
   "repaired": [
    "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_mutual_criteria_compile[explicit-address-SELECT addresses.id FROM addresses WHERE EXISTS ...4f3d7302]",
    "test/orm/test_relationship_criteria.py::LoaderCriteriaTest::test_mutual_criteria_compile[explicit-user-SELECT users.id FROM users WHERE EXISTS (SELECT ...cecdcb1a]",
@@ -1163,7 +1235,9 @@
    "test/dialect/mysql/test_types.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 132,
+  "probed": {},
   "repaired": [
    "test/dialect/mysql/test_types.py::TypeCompileTest::test_enum_set_backslash_escaping[type_0-ENUM('a','b\\\\\\\\')]",
    "test/dialect/mysql/test_types.py::TypeCompileTest::test_enum_set_backslash_escaping[type_1-SET('a\\\\\\\\','b')]",
@@ -1177,7 +1251,9 @@
    "test/orm/test_session.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 247,
+  "probed": {},
   "repaired": [
    "test/orm/test_session.py::ReplaceStaleIdentityTest::test_replace_expired_identity_emits_no_sql",
    "test/orm/test_session.py::ReplaceStaleIdentityTest::test_replace_expired_identity_gc_during_flush"
@@ -1191,7 +1267,9 @@
    "test/orm/test_relationship_criteria.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 243,
+  "probed": {},
   "repaired": [
    "test/orm/inheritance/test_single.py::RelationshipToSingleTest::test_correlated_single_inh_entity[scalar_subquery_in_columns]",
    "test/orm/inheritance/test_single.py::RelationshipToSingleTest::test_correlated_single_inh_entity[where_exists]",
@@ -1215,7 +1293,9 @@
    "test/orm/test_text.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 40,
+  "probed": {},
   "repaired": [
    "test/orm/test_text.py::TextTest::test_from_statement_params_compile[select]",
    "test/orm/test_text.py::TextTest::test_from_statement_params_compile[text]",
@@ -1241,7 +1321,9 @@
    "test/engine/test_parseconnect.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 150,
+  "probed": {},
   "repaired": [
    "test/engine/test_parseconnect.py::URLTest::test_blank_values_round_trip",
    "test/engine/test_parseconnect.py::URLTest::test_make_url_blank_values[drop-x-default_query3-blanks_query3]",
@@ -1281,7 +1363,9 @@
    "test/ext/asyncio/test_cancellation.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 196,
+  "probed": {},
   "repaired": [
    "test/engine/test_pool.py::QueuePoolTest::test_reset_interrupted_detaches_fairy",
    "test/engine/test_reconnect.py::MockReconnectTest::test_close_interrupted_during_reset[close]",
@@ -1297,7 +1381,9 @@
    "test/sql/test_returning.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 424,
+  "probed": {},
   "repaired": [
    "test/sql/test_compare.py::CacheKeyTest::test_cache_key",
    "test/sql/test_compare.py::CompareAndCopyTest::test_compare_labels",
@@ -1316,7 +1402,9 @@
    "test/sql/test_query.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 575,
+  "probed": {},
   "repaired": [
    "test/dialect/sqlite/test_compiler.py::SQLTest::test_in_tuple",
    "test/sql/test_compiler.py::BindParameterTest::test_expanding_element_name_collides_tuple_elements",
@@ -1342,7 +1430,9 @@
    "test/ext/test_extendedattr.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 436,
+  "probed": {},
   "repaired": [
    "test/base/test_utils.py::TestClassHierarchy::test_generic",
    "test/base/test_utils.py::TestClassHierarchy::test_generic_diamond_stays_connected",
@@ -1361,7 +1451,9 @@
    "test/ext/asyncio/test_cancellation.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 139,
+  "probed": {},
   "repaired": [
    "test/engine/test_pool.py::QueuePoolTest::test_invalidate_interrupted_before_close"
   ]
@@ -1373,7 +1465,9 @@
    "test/sql/test_metadata.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 692,
+  "probed": {},
   "repaired": [
    "test/sql/test_metadata.py::CopyDialectOptionsTest::test_dialect_options_are_copied[column_check]",
    "test/sql/test_metadata.py::CopyDialectOptionsTest::test_dialect_options_are_copied[foreign_key]",
@@ -1400,7 +1494,9 @@
    "test/orm/dml/test_orm_upd_del_assorted.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 220,
+  "probed": {},
   "repaired": [
    "test/orm/dml/test_orm_upd_del_assorted.py::OnUpdatePopulationTest_sqlite+pysqlite_3_45_1::test_server_onupdate_expired_all_matched[auto]",
    "test/orm/dml/test_orm_upd_del_assorted.py::OnUpdatePopulationTest_sqlite+pysqlite_3_45_1::test_server_onupdate_expired_all_matched[evaluate]",
@@ -1417,7 +1513,9 @@
    "test/engine/test_pool.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 134,
+  "probed": {},
   "repaired": [
    "test/engine/test_pool.py::QueuePoolTest::test_invalidate_close_interrupted"
   ]
@@ -1429,7 +1527,9 @@
    "test/dialect/postgresql/test_reflection.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 35,
+  "probed": {},
   "repaired": [
    "test/dialect/postgresql/test_reflection.py::RegexTest::test_fk_parsing[FOREIGN KEY (\"parent id\", PERIOD \"valid at\") REF...b7d92b89-expected31]",
    "test/dialect/postgresql/test_reflection.py::RegexTest::test_fk_parsing[FOREIGN KEY (parent_id, PERIOD valid) REFERENCES...42bd84fc-expected30]"
@@ -1443,7 +1543,9 @@
    "test/engine/test_reconnect.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 54,
+  "probed": {},
   "repaired": [
    "test/engine/test_reconnect.py::MockReconnectTest::test_noreconnect_rollback_on_close[close]",
    "test/engine/test_reconnect.py::MockReconnectTest::test_noreconnect_rollback_on_close[context_manager]"
@@ -1456,7 +1558,9 @@
    "test/orm/declarative/test_mixin.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 143,
+  "probed": {},
   "repaired": [
    "test/orm/declarative/test_mixin.py::DeclarativeMixinTest::test_custom_metadata_placement[declarative_base-on_class]",
    "test/orm/declarative/test_mixin.py::DeclarativeMixinTest::test_custom_metadata_placement[legacy_base-on_class]"
@@ -1470,7 +1574,9 @@
    "test/dialect/mssql/test_compiler.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 173,
+  "probed": {},
   "repaired": [
    "test/dialect/mssql/test_compiler.py::CompileTest::test_truediv[<lambda>-SELECT t.f / (nullif(t.f, :nullif_1) + 0.0) AS anon_1 FROM t]",
    "test/dialect/mssql/test_compiler.py::CompileTest::test_truediv[<lambda>-SELECT t.f / (t.f + 0.0) AS anon_1 FROM t]",
@@ -1485,7 +1591,9 @@
    "test/sql/test_functions.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 169,
+  "probed": {},
   "repaired": [
    "test/sql/test_functions.py::CompileTest::test_aggregate_strings[SELECT aggregate_strings(t.value, ',') AS aggregate_strings_1 FROM t-default_enhanced]",
    "test/sql/test_functions.py::CompileTest::test_aggregate_strings_default_dialect_raises[not_use_order_by]",
@@ -1502,7 +1610,9 @@
    "test/engine/test_logging.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 76,
+  "probed": {},
   "repaired": [
    "test/engine/test_logging.py::LoggingTokenTest::test_logging_token_falsy_engine[empty]",
    "test/engine/test_logging.py::LoggingTokenTest::test_logging_token_falsy_engine[none]",
@@ -1518,7 +1628,9 @@
    "test/ext/test_mutable.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 282,
+  "probed": {},
   "repaired": [
    "test/ext/test_mutable.py::CustomMutableAssociationScalarJSONTest::test_operator_update",
    "test/ext/test_mutable.py::MutableAssocWithAttrInheritTest::test_operator_update",
@@ -1542,7 +1654,9 @@
    "test/sql/test_types.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 3822,
+  "probed": {},
   "repaired": [
    "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[adapt-domain]",
    "test/dialect/postgresql/test_types.py::NamedTypeAdaptionTest::test_copy_retains_arguments[adapt-enum]",
@@ -1567,7 +1681,9 @@
    "test/sql/test_returning.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 649,
+  "probed": {},
   "repaired": [
    "test/sql/test_compare.py::CacheKeyTest::test_cache_key",
    "test/sql/test_compare.py::CompareAndCopyTest::test_compare_labels",
@@ -1594,7 +1710,9 @@
    "test/sql/test_statement_params.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 16,
+  "probed": {},
   "repaired": [
    "test/sql/test_statement_params.py::LiteralBindsTest::test_expanding",
    "test/sql/test_statement_params.py::LiteralBindsTest::test_outer_params_take_precedence",
@@ -1612,7 +1730,9 @@
    "test/orm/declarative/test_dc_transforms_future_anno_sync.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 700,
+  "probed": {},
   "repaired": [
    "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[default_factory-decorator]",
    "test/orm/declarative/test_dc_transforms.py::MixinColumnOrderTest::test_mixin_column_order[default_factory-mixin]",
@@ -1658,34 +1778,10 @@
    "test/orm/test_subquery_relations.py"
   ],
   "regressions": {},
-  "ran": 745,
-  "repaired": [
-   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_primaryjoin_criteria_on_parent",
-   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_primaryjoin_criteria_on_secondary",
-   "test/orm/_join_criteria_fixtures.py::test::orm::test_selectin_relations::JoinCriteriaTest::test_m2m_primaryjoin_criteria_parent_to_secondary",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_bidirectional",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[pk_only]",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[plain]",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[primaryjoin_crit_on_parent]",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[primaryjoin_crit_on_secondary]",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[primaryjoin_is_null_on_secondary]",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[primaryjoin_non_eq_on_pk]",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[primaryjoin_parent_to_secondary]",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[secondaryjoin_crit_on_secondary]",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_criteria[secondaryjoin_crit_on_target]",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_false_no_secondary",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_from_composite_pk",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_from_inherited_subclass",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_from_parent_with_inheritance",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_from_superclass_relationship_from_subclass",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_only_on_unique_non_pk",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_joins_only_on_unique_non_pk_to_subclass",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_mapper_only_pk_false",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_mapper_only_pk_true",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_only_partial_of_composite_pk",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_simple",
-   "test/orm/test_relationships.py::SecondaryCanBeUsedForRelatedJoinTest::test_viewonly_association_table"
-  ]
+  "deeper": "2026-01-06",
+  "ran": 0,
+  "probed": {},
+  "repaired": []
  },
  "0649a731b14f30f694640d184d55f1470f194a95": {
   "date": "2026-10-01",
@@ -1695,7 +1791,9 @@
    "test/sql/test_metadata.py"
   ],
   "regressions": {},
+  "deeper": "2026-01-06",
   "ran": 1358,
+  "probed": {},
   "repaired": [
    "test/dialect/postgresql/test_types.py::NamedTypeMetaDataTest::test_get_schema_objects_ignores_adapted[metadata_arg-domain]",
    "test/dialect/postgresql/test_types.py::NamedTypeMetaDataTest::test_get_schema_objects_ignores_adapted[metadata_arg-enum]",

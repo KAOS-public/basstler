@@ -1801,5 +1801,478 @@
    "tests/test_writer.py::test_compress_identical_objects__keeps_encryption",
    "tests/test_writer.py::test_compress_identical_objects__removes_what_only_unreferenced_objects_use"
   ]
+ },
+ "a6d540725e43fb8c8b95d01d8f9cde1c06a51163": {
+  "date": "2026-11-18",
+  "title": "PI: Use a set for the AcroForm field check in merge() (#4447)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 285,
+  "repaired": []
+ },
+ "6995be8bb9656be036426072f6c1c5c39004ae19": {
+  "date": "2026-11-18",
+  "title": "PI: List image identifiers only once when iterating over page images (#4452)",
+  "tests": [
+   "tests/test_images.py"
+  ],
+  "regressions": {},
+  "ran": 50,
+  "repaired": [
+   "tests/test_images.py::test_images__identifiers_are_listed_once"
+  ]
+ },
+ "09e739f6540155eb2859ae118000be91414d4e7d": {
+  "date": "2026-11-18",
+  "title": "SEC: Limit inline image size for known-size fallback path (#4460)",
+  "tests": [
+   "tests/generic/test_data_structures.py",
+   "tests/generic/test_image_inline.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "repaired": []
+ },
+ "9535746d3df280f3dea93de4ce43f5c471235936": {
+  "date": "2026-11-18",
+  "title": "SEC: Optimize memory usage of ASCIIHexDecode whitespace removal (#4458)",
+  "tests": [
+   "tests/test_filters.py"
+  ],
+  "regressions": {},
+  "ran": 89,
+  "repaired": []
+ },
+ "8eaa409ebb51757de818485dfa23875e5eeb6af8": {
+  "date": "2026-11-18",
+  "title": "SEC: Limit the overall page label size before employing a fallback (#4457)",
+  "tests": [
+   "tests/test_page_labels.py"
+  ],
+  "regressions": {},
+  "ran": 106,
+  "repaired": [
+   "tests/test_page_labels.py::test_get_label__accumulated_limit"
+  ]
+ },
+ "9d76751fde1c7387594e7a1e97047230817c4d24": {
+  "date": "2026-11-18",
+  "title": "SEC: Restrict cross-reference stream work/memory (#4456)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 210,
+  "repaired": [
+   "tests/test_reader.py::test_read_pdf15_xref_stream__decoded_data_not_retained",
+   "tests/test_reader.py::test_read_xref__hybrid_pdf__limit"
+  ]
+ },
+ "14ca634c20319adb075fe24f6a8c8261ced1d58b": {
+  "date": "2026-11-17",
+  "title": "PI: Index named destinations when appending a document (#4360)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 284,
+  "repaired": []
+ },
+ "48d9b82ecc0873d01cf53ce89574566455b0fe9b": {
+  "date": "2026-11-17",
+  "title": "MAINT: Use full class names for pypdf.constants imports (#4402)",
+  "tests": [
+   "tests/test_page.py",
+   "tests/test_reader.py",
+   "tests/test_workflows.py"
+  ],
+  "regressions": {},
+  "ran": 357,
+  "repaired": []
+ },
+ "d81502d8871e22b4fb03089d03f5f421829ea600": {
+  "date": "2026-11-16",
+  "title": "BUG: Reject zero-step slices in PageRange (#4404)",
+  "tests": [
+   "tests/test_pagerange.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "repaired": [
+   "tests/test_pagerange.py::test_slice_init_zero_step[bounded-slice]",
+   "tests/test_pagerange.py::test_slice_init_zero_step[empty-slice]",
+   "tests/test_pagerange.py::test_slice_init_zero_step[open-slice]",
+   "tests/test_pagerange.py::test_valid[slice-bounded-zero-step]",
+   "tests/test_pagerange.py::test_valid[slice-empty-zero-step]",
+   "tests/test_pagerange.py::test_valid[slice-open-zero-step]"
+  ]
+ },
+ "6f763fe4ed70ffda13de9853f38775e5f6c53977": {
+  "date": "2026-11-16",
+  "title": "PI: Decode PDFDocEncoding strings with str.translate instead of per-character concatenation (#4429)",
+  "tests": [
+   "tests/test_generic.py"
+  ],
+  "regressions": {},
+  "ran": 190,
+  "repaired": [
+   "tests/test_generic.py::test_decode_pdfdocencoding_performance",
+   "tests/test_generic.py::test_decode_pdfdocencoding_raises_error[ABC\\x00XYZ-3]",
+   "tests/test_generic.py::test_decode_pdfdocencoding_raises_error[A\\x9fB\\xadC-1]",
+   "tests/test_generic.py::test_decode_pdfdocencoding_raises_error[He\\x7flo-2]",
+   "tests/test_generic.py::test_decode_pdfdocencoding_raises_error[Start\\x7fEnd-5]",
+   "tests/test_generic.py::test_decode_pdfdocencoding_raises_error[\\x7f-0]"
+  ]
+ },
+ "a6299f11bde5ab9873f2c629f8dcd10a7badb422": {
+  "date": "2026-11-16",
+  "title": "ROB: Fall back to the page position for out-of-range decimal page labels (#4406)",
+  "tests": [
+   "tests/test_page_labels.py"
+  ],
+  "regressions": {},
+  "ran": 105,
+  "repaired": []
+ },
+ "53dada7c9e34288e3d0fa5e12203f03c844e5c64": {
+  "date": "2026-11-16",
+  "title": "BUG: Collect the fonts of an appearance stream without /Type and of each appearance state (#4399)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 129,
+  "repaired": [
+   "tests/test_page.py::test_get_fonts__appearance_states"
+  ]
+ },
+ "ced2e8e182a38c77083ee38f72288578496804a8": {
+  "date": "2026-11-16",
+  "title": "BUG: Label a page that lies between the /Limits of two page label kids (#4385)",
+  "tests": [
+   "tests/test_page_labels.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "repaired": [
+   "tests/test_page_labels.py::test_index2label__page_between_kids[before-first-kid]",
+   "tests/test_page_labels.py::test_index2label__page_between_kids[between-and-after-kids]"
+  ]
+ },
+ "d3cd3bebe446a22fc19e9534aa65a7fa7cf3fbfe": {
+  "date": "2026-11-16",
+  "title": "MAINT: Revert \"BUG: Fix RecursionError when cloning a cycle through a direct dictionary\" (#4438)",
+  "tests": [
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "repaired": []
+ },
+ "1d7503d362f5d9cce71cb091960a35bd99b3a7a1": {
+  "date": "2026-11-16",
+  "title": "BUG: Fix RecursionError when cloning a cycle through a direct dictionary (#4408)",
+  "tests": [
+   "tests/generic/test_data_structures.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "repaired": [
+   "tests/generic/test_data_structures.py::test_dictionary_object__clone__cycle_through_direct_dictionary[self-reference]",
+   "tests/generic/test_data_structures.py::test_dictionary_object__clone__cycle_through_direct_dictionary[two-node-cycle]"
+  ]
+ },
+ "954802ca7f3873df262ceaa9e54c631f86e7df37": {
+  "date": "2026-11-13",
+  "title": "PI: Do not decode streams to find identical objects (#4424)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 279,
+  "repaired": [
+   "tests/test_writer.py::test_compress_identical_objects__does_not_decode_streams",
+   "tests/test_writer.py::test_compress_identical_objects__same_data_with_different_encoded_bytes"
+  ]
+ },
+ "77c9a418421b6a783b9e7795973e778f3a10fb9d": {
+  "date": "2026-11-12",
+  "title": "BUG: Write the empty range before the last page as \"-1:0\" (#4411)",
+  "tests": [
+   "tests/test_pagerange.py"
+  ],
+  "regressions": {},
+  "ran": 56,
+  "repaired": [
+   "tests/test_pagerange.py::test_str_of_the_empty_range_before_the_last_page",
+   "tests/test_pagerange.py::test_str_round_trips[-1:0]"
+  ]
+ },
+ "b35c1e6d746cc80535d36d0b72b6343a09f99122": {
+  "date": "2026-11-12",
+  "title": "BUG: Decode 2/4-bit DeviceGray samples as scaled grayscale (#4351)",
+  "tests": [
+   "tests/test_filters.py",
+   "tests/test_images.py"
+  ],
+  "regressions": {},
+  "ran": 137,
+  "repaired": [
+   "tests/test_images.py::test_low_bit_devicergb_image_mode"
+  ]
+ },
+ "a0e60a403e7c1a5937d7c980151cf71e6b44b6e4": {
+  "date": "2026-11-12",
+  "title": "DEP: Deprecate passing a boolean to remove_images (#4412)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 274,
+  "repaired": [
+   "tests/test_writer.py::test_remove_images__legacy_boolean_parameter"
+  ]
+ },
+ "9f56491c310dd661797ff1c98dd98426e243a348": {
+  "date": "2026-11-12",
+  "title": "PI: Speed up the pure-Python RC4 used without a crypto library (#4396)",
+  "tests": [
+   "tests/test_encryption.py"
+  ],
+  "regressions": {},
+  "ran": 111,
+  "repaired": []
+ },
+ "5dcb69b107392776a5f86a35e770343272caa370": {
+  "date": "2026-11-12",
+  "title": "BUG: Fix word spaces from TJ kerning and after a font change (#4377)",
+  "tests": [
+   "tests/generic/test_base.py",
+   "tests/test_text_extraction.py"
+  ],
+  "regressions": {},
+  "ran": 116,
+  "repaired": [
+   "tests/test_text_extraction.py::test_tj_gap_right_after_a_font_change_is_a_space",
+   "tests/test_text_extraction.py::test_tj_positive_offset_is_not_a_word_gap"
+  ]
+ },
+ "b60e834f0dadfc26e16a69874328c3310f18d0c3": {
+  "date": "2026-11-12",
+  "title": "ROB: Fix TypeError in root recovery for a non-integer trailer /Size (#4389)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 208,
+  "repaired": [
+   "tests/test_reader.py::test_root_recovery_with_non_integer_size"
+  ]
+ },
+ "4571dc6bced5db80f0f6249404a031cf62dd960e": {
+  "date": "2026-11-12",
+  "title": "ROB: Fix IndexError in the named-destination fallback for documents without pages (#4388)",
+  "tests": [
+   "tests/test_reader.py"
+  ],
+  "regressions": {},
+  "ran": 207,
+  "repaired": [
+   "tests/test_reader.py::test_named_destination__fallback_without_pages"
+  ]
+ },
+ "51643b0a518321f35aaf78d8deaef960abf35820": {
+  "date": "2026-11-12",
+  "title": "DEP: Make add_outline_item keyword-only (#4401)",
+  "tests": [
+   "tests/generic/test_data_structures.py",
+   "tests/test_doc_common.py",
+   "tests/test_generic.py",
+   "tests/test_merger.py",
+   "tests/test_utils.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 781,
+  "repaired": []
+ },
+ "f539c46efdd890f5099e34eddf92113c68a3ae96": {
+  "date": "2026-11-12",
+  "title": "DOC: Note that incremental mode does not support encryption (#4393)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 272,
+  "repaired": [
+   "tests/test_writer.py::test_write__incremental__encrypted_source"
+  ]
+ },
+ "b51dc54423b73f209a648e89ce460d99bc642e9e": {
+  "date": "2026-11-12",
+  "title": "PI: Skip per-character direction checks for left-to-right text in extract_text() (#4395)",
+  "tests": [
+   "tests/text_extraction/test_text_extraction_cache.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/text_extraction/test_text_extraction_cache.py::test_get_display_str_skips_character_lookups_without_rtl_characters"
+  ]
+ },
+ "3163b84cdbcf20615808ae4179238a657209fb7a": {
+  "date": "2026-11-11",
+  "title": "BUG: Read /Indexed lookups over process colorant /DeviceN as CMYK (#4390)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 67,
+  "repaired": []
+ },
+ "35120aebe7f858361235c9018a0462ca898d34b5": {
+  "date": "2026-11-11",
+  "title": "BUG: Write tuple values of update_page_form_field_values to the field (#4368)",
+  "tests": [
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 272,
+  "repaired": []
+ },
+ "049dbfb366931b0f86ea6956951b5b7d6f27b01e": {
+  "date": "2026-11-11",
+  "title": "BUG: Skip null entries when falling back between page boxes (#4375)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 128,
+  "repaired": [
+   "tests/test_page.py::test_get_rectangle__fallback_skips_indirect_null_entry",
+   "tests/test_page.py::test_get_rectangle__fallback_skips_null_entries",
+   "tests/test_page.py::test_scale_by__with_null_crop_box"
+  ]
+ },
+ "757b0fba5d008d8bd568b3b155e85894a272c544": {
+  "date": "2026-11-11",
+  "title": "BUG: Resolve indirect action dictionaries when appending a page action (#4373)",
+  "tests": [
+   "tests/test_actions.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": [
+   "tests/test_actions.py::test_page_add_action__chaining_with_indirect_action",
+   "tests/test_actions.py::test_page_add_action__chaining_with_indirect_next"
+  ]
+ },
+ "6d4a358dacececb9cfdf7bd67d0cad29a1ee4ca0": {
+  "date": "2026-11-11",
+  "title": "ENH: Scale a soft mask to the size of its image (#4391)",
+  "tests": [
+   "tests/generic/test_image_xobject.py"
+  ],
+  "regressions": {},
+  "ran": 64,
+  "repaired": []
+ },
+ "d7012cb15bae3e1ed011d69e4517a7a1616337d3": {
+  "date": "2026-11-10",
+  "title": "BUG: Treat /Annots null as missing when merging annotations (#4336)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 125,
+  "repaired": [
+   "tests/test_page.py::test_merge_page__target_with_non_array_annotations",
+   "tests/test_page.py::test_merge_page__target_with_null_annotations"
+  ]
+ },
+ "abc41b66191e81f9c62d6c881d01841ffe202049": {
+  "date": "2026-11-10",
+  "title": "ROB: Guard the remaining non-dictionary /Resources accesses (#4353)",
+  "tests": [
+   "tests/test_images.py",
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 173,
+  "repaired": [
+   "tests/test_images.py::test_inline_image__custom_color_space_resources__not_a_dictionary",
+   "tests/test_page.py::test_get_fonts__resources_are_not_a_dictionary[array]",
+   "tests/test_page.py::test_get_fonts__resources_are_not_a_dictionary[number]",
+   "tests/test_page.py::test_get_fonts__resources_are_not_a_dictionary[string]",
+   "tests/test_page.py::test_get_fonts__resources_are_null"
+  ]
+ },
+ "1cd993b984e7cbbb0cd5f9b23800b7d06b7ec6ee": {
+  "date": "2026-11-10",
+  "title": "SEC: Determine image buffer sizes using the actual bytes per pixel (#4374)",
+  "tests": [
+   "tests/generic/test_image_xobject.py",
+   "tests/test_images.py"
+  ],
+  "regressions": {},
+  "ran": 106,
+  "repaired": []
+ },
+ "5a936f961c64c791682f997fec83221fa85b51b0": {
+  "date": "2026-11-10",
+  "title": "PI: Don't parse content streams without text operators in extract_text() (#4346)",
+  "tests": [
+   "tests/test_text_extraction.py",
+   "tests/test_workflows.py"
+  ],
+  "regressions": {},
+  "ran": 126,
+  "repaired": [
+   "tests/test_text_extraction.py::test_extract_text__content_without_text_operators_is_not_parsed"
+  ]
+ },
+ "8402b002c9f98e94bb655fef8c9efe8d27ffe005": {
+  "date": "2026-11-10",
+  "title": "ROB: Do not crash on merging pages whose resources are not a dictionary (#4350)",
+  "tests": [
+   "tests/test_page.py"
+  ],
+  "regressions": {},
+  "ran": 120,
+  "repaired": [
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[merged page from a reader-array]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[merged page from a reader-null]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[merged page from a reader-number]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[merged page from a reader-string]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[merged page-array]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[merged page-null]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[merged page-number]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[merged page-string]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[page-array]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[page-null]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[page-number]",
+   "tests/test_page.py::test_merge_page__resources_are_not_a_dictionary[page-string]"
+  ]
+ },
+ "b63ad4ea799df4875162af8038982dc9478e7357": {
+  "date": "2026-11-09",
+  "title": "BUG: Decode UTF-8 text strings (#4348)",
+  "tests": [
+   "tests/generic/test_utils.py",
+   "tests/test_reader.py",
+   "tests/test_writer.py"
+  ],
+  "regressions": {},
+  "ran": 485,
+  "repaired": [
+   "tests/generic/test_utils.py::test_create_string_object__utf8[ascii]",
+   "tests/generic/test_utils.py::test_create_string_object__utf8[bom-only]",
+   "tests/generic/test_utils.py::test_create_string_object__utf8[cjk]",
+   "tests/generic/test_utils.py::test_create_string_object__utf8[latin-and-euro]",
+   "tests/test_writer.py::test_clone_from__keep_file_identifier_bytes[leading-null-byte]",
+   "tests/test_writer.py::test_clone_from__keep_file_identifier_bytes[utf8-bom]"
+  ]
  }
 }

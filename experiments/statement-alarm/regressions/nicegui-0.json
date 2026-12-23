@@ -82,5 +82,169 @@
   "ran": 1,
   "probed": {},
   "repaired": []
+ },
+ "e40b7bd7dd42588b5766db9b9ec5a31d1e59d56b": {
+  "date": "2026-12-22",
+  "title": "Fix style strings with comments (#6634)",
+  "tests": [
+   "tests/test_element.py"
+  ],
+  "regressions": {},
+  "ran": 93,
+  "probed": {
+   "2026-12-20": "failed",
+   "2026-12-16": "failed",
+   "2026-12-04": "failed",
+   "2026-10-07": "did not run",
+   "2026-04-05": "did not run"
+  },
+  "repaired": [
+   "tests/test_element.py::test_style_parsing[/* it's */ color: red; /* a: b; c */ background: blue /* end */-expected13]",
+   "tests/test_element.py::test_style_parsing[margin: 1px/**/2px; width: calc(1px /* :) */+ 2px); color: red /* unclosed; top: 0-expected14]"
+  ]
+ },
+ "f57db6b3d1730b12caa4f941d8d70e07d93fa66f": {
+  "date": "2026-12-21",
+  "title": "Fix user and tab storage after app.storage.clear() (#6629)",
+  "tests": [
+   "tests/test_storage.py"
+  ],
+  "regressions": {},
+  "ran": 37,
+  "probed": {
+   "2026-12-19": "failed",
+   "2026-12-14": "failed",
+   "2026-12-04": "failed",
+   "2026-10-07": "did not run",
+   "2026-04-05": "did not run"
+  },
+  "repaired": [
+   "tests/test_storage.py::test_using_storage_after_clearing"
+  ]
+ },
+ "052615f15bc52fbd2cbd24d413fab6832c8bddd2": {
+  "date": "2026-12-21",
+  "title": "Fix refreshable methods running for the wrong instance (#6633)",
+  "tests": [
+   "tests/test_refreshable.py",
+   "tests/test_sub_pages.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "d81c99682a33c6559ef781fa9c58a34747c2827f": {
+  "date": "2026-12-21",
+  "title": "Fix from_pandas for categorical columns of intervals and dates (#6635)",
+  "tests": [
+   "tests/test_table.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "2489ffaf7b01abd81cdcc3a8c218946c3773a1ad": {
+  "date": "2026-12-20",
+  "title": "Fix percent-encoded links to other pages and fragments with sub pages (#6632)",
+  "tests": [
+   "tests/test_sub_pages.py"
+  ],
+  "regressions": {},
+  "ran": 0,
+  "probed": {},
+  "repaired": []
+ },
+ "395a9f689d353a7a29e4c78e612a8d61fab4b8e8": {
+  "date": "2026-12-20",
+  "title": "Mark the steps before the initial one as done (#6630)",
+  "tests": [
+   "tests/test_stepper.py"
+  ],
+  "regressions": {},
+  "ran": 2,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-12": "failed",
+   "2026-12-01": "failed",
+   "2026-10-06": "did not run",
+   "2026-04-02": "did not run"
+  },
+  "repaired": [
+   "tests/test_stepper.py::test_done_decoration"
+  ]
+ },
+ "cf6826f7549e3b3259c658951faffafff7c29690": {
+  "date": "2026-12-20",
+  "title": "Cancel overlapping async refreshable refreshes (#6631)",
+  "tests": [
+   "tests/test_refreshable.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-12": "failed",
+   "2026-12-01": "failed",
+   "2026-10-06": "did not run",
+   "2026-04-01": "did not run"
+  },
+  "repaired": [
+   "tests/test_refreshable.py::test_async_refreshable_with_two_state_setters",
+   "tests/test_refreshable.py::test_refresh_during_initial_await"
+  ]
+ },
+ "90e381ad64d8f5235b3ed7d481c5da82a16404f4": {
+  "date": "2026-12-20",
+  "title": "Hide inactive tab panels, carousel slides and stepper steps in the simulated user (#6623)",
+  "tests": [
+   "tests/test_element_filter.py",
+   "tests/test_user_simulation.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "probed": {},
+  "repaired": []
+ },
+ "22600a68ad2272ec37dddf98b4f43214cd5cd865": {
+  "date": "2026-12-20",
+  "title": "Fix bindings missing updates when a change handler deletes elements or changes the value (#6628)",
+  "tests": [
+   "tests/test_binding.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "probed": {
+   "2026-12-18": "failed",
+   "2026-12-12": "failed",
+   "2026-12-01": "failed",
+   "2026-10-05": "did not run",
+   "2026-04-01": "did not run"
+  },
+  "repaired": [
+   "tests/test_binding.py::test_changing_bound_value_during_propagation",
+   "tests/test_binding.py::test_deleting_bound_elements_during_propagation"
+  ]
+ },
+ "6559b715b638f4e96003f9eb7a5ec9704a91dc29": {
+  "date": "2026-12-19",
+  "title": "Fix ui.state after a nested refreshable function (#6624)",
+  "tests": [
+   "tests/test_refreshable.py"
+  ],
+  "regressions": {},
+  "ran": 17,
+  "probed": {
+   "2026-12-17": "failed",
+   "2026-12-11": "failed",
+   "2026-12-01": "failed",
+   "2026-10-05": "did not run",
+   "2026-03-31": "did not run"
+  },
+  "repaired": [
+   "tests/test_refreshable.py::test_state_after_nested_refreshable",
+   "tests/test_refreshable.py::test_state_in_concurrent_async_refreshables"
+  ]
  }
 }

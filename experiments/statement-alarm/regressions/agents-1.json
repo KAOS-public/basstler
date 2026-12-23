@@ -1,0 +1,99 @@
+{
+ "7a9ba33ad30c11ba9998943144c4f44e22a18c22": {
+  "date": "2026-12-23",
+  "title": "fix: preserve sandbox snapshots when workspace startup fails (#6969)",
+  "tests": [
+   "tests/sandbox/test_snapshot.py"
+  ],
+  "regressions": {},
+  "ran": 47,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-21": "failed",
+   "2026-12-10": "failed",
+   "2026-10-14": "failed",
+   "2026-08-04": "did not run"
+  },
+  "repaired": [
+   "tests/sandbox/test_snapshot.py::test_failed_restore_on_preserved_workspace_can_retry_same_session",
+   "tests/sandbox/test_snapshot.py::test_failed_snapshot_resume_preserves_files_for_retry[run]",
+   "tests/sandbox/test_snapshot.py::test_failed_snapshot_resume_preserves_files_for_retry[run_streamed]",
+   "tests/sandbox/test_snapshot.py::test_failed_start_event_preserves_seed_snapshot"
+  ]
+ },
+ "e74a6f7b38a534690ebb48394ef95dff280f4f73": {
+  "date": "2026-12-23",
+  "title": "Queue follow-ups and steer an active agent run [2b] (#6777)",
+  "tests": [
+   "tests/extensions/experimental/hosted_multi_agent/test_model.py",
+   "tests/models/test_model_retry.py",
+   "tests/test_persistent_reasoning.py",
+   "tests/test_released_api_contract.py",
+   "tests/test_run_input_queue.py",
+   "tests/test_run_state_pending_input.py"
+  ],
+  "regressions": {},
+  "ran": 1384,
+  "probed": {},
+  "repaired": []
+ },
+ "07e8b8fce6ef23f232d0fd04cc4ce22b0ef7e4f4": {
+  "date": "2026-12-23",
+  "title": "fix(voice): Close failed speech groups before the pipeline trace ends (#6967)",
+  "tests": [
+   "tests/voice/test_pipeline.py",
+   "tests/voice/test_pipeline_tracing.py"
+  ],
+  "regressions": {},
+  "ran": 115,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-21": "failed",
+   "2026-12-10": "failed",
+   "2026-10-14": "failed",
+   "2026-08-04": "did not run"
+  },
+  "repaired": [
+   "tests/voice/test_pipeline_tracing.py::test_failed_speech_group_ends_before_trace[observer-cancelled]",
+   "tests/voice/test_pipeline_tracing.py::test_failed_speech_group_ends_before_trace[static]",
+   "tests/voice/test_pipeline_tracing.py::test_failed_speech_group_ends_before_trace[streamed]",
+   "tests/voice/test_pipeline_tracing.py::test_sibling_speech_finishes_during_session_close"
+  ]
+ },
+ "f16f5328aadb459f1fd03df1be0de27b519a5277": {
+  "date": "2026-12-22",
+  "title": "feat: configure the input format for initial guardrails (#6951)",
+  "tests": [
+   "tests/sandbox/test_runtime.py",
+   "tests/test_guardrails.py"
+  ],
+  "regressions": {},
+  "ran": 349,
+  "probed": {
+   "2026-12-22": "failed",
+   "2026-12-21": "failed",
+   "2026-12-20": "failed",
+   "2026-12-09": "did not run",
+   "2026-10-13": "did not run",
+   "2026-08-04": "did not run"
+  },
+  "repaired": [
+   "tests/sandbox/test_runtime.py::test_runner_guardrail_trip_blocks_runner_owned_sandbox_creation",
+   "tests/sandbox/test_runtime.py::test_runner_streamed_guardrail_trip_blocks_runner_owned_sandbox_creation",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[None-blocking-run]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[None-blocking-streamed]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[None-parallel-run]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[None-parallel-streamed]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[input_items-blocking-run]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[input_items-blocking-streamed]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[input_items-parallel-run]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[input_items-parallel-streamed]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[preserve-blocking-run]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[preserve-blocking-streamed]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[preserve-parallel-run]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format[preserve-parallel-streamed]",
+   "tests/test_guardrails.py::test_initial_guardrail_input_format_preserves_session_history",
+   "tests/test_guardrails.py::test_invalid_initial_guardrail_input_format"
+  ]
+ }
+}

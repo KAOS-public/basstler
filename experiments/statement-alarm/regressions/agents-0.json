@@ -836,5 +836,180 @@
    "tests/sandbox/test_tar_utils.py::test_snapshot_tar_validation_hashes_path_components_linearly[1]",
    "tests/sandbox/test_tar_utils.py::test_snapshot_tar_validation_hashes_path_components_linearly[2]"
   ]
+ },
+ "53cf9661ebea8ec2090360ccfe2be361db3d6b43": {
+  "date": "2026-12-11",
+  "title": "fix(sandbox): Stop live UnixLocal process groups on exec cancellation (#6669)",
+  "tests": [
+   "tests/sandbox/test_unix_local.py"
+  ],
+  "regressions": {},
+  "ran": 75,
+  "repaired": [
+   "tests/sandbox/test_unix_local.py::test_unix_local_exec_cancellation_stops_only_its_group[connecting-pipes]",
+   "tests/sandbox/test_unix_local.py::test_unix_local_exec_cancellation_stops_only_its_group[running]",
+   "tests/sandbox/test_unix_local.py::test_unix_local_exec_cancellation_with_detached_pipe_holder[live]"
+  ]
+ },
+ "dd3cd55dd59d562403375559b4b3090ca0d4c1b6": {
+  "date": "2026-12-11",
+  "title": "fix(mcp): preserve zero and false in structured tool results (#6665)",
+  "tests": [
+   "tests/mcp/test_runner_calls_mcp.py"
+  ],
+  "regressions": {},
+  "ran": 27,
+  "repaired": [
+   "tests/mcp/test_runner_calls_mcp.py::test_runner_preserves_falsy_mcp_numeric_and_boolean_results[0-0]",
+   "tests/mcp/test_runner_calls_mcp.py::test_runner_preserves_falsy_mcp_numeric_and_boolean_results[0.0-0.0]",
+   "tests/mcp/test_runner_calls_mcp.py::test_runner_preserves_falsy_mcp_numeric_and_boolean_results[False-false]"
+  ]
+ },
+ "c87d8789aedf7a8c51ed544c2d20a1d406e648e9": {
+  "date": "2026-12-11",
+  "title": "fix(sandbox): refresh the Blaxel terminal URL on resume (#6652)",
+  "tests": [
+   "tests/extensions/sandbox/test_blaxel.py"
+  ],
+  "regressions": {},
+  "ran": 268,
+  "repaired": [
+   "tests/extensions/sandbox/test_blaxel.py::TestBlaxelSandboxClient::test_resume_uses_current_terminal_address[empty-address-expired]",
+   "tests/extensions/sandbox/test_blaxel.py::TestBlaxelSandboxClient::test_resume_uses_current_terminal_address[empty-address-reconnect]",
+   "tests/extensions/sandbox/test_blaxel.py::TestBlaxelSandboxClient::test_resume_uses_current_terminal_address[empty-address-recreate]",
+   "tests/extensions/sandbox/test_blaxel.py::TestBlaxelSandboxClient::test_resume_uses_current_terminal_address[missing-address-expired]",
+   "tests/extensions/sandbox/test_blaxel.py::TestBlaxelSandboxClient::test_resume_uses_current_terminal_address[missing-address-reconnect]",
+   "tests/extensions/sandbox/test_blaxel.py::TestBlaxelSandboxClient::test_resume_uses_current_terminal_address[missing-address-recreate]"
+  ]
+ },
+ "6fec161ea68d5a97cfaa21ccc4022ab838447529": {
+  "date": "2026-12-11",
+  "title": "fix: redact hosted MCP credentials in Responses debug logs (#6650)",
+  "tests": [
+   "tests/models/test_openai_responses.py"
+  ],
+  "regressions": {},
+  "ran": 237,
+  "repaired": [
+   "tests/models/test_openai_responses.py::test_mcp_diagnostic_redaction_preserves_requests[None-False-http]",
+   "tests/models/test_openai_responses.py::test_mcp_diagnostic_redaction_preserves_requests[None-False-websocket]",
+   "tests/models/test_openai_responses.py::test_mcp_diagnostic_redaction_preserves_requests[None-True-http]",
+   "tests/models/test_openai_responses.py::test_mcp_diagnostic_redaction_preserves_requests[None-True-websocket]"
+  ]
+ },
+ "2845df2c34cf33afbe35e5918b241dd5c2b7c131": {
+  "date": "2026-12-11",
+  "title": "fix: require replay safety for hosted MCP requests (#6663)",
+  "tests": [
+   "tests/models/test_model_retry.py",
+   "tests/models/test_openai_responses.py"
+  ],
+  "regressions": {},
+  "ran": 360,
+  "repaired": [
+   "tests/models/test_model_retry.py::test_hosted_mcp_approval_resume_does_not_replay_on_conversation_locked",
+   "tests/models/test_model_retry.py::test_hosted_mcp_does_not_repeat_http_request[no_policy-False]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_does_not_repeat_http_request[no_policy-True]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_does_not_repeat_http_request[stateful_500-False]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_does_not_repeat_http_request[stateful_500-True]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_does_not_repeat_http_request[timeout-False]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_does_not_repeat_http_request[timeout-True]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_replay_requires_evidence[stream-unknown-with-approval]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_replay_requires_evidence[unknown-with-approval]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_replay_requires_evidence[unknown]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_replay_uses_filtered_approval_input[True]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_resume_uses_only_current_retry_header[False-1]",
+   "tests/models/test_model_retry.py::test_hosted_mcp_resume_uses_only_current_retry_header[True-2]",
+   "tests/models/test_model_retry.py::test_stateful_http_retry_advice_for_hosted_mcp[False-None-safe]",
+   "tests/models/test_model_retry.py::test_stateful_http_retry_advice_for_hosted_mcp[True-None-None]",
+   "tests/models/test_model_retry.py::test_stateful_http_retry_advice_for_hosted_mcp[True-true-safe]",
+   "tests/models/test_openai_responses.py::test_hosted_mcp_approval_retries_only_before_websocket_send",
+   "tests/models/test_openai_responses.py::test_hosted_mcp_websocket_ignores_unrelated_handshake_failure",
+   "tests/models/test_openai_responses.py::test_hosted_mcp_websocket_replays_post_send_disconnect_with_explicit_approval"
+  ]
+ },
+ "17fb87139bb8cc54b7eb7c5cdb3935efe8dcad0e": {
+  "date": "2026-12-11",
+  "title": "fix: recognize GPT-6 context windows in sandbox compaction (#6661)",
+  "tests": [
+   "tests/sandbox/capabilities/test_compaction_capability.py",
+   "tests/sandbox/test_compaction.py"
+  ],
+  "regressions": {},
+  "ran": 43,
+  "repaired": [
+   "tests/sandbox/capabilities/test_compaction_capability.py::TestCompactionCapability::test_sampling_params_infers_dynamic_threshold[openai/gpt-6.2-sol-945000]",
+   "tests/sandbox/test_compaction.py::test_compaction_model_info_for_model_returns_context_window[gpt-6-astra-1050000]",
+   "tests/sandbox/test_compaction.py::test_compaction_model_info_for_model_returns_context_window[gpt-6-luna-1050000]",
+   "tests/sandbox/test_compaction.py::test_compaction_model_info_for_model_returns_context_window[gpt-6-sol-1050000]",
+   "tests/sandbox/test_compaction.py::test_compaction_model_info_for_model_returns_context_window[gpt-6.1-sol-1050000]",
+   "tests/sandbox/test_compaction.py::test_compaction_model_info_for_model_returns_context_window[gpt-6.1-terra-1050000]",
+   "tests/sandbox/test_compaction.py::test_compaction_model_info_for_model_returns_context_window[gpt-6.2-astra-1050000]",
+   "tests/sandbox/test_compaction.py::test_compaction_model_info_for_model_returns_context_window[gpt-6.2-sol-1050000]"
+  ]
+ },
+ "2097fa54c130a44a57e508289185424e2c27efe3": {
+  "date": "2026-12-10",
+  "title": "fix: remove temporary WebSocket handshake data from error tracebacks (#6647)",
+  "tests": [
+   "tests/models/test_websocket_handshake_errors.py"
+  ],
+  "regressions": {},
+  "ran": 26,
+  "repaired": [
+   "tests/models/test_websocket_handshake_errors.py::test_connection_constructor_failure_has_no_owned_authorization_locals[realtime]",
+   "tests/models/test_websocket_handshake_errors.py::test_connection_constructor_failure_has_no_owned_authorization_locals[responses]",
+   "tests/models/test_websocket_handshake_errors.py::test_connection_constructor_failure_has_no_owned_authorization_locals[stt]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_cancellation_preserves_task_and_message[realtime]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_cancellation_preserves_task_and_message[responses]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_cancellation_preserves_task_and_message[stt]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_failures_preserve_errors_without_owned_credentials[eof-realtime]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_failures_preserve_errors_without_owned_credentials[eof-responses]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_failures_preserve_errors_without_owned_credentials[eof-stt]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_failures_preserve_errors_without_owned_credentials[malformed-realtime]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_failures_preserve_errors_without_owned_credentials[malformed-responses]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_failures_preserve_errors_without_owned_credentials[malformed-stt]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_failures_preserve_errors_without_owned_credentials[status-realtime]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_failures_preserve_errors_without_owned_credentials[status-responses]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_failures_preserve_errors_without_owned_credentials[status-stt]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_timeout_preserves_native_cancellation_cause[realtime]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_timeout_preserves_native_cancellation_cause[responses]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_handshake_timeout_preserves_native_cancellation_cause[stt]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_tls_failure_preserves_native_diagnostics[realtime]",
+   "tests/models/test_websocket_handshake_errors.py::test_public_tls_failure_preserves_native_diagnostics[responses]",
+   "tests/models/test_websocket_handshake_errors.py::test_responses_connection_identity_keeps_reuse_and_detects_changed_credentials"
+  ]
+ },
+ "31ce7cca873136b501daf02c9e6742076e71fd35": {
+  "date": "2026-12-10",
+  "title": "fix(streaming): Let cleanup finish after repeated cancellation (#6644)",
+  "tests": [
+   "tests/test_cancel_streaming.py"
+  ],
+  "regressions": {},
+  "ran": 23,
+  "repaired": [
+   "tests/test_cancel_streaming.py::test_cancel_with_pending_parallel_input_guardrail_finishes_cleanup[after-turn-first-during-cleanup]",
+   "tests/test_cancel_streaming.py::test_cancel_with_pending_parallel_input_guardrail_finishes_cleanup[after-turn-first-mixed-during-cleanup]",
+   "tests/test_cancel_streaming.py::test_cancel_with_pending_parallel_input_guardrail_finishes_cleanup[immediate-during-cleanup]",
+   "tests/test_cancel_streaming.py::test_cancel_with_pending_parallel_input_guardrail_finishes_cleanup[immediate-mixed-during-cleanup]"
+  ]
+ },
+ "395ed82612275deedf48fd6c838abb0029e461e4": {
+  "date": "2026-12-10",
+  "title": "fix(realtime): redact and limit item IDs in debug logs (#6636)",
+  "tests": [
+   "tests/realtime/test_item_id_log_hygiene.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": [
+   "tests/realtime/test_item_id_log_hygiene.py::test_item_diagnostics_respect_data_logging_policy[complete-playback-False]",
+   "tests/realtime/test_item_id_log_hygiene.py::test_item_diagnostics_respect_data_logging_policy[complete-playback-True]",
+   "tests/realtime/test_item_id_log_hygiene.py::test_item_diagnostics_respect_data_logging_policy[missing-position-False]",
+   "tests/realtime/test_item_id_log_hygiene.py::test_item_diagnostics_respect_data_logging_policy[missing-position-True]",
+   "tests/realtime/test_item_id_log_hygiene.py::test_item_diagnostics_respect_data_logging_policy[negative-position-False]",
+   "tests/realtime/test_item_id_log_hygiene.py::test_item_diagnostics_respect_data_logging_policy[negative-position-True]"
+  ]
  }
 }

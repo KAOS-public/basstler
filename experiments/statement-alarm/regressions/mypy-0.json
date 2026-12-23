@@ -415,5 +415,66 @@
   "repaired": [
    "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testTypeUsingTypeCNoneType"
   ]
+ },
+ "45992fc6124f786ca24c0ed7a5436d3ef59da74c": {
+  "date": "2026-10-20",
+  "title": "Process overloads as a whole in two-phase type-checking (#22231)",
+  "tests": [
+   "mypy/test/testcheck.py"
+  ],
+  "regressions": {
+   "b645e069c1e7f907205e6cc0eabea5d2b5beeefc": {
+    "date": "2026-09-22",
+    "title": "Use two-phase type checking in sequential mode (#21973)",
+    "tests": [
+     "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testSettablePropertyGetterCheckedWhenPartOfInterface"
+    ],
+    "same failure": true,
+    "message": "data: <work>/trees/mypy/test-data/unit/check-classes.test:9793:\nFailed: Unexpected type checker output (<work>/trees/mypy/test-data/unit/check-classes.test, line 9793)",
+    "message at the change": "data: <work>/trees/mypy/test-data/unit/check-classes.test:9793:\nFailed: Unexpected type checker output (<work>/trees/mypy/test-data/unit/check-classes.test, line 9793)"
+   }
+  },
+  "ran": 615,
+  "repaired": [
+   "test-data/unit/check-classes.test::mypy::test::testcheck::TypeCheckSuite::check-classes::test::testSettablePropertyGetterCheckedWhenPartOfInterface"
+  ]
+ },
+ "45b9b1d03ed704ecc245b9636a3e63cbd8aa57a3": {
+  "date": "2026-10-19",
+  "title": "Add basic implementation for mypy: ignore comments (#22180)",
+  "tests": [
+   "mypy/test/test_nativeparse.py"
+  ],
+  "regressions": {},
+  "ran": 258,
+  "repaired": [
+   "mypy/test/test_nativeparse.py::TestNativeParserBinaryFormat::test_trivial_binary_data_from_bytes_source",
+   "mypy/test/test_nativeparse.py::TestNativeParserBinaryFormat::test_trivial_binary_data_from_file",
+   "mypy/test/test_nativeparse.py::TestNativeParserBinaryFormat::test_trivial_binary_data_from_string_source"
+  ]
+ },
+ "2a8d6ab34e5d38b41f32e245559ba94d0a22342e": {
+  "date": "2026-10-19",
+  "title": "[mypyc] Access tuple attributes under critical section (#22226)",
+  "tests": [
+   "mypyc/test/test_emit.py",
+   "mypyc/test/test_emitclass.py",
+   "mypyc/test/test_emitfunc.py"
+  ],
+  "regressions": {},
+  "ran": 117,
+  "repaired": [
+   "mypyc/test/test_emit.py::TestEmitter::test_private_frame_bitmap_access",
+   "mypyc/test/test_emitclass.py::TestEmitClass::test_scalar_attribute_bitmap_access_is_atomic",
+   "mypyc/test/test_emitclass.py::TestEmitClass::test_tuple_attribute_bitmap_is_locked",
+   "mypyc/test/test_emitclass.py::TestEmitClass::test_tuple_attribute_getter_and_setter_lock",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_nullable_with_tuple_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_attr_with_bitmap_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_get_tuple_attr_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_init_with_bitmap_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_attr_with_bitmap_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_set_tuple_attr_free_threaded",
+   "mypyc/test/test_emitfunc.py::TestFunctionEmitterVisitor::test_tuple_attr_initializer_store_free_threaded"
+  ]
  }
 }

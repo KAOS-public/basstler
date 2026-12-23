@@ -718,5 +718,312 @@
    "tests/cli/test_claude_shared_discovery.py::test_shared_claude_config_without_user_entries[{bad]",
    "tests/cli/test_claude_shared_discovery.py::test_shared_claude_config_without_user_entries[{}]"
   ]
+ },
+ "6bcfbe1a327ad4b7e6f4db2eaba5bd604672f667": {
+  "date": "2026-12-08",
+  "title": "Preserve Gemini endpoint transport selection during discovery (#7020)",
+  "tests": [
+   "tests/cli/test_gemini_transport_selection.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "repaired": [
+   "tests/cli/test_gemini_transport_selection.py::test_gemini_endpoint_fields_select_transport[entry0-SSETransport]",
+   "tests/cli/test_gemini_transport_selection.py::test_gemini_endpoint_fields_select_transport[entry1-StreamableHttpTransport]"
+  ]
+ },
+ "34c1d5168cab02a333d935268d6783d60f76fa8a": {
+  "date": "2026-12-08",
+  "title": "Apply configured server arguments during inspection (#7022)",
+  "tests": [
+   "tests/cli/test_inspect_config_args.py"
+  ],
+  "regressions": {},
+  "ran": 5,
+  "repaired": [
+   "tests/cli/test_inspect_config_args.py::test_inspect_restores_arguments_after_loading_error",
+   "tests/cli/test_inspect_config_args.py::test_inspect_uses_declared_server_arguments[fastmcp-False]",
+   "tests/cli/test_inspect_config_args.py::test_inspect_uses_declared_server_arguments[fastmcp-True]",
+   "tests/cli/test_inspect_config_args.py::test_inspect_uses_declared_server_arguments[mcp-False]",
+   "tests/cli/test_inspect_config_args.py::test_inspect_uses_declared_server_arguments[mcp-True]"
+  ]
+ },
+ "3152cc0ac5700606215174fb807b8173f6913e2d": {
+  "date": "2026-12-07",
+  "title": "Honour enabled metadata when building components (#7098)",
+  "tests": [
+   "tests/tools/test_metadata_enabled.py"
+  ],
+  "regressions": {},
+  "ran": 4,
+  "repaired": [
+   "tests/tools/test_metadata_enabled.py::test_prompt_with_disabled_metadata_is_hidden",
+   "tests/tools/test_metadata_enabled.py::test_resource_with_disabled_metadata_is_hidden",
+   "tests/tools/test_metadata_enabled.py::test_tool_with_disabled_metadata_is_hidden"
+  ]
+ },
+ "3529e68ee58f87692c2aa5ac31f6aa21417661f7": {
+  "date": "2026-12-04",
+  "title": "Skip tool discovery when Prefab is unavailable (#6270)",
+  "tests": [
+   "tests/server/providers/test_prefab_without_dependency.py"
+  ],
+  "regressions": {
+   "d8ee63fb0b157e65bee435bd5ccc72ede14ff688": {
+    "date": "2026-10-26",
+    "title": "Share Prefab renderer resources across equivalent tools (#6077)",
+    "tests": [
+     "tests/server/providers/test_prefab_without_dependency.py::test_resource_listing_skips_tool_discovery_without_prefab"
+    ],
+    "same failure": true,
+    "message": "assert 1 == 0",
+    "message at the change": "assert 1 == 0"
+   }
+  },
+  "ran": 2,
+  "repaired": [
+   "tests/server/providers/test_prefab_without_dependency.py::test_resource_listing_skips_tool_discovery_without_prefab"
+  ]
+ },
+ "3f1c13ebfb992f5cec5c0dc1ea8aaaca600a99ba": {
+  "date": "2026-12-04",
+  "title": "Preserve client session cookies when OpenAPI calls supply cookie parameters (#6464)",
+  "tests": [
+   "tests/server/providers/openapi/test_cookie_parameters.py"
+  ],
+  "regressions": {},
+  "ran": 1,
+  "repaired": [
+   "tests/server/providers/openapi/test_cookie_parameters.py::test_tool_merges_cookie_parameters_with_applicable_client_cookies"
+  ]
+ },
+ "bfc2fb5d8f84861802f4b5020c338d54206440a9": {
+  "date": "2026-12-04",
+  "title": "Keep literal $ref values in tool schema defaults (#7048)",
+  "tests": [
+   "tests/utilities/test_json_schema.py",
+   "tests/utilities/test_json_schema_expansion.py"
+  ],
+  "regressions": {},
+  "ran": 137,
+  "repaired": [
+   "tests/utilities/test_json_schema.py::TestDereferenceRefsLiteralRefs::test_literal_ref_is_kept_and_real_refs_are_processed[#/$defs/A]",
+   "tests/utilities/test_json_schema.py::TestDereferenceRefsLiteralRefs::test_literal_ref_is_kept_and_real_refs_are_processed[https://example.com/customer.json]",
+   "tests/utilities/test_json_schema.py::TestDereferenceRefsLiteralRefs::test_ref_into_literal_data_keeps_defs"
+  ]
+ },
+ "b8a520814f68c1321765daed4921ad752475d790": {
+  "date": "2026-11-30",
+  "title": "Accept max_request_body_size in http_app() (#6804)",
+  "tests": [
+   "tests/client/test_streamable_http.py"
+  ],
+  "regressions": {},
+  "ran": 19,
+  "repaired": [
+   "tests/client/test_streamable_http.py::test_max_request_body_size"
+  ]
+ },
+ "21374d0d06bc9c4d492104331f8f1085ae7830c3": {
+  "date": "2026-11-30",
+  "title": "Validate explicit task results against output schemas (#6467)",
+  "tests": [
+   "tests/tasks/client/test_client_tool_tasks.py"
+  ],
+  "regressions": {},
+  "ran": 18,
+  "repaired": [
+   "tests/tasks/client/test_client_tool_tasks.py::test_tool_task_result_monitors_cold_schema_lookup",
+   "tests/tasks/client/test_client_tool_tasks.py::test_tool_task_result_validates_output_schema[False-1.0]",
+   "tests/tasks/client/test_client_tool_tasks.py::test_tool_task_result_validates_output_schema[False-None]",
+   "tests/tasks/client/test_client_tool_tasks.py::test_tool_task_result_validates_output_schema[True-1.0]",
+   "tests/tasks/client/test_client_tool_tasks.py::test_tool_task_result_validates_output_schema[True-None]"
+  ]
+ },
+ "cb2e4e1a56e4029d60d32297d899ad647ccb655a": {
+  "date": "2026-11-30",
+  "title": "fix: skip yanked releases in the PyPI version check (#6585)",
+  "tests": [
+   "tests/utilities/test_version_check.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "repaired": [
+   "tests/utilities/test_version_check.py::TestFetchLatestVersionYanked::test_fully_yanked_release_is_not_recommended",
+   "tests/utilities/test_version_check.py::TestFetchLatestVersionYanked::test_prerelease_mode_also_skips_yanked"
+  ]
+ },
+ "8e296e5572a02a80a291f2c5522fbdbfc1b14e35": {
+  "date": "2026-11-29",
+  "title": "Fix generate-cli type labels for optional and union parameters (#6403)",
+  "tests": [
+   "tests/cli/test_generate_cli_arguments.py"
+  ],
+  "regressions": {},
+  "ran": 51,
+  "repaired": [
+   "tests/cli/test_generate_cli_arguments.py::test_skill_and_list_tools_label_unions",
+   "tests/cli/test_generate_cli_arguments.py::test_skill_documents_optional_strings_as_plain_flags"
+  ]
+ },
+ "4cd2ad5ca5ec2b57e1b1bba6a8415d9cc264ca7e": {
+  "date": "2026-11-26",
+  "title": "Close refresh token revocation races in OAuthProxy (#6840)",
+  "tests": [
+   "tests/pbt/test_oauth_proxy_machine.py",
+   "tests/server/auth/oauth_proxy/test_revocation.py"
+  ],
+  "regressions": {},
+  "ran": 45,
+  "repaired": [
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_ended_grant_marker_rejects_lingering_upstream_record[oauth]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_ended_grant_marker_rejects_lingering_upstream_record[oidc]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_failed_refresh_revocation_can_be_completed_on_retry[oauth]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_failed_refresh_revocation_can_be_completed_on_retry[oidc]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_revoking_recently_rotated_refresh_token_ignores_grace_period[oauth]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_revoking_recently_rotated_refresh_token_ignores_grace_period[oidc]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_revoking_refresh_token_ends_grant_without_upstream_endpoint[oauth]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_revoking_refresh_token_ends_grant_without_upstream_endpoint[oidc]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_revoking_refresh_token_ends_its_access_tokens[oauth]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_revoking_refresh_token_ends_its_access_tokens[oidc]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_revoking_refresh_token_mid_rotation_ends_grant[oauth]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_revoking_refresh_token_mid_rotation_ends_grant[oidc]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_revoking_refresh_token_without_grant_claim_ends_its_grant[oauth]",
+   "tests/server/auth/oauth_proxy/test_revocation.py::test_revoking_refresh_token_without_grant_claim_ends_its_grant[oidc]"
+  ]
+ },
+ "9e5fefdb2a3b98528e91bd40e7812aa2d2997727": {
+  "date": "2026-11-25",
+  "title": "fix(skills): accept percent-encoded slashes in skill path prefixes (#6827)",
+  "tests": [
+   "tests/skills/test_models.py",
+   "tests/skills/test_read_skill.py"
+  ],
+  "regressions": {},
+  "ran": 69,
+  "repaired": [
+   "tests/skills/test_models.py::test_skill_path_prefix_may_percent_encode_a_slash",
+   "tests/skills/test_read_skill.py::test_read_skill_accepts_a_prefix_with_a_percent_encoded_slash"
+  ]
+ },
+ "92e20ca6280e7723bc5aadd58f88b8acf55d4ce2": {
+  "date": "2026-11-24",
+  "title": "Keep emitted events in Redis via Docket (#6763)",
+  "tests": [
+   "tests/experimental/events/test_docket_log.py"
+  ],
+  "regressions": {},
+  "ran": 6,
+  "repaired": []
+ },
+ "2c4ddbf9fe57502f857099f1117f6bb381461c26": {
+  "date": "2026-11-23",
+  "title": "Add network transport attributes to server spans (#6751)",
+  "tests": [
+   "tests/server/telemetry/test_server_tracing.py"
+  ],
+  "regressions": {},
+  "ran": 30,
+  "repaired": [
+   "tests/server/telemetry/test_server_tracing.py::TestProtocolVersionAttribute::test_server_span_has_http_network_attributes",
+   "tests/server/telemetry/test_server_tracing.py::TestProtocolVersionAttribute::test_server_span_has_stdio_network_transport"
+  ]
+ },
+ "c1226f866c93288b7df4188db106719e0c350468": {
+  "date": "2026-11-23",
+  "title": "Bound truncated responses by their serialized size (#6746)",
+  "tests": [
+   "tests/server/middleware/test_response_limiting.py"
+  ],
+  "regressions": {},
+  "ran": 15,
+  "repaired": [
+   "tests/server/middleware/test_response_limiting.py::TestResponseLimitingMiddleware::test_truncated_result_fits_max_size_when_serialized[ascii]",
+   "tests/server/middleware/test_response_limiting.py::TestResponseLimitingMiddleware::test_truncated_result_fits_max_size_when_serialized[control-chars]",
+   "tests/server/middleware/test_response_limiting.py::TestResponseLimitingMiddleware::test_truncated_result_fits_max_size_when_serialized[escapes]"
+  ]
+ },
+ "2c8c2b0cdd974e9feaabc1b62475b3e223f503aa": {
+  "date": "2026-11-23",
+  "title": "apps dev: close the proxy client when a request fails (#6743)",
+  "tests": [
+   "tests/cli/test_apps_dev_server.py"
+  ],
+  "regressions": {},
+  "ran": 259,
+  "repaired": [
+   "tests/cli/test_apps_dev_server.py::TestPages::test_proxy_closes_client_when_send_fails"
+  ]
+ },
+ "26058f9b4d7edca16249a25e576ebffa1f663a0c": {
+  "date": "2026-11-23",
+  "title": "Apply an AggregateProvider's own transforms in get_tasks() (#6739)",
+  "tests": [
+   "tests/server/providers/test_base_provider.py"
+  ],
+  "regressions": {},
+  "ran": 7,
+  "repaired": [
+   "tests/server/providers/test_base_provider.py::TestBaseProviderGetTasks::test_aggregate_get_tasks_applies_own_transforms"
+  ]
+ },
+ "c1b7c5e12a0dc0b88a7027ef4799072ce0d67a02": {
+  "date": "2026-11-23",
+  "title": "Serialize label and matrix OpenAPI path parameters (#6725)",
+  "tests": [
+   "tests/server/providers/openapi/test_header_path_serialization.py"
+  ],
+  "regressions": {},
+  "ran": 41,
+  "repaired": [
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[label-None-a.b,c-/items/.a%2Eb%2Cc]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[label-None-abc-/items/.abc]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[label-None-value1-/items/.a,b]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[label-None-value3-/items/.R,100,G,200]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[label-True-value2-/items/.a.b]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[label-True-value4-/items/.R=100.G=200]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[matrix-None-a;b=c-/items/;id=a%3Bb%3Dc]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[matrix-None-abc-/items/;id=abc]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[matrix-None-value7-/items/;id=a,b]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[matrix-None-value9-/items/;id=R,100,G,200]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[matrix-True-value10-/items/;R=100;G=200]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_and_matrix_styles[matrix-True-value8-/items/;id=a;id=b]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_rejects_dot_segment[]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_rejects_dot_segment[value1]",
+   "tests/server/providers/openapi/test_header_path_serialization.py::test_path_label_rejects_dot_segment[value2]"
+  ]
+ },
+ "a4fa3d2e311aae2a3840d50b0c2fa7dca3c917f5": {
+  "date": "2026-11-23",
+  "title": "Namespace resource links returned by tools (#6720)",
+  "tests": [
+   "tests/server/providers/test_transforming_provider.py",
+   "tests/tasks/server/test_task_mount.py"
+  ],
+  "regressions": {},
+  "ran": 44,
+  "repaired": [
+   "tests/server/providers/test_transforming_provider.py::TestNamespaceTransform::test_namespace_resource_link_rewrite_keeps_raw_structured_result",
+   "tests/server/providers/test_transforming_provider.py::TestNamespaceTransform::test_namespace_rewrites_resource_links_in_tool_results",
+   "tests/server/providers/test_transforming_provider.py::TestTransformStacking::test_stacked_transforms_are_callable",
+   "tests/tasks/server/test_task_mount.py::TestMountedToolTasks::test_namespaced_task_rewrites_resource_link_results",
+   "tests/tasks/server/test_task_mount.py::TestMountedToolTasks::test_nested_namespaced_task_rewrites_resource_link_results",
+   "tests/tasks/server/test_task_mount.py::TestMountedToolTasks::test_renamed_nested_namespaced_task_rewrites_resource_link_results"
+  ]
+ },
+ "563f6795b9604d148d3182ec00d77abaecead18b": {
+  "date": "2026-11-23",
+  "title": "Hydrate binary-format strings to bytes in client results (#6716)",
+  "tests": [
+   "tests/client/test_result_hydration.py",
+   "tests/utilities/json_schema_type/test_formats.py"
+  ],
+  "regressions": {},
+  "ran": 54,
+  "repaired": [
+   "tests/client/test_result_hydration.py::TestStructuredResultHydration::test_bytes_arrive_as_bytes",
+   "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_binary_length_counts_the_wire_string",
+   "tests/utilities/json_schema_type/test_formats.py::TestFormatTypes::test_binary_valid"
+  ]
  }
 }
