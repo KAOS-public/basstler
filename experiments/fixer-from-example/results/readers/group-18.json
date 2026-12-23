@@ -1,0 +1,100 @@
+{
+ "on_main": [
+  {
+   "path": "packages/stack/tests/maintenance/test_board.py",
+   "line": 62
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 514
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 643
+  },
+  {
+   "path": "test_support/basstler_testing/lost_git_object.py",
+   "line": 21
+  }
+ ],
+ "older_places": 4,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_board.py",
+   "line": 62,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_board.py\n+++ packages/stack/tests/maintenance/test_board.py\n@@ -54,17 +54,17 @@\n def test_a_failing_git_command_raises_rather_than_returning_nothing(\n     fork_checkout: ForkCheckout,\n ):\n     \"\"\"\n     ``basstler.stack``'s helper returns an empty string on failure, which here would\n     make a push that did nothing indistinguishable from one that worked.\n     \"\"\"\n     with pytest.raises(GitCommandFailed) as raised:\n-        fork_checkout.git.run(\"rev-parse\", \"a-ref-that-does-not-exist\")\n+        fork_checkout.git.commit_at(\"a-ref-that-does-not-exist\")\n \n     assert raised.value.arguments == (\"rev-parse\", \"a-ref-that-does-not-exist\")\n     assert raised.value.status != 0\n \n \n # %% the board export\n \n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 514,
+   "is_wrong": false,
+   "difference": "--- packages/git/src/basstler/git/commands.py\n+++ packages/git/src/basstler/git/commands.py\n@@ -506,17 +506,17 @@\n         resolved = self.attempt(\n             \"rev-parse\", GitOption.VERIFY, GitOption.QUIET, reference\n         )\n         return resolved.output if resolved.succeeded else None\n \n     def commit_at(self, *, reference: str) -> str:\n         \"\"\":param reference: Any reference git can resolve.\n         :return: The commit it names.\"\"\"\n-        return self.run(\"rev-parse\", reference)\n+        return self.commit_at(reference)\n \n     def local_commit(self, *, branch: str) -> str | None:\n         \"\"\":param branch: A branch name.\n         :return: The commit this checkout's own copy of the branch is at, ``None`` when\n             it has none.\"\"\"\n         found = self.attempt(\n             \"rev-parse\", GitOption.VERIFY, GitOption.QUIET, f\"refs/heads/{branch}\"\n         )"
+  },
+  {
+   "tree": "main",
+   "path": "test_support/basstler_testing/lost_git_object.py",
+   "line": 21,
+   "is_wrong": false,
+   "difference": "--- test_support/basstler_testing/lost_git_object.py\n+++ test_support/basstler_testing/lost_git_object.py\n@@ -13,14 +13,14 @@\n def lose_file(*, git: GitCommandRunner, commit: str, path: PurePath) -> None:\n     \"\"\"\n     Delete the object holding a file's text, which the commit goes on naming.\n \n     :param git: The clone, which holds the object loose.\n     :param commit: The commit holding the file.\n     :param path: The file's path from the commit's root.\n     \"\"\"\n-    object_hash = git.run(\"rev-parse\", f\"{commit}:{path.as_posix()}\")\n+    object_hash = git.commit_at(f\"{commit}:{path.as_posix()}\")\n     loose_object = git.working_directory / git.run(\n         \"rev-parse\", \"--git-path\", f\"objects/{object_hash[:2]}/{object_hash[2:]}\"\n     )\n     loose_object.chmod(stat.S_IWRITE)\n     loose_object.unlink()"
+  },
+  {
+   "tree": "older",
+   "path": "docs/stack/tests/test_maintenance.py",
+   "line": 292,
+   "is_wrong": false,
+   "difference": "--- docs/stack/tests/test_maintenance.py\n+++ docs/stack/tests/test_maintenance.py\n@@ -284,17 +284,17 @@\n def test_a_failing_git_command_raises_rather_than_returning_nothing(\n     fork_checkout: ForkCheckout,\n ):\n     \"\"\"\n     ``stack.py``'s helper returns an empty string on failure, which here would make a\n     push that did nothing indistinguishable from one that worked.\n     \"\"\"\n     with pytest.raises(GitCommandFailed) as raised:\n-        fork_checkout.git.run(\"rev-parse\", \"a-ref-that-does-not-exist\")\n+        fork_checkout.git.commit_at(\"a-ref-that-does-not-exist\")\n \n     assert raised.value.arguments == (\"rev-parse\", \"a-ref-that-does-not-exist\")\n     assert raised.value.exit_status != 0\n \n \n # %% the board export\n \n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 514,
+   "is_wrong": true,
+   "difference": "--- packages/git/src/basstler/git/commands.py\n+++ packages/git/src/basstler/git/commands.py\n@@ -506,17 +506,17 @@\n         resolved = self.attempt(\n             \"rev-parse\", GitOption.VERIFY, GitOption.QUIET, reference\n         )\n         return resolved.output if resolved.succeeded else None\n \n     def commit_at(self, *, reference: str) -> str:\n         \"\"\":param reference: Any reference git can resolve.\n         :return: The commit it names.\"\"\"\n-        return self.run(\"rev-parse\", reference)\n+        return fork_checkout.git.commit_at(\"a-ref-that-does-not-exist\")\n \n     def local_commit(self, *, branch: str) -> str | None:\n         \"\"\":param branch: A branch name.\n         :return: The commit this checkout's own copy of the branch is at, ``None`` when\n             it has none.\"\"\"\n         found = self.attempt(\n             \"rev-parse\", GitOption.VERIFY, GitOption.QUIET, f\"refs/heads/{branch}\"\n         )"
+  },
+  {
+   "tree": "older",
+   "path": "docs/stack/maintenance.py",
+   "line": 604,
+   "is_wrong": false,
+   "difference": "--- docs/stack/maintenance.py\n+++ docs/stack/maintenance.py\n@@ -596,17 +596,17 @@\n         f\"{configuration.upstream_remote}/{configuration.upstream_base}\"\n     )\n     fork_reference = resolve_ref(configuration, configuration.upstream_base)\n     git.run(\n         \"fetch\", \"--quiet\", configuration.upstream_remote, configuration.upstream_base\n     )\n     git.run(\"fetch\", \"--quiet\", configuration.fork_remote, configuration.upstream_base)\n     upstream_commit = git.run(\"rev-parse\", upstream_reference)\n-    fork_commit = git.run(\"rev-parse\", fork_reference)\n+    fork_commit = git.commit_at(fork_reference)\n \n     if upstream_commit == fork_commit:\n         return FastForwardReport(\n             FastForwardOutcome.ALREADY_CURRENT,\n             upstream_reference,\n             fork_reference,\n             fork_commit,\n         )"
+  },
+  {
+   "tree": "main",
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 643,
+   "is_wrong": false,
+   "difference": "--- packages/git/src/basstler/git/commands.py\n+++ packages/git/src/basstler/git/commands.py\n@@ -635,17 +635,17 @@\n             self.run(\n                 \"rev-list\", GitOption.PARENTS, GitOption.ONE_COMMIT, commit\n             ).split()[1:]\n         )\n \n     def tree_of(self, *, commit: str) -> str:\n         \"\"\":param commit: Any reference git can resolve to a commit.\n         :return: The tree the commit records.\"\"\"\n-        return self.run(\"rev-parse\", f\"{commit}^{{tree}}\")\n+        return self.commit_at(f\"{commit}^{{tree}}\")\n \n     def automatic_merge_tree(self, *, first: str, second: str) -> str | None:\n         \"\"\"\n         Merge two commits without touching any branch or the working tree.\n \n         :param first: One side of the merge.\n         :param second: The other side.\n         :return: The tree merging them produces, or ``None`` when it conflicts."
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_board.py",
+   "line": 62,
+   "is_wrong": true,
+   "difference": "--- packages/stack/tests/maintenance/test_board.py\n+++ packages/stack/tests/maintenance/test_board.py\n@@ -54,17 +54,17 @@\n def test_a_failing_git_command_raises_rather_than_returning_nothing(\n     fork_checkout: ForkCheckout,\n ):\n     \"\"\"\n     ``basstler.stack``'s helper returns an empty string on failure, which here would\n     make a push that did nothing indistinguishable from one that worked.\n     \"\"\"\n     with pytest.raises(GitCommandFailed) as raised:\n-        fork_checkout.git.run(\"rev-parse\", \"a-ref-that-does-not-exist\")\n+        self.commit_at(reference)\n \n     assert raised.value.arguments == (\"rev-parse\", \"a-ref-that-does-not-exist\")\n     assert raised.value.status != 0\n \n \n # %% the board export\n \n "
+  },
+  {
+   "tree": "older",
+   "path": "docs/stack/maintenance.py",
+   "line": 603,
+   "is_wrong": false,
+   "difference": "--- docs/stack/maintenance.py\n+++ docs/stack/maintenance.py\n@@ -595,17 +595,17 @@\n     upstream_reference = (\n         f\"{configuration.upstream_remote}/{configuration.upstream_base}\"\n     )\n     fork_reference = resolve_ref(configuration, configuration.upstream_base)\n     git.run(\n         \"fetch\", \"--quiet\", configuration.upstream_remote, configuration.upstream_base\n     )\n     git.run(\"fetch\", \"--quiet\", configuration.fork_remote, configuration.upstream_base)\n-    upstream_commit = git.run(\"rev-parse\", upstream_reference)\n+    upstream_commit = git.commit_at(upstream_reference)\n     fork_commit = git.run(\"rev-parse\", fork_reference)\n \n     if upstream_commit == fork_commit:\n         return FastForwardReport(\n             FastForwardOutcome.ALREADY_CURRENT,\n             upstream_reference,\n             fork_reference,\n             fork_commit,"
+  },
+  {
+   "tree": "main",
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 643,
+   "is_wrong": true,
+   "difference": "--- packages/git/src/basstler/git/commands.py\n+++ packages/git/src/basstler/git/commands.py\n@@ -635,17 +635,17 @@\n             self.run(\n                 \"rev-list\", GitOption.PARENTS, GitOption.ONE_COMMIT, commit\n             ).split()[1:]\n         )\n \n     def tree_of(self, *, commit: str) -> str:\n         \"\"\":param commit: Any reference git can resolve to a commit.\n         :return: The tree the commit records.\"\"\"\n-        return self.run(\"rev-parse\", f\"{commit}^{{tree}}\")\n+        return fork_checkout.git.commit_at(\"a-ref-that-does-not-exist\")\n \n     def automatic_merge_tree(self, *, first: str, second: str) -> str | None:\n         \"\"\"\n         Merge two commits without touching any branch or the working tree.\n \n         :param first: One side of the merge.\n         :param second: The other side.\n         :return: The tree merging them produces, or ``None`` when it conflicts."
+  },
+  {
+   "tree": "older",
+   "path": "docs/stack/maintenance.py",
+   "line": 917,
+   "is_wrong": false,
+   "difference": "--- docs/stack/maintenance.py\n+++ docs/stack/maintenance.py\n@@ -909,17 +909,17 @@\n             explanation=push.error_output,\n         )\n     git.run(\"fetch\", \"--quiet\", configuration.fork_remote, branch)\n     return BranchOutcome(\n         branch,\n         parent,\n         strategy,\n         RestackOutcome.PUSHED,\n-        pushed_commit=git.run(\"rev-parse\", \"HEAD\"),\n+        pushed_commit=git.commit_at(\"HEAD\"),\n     )\n \n \n def pre_flight_refusals(\n     pre_flight: PreFlight,\n     configuration: Configuration,\n     branch: str,\n     git: GitCommandRunner,"
+  }
+ ]
+}

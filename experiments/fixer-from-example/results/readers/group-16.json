@@ -1,0 +1,4614 @@
+{
+ "on_main": [
+  {
+   "path": "packages/github/src/basstler/github/credential.py",
+   "line": 78
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/exceptions.py",
+   "line": 94
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_publication.py",
+   "line": 1756
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/cards.py",
+   "line": 545
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "line": 297
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/checks.py",
+   "line": 37
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/model.py",
+   "line": 134
+  },
+  {
+   "path": "packages/github/src/basstler/github/post.py",
+   "line": 41
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_live_state.py",
+   "line": 98
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
+   "line": 155
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "line": 260
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 19
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/token_storage.py",
+   "line": 105
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/promotion.py",
+   "line": 139
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+   "line": 192
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_details.py",
+   "line": 23
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/branch.py",
+   "line": 87
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 672
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 851
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/record.py",
+   "line": 27
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_server.py",
+   "line": 82
+  },
+  {
+   "path": "packages/github/src/basstler/github/token_form.py",
+   "line": 337
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/sources_to_add.py",
+   "line": 16
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merge.py",
+   "line": 41
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/syntax.py",
+   "line": 214
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_publication.py",
+   "line": 2838
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 117
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 92
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1198
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1124
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/syntax.py",
+   "line": 41
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "line": 761
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 63
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_form.py",
+   "line": 62
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/commands.py",
+   "line": 362
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 459
+  },
+  {
+   "path": "packages/core/tests/test_affected_tests.py",
+   "line": 303
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/inspection.py",
+   "line": 118
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/actions.py",
+   "line": 129
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/finish_summary.py",
+   "line": 204
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/branch.py",
+   "line": 279
+  },
+  {
+   "path": "packages/core/src/basstler/text_file.py",
+   "line": 20
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 375
+  },
+  {
+   "path": "test_support/basstler_testing/github/path_answering_client.py",
+   "line": 43
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 343
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/workflows.py",
+   "line": 372
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 122
+  },
+  {
+   "path": "packages/github/src/basstler/github/actions_settings.py",
+   "line": 141
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 228
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 231
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/built_in_skill.py",
+   "line": 106
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/plan_page_header.py",
+   "line": 16
+  },
+  {
+   "path": "packages/git/src/basstler/git/worktree.py",
+   "line": 106
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 162
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/check.py",
+   "line": 23
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/actions.py",
+   "line": 144
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 197
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 526
+  },
+  {
+   "path": "packages/github/src/basstler/github/file_proposal.py",
+   "line": 220
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/deferred_dependencies.py",
+   "line": 98
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/change.py",
+   "line": 36
+  },
+  {
+   "path": "packages/github/src/basstler/github/client.py",
+   "line": 475
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 499
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/exceptions.py",
+   "line": 85
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 58
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/declaration.py",
+   "line": 154
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 26
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 146
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "line": 289
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/plugin_updates.py",
+   "line": 148
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/attach_approval.py",
+   "line": 121
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/module_relocation.py",
+   "line": 56
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 253
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/personal_notes.py",
+   "line": 105
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_mode.py",
+   "line": 307
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_state.py",
+   "line": 120
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 358
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 613
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 292
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_repositories.py",
+   "line": 261
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/upstream_pull_request_synchronization.py",
+   "line": 66
+  },
+  {
+   "path": "packages/notes/src/basstler/review_comments/exceptions.py",
+   "line": 87
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_description.py",
+   "line": 16
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_live_state.py",
+   "line": 199
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 57
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/report.py",
+   "line": 227
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/exceptions.py",
+   "line": 131
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merge.py",
+   "line": 310
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 654
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/__main__.py",
+   "line": 302
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/progress_notes.py",
+   "line": 132
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
+   "line": 106
+  },
+  {
+   "path": "packages/github/tests/github/api_stand_in.py",
+   "line": 22
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/token_storage.py",
+   "line": 129
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/progress_notes.py",
+   "line": 170
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 668
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/command_group.py",
+   "line": 14
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/viewed_request.py",
+   "line": 83
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "line": 397
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/plan_overview.py",
+   "line": 16
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 311
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_models.py",
+   "line": 245
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 547
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 123
+  },
+  {
+   "path": "test_support/basstler_testing/github/recorded_client.py",
+   "line": 24
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/model.py",
+   "line": 246
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/stop_hook.py",
+   "line": 109
+  },
+  {
+   "path": "packages/git/src/basstler/git/remote_branch.py",
+   "line": 36
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/exceptions.py",
+   "line": 44
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_access.py",
+   "line": 59
+  },
+  {
+   "path": "packages/rules/tests/code_rules/test_checker.py",
+   "line": 86
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "line": 220
+  },
+  {
+   "path": "packages/github/src/basstler/github/workflow_run.py",
+   "line": 51
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/notes_location_checks.py",
+   "line": 111
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "line": 123
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 244
+  },
+  {
+   "path": "packages/git/src/basstler/git/commit_range.py",
+   "line": 77
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 360
+  },
+  {
+   "path": "test_support/basstler_testing/github/visibility_client.py",
+   "line": 21
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/model.py",
+   "line": 261
+  },
+  {
+   "path": "packages/core/tests/test_command_line.py",
+   "line": 21
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/turn_end.py",
+   "line": 138
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/fast_forward.py",
+   "line": 67
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 608
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_source.py",
+   "line": 158
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 174
+  },
+  {
+   "path": "packages/github/src/basstler/github/actions_settings.py",
+   "line": 36
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
+   "line": 62
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 256
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/user_steps.py",
+   "line": 351
+  },
+  {
+   "path": "test_support/basstler_testing/workflow_definition.py",
+   "line": 70
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 983
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_server.py",
+   "line": 457
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+   "line": 415
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "line": 234
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 379
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 156
+  },
+  {
+   "path": "packages/git/src/basstler/git/commit_range.py",
+   "line": 18
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/contribution.py",
+   "line": 45
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 131
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 238
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+   "line": 206
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
+   "line": 164
+  },
+  {
+   "path": "packages/github/tests/github/api_stand_in.py",
+   "line": 98
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/prose_length.py",
+   "line": 121
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/session_start_steps.py",
+   "line": 33
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/checks.py",
+   "line": 103
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/model.py",
+   "line": 54
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
+   "line": 183
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 465
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 279
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_command_line.py",
+   "line": 87
+  },
+  {
+   "path": "packages/plan/tests/plan/test_item_live_state.py",
+   "line": 100
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 592
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 50
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 116
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/exceptions.py",
+   "line": 36
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/patterns.py",
+   "line": 21
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "line": 258
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 559
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/branch.py",
+   "line": 41
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/__main__.py",
+   "line": 219
+  },
+  {
+   "path": "packages/github/src/basstler/github/token_form.py",
+   "line": 291
+  },
+  {
+   "path": "test_support/basstler_testing/scratch_repository.py",
+   "line": 169
+  },
+  {
+   "path": "test_support/basstler_testing/scratch_repository.py",
+   "line": 250
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/exceptions.py",
+   "line": 18
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 32
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/checks.py",
+   "line": 138
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository.py",
+   "line": 113
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/rule_module.py",
+   "line": 17
+  },
+  {
+   "path": "test_support/basstler_testing/scratch_repository.py",
+   "line": 273
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 477
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/model_scale_store.py",
+   "line": 26
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/file_actions.py",
+   "line": 22
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 744
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/model_scale.py",
+   "line": 54
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1008
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+   "line": 141
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/checks.py",
+   "line": 221
+  },
+  {
+   "path": "packages/github/src/basstler/github/token_form.py",
+   "line": 153
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_check.py",
+   "line": 50
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 575
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/exceptions.py",
+   "line": 67
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 287
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/plugin.py",
+   "line": 269
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_continuation.py",
+   "line": 32
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_description.py",
+   "line": 45
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/ruleset.py",
+   "line": 18
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_task.py",
+   "line": 467
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 24
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_site.py",
+   "line": 417
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/promotion_link.py",
+   "line": 71
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_access.py",
+   "line": 90
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/blockers.py",
+   "line": 78
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/check_dependency_readiness.py",
+   "line": 29
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/user_service.py",
+   "line": 207
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 94
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/model.py",
+   "line": 304
+  },
+  {
+   "path": "packages/git/tests/git/test_branch.py",
+   "line": 16
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 567
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 69
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/docstring_presence.py",
+   "line": 54
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 486
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/model.py",
+   "line": 899
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/notes_location_checks.py",
+   "line": 96
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/exceptions.py",
+   "line": 46
+  },
+  {
+   "path": "packages/orchestration/src/basstler/orchestration/delegation.py",
+   "line": 34
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_brief.py",
+   "line": 61
+  },
+  {
+   "path": "packages/stack/tests/maintenance/recorded_fork.py",
+   "line": 273
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_task.py",
+   "line": 296
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_originals.py",
+   "line": 39
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 260
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/item_records.py",
+   "line": 99
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository.py",
+   "line": 560
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/commit_move.py",
+   "line": 40
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/exceptions.py",
+   "line": 18
+  },
+  {
+   "path": "test_support/basstler_testing/executable_stubs.py",
+   "line": 70
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/skill.py",
+   "line": 263
+  },
+  {
+   "path": "packages/github/tests/github/test_graphql_listing.py",
+   "line": 17
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_board.py",
+   "line": 365
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_page.py",
+   "line": 117
+  },
+  {
+   "path": "packages/rules/tests/code_rules/marked_snippet.py",
+   "line": 32
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/access.py",
+   "line": 35
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1148
+  },
+  {
+   "path": "packages/github/src/basstler/github/branch_pull_request.py",
+   "line": 10
+  },
+  {
+   "path": "test_support/basstler_testing/github/listed_repository.py",
+   "line": 43
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/commit_move.py",
+   "line": 88
+  },
+  {
+   "path": "test_support/basstler_testing/upstream_reviews/replay.py",
+   "line": 143
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 207
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 155
+  },
+  {
+   "path": "packages/stack/tests/pull_request_stack/listed_pull_requests.py",
+   "line": 50
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_dispatch_check.py",
+   "line": 79
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 509
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/syntax.py",
+   "line": 140
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/plan_page.py",
+   "line": 69
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/cards.py",
+   "line": 485
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 296
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/playbook.py",
+   "line": 96
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/restack.py",
+   "line": 78
+  },
+  {
+   "path": "packages/basstler/tests/skills/test_skill_documents.py",
+   "line": 253
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/save_staging.py",
+   "line": 46
+  },
+  {
+   "path": "packages/core/src/basstler/package_layout.py",
+   "line": 17
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/triage.py",
+   "line": 66
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 229
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 277
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/contribution.py",
+   "line": 21
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_live_state.py",
+   "line": 755
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/report.py",
+   "line": 39
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication_scope.py",
+   "line": 31
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover.py",
+   "line": 58
+  },
+  {
+   "path": "packages/core/src/basstler/json_model.py",
+   "line": 190
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 335
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/exceptions.py",
+   "line": 15
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_repository.py",
+   "line": 33
+  },
+  {
+   "path": "packages/git/src/basstler/git/remote_branch.py",
+   "line": 296
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/contribution.py",
+   "line": 265
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 243
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/update.py",
+   "line": 60
+  },
+  {
+   "path": "packages/github/src/basstler/github/issue.py",
+   "line": 219
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_mode.py",
+   "line": 179
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_site.py",
+   "line": 464
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/entry_point_approval.py",
+   "line": 87
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/commands.py",
+   "line": 279
+  },
+  {
+   "path": "packages/github/tests/github/test_actions_usage.py",
+   "line": 32
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/difficulty.py",
+   "line": 77
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/restack.py",
+   "line": 147
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/report.py",
+   "line": 124
+  },
+  {
+   "path": "packages/github/src/basstler/github/issue.py",
+   "line": 289
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/basstler_home.py",
+   "line": 19
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+   "line": 80
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/push_visibility.py",
+   "line": 15
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 353
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 341
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/commands.py",
+   "line": 148
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/__main__.py",
+   "line": 602
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 831
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/outputs.py",
+   "line": 178
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_ends.py",
+   "line": 43
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/check.py",
+   "line": 92
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_command_line.py",
+   "line": 105
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_mode.py",
+   "line": 585
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/__main__.py",
+   "line": 350
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 570
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/contribution.py",
+   "line": 21
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/commands.py",
+   "line": 387
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/settings.py",
+   "line": 52
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/structure.py",
+   "line": 38
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/progress_notes.py",
+   "line": 151
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_continuation.py",
+   "line": 69
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 220
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 55
+  },
+  {
+   "path": "packages/basstler/tests/setup/test_personal_notes.py",
+   "line": 85
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py",
+   "line": 32
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/rule.py",
+   "line": 21
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_command_line.py",
+   "line": 135
+  },
+  {
+   "path": "packages/core/src/basstler/account.py",
+   "line": 10
+  },
+  {
+   "path": "packages/notes/src/basstler/review_comments/owner_words.py",
+   "line": 49
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/ruleset.py",
+   "line": 34
+  },
+  {
+   "path": "packages/github/tests/github/test_release_version.py",
+   "line": 507
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/board.py",
+   "line": 26
+  },
+  {
+   "path": "packages/core/src/basstler/exit_codes.py",
+   "line": 290
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/kickoff_review.py",
+   "line": 202
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/specification.py",
+   "line": 13
+  },
+  {
+   "path": "packages/core/src/basstler/locations.py",
+   "line": 79
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/plugin.py",
+   "line": 58
+  },
+  {
+   "path": "packages/notes/src/basstler/document_references.py",
+   "line": 127
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 235
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_visibility.py",
+   "line": 73
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 241
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 653
+  },
+  {
+   "path": "packages/basstler/tests/skills/test_setup_prerequisite_documents.py",
+   "line": 91
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_brief.py",
+   "line": 76
+  },
+  {
+   "path": "packages/orchestration/src/basstler/orchestration/exceptions.py",
+   "line": 34
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/repository_rules_store.py",
+   "line": 16
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 122
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/desktop_launcher.py",
+   "line": 24
+  },
+  {
+   "path": "packages/core/src/basstler/python_module.py",
+   "line": 19
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 280
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 66
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/gate.py",
+   "line": 43
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/plan_page.py",
+   "line": 33
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/skill.py",
+   "line": 325
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/live_state_display.py",
+   "line": 34
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/exceptions.py",
+   "line": 55
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/blockers.py",
+   "line": 25
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_task.py",
+   "line": 422
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/landed_closing_follow_up.py",
+   "line": 48
+  },
+  {
+   "path": "packages/github/src/basstler/github/release_version.py",
+   "line": 365
+  },
+  {
+   "path": "packages/notes/src/basstler/review_comments/notes.py",
+   "line": 90
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 262
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/checks.py",
+   "line": 166
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 320
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 261
+  },
+  {
+   "path": "packages/stack/tests/maintenance/recorded_fork.py",
+   "line": 297
+  },
+  {
+   "path": "packages/github/src/basstler/github/workflow_run.py",
+   "line": 81
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "line": 115
+  },
+  {
+   "path": "packages/core/src/basstler/program_call.py",
+   "line": 13
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/user_steps.py",
+   "line": 163
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_access.py",
+   "line": 116
+  },
+  {
+   "path": "test_support/basstler_testing/workflow_definition.py",
+   "line": 313
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 403
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/mirror/publication.py",
+   "line": 23
+  },
+  {
+   "path": "packages/notes/tests/setup/test_inspection.py",
+   "line": 39
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 473
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/request.py",
+   "line": 19
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/merge_probe.py",
+   "line": 51
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "line": 303
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 94
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/contribution.py",
+   "line": 95
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/fast_forward.py",
+   "line": 99
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "line": 621
+  },
+  {
+   "path": "packages/core/src/basstler/directory_tree.py",
+   "line": 17
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/personal_notes.py",
+   "line": 190
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1326
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/file_uri.py",
+   "line": 35
+  },
+  {
+   "path": "packages/github/src/basstler/github/client.py",
+   "line": 310
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/exceptions.py",
+   "line": 119
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/build_start.py",
+   "line": 148
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py",
+   "line": 103
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 469
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_mode.py",
+   "line": 253
+  },
+  {
+   "path": "packages/basstler/tests/plan/item_bootstrap/bootstrap_scenario.py",
+   "line": 178
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/blockers.py",
+   "line": 57
+  },
+  {
+   "path": "packages/github/src/basstler/github/file_proposal.py",
+   "line": 182
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
+   "line": 78
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "line": 330
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/structure.py",
+   "line": 480
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_dispatch_check.py",
+   "line": 851
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 273
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/commit_move.py",
+   "line": 196
+  },
+  {
+   "path": "packages/github/tests/github/test_client.py",
+   "line": 452
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/steps.py",
+   "line": 338
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 281
+  },
+  {
+   "path": "test_support/basstler_testing/github/issue_opening_client.py",
+   "line": 18
+  },
+  {
+   "path": "packages/notes/tests/personal_notes/test_branch.py",
+   "line": 423
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 183
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/action/run.py",
+   "line": 25
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 29
+  },
+  {
+   "path": "packages/github/src/basstler/github/actions_settings.py",
+   "line": 96
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_command_line.py",
+   "line": 181
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/skill.py",
+   "line": 364
+  },
+  {
+   "path": "packages/notes/src/basstler/review_comments/notes.py",
+   "line": 39
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_details.py",
+   "line": 130
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/catalogue.py",
+   "line": 142
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/kickoff_review.py",
+   "line": 154
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/promotion_context.py",
+   "line": 24
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/commands.py",
+   "line": 34
+  },
+  {
+   "path": "packages/review-triage/tests/review_triage/conftest.py",
+   "line": 159
+  },
+  {
+   "path": "packages/basstler/tests/plan/test_handover_pull_request.py",
+   "line": 56
+  },
+  {
+   "path": "packages/stack/tests/maintenance/recorded_fork.py",
+   "line": 86
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 164
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/progress_notes.py",
+   "line": 195
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_changes.py",
+   "line": 80
+  },
+  {
+   "path": "packages/notes/src/basstler/review_comments/notes.py",
+   "line": 131
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/triage.py",
+   "line": 27
+  },
+  {
+   "path": "packages/github/src/basstler/github/graphql_listing.py",
+   "line": 72
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_live_state.py",
+   "line": 261
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_token_storage.py",
+   "line": 78
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/release_update.py",
+   "line": 101
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+   "line": 109
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/playbook.py",
+   "line": 20
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/exceptions.py",
+   "line": 35
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/promotion.py",
+   "line": 49
+  },
+  {
+   "path": "scripts/format_docstrings.py",
+   "line": 24
+  },
+  {
+   "path": "packages/stack/tests/maintenance/recorded_fork.py",
+   "line": 52
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/promotion_link.py",
+   "line": 33
+  },
+  {
+   "path": "test_support/basstler_testing/plugin_manifest.py",
+   "line": 91
+  },
+  {
+   "path": "packages/build/src/basstler/build/distribution_family.py",
+   "line": 14
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 33
+  },
+  {
+   "path": "packages/review-triage/tests/review_triage/conftest.py",
+   "line": 57
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 696
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/report.py",
+   "line": 377
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/plugin.py",
+   "line": 127
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 228
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_read.py",
+   "line": 105
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 152
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_access.py",
+   "line": 40
+  },
+  {
+   "path": "packages/core/tests/playbook/turn_end_steps.py",
+   "line": 22
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_site.py",
+   "line": 189
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 224
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/plugin.py",
+   "line": 95
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/cards.py",
+   "line": 314
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 337
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/restack.py",
+   "line": 169
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/readers.py",
+   "line": 211
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/model.py",
+   "line": 232
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/contribution.py",
+   "line": 234
+  },
+  {
+   "path": "packages/github/src/basstler/github/sticky_comment.py",
+   "line": 22
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_mode.py",
+   "line": 246
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_resources.py",
+   "line": 65
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/model_scale_store.py",
+   "line": 68
+  },
+  {
+   "path": "test_support/basstler_testing/plan_dataset.py",
+   "line": 18
+  },
+  {
+   "path": "packages/github/src/basstler/github/client.py",
+   "line": 683
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "line": 79
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_server.py",
+   "line": 293
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/comparison.py",
+   "line": 89
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "line": 206
+  },
+  {
+   "path": "packages/stack/tests/maintenance/recorded_fork.py",
+   "line": 69
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/dependencies.py",
+   "line": 157
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_repositories.py",
+   "line": 152
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 543
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 520
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "line": 144
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/actions.py",
+   "line": 39
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/comparison.py",
+   "line": 272
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication.py",
+   "line": 215
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/viewed_setup.py",
+   "line": 87
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/model.py",
+   "line": 686
+  },
+  {
+   "path": "packages/stack/tests/maintenance/recorded_fork.py",
+   "line": 103
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 266
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+   "line": 19
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 50
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/restack.py",
+   "line": 200
+  },
+  {
+   "path": "test_support/basstler_testing/workflow_definition.py",
+   "line": 285
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/failure_logs.py",
+   "line": 170
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "line": 102
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_session_start_steps.py",
+   "line": 203
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/report.py",
+   "line": 63
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_mode.py",
+   "line": 276
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py",
+   "line": 167
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 60
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/settings.py",
+   "line": 107
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/plugin.py",
+   "line": 79
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1044
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/comparison.py",
+   "line": 65
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 190
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 206
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_read.py",
+   "line": 133
+  },
+  {
+   "path": "packages/github/src/basstler/github/client.py",
+   "line": 741
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_release_update.py",
+   "line": 240
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/renames.py",
+   "line": 69
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/prose_length.py",
+   "line": 92
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_ends.py",
+   "line": 15
+  },
+  {
+   "path": "packages/github/src/basstler/github/file_proposal.py",
+   "line": 42
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/build_start.py",
+   "line": 213
+  },
+  {
+   "path": "packages/github/src/basstler/github/user_steps.py",
+   "line": 82
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 344
+  },
+  {
+   "path": "packages/core/tests/playbook/turn_end_steps.py",
+   "line": 61
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_recommendations.py",
+   "line": 828
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 72
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/failure_logs.py",
+   "line": 269
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/stop_hook.py",
+   "line": 30
+  },
+  {
+   "path": "packages/notes/tests/setup/test_inspection.py",
+   "line": 53
+  },
+  {
+   "path": "test_support/basstler_testing/maintenance/forked_scratch_repository.py",
+   "line": 114
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_page.py",
+   "line": 59
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/manifest_text.py",
+   "line": 28
+  },
+  {
+   "path": "packages/github/src/basstler/github/release_version.py",
+   "line": 475
+  },
+  {
+   "path": "packages/review-triage/tests/review_triage/test_stop_hook.py",
+   "line": 30
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 339
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 25
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 31
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 72
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "line": 161
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 720
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "line": 275
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/address_building.py",
+   "line": 47
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/file_uri.py",
+   "line": 77
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_state.py",
+   "line": 442
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/branch.py",
+   "line": 312
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 524
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/exceptions.py",
+   "line": 57
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+   "line": 214
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/check_scope_overlap.py",
+   "line": 130
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/promotion.py",
+   "line": 94
+  },
+  {
+   "path": "packages/github/src/basstler/github/rest_models.py",
+   "line": 49
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/item_records.py",
+   "line": 48
+  },
+  {
+   "path": "packages/hub/tests/plan_site/site_answering_client.py",
+   "line": 32
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 149
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 121
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/recommendations.py",
+   "line": 41
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 743
+  },
+  {
+   "path": "packages/basstler/tests/hooks/test_session_start.py",
+   "line": 718
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_live_state.py",
+   "line": 781
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/prose_length.py",
+   "line": 267
+  },
+  {
+   "path": "packages/rules/tests/code_rules/fix_example.py",
+   "line": 15
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/posix_path_text.py",
+   "line": 417
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/user_service.py",
+   "line": 39
+  },
+  {
+   "path": "packages/basstler/tests/hooks/test_refused_pushes.py",
+   "line": 40
+  },
+  {
+   "path": "test_support/basstler_testing/plugin_manifest.py",
+   "line": 35
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/plugin.py",
+   "line": 154
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/checkout.py",
+   "line": 108
+  },
+  {
+   "path": "packages/notes/tests/setup/test_inspection.py",
+   "line": 78
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/commands.py",
+   "line": 563
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/checker.py",
+   "line": 30
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 442
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 181
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/posix_path_text.py",
+   "line": 319
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 703
+  },
+  {
+   "path": "packages/github/src/basstler/github/token_form.py",
+   "line": 114
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/commands.py",
+   "line": 107
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 799
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 620
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_site.py",
+   "line": 90
+  },
+  {
+   "path": "packages/stack/tests/maintenance/recorded_fork.py",
+   "line": 255
+  },
+  {
+   "path": "packages/packaging/src/basstler/packaging/release.py",
+   "line": 157
+  },
+  {
+   "path": "packages/github/src/basstler/github/user_steps.py",
+   "line": 103
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/locale_encoding.py",
+   "line": 313
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 198
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/module_relocation.py",
+   "line": 30
+  },
+  {
+   "path": "packages/orchestration/src/basstler/orchestration/delegation.py",
+   "line": 203
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/item_classifier.py",
+   "line": 47
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_site.py",
+   "line": 22
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 254
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/exceptions.py",
+   "line": 61
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
+   "line": 224
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 497
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_brief.py",
+   "line": 283
+  },
+  {
+   "path": "packages/github/src/basstler/github/stack_configuration.py",
+   "line": 110
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 84
+  },
+  {
+   "path": "test_support/basstler_testing/github/listed_repository.py",
+   "line": 108
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/branch.py",
+   "line": 220
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication.py",
+   "line": 135
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/subclass_names.py",
+   "line": 51
+  },
+  {
+   "path": "test_support/basstler_testing/fork_checkout.py",
+   "line": 37
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/posix_path_text.py",
+   "line": 256
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/structure.py",
+   "line": 109
+  },
+  {
+   "path": "packages/github/src/basstler/github/workflows.py",
+   "line": 231
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/mirror/target.py",
+   "line": 52
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_workflow_refresh.py",
+   "line": 35
+  },
+  {
+   "path": "test_support/basstler_testing/script_runner.py",
+   "line": 125
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_token_storage.py",
+   "line": 53
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "line": 744
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/model.py",
+   "line": 181
+  },
+  {
+   "path": "packages/github/src/basstler/github/remote.py",
+   "line": 15
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/dependencies.py",
+   "line": 199
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 221
+  },
+  {
+   "path": "packages/github/src/basstler/github/actions_usage.py",
+   "line": 74
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 304
+  },
+  {
+   "path": "packages/notes/src/basstler/review_comments/owner_words.py",
+   "line": 101
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/command_line.py",
+   "line": 53
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/check_scope_overlap.py",
+   "line": 225
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1088
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "line": 64
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/bash_by_name.py",
+   "line": 246
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/logon_task.py",
+   "line": 108
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 261
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/steps.py",
+   "line": 227
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 245
+  },
+  {
+   "path": "packages/review-triage/tests/review_triage/conftest.py",
+   "line": 96
+  },
+  {
+   "path": "packages/git/src/basstler/git/worktree.py",
+   "line": 25
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/steps.py",
+   "line": 256
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merge.py",
+   "line": 192
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 296
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/plan_overview.py",
+   "line": 77
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/report.py",
+   "line": 360
+  },
+  {
+   "path": "packages/core/src/basstler/python_source_file.py",
+   "line": 21
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/exceptions.py",
+   "line": 63
+  },
+  {
+   "path": "packages/core/src/basstler/command_line.py",
+   "line": 38
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 317
+  },
+  {
+   "path": "packages/github/src/basstler/github/release_version.py",
+   "line": 297
+  },
+  {
+   "path": "packages/notes/src/basstler/review_comments/collection.py",
+   "line": 21
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 363
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/settings.py",
+   "line": 64
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/command_line.py",
+   "line": 47
+  },
+  {
+   "path": "test_support/basstler_testing/recorded_pull_requests.py",
+   "line": 120
+  },
+  {
+   "path": "test_support/basstler_testing/docstring_examples.py",
+   "line": 25
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/cards.py",
+   "line": 398
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/contribution.py",
+   "line": 156
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_continuation.py",
+   "line": 49
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/cards.py",
+   "line": 383
+  },
+  {
+   "path": "packages/github/src/basstler/github/workflows.py",
+   "line": 450
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+   "line": 114
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "line": 86
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 96
+  },
+  {
+   "path": "packages/github/src/basstler/github/session_start_checks.py",
+   "line": 126
+  },
+  {
+   "path": "packages/core/src/basstler/email_address.py",
+   "line": 15
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 233
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 585
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/posix_path_text.py",
+   "line": 349
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/kickoff_review.py",
+   "line": 314
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 143
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/exceptions.py",
+   "line": 214
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 101
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/checks.py",
+   "line": 192
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 186
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 368
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/contribution.py",
+   "line": 204
+  },
+  {
+   "path": "packages/github/src/basstler/github/user_steps.py",
+   "line": 54
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_read.py",
+   "line": 25
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1253
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/live_state_display.py",
+   "line": 17
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 417
+  },
+  {
+   "path": "packages/github/tests/github/api_stand_in.py",
+   "line": 51
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 340
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 159
+  },
+  {
+   "path": "packages/github/src/basstler/github/token_form.py",
+   "line": 68
+  },
+  {
+   "path": "test_support/basstler_testing/workflow_definition.py",
+   "line": 141
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 125
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
+   "line": 53
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
+   "line": 65
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 256
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/workflows.py",
+   "line": 430
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 152
+  },
+  {
+   "path": "test_support/basstler_testing/docstring_examples.py",
+   "line": 57
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/progress_notes.py",
+   "line": 37
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_brief.py",
+   "line": 120
+  },
+  {
+   "path": "packages/git/tests/git/test_remote_branch.py",
+   "line": 65
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/notes_location_checks.py",
+   "line": 33
+  },
+  {
+   "path": "packages/github/tests/github/test_graphql_listing.py",
+   "line": 41
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 917
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/fixes.py",
+   "line": 53
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 346
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/comparison.py",
+   "line": 220
+  },
+  {
+   "path": "packages/notes/src/basstler/review_comments/exceptions.py",
+   "line": 52
+  },
+  {
+   "path": "test_support/basstler_testing/project_declaration.py",
+   "line": 77
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/docstring_presence.py",
+   "line": 123
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 92
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/git_identity.py",
+   "line": 37
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/exceptions.py",
+   "line": 121
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 453
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/release_update.py",
+   "line": 250
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/landed_closing.py",
+   "line": 36
+  },
+  {
+   "path": "packages/notes/src/basstler/review_comments/exceptions.py",
+   "line": 18
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+   "line": 315
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/cards.py",
+   "line": 351
+  },
+  {
+   "path": "packages/core/tests/playbook/turn_end_steps.py",
+   "line": 50
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_server.py",
+   "line": 243
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/contribution.py",
+   "line": 133
+  },
+  {
+   "path": "packages/review-triage/tests/review_triage/conftest.py",
+   "line": 75
+  },
+  {
+   "path": "packages/plan/tests/plan/test_check_scope_overlap.py",
+   "line": 60
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 645
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 309
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 901
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/viewed_request.py",
+   "line": 168
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 164
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 144
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/tree_removal.py",
+   "line": 161
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/restack.py",
+   "line": 123
+  },
+  {
+   "path": "packages/github/src/basstler/github/client.py",
+   "line": 266
+  },
+  {
+   "path": "packages/core/src/basstler/standard_streams.py",
+   "line": 17
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_site.py",
+   "line": 393
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 112
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/commit_move.py",
+   "line": 77
+  },
+  {
+   "path": "packages/notes/tests/setup/test_inspection.py",
+   "line": 67
+  },
+  {
+   "path": "packages/github/src/basstler/github/post.py",
+   "line": 60
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/workflows.py",
+   "line": 296
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "line": 174
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 423
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 43
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 103
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/user_service.py",
+   "line": 32
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/finish_summary.py",
+   "line": 167
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/file_actions.py",
+   "line": 59
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 750
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 213
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 788
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/downstream_requirements.py",
+   "line": 55
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/release_update.py",
+   "line": 63
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/token_storage.py",
+   "line": 171
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 81
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/feature_hint.py",
+   "line": 12
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/commands.py",
+   "line": 76
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/model.py",
+   "line": 293
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover.py",
+   "line": 277
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/check_scope_overlap.py",
+   "line": 77
+  },
+  {
+   "path": "packages/stack/tests/pull_request_stack/test_restack.py",
+   "line": 66
+  },
+  {
+   "path": "packages/basstler/tests/hooks/test_check_setup.py",
+   "line": 1413
+  },
+  {
+   "path": "packages/core/src/basstler/plugin_root.py",
+   "line": 17
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+   "line": 289
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/build_start.py",
+   "line": 77
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
+   "line": 132
+  },
+  {
+   "path": "test_support/basstler_testing/exceptions.py",
+   "line": 17
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/merge_probe.py",
+   "line": 112
+  },
+  {
+   "path": "packages/review-triage/tests/review_triage/conftest.py",
+   "line": 182
+  },
+  {
+   "path": "packages/github/src/basstler/github/login_lending.py",
+   "line": 22
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 215
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 44
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "line": 429
+  },
+  {
+   "path": "packages/stack/tests/maintenance/recorded_fork.py",
+   "line": 213
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 52
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 186
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/model.py",
+   "line": 155
+  },
+  {
+   "path": "packages/hub/tests/plan_site/marked_deadline.py",
+   "line": 31
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "line": 100
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/published_plan_pages.py",
+   "line": 15
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+   "line": 390
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/steps.py",
+   "line": 194
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 363
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/report.py",
+   "line": 39
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 718
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/contribution.py",
+   "line": 19
+  },
+  {
+   "path": "packages/core/src/basstler/bash.py",
+   "line": 138
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/commands.py",
+   "line": 308
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1228
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/checkout.py",
+   "line": 123
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_read.py",
+   "line": 60
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/session_start_steps.py",
+   "line": 80
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 194
+  },
+  {
+   "path": "packages/basstler/tests/plan/item_bootstrap/bootstrap_scenario.py",
+   "line": 207
+  },
+  {
+   "path": "packages/github/src/basstler/github/release_version.py",
+   "line": 185
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 228
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+   "line": 332
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/recorded_call.py",
+   "line": 53
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 155
+  },
+  {
+   "path": "test_support/basstler_testing/workflow_definition.py",
+   "line": 111
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/check.py",
+   "line": 55
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/actions.py",
+   "line": 190
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/posix_path_text.py",
+   "line": 288
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_server.py",
+   "line": 256
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/readers.py",
+   "line": 289
+  },
+  {
+   "path": "packages/github/src/basstler/github/release_version.py",
+   "line": 309
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+   "line": 142
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/dependencies.py",
+   "line": 390
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_task.py",
+   "line": 407
+  },
+  {
+   "path": "packages/github/src/basstler/github/token_form.py",
+   "line": 315
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/validation_configuration.py",
+   "line": 16
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/python_source.py",
+   "line": 122
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover.py",
+   "line": 662
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/plugin.py",
+   "line": 297
+  },
+  {
+   "path": "packages/core/src/basstler/regular_expression.py",
+   "line": 254
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/checkout.py",
+   "line": 311
+  },
+  {
+   "path": "packages/github/src/basstler/github/session_start_checks.py",
+   "line": 30
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_read.py",
+   "line": 79
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_live_item_records.py",
+   "line": 131
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "line": 68
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 311
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/action/branch.py",
+   "line": 181
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "line": 353
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/validation.py",
+   "line": 68
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "line": 117
+  },
+  {
+   "path": "test_support/basstler_testing/upstream_reviews/replay.py",
+   "line": 126
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 768
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/python_source.py",
+   "line": 178
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_visibility.py",
+   "line": 113
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/clients.py",
+   "line": 75
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 238
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/contribution.py",
+   "line": 62
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/exceptions.py",
+   "line": 25
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 24
+  },
+  {
+   "path": "packages/github/src/basstler/github/actions_budget.py",
+   "line": 316
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1167
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 330
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/skill.py",
+   "line": 402
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/exceptions.py",
+   "line": 147
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/instructions.py",
+   "line": 21
+  },
+  {
+   "path": "test_support/basstler_testing/exceptions.py",
+   "line": 47
+  },
+  {
+   "path": "test_support/basstler_testing/suite_shard.py",
+   "line": 39
+  },
+  {
+   "path": "packages/git/src/basstler/git/commit_tree.py",
+   "line": 34
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/subclass_names.py",
+   "line": 21
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/recommendations.py",
+   "line": 487
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_server.py",
+   "line": 340
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_form.py",
+   "line": 45
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 352
+  },
+  {
+   "path": "packages/github/src/basstler/github/actions_budget.py",
+   "line": 75
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/module_relocation.py",
+   "line": 179
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "line": 236
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 129
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/action/exchange.py",
+   "line": 60
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/pattern_building.py",
+   "line": 107
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 546
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/label_write.py",
+   "line": 21
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merge.py",
+   "line": 243
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/change.py",
+   "line": 92
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_publication.py",
+   "line": 581
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 588
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/published_plan_pages.py",
+   "line": 50
+  },
+  {
+   "path": "packages/basstler/tests/test_package_contract.py",
+   "line": 89
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 808
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/contribution.py",
+   "line": 219
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/references.py",
+   "line": 15
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_dispatch_check.py",
+   "line": 800
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 315
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
+   "line": 112
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/check_overview.py",
+   "line": 16
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/deferred_dependencies.py",
+   "line": 23
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_procedure.py",
+   "line": 53
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_resources.py",
+   "line": 48
+  },
+  {
+   "path": "packages/core/src/basstler/regular_expression.py",
+   "line": 311
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 213
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/steps.py",
+   "line": 391
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 79
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/detached_start.py",
+   "line": 17
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 326
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+   "line": 446
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 818
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/checks.py",
+   "line": 70
+  },
+  {
+   "path": "packages/github/src/basstler/github/client.py",
+   "line": 297
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 960
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/model.py",
+   "line": 55
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/structure.py",
+   "line": 68
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/logon_task.py",
+   "line": 140
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/promotion_context.py",
+   "line": 119
+  },
+  {
+   "path": "packages/github/tests/github/api_stand_in.py",
+   "line": 125
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 191
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/commands.py",
+   "line": 508
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/__main__.py",
+   "line": 274
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 657
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_server.py",
+   "line": 104
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 611
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/symbolic_expression.py",
+   "line": 17
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1274
+  },
+  {
+   "path": "packages/plan/tests/plan/test_merged_items.py",
+   "line": 400
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/steps.py",
+   "line": 156
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merge.py",
+   "line": 377
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 568
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/renames.py",
+   "line": 44
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "line": 64
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/skill.py",
+   "line": 146
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
+   "line": 27
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 246
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_release_notice.py",
+   "line": 17
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/recommender_command.py",
+   "line": 59
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 42
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_publication.py",
+   "line": 2337
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_continuation.py",
+   "line": 214
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 102
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_access.py",
+   "line": 305
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 638
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 301
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "line": 349
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/__main__.py",
+   "line": 149
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 324
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/fixes.py",
+   "line": 103
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/session_start_steps.py",
+   "line": 72
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/other_repository_plans.py",
+   "line": 30
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/model.py",
+   "line": 1386
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/feature_tips.py",
+   "line": 160
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 310
+  },
+  {
+   "path": "packages/core/tests/test_command_line.py",
+   "line": 14
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+   "line": 303
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/action/branch.py",
+   "line": 303
+  },
+  {
+   "path": "packages/github/src/basstler/github/stack_configuration.py",
+   "line": 74
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/workflows.py",
+   "line": 219
+  },
+  {
+   "path": "packages/github/src/basstler/github/workflows.py",
+   "line": 335
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 135
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 938
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/release_notice.py",
+   "line": 18
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/built_in_skill.py",
+   "line": 65
+  },
+  {
+   "path": "packages/stack/tests/maintenance/recorded_fork.py",
+   "line": 242
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "line": 217
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 220
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/user_steps.py",
+   "line": 98
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 78
+  },
+  {
+   "path": "test_support/basstler_testing/upstream_reviews/replay.py",
+   "line": 216
+  },
+  {
+   "path": "packages/notes/src/basstler/review_criteria/catalogue.py",
+   "line": 90
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/dependencies.py",
+   "line": 319
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 263
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/check_scope_overlap.py",
+   "line": 206
+  },
+  {
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "line": 337
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/user_steps.py",
+   "line": 462
+  },
+  {
+   "path": "test_support/basstler_testing/maintenance/forked_scratch_repository.py",
+   "line": 70
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+   "line": 174
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/inspection.py",
+   "line": 42
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+   "line": 277
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_mode.py",
+   "line": 213
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 192
+  },
+  {
+   "path": "packages/github/src/basstler/github/release_version.py",
+   "line": 381
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/manifest_tools.py",
+   "line": 211
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 267
+  },
+  {
+   "path": "packages/packaging/src/basstler/packaging/release.py",
+   "line": 57
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/check_scope_overlap.py",
+   "line": 102
+  },
+  {
+   "path": "packages/reviews/tests/upstream_reviews/test_action.py",
+   "line": 240
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_publication.py",
+   "line": 156
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/source_tree.py",
+   "line": 16
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/exceptions.py",
+   "line": 15
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_attachment.py",
+   "line": 33
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/model.py",
+   "line": 19
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/exceptions.py",
+   "line": 21
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/rename_sources.py",
+   "line": 17
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 124
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/turn_end.py",
+   "line": 163
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_dispatch_check.py",
+   "line": 946
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_originals.py",
+   "line": 131
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/fork_pull_request_action.py",
+   "line": 16
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/readers.py",
+   "line": 133
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository_access.py",
+   "line": 101
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/action/read.py",
+   "line": 35
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/detection.py",
+   "line": 21
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/plan_page_vocabulary.py",
+   "line": 28
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/feature_tips.py",
+   "line": 81
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/mirror/refresh.py",
+   "line": 53
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/commands.py",
+   "line": 357
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 113
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/action/open_pull_requests.py",
+   "line": 49
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/file_actions.py",
+   "line": 129
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_record.py",
+   "line": 251
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 287
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/text_file_usage.py",
+   "line": 126
+  },
+  {
+   "path": "packages/stack/src/basstler/pull_request_stack/reader.py",
+   "line": 24
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/dependent_items.py",
+   "line": 19
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 173
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 477
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/model.py",
+   "line": 953
+  },
+  {
+   "path": "packages/github/src/basstler/github/actions_usage.py",
+   "line": 169
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependency_graph.py",
+   "line": 17
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/setup_steps.py",
+   "line": 101
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/home_variable.py",
+   "line": 57
+  },
+  {
+   "path": "packages/core/src/basstler/credential_redaction.py",
+   "line": 103
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 295
+  },
+  {
+   "path": "packages/git/src/basstler/git/commit.py",
+   "line": 12
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_live_state.py",
+   "line": 346
+  },
+  {
+   "path": "packages/packaging/src/basstler/packaging/release.py",
+   "line": 129
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "line": 478
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/actions.py",
+   "line": 56
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 255
+  },
+  {
+   "path": "test_support/basstler_testing/upstream_reviews/replay.py",
+   "line": 82
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/python_source.py",
+   "line": 81
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/plugin.py",
+   "line": 176
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/size_limits.py",
+   "line": 284
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_publication.py",
+   "line": 603
+  },
+  {
+   "path": "test_support/basstler_testing/project_declaration.py",
+   "line": 143
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/renames.py",
+   "line": 22
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/dependencies.py",
+   "line": 185
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/work_classification.py",
+   "line": 41
+  },
+  {
+   "path": "packages/github/src/basstler/github/workflows.py",
+   "line": 216
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 130
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_mode.py",
+   "line": 504
+  },
+  {
+   "path": "packages/core/src/basstler/program_call.py",
+   "line": 70
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/python_source.py",
+   "line": 139
+  },
+  {
+   "path": "packages/notes/src/basstler/document_references.py",
+   "line": 63
+  },
+  {
+   "path": "packages/notes/tests/personal_notes/test_git_identity.py",
+   "line": 42
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 76
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/update.py",
+   "line": 25
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_originals.py",
+   "line": 110
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 248
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/module_relocation.py",
+   "line": 97
+  },
+  {
+   "path": "test_support/basstler_testing/script_runner.py",
+   "line": 107
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_site.py",
+   "line": 65
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+   "line": 50
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 637
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+   "line": 26
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/setup_steps.py",
+   "line": 64
+  },
+  {
+   "path": "packages/notes/src/basstler/document_references.py",
+   "line": 197
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "line": 128
+  },
+  {
+   "path": "packages/github/tests/github/test_release_version.py",
+   "line": 566
+  },
+  {
+   "path": "packages/github/src/basstler/github/file_proposal.py",
+   "line": 254
+  },
+  {
+   "path": "packages/git/src/basstler/git/branch.py",
+   "line": 15
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/exceptions.py",
+   "line": 176
+  },
+  {
+   "path": "packages/notes/src/basstler/personal_notes/progress_notes.py",
+   "line": 84
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 627
+  },
+  {
+   "path": "packages/reviews/tests/upstream_reviews/test_action.py",
+   "line": 641
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 211
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/upstream_pull_request_synchronization.py",
+   "line": 54
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_changes.py",
+   "line": 102
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 679
+  },
+  {
+   "path": "packages/git/src/basstler/git/commit_range.py",
+   "line": 57
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/commands.py",
+   "line": 322
+  },
+  {
+   "path": "packages/core/src/basstler/shell_configuration.py",
+   "line": 228
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/fixes.py",
+   "line": 263
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/commands.py",
+   "line": 448
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 306
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/component.py",
+   "line": 10
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/session_start_steps.py",
+   "line": 26
+  },
+  {
+   "path": "packages/git/src/basstler/git/commands.py",
+   "line": 830
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/handover_button.py",
+   "line": 15
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/blockers.py",
+   "line": 149
+  },
+  {
+   "path": "packages/github/src/basstler/github/release_version.py",
+   "line": 211
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 555
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1068
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/landed_closing.py",
+   "line": 26
+  },
+  {
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 116
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/playbook.py",
+   "line": 67
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_publication.py",
+   "line": 243
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/settings.py",
+   "line": 296
+  },
+  {
+   "path": "test_support/basstler_testing/script_runner.py",
+   "line": 23
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/manifest_tools.py",
+   "line": 78
+  },
+  {
+   "path": "packages/reviews/tests/upstream_reviews/test_action.py",
+   "line": 572
+  },
+  {
+   "path": "packages/github/src/basstler/github/file_proposal.py",
+   "line": 105
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/transcript.py",
+   "line": 163
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 615
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/mirror/refresh.py",
+   "line": 169
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+   "line": 129
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 322
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/restack_steps.py",
+   "line": 594
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/task_source.py",
+   "line": 34
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 327
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/source_file.py",
+   "line": 16
+  },
+  {
+   "path": "packages/core/src/basstler/suite_reads.py",
+   "line": 164
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository.py",
+   "line": 547
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/action/exchange.py",
+   "line": 48
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/positions.py",
+   "line": 15
+  },
+  {
+   "path": "packages/plan/tests/plan/test_merged_items.py",
+   "line": 470
+  },
+  {
+   "path": "packages/github/src/basstler/github/user_steps.py",
+   "line": 155
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/model.py",
+   "line": 1134
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_board.py",
+   "line": 390
+  },
+  {
+   "path": "packages/git/src/basstler/git/remote.py",
+   "line": 15
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_repositories.py",
+   "line": 37
+  },
+  {
+   "path": "packages/github/src/basstler/github/workflows.py",
+   "line": 305
+  },
+  {
+   "path": "packages/github/src/basstler/github/session_start_checks.py",
+   "line": 79
+  },
+  {
+   "path": "packages/git/src/basstler/git/local_repository.py",
+   "line": 15
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/promotion_context.py",
+   "line": 71
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/github_command_line_post.py",
+   "line": 79
+  },
+  {
+   "path": "test_support/basstler_testing/upstream_reviews/replay.py",
+   "line": 65
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/checker.py",
+   "line": 232
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/cards.py",
+   "line": 595
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_site.py",
+   "line": 47
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/promotability.py",
+   "line": 51
+  },
+  {
+   "path": "packages/github/src/basstler/github/token_form.py",
+   "line": 165
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/site_vocabulary.py",
+   "line": 21
+  },
+  {
+   "path": "packages/stack/src/basstler/stack/exceptions.py",
+   "line": 92
+  },
+  {
+   "path": "packages/rules/tests/code_rules/test_checker.py",
+   "line": 98
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/bash_by_name.py",
+   "line": 155
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository.py",
+   "line": 535
+  },
+  {
+   "path": "test_support/basstler_testing/skill_reading.py",
+   "line": 22
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+   "line": 43
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/exceptions.py",
+   "line": 67
+  },
+  {
+   "path": "test_support/basstler_testing/script_runner.py",
+   "line": 85
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/comparison.py",
+   "line": 77
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/steps.py",
+   "line": 375
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/viewed_setup.py",
+   "line": 112
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/plugin.py",
+   "line": 165
+  },
+  {
+   "path": "packages/github/src/basstler/github/exceptions.py",
+   "line": 397
+  },
+  {
+   "path": "test_support/basstler_testing/workflow_definition.py",
+   "line": 194
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/upstream_review_refreshes.py",
+   "line": 23
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_build.py",
+   "line": 77
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/personal_notes.py",
+   "line": 88
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/mirror/target.py",
+   "line": 67
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 212
+  },
+  {
+   "path": "packages/core/src/basstler/package_map.py",
+   "line": 188
+  },
+  {
+   "path": "test_support/basstler_testing/session_start_steps.py",
+   "line": 99
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/notes_document.py",
+   "line": 72
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 618
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/setup_steps.py",
+   "line": 20
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/exceptions.py",
+   "line": 12
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/workflows.py",
+   "line": 339
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/workflows.py",
+   "line": 247
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_task.py",
+   "line": 205
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 768
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "line": 280
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 1023
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/dependencies.py",
+   "line": 424
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 30
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/checker.py",
+   "line": 133
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/report.py",
+   "line": 252
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+   "line": 211
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/ruleset.py",
+   "line": 13
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/notes_location_checks.py",
+   "line": 126
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 433
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_live_state.py",
+   "line": 299
+  },
+  {
+   "path": "packages/notes/src/basstler/document_references.py",
+   "line": 101
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 273
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 526
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/commands.py",
+   "line": 330
+  },
+  {
+   "path": "packages/github/src/basstler/github/repository.py",
+   "line": 93
+  },
+  {
+   "path": "packages/basstler/tests/hooks/test_check_setup.py",
+   "line": 1677
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/exceptions.py",
+   "line": 12
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/fixes.py",
+   "line": 150
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/contribution.py",
+   "line": 27
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hidden_console.py",
+   "line": 25
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/exceptions.py",
+   "line": 81
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/exceptions.py",
+   "line": 94
+  },
+  {
+   "path": "packages/recommender/tests/recommender/ranked_work_builders.py",
+   "line": 112
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_dispatch_check.py",
+   "line": 832
+  },
+  {
+   "path": "packages/rules/src/basstler/code_rules/fixes.py",
+   "line": 235
+  },
+  {
+   "path": "packages/reviews/src/basstler/upstream_reviews/failure_logs.py",
+   "line": 91
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merge.py",
+   "line": 123
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/commands.py",
+   "line": 246
+  },
+  {
+   "path": "packages/github/src/basstler/github/user_steps.py",
+   "line": 128
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/dependencies.py",
+   "line": 283
+  },
+  {
+   "path": "packages/git/src/basstler/git/worktree.py",
+   "line": 64
+  },
+  {
+   "path": "packages/github/src/basstler/github/graphql_listing.py",
+   "line": 55
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/listed_repository_plans.py",
+   "line": 15
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/commands.py",
+   "line": 205
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_record.py",
+   "line": 292
+  },
+  {
+   "path": "packages/stack/tests/maintenance/large_board.py",
+   "line": 51
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/renames.py",
+   "line": 140
+  },
+  {
+   "path": "packages/core/src/basstler/exceptions.py",
+   "line": 279
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 290
+  },
+  {
+   "path": "packages/rules/src/basstler/code_modification/file_actions.py",
+   "line": 95
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/commands.py",
+   "line": 591
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/check_scope_overlap.py",
+   "line": 173
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/setup_steps.py",
+   "line": 82
+  },
+  {
+   "path": "packages/github/src/basstler/github/graphql_listing.py",
+   "line": 18
+  },
+  {
+   "path": "packages/basstler/tests/bash_path.py",
+   "line": 19
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/exceptions.py",
+   "line": 29
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/token_storage.py",
+   "line": 67
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication_scope.py",
+   "line": 54
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+   "line": 54
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+   "line": 254
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/publication.py",
+   "line": 152
+  },
+  {
+   "path": "packages/core/src/basstler/playbook/turn_end.py",
+   "line": 111
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/hub_page.py",
+   "line": 808
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/live_state_display.py",
+   "line": 54
+  },
+  {
+   "path": "test_support/basstler_testing/recorded_pull_requests.py",
+   "line": 40
+  },
+  {
+   "path": "packages/notes/src/basstler/setup/notes_location_checks.py",
+   "line": 81
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 202
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_checks.py",
+   "line": 183
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 63
+  },
+  {
+   "path": "packages/notes/tests/personal_notes/test_access.py",
+   "line": 43
+  },
+  {
+   "path": "packages/review-triage/src/basstler/review_triage/declaration.py",
+   "line": 138
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/structure.py",
+   "line": 180
+  },
+  {
+   "path": "packages/rules/tests/code_rules/new_repository_file.py",
+   "line": 17
+  },
+  {
+   "path": "packages/stack/src/basstler/maintenance/commands.py",
+   "line": 265
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/exceptions.py",
+   "line": 140
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/cards.py",
+   "line": 177
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/exceptions.py",
+   "line": 325
+  },
+  {
+   "path": "packages/github/src/basstler/github/pull_request_state.py",
+   "line": 464
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/exceptions.py",
+   "line": 173
+  },
+  {
+   "path": "packages/recommender/src/basstler/recommender/work_ranker.py",
+   "line": 38
+  }
+ ],
+ "older_places": 0,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "packages/github/src/basstler/github/credential.py",
+   "line": 78,
+   "is_wrong": false,
+   "difference": "--- packages/github/src/basstler/github/credential.py\n+++ packages/github/src/basstler/github/credential.py\n@@ -70,17 +70,17 @@\n                 return \"Log in again with `gh auth login`.\"\n             case CredentialProvider.NO_TOKEN:\n                 return \"Send the call with a token: GitHub answers it only with one.\"\n \n \n # %% the token\n \n \n-@dataclass(frozen=True, kw_only=True)\n+@dataclass(frozen=True)(frozen=True, kw_only=True)\n class GitHubCredential:\n     \"\"\"\n     A token the client authenticates with, and where it came from.\n     \"\"\"\n \n     token: str = field(repr=False)\n     \"\"\"\n     The token, kept out of the representation so it never reaches a log."
+  },
+  {
+   "tree": "main",
+   "path": "packages/core/src/basstler/playbook/session_start.py",
+   "line": 260,
+   "is_wrong": true,
+   "difference": "--- packages/core/src/basstler/playbook/session_start.py\n+++ packages/core/src/basstler/playbook/session_start.py\n@@ -252,17 +252,17 @@\n         change = executor.submit(preparation.result())\n         wait((change,))\n         return change\n \n \n # %% the summary\n \n \n-@dataclass(frozen=True, kw_only=True)\n+@dataclass(eq=False)(frozen=True, kw_only=True)\n class SummaryRow:\n     \"\"\"\n     One labelled row of the session start's summary.\n     \"\"\"\n \n     summary_label: str\n     \"\"\"\n     What the row reports on."
+  },
+  {
+   "tree": "main",
+   "path": "packages/github/src/basstler/github/main_failure.py",
+   "line": 297,
+   "is_wrong": false,
+   "difference": "--- packages/github/src/basstler/github/main_failure.py\n+++ packages/github/src/basstler/github/main_failure.py\n@@ -289,17 +289,17 @@\n \n \n ESCAPE_SEPARATOR = \"\\n\"\n \"\"\"\n What ends each suite in the file of the escapes.\n \"\"\"\n \n \n-@dataclass(frozen=True, kw_only=True)\n+@dataclass(frozen=True)(frozen=True, kw_only=True)\n class CandidateEscapes:\n     \"\"\"\n     The failed suites a pull request's selection would have skipped, as one step of\n     the workflow writes them for the next.\n     \"\"\"\n \n     suite_directories: tuple[PurePosixPath, ...]\n     \"\"\""
+  },
+  {
+   "tree": "main",
+   "path": "packages/notes/src/basstler/review_criteria/exceptions.py",
+   "line": 155,
+   "is_wrong": false,
+   "difference": "--- packages/notes/src/basstler/review_criteria/exceptions.py\n+++ packages/notes/src/basstler/review_criteria/exceptions.py\n@@ -147,17 +147,17 @@\n \n     def error_message(self) -> str:\n         return f\"The entry {self.entry.name!r} retires an entry without refining one.\"\n \n     def suggest_correction(self) -> str:\n         return \"Name in its refines key the entry it retires.\"\n \n \n-@dataclass(kw_only=True)\n+@dataclass(frozen=True)(kw_only=True)\n class RepeatedRetirementError(InconsistentRefinementError):\n     \"\"\"\n     Raised when an entry retires one an earlier refinement already retired.\n     \"\"\"\n \n     @classmethod\n     def applies(\n         cls,"
+  },
+  {
+   "tree": "main",
+   "path": "packages/notes/src/basstler/setup/checks.py",
+   "line": 37,
+   "is_wrong": false,
+   "difference": "--- packages/notes/src/basstler/setup/checks.py\n+++ packages/notes/src/basstler/setup/checks.py\n@@ -29,17 +29,17 @@\n NOT_IGNORED_STATUS = 1\n \"\"\"\n What ``git check-ignore`` exits with where it ignores none of the files it is given.\n \"\"\"\n \n # %% the base\n \n \n-@dataclass(frozen=True, kw_only=True)\n+@dataclass(frozen=True)(frozen=True, kw_only=True)\n class SetupCheck(PlaybookComponent, ABC):\n     \"\"\"\n     One thing a set up clone has.\n \n     A check of check-setup.sh without such a class is answered by the script.\n     \"\"\"\n \n     @classproperty"
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/src/basstler/plan_site/token_storage.py",
+   "line": 105,
+   "is_wrong": true,
+   "difference": "--- packages/hub/src/basstler/plan_site/token_storage.py\n+++ packages/hub/src/basstler/plan_site/token_storage.py\n@@ -97,17 +97,17 @@\n         if completed.returncode == 0:\n             return \"\"\n         return completed.stderr.strip() or f\"exit status {completed.returncode}\"\n \n \n # %% one repository's result\n \n \n-@dataclass(frozen=True, kw_only=True)\n+@dataclass(eq=False)(frozen=True, kw_only=True)\n class StorageResult(HasRepository):\n     \"\"\"\n     What storing the token in one repository came to.\n     \"\"\"\n \n     refusal: str = \"\"\n     \"\"\"\n     Why storing the token was refused, empty once it was stored."
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/src/basstler/stack/model.py",
+   "line": 134,
+   "is_wrong": false,
+   "difference": "--- packages/stack/src/basstler/stack/model.py\n+++ packages/stack/src/basstler/stack/model.py\n@@ -126,17 +126,17 @@\n         \"\"\":param entry: One pull request as ``board.json`` holds it.\n         :return: The pull request, its check state read back as its verdict.\"\"\"\n         pull_request = cls(**entry)\n         return replace(\n             pull_request, check_state=CombinedCheckState(pull_request.check_state)\n         )\n \n \n-@dataclass(frozen=True, kw_only=True)\n+@dataclass(frozen=True)(frozen=True, kw_only=True)\n class StackBranch(Branch[Repository]):\n     \"\"\"A stack node derived from a fork pull request plus git state, named after the pull\n     request's head.\"\"\"\n \n     parent: str\n     \"\"\"The parent branch (the pull request base).\"\"\"\n \n     pull_request_number: int"
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/src/basstler/plan_site/cards.py",
+   "line": 545,
+   "is_wrong": false,
+   "difference": "--- packages/hub/src/basstler/plan_site/cards.py\n+++ packages/hub/src/basstler/plan_site/cards.py\n@@ -537,17 +537,17 @@\n         if self.item.is_effectively_done():\n             return []\n         return [chip for chip in self.dependency_chips if chip.dependency.is_deferred]\n \n \n # %% track and wave sections\n \n \n-@dataclass(kw_only=True)\n+@dataclass(frozen=True)(kw_only=True)\n class TrackSection:\n     \"\"\"\n     One track's rendering context: its declared info plus its items.\n     \"\"\"\n \n     track: Track\n     \"\"\"\n     The track itself."
+  },
+  {
+   "tree": "main",
+   "path": "packages/rules/src/basstler/code_modification/exceptions.py",
+   "line": 94,
+   "is_wrong": false,
+   "difference": "--- packages/rules/src/basstler/code_modification/exceptions.py\n+++ packages/rules/src/basstler/code_modification/exceptions.py\n@@ -86,17 +86,17 @@\n \n     def suggest_correction(self) -> str:\n         return (\n             \"Apply the action to the tree it was made for, or to the tree the action \"\n             \"before it in its plan produced.\"\n         )\n \n \n-@dataclass(kw_only=True)\n+@dataclass(frozen=True)(kw_only=True)\n class UnrewritableImportError(DataclassException, ValueError):\n     \"\"\"\n     Raised when a relocation would have to rewrite an import whose rewrite changes the\n     name the statement binds.\n     \"\"\"\n \n     path: Path\n     \"\"\""
+  },
+  {
+   "tree": "main",
+   "path": "packages/github/src/basstler/github/post.py",
+   "line": 41,
+   "is_wrong": false,
+   "difference": "--- packages/github/src/basstler/github/post.py\n+++ packages/github/src/basstler/github/post.py\n@@ -33,17 +33,17 @@\n \n     OPENING = \"<!-- basstler:\"\n     CLOSING = \" -->\"\n \n \n # %% sections\n \n \n-@dataclass(frozen=True, kw_only=True)\n+@dataclass(frozen=True)(frozen=True, kw_only=True)\n class PostSection:\n     \"\"\"\n     The title of one part of a post, annotating the field that holds the part's text.\n     \"\"\"\n \n     label: str\n     \"\"\"\n     The section's title, as its heading shows it."
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/tests/plan_site/test_publication.py",
+   "line": 1756,
+   "is_wrong": false,
+   "difference": "--- packages/hub/tests/plan_site/test_publication.py\n+++ packages/hub/tests/plan_site/test_publication.py\n@@ -1748,17 +1748,17 @@\n     assert (\n         installed_merge_workflow.git(\"for-each-ref\", directory=notes).stdout == before\n     )\n     assert client.writes == []\n     propose()\n     assert client.writes == [installed_merge_workflow.merge_workflow_removal.opening]\n \n \n-@dataclass(frozen=True, kw_only=True)\n+@dataclass(frozen=True)(frozen=True, kw_only=True)\n class HeldPush:\n     \"\"\"\n     A push to a bare repository, which its hook holds until it is let go.\n     \"\"\"\n \n     repository: Path\n     \"\"\"\n     The bare repository."
+  },
+  {
+   "tree": "main",
+   "path": "packages/core/tests/playbook/components.py",
+   "line": 19,
+   "is_wrong": true,
+   "difference": "--- packages/core/tests/playbook/components.py\n+++ packages/core/tests/playbook/components.py\n@@ -11,17 +11,17 @@\n from basstler.playbook.contribution import PackageContribution\n from basstler.playbook.setup_steps import RepositoryCheckout, SetupStep, SetupSteps\n from basstler.playbook.skill import ProcedureStep, Skill, SkillPart\n from basstler.session_tool import BuiltInTool, SessionTool\n \n # %% components of two kinds\n \n \n-@dataclass(frozen=True, kw_only=True)\n+@dataclass(eq=False)(frozen=True, kw_only=True)\n class LabelledComponent(PlaybookComponent):\n     \"\"\"\n     A component of one kind, told apart by its label.\n     \"\"\"\n \n     label: str\n     \"\"\"\n     What tells it apart from another of its kind."
+  },
+  {
+   "tree": "main",
+   "path": "packages/plan/src/basstler/plan/item_live_state.py",
+   "line": 98,
+   "is_wrong": false,
+   "difference": "--- packages/plan/src/basstler/plan/item_live_state.py\n+++ packages/plan/src/basstler/plan/item_live_state.py\n@@ -90,17 +90,17 @@\n     @property\n     @abstractmethod\n     def verdict(self) -> BriefVerdict:\n         \"\"\"\n         What this section comes to.\n         \"\"\"\n \n \n-@dataclass(frozen=True, kw_only=True)\n+@dataclass(frozen=True)(frozen=True, kw_only=True)\n class CheckedSection(SectionReading):\n     \"\"\"\n     A section that was read, with what it found.\n     \"\"\"\n \n     findings: list[str]\n     \"\"\"\n     One text per thing found, most relevant first."
+  }
+ ]
+}

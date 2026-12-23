@@ -1,0 +1,130 @@
+{
+ "on_main": [
+  {
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 374
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_board.py",
+   "line": 203
+  },
+  {
+   "path": "packages/review-triage/tests/review_triage/test_stop_hook.py",
+   "line": 113
+  },
+  {
+   "path": "packages/git/tests/git/test_worktree.py",
+   "line": 80
+  },
+  {
+   "path": "packages/stack/tests/stack/test_merge_probe.py",
+   "line": 194
+  },
+  {
+   "path": "packages/basstler/tests/hooks/test_check_setup.py",
+   "line": 1584
+  },
+  {
+   "path": "packages/github/tests/github/test_release_version.py",
+   "line": 601
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 532
+  }
+ ],
+ "older_places": 11,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "packages/git/tests/git/test_worktree.py",
+   "line": 80,
+   "is_wrong": false,
+   "difference": "--- packages/git/tests/git/test_worktree.py\n+++ packages/git/tests/git/test_worktree.py\n@@ -12,16 +12,17 @@\n from basstler.git.branch import Branch\n from basstler.git.commands import GitCommandFailed, GitCommandRunner\n from basstler.git.local_repository import LocalRepository\n from basstler.git.worktree import DetachedCheckout, ScratchWorktree\n from basstler.network_timeout import NETWORK_TIMEOUT\n from basstler.text_file import TextFile\n \n from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout\n+from basstler.git.command_options import GitOption\n \n # %% helpers\n \n \n FIRST_FILE = \"a-file\"\n \"\"\"\n The file :meth:`ForkCheckout.create` commits first.\n \"\"\"\n@@ -72,17 +73,17 @@\n         repository=LocalRepository(git=fork_checkout.git), name=UPSTREAM_BASE\n     )\n \n \n def test_a_detached_checkout_has_no_branch_to_return_to(fork_checkout: ForkCheckout):\n     \"\"\"\n     A checkout already detached has no branch to put it back on.\n     \"\"\"\n-    fork_checkout.run_git(\"checkout\", \"--quiet\", \"--detach\")\n+    fork_checkout.run_git(\"checkout\", \"--quiet\", GitOption.DETACH)\n     assert DetachedCheckout.detaching(git=fork_checkout.git).branch is None\n \n \n def test_a_detachment_puts_the_checkout_back_on_its_branch(fork_checkout: ForkCheckout):\n     \"\"\"\n     The checkout is off its branch inside the detachment and on it again afterwards.\n     \"\"\"\n     with DetachedCheckout.detaching(git=fork_checkout.git):"
+  },
+  {
+   "tree": "older",
+   "path": "packages/notes/src/basstler/personal_notes/branch.py",
+   "line": 185,
+   "is_wrong": true,
+   "difference": "--- packages/notes/src/basstler/personal_notes/branch.py\n+++ packages/notes/src/basstler/personal_notes/branch.py\n@@ -20,16 +20,17 @@\n     NotesBranchMissingError,\n     NotesPushRejectedError,\n     UnsafeNotesPathError,\n )\n from basstler.git.commands import GitCommandRunner\n from basstler.shell_configuration import PersonalNotesSetting\n from basstler.shell_configuration import FetchedBranchReference\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n NO_HOOKS_DIRECTORY = \"/dev/null\"\n \"\"\"\n A hooks directory holding no hooks, so git runs none.\n \"\"\"\n \n # %% where the notes live\n \n@@ -177,17 +178,17 @@\n     def __enter__(self) -> GitCommandRunner:\n         \"\"\"\n         :return: A runner for the new worktree.\n         \"\"\"\n         self.directory = Path(tempfile.mkdtemp())\n         self.git.run(\n             \"worktree\",\n             \"add\",\n-            \"--detach\",\n+            GitOption.FORCE,\n             \"--quiet\",\n             str(self.directory),\n             FetchedBranchReference.PERSONAL_NOTES,\n         )\n         return GitCommandRunner(self.directory)\n \n     def __exit__(\n         self,"
+  },
+  {
+   "tree": "main",
+   "path": "packages/github/tests/github/test_release_version.py",
+   "line": 601,
+   "is_wrong": false,
+   "difference": "--- packages/github/tests/github/test_release_version.py\n+++ packages/github/tests/github/test_release_version.py\n@@ -45,16 +45,17 @@\n     release_workflow_file,\n )\n from basstler_testing.scratch_repository import (\n     ScratchRepository,\n     initialize_bare_repository,\n )\n from basstler_testing.script_runner import BashCommandRunner\n from basstler_testing.workflow_definition import Workflow\n+from basstler.git.command_options import GitOption\n \n \n class ReleaseSampleVersion(StrEnum):\n     \"\"\"\n     The versions the release-version tests tag or expect.\n     \"\"\"\n \n     RELEASED = \"1.0.0\"\n@@ -593,17 +594,17 @@\n         workflow's checkout does.\n \n         :param changed: The file the change writes to.\n         :return: The merged commit.\n         \"\"\"\n         change_and_commit(self.repository, changed)\n         self.repository.git.run(\"push\", \"--quiet\", \"origin\", \"HEAD:main\")\n         self.runner.run(\"fetch\", \"--quiet\", \"--tags\", \"origin\")\n-        self.runner.run(\"checkout\", \"--quiet\", \"--detach\", \"origin/main\")\n+        self.runner.run(\"checkout\", \"--quiet\", GitOption.DETACH, \"origin/main\")\n         return self.repository.git.commit_at(reference=\"HEAD\")\n \n \n @pytest.fixture\n def published_checkout(released_checkout, tmp_path) -> PublishedCheckout:\n     \"\"\"\n     :return: The released checkout, published to a scratch remote with its tag.\n     \"\"\""
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/stack/test_merge_probe.py",
+   "line": 194,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/stack/test_merge_probe.py\n+++ packages/stack/tests/stack/test_merge_probe.py\n@@ -11,16 +11,17 @@\n import basstler.stack.__main__\n from basstler.exit_codes import StackExitCode\n from basstler.stack.__main__ import Command, CommandOption\n from basstler.stack.report import MergeVerdict\n \n from basstler_testing.constants.stack import RemoteName, StackBranch\n from basstler_testing.fork_checkout import ForkCheckout\n from basstler_testing.script_runner import PythonModuleRunner\n+from basstler.git.command_options import GitOption\n \n # %% running the probe\n \n \n def probe(\n     checkout: ForkCheckout, base: str, head: str\n ) -> subprocess.CompletedProcess[str]:\n     \"\"\"\n@@ -186,17 +187,17 @@\n     shared_file = checkout.own_file(branch=StackBranch.BASE)\n     checkout.branch_from(name=StackBranch.FEATURE, start_point=StackBranch.BASE)\n     checkout.commit_on(\n         branch=StackBranch.FEATURE, name=shared_file, content=\"the feature's line\\n\"\n     )\n     checkout.run_git(\n         \"checkout\",\n         \"--quiet\",\n-        \"--detach\",\n+        GitOption.DETACH,\n         f\"{RemoteName.UPSTREAM}/{StackBranch.BASE}\",\n     )\n     upstream_commit = checkout.commit(name=shared_file, content=\"the upstream's line\\n\")\n     checkout.run_git(\"push\", \"--quiet\", RemoteName.UPSTREAM, f\"HEAD:{StackBranch.BASE}\")\n     return upstream_commit\n \n \n def test_the_upstream_base_is_read_from_the_upstream_not_the_fork("
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 532,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_restack.py\n+++ packages/stack/tests/maintenance/test_restack.py\n@@ -49,16 +49,17 @@\n     make_configuration,\n     the_board,\n )\n from .recorded_fork import (\n     AlreadyResolvedPass,\n     RecordedLabelWrite,\n     RecordingPullRequests,\n )\n+from basstler.git.command_options import GitOption\n \n # %% fast-forward\n \n \n def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):\n     \"\"\"\n     The fork base is fast forwarded to the upstream.\n     \"\"\"\n@@ -524,17 +525,17 @@\n     somebody_else_s = fork_checkout.commit_on(\n         branch=StackBranch.CHILD,\n         name=FixtureFile.PUSHED_BY_SOMEBODY_ELSE,\n         content=\"not ours\\n\",\n     )\n     fork_checkout.run_git(\n         \"update-ref\", f\"refs/remotes/origin/{StackBranch.CHILD}\", stale\n     )\n-    fork_checkout.run_git(\"checkout\", \"--quiet\", \"--detach\")\n+    fork_checkout.run_git(\"checkout\", \"--quiet\", GitOption.DETACH)\n     fork_checkout.run_git(\"branch\", \"--force\", StackBranch.CHILD, stale)\n \n     outcomes = restack(\n         a_stack(fork_checkout, the_board(labels=[StackLabel.REBASE])),\n         fork_checkout.git,\n         RecordingPullRequests(),\n     )\n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_board.py",
+   "line": 203,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_board.py\n+++ packages/stack/tests/maintenance/test_board.py\n@@ -42,16 +42,17 @@\n from basstler_testing.maintenance.fork import an_export, make_configuration\n from basstler_testing.github.pull_request_samples import (\n     A_SESSION_LINK,\n     PromotionSampleText,\n     PullRequestHeadRepository,\n     StackPullRequestNumber,\n )\n from basstler_testing.fork_checkout import ForkCheckout\n+from basstler.git.command_options import GitOption\n \n # %% running git\n \n \n def test_a_failing_git_command_raises_rather_than_returning_nothing(\n     fork_checkout: ForkCheckout,\n ):\n     \"\"\"\n@@ -195,17 +196,17 @@\n def test_every_worktree_of_a_repository_shares_one_board_outside_its_work_trees(\n     fork_checkout: ForkCheckout, tmp_path: Path\n ):\n     \"\"\"\n     ``board --write`` from one worktree and ``check-move`` from another read one file,\n     which no checkout can commit and no install of the package holds.\n     \"\"\"\n     worktree = tmp_path / \"another-worktree\"\n-    fork_checkout.git.run(\"worktree\", \"add\", \"--quiet\", \"--detach\", str(worktree))\n+    fork_checkout.git.run(\"worktree\", \"add\", \"--quiet\", GitOption.DETACH, str(worktree))\n \n     from_the_checkout = fork_checkout.git.repository_state_path(\n         location=StackStateLocation.BOARD\n     )\n     from_the_worktree = GitCommandRunner(\n         working_directory=worktree\n     ).repository_state_path(location=StackStateLocation.BOARD)\n "
+  },
+  {
+   "tree": "older",
+   "path": "packages/git/src/basstler/git/worktree.py",
+   "line": 91,
+   "is_wrong": false,
+   "difference": "--- packages/git/src/basstler/git/worktree.py\n+++ packages/git/src/basstler/git/worktree.py\n@@ -9,16 +9,17 @@\n from abc import ABC, abstractmethod\n from dataclasses import dataclass\n from pathlib import Path\n from typing import TYPE_CHECKING\n \n from basstler.git.branch import Branch\n from basstler.git.commands import GitCommandRunner, HasGitCommandRunner\n from basstler.git.local_repository import LocalRepository\n+from basstler.git.command_options import GitOption\n \n if TYPE_CHECKING:\n     from types import TracebackType\n \n # %% a change undone afterwards\n \n \n @dataclass(frozen=True)\n@@ -83,17 +84,17 @@\n             return cls(git, None)\n         return cls(git, Branch(LocalRepository(git), name))\n \n     def __enter__(self) -> DetachedCheckout:\n         \"\"\"\n         :return: This detachment, once the checkout is off its branch.\n         \"\"\"\n         if self.branch is not None:\n-            self.git.run(\"checkout\", \"--quiet\", \"--detach\")\n+            self.git.run(\"checkout\", \"--quiet\", GitOption.DETACH)\n         return self\n \n     def undoing_command(self) -> tuple[str, ...]:\n         if self.branch is None:\n             return ()\n         return \"checkout\", \"--quiet\", self.branch.name\n \n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/basstler/tests/hooks/test_check_setup.py",
+   "line": 1584,
+   "is_wrong": false,
+   "difference": "--- packages/basstler/tests/hooks/test_check_setup.py\n+++ packages/basstler/tests/hooks/test_check_setup.py\n@@ -63,16 +63,17 @@\n     SCRATCH_IDENTITY,\n     ScratchRepository,\n     SetupPrerequisiteFile,\n     initialize_bare_repository,\n )\n from basstler_testing.script_runner import BashScriptRunner\n \n from ..bash_path import BashPath\n+from basstler.git.command_options import GitOption\n \n # %% the scratch layout\n \n \n @pytest.fixture\n def check_setup_repository(scratch_repository: ScratchRepository) -> ScratchRepository:\n     \"\"\"\n     A scratch repository on which every check-setup.sh check passes, for a test to break\n@@ -1576,17 +1577,17 @@\n         content=f'{StackSetting.UPSTREAM_REPOSITORY} = \"someone/project\"\\n',\n     )\n \n \n def detach_the_head(repository: ScratchRepository) -> None:\n     \"\"\"\n     Leave the clone on a commit, with no branch to track a remote.\n     \"\"\"\n-    repository.run_git(\"checkout\", \"--quiet\", \"--detach\")\n+    repository.run_git(\"checkout\", \"--quiet\", GitOption.DETACH)\n \n \n def lose_the_notes_file(repository: ScratchRepository) -> None:\n     \"\"\"\n     Name a notes file the notes branch does not have.\n     \"\"\"\n     repository.run_git(\n         \"config\", PersonalNotesSetting.PATH.git_config_key, \"other notes.md\""
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 374,
+   "is_wrong": true,
+   "difference": "--- packages/stack/tests/maintenance/test_restack.py\n+++ packages/stack/tests/maintenance/test_restack.py\n@@ -49,16 +49,17 @@\n     make_configuration,\n     the_board,\n )\n from .recorded_fork import (\n     AlreadyResolvedPass,\n     RecordedLabelWrite,\n     RecordingPullRequests,\n )\n+from basstler.git.command_options import GitOption\n \n # %% fast-forward\n \n \n def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):\n     \"\"\"\n     The fork base is fast forwarded to the upstream.\n     \"\"\"\n@@ -366,17 +367,17 @@\n         name=FixtureFile.CONTESTED,\n         content=\"the parent's version\\n\",\n     )\n     fork_checkout.commit_on(\n         branch=StackBranch.CHILD,\n         name=FixtureFile.CONTESTED,\n         content=\"the child's version\\n\",\n     )\n-    fork_checkout.run_git(\"checkout\", \"--quiet\", \"--detach\")\n+    fork_checkout.run_git(\"checkout\", \"--quiet\", GitOption.FORCE)\n     fork_checkout.run_git(\"branch\", \"--delete\", \"--force\", StackBranch.CHILD)\n \n     restack(\n         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()\n     )\n \n     assert fork_checkout.git.local_commit(branch=StackBranch.CHILD) is None\n "
+  },
+  {
+   "tree": "older",
+   "path": "packages/git/src/basstler/git/worktree.py",
+   "line": 124,
+   "is_wrong": false,
+   "difference": "--- packages/git/src/basstler/git/worktree.py\n+++ packages/git/src/basstler/git/worktree.py\n@@ -9,16 +9,17 @@\n from abc import ABC, abstractmethod\n from dataclasses import dataclass\n from pathlib import Path\n from typing import TYPE_CHECKING\n \n from basstler.git.branch import Branch\n from basstler.git.commands import GitCommandRunner, HasGitCommandRunner\n from basstler.git.local_repository import LocalRepository\n+from basstler.git.command_options import GitOption\n \n if TYPE_CHECKING:\n     from types import TracebackType\n \n # %% a change undone afterwards\n \n \n @dataclass(frozen=True)\n@@ -116,17 +117,17 @@\n     @classmethod\n     def added_to(cls, git: GitCommandRunner) -> ScratchWorktree:\n         \"\"\"\n         :param git: The checkout to add it to.\n         :return: The worktree, detached at the checkout's commit, to be used as a context\n             manager so it is removed again.\n         \"\"\"\n         path = Path(tempfile.mkdtemp(prefix=\"basstler-worktree-\"))\n-        git.run(\"worktree\", \"add\", \"--quiet\", \"--detach\", str(path), \"HEAD\")\n+        git.run(\"worktree\", \"add\", \"--quiet\", GitOption.DETACH, str(path), \"HEAD\")\n         return cls(git, GitCommandRunner(working_directory=path))\n \n     def __enter__(self) -> GitCommandRunner:\n         \"\"\"\n         :return: The runner to switch branches through.\n         \"\"\"\n         return self.worktree\n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 374,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_restack.py\n+++ packages/stack/tests/maintenance/test_restack.py\n@@ -49,16 +49,17 @@\n     make_configuration,\n     the_board,\n )\n from .recorded_fork import (\n     AlreadyResolvedPass,\n     RecordedLabelWrite,\n     RecordingPullRequests,\n )\n+from basstler.git.command_options import GitOption\n \n # %% fast-forward\n \n \n def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):\n     \"\"\"\n     The fork base is fast forwarded to the upstream.\n     \"\"\"\n@@ -366,17 +367,17 @@\n         name=FixtureFile.CONTESTED,\n         content=\"the parent's version\\n\",\n     )\n     fork_checkout.commit_on(\n         branch=StackBranch.CHILD,\n         name=FixtureFile.CONTESTED,\n         content=\"the child's version\\n\",\n     )\n-    fork_checkout.run_git(\"checkout\", \"--quiet\", \"--detach\")\n+    fork_checkout.run_git(\"checkout\", \"--quiet\", GitOption.DETACH)\n     fork_checkout.run_git(\"branch\", \"--delete\", \"--force\", StackBranch.CHILD)\n \n     restack(\n         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()\n     )\n \n     assert fork_checkout.git.local_commit(branch=StackBranch.CHILD) is None\n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/review-triage/tests/review_triage/test_stop_hook.py",
+   "line": 113,
+   "is_wrong": false,
+   "difference": "--- packages/review-triage/tests/review_triage/test_stop_hook.py\n+++ packages/review-triage/tests/review_triage/test_stop_hook.py\n@@ -13,16 +13,17 @@\n \n from basstler.github.client import GitHubReader\n from basstler.locations import RepositoryStateLocation\n from basstler.review_triage.stop_hook import SessionPullRequest\n \n from basstler_testing.constants.paths import DatasetLocation\n from basstler_testing.scratch_repository import ScratchRepository\n from .conftest import SAMPLE_REPOSITORY\n+from basstler.git.command_options import GitOption\n \n # %% stand-ins and fixtures\n \n SESSION_BRANCH = \"claude/session-work\"\n \"\"\"\n The branch the session works on, which the dataset's pull request is opened from.\n \"\"\"\n \n@@ -105,17 +106,17 @@\n     \"\"\"The open pull request of the checked out branch is to be marked.\"\"\"\n     assert session.unmarked().number == pull_request_at(\"a\" * 40)[\"number\"]\n \n \n def test_a_branch_without_an_open_pull_request_marks_nothing(\n     scratch_repository: ScratchRepository, session: SessionPullRequest\n ):\n     \"\"\"A branch without an open pull request marks nothing.\"\"\"\n-    scratch_repository.run_git(\"switch\", \"--detach\")\n+    scratch_repository.run_git(\"switch\", GitOption.DETACH)\n     assert session.unmarked() is None\n \n \n def test_a_head_already_marked_is_not_marked_again(session: SessionPullRequest):\n     \"\"\"A head already marked is not marked again.\"\"\"\n     session.record_marked(pull_request=session.unmarked())\n     assert session.unmarked() is None\n "
+  },
+  {
+   "tree": "older",
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 596,
+   "is_wrong": true,
+   "difference": "--- packages/rules/src/basstler/code_rules/package_boundaries.py\n+++ packages/rules/src/basstler/code_rules/package_boundaries.py\n@@ -30,16 +30,17 @@\n from basstler.python_module import PythonModule\n from basstler.package_map import REQUIREMENT_NAME, Workspace\n from basstler.regular_expression import (\n     Anchor,\n     CharacterSet,\n     RegularExpression,\n     Separator,\n )\n+from basstler.git.command_options import GitOption\n \n # %% imports\n \n \n @dataclass(frozen=True, order=True)\n class HasImportedModule:\n     \"\"\"\n     Something that names a module of a distribution another module imports.\n@@ -588,17 +589,17 @@\n \n     def __enter__(self) -> PackageBoundaryChecker | None:\n         \"\"\"\n         :return: A checker of the workspace at :attr:`commit`, under the package map\n             its distributions declare there; none when it holds no distributions.\n         \"\"\"\n         self.directory = Path(tempfile.mkdtemp())\n         self.git.run(\n-            \"worktree\", \"add\", \"--detach\", \"--quiet\", str(self.directory), self.commit\n+            \"worktree\", \"add\", GitOption.FORCE, \"--quiet\", str(self.directory), self.commit\n         )\n         workspace = Workspace(\n             self.directory\n             / self.workspace_root.resolve().relative_to(\n                 self.git.working_directory.resolve()\n             )\n         )\n         if not workspace.package_directories:"
+  }
+ ]
+}

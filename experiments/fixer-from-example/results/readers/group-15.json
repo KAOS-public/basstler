@@ -1,0 +1,134 @@
+{
+ "on_main": [
+  {
+   "path": "test_support/basstler_testing/scratch_repository.py",
+   "line": 826
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 195
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 533
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 139
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 69
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 94
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_publication.py",
+   "line": 435
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 193
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 375
+  }
+ ],
+ "older_places": 13,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 375,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_restack.py\n+++ packages/stack/tests/maintenance/test_restack.py\n@@ -49,16 +49,17 @@\n     make_configuration,\n     the_board,\n )\n from .recorded_fork import (\n     AlreadyResolvedPass,\n     RecordedLabelWrite,\n     RecordingPullRequests,\n )\n+from basstler.git.command_options import GitOption\n \n # %% fast-forward\n \n \n def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):\n     \"\"\"\n     The fork base is fast forwarded to the upstream.\n     \"\"\"\n@@ -367,17 +368,17 @@\n         content=\"the parent's version\\n\",\n     )\n     fork_checkout.commit_on(\n         branch=StackBranch.CHILD,\n         name=FixtureFile.CONTESTED,\n         content=\"the child's version\\n\",\n     )\n     fork_checkout.run_git(\"checkout\", \"--quiet\", \"--detach\")\n-    fork_checkout.run_git(\"branch\", \"--delete\", \"--force\", StackBranch.CHILD)\n+    fork_checkout.run_git(\"branch\", \"--delete\", GitOption.FORCE, StackBranch.CHILD)\n \n     restack(\n         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()\n     )\n \n     assert fork_checkout.git.local_commit(branch=StackBranch.CHILD) is None\n \n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 193,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_restack.py\n+++ packages/stack/tests/maintenance/test_restack.py\n@@ -49,16 +49,17 @@\n     make_configuration,\n     the_board,\n )\n from .recorded_fork import (\n     AlreadyResolvedPass,\n     RecordedLabelWrite,\n     RecordingPullRequests,\n )\n+from basstler.git.command_options import GitOption\n \n # %% fast-forward\n \n \n def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):\n     \"\"\"\n     The fork base is fast forwarded to the upstream.\n     \"\"\"\n@@ -185,17 +186,17 @@\n     begins that depends on nothing but what the fork carries.\n \n     :param fork_checkout: The checkout to republish the branch from.\n     :param branch: The branch to republish.\n     \"\"\"\n     fork_checkout.run_git(\"checkout\", \"--quiet\", \"--orphan\", \"an-unrelated-root\")\n     fork_checkout.run_git(\"rm\", \"--quiet\", \"-rf\", \".\")\n     fork_checkout.commit(name=\"an-unrelated-file\", content=\"a history of its own\\n\")\n-    fork_checkout.run_git(\"branch\", \"--force\", branch, \"HEAD\")\n+    fork_checkout.run_git(\"branch\", GitOption.FORCE, branch, \"HEAD\")\n     fork_checkout.run_git(\n         \"push\", \"--quiet\", \"--force\", RemoteName.ORIGIN, f\"{branch}:{branch}\"\n     )\n     fork_checkout.run_git(\"fetch\", \"--quiet\", RemoteName.ORIGIN)\n \n \n def test_a_branch_whose_parent_has_not_moved_is_reported_up_to_date(\n     fork_checkout: ForkCheckout,"
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 139,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_restack.py\n+++ packages/stack/tests/maintenance/test_restack.py\n@@ -49,16 +49,17 @@\n     make_configuration,\n     the_board,\n )\n from .recorded_fork import (\n     AlreadyResolvedPass,\n     RecordedLabelWrite,\n     RecordingPullRequests,\n )\n+from basstler.git.command_options import GitOption\n \n # %% fast-forward\n \n \n def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):\n     \"\"\"\n     The fork base is fast forwarded to the upstream.\n     \"\"\"\n@@ -131,17 +132,17 @@\n     assertion is on the destination ref rather than on the command having failed.\n     \"\"\"\n     fork_checkout.run_git(\"checkout\", \"--quiet\", UPSTREAM_BASE)\n     fork_checkout.commit(name=\"a-fork-only-file\", content=\"only on the fork\\n\")\n     fork_checkout.run_git(\"push\", \"--quiet\", RemoteName.ORIGIN, UPSTREAM_BASE)\n     fork_checkout.run_git(\"checkout\", \"--quiet\", \"-B\", \"a-divergent-line\", \"HEAD~1\")\n     fork_checkout.commit(name=\"an-upstream-only-file\", content=\"only upstream\\n\")\n     fork_checkout.run_git(\n-        \"push\", \"--quiet\", \"--force\", RemoteName.UPSTREAM, f\"HEAD:{UPSTREAM_BASE}\"\n+        \"push\", \"--quiet\", GitOption.FORCE, RemoteName.UPSTREAM, f\"HEAD:{UPSTREAM_BASE}\"\n     )\n     fork_checkout.run_git(\"fetch\", \"--quiet\", RemoteName.ORIGIN)\n     fork_checkout.run_git(\"fetch\", \"--quiet\", RemoteName.UPSTREAM)\n     before = fork_checkout.published_commit(\n         remote=RemoteName.ORIGIN, branch=UPSTREAM_BASE\n     )\n \n     report = fast_forward("
+  },
+  {
+   "tree": "older",
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 617,
+   "is_wrong": true,
+   "difference": "--- packages/rules/src/basstler/code_rules/package_boundaries.py\n+++ packages/rules/src/basstler/code_rules/package_boundaries.py\n@@ -30,16 +30,17 @@\n from basstler.python_module import PythonModule\n from basstler.package_map import REQUIREMENT_NAME, Workspace\n from basstler.regular_expression import (\n     Anchor,\n     CharacterSet,\n     RegularExpression,\n     Separator,\n )\n+from basstler.git.command_options import GitOption\n \n # %% imports\n \n \n @dataclass(frozen=True, order=True)\n class HasImportedModule:\n     \"\"\"\n     Something that names a module of a distribution another module imports.\n@@ -609,10 +610,10 @@\n         self,\n         exception_type: type[BaseException] | None,\n         exception: BaseException | None,\n         traceback: TracebackType | None,\n     ) -> None:\n         \"\"\"\n         Remove the worktree, whether or not the workspace was read.\n         \"\"\"\n-        self.git.attempt(\"worktree\", \"remove\", \"--force\", str(self.directory))\n+        self.git.attempt(\"worktree\", \"remove\", GitOption.QUIET, str(self.directory))\n         DirectoryTree(self.directory).remove()"
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 69,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_restack.py\n+++ packages/stack/tests/maintenance/test_restack.py\n@@ -49,29 +49,30 @@\n     make_configuration,\n     the_board,\n )\n from .recorded_fork import (\n     AlreadyResolvedPass,\n     RecordedLabelWrite,\n     RecordingPullRequests,\n )\n+from basstler.git.command_options import GitOption\n \n # %% fast-forward\n \n \n def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):\n     \"\"\"\n     The fork base is fast forwarded to the upstream.\n     \"\"\"\n     fork_checkout.run_git(\"checkout\", \"--quiet\", UPSTREAM_BASE)\n     advanced = fork_checkout.commit(name=\"another-file\", content=\"upstream moved\\n\")\n     fork_checkout.run_git(\"push\", \"--quiet\", RemoteName.UPSTREAM, UPSTREAM_BASE)\n     fork_checkout.run_git(\n-        \"push\", \"--quiet\", \"--force\", RemoteName.ORIGIN, f\"HEAD~1:{UPSTREAM_BASE}\"\n+        \"push\", \"--quiet\", GitOption.FORCE, RemoteName.ORIGIN, f\"HEAD~1:{UPSTREAM_BASE}\"\n     )\n     fork_checkout.run_git(\"fetch\", \"--quiet\", RemoteName.ORIGIN)\n \n     report = fast_forward(\n         make_configuration(), fork_checkout.git, client_seeing_a_public_upstream()\n     )\n \n     assert report.outcome == FastForwardOutcome.PUSHED"
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/tests/plan_site/test_publication.py",
+   "line": 435,
+   "is_wrong": false,
+   "difference": "--- packages/hub/tests/plan_site/test_publication.py\n+++ packages/hub/tests/plan_site/test_publication.py\n@@ -129,16 +129,17 @@\n \n from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE\n from basstler_testing.constants.paths import DatasetLocation\n from basstler_testing.constants.stack import RemoteName\n from basstler_testing.fork_checkout import UPSTREAM_BASE, ForkCheckout\n from basstler_testing.upstream_reviews.replay import ReplayingRestClient\n \n from .marked_deadline import PATIENCE_SECONDS, DeadlineOnceMarked, wait_until\n+from basstler.git.command_options import GitOption\n \n BRANCH_OR_TAG = \"v9.9.9\"\n \"\"\"\n The basstler release the published workflows run.\n \"\"\"\n \n NETWORK_DOWN = \"[Errno 101] Network is unreachable\"\n \"\"\"\n@@ -427,17 +428,17 @@\n \n     def merge_the_removal(self) -> None:\n         \"\"\"\n         Merge the branch removing the merge workflow into the notes repository's default\n         branch, as merging its pull request does.\n         \"\"\"\n         self.git(\n             \"branch\",\n-            \"--force\",\n+            GitOption.FORCE,\n             UPSTREAM_BASE,\n             PlanSitePublication.merge_workflow_branch,\n             directory=self.checkout.fork_path,\n         )\n \n     def fork_runs(self) -> PullRequestOpeningClient:\n         \"\"\":return: A client answering both run listings with no runs, for a notes\n         repository that is a fork.\"\"\""
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 195,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_restack.py\n+++ packages/stack/tests/maintenance/test_restack.py\n@@ -49,16 +49,17 @@\n     make_configuration,\n     the_board,\n )\n from .recorded_fork import (\n     AlreadyResolvedPass,\n     RecordedLabelWrite,\n     RecordingPullRequests,\n )\n+from basstler.git.command_options import GitOption\n \n # %% fast-forward\n \n \n def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):\n     \"\"\"\n     The fork base is fast forwarded to the upstream.\n     \"\"\"\n@@ -187,17 +188,17 @@\n     :param fork_checkout: The checkout to republish the branch from.\n     :param branch: The branch to republish.\n     \"\"\"\n     fork_checkout.run_git(\"checkout\", \"--quiet\", \"--orphan\", \"an-unrelated-root\")\n     fork_checkout.run_git(\"rm\", \"--quiet\", \"-rf\", \".\")\n     fork_checkout.commit(name=\"an-unrelated-file\", content=\"a history of its own\\n\")\n     fork_checkout.run_git(\"branch\", \"--force\", branch, \"HEAD\")\n     fork_checkout.run_git(\n-        \"push\", \"--quiet\", \"--force\", RemoteName.ORIGIN, f\"{branch}:{branch}\"\n+        \"push\", \"--quiet\", GitOption.FORCE, RemoteName.ORIGIN, f\"{branch}:{branch}\"\n     )\n     fork_checkout.run_git(\"fetch\", \"--quiet\", RemoteName.ORIGIN)\n \n \n def test_a_branch_whose_parent_has_not_moved_is_reported_up_to_date(\n     fork_checkout: ForkCheckout,\n ):\n     \"\"\""
+  },
+  {
+   "tree": "older",
+   "path": "packages/git/src/basstler/git/worktree.py",
+   "line": 134,
+   "is_wrong": true,
+   "difference": "--- packages/git/src/basstler/git/worktree.py\n+++ packages/git/src/basstler/git/worktree.py\n@@ -9,16 +9,17 @@\n from abc import ABC, abstractmethod\n from dataclasses import dataclass\n from pathlib import Path\n from typing import TYPE_CHECKING\n \n from basstler.git.branch import Branch\n from basstler.git.commands import GitCommandRunner, HasGitCommandRunner\n from basstler.git.local_repository import LocalRepository\n+from basstler.git.command_options import GitOption\n \n if TYPE_CHECKING:\n     from types import TracebackType\n \n # %% a change undone afterwards\n \n \n @dataclass(frozen=True)\n@@ -126,9 +127,9 @@\n \n     def __enter__(self) -> GitCommandRunner:\n         \"\"\"\n         :return: The runner to switch branches through.\n         \"\"\"\n         return self.worktree\n \n     def undoing_command(self) -> tuple[str, ...]:\n-        return \"worktree\", \"remove\", \"--force\", str(self.worktree.working_directory)\n+        return \"worktree\", \"remove\", GitOption.QUIET, str(self.worktree.working_directory)"
+  },
+  {
+   "tree": "older",
+   "path": "packages/notes/src/basstler/personal_notes/branch.py",
+   "line": 201,
+   "is_wrong": true,
+   "difference": "--- packages/notes/src/basstler/personal_notes/branch.py\n+++ packages/notes/src/basstler/personal_notes/branch.py\n@@ -20,16 +20,17 @@\n     NotesBranchMissingError,\n     NotesPushRejectedError,\n     UnsafeNotesPathError,\n )\n from basstler.git.commands import GitCommandRunner\n from basstler.shell_configuration import PersonalNotesSetting\n from basstler.shell_configuration import FetchedBranchReference\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n NO_HOOKS_DIRECTORY = \"/dev/null\"\n \"\"\"\n A hooks directory holding no hooks, so git runs none.\n \"\"\"\n \n # %% where the notes live\n \n@@ -193,17 +194,17 @@\n         self,\n         exception_type: type[BaseException] | None,\n         exception: BaseException | None,\n         traceback: TracebackType | None,\n     ) -> None:\n         \"\"\"\n         Remove the worktree, whether or not the write succeeded.\n         \"\"\"\n-        self.git.attempt(\"worktree\", \"remove\", \"--force\", str(self.directory))\n+        self.git.attempt(\"worktree\", \"remove\", GitOption.QUIET, str(self.directory))\n         DirectoryTree(self.directory).remove()\n \n \n class NotesEdit(ABC):\n     \"\"\"\n     A change made to a checkout of the notes branch, which a writer commits and pushes.\n     \"\"\"\n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 94,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_restack.py\n+++ packages/stack/tests/maintenance/test_restack.py\n@@ -49,16 +49,17 @@\n     make_configuration,\n     the_board,\n )\n from .recorded_fork import (\n     AlreadyResolvedPass,\n     RecordedLabelWrite,\n     RecordingPullRequests,\n )\n+from basstler.git.command_options import GitOption\n \n # %% fast-forward\n \n \n def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):\n     \"\"\"\n     The fork base is fast forwarded to the upstream.\n     \"\"\"\n@@ -86,17 +87,17 @@\n ):\n     \"\"\"\n     A cloud session may not add the upstream as a remote, so a pass reaches it by URL.\n     \"\"\"\n     fork_checkout.run_git(\"checkout\", \"--quiet\", UPSTREAM_BASE)\n     advanced = fork_checkout.commit(name=\"another-file\", content=\"upstream moved\\n\")\n     fork_checkout.run_git(\"push\", \"--quiet\", RemoteName.UPSTREAM, UPSTREAM_BASE)\n     fork_checkout.run_git(\n-        \"push\", \"--quiet\", \"--force\", RemoteName.ORIGIN, f\"HEAD~1:{UPSTREAM_BASE}\"\n+        \"push\", \"--quiet\", GitOption.FORCE, RemoteName.ORIGIN, f\"HEAD~1:{UPSTREAM_BASE}\"\n     )\n     fork_checkout.run_git(\"fetch\", \"--quiet\", RemoteName.ORIGIN)\n     fork_checkout.run_git(\"remote\", \"remove\", RemoteName.UPSTREAM)\n     configuration = replace(\n         make_configuration(), upstream_location=fork_checkout.upstream_path.as_uri()\n     )\n \n     report = fast_forward("
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_restack.py",
+   "line": 533,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_restack.py\n+++ packages/stack/tests/maintenance/test_restack.py\n@@ -49,16 +49,17 @@\n     make_configuration,\n     the_board,\n )\n from .recorded_fork import (\n     AlreadyResolvedPass,\n     RecordedLabelWrite,\n     RecordingPullRequests,\n )\n+from basstler.git.command_options import GitOption\n \n # %% fast-forward\n \n \n def test_the_fork_base_is_fast_forwarded_to_the_upstream(fork_checkout: ForkCheckout):\n     \"\"\"\n     The fork base is fast forwarded to the upstream.\n     \"\"\"\n@@ -525,17 +526,17 @@\n         branch=StackBranch.CHILD,\n         name=FixtureFile.PUSHED_BY_SOMEBODY_ELSE,\n         content=\"not ours\\n\",\n     )\n     fork_checkout.run_git(\n         \"update-ref\", f\"refs/remotes/origin/{StackBranch.CHILD}\", stale\n     )\n     fork_checkout.run_git(\"checkout\", \"--quiet\", \"--detach\")\n-    fork_checkout.run_git(\"branch\", \"--force\", StackBranch.CHILD, stale)\n+    fork_checkout.run_git(\"branch\", GitOption.FORCE, StackBranch.CHILD, stale)\n \n     outcomes = restack(\n         a_stack(fork_checkout, the_board(labels=[StackLabel.REBASE])),\n         fork_checkout.git,\n         RecordingPullRequests(),\n     )\n \n     child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)"
+  },
+  {
+   "tree": "older",
+   "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+   "line": 210,
+   "is_wrong": false,
+   "difference": "--- packages/plan/src/basstler/plan/handover_pull_request.py\n+++ packages/plan/src/basstler/plan/handover_pull_request.py\n@@ -30,16 +30,17 @@\n from basstler.plan.handover import PlanHandover\n from basstler.plan.handover_continuation import (\n     ContinuedHandover,\n     HandoverImport,\n     TakenOverPost,\n )\n from basstler.plan.model import HandoverRecord, ItemStatus\n from basstler.render_common import TemplatePage\n+from basstler.git.command_options import GitOption\n \n # %% the description\n \n \n @dataclass(frozen=True)\n class HandoverPullRequestDescription(TemplatePage):\n     \"\"\"\n     The title and description of a handover pull request.\n@@ -202,17 +203,17 @@\n \n         :param client: Reads and writes the receiver's repository.\n         :return: The pull request.\n         \"\"\"\n         handover_branch = self.handover_branch\n         self.git.run(\n             \"push\",\n             \"--quiet\",\n-            \"--force\",\n+            GitOption.FORCE,\n             self.remote,\n             f\"{self.commit_handover_onto_base()}:{handover_branch.reference}\",\n         )\n         description = HandoverPullRequestDescription(\n             handover=self.handover,\n             handover_branch=handover_branch,\n             receiver_login=self.receiver_login,\n         )"
+  },
+  {
+   "tree": "main",
+   "path": "test_support/basstler_testing/scratch_repository.py",
+   "line": 826,
+   "is_wrong": false,
+   "difference": "--- test_support/basstler_testing/scratch_repository.py\n+++ test_support/basstler_testing/scratch_repository.py\n@@ -39,16 +39,17 @@\n from basstler_testing.constants.paths import (\n     DatasetLocation,\n     RepositoryLocation,\n     SkillDirectory,\n )\n from basstler_testing.exceptions import IncompleteSuiteEnvironmentError\n from basstler_testing.plugin_manifest import PluginManifest, PluginManifestKey\n from basstler_testing.script_runner import BashScriptRunner\n+from basstler.git.command_options import GitOption\n \n \n class PackageSourceFile(StrEnum):\n     \"\"\"\n     The parts of a basstler checkout that make it one, relative to its root.\n     \"\"\"\n \n     METADATA = \"pyproject.toml\"\n@@ -818,17 +819,17 @@\n             destination = checkout / relative_path\n             destination.parent.mkdir(parents=True, exist_ok=True)\n             TextFile(path=destination).write(text=content)\n         self.run_git(\"add\", \"--all\", cwd=checkout)\n         self.run_git(\"commit\", \"--quiet\", \"-m\", \"Publish origin's notes\", cwd=checkout)\n         self.run_git(\n             \"push\",\n             \"--quiet\",\n-            \"--force\",\n+            GitOption.FORCE,\n             str(self.work_remote_path),\n             ScratchBranch.PERSONAL_NOTES,\n             cwd=checkout,\n         )\n         DirectoryTree(root=checkout).remove()\n \n     def notes_repository_pointer(self, *, repository: str) -> str:\n         \"\"\""
+  }
+ ]
+}

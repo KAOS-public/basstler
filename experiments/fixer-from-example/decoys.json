@@ -1,0 +1,11 @@
+{
+ "group-03": "GitOption.FORCE",
+ "group-07": "GitOption.RECURSIVE",
+ "group-08": "GitOption.QUIET",
+ "group-09": "GitOption.QUIET",
+ "group-11": "GitOption.HEADS",
+ "group-12": "GitOption.NO_TAGS",
+ "group-14": "GitOption.FORCE",
+ "group-15": "GitOption.QUIET",
+ "group-16": "dataclass(eq=False)"
+}

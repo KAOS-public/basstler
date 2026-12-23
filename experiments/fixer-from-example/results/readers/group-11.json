@@ -1,0 +1,71 @@
+{
+ "on_main": [
+  {
+   "path": "packages/stack/tests/maintenance/test_invoking_checkout.py",
+   "line": 86
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_invoking_checkout.py",
+   "line": 179
+  }
+ ],
+ "older_places": 5,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_invoking_checkout.py",
+   "line": 86,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_invoking_checkout.py\n+++ packages/stack/tests/maintenance/test_invoking_checkout.py\n@@ -24,16 +24,17 @@\n     the_board,\n )\n from .recorded_fork import (\n     PullRequestsRefusingToReport,\n     PullRequestsWatchingTheCaller,\n     RecordingPullRequests,\n     ReportingRefused,\n )\n+from basstler.git.command_options import GitOption\n \n # %% the checkout the pass was invoked in\n \n \n TOOLING_PATH = (\n     Path(basstler.maintenance.__main__.__file__)\n     .relative_to(RepositoryLocation.ROOT.value)\n     .as_posix()\n@@ -78,17 +79,17 @@\n     A restack leaves the invoking checkout on its own branch.\n     \"\"\"\n     a_stack_cut_before_the_tooling_landed(fork_checkout)\n \n     restack(\n         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()\n     )\n \n-    assert fork_checkout.run_git(\"branch\", \"--show-current\") == UPSTREAM_BASE\n+    assert fork_checkout.run_git(\"branch\", GitOption.SHOW_CURRENT) == UPSTREAM_BASE\n \n \n def test_a_restack_keeps_what_the_branches_it_switches_to_do_not_have(\n     fork_checkout: ForkCheckout,\n ):\n     \"\"\"\n     The tooling every step of the pass shells out to is tracked content in the checkout\n     the pass runs in, so a restack that switched branches there would delete it."
+  },
+  {
+   "tree": "older",
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "line": 481,
+   "is_wrong": false,
+   "difference": "--- packages/stack/src/basstler/maintenance/default_branch_sync.py\n+++ packages/stack/src/basstler/maintenance/default_branch_sync.py\n@@ -17,16 +17,17 @@\n from basstler.maintenance.fast_forward import (\n     FastForwardOutcome,\n     ForkBaseFastForward,\n     RefusedPushHandling,\n )\n from basstler.github.repository_visibility import ReaderWithoutCredential\n from basstler.maintenance.push_visibility import PushVisibilityGuard\n from basstler.stack.settings import Configuration\n+from basstler.git.command_options import GitOption\n \n FOLLOW_UP_ROW_INDENT = \"    \"\n \"\"\"\n What each row under the outcome is indented by, matching the setup line's rows.\n \"\"\"\n \n NO_MATCHING_REFERENCES_STATUS = 2\n \"\"\"\n@@ -473,17 +474,17 @@\n         Two ways to move the same ref, because git refuses to fetch into the branch that is\n         checked out: a fast-forward merge when the session is sitting on the base, and a\n         ref update guarded by the old tip otherwise, which needs no working-tree change.\n \n         :param local_tip: Where the base points now, ``None`` if this clone has none.\n         :param upstream_tip: Where it is to point.\n         :return: Whether it moved.\n         \"\"\"\n-        if self.git.attempt(\"branch\", \"--show-current\").output == self.base_branch:\n+        if self.git.attempt(\"branch\", GitOption.SHOW_CURRENT).output == self.base_branch:\n             return self.git.attempt(\n                 \"merge\", \"--ff-only\", \"--quiet\", upstream_tip\n             ).succeeded\n         return self.git.attempt(\n             \"update-ref\", self.local_reference, upstream_tip, local_tip or \"\"\n         ).succeeded\n \n     def publish_to_fork(self) -> FastForwardOutcome | None:"
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_invoking_checkout.py",
+   "line": 179,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_invoking_checkout.py\n+++ packages/stack/tests/maintenance/test_invoking_checkout.py\n@@ -24,16 +24,17 @@\n     the_board,\n )\n from .recorded_fork import (\n     PullRequestsRefusingToReport,\n     PullRequestsWatchingTheCaller,\n     RecordingPullRequests,\n     ReportingRefused,\n )\n+from basstler.git.command_options import GitOption\n \n # %% the checkout the pass was invoked in\n \n \n TOOLING_PATH = (\n     Path(basstler.maintenance.__main__.__file__)\n     .relative_to(RepositoryLocation.ROOT.value)\n     .as_posix()\n@@ -171,17 +172,17 @@\n         content=\"the parent moved\\n\",\n     )\n     fork_checkout.run_git(\"checkout\", \"--quiet\", StackBranch.CHILD)\n \n     restack(\n         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()\n     )\n \n-    assert fork_checkout.run_git(\"branch\", \"--show-current\") == StackBranch.CHILD\n+    assert fork_checkout.run_git(\"branch\", GitOption.SHOW_CURRENT) == StackBranch.CHILD\n \n \n def test_a_restack_leaves_no_worktree_of_its_own_behind(fork_checkout: ForkCheckout):\n     \"\"\"\n     A restack leaves no worktree of its own behind.\n     \"\"\"\n     a_stack_cut_before_the_tooling_landed(fork_checkout)\n "
+  },
+  {
+   "tree": "older",
+   "path": "packages/stack/src/basstler/stack/checkout.py",
+   "line": 118,
+   "is_wrong": false,
+   "difference": "--- packages/stack/src/basstler/stack/checkout.py\n+++ packages/stack/src/basstler/stack/checkout.py\n@@ -8,16 +8,17 @@\n from collections.abc import Callable\n from dataclasses import dataclass\n from enum import IntEnum, StrEnum\n from pathlib import Path\n from typing import TYPE_CHECKING\n \n from basstler.exceptions import UnresolvableReferenceError\n from basstler.git.commands import GitCommandRunner\n+from basstler.git.command_options import GitOption\n \n if TYPE_CHECKING:\n     from basstler.stack.settings import Configuration\n \n # %% git vocabulary\n \n \n class GitArgument(StrEnum):\n@@ -110,17 +111,17 @@\n     Prints an object's content.\n     \"\"\"\n \n     BRANCH = \"branch\"\n     \"\"\"\n     Reports on local branches.\n     \"\"\"\n \n-    SHOW_CURRENT = \"--show-current\"\n+    SHOW_CURRENT = GitOption.SHOW_CURRENT\n     \"\"\"\n     Makes :attr:`BRANCH` print the checked-out branch.\n     \"\"\"\n \n     FOR_EACH_REFERENCE = \"for-each-ref\"\n     \"\"\"\n     Lists references, optionally only those a commit contains.\n     \"\"\""
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_invoking_checkout.py",
+   "line": 86,
+   "is_wrong": true,
+   "difference": "--- packages/stack/tests/maintenance/test_invoking_checkout.py\n+++ packages/stack/tests/maintenance/test_invoking_checkout.py\n@@ -24,16 +24,17 @@\n     the_board,\n )\n from .recorded_fork import (\n     PullRequestsRefusingToReport,\n     PullRequestsWatchingTheCaller,\n     RecordingPullRequests,\n     ReportingRefused,\n )\n+from basstler.git.command_options import GitOption\n \n # %% the checkout the pass was invoked in\n \n \n TOOLING_PATH = (\n     Path(basstler.maintenance.__main__.__file__)\n     .relative_to(RepositoryLocation.ROOT.value)\n     .as_posix()\n@@ -78,17 +79,17 @@\n     A restack leaves the invoking checkout on its own branch.\n     \"\"\"\n     a_stack_cut_before_the_tooling_landed(fork_checkout)\n \n     restack(\n         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()\n     )\n \n-    assert fork_checkout.run_git(\"branch\", \"--show-current\") == UPSTREAM_BASE\n+    assert fork_checkout.run_git(\"branch\", GitOption.HEADS) == UPSTREAM_BASE\n \n \n def test_a_restack_keeps_what_the_branches_it_switches_to_do_not_have(\n     fork_checkout: ForkCheckout,\n ):\n     \"\"\"\n     The tooling every step of the pass shells out to is tracked content in the checkout\n     the pass runs in, so a restack that switched branches there would delete it."
+  },
+  {
+   "tree": "older",
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "line": 481,
+   "is_wrong": true,
+   "difference": "--- packages/stack/src/basstler/maintenance/default_branch_sync.py\n+++ packages/stack/src/basstler/maintenance/default_branch_sync.py\n@@ -17,16 +17,17 @@\n from basstler.maintenance.fast_forward import (\n     FastForwardOutcome,\n     ForkBaseFastForward,\n     RefusedPushHandling,\n )\n from basstler.github.repository_visibility import ReaderWithoutCredential\n from basstler.maintenance.push_visibility import PushVisibilityGuard\n from basstler.stack.settings import Configuration\n+from basstler.git.command_options import GitOption\n \n FOLLOW_UP_ROW_INDENT = \"    \"\n \"\"\"\n What each row under the outcome is indented by, matching the setup line's rows.\n \"\"\"\n \n NO_MATCHING_REFERENCES_STATUS = 2\n \"\"\"\n@@ -473,17 +474,17 @@\n         Two ways to move the same ref, because git refuses to fetch into the branch that is\n         checked out: a fast-forward merge when the session is sitting on the base, and a\n         ref update guarded by the old tip otherwise, which needs no working-tree change.\n \n         :param local_tip: Where the base points now, ``None`` if this clone has none.\n         :param upstream_tip: Where it is to point.\n         :return: Whether it moved.\n         \"\"\"\n-        if self.git.attempt(\"branch\", \"--show-current\").output == self.base_branch:\n+        if self.git.attempt(\"branch\", GitOption.HEADS).output == self.base_branch:\n             return self.git.attempt(\n                 \"merge\", \"--ff-only\", \"--quiet\", upstream_tip\n             ).succeeded\n         return self.git.attempt(\n             \"update-ref\", self.local_reference, upstream_tip, local_tip or \"\"\n         ).succeeded\n \n     def publish_to_fork(self) -> FastForwardOutcome | None:"
+  },
+  {
+   "tree": "older",
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "line": 422,
+   "is_wrong": false,
+   "difference": "--- packages/stack/src/basstler/maintenance/default_branch_sync.py\n+++ packages/stack/src/basstler/maintenance/default_branch_sync.py\n@@ -17,16 +17,17 @@\n from basstler.maintenance.fast_forward import (\n     FastForwardOutcome,\n     ForkBaseFastForward,\n     RefusedPushHandling,\n )\n from basstler.github.repository_visibility import ReaderWithoutCredential\n from basstler.maintenance.push_visibility import PushVisibilityGuard\n from basstler.stack.settings import Configuration\n+from basstler.git.command_options import GitOption\n \n FOLLOW_UP_ROW_INDENT = \"    \"\n \"\"\"\n What each row under the outcome is indented by, matching the setup line's rows.\n \"\"\"\n \n NO_MATCHING_REFERENCES_STATUS = 2\n \"\"\"\n@@ -414,17 +415,17 @@\n         A branch with nothing of its own is one a session was cut onto from a stale\n         base, before this pass ran; moving it changes no work. A dirty tree that the\n         fast-forward would overwrite stops it, in which case the branch is reported\n         behind like one with work on it.\n \n         :param base_tip: The commit the base now points at.\n         :return: The report's checked-out-branch fields.\n         \"\"\"\n-        branch = self.git.attempt(\"branch\", \"--show-current\").output\n+        branch = self.git.attempt(\"branch\", GitOption.SHOW_CURRENT).output\n         behind = int(self.git.run(\"rev-list\", \"--count\", f\"HEAD..{base_tip}\"))\n         if not branch or branch == self.base_branch or not behind:\n             return {\"checked_out_branch_behind\": behind}\n         head = self.git.commit_at(\"HEAD\")\n         if self.git.contains(head, base_tip) and (\n             self.git.attempt(\"merge\", \"--ff-only\", \"--quiet\", base_tip).succeeded\n         ):\n             return {"
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_invoking_checkout.py",
+   "line": 179,
+   "is_wrong": true,
+   "difference": "--- packages/stack/tests/maintenance/test_invoking_checkout.py\n+++ packages/stack/tests/maintenance/test_invoking_checkout.py\n@@ -24,16 +24,17 @@\n     the_board,\n )\n from .recorded_fork import (\n     PullRequestsRefusingToReport,\n     PullRequestsWatchingTheCaller,\n     RecordingPullRequests,\n     ReportingRefused,\n )\n+from basstler.git.command_options import GitOption\n \n # %% the checkout the pass was invoked in\n \n \n TOOLING_PATH = (\n     Path(basstler.maintenance.__main__.__file__)\n     .relative_to(RepositoryLocation.ROOT.value)\n     .as_posix()\n@@ -171,17 +172,17 @@\n         content=\"the parent moved\\n\",\n     )\n     fork_checkout.run_git(\"checkout\", \"--quiet\", StackBranch.CHILD)\n \n     restack(\n         a_stack(fork_checkout, the_board()), fork_checkout.git, RecordingPullRequests()\n     )\n \n-    assert fork_checkout.run_git(\"branch\", \"--show-current\") == StackBranch.CHILD\n+    assert fork_checkout.run_git(\"branch\", GitOption.HEADS) == StackBranch.CHILD\n \n \n def test_a_restack_leaves_no_worktree_of_its_own_behind(fork_checkout: ForkCheckout):\n     \"\"\"\n     A restack leaves no worktree of its own behind.\n     \"\"\"\n     a_stack_cut_before_the_tooling_landed(fork_checkout)\n "
+  }
+ ]
+}

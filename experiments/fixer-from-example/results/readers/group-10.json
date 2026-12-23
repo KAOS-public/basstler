@@ -1,0 +1,18 @@
+{
+ "on_main": [
+  {
+   "path": "packages/git/tests/git/test_commands.py",
+   "line": 122
+  }
+ ],
+ "older_places": 1,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "packages/git/tests/git/test_commands.py",
+   "line": 122,
+   "is_wrong": false,
+   "difference": "--- packages/git/tests/git/test_commands.py\n+++ packages/git/tests/git/test_commands.py\n@@ -114,17 +114,17 @@\n         object_hash=git.commit_files(\n             parent=start, files={\"second.txt\": \"second\"}, message=\"Second\"\n         )\n     )\n \n     merge = git.merge_commit(first=first, second=second, message=\"Merge\")\n \n     assert (merge.first_parent, merge.second_parent) == (first, second)\n-    assert git.run(\"rev-list\", \"--parents\", \"--max-count=1\", merge.object_hash) == (\n+    assert git.run(\"rev-list\", \"--parents\", GitOption.ONE_COMMIT, merge.object_hash) == (\n         f\"{merge.object_hash} {first.object_hash} {second.object_hash}\"\n     )\n \n \n # %% a network command that gets no answer in time\n \n \n def test_a_network_command_that_hangs_ends_at_the_timeout(tmp_path: Path) -> None:"
+  }
+ ]
+}

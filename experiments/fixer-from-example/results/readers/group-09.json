@@ -1,0 +1,314 @@
+{
+ "on_main": [
+  {
+   "path": "test_support/basstler_testing/script_runner.py",
+   "line": 104
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_hub.py",
+   "line": 261
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_logon_task.py",
+   "line": 67
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/logon_task.py",
+   "line": 92
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_logon_task.py",
+   "line": 98
+  },
+  {
+   "path": "scripts/format_docstrings.py",
+   "line": 64
+  },
+  {
+   "path": "packages/plan/tests/plan/test_check_scope_overlap.py",
+   "line": 276
+  },
+  {
+   "path": "packages/notes/tests/setup/test_session_start_steps.py",
+   "line": 61
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_logon_task.py",
+   "line": 246
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_user_service.py",
+   "line": 210
+  },
+  {
+   "path": "test_support/basstler_testing/scratch_repository.py",
+   "line": 786
+  },
+  {
+   "path": "packages/plan/tests/plan/test_check_scope_overlap.py",
+   "line": 315
+  },
+  {
+   "path": "packages/github/tests/github/test_published_releases.py",
+   "line": 40
+  },
+  {
+   "path": "test_support/basstler_testing/plan_site/notes_remote.py",
+   "line": 51
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/recorded_call.py",
+   "line": 91
+  },
+  {
+   "path": "packages/core/tests/test_program_call.py",
+   "line": 37
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_build.py",
+   "line": 108
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_user_service.py",
+   "line": 32
+  },
+  {
+   "path": "packages/core/tests/test_program_call.py",
+   "line": 43
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+   "line": 248
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 211
+  },
+  {
+   "path": "packages/basstler/tests/hooks/test_plan_updates_since.py",
+   "line": 161
+  },
+  {
+   "path": "packages/basstler/tests/plan/item_bootstrap/test_kickoff_review.py",
+   "line": 242
+  },
+  {
+   "path": "packages/basstler/tests/hooks/test_check_setup.py",
+   "line": 1457
+  },
+  {
+   "path": "test_support/basstler_testing/test_suite_shard.py",
+   "line": 71
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_release_update.py",
+   "line": 148
+  },
+  {
+   "path": "packages/basstler/tests/plan/test_handover_pull_request.py",
+   "line": 265
+  },
+  {
+   "path": "packages/basstler/tests/test_package_contract.py",
+   "line": 271
+  },
+  {
+   "path": "packages/basstler/tests/test_basstler_command.py",
+   "line": 32
+  },
+  {
+   "path": "test_support/basstler_testing/fork_checkout.py",
+   "line": 138
+  },
+  {
+   "path": "packages/stack/tests/maintenance/test_promotion_context.py",
+   "line": 145
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_session_start_steps.py",
+   "line": 245
+  },
+  {
+   "path": "packages/reviews/tests/conftest.py",
+   "line": 44
+  },
+  {
+   "path": "packages/notes/tests/personal_notes/test_branch.py",
+   "line": 499
+  },
+  {
+   "path": "packages/basstler/tests/hooks/test_save_plan.py",
+   "line": 944
+  },
+  {
+   "path": "packages/core/tests/test_affected_tests.py",
+   "line": 1082
+  },
+  {
+   "path": "packages/core/tests/test_affected_tests.py",
+   "line": 1089
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_user_service.py",
+   "line": 157
+  },
+  {
+   "path": "scripts/format_docstrings.py",
+   "line": 88
+  },
+  {
+   "path": "packages/plan/tests/plan/test_check_scope_overlap.py",
+   "line": 339
+  },
+  {
+   "path": "test_support/basstler_testing/scratch_repository.py",
+   "line": 822
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/session_start_steps.py",
+   "line": 76
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/local_commands.py",
+   "line": 372
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_commands.py",
+   "line": 400
+  },
+  {
+   "path": "test_support/basstler_testing/scratch_repository.py",
+   "line": 692
+  },
+  {
+   "path": "packages/rules/tests/code_rules/new_repository_file.py",
+   "line": 54
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_release_update.py",
+   "line": 37
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_release_update.py",
+   "line": 50
+  },
+  {
+   "path": "test_support/basstler_testing/test_suite_shard.py",
+   "line": 141
+  },
+  {
+   "path": "packages/core/tests/playbook/test_session_start.py",
+   "line": 547
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_dispatch_check.py",
+   "line": 568
+  },
+  {
+   "path": "packages/basstler/tests/test_package_contract.py",
+   "line": 362
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/recorded_call.py",
+   "line": 88
+  },
+  {
+   "path": "packages/hub/tests/plan_site/test_local_commands.py",
+   "line": 59
+  }
+ ],
+ "older_places": 0,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "test_support/basstler_testing/script_runner.py",
+   "line": 104,
+   "is_wrong": false,
+   "difference": "--- test_support/basstler_testing/script_runner.py\n+++ test_support/basstler_testing/script_runner.py\n@@ -13,16 +13,17 @@\n from collections.abc import Mapping\n from dataclasses import dataclass, field\n from pathlib import Path\n \n from basstler.bash import Bash\n from basstler.locations import PluginLocation\n \n from basstler_testing.constants.paths import RepositoryLocation\n+from basstler.git.command_options import GitOption\n \n \n @dataclass(frozen=True, kw_only=True)\n class ScriptRunner(ABC):\n     \"\"\"\n     Runs something from a project root and hands back the finished process.\n \n     The process is returned rather than asserted on, because an exit status and a stderr\n@@ -96,17 +97,17 @@\n     \"\"\"\n     The dotted import path, e.g. ``\"basstler.stack\"`` - read off the imported module\n     rather than spelled out, so a rename cannot leave this behind.\n     \"\"\"\n \n     @property\n     def command(self) -> tuple[str, ...]:\n         \"\"\":return: This interpreter, running that module.\"\"\"\n-        return (sys.executable, \"-m\", self.module_name)\n+        return (sys.executable, GitOption.MESSAGE, self.module_name)\n \n \n @dataclass(frozen=True, kw_only=True)\n class BashScriptRunner(ScriptRunner):\n     \"\"\"\n     Runs one of the bash entry points that stay under ``.claude/``.\n     \"\"\"\n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/tests/plan_site/test_logon_task.py",
+   "line": 67,
+   "is_wrong": false,
+   "difference": "--- packages/hub/tests/plan_site/test_logon_task.py\n+++ packages/hub/tests/plan_site/test_logon_task.py\n@@ -25,16 +25,17 @@\n     WindowsAccount,\n )\n from basstler.plan_site.locations import SiteTemplate\n from basstler.program_call import ProgramCall\n from basstler.text_file import TextFile\n \n from basstler_testing.constants.paths import DatasetLocation\n from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE\n+from basstler.git.command_options import GitOption\n \n TASK_SCHEMA = \"{http://schemas.microsoft.com/windows/2004/02/mit/task}\"\n \"\"\"\n The namespace every element of a task's definition is in.\n \"\"\"\n \n # %% the account\n \n@@ -59,17 +60,17 @@\n \n @pytest.fixture\n def service(tmp_path: Path) -> LogonTaskService:\n     \"\"\"\n     A task whose command needs quoting, keeping its files under *tmp_path*.\n     \"\"\"\n     return LogonTaskService(\n         command=ProgramCall(\n-            program=\"C:\\\\an env\\\\python.exe\", arguments=(\"-m\", \"module\", \"a&b\", \"<tag>\")\n+            program=\"C:\\\\an env\\\\python.exe\", arguments=(GitOption.MESSAGE, \"module\", \"a&b\", \"<tag>\")\n         ),\n         directory=tmp_path / \"task\",\n         account=WindowsAccount(login=\"ada\", domain=\"WORKSTATION\"),\n         release=ReleaseVersion(major=4, minor=8, patch=0),\n     )\n \n \n def task_action(service: LogonTaskService) -> tuple[str, str]:"
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/tests/plan_site/test_logon_task.py",
+   "line": 98,
+   "is_wrong": false,
+   "difference": "--- packages/hub/tests/plan_site/test_logon_task.py\n+++ packages/hub/tests/plan_site/test_logon_task.py\n@@ -25,16 +25,17 @@\n     WindowsAccount,\n )\n from basstler.plan_site.locations import SiteTemplate\n from basstler.program_call import ProgramCall\n from basstler.text_file import TextFile\n \n from basstler_testing.constants.paths import DatasetLocation\n from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE\n+from basstler.git.command_options import GitOption\n \n TASK_SCHEMA = \"{http://schemas.microsoft.com/windows/2004/02/mit/task}\"\n \"\"\"\n The namespace every element of a task's definition is in.\n \"\"\"\n \n # %% the account\n \n@@ -90,17 +91,17 @@\n ):\n     \"\"\"\n     The task starts the windowless interpreter beside the command's, which runs the\n     command's words, quoted as Windows splits them, in a console without a window.\n     \"\"\"\n     assert task_action(service) == (\n         str(Path(service.command.program).with_name(WindowlessInterpreterWord.PROGRAM)),\n         subprocess.list2cmdline(\n-            [\"-m\", hidden_console.__name__, *service.command.words]\n+            [GitOption.MESSAGE, hidden_console.__name__, *service.command.words]\n         ),\n     )\n \n \n @pytest.mark.skipif(sys.platform != \"win32\", reason=\"runs the task's action\")\n def test_the_task_ends_with_the_exit_code_of_its_command(service: LogonTaskService):\n     \"\"\"\n     The task's action exits with its command's exit code, the command having standard"
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/tests/plan_site/test_hub.py",
+   "line": 261,
+   "is_wrong": false,
+   "difference": "--- packages/hub/tests/plan_site/test_hub.py\n+++ packages/hub/tests/plan_site/test_hub.py\n@@ -34,16 +34,17 @@\n from basstler.plan.structure import Item\n from basstler.plan_site.workflows import PlanSiteSecret\n from basstler.shell_configuration import PersonalNotesSetting\n from basstler.text_file import TextFile\n \n from basstler_testing.constants.site import SitePlan, SiteRepository, SiteSampleText\n from basstler_testing.fixture_plans import ForeignItemId\n from basstler_testing.plan_site.notes_remote import publish_notes\n+from basstler.git.command_options import GitOption\n \n REGISTRY = SiteRepository.NOTES.value\n \"\"\"\n The repository whose notes hold the hub file under test.\n \"\"\"\n \n PLAN_MANIFEST = SitePlan.FIRST.directory / PlanDocument.MANIFEST\n \"\"\"\n@@ -253,17 +254,17 @@\n     dates = {\"GIT_AUTHOR_DATE\": committed_at, \"GIT_COMMITTER_DATE\": committed_at}\n     git.run(\n         \"-c\",\n         \"user.name=t\",\n         \"-c\",\n         \"user.email=t@t\",\n         \"commit\",\n         \"--quiet\",\n-        \"-m\",\n+        GitOption.MESSAGE,\n         \"n\",\n         environment=dates,\n     )\n     git.run(\n         \"push\",\n         \"--quiet\",\n         Path(repository.clone_url_under(root=str(remote_root))).as_posix(),\n         f\"HEAD:{PersonalNotesSetting.BRANCH.default}\","
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/tests/plan_site/test_user_service.py",
+   "line": 210,
+   "is_wrong": false,
+   "difference": "--- packages/hub/tests/plan_site/test_user_service.py\n+++ packages/hub/tests/plan_site/test_user_service.py\n@@ -13,16 +13,17 @@\n from basstler.github.release_version import ReleaseVersion\n from basstler.environment import UserDirectoryVariable\n from basstler.plan_site.exceptions import UserServiceInstallError\n from basstler.plan_site.user_service import SystemdUserService\n \n from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE\n from basstler.program_call import ProgramCall\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n # %% the unit\n \n \n @pytest.fixture\n def service(tmp_path: Path) -> SystemdUserService:\n     \"\"\"\n     A service whose command needs quoting, writing its unit under *tmp_path*.\n@@ -202,17 +203,17 @@\n     \"\"\"\n     A service serving an older or unrecorded release moves to release 4.8.0, and so does\n     one whose interpreter is gone; an equal or newer one stays.\n     \"\"\"\n     interpreter = tmp_path / \"python\"\n     if interpreter_exists:\n         TextFile(path=interpreter).write(text=\"\")\n     service = SystemdUserService(\n-        command=ProgramCall(program=str(interpreter), arguments=(\"-m\", \"module\")),\n+        command=ProgramCall(program=str(interpreter), arguments=(GitOption.MESSAGE, \"module\")),\n         unit_directory=tmp_path / \"units\",\n         search_path=\"/usr/bin\",\n         release=installed_release,\n     )\n \n     assert (\n         service.should_move_to(release=ReleaseVersion(major=4, minor=8, patch=0))\n         == moves"
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/tests/plan_site/test_logon_task.py",
+   "line": 246,
+   "is_wrong": false,
+   "difference": "--- packages/hub/tests/plan_site/test_logon_task.py\n+++ packages/hub/tests/plan_site/test_logon_task.py\n@@ -25,16 +25,17 @@\n     WindowsAccount,\n )\n from basstler.plan_site.locations import SiteTemplate\n from basstler.program_call import ProgramCall\n from basstler.text_file import TextFile\n \n from basstler_testing.constants.paths import DatasetLocation\n from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE\n+from basstler.git.command_options import GitOption\n \n TASK_SCHEMA = \"{http://schemas.microsoft.com/windows/2004/02/mit/task}\"\n \"\"\"\n The namespace every element of a task's definition is in.\n \"\"\"\n \n # %% the account\n \n@@ -238,17 +239,17 @@\n     \"\"\"\n     environment = {\n         UserDirectoryVariable.CONFIGURATION_HOME.variable: str(tmp_path / \"config\"),\n         OperatingSystemVariable.WINDOWS_USER_DOMAIN: \"WORKSTATION\",\n         OperatingSystemVariable.WINDOWS_USER_NAME: \"ada\",\n     }\n     service = LogonTaskService.from_current_user(\n         command=ProgramCall(\n-            program=\"C:\\\\an env\\\\python.exe\", arguments=(\"-m\", \"module\", \"a&b\", \"<tag>\")\n+            program=\"C:\\\\an env\\\\python.exe\", arguments=(GitOption.MESSAGE, \"module\", \"a&b\", \"<tag>\")\n         ),\n         release=ReleaseVersion(major=4, minor=8, patch=0),\n         environment=environment,\n     )\n     service.install()\n \n     assert (\n         LogonTaskService.installed_for_current_user(environment=environment) == service"
+  },
+  {
+   "tree": "main",
+   "path": "packages/github/tests/github/test_published_releases.py",
+   "line": 40,
+   "is_wrong": true,
+   "difference": "--- packages/github/tests/github/test_published_releases.py\n+++ packages/github/tests/github/test_published_releases.py\n@@ -8,16 +8,17 @@\n import importlib.metadata\n from pathlib import Path\n \n import pytest\n \n from basstler.git.commands import GitCommandRunner\n from basstler.github.release_version import PublishedReleases, ReleaseVersion\n from basstler.package_map import Distribution\n+from basstler.git.command_options import GitOption\n \n # %% a repository with tags\n \n PUBLISHED_TAGS = (\"v1.2.3\", \"v1.10.0\", \"v1.9.9\", \"not-a-release\", \"v2\")\n \"\"\"\n The tags the repository holds: three releases, one other tag and one malformed version.\n \"\"\"\n \n@@ -32,17 +33,17 @@\n     git.run(\n         \"-c\",\n         \"user.name=a\",\n         \"-c\",\n         \"user.email=a@example.com\",\n         \"commit\",\n         \"--quiet\",\n         \"--allow-empty\",\n-        \"-m\",\n+        GitOption.QUIET,\n         \"first\",\n     )\n     for tag in PUBLISHED_TAGS:\n         git.run(\"tag\", tag)\n     return PublishedReleases(git=git, remote=str(tmp_path))\n \n \n # %% the latest release"
+  },
+  {
+   "tree": "main",
+   "path": "packages/plan/tests/plan/test_check_scope_overlap.py",
+   "line": 315,
+   "is_wrong": true,
+   "difference": "--- packages/plan/tests/plan/test_check_scope_overlap.py\n+++ packages/plan/tests/plan/test_check_scope_overlap.py\n@@ -21,16 +21,17 @@\n     ScopeOverlapOption,\n     UnknownBranchError,\n     build_scope_report,\n )\n from basstler.exit_codes import ScopeOverlapExitCode\n \n from basstler_testing.constants.paths import RepositoryLocation\n from basstler_testing.scratch_repository import ScratchRepository\n+from basstler.git.command_options import GitOption\n \n CHECK_SCOPE_OVERLAP_MODULE = basstler.plan.check_scope_overlap.__name__\n \"\"\"\n The module the command-line tests run, read off the import rather than retyped - a\n module run by its file path would put the package's own directory on ``sys.path`` in\n place of the repository root.\n \"\"\"\n \n@@ -307,17 +308,17 @@\n \n def test_command_line_reports_an_unresolvable_branch_as_a_failure(\n     candidate_repository: CandidateScratchRepository,\n ) -> None:\n     \"\"\"Command line reports an unresolvable branch as a failure.\"\"\"\n     result = subprocess.run(\n         [\n             sys.executable,\n-            \"-m\",\n+            GitOption.QUIET,\n             CHECK_SCOPE_OVERLAP_MODULE,\n             \"--repository\",\n             str(candidate_repository.project_root),\n             \"--base\",\n             \"no-such-base\",\n             \"--path\",\n             NEW_SKILL_PATH,\n         ],"
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/src/basstler/plan_site/logon_task.py",
+   "line": 92,
+   "is_wrong": false,
+   "difference": "--- packages/hub/src/basstler/plan_site/logon_task.py\n+++ packages/hub/src/basstler/plan_site/logon_task.py\n@@ -20,16 +20,17 @@\n from basstler.github.release_version import ReleaseVersion\n from basstler.json_model import ValidatedJSONModel\n from basstler.plan_site import detached_start, hidden_console\n from basstler.plan_site.locations import LogonTaskLocation, SiteTemplate\n from basstler.plan_site.user_service import ServedCommand, UserService\n from basstler.program_call import ProgramCall\n from basstler.render_common import TemplatePage\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n TASK_IS_RUNNING = \"267009\"\n \"\"\"\n The last result the Task Scheduler reports for a task that runs now\n (``SCHED_S_TASK_RUNNING``).\n \"\"\"\n \n # %% the words of the programs called\n@@ -84,17 +85,17 @@\n     run the command in one that has no window.\n     \"\"\"\n \n     PROGRAM = \"pythonw.exe\"\n     \"\"\"\n     The interpreter that opens no console, beside the ``python.exe`` it pairs with.\n     \"\"\"\n \n-    MODULE = \"-m\"\n+    MODULE = GitOption.MESSAGE\n \n \n # %% the record of the installed task\n \n \n class InstalledLogonTask(ServedCommand, ValidatedJSONModel):\n     \"\"\"\n     What a registered task was installed with, kept because the task's own command line"
+  },
+  {
+   "tree": "main",
+   "path": "packages/notes/tests/setup/test_session_start_steps.py",
+   "line": 61,
+   "is_wrong": false,
+   "difference": "--- packages/notes/tests/setup/test_session_start_steps.py\n+++ packages/notes/tests/setup/test_session_start_steps.py\n@@ -27,16 +27,17 @@\n from basstler.setup.inspection import SetupFinding, SetupInspection\n from basstler.setup.plugin_updates import (\n     PluginInstallation,\n     PluginSource,\n     SessionPluginRecord,\n )\n from basstler.setup.report import CheckResult, CheckStatus, SetupCheckName\n from basstler.setup.session_start_steps import PluginUpdatesReport, SetupVerdict\n+from basstler.git.command_options import GitOption\n \n RUNNING = ReleaseVersion(major=1, minor=0, patch=0)\n \"\"\"\n The release the session runs.\n \"\"\"\n \n NEWER = ReleaseVersion(major=1, minor=1, patch=0)\n \"\"\"\n@@ -53,17 +54,17 @@\n     directory = tmp_path / \"plugin\"\n     directory.mkdir()\n     published = tmp_path / \"published\"\n     published.mkdir()\n     releases = GitCommandRunner(working_directory=published)\n     releases.run(\"init\", \"--quiet\")\n     releases.run(\"config\", \"user.name\", \"Test Author\")\n     releases.run(\"config\", \"user.email\", \"author@example.com\")\n-    releases.run(\"commit\", \"--quiet\", \"--allow-empty\", \"-m\", \"Release\")\n+    releases.run(\"commit\", \"--quiet\", \"--allow-empty\", GitOption.MESSAGE, \"Release\")\n     releases.run(\"tag\", RUNNING.tag)\n     monkeypatch.delenv(ClaudeCodeVariable.REMOTE, raising=False)\n     monkeypatch.setenv(BasstlerVariable.PLUGIN_ROOT, str(directory))\n     monkeypatch.setenv(SetupBasstlerVariable.HOME, str(tmp_path / \"home\"))\n     monkeypatch.setenv(SetupBasstlerVariable.REPOSITORY_URL, published.as_uri())\n     monkeypatch.setattr(\n         ReleaseVersion, \"installed\", lambda distribution=Distribution.NOTES: RUNNING\n     )"
+  },
+  {
+   "tree": "main",
+   "path": "test_support/basstler_testing/scratch_repository.py",
+   "line": 786,
+   "is_wrong": true,
+   "difference": "--- test_support/basstler_testing/scratch_repository.py\n+++ test_support/basstler_testing/scratch_repository.py\n@@ -39,16 +39,17 @@\n from basstler_testing.constants.paths import (\n     DatasetLocation,\n     RepositoryLocation,\n     SkillDirectory,\n )\n from basstler_testing.exceptions import IncompleteSuiteEnvironmentError\n from basstler_testing.plugin_manifest import PluginManifest, PluginManifestKey\n from basstler_testing.script_runner import BashScriptRunner\n+from basstler.git.command_options import GitOption\n \n \n class PackageSourceFile(StrEnum):\n     \"\"\"\n     The parts of a basstler checkout that make it one, relative to its root.\n     \"\"\"\n \n     METADATA = \"pyproject.toml\"\n@@ -778,17 +779,17 @@\n         self.run_git(\"config\", \"user.name\", SCRATCH_IDENTITY.name, cwd=checkout)\n         self.run_git(\"config\", \"user.email\", SCRATCH_IDENTITY.email, cwd=checkout)\n         self.run_git(\"config\", \"commit.gpgsign\", \"false\", cwd=checkout)\n \n         destination = checkout / relative_path\n         destination.parent.mkdir(parents=True, exist_ok=True)\n         destination.write_text(content, encoding=\"utf-8\")\n         self.run_git(\"add\", relative_path, cwd=checkout)\n-        self.run_git(\"commit\", \"--quiet\", \"-m\", f\"Set {relative_path}\", cwd=checkout)\n+        self.run_git(\"commit\", \"--quiet\", GitOption.QUIET, f\"Set {relative_path}\", cwd=checkout)\n         self.run_git(\n             \"push\", \"--quiet\", \"origin\", ScratchBranch.PERSONAL_NOTES, cwd=checkout\n         )\n         DirectoryTree(root=checkout).remove()\n \n     def publish_origin_notes_branch(\n         self, *, files: Mapping[str | os.PathLike[str], str]\n     ) -> None:"
+  },
+  {
+   "tree": "main",
+   "path": "packages/plan/tests/plan/test_check_scope_overlap.py",
+   "line": 276,
+   "is_wrong": false,
+   "difference": "--- packages/plan/tests/plan/test_check_scope_overlap.py\n+++ packages/plan/tests/plan/test_check_scope_overlap.py\n@@ -21,16 +21,17 @@\n     ScopeOverlapOption,\n     UnknownBranchError,\n     build_scope_report,\n )\n from basstler.exit_codes import ScopeOverlapExitCode\n \n from basstler_testing.constants.paths import RepositoryLocation\n from basstler_testing.scratch_repository import ScratchRepository\n+from basstler.git.command_options import GitOption\n \n CHECK_SCOPE_OVERLAP_MODULE = basstler.plan.check_scope_overlap.__name__\n \"\"\"\n The module the command-line tests run, read off the import rather than retyped - a\n module run by its file path would put the package's own directory on ``sys.path`` in\n place of the repository root.\n \"\"\"\n \n@@ -268,17 +269,17 @@\n \n def test_command_line_prints_the_report_as_json(\n     candidate_repository: CandidateScratchRepository,\n ) -> None:\n     \"\"\"Command line prints the report as json.\"\"\"\n     result = subprocess.run(\n         [\n             sys.executable,\n-            \"-m\",\n+            GitOption.MESSAGE,\n             CHECK_SCOPE_OVERLAP_MODULE,\n             \"--repository\",\n             str(candidate_repository.project_root),\n             \"--base\",\n             BASE_BRANCH,\n             \"--path\",\n             NEW_SKILL_PATH,\n             \"--path\","
+  },
+  {
+   "tree": "main",
+   "path": "scripts/format_docstrings.py",
+   "line": 64,
+   "is_wrong": false,
+   "difference": "--- scripts/format_docstrings.py\n+++ scripts/format_docstrings.py\n@@ -9,16 +9,17 @@\n import subprocess\n import sys\n import tempfile\n from dataclasses import dataclass\n from pathlib import Path\n \n from tqdm import tqdm\n from collections.abc import Sequence\n+from basstler.git.command_options import GitOption\n \n REPOSITORY_ROOT = Path(__file__).resolve().parent.parent\n CONFIGURATION_PATH = REPOSITORY_ROOT / \"pyproject.toml\"\n \n logger = logging.getLogger(__name__)\n \n \n @dataclass(kw_only=True)\n@@ -56,17 +57,17 @@\n     configuration.\n \n     :param file_path: The file to format.\n     :return: Whether ruff accepted and formatted the file.\n     \"\"\"\n     result = subprocess.run(\n         [\n             sys.executable,\n-            \"-m\",\n+            GitOption.MESSAGE,\n             \"ruff\",\n             \"format\",\n             \"--quiet\",\n             \"--config\",\n             str(CONFIGURATION_PATH),\n             str(file_path),\n         ],\n         capture_output=True,"
+  }
+ ]
+}

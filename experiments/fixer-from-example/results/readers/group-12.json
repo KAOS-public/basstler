@@ -1,0 +1,126 @@
+{
+ "on_main": [
+  {
+   "path": "packages/stack/tests/maintenance/test_upstream_review_refreshes.py",
+   "line": 103
+  },
+  {
+   "path": "packages/basstler/tests/hooks/test_create_personal_notes_branch.py",
+   "line": 82
+  },
+  {
+   "path": "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+   "line": 181
+  },
+  {
+   "path": "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+   "line": 222
+  },
+  {
+   "path": "packages/basstler/tests/hooks/test_create_personal_notes_branch.py",
+   "line": 55
+  },
+  {
+   "path": "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+   "line": 103
+  },
+  {
+   "path": "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+   "line": 147
+  }
+ ],
+ "older_places": 11,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+   "line": 222,
+   "is_wrong": false,
+   "difference": "--- packages/basstler/tests/plan/item_bootstrap/test_open.py\n+++ packages/basstler/tests/plan/item_bootstrap/test_open.py\n@@ -29,16 +29,17 @@\n     PLAN_MANIFEST,\n     SESSION_URL,\n     RecordingPullRequestOpener,\n     RefusingPullRequestOpener,\n     manifest_line,\n     open_request,\n     published_plan,\n )\n+from basstler.git.command_options import GitOption\n \n # %% opening the work\n \n \n def test_opening_writes_the_branch_pull_request_and_session_onto_the_item(\n     bootstrap_repository: ScratchRepository,\n ):\n     \"\"\"\n@@ -214,17 +215,17 @@\n     \"\"\"\n     with pytest.raises(PullRequestDetailsMissingError):\n         WorkOpener(project_root=bootstrap_repository.project_root).open(\n             request=open_request(pull_request_title=None, pull_request_body=None),\n             pull_request_opener=RecordingPullRequestOpener(),\n         )\n \n     published = bootstrap_repository.run_git(\n-        \"ls-remote\", \"--heads\", str(bootstrap_repository.work_remote_path)\n+        \"ls-remote\", GitOption.HEADS, str(bootstrap_repository.work_remote_path)\n     )\n     assert NEW_BRANCH not in published.stdout\n \n \n def test_a_supplied_pull_request_number_adopts_the_branch_its_caller_published(\n     bootstrap_repository: ScratchRepository,\n ):\n     \"\"\""
+  },
+  {
+   "tree": "main",
+   "path": "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+   "line": 103,
+   "is_wrong": false,
+   "difference": "--- packages/basstler/tests/plan/item_bootstrap/test_open.py\n+++ packages/basstler/tests/plan/item_bootstrap/test_open.py\n@@ -29,16 +29,17 @@\n     PLAN_MANIFEST,\n     SESSION_URL,\n     RecordingPullRequestOpener,\n     RefusingPullRequestOpener,\n     manifest_line,\n     open_request,\n     published_plan,\n )\n+from basstler.git.command_options import GitOption\n \n # %% opening the work\n \n \n def test_opening_writes_the_branch_pull_request_and_session_onto_the_item(\n     bootstrap_repository: ScratchRepository,\n ):\n     \"\"\"\n@@ -95,17 +96,17 @@\n     \"\"\"\n     WorkOpener(project_root=bootstrap_repository.project_root).open(\n         request=open_request(),\n         pull_request_opener=RecordingPullRequestOpener(),\n     )\n \n     published = bootstrap_repository.run_git(\n         \"ls-remote\",\n-        \"--heads\",\n+        GitOption.HEADS,\n         str(bootstrap_repository.work_remote_path),\n         NEW_BRANCH,\n     )\n     assert NEW_BRANCH in published.stdout\n \n \n def test_opening_an_already_published_branch_is_refused(\n     bootstrap_repository: ScratchRepository,"
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_upstream_review_refreshes.py",
+   "line": 103,
+   "is_wrong": true,
+   "difference": "--- packages/stack/tests/maintenance/test_upstream_review_refreshes.py\n+++ packages/stack/tests/maintenance/test_upstream_review_refreshes.py\n@@ -32,16 +32,17 @@\n from basstler_testing.github.pull_request_samples import StackPullRequestNumber\n from basstler_testing.maintenance.fork import (\n     FixtureFile,\n     a_parent_and_child,\n     a_stack,\n     the_board,\n )\n from .recorded_fork import AlreadyResolvedPass\n+from basstler.git.command_options import GitOption\n \n UPSTREAM_PULL_REQUEST = 513\n \"\"\"\n The upstream pull request the child's branch was contributed as.\n \"\"\"\n \n BRANCH_OR_TAG = \"v9.9.9\"\n \"\"\"\n@@ -95,17 +96,17 @@\n             repository=fork, number=CHILD.pull_request_number\n         )\n     )\n \n \n def refresh_branches(fork_checkout: ForkCheckout) -> list[str]:\n     \"\"\":return: Every refresh branch on the scratch fork.\"\"\"\n     listed = fork_checkout.run_git(\n-        \"ls-remote\", \"--heads\", RemoteName.ORIGIN, f\"{ActionBranch.REFRESHES}/*\"\n+        \"ls-remote\", GitOption.NO_TAGS, RemoteName.ORIGIN, f\"{ActionBranch.REFRESHES}/*\"\n     )\n     return [line.split(\"refs/heads/\")[1] for line in listed.splitlines()]\n \n \n # %% choosing what to refresh\n \n \n def test_only_a_pushed_branch_with_an_upstream_pull_request_is_picked("
+  },
+  {
+   "tree": "main",
+   "path": "packages/basstler/tests/hooks/test_create_personal_notes_branch.py",
+   "line": 82,
+   "is_wrong": true,
+   "difference": "--- packages/basstler/tests/hooks/test_create_personal_notes_branch.py\n+++ packages/basstler/tests/hooks/test_create_personal_notes_branch.py\n@@ -8,16 +8,17 @@\n from __future__ import annotations\n \n import pytest\n \n from basstler.locations import PluginLocation\n \n from basstler_testing.constants.notes import ScratchBranch\n from basstler_testing.scratch_repository import ScratchRepository\n+from basstler.git.command_options import GitOption\n \n \n @pytest.fixture\n def branch_creation_repository(\n     scratch_repository: ScratchRepository,\n ) -> ScratchRepository:\n     \"\"\"\n     A scratch repository carrying the branch creation script, checked out on a branch\n@@ -74,13 +75,13 @@\n     result = branch_creation_repository.run_hook_script(\n         script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name\n     )\n \n     assert result.returncode == 0, result.stderr\n     published = branch_creation_repository.run_git_allowing_failure(\n         \"ls-remote\",\n         \"--exit-code\",\n-        \"--heads\",\n+        GitOption.NO_TAGS,\n         str(branch_creation_repository.notes_remote_path),\n         ScratchBranch.PERSONAL_NOTES,\n     )\n     assert published.returncode == 0"
+  },
+  {
+   "tree": "main",
+   "path": "packages/basstler/tests/hooks/test_create_personal_notes_branch.py",
+   "line": 82,
+   "is_wrong": false,
+   "difference": "--- packages/basstler/tests/hooks/test_create_personal_notes_branch.py\n+++ packages/basstler/tests/hooks/test_create_personal_notes_branch.py\n@@ -8,16 +8,17 @@\n from __future__ import annotations\n \n import pytest\n \n from basstler.locations import PluginLocation\n \n from basstler_testing.constants.notes import ScratchBranch\n from basstler_testing.scratch_repository import ScratchRepository\n+from basstler.git.command_options import GitOption\n \n \n @pytest.fixture\n def branch_creation_repository(\n     scratch_repository: ScratchRepository,\n ) -> ScratchRepository:\n     \"\"\"\n     A scratch repository carrying the branch creation script, checked out on a branch\n@@ -74,13 +75,13 @@\n     result = branch_creation_repository.run_hook_script(\n         script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name\n     )\n \n     assert result.returncode == 0, result.stderr\n     published = branch_creation_repository.run_git_allowing_failure(\n         \"ls-remote\",\n         \"--exit-code\",\n-        \"--heads\",\n+        GitOption.HEADS,\n         str(branch_creation_repository.notes_remote_path),\n         ScratchBranch.PERSONAL_NOTES,\n     )\n     assert published.returncode == 0"
+  },
+  {
+   "tree": "main",
+   "path": "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+   "line": 147,
+   "is_wrong": false,
+   "difference": "--- packages/basstler/tests/plan/item_bootstrap/test_open.py\n+++ packages/basstler/tests/plan/item_bootstrap/test_open.py\n@@ -29,16 +29,17 @@\n     PLAN_MANIFEST,\n     SESSION_URL,\n     RecordingPullRequestOpener,\n     RefusingPullRequestOpener,\n     manifest_line,\n     open_request,\n     published_plan,\n )\n+from basstler.git.command_options import GitOption\n \n # %% opening the work\n \n \n def test_opening_writes_the_branch_pull_request_and_session_onto_the_item(\n     bootstrap_repository: ScratchRepository,\n ):\n     \"\"\"\n@@ -139,17 +140,17 @@\n     with pytest.raises(UnknownItemError):\n         WorkOpener(project_root=bootstrap_repository.project_root).open(\n             request=open_request(item_identifier=\"no-such-item\"),\n             pull_request_opener=opener,\n         )\n \n     assert opener.requests == []\n     published = bootstrap_repository.run_git(\n-        \"ls-remote\", \"--heads\", str(bootstrap_repository.work_remote_path)\n+        \"ls-remote\", GitOption.HEADS, str(bootstrap_repository.work_remote_path)\n     )\n     assert NEW_BRANCH not in published.stdout\n \n \n def test_a_refused_pull_request_leaves_the_manifest_untouched(\n     bootstrap_repository: ScratchRepository,\n ):\n     \"\"\""
+  },
+  {
+   "tree": "older",
+   "path": "packages/stack/src/basstler/stack/checkout.py",
+   "line": 148,
+   "is_wrong": false,
+   "difference": "--- packages/stack/src/basstler/stack/checkout.py\n+++ packages/stack/src/basstler/stack/checkout.py\n@@ -8,16 +8,17 @@\n from collections.abc import Callable\n from dataclasses import dataclass\n from enum import IntEnum, StrEnum\n from pathlib import Path\n from typing import TYPE_CHECKING\n \n from basstler.exceptions import UnresolvableReferenceError\n from basstler.git.commands import GitCommandRunner\n+from basstler.git.command_options import GitOption\n \n if TYPE_CHECKING:\n     from basstler.stack.settings import Configuration\n \n # %% git vocabulary\n \n \n class GitArgument(StrEnum):\n@@ -140,17 +141,17 @@\n     The namespace holding every remote's tracking references.\n     \"\"\"\n \n     LIST_REMOTE = \"ls-remote\"\n     \"\"\"\n     Lists the references a remote has, without fetching anything.\n     \"\"\"\n \n-    HEADS = \"--heads\"\n+    HEADS = GitOption.HEADS\n     \"\"\"\n     Makes :attr:`LIST_REMOTE` list only branches.\n     \"\"\"\n \n     BRANCH_REFERENCES = \"refs/heads\"\n     \"\"\"\n     The namespace holding every branch's reference.\n     \"\"\""
+  },
+  {
+   "tree": "older",
+   "path": "packages/git/src/basstler/git/remote_branch.py",
+   "line": 60,
+   "is_wrong": false,
+   "difference": "--- packages/git/src/basstler/git/remote_branch.py\n+++ packages/git/src/basstler/git/remote_branch.py\n@@ -11,16 +11,17 @@\n from typing import Any\n \n from basstler.class_property import classproperty\n from basstler.git.branch import Branch\n from basstler.git.commands import GitCommandResult, ProposedPush\n from basstler.git.remote import Remote\n from basstler.json_model import JSONSerializable\n from basstler.standard_streams import StandardStreamHandler\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which warns of a fetch that failed.\n \"\"\"\n \n # %% the branch\n \n@@ -52,17 +53,17 @@\n         return f\"{self.local_reference_prefix}/{self.name}\"\n \n     def exists(self) -> bool:\n         \"\"\"\n         :return: Whether the remote can be reached and has this branch.\n         \"\"\"\n         return bool(\n             self.repository.git.attempt(\n-                \"ls-remote\", \"--heads\", self.repository.location, self.name\n+                \"ls-remote\", GitOption.HEADS, self.repository.location, self.name\n             ).output\n         )\n \n     def fetch(self) -> str | None:\n         \"\"\"\n         :return: The branch's tip commit, or ``None`` when the remote has no such branch.\n         \"\"\"\n         if not self.exists():"
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/maintenance/test_upstream_review_refreshes.py",
+   "line": 103,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/maintenance/test_upstream_review_refreshes.py\n+++ packages/stack/tests/maintenance/test_upstream_review_refreshes.py\n@@ -32,16 +32,17 @@\n from basstler_testing.github.pull_request_samples import StackPullRequestNumber\n from basstler_testing.maintenance.fork import (\n     FixtureFile,\n     a_parent_and_child,\n     a_stack,\n     the_board,\n )\n from .recorded_fork import AlreadyResolvedPass\n+from basstler.git.command_options import GitOption\n \n UPSTREAM_PULL_REQUEST = 513\n \"\"\"\n The upstream pull request the child's branch was contributed as.\n \"\"\"\n \n BRANCH_OR_TAG = \"v9.9.9\"\n \"\"\"\n@@ -95,17 +96,17 @@\n             repository=fork, number=CHILD.pull_request_number\n         )\n     )\n \n \n def refresh_branches(fork_checkout: ForkCheckout) -> list[str]:\n     \"\"\":return: Every refresh branch on the scratch fork.\"\"\"\n     listed = fork_checkout.run_git(\n-        \"ls-remote\", \"--heads\", RemoteName.ORIGIN, f\"{ActionBranch.REFRESHES}/*\"\n+        \"ls-remote\", GitOption.HEADS, RemoteName.ORIGIN, f\"{ActionBranch.REFRESHES}/*\"\n     )\n     return [line.split(\"refs/heads/\")[1] for line in listed.splitlines()]\n \n \n # %% choosing what to refresh\n \n \n def test_only_a_pushed_branch_with_an_upstream_pull_request_is_picked("
+  },
+  {
+   "tree": "older",
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+   "line": 103,
+   "is_wrong": true,
+   "difference": "--- packages/plan/src/basstler/plan/item_bootstrap/documents.py\n+++ packages/plan/src/basstler/plan/item_bootstrap/documents.py\n@@ -39,16 +39,17 @@\n from basstler.personal_notes.access import NotesRepositoryAccess\n from basstler.personal_notes.branch import PersonalNotesLocation\n from basstler.plugin_root import PluginRoot\n from basstler.shell_configuration import (\n     FetchedBranchReference,\n     ShellConfigurationFunction,\n )\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n # %% the plan on the personal-notes branch\n \n \n @dataclass(frozen=True)\n class ProjectCheckout:\n     \"\"\"\n     The repository a plan item is bootstrapped in, and the git commands run within it.\n@@ -95,17 +96,17 @@\n             )\n \n     def branch_is_published(self, branch: str, remote: str) -> bool:\n         \"\"\"\n         :param branch: The branch to look for.\n         :param remote: The remote to ask.\n         :return: Whether *remote* already carries *branch*.\n         \"\"\"\n-        return bool(self.run_git(\"ls-remote\", \"--heads\", remote, branch).strip())\n+        return bool(self.run_git(\"ls-remote\", GitOption.NO_TAGS, remote, branch).strip())\n \n     def notes_branch_paths(self, directory: Path) -> list[PurePosixPath]:\n         \"\"\"\n         :param directory: A directory of the notes branch, relative to its root.\n         :return: Every file under *directory* on the fetched notes branch, relative to\n             its root; none when the branch has no such directory.\n         \"\"\"\n         listing = self.run_git("
+  },
+  {
+   "tree": "main",
+   "path": "packages/basstler/tests/plan/item_bootstrap/test_open.py",
+   "line": 181,
+   "is_wrong": false,
+   "difference": "--- packages/basstler/tests/plan/item_bootstrap/test_open.py\n+++ packages/basstler/tests/plan/item_bootstrap/test_open.py\n@@ -29,16 +29,17 @@\n     PLAN_MANIFEST,\n     SESSION_URL,\n     RecordingPullRequestOpener,\n     RefusingPullRequestOpener,\n     manifest_line,\n     open_request,\n     published_plan,\n )\n+from basstler.git.command_options import GitOption\n \n # %% opening the work\n \n \n def test_opening_writes_the_branch_pull_request_and_session_onto_the_item(\n     bootstrap_repository: ScratchRepository,\n ):\n     \"\"\"\n@@ -173,17 +174,17 @@\n     with pytest.raises(PullRequestRefusedError):\n         WorkOpener(project_root=bootstrap_repository.project_root).open(\n             request=open_request(),\n             pull_request_opener=RefusingPullRequestOpener(),\n         )\n \n     published = bootstrap_repository.run_git(\n         \"ls-remote\",\n-        \"--heads\",\n+        GitOption.HEADS,\n         str(bootstrap_repository.work_remote_path),\n         NEW_BRANCH,\n     )\n     assert NEW_BRANCH in published.stdout\n \n \n def test_a_supplied_pull_request_number_is_recorded_without_creating_one(\n     bootstrap_repository: ScratchRepository,"
+  },
+  {
+   "tree": "older",
+   "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+   "line": 460,
+   "is_wrong": false,
+   "difference": "--- packages/stack/src/basstler/maintenance/default_branch_sync.py\n+++ packages/stack/src/basstler/maintenance/default_branch_sync.py\n@@ -17,16 +17,17 @@\n from basstler.maintenance.fast_forward import (\n     FastForwardOutcome,\n     ForkBaseFastForward,\n     RefusedPushHandling,\n )\n from basstler.github.repository_visibility import ReaderWithoutCredential\n from basstler.maintenance.push_visibility import PushVisibilityGuard\n from basstler.stack.settings import Configuration\n+from basstler.git.command_options import GitOption\n \n FOLLOW_UP_ROW_INDENT = \"    \"\n \"\"\"\n What each row under the outcome is indented by, matching the setup line's rows.\n \"\"\"\n \n NO_MATCHING_REFERENCES_STATUS = 2\n \"\"\"\n@@ -452,17 +453,17 @@\n         tracking_reference = f\"refs/remotes/{self.source.fork_remote}/{branch}\"\n         if self.git.commit_or_none(tracking_reference) != previous_tip:\n             return \"\"\n         if not self.git.contains(previous_tip, base_tip):\n             return \"\"\n         listed = self.git.attempt(\n             \"ls-remote\",\n             \"--exit-code\",\n-            \"--heads\",\n+            GitOption.HEADS,\n             self.source.fork_remote,\n             f\"refs/heads/{branch}\",\n         )\n         if listed.exit_status != NO_MATCHING_REFERENCES_STATUS:\n             return \"\"\n         deleted = self.git.attempt(\"update-ref\", \"-d\", tracking_reference, previous_tip)\n         return tracking_reference if deleted.succeeded else \"\"\n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/basstler/tests/hooks/test_create_personal_notes_branch.py",
+   "line": 55,
+   "is_wrong": false,
+   "difference": "--- packages/basstler/tests/hooks/test_create_personal_notes_branch.py\n+++ packages/basstler/tests/hooks/test_create_personal_notes_branch.py\n@@ -8,16 +8,17 @@\n from __future__ import annotations\n \n import pytest\n \n from basstler.locations import PluginLocation\n \n from basstler_testing.constants.notes import ScratchBranch\n from basstler_testing.scratch_repository import ScratchRepository\n+from basstler.git.command_options import GitOption\n \n \n @pytest.fixture\n def branch_creation_repository(\n     scratch_repository: ScratchRepository,\n ) -> ScratchRepository:\n     \"\"\"\n     A scratch repository carrying the branch creation script, checked out on a branch\n@@ -47,17 +48,17 @@\n     result = branch_creation_repository.run_hook_script(\n         script_name=PluginLocation.PERSONAL_NOTES_BRANCH_CREATION_SCRIPT.name\n     )\n \n     assert result.returncode == 0, result.stderr\n     published = branch_creation_repository.run_git_allowing_failure(\n         \"ls-remote\",\n         \"--exit-code\",\n-        \"--heads\",\n+        GitOption.HEADS,\n         str(branch_creation_repository.notes_remote_path),\n         ScratchBranch.PERSONAL_NOTES,\n     )\n     assert published.returncode == 0\n \n \n # %% the project's commit hooks\n "
+  }
+ ]
+}

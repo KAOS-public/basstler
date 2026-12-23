@@ -1,0 +1,67 @@
+{
+ "on_main": [
+  {
+   "path": "packages/github/tests/github/test_release_version.py",
+   "line": 600
+  }
+ ],
+ "older_places": 4,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "packages/github/tests/github/test_release_version.py",
+   "line": 600,
+   "is_wrong": false,
+   "difference": "--- packages/github/tests/github/test_release_version.py\n+++ packages/github/tests/github/test_release_version.py\n@@ -592,17 +592,17 @@\n         Push a change to the remote's ``main``, and check it out in the runner as the\n         workflow's checkout does.\n \n         :param changed: The file the change writes to.\n         :return: The merged commit.\n         \"\"\"\n         change_and_commit(self.repository, changed)\n         self.repository.git.run(\"push\", \"--quiet\", \"origin\", \"HEAD:main\")\n-        self.runner.run(\"fetch\", \"--quiet\", \"--tags\", \"origin\")\n+        self.runner.fetch(\"--tags\", \"origin\")\n         self.runner.run(\"checkout\", \"--quiet\", \"--detach\", \"origin/main\")\n         return self.repository.git.commit_at(reference=\"HEAD\")\n \n \n @pytest.fixture\n def published_checkout(released_checkout, tmp_path) -> PublishedCheckout:\n     \"\"\"\n     :return: The released checkout, published to a scratch remote with its tag."
+  },
+  {
+   "tree": "older",
+   "path": "docs/stack/maintenance.py",
+   "line": 631,
+   "is_wrong": true,
+   "difference": "--- docs/stack/maintenance.py\n+++ docs/stack/maintenance.py\n@@ -623,17 +623,17 @@\n             ),\n         )\n     git.run(\n         \"push\",\n         \"--quiet\",\n         configuration.fork_remote,\n         f\"{upstream_commit}:refs/heads/{configuration.upstream_base}\",\n     )\n-    git.run(\"fetch\", \"--quiet\", configuration.fork_remote, configuration.upstream_base)\n+    self.runner.fetch(\"--tags\", \"origin\")\n     return FastForwardReport(\n         FastForwardOutcome.PUSHED,\n         upstream_reference,\n         fork_reference,\n         upstream_commit,\n     )\n \n "
+  },
+  {
+   "tree": "older",
+   "path": "docs/stack/maintenance.py",
+   "line": 599,
+   "is_wrong": false,
+   "difference": "--- docs/stack/maintenance.py\n+++ docs/stack/maintenance.py\n@@ -591,19 +591,17 @@\n     :param configuration: The resolved configuration.\n     :param git: The runner to execute through.\n     :return: What was done.\n     \"\"\"\n     upstream_reference = (\n         f\"{configuration.upstream_remote}/{configuration.upstream_base}\"\n     )\n     fork_reference = resolve_ref(configuration, configuration.upstream_base)\n-    git.run(\n-        \"fetch\", \"--quiet\", configuration.upstream_remote, configuration.upstream_base\n-    )\n+    git.fetch(configuration.upstream_remote, configuration.upstream_base)\n     git.run(\"fetch\", \"--quiet\", configuration.fork_remote, configuration.upstream_base)\n     upstream_commit = git.run(\"rev-parse\", upstream_reference)\n     fork_commit = git.run(\"rev-parse\", fork_reference)\n \n     if upstream_commit == fork_commit:\n         return FastForwardReport(\n             FastForwardOutcome.ALREADY_CURRENT,\n             upstream_reference,"
+  },
+  {
+   "tree": "older",
+   "path": "docs/stack/maintenance.py",
+   "line": 911,
+   "is_wrong": false,
+   "difference": "--- docs/stack/maintenance.py\n+++ docs/stack/maintenance.py\n@@ -903,17 +903,17 @@\n     if not push.succeeded:\n         return BranchOutcome(\n             branch,\n             parent,\n             strategy,\n             RestackOutcome.PUSH_REJECTED,\n             explanation=push.error_output,\n         )\n-    git.run(\"fetch\", \"--quiet\", configuration.fork_remote, branch)\n+    git.fetch(configuration.fork_remote, branch)\n     return BranchOutcome(\n         branch,\n         parent,\n         strategy,\n         RestackOutcome.PUSHED,\n         pushed_commit=git.run(\"rev-parse\", \"HEAD\"),\n     )\n "
+  },
+  {
+   "tree": "older",
+   "path": "docs/stack/maintenance.py",
+   "line": 599,
+   "is_wrong": true,
+   "difference": "--- docs/stack/maintenance.py\n+++ docs/stack/maintenance.py\n@@ -591,19 +591,17 @@\n     :param configuration: The resolved configuration.\n     :param git: The runner to execute through.\n     :return: What was done.\n     \"\"\"\n     upstream_reference = (\n         f\"{configuration.upstream_remote}/{configuration.upstream_base}\"\n     )\n     fork_reference = resolve_ref(configuration, configuration.upstream_base)\n-    git.run(\n-        \"fetch\", \"--quiet\", configuration.upstream_remote, configuration.upstream_base\n-    )\n+    self.runner.fetch(\"--tags\", \"origin\")\n     git.run(\"fetch\", \"--quiet\", configuration.fork_remote, configuration.upstream_base)\n     upstream_commit = git.run(\"rev-parse\", upstream_reference)\n     fork_commit = git.run(\"rev-parse\", fork_reference)\n \n     if upstream_commit == fork_commit:\n         return FastForwardReport(\n             FastForwardOutcome.ALREADY_CURRENT,\n             upstream_reference,"
+  },
+  {
+   "tree": "older",
+   "path": "docs/stack/maintenance.py",
+   "line": 602,
+   "is_wrong": false,
+   "difference": "--- docs/stack/maintenance.py\n+++ docs/stack/maintenance.py\n@@ -594,17 +594,17 @@\n     \"\"\"\n     upstream_reference = (\n         f\"{configuration.upstream_remote}/{configuration.upstream_base}\"\n     )\n     fork_reference = resolve_ref(configuration, configuration.upstream_base)\n     git.run(\n         \"fetch\", \"--quiet\", configuration.upstream_remote, configuration.upstream_base\n     )\n-    git.run(\"fetch\", \"--quiet\", configuration.fork_remote, configuration.upstream_base)\n+    git.fetch(configuration.fork_remote, configuration.upstream_base)\n     upstream_commit = git.run(\"rev-parse\", upstream_reference)\n     fork_commit = git.run(\"rev-parse\", fork_reference)\n \n     if upstream_commit == fork_commit:\n         return FastForwardReport(\n             FastForwardOutcome.ALREADY_CURRENT,\n             upstream_reference,\n             fork_reference,"
+  },
+  {
+   "tree": "older",
+   "path": "docs/stack/maintenance.py",
+   "line": 631,
+   "is_wrong": false,
+   "difference": "--- docs/stack/maintenance.py\n+++ docs/stack/maintenance.py\n@@ -623,17 +623,17 @@\n             ),\n         )\n     git.run(\n         \"push\",\n         \"--quiet\",\n         configuration.fork_remote,\n         f\"{upstream_commit}:refs/heads/{configuration.upstream_base}\",\n     )\n-    git.run(\"fetch\", \"--quiet\", configuration.fork_remote, configuration.upstream_base)\n+    git.fetch(configuration.fork_remote, configuration.upstream_base)\n     return FastForwardReport(\n         FastForwardOutcome.PUSHED,\n         upstream_reference,\n         fork_reference,\n         upstream_commit,\n     )\n \n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/github/tests/github/test_release_version.py",
+   "line": 600,
+   "is_wrong": true,
+   "difference": "--- packages/github/tests/github/test_release_version.py\n+++ packages/github/tests/github/test_release_version.py\n@@ -592,17 +592,17 @@\n         Push a change to the remote's ``main``, and check it out in the runner as the\n         workflow's checkout does.\n \n         :param changed: The file the change writes to.\n         :return: The merged commit.\n         \"\"\"\n         change_and_commit(self.repository, changed)\n         self.repository.git.run(\"push\", \"--quiet\", \"origin\", \"HEAD:main\")\n-        self.runner.run(\"fetch\", \"--quiet\", \"--tags\", \"origin\")\n+        git.fetch(configuration.fork_remote, configuration.upstream_base)\n         self.runner.run(\"checkout\", \"--quiet\", \"--detach\", \"origin/main\")\n         return self.repository.git.commit_at(reference=\"HEAD\")\n \n \n @pytest.fixture\n def published_checkout(released_checkout, tmp_path) -> PublishedCheckout:\n     \"\"\"\n     :return: The released checkout, published to a scratch remote with its tag."
+  }
+ ]
+}

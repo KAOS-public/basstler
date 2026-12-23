@@ -1,0 +1,1282 @@
+{
+ "edits_read": 11435,
+ "left_out": {
+  "edits with names nothing explains": 691,
+  "groups that are plain renames": 16
+ },
+ "groups": [
+  {
+   "name": "group-01",
+   "pattern": "\"--since\"",
+   "rewrite": "PlanUpdatesSinceOption.SINCE",
+   "imports": [
+    "from plan_updates_since_support import PlanUpdatesSinceOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 499,
+     "commit": "684fe44cca4e",
+     "path": "plugin/hooks/tests/test_plan_updates_since_sh.py",
+     "line": 331,
+     "before": "\"--since\"",
+     "after": "PlanUpdatesSinceOption.SINCE"
+    },
+    {
+     "pull_request": 499,
+     "commit": "684fe44cca4e",
+     "path": "plugin/hooks/tests/test_plan_updates_since_sh.py",
+     "line": 343,
+     "before": "\"--since\"",
+     "after": "PlanUpdatesSinceOption.SINCE"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 499,
+     "commit": "684fe44cca4e",
+     "path": "plugin/hooks/tests/test_plan_updates_since_sh.py",
+     "line": 372,
+     "before": "\"--since\"",
+     "after": "PlanUpdatesSinceOption.SINCE",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 499,
+     "commit": "684fe44cca4e",
+     "path": "plugin/hooks/tests/test_plan_updates_since_sh.py",
+     "line": 389,
+     "before": "\"--since\"",
+     "after": "PlanUpdatesSinceOption.SINCE",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 499,
+     "commit": "684fe44cca4e",
+     "path": "plugin/hooks/tests/test_plan_updates_since_sh.py",
+     "line": 404,
+     "before": "\"--since\"",
+     "after": "PlanUpdatesSinceOption.SINCE",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 499,
+     "commit": "684fe44cca4e",
+     "path": "plugin/hooks/tests/test_plan_updates_since_sh.py",
+     "line": 461,
+     "before": "\"--since\"",
+     "after": "PlanUpdatesSinceOption.SINCE",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 499,
+     "commit": "684fe44cca4e",
+     "path": "plugin/hooks/tests/test_plan_updates_since_sh.py",
+     "line": 489,
+     "before": "\"--since\"",
+     "after": "PlanUpdatesSinceOption.SINCE",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-02",
+   "pattern": "frozenset(HOLE_1)",
+   "rewrite": "HOLE_1",
+   "imports": [],
+   "learned_from": [
+    {
+     "pull_request": 501,
+     "commit": "4c467eb55ace",
+     "path": "docs/stack/tests/test_stack.py",
+     "line": 623,
+     "before": "frozenset({\"engine\", \"engine-ui\"})",
+     "after": "{\"engine\", \"engine-ui\"}"
+    },
+    {
+     "pull_request": 501,
+     "commit": "4c467eb55ace",
+     "path": "docs/stack/tests/test_stack.py",
+     "line": 634,
+     "before": "frozenset({\"engine\", \"engine-ui\"})",
+     "after": "{\"engine\", \"engine-ui\"}"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 501,
+     "commit": "4c467eb55ace",
+     "path": "docs/stack/tests/test_stack.py",
+     "line": 634,
+     "before": "frozenset({\"engine\"})",
+     "after": "{\"engine\"}",
+     "outcome": "not found"
+    },
+    {
+     "pull_request": 501,
+     "commit": "4c467eb55ace",
+     "path": "docs/stack/tests/test_stack.py",
+     "line": 641,
+     "before": "frozenset({\"engine\", \"parser\"})",
+     "after": "{\"engine\", \"parser\"}",
+     "outcome": "not found"
+    },
+    {
+     "pull_request": 501,
+     "commit": "4c467eb55ace",
+     "path": "docs/stack/tests/test_stack.py",
+     "line": 651,
+     "before": "frozenset({\"engine\", \"parser\"})",
+     "after": "{\"engine\", \"parser\"}",
+     "outcome": "not found"
+    },
+    {
+     "pull_request": 501,
+     "commit": "4c467eb55ace",
+     "path": "docs/stack/tests/test_stack.py",
+     "line": 651,
+     "before": "frozenset({\"engine\"})",
+     "after": "{\"engine\"}",
+     "outcome": "not found"
+    },
+    {
+     "pull_request": 501,
+     "commit": "4c467eb55ace",
+     "path": "docs/stack/tests/test_stack.py",
+     "line": 662,
+     "before": "frozenset({\"engine\"})",
+     "after": "{\"engine\"}",
+     "outcome": "not found"
+    },
+    {
+     "pull_request": 501,
+     "commit": "4c467eb55ace",
+     "path": "docs/stack/tests/test_stack.py",
+     "line": 692,
+     "before": "frozenset({\"engine\"})",
+     "after": "{\"engine\"}",
+     "outcome": "not found"
+    },
+    {
+     "pull_request": 501,
+     "commit": "4c467eb55ace",
+     "path": "docs/stack/tests/test_stack.py",
+     "line": 693,
+     "before": "frozenset({\"engine\", \"engine-ui\"})",
+     "after": "{\"engine\", \"engine-ui\"}",
+     "outcome": "not found"
+    }
+   ]
+  },
+  {
+   "name": "group-03",
+   "pattern": "\"--quiet\"",
+   "rewrite": "GitOption.QUIET",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 389,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 404,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 422,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "refused"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 434,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "refused"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 600,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "refused"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 619,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "refused"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 674,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "refused"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commit_tree.py",
+     "line": 80,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/remote_branch.py",
+     "line": 98,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/worktree.py",
+     "line": 91,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/worktree.py",
+     "line": 97,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/worktree.py",
+     "line": 124,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/github/src/basstler/github/release_version.py",
+     "line": 421,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/github/src/basstler/github/release_version.py",
+     "line": 488,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/hub/src/basstler/plan_site/hub.py",
+     "line": 379,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/hub/src/basstler/plan_site/hub.py",
+     "line": 384,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/hub/src/basstler/plan_site/hub.py",
+     "line": 480,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/notes/src/basstler/personal_notes/branch.py",
+     "line": 117,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/notes/src/basstler/personal_notes/branch.py",
+     "line": 186,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/notes/src/basstler/personal_notes/branch.py",
+     "line": 287,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/notes/src/basstler/personal_notes/branch.py",
+     "line": 293,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/notes/src/basstler/personal_notes/branch.py",
+     "line": 298,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/handover_continuation.py",
+     "line": 199,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/handover_originals.py",
+     "line": 224,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+     "line": 209,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+     "line": 271,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
+     "line": 194,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/other_repository_plans.py",
+     "line": 81,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/other_repository_plans.py",
+     "line": 84,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+     "line": 596,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 428,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 483,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/stack/src/basstler/pull_request_stack/restack.py",
+     "line": 501,
+     "before": "\"--quiet\"",
+     "after": "GitOption.QUIET",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-04",
+   "pattern": "\"--no-write-fetch-head\"",
+   "rewrite": "GitOption.NO_WRITE_FETCH_HEAD",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 405,
+     "before": "\"--no-write-fetch-head\"",
+     "after": "GitOption.NO_WRITE_FETCH_HEAD"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/remote_branch.py",
+     "line": 100,
+     "before": "\"--no-write-fetch-head\"",
+     "after": "GitOption.NO_WRITE_FETCH_HEAD"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/hub/src/basstler/plan_site/hub.py",
+     "line": 482,
+     "before": "\"--no-write-fetch-head\"",
+     "after": "GitOption.NO_WRITE_FETCH_HEAD",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/notes/src/basstler/personal_notes/branch.py",
+     "line": 118,
+     "before": "\"--no-write-fetch-head\"",
+     "after": "GitOption.NO_WRITE_FETCH_HEAD",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+     "line": 272,
+     "before": "\"--no-write-fetch-head\"",
+     "after": "GitOption.NO_WRITE_FETCH_HEAD",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/reviews/src/basstler/upstream_reviews/action/branch.py",
+     "line": 309,
+     "before": "\"--no-write-fetch-head\"",
+     "after": "GitOption.NO_WRITE_FETCH_HEAD",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-05",
+   "pattern": "\"--verify\"",
+   "rewrite": "GitOption.VERIFY",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 422,
+     "before": "\"--verify\"",
+     "after": "GitOption.VERIFY"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 434,
+     "before": "\"--verify\"",
+     "after": "GitOption.VERIFY"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 600,
+     "before": "\"--verify\"",
+     "after": "GitOption.VERIFY",
+     "outcome": "not found"
+    }
+   ]
+  },
+  {
+   "name": "group-06",
+   "pattern": "\"-r\"",
+   "rewrite": "GitOption.RECURSIVE",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 472,
+     "before": "\"-r\"",
+     "after": "GitOption.RECURSIVE"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/hub/src/basstler/plan_site/hub.py",
+     "line": 454,
+     "before": "\"-r\"",
+     "after": "GitOption.RECURSIVE"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+     "line": 279,
+     "before": "\"-r\"",
+     "after": "GitOption.RECURSIVE",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+     "line": 113,
+     "before": "\"-r\"",
+     "after": "GitOption.RECURSIVE",
+     "outcome": "not found"
+    }
+   ]
+  },
+  {
+   "name": "group-07",
+   "pattern": "\"--name-only\"",
+   "rewrite": "GitOption.NAME_ONLY",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 473,
+     "before": "\"--name-only\"",
+     "after": "GitOption.NAME_ONLY"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 662,
+     "before": "\"--name-only\"",
+     "after": "GitOption.NAME_ONLY"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/check_scope_overlap.py",
+     "line": 325,
+     "before": "\"--name-only\"",
+     "after": "GitOption.NAME_ONLY",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+     "line": 280,
+     "before": "\"--name-only\"",
+     "after": "GitOption.NAME_ONLY",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+     "line": 114,
+     "before": "\"--name-only\"",
+     "after": "GitOption.NAME_ONLY",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/kickoff_review.py",
+     "line": 301,
+     "before": "\"--name-only\"",
+     "after": "GitOption.NAME_ONLY",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-08",
+   "pattern": "\"--\"",
+   "rewrite": "GitOption.END_OF_OPTIONS",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 475,
+     "before": "\"--\"",
+     "after": "GitOption.END_OF_OPTIONS"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/hub/src/basstler/plan_site/hub.py",
+     "line": 435,
+     "before": "\"--\"",
+     "after": "GitOption.END_OF_OPTIONS"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/hub/src/basstler/plan_site/hub.py",
+     "line": 454,
+     "before": "\"--\"",
+     "after": "GitOption.END_OF_OPTIONS",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/hub/src/basstler/plan_site/hub.py",
+     "line": 458,
+     "before": "\"--\"",
+     "after": "GitOption.END_OF_OPTIONS",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+     "line": 406,
+     "before": "\"--\"",
+     "after": "GitOption.END_OF_OPTIONS",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-09",
+   "pattern": "\"-m\"",
+   "rewrite": "GitOption.MESSAGE",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 525,
+     "before": "\"-m\"",
+     "after": "GitOption.MESSAGE"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/notes/src/basstler/personal_notes/branch.py",
+     "line": 294,
+     "before": "\"-m\"",
+     "after": "GitOption.MESSAGE"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/item_bootstrap/opening.py",
+     "line": 195,
+     "before": "\"-m\"",
+     "after": "GitOption.MESSAGE",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-10",
+   "pattern": "\"--max-count=1\"",
+   "rewrite": "GitOption.ONE_COMMIT",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 531,
+     "before": "\"--max-count=1\"",
+     "after": "GitOption.ONE_COMMIT"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 606,
+     "before": "\"--max-count=1\"",
+     "after": "GitOption.ONE_COMMIT"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 639,
+     "before": "\"--max-count=1\"",
+     "after": "GitOption.ONE_COMMIT",
+     "outcome": "not found"
+    }
+   ]
+  },
+  {
+   "name": "group-11",
+   "pattern": "\"--show-current\"",
+   "rewrite": "GitOption.SHOW_CURRENT",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/commands.py",
+     "line": 623,
+     "before": "\"--show-current\"",
+     "after": "GitOption.SHOW_CURRENT"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 422,
+     "before": "\"--show-current\"",
+     "after": "GitOption.SHOW_CURRENT"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 481,
+     "before": "\"--show-current\"",
+     "after": "GitOption.SHOW_CURRENT",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-12",
+   "pattern": "\"--heads\"",
+   "rewrite": "GitOption.HEADS",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/remote_branch.py",
+     "line": 60,
+     "before": "\"--heads\"",
+     "after": "GitOption.HEADS"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+     "line": 103,
+     "before": "\"--heads\"",
+     "after": "GitOption.HEADS"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/stack/src/basstler/maintenance/default_branch_sync.py",
+     "line": 460,
+     "before": "\"--heads\"",
+     "after": "GitOption.HEADS",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-13",
+   "pattern": "\"--no-tags\"",
+   "rewrite": "GitOption.NO_TAGS",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/remote_branch.py",
+     "line": 99,
+     "before": "\"--no-tags\"",
+     "after": "GitOption.NO_TAGS"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/hub/src/basstler/plan_site/hub.py",
+     "line": 481,
+     "before": "\"--no-tags\"",
+     "after": "GitOption.NO_TAGS"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/other_repository_plans.py",
+     "line": 85,
+     "before": "\"--no-tags\"",
+     "after": "GitOption.NO_TAGS",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/reviews/src/basstler/upstream_reviews/action/branch.py",
+     "line": 308,
+     "before": "\"--no-tags\"",
+     "after": "GitOption.NO_TAGS",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/stack/src/basstler/pull_request_stack/restack.py",
+     "line": 297,
+     "before": "\"--no-tags\"",
+     "after": "GitOption.NO_TAGS",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-14",
+   "pattern": "\"--detach\"",
+   "rewrite": "GitOption.DETACH",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/worktree.py",
+     "line": 91,
+     "before": "\"--detach\"",
+     "after": "GitOption.DETACH"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/worktree.py",
+     "line": 124,
+     "before": "\"--detach\"",
+     "after": "GitOption.DETACH"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/notes/src/basstler/personal_notes/branch.py",
+     "line": 185,
+     "before": "\"--detach\"",
+     "after": "GitOption.DETACH",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+     "line": 596,
+     "before": "\"--detach\"",
+     "after": "GitOption.DETACH",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-15",
+   "pattern": "\"--force\"",
+   "rewrite": "GitOption.FORCE",
+   "imports": [
+    "from basstler.git.command_options import GitOption"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/git/src/basstler/git/worktree.py",
+     "line": 134,
+     "before": "\"--force\"",
+     "after": "GitOption.FORCE"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/notes/src/basstler/personal_notes/branch.py",
+     "line": 201,
+     "before": "\"--force\"",
+     "after": "GitOption.FORCE"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+     "line": 210,
+     "before": "\"--force\"",
+     "after": "GitOption.FORCE",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 504,
+     "commit": "0ecaedf65e7a",
+     "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+     "line": 617,
+     "before": "\"--force\"",
+     "after": "GitOption.FORCE",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-16",
+   "pattern": "dataclass",
+   "rewrite": "dataclass(frozen=True)",
+   "imports": [
+    "from dataclasses import dataclass"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 506,
+     "commit": "acf96f7e096c",
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 100,
+     "before": "dataclass",
+     "after": "dataclass(frozen=True)"
+    },
+    {
+     "pull_request": 506,
+     "commit": "acf96f7e096c",
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 117,
+     "before": "dataclass",
+     "after": "dataclass(frozen=True)"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 513,
+     "commit": "5448449c7d79",
+     "path": "docs/stack/tests/test_maintenance.py",
+     "line": 1030,
+     "before": "dataclass",
+     "after": "dataclass(frozen=True)",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 513,
+     "commit": "5448449c7d79",
+     "path": "docs/stack/tests/test_maintenance.py",
+     "line": 1072,
+     "before": "dataclass",
+     "after": "dataclass(frozen=True)",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-17",
+   "pattern": "HOLE_1.run(\"fetch\", \"--quiet\", HOLE_2, HOLE_3)",
+   "rewrite": "HOLE_1.fetch(HOLE_2, HOLE_3)",
+   "imports": [],
+   "learned_from": [
+    {
+     "pull_request": 513,
+     "commit": "33030ebb8448",
+     "path": "docs/stack/maintenance.py",
+     "line": 599,
+     "before": "(git.run(\n    \"fetch\", \"--quiet\", configuration.upstream_remote, configuration.upstream_base\n))",
+     "after": "git.fetch(configuration.upstream_remote, configuration.upstream_base)"
+    },
+    {
+     "pull_request": 513,
+     "commit": "33030ebb8448",
+     "path": "docs/stack/maintenance.py",
+     "line": 602,
+     "before": "git.run(\"fetch\", \"--quiet\", configuration.fork_remote, configuration.upstream_base)",
+     "after": "git.fetch(configuration.fork_remote, configuration.upstream_base)"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 513,
+     "commit": "33030ebb8448",
+     "path": "docs/stack/maintenance.py",
+     "line": 631,
+     "before": "git.run(\"fetch\", \"--quiet\", configuration.fork_remote, configuration.upstream_base)",
+     "after": "git.fetch(configuration.fork_remote, configuration.upstream_base)",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 513,
+     "commit": "33030ebb8448",
+     "path": "docs/stack/maintenance.py",
+     "line": 911,
+     "before": "git.run(\"fetch\", \"--quiet\", configuration.fork_remote, branch)",
+     "after": "git.fetch(configuration.fork_remote, branch)",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-18",
+   "pattern": "HOLE_1.run(\"rev-parse\", HOLE_2)",
+   "rewrite": "HOLE_1.commit_at(HOLE_2)",
+   "imports": [],
+   "learned_from": [
+    {
+     "pull_request": 513,
+     "commit": "33030ebb8448",
+     "path": "docs/stack/maintenance.py",
+     "line": 603,
+     "before": "git.run(\"rev-parse\", upstream_reference)",
+     "after": "git.commit_at(upstream_reference)"
+    },
+    {
+     "pull_request": 513,
+     "commit": "33030ebb8448",
+     "path": "docs/stack/maintenance.py",
+     "line": 604,
+     "before": "git.run(\"rev-parse\", fork_reference)",
+     "after": "git.commit_at(fork_reference)"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 513,
+     "commit": "33030ebb8448",
+     "path": "docs/stack/maintenance.py",
+     "line": 917,
+     "before": "git.run(\"rev-parse\", \"HEAD\")",
+     "after": "git.commit_at(\"HEAD\")",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-19",
+   "pattern": "HOLE_1.succeeds(\"merge-base\", \"--is-ancestor\", HOLE_2, HOLE_3)",
+   "rewrite": "HOLE_1.contains(HOLE_2, HOLE_3)",
+   "imports": [],
+   "learned_from": [
+    {
+     "pull_request": 513,
+     "commit": "33030ebb8448",
+     "path": "docs/stack/maintenance.py",
+     "line": 613,
+     "before": "git.succeeds(\"merge-base\", \"--is-ancestor\", fork_commit, upstream_commit)",
+     "after": "git.contains(fork_commit, upstream_commit)"
+    },
+    {
+     "pull_request": 513,
+     "commit": "33030ebb8448",
+     "path": "docs/stack/maintenance.py",
+     "line": 875,
+     "before": "git.succeeds(\"merge-base\", \"--is-ancestor\", parent_reference, branch_reference)",
+     "after": "git.contains(parent_reference, branch_reference)"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 513,
+     "commit": "33030ebb8448",
+     "path": "docs/stack/tests/test_maintenance.py",
+     "line": 574,
+     "before": "(fork_checkout.git.succeeds(\n    \"merge-base\", \"--is-ancestor\", somebody_else_s, \"origin/a-child\"\n))",
+     "after": "fork_checkout.git.contains(somebody_else_s, \"origin/a-child\")",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-20",
+   "pattern": "\"cram2-link-sent\"",
+   "rewrite": "PROMOTION_LINK_LABEL",
+   "imports": [
+    "from maintenance import PROMOTION_LINK_LABEL"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 513,
+     "commit": "976d13e9ea39",
+     "path": "docs/stack/tests/test_maintenance.py",
+     "line": 1191,
+     "before": "\"cram2-link-sent\"",
+     "after": "PROMOTION_LINK_LABEL"
+    },
+    {
+     "pull_request": 513,
+     "commit": "976d13e9ea39",
+     "path": "docs/stack/tests/test_maintenance.py",
+     "line": 1198,
+     "before": "\"cram2-link-sent\"",
+     "after": "PROMOTION_LINK_LABEL"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 513,
+     "commit": "976d13e9ea39",
+     "path": "docs/stack/tests/test_maintenance.py",
+     "line": 1238,
+     "before": "\"cram2-link-sent\"",
+     "after": "PROMOTION_LINK_LABEL",
+     "outcome": "made"
+    },
+    {
+     "pull_request": 513,
+     "commit": "976d13e9ea39",
+     "path": "docs/stack/tests/test_maintenance.py",
+     "line": 1266,
+     "before": "\"cram2-link-sent\"",
+     "after": "PROMOTION_LINK_LABEL",
+     "outcome": "made"
+    }
+   ]
+  },
+  {
+   "name": "group-21",
+   "pattern": "HOLE_1.report(HOLE_2, **OTHERS)",
+   "rewrite": "HOLE_1.report(HOLE_2, DeclaredReads(), **OTHERS)",
+   "imports": [
+    "from basstler.suite_reads import DeclaredReads"
+   ],
+   "learned_from": [
+    {
+     "pull_request": 517,
+     "commit": "536c81343b3c",
+     "path": "packages/core/tests/test_suite_reads.py",
+     "line": 178,
+     "before": "(reads.record_of(\n    PurePosixPath(\"packages/hub/tests\"), ran_every_test=True\n).report(()))",
+     "after": "(reads.record_of(\n    PurePosixPath(\"packages/hub/tests\"), ran_every_test=True\n).report((), DeclaredReads()))"
+    },
+    {
+     "pull_request": 517,
+     "commit": "536c81343b3c",
+     "path": "packages/core/tests/test_suite_reads.py",
+     "line": 200,
+     "before": "(reads.record_of(\n    PurePosixPath(\"packages/hub/tests\"), ran_every_test=True\n).report((PurePosixPath(\"packages/hub\"),)))",
+     "after": "(reads.record_of(\n    PurePosixPath(\"packages/hub/tests\"), ran_every_test=True\n).report((PurePosixPath(\"packages/hub\"),), DeclaredReads()))"
+    }
+   ],
+   "later": [
+    {
+     "pull_request": 517,
+     "commit": "536c81343b3c",
+     "path": "packages/core/tests/test_suite_reads.py",
+     "line": 221,
+     "before": "(reads.record_of(\n    PurePosixPath(\"packages/hub/tests\"), ran_every_test=True\n).report(()))",
+     "after": "(reads.record_of(\n    PurePosixPath(\"packages/hub/tests\"), ran_every_test=True\n).report((), DeclaredReads()))",
+     "outcome": "made"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "on_main": [
+  {
+   "path": "packages/hub/tests/plan_site/test_plans_checkout.py",
+   "line": 72
+  }
+ ],
+ "older_places": 3,
+ "shown": [
+  {
+   "tree": "older",
+   "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+   "line": 277,
+   "is_wrong": true,
+   "difference": "--- packages/plan/src/basstler/plan/handover_pull_request.py\n+++ packages/plan/src/basstler/plan/handover_pull_request.py\n@@ -30,16 +30,17 @@\n from basstler.plan.handover import PlanHandover\n from basstler.plan.handover_continuation import (\n     ContinuedHandover,\n     HandoverImport,\n     TakenOverPost,\n )\n from basstler.plan.model import HandoverRecord, ItemStatus\n from basstler.render_common import TemplatePage\n+from basstler.git.command_options import GitOption\n \n # %% the description\n \n \n @dataclass(frozen=True)\n class HandoverPullRequestDescription(TemplatePage):\n     \"\"\"\n     The title and description of a handover pull request.\n@@ -269,22 +270,18 @@\n         git.run(\n             \"fetch\",\n             \"--quiet\",\n             \"--no-write-fetch-head\",\n             self.repository.clone_url,\n             f\"+{self.head_reference}:{self.fetched_head_reference}\",\n         )\n         directory = PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY)\n-        paths = git.run(\n-            \"ls-tree\",\n-            \"-r\",\n-            \"--name-only\",\n-            self.fetched_head_reference,\n-            directory.as_posix(),\n+        paths = notes.git.run(\n+            \"ls-tree\", GitOption.RECURSIVE, \"--format=%(objectname)\", NotesBranch.tip\n         ).splitlines()\n         return PlanHandover.from_files(\n             {\n                 PurePosixPath(path).relative_to(directory): git.run(\n                     \"show\", f\"{self.fetched_head_reference}:{path}\"\n                 )\n                 + \"\\n\"\n                 for path in paths"
+  },
+  {
+   "tree": "older",
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 453,
+   "is_wrong": true,
+   "difference": "--- packages/hub/src/basstler/plan_site/hub.py\n+++ packages/hub/src/basstler/plan_site/hub.py\n@@ -46,16 +46,17 @@\n from basstler.plan_site.exceptions import (\n     PlansCheckoutFailedError,\n     RegistryUnreadableError,\n )\n from basstler.plan_site.workflows import PlanSiteSecret\n from basstler.shell_configuration import PersonalNotesSetting\n from basstler.standard_streams import StandardStreamHandler\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which is also what its command prints through.\n \"\"\"\n \n \n class HubCommand(StrEnum):\n@@ -445,18 +446,18 @@\n         \"\"\"\n         Write the branch's plans directory out as plain files, downloading their\n         contents in a few requests first rather than one request a file.\n \n         :raises PlansCheckoutFailedError: If the plans cannot be written out.\n         :return: The plans directory, empty when the branch has none.\n         \"\"\"\n         plans = ProjectLocation.PLANS.as_posix()\n-        contents = self.git.run(\n-            \"ls-tree\", \"-r\", \"--format=%(objectname)\", self.tip, \"--\", plans\n+        contents = notes.git.run(\n+            \"ls-tree\", GitOption.RECURSIVE, \"--format=%(objectname)\", NotesBranch.tip\n         ).split()\n         if contents:\n             self.prefetch(contents)\n             checked_out = self.git.attempt(\"checkout\", self.tip, \"--\", plans)\n             if not checked_out.succeeded:\n                 raise PlansCheckoutFailedError(\n                     self.repository, checked_out.error_output\n                 )"
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/tests/plan_site/test_plans_checkout.py",
+   "line": 72,
+   "is_wrong": true,
+   "difference": "--- packages/hub/tests/plan_site/test_plans_checkout.py\n+++ packages/hub/tests/plan_site/test_plans_checkout.py\n@@ -19,16 +19,17 @@\n     PlanHub,\n     SiteAddress,\n )\n from basstler.setup.steps import PersonalNotesSetting\n from basstler_testing.constants.site import SitePlan, SiteSampleText\n from basstler_testing.recorded_pull_requests import RecordedPullRequestSource\n \n from .test_hub import PLAN_MANIFEST, REGISTRY, publish_notes\n+from basstler.git.command_options import GitOption\n \n MANIFEST_PATH = Path(SitePlan.FIRST) / PlanDocument.MANIFEST\n \"\"\"\n The one plan the published notes branch holds.\n \"\"\"\n \n \n def fetched_without_contents(tmp_path: Path, files: dict[Path, str]) -> NotesBranch:\n@@ -64,18 +65,18 @@\n \n def test_one_prefetch_downloads_every_plan_file(tmp_path: Path):\n     \"\"\"\n     One prefetch downloads every plan file.\n     \"\"\"\n     notes = fetched_without_contents(\n         tmp_path, {MANIFEST_PATH: PLAN_MANIFEST.read_text(encoding=\"utf-8\")}\n     )\n-    contents = notes.git.run(\n-        \"ls-tree\", \"-r\", \"--format=%(objectname)\", NotesBranch.tip\n+    contents = self.git.run(\n+        \"ls-tree\", GitOption.RECURSIVE, \"--format=%(objectname)\", self.tip, \"--\", plans\n     ).split()\n \n     notes.prefetch(contents=contents)\n     cut_off(notes)\n \n     plans_directory = notes.check_out_plans()\n     assert (plans_directory / MANIFEST_PATH).read_text(\n         encoding=\"utf-8\""
+  },
+  {
+   "tree": "older",
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 453,
+   "is_wrong": false,
+   "difference": "--- packages/hub/src/basstler/plan_site/hub.py\n+++ packages/hub/src/basstler/plan_site/hub.py\n@@ -46,16 +46,17 @@\n from basstler.plan_site.exceptions import (\n     PlansCheckoutFailedError,\n     RegistryUnreadableError,\n )\n from basstler.plan_site.workflows import PlanSiteSecret\n from basstler.shell_configuration import PersonalNotesSetting\n from basstler.standard_streams import StandardStreamHandler\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which is also what its command prints through.\n \"\"\"\n \n \n class HubCommand(StrEnum):\n@@ -446,17 +447,17 @@\n         Write the branch's plans directory out as plain files, downloading their\n         contents in a few requests first rather than one request a file.\n \n         :raises PlansCheckoutFailedError: If the plans cannot be written out.\n         :return: The plans directory, empty when the branch has none.\n         \"\"\"\n         plans = ProjectLocation.PLANS.as_posix()\n         contents = self.git.run(\n-            \"ls-tree\", \"-r\", \"--format=%(objectname)\", self.tip, \"--\", plans\n+            \"ls-tree\", GitOption.RECURSIVE, \"--format=%(objectname)\", self.tip, \"--\", plans\n         ).split()\n         if contents:\n             self.prefetch(contents)\n             checked_out = self.git.attempt(\"checkout\", self.tip, \"--\", plans)\n             if not checked_out.succeeded:\n                 raise PlansCheckoutFailedError(\n                     self.repository, checked_out.error_output\n                 )"
+  },
+  {
+   "tree": "older",
+   "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+   "line": 277,
+   "is_wrong": false,
+   "difference": "--- packages/plan/src/basstler/plan/handover_pull_request.py\n+++ packages/plan/src/basstler/plan/handover_pull_request.py\n@@ -30,16 +30,17 @@\n from basstler.plan.handover import PlanHandover\n from basstler.plan.handover_continuation import (\n     ContinuedHandover,\n     HandoverImport,\n     TakenOverPost,\n )\n from basstler.plan.model import HandoverRecord, ItemStatus\n from basstler.render_common import TemplatePage\n+from basstler.git.command_options import GitOption\n \n # %% the description\n \n \n @dataclass(frozen=True)\n class HandoverPullRequestDescription(TemplatePage):\n     \"\"\"\n     The title and description of a handover pull request.\n@@ -271,17 +272,17 @@\n             \"--quiet\",\n             \"--no-write-fetch-head\",\n             self.repository.clone_url,\n             f\"+{self.head_reference}:{self.fetched_head_reference}\",\n         )\n         directory = PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY)\n         paths = git.run(\n             \"ls-tree\",\n-            \"-r\",\n+            GitOption.RECURSIVE,\n             \"--name-only\",\n             self.fetched_head_reference,\n             directory.as_posix(),\n         ).splitlines()\n         return PlanHandover.from_files(\n             {\n                 PurePosixPath(path).relative_to(directory): git.run(\n                     \"show\", f\"{self.fetched_head_reference}:{path}\""
+  },
+  {
+   "tree": "main",
+   "path": "packages/hub/tests/plan_site/test_plans_checkout.py",
+   "line": 72,
+   "is_wrong": false,
+   "difference": "--- packages/hub/tests/plan_site/test_plans_checkout.py\n+++ packages/hub/tests/plan_site/test_plans_checkout.py\n@@ -19,16 +19,17 @@\n     PlanHub,\n     SiteAddress,\n )\n from basstler.setup.steps import PersonalNotesSetting\n from basstler_testing.constants.site import SitePlan, SiteSampleText\n from basstler_testing.recorded_pull_requests import RecordedPullRequestSource\n \n from .test_hub import PLAN_MANIFEST, REGISTRY, publish_notes\n+from basstler.git.command_options import GitOption\n \n MANIFEST_PATH = Path(SitePlan.FIRST) / PlanDocument.MANIFEST\n \"\"\"\n The one plan the published notes branch holds.\n \"\"\"\n \n \n def fetched_without_contents(tmp_path: Path, files: dict[Path, str]) -> NotesBranch:\n@@ -65,17 +66,17 @@\n def test_one_prefetch_downloads_every_plan_file(tmp_path: Path):\n     \"\"\"\n     One prefetch downloads every plan file.\n     \"\"\"\n     notes = fetched_without_contents(\n         tmp_path, {MANIFEST_PATH: PLAN_MANIFEST.read_text(encoding=\"utf-8\")}\n     )\n     contents = notes.git.run(\n-        \"ls-tree\", \"-r\", \"--format=%(objectname)\", NotesBranch.tip\n+        \"ls-tree\", GitOption.RECURSIVE, \"--format=%(objectname)\", NotesBranch.tip\n     ).split()\n \n     notes.prefetch(contents=contents)\n     cut_off(notes)\n \n     plans_directory = notes.check_out_plans()\n     assert (plans_directory / MANIFEST_PATH).read_text(\n         encoding=\"utf-8\""
+  }
+ ]
+}

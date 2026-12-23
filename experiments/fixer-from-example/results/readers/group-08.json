@@ -1,0 +1,67 @@
+{
+ "on_main": [
+  {
+   "path": "packages/basstler/tests/test_tests_workflow.py",
+   "line": 244
+  }
+ ],
+ "older_places": 4,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "packages/basstler/tests/test_tests_workflow.py",
+   "line": 244,
+   "is_wrong": false,
+   "difference": "--- packages/basstler/tests/test_tests_workflow.py\n+++ packages/basstler/tests/test_tests_workflow.py\n@@ -20,16 +20,17 @@\n from basstler_testing.workflow_definition import (\n     Workflow as ParsedWorkflow,\n )\n from basstler_testing.workflow_definition import (\n     ExpressionDelimiter,\n     WorkflowJob,\n     WorkflowKey,\n )\n+from basstler.git.command_options import GitOption\n \n # %% vocabulary\n \n \n class JobKey(StrEnum):\n     \"\"\"\n     The jobs of the tests workflow these tests read, by key.\n     \"\"\"\n@@ -236,17 +237,17 @@\n \n \n def test_a_pull_request_without_the_full_tests_label_runs_the_suites_it_affects():\n     \"\"\"\n     The changes since the base choose, and a file no suite reads runs none, as the user\n     chose; anything else, a push to main above all, passes nothing and runs every suite.\n     \"\"\"\n     expression = selection_expression()\n-    (words,) = (part for part in expression.split(\"'\") if part.startswith(\"--\"))\n+    (words,) = (part for part in expression.split(\"'\") if part.startswith(GitOption.END_OF_OPTIONS))\n \n     function, bound, _ = affected_tests.app.parse_args([\"run\", *shlex.split(words)])\n \n     assert (\n         function,\n         bound.arguments[\"changed_since\"],\n         bound.arguments[\"unread_file\"],\n         PULL_REQUEST_CONDITION in expression,"
+  },
+  {
+   "tree": "older",
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 458,
+   "is_wrong": true,
+   "difference": "--- packages/hub/src/basstler/plan_site/hub.py\n+++ packages/hub/src/basstler/plan_site/hub.py\n@@ -46,16 +46,17 @@\n from basstler.plan_site.exceptions import (\n     PlansCheckoutFailedError,\n     RegistryUnreadableError,\n )\n from basstler.plan_site.workflows import PlanSiteSecret\n from basstler.shell_configuration import PersonalNotesSetting\n from basstler.standard_streams import StandardStreamHandler\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which is also what its command prints through.\n \"\"\"\n \n \n class HubCommand(StrEnum):\n@@ -450,17 +451,17 @@\n         :return: The plans directory, empty when the branch has none.\n         \"\"\"\n         plans = ProjectLocation.PLANS.as_posix()\n         contents = self.git.run(\n             \"ls-tree\", \"-r\", \"--format=%(objectname)\", self.tip, \"--\", plans\n         ).split()\n         if contents:\n             self.prefetch(contents)\n-            checked_out = self.git.attempt(\"checkout\", self.tip, \"--\", plans)\n+            checked_out = self.git.attempt(\"checkout\", self.tip, GitOption.QUIET, plans)\n             if not checked_out.succeeded:\n                 raise PlansCheckoutFailedError(\n                     self.repository, checked_out.error_output\n                 )\n         plans_directory = self.git.working_directory / ProjectLocation.PLANS\n         plans_directory.mkdir(parents=True, exist_ok=True)\n         return plans_directory\n "
+  },
+  {
+   "tree": "older",
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 435,
+   "is_wrong": false,
+   "difference": "--- packages/hub/src/basstler/plan_site/hub.py\n+++ packages/hub/src/basstler/plan_site/hub.py\n@@ -46,16 +46,17 @@\n from basstler.plan_site.exceptions import (\n     PlansCheckoutFailedError,\n     RegistryUnreadableError,\n )\n from basstler.plan_site.workflows import PlanSiteSecret\n from basstler.shell_configuration import PersonalNotesSetting\n from basstler.standard_streams import StandardStreamHandler\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which is also what its command prints through.\n \"\"\"\n \n \n class HubCommand(StrEnum):\n@@ -427,17 +428,17 @@\n         \"\"\"\n         :param plan_directory_name: A plan's directory under the plans directory.\n         :return: When the branch first and last changed it, ``None`` when it never did.\n         \"\"\"\n         dates = self.git.run(\n             \"log\",\n             \"--format=%cI\",\n             self.tip,\n-            \"--\",\n+            GitOption.END_OF_OPTIONS,\n             (ProjectLocation.PLANS / plan_directory_name).as_posix(),\n         ).splitlines()\n         if not dates:\n             return None\n         return PlanHistory(\n             datetime.fromisoformat(dates[-1]), datetime.fromisoformat(dates[0])\n         )\n "
+  },
+  {
+   "tree": "older",
+   "path": "packages/rules/src/basstler/code_rules/package_boundaries.py",
+   "line": 406,
+   "is_wrong": false,
+   "difference": "--- packages/rules/src/basstler/code_rules/package_boundaries.py\n+++ packages/rules/src/basstler/code_rules/package_boundaries.py\n@@ -30,16 +30,17 @@\n from basstler.python_module import PythonModule\n from basstler.package_map import REQUIREMENT_NAME, Workspace\n from basstler.regular_expression import (\n     Anchor,\n     CharacterSet,\n     RegularExpression,\n     Separator,\n )\n+from basstler.git.command_options import GitOption\n \n # %% imports\n \n \n @dataclass(frozen=True, order=True)\n class HasImportedModule:\n     \"\"\"\n     Something that names a module of a distribution another module imports.\n@@ -398,17 +399,17 @@\n         listing = git.run(\n             \"diff\",\n             \"--name-status\",\n             \"--find-renames\",\n             \"--diff-filter=R\",\n             \"--relative\",\n             base_commit,\n             \"HEAD\",\n-            \"--\",\n+            GitOption.END_OF_OPTIONS,\n             str(self.workspace.root / WorkspaceLocation.PACKAGES),\n         )\n         new_module_by_old_module = {}\n         for line in listing.splitlines():\n             _, old_path, new_path = line.split(\"\\t\")\n             old_module = self.module_of_file(git.working_directory / old_path)\n             new_module = self.module_of_file(git.working_directory / new_path)\n             if old_path.endswith(\".py\") and old_module and new_module:"
+  },
+  {
+   "tree": "older",
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 435,
+   "is_wrong": true,
+   "difference": "--- packages/hub/src/basstler/plan_site/hub.py\n+++ packages/hub/src/basstler/plan_site/hub.py\n@@ -46,16 +46,17 @@\n from basstler.plan_site.exceptions import (\n     PlansCheckoutFailedError,\n     RegistryUnreadableError,\n )\n from basstler.plan_site.workflows import PlanSiteSecret\n from basstler.shell_configuration import PersonalNotesSetting\n from basstler.standard_streams import StandardStreamHandler\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which is also what its command prints through.\n \"\"\"\n \n \n class HubCommand(StrEnum):\n@@ -427,17 +428,17 @@\n         \"\"\"\n         :param plan_directory_name: A plan's directory under the plans directory.\n         :return: When the branch first and last changed it, ``None`` when it never did.\n         \"\"\"\n         dates = self.git.run(\n             \"log\",\n             \"--format=%cI\",\n             self.tip,\n-            \"--\",\n+            GitOption.QUIET,\n             (ProjectLocation.PLANS / plan_directory_name).as_posix(),\n         ).splitlines()\n         if not dates:\n             return None\n         return PlanHistory(\n             datetime.fromisoformat(dates[-1]), datetime.fromisoformat(dates[0])\n         )\n "
+  },
+  {
+   "tree": "older",
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 454,
+   "is_wrong": false,
+   "difference": "--- packages/hub/src/basstler/plan_site/hub.py\n+++ packages/hub/src/basstler/plan_site/hub.py\n@@ -46,16 +46,17 @@\n from basstler.plan_site.exceptions import (\n     PlansCheckoutFailedError,\n     RegistryUnreadableError,\n )\n from basstler.plan_site.workflows import PlanSiteSecret\n from basstler.shell_configuration import PersonalNotesSetting\n from basstler.standard_streams import StandardStreamHandler\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which is also what its command prints through.\n \"\"\"\n \n \n class HubCommand(StrEnum):\n@@ -446,17 +447,17 @@\n         Write the branch's plans directory out as plain files, downloading their\n         contents in a few requests first rather than one request a file.\n \n         :raises PlansCheckoutFailedError: If the plans cannot be written out.\n         :return: The plans directory, empty when the branch has none.\n         \"\"\"\n         plans = ProjectLocation.PLANS.as_posix()\n         contents = self.git.run(\n-            \"ls-tree\", \"-r\", \"--format=%(objectname)\", self.tip, \"--\", plans\n+            \"ls-tree\", \"-r\", \"--format=%(objectname)\", self.tip, GitOption.END_OF_OPTIONS, plans\n         ).split()\n         if contents:\n             self.prefetch(contents)\n             checked_out = self.git.attempt(\"checkout\", self.tip, \"--\", plans)\n             if not checked_out.succeeded:\n                 raise PlansCheckoutFailedError(\n                     self.repository, checked_out.error_output\n                 )"
+  },
+  {
+   "tree": "older",
+   "path": "packages/hub/src/basstler/plan_site/hub.py",
+   "line": 458,
+   "is_wrong": false,
+   "difference": "--- packages/hub/src/basstler/plan_site/hub.py\n+++ packages/hub/src/basstler/plan_site/hub.py\n@@ -46,16 +46,17 @@\n from basstler.plan_site.exceptions import (\n     PlansCheckoutFailedError,\n     RegistryUnreadableError,\n )\n from basstler.plan_site.workflows import PlanSiteSecret\n from basstler.shell_configuration import PersonalNotesSetting\n from basstler.standard_streams import StandardStreamHandler\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which is also what its command prints through.\n \"\"\"\n \n \n class HubCommand(StrEnum):\n@@ -450,17 +451,17 @@\n         :return: The plans directory, empty when the branch has none.\n         \"\"\"\n         plans = ProjectLocation.PLANS.as_posix()\n         contents = self.git.run(\n             \"ls-tree\", \"-r\", \"--format=%(objectname)\", self.tip, \"--\", plans\n         ).split()\n         if contents:\n             self.prefetch(contents)\n-            checked_out = self.git.attempt(\"checkout\", self.tip, \"--\", plans)\n+            checked_out = self.git.attempt(\"checkout\", self.tip, GitOption.END_OF_OPTIONS, plans)\n             if not checked_out.succeeded:\n                 raise PlansCheckoutFailedError(\n                     self.repository, checked_out.error_output\n                 )\n         plans_directory = self.git.working_directory / ProjectLocation.PLANS\n         plans_directory.mkdir(parents=True, exist_ok=True)\n         return plans_directory\n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/basstler/tests/test_tests_workflow.py",
+   "line": 244,
+   "is_wrong": true,
+   "difference": "--- packages/basstler/tests/test_tests_workflow.py\n+++ packages/basstler/tests/test_tests_workflow.py\n@@ -20,16 +20,17 @@\n from basstler_testing.workflow_definition import (\n     Workflow as ParsedWorkflow,\n )\n from basstler_testing.workflow_definition import (\n     ExpressionDelimiter,\n     WorkflowJob,\n     WorkflowKey,\n )\n+from basstler.git.command_options import GitOption\n \n # %% vocabulary\n \n \n class JobKey(StrEnum):\n     \"\"\"\n     The jobs of the tests workflow these tests read, by key.\n     \"\"\"\n@@ -236,17 +237,17 @@\n \n \n def test_a_pull_request_without_the_full_tests_label_runs_the_suites_it_affects():\n     \"\"\"\n     The changes since the base choose, and a file no suite reads runs none, as the user\n     chose; anything else, a push to main above all, passes nothing and runs every suite.\n     \"\"\"\n     expression = selection_expression()\n-    (words,) = (part for part in expression.split(\"'\") if part.startswith(\"--\"))\n+    (words,) = (part for part in expression.split(\"'\") if part.startswith(GitOption.QUIET))\n \n     function, bound, _ = affected_tests.app.parse_args([\"run\", *shlex.split(words)])\n \n     assert (\n         function,\n         bound.arguments[\"changed_since\"],\n         bound.arguments[\"unread_file\"],\n         PULL_REQUEST_CONDITION in expression,"
+  }
+ ]
+}

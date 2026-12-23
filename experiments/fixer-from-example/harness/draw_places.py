@@ -13,6 +13,8 @@ import sys
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
+import libcst
+from examples import EXPERIMENT
 from places import TreeFiles
 
 from basstler.code_learning.rule_file import RuleFile
@@ -129,12 +131,23 @@ class FoundPlace:
             ),
         )
 
-    def made_wrong(self, *, others: list[FoundPlace]) -> FoundPlace | None:
+    def made_wrong(
+        self, *, others: list[FoundPlace], wrong_code: str | None
+    ) -> FoundPlace | None:
         """
         :param others: Other places of the rule.
+        :param wrong_code: The code to put there, for a rule that puts the same
+            everywhere.
         :return: This place given the new code of another, so that it speaks of the wrong
             things; ``None`` where every other place has the same.
         """
+        if wrong_code is not None:
+            return replace(
+                self,
+                place=replace(
+                    self.place, replacement=libcst.parse_expression(wrong_code)
+                ),
+            )
         for other in others:
             if other.new_code != self.new_code:
                 return replace(
@@ -168,6 +181,7 @@ def found_places(*, rule: LearnedRule, root: Path, tree: str) -> list[FoundPlace
 if __name__ == "__main__":
     rule_path, main_root, older_root, output = (Path(name) for name in sys.argv[1:])
     learned = RuleFile(path=rule_path).load()
+    decoys = json.loads(TextFile(path=EXPERIMENT / "decoys.json").read())
     draw = random.Random(SEED)
     on_main = found_places(rule=learned, root=main_root, tree="main")
     draw.shuffle(on_main)
@@ -184,7 +198,10 @@ if __name__ == "__main__":
     shown = [place.drawn(is_wrong=False) for place in pool[:PLACE_COUNT]]
     candidates = pool[PLACE_COUNT:] + pool[:PLACE_COUNT]
     wrong = [
-        place.made_wrong(others=[other for other in pool if other is not place])
+        place.made_wrong(
+            others=[other for other in pool if other is not place],
+            wrong_code=decoys.get(rule_path.parent.name),
+        )
         for place in candidates
     ]
     shown.extend(

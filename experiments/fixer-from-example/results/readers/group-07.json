@@ -1,0 +1,126 @@
+{
+ "on_main": [
+  {
+   "path": "packages/stack/tests/pull_request_stack/test_restack.py",
+   "line": 321
+  },
+  {
+   "path": "packages/github/tests/github/test_release_version.py",
+   "line": 684
+  },
+  {
+   "path": "packages/reviews/tests/upstream_reviews/test_action.py",
+   "line": 332
+  },
+  {
+   "path": "packages/reviews/tests/upstream_reviews/test_mirror.py",
+   "line": 320
+  },
+  {
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 611
+  },
+  {
+   "path": "packages/reviews/tests/upstream_reviews/test_action.py",
+   "line": 270
+  },
+  {
+   "path": "packages/reviews/tests/upstream_reviews/test_action.py",
+   "line": 291
+  }
+ ],
+ "older_places": 11,
+ "shown": [
+  {
+   "tree": "main",
+   "path": "packages/reviews/tests/upstream_reviews/test_mirror.py",
+   "line": 320,
+   "is_wrong": false,
+   "difference": "--- packages/reviews/tests/upstream_reviews/test_mirror.py\n+++ packages/reviews/tests/upstream_reviews/test_mirror.py\n@@ -60,16 +60,17 @@\n     run,\n )\n from .test_command_line import (\n     RECORDED_PULL_REQUEST_NUMBER,\n     UPSTREAM,\n     Example,\n     failing_job_identifier,\n )\n+from basstler.git.command_options import GitOption\n \n FORK_PULL_REQUEST = PullRequestReference(repository=FORK, number=42)\n \"\"\"\n The fork pull request whose upstream review is mirrored.\n \"\"\"\n \n OTHER_FORK_PULL_REQUEST = PullRequestReference(repository=FORK, number=43)\n \"\"\"\n@@ -312,17 +313,17 @@\n     return MirrorRefreshes(fork=FORK, action_branch=fork.branch, upstream=UPSTREAM)\n \n \n def refresh_files(\n     fork: Fork, fork_pull_request: PullRequestReference\n ) -> dict[str, str]:\n     \"\"\":return: Every file on the pull request's refresh branch, by path.\"\"\"\n     branch = ActionBranch.name_refresh_branch(fork_pull_request=fork_pull_request)\n-    names = git(fork.remote, \"ls-tree\", \"-r\", \"--name-only\", branch).split()\n+    names = git(fork.remote, \"ls-tree\", \"-r\", GitOption.NAME_ONLY, branch).split()\n     return {name: git(fork.remote, \"show\", f\"{branch}:{name}\") for name in names}\n \n \n def test_a_refresh_is_pushed_on_its_pull_request_s_branch_beside_the_workflows(fork):\n     \"\"\"\n     A refresh is pushed on its pull request s branch beside the workflows.\n     \"\"\"\n     installation = ActionInstallation(branch_or_tag=BRANCH_OR_TAG)"
+  },
+  {
+   "tree": "main",
+   "path": "packages/reviews/tests/upstream_reviews/test_action.py",
+   "line": 270,
+   "is_wrong": false,
+   "difference": "--- packages/reviews/tests/upstream_reviews/test_action.py\n+++ packages/reviews/tests/upstream_reviews/test_action.py\n@@ -60,16 +60,17 @@\n \n from basstler_testing.constants.paths import RepositoryLocation\n from basstler_testing.plugin_manifest import PluginSource\n from basstler_testing.release_workflow import plugin_release_branch, release_branch\n from .test_command_line import (\n     UPSTREAM,\n     Example,\n )\n+from basstler.git.command_options import GitOption\n \n BRANCH_OR_TAG = \"v9.9.9\"\n \"\"\"\n The release the tests install.\n \"\"\"\n \n REQUEST_IDENTIFIER = \"0123456789abcdef\"\n \"\"\"\n@@ -262,17 +263,17 @@\n             ),\n             name=ActionBranch.NAME,\n         )\n \n     def files(self) -> dict[str, str]:\n         \"\"\":return: Every file on the remote's Action branch, by path, without its\n         final newline as the branch is written.\"\"\"\n         names = git(\n-            self.remote, \"ls-tree\", \"-r\", \"--name-only\", ActionBranch.NAME\n+            self.remote, \"ls-tree\", \"-r\", GitOption.NAME_ONLY, ActionBranch.NAME\n         ).split()\n         return {\n             name: git(self.remote, \"show\", f\"{ActionBranch.NAME}:{name}\")\n             for name in names\n         }\n \n     def request_branch(\n         self, *, identifier: str = REQUEST_IDENTIFIER"
+  },
+  {
+   "tree": "older",
+   "path": "packages/plan/src/basstler/plan/handover_pull_request.py",
+   "line": 280,
+   "is_wrong": true,
+   "difference": "--- packages/plan/src/basstler/plan/handover_pull_request.py\n+++ packages/plan/src/basstler/plan/handover_pull_request.py\n@@ -30,16 +30,17 @@\n from basstler.plan.handover import PlanHandover\n from basstler.plan.handover_continuation import (\n     ContinuedHandover,\n     HandoverImport,\n     TakenOverPost,\n )\n from basstler.plan.model import HandoverRecord, ItemStatus\n from basstler.render_common import TemplatePage\n+from basstler.git.command_options import GitOption\n \n # %% the description\n \n \n @dataclass(frozen=True)\n class HandoverPullRequestDescription(TemplatePage):\n     \"\"\"\n     The title and description of a handover pull request.\n@@ -272,17 +273,17 @@\n             \"--no-write-fetch-head\",\n             self.repository.clone_url,\n             f\"+{self.head_reference}:{self.fetched_head_reference}\",\n         )\n         directory = PurePosixPath(PlanHandoverLocation.PULL_REQUEST_DIRECTORY)\n         paths = git.run(\n             \"ls-tree\",\n             \"-r\",\n-            \"--name-only\",\n+            GitOption.RECURSIVE,\n             self.fetched_head_reference,\n             directory.as_posix(),\n         ).splitlines()\n         return PlanHandover.from_files(\n             {\n                 PurePosixPath(path).relative_to(directory): git.run(\n                     \"show\", f\"{self.fetched_head_reference}:{path}\"\n                 )"
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/pull_request_stack/test_restack.py",
+   "line": 321,
+   "is_wrong": true,
+   "difference": "--- packages/stack/tests/pull_request_stack/test_restack.py\n+++ packages/stack/tests/pull_request_stack/test_restack.py\n@@ -21,16 +21,17 @@\n from basstler.text_file import TextFile\n \n from basstler_testing.constants.environment import FileMode\n from basstler_testing.constants.stack import RemoteName, StackBranch\n from basstler_testing.fork_checkout import ForkCheckout\n from basstler_testing.github.recorded_client import RecordedGitHubClient\n \n from .listed_pull_requests import STACK_REPOSITORY, ListedPullRequests, stack_branch\n+from basstler.git.command_options import GitOption\n \n # %% building and restacking a stack\n \n \n class GitDirectory(StrEnum):\n     \"\"\"\n     The directories of a bare repository a test writes into.\n     \"\"\"\n@@ -313,17 +314,17 @@\n     )\n \n     run = restack(fork_checkout, listed, StackBranch.ENGINE_UI)\n \n     assert (\n         run.outcomes,\n         fork_checkout.run_git(\n             \"diff\",\n-            \"--name-only\",\n+            GitOption.RECURSIVE,\n             f\"{RemoteName.ORIGIN}/{StackBranch.BASE}\",\n             f\"{RemoteName.ORIGIN}/{StackBranch.ENGINE_UI}\",\n         ),\n         run.client.writes,\n     ) == (\n         {StackBranch.ENGINE_UI: BranchRestackOutcome.RESTACKED},\n         fork_checkout.own_file(branch=StackBranch.ENGINE_UI),\n         ["
+  },
+  {
+   "tree": "main",
+   "path": "packages/github/tests/github/test_release_version.py",
+   "line": 684,
+   "is_wrong": false,
+   "difference": "--- packages/github/tests/github/test_release_version.py\n+++ packages/github/tests/github/test_release_version.py\n@@ -45,16 +45,17 @@\n     release_workflow_file,\n )\n from basstler_testing.scratch_repository import (\n     ScratchRepository,\n     initialize_bare_repository,\n )\n from basstler_testing.script_runner import BashCommandRunner\n from basstler_testing.workflow_definition import Workflow\n+from basstler.git.command_options import GitOption\n \n \n class ReleaseSampleVersion(StrEnum):\n     \"\"\"\n     The versions the release-version tests tag or expect.\n     \"\"\"\n \n     RELEASED = \"1.0.0\"\n@@ -676,17 +677,17 @@\n     )\n \n     assert result.returncode == 0, result.stderr\n     plugin_commit = published_checkout.remote_commit(\n         reference=f\"{Branch.namespace}/{plugin_release_branch()}\"\n     )\n     changed = published_checkout.runner.run(\n         \"diff\",\n-        \"--name-only\",\n+        GitOption.NAME_ONLY,\n         f\"{merge_commit}:{BasstlerRepositoryLocation.PLUGIN.as_posix()}\",\n         plugin_commit,\n     )\n     assert (\n         changed == ReleaseRepositoryLocation.PLUGIN_MANIFEST.path_in_plugin.as_posix()\n     )\n \n "
+  },
+  {
+   "tree": "main",
+   "path": "packages/reviews/tests/upstream_reviews/test_action.py",
+   "line": 291,
+   "is_wrong": false,
+   "difference": "--- packages/reviews/tests/upstream_reviews/test_action.py\n+++ packages/reviews/tests/upstream_reviews/test_action.py\n@@ -60,16 +60,17 @@\n \n from basstler_testing.constants.paths import RepositoryLocation\n from basstler_testing.plugin_manifest import PluginSource\n from basstler_testing.release_workflow import plugin_release_branch, release_branch\n from .test_command_line import (\n     UPSTREAM,\n     Example,\n )\n+from basstler.git.command_options import GitOption\n \n BRANCH_OR_TAG = \"v9.9.9\"\n \"\"\"\n The release the tests install.\n \"\"\"\n \n REQUEST_IDENTIFIER = \"0123456789abcdef\"\n \"\"\"\n@@ -283,17 +284,17 @@\n                 git=GitCommandRunner(working_directory=self.clone), location=\"origin\"\n             ),\n             name=ActionBranch.name_request_branch(identifier=identifier),\n         )\n \n     def request_files(self, *, identifier: str = REQUEST_IDENTIFIER) -> dict[str, str]:\n         \"\"\":return: Every file on the request's branch, by path.\"\"\"\n         branch = ActionBranch.name_request_branch(identifier=identifier)\n-        names = git(self.remote, \"ls-tree\", \"-r\", \"--name-only\", branch).split()\n+        names = git(self.remote, \"ls-tree\", \"-r\", GitOption.NAME_ONLY, branch).split()\n         return {name: git(self.remote, \"show\", f\"{branch}:{name}\") for name in names}\n \n     def branches(self) -> list[str]:\n         \"\"\":return: Every branch on the remote.\"\"\"\n         return git(\n             self.remote, \"for-each-ref\", \"--format=%(refname:short)\", \"refs/heads\"\n         ).split()\n "
+  },
+  {
+   "tree": "older",
+   "path": "packages/plan/src/basstler/plan/check_scope_overlap.py",
+   "line": 325,
+   "is_wrong": false,
+   "difference": "--- packages/plan/src/basstler/plan/check_scope_overlap.py\n+++ packages/plan/src/basstler/plan/check_scope_overlap.py\n@@ -37,16 +37,17 @@\n from typing import Annotated, Any\n \n from cyclopts import App, Parameter\n \n from basstler.class_property import classproperty\n from basstler.exit_codes import CommandFailure, ExitCode, ScopeOverlapExitCode\n from basstler.git.commands import GitCommandRunner\n from basstler.standard_streams import StandardStreamHandler\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which is also what its command prints through.\n \"\"\"\n \n \n class ReportKey(StrEnum):\n@@ -317,17 +318,17 @@\n \n     :param repository_path: The repository to inspect.\n     :param base_branch: The branch the work ultimately targets.\n     :param branch: The candidate branch.\n     :raises UnknownBranchError: If either branch doesn't resolve.\n     :return: The changed paths, in git's own order.\n     \"\"\"\n     merge_base = run_git(repository_path, \"merge-base\", base_branch, branch)\n-    listing = run_git(repository_path, \"diff\", \"--name-only\", f\"{merge_base}..{branch}\")\n+    listing = run_git(repository_path, \"diff\", GitOption.NAME_ONLY, f\"{merge_base}..{branch}\")\n     return [line for line in listing.splitlines() if line]\n \n \n # %% the report\n \n \n def build_scope_report(\n     repository_path: Path,"
+  },
+  {
+   "tree": "older",
+   "path": "packages/plan/src/basstler/plan/kickoff_review.py",
+   "line": 301,
+   "is_wrong": false,
+   "difference": "--- packages/plan/src/basstler/plan/kickoff_review.py\n+++ packages/plan/src/basstler/plan/kickoff_review.py\n@@ -31,16 +31,17 @@\n     TurnEndPhase,\n     TurnEndStep,\n )\n from basstler.plan.locations import PlanStateLocation\n from basstler.playbook.playbook import PlaybookFile\n from basstler.playbook.transcript import SessionTranscript\n from basstler.standard_streams import StandardStreamHandler\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which is also what its command prints through.\n \"\"\"\n \n # %% the owed reviews\n \n@@ -293,17 +294,17 @@\n     def differs_from_base(self, owed: OwedReview) -> bool:\n         \"\"\"\n         :return: Whether the branch of *owed* has changes beyond its published base;\n             ``False`` while the checkout has no copy of that base.\n         \"\"\"\n         if self.git.commit_or_none(owed.base_reference) is None:\n             return False\n         return bool(\n-            self.git.run(\"diff\", \"--name-only\", f\"{owed.base_reference}...HEAD\")\n+            self.git.run(\"diff\", GitOption.NAME_ONLY, f\"{owed.base_reference}...HEAD\")\n         )\n \n \n @dataclass(frozen=True)\n class KickoffReviewStep(TurnEndStep):\n     \"\"\"\n     Asks for the checked-out branch's closing code review, and holds the later steps\n     until it has finished and its fixes are pushed."
+  },
+  {
+   "tree": "main",
+   "path": "packages/stack/tests/pull_request_stack/test_restack.py",
+   "line": 321,
+   "is_wrong": false,
+   "difference": "--- packages/stack/tests/pull_request_stack/test_restack.py\n+++ packages/stack/tests/pull_request_stack/test_restack.py\n@@ -21,16 +21,17 @@\n from basstler.text_file import TextFile\n \n from basstler_testing.constants.environment import FileMode\n from basstler_testing.constants.stack import RemoteName, StackBranch\n from basstler_testing.fork_checkout import ForkCheckout\n from basstler_testing.github.recorded_client import RecordedGitHubClient\n \n from .listed_pull_requests import STACK_REPOSITORY, ListedPullRequests, stack_branch\n+from basstler.git.command_options import GitOption\n \n # %% building and restacking a stack\n \n \n class GitDirectory(StrEnum):\n     \"\"\"\n     The directories of a bare repository a test writes into.\n     \"\"\"\n@@ -313,17 +314,17 @@\n     )\n \n     run = restack(fork_checkout, listed, StackBranch.ENGINE_UI)\n \n     assert (\n         run.outcomes,\n         fork_checkout.run_git(\n             \"diff\",\n-            \"--name-only\",\n+            GitOption.NAME_ONLY,\n             f\"{RemoteName.ORIGIN}/{StackBranch.BASE}\",\n             f\"{RemoteName.ORIGIN}/{StackBranch.ENGINE_UI}\",\n         ),\n         run.client.writes,\n     ) == (\n         {StackBranch.ENGINE_UI: BranchRestackOutcome.RESTACKED},\n         fork_checkout.own_file(branch=StackBranch.ENGINE_UI),\n         ["
+  },
+  {
+   "tree": "older",
+   "path": "packages/stack/src/basstler/stack/merge_probe.py",
+   "line": 51,
+   "is_wrong": true,
+   "difference": "--- packages/stack/src/basstler/stack/merge_probe.py\n+++ packages/stack/src/basstler/stack/merge_probe.py\n@@ -12,16 +12,17 @@\n from enum import StrEnum\n from pathlib import Path\n \n from basstler.exit_codes import StackExitCode\n from basstler.git.commands import GitCommandFailed, GitCommandRunner\n from basstler.stack.checkout import GitArgument, MergeTreeStatus\n from basstler.stack.report import MergeVerdict\n from basstler.standard_streams import StandardStreamHandler\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(__name__)\n \"\"\"\n This module's logger, which is also what its command prints through.\n \"\"\"\n \n # %% where the probed branches are kept\n \n@@ -43,17 +44,17 @@\n     \"\"\"\n \n \n class MergeTreeOption(StrEnum):\n     \"\"\"\n     The ``git merge-tree`` flags a probe passes beside :attr:`GitArgument.WRITE_TREE`.\n     \"\"\"\n \n-    NAME_ONLY = \"--name-only\"\n+    NAME_ONLY = GitOption.RECURSIVE\n     \"\"\"\n     Lists each conflicting path once, without its stages.\n     \"\"\"\n \n     NO_MESSAGES = \"--no-messages\"\n     \"\"\"\n     Leaves out the informational messages after the paths.\n     \"\"\""
+  },
+  {
+   "tree": "main",
+   "path": "packages/reviews/tests/upstream_reviews/test_action.py",
+   "line": 332,
+   "is_wrong": false,
+   "difference": "--- packages/reviews/tests/upstream_reviews/test_action.py\n+++ packages/reviews/tests/upstream_reviews/test_action.py\n@@ -60,16 +60,17 @@\n \n from basstler_testing.constants.paths import RepositoryLocation\n from basstler_testing.plugin_manifest import PluginSource\n from basstler_testing.release_workflow import plugin_release_branch, release_branch\n from .test_command_line import (\n     UPSTREAM,\n     Example,\n )\n+from basstler.git.command_options import GitOption\n \n BRANCH_OR_TAG = \"v9.9.9\"\n \"\"\"\n The release the tests install.\n \"\"\"\n \n REQUEST_IDENTIFIER = \"0123456789abcdef\"\n \"\"\"\n@@ -324,17 +325,17 @@\n     \"\"\"\n     Installing writes only the workflows and readme on their own branch.\n     \"\"\"\n     installation = ActionInstallation(branch_or_tag=BRANCH_OR_TAG)\n \n     assert installation.install(branch=fork.branch)\n \n     assert fork.files() == installation.files\n-    assert git(fork.remote, \"ls-tree\", \"--name-only\", \"main\") == \"project.txt\"\n+    assert git(fork.remote, \"ls-tree\", GitOption.NAME_ONLY, \"main\") == \"project.txt\"\n     assert git(fork.remote, \"rev-list\", \"--count\", ActionBranch.NAME) == \"1\"\n \n \n def test_installing_again_pushes_nothing(fork):\n     \"\"\"\n     Installing again pushes nothing.\n     \"\"\"\n     ActionInstallation(branch_or_tag=BRANCH_OR_TAG).install(branch=fork.branch)"
+  },
+  {
+   "tree": "older",
+   "path": "packages/plan/src/basstler/plan/item_bootstrap/documents.py",
+   "line": 114,
+   "is_wrong": false,
+   "difference": "--- packages/plan/src/basstler/plan/item_bootstrap/documents.py\n+++ packages/plan/src/basstler/plan/item_bootstrap/documents.py\n@@ -39,16 +39,17 @@\n from basstler.personal_notes.access import NotesRepositoryAccess\n from basstler.personal_notes.branch import PersonalNotesLocation\n from basstler.plugin_root import PluginRoot\n from basstler.shell_configuration import (\n     FetchedBranchReference,\n     ShellConfigurationFunction,\n )\n from basstler.text_file import TextFile\n+from basstler.git.command_options import GitOption\n \n # %% the plan on the personal-notes branch\n \n \n @dataclass(frozen=True)\n class ProjectCheckout:\n     \"\"\"\n     The repository a plan item is bootstrapped in, and the git commands run within it.\n@@ -106,17 +107,17 @@\n         \"\"\"\n         :param directory: A directory of the notes branch, relative to its root.\n         :return: Every file under *directory* on the fetched notes branch, relative to\n             its root; none when the branch has no such directory.\n         \"\"\"\n         listing = self.run_git(\n             \"ls-tree\",\n             \"-r\",\n-            \"--name-only\",\n+            GitOption.NAME_ONLY,\n             FetchedBranchReference.PERSONAL_NOTES,\n             directory.as_posix(),\n         )\n         return [PurePosixPath(path) for path in listing.splitlines()]\n \n     def check_out_manifests(self, destination: Path) -> PlanDirectory:\n         \"\"\"\n         Write every plan's manifest on the fetched notes branch out as plain files."
+  },
+  {
+   "tree": "main",
+   "path": "packages/core/src/basstler/affected_tests.py",
+   "line": 611,
+   "is_wrong": false,
+   "difference": "--- packages/core/src/basstler/affected_tests.py\n+++ packages/core/src/basstler/affected_tests.py\n@@ -32,16 +32,17 @@\n     UvVariable,\n )\n from basstler.exit_codes import ExitCode\n from basstler.locations import WholeRunLocation, WorkspaceLocation\n from basstler.package_map import Distribution, Workspace\n from basstler.program_call import ProgramCall\n from basstler.standard_streams import StandardStreamHandler\n from basstler.suite_reads import DeclaredReads, ReadTracer, RecordSuffix, SuiteRecord\n+from basstler.git.command_options import GitOption\n \n logger = StandardStreamHandler.logger_for(module_name=__name__)\n \"\"\"\n This module's logger, which prints the command's answer.\n \"\"\"\n \n # %% the selection\n \n@@ -603,17 +604,17 @@\n \n class GitDiffWord(StrEnum):\n     \"\"\"\n     The words git is called with to list the files changed since a revision.\n     \"\"\"\n \n     PROGRAM = \"git\"\n     DIFF = \"diff\"\n-    NAME_ONLY = \"--name-only\"\n+    NAME_ONLY = GitOption.NAME_ONLY\n     NO_RENAMES = \"--no-renames\"\n     NUL_SEPARATED = \"-z\"\n     SINCE_MERGE_BASE = \"...\"\n     HEAD = \"HEAD\"\n \n \n PATH_SEPARATOR = \"\\0\"\n \"\"\""
+  }
+ ]
+}
