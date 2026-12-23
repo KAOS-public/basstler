@@ -1,6 +1,6 @@
 """
-What a project's classes and functions are called, which arguments they take, and how the
-project calls them, read from its sources without running them.
+What a project's classes and functions are called, which arguments they take, and how
+the project calls them, read from its sources without running them.
 """
 
 from __future__ import annotations
@@ -76,9 +76,7 @@ class ParameterList:
             positional=tuple(
                 names[1:] if is_method and "staticmethod" not in decorators else names
             ),
-            keyword_only=tuple(
-                parameter.arg for parameter in function.args.kwonlyargs
-            ),
+            keyword_only=tuple(parameter.arg for parameter in function.args.kwonlyargs),
             takes_any_number=function.args.vararg is not None,
         )
 
@@ -157,9 +155,7 @@ class ClassNames:
                 for statement in definition.body
                 if isinstance(statement, ast.AnnAssign)
                 and isinstance(statement.target, ast.Name)
-                and cls.passes(
-                    call=statement.value, keyword="kw_only", constant=True
-                )
+                and cls.passes(call=statement.value, keyword="kw_only", constant=True)
             ),
             methods={
                 statement.name: ParameterList.from_function(
@@ -258,9 +254,7 @@ class CallHabit:
                 else ""
             ),
             function=final_name(expression=call.func),
-            keywords=frozenset(
-                keyword.arg for keyword in call.keywords if keyword.arg
-            ),
+            keywords=frozenset(keyword.arg for keyword in call.keywords if keyword.arg),
             is_positional=bool(call.args),
         )
 
@@ -417,10 +411,7 @@ class ProjectNames:
             name: self.classes_by_module[module, name]
             for name, module in reader.imported_from.items()
             if (module, name) in self.classes_by_module
-        } | {
-            each.name: each
-            for each in reader.classes
-        }
+        } | {each.name: each for each in reader.classes}
         return replace(
             self, classes=self.classes | {name: (each,) for name, each in meant.items()}
         )

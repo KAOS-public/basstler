@@ -195,8 +195,8 @@ class OutdatedBranch:
         Merge the rewrite with the rewrite repeated on both sides of the merge, so that
         only what the program does not repeat can conflict.
 
-        :param head: The branch, or the branch merged with the default branch before
-            the rewrite, which leaves the rewrite's own conflicts alone.
+        :param head: The branch, or the branch merged with the default branch before the
+            rewrite, which leaves the rewrite's own conflicts alone.
         :return: The branch after the rewrite.
         """
         shared = self.git.merge_base(first=head, second=self.rewrite_parent)

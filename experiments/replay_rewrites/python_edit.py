@@ -38,16 +38,25 @@ class ScopedEdit(libcst.CSTTransformer):
 
     @override
     def visit_ClassDef(self, node: libcst.ClassDef) -> None:
+        """
+        Enter a class.
+        """
         self.scopes.append(node)
 
     @override
     def visit_FunctionDef(self, node: libcst.FunctionDef) -> None:
+        """
+        Enter a function.
+        """
         self.scopes.append(node)
 
     @override
     def leave_ClassDef(
         self, original_node: libcst.ClassDef, updated_node: libcst.ClassDef
     ) -> libcst.ClassDef:
+        """
+        Leave a class.
+        """
         self.scopes.pop()
         return updated_node
 
@@ -55,6 +64,9 @@ class ScopedEdit(libcst.CSTTransformer):
     def leave_FunctionDef(
         self, original_node: libcst.FunctionDef, updated_node: libcst.FunctionDef
     ) -> libcst.FunctionDef:
+        """
+        Leave a function.
+        """
         self.scopes.pop()
         return updated_node
 

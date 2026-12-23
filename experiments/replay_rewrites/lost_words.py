@@ -9,13 +9,18 @@ Run from the repository's root, in a clone holding the commits::
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 from pathlib import Path
 
 from cyclopts import run
 
 from basstler.git.commands import GitCommandRunner
+from basstler.regular_expression import CharacterClass
+
+WORD = CharacterClass.WORD_CHARACTER.one_or_more().compiled()
+"""
+A name, a number or a word of text.
+"""
 
 
 def lost_words(clone: Path, name: str, head: str, default: str, result: str) -> None:
@@ -30,10 +35,12 @@ def lost_words(clone: Path, name: str, head: str, default: str, result: str) -> 
     """
     git = GitCommandRunner(working_directory=clone)
     base = git.merge_base(first=head, second=default)
-    changed = git.run("diff", "--name-only", "--no-renames", "--diff-filter=d", base, head)
+    changed = git.run(
+        "diff", "--name-only", "--no-renames", "--diff-filter=d", base, head
+    )
     for path in changed.splitlines():
         before, branch, main, after = (
-            Counter(re.findall(r"\w+", git.read_file_at(commit=commit, path=path) or ""))
+            Counter(WORD.findall(git.read_file_at(commit=commit, path=path) or ""))
             for commit in (base, head, default, result)
         )
         lost = {

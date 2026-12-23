@@ -11,7 +11,6 @@ in::
 from __future__ import annotations
 
 import os
-import re
 import subprocess
 from pathlib import Path
 
@@ -25,7 +24,9 @@ How the variables begin that describe the session a check is started from.
 """
 
 
-def check_result(checkout: Path, results: Path, name: str, commit: str, *tests: str) -> None:
+def check_result(
+    checkout: Path, results: Path, name: str, commit: str, *tests: str
+) -> None:
     """
     Append one line: the name, the commit, the last line of the test run and the tests
     that failed.
@@ -46,9 +47,7 @@ def check_result(checkout: Path, results: Path, name: str, commit: str, *tests: 
     }
     programs = checkout.resolve() / ".venv/bin"
     environment["PATH"] = f"{programs.as_posix()}{os.pathsep}{environment['PATH']}"
-    subprocess.run(
-        ["uv", "sync", "--quiet"], cwd=checkout, env=environment, check=True
-    )
+    subprocess.run(["uv", "sync", "--quiet"], cwd=checkout, env=environment, check=True)
     present = [test for test in tests if (checkout / test.partition("::")[0]).exists()]
     finished = subprocess.run(
         [
@@ -73,7 +72,9 @@ def check_result(checkout: Path, results: Path, name: str, commit: str, *tests: 
         check=False,
     )
     lines = finished.stdout.strip().splitlines()
-    failed = re.findall(r"^(?:FAILED|ERROR) (\S+)", finished.stdout, re.MULTILINE)
+    failed = [
+        line.split()[1] for line in lines if line.startswith(("FAILED ", "ERROR "))
+    ]
     with results.open("a", encoding="utf-8") as table:
         table.write("\t".join((name, lines[-1], " ".join(failed))) + "\n")
     print(name, lines[-1], failed[:5], flush=True)

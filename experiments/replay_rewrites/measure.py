@@ -39,9 +39,7 @@ def measure(
     """
     git = GitCommandRunner(working_directory=clone)
     rewrite = KeywordOnlyRewrite(git=git)
-    rows = csv.DictReader(
-        TextFile(path=SAMPLE).read().splitlines(), delimiter="\t"
-    )
+    rows = csv.DictReader(TextFile(path=SAMPLE).read().splitlines(), delimiter="\t")
     heads = {int(row["number"]): row["head"] for row in rows}
     for number in numbers:
         update = OutdatedBranch(
@@ -62,7 +60,13 @@ def measure(
                     update.reached,
                 )
             )
-        print(number, update.stopped_at, [p.as_posix() for p in update.left_paths], crossed and crossed.undecided, flush=True)
+        print(
+            number,
+            update.stopped_at,
+            [p.as_posix() for p in update.left_paths],
+            crossed and crossed.undecided,
+            flush=True,
+        )
 
 
 if __name__ == "__main__":

@@ -53,9 +53,7 @@ class NamedDefinition:
         :return: Every definition below it, in order.
         """
         for child in ast.iter_child_nodes(node):
-            if isinstance(
-                child, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
-            ):
+            if isinstance(child, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
                 yield cls(owner=owner, name=child.name)
                 yield from cls._inside(node=child, owner=child.name)
             else:
@@ -149,18 +147,24 @@ class RenamedDefinitions(ScopedEdit):
     def leave_FunctionDef(
         self, original_node: libcst.FunctionDef, updated_node: libcst.FunctionDef
     ) -> libcst.FunctionDef:
+        """
+        Give a method its new name.
+        """
         super().leave_FunctionDef(original_node, updated_node)
         if not self.is_directly_in_class:
             return updated_node
-        name = self.new_name(
-            name=original_node.name.value, class_name=self.class_name
+        name = self.new_name(name=original_node.name.value, class_name=self.class_name)
+        return (
+            updated_node.with_changes(name=libcst.Name(name)) if name else updated_node
         )
-        return updated_node.with_changes(name=libcst.Name(name)) if name else updated_node
 
     @override
     def leave_Attribute(
         self, original_node: libcst.Attribute, updated_node: libcst.Attribute
     ) -> libcst.Attribute:
+        """
+        Use the new name of a method looked up on something.
+        """
         name = original_node.attr.value
         choices = self.renames.by_name.get(name)
         if not choices:
@@ -207,6 +211,9 @@ class RenamedDefinitions(ScopedEdit):
     def leave_Name(
         self, original_node: libcst.Name, updated_node: libcst.Name
     ) -> libcst.Name:
+        """
+        Use the new name of a function.
+        """
         found = self.renames.by_name.get(original_node.value, {}).get("")
         return updated_node.with_changes(value=found) if found else updated_node
 
@@ -214,6 +221,9 @@ class RenamedDefinitions(ScopedEdit):
     def leave_SimpleString(
         self, original_node: libcst.SimpleString, updated_node: libcst.SimpleString
     ) -> libcst.SimpleString:
+        """
+        Use the new name of a function a string names, as a patch does.
+        """
         text = ExpressionSyntax(expression=original_node).literal_text
         found = self.renames.by_name.get(text or "", {}).get("")
         return (

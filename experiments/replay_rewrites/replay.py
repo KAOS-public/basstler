@@ -41,7 +41,9 @@ def replay(
     git = GitCommandRunner(working_directory=clone)
     git.run("init", "--quiet")
     head, target = "refs/replay/head", "refs/replay/default"
-    git.run("fetch", "--quiet", origin, f"+{branch}:{head}", f"+{default_branch}:{target}")
+    git.run(
+        "fetch", "--quiet", origin, f"+{branch}:{head}", f"+{default_branch}:{target}"
+    )
     update = OutdatedBranch(
         git=git,
         head=git.commit_at(reference=head),
@@ -50,7 +52,9 @@ def replay(
     ).update()
     git.run("update-ref", "refs/heads/refreshed", update.reached)
     if update.crossed:
-        title = git.run("log", "-1", "--format=%s", update.crossed.merge.second_parent.object_hash)
+        title = git.run(
+            "log", "-1", "--format=%s", update.crossed.merge.second_parent.object_hash
+        )
         print(f"Stepped across: {title}")
         print(f"  repeated on {len(update.crossed.repeated_paths)} files of the branch")
         for place in update.crossed.undecided:

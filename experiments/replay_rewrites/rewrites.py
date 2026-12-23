@@ -51,9 +51,7 @@ class CommitSources:
         """
         with tempfile.TemporaryDirectory() as scratch:
             archive = Path(scratch) / "commit.tar"
-            self.git.run(
-                "archive", f"--output={archive.as_posix()}", self.commit
-            )
+            self.git.run("archive", f"--output={archive.as_posix()}", self.commit)
             with tarfile.open(archive) as files:
                 return {
                     member.name: files.extractfile(member).read().decode("utf-8")

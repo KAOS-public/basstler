@@ -15,9 +15,7 @@ def test_the_program_reproduces_the_rewrite_from_the_files_before_it(
     one its module imports, not another of the same name.
     """
     expected = ProjectState.AFTER.files
-    rewritten = project.rewrite.apply(
-        commit=project.before, paths=frozenset(expected)
-    )
+    rewritten = project.rewrite.apply(commit=project.before, paths=frozenset(expected))
     assert {
         path: text.rstrip("\n") for path, text in rewritten.texts.items()
     } == expected

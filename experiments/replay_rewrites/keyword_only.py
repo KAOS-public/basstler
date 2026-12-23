@@ -57,6 +57,9 @@ class KeywordOnlyDefinitions(ScopedEdit):
     def leave_Decorator(
         self, original_node: libcst.Decorator, updated_node: libcst.Decorator
     ) -> libcst.Decorator:
+        """
+        Make a dataclass decorator pass ``kw_only``.
+        """
         expression = updated_node.decorator
         if ExpressionSyntax(expression=expression).final_name != "dataclass" and not (
             isinstance(expression, libcst.Call)
@@ -88,6 +91,9 @@ class KeywordOnlyDefinitions(ScopedEdit):
     def leave_FunctionDef(
         self, original_node: libcst.FunctionDef, updated_node: libcst.FunctionDef
     ) -> libcst.FunctionDef:
+        """
+        Make the parameters of a method keyword-only.
+        """
         super().leave_FunctionDef(original_node, updated_node)
         if not self.is_directly_in_class or not self.is_converted(method=original_node):
             return updated_node
@@ -188,6 +194,9 @@ class KeywordCalls(ScopedEdit):
     def leave_Call(
         self, original_node: libcst.Call, updated_node: libcst.Call
     ) -> libcst.Call:
+        """
+        Name the arguments of the call that are passed by position.
+        """
         leading = len(
             tuple(
                 itertools.takewhile(
@@ -224,10 +233,7 @@ class KeywordCalls(ScopedEdit):
         :return: The argument passed by name, with its comma and the space around it.
         """
         value = argument.value
-        if (
-            isinstance(value, libcst.GeneratorExp | libcst.NamedExpr)
-            and not value.lpar
-        ):
+        if isinstance(value, libcst.GeneratorExp | libcst.NamedExpr) and not value.lpar:
             value = value.with_changes(
                 lpar=[libcst.LeftParen()], rpar=[libcst.RightParen()]
             )
@@ -282,9 +288,11 @@ class KeywordCalls(ScopedEdit):
         """
         for each in self.rewritten.lineage(class_name=class_name):
             if "__init__" in each.methods:
-                return None if each.methods["__init__"].positional else each.methods[
-                    "__init__"
-                ]
+                return (
+                    None
+                    if each.methods["__init__"].positional
+                    else each.methods["__init__"]
+                )
             if each.is_dataclass:
                 break
         is_keyword_only = self.rewritten.classes[class_name][0].is_keyword_only or (

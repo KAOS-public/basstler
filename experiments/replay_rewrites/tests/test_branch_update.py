@@ -36,7 +36,9 @@ def test_without_the_rewrite_repeated_the_same_branch_conflicts(
     update = outdated.update()
     assert update.stopped_at == project.after
     assert update.reached == project.branch
-    assert update.left_paths == {PurePosixPath(path) for path in ProjectState.BRANCH.files}
+    assert update.left_paths == {
+        PurePosixPath(path) for path in ProjectState.BRANCH.files
+    }
 
 
 def test_a_branch_that_holds_the_rewrite_is_only_merged(
