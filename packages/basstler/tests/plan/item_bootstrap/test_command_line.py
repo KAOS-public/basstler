@@ -355,6 +355,36 @@ def test_the_update_subcommand_writes_the_sources_a_file_lists(
     assert item.sources == [ITEM_SOURCE]
 
 
+def test_the_update_subcommand_leaves_no_blocker_once_nothing_blocks_the_item(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A session that settled the last blocker of an item says so with an empty blockers
+    file, and the item then carries none.
+    """
+    update_request(values_by_key={ManifestKey.BLOCKERS: [CONFLICT_REASON]}).update(
+        project_root=bootstrap_repository.project_root
+    )
+    nothing_blocks = bootstrap_repository.write(relative_path="blockers.md", content="")
+
+    result = run_bootstrap(
+        bootstrap_repository,
+        "update",
+        "--plan",
+        PLAN_IDENTIFIER,
+        "--item",
+        EXISTING_ITEM,
+        "--status",
+        ItemStatus.IN_PROGRESS.value,
+        "--blockers",
+        str(nothing_blocks),
+    )
+
+    assert result.returncode == PlanItemBootstrapExitCode.SUCCESS, result.stderr
+    item = PlanItem(content=published_items(bootstrap_repository)[EXISTING_ITEM])
+    assert item.blockers == []
+
+
 def test_replacing_a_note_and_extending_it_cannot_be_asked_for_at_once(
     bootstrap_repository: ScratchRepository,
 ):
