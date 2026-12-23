@@ -1,0 +1,19 @@
+=== about
+A function reading nothing of its file moves.
+=== both pkg/__init__.py
+
+=== base pkg/a.py
+def dumped(x):
+    return x + 1
+=== base pkg/b.py
+X = 1
+=== head pkg/a.py
+from .b import dumped
+=== head pkg/b.py
+X = 1
+
+
+def dumped(x):
+    return x + 1
+=== probe
+from pkg.a import dumped; print(dumped(1))

@@ -385,6 +385,11 @@ class ImportComparison:
         ]:
             for part in stars:
                 found.setdefault(part, "may hide what another import brings")
+        for part in self.head_parts:
+            if self.others_of_its_name(part, self.head_parts) != (
+                self.others_of_its_name(part, self.base_parts)
+            ):
+                found.setdefault(part, "is one of several imports of that name")
         shared = {part.bound_name: part for part in self.head_parts}
         before = [
             shared[part.bound_name]
@@ -396,6 +401,20 @@ class ImportComparison:
             for part in after:
                 found.setdefault(part, "is loaded in another order, which may matter")
         return found
+
+    @staticmethod
+    def others_of_its_name(
+        part: ImportedPart, parts: Iterable[ImportedPart]
+    ) -> list[tuple[str, str, str | None]]:
+        """
+        :param part: A name an import binds.
+        :param parts: Every name one version of the file imports.
+        :return: What each import of that name says when there are several, in order.
+        """
+        found = [
+            other.written for other in parts if other.bound_name == part.bound_name
+        ]
+        return found if len(found) > 1 else []
 
     def crossed_code(self, part: ImportedPart) -> bool:
         """
@@ -435,17 +454,9 @@ class ImportComparison:
         :param parts: Names, in the order they are imported.
         :return: What importing them in the head does beyond defining names, in order.
         """
-        return tuple(
-            dict.fromkeys(event for part in parts for event in self.events(part))
+        return self.pair.head.load_order.events_of(
+            [part.statement for part in parts], self.head_file
         )
-
-    def events(self, part: ImportedPart) -> tuple[LoudEvent, ...]:
-        """
-        :param part: A name an import binds.
-        :return: What importing it in the head does beyond defining names.
-        """
-        order = self.pair.head.load_order
-        return order.events_of_statement(part.statement, self.head_file)
 
     def referent(
         self, commit: AnalysedCommit, file: PurePosixPath, name: str
@@ -539,18 +550,20 @@ class ImportComparison:
             return "leads back to this file"
         ran_before = {
             self.moved_source(event)
-            for other in self.base_parts
-            for event in old_order.events_of_statement(other.statement, self.base_file)
+            for event in old_order.events_of(
+                [other.statement for other in self.base_parts], self.base_file
+            )
         }
         runs_now = {event.source for event in self.loads(self.head_parts)}
         lost = {
             self.moved_source(event)
-            for other in old[:1]
-            for event in old_order.events_of_statement(other.statement, self.base_file)
+            for event in old_order.events_of(
+                [other.statement for other in old[:1]], self.base_file
+            )
         } - runs_now
         new = {
             event.source
-            for event in new_order.events_of_statement(part.statement, self.head_file)
+            for event in new_order.events_of([part.statement], self.head_file)
         } - ran_before
         return (
             "loads something else that does more than define names"
@@ -651,7 +664,7 @@ class ImportComparison:
         order = base.load_order
         lost = [
             event
-            for event in order.events_of_statement(part.statement, self.base_file)
+            for event in order.events_of([part.statement], self.base_file)
             if event.source not in {other.source for other in kept}
         ]
         return "loaded something that does more than define names" if lost else ""

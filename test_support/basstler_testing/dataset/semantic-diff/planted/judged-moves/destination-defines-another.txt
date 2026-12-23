@@ -1,0 +1,36 @@
+=== about
+The new file defines another function of that name.
+=== touched
+head pkg/b.py: def dumped(x):
+head pkg/b.py: return dumps(x)
+=== both pkg/__init__.py
+
+=== both pkg/x.py
+def dumps(x):
+    return "x"
+=== base pkg/a.py
+from pkg.x import dumps
+
+
+def dumped(x):
+    return dumps(x)
+=== base pkg/b.py
+def dumps(x):
+    return "y"
+=== head pkg/a.py
+from pkg.x import dumps
+
+from .b import dumped
+=== head pkg/b.py
+def dumps(x):
+    return "y"
+
+
+def dumped(x):
+    return dumps(x)
+=== probe
+from pkg.a import dumped
+try:
+    print(dumped(1))
+except NameError as error:
+    print(error)

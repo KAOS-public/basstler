@@ -1,0 +1,39 @@
+=== about
+Each file has its own logger, and the moved function writes to it.
+=== touched
+head pkg/b.py: def report():
+head pkg/b.py: logger.warning("x")
+=== both pkg/__init__.py
+
+=== base pkg/a.py
+import logging, sys
+
+logging.basicConfig(stream=sys.stdout, format="%(name)s %(message)s")
+logger = logging.getLogger(__name__)
+
+
+def report():
+    logger.warning("x")
+=== base pkg/b.py
+import logging, sys
+
+logging.basicConfig(stream=sys.stdout, format="%(name)s %(message)s")
+logger = logging.getLogger(__name__)
+=== head pkg/a.py
+import logging, sys
+
+logging.basicConfig(stream=sys.stdout, format="%(name)s %(message)s")
+logger = logging.getLogger(__name__)
+
+from .b import report
+=== head pkg/b.py
+import logging, sys
+
+logging.basicConfig(stream=sys.stdout, format="%(name)s %(message)s")
+logger = logging.getLogger(__name__)
+
+
+def report():
+    logger.warning("x")
+=== probe
+from pkg.a import report; report()

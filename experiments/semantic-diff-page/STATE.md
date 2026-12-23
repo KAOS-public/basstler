@@ -25,3 +25,13 @@ Next, all with the frozen tool:
 - The independent set of `experiment/harmless-edits`, once.
 - The held-out pull requests, once.
 - Random mutants of real functions; the report; the page to publish.
+
+After the freeze (the first numbers stay the result):
+
+- The independent edits: the frozen tool called harmful edits the same, all of them two
+  imports that swap places. Two holes: two imports of one name, and an effect hidden
+  because the package's own file already leads to the importing file. Both are repaired and
+  each has a planted case.
+- The judge's moved functions: the frozen tool calls none of the 8 the same
+  (`results/judged-moves.txt`). Only the reason given for them became more precise.
+- The held-out pull requests are measured with the frozen tool, from a clone at `f1eee3a48`.

@@ -1,0 +1,25 @@
+=== about
+Two imports of every name are swapped.
+=== touched
+head pkg/c.py: from pkg.a import *
+head pkg/c.py: from pkg.b import *
+=== both pkg/__init__.py
+
+=== both pkg/a.py
+def f():
+    return 1
+=== both pkg/b.py
+def f():
+    return 2
+=== base pkg/c.py
+from pkg.a import *
+from pkg.b import *
+
+V = f()
+=== head pkg/c.py
+from pkg.b import *
+from pkg.a import *
+
+V = f()
+=== probe
+from pkg.c import V; print(V)

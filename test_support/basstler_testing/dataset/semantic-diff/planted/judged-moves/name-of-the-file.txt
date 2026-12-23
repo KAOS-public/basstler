@@ -1,0 +1,21 @@
+=== about
+The moved function gives the name of its file.
+=== touched
+head pkg/b.py: return __name__
+=== both pkg/__init__.py
+
+=== base pkg/a.py
+def where():
+    return __name__
+=== base pkg/b.py
+X = 1
+=== head pkg/a.py
+from .b import where
+=== head pkg/b.py
+X = 1
+
+
+def where():
+    return __name__
+=== probe
+from pkg.a import where; print(where())

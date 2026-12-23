@@ -1,0 +1,34 @@
+=== about
+The new file does not have the function the moved one calls.
+=== touched
+head pkg/b.py: def dumped(x):
+head pkg/b.py: return dumps(x)
+=== both pkg/__init__.py
+
+=== both pkg/x.py
+def dumps(x):
+    return "x"
+=== base pkg/a.py
+from pkg.x import dumps
+
+
+def dumped(x):
+    return dumps(x)
+=== base pkg/b.py
+X = 1
+=== head pkg/a.py
+from pkg.x import dumps
+
+from .b import dumped
+=== head pkg/b.py
+X = 1
+
+
+def dumped(x):
+    return dumps(x)
+=== probe
+from pkg.a import dumped
+try:
+    print(dumped(1))
+except NameError as error:
+    print(error)

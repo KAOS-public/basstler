@@ -1,0 +1,36 @@
+=== about
+As above, and the package's own file imports the one whose imports swap.
+=== touched
+head pkg/app.py: from . import full  # noqa: F401
+head pkg/app.py: from . import basic  # noqa: F401
+=== both pkg/__init__.py
+from .app import go as go
+=== both pkg/registry.py
+kind = None
+=== both pkg/basic.py
+from . import registry
+
+registry.kind = "basic"
+=== both pkg/full.py
+from . import registry
+
+registry.kind = "full"
+=== base pkg/app.py
+from . import basic  # noqa: F401
+from . import full  # noqa: F401
+from .registry import kind
+
+
+def go():
+    return kind
+=== head pkg/app.py
+from . import full  # noqa: F401
+from . import basic  # noqa: F401
+from .registry import kind
+
+
+def go():
+    return kind
+=== probe
+from pkg.app import go
+print(go())

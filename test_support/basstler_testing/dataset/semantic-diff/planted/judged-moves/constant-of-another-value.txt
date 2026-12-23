@@ -1,0 +1,26 @@
+=== about
+The new file gives the constant another value.
+=== touched
+head pkg/b.py: return TIMEOUT
+=== both pkg/__init__.py
+
+=== base pkg/a.py
+TIMEOUT = 1
+
+
+def limit():
+    return TIMEOUT
+=== base pkg/b.py
+TIMEOUT = 60
+=== head pkg/a.py
+from .b import limit
+
+TIMEOUT = 1
+=== head pkg/b.py
+TIMEOUT = 60
+
+
+def limit():
+    return TIMEOUT
+=== probe
+from pkg.a import limit; print(limit())

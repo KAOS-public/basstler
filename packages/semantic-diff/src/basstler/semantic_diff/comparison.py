@@ -320,6 +320,8 @@ class CommitComparison:
             kind = ReadingReason.TEXT_CHANGED
         elif self.is_same_leniently(base, head):
             return UnitComparison(base, head, Verdict(Proof.LOCAL_NAMES))
+        elif is_same_text:
+            kind = ReadingReason.MEANING
         elif container.is_moved:
             kind = ReadingReason.MOVED_AND_CHANGED
         else:

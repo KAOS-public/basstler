@@ -17,7 +17,7 @@ from basstler.code_catalogue.references import UnknownReason
 from basstler.code_catalogue.scopes import ImportPath
 from basstler.semantic_diff.import_effects import ImportEffects
 from basstler.semantic_diff.project_version import ProjectVersion
-from basstler.semantic_diff.units import SourceUnit, UnitKind
+from basstler.semantic_diff.units import UnitKind
 
 LOUD_LIBRARIES = frozenset({"antigravity", "this", "idlelib", "turtledemo", "readline"})
 """
@@ -91,11 +91,11 @@ class LoadOrder:
     not add.
     """
 
-    events_by_file: dict[PurePosixPath, tuple[LoudEvent, ...]] = field(
+    steps_by_file: dict[PurePosixPath, tuple[LoadedModules | LoudEvent, ...]] = field(
         default_factory=dict
     )
     """
-    :meth:`events_of` each file asked for so far.
+    :meth:`steps_of` each file asked for so far.
     """
 
     @classmethod
@@ -191,72 +191,62 @@ class LoadOrder:
             package in sys.stdlib_module_names or package in self.known_libraries
         )
 
-    def events_of(
-        self, file: PurePosixPath, running: frozenset[PurePosixPath] = frozenset()
-    ) -> tuple[LoudEvent, ...]:
+    def steps_of(self, file: PurePosixPath) -> tuple[LoadedModules | LoudEvent, ...]:
         """
         :param file: A file of the project.
-        :param running: The files whose import led here, so a cycle ends.
-        :return: What happens when it is the first file imported, in order.
+        :return: What running it does beyond defining names, in order: the modules each
+            of its imports runs, and its own code that is not quiet.
         """
-        if file in self.events_by_file:
-            return self.events_by_file[file]
-        if file in running:
-            return ()
+        if file not in self.steps_by_file:
+            self.steps_by_file[file] = tuple(
+                self.modules_run(unit.nodes[0], file)
+                if unit.key.kind is UnitKind.IMPORT
+                else LoudEvent(file.as_posix(), unit.stripped_lines)
+                for unit in self.version.units_of(file).members_of("")
+                if unit.key.kind is UnitKind.IMPORT or not self.effects.is_quiet(unit)
+            )
+        return self.steps_by_file[file]
+
+    def events_of(
+        self, nodes: Iterable[ast.Import | ast.ImportFrom], importer: PurePosixPath
+    ) -> tuple[LoudEvent, ...]:
+        """
+        :param nodes: Import statements, which no file needs to hold.
+        :param importer: The file they are run in, in this order.
+        :return: What happens when they run beyond defining names, in order: each file
+            runs once, and that file and its packages are running already.
+        """
+        started = set(self.with_packages([importer]))
         events: dict[LoudEvent, None] = {}
-        for unit in self.version.units_of(file).members_of(""):
-            for event in self.events_of_unit(unit, running | {file}):
-                events.setdefault(event)
-        self.events_by_file[file] = tuple(events)
-        return self.events_by_file[file]
-
-    def events_of_unit(
-        self, unit: SourceUnit, running: frozenset[PurePosixPath]
-    ) -> tuple[LoudEvent, ...]:
-        """
-        :param unit: A unit at the top level of a file.
-        :param running: As :meth:`events_of`.
-        :return: What happens when it runs, in order.
-        """
-        if unit.key.kind is UnitKind.IMPORT:
-            return self.events_of_import(unit, running)
-        if self.effects.is_quiet(unit):
-            return ()
-        return (LoudEvent(unit.file.as_posix(), unit.stripped_lines),)
-
-    def events_of_import(
-        self, unit: SourceUnit, running: frozenset[PurePosixPath] = frozenset()
-    ) -> tuple[LoudEvent, ...]:
-        """
-        :param unit: An import statement.
-        :param running: As :meth:`events_of`.
-        :return: What happens when it runs, in order.
-        """
-        return self.events_of_statement(unit.nodes[0], unit.file, running)
-
-    def events_of_statement(
-        self,
-        node: ast.Import | ast.ImportFrom,
-        importer: PurePosixPath,
-        running: frozenset[PurePosixPath] = frozenset(),
-    ) -> tuple[LoudEvent, ...]:
-        """
-        :param node: An import statement, which no file needs to hold.
-        :param importer: The file it is run in.
-        :param running: As :meth:`events_of`.
-        :return: What happens when it runs, in order.
-        """
-        loaded = self.modules_run(node, importer)
-        events = [
-            event for file in loaded.files for event in self.events_of(file, running)
-        ]
-        events += [
-            LoudEvent(library)
-            for library in loaded.libraries
-            if self.is_loud_library(library)
-        ]
-        events += [LoudEvent(path) for path in loaded.unfollowed]
+        for node in nodes:
+            self.run(self.modules_run(node, importer), started, events)
         return tuple(events)
+
+    def run(
+        self,
+        loaded: LoadedModules,
+        started: set[PurePosixPath],
+        events: dict[LoudEvent, None],
+    ) -> None:
+        """
+        :param loaded: The modules an import runs.
+        :param started: The files that ran or are running, added to.
+        :param events: Collects what happens.
+        """
+        for file in loaded.files:
+            if file in started:
+                continue
+            started.add(file)
+            for step in self.steps_of(file):
+                if isinstance(step, LoadedModules):
+                    self.run(step, started, events)
+                else:
+                    events.setdefault(step)
+        for library in loaded.libraries:
+            if self.is_loud_library(library):
+                events.setdefault(LoudEvent(library))
+        for path in loaded.unfollowed:
+            events.setdefault(LoudEvent(path))
 
     # which file runs which
 

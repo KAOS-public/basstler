@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import sys
 from collections import Counter, defaultdict
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path, PurePosixPath
@@ -35,6 +35,11 @@ from variants import (
 LEFT_OUT = "E102"
 """
 The edit its own experiment leaves out, as it turned out empty.
+"""
+
+REVIEW_TRIAGE_ENDS_WITH_AN_ERROR = "psf__black-5161"
+"""
+The project the review triage's provers cannot read, on which only the others are run.
 """
 
 SOURCE_DIRECTORIES = {
@@ -76,6 +81,17 @@ class NormalFormVariant(Variant):
                         texts[line] = source.code_lines[line - source.lines.first]
         for path, left in found.items():
             yield LeftInFile(path, left.base, left.head)
+
+
+VARIANTS = {
+    "git's diff": GitDiffVariant,
+    VariantName.REVIEW_TRIAGE: ReviewTriageVariant,
+    VariantName.NORMAL_FORM: NormalFormVariant,
+    VariantName.COMPILED_CODE: CompiledCodeVariant,
+}
+"""
+Each variant, and git's diff without whitespace changes beside them.
+"""
 
 
 class IndependentEdit(ValidatedJSONModel):
@@ -173,12 +189,9 @@ class EditRun:
                 for mark, lines in (("-", file.base), ("+", file.head))
                 for _, text in sorted(lines.items())
             ]
-            for name, variant in (
-                ("git's diff", GitDiffVariant),
-                (VariantName.REVIEW_TRIAGE, ReviewTriageVariant),
-                (VariantName.NORMAL_FORM, NormalFormVariant),
-                (VariantName.COMPILED_CODE, CompiledCodeVariant),
-            )
+            for name, variant in VARIANTS.items()
+            if name != VariantName.REVIEW_TRIAGE
+            or self.edit.project != REVIEW_TRIAGE_ENDS_WITH_AN_ERROR
         }
 
 
@@ -222,33 +235,32 @@ class OutcomeSummary:
     The outcomes.
     """
 
-    @cached_property
-    def kinds(self) -> Counter[tuple[bool, str]]:
+    @staticmethod
+    def kinds(outcomes: Iterable[EditOutcome]) -> Counter[tuple[bool, str]]:
         """
-        How many edits each kind has.
+        :param outcomes: Some outcomes.
+        :return: How many of them each kind has.
         """
-        return Counter((found.is_harmful, found.planter) for found in self.outcomes)
+        return Counter((found.is_harmful, found.planter) for found in outcomes)
 
     def lines(self) -> Iterator[str]:
         """
         :return: For each variant, how many edits have no line left, by kind.
         """
-        for name in self.outcomes[0].lines_left:
-            same = Counter(
-                (found.is_harmful, found.planter)
-                for found in self.outcomes
-                if not found.lines_left[name]
+        for name in VARIANTS:
+            outcomes = [found for found in self.outcomes if name in found.lines_left]
+            kinds = self.kinds(outcomes)
+            same = self.kinds(
+                [found for found in outcomes if not found.lines_left[name]]
             )
             for is_harmful, title in (
                 (True, "harmful edits called the same"),
                 (False, "harmless edits proven"),
             ):
-                every = sum(
-                    n for (harm, _), n in self.kinds.items() if harm is is_harmful
-                )
+                every = sum(n for (harm, _), n in kinds.items() if harm is is_harmful)
                 count = sum(n for (harm, _), n in same.items() if harm is is_harmful)
                 yield f"{name}: {count} of {every} {title}"
-                for (harm, kind), number in sorted(self.kinds.items()):
+                for (harm, kind), number in sorted(kinds.items()):
                     if harm is is_harmful and (same[harm, kind] or not is_harmful):
                         yield f"    {kind}: {same[harm, kind]} of {number}"
 

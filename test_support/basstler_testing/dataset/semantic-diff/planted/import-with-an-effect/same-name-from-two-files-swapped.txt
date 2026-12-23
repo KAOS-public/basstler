@@ -1,0 +1,34 @@
+=== about
+Two imports of one name are swapped, so the other one wins.
+=== touched
+head pkg/app.py: from .new import give
+head pkg/app.py: from .old import give
+=== both pkg/__init__.py
+
+=== both pkg/source.py
+def give():
+    return "new"
+=== both pkg/new.py
+from .source import give
+
+__all__ = ["give"]
+=== both pkg/old.py
+class give(Exception):
+    """The older version."""
+=== base pkg/app.py
+from .old import give
+from .new import give
+
+
+def go():
+    return give()
+=== head pkg/app.py
+from .new import give
+from .old import give
+
+
+def go():
+    return give()
+=== probe
+from pkg.app import go
+print(go())

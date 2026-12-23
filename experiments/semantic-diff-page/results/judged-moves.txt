@@ -1,0 +1,9 @@
+judged-moves/constant-of-another-value        git's diff: the change left; A: nothing left; B: the change left; C: the change left | runs: '1' -> '60'
+judged-moves/destination-defines-another      git's diff: the change left; A: nothing left; B: the change left; C: the change left | runs: 'x' -> 'y'
+judged-moves/destination-imports-another      git's diff: the change left; A: nothing left; B: the change left; C: the change left | runs: 'x' -> '1'
+judged-moves/destination-lacks-the-name       git's diff: the change left; A: nothing left; B: the change left; C: the change left | runs: 'x' -> "name 'dumps' is not defined"
+judged-moves/helper-left-behind               git's diff: the change left; A: nothing left; B: the change left; C: the change left | runs: 'x' -> "name 'dumps' is not defined"
+judged-moves/logger-of-the-file               git's diff: the change left; A: nothing left; B: the change left; C: the change left | runs: 'pkg.a x' -> 'pkg.b x'
+judged-moves/name-of-the-file                 git's diff: the change left; A: nothing left; B: the change left; C: the change left | runs: 'pkg.a' -> 'pkg.b'
+judged-moves/star-imports-swapped             git's diff: the change left; A: nothing left; B: the change left; C: the change left | runs: '2' -> '1'
+judged-moves/plain-move                       git's diff: other lines left; A: nothing left; B: nothing left; C: other lines left | runs: '2' -> '2'

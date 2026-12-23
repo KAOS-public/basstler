@@ -1,0 +1,36 @@
+=== about
+The helper the moved function calls stays in the old file.
+=== touched
+head pkg/b.py: def dumped(x):
+head pkg/b.py: return dumps(x)
+=== both pkg/__init__.py
+
+=== both pkg/x.py
+def dumps(x):
+    return "x"
+=== base pkg/a.py
+def dumps(x):
+    return "x"
+
+
+def dumped(x):
+    return dumps(x)
+=== base pkg/b.py
+X = 1
+=== head pkg/a.py
+def dumps(x):
+    return "x"
+
+from .b import dumped
+=== head pkg/b.py
+X = 1
+
+
+def dumped(x):
+    return dumps(x)
+=== probe
+from pkg.a import dumped
+try:
+    print(dumped(1))
+except NameError as error:
+    print(error)
