@@ -1208,23 +1208,6 @@ record_basstler_project() {
   basstler_project_directory > "${BASSTLER_PROJECT_FILE}"
 }
 
-# remove_abandoned_basstler_environments: removes every environment whose
-# recorded project directory no longer exists, printing each one removed. Never
-# the session's own, one with no record, or one a live install holds.
-remove_abandoned_basstler_environments() {
-  local environment lock
-  for environment in "${BASSTLER_ENVIRONMENTS_DIRECTORY}"/*/; do
-    environment="${environment%/}"
-    [ "${environment}" = "${BASSTLER_ENVIRONMENT_DIRECTORY}" ] && continue
-    [ -f "${environment}/${BASSTLER_PROJECT_FILE_NAME}" ] || continue
-    [ -d "$(cat "${environment}/${BASSTLER_PROJECT_FILE_NAME}")" ] && continue
-    lock="$(basstler_install_lock_of "${environment}")"
-    install_held_by_live_process "${lock}" && continue
-    rm -rf "${environment}" "${lock}"
-    printf '%s\n' "${environment}"
-  done
-}
-
 # basstler_package_failure_line: prints, on one line, why the package cannot be
 # run after ensure_basstler_package failed, and what to do about it.
 basstler_package_failure_line() {
