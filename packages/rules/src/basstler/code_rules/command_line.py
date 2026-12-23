@@ -19,7 +19,7 @@ from basstler.code_rules.package_boundaries import (
     PackageAtCommit,
     PackageBoundaryChecker,
 )
-from basstler.code_rules.ruleset import ProjectCodeRules
+from basstler.code_rules.ruleset import ProjectFiles
 from basstler.exit_codes import ExitCode
 from basstler.git.commands import GitCommandRunner
 from basstler.code_rules.locations import CodeRulesProjectLocation
@@ -74,7 +74,8 @@ def check(
     paths: list[ExistingPath] | None = None, *, all_lines: bool = False
 ) -> CodeRulesExitCode:
     """
-    Report the code in *paths* that breaks a rule a checker enforces.
+    Report the code in *paths* that breaks a rule a checker enforces and the project
+    holding it chose.
 
     :param paths: The Python files and ``pyproject.toml`` files to check, the files the
         staged change touches when none are given.
@@ -82,44 +83,53 @@ def check(
         touches; *paths* still decides which files are checked.
     """
     staged = StagedLines(git=GitCommandRunner(working_directory=Path.cwd()))
-    checker_suite = CheckerSuite(
-        checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).checkers,
-        staged=None if all_lines else staged,
-    )
-    checked_paths = paths or staged.files
-    if not checker_suite.has_lines_to_check(paths=checked_paths):
+    suites = {
+        project: CheckerSuite(
+            checkers=project.code_rules.checkers, staged=None if all_lines else staged
+        )
+        for project in ProjectFiles.group_by_project(paths=paths or staged.files)
+    }
+    if not any(
+        suite.has_lines_to_check(paths=project.paths)
+        for project, suite in suites.items()
+    ):
         logger.info(NO_LINE_CHECKED_MESSAGE)
-    violations = checker_suite.violations(paths=checked_paths)
-    for violation in violations:
-        logger.error(violation.render())
-    if violations:
-        return CodeRulesExitCode.CHANGES_NEEDED
-    return CodeRulesExitCode.SUCCESS
+    exit_code = CodeRulesExitCode.SUCCESS
+    for project, suite in suites.items():
+        violations = suite.violations(paths=project.paths)
+        if not violations:
+            continue
+        exit_code = CodeRulesExitCode.CHANGES_NEEDED
+        for violation in violations:
+            logger.error(violation.render())
+        if not project.playbook_file.is_present:
+            logger.warning(project.unchosen_rules_notice)
+    return exit_code
 
 
 @code_rules_app.command(name=CodeRulesCommand.FIX)
 def fix(paths: list[Path] | None = None) -> CodeRulesExitCode:
     """
-    Rewrite each file in *paths* that breaks a rule with a fix, applying the fix to
-    every place that breaks it; a file is written only once every file is fixed.
+    Rewrite each file in *paths* that breaks a rule with a fix its project chose,
+    applying the fix to every place that breaks it; a file is written only once every
+    file is fixed.
 
     :param paths: The Python files to fix.
     """
-    fixer = SourceFixer(
-        checkers=ProjectCodeRules.from_project(project_root=Path.cwd()).fixable_checkers
-    )
-    fixed_sources = {
-        source_file: fixer.fix_module(source_file=source_file).result.code
-        for source_file in (EditablePythonSourceFile(path=path) for path in paths or [])
-    }
-    changed = {
-        source_file: source
-        for source_file, source in fixed_sources.items()
-        if source != source_file.read()
-    }
-    for source_file, source in changed.items():
-        source_file.write(text=source)
-        logger.info("Fixed %s", source_file.path)
+    changed: dict[ProjectFiles, dict[EditablePythonSourceFile, str]] = {}
+    for project in ProjectFiles.group_by_project(paths=paths or []):
+        fixer = SourceFixer(checkers=project.code_rules.fixable_checkers)
+        for path in project.paths:
+            source_file = EditablePythonSourceFile(path=path)
+            source = fixer.fix_module(source_file=source_file).result.code
+            if source != source_file.read():
+                changed.setdefault(project, {})[source_file] = source
+    for project, sources in changed.items():
+        for source_file, source in sources.items():
+            source_file.write(text=source)
+            logger.info("Fixed %s", source_file.path)
+        if not project.playbook_file.is_present:
+            logger.warning(project.unchosen_rules_notice)
     if changed:
         return CodeRulesExitCode.CHANGES_NEEDED
     return CodeRulesExitCode.SUCCESS

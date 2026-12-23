@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
-from basstler.locations import ProjectLocation
+from basstler.locations import ProjectLocation, WorkspaceLocation
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
 from basstler.playbook.exceptions import ComponentNotInPlaybook, PlaybookNotDeclared
@@ -104,12 +104,48 @@ class PlaybookFile:
     The root of the project.
     """
 
+    @classmethod
+    def from_project_file(cls, *, path: Path) -> PlaybookFile:
+        """
+        :param path: A file of a project.
+        :return: The innermost playbook module above the file in its repository; where
+            there is none, the one the repository's root would hold. The current
+            directory's for a file in no repository.
+        """
+        directories = path.resolve().parents
+        repository_root = next(
+            (
+                directory
+                for directory in directories
+                if (directory / WorkspaceLocation.GIT_DIRECTORY).exists()
+            ),
+            None,
+        )
+        if repository_root is None:
+            return cls(project_root=Path.cwd())
+        return next(
+            (
+                playbook_file
+                for directory in directories
+                if directory.is_relative_to(repository_root)
+                and (playbook_file := cls(project_root=directory)).is_present
+            ),
+            cls(project_root=repository_root),
+        )
+
     @property
     def path(self) -> Path:
         """
         Where the module is, whether or not it exists.
         """
         return self.project_root / ProjectLocation.PLAYBOOK
+
+    @property
+    def is_present(self) -> bool:
+        """
+        Whether the project has the module.
+        """
+        return self.path.is_file()
 
     def read(self) -> Playbook:
         """
@@ -118,7 +154,7 @@ class PlaybookFile:
         :raises PlaybookNotDeclared: If the module declares no :class:`Playbook` under
             :attr:`PlaybookFileVariable.PLAYBOOK`.
         """
-        if not self.path.is_file():
+        if not self.is_present:
             return DefaultPlaybook()
         module = PythonSourceFile(path=self.path).load_module()
         playbook = vars(module).get(PlaybookFileVariable.PLAYBOOK)
