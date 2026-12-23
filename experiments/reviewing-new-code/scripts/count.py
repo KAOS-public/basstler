@@ -110,6 +110,13 @@ def questions() -> dict[str, tuple[Condition, Condition]]:
             )
     changed = Comment.changed_the_code.fget
     asked["changed the code"] = (changed, everything)
+    for subject in JUDGEMENTS["subject"]:
+        asked[f"subject: {subject}, and it changed the code"] = (
+            lambda comment, subject=subject: (
+                comment.answers["subject"] == subject and comment.changed_the_code
+            ),
+            everything,
+        )
     asked["in test code"] = (lambda comment: comment.in_test_code, everything)
     for answer in JUDGEMENTS["who"]:
         asked[f"changed the code, among who: {answer}"] = (

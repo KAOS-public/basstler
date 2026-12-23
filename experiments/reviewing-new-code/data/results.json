@@ -147,6 +147,76 @@
    "count": 138,
    "of": 192
   },
+  "subject: aim, and it changed the code": {
+   "percent": 1.0,
+   "from": 0.0,
+   "to": 2.5,
+   "count": 2,
+   "of": 192
+  },
+  "subject: behaviour, and it changed the code": {
+   "percent": 9.2,
+   "from": 5.5,
+   "to": 13.4,
+   "count": 18,
+   "of": 192
+  },
+  "subject: exists, and it changed the code": {
+   "percent": 5.7,
+   "from": 2.4,
+   "to": 9.9,
+   "count": 11,
+   "of": 192
+  },
+  "subject: place, and it changed the code": {
+   "percent": 4.0,
+   "from": 1.5,
+   "to": 6.7,
+   "count": 7,
+   "of": 192
+  },
+  "subject: too_much, and it changed the code": {
+   "percent": 8.2,
+   "from": 4.7,
+   "to": 12.1,
+   "count": 16,
+   "of": 192
+  },
+  "subject: tests, and it changed the code": {
+   "percent": 10.7,
+   "from": 6.5,
+   "to": 15.1,
+   "count": 20,
+   "of": 192
+  },
+  "subject: name_text, and it changed the code": {
+   "percent": 21.5,
+   "from": 15.8,
+   "to": 27.5,
+   "count": 42,
+   "of": 192
+  },
+  "subject: style, and it changed the code": {
+   "percent": 9.2,
+   "from": 5.3,
+   "to": 13.6,
+   "count": 18,
+   "of": 192
+  },
+  "subject: question, and it changed the code": {
+   "percent": 2.2,
+   "from": 0.5,
+   "to": 4.6,
+   "count": 4,
+   "of": 192
+  },
+  "subject: other, and it changed the code": {
+   "percent": 0.0,
+   "from": 0.0,
+   "to": 0.0,
+   "count": 0,
+   "of": 192
+  },
   "in test code": {
    "percent": 45.9,
    "from": 39.2,
@@ -294,6 +364,46 @@
   },
   "changed the code": {
    "count": 29,
+   "of": 40
+  },
+  "subject: aim, and it changed the code": {
+   "count": 2,
+   "of": 40
+  },
+  "subject: behaviour, and it changed the code": {
+   "count": 1,
+   "of": 40
+  },
+  "subject: exists, and it changed the code": {
+   "count": 2,
+   "of": 40
+  },
+  "subject: place, and it changed the code": {
+   "count": 8,
+   "of": 40
+  },
+  "subject: too_much, and it changed the code": {
+   "count": 1,
+   "of": 40
+  },
+  "subject: tests, and it changed the code": {
+   "count": 1,
+   "of": 40
+  },
+  "subject: name_text, and it changed the code": {
+   "count": 7,
+   "of": 40
+  },
+  "subject: style, and it changed the code": {
+   "count": 5,
+   "of": 40
+  },
+  "subject: question, and it changed the code": {
+   "count": 1,
+   "of": 40
+  },
+  "subject: other, and it changed the code": {
+   "count": 1,
    "of": 40
   },
   "in test code": {
