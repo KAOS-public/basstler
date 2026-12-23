@@ -10,6 +10,6 @@
   ],
   "expected_failure": "assert 'A few naming things.' in",
   "seen": "Counted with `gh api` REST GET on KAOS-public/basstler and on origin/claude/personal-notes. Plain comments since 2026-11-20: 235 on 84 pull requests. For 225 of the 235 the notes hold a record of that pull request without the comment; the other 10 have no record. The same text search does find a known thread comment in the record of #486. Reviews on pull requests 1 to 664: 1823, of which 20 on 19 pull requests carry a text, so a hand read pages past about 99% empty ones (up to 126 reviews on one pull request, #215). Of those 20 texts, 7 are missing from an existing record, 12 have no record and 1 is kept.  The notes branch has 201 commits saving a single pull request's comments, which is roughly how often `save` ran; a session-start collection of one pull request writes the same message, so this is an upper estimate. Open pull requests: from their changed files, #636, #639 and #496 touch review_comments files. None changes __main__.py, records.py or collection.py, and #636's description covers only a review's commit and path. I did not run the test on their heads. A third test in the file, that thread comments are printed, passes today and shows the setup works.",
-  "state": "accepted",
-  "note": "fails on 1fe7a39d6"
+  "state": "kept",
+  "note": "ca535fc9d. The judge: real, a resolving session silently loses change requests and plain comments; one read for both commands, moves code instead of copying it; two more requests for each pull request."
 }
