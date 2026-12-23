@@ -635,7 +635,7 @@ def test_a_hook_whose_module_cannot_be_imported_waits_for_the_install(
 
     result = pulled_clone.run_hook(
         **{
-            StubVariable.UV_WATCHED_FILE: str(Path(maintenance.__file__)),
+            StubVariable.UV_WATCHED_FILE: Path(maintenance.__file__).as_posix(),
             StubVariable.UV_WATCHED_FILE_COPY: str(
                 pulled_clone.repository.checkout_root
                 / Path(maintenance.__file__).relative_to(RepositoryLocation.ROOT)
