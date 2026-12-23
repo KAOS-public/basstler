@@ -26,12 +26,15 @@ from basstler.git.command_options import GitOption
 from basstler.environment import EnvironmentFlag
 from basstler.git.commit import GitCommit
 from basstler.git.environment import GitBasstlerVariable, GitVariable
+from basstler.locations import RepositoryStateLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
 import basstler_testing.leaving_process
 from basstler_testing.constants.environment import TemporaryDirectoryVariable
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.executable_stubs import NEEDS_SCRIPT_AS_EXECUTABLE
+from basstler_testing.fork_checkout import ForkCheckout
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
 from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
@@ -243,6 +246,71 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     assert (merge.first_parent, merge.second_parent) == (first, second)
     assert git.run("rev-list", "--parents", "--max-count=1", merge.object_hash) == (
         f"{merge.object_hash} {first.object_hash} {second.object_hash}"
+    )
+
+
+# %% a git older than some of its options
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_repository_s_state_is_kept_in_one_place_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    In the repository's own git directory, from the checkout and from a worktree.
+    """
+    git = fork_checkout.git
+    worktree = tmp_path / "topic"
+    git.run("worktree", "add", "--quiet", "-b", "topic", worktree.as_posix())
+    location = RepositoryStateLocation.DIRECTORY
+
+    assert [
+        replace(git, working_directory=directory).repository_state_path(
+            location=location
+        )
+        for directory in (git.working_directory, worktree)
+    ] == [(git.working_directory / ".git" / location).resolve()] * 2
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_the_worktree_holding_a_branch_is_found_with_an_old_git(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    Taken for no worktree, it would be left out and its branch moved under it.
+    """
+    worktree = tmp_path / "topic"
+    fork_checkout.git.run(
+        "worktree", "add", "--quiet", "-b", "topic", worktree.as_posix()
+    )
+
+    assert fork_checkout.git.worktree_holding(branch="topic") == worktree.resolve()
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
+@pytest.mark.usefixtures("old_git")
+def test_a_merge_an_old_git_cannot_try_has_no_tree(fork_checkout: ForkCheckout) -> None:
+    """
+    Git before 2.38 cannot merge without a working tree.
+    """
+    assert fork_checkout.git.automatic_merge_tree(first="HEAD", second="HEAD") is None
+
+
+def test_the_common_directory_is_the_same_through_a_link(
+    fork_checkout: ForkCheckout, tmp_path: Path
+) -> None:
+    """
+    Git names it relative to the checkout as it was reached.
+    """
+    git = fork_checkout.git
+    link = tmp_path / "link"
+    link.symlink_to(git.working_directory, target_is_directory=True)
+
+    assert (
+        replace(git, working_directory=link).common_directory()
+        == (git.working_directory / ".git").resolve()
     )
 
 

@@ -31,11 +31,6 @@ class GitOption(StrEnum):
     Stops the operation under way and restores the state before it.
     """
 
-    ABSOLUTE_PATHS = "--path-format=absolute"
-    """
-    Prints the paths asked for as absolute paths.
-    """
-
     ADD_TO_INDEX = "--add"
     """
     Adds a path the index does not hold yet.
