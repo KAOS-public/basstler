@@ -286,6 +286,12 @@ commit_personal_notes() {
   git -C "$1" -c core.hooksPath=/dev/null commit --quiet -m "$2"
 }
 
+# add_notes_worktree <argument...>: adds a worktree to edit the notes branch in, with those
+# arguments of git worktree add. The project's hooks do not run, as in commit_personal_notes.
+add_notes_worktree() {
+  git -c core.hooksPath=/dev/null worktree add --quiet "$@"
+}
+
 # push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
 # any credential in it, and returns git's own status.
 push_notes_branch() {
