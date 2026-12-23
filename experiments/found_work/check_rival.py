@@ -74,7 +74,13 @@ def check() -> None:
             continue
         parent = git.commit_at(reference=f"{commit}^")
         tests = TransplantedTests(git=git, commit=git.commit_at(reference=commit))
-        failing = tuple(sorted(set(failing_tests(tests=tests, main=main))))
+        # its test files also hold the tests of the rival's earlier commits
+        failing = tuple(
+            sorted(
+                set(failing_tests(tests=tests, main=main))
+                & set(failing_tests(tests=tests, main=parent))
+            )
+        )
         sources = tuple(
             path
             for path in git.run("diff", "--name-only", parent, commit).splitlines()

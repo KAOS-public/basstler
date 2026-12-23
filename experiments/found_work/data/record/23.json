@@ -9,6 +9,6 @@
   ],
   "expected_failure": "AssertionError: assert [''] == []",
   "seen": "Counted by parsing every plan.yaml version in the non-merge commits of origin/claude/personal-notes (1579 plan versions) and comparing each item's `blockers` before and after. Between 2026-10-18 and 2026-12-03, 15 items went from having blockers to having none, in 10 commits; the command cannot write that, so those were not made with it (some were bulk edits that changed other fields too). The blank blocker `['']` was recorded twice: stack-maintenance/pinned-stack-tooling (37c1642cf, 2026-10-18) and basstler-packages/uv-workspace (3dcf0430c, 2026-11-21, which a second save 41 seconds later, 8ad63171a, changed to `[]`). That these came from an empty file given to the command is inferred from the text matching what the command writes, not logged. Of the open pull requests, only #374 and #409 change commands.py, and their diffs there add other options (--issue-number, --problem) and leave `--blockers` as it is; I read their diffs but did not run the test on their heads. The diff of #299 was too large for GitHub to return, but its listed files include none under item_bootstrap.",
-  "state": "accepted",
-  "note": "fails on e7ba5a8c3"
+  "state": "kept",
+  "note": "681bb853e. The judge: real, the notes hold two blank blockers; a few lines where files become blockers; an accidentally empty file now clears the blockers."
 }

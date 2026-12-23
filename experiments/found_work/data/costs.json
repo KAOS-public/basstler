@@ -1,0 +1,240 @@
+[
+ {
+  "origin": "known",
+  "round": null,
+  "role": "building",
+  "tokens": 172624,
+  "minutes": 12.0
+ },
+ {
+  "origin": "known",
+  "round": null,
+  "role": "building",
+  "tokens": 293610,
+  "minutes": 33.2
+ },
+ {
+  "origin": "known",
+  "round": null,
+  "role": "building",
+  "tokens": 274545,
+  "minutes": 22.4
+ },
+ {
+  "origin": "known",
+  "round": null,
+  "role": "judging",
+  "tokens": 38325,
+  "minutes": 0.1
+ },
+ {
+  "origin": "known",
+  "round": null,
+  "role": "judging",
+  "tokens": 34953,
+  "minutes": 0.1
+ },
+ {
+  "origin": "known",
+  "round": null,
+  "role": "judging",
+  "tokens": 38284,
+  "minutes": 0.2
+ },
+ {
+  "origin": "known",
+  "round": null,
+  "role": "judging",
+  "tokens": 33337,
+  "minutes": 0.1
+ },
+ {
+  "origin": "known",
+  "round": null,
+  "role": "judging",
+  "tokens": 31759,
+  "minutes": 0.2
+ },
+ {
+  "origin": "known",
+  "round": null,
+  "role": "judging",
+  "tokens": 85420,
+  "minutes": 0.1
+ },
+ {
+  "origin": "known",
+  "round": null,
+  "role": "judging",
+  "tokens": 82373,
+  "minutes": 0.1
+ },
+ {
+  "origin": "loop",
+  "round": 1,
+  "role": "finding and building",
+  "tokens": 283601,
+  "minutes": 8.9
+ },
+ {
+  "origin": "loop",
+  "round": 1,
+  "role": "judging",
+  "tokens": 86128,
+  "minutes": 0.3
+ },
+ {
+  "origin": "loop",
+  "round": 2,
+  "role": "finding and building",
+  "tokens": 269097,
+  "minutes": 16.8
+ },
+ {
+  "origin": "loop",
+  "round": 2,
+  "role": "judging",
+  "tokens": 82756,
+  "minutes": 0.1
+ },
+ {
+  "origin": "loop",
+  "round": 3,
+  "role": "finding and building",
+  "tokens": 734610,
+  "minutes": 30.0
+ },
+ {
+  "origin": "loop",
+  "round": 3,
+  "role": "judging",
+  "tokens": 99186,
+  "minutes": 0.2
+ },
+ {
+  "origin": "loop",
+  "round": 4,
+  "role": "finding and building",
+  "tokens": 263038,
+  "minutes": 7.4
+ },
+ {
+  "origin": "loop",
+  "round": 4,
+  "role": "judging",
+  "tokens": 32386,
+  "minutes": 0.1
+ },
+ {
+  "origin": "loop",
+  "round": 5,
+  "role": "finding and building",
+  "tokens": 107506,
+  "minutes": 4.1
+ },
+ {
+  "origin": "loop",
+  "round": 5,
+  "role": "judging",
+  "tokens": 35068,
+  "minutes": 0.2
+ },
+ {
+  "origin": "loop",
+  "round": 6,
+  "role": "finding and building",
+  "tokens": 535034,
+  "minutes": 25.1
+ },
+ {
+  "origin": "loop",
+  "round": 6,
+  "role": "judging",
+  "tokens": 85116,
+  "minutes": 0.1
+ },
+ {
+  "origin": "loop",
+  "round": 7,
+  "role": "finding and building",
+  "tokens": 502953,
+  "minutes": 17.4
+ },
+ {
+  "origin": "loop",
+  "round": 7,
+  "role": "judging",
+  "tokens": 36227,
+  "minutes": 0.2
+ },
+ {
+  "origin": "loop",
+  "round": 8,
+  "role": "finding and building",
+  "tokens": 327807,
+  "minutes": 12.8
+ },
+ {
+  "origin": "loop",
+  "round": 8,
+  "role": "judging",
+  "tokens": 36048,
+  "minutes": 0.1
+ },
+ {
+  "origin": "loop",
+  "round": 9,
+  "role": "finding and building",
+  "tokens": 434387,
+  "minutes": 19.5
+ },
+ {
+  "origin": "loop",
+  "round": 9,
+  "role": "judging",
+  "tokens": 45246,
+  "minutes": 0.1
+ },
+ {
+  "origin": "loop",
+  "round": 10,
+  "role": "finding and building",
+  "tokens": 318203,
+  "minutes": 8.2
+ },
+ {
+  "origin": "loop",
+  "round": 10,
+  "role": "judging",
+  "tokens": 83181,
+  "minutes": 0.2
+ },
+ {
+  "origin": "loop",
+  "round": 11,
+  "role": "finding and building",
+  "tokens": 278994,
+  "minutes": 18.3
+ },
+ {
+  "origin": "loop",
+  "round": 11,
+  "role": "judging",
+  "tokens": 88005,
+  "minutes": 0.1
+ },
+ {
+  "origin": "loop",
+  "round": 12,
+  "role": "finding and building",
+  "tokens": 173899,
+  "minutes": 7.1
+ },
+ {
+  "origin": "rival",
+  "round": null,
+  "role": "rival",
+  "tokens": 810693,
+  "minutes": 26.9
+ }
+]
