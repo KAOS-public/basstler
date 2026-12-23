@@ -25,7 +25,7 @@ from basstler.class_property import classproperty
 from basstler.exit_codes import StackExitCode
 from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ClaudeCodeVariable
-from basstler.playbook.component import PlaybookComponent
+from basstler.playbook.hook_step import HookStep, HookStepGroup
 from basstler.playbook.playbook import Playbook, PlaybookFile
 
 # %% what Claude Code sends
@@ -134,9 +134,19 @@ class TurnEndPhase(IntEnum):
     A step acting on what is pushed, which runs only once no earlier step changes it.
     """
 
+    @property
+    def step_group(self) -> HookStepGroup:
+        """
+        The group the phase's steps are registered under.
+        """
+        return {
+            TurnEndPhase.CHANGE_THE_WORK: HookStepGroup.TURN_END_CHANGE_THE_WORK,
+            TurnEndPhase.ACT_ON_PUSHED_WORK: HookStepGroup.TURN_END_ACT_ON_PUSHED_WORK,
+        }[self]
+
 
 @dataclass(frozen=True, kw_only=True)
-class TurnEndStep(PlaybookComponent, ABC):
+class TurnEndStep(HookStep, ABC):
     """
     One thing a playbook does when a turn ends.
     """
@@ -147,6 +157,10 @@ class TurnEndStep(PlaybookComponent, ABC):
         """
         When in the turn's end the step runs.
         """
+
+    @classproperty
+    def group(cls) -> HookStepGroup:
+        return cls.phase.step_group
 
     @abstractmethod
     def run(
