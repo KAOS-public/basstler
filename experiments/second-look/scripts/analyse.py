@@ -17,6 +17,9 @@ from pathlib import Path
 SEED = 20261224
 """The seed of the redraws."""
 
+MOST_SECONDS = 1500
+"""How long a run could take."""
+
 REDRAWS = 10_000
 """How often whole pull requests are drawn again."""
 
@@ -79,6 +82,8 @@ def arm_numbers(
         """:return: How many comments of a pull request are met, and of how many."""
         return sum(one in wanted for one in met[case].values()), len(met[case])
 
+    answers = [runs[f"{case}-{arm}"]["answer"] for case in cases]
+    paid = [one["total_cost_usd"] for one in answers if one]
     numbers = {
         "pull requests": len(cases),
         "comments": sum(len(one) for one in met.values()),
@@ -96,7 +101,9 @@ def arm_numbers(
                 sum(one["group"] == group for case in cases for one in listed[case]["comments"]),
             ] for group in GROUPS
         },
-        "dollars": round(sum(runs[f"{case}-{arm}"]["answer"]["total_cost_usd"] for case in cases) / len(cases), 3),
+        "dollars": round(sum(paid) / len(paid), 3) if paid else None,
+        "runs without a price": len(cases) - len(paid),
+        "runs stopped at the time limit": sum(runs[f"{case}-{arm}"]["seconds"] >= MOST_SECONDS for case in cases),
         "minutes": middle([runs[f"{case}-{arm}"]["seconds"] / 60 for case in cases]),
         "minutes, mean": round(sum(runs[f"{case}-{arm}"]["seconds"] for case in cases) / 60 / len(cases), 2),
     }  # fmt: skip

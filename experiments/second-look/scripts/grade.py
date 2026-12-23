@@ -43,6 +43,18 @@ MOST_CHARACTERS = 60_000
 """How much of a difference is shown."""
 
 
+class NoAnswer(Exception):
+    """A grader was cut off or gave no list; the grade is missing and is made at the next start."""
+
+
+def answered(outcome: dict) -> dict:
+    """:return: The answer of a grader."""
+    answer = outcome["answer"] or {}
+    if not answer.get("structured_output"):
+        raise NoAnswer(str(answer.get("result"))[:300])
+    return answer
+
+
 def judge_edits(case: dict, outcome: dict, places: dict[str, Path]) -> dict:
     """:return: The edits of a run with a verdict for each, from a run that can read the changed project."""
     folder = places["work"] / f"grade-{case['key']}-{outcome['arm']}"
@@ -99,13 +111,14 @@ def grade(
     outcome = json.loads(source.read_text(encoding="utf-8"))
     dollars, judged = 0.0, []
     if arm == "B":
-        found = outcome["answer"]["structured_output"]["findings"]
+        given = (outcome["answer"] or {}).get("structured_output") or {"findings": []}
+        found = given["findings"]
         entries = [f"{one['file']}:{one['line']}: {one['finding']}" for one in found]
     else:
         if outcome["edits"].strip():
-            answer = judge_edits(case, outcome, places)
-            judged = answer["answer"]["structured_output"]["edits"]
-            dollars += answer["answer"]["total_cost_usd"]
+            answer = answered(judge_edits(case, outcome, places))
+            judged = answer["structured_output"]["edits"]
+            dollars += answer["total_cost_usd"]
         entries = [f"{one['place']}: {one['edit']}" for one in judged]
     listed = [one | {"own": True} for one in case["comments"]] + [
         one | {"own": False} for one in foreign
@@ -113,11 +126,11 @@ def grade(
     random.Random(f"{name}").shuffle(listed)
     matched = []
     if entries:
-        answer = match_comments(
-            entries, listed, None if arm == "B" else outcome["edits"]
+        answer = answered(
+            match_comments(entries, listed, None if arm == "B" else outcome["edits"])
         )
-        matched = answer["answer"]["structured_output"]["points"]
-        dollars += answer["answer"]["total_cost_usd"]
+        matched = answer["structured_output"]["points"]
+        dollars += answer["total_cost_usd"]
     by_number = {one["number"]: one for one in matched}
     points = [
         {
