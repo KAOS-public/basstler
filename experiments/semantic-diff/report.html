@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull requests as named actions</title>
+<style>
+:root { color-scheme: light; --page: #fff; --soft: #f5f5f3; --ink: #191919; --quiet: #5f5f5f; --rule: #dcdcd8; --bar: #257de0; --old: #fbe9e7; --new: #e5f4e8; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { color-scheme: dark; --page: #191919; --soft: #232323; --ink: #efefef; --quiet: #a6a6a6; --rule: #3a3a3a; --bar: #338ced; --old: #43282a; --new: #213a29; } }
+:root[data-theme="dark"] { color-scheme: dark; --page: #191919; --soft: #232323; --ink: #efefef; --quiet: #a6a6a6; --rule: #3a3a3a; --bar: #338ced; --old: #43282a; --new: #213a29; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 20px 24px; }
+h1 { font-size: 25px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+h2 { font-size: 17px; margin: 20px 0 6px; }
+p { margin: 0 0 8px; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; }
+.columns > * { min-width: 0; }
+.label { font-size: 13px; color: var(--quiet); margin: 0 0 4px; }
+pre { margin: 0; padding: 8px 0; background: var(--soft); border-radius: 6px; overflow-x: auto; font: 12px/1.5 ui-monospace, monospace; }
+pre span { display: block; padding: 0 10px; width: max-content; min-width: 100%; }
+pre .o { background: var(--old); } pre .n { background: var(--new); } pre .q { color: var(--quiet); }
+code { font: 12.5px ui-monospace, monospace; }
+ol, ul { margin: 0; padding-left: 22px; } li { margin: 1px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; } td + td, th + th { white-space: nowrap; }
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; font: 11px system-ui, sans-serif; }
+svg text { fill: var(--quiet); } svg .strong { fill: var(--ink); font-weight: 600; }
+.bar { fill: var(--bar); } .hit:hover .bar { opacity: .65; } .grid { stroke: var(--rule); } .needed { stroke: var(--ink); stroke-dasharray: 4 3; } .middle { stroke: var(--ink); }
+@media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Showing a pull request as named actions does not work yet</h1>
+<p>We built a program that says "rename class X to Y" or "add this import" instead of showing lines. It uses no language model. We tried it on 70 merged pull requests from 22 public Python projects. It had to pass two bars, set before we counted. <strong>It missed both.</strong></p>
+<div class="scroll"><table>
+<tr><th>Bar</th><th>Needed</th><th>Found</th><th>Likely range*</th></tr>
+<tr><td>Changed lines explained by actions, in the middle pull request</td><td>33% or more</td><td><strong>13%</strong></td><td>3% to 23%</td></tr>
+<tr><td>Wrong actions among 100 drawn by chance and read by hand</td><td>5 or fewer</td><td><strong>12</strong></td><td>7 to 20</td></tr>
+</table></div>
+<p class="label">* 95% interval. Of the 12, 5 are wrong about the change and 7 wrong about whether the code still behaves the same, or why.</p>
+
+<h2>Lines explained in each of the 70 pull requests</h2>
+<svg viewBox="0 0 700 150" role="img" aria-label="Share of changed lines explained in each of 70 pull requests, from 0 to 100 percent. The middle one is at 13 percent, 33 were needed."><line class="grid" x1="40" x2="700" y1="130" y2="130"/><text x="34" y="134" text-anchor="end">0%</text><line class="grid" x1="40" x2="700" y1="75.0" y2="75.0"/><text x="34" y="79.0" text-anchor="end">50%</text><line class="grid" x1="40" x2="700" y1="20" y2="20"/><text x="34" y="24" text-anchor="end">100%</text><g class="hit"><rect x="40.0" y="20" width="9.4" height="110" fill="transparent"/><title>ansible 84544: 0% of 20 changed lines explained</title></g><g class="hit"><rect x="49.4" y="20" width="9.4" height="110" fill="transparent"/><title>ansible 86546: 0% of 13 changed lines explained</title></g><g class="hit"><rect x="58.9" y="20" width="9.4" height="110" fill="transparent"/><title>basstler 3: 0% of 48 changed lines explained</title></g><g class="hit"><rect x="68.3" y="20" width="9.4" height="110" fill="transparent"/><title>black 5161: 0% of 43 changed lines explained</title></g><g class="hit"><rect x="77.7" y="20" width="9.4" height="110" fill="transparent"/><title>black 5242: 0% of 23 changed lines explained</title></g><g class="hit"><rect x="87.1" y="20" width="9.4" height="110" fill="transparent"/><title>black 5476: 0% of 26 changed lines explained</title></g><g class="hit"><rect x="96.6" y="20" width="9.4" height="110" fill="transparent"/><title>cognitive_robot_abstract_machine 309: 0% of 312 changed lines explained</title></g><g class="hit"><rect x="106.0" y="20" width="9.4" height="110" fill="transparent"/><title>cognitive_robot_abstract_machine 719: 0% of 641 changed lines explained</title></g><g class="hit"><rect x="115.4" y="20" width="9.4" height="110" fill="transparent"/><title>pandas 63548: 0% of 6 changed lines explained</title></g><g class="hit"><rect x="124.9" y="20" width="9.4" height="110" fill="transparent"/><title>pandas 65372: 0% of 101 changed lines explained</title></g><g class="hit"><rect x="134.3" y="20" width="9.4" height="110" fill="transparent"/><title>poetry 10694: 0% of 2 changed lines explained</title></g><g class="hit"><rect x="143.7" y="20" width="9.4" height="110" fill="transparent"/><title>pytest 14246: 0% of 6 changed lines explained</title></g><g class="hit"><rect x="153.1" y="20" width="9.4" height="110" fill="transparent"/><title>pytest 14811: 0% of 35 changed lines explained</title></g><g class="hit"><rect x="162.6" y="20" width="9.4" height="110" fill="transparent"/><title>scikit-learn 32809: 0% of 250 changed lines explained</title></g><g class="hit"><rect x="172.0" y="20" width="9.4" height="110" fill="transparent"/><title>scrapy 7608: 0% of 1 changed lines explained</title></g><g class="hit"><rect x="181.4" y="20" width="9.4" height="110" fill="transparent"/><title>scrapy 7821: 0% of 20 changed lines explained</title></g><g class="hit"><rect x="190.9" y="20" width="9.4" height="110" fill="transparent"/><title>sqlfluff 7508: 0% of 17 changed lines explained</title></g><g class="hit"><rect x="200.3" y="20" width="9.4" height="110" fill="transparent"/><title>sqlfluff 7793: 0% of 47 changed lines explained</title></g><g class="hit"><rect x="209.7" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M210.7 130V130.0q0 -1.0 1.0 -1.0h5.5q1.0 0 1.0 1.0V130z"/><title>scikit-learn 32826: 1% of 224 changed lines explained</title></g><g class="hit"><rect x="219.1" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M220.1 130V130.0q0 -1.2 1.2 -1.2h5.1q1.2 0 1.2 1.2V130z"/><title>sqlfluff 8138: 1% of 94 changed lines explained</title></g><g class="hit"><rect x="228.6" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M229.6 130V130.0q0 -1.4 1.4 -1.4h4.7q1.4 0 1.4 1.4V130z"/><title>poetry 11301: 1% of 401 changed lines explained</title></g><g class="hit"><rect x="238.0" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M239.0 130V130.0q0 -1.4 1.4 -1.4h4.7q1.4 0 1.4 1.4V130z"/><title>celery 10567: 1% of 80 changed lines explained</title></g><g class="hit"><rect x="247.4" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M248.4 130V130.0q0 -1.4 1.4 -1.4h4.6q1.4 0 1.4 1.4V130z"/><title>cognitive_robot_abstract_machine 569: 1% of 78 changed lines explained</title></g><g class="hit"><rect x="256.9" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M257.9 130V130.0q0 -1.7 1.7 -1.7h4.1q1.7 0 1.7 1.7V130z"/><title>celery 9799: 2% of 396 changed lines explained</title></g><g class="hit"><rect x="266.3" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M267.3 130V130.0q0 -2.2 2.2 -2.2h2.9q2.2 0 2.2 2.2V130z"/><title>cognitive_robot_abstract_machine 497: 2% of 49 changed lines explained</title></g><g class="hit"><rect x="275.7" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M276.7 130V129.9q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>cognitive_robot_abstract_machine 814: 3% of 504 changed lines explained</title></g><g class="hit"><rect x="285.1" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M286.1 130V129.4q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>basstler 43: 3% of 61 changed lines explained</title></g><g class="hit"><rect x="294.6" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M295.6 130V129.1q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>cognitive_robot_abstract_machine 706: 4% of 57 changed lines explained</title></g><g class="hit"><rect x="304.0" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M305.0 130V128.9q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>poetry 11072: 4% of 133 changed lines explained</title></g><g class="hit"><rect x="313.4" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M314.4 130V128.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>pydantic 11111: 5% of 22 changed lines explained</title></g><g class="hit"><rect x="322.9" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M323.9 130V124.5q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>basstler 71: 8% of 324 changed lines explained</title></g><g class="hit"><rect x="332.3" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M333.3 130V124.1q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>basstler 124: 8% of 37 changed lines explained</title></g><g class="hit"><rect x="341.7" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M342.7 130V123.8q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>aiohttp 14552: 8% of 180 changed lines explained</title></g><g class="hit"><rect x="351.1" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M352.1 130V122.6q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>cognitive_robot_abstract_machine 823: 9% of 74 changed lines explained</title></g><g class="hit"><rect x="360.6" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M361.6 130V119.1q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>scikit-learn 31316: 13% of 95 changed lines explained</title></g><g class="hit"><rect x="370.0" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M371.0 130V118.3q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>pandas 62038: 13% of 60 changed lines explained</title></g><g class="hit"><rect x="379.4" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M380.4 130V117.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>scrapy 7813: 15% of 530 changed lines explained</title></g><g class="hit"><rect x="388.9" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M389.9 130V116.1q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>flask 5812: 15% of 801 changed lines explained</title></g><g class="hit"><rect x="398.3" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M399.3 130V114.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>basstler 13: 17% of 742 changed lines explained</title></g><g class="hit"><rect x="407.7" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M408.7 130V111.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>basstler 118: 20% of 55 changed lines explained</title></g><g class="hit"><rect x="417.1" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M418.1 130V110.2q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>basstler 243: 21% of 29 changed lines explained</title></g><g class="hit"><rect x="426.6" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M427.6 130V109.4q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>networkx 8568: 21% of 56 changed lines explained</title></g><g class="hit"><rect x="436.0" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M437.0 130V108.7q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>pytest 14568: 22% of 77 changed lines explained</title></g><g class="hit"><rect x="445.4" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M446.4 130V107.1q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>sphinx 14139: 24% of 17 changed lines explained</title></g><g class="hit"><rect x="454.9" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M455.9 130V106.2q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>basstler 128: 24% of 333 changed lines explained</title></g><g class="hit"><rect x="464.3" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M465.3 130V106.2q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>cognitive_robot_abstract_machine 212: 24% of 41 changed lines explained</title></g><g class="hit"><rect x="473.7" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M474.7 130V104.4q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>pydantic 13540: 26% of 150 changed lines explained</title></g><g class="hit"><rect x="483.1" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M484.1 130V101.9q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>rich 3942: 28% of 85 changed lines explained</title></g><g class="hit"><rect x="492.6" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M493.6 130V101.6q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>celery 10714: 29% of 56 changed lines explained</title></g><g class="hit"><rect x="502.0" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M503.0 130V97.4q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>rich 3861: 32% of 34 changed lines explained</title></g><g class="hit"><rect x="511.4" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M512.4 130V93.7q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>tornado 3466: 36% of 14 changed lines explained</title></g><g class="hit"><rect x="520.9" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M521.9 130V89.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>httpx 3773: 40% of 5 changed lines explained</title></g><g class="hit"><rect x="530.3" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M531.3 130V89.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>mypy 19294: 40% of 5 changed lines explained</title></g><g class="hit"><rect x="539.7" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M540.7 130V84.2q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>aiohttp 11876: 44% of 300 changed lines explained</title></g><g class="hit"><rect x="549.1" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M550.1 130V77.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>basstler 185: 51% of 1140 changed lines explained</title></g><g class="hit"><rect x="558.6" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M559.6 130V75.4q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>mypy 21357: 52% of 21 changed lines explained</title></g><g class="hit"><rect x="568.0" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M569.0 130V68.3q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>aiohttp 11776: 59% of 51 changed lines explained</title></g><g class="hit"><rect x="577.4" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M578.4 130V66.5q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>flask 5818: 60% of 215 changed lines explained</title></g><g class="hit"><rect x="586.9" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M587.9 130V50.5q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>requests 7292: 75% of 4 changed lines explained</title></g><g class="hit"><rect x="596.3" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M597.3 130V48.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>basstler 345: 77% of 132 changed lines explained</title></g><g class="hit"><rect x="605.7" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M606.7 130V46.4q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>cognitive_robot_abstract_machine 117: 79% of 716 changed lines explained</title></g><g class="hit"><rect x="615.1" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M616.1 130V42.5q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>cognitive_robot_abstract_machine 154: 82% of 271 changed lines explained</title></g><g class="hit"><rect x="624.6" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M625.6 130V41.3q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>pydantic 12640: 83% of 12 changed lines explained</title></g><g class="hit"><rect x="634.0" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M635.0 130V38.7q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>rich 3807: 86% of 7 changed lines explained</title></g><g class="hit"><rect x="643.4" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M644.4 130V29.7q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>pip 13246: 94% of 66 changed lines explained</title></g><g class="hit"><rect x="652.9" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M653.9 130V23.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>ansible 85338: 100% of 2 changed lines explained</title></g><g class="hit"><rect x="662.3" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M663.3 130V23.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>flask 5962: 100% of 13 changed lines explained</title></g><g class="hit"><rect x="671.7" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M672.7 130V23.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>httpx 3699: 100% of 3 changed lines explained</title></g><g class="hit"><rect x="681.1" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M682.1 130V23.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>httpx 3832: 100% of 2 changed lines explained</title></g><g class="hit"><rect x="690.6" y="20" width="9.4" height="110" fill="transparent"/><path class="bar" d="M691.6 130V23.0q0 -3.0 3.0 -3.0h1.4q3.0 0 3.0 3.0V130z"/><title>mypy 19396: 100% of 2 changed lines explained</title></g><line class="needed" x1="40" x2="700" y1="93.3" y2="93.3"/><text class="strong" x="46" y="87.3">needed in the middle one: 33%</text><line class="middle" x1="370.0" x2="370.0" y1="98" y2="135"/><text class="strong" x="370.0" y="147" text-anchor="middle">the middle one: 13%</text></svg>
+<p class="label">One bar for each pull request, sorted. 20 of 70 reach a third. In 18 nothing is explained. Point at a bar for its name.</p>
+
+<h2>Where it helps: pip 13246, one of the best results</h2>
+<div class="columns">
+<div>
+<p class="label">As lines: 66 changed lines in 24 places. The first four places:</p>
+<pre><span class="o">- … script.site_packages / "INITools-0.2.dist-info"</span><span class="n">+ … script.site_packages / "initools-0.2.dist-info"</span><span class="q">  …</span><span class="o">- … script.site_packages / "INITools-0.2.dist-info"</span><span class="n">+ … script.site_packages / "initools-0.2.dist-info"</span><span class="q">  …</span><span class="o">- … script.site_packages / "FSPkg-0.1.dev0.dist-info"</span><span class="n">+ … script.site_packages / "fspkg-0.1.dev0.dist-info"</span><span class="q">  …</span><span class="o">- … script.site_packages / "FSPkg-0.1.dev0.dist-info"</span><span class="n">+ … script.site_packages / "fspkg-0.1.dev0.dist-info"</span><span class="q">  … and 20 places more</span></pre>
+</div>
+<div>
+<p class="label">As actions: 10 actions and 2 places left to read</p>
+<ol>
+<li>Change <code>"INITools-0.2.dist-info"</code> to <code>"initools-0.2.dist-info"</code> in 8 places</li>
+<li>Change <code>"FSPkg-0.1.dev0.dist-info"</code> to <code>"fspkg-0.1.dev0.dist-info"</code> in 7 places</li>
+<li>Change <code>"INITools-0.1.dist-info"</code> to <code>"initools-0.1.dist-info"</code> in 5 places</li>
+<li>7 more of the same sort, in 1 or 2 places each</li>
+</ol>
+<p style="margin-top:6px">Left to read: two comments that named the wrong package, now corrected. Among the 66 lines they are easy to miss.</p>
+</div>
+</div>
+
+<h2>Where it fails: networkx 8568</h2>
+<div class="columns">
+<div>
+<p class="label">As lines: one place, 56 changed lines. An example script was rewritten.</p>
+<pre><span class="o">- dist = {}</span><span class="o">- for p in pathlengths:</span><span class="o">-     if p in dist:</span><span class="o">-         dist[p] += 1</span><span class="q">  …</span><span class="n">+ path_length_distribution = Counter(</span><span class="n">+     itertools.chain.from_iterable(t.values() for …)</span><span class="n">+ )</span></pre>
+</div>
+<div>
+<p class="label">As actions: 10 actions, and still 44 lines to read</p>
+<ul>
+<li>Add <code>import itertools</code></li>
+<li>Remove value <code>dist = {}</code></li>
+<li>Remove <code>print()</code> in 2 places</li>
+<li>7 more like these</li>
+</ul>
+<p style="margin-top:6px">One place became 11 items. Nobody is told the point: a loop that counted by hand is now a <code>Counter</code>.</p>
+</div>
+</div>
+
+<h2>The numbers</h2>
+<div class="scroll"><table>
+<tr><th>For each pull request</th><th>Middle one</th><th>Middle half</th><th>Lowest to highest</th></tr>
+<tr><td>Lines explained by moves, renames, imports and layout</td><td>0%</td><td>0 to 5%</td><td>0 to 77%</td></tr>
+<tr><td>Lines explained by new or changed behaviour</td><td>6%</td><td>0 to 26%</td><td>0 to 100%</td></tr>
+<tr><td>Lines explained by sentences at most half as long as the lines</td><td>0%</td><td>0 to 7%</td><td>0 to 100%</td></tr>
+<tr><td>Items to look at: actions and places left (places in a normal diff)</td><td>4 (4)</td><td>2 to 11 (2 to 10)</td><td>1 to 152 (1 to 96)</td></tr>
+<tr><td>Seconds</td><td>0.3</td><td>0.1 to 1</td><td>0.02 to 81</td></tr>
+</table></div>
+<p style="margin-top:8px">The list was shorter than the normal diff in 8 pull requests and longer in 34. In all of them together: 997 items against 760 places.</p>
+
+<div class="columns">
+<div>
+<h2>What does work</h2>
+<ul>
+<li>Actions plus the lines left gave exactly the new code in 70 of 70 pull requests. The frozen program never crashed.</li>
+<li>130 harmful edits were planted. None was called harmless. Of 129 harmless ones, 54 were recognised.</li>
+</ul>
+<h2>Next step</h2>
+<p>Do not show this list to reviewers. Keep only actions that replace several places, like the pip example, and show all else as lines. Test that on new pull requests.</p>
+</div>
+<div>
+<h2>Limits</h2>
+<ul>
+<li>New functions are never explained, on purpose. They are the largest part left, on average a bit more than a third of the changed lines.</li>
+<li>The maker of the program also judged the 100 actions. Somebody else should check them.</li>
+<li>Only 9 real renames and moves turned up in 20 pull requests read in full; 2 were missed. That is too few for a rate.</li>
+<li>A first run was broken by an edit of ours and thrown away. All 70 were run again.</li>
+</ul>
+</div>
+</div>
+</main>
+</body>
+</html>
