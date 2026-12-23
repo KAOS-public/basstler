@@ -1,5 +1,7 @@
 # Release label check: report
 
+An independent judge checked this report: see [JUDGE.md](JUDGE.md).
+
 ## The problem
 
 The release workflow reads a pull request's label to decide which part of the version grows:
