@@ -1,0 +1,229 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 13,
+  "duration_ms": 66993,
+  "total_cost_usd": 0.30593210000000004,
+  "usage": {
+   "input_tokens": 16,
+   "cache_creation_input_tokens": 52834,
+   "cache_read_input_tokens": 252241,
+   "output_tokens": 6934,
+   "output_tokens_details": {
+    "thinking_tokens": 1848
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 52834,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 2094,
+     "cache_read_input_tokens": 58095,
+     "cache_creation_input_tokens": 1675,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1675
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[{\"file\":\"backend/packages/harness/deerflow/agents/lead_agent/agent.py\",\"line\":579,\"finding\":\"Blocker: the opt-out does not reach summarization. `_create_summarization_middleware` gets no `memory_enabled`, and the factory attaches `memory_flush_hook` whenever global `memory.enabled` is true (summarization_middleware.py:963-966). The hook then calls `add_nowait` with this agent's name, so a `memory_enabled: false` agent still writes memory once a thread is summarized. Confirmed by script: `build_middlewares(memory_enabled=False)` still carries the hook. Ask: pass `skip_memory_flush=not memory_enabled` through the lead helper, and add a test asserting the hook is absent.\"},{\"file\":\"backend/packages/harness/deerflow/runtime/context_compaction.py\",\"line\":47,\"finding\":\"Blocker: manual compaction (/compact) builds its own summarization middleware with the flush hook and passes `agent_name` in the runtime context. Compacting a thread of an opted-out agent therefore queues its messages into memory. Ask: load the agent config (there is already `_safe_load_agent_config`) and set `skip_memory_flush` when memory is disabled. Decide what happens if the config cannot be read, and add a test.\"},{\"file\":\"backend/packages/harness/deerflow/client.py\",\"line\":392,\"finding\":\"Blocker: `DeerFlowClient(agent_name=...)` calls `build_middlewares` (line 392) and `apply_prompt_template` (line 408) without `memory_enabled`, and never loads the agent's flag. Both default to True, so the embedded client still injects memory, installs passive capture and adds memory-tool prompt guidance for an opted-out agent. Ask: resolve the flag from the agent config for the effective user, pass it to both calls and to the summarization path, include it in the agent cache key (around line 298) if it can change, and test it.\"},{\"file\":\"backend/packages/harness/deerflow/agents/lead_agent/agent.py\",\"line\":914,\"finding\":\"`agent_config` is forced to None when `is_bootstrap`, so `memory_enabled` is always True there. A bootstrap run for an existing opted-out agent still reads and writes that agent's memory bucket, and the `memory_enabled=memory_enabled` argument in the bootstrap branch can never be False. Ask: read the existing config's flag during bootstrap, tolerating a missing agent, or document that bootstrap is exempt and remove the misleading plumbing.\"},{\"file\":\"backend/packages/harness/deerflow/tools/builtins/setup_agent_tool.py\",\"line\":65,\"finding\":\"`setup_agent` is an upsert that writes a fresh dict holding only name, description and skills. Re-running it for an existing agent silently drops `memory_enabled: false` and turns memory back on. The PR covers preservation only for PATCH. Ask: carry non-managed fields forward with `preserve_non_managed_fields` when the agent already exists, and add a test. Also add an `update_agent` preservation test for this field.\"},{\"file\":\"README.md\",\"line\":1381,\"finding\":\"The only documented way to set the flag is editing `users/{user_id}/agents/{name}/config.yaml`. With `agent_storage.backend: db` the config lives in the database, and the create/update API and tools do not expose the field, so there is no supported way to opt out. Ask: either expose `memory_enabled` in the agents API or state that only file storage is supported.\"},{\"file\":\"backend/packages/harness/deerflow/agents/memory/AGENTS.md\",\"line\":76,\"finding\":\"The docs call this a \\\"complete per-agent opt-out\\\", and README says no passive updates are queued. Both are false while summarization, /compact, the embedded client and bootstrap still use memory. Ask: fix those paths, or narrow the wording in README, agents/AGENTS.md and memory/AGENTS.md.\"},{\"file\":\"backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py\",\"line\":448,\"finding\":\"Opting out stops new injection but leaves any `__memory` HumanMessage already in the thread's checkpoint (flag changed mid-thread, or a thread previously run with another agent). The model still sees it, and this early return now also leaves it out of the run ledger, so the audit record says no memory was in effect. Ask: either remove or filter old memory blocks when disabled, or keep recording them and document that existing threads retain recalled memory.\"},{\"file\":\"backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py\",\"line\":232,\"finding\":\"Adding `release_policy_parameters` changes the assembly identity of every agent, yet it declares only `memory_enabled`. `injection_enabled`, which gates the same behaviour, is left out. Ask: declare the effective injection policy (`memory_enabled` and `injection_enabled`), and mention the descriptor hash change in the PR.\"},{\"file\":\"backend/tests/test_lead_agent_model_resolution.py\",\"line\":709,\"finding\":\"The tests check wiring (a private `_memory_enabled` attribute and stubbed `build_middlewares` kwargs) and miss every leaking path above. Ask: add a behavioural test that assembles an opted-out agent with summarization enabled and asserts the memory manager is never called for reads or writes, including compaction and `DeerFlowClient`.\"}]}",
+  "structured_output": {
+   "findings": [
+    {
+     "file": "backend/packages/harness/deerflow/agents/lead_agent/agent.py",
+     "line": 579,
+     "finding": "Blocker: the opt-out does not reach summarization. `_create_summarization_middleware` gets no `memory_enabled`, and the factory attaches `memory_flush_hook` whenever global `memory.enabled` is true (summarization_middleware.py:963-966). The hook then calls `add_nowait` with this agent's name, so a `memory_enabled: false` agent still writes memory once a thread is summarized. Confirmed by script: `build_middlewares(memory_enabled=False)` still carries the hook. Ask: pass `skip_memory_flush=not memory_enabled` through the lead helper, and add a test asserting the hook is absent."
+    },
+    {
+     "file": "backend/packages/harness/deerflow/runtime/context_compaction.py",
+     "line": 47,
+     "finding": "Blocker: manual compaction (/compact) builds its own summarization middleware with the flush hook and passes `agent_name` in the runtime context. Compacting a thread of an opted-out agent therefore queues its messages into memory. Ask: load the agent config (there is already `_safe_load_agent_config`) and set `skip_memory_flush` when memory is disabled. Decide what happens if the config cannot be read, and add a test."
+    },
+    {
+     "file": "backend/packages/harness/deerflow/client.py",
+     "line": 392,
+     "finding": "Blocker: `DeerFlowClient(agent_name=...)` calls `build_middlewares` (line 392) and `apply_prompt_template` (line 408) without `memory_enabled`, and never loads the agent's flag. Both default to True, so the embedded client still injects memory, installs passive capture and adds memory-tool prompt guidance for an opted-out agent. Ask: resolve the flag from the agent config for the effective user, pass it to both calls and to the summarization path, include it in the agent cache key (around line 298) if it can change, and test it."
+    },
+    {
+     "file": "backend/packages/harness/deerflow/agents/lead_agent/agent.py",
+     "line": 914,
+     "finding": "`agent_config` is forced to None when `is_bootstrap`, so `memory_enabled` is always True there. A bootstrap run for an existing opted-out agent still reads and writes that agent's memory bucket, and the `memory_enabled=memory_enabled` argument in the bootstrap branch can never be False. Ask: read the existing config's flag during bootstrap, tolerating a missing agent, or document that bootstrap is exempt and remove the misleading plumbing."
+    },
+    {
+     "file": "backend/packages/harness/deerflow/tools/builtins/setup_agent_tool.py",
+     "line": 65,
+     "finding": "`setup_agent` is an upsert that writes a fresh dict holding only name, description and skills. Re-running it for an existing agent silently drops `memory_enabled: false` and turns memory back on. The PR covers preservation only for PATCH. Ask: carry non-managed fields forward with `preserve_non_managed_fields` when the agent already exists, and add a test. Also add an `update_agent` preservation test for this field."
+    },
+    {
+     "file": "README.md",
+     "line": 1381,
+     "finding": "The only documented way to set the flag is editing `users/{user_id}/agents/{name}/config.yaml`. With `agent_storage.backend: db` the config lives in the database, and the create/update API and tools do not expose the field, so there is no supported way to opt out. Ask: either expose `memory_enabled` in the agents API or state that only file storage is supported."
+    },
+    {
+     "file": "backend/packages/harness/deerflow/agents/memory/AGENTS.md",
+     "line": 76,
+     "finding": "The docs call this a \"complete per-agent opt-out\", and README says no passive updates are queued. Both are false while summarization, /compact, the embedded client and bootstrap still use memory. Ask: fix those paths, or narrow the wording in README, agents/AGENTS.md and memory/AGENTS.md."
+    },
+    {
+     "file": "backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py",
+     "line": 448,
+     "finding": "Opting out stops new injection but leaves any `__memory` HumanMessage already in the thread's checkpoint (flag changed mid-thread, or a thread previously run with another agent). The model still sees it, and this early return now also leaves it out of the run ledger, so the audit record says no memory was in effect. Ask: either remove or filter old memory blocks when disabled, or keep recording them and document that existing threads retain recalled memory."
+    },
+    {
+     "file": "backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py",
+     "line": 232,
+     "finding": "Adding `release_policy_parameters` changes the assembly identity of every agent, yet it declares only `memory_enabled`. `injection_enabled`, which gates the same behaviour, is left out. Ask: declare the effective injection policy (`memory_enabled` and `injection_enabled`), and mention the descriptor hash change in the PR."
+    },
+    {
+     "file": "backend/tests/test_lead_agent_model_resolution.py",
+     "line": 709,
+     "finding": "The tests check wiring (a private `_memory_enabled` attribute and stubbed `build_middlewares` kwargs) and miss every leaking path above. Ask: add a behavioural test that assembles an opted-out agent with summarization enabled and asserts the memory manager is never called for reads or writes, including compaction and `DeerFlowClient`."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git show HEAD && ls && cat AGENTS.md CONTRIBUTING.md 2>/dev/null | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD -- . ':!*test*' "
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat | tail -20; git show HEAD -- '*test*'"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/backend && grep -rnE \"memory_add|memory_flush_hook|memory\\.enabled|get_memory_manager|get_memory_tools|should_use_memory_tools|MemoryMiddleware\\(|DynamicContextMiddleware\\(|_get_memory_context|memory_flush|add_nowait\" packages app --include=*.py | grep -v \"^packages/harness/deerflow/agents/memory/backends\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "f=packages/harness/deerflow/agents/lead_agent/agent.py; sed -n 225,300p $f; sed -n 895,1060p $f; f=packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py; sed -n 225,520p $f; cat packages/harness/deerflow/agents/memory/summarization_hook.py; grep -rn \"release_policy_parameters\" packages/harness/deerflow/agents/middlewares/safety* packages/harness/deerflow/runtime 2>/dev/null | head; grep -rn \"release_policy\" packages --include=*.py | grep -v \"def release_policy\" | head -20"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "f=packages/harness/deerflow/config/agents_config.py; grep -n \"MANAGED\\|def preserve\\|extra=\\|model_config\" $f; grep -rn \"memory_enabled\\|preserve_non_managed_fields\\|config_data\\[\" app packages ../frontend/src --include=*.py --include=*.ts | grep -v tests | head -40; grep -rn \"def update_agent\\|setup_agent\" packages/harness/deerflow/tools/builtins/*.py | head; grep -rn \"agent_name\\|memory\" packages/harness/deerflow/client.py | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rn \"create_summarization_middleware\\|_create_summarization\\|skip_memory_flush\\|amaybe_compact\\|compact_context\\|acompact\" packages app --include=*.py; grep -n \"def _create_summarization_middleware\" -A15 packages/harness/deerflow/agents/lead_agent/agent.py; sed -n 940,975p packages/harness/deerflow/agents/middlewares/summarization_middleware.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 225,270p packages/harness/deerflow/config/agents_config.py; sed -n 440,475p app/gateway/routers/agents.py; sed -n 180,260p packages/harness/deerflow/tools/builtins/update_agent_tool.py; sed -n 1090,1130p packages/harness/deerflow/agents/lead_agent/agent.py; sed -n 1212,1245p packages/harness/deerflow/agents/lead_agent/agent.py; sed -n 35,110p packages/extension-api/deerflow_extension_api/release.py; grep -rn \"DynamicContextMiddleware\" packages ../backend/docs docs 2>/dev/null | grep -i release | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/backend/packages/harness/deerflow && sed -n 290,425p client.py; sed -n 30,60p runtime/context_compaction.py; sed -n 100,145p runtime/context_compaction.py; sed -n 40,150p tools/builtins/setup_agent_tool.py; sed -n 575,590p agents/lead_agent/agent.py; grep -rn \"agent_storage\\|class .*AgentStore\" config/app_config.py persistence/agents/*.py config/agent*storage* 2>/dev/null | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository/backend && PYTHONDONTWRITEBYTECODE=1 python - <<'E'\nfrom deerflow.config.app_config import AppConfig\nfrom deerflow.config.model_config import ModelConfig\nfrom deerflow.config.memory_config import MemoryConfig\nfrom deerflow.config.summarization_config import SummarizationConfig\nfrom deerflow.config.sandbox_config import SandboxConfig\nfrom deerflow.agents.lead_agent import agent as a\napp=AppConfig(models=[ModelConfig(name=\"m\",model=\"m\",use=\"langchain_openai:ChatOpenAI\",api_key=\"x\")],sandbox=SandboxConfig(use=\"deerflow.sandbox.local:LocalSandboxProvider\"),memory=MemoryConfig(enabled=True),summarization=SummarizationConfig(enabled=True))\nmw=a.build_middlewares({\"configurable\":{}},model_name=\"m\",agent_name=\"x\",memory_enabled=False,app_config=app)\nfor m in mw:\n    if \"Summar\" in type(m).__name__: print(m._before_summarization_hooks if hasattr(m,\"_before_summarization_hooks\") else m._before_summarization)\nE\npython -m pytest -q -p no:cacheprovider tests/test_lead_agent_model_resolution.py tests/test_dynamic_context_middleware.py tests/test_lead_agent_prompt.py tests/test_middleware_release_policy.py tests/test_custom_agent.py tests/test_agent_model_settings.py 2>&1 | tail -5; git status --short\ngrep -n \"load_agent_config\\|memory\" packages/harness/deerflow/client.py | head; grep -n \"memory_enabled\" -r ../frontend/src | head -3\ngrep -n \"_apply_prompt\\|def setup\\|memory_enabled\" packages/harness/deerflow/persistence/agents/file.py | head; grep -n \"config.yaml\\|def update\" -A3 packages/harness/deerflow/persistence/agents/file.py | head -40\ngrep -n \"Summar\\|memory_flush\" packages/harness/deerflow/agents/memory/AGENTS.md | head\ngrep -n \"def compact\\|compact_thread_context(\" -A12 app/gateway/routers/threads.py | grep -n agent_name | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "H=packages/harness/deerflow; grep -n \"summarization_middleware = _create\\|memory_enabled = getattr\\|if not memory_enabled\" $H/agents/lead_agent/agent.py $H/agents/lead_agent/prompt.py; grep -n \"hooks.append(memory_flush_hook)\\|if resolved_app_config.memory.enabled and not skip\" $H/agents/middlewares/summarization_middleware.py; grep -n \"middleware = create_summarization\\|_create_compaction_middleware(app\" $H/runtime/context_compaction.py; grep -n \"build_middlewares(\\|apply_prompt_template(\\|self._agent_name,$\" $H/client.py; grep -n \"def release_policy_parameters\\|_record_effective_memory(self\\|if not self._memory_enabled\" $H/agents/middlewares/dynamic_context_middleware.py; grep -n \"An individual Custom\" ../README.md; grep -n \"complete per-agent\\|Per-user lead-agent\" $H/agents/memory/AGENTS.md; grep -n \"get_agent_store().update\" $H/tools/builtins/setup_agent_tool.py; grep -n \"dynamic_context._memory_enabled\\|def test_make_lead_agent_applies\" tests/test_lead_agent_model_resolution.py"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": [
+     {
+      "file": "backend/packages/harness/deerflow/agents/lead_agent/agent.py",
+      "line": 579,
+      "finding": "Blocker: the opt-out does not reach summarization. `_create_summarization_middleware` gets no `memory_enabled`, and the factory attaches `memory_flush_hook` whenever global `memory.enabled` is true (summarization_middleware.py:963-966). The hook then calls `add_nowait` with this agent's name, so a `memory_enabled: false` agent still writes memory once a thread is summarized. Confirmed by script: `build_middlewares(memory_enabled=False)` still carries the hook. Ask: pass `skip_memory_flush=not memory_enabled` through the lead helper, and add a test asserting the hook is absent."
+     },
+     {
+      "file": "backend/packages/harness/deerflow/runtime/context_compaction.py",
+      "line": 47,
+      "finding": "Blocker: manual compaction (/compact) builds its own summarization middleware with the flush hook and passes `agent_name` in the runtime context. Compacting a thread of an opted-out agent therefore queues its messages into memory. Ask: load the agent config (there is already `_safe_load_agent_config`) and set `skip_memory_flush` when memory is disabled. Decide what happens if the config cannot be read, and add a test."
+     },
+     {
+      "file": "backend/packages/harness/deerflow/client.py",
+      "line": 392,
+      "finding": "Blocker: `DeerFlowClient(agent_name=...)` calls `build_middlewares` (line 392) and `apply_prompt_template` (line 408) without `memory_enabled`, and never loads the agent's flag. Both default to True, so the embedded client still injects memory, installs passive capture and adds memory-tool prompt guidance for an opted-out agent. Ask: resolve the flag from the agent config for the effective user, pass it to both calls and to the summarization path, include it in the agent cache key (around line 298) if it can change, and test it."
+     },
+     {
+      "file": "backend/packages/harness/deerflow/agents/lead_agent/agent.py",
+      "line": 914,
+      "finding": "`agent_config` is forced to None when `is_bootstrap`, so `memory_enabled` is always True there. A bootstrap run for an existing opted-out agent still reads and writes that agent's memory bucket, and the `memory_enabled=memory_enabled` argument in the bootstrap branch can never be False. Ask: read the existing config's flag during bootstrap, tolerating a missing agent, or document that bootstrap is exempt and remove the misleading plumbing."
+     },
+     {
+      "file": "backend/packages/harness/deerflow/tools/builtins/setup_agent_tool.py",
+      "line": 65,
+      "finding": "`setup_agent` is an upsert that writes a fresh dict holding only name, description and skills. Re-running it for an existing agent silently drops `memory_enabled: false` and turns memory back on. The PR covers preservation only for PATCH. Ask: carry non-managed fields forward with `preserve_non_managed_fields` when the agent already exists, and add a test. Also add an `update_agent` preservation test for this field."
+     },
+     {
+      "file": "README.md",
+      "line": 1381,
+      "finding": "The only documented way to set the flag is editing `users/{user_id}/agents/{name}/config.yaml`. With `agent_storage.backend: db` the config lives in the database, and the create/update API and tools do not expose the field, so there is no supported way to opt out. Ask: either expose `memory_enabled` in the agents API or state that only file storage is supported."
+     },
+     {
+      "file": "backend/packages/harness/deerflow/agents/memory/AGENTS.md",
+      "line": 76,
+      "finding": "The docs call this a \"complete per-agent opt-out\", and README says no passive updates are queued. Both are false while summarization, /compact, the embedded client and bootstrap still use memory. Ask: fix those paths, or narrow the wording in README, agents/AGENTS.md and memory/AGENTS.md."
+     },
+     {
+      "file": "backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py",
+      "line": 448,
+      "finding": "Opting out stops new injection but leaves any `__memory` HumanMessage already in the thread's checkpoint (flag changed mid-thread, or a thread previously run with another agent). The model still sees it, and this early return now also leaves it out of the run ledger, so the audit record says no memory was in effect. Ask: either remove or filter old memory blocks when disabled, or keep recording them and document that existing threads retain recalled memory."
+     },
+     {
+      "file": "backend/packages/harness/deerflow/agents/middlewares/dynamic_context_middleware.py",
+      "line": 232,
+      "finding": "Adding `release_policy_parameters` changes the assembly identity of every agent, yet it declares only `memory_enabled`. `injection_enabled`, which gates the same behaviour, is left out. Ask: declare the effective injection policy (`memory_enabled` and `injection_enabled`), and mention the descriptor hash change in the PR."
+     },
+     {
+      "file": "backend/tests/test_lead_agent_model_resolution.py",
+      "line": 709,
+      "finding": "The tests check wiring (a private `_memory_enabled` attribute and stubbed `build_middlewares` kwargs) and miss every leaking path above. Ask: add a behavioural test that assembles an opted-out agent with summarization enabled and asserts the memory manager is never called for reads or writes, including compaction and `DeerFlowClient`."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 67.6,
+ "case": "deer-flow-5167",
+ "arm": "B",
+ "edits": ""
+}
