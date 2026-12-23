@@ -1,0 +1,85 @@
+{
+ "pull_request": 548,
+ "commit": "806de1f0c65aff3cf20a99003e285dd5018061a1",
+ "function": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::remove_merge_workflow",
+ "kind": "returned value replaced",
+ "line": 90,
+ "before": "StackExitCode.SUCCESS",
+ "after": "None",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/hub/src/basstler/plan_site/merge_workflow_removal.py::remove_merge_workflow",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_merge_workflow_removal.py::test_a_repository_no_plan_site_lists_is_left_alone",
+    "arguments": [],
+    "differences": [
+     {
+      "part": "result",
+      "before": "0",
+      "after": "None"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 1,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 1,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 1,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: subprocess.Popen": 1
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -3,5 +3,5 @@",
+   "     site = recorded_site()",
+   "     if site is None:",
+   "-        return StackExitCode.SUCCESS",
+   "+        return None",
+   "     propose = MergeWorkflowRemovalNotice(site=site).prepare()",
+   "     if propose is not None:"
+  ]
+ },
+ "total_seconds": 52.6
+}

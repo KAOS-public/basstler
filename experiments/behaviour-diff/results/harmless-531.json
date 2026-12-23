@@ -1,0 +1,991 @@
+{
+ "title": "harmless-531",
+ "base": "e4e9f2eae68be5c420b0d5c655334d074f84c7ff",
+ "head": "1738e0de962cf47b24153461bc4e303a44f89574",
+ "seconds": {
+  "making four copies": 21.3,
+  "finding tests": 0.0,
+  "running the tests on both commits": 44.5,
+  "comparing and replaying": 23.8
+ },
+ "tests": [
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_missing_token_says_how_to_store_it",
+  "packages/notes/tests/review_criteria/test_catalogue.py::test_private_evidence_may_be_kept_in_private_notes[notes of another private repository]",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_read_that_raises_is_raised_not_turned_into_a_pass",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_whose_runs_cannot_be_read_gives_one_reason",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_other_repository_has_one_informational_row",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_missing_the_token_stays_informational_and_says_so",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_once_the_local_site_is_installed",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_failed_run_reports_the_dispatch_run_history",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_failed_run_is_linked",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_run_failing_after_an_earlier_success_names_every_cause_to_look_for",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_public_other_repositories_recommend_nothing",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_missing_the_token_needs_setup",
+  "packages/github/tests/github/test_repository_visibility.py::test_reads_visibility_as_unknown_without_a_credential",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository",
+  "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository1-private]",
+  "packages/notes/tests/review_criteria/test_catalogue.py::test_private_evidence_never_reaches_public_notes",
+  "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository2-unreadable]",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/another-repository]",
+  "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository0-public]",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/a-repository]",
+  "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_refused_push_to_the_fork",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_fork_up_even_when_this_clone_already_is",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_session_branch_with_no_commits_of_its_own",
+  "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_with_commits_of_its_own"
+ ],
+ "lines_run": {
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::RepositoryDispatch.describe": {
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_missing_token_says_how_to_store_it": [
+    416,
+    417,
+    418,
+    419
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    424,
+    427,
+    429,
+    430,
+    431,
+    433
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_other_repository_has_one_informational_row": [
+    416,
+    417,
+    418,
+    419,
+    420,
+    422,
+    424,
+    427,
+    429,
+    430,
+    431,
+    433
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_missing_the_token_stays_informational_and_says_so": [
+    416,
+    417,
+    418,
+    419
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_once_the_local_site_is_installed": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    424,
+    427,
+    429,
+    430,
+    431,
+    433
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_failed_run_reports_the_dispatch_run_history": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    424,
+    427,
+    428
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_failed_run_is_linked": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    424,
+    425,
+    426
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_run_failing_after_an_earlier_success_names_every_cause_to_look_for": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    424,
+    425,
+    426
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    423
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    424,
+    427,
+    429,
+    430,
+    431,
+    432,
+    433
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch": [
+    416,
+    417,
+    418,
+    419
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    424,
+    427,
+    429,
+    430,
+    431,
+    433
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_public_other_repositories_recommend_nothing": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    424,
+    427,
+    429,
+    430,
+    431,
+    433
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_missing_the_token_needs_setup": [
+    416,
+    417,
+    418,
+    419
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    424,
+    427,
+    429,
+    430,
+    431,
+    433
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session": [
+    416,
+    417,
+    418,
+    420,
+    422,
+    424,
+    427,
+    429,
+    430,
+    431,
+    433
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository": [
+    416,
+    417,
+    418,
+    419,
+    420,
+    422,
+    424,
+    427,
+    429,
+    430,
+    431,
+    433
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result": {
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_starting_the_build_is_ok": [
+    615,
+    621,
+    622,
+    624,
+    626,
+    628
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_once_the_local_site_is_installed": [
+    615,
+    621,
+    622,
+    624,
+    626,
+    628
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_token_waiting_for_the_next_push_is_not_verified": [
+    615,
+    621,
+    622,
+    623,
+    624,
+    625,
+    626,
+    628
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build": [
+    615,
+    621,
+    622,
+    624,
+    626,
+    628
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_an_own_repository_of_unknown_visibility_is_judged_by_its_dispatch": [
+    615,
+    621,
+    622,
+    623,
+    624,
+    626,
+    628
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found": [
+    615,
+    621,
+    622,
+    624,
+    626,
+    628
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_public_other_repositories_recommend_nothing": [
+    615,
+    621,
+    622,
+    624,
+    626,
+    628
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_own_repository_missing_the_token_needs_setup": [
+    615,
+    621,
+    622,
+    623,
+    624,
+    626,
+    628
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault": [
+    615,
+    621,
+    622,
+    624,
+    626,
+    628
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_private_repository_recommends_nothing_in_a_cloud_session": [
+    615,
+    621,
+    622,
+    624,
+    626,
+    628
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository": [
+    615,
+    621,
+    622,
+    624,
+    626,
+    628
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.read": {
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_read_that_raises_is_raised_not_turned_into_a_pass": [
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    519,
+    521,
+    522,
+    523,
+    525
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_whose_runs_cannot_be_read_gives_one_reason": [
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    519,
+    521,
+    522,
+    523,
+    525,
+    526,
+    527,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    539,
+    540,
+    541,
+    542,
+    543
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build": [
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    519,
+    521,
+    522,
+    523,
+    525,
+    526,
+    527,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    539,
+    540,
+    541,
+    542,
+    543
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found": [
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    519,
+    521,
+    522,
+    523,
+    525,
+    526,
+    527,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    539,
+    540,
+    541,
+    542,
+    543
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/another-repository]": [
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    519,
+    521,
+    522,
+    523,
+    525,
+    526,
+    527,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    539,
+    540,
+    541,
+    542,
+    543
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified[an-owner/a-repository]": [
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    519,
+    521,
+    522,
+    523,
+    525,
+    526,
+    527,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    539,
+    540,
+    541,
+    542,
+    543
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time": [
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    519,
+    521,
+    522,
+    523,
+    525,
+    526,
+    527,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    539,
+    540,
+    541,
+    542,
+    543
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.other_results": {
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_whose_runs_cannot_be_read_gives_one_reason": [
+    599
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_other_repository_has_one_informational_row": [
+    599
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_missing_the_token_stays_informational_and_says_so": [
+    599
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_secret_is_said_of_a_repository_starting_the_build": [
+    599
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_only_an_unread_visibility_is_said_beside_what_was_found": [
+    599
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_another_repository_that_cannot_be_read_is_not_a_fault": [
+    599
+   ],
+   "packages/hub/tests/plan_site/test_dispatch_check.py::test_the_rows_are_the_verdict_then_one_per_other_repository": [
+    599
+   ]
+  },
+  "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from": {
+   "packages/notes/tests/review_criteria/test_catalogue.py::test_private_evidence_may_be_kept_in_private_notes[notes of another private repository]": [
+    48
+   ],
+   "packages/notes/tests/review_criteria/test_catalogue.py::test_private_evidence_never_reaches_public_notes": [
+    48
+   ],
+   "packages/github/tests/github/test_repository_visibility.py::test_reads_visibility_as_unknown_without_a_credential": [
+    48
+   ],
+   "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository1-private]": [
+    48
+   ],
+   "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository2-unreadable]": [
+    48
+   ],
+   "packages/github/tests/github/test_repository_visibility.py::test_reads_each_repository_s_visibility[repository0-public]": [
+    48
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_reports_a_refused_push_to_the_fork": [
+    48
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_catches_the_fork_up_even_when_this_clone_already_is": [
+    48
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_fast_forwards_a_session_branch_with_no_commits_of_its_own": [
+    48
+   ],
+   "packages/stack/tests/maintenance/test_default_branch_sync.py::test_keeps_the_tracking_ref_of_a_session_branch_with_commits_of_its_own": [
+    48
+   ]
+  }
+ },
+ "unchanged": [
+  "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.other_results",
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::RepositoryDispatch.describe"
+ ],
+ "functions": [
+  {
+   "name": "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from",
+   "verdict": "same on every call",
+   "same_calls": 12,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 12,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 9,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 9,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 59,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,3 @@",
+    "     @classmethod",
+    "-    def read_from(",
+    "-        cls, github: GitHubAttemptReader, repository: Repository",
+    "-    ) -> RepositoryVisibility:",
+    "+    def read_from(cls, github: GitHubAttemptReader, repository: Repository) -> RepositoryVisibility:",
+    "         return VisibilityReading.read(github, repository).visibility"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.other_results",
+   "verdict": "same on every call",
+   "same_calls": 8,
+   "same_calls_running_the_change": 8,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 8,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 6,
+     "running_the_change": 8,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the input cannot be given: NameError: name 'TzInfo' is not defined": 6
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,2 @@",
+    "     def other_results(self) -> list[CheckResult]:",
+    "-        return [",
+    "-            CheckResult(CheckStatus.INFORMATIONAL, self.describe(other))",
+    "-            for other in self.other_repositories_dispatch_readings",
+    "-        ]",
+    "+        return [CheckResult(CheckStatus.INFORMATIONAL, self.describe(other)) for other in self.other_repositories_dispatch_readings]"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.read",
+   "verdict": "same on every call",
+   "same_calls": 7,
+   "same_calls_running_the_change": 7,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 7,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 7,
+     "running_the_change": 7,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 4,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 4,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "it holds a value whose content cannot be read: _thread:lock": 1,
+      "does something else outside its test": 2
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 60,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 60,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -9,38 +9,38 @@",
+    "         installed_local_site: UserService | None,",
+    "     ) -> DispatchCheck:",
+    "-        with ThreadPoolExecutor() as executor:",
+    "-            readings = [",
+    "-                executor.submit(",
+    "+        with ThreadPoolExecutor() as executor_renamed:",
+    "+            readings_renamed = [",
+    "+                executor_renamed.submit(",
+    "                     DispatchReading.read,",
+    "                     client,",
+    "                     client,",
+    "-                    repository,",
+    "+                    repository_renamed,",
+    "                     notes_branch_name,",
+    "                 )",
+    "-                for repository in [notes_repository, *other_repositories]",
+    "+                for repository_renamed in [notes_repository, *other_repositories]",
+    "             ]",
+    "-            visibilities = [",
+    "-                executor.submit(VisibilityReading.read, client, repository)",
+    "-                for repository in [notes_repository, *other_repositories]",
+    "+            visibilities_renamed = [",
+    "+                executor_renamed.submit(VisibilityReading.read, client, repository_renamed)",
+    "+                for repository_renamed in [notes_repository, *other_repositories]",
+    "             ]",
+    "-            own_reading, *other_readings = [reading.result() for reading in readings]",
+    "-            own_visibility, *other_visibilities = [",
+    "-                visibility.result() for visibility in visibilities",
+    "+            own_reading_renamed, *other_readings_renamed = [reading_renamed.result() for reading_renamed in readings_renamed]",
+    "+            own_visibility_renamed, *other_visibilities_renamed = [",
+    "+                visibility_renamed.result() for visibility_renamed in visibilities_renamed",
+    "             ]",
+    "         return cls(",
+    "-            own_reading,",
+    "-            other_readings,",
+    "+            own_reading_renamed,",
+    "+            other_readings_renamed,",
+    "             site,",
+    "-            own_visibility.visibility,",
+    "+            own_visibility_renamed.visibility,",
+    "             [",
+    "-                other.repository",
+    "-                for other in other_visibilities",
+    "-                if other.visibility is RepositoryVisibility.PRIVATE",
+    "+                other_renamed.repository",
+    "+                for other_renamed in other_visibilities_renamed",
+    "+                if other_renamed.visibility is RepositoryVisibility.PRIVATE",
+    "             ],",
+    "             installed_local_site,",
+    "             {",
+    "-                reading.repository: ReadRefusal(reading.failure)",
+    "-                for reading in [own_visibility, *other_visibilities]",
+    "-                if reading.failure is not None",
+    "+                reading_renamed.repository: ReadRefusal(reading_renamed.failure)",
+    "+                for reading_renamed in [own_visibility_renamed, *other_visibilities_renamed]",
+    "+                if reading_renamed.failure is not None",
+    "             },",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result",
+   "verdict": "same on every call",
+   "same_calls": 14,
+   "same_calls_running_the_change": 0,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 14,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 10,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the input cannot be given: NameError: name 'TzInfo' is not defined": 10
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": []
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/dispatch_check.py::RepositoryDispatch.describe",
+   "verdict": "same on every call",
+   "same_calls": 35,
+   "same_calls_running_the_change": 16,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 35,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 11,
+     "running_the_change": 16,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the input cannot be given: NameError: name 'TzInfo' is not defined": 11
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -3,38 +3,17 @@",
+    "         match self.state:",
+    "             case DispatchState.TOKEN_MISSING:",
+    "-                return (",
+    "-                    f\"{self.token.describe(self.repository)}; {self.run_history} - \"",
+    "-                    f\"store the token with: gh secret set {PlanSiteSecret.TOKEN} \"",
+    "-                    f\"--repo {name}\"",
+    "-                )",
+    "+                return f'{self.token.describe(self.repository)}; {self.run_history} - store the token with: gh secret set {PlanSiteSecret.TOKEN} --repo {name}'",
+    "             case DispatchState.NEVER_RAN:",
+    "-                return (",
+    "-                    f\"{name} has never run {DispatchWorkflow.location} on \"",
+    "-                    f\"'{self.notes_branch}'; {self.token.describe(self.repository)}\"",
+    "-                )",
+    "+                return f\"{name} has never run {DispatchWorkflow.location} on '{self.notes_branch}'; {self.token.describe(self.repository)}\"",
+    "             case DispatchState.TOKEN_STORED_AFTER_FAILURE:",
+    "-                return (",
+    "-                    f\"{name}'s {PlanSiteSecret.TOKEN} was set after its latest \"",
+    "-                    f\"dispatch run ({self.latest_run.web_url}), and takes effect at the \"",
+    "-                    f\"next push to '{self.notes_branch}'; {self.run_history}\"",
+    "-                )",
+    "+                return f\"{name}'s {PlanSiteSecret.TOKEN} was set after its latest dispatch run ({self.latest_run.web_url}), and takes effect at the next push to '{self.notes_branch}'; {self.run_history}\"",
+    "             case DispatchState.STOPPED_STARTING_BUILD:",
+    "-                causes = \"; or \".join(FailureAfterSuccessCause)",
+    "-                return (",
+    "-                    f\"{name}'s latest dispatch run is {self.latest_run.outcome} \"",
+    "-                    f\"({self.latest_run.web_url}), though {self.latest_success.web_url} \"",
+    "-                    f\"succeeded on {self.latest_success.created_at:%Y-%m-%d}; \"",
+    "-                    f\"{self.run_history}; {self.token.describe(self.repository)}. \"",
+    "-                    f\"Open the failed run's log to see which happened: {causes}\"",
+    "-                )",
+    "+                causes = '; or '.join(FailureAfterSuccessCause)",
+    "+                return f\"{name}'s latest dispatch run is {self.latest_run.outcome} ({self.latest_run.web_url}), though {self.latest_success.web_url} succeeded on {self.latest_success.created_at:%Y-%m-%d}; {self.run_history}; {self.token.describe(self.repository)}. Open the failed run's log to see which happened: {causes}\"",
+    "             case DispatchState.RUN_FAILED:",
+    "-                return (",
+    "-                    f\"{name}'s latest dispatch run is {self.latest_run.outcome} \"",
+    "-                    f\"({self.latest_run.web_url}); {self.run_history}; \"",
+    "-                    f\"{self.token.describe(self.repository)}\"",
+    "-                )",
+    "+                return f\"{name}'s latest dispatch run is {self.latest_run.outcome} ({self.latest_run.web_url}); {self.run_history}; {self.token.describe(self.repository)}\"",
+    "             case DispatchState.STARTS_BUILD:",
+    "                 starts = f\"{name} starts the plan site's build on every push\"",
+    "                 if self.token.state is SecretState.UNREADABLE:",
+    "-                    return f\"{starts}; {self.token.describe(self.repository)}\"",
+    "+                    return f'{starts}; {self.token.describe(self.repository)}'",
+    "                 return starts"
+   ]
+  }
+ ],
+ "total_seconds": 99.9,
+ "load_before": [
+  9.759765625,
+  10.56640625,
+  9.6728515625
+ ],
+ "load_after": [
+  11.640625,
+  11.20361328125,
+  10.01025390625
+ ],
+ "processes": 1,
+ "kinds": {
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.other_results": "reformatted",
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.read": "renamed inside",
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.result": "moved",
+  "packages/hub/src/basstler/plan_site/dispatch_check.py::RepositoryDispatch.describe": "reformatted",
+  "packages/github/src/basstler/github/repository_visibility.py::RepositoryVisibility.read_from": "reformatted"
+ }
+}

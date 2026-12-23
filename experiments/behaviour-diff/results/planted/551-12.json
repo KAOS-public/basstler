@@ -1,0 +1,366 @@
+{
+ "pull_request": 551,
+ "commit": "bbdb04b3410b286d4de65e20753a2f4278010f8a",
+ "function": "packages/notes/src/basstler/setup/report.py::SetupReport.from_completed_process",
+ "kind": "comparison replaced",
+ "line": 284,
+ "before": "check in RepositoryCheck",
+ "after": "(check not in RepositoryCheck)",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/notes/src/basstler/setup/report.py::SetupReport.from_completed_process",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/notes/tests/setup/test_report.py::test_a_repository_row_is_not_a_fixed_check",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SetupReport"
+     },
+     {
+      "name": "process",
+      "text": "CompletedProcess(args=[], returncode=0, stdout=\"plan_site\\tok\\tthe own repository\\nplan_site_repository\\tinfo\\tanother repository\\n\", stderr=\"\")"
+     },
+     {
+      "name": "requested_checks",
+      "text": "frozenset(\"plan_site\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned SetupReport(exit_code=0, results={\"plan_site\": CheckResult(\u2026)}, repository_results=[CheckResult(\u2026)])",
+      "after": "raised ValueError(args=(\"'plan_site_repository' is not a valid SetupCheckName\"), __suppress_context__=False)"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/notes/tests/setup/test_report.py::test_only_the_requested_checks_need_a_row",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SetupReport"
+     },
+     {
+      "name": "process",
+      "text": "CompletedProcess(args=[], returncode=0, stdout=\"notes_branch\\tneeds-setup\\tno notes branch\\n\", stderr=\"\")"
+     },
+     {
+      "name": "requested_checks",
+      "text": "frozenset(\"notes_branch\")"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned SetupReport(exit_code=0, results={\"notes_branch\": CheckResult(\u2026)}, repository_results=[])",
+      "after": "raised CheckSetupFailedError(args=(\"check-setup.sh exited with status 0; reported no row for notes_branch\\nIts standard error:\\n\\nSuggestion: fix what its standard error names, then run the setup again\"), print_stack_trace=True, status=0, standard_error=\"\", missing_checks=[\"notes_branch\"], unreadable_rows=\u2026 (31 more characters)"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[unknown check]",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SetupReport"
+     },
+     {
+      "name": "process",
+      "text": "CompletedProcess(args=[], returncode=0, stdout=\"tooling_files\\tok\\ttooling_files is set up\\nsession_start_hook\\tok\\tsession_start_hook is set up\\nclaude_local_md_ignored\\tok\\tclaude_local_md_ignored is set up\\nnotes_remote\\tok\\tnotes_remote is set up\\nnotes_re\u2026 (808 more characters)"
+     },
+     {
+      "name": "requested_checks",
+      "text": "frozenset(\"basstler_version\", \"claude_local_md\", \"claude_local_md_ignored\", \"feature_tips\", \"git_identity\", \"notes_branch\", \"notes_branch_name\", \"notes_file\", \"notes_path\", \"notes_remote\", \"notes_remote_url\", \"notes_repository_access\", \"package_dependencies\", \u2026 (134 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result args[0], lines",
+      "before": "check-setup.sh exited with status 0; printed rows this package cannot read: ['no_such_check\\tok\\tan unknown check']",
+      "after": "check-setup.sh exited with status 0; reported no row for tooling_files, session_start_hook, claude_local_md_ignored, notes_remote, notes_remote_url, notes_branch_name, notes_path, notes_repository_access, notes_branch, notes_file, stack_upstream, upstream_reviews_action, plan_site, plan_site_access, git_identity, package_dependencies, basstler_version, plugin_updates, feature_tips, claude_local_md; printed rows this package cannot read: ['no_such_check\\tok\\tan unknown check']"
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"tooling_files\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"session_start_hook\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"claude_local_md_ignored\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_remote\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_remote_url\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_branch_name\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_path\""
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[unknown status]",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SetupReport"
+     },
+     {
+      "name": "process",
+      "text": "CompletedProcess(args=[], returncode=0, stdout=\"tooling_files\\tok\\ttooling_files is set up\\nsession_start_hook\\tok\\tsession_start_hook is set up\\nclaude_local_md_ignored\\tok\\tclaude_local_md_ignored is set up\\nnotes_remote\\tok\\tnotes_remote is set up\\nnotes_re\u2026 (818 more characters)"
+     },
+     {
+      "name": "requested_checks",
+      "text": "frozenset(\"basstler_version\", \"claude_local_md\", \"claude_local_md_ignored\", \"feature_tips\", \"git_identity\", \"notes_branch\", \"notes_branch_name\", \"notes_file\", \"notes_path\", \"notes_remote\", \"notes_remote_url\", \"notes_repository_access\", \"package_dependencies\", \u2026 (134 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result args[0], lines",
+      "before": "check-setup.sh exited with status 0; printed rows this package cannot read: ['notes_file\\tno-such-status\\tan unknown status']",
+      "after": "check-setup.sh exited with status 0; reported no row for tooling_files, session_start_hook, claude_local_md_ignored, notes_remote, notes_remote_url, notes_branch_name, notes_path, notes_repository_access, notes_branch, notes_file, stack_upstream, upstream_reviews_action, plan_site, plan_site_access, git_identity, package_dependencies, basstler_version, plugin_updates, feature_tips, claude_local_md; printed rows this package cannot read: ['notes_file\\tno-such-status\\tan unknown status']"
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"tooling_files\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"session_start_hook\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"claude_local_md_ignored\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_remote\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_remote_url\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_branch_name\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_path\""
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/notes/tests/setup/test_report.py::test_a_report_with_an_unreadable_row_is_refused[no detail]",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SetupReport"
+     },
+     {
+      "name": "process",
+      "text": "CompletedProcess(args=[], returncode=0, stdout=\"tooling_files\\tok\\ttooling_files is set up\\nsession_start_hook\\tok\\tsession_start_hook is set up\\nclaude_local_md_ignored\\tok\\tclaude_local_md_ignored is set up\\nnotes_remote\\tok\\tnotes_remote is set up\\nnotes_re\u2026 (787 more characters)"
+     },
+     {
+      "name": "requested_checks",
+      "text": "frozenset(\"basstler_version\", \"claude_local_md\", \"claude_local_md_ignored\", \"feature_tips\", \"git_identity\", \"notes_branch\", \"notes_branch_name\", \"notes_file\", \"notes_path\", \"notes_remote\", \"notes_remote_url\", \"notes_repository_access\", \"package_dependencies\", \u2026 (134 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result args[0], lines",
+      "before": "check-setup.sh exited with status 0; printed rows this package cannot read: ['notes_file\\tok']",
+      "after": "check-setup.sh exited with status 0; reported no row for tooling_files, session_start_hook, claude_local_md_ignored, notes_remote, notes_remote_url, notes_branch_name, notes_path, notes_repository_access, notes_branch, notes_file, stack_upstream, upstream_reviews_action, plan_site, plan_site_access, git_identity, package_dependencies, basstler_version, plugin_updates, feature_tips, claude_local_md; printed rows this package cannot read: ['notes_file\\tok']"
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"tooling_files\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"session_start_hook\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"claude_local_md_ignored\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_remote\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_remote_url\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_branch_name\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_path\""
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/notes/tests/setup/test_report.py::test_a_run_exiting_with_no_report_status_is_refused_with_its_error[usage]",
+    "arguments": [
+     {
+      "name": "cls",
+      "text": "SetupReport"
+     },
+     {
+      "name": "process",
+      "text": "CompletedProcess(args=[], returncode=2, stdout=\"tooling_files\\tok\\ttooling_files is set up\\nsession_start_hook\\tok\\tsession_start_hook is set up\\nclaude_local_md_ignored\\tok\\tclaude_local_md_ignored is set up\\nnotes_remote\\tok\\tnotes_remote is set up\\nnotes_re\u2026 (833 more characters)"
+     },
+     {
+      "name": "requested_checks",
+      "text": "frozenset(\"basstler_version\", \"claude_local_md\", \"claude_local_md_ignored\", \"feature_tips\", \"git_identity\", \"notes_branch\", \"notes_branch_name\", \"notes_file\", \"notes_path\", \"notes_remote\", \"notes_remote_url\", \"notes_repository_access\", \"package_dependencies\", \u2026 (134 more characters)"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result args[0], lines",
+      "before": "check-setup.sh exited with status 2",
+      "after": "check-setup.sh exited with status 2; reported no row for tooling_files, session_start_hook, claude_local_md_ignored, notes_remote, notes_remote_url, notes_branch_name, notes_path, notes_repository_access, notes_branch, notes_file, stack_upstream, upstream_reviews_action, plan_site, plan_site_access, git_identity, package_dependencies, basstler_version, plugin_updates, feature_tips, claude_local_md"
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"tooling_files\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"session_start_hook\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"claude_local_md_ignored\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_remote\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_remote_url\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_branch_name\""
+     },
+     {
+      "part": "result missing_checks, an item",
+      "before": "nothing",
+      "after": "\"notes_path\""
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 57,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 10,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 10,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 2,
+     "different": 58,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 2,
+    "running_the_change": 58,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -16,5 +16,5 @@",
+   "             check, status, detail = fields",
+   "             result = CheckResult(status=CheckStatus(status), detail=detail)",
+   "-            if check in RepositoryCheck:",
+   "+            if (check not in RepositoryCheck):",
+   "                 repository_results.append(result)",
+   "             else:"
+  ]
+ },
+ "total_seconds": 41.8
+}

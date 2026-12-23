@@ -1,0 +1,96 @@
+{
+ "pull_request": 534,
+ "commit": "8c58f2cc6c8cee6b1e41e2aca3f7dd3526f50c31",
+ "function": "packages/notes/src/basstler/setup/plugin_updates.py::print_update_status",
+ "kind": "statement removed",
+ "line": 339,
+ "before": "logger.info(status.fields)",
+ "after": "pass",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/notes/src/basstler/setup/plugin_updates.py::print_update_status",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/notes/tests/setup/test_plugin_updates.py::test_printing_the_status_with_record_keeps_the_plugin_for_the_site",
+    "arguments": [
+     {
+      "name": "plugin_root",
+      "text": "<temporary folder>/test_printing_the_status_with_0/elsewhere/plugin"
+     },
+     {
+      "name": "latest_release",
+      "text": "\"\""
+     },
+     {
+      "name": "record",
+      "text": "True"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "printed: \"info\\tit runs from <temporary folder>/test_printing_the_status_with_0/elsewhere/plugin, not from a marketplace, so nothing updates it\\n\"",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 1,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 1,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 1,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "refused: os.mkdir": 1
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -13,3 +13,3 @@",
+   "         running, ReleaseVersion.from_tag(latest_release)",
+   "     )",
+   "-    logger.info(status.fields)",
+   "+    pass"
+  ]
+ },
+ "total_seconds": 57.3
+}

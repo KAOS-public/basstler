@@ -1,0 +1,205 @@
+{
+ "pull_request": 539,
+ "commit": "a7e8f066e0e2a6a33fabd2e250390313544fab9b",
+ "function": "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+ "kind": "comparison replaced",
+ "line": 302,
+ "before": "error is not None",
+ "after": "(error is None)",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+  "verdict": "does something else",
+  "same_calls": 0,
+  "same_calls_running_the_change": 0,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_the_rows_before_the_checks_are_answered_before_a_check_starts",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=LocalStep(line=\"written\", runs=[1 items]), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=StepReport(\u2026), _exception=None, _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"written\"",
+      "after": "\"not checked - None\""
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=WaitingCheck(line=\"met\", runs=[2 items], waited_for=Barrier(\u2026)), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=StepReport(\u2026), _exception=None, _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"met\"",
+      "after": "\"not checked - None\""
+     }
+    ],
+    "alike": 2
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=LocalStep(line=\"two\\nlines\", runs=[1 items]), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=None, _exception=ReportLineNotPrintable(\u2026), _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned SummaryRow(summary_label=\"local files\", line=\"not checked - the step reported 'two\\\\nlines', which holds an unprintable character Suggestion: Report one line of text, without line breaks or control characters.\", details=())",
+      "after": "raised ReportLineNotPrintable(args=(\"the step reported 'two\\\\nlines', which holds an unprintable character\\nSuggestion: Report one line of text, without line breaks or control characters.\"), print_stack_trace=True, line=\"two\\nlines\", __suppress_context__=False)"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=Check(line=\"answered\", runs=[2 items]), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=StepReport(\u2026), _exception=None, _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result line",
+      "before": "\"answered\"",
+      "after": "\"not checked - None\""
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=RaisingStep(line=\"never answered\", runs=[], error=LookupError(\u2026)), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=None, _exception=LookupError(\u2026), _waiters=[], _done_callbacks=[]))"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned SummaryRow(summary_label=\"local files\", line=\"not checked - no notes branch\", details=())",
+      "after": "raised LookupError(args=(\"no notes branch\"), __suppress_context__=False)"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_a_preparation_that_raises_changes_nothing",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "StepRun(step=CheckoutChange(line=\"changed\", preparing_seconds=-1, changing_seconds=0.0, prepared=Event(\u2026), changed_file=\"changed.txt\"), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=None, _exception=ValueError(\u2026), _waiters=[], _done_callbac\u2026 (7 more characters)"
+     },
+     {
+      "name": "deadline_seconds",
+      "text": "0.5"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what comes back",
+      "before": "returned SummaryRow(summary_label=\"checkout\", line=\"not checked - sleep length must be non-negative\", details=())",
+      "after": "raised ValueError(args=(\"sleep length must be non-negative\"), __suppress_context__=False)"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 10,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 0,
+     "different": 12,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 12,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "it holds a value whose content cannot be read: _thread:RLock": 9,
+     "it holds a value whose content cannot be read: _thread:lock": 2
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -3,5 +3,5 @@",
+   "             return SummaryRow.from_lateness(self.step.summary_label, deadline_seconds)",
+   "         error = self.answer.exception()",
+   "-        if error is not None:",
+   "+        if (error is None):",
+   "             return SummaryRow.from_failure(self.step.summary_label, error)",
+   "         report = self.answer.result()"
+  ]
+ },
+ "total_seconds": 36.7
+}

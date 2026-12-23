@@ -1,0 +1,198 @@
+{
+ "pull_request": 536,
+ "commit": "7f054e5bb404c511320986b3b63b47cedb0a3e84",
+ "function": "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.answer_by",
+ "kind": "statement removed",
+ "line": 178,
+ "before": "deadline.wait_for(answer)",
+ "after": "pass",
+ "verdict": "does something else",
+ "section": {
+  "name": "packages/core/src/basstler/playbook/session_start.py::SessionStartStep.answer_by",
+  "verdict": "does something else",
+  "same_calls": 8,
+  "same_calls_running_the_change": 8,
+  "examples": [
+   {
+    "source": "A",
+    "test": "packages/hub/tests/plan_site/test_session_start_steps.py::test_a_move_that_outlasts_the_deadline_still_ends",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "LocalServiceUpdate(command=ProgramCall(program=\"<environment>/bin/python\", arguments=(3 items)))"
+     },
+     {
+      "name": "deadline",
+      "text": "DeadlineOnceHeld(end=0.0, controller_log=<temporary folder>/test_a_move_that_outlasts_the_0/systemctl.log)"
+     },
+     {
+      "name": "executor",
+      "text": "ThreadPoolExecutor(_max_workers=8, _work_queue=SimpleQueue(\u2026), _idle_semaphore=Semaphore(_cond=Condition(\u2026), _value=0), _threads={}, _broken=False, _shutdown=False, _shutdown_lock=lock(\u2026), _thread_name_prefix=\"ThreadPoolExecutor-0\", _initializer=None, _initarg\u2026 (5 more characters)"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_move_that_outlasts_the_0"
+     }
+    ],
+    "differences": [
+     {
+      "part": "what it did besides returning",
+      "before": "os.mkdir: \"<temporary folder>/<random name>\"\nstarted program: {\"command\": [\"<environment>/bin/python\", \"-m\", \"basstler.plan_site.detached_start\", \"<environment>/bin/python\", \"-m\", \"basstler.plan_site.recorded_call\", \"<temporary folder>/<random name>/move.json\", \"<environment>/bin/python\", \"-m\", \"basstler.plan_site.local_commands\", \"update-service\"], \"directory\u2026 (8 more characters)",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "OutputWritingStep(line=\"written\", runs=[])"
+     },
+     {
+      "name": "deadline",
+      "text": "Deadline(end=17687.715152557)"
+     },
+     {
+      "name": "executor",
+      "text": "ThreadPoolExecutor(_max_workers=8, _work_queue=SimpleQueue(\u2026), _idle_semaphore=Semaphore(_cond=Condition(\u2026), _value=1), _threads={Thread(\u2026)}, _broken=False, _shutdown=False, _shutdown_lock=\u2026, _thread_name_prefix=\"ThreadPoolExecutor-0\", _initializer=None, _init\u2026 (7 more characters)"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_the_command_prints_only_t0"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result _state",
+      "before": "\"FINISHED\"",
+      "after": "\"PENDING\""
+     },
+     {
+      "part": "result _result",
+      "before": "StepReport(line=\"written\", details=())",
+      "after": "None"
+     },
+     {
+      "part": "arguments afterwards self.runs, an item",
+      "before": "\"local files\"",
+      "after": "nothing"
+     },
+     {
+      "part": "arguments afterwards executor._idle_semaphore._value",
+      "before": "1",
+      "after": "0"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"<environment>/bin/python\", \"-c\", \"print('written')\"], \"directory\": None}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   },
+   {
+    "source": "A",
+    "test": "packages/reviews/tests/upstream_reviews/test_session_start_steps.py::test_a_fork_that_cannot_be_read_is_not_reported_as_having_no_action",
+    "arguments": [
+     {
+      "name": "self",
+      "text": "UpstreamReviewsActionUpdate()"
+     },
+     {
+      "name": "deadline",
+      "text": "Deadline(end=17711.998026726)"
+     },
+     {
+      "name": "executor",
+      "text": "ThreadPoolExecutor(_max_workers=8, _work_queue=SimpleQueue(\u2026), _idle_semaphore=Semaphore(_cond=Condition(\u2026), _value=0), _threads={}, _broken=False, _shutdown=False, _shutdown_lock=lock(\u2026), _thread_name_prefix=\"ThreadPoolExecutor-0\", _initializer=None, _initarg\u2026 (5 more characters)"
+     },
+     {
+      "name": "project_root",
+      "text": "<temporary folder>/test_a_fork_that_cannot_be_rea0/clone"
+     }
+    ],
+    "differences": [
+     {
+      "part": "result _state",
+      "before": "\"FINISHED\"",
+      "after": "\"RUNNING\""
+     },
+     {
+      "part": "result _exception",
+      "before": "GitCommandFailed(args=(\"git ls-remote --heads origin basstler/upstream-reviews failed with 128: fatal: '<temporary folder>/test_a_fork_that_cannot_be_rea0/example-fork-owner/gone' does not appear to be a git repository\\nfatal: Could not read from remote repository.\\n\\nPlease make sure you have the c\u2026 (617 more characters)",
+      "after": "None"
+     },
+     {
+      "part": "arguments afterwards executor._idle_semaphore._value",
+      "before": "1",
+      "after": "0"
+     },
+     {
+      "part": "what it did besides returning",
+      "before": "started program: {\"command\": [\"git\", \"config\", \"--get\", \"claude.personalNotesRemote\"], \"directory\": <temporary folder>/test_a_fork_that_cannot_be_rea0/clone}\nstarted program: {\"command\": [\"git\", \"rev-parse\", \"--path-format=absolute\", \"--git-common-dir\"], \"directory\": <temporary folder>/test_a_fork_that_cannot_be_rea0/clone}\nstarted program: {\"command\": [\"git\", \"ls-remote\", \"--heads\", \"origin\", \"basstler/upstream-reviews\"], \"directory\": <temporary folder>/test_a_fork_that_cannot_be_rea0/clone}",
+      "after": "nothing"
+     }
+    ],
+    "alike": 1
+   }
+  ],
+  "ways": 3,
+  "sources": [
+   {
+    "source": "A",
+    "counts": {
+     "same": 8,
+     "different": 3,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 8,
+    "running_the_change": 11,
+    "hidden_as_noise": 11,
+    "obstacles": {}
+   },
+   {
+    "source": "B",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {
+     "it holds a value whose content cannot be read: _queue:SimpleQueue": 16,
+     "it holds a value whose content cannot be read: _thread:lock": 4,
+     "the input cannot be given: ModuleNotFoundError: No module named 'tests.plan_site'": 1
+    }
+   },
+   {
+    "source": "C",
+    "counts": {
+     "same": 0,
+     "different": 0,
+     "other input": 0,
+     "not repeated": 0
+    },
+    "same_inputs": 0,
+    "running_the_change": 0,
+    "hidden_as_noise": 0,
+    "obstacles": {}
+   }
+  ],
+  "text_difference": [
+   "@@ -3,4 +3,4 @@",
+   "     ) -> Future[StepReport | None]:",
+   "         answer = executor.submit(self.run, project_root)",
+   "-        deadline.wait_for(answer)",
+   "+        pass",
+   "         return answer"
+  ]
+ },
+ "total_seconds": 89.8
+}
