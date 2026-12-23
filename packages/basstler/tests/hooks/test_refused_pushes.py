@@ -1,7 +1,7 @@
 """
 Tests of every script pushing to the personal-notes branch, run against a local bare
-repository: what it prints and returns when the push is refused, and that it saves files
-the clone ignores.
+repository: what it prints and returns when the push is refused, and what in the
+clone does not stop it.
 """
 
 from __future__ import annotations
