@@ -100,8 +100,7 @@ trap cleanup EXIT
 if [ -n "${SOURCE_FILE}" ]; then
   cp "${SOURCE_FILE}" "${CONTENT_FILE}"
 else
-  awk '/^<!-- BEGIN-PR-PROGRESS -->$/{flag=1; next} /^<!-- END-PR-PROGRESS -->$/{flag=0} flag' \
-    "${CLAUDE_LOCAL_MD}" > "${CONTENT_FILE}"
+  local_section PR-PROGRESS > "${CONTENT_FILE}"
 fi
 
 "${BASSTLER_PYTHON}" -m "${PLAN_SIZE_LIMITS_MODULE}" check-progress "${CONTENT_FILE}" || exit 1
@@ -126,7 +125,17 @@ if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PR_PROGRESS_DIRECTORY}"; 
   exit 0
 fi
 
+if [ -z "${SOURCE_FILE}" ] && ! git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${PROGRESS_PATH}" \
+    && holds_unread_text PR-PROGRESS "${PROGRESS_PATH}"; then
+  echo "Nothing was saved: '${PROGRESS_PATH}' on '${NOTES_BRANCH}' (remote '${SHOWN_NOTES_REMOTE}') has changed" >&2
+  echo "since this session's progress was read - the last session start could not fetch it." >&2
+  echo "Keep a copy of what you wrote, run session-start.sh to read it, edit the section it writes and save again." >&2
+  exit 1
+fi
+
 commit_personal_notes "${SCRATCH_DIR}" "Update PR progress for ${BRANCH}"
 push_notes_branch "${SCRATCH_DIR}" "${ACTIVE_NOTES_REMOTE}" "HEAD:${NOTES_BRANCH}"
+
+[ -n "${SOURCE_FILE}" ] || mark_sections_read PR-PROGRESS
 
 echo "Saved '${PROGRESS_PATH}' back to '${NOTES_BRANCH}' on '${SHOWN_NOTES_REMOTE}'."
