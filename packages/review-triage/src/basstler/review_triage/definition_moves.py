@@ -267,12 +267,12 @@ class DefinitionMoveComparison(FileJudgment):
             source.definition_span(name=definition.name) for definition in definitions
         )
         headers = {
-            header
+            header.lower: header
             for span in spans
             if (header := source.header_above(span=span)) is not None
-            and source.lines[header.first - 1] not in other_version.lines
+            and source.lines[header.lower - 1] not in other_version.lines
         }
-        return spans + tuple(sorted(headers, key=lambda header: header.first))
+        return spans + tuple(headers[line] for line in sorted(headers))
 
     def arrival_changes(
         self,

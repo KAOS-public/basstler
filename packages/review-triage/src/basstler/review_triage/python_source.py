@@ -15,6 +15,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cache, cached_property
+from krrood.bounds import Bounds
 
 from basstler.git.commit_range import FileVersions
 from basstler.review_triage.renames import RenameMap
@@ -328,20 +329,11 @@ class ImportBindings:
 # %% a run of lines
 
 
-@dataclass(frozen=True, kw_only=True)
-class LineSpan:
+@dataclass(kw_only=True)
+class LineSpan(Bounds[int]):
     """
-    Consecutive lines of a file, counted from one, both ends included.
-    """
-
-    first: int
-    """
-    The first line.
-    """
-
-    last: int
-    """
-    The last line.
+    Consecutive lines of a file, counted from one: :attr:`lower` is the first line and
+    :attr:`upper` the last, both included.
     """
 
 
@@ -617,9 +609,9 @@ class PythonSource:
         first = next(iter(self.tree.body), None)
         if first is None or not self.is_documentation(statement=first):
             return self
-        span = LineSpan(first=first.lineno, last=first.end_lineno)
+        span = LineSpan(lower=first.lineno, upper=first.end_lineno)
         shares_lines = any(
-            statement.lineno <= span.last for statement in self.tree.body[1:2]
+            statement.lineno <= span.upper for statement in self.tree.body[1:2]
         )
         if shares_lines:
             return self
@@ -759,7 +751,7 @@ class PythonSource:
             and self.is_documentation(statement=body[index + 1])
         ):
             last = body[index + 1]
-        return LineSpan(first=first, last=last.end_lineno or last.lineno)
+        return LineSpan(lower=first, upper=last.end_lineno or last.lineno)
 
     @cached_property
     def lines(self) -> tuple[str, ...]:
@@ -774,21 +766,21 @@ class PythonSource:
         :return: The section header opening right above them, past blank lines,
             ``None`` when there is none.
         """
-        header = span.first - 1
+        header = span.lower - 1
         while header > 0 and not self.lines[header - 1].strip():
             header -= 1
         if header == 0 or not self.lines[header - 1].startswith(
             CommentMarker.SECTION_HEADER
         ):
             return None
-        return LineSpan(first=header, last=header)
+        return LineSpan(lower=header, upper=header)
 
     def lines_of(self, *, span: LineSpan) -> str:
         """
         :param span: Lines of the file.
         :return: Their text.
         """
-        return "\n".join(self.text.splitlines()[span.first - 1 : span.last]) + "\n"
+        return "\n".join(self.text.splitlines()[span.lower - 1 : span.upper]) + "\n"
 
     @cached_property
     def non_blank_lines(self) -> tuple[str, ...]:
@@ -802,7 +794,7 @@ class PythonSource:
         :param spans: Lines of the file.
         :return: The file with those lines left out.
         """
-        removed = {line for span in spans for line in range(span.first, span.last + 1)}
+        removed = {line for span in spans for line in range(span.lower, span.upper + 1)}
         kept = [
             text
             for number, text in enumerate(self.text.splitlines(), start=1)
