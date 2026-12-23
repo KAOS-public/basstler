@@ -1,0 +1,1682 @@
+[
+ {
+  "number": 0,
+  "pull_request": "538",
+  "question": "In the loop of SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py), which method of the step is called directly before the added line that sets left_running from the last run's answer?",
+  "right_answer": "answer_by (SessionStartStep.answer_by, or its override in CheckoutChangingStep)",
+  "given_answer": "SessionStartStep.answer_by (overridden by CheckoutChangingStep.answer_by)"
+ },
+ {
+  "number": 1,
+  "pull_request": "538",
+  "question": "Besides the command function start_session, which other function in the program calls SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py)?",
+  "right_answer": "SessionStart.run",
+  "given_answer": "SessionStart.run"
+ },
+ {
+  "number": 2,
+  "pull_request": "534",
+  "question": "In PluginUpdatesReport.run (packages/notes/src/basstler/setup/session_start_steps.py), which function is called directly before PluginInstallation.record?",
+  "right_answer": "ReleaseVersion.installed (it reads the release this session runs)",
+  "given_answer": "ReleaseVersion.installed"
+ },
+ {
+  "number": 3,
+  "pull_request": "529",
+  "question": "The added GitHubContribution.playbook_components (packages/github/src/basstler/github/contribution.py) lists the two GitHub checks. Which method in the program (not a test playbook) reads playbook_components from every installed contribution?",
+  "right_answer": "PackageContribution.installed_playbook_components",
+  "given_answer": "Playbook.default"
+ },
+ {
+  "number": 4,
+  "pull_request": "548",
+  "question": "PlanSitePublication.prepare_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py) is reached by the session start and by the command python -m basstler.plan_site.merge_workflow_removal. Which other command of the program also reaches it?",
+  "right_answer": "python -m basstler.plan_site.publication (the publish command)",
+  "given_answer": "python -m basstler.plan_site.publication (the publication command, through PlanSitePublication.publish)"
+ },
+ {
+  "number": 5,
+  "pull_request": "545",
+  "question": "Which script of the plugin starts the run that reaches SessionPageReport.run (packages/hub/src/basstler/plan_site/session_page.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 6,
+  "pull_request": "529",
+  "question": "The added RepositoryCheck.run (packages/github/src/basstler/github/session_start_checks.py) raises because the clone has no origin remote. Which method does StepRun.row (packages/core/src/basstler/playbook/session_start.py) then call to build that check's summary row?",
+  "right_answer": "SummaryRow.from_failure",
+  "given_answer": "SummaryRow.from_failure"
+ },
+ {
+  "number": 7,
+  "pull_request": "554",
+  "question": "In the new method NotesSettingCheck.origin_of (packages/notes/src/basstler/setup/notes_location_checks.py), suppose the setting's source turns out to be PersonalNotesSettingSource.RECORDED_POINTER. Which method, of which PersonalNotesSetting member, does origin_of call next?",
+  "right_answer": "PersonalNotesSetting.BRANCH.resolve",
+  "given_answer": "resolve, of PersonalNotesSetting.BRANCH"
+ },
+ {
+  "number": 8,
+  "pull_request": "552",
+  "question": "SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py) hands the checks that are still unanswered to the script by submitting SetupCheckScript.report. Which method of SetupFinding does it call on each in-process check's answer just before it works out which checks are unanswered?",
+  "right_answer": "SetupFinding.from_answer",
+  "given_answer": "SetupFinding.from_answer"
+ },
+ {
+  "number": 9,
+  "pull_request": "545",
+  "question": "The branch belongs to a plan. In SessionNotes.page_url (packages/hub/src/basstler/plan_site/session_page.py), which method is called directly before PlanManifest.from_yaml, to get the text it parses?",
+  "right_answer": "SessionNotes.read_fetched_file (with the plan's manifest path)",
+  "given_answer": "SessionNotes.read_fetched_file"
+ },
+ {
+  "number": 10,
+  "pull_request": "527",
+  "question": "save-plan.sh calls the added function push_notes_branch (plugin/hooks/resolve-personal-notes-config.sh). Which other hook scripts in plugin/hooks call it directly? Name all four.",
+  "right_answer": "save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh and create-personal-notes-branch.sh",
+  "given_answer": "create-personal-notes-branch.sh, save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh"
+ },
+ {
+  "number": 11,
+  "pull_request": "549",
+  "question": "Which command does a user or a pre-commit hook run to reach CheckerSuite.has_lines_to_check (packages/rules/src/basstler/code_rules/checker.py)?",
+  "right_answer": "basstler code-rules check",
+  "given_answer": "basstler code-rules check"
+ },
+ {
+  "number": 12,
+  "pull_request": "527",
+  "question": "The changed shell function follow_notes_repository_pointer (plugin/hooks/resolve-personal-notes-config.sh) now also sets SHOWN_NOTES_REPOSITORY_POINTED. Which one hook script is the only one that calls it, so that every run reaching it enters through that script?",
+  "right_answer": "session-start.sh",
+  "given_answer": "session-start.sh"
+ },
+ {
+  "number": 13,
+  "pull_request": "551",
+  "question": "Besides the status command in feature_tips.py, which other method calls FeatureTipsSetup.from_current_user (packages/notes/src/basstler/setup/feature_tips.py)?",
+  "right_answer": "FeatureTipsCheck.result",
+  "given_answer": "FeatureTipsCheck.result"
+ },
+ {
+  "number": 14,
+  "pull_request": "548",
+  "question": "When a session start reaches MergeWorkflowRemovalPullRequest.is_declined (packages/hub/src/basstler/plan_site/user_steps.py), through which session start step class does it get there?",
+  "right_answer": "MergeWorkflowCleanup",
+  "given_answer": "MergeWorkflowCleanup"
+ },
+ {
+  "number": 15,
+  "pull_request": "551",
+  "question": "Besides the status command in feature_tips.py, which other method calls FeatureTipsSetup.from_current_user (packages/notes/src/basstler/setup/feature_tips.py)?",
+  "right_answer": "FeatureTipsCheck.result",
+  "given_answer": "FeatureTipsCheck.result"
+ },
+ {
+  "number": 16,
+  "pull_request": "553",
+  "question": "When Claude Code starts a session, which registered hook script is the outermost program through which the new method SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py) is reached?",
+  "right_answer": "plugin/hooks/session-start.sh",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 17,
+  "pull_request": "554",
+  "question": "The new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py) is run by SetupInspection.findings. Besides the function in packages/notes/src/basstler/setup/inspection.py itself, which method in the program calls findings and so also reaches it?",
+  "right_answer": "SetupVerdict.run (the session start's setup step, in setup/session_start_steps.py)",
+  "given_answer": "SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py)"
+ },
+ {
+  "number": 18,
+  "pull_request": "538",
+  "question": "In the loop of SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py), which method of the step is called directly before the added line that sets left_running from the last run's answer?",
+  "right_answer": "answer_by (SessionStartStep.answer_by, or its override in CheckoutChangingStep)",
+  "given_answer": "answer_by (SessionStartStep.answer_by, overridden by CheckoutChangingStep)"
+ },
+ {
+  "number": 19,
+  "pull_request": "549",
+  "question": "In check (packages/rules/src/basstler/code_rules/command_line.py), CheckerSuite.has_lines_to_check answers False and the message that no line was checked is logged. Which CheckerSuite method does check call next?",
+  "right_answer": "violations",
+  "given_answer": "CheckerSuite.violations"
+ },
+ {
+  "number": 20,
+  "pull_request": "529",
+  "question": "The added GitHubContribution.playbook_components (packages/github/src/basstler/github/contribution.py) lists the two GitHub checks. Which method in the program (not a test playbook) reads playbook_components from every installed contribution?",
+  "right_answer": "PackageContribution.installed_playbook_components",
+  "given_answer": "PackageContribution.installed_playbook_components"
+ },
+ {
+  "number": 21,
+  "pull_request": "528",
+  "question": "The changed NextSteps.of_plan (packages/hub/src/basstler/plan_site/plan_overview.py) is reached when a HubSite is built. Besides main in packages/hub/src/basstler/plan_site/__main__.py, which function in the program creates a HubSite and calls its build?",
+  "right_answer": "build_local_site (in plan_site/local_build.py)",
+  "given_answer": "main in packages/hub/src/basstler/plan_site/preview.py"
+ },
+ {
+  "number": 22,
+  "pull_request": "549",
+  "question": "basstler code-rules check is run without any paths. In check (packages/rules/src/basstler/code_rules/command_line.py), which property of StagedLines is read directly before CheckerSuite.has_lines_to_check is called?",
+  "right_answer": "files",
+  "given_answer": "StagedLines.files"
+ },
+ {
+  "number": 23,
+  "pull_request": "549",
+  "question": "basstler code-rules check is run without --all-lines. For each path, which StagedLines method does CheckerSuite.violations (packages/rules/src/basstler/code_rules/checker.py) call directly before CheckerSuite.checkers_reading?",
+  "right_answer": "find_changed_lines",
+  "given_answer": "StagedLines.find_changed_lines"
+ },
+ {
+  "number": 24,
+  "pull_request": "553",
+  "question": "SessionStart.run (packages/core/src/basstler/playbook/session_start.py) now has a step that calls wait() only on the checks whose outlasts_deadline is true. Which method does SessionStart.run call directly before that step, on the answers of all the checks?",
+  "right_answer": "Deadline.wait_for",
+  "given_answer": "Deadline.wait_for"
+ },
+ {
+  "number": 25,
+  "pull_request": "534",
+  "question": "DefaultBranchSync.prepare_checkout (packages/stack/src/basstler/maintenance/default_branch_sync.py) is reached from the session-start step DefaultBranchCatchUp.prepare. Which other command, run on its own, also reaches it?",
+  "right_answer": "python -m basstler.maintenance.default_branch_sync (its main function, through DefaultBranchSync.catch_up_checkout)",
+  "given_answer": "python -m basstler.maintenance.default_branch_sync (through DefaultBranchSync.catch_up_checkout)"
+ },
+ {
+  "number": 26,
+  "pull_request": "538",
+  "question": "In the loop of SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py), which method of the step is called directly before the added line that sets left_running from the last run's answer?",
+  "right_answer": "answer_by (SessionStartStep.answer_by, or its override in CheckoutChangingStep)",
+  "given_answer": "answer_by (SessionStartStep.answer_by, overridden by CheckoutChangingStep.answer_by)"
+ },
+ {
+  "number": 27,
+  "pull_request": "538",
+  "question": "Besides the command function start_session, which other function in the program calls SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py)?",
+  "right_answer": "SessionStart.run",
+  "given_answer": "SessionStart.run"
+ },
+ {
+  "number": 28,
+  "pull_request": "548",
+  "question": "In PlanSitePublication.propose_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py), the remote accepts the push made by RemoteBranch.delete. Which RemoteBranch method is called next on that same branch?",
+  "right_answer": "attempt_create",
+  "given_answer": "RemoteBranch.attempt_create"
+ },
+ {
+  "number": 29,
+  "pull_request": "552",
+  "question": "SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py) hands the checks that are still unanswered to the script by submitting SetupCheckScript.report. Which method of SetupFinding does it call on each in-process check's answer just before it works out which checks are unanswered?",
+  "right_answer": "SetupFinding.from_answer",
+  "given_answer": "SetupFinding.from_answer"
+ },
+ {
+  "number": 30,
+  "pull_request": "552",
+  "question": "SetupInspection.findings is one caller of the new method SetupCheckScript.report (packages/notes/src/basstler/setup/report.py). Which other method in the program calls it directly?",
+  "right_answer": "BasstlerSkill.gate (in setup/gate.py)",
+  "given_answer": "BasstlerSkill.gate (packages/notes/src/basstler/setup/gate.py)"
+ },
+ {
+  "number": 31,
+  "pull_request": "529",
+  "question": "The added RepositoryCheck.run (packages/github/src/basstler/github/session_start_checks.py) raises because the clone has no origin remote. Which method does StepRun.row (packages/core/src/basstler/playbook/session_start.py) then call to build that check's summary row?",
+  "right_answer": "SummaryRow.from_failure",
+  "given_answer": "SummaryRow.from_failure"
+ },
+ {
+  "number": 32,
+  "pull_request": "551",
+  "question": "In IgnoredLocalInstructionsCheck.result (packages/notes/src/basstler/setup/checks.py), git check-ignore itself fails and exits with status 128. Which method is called next on the result of that git command?",
+  "right_answer": "raise_if_failed",
+  "given_answer": "GitCommandResult.raise_if_failed"
+ },
+ {
+  "number": 33,
+  "pull_request": "534",
+  "question": "In CheckoutChangingStep.answer_by (packages/core/src/basstler/playbook/session_start.py), the preparation succeeded in time and its change has just been submitted to the executor. Which call comes directly next, and does it stop at the deadline?",
+  "right_answer": "wait((change,)), which has no timeout, so it does not stop at the deadline",
+  "given_answer": "wait((change,)) from concurrent.futures; it has no timeout, so it does not stop at the deadline but waits until the change is done"
+ },
+ {
+  "number": 34,
+  "pull_request": "548",
+  "question": "PublishBranch.attempt (packages/stack/src/basstler/maintenance/restack_steps.py) builds its push with ProposedPush.publishing (packages/git/src/basstler/git/commands.py), which decides whether the push gets a lease. Which GitCommandRunner method does PublishBranch.attempt call directly before ProposedPush.publishing?",
+  "right_answer": "contains",
+  "given_answer": "GitCommandRunner.contains"
+ },
+ {
+  "number": 35,
+  "pull_request": "552",
+  "question": "SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py) hands the checks that are still unanswered to the script by submitting SetupCheckScript.report. Which method of SetupFinding does it call on each in-process check's answer just before it works out which checks are unanswered?",
+  "right_answer": "SetupFinding.from_answer",
+  "given_answer": "SetupFinding.from_answer"
+ },
+ {
+  "number": 36,
+  "pull_request": "534",
+  "question": "In CheckoutChangingStep.answer_by (packages/core/src/basstler/playbook/session_start.py), the preparation succeeded in time and its change has just been submitted to the executor. Which call comes directly next, and does it stop at the deadline?",
+  "right_answer": "wait((change,)), which has no timeout, so it does not stop at the deadline",
+  "given_answer": "wait((change,)) from concurrent.futures; no, it has no timeout and waits past the deadline until the change is done"
+ },
+ {
+  "number": 37,
+  "pull_request": "552",
+  "question": "In the new method SetupCheckScript.report (packages/notes/src/basstler/setup/report.py), which method is called directly after SetupCheckScript.run has returned the finished process?",
+  "right_answer": "SetupReport.from_completed_process",
+  "given_answer": "SetupReport.from_completed_process"
+ },
+ {
+  "number": 38,
+  "pull_request": "529",
+  "question": "The Actions usage row is now produced by the added ActionsUsageCheck.report_on (packages/github/src/basstler/github/session_start_checks.py). Which plugin hook script starts the Python process that runs it at the start of a session?",
+  "right_answer": "session-start.sh",
+  "given_answer": "session-start.sh"
+ },
+ {
+  "number": 39,
+  "pull_request": "545",
+  "question": "The branch belongs to a plan. In SessionNotes.page_url (packages/hub/src/basstler/plan_site/session_page.py), which method is called directly before PlanManifest.from_yaml, to get the text it parses?",
+  "right_answer": "SessionNotes.read_fetched_file (with the plan's manifest path)",
+  "given_answer": "SessionNotes.read_fetched_file"
+ },
+ {
+  "number": 40,
+  "pull_request": "534",
+  "question": "In PluginUpdatesReport.run (packages/notes/src/basstler/setup/session_start_steps.py), which function is called directly before PluginInstallation.record?",
+  "right_answer": "ReleaseVersion.installed (it reads the release this session runs)",
+  "given_answer": "ReleaseVersion.installed"
+ },
+ {
+  "number": 41,
+  "pull_request": "538",
+  "question": "Besides the command function start_session, which other function in the program calls SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py)?",
+  "right_answer": "SessionStart.run",
+  "given_answer": "SessionStart.run"
+ },
+ {
+  "number": 42,
+  "pull_request": "529",
+  "question": "In the added ActionsUsageCheck.report_on (packages/github/src/basstler/github/session_start_checks.py), the loaded budget does set daily ceilings. Which method is called next to read the workflow runs from GitHub and count them?",
+  "right_answer": "UsageReport.measure",
+  "given_answer": "UsageReport.measure"
+ },
+ {
+  "number": 43,
+  "pull_request": "551",
+  "question": "PersonalNotesSetup.run (packages/notes/src/basstler/setup/personal_notes.py) calls PersonalNotesSetup.run_check_setup twice. Which method of PersonalNotesSetup does run call directly before the second, final call?",
+  "right_answer": "check_labels",
+  "given_answer": "PersonalNotesSetup.record_identity"
+ },
+ {
+  "number": 44,
+  "pull_request": "528",
+  "question": "ItemClassifier.classify (packages/hub/src/basstler/plan_site/item_classifier.py) builds each item's card. Which other method of ItemClassifier does it call directly before the changed _promotion_for, for the same item?",
+  "right_answer": "_action_for",
+  "given_answer": "_actions_for"
+ },
+ {
+  "number": 45,
+  "pull_request": "552",
+  "question": "Which command does a user run to reach the new method SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py)?",
+  "right_answer": "basstler setup check",
+  "given_answer": "basstler setup check"
+ },
+ {
+  "number": 46,
+  "pull_request": "549",
+  "question": "In check (packages/rules/src/basstler/code_rules/command_line.py), CheckerSuite.has_lines_to_check answers False and the message that no line was checked is logged. Which CheckerSuite method does check call next?",
+  "right_answer": "violations",
+  "given_answer": "CheckerSuite.violations"
+ },
+ {
+  "number": 47,
+  "pull_request": "549",
+  "question": "In check (packages/rules/src/basstler/code_rules/command_line.py), CheckerSuite.has_lines_to_check answers False and the message that no line was checked is logged. Which CheckerSuite method does check call next?",
+  "right_answer": "violations",
+  "given_answer": "CheckerSuite.violations"
+ },
+ {
+  "number": 48,
+  "pull_request": "551",
+  "question": "BasstlerSkill.gate (packages/notes/src/basstler/setup/gate.py) runs the setup check through SetupCheckScript.run (packages/notes/src/basstler/setup/report.py). Once that run has returned, which method does gate call next?",
+  "right_answer": "SetupReport.from_completed_process",
+  "given_answer": "SetupReport.from_completed_process"
+ },
+ {
+  "number": 49,
+  "pull_request": "552",
+  "question": "SetupInspection.findings is one caller of the new method SetupCheckScript.report (packages/notes/src/basstler/setup/report.py). Which other method in the program calls it directly?",
+  "right_answer": "BasstlerSkill.gate (in setup/gate.py)",
+  "given_answer": "BasstlerSkill.gate"
+ },
+ {
+  "number": 50,
+  "pull_request": "545",
+  "question": "SessionPageReport.run calls PlanHub.from_yaml (packages/hub/src/basstler/plan_site/hub.py). Which methods of the PlanHub class itself also call it directly?",
+  "right_answer": "PlanHub.load, PlanHub.from_registry and PlanHub.published_repositories",
+  "given_answer": "PlanHub.from_registry, PlanHub.load, PlanHub.published_repositories"
+ },
+ {
+  "number": 51,
+  "pull_request": "554",
+  "question": "Which basstler command does a user type in a terminal to print the row of every setup check, reaching the new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py)?",
+  "right_answer": "basstler setup check",
+  "given_answer": "basstler setup check"
+ },
+ {
+  "number": 52,
+  "pull_request": "528",
+  "question": "The changed NextSteps.of_plan (packages/hub/src/basstler/plan_site/plan_overview.py) is reached when a HubSite is built. Besides main in packages/hub/src/basstler/plan_site/__main__.py, which function in the program creates a HubSite and calls its build?",
+  "right_answer": "build_local_site (in plan_site/local_build.py)",
+  "given_answer": "build_local_site"
+ },
+ {
+  "number": 53,
+  "pull_request": "528",
+  "question": "In ItemClassifier.classify (packages/hub/src/basstler/plan_site/item_classifier.py), which method is called directly before the loop that calls the changed _classify_pull_request on every item?",
+  "right_answer": "DependencyResolver.classify_live_states",
+  "given_answer": "Plan.resolve_dependencies"
+ },
+ {
+  "number": 54,
+  "pull_request": "548",
+  "question": "When a session start reaches MergeWorkflowRemovalPullRequest.is_declined (packages/hub/src/basstler/plan_site/user_steps.py), through which session start step class does it get there?",
+  "right_answer": "MergeWorkflowCleanup",
+  "given_answer": "MergeWorkflowCleanup"
+ },
+ {
+  "number": 55,
+  "pull_request": "534",
+  "question": "In CheckoutChangingStep.answer_by (packages/core/src/basstler/playbook/session_start.py), the preparation succeeded in time and its change has just been submitted to the executor. Which call comes directly next, and does it stop at the deadline?",
+  "right_answer": "wait((change,)), which has no timeout, so it does not stop at the deadline",
+  "given_answer": "wait((change,)), the plain concurrent.futures.wait without a timeout; no, it does not stop at the deadline but waits until the change is done"
+ },
+ {
+  "number": 56,
+  "pull_request": "554",
+  "question": "Which basstler command does a user type in a terminal to print the row of every setup check, reaching the new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py)?",
+  "right_answer": "basstler setup check",
+  "given_answer": "basstler setup check"
+ },
+ {
+  "number": 57,
+  "pull_request": "552",
+  "question": "Which command does a user run to reach the new method SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py)?",
+  "right_answer": "basstler setup check",
+  "given_answer": "basstler setup check"
+ },
+ {
+  "number": 58,
+  "pull_request": "548",
+  "question": "In PlanSitePublication.propose_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py), the proposal branch already exists, shares history with the default branch and still holds the merge workflow file. Which GitCommandRunner method does propose_merge_workflow_removal itself call last before it calls RemoteBranch.delete with the tip it read?",
+  "right_answer": "file_at",
+  "given_answer": "GitCommandRunner.file_at"
+ },
+ {
+  "number": 59,
+  "pull_request": "549",
+  "question": "basstler code-rules check is run without --all-lines. For each path, which StagedLines method does CheckerSuite.violations (packages/rules/src/basstler/code_rules/checker.py) call directly before CheckerSuite.checkers_reading?",
+  "right_answer": "find_changed_lines",
+  "given_answer": "StagedLines.find_changed_lines"
+ },
+ {
+  "number": 60,
+  "pull_request": "549",
+  "question": "Besides CheckerSuite.has_lines_to_check, which other method calls CheckerSuite.checkers_reading (packages/rules/src/basstler/code_rules/checker.py)?",
+  "right_answer": "CheckerSuite.violations",
+  "given_answer": "CheckerSuite.violations"
+ },
+ {
+  "number": 61,
+  "pull_request": "553",
+  "question": "In the new method SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py), which method is called directly after SetupInspection.from_project has returned?",
+  "right_answer": "SetupInspection.findings",
+  "given_answer": "SetupInspection.findings"
+ },
+ {
+  "number": 62,
+  "pull_request": "553",
+  "question": "Besides Claude Code starting a session, which command (module) of the basstler package also ends up running the changed method SessionStart.run (packages/core/src/basstler/playbook/session_start.py), as one step of a longer procedure?",
+  "right_answer": "basstler.setup.personal_notes (the personal-notes setup; its PersonalNotesSetup.run runs session-start.sh)",
+  "given_answer": "basstler.setup.personal_notes (python -m basstler.setup.personal_notes, the personal-notes setup, which runs session-start.sh as one step)"
+ },
+ {
+  "number": 63,
+  "pull_request": "527",
+  "question": "save-plan.sh calls the added function push_notes_branch (plugin/hooks/resolve-personal-notes-config.sh). Which other hook scripts in plugin/hooks call it directly? Name all four.",
+  "right_answer": "save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh and create-personal-notes-branch.sh",
+  "given_answer": "save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh, create-personal-notes-branch.sh"
+ },
+ {
+  "number": 64,
+  "pull_request": "545",
+  "question": "SessionPageReport.run calls PlanHub.from_yaml (packages/hub/src/basstler/plan_site/hub.py). Which methods of the PlanHub class itself also call it directly?",
+  "right_answer": "PlanHub.load, PlanHub.from_registry and PlanHub.published_repositories",
+  "given_answer": "PlanHub.from_registry, PlanHub.load, PlanHub.published_repositories"
+ },
+ {
+  "number": 65,
+  "pull_request": "538",
+  "question": "In a session start, every step before the checks answered in time and SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py) yields their rows. What does start_session do with these rows before any check is started?",
+  "right_answer": "It writes them to the summary output and flushes it",
+  "given_answer": "It prints them to standard output at once, followed by an empty line when separate_checks is set"
+ },
+ {
+  "number": 66,
+  "pull_request": "549",
+  "question": "basstler code-rules check is run without --all-lines. For each path, which StagedLines method does CheckerSuite.violations (packages/rules/src/basstler/code_rules/checker.py) call directly before CheckerSuite.checkers_reading?",
+  "right_answer": "find_changed_lines",
+  "given_answer": "StagedLines.find_changed_lines"
+ },
+ {
+  "number": 67,
+  "pull_request": "551",
+  "question": "In IgnoredLocalInstructionsCheck.result (packages/notes/src/basstler/setup/checks.py), git check-ignore itself fails and exits with status 128. Which method is called next on the result of that git command?",
+  "right_answer": "raise_if_failed",
+  "given_answer": "GitCommandResult.raise_if_failed"
+ },
+ {
+  "number": 68,
+  "pull_request": "554",
+  "question": "Which basstler command does a user type in a terminal to print the row of every setup check, reaching the new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py)?",
+  "right_answer": "basstler setup check",
+  "given_answer": "basstler setup check"
+ },
+ {
+  "number": 69,
+  "pull_request": "529",
+  "question": "In the added ActionsUsageCheck.report_on (packages/github/src/basstler/github/session_start_checks.py), the loaded budget does set daily ceilings. Which method is called next to read the workflow runs from GitHub and count them?",
+  "right_answer": "UsageReport.measure",
+  "given_answer": "UsageReport.measure"
+ },
+ {
+  "number": 70,
+  "pull_request": "552",
+  "question": "Which command does a user run to reach the new method SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py)?",
+  "right_answer": "basstler setup check",
+  "given_answer": "basstler setup check"
+ },
+ {
+  "number": 71,
+  "pull_request": "538",
+  "question": "Which script of the plugin starts the run that reaches SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 72,
+  "pull_request": "534",
+  "question": "During a session start, DefaultBranchSync.fetched (packages/stack/src/basstler/maintenance/default_branch_sync.py) has fetched the upstream's base successfully and the deadline has not passed. Which method of DefaultBranchSync does the work that follows, apart from the wrapper or_refusal?",
+  "right_answer": "DefaultBranchSync.move_onto_upstream",
+  "given_answer": "DefaultBranchSync.move_onto_upstream"
+ },
+ {
+  "number": 73,
+  "pull_request": "554",
+  "question": "In the new method PersonalNotesSettingSpecification.resolve_with_source (packages/core/src/basstler/shell_configuration.py), suppose the git config key is not set and the environment variable has just been looked up and is empty. Which method is called next?",
+  "right_answer": "recorded_pointer_value (PersonalNotesSettingSpecification.recorded_pointer_value)",
+  "given_answer": "PersonalNotesSettingSpecification.recorded_pointer_value"
+ },
+ {
+  "number": 74,
+  "pull_request": "527",
+  "question": "RemoteBranch.fetch_if_reachable (packages/git/src/basstler/git/remote_branch.py) now leaves credentials out of its warning. Which method is the only one in the program that calls it directly?",
+  "right_answer": "MirrorRefreshes.installed_commit",
+  "given_answer": "MirrorRefreshes.installed_commit"
+ },
+ {
+  "number": 75,
+  "pull_request": "554",
+  "question": "In the new method PersonalNotesSettingSpecification.resolve_with_source (packages/core/src/basstler/shell_configuration.py), suppose the git config key is not set and the environment variable has just been looked up and is empty. Which method is called next?",
+  "right_answer": "recorded_pointer_value (PersonalNotesSettingSpecification.recorded_pointer_value)",
+  "given_answer": "PersonalNotesSettingSpecification.recorded_pointer_value"
+ },
+ {
+  "number": 76,
+  "pull_request": "545",
+  "question": "During a session start, PlanHub.from_mapping (packages/hub/src/basstler/plan_site/hub.py) raises MissingHubFileKeyError inside SessionPageReport.run. Which method of SummaryRow turns that error into the 'plan site' row?",
+  "right_answer": "SummaryRow.from_failure (called by StepRun.row)",
+  "given_answer": "SummaryRow.from_error"
+ },
+ {
+  "number": 77,
+  "pull_request": "534",
+  "question": "DefaultBranchSync.prepare_checkout (packages/stack/src/basstler/maintenance/default_branch_sync.py) is reached from the session-start step DefaultBranchCatchUp.prepare. Which other command, run on its own, also reaches it?",
+  "right_answer": "python -m basstler.maintenance.default_branch_sync (its main function, through DefaultBranchSync.catch_up_checkout)",
+  "given_answer": "python -m basstler.maintenance.default_branch_sync (through DefaultBranchSync.catch_up_checkout)"
+ },
+ {
+  "number": 78,
+  "pull_request": "545",
+  "question": "SessionPageReport.run calls PlanHub.from_yaml (packages/hub/src/basstler/plan_site/hub.py). Which methods of the PlanHub class itself also call it directly?",
+  "right_answer": "PlanHub.load, PlanHub.from_registry and PlanHub.published_repositories",
+  "given_answer": "PlanHub.from_file and PlanHub.from_notes_branch"
+ },
+ {
+  "number": 79,
+  "pull_request": "545",
+  "question": "Which script of the plugin starts the run that reaches SessionPageReport.run (packages/hub/src/basstler/plan_site/session_page.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 80,
+  "pull_request": "545",
+  "question": "In SessionPageReport.run (packages/hub/src/basstler/plan_site/session_page.py), PlanHub.from_yaml has returned a hub that has a site address. Which method of SessionNotes is called next?",
+  "right_answer": "SessionNotes.page_url",
+  "given_answer": "SessionNotes.page_url"
+ },
+ {
+  "number": 81,
+  "pull_request": "548",
+  "question": "PlanSitePublication.prepare_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py) is reached by the session start and by the command python -m basstler.plan_site.merge_workflow_removal. Which other command of the program also reaches it?",
+  "right_answer": "python -m basstler.plan_site.publication (the publish command)",
+  "given_answer": "python -m basstler.plan_site.publication (the publish command, through PlanSitePublication.publish and remove_merge_workflow)"
+ },
+ {
+  "number": 82,
+  "pull_request": "534",
+  "question": "In CheckoutChangingStep.answer_by (packages/core/src/basstler/playbook/session_start.py), the preparation succeeded in time and its change has just been submitted to the executor. Which call comes directly next, and does it stop at the deadline?",
+  "right_answer": "wait((change,)), which has no timeout, so it does not stop at the deadline",
+  "given_answer": "wait((change,)) from concurrent.futures, without a timeout: it does not stop at the deadline"
+ },
+ {
+  "number": 83,
+  "pull_request": "527",
+  "question": "In plugin/hooks/save-plan.sh, the added push_notes_branch step (plugin/hooks/resolve-personal-notes-config.sh) fails because the remote rejected the push, and attempts are still left. Which shell function does save-plan.sh call next, before it goes round its loop again?",
+  "right_answer": "fetch_personal_notes_branch",
+  "given_answer": "fetch_personal_notes_branch"
+ },
+ {
+  "number": 84,
+  "pull_request": "538",
+  "question": "In SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py), a step before the checks was left running, so the changed condition has just added the checks to the steps that never started. Which method then makes the summary row of each step that never started?",
+  "right_answer": "SummaryRow.from_lateness",
+  "given_answer": "SummaryRow.from_lateness"
+ },
+ {
+  "number": 85,
+  "pull_request": "527",
+  "question": "save-plan.sh calls the added function push_notes_branch (plugin/hooks/resolve-personal-notes-config.sh). Which other hook scripts in plugin/hooks call it directly? Name all four.",
+  "right_answer": "save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh and create-personal-notes-branch.sh",
+  "given_answer": "save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh, create-personal-notes-branch.sh"
+ },
+ {
+  "number": 86,
+  "pull_request": "554",
+  "question": "In the new method PersonalNotesSettingSpecification.resolve_with_source (packages/core/src/basstler/shell_configuration.py), suppose the git config key is not set and the environment variable has just been looked up and is empty. Which method is called next?",
+  "right_answer": "recorded_pointer_value (PersonalNotesSettingSpecification.recorded_pointer_value)",
+  "given_answer": "PersonalNotesSettingSpecification.recorded_pointer_value"
+ },
+ {
+  "number": 87,
+  "pull_request": "553",
+  "question": "SessionStart.run (packages/core/src/basstler/playbook/session_start.py) now has a step that calls wait() only on the checks whose outlasts_deadline is true. Which method does SessionStart.run call directly before that step, on the answers of all the checks?",
+  "right_answer": "Deadline.wait_for",
+  "given_answer": "Deadline.wait_for"
+ },
+ {
+  "number": 88,
+  "pull_request": "538",
+  "question": "Which script of the plugin starts the run that reaches SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 89,
+  "pull_request": "554",
+  "question": "In the new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py), which method is called directly before CredentialRedaction.from_environment?",
+  "right_answer": "resolve_with_source (of the setting: PersonalNotesSettingSpecification.resolve_with_source)",
+  "given_answer": "PersonalNotesSettingSpecification.resolve_with_source (on self.setting)"
+ },
+ {
+  "number": 90,
+  "pull_request": "552",
+  "question": "In SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py), suppose SetupCheckScript.report raises because the script's report cannot be used. Which method does findings call next to turn that error into a finding?",
+  "right_answer": "SetupFinding.from_failure",
+  "given_answer": "SetupFinding.from_failure"
+ },
+ {
+  "number": 91,
+  "pull_request": "545",
+  "question": "The branch belongs to a plan. In SessionNotes.page_url (packages/hub/src/basstler/plan_site/session_page.py), which method is called directly before PlanManifest.from_yaml, to get the text it parses?",
+  "right_answer": "SessionNotes.read_fetched_file (with the plan's manifest path)",
+  "given_answer": "SessionNotes.read_fetched_file"
+ },
+ {
+  "number": 92,
+  "pull_request": "548",
+  "question": "PublishBranch.attempt (packages/stack/src/basstler/maintenance/restack_steps.py) builds its push with ProposedPush.publishing (packages/git/src/basstler/git/commands.py), which decides whether the push gets a lease. Which GitCommandRunner method does PublishBranch.attempt call directly before ProposedPush.publishing?",
+  "right_answer": "contains",
+  "given_answer": "GitCommandRunner.contains"
+ },
+ {
+  "number": 93,
+  "pull_request": "549",
+  "question": "Besides CheckerSuite.has_lines_to_check, which other method calls CheckerSuite.checkers_reading (packages/rules/src/basstler/code_rules/checker.py)?",
+  "right_answer": "CheckerSuite.violations",
+  "given_answer": "CheckerSuite.violations"
+ },
+ {
+  "number": 94,
+  "pull_request": "527",
+  "question": "RemoteBranch.fetch_if_reachable (packages/git/src/basstler/git/remote_branch.py) now leaves credentials out of its warning. Which method is the only one in the program that calls it directly?",
+  "right_answer": "MirrorRefreshes.installed_commit",
+  "given_answer": "PersonalNotesBranch.fetch"
+ },
+ {
+  "number": 95,
+  "pull_request": "549",
+  "question": "Besides CheckerSuite.has_lines_to_check, which other method calls CheckerSuite.checkers_reading (packages/rules/src/basstler/code_rules/checker.py)?",
+  "right_answer": "CheckerSuite.violations",
+  "given_answer": "CheckerSuite.violations"
+ },
+ {
+  "number": 96,
+  "pull_request": "549",
+  "question": "basstler code-rules check is run without any paths. In check (packages/rules/src/basstler/code_rules/command_line.py), which property of StagedLines is read directly before CheckerSuite.has_lines_to_check is called?",
+  "right_answer": "files",
+  "given_answer": "StagedLines.files"
+ },
+ {
+  "number": 97,
+  "pull_request": "528",
+  "question": "ItemClassifier.classify (packages/hub/src/basstler/plan_site/item_classifier.py) builds each item's card. Which other method of ItemClassifier does it call directly before the changed _promotion_for, for the same item?",
+  "right_answer": "_action_for",
+  "given_answer": "ItemClassifier._actions_for"
+ },
+ {
+  "number": 98,
+  "pull_request": "549",
+  "question": "basstler code-rules check is run without --all-lines. For each path, which StagedLines method does CheckerSuite.violations (packages/rules/src/basstler/code_rules/checker.py) call directly before CheckerSuite.checkers_reading?",
+  "right_answer": "find_changed_lines",
+  "given_answer": "StagedLines.find_changed_lines"
+ },
+ {
+  "number": 99,
+  "pull_request": "538",
+  "question": "In SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py), a step before the checks was left running, so the changed condition has just added the checks to the steps that never started. Which method then makes the summary row of each step that never started?",
+  "right_answer": "SummaryRow.from_lateness",
+  "given_answer": "SummaryRow.from_lateness"
+ },
+ {
+  "number": 100,
+  "pull_request": "538",
+  "question": "Besides the command function start_session, which other function in the program calls SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py)?",
+  "right_answer": "SessionStart.run",
+  "given_answer": "SessionStart.run"
+ },
+ {
+  "number": 101,
+  "pull_request": "551",
+  "question": "Besides the status command in feature_tips.py, which other method calls FeatureTipsSetup.from_current_user (packages/notes/src/basstler/setup/feature_tips.py)?",
+  "right_answer": "FeatureTipsCheck.result",
+  "given_answer": "FeatureTipsCheck.result"
+ },
+ {
+  "number": 102,
+  "pull_request": "534",
+  "question": "DefaultBranchSync.prepare_checkout (packages/stack/src/basstler/maintenance/default_branch_sync.py) is reached from the session-start step DefaultBranchCatchUp.prepare. Which other command, run on its own, also reaches it?",
+  "right_answer": "python -m basstler.maintenance.default_branch_sync (its main function, through DefaultBranchSync.catch_up_checkout)",
+  "given_answer": "python -m basstler.maintenance.default_branch_sync (through DefaultBranchSync.catch_up_checkout)"
+ },
+ {
+  "number": 103,
+  "pull_request": "553",
+  "question": "SessionStart.run (packages/core/src/basstler/playbook/session_start.py) now has a step that calls wait() only on the checks whose outlasts_deadline is true. Which method does SessionStart.run call directly before that step, on the answers of all the checks?",
+  "right_answer": "Deadline.wait_for",
+  "given_answer": "Deadline.wait_for"
+ },
+ {
+  "number": 104,
+  "pull_request": "551",
+  "question": "PersonalNotesSetup.run (packages/notes/src/basstler/setup/personal_notes.py) calls PersonalNotesSetup.run_check_setup twice. Which method of PersonalNotesSetup does run call directly before the second, final call?",
+  "right_answer": "check_labels",
+  "given_answer": "PersonalNotesSetup.run_hook_script"
+ },
+ {
+  "number": 105,
+  "pull_request": "527",
+  "question": "RemoteBranch.fetch_if_reachable (packages/git/src/basstler/git/remote_branch.py) now leaves credentials out of its warning. Which method is the only one in the program that calls it directly?",
+  "right_answer": "MirrorRefreshes.installed_commit",
+  "given_answer": "MirrorRefreshes.installed_commit"
+ },
+ {
+  "number": 106,
+  "pull_request": "545",
+  "question": "The branch belongs to a plan. In SessionNotes.page_url (packages/hub/src/basstler/plan_site/session_page.py), which method is called directly before PlanManifest.from_yaml, to get the text it parses?",
+  "right_answer": "SessionNotes.read_fetched_file (with the plan's manifest path)",
+  "given_answer": "SessionNotes.read_fetched_file"
+ },
+ {
+  "number": 107,
+  "pull_request": "553",
+  "question": "When Claude Code starts a session, which registered hook script is the outermost program through which the new method SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py) is reached?",
+  "right_answer": "plugin/hooks/session-start.sh",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 108,
+  "pull_request": "554",
+  "question": "The new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py) is run by SetupInspection.findings. Besides the function in packages/notes/src/basstler/setup/inspection.py itself, which method in the program calls findings and so also reaches it?",
+  "right_answer": "SetupVerdict.run (the session start's setup step, in setup/session_start_steps.py)",
+  "given_answer": "SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py)"
+ },
+ {
+  "number": 109,
+  "pull_request": "552",
+  "question": "In SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py), suppose SetupCheckScript.report raises because the script's report cannot be used. Which method does findings call next to turn that error into a finding?",
+  "right_answer": "SetupFinding.from_failure",
+  "given_answer": "SetupFinding.from_failure"
+ },
+ {
+  "number": 110,
+  "pull_request": "545",
+  "question": "In SessionPageReport.run (packages/hub/src/basstler/plan_site/session_page.py), PlanHub.from_yaml has returned a hub that has a site address. Which method of SessionNotes is called next?",
+  "right_answer": "SessionNotes.page_url",
+  "given_answer": "SessionNotes.page_url"
+ },
+ {
+  "number": 111,
+  "pull_request": "549",
+  "question": "Which command does a user or a pre-commit hook run to reach CheckerSuite.has_lines_to_check (packages/rules/src/basstler/code_rules/checker.py)?",
+  "right_answer": "basstler code-rules check",
+  "given_answer": "basstler code-rules check"
+ },
+ {
+  "number": 112,
+  "pull_request": "551",
+  "question": "PersonalNotesSetup.run (packages/notes/src/basstler/setup/personal_notes.py) calls PersonalNotesSetup.run_check_setup twice. Which method of PersonalNotesSetup does run call directly before the second, final call?",
+  "right_answer": "check_labels",
+  "given_answer": "PersonalNotesSetup.run_hook_script"
+ },
+ {
+  "number": 113,
+  "pull_request": "548",
+  "question": "In PlanSitePublication.propose_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py), the remote accepts the push made by RemoteBranch.delete. Which RemoteBranch method is called next on that same branch?",
+  "right_answer": "attempt_create",
+  "given_answer": "RemoteBranch.attempt_create"
+ },
+ {
+  "number": 114,
+  "pull_request": "529",
+  "question": "The added RepositoryCheck.run (packages/github/src/basstler/github/session_start_checks.py) raises because the clone has no origin remote. Which method does StepRun.row (packages/core/src/basstler/playbook/session_start.py) then call to build that check's summary row?",
+  "right_answer": "SummaryRow.from_failure",
+  "given_answer": "SummaryRow.from_failure"
+ },
+ {
+  "number": 115,
+  "pull_request": "549",
+  "question": "basstler code-rules check is run without any paths. In check (packages/rules/src/basstler/code_rules/command_line.py), which property of StagedLines is read directly before CheckerSuite.has_lines_to_check is called?",
+  "right_answer": "files",
+  "given_answer": "StagedLines.files"
+ },
+ {
+  "number": 116,
+  "pull_request": "554",
+  "question": "Which basstler command does a user type in a terminal to print the row of every setup check, reaching the new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py)?",
+  "right_answer": "basstler setup check",
+  "given_answer": "basstler setup check"
+ },
+ {
+  "number": 117,
+  "pull_request": "548",
+  "question": "PublishBranch.attempt (packages/stack/src/basstler/maintenance/restack_steps.py) builds its push with ProposedPush.publishing (packages/git/src/basstler/git/commands.py), which decides whether the push gets a lease. Which GitCommandRunner method does PublishBranch.attempt call directly before ProposedPush.publishing?",
+  "right_answer": "contains",
+  "given_answer": "GitCommandRunner.contains"
+ },
+ {
+  "number": 118,
+  "pull_request": "529",
+  "question": "The added GitHubContribution.playbook_components (packages/github/src/basstler/github/contribution.py) lists the two GitHub checks. Which method in the program (not a test playbook) reads playbook_components from every installed contribution?",
+  "right_answer": "PackageContribution.installed_playbook_components",
+  "given_answer": "PackageContribution.installed_playbook_components"
+ },
+ {
+  "number": 119,
+  "pull_request": "553",
+  "question": "In plugin/hooks/session-start.sh, once the script has looked for a row labelled \"setup\" among the printed rows and found none, which shell function does it call to word that row?",
+  "right_answer": "setup_line_not_checked (defined in session-start-messages.sh)",
+  "given_answer": "setup_line_not_checked"
+ },
+ {
+  "number": 120,
+  "pull_request": "538",
+  "question": "In SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py), a step before the checks was left running, so the changed condition has just added the checks to the steps that never started. Which method then makes the summary row of each step that never started?",
+  "right_answer": "SummaryRow.from_lateness",
+  "given_answer": "SummaryRow.from_lateness"
+ },
+ {
+  "number": 121,
+  "pull_request": "528",
+  "question": "The GitHub workflow .github/workflows/plan-site-build.yml builds the published plan site, which reaches the changed ItemClassifier._classify_pull_request (packages/hub/src/basstler/plan_site/item_classifier.py). Which Python module does the workflow run with `python -m` to start that build?",
+  "right_answer": "basstler.plan_site (its __main__.py, function main)",
+  "given_answer": "basstler.plan_site"
+ },
+ {
+  "number": 122,
+  "pull_request": "551",
+  "question": "Which shell script of the plugin runs the status command of packages/notes/src/basstler/setup/feature_tips.py, and so reaches FeatureTipsSetup.from_current_user?",
+  "right_answer": "check-setup.sh (plugin/hooks/check-setup.sh)",
+  "given_answer": "plugin/hooks/check-setup.sh"
+ },
+ {
+  "number": 123,
+  "pull_request": "527",
+  "question": "In plugin/hooks/save-plan.sh, the added push_notes_branch step (plugin/hooks/resolve-personal-notes-config.sh) fails because the remote rejected the push, and attempts are still left. Which shell function does save-plan.sh call next, before it goes round its loop again?",
+  "right_answer": "fetch_personal_notes_branch",
+  "given_answer": "fetch_personal_notes_branch"
+ },
+ {
+  "number": 124,
+  "pull_request": "553",
+  "question": "Besides Claude Code starting a session, which command (module) of the basstler package also ends up running the changed method SessionStart.run (packages/core/src/basstler/playbook/session_start.py), as one step of a longer procedure?",
+  "right_answer": "basstler.setup.personal_notes (the personal-notes setup; its PersonalNotesSetup.run runs session-start.sh)",
+  "given_answer": "basstler.setup.personal_notes (python -m basstler.setup.personal_notes, the one-time personal-notes setup, which runs session-start.sh)"
+ },
+ {
+  "number": 125,
+  "pull_request": "534",
+  "question": "Which script of the plugin starts the run that reaches DefaultBranchCatchUp.prepare (packages/stack/src/basstler/maintenance/session_start_steps.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 126,
+  "pull_request": "527",
+  "question": "The changed shell function follow_notes_repository_pointer (plugin/hooks/resolve-personal-notes-config.sh) now also sets SHOWN_NOTES_REPOSITORY_POINTED. Which one hook script is the only one that calls it, so that every run reaching it enters through that script?",
+  "right_answer": "session-start.sh",
+  "given_answer": "session-start.sh"
+ },
+ {
+  "number": 127,
+  "pull_request": "545",
+  "question": "Which script of the plugin starts the run that reaches SessionPageReport.run (packages/hub/src/basstler/plan_site/session_page.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 128,
+  "pull_request": "528",
+  "question": "In PlanPage.render (packages/hub/src/basstler/plan_site/plan_page.py), which method is called directly after the changed NextSteps.of_plan (packages/hub/src/basstler/plan_site/plan_overview.py) returns?",
+  "right_answer": "PlanOverview.of_plan",
+  "given_answer": "PlanOverview.of_plan"
+ },
+ {
+  "number": 129,
+  "pull_request": "552",
+  "question": "In SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py), suppose SetupCheckScript.report raises because the script's report cannot be used. Which method does findings call next to turn that error into a finding?",
+  "right_answer": "SetupFinding.from_failure",
+  "given_answer": "SetupFinding.from_failure"
+ },
+ {
+  "number": 130,
+  "pull_request": "528",
+  "question": "In ItemClassifier.classify (packages/hub/src/basstler/plan_site/item_classifier.py), which method is called directly before the loop that calls the changed _classify_pull_request on every item?",
+  "right_answer": "DependencyResolver.classify_live_states",
+  "given_answer": "DependencyResolver.classify_live_states"
+ },
+ {
+  "number": 131,
+  "pull_request": "527",
+  "question": "In plugin/hooks/save-pr-progress.sh, which function of resolve-personal-notes-config.sh is called directly before the added push_notes_branch step (plugin/hooks/resolve-personal-notes-config.sh)?",
+  "right_answer": "commit_personal_notes",
+  "given_answer": "commit_personal_notes"
+ },
+ {
+  "number": 132,
+  "pull_request": "545",
+  "question": "During a session start, PlanHub.from_mapping (packages/hub/src/basstler/plan_site/hub.py) raises MissingHubFileKeyError inside SessionPageReport.run. Which method of SummaryRow turns that error into the 'plan site' row?",
+  "right_answer": "SummaryRow.from_failure (called by StepRun.row)",
+  "given_answer": "SummaryRow.from_error"
+ },
+ {
+  "number": 133,
+  "pull_request": "538",
+  "question": "In the loop of SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py), which method of the step is called directly before the added line that sets left_running from the last run's answer?",
+  "right_answer": "answer_by (SessionStartStep.answer_by, or its override in CheckoutChangingStep)",
+  "given_answer": "answer_by (SessionStartStep.answer_by, overridden by CheckoutChangingStep)"
+ },
+ {
+  "number": 134,
+  "pull_request": "549",
+  "question": "Which command does a user or a pre-commit hook run to reach CheckerSuite.has_lines_to_check (packages/rules/src/basstler/code_rules/checker.py)?",
+  "right_answer": "basstler code-rules check",
+  "given_answer": "basstler code-rules check"
+ },
+ {
+  "number": 135,
+  "pull_request": "553",
+  "question": "In the new method SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py), which method is called directly after SetupInspection.from_project has returned?",
+  "right_answer": "SetupInspection.findings",
+  "given_answer": "SetupInspection.findings"
+ },
+ {
+  "number": 136,
+  "pull_request": "534",
+  "question": "DefaultBranchSync.prepare_checkout (packages/stack/src/basstler/maintenance/default_branch_sync.py) is reached from the session-start step DefaultBranchCatchUp.prepare. Which other command, run on its own, also reaches it?",
+  "right_answer": "python -m basstler.maintenance.default_branch_sync (its main function, through DefaultBranchSync.catch_up_checkout)",
+  "given_answer": "python -m basstler.maintenance.default_branch_sync (its main, through DefaultBranchSync.catch_up_checkout)"
+ },
+ {
+  "number": 137,
+  "pull_request": "548",
+  "question": "PlanSitePublication.prepare_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py) is reached by the session start and by the command python -m basstler.plan_site.merge_workflow_removal. Which other command of the program also reaches it?",
+  "right_answer": "python -m basstler.plan_site.publication (the publish command)",
+  "given_answer": "python -m basstler.plan_site.publication"
+ },
+ {
+  "number": 138,
+  "pull_request": "538",
+  "question": "In SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py), a step before the checks was left running, so the changed condition has just added the checks to the steps that never started. Which method then makes the summary row of each step that never started?",
+  "right_answer": "SummaryRow.from_lateness",
+  "given_answer": "SummaryRow.from_lateness"
+ },
+ {
+  "number": 139,
+  "pull_request": "551",
+  "question": "PersonalNotesSetup.run (packages/notes/src/basstler/setup/personal_notes.py) calls PersonalNotesSetup.run_check_setup twice. Which method of PersonalNotesSetup does run call directly before the second, final call?",
+  "right_answer": "check_labels",
+  "given_answer": "PersonalNotesSetup.record_identity"
+ },
+ {
+  "number": 140,
+  "pull_request": "528",
+  "question": "The changed NextSteps.of_plan (packages/hub/src/basstler/plan_site/plan_overview.py) is reached when a HubSite is built. Besides main in packages/hub/src/basstler/plan_site/__main__.py, which function in the program creates a HubSite and calls its build?",
+  "right_answer": "build_local_site (in plan_site/local_build.py)",
+  "given_answer": "build_local_site (local_build.py)"
+ },
+ {
+  "number": 141,
+  "pull_request": "552",
+  "question": "Which command does a user run to reach the new method SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py)?",
+  "right_answer": "basstler setup check",
+  "given_answer": "basstler setup check"
+ },
+ {
+  "number": 142,
+  "pull_request": "527",
+  "question": "In plugin/hooks/save-pr-progress.sh, which function of resolve-personal-notes-config.sh is called directly before the added push_notes_branch step (plugin/hooks/resolve-personal-notes-config.sh)?",
+  "right_answer": "commit_personal_notes",
+  "given_answer": "commit_personal_notes"
+ },
+ {
+  "number": 143,
+  "pull_request": "538",
+  "question": "In a session start, every step before the checks answered in time and SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py) yields their rows. What does start_session do with these rows before any check is started?",
+  "right_answer": "It writes them to the summary output and flushes it",
+  "given_answer": "It prints them to standard output, followed by an empty line when separate_checks is set, and flushes them at once"
+ },
+ {
+  "number": 144,
+  "pull_request": "553",
+  "question": "Besides Claude Code starting a session, which command (module) of the basstler package also ends up running the changed method SessionStart.run (packages/core/src/basstler/playbook/session_start.py), as one step of a longer procedure?",
+  "right_answer": "basstler.setup.personal_notes (the personal-notes setup; its PersonalNotesSetup.run runs session-start.sh)",
+  "given_answer": "basstler.setup.personal_notes (the personal-notes setup command)"
+ },
+ {
+  "number": 145,
+  "pull_request": "529",
+  "question": "The added GitHubContribution.playbook_components (packages/github/src/basstler/github/contribution.py) lists the two GitHub checks. Which method in the program (not a test playbook) reads playbook_components from every installed contribution?",
+  "right_answer": "PackageContribution.installed_playbook_components",
+  "given_answer": "Playbook.default"
+ },
+ {
+  "number": 146,
+  "pull_request": "545",
+  "question": "During a session start, PlanHub.from_mapping (packages/hub/src/basstler/plan_site/hub.py) raises MissingHubFileKeyError inside SessionPageReport.run. Which method of SummaryRow turns that error into the 'plan site' row?",
+  "right_answer": "SummaryRow.from_failure (called by StepRun.row)",
+  "given_answer": "SummaryRow.from_error"
+ },
+ {
+  "number": 147,
+  "pull_request": "534",
+  "question": "During a session start, DefaultBranchSync.fetched (packages/stack/src/basstler/maintenance/default_branch_sync.py) has fetched the upstream's base successfully and the deadline has not passed. Which method of DefaultBranchSync does the work that follows, apart from the wrapper or_refusal?",
+  "right_answer": "DefaultBranchSync.move_onto_upstream",
+  "given_answer": "DefaultBranchSync.move_onto_upstream"
+ },
+ {
+  "number": 148,
+  "pull_request": "534",
+  "question": "During a session start, DefaultBranchSync.fetched (packages/stack/src/basstler/maintenance/default_branch_sync.py) has fetched the upstream's base successfully and the deadline has not passed. Which method of DefaultBranchSync does the work that follows, apart from the wrapper or_refusal?",
+  "right_answer": "DefaultBranchSync.move_onto_upstream",
+  "given_answer": "DefaultBranchSync.move_onto_upstream"
+ },
+ {
+  "number": 149,
+  "pull_request": "527",
+  "question": "In plugin/hooks/save-plan.sh, the added push_notes_branch step (plugin/hooks/resolve-personal-notes-config.sh) fails because the remote rejected the push, and attempts are still left. Which shell function does save-plan.sh call next, before it goes round its loop again?",
+  "right_answer": "fetch_personal_notes_branch",
+  "given_answer": "fetch_personal_notes_branch"
+ },
+ {
+  "number": 150,
+  "pull_request": "552",
+  "question": "In the new method SetupCheckScript.report (packages/notes/src/basstler/setup/report.py), which method is called directly after SetupCheckScript.run has returned the finished process?",
+  "right_answer": "SetupReport.from_completed_process",
+  "given_answer": "SetupReport.from_completed_process"
+ },
+ {
+  "number": 151,
+  "pull_request": "549",
+  "question": "Besides CheckerSuite.has_lines_to_check, which other method calls CheckerSuite.checkers_reading (packages/rules/src/basstler/code_rules/checker.py)?",
+  "right_answer": "CheckerSuite.violations",
+  "given_answer": "CheckerSuite.violations"
+ },
+ {
+  "number": 152,
+  "pull_request": "553",
+  "question": "When Claude Code starts a session, which registered hook script is the outermost program through which the new method SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py) is reached?",
+  "right_answer": "plugin/hooks/session-start.sh",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 153,
+  "pull_request": "552",
+  "question": "SetupInspection.findings is one caller of the new method SetupCheckScript.report (packages/notes/src/basstler/setup/report.py). Which other method in the program calls it directly?",
+  "right_answer": "BasstlerSkill.gate (in setup/gate.py)",
+  "given_answer": "BasstlerSkill.gate (packages/notes/src/basstler/setup/gate.py)"
+ },
+ {
+  "number": 154,
+  "pull_request": "527",
+  "question": "save-plan.sh calls the added function push_notes_branch (plugin/hooks/resolve-personal-notes-config.sh). Which other hook scripts in plugin/hooks call it directly? Name all four.",
+  "right_answer": "save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh and create-personal-notes-branch.sh",
+  "given_answer": "create-personal-notes-branch.sh, save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh"
+ },
+ {
+  "number": 155,
+  "pull_request": "553",
+  "question": "In the new method SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py), which method is called directly after SetupInspection.from_project has returned?",
+  "right_answer": "SetupInspection.findings",
+  "given_answer": "SetupInspection.findings"
+ },
+ {
+  "number": 156,
+  "pull_request": "551",
+  "question": "BasstlerSkill.gate (packages/notes/src/basstler/setup/gate.py) runs the setup check through SetupCheckScript.run (packages/notes/src/basstler/setup/report.py). Once that run has returned, which method does gate call next?",
+  "right_answer": "SetupReport.from_completed_process",
+  "given_answer": "SetupReport.from_completed_process"
+ },
+ {
+  "number": 157,
+  "pull_request": "545",
+  "question": "SessionPageReport.run calls PlanHub.from_yaml (packages/hub/src/basstler/plan_site/hub.py). Which methods of the PlanHub class itself also call it directly?",
+  "right_answer": "PlanHub.load, PlanHub.from_registry and PlanHub.published_repositories",
+  "given_answer": "PlanHub.from_file"
+ },
+ {
+  "number": 158,
+  "pull_request": "554",
+  "question": "The new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py) is run by SetupInspection.findings. Besides the function in packages/notes/src/basstler/setup/inspection.py itself, which method in the program calls findings and so also reaches it?",
+  "right_answer": "SetupVerdict.run (the session start's setup step, in setup/session_start_steps.py)",
+  "given_answer": "SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py)"
+ },
+ {
+  "number": 159,
+  "pull_request": "545",
+  "question": "During a session start, PlanHub.from_mapping (packages/hub/src/basstler/plan_site/hub.py) raises MissingHubFileKeyError inside SessionPageReport.run. Which method of SummaryRow turns that error into the 'plan site' row?",
+  "right_answer": "SummaryRow.from_failure (called by StepRun.row)",
+  "given_answer": "SummaryRow.from_error"
+ },
+ {
+  "number": 160,
+  "pull_request": "553",
+  "question": "In plugin/hooks/session-start.sh, once the script has looked for a row labelled \"setup\" among the printed rows and found none, which shell function does it call to word that row?",
+  "right_answer": "setup_line_not_checked (defined in session-start-messages.sh)",
+  "given_answer": "setup_line_not_checked"
+ },
+ {
+  "number": 161,
+  "pull_request": "548",
+  "question": "When a session start reaches MergeWorkflowRemovalPullRequest.is_declined (packages/hub/src/basstler/plan_site/user_steps.py), through which session start step class does it get there?",
+  "right_answer": "MergeWorkflowCleanup",
+  "given_answer": "MergeWorkflowCleanup"
+ },
+ {
+  "number": 162,
+  "pull_request": "553",
+  "question": "In plugin/hooks/session-start.sh, once the script has looked for a row labelled \"setup\" among the printed rows and found none, which shell function does it call to word that row?",
+  "right_answer": "setup_line_not_checked (defined in session-start-messages.sh)",
+  "given_answer": "setup_line_not_checked"
+ },
+ {
+  "number": 163,
+  "pull_request": "527",
+  "question": "In plugin/hooks/save-pr-progress.sh, which function of resolve-personal-notes-config.sh is called directly before the added push_notes_branch step (plugin/hooks/resolve-personal-notes-config.sh)?",
+  "right_answer": "commit_personal_notes",
+  "given_answer": "commit_personal_notes"
+ },
+ {
+  "number": 164,
+  "pull_request": "554",
+  "question": "In the new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py), which method is called directly before CredentialRedaction.from_environment?",
+  "right_answer": "resolve_with_source (of the setting: PersonalNotesSettingSpecification.resolve_with_source)",
+  "given_answer": "PersonalNotesSetting.resolve_with_source (called on self.setting)"
+ },
+ {
+  "number": 165,
+  "pull_request": "553",
+  "question": "In the new method SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py), which method is called directly after SetupInspection.from_project has returned?",
+  "right_answer": "SetupInspection.findings",
+  "given_answer": "SetupInspection.findings"
+ },
+ {
+  "number": 166,
+  "pull_request": "534",
+  "question": "During a session start, DefaultBranchSync.fetched (packages/stack/src/basstler/maintenance/default_branch_sync.py) has fetched the upstream's base successfully and the deadline has not passed. Which method of DefaultBranchSync does the work that follows, apart from the wrapper or_refusal?",
+  "right_answer": "DefaultBranchSync.move_onto_upstream",
+  "given_answer": "DefaultBranchSync.move_onto_upstream"
+ },
+ {
+  "number": 167,
+  "pull_request": "538",
+  "question": "Which script of the plugin starts the run that reaches SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 168,
+  "pull_request": "554",
+  "question": "In the new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py), which method is called directly before CredentialRedaction.from_environment?",
+  "right_answer": "resolve_with_source (of the setting: PersonalNotesSettingSpecification.resolve_with_source)",
+  "given_answer": "PersonalNotesSettingSpecification.resolve_with_source (on self.setting)"
+ },
+ {
+  "number": 169,
+  "pull_request": "552",
+  "question": "In SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py), suppose SetupCheckScript.report raises because the script's report cannot be used. Which method does findings call next to turn that error into a finding?",
+  "right_answer": "SetupFinding.from_failure",
+  "given_answer": "SetupFinding.from_failure"
+ },
+ {
+  "number": 170,
+  "pull_request": "529",
+  "question": "The added RepositoryCheck.run (packages/github/src/basstler/github/session_start_checks.py) calls report_on. Which method, called by run itself, finishes directly before report_on starts?",
+  "right_answer": "Repository.from_configured_remote",
+  "given_answer": "Repository.from_configured_remote"
+ },
+ {
+  "number": 171,
+  "pull_request": "529",
+  "question": "The added RepositoryCheck.run (packages/github/src/basstler/github/session_start_checks.py) raises because the clone has no origin remote. Which method does StepRun.row (packages/core/src/basstler/playbook/session_start.py) then call to build that check's summary row?",
+  "right_answer": "SummaryRow.from_failure",
+  "given_answer": "SummaryRow.from_failure"
+ },
+ {
+  "number": 172,
+  "pull_request": "528",
+  "question": "In PlanPage.render (packages/hub/src/basstler/plan_site/plan_page.py), which method is called directly after the changed NextSteps.of_plan (packages/hub/src/basstler/plan_site/plan_overview.py) returns?",
+  "right_answer": "PlanOverview.of_plan",
+  "given_answer": "PlanOverview.of_plan"
+ },
+ {
+  "number": 173,
+  "pull_request": "548",
+  "question": "In PlanSitePublication.propose_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py), the remote accepts the push made by RemoteBranch.delete. Which RemoteBranch method is called next on that same branch?",
+  "right_answer": "attempt_create",
+  "given_answer": "RemoteBranch.attempt_create"
+ },
+ {
+  "number": 174,
+  "pull_request": "534",
+  "question": "In PluginUpdatesReport.run (packages/notes/src/basstler/setup/session_start_steps.py), which function is called directly before PluginInstallation.record?",
+  "right_answer": "ReleaseVersion.installed (it reads the release this session runs)",
+  "given_answer": "ReleaseVersion.installed"
+ },
+ {
+  "number": 175,
+  "pull_request": "548",
+  "question": "In PlanSitePublication.propose_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py), the proposal branch already exists, shares history with the default branch and still holds the merge workflow file. Which GitCommandRunner method does propose_merge_workflow_removal itself call last before it calls RemoteBranch.delete with the tip it read?",
+  "right_answer": "file_at",
+  "given_answer": "GitCommandRunner.file_at"
+ },
+ {
+  "number": 176,
+  "pull_request": "527",
+  "question": "The changed shell function follow_notes_repository_pointer (plugin/hooks/resolve-personal-notes-config.sh) now also sets SHOWN_NOTES_REPOSITORY_POINTED. Which one hook script is the only one that calls it, so that every run reaching it enters through that script?",
+  "right_answer": "session-start.sh",
+  "given_answer": "session-start.sh"
+ },
+ {
+  "number": 177,
+  "pull_request": "553",
+  "question": "SessionStart.run (packages/core/src/basstler/playbook/session_start.py) now has a step that calls wait() only on the checks whose outlasts_deadline is true. Which method does SessionStart.run call directly before that step, on the answers of all the checks?",
+  "right_answer": "Deadline.wait_for",
+  "given_answer": "Deadline.wait_for"
+ },
+ {
+  "number": 178,
+  "pull_request": "549",
+  "question": "Which command does a user or a pre-commit hook run to reach CheckerSuite.has_lines_to_check (packages/rules/src/basstler/code_rules/checker.py)?",
+  "right_answer": "basstler code-rules check",
+  "given_answer": "basstler code-rules check"
+ },
+ {
+  "number": 179,
+  "pull_request": "551",
+  "question": "Besides the status command in feature_tips.py, which other method calls FeatureTipsSetup.from_current_user (packages/notes/src/basstler/setup/feature_tips.py)?",
+  "right_answer": "FeatureTipsCheck.result",
+  "given_answer": "FeatureTipsCheck.result"
+ },
+ {
+  "number": 180,
+  "pull_request": "548",
+  "question": "When a session start reaches MergeWorkflowRemovalPullRequest.is_declined (packages/hub/src/basstler/plan_site/user_steps.py), through which session start step class does it get there?",
+  "right_answer": "MergeWorkflowCleanup",
+  "given_answer": "MergeWorkflowCleanup"
+ },
+ {
+  "number": 181,
+  "pull_request": "552",
+  "question": "In the new method SetupCheckScript.report (packages/notes/src/basstler/setup/report.py), which method is called directly after SetupCheckScript.run has returned the finished process?",
+  "right_answer": "SetupReport.from_completed_process",
+  "given_answer": "SetupReport.from_completed_process"
+ },
+ {
+  "number": 182,
+  "pull_request": "551",
+  "question": "In IgnoredLocalInstructionsCheck.result (packages/notes/src/basstler/setup/checks.py), git check-ignore itself fails and exits with status 128. Which method is called next on the result of that git command?",
+  "right_answer": "raise_if_failed",
+  "given_answer": "GitCommandResult.raise_if_failed"
+ },
+ {
+  "number": 183,
+  "pull_request": "552",
+  "question": "SetupInspection.findings (packages/notes/src/basstler/setup/inspection.py) hands the checks that are still unanswered to the script by submitting SetupCheckScript.report. Which method of SetupFinding does it call on each in-process check's answer just before it works out which checks are unanswered?",
+  "right_answer": "SetupFinding.from_answer",
+  "given_answer": "SetupFinding.from_answer"
+ },
+ {
+  "number": 184,
+  "pull_request": "529",
+  "question": "In the added ActionsUsageCheck.report_on (packages/github/src/basstler/github/session_start_checks.py), the loaded budget does set daily ceilings. Which method is called next to read the workflow runs from GitHub and count them?",
+  "right_answer": "UsageReport.measure",
+  "given_answer": "UsageReport.measure"
+ },
+ {
+  "number": 185,
+  "pull_request": "538",
+  "question": "In a session start, every step before the checks answered in time and SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py) yields their rows. What does start_session do with these rows before any check is started?",
+  "right_answer": "It writes them to the summary output and flushes it",
+  "given_answer": "It prints them to standard output at once, followed by an empty line when separate_checks is set, so the setup check can begin"
+ },
+ {
+  "number": 186,
+  "pull_request": "554",
+  "question": "In the new method PersonalNotesSettingSpecification.resolve_with_source (packages/core/src/basstler/shell_configuration.py), suppose the git config key is not set and the environment variable has just been looked up and is empty. Which method is called next?",
+  "right_answer": "recorded_pointer_value (PersonalNotesSettingSpecification.recorded_pointer_value)",
+  "given_answer": "PersonalNotesSettingSpecification.recorded_pointer_value"
+ },
+ {
+  "number": 187,
+  "pull_request": "554",
+  "question": "The new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py) is run by SetupInspection.findings. Besides the function in packages/notes/src/basstler/setup/inspection.py itself, which method in the program calls findings and so also reaches it?",
+  "right_answer": "SetupVerdict.run (the session start's setup step, in setup/session_start_steps.py)",
+  "given_answer": "SetupVerdict.run"
+ },
+ {
+  "number": 188,
+  "pull_request": "527",
+  "question": "The changed shell function follow_notes_repository_pointer (plugin/hooks/resolve-personal-notes-config.sh) now also sets SHOWN_NOTES_REPOSITORY_POINTED. Which one hook script is the only one that calls it, so that every run reaching it enters through that script?",
+  "right_answer": "session-start.sh",
+  "given_answer": "session-start.sh"
+ },
+ {
+  "number": 189,
+  "pull_request": "554",
+  "question": "In the new method NotesSettingCheck.origin_of (packages/notes/src/basstler/setup/notes_location_checks.py), suppose the setting's source turns out to be PersonalNotesSettingSource.RECORDED_POINTER. Which method, of which PersonalNotesSetting member, does origin_of call next?",
+  "right_answer": "PersonalNotesSetting.BRANCH.resolve",
+  "given_answer": "PersonalNotesSetting.BRANCH.resolve"
+ },
+ {
+  "number": 190,
+  "pull_request": "545",
+  "question": "Which script of the plugin starts the run that reaches SessionPageReport.run (packages/hub/src/basstler/plan_site/session_page.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 191,
+  "pull_request": "551",
+  "question": "Which shell script of the plugin runs the status command of packages/notes/src/basstler/setup/feature_tips.py, and so reaches FeatureTipsSetup.from_current_user?",
+  "right_answer": "check-setup.sh (plugin/hooks/check-setup.sh)",
+  "given_answer": "plugin/hooks/check-setup.sh"
+ },
+ {
+  "number": 192,
+  "pull_request": "528",
+  "question": "ItemClassifier.classify (packages/hub/src/basstler/plan_site/item_classifier.py) builds each item's card. Which other method of ItemClassifier does it call directly before the changed _promotion_for, for the same item?",
+  "right_answer": "_action_for",
+  "given_answer": "ItemClassifier._action_for"
+ },
+ {
+  "number": 193,
+  "pull_request": "551",
+  "question": "Which shell script of the plugin runs the status command of packages/notes/src/basstler/setup/feature_tips.py, and so reaches FeatureTipsSetup.from_current_user?",
+  "right_answer": "check-setup.sh (plugin/hooks/check-setup.sh)",
+  "given_answer": "plugin/hooks/check-setup.sh"
+ },
+ {
+  "number": 194,
+  "pull_request": "553",
+  "question": "In plugin/hooks/session-start.sh, once the script has looked for a row labelled \"setup\" among the printed rows and found none, which shell function does it call to word that row?",
+  "right_answer": "setup_line_not_checked (defined in session-start-messages.sh)",
+  "given_answer": "setup_line_not_checked"
+ },
+ {
+  "number": 195,
+  "pull_request": "528",
+  "question": "In ItemClassifier.classify (packages/hub/src/basstler/plan_site/item_classifier.py), which method is called directly before the loop that calls the changed _classify_pull_request on every item?",
+  "right_answer": "DependencyResolver.classify_live_states",
+  "given_answer": "Plan.resolve_dependencies"
+ },
+ {
+  "number": 196,
+  "pull_request": "528",
+  "question": "The GitHub workflow .github/workflows/plan-site-build.yml builds the published plan site, which reaches the changed ItemClassifier._classify_pull_request (packages/hub/src/basstler/plan_site/item_classifier.py). Which Python module does the workflow run with `python -m` to start that build?",
+  "right_answer": "basstler.plan_site (its __main__.py, function main)",
+  "given_answer": "basstler.plan_site"
+ },
+ {
+  "number": 197,
+  "pull_request": "552",
+  "question": "In the new method SetupCheckScript.report (packages/notes/src/basstler/setup/report.py), which method is called directly after SetupCheckScript.run has returned the finished process?",
+  "right_answer": "SetupReport.from_completed_process",
+  "given_answer": "SetupReport.from_completed_process"
+ },
+ {
+  "number": 198,
+  "pull_request": "548",
+  "question": "PlanSitePublication.prepare_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py) is reached by the session start and by the command python -m basstler.plan_site.merge_workflow_removal. Which other command of the program also reaches it?",
+  "right_answer": "python -m basstler.plan_site.publication (the publish command)",
+  "given_answer": "python -m basstler.plan_site.publication"
+ },
+ {
+  "number": 199,
+  "pull_request": "552",
+  "question": "SetupInspection.findings is one caller of the new method SetupCheckScript.report (packages/notes/src/basstler/setup/report.py). Which other method in the program calls it directly?",
+  "right_answer": "BasstlerSkill.gate (in setup/gate.py)",
+  "given_answer": "BasstlerSkill.gate (packages/notes/src/basstler/setup/gate.py)"
+ },
+ {
+  "number": 200,
+  "pull_request": "538",
+  "question": "In a session start, every step before the checks answered in time and SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py) yields their rows. What does start_session do with these rows before any check is started?",
+  "right_answer": "It writes them to the summary output and flushes it",
+  "given_answer": "It prints them to standard output right away, followed by an empty line when separate_checks is set"
+ },
+ {
+  "number": 201,
+  "pull_request": "548",
+  "question": "PublishBranch.attempt (packages/stack/src/basstler/maintenance/restack_steps.py) builds its push with ProposedPush.publishing (packages/git/src/basstler/git/commands.py), which decides whether the push gets a lease. Which GitCommandRunner method does PublishBranch.attempt call directly before ProposedPush.publishing?",
+  "right_answer": "contains",
+  "given_answer": "GitCommandRunner.contains"
+ },
+ {
+  "number": 202,
+  "pull_request": "534",
+  "question": "Which script of the plugin starts the run that reaches DefaultBranchCatchUp.prepare (packages/stack/src/basstler/maintenance/session_start_steps.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 203,
+  "pull_request": "553",
+  "question": "Besides Claude Code starting a session, which command (module) of the basstler package also ends up running the changed method SessionStart.run (packages/core/src/basstler/playbook/session_start.py), as one step of a longer procedure?",
+  "right_answer": "basstler.setup.personal_notes (the personal-notes setup; its PersonalNotesSetup.run runs session-start.sh)",
+  "given_answer": "python -m basstler.setup.personal_notes (the personal-notes setup, which runs session-start.sh as one of its steps)"
+ },
+ {
+  "number": 204,
+  "pull_request": "548",
+  "question": "In PlanSitePublication.propose_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py), the remote accepts the push made by RemoteBranch.delete. Which RemoteBranch method is called next on that same branch?",
+  "right_answer": "attempt_create",
+  "given_answer": "RemoteBranch.attempt_create"
+ },
+ {
+  "number": 205,
+  "pull_request": "553",
+  "question": "When Claude Code starts a session, which registered hook script is the outermost program through which the new method SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py) is reached?",
+  "right_answer": "plugin/hooks/session-start.sh",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 206,
+  "pull_request": "551",
+  "question": "BasstlerSkill.gate (packages/notes/src/basstler/setup/gate.py) runs the setup check through SetupCheckScript.run (packages/notes/src/basstler/setup/report.py). Once that run has returned, which method does gate call next?",
+  "right_answer": "SetupReport.from_completed_process",
+  "given_answer": "SetupReport.from_completed_process"
+ },
+ {
+  "number": 207,
+  "pull_request": "554",
+  "question": "In the new method NotesSettingCheck.result (packages/notes/src/basstler/setup/notes_location_checks.py), which method is called directly before CredentialRedaction.from_environment?",
+  "right_answer": "resolve_with_source (of the setting: PersonalNotesSettingSpecification.resolve_with_source)",
+  "given_answer": "PersonalNotesSettingSpecification.resolve_with_source"
+ },
+ {
+  "number": 208,
+  "pull_request": "551",
+  "question": "In IgnoredLocalInstructionsCheck.result (packages/notes/src/basstler/setup/checks.py), git check-ignore itself fails and exits with status 128. Which method is called next on the result of that git command?",
+  "right_answer": "raise_if_failed",
+  "given_answer": "GitCommandResult.raise_if_failed"
+ },
+ {
+  "number": 209,
+  "pull_request": "545",
+  "question": "In SessionPageReport.run (packages/hub/src/basstler/plan_site/session_page.py), PlanHub.from_yaml has returned a hub that has a site address. Which method of SessionNotes is called next?",
+  "right_answer": "SessionNotes.page_url",
+  "given_answer": "SessionNotes.page_url"
+ },
+ {
+  "number": 210,
+  "pull_request": "528",
+  "question": "The changed NextSteps.of_plan (packages/hub/src/basstler/plan_site/plan_overview.py) is reached when a HubSite is built. Besides main in packages/hub/src/basstler/plan_site/__main__.py, which function in the program creates a HubSite and calls its build?",
+  "right_answer": "build_local_site (in plan_site/local_build.py)",
+  "given_answer": "publish"
+ },
+ {
+  "number": 211,
+  "pull_request": "527",
+  "question": "In plugin/hooks/save-pr-progress.sh, which function of resolve-personal-notes-config.sh is called directly before the added push_notes_branch step (plugin/hooks/resolve-personal-notes-config.sh)?",
+  "right_answer": "commit_personal_notes",
+  "given_answer": "commit_personal_notes"
+ },
+ {
+  "number": 212,
+  "pull_request": "554",
+  "question": "In the new method NotesSettingCheck.origin_of (packages/notes/src/basstler/setup/notes_location_checks.py), suppose the setting's source turns out to be PersonalNotesSettingSource.RECORDED_POINTER. Which method, of which PersonalNotesSetting member, does origin_of call next?",
+  "right_answer": "PersonalNotesSetting.BRANCH.resolve",
+  "given_answer": "resolve, of PersonalNotesSetting.BRANCH (PersonalNotesSettingSpecification.resolve)"
+ },
+ {
+  "number": 213,
+  "pull_request": "529",
+  "question": "In the added ActionsUsageCheck.report_on (packages/github/src/basstler/github/session_start_checks.py), the loaded budget does set daily ceilings. Which method is called next to read the workflow runs from GitHub and count them?",
+  "right_answer": "UsageReport.measure",
+  "given_answer": "UsageReport.measure"
+ },
+ {
+  "number": 214,
+  "pull_request": "528",
+  "question": "The GitHub workflow .github/workflows/plan-site-build.yml builds the published plan site, which reaches the changed ItemClassifier._classify_pull_request (packages/hub/src/basstler/plan_site/item_classifier.py). Which Python module does the workflow run with `python -m` to start that build?",
+  "right_answer": "basstler.plan_site (its __main__.py, function main)",
+  "given_answer": "basstler.plan_site"
+ },
+ {
+  "number": 215,
+  "pull_request": "527",
+  "question": "RemoteBranch.fetch_if_reachable (packages/git/src/basstler/git/remote_branch.py) now leaves credentials out of its warning. Which method is the only one in the program that calls it directly?",
+  "right_answer": "MirrorRefreshes.installed_commit",
+  "given_answer": "PersonalNotesBranch.fetch"
+ },
+ {
+  "number": 216,
+  "pull_request": "529",
+  "question": "The Actions usage row is now produced by the added ActionsUsageCheck.report_on (packages/github/src/basstler/github/session_start_checks.py). Which plugin hook script starts the Python process that runs it at the start of a session?",
+  "right_answer": "session-start.sh",
+  "given_answer": "session-start.sh"
+ },
+ {
+  "number": 217,
+  "pull_request": "529",
+  "question": "The Actions usage row is now produced by the added ActionsUsageCheck.report_on (packages/github/src/basstler/github/session_start_checks.py). Which plugin hook script starts the Python process that runs it at the start of a session?",
+  "right_answer": "session-start.sh",
+  "given_answer": "session-start.sh"
+ },
+ {
+  "number": 218,
+  "pull_request": "548",
+  "question": "In PlanSitePublication.propose_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py), the proposal branch already exists, shares history with the default branch and still holds the merge workflow file. Which GitCommandRunner method does propose_merge_workflow_removal itself call last before it calls RemoteBranch.delete with the tip it read?",
+  "right_answer": "file_at",
+  "given_answer": "GitCommandRunner.file_at"
+ },
+ {
+  "number": 219,
+  "pull_request": "534",
+  "question": "Which script of the plugin starts the run that reaches DefaultBranchCatchUp.prepare (packages/stack/src/basstler/maintenance/session_start_steps.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 220,
+  "pull_request": "529",
+  "question": "The added RepositoryCheck.run (packages/github/src/basstler/github/session_start_checks.py) calls report_on. Which method, called by run itself, finishes directly before report_on starts?",
+  "right_answer": "Repository.from_configured_remote",
+  "given_answer": "Repository.from_configured_remote"
+ },
+ {
+  "number": 221,
+  "pull_request": "551",
+  "question": "BasstlerSkill.gate (packages/notes/src/basstler/setup/gate.py) runs the setup check through SetupCheckScript.run (packages/notes/src/basstler/setup/report.py). Once that run has returned, which method does gate call next?",
+  "right_answer": "SetupReport.from_completed_process",
+  "given_answer": "SetupReport.from_completed_process"
+ },
+ {
+  "number": 222,
+  "pull_request": "548",
+  "question": "In PlanSitePublication.propose_merge_workflow_removal (packages/hub/src/basstler/plan_site/publication.py), the proposal branch already exists, shares history with the default branch and still holds the merge workflow file. Which GitCommandRunner method does propose_merge_workflow_removal itself call last before it calls RemoteBranch.delete with the tip it read?",
+  "right_answer": "file_at",
+  "given_answer": "GitCommandRunner.file_at"
+ },
+ {
+  "number": 223,
+  "pull_request": "528",
+  "question": "In PlanPage.render (packages/hub/src/basstler/plan_site/plan_page.py), which method is called directly after the changed NextSteps.of_plan (packages/hub/src/basstler/plan_site/plan_overview.py) returns?",
+  "right_answer": "PlanOverview.of_plan",
+  "given_answer": "PlanOverview.of_plan"
+ },
+ {
+  "number": 224,
+  "pull_request": "529",
+  "question": "The added RepositoryCheck.run (packages/github/src/basstler/github/session_start_checks.py) calls report_on. Which method, called by run itself, finishes directly before report_on starts?",
+  "right_answer": "Repository.from_configured_remote",
+  "given_answer": "Repository.from_configured_remote"
+ },
+ {
+  "number": 225,
+  "pull_request": "551",
+  "question": "Which shell script of the plugin runs the status command of packages/notes/src/basstler/setup/feature_tips.py, and so reaches FeatureTipsSetup.from_current_user?",
+  "right_answer": "check-setup.sh (plugin/hooks/check-setup.sh)",
+  "given_answer": "plugin/hooks/check-setup.sh"
+ },
+ {
+  "number": 226,
+  "pull_request": "534",
+  "question": "In PluginUpdatesReport.run (packages/notes/src/basstler/setup/session_start_steps.py), which function is called directly before PluginInstallation.record?",
+  "right_answer": "ReleaseVersion.installed (it reads the release this session runs)",
+  "given_answer": "ReleaseVersion.installed"
+ },
+ {
+  "number": 227,
+  "pull_request": "528",
+  "question": "ItemClassifier.classify (packages/hub/src/basstler/plan_site/item_classifier.py) builds each item's card. Which other method of ItemClassifier does it call directly before the changed _promotion_for, for the same item?",
+  "right_answer": "_action_for",
+  "given_answer": "ItemClassifier._action_for"
+ },
+ {
+  "number": 228,
+  "pull_request": "545",
+  "question": "In SessionPageReport.run (packages/hub/src/basstler/plan_site/session_page.py), PlanHub.from_yaml has returned a hub that has a site address. Which method of SessionNotes is called next?",
+  "right_answer": "SessionNotes.page_url",
+  "given_answer": "SessionNotes.page_url"
+ },
+ {
+  "number": 229,
+  "pull_request": "534",
+  "question": "Which script of the plugin starts the run that reaches DefaultBranchCatchUp.prepare (packages/stack/src/basstler/maintenance/session_start_steps.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 230,
+  "pull_request": "529",
+  "question": "The Actions usage row is now produced by the added ActionsUsageCheck.report_on (packages/github/src/basstler/github/session_start_checks.py). Which plugin hook script starts the Python process that runs it at the start of a session?",
+  "right_answer": "session-start.sh",
+  "given_answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "number": 231,
+  "pull_request": "529",
+  "question": "The added RepositoryCheck.run (packages/github/src/basstler/github/session_start_checks.py) calls report_on. Which method, called by run itself, finishes directly before report_on starts?",
+  "right_answer": "Repository.from_configured_remote",
+  "given_answer": "Repository.from_configured_remote"
+ },
+ {
+  "number": 232,
+  "pull_request": "549",
+  "question": "basstler code-rules check is run without any paths. In check (packages/rules/src/basstler/code_rules/command_line.py), which property of StagedLines is read directly before CheckerSuite.has_lines_to_check is called?",
+  "right_answer": "files",
+  "given_answer": "StagedLines.files"
+ },
+ {
+  "number": 233,
+  "pull_request": "549",
+  "question": "In check (packages/rules/src/basstler/code_rules/command_line.py), CheckerSuite.has_lines_to_check answers False and the message that no line was checked is logged. Which CheckerSuite method does check call next?",
+  "right_answer": "violations",
+  "given_answer": "CheckerSuite.violations"
+ },
+ {
+  "number": 234,
+  "pull_request": "528",
+  "question": "In PlanPage.render (packages/hub/src/basstler/plan_site/plan_page.py), which method is called directly after the changed NextSteps.of_plan (packages/hub/src/basstler/plan_site/plan_overview.py) returns?",
+  "right_answer": "PlanOverview.of_plan",
+  "given_answer": "PlanOverview.of_plan"
+ },
+ {
+  "number": 235,
+  "pull_request": "527",
+  "question": "In plugin/hooks/save-plan.sh, the added push_notes_branch step (plugin/hooks/resolve-personal-notes-config.sh) fails because the remote rejected the push, and attempts are still left. Which shell function does save-plan.sh call next, before it goes round its loop again?",
+  "right_answer": "fetch_personal_notes_branch",
+  "given_answer": "fetch_personal_notes_branch"
+ },
+ {
+  "number": 236,
+  "pull_request": "554",
+  "question": "In the new method NotesSettingCheck.origin_of (packages/notes/src/basstler/setup/notes_location_checks.py), suppose the setting's source turns out to be PersonalNotesSettingSource.RECORDED_POINTER. Which method, of which PersonalNotesSetting member, does origin_of call next?",
+  "right_answer": "PersonalNotesSetting.BRANCH.resolve",
+  "given_answer": "PersonalNotesSettingSpecification.resolve, of PersonalNotesSetting.BRANCH"
+ },
+ {
+  "number": 237,
+  "pull_request": "528",
+  "question": "In ItemClassifier.classify (packages/hub/src/basstler/plan_site/item_classifier.py), which method is called directly before the loop that calls the changed _classify_pull_request on every item?",
+  "right_answer": "DependencyResolver.classify_live_states",
+  "given_answer": "DependencyResolver.classify_live_states"
+ },
+ {
+  "number": 238,
+  "pull_request": "528",
+  "question": "The GitHub workflow .github/workflows/plan-site-build.yml builds the published plan site, which reaches the changed ItemClassifier._classify_pull_request (packages/hub/src/basstler/plan_site/item_classifier.py). Which Python module does the workflow run with `python -m` to start that build?",
+  "right_answer": "basstler.plan_site (its __main__.py, function main)",
+  "given_answer": "basstler.plan_site"
+ },
+ {
+  "number": 239,
+  "pull_request": "538",
+  "question": "Which script of the plugin starts the run that reaches SessionStart.answered_rows (packages/core/src/basstler/playbook/session_start.py)?",
+  "right_answer": "plugin/hooks/session-start.sh (it runs python -m basstler.playbook.session_start)",
+  "given_answer": "plugin/hooks/session-start.sh"
+ }
+]

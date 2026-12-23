@@ -1,0 +1,1682 @@
+[
+ {
+  "pull_request": "527",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "session-start.sh"
+ },
+ {
+  "pull_request": "527",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "commit_personal_notes"
+ },
+ {
+  "pull_request": "527",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "fetch_personal_notes_branch"
+ },
+ {
+  "pull_request": "527",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh, create-personal-notes-branch.sh"
+ },
+ {
+  "pull_request": "527",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "PersonalNotesBranch.fetch"
+ },
+ {
+  "pull_request": "528",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "basstler.plan_site"
+ },
+ {
+  "pull_request": "528",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "_actions_for"
+ },
+ {
+  "pull_request": "528",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "PlanOverview.of_plan"
+ },
+ {
+  "pull_request": "528",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "publish"
+ },
+ {
+  "pull_request": "528",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "Plan.resolve_dependencies"
+ },
+ {
+  "pull_request": "529",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "session-start.sh"
+ },
+ {
+  "pull_request": "529",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "Repository.from_configured_remote"
+ },
+ {
+  "pull_request": "529",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "UsageReport.measure"
+ },
+ {
+  "pull_request": "529",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "Playbook.default"
+ },
+ {
+  "pull_request": "529",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SummaryRow.from_failure"
+ },
+ {
+  "pull_request": "527",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "session-start.sh"
+ },
+ {
+  "pull_request": "527",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "commit_personal_notes"
+ },
+ {
+  "pull_request": "527",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "fetch_personal_notes_branch"
+ },
+ {
+  "pull_request": "527",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh, create-personal-notes-branch.sh"
+ },
+ {
+  "pull_request": "527",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "PersonalNotesBranch.fetch"
+ },
+ {
+  "pull_request": "528",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "basstler.plan_site"
+ },
+ {
+  "pull_request": "528",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "ItemClassifier._actions_for"
+ },
+ {
+  "pull_request": "528",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "PlanOverview.of_plan"
+ },
+ {
+  "pull_request": "528",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "main in packages/hub/src/basstler/plan_site/preview.py"
+ },
+ {
+  "pull_request": "528",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "Plan.resolve_dependencies"
+ },
+ {
+  "pull_request": "529",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "529",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "Repository.from_configured_remote"
+ },
+ {
+  "pull_request": "529",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "UsageReport.measure"
+ },
+ {
+  "pull_request": "529",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "Playbook.default"
+ },
+ {
+  "pull_request": "529",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SummaryRow.from_failure"
+ },
+ {
+  "pull_request": "534",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "534",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "ReleaseVersion.installed"
+ },
+ {
+  "pull_request": "534",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "DefaultBranchSync.move_onto_upstream"
+ },
+ {
+  "pull_request": "534",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "python -m basstler.maintenance.default_branch_sync (through DefaultBranchSync.catch_up_checkout)"
+ },
+ {
+  "pull_request": "534",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "wait((change,)) from concurrent.futures; it has no timeout, so it does not stop at the deadline but waits until the change is done"
+ },
+ {
+  "pull_request": "538",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "538",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "answer_by (SessionStartStep.answer_by, overridden by CheckoutChangingStep.answer_by)"
+ },
+ {
+  "pull_request": "538",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SummaryRow.from_lateness"
+ },
+ {
+  "pull_request": "538",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SessionStart.run"
+ },
+ {
+  "pull_request": "538",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "It prints them to standard output, followed by an empty line when separate_checks is set, and flushes them at once"
+ },
+ {
+  "pull_request": "545",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "545",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SessionNotes.read_fetched_file"
+ },
+ {
+  "pull_request": "545",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SessionNotes.page_url"
+ },
+ {
+  "pull_request": "545",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "PlanHub.from_file"
+ },
+ {
+  "pull_request": "545",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SummaryRow.from_error"
+ },
+ {
+  "pull_request": "534",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "534",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "ReleaseVersion.installed"
+ },
+ {
+  "pull_request": "534",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "DefaultBranchSync.move_onto_upstream"
+ },
+ {
+  "pull_request": "534",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "python -m basstler.maintenance.default_branch_sync (through DefaultBranchSync.catch_up_checkout)"
+ },
+ {
+  "pull_request": "534",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "wait((change,)), the plain concurrent.futures.wait without a timeout; no, it does not stop at the deadline but waits until the change is done"
+ },
+ {
+  "pull_request": "538",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "538",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "answer_by (SessionStartStep.answer_by, overridden by CheckoutChangingStep)"
+ },
+ {
+  "pull_request": "538",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SummaryRow.from_lateness"
+ },
+ {
+  "pull_request": "538",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SessionStart.run"
+ },
+ {
+  "pull_request": "538",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "It prints them to standard output at once, followed by an empty line when separate_checks is set, so the setup check can begin"
+ },
+ {
+  "pull_request": "545",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "545",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SessionNotes.read_fetched_file"
+ },
+ {
+  "pull_request": "545",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SessionNotes.page_url"
+ },
+ {
+  "pull_request": "545",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "PlanHub.from_file and PlanHub.from_notes_branch"
+ },
+ {
+  "pull_request": "545",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SummaryRow.from_error"
+ },
+ {
+  "pull_request": "548",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "MergeWorkflowCleanup"
+ },
+ {
+  "pull_request": "548",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "GitCommandRunner.file_at"
+ },
+ {
+  "pull_request": "548",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "RemoteBranch.attempt_create"
+ },
+ {
+  "pull_request": "548",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "python -m basstler.plan_site.publication"
+ },
+ {
+  "pull_request": "548",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "GitCommandRunner.contains"
+ },
+ {
+  "pull_request": "549",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "basstler code-rules check"
+ },
+ {
+  "pull_request": "549",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "StagedLines.files"
+ },
+ {
+  "pull_request": "549",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "CheckerSuite.violations"
+ },
+ {
+  "pull_request": "549",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "CheckerSuite.violations"
+ },
+ {
+  "pull_request": "549",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "StagedLines.find_changed_lines"
+ },
+ {
+  "pull_request": "551",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "plugin/hooks/check-setup.sh"
+ },
+ {
+  "pull_request": "551",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "PersonalNotesSetup.run_hook_script"
+ },
+ {
+  "pull_request": "551",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SetupReport.from_completed_process"
+ },
+ {
+  "pull_request": "551",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "FeatureTipsCheck.result"
+ },
+ {
+  "pull_request": "551",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "GitCommandResult.raise_if_failed"
+ },
+ {
+  "pull_request": "548",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "MergeWorkflowCleanup"
+ },
+ {
+  "pull_request": "548",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "GitCommandRunner.file_at"
+ },
+ {
+  "pull_request": "548",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "RemoteBranch.attempt_create"
+ },
+ {
+  "pull_request": "548",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "python -m basstler.plan_site.publication"
+ },
+ {
+  "pull_request": "548",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "GitCommandRunner.contains"
+ },
+ {
+  "pull_request": "549",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "basstler code-rules check"
+ },
+ {
+  "pull_request": "549",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "StagedLines.files"
+ },
+ {
+  "pull_request": "549",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "CheckerSuite.violations"
+ },
+ {
+  "pull_request": "549",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "CheckerSuite.violations"
+ },
+ {
+  "pull_request": "549",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "StagedLines.find_changed_lines"
+ },
+ {
+  "pull_request": "551",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "plugin/hooks/check-setup.sh"
+ },
+ {
+  "pull_request": "551",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "PersonalNotesSetup.run_hook_script"
+ },
+ {
+  "pull_request": "551",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SetupReport.from_completed_process"
+ },
+ {
+  "pull_request": "551",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "FeatureTipsCheck.result"
+ },
+ {
+  "pull_request": "551",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "GitCommandResult.raise_if_failed"
+ },
+ {
+  "pull_request": "552",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "basstler setup check"
+ },
+ {
+  "pull_request": "552",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SetupFinding.from_answer"
+ },
+ {
+  "pull_request": "552",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SetupReport.from_completed_process"
+ },
+ {
+  "pull_request": "552",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "BasstlerSkill.gate (packages/notes/src/basstler/setup/gate.py)"
+ },
+ {
+  "pull_request": "552",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SetupFinding.from_failure"
+ },
+ {
+  "pull_request": "553",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "553",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "Deadline.wait_for"
+ },
+ {
+  "pull_request": "553",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SetupInspection.findings"
+ },
+ {
+  "pull_request": "553",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "basstler.setup.personal_notes (python -m basstler.setup.personal_notes, the personal-notes setup, which runs session-start.sh as one step)"
+ },
+ {
+  "pull_request": "553",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "setup_line_not_checked"
+ },
+ {
+  "pull_request": "554",
+  "question": "1",
+  "group": "diff",
+  "reader": 1,
+  "answer": "basstler setup check"
+ },
+ {
+  "pull_request": "554",
+  "question": "2",
+  "group": "diff",
+  "reader": 1,
+  "answer": "PersonalNotesSetting.resolve_with_source (called on self.setting)"
+ },
+ {
+  "pull_request": "554",
+  "question": "3",
+  "group": "diff",
+  "reader": 1,
+  "answer": "PersonalNotesSettingSpecification.recorded_pointer_value"
+ },
+ {
+  "pull_request": "554",
+  "question": "4",
+  "group": "diff",
+  "reader": 1,
+  "answer": "SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py)"
+ },
+ {
+  "pull_request": "554",
+  "question": "5",
+  "group": "diff",
+  "reader": 1,
+  "answer": "resolve, of PersonalNotesSetting.BRANCH"
+ },
+ {
+  "pull_request": "552",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "basstler setup check"
+ },
+ {
+  "pull_request": "552",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SetupFinding.from_answer"
+ },
+ {
+  "pull_request": "552",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SetupReport.from_completed_process"
+ },
+ {
+  "pull_request": "552",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "BasstlerSkill.gate (packages/notes/src/basstler/setup/gate.py)"
+ },
+ {
+  "pull_request": "552",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SetupFinding.from_failure"
+ },
+ {
+  "pull_request": "553",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "553",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "Deadline.wait_for"
+ },
+ {
+  "pull_request": "553",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SetupInspection.findings"
+ },
+ {
+  "pull_request": "553",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "basstler.setup.personal_notes (the personal-notes setup command)"
+ },
+ {
+  "pull_request": "553",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "setup_line_not_checked"
+ },
+ {
+  "pull_request": "554",
+  "question": "1",
+  "group": "diff",
+  "reader": 2,
+  "answer": "basstler setup check"
+ },
+ {
+  "pull_request": "554",
+  "question": "2",
+  "group": "diff",
+  "reader": 2,
+  "answer": "PersonalNotesSettingSpecification.resolve_with_source (on self.setting)"
+ },
+ {
+  "pull_request": "554",
+  "question": "3",
+  "group": "diff",
+  "reader": 2,
+  "answer": "PersonalNotesSettingSpecification.recorded_pointer_value"
+ },
+ {
+  "pull_request": "554",
+  "question": "4",
+  "group": "diff",
+  "reader": 2,
+  "answer": "SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py)"
+ },
+ {
+  "pull_request": "554",
+  "question": "5",
+  "group": "diff",
+  "reader": 2,
+  "answer": "PersonalNotesSetting.BRANCH.resolve"
+ },
+ {
+  "pull_request": "527",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "session-start.sh"
+ },
+ {
+  "pull_request": "527",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "commit_personal_notes"
+ },
+ {
+  "pull_request": "527",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "fetch_personal_notes_branch"
+ },
+ {
+  "pull_request": "527",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "create-personal-notes-branch.sh, save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh"
+ },
+ {
+  "pull_request": "527",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "MirrorRefreshes.installed_commit"
+ },
+ {
+  "pull_request": "528",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "basstler.plan_site"
+ },
+ {
+  "pull_request": "528",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "ItemClassifier._action_for"
+ },
+ {
+  "pull_request": "528",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "PlanOverview.of_plan"
+ },
+ {
+  "pull_request": "528",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "build_local_site"
+ },
+ {
+  "pull_request": "528",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "DependencyResolver.classify_live_states"
+ },
+ {
+  "pull_request": "529",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "session-start.sh"
+ },
+ {
+  "pull_request": "529",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "Repository.from_configured_remote"
+ },
+ {
+  "pull_request": "529",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "UsageReport.measure"
+ },
+ {
+  "pull_request": "529",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "PackageContribution.installed_playbook_components"
+ },
+ {
+  "pull_request": "529",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SummaryRow.from_failure"
+ },
+ {
+  "pull_request": "527",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "session-start.sh"
+ },
+ {
+  "pull_request": "527",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "commit_personal_notes"
+ },
+ {
+  "pull_request": "527",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "fetch_personal_notes_branch"
+ },
+ {
+  "pull_request": "527",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "create-personal-notes-branch.sh, save-personal-notes.sh, save-pr-progress.sh, write-personal-notes-file.sh"
+ },
+ {
+  "pull_request": "527",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "MirrorRefreshes.installed_commit"
+ },
+ {
+  "pull_request": "528",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "basstler.plan_site"
+ },
+ {
+  "pull_request": "528",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "ItemClassifier._action_for"
+ },
+ {
+  "pull_request": "528",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "PlanOverview.of_plan"
+ },
+ {
+  "pull_request": "528",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "build_local_site (local_build.py)"
+ },
+ {
+  "pull_request": "528",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "DependencyResolver.classify_live_states"
+ },
+ {
+  "pull_request": "529",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "session-start.sh"
+ },
+ {
+  "pull_request": "529",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "Repository.from_configured_remote"
+ },
+ {
+  "pull_request": "529",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "UsageReport.measure"
+ },
+ {
+  "pull_request": "529",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "PackageContribution.installed_playbook_components"
+ },
+ {
+  "pull_request": "529",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SummaryRow.from_failure"
+ },
+ {
+  "pull_request": "534",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "534",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "ReleaseVersion.installed"
+ },
+ {
+  "pull_request": "534",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "DefaultBranchSync.move_onto_upstream"
+ },
+ {
+  "pull_request": "534",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "python -m basstler.maintenance.default_branch_sync (its main, through DefaultBranchSync.catch_up_checkout)"
+ },
+ {
+  "pull_request": "534",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "wait((change,)) from concurrent.futures; no, it has no timeout and waits past the deadline until the change is done"
+ },
+ {
+  "pull_request": "538",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "538",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SessionStartStep.answer_by (overridden by CheckoutChangingStep.answer_by)"
+ },
+ {
+  "pull_request": "538",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SummaryRow.from_lateness"
+ },
+ {
+  "pull_request": "538",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SessionStart.run"
+ },
+ {
+  "pull_request": "538",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "It prints them to standard output at once, followed by an empty line when separate_checks is set"
+ },
+ {
+  "pull_request": "545",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "545",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SessionNotes.read_fetched_file"
+ },
+ {
+  "pull_request": "545",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SessionNotes.page_url"
+ },
+ {
+  "pull_request": "545",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "PlanHub.from_registry, PlanHub.load, PlanHub.published_repositories"
+ },
+ {
+  "pull_request": "545",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SummaryRow.from_error"
+ },
+ {
+  "pull_request": "534",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "534",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "ReleaseVersion.installed"
+ },
+ {
+  "pull_request": "534",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "DefaultBranchSync.move_onto_upstream"
+ },
+ {
+  "pull_request": "534",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "python -m basstler.maintenance.default_branch_sync (through DefaultBranchSync.catch_up_checkout)"
+ },
+ {
+  "pull_request": "534",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "wait((change,)) from concurrent.futures, without a timeout: it does not stop at the deadline"
+ },
+ {
+  "pull_request": "538",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "538",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "answer_by (SessionStartStep.answer_by, overridden by CheckoutChangingStep)"
+ },
+ {
+  "pull_request": "538",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SummaryRow.from_lateness"
+ },
+ {
+  "pull_request": "538",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SessionStart.run"
+ },
+ {
+  "pull_request": "538",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "It prints them to standard output right away, followed by an empty line when separate_checks is set"
+ },
+ {
+  "pull_request": "545",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "545",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SessionNotes.read_fetched_file"
+ },
+ {
+  "pull_request": "545",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SessionNotes.page_url"
+ },
+ {
+  "pull_request": "545",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "PlanHub.from_registry, PlanHub.load, PlanHub.published_repositories"
+ },
+ {
+  "pull_request": "545",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SummaryRow.from_error"
+ },
+ {
+  "pull_request": "548",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "MergeWorkflowCleanup"
+ },
+ {
+  "pull_request": "548",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "GitCommandRunner.file_at"
+ },
+ {
+  "pull_request": "548",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "RemoteBranch.attempt_create"
+ },
+ {
+  "pull_request": "548",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "python -m basstler.plan_site.publication (the publish command, through PlanSitePublication.publish and remove_merge_workflow)"
+ },
+ {
+  "pull_request": "548",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "GitCommandRunner.contains"
+ },
+ {
+  "pull_request": "549",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "basstler code-rules check"
+ },
+ {
+  "pull_request": "549",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "StagedLines.files"
+ },
+ {
+  "pull_request": "549",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "CheckerSuite.violations"
+ },
+ {
+  "pull_request": "549",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "CheckerSuite.violations"
+ },
+ {
+  "pull_request": "549",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "StagedLines.find_changed_lines"
+ },
+ {
+  "pull_request": "551",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "plugin/hooks/check-setup.sh"
+ },
+ {
+  "pull_request": "551",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "PersonalNotesSetup.record_identity"
+ },
+ {
+  "pull_request": "551",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SetupReport.from_completed_process"
+ },
+ {
+  "pull_request": "551",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "FeatureTipsCheck.result"
+ },
+ {
+  "pull_request": "551",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "GitCommandResult.raise_if_failed"
+ },
+ {
+  "pull_request": "548",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "MergeWorkflowCleanup"
+ },
+ {
+  "pull_request": "548",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "GitCommandRunner.file_at"
+ },
+ {
+  "pull_request": "548",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "RemoteBranch.attempt_create"
+ },
+ {
+  "pull_request": "548",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "python -m basstler.plan_site.publication (the publication command, through PlanSitePublication.publish)"
+ },
+ {
+  "pull_request": "548",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "GitCommandRunner.contains"
+ },
+ {
+  "pull_request": "549",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "basstler code-rules check"
+ },
+ {
+  "pull_request": "549",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "StagedLines.files"
+ },
+ {
+  "pull_request": "549",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "CheckerSuite.violations"
+ },
+ {
+  "pull_request": "549",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "CheckerSuite.violations"
+ },
+ {
+  "pull_request": "549",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "StagedLines.find_changed_lines"
+ },
+ {
+  "pull_request": "551",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "plugin/hooks/check-setup.sh"
+ },
+ {
+  "pull_request": "551",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "PersonalNotesSetup.record_identity"
+ },
+ {
+  "pull_request": "551",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SetupReport.from_completed_process"
+ },
+ {
+  "pull_request": "551",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "FeatureTipsCheck.result"
+ },
+ {
+  "pull_request": "551",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "GitCommandResult.raise_if_failed"
+ },
+ {
+  "pull_request": "552",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "basstler setup check"
+ },
+ {
+  "pull_request": "552",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SetupFinding.from_answer"
+ },
+ {
+  "pull_request": "552",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SetupReport.from_completed_process"
+ },
+ {
+  "pull_request": "552",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "BasstlerSkill.gate"
+ },
+ {
+  "pull_request": "552",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SetupFinding.from_failure"
+ },
+ {
+  "pull_request": "553",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "553",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "Deadline.wait_for"
+ },
+ {
+  "pull_request": "553",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SetupInspection.findings"
+ },
+ {
+  "pull_request": "553",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "basstler.setup.personal_notes (python -m basstler.setup.personal_notes, the one-time personal-notes setup, which runs session-start.sh)"
+ },
+ {
+  "pull_request": "553",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "setup_line_not_checked"
+ },
+ {
+  "pull_request": "554",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "basstler setup check"
+ },
+ {
+  "pull_request": "554",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "PersonalNotesSettingSpecification.resolve_with_source"
+ },
+ {
+  "pull_request": "554",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "PersonalNotesSettingSpecification.recorded_pointer_value"
+ },
+ {
+  "pull_request": "554",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "SetupVerdict.run"
+ },
+ {
+  "pull_request": "554",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 1,
+  "answer": "resolve, of PersonalNotesSetting.BRANCH (PersonalNotesSettingSpecification.resolve)"
+ },
+ {
+  "pull_request": "552",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "basstler setup check"
+ },
+ {
+  "pull_request": "552",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SetupFinding.from_answer"
+ },
+ {
+  "pull_request": "552",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SetupReport.from_completed_process"
+ },
+ {
+  "pull_request": "552",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "BasstlerSkill.gate (packages/notes/src/basstler/setup/gate.py)"
+ },
+ {
+  "pull_request": "552",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SetupFinding.from_failure"
+ },
+ {
+  "pull_request": "553",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "plugin/hooks/session-start.sh"
+ },
+ {
+  "pull_request": "553",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "Deadline.wait_for"
+ },
+ {
+  "pull_request": "553",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SetupInspection.findings"
+ },
+ {
+  "pull_request": "553",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "python -m basstler.setup.personal_notes (the personal-notes setup, which runs session-start.sh as one of its steps)"
+ },
+ {
+  "pull_request": "553",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "setup_line_not_checked"
+ },
+ {
+  "pull_request": "554",
+  "question": "1",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "basstler setup check"
+ },
+ {
+  "pull_request": "554",
+  "question": "2",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "PersonalNotesSettingSpecification.resolve_with_source (on self.setting)"
+ },
+ {
+  "pull_request": "554",
+  "question": "3",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "PersonalNotesSettingSpecification.recorded_pointer_value"
+ },
+ {
+  "pull_request": "554",
+  "question": "4",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "SetupVerdict.run (packages/notes/src/basstler/setup/session_start_steps.py)"
+ },
+ {
+  "pull_request": "554",
+  "question": "5",
+  "group": "diff-and-page",
+  "reader": 2,
+  "answer": "PersonalNotesSettingSpecification.resolve, of PersonalNotesSetting.BRANCH"
+ }
+]
