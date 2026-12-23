@@ -90,6 +90,49 @@ def test_a_rename_the_pull_request_does_not_make_needs_review():
     )
 
 
+# %% the order of imports binding one name
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        FileSample.STAR_IMPORTS_SWAPPED,
+        FileSample.SAME_NAME_IMPORTS_SWAPPED,
+        FileSample.STAR_AND_NAMED_IMPORT_SWAPPED,
+        FileSample.STAR_IMPORT_ADDED_AFTER_NAMED,
+        FileSample.STAR_IMPORT_REPLACED_BY_NAMED,
+        FileSample.CONDITIONAL_IMPORT_MOVED,
+        FileSample.SUBMODULE_IMPORT_ALIASED,
+    ],
+)
+def test_an_import_change_that_may_rebind_a_name_needs_review(sample: FileSample):
+    """
+    A change of imports needs review when another import than before may be the last to
+    bind a name.
+    """
+    change = sample.change()
+    assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+        change=change
+    )
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [FileSample.SUBMODULE_IMPORTS_REORDERED, FileSample.STAR_IMPORT_KEPT],
+)
+def test_reordered_imports_binding_each_name_as_before_are_mechanical(
+    sample: FileSample,
+):
+    """
+    Imports of one package's modules bind the same package in any order, and imports on
+    the same side of a star import as before keep their names.
+    """
+    change = sample.change()
+    assert FileTriager(renames=RenameMap()).triage(change=change) == MechanicalFile(
+        change=change, kinds=frozenset({MechanicalChange.IMPORTS})
+    )
+
+
 # %% whole files
 
 

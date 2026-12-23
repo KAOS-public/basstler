@@ -43,8 +43,8 @@ class MechanicalChange(ChangeKind):
 
     IMPORTS = "imports"
     """
-    Imports were added, removed or reordered, each name both versions import still bound
-    to the same thing.
+    Imports were added, removed or reordered, each name both versions may import still
+    bound to the same thing.
     """
 
     RENAME = "rename"

@@ -25,14 +25,23 @@ class FileSample(StrEnum):
 
     BEHAVIOUR_CHANGED = "behaviour-changed"
     CODE_REFORMATTED = "code-reformatted"
+    CONDITIONAL_IMPORT_MOVED = "conditional-import-moved"
     DOCSTRING_REFLOWED = "docstring-reflowed"
     DOCSTRING_REWORDED = "docstring-reworded"
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
     DOCUMENTATION_RENAMED = "documentation-renamed"
     IDENTIFIER_RENAMED = "identifier-renamed"
-    IMPORT_SOURCE_CHANGED = "import-source-changed"
     IMPORTS_REORDERED = "imports-reordered"
+    IMPORT_SOURCE_CHANGED = "import-source-changed"
+    SAME_NAME_IMPORTS_SWAPPED = "same-name-imports-swapped"
+    STAR_AND_NAMED_IMPORT_SWAPPED = "star-and-named-import-swapped"
+    STAR_IMPORTS_SWAPPED = "star-imports-swapped"
+    STAR_IMPORT_ADDED_AFTER_NAMED = "star-import-added-after-named"
+    STAR_IMPORT_KEPT = "star-import-kept"
+    STAR_IMPORT_REPLACED_BY_NAMED = "star-import-replaced-by-named"
     STRING_LITERAL_RENAMED = "string-literal-renamed"
+    SUBMODULE_IMPORTS_REORDERED = "submodule-imports-reordered"
+    SUBMODULE_IMPORT_ALIASED = "submodule-import-aliased"
 
     @property
     def directory(self) -> Path:
@@ -44,12 +53,12 @@ class FileSample(StrEnum):
     def change(self) -> FileVersions:
         """
         :return: The change from the base to the head version, at a path with their
-            suffix.
+            first suffix: a Python file ruff would refuse ends in ``.py.txt``.
         """
         base = next(self.directory.glob("base.*"))
         head = next(self.directory.glob("head.*"))
         return FileVersions(
-            path=PurePosixPath(f"sample{base.suffix}"),
+            path=PurePosixPath(f"sample{base.suffixes[0]}"),
             base_text=base.read_text(encoding="utf-8"),
             head_text=head.read_text(encoding="utf-8"),
         )
