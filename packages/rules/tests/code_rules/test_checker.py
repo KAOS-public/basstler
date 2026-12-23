@@ -13,6 +13,7 @@ from typing import override
 import pytest
 
 from basstler.class_property import classproperty
+from basstler.code_rules import rules
 from basstler.code_rules.checker import (
     CheckedFile,
     CodeRuleChecker,
@@ -21,9 +22,14 @@ from basstler.code_rules.checker import (
     StagedLines,
 )
 from basstler.code_rules.prose_length import ProseLengthChecker
+from basstler.code_rules.rule_module import RuleModule
 from basstler.git.commands import GitCommandRunner
 
-from basstler_testing.constants.paths import DownstreamRequirementSnippet, ProseSnippet
+from basstler_testing.constants.paths import (
+    DownstreamRequirementSnippet,
+    ProseSnippet,
+    RuleSectionsFile,
+)
 
 from .new_repository_file import NewRepositoryFile
 
@@ -128,3 +134,22 @@ def test_each_file_is_given_only_to_the_checkers_reading_its_kind():
     }
 
     assert given == {python_checker: [python_source], metadata_checker: [metadata]}
+
+
+# %% the files a checker need not parse
+
+
+@pytest.mark.parametrize(
+    "checker",
+    [
+        checker
+        for checker in RuleModule(module=rules).checkers
+        if checker.required_texts
+    ],
+    ids=lambda checker: type(checker).__name__,
+)
+def test_a_file_without_a_text_every_violation_holds_is_not_parsed(checker):
+    """
+    A document, which would not parse as Python, breaks no rule about a word it lacks.
+    """
+    assert list(checker.violations(path=RuleSectionsFile.EXPECTED_TEXT.value)) == []

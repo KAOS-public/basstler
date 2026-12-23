@@ -300,12 +300,12 @@ class ConvertedPath(PathText):
     def found_in(
         cls, *, module: PositionedModule, enumeration_names: frozenset[str]
     ) -> Iterator[ConvertedPath]:
-        for occurrence in StringConversion.found_in(module=module):
-            conversion = libcst.ensure_type(occurrence.node, libcst.Call)
+        for node in StringConversion.nodes_in(module=module):
+            conversion = libcst.ensure_type(node, libcst.Call)
             if PathExpression.describes(
                 expression=conversion.args[0].value, enumeration_names=enumeration_names
             ):
-                yield cls(location=occurrence.location, node=conversion)
+                yield cls(location=module.positions[node], node=conversion)
 
     @property
     def posix_text(self) -> libcst.BaseExpression:
@@ -331,14 +331,12 @@ class InterpolatedPath(PathText):
     def found_in(
         cls, *, module: PositionedModule, enumeration_names: frozenset[str]
     ) -> Iterator[InterpolatedPath]:
-        for occurrence in PlainInterpolation.found_in(module=module):
-            interpolation = libcst.ensure_type(
-                occurrence.node, libcst.FormattedStringExpression
-            )
+        for node in PlainInterpolation.nodes_in(module=module):
+            interpolation = libcst.ensure_type(node, libcst.FormattedStringExpression)
             if PathExpression.describes(
                 expression=interpolation.expression, enumeration_names=enumeration_names
             ):
-                yield cls(location=occurrence.location, node=interpolation)
+                yield cls(location=module.positions[node], node=interpolation)
 
     @property
     def posix_text(self) -> libcst.FormattedStringExpression:
@@ -362,6 +360,8 @@ class RelativePathText(PathText):
     def found_in(
         cls, *, module: PositionedModule, enumeration_names: frozenset[str]
     ) -> Iterator[RelativePathText]:
+        if os.path.relpath.__name__ not in module.module.code:
+            return
         wrapped = {
             libcst.ensure_type(occurrence.node, libcst.Call).args[0].value
             for occurrence in WrappedRelativePath.found_in(module=module)

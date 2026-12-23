@@ -1217,6 +1217,12 @@ class GitHubCommandLinePostSnippet(PathEnumeration):
     Command lines commenting, opening an issue and reviewing, marked as violations.
     """
 
+    POSTING_COMMANDS_IN_OTHER_FORMS = DIRECTORY / "posting-commands-in-other-forms.py"
+    """
+    Such command lines written as one string or with options between the words, marked
+    as violations, beside others that post nothing.
+    """
+
     READING_COMMANDS = DIRECTORY / "reading-commands.py"
     """
     Command lines that read issues and pull requests, and the words of a subcommand out
@@ -1596,10 +1602,22 @@ class LocaleEncodingSnippet(PathEnumeration):
     Text read and written with the encoding passed by position.
     """
 
+    OTHER_ENCODINGS = DIRECTORY / "other-encodings.py"
+    """
+    Text read and written in another encoding than UTF-8, marked as violations, and in
+    UTF-8 under its other names.
+    """
+
+    UNKNOWN_ENCODING = DIRECTORY / "unknown-encoding.py"
+    """
+    Text read and written in an encoding the call names or may be given by the
+    arguments it unpacks, marked as violations.
+    """
+
     OTHER_CALLS = DIRECTORY / "other-calls.py"
     """
     A function and a method that are not :func:`open`, given a file name and a binary
-    mode.
+    mode, and a method of that name given what no file is opened with.
     """
 
     IMPORTED_SUBPROCESS = DIRECTORY / "imported-subprocess.py"
@@ -1646,6 +1664,18 @@ class FileUriSnippet(PathEnumeration):
     PATH_AFTER_SCHEME = DIRECTORY / "path-after-scheme.py"
     """
     Two file URLs built by putting a path after ``file://``.
+    """
+
+    BUILT_IN_OTHER_WAYS = DIRECTORY / "built-in-other-ways.py"
+    """
+    File URLs built by adding a path after ``file://``, and by putting one after a
+    slash of its own.
+    """
+
+    CHANGED_AS_TEXT = DIRECTORY / "changed-as-text.py"
+    """
+    File URLs built from text, from paths changed as text and from relative paths, where
+    a call on the path cannot take the string's place.
     """
 
     OTHER_URLS = DIRECTORY / "other-urls.py"
@@ -1718,6 +1748,12 @@ class HomeVariableSnippet(PathEnumeration):
     SETS_HOME = DIRECTORY / "sets-home.py"
     """
     Two calls setting ``HOME`` through ``setenv``, marked as violations.
+    """
+
+    SETS_HOME_IN_ENVIRONMENT = DIRECTORY / "sets-home-in-environment.py"
+    """
+    ``HOME`` set in the environment and by the enumeration naming it, marked as
+    violations, and settings of that name which are no variables.
     """
 
     OTHER_VARIABLES = DIRECTORY / "other-variables.py"

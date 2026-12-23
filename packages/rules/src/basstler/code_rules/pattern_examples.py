@@ -55,6 +55,14 @@ class PatternExampleChecker(SyntaxTreeChecker):
     Finds each :class:`PatternDefinition` whose docstring holds no example.
     """
 
+    @classproperty
+    @override
+    def required_texts(cls) -> tuple[str, ...]:
+        """
+        :attr:`CodeRuleChecker.required_texts`: the name of the base class.
+        """
+        return (CodePattern.__name__,)
+
     @override
     def violations_of_module(
         self, *, path: Path, module: PositionedModule
