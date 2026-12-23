@@ -17,7 +17,7 @@ import yaml
 from basstler.bash import Bash
 from basstler.credential_redaction import CredentialRedaction
 from basstler.git.branch import Branch
-from basstler.git.commands import GitCommandResult
+from basstler.git.commands import GitCommandResult, GitCommandRunner
 from basstler.github.repository import Repository
 from basstler.locations import ProjectLocation
 from basstler.plan.locations import PlanPluginLocation
@@ -127,14 +127,11 @@ class ProjectCheckout:
         :return: Every file under *directory* on the fetched notes branch, relative to
             its root; none when the branch has no such directory.
         """
-        listing = self.run_git(
-            "ls-tree",
-            GitOption.RECURSIVE,
-            GitOption.NAME_ONLY,
-            FetchedBranchReference.PERSONAL_NOTES,
-            directory.as_posix(),
+        return list(
+            GitCommandRunner(working_directory=self.project_root).paths_at(
+                directory, commit=FetchedBranchReference.PERSONAL_NOTES
+            )
         )
-        return [PurePosixPath(path) for path in listing.splitlines()]
 
     def check_out_manifests(self, *, destination: Path) -> PlanDirectory:
         """

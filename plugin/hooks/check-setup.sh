@@ -324,18 +324,20 @@ report notes_path info "${NOTES_PATH} (from $(resolution_source claude.personalN
 
 # In a cloud session, a separate notes repository is reached only once it is attached;
 # the module prints how, and nothing when there is nothing to attach.
-NOTES_ACCESS_ERROR="$(mktemp)"
-if ! NOTES_REPOSITORY_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
-    --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh\"" 2>"${NOTES_ACCESS_ERROR}")"; then
-  report notes_repository_access unverified \
-    "not verified - whether this session reaches the notes repository could not be read ($(error_in "${NOTES_ACCESS_ERROR}"))"
-elif [ -z "${NOTES_REPOSITORY_ACCESS}" ]; then
-  report notes_repository_access ok "the notes repository is the checkout's own, or this session reaches it"
-else
-  report notes_repository_access needs-setup \
-    "$(printf '%s' "${NOTES_REPOSITORY_ACCESS}" | tr -d '\r' | tr '\n' ' ')"
+if requested notes_repository_access; then
+  NOTES_ACCESS_ERROR="$(mktemp)"
+  if ! NOTES_REPOSITORY_ACCESS="$("${BASSTLER_PYTHON}" -m "${NOTES_ACCESS_MODULE}" \
+      --retry "\"\${BASSTLER_PLUGIN_ROOT}/hooks/check-setup.sh\"" 2>"${NOTES_ACCESS_ERROR}")"; then
+    report notes_repository_access unverified \
+      "not verified - whether this session reaches the notes repository could not be read ($(error_in "${NOTES_ACCESS_ERROR}"))"
+  elif [ -z "${NOTES_REPOSITORY_ACCESS}" ]; then
+    report notes_repository_access ok "the notes repository is the checkout's own, or this session reaches it"
+  else
+    report notes_repository_access needs-setup \
+      "$(printf '%s' "${NOTES_REPOSITORY_ACCESS}" | tr -d '\r' | tr '\n' ' ')"
+  fi
+  rm -f "${NOTES_ACCESS_ERROR}"
 fi
-rm -f "${NOTES_ACCESS_ERROR}"
 
 # %% the personal-notes branch and its contents
 
@@ -362,7 +364,9 @@ if fetch_personal_notes_branch; then
   # contributor's in the environment, where the environment wins - so the
   # config value can say one thing while every commit says another, and only
   # the resolved one is worth reporting.
-  if ! EFFECTIVE_GIT_IDENTITY="$(effective_git_identity)"; then
+  if ! requested git_identity; then
+    :
+  elif ! EFFECTIVE_GIT_IDENTITY="$(effective_git_identity)"; then
     report git_identity needs-setup \
       "git cannot determine an author identity here at all - commits will fail until user.name and user.email are set"
   else
@@ -417,7 +421,7 @@ elif [ -z "${MISSING_DEPENDENCIES}" ]; then
   report package_dependencies ok "the basstler package and every requirement it declares are installed for ${BASSTLER_PYTHON}"
 else
   report package_dependencies needs-setup \
-    "not installed for ${BASSTLER_PYTHON}:${MISSING_DEPENDENCIES// / } - a session start installs them, or run: $(basstler_install_command; printf '%s' "${BASSTLER_INSTALL_COMMAND[*]}")"
+    "not installed for ${BASSTLER_PYTHON}:${MISSING_DEPENDENCIES// / } - a session start installs them, or run: $(print_basstler_install_command)"
 fi
 
 # %% the package's version
@@ -448,7 +452,7 @@ if requested basstler_version; then
         "basstler ${BASSTLER_INSTALLED_VERSION}, the plugin's own release$(latest_release_note "${BASSTLER_INSTALLED_VERSION}")" ;;
     mismatched)
       report basstler_version mismatched \
-        "the plugin at ${PLUGIN_ROOT} is ${BASSTLER_PLUGIN_RELEASE} but the package is basstler ${BASSTLER_INSTALLED_VERSION} - start a new session, or run: $(basstler_install_command; printf '%s' "${BASSTLER_INSTALL_COMMAND[*]}")" ;;
+        "the plugin at ${PLUGIN_ROOT} is ${BASSTLER_PLUGIN_RELEASE} but the package is basstler ${BASSTLER_INSTALLED_VERSION} - start a new session, or run: $(print_basstler_install_command)" ;;
     not-named)
       report basstler_version mismatched \
         "the plugin at ${PLUGIN_ROOT} names no release, so nothing pins basstler ${BASSTLER_INSTALLED_VERSION} to it - reinstall the plugin from the marketplace" ;;
