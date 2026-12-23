@@ -1,0 +1,39 @@
+"""
+Work.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from garden.beds import HasBed, Bed
+from garden.plants import Bean, Tomato
+
+
+@dataclass(frozen=True)
+class Watering(HasBed):
+    """
+    Water given to a bed.
+    """
+
+
+
+def plan(width: float, length: float) -> float:
+    """
+    Every kind of call.
+    """
+    side = 2.0
+    named = Bed(width=1.0, length=side)
+    clear = Bed(width, length).halved()
+    swapped = Bed(side, side + 1)
+    # the comment stays
+    constant = Tomato(clear, 3)
+    runner = Bean("red", named)
+    outside = pow(side, 3.0)
+    return swapped.area() + outside + constant.height + len(runner.colour)
+
+
+PLANNED = plan(1.0, 2.0)
+"""
+A plan.
+"""

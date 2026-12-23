@@ -78,4 +78,9 @@ A sample with fewer than 30 hits is judged by the same 60%, and the report says 
 
 ## Deviations
 
-None yet.
+- While building, the author saw every hit on basstler of `repeated-body` (30) and `unused-method` (34) and most
+  of `repeated-field` (80), because there are so few. They cannot be left out of the basstler samples as planned,
+  so for these three the basstler numbers are on hits the author had seen; litestar's are not. For
+  `positional-call` the 40 hits seen (seed 1) are left out of its sample.
+- The throwaway commits the test suites make are not signed while the suites are timed and compared: signing
+  them goes through a slow program of this machine. Before and after are run the same way.

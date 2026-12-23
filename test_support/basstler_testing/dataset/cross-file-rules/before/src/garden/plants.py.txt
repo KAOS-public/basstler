@@ -1,0 +1,69 @@
+"""
+Plants.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from garden.beds import Bed
+
+
+@dataclass(frozen=True)
+class Tomato:
+    """
+    A plant put first in its bed.
+    """
+
+    bed: Bed
+    """
+    The bed it grows in.
+    """
+
+    height: float
+    """
+    How tall it is.
+    """
+
+    def needs_a_stick(self, wind: float, limit: float = 3.0) -> bool:
+        """
+        Whether it falls over by itself.
+        """
+        strength = limit - wind / 10
+        return self.height > strength
+
+
+@dataclass(frozen=True)
+class Bean:
+    """
+    A plant whose bed is its second field.
+    """
+
+    colour: str
+    """
+    The colour of its flower.
+    """
+
+    bed: Bed
+    """
+    The bed it grows in.
+    """
+
+    def needs_a_stick(self, wind: float, limit: float = 3.0) -> bool:
+        """
+        Whether it falls over by itself.
+        """
+        strength = limit - wind / 10
+        return self.height > strength
+
+
+@dataclass(frozen=True)
+class Weed:
+    """
+    A plant whose bed means something else.
+    """
+
+    bed: Bed
+    """
+    The bed it was pulled from.
+    """

@@ -1,0 +1,12 @@
+"""
+Tests of beds.
+"""
+
+from garden.beds import Bed
+
+
+def test_outline():
+    """
+    The outline of a bed.
+    """
+    assert Bed(1.0, 2.0).halved().outline() == 4.0

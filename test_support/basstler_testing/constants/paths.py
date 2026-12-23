@@ -1935,3 +1935,29 @@ class SystemFile(PathEnumeration):
     """
     The status of the process reading it, one field per line.
     """
+
+
+class CrossFileRulesSample(PathEnumeration):
+    """
+    A project breaking each rule that reads a whole repository.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "cross-file-rules"
+    """
+    The directory holding it.
+    """
+
+    BEFORE = DIRECTORY / "before"
+    """
+    The project as written.
+    """
+
+    NAMED_ARGUMENTS = DIRECTORY / "named-arguments"
+    """
+    The files of :attr:`BEFORE` whose calls name their arguments afterwards.
+    """
+
+    SHARED_FIELD = DIRECTORY / "shared-field"
+    """
+    The files of :attr:`BEFORE` whose classes inherit the field afterwards.
+    """
