@@ -1,0 +1,14 @@
+{
+  "title": "A feature or breaking change landed in a batch is released as a patch, because the release never reads the labels of the pull requests inside the batch",
+  "kind": "defect",
+  "today": "The maintainer now lands several pull requests with one merge (\"landing-batch-N\"), and GitHub answers `commits/<sha>/pulls` for the commits of such a batch with the batch pull request alone. The release workflow asks only about first-parent commits through that call, so a `release:minor` or `release:major` label on a pull request inside the batch is silently ignored, and the release is tagged vX.Y.(Z+1). The maintainer meets it the first time a labelled pull request lands in a batch without someone copying its label onto the batch by hand; users then get a feature or a breaking change under a patch version.",
+  "place": "packages/github/src/basstler/github/release_version.py::Release.unreleased_commits",
+  "test_commit": "f961e5dae2072655cdbe1ab73365aae48f9bb411",
+  "tests": [
+    "packages/github/tests/github/test_release_version.py::test_a_labelled_pull_request_landed_in_a_batch_releases_its_part"
+  ],
+  "expected_failure": "ReleaseVersion(major=1, minor=0, patch=1) != ReleaseVersion(major=1, minor=1, patch=0)",
+  "seen": "The batch landing has happened; a wrong version from it has not yet. From `gh api` REST on 2026-12-23: 4 batches (#597, #614, #633, #642) landed that day, bringing in 45 other pull requests, all merged that day and none carrying a release label, so the patch releases v7.0.16, v7.0.17 and v7.0.19 were right (#642 had no tag yet when I looked). The lookup behaviour was seen live: 9 commits inside #633 and one inside #597, including the merge commits of #629 and #630 and the head of #629, each return only the batch pull request. What is waiting: 56 of the 118 open pull requests carry a `release:` label, and 45 of those 56 are stacked on another branch rather than on main. Commits from before main's history was rewritten could not be matched to releases, so earlier cases are not checked. No open pull request changes release.yml; #299, #491 and #495 change release_version.py and its test file, but only in how a path is turned into text. Limits of the test: it runs the workflow's real step against a stubbed `gh` (added as test_support/basstler_testing/dataset/stubs/gh_answers_from_files.sh) that also answers `pulls` and `pulls/<n>`, so a fix that uses GraphQL, `gh pr`, `issues`, or Python's own HTTP client would need the stub extended. It is skipped on Windows. As a control, not committed, the same test passes when the batch itself carries the label.",
+  "state": "accepted",
+  "note": "fails on 1fe7a39d6"
+}
