@@ -122,6 +122,11 @@ class SampleCount(ValidatedJSONModel):
     Of how many both say the same.
     """
 
+    still_reported: int
+    """
+    How many of the findings the checker reports as it is now.
+    """
+
     @property
     def chance_corrected_agreement(self) -> float:
         """
@@ -144,8 +149,16 @@ def sample_counts() -> Iterator[SampleCount]:
             ExperimentFile.VERDICTS,
         )
     )
+    reported = {
+        (one.rule, one.project_name, one.path, one.first_line)
+        for one in Finding.read_all(path=ExperimentFile.FINDINGS)
+    }
+    still_reported = set()
     draws: dict[tuple[str, int], list[str]] = {}
     for drawn in DrawnFinding.read_all(path=ExperimentFile.SAMPLES):
+        found = drawn.finding
+        if (found.rule, found.project_name, found.path, found.first_line) in reported:
+            still_reported.add(drawn.identifier)
         draw = int(drawn.identifier.split("-")[-2])
         draws.setdefault((drawn.finding.rule, draw), []).append(drawn.identifier)
     for (rule, draw), identifiers in sorted(draws.items()):
@@ -158,6 +171,7 @@ def sample_counts() -> Iterator[SampleCount]:
             accepted_by_sonnet=sum(second for _, second in both),
             accepted_by_both=sum(first and second for first, second in both),
             agreed=sum(first == second for first, second in both),
+            still_reported=len(still_reported.intersection(identifiers)),
         )
 
 
@@ -214,9 +228,16 @@ def show_fixes_and_pull_requests() -> None:
     before_review = PullRequestFinding.read_all(
         path=ExperimentFile.DATA / "pull_request_findings.jsonl"
     )
-    requests = ReviewRequest.read_all(
-        path=ExperimentFile.DATA / "review_requests.jsonl"
-    )
+    reported = {
+        (one.number, one.rule, one.path, one.first_line) for one in before_review
+    }
+    requests = [
+        one
+        for one in ReviewRequest.read_all(
+            path=ExperimentFile.DATA / "review_requests.jsonl"
+        )
+        if (one.number, one.rule, one.path, one.first_line) in reported
+    ]
     show(
         title="found before review: findings, gone when merged, pull requests, asked",
         rows=(

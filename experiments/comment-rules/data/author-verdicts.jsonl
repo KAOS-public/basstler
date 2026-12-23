@@ -328,3 +328,33 @@
 {"identifier": "hand-written-conversion-2-11", "reader": "author", "accept": true, "reason": "flat values under the same names"}
 {"identifier": "hand-written-conversion-2-12", "reader": "author", "accept": false, "reason": "a tagged format with converted values, which no generic conversion gives"}
 {"identifier": "hand-written-conversion-2-13", "reader": "author", "accept": false, "reason": "a tagged format with converted values, which no generic conversion gives"}
+{"identifier": "primitive-for-concept-2-01", "reader": "author", "accept": true, "reason": "it may be any reference, which `commit` hides"}
+{"identifier": "primitive-for-concept-2-02", "reader": "author", "accept": false, "reason": "mypy's class `Branch` is a step of compiled code, not a branch of a repository"}
+{"identifier": "primitive-for-concept-2-03", "reader": "author", "accept": true, "reason": "a report's branch, where the class exists"}
+{"identifier": "primitive-for-concept-2-04", "reader": "author", "accept": false, "reason": "mypy's class `Branch` is a step of compiled code, not a branch of a repository"}
+{"identifier": "primitive-for-concept-2-05", "reader": "author", "accept": true, "reason": "a commit has a class; a hash should say so"}
+{"identifier": "primitive-for-concept-2-06", "reader": "author", "accept": true, "reason": "a branch of the repository beside it"}
+{"identifier": "primitive-for-concept-2-07", "reader": "author", "accept": true, "reason": "the branch a summary is about; the class holds its repository too"}
+{"identifier": "primitive-for-concept-2-08", "reader": "author", "accept": false, "reason": "the field is a key of the payload the workflow is sent, so its name and text are fixed"}
+{"identifier": "primitive-for-concept-2-09", "reader": "author", "accept": false, "reason": "the name is the command's flag, which users type"}
+{"identifier": "primitive-for-concept-2-10", "reader": "author", "accept": false, "reason": "the name is the command's flag, which users type"}
+{"identifier": "primitive-for-concept-2-11", "reader": "author", "accept": true, "reason": "only the name of a branch of this repository is meant"}
+{"identifier": "primitive-for-concept-2-12", "reader": "author", "accept": true, "reason": "the file is named after the branch's name"}
+{"identifier": "primitive-for-concept-2-13", "reader": "author", "accept": true, "reason": "a repository and a branch travel together, which is what the class holds"}
+{"identifier": "primitive-for-concept-2-14", "reader": "author", "accept": true, "reason": "a branch that work may belong to"}
+{"identifier": "primitive-for-concept-2-15", "reader": "author", "accept": true, "reason": "a branch compared with another"}
+{"identifier": "primitive-for-concept-2-16", "reader": "author", "accept": true, "reason": "the file is named after the branch's name"}
+{"identifier": "primitive-for-concept-2-17", "reader": "author", "accept": true, "reason": "a published branch of the plan's repository"}
+{"identifier": "primitive-for-concept-2-18", "reader": "author", "accept": true, "reason": "branch, repository and commit side by side repeat the class"}
+{"identifier": "primitive-for-concept-2-19", "reader": "author", "accept": true, "reason": "a pushed commit"}
+{"identifier": "primitive-for-concept-2-20", "reader": "author", "accept": true, "reason": "the branch whose item is written"}
+{"identifier": "primitive-for-concept-2-21", "reader": "author", "accept": true, "reason": "a pushed commit"}
+{"identifier": "primitive-for-concept-2-22", "reader": "author", "accept": false, "reason": "the name is the command's argument, which a workflow passes"}
+{"identifier": "primitive-for-concept-2-23", "reader": "author", "accept": true, "reason": "a branch that owes a review"}
+{"identifier": "primitive-for-concept-2-24", "reader": "author", "accept": true, "reason": "the branch an outcome is about"}
+{"identifier": "primitive-for-concept-2-25", "reader": "author", "accept": true, "reason": "the repository of that head, as `owner/name`"}
+{"identifier": "primitive-for-concept-2-26", "reader": "author", "accept": true, "reason": "a branch that owes a review"}
+{"identifier": "primitive-for-concept-2-27", "reader": "author", "accept": true, "reason": "the hash of a commit, by its own docstring"}
+{"identifier": "primitive-for-concept-2-28", "reader": "author", "accept": true, "reason": "compared with a branch's name in the manifest"}
+{"identifier": "primitive-for-concept-2-29", "reader": "author", "accept": true, "reason": "a branch's name, by its own docstring"}
+{"identifier": "primitive-for-concept-2-30", "reader": "author", "accept": true, "reason": "a remote and a branch travel together, which is what the class holds"}

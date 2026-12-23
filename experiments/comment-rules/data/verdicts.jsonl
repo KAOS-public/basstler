@@ -328,3 +328,33 @@
 {"identifier": "hand-written-conversion-2-11", "reader": "sonnet", "accept": false, "reason": "This is the class's own converter; slotted class, no shared base or asdict support."}
 {"identifier": "hand-written-conversion-2-12", "reader": "sonnet", "accept": false, "reason": "Class's own serializer with tag and nested objects; generic conversion would be worse."}
 {"identifier": "hand-written-conversion-2-13", "reader": "sonnet", "accept": false, "reason": "Nested types, enum decoding and speed need explicit code; generic conversion would be worse."}
+{"identifier": "primitive-for-concept-2-01", "reader": "sonnet", "accept": true, "reason": "Text is any git reference; a name like `commit_reference` says so cheaply."}
+{"identifier": "primitive-for-concept-2-02", "reader": "sonnet", "accept": false, "reason": "`Branch` is an unrelated compiler control-flow op; git `branch` is clear here."}
+{"identifier": "primitive-for-concept-2-03", "reader": "sonnet", "accept": true, "reason": "Git `Branch` class exists; field holds only its name, so `branch_name` fits."}
+{"identifier": "primitive-for-concept-2-04", "reader": "sonnet", "accept": false, "reason": "`Branch` is an unrelated IR op; renaming this git script parameter gains nothing."}
+{"identifier": "primitive-for-concept-2-05", "reader": "sonnet", "accept": true, "reason": "Plain text used in a URL path; `commit_reference` or `commit_sha` is clearer."}
+{"identifier": "primitive-for-concept-2-06", "reader": "sonnet", "accept": true, "reason": "Internal helper takes a bare branch string; `branch_name` or `Branch` is clearer."}
+{"identifier": "primitive-for-concept-2-07", "reader": "sonnet", "accept": true, "reason": "Field holds a branch's name as `str`; `branch_name` says so cheaply."}
+{"identifier": "primitive-for-concept-2-08", "reader": "sonnet", "accept": false, "reason": "Field name is the workflow's input key; renaming breaks the dispatch contract."}
+{"identifier": "primitive-for-concept-2-09", "reader": "sonnet", "accept": false, "reason": "CLI parameter defines `--branch`; raw text is expected at this boundary."}
+{"identifier": "primitive-for-concept-2-10", "reader": "sonnet", "accept": false, "reason": "CLI parameter defines `--repository`; renaming worsens the interface, text is documented."}
+{"identifier": "primitive-for-concept-2-11", "reader": "sonnet", "accept": true, "reason": "Plain string holds a branch name; `branch_name` says so clearly."}
+{"identifier": "primitive-for-concept-2-12", "reader": "sonnet", "accept": true, "reason": "String used as a filename is a branch name; rename to `branch_name`."}
+{"identifier": "primitive-for-concept-2-13", "reader": "sonnet", "accept": true, "reason": "Notes branch is passed as text; `branch_name` is clearer beside `Repository`."}
+{"identifier": "primitive-for-concept-2-14", "reader": "sonnet", "accept": true, "reason": "Field holds a parsed branch name, so `branch_name` fits the rule."}
+{"identifier": "primitive-for-concept-2-15", "reader": "sonnet", "accept": true, "reason": "`branch` is a string passed to git; `branch_name` is clearer."}
+{"identifier": "primitive-for-concept-2-16", "reader": "sonnet", "accept": true, "reason": "Plain `str` parameter named `branch`; `branch_name` is clearer and cheap."}
+{"identifier": "primitive-for-concept-2-17", "reader": "sonnet", "accept": true, "reason": "`branch: str` holds a branch name; renaming to `branch_name` satisfies the rule."}
+{"identifier": "primitive-for-concept-2-18", "reader": "sonnet", "accept": true, "reason": "Field is documented as the head branch's name, so `branch_name` fits."}
+{"identifier": "primitive-for-concept-2-19", "reader": "sonnet", "accept": true, "reason": "`commit` is a hash string, not a `Commit`; `commit_sha` says so."}
+{"identifier": "primitive-for-concept-2-20", "reader": "sonnet", "accept": true, "reason": "Plain `str` field `branch` breaks the rule; `branch_name` is clearer."}
+{"identifier": "primitive-for-concept-2-21", "reader": "sonnet", "accept": true, "reason": "It's a SHA string; `commit_sha` avoids confusion with the `Commit` model."}
+{"identifier": "primitive-for-concept-2-22", "reader": "sonnet", "accept": true, "reason": "Rename to `commit_sha`, keeping any `--commit` flag callers rely on."}
+{"identifier": "primitive-for-concept-2-23", "reader": "sonnet", "accept": true, "reason": "It's only a name, not a `Branch`; `branch_name` says so."}
+{"identifier": "primitive-for-concept-2-24", "reader": "sonnet", "accept": true, "reason": "Field holds a branch name, not a `Branch`; rename to `branch_name`."}
+{"identifier": "primitive-for-concept-2-25", "reader": "sonnet", "accept": true, "reason": "Holds `owner/name` text; use `Repository | None` or `repository_full_name`."}
+{"identifier": "primitive-for-concept-2-26", "reader": "sonnet", "accept": true, "reason": "Plain str holds a branch name; `branch_name` satisfies the rule and clarifies."}
+{"identifier": "primitive-for-concept-2-27", "reader": "sonnet", "accept": true, "reason": "Field holds a hash, not a Commit; `commit_hash` is clearer."}
+{"identifier": "primitive-for-concept-2-28", "reader": "sonnet", "accept": true, "reason": "String is a branch name from the manifest; `branch_name` says so."}
+{"identifier": "primitive-for-concept-2-29", "reader": "sonnet", "accept": true, "reason": "Docstring says it is a branch name; `branch_name` matches that."}
+{"identifier": "primitive-for-concept-2-30", "reader": "sonnet", "accept": true, "reason": "Field holds only the notes branch's name; `branch_name` is clearer."}

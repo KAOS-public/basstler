@@ -39,7 +39,7 @@ class FixedFile(Record):
 
     fixed_places: int
     """
-    How many places the checker reported in it before.
+    How many places the checker reported in it before that the fix does not leave.
     """
 
 
@@ -70,6 +70,7 @@ def main() -> None:
     ]
     for path in dict.fromkeys(found):
         source_file = EditablePythonSourceFile(path=clone / path)
+        places = fixer.places(module=source_file.parse(), path=source_file.path)
         fixed = fixer.fix_module(source_file=source_file).result
         TextFile(path=source_file.path).write(text=fixed.code)
         records.append(
@@ -77,7 +78,7 @@ def main() -> None:
                 project_name=clone.name,
                 rule=arguments.rule,
                 path=path,
-                fixed_places=found.count(path),
+                fixed_places=len(places),
             )
         )
     Record.write_all(records=records, path=output)

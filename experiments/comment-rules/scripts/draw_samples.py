@@ -12,6 +12,7 @@ from functools import cached_property
 from itertools import zip_longest
 from pathlib import Path
 
+from basstler.code_rules.identifier_words import IdentifierWords
 from basstler.code_rules.repository_source import RepositorySource
 
 from measurement import DrawnFinding, ExperimentFile, Finding, ProjectList, Record
@@ -97,10 +98,21 @@ class ShownCode:
         ).split()
         named = [
             f"\n# class {name}, from elsewhere in the project\n{self.class_sources[name]}"
-            for name in dict.fromkeys(words)
+            for name in dict.fromkeys(self.names_of_classes(finding=finding) + words)
             if name in self.class_sources
         ]
         return "\n".join([f"# {finding.path}", *shown, *named[:3]])
+
+    def names_of_classes(self, *, finding: Finding) -> list[str]:
+        """
+        :param finding: A finding in the project.
+        :return: The class sharing its name with what the finding is about, if any.
+        """
+        subject = finding.description.split("`")[1]
+        definition = self.repository.classes_by_words.get(
+            tuple(IdentifierWords.split(identifier=subject))
+        )
+        return [] if definition is None else [definition.node.name]
 
 
 # %% drawing

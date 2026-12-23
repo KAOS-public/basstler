@@ -106,13 +106,13 @@
 {"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/config/set_env.py", "fixed_places": 1}
 {"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/config/source/discover.py", "fixed_places": 1}
 {"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/session/env_select.py", "fixed_places": 1}
-{"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/tox_env/api.py", "fixed_places": 3}
+{"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/tox_env/api.py", "fixed_places": 2}
 {"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/tox_env/python/api.py", "fixed_places": 3}
 {"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/tox_env/python/package.py", "fixed_places": 1}
 {"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/tox_env/python/pip/pip_install.py", "fixed_places": 1}
 {"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/tox_env/python/pip/req/file.py", "fixed_places": 3}
 {"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/tox_env/python/virtual_env/package/pyproject.py", "fixed_places": 1}
 {"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/tox_env/runner.py", "fixed_places": 3}
-{"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/util/spinner.py", "fixed_places": 3}
+{"project_name": "tox", "rule": "nested-main-branch", "path": "src/tox/util/spinner.py", "fixed_places": 2}
 {"project_name": "tox", "rule": "nested-main-branch", "path": "tests/docs/test_doc_config_examples.py", "fixed_places": 1}
 {"project_name": "tox", "rule": "nested-main-branch", "path": "tools/generate_manpage.py", "fixed_places": 1}
