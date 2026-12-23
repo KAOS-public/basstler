@@ -1,0 +1,982 @@
+[
+ {
+  "number": 0,
+  "right": true
+ },
+ {
+  "number": 1,
+  "right": true
+ },
+ {
+  "number": 2,
+  "right": true
+ },
+ {
+  "number": 3,
+  "right": false,
+  "reason": "names Playbook.default, not installed_playbook_components"
+ },
+ {
+  "number": 4,
+  "right": true
+ },
+ {
+  "number": 5,
+  "right": true
+ },
+ {
+  "number": 6,
+  "right": true
+ },
+ {
+  "number": 7,
+  "right": true
+ },
+ {
+  "number": 8,
+  "right": true
+ },
+ {
+  "number": 9,
+  "right": true
+ },
+ {
+  "number": 10,
+  "right": true
+ },
+ {
+  "number": 11,
+  "right": true
+ },
+ {
+  "number": 12,
+  "right": true
+ },
+ {
+  "number": 13,
+  "right": true
+ },
+ {
+  "number": 14,
+  "right": true
+ },
+ {
+  "number": 15,
+  "right": true
+ },
+ {
+  "number": 16,
+  "right": true
+ },
+ {
+  "number": 17,
+  "right": true
+ },
+ {
+  "number": 18,
+  "right": true
+ },
+ {
+  "number": 19,
+  "right": true
+ },
+ {
+  "number": 20,
+  "right": true
+ },
+ {
+  "number": 21,
+  "right": false,
+  "reason": "names another function, not build_local_site"
+ },
+ {
+  "number": 22,
+  "right": true
+ },
+ {
+  "number": 23,
+  "right": true
+ },
+ {
+  "number": 24,
+  "right": true
+ },
+ {
+  "number": 25,
+  "right": true
+ },
+ {
+  "number": 26,
+  "right": true
+ },
+ {
+  "number": 27,
+  "right": true
+ },
+ {
+  "number": 28,
+  "right": true
+ },
+ {
+  "number": 29,
+  "right": true
+ },
+ {
+  "number": 30,
+  "right": true
+ },
+ {
+  "number": 31,
+  "right": true
+ },
+ {
+  "number": 32,
+  "right": true
+ },
+ {
+  "number": 33,
+  "right": true
+ },
+ {
+  "number": 34,
+  "right": true
+ },
+ {
+  "number": 35,
+  "right": true
+ },
+ {
+  "number": 36,
+  "right": true
+ },
+ {
+  "number": 37,
+  "right": true
+ },
+ {
+  "number": 38,
+  "right": true
+ },
+ {
+  "number": 39,
+  "right": true
+ },
+ {
+  "number": 40,
+  "right": true
+ },
+ {
+  "number": 41,
+  "right": true
+ },
+ {
+  "number": 42,
+  "right": true
+ },
+ {
+  "number": 43,
+  "right": false,
+  "reason": "names record_identity, not check_labels"
+ },
+ {
+  "number": 44,
+  "right": false,
+  "reason": "names _actions_for, not _action_for"
+ },
+ {
+  "number": 45,
+  "right": true
+ },
+ {
+  "number": 46,
+  "right": true
+ },
+ {
+  "number": 47,
+  "right": true
+ },
+ {
+  "number": 48,
+  "right": true
+ },
+ {
+  "number": 49,
+  "right": true
+ },
+ {
+  "number": 50,
+  "right": true
+ },
+ {
+  "number": 51,
+  "right": true
+ },
+ {
+  "number": 52,
+  "right": true
+ },
+ {
+  "number": 53,
+  "right": false,
+  "reason": "names Plan.resolve_dependencies, not classify_live_states"
+ },
+ {
+  "number": 54,
+  "right": true
+ },
+ {
+  "number": 55,
+  "right": true
+ },
+ {
+  "number": 56,
+  "right": true
+ },
+ {
+  "number": 57,
+  "right": true
+ },
+ {
+  "number": 58,
+  "right": true
+ },
+ {
+  "number": 59,
+  "right": true
+ },
+ {
+  "number": 60,
+  "right": true
+ },
+ {
+  "number": 61,
+  "right": true
+ },
+ {
+  "number": 62,
+  "right": true
+ },
+ {
+  "number": 63,
+  "right": true
+ },
+ {
+  "number": 64,
+  "right": true
+ },
+ {
+  "number": 65,
+  "right": true
+ },
+ {
+  "number": 66,
+  "right": true
+ },
+ {
+  "number": 67,
+  "right": true
+ },
+ {
+  "number": 68,
+  "right": true
+ },
+ {
+  "number": 69,
+  "right": true
+ },
+ {
+  "number": 70,
+  "right": true
+ },
+ {
+  "number": 71,
+  "right": true
+ },
+ {
+  "number": 72,
+  "right": true
+ },
+ {
+  "number": 73,
+  "right": true
+ },
+ {
+  "number": 74,
+  "right": true
+ },
+ {
+  "number": 75,
+  "right": true
+ },
+ {
+  "number": 76,
+  "right": false,
+  "reason": "names from_error, not from_failure"
+ },
+ {
+  "number": 77,
+  "right": true
+ },
+ {
+  "number": 78,
+  "right": false,
+  "reason": "names other methods, not the three callers"
+ },
+ {
+  "number": 79,
+  "right": true
+ },
+ {
+  "number": 80,
+  "right": true
+ },
+ {
+  "number": 81,
+  "right": true
+ },
+ {
+  "number": 82,
+  "right": true
+ },
+ {
+  "number": 83,
+  "right": true
+ },
+ {
+  "number": 84,
+  "right": true
+ },
+ {
+  "number": 85,
+  "right": true
+ },
+ {
+  "number": 86,
+  "right": true
+ },
+ {
+  "number": 87,
+  "right": true
+ },
+ {
+  "number": 88,
+  "right": true
+ },
+ {
+  "number": 89,
+  "right": true
+ },
+ {
+  "number": 90,
+  "right": true
+ },
+ {
+  "number": 91,
+  "right": true
+ },
+ {
+  "number": 92,
+  "right": true
+ },
+ {
+  "number": 93,
+  "right": true
+ },
+ {
+  "number": 94,
+  "right": false,
+  "reason": "names PersonalNotesBranch.fetch, not MirrorRefreshes.installed_commit"
+ },
+ {
+  "number": 95,
+  "right": true
+ },
+ {
+  "number": 96,
+  "right": true
+ },
+ {
+  "number": 97,
+  "right": false,
+  "reason": "names _actions_for, not _action_for"
+ },
+ {
+  "number": 98,
+  "right": true
+ },
+ {
+  "number": 99,
+  "right": true
+ },
+ {
+  "number": 100,
+  "right": true
+ },
+ {
+  "number": 101,
+  "right": true
+ },
+ {
+  "number": 102,
+  "right": true
+ },
+ {
+  "number": 103,
+  "right": true
+ },
+ {
+  "number": 104,
+  "right": false,
+  "reason": "names run_hook_script, not check_labels"
+ },
+ {
+  "number": 105,
+  "right": true
+ },
+ {
+  "number": 106,
+  "right": true
+ },
+ {
+  "number": 107,
+  "right": true
+ },
+ {
+  "number": 108,
+  "right": true
+ },
+ {
+  "number": 109,
+  "right": true
+ },
+ {
+  "number": 110,
+  "right": true
+ },
+ {
+  "number": 111,
+  "right": true
+ },
+ {
+  "number": 112,
+  "right": false,
+  "reason": "names run_hook_script, not check_labels"
+ },
+ {
+  "number": 113,
+  "right": true
+ },
+ {
+  "number": 114,
+  "right": true
+ },
+ {
+  "number": 115,
+  "right": true
+ },
+ {
+  "number": 116,
+  "right": true
+ },
+ {
+  "number": 117,
+  "right": true
+ },
+ {
+  "number": 118,
+  "right": true
+ },
+ {
+  "number": 119,
+  "right": true
+ },
+ {
+  "number": 120,
+  "right": true
+ },
+ {
+  "number": 121,
+  "right": true
+ },
+ {
+  "number": 122,
+  "right": true
+ },
+ {
+  "number": 123,
+  "right": true
+ },
+ {
+  "number": 124,
+  "right": true
+ },
+ {
+  "number": 125,
+  "right": true
+ },
+ {
+  "number": 126,
+  "right": true
+ },
+ {
+  "number": 127,
+  "right": true
+ },
+ {
+  "number": 128,
+  "right": true
+ },
+ {
+  "number": 129,
+  "right": true
+ },
+ {
+  "number": 130,
+  "right": true
+ },
+ {
+  "number": 131,
+  "right": true
+ },
+ {
+  "number": 132,
+  "right": false,
+  "reason": "names from_error, not from_failure"
+ },
+ {
+  "number": 133,
+  "right": true
+ },
+ {
+  "number": 134,
+  "right": true
+ },
+ {
+  "number": 135,
+  "right": true
+ },
+ {
+  "number": 136,
+  "right": true
+ },
+ {
+  "number": 137,
+  "right": true
+ },
+ {
+  "number": 138,
+  "right": true
+ },
+ {
+  "number": 139,
+  "right": false,
+  "reason": "names record_identity, not check_labels"
+ },
+ {
+  "number": 140,
+  "right": true
+ },
+ {
+  "number": 141,
+  "right": true
+ },
+ {
+  "number": 142,
+  "right": true
+ },
+ {
+  "number": 143,
+  "right": true
+ },
+ {
+  "number": 144,
+  "right": true
+ },
+ {
+  "number": 145,
+  "right": false,
+  "reason": "names Playbook.default, not installed_playbook_components"
+ },
+ {
+  "number": 146,
+  "right": false,
+  "reason": "names from_error, not from_failure"
+ },
+ {
+  "number": 147,
+  "right": true
+ },
+ {
+  "number": 148,
+  "right": true
+ },
+ {
+  "number": 149,
+  "right": true
+ },
+ {
+  "number": 150,
+  "right": true
+ },
+ {
+  "number": 151,
+  "right": true
+ },
+ {
+  "number": 152,
+  "right": true
+ },
+ {
+  "number": 153,
+  "right": true
+ },
+ {
+  "number": 154,
+  "right": true
+ },
+ {
+  "number": 155,
+  "right": true
+ },
+ {
+  "number": 156,
+  "right": true
+ },
+ {
+  "number": 157,
+  "right": false,
+  "reason": "names other methods, not the three callers"
+ },
+ {
+  "number": 158,
+  "right": true
+ },
+ {
+  "number": 159,
+  "right": false,
+  "reason": "names from_error, not from_failure"
+ },
+ {
+  "number": 160,
+  "right": true
+ },
+ {
+  "number": 161,
+  "right": true
+ },
+ {
+  "number": 162,
+  "right": true
+ },
+ {
+  "number": 163,
+  "right": true
+ },
+ {
+  "number": 164,
+  "right": true
+ },
+ {
+  "number": 165,
+  "right": true
+ },
+ {
+  "number": 166,
+  "right": true
+ },
+ {
+  "number": 167,
+  "right": true
+ },
+ {
+  "number": 168,
+  "right": true
+ },
+ {
+  "number": 169,
+  "right": true
+ },
+ {
+  "number": 170,
+  "right": true
+ },
+ {
+  "number": 171,
+  "right": true
+ },
+ {
+  "number": 172,
+  "right": true
+ },
+ {
+  "number": 173,
+  "right": true
+ },
+ {
+  "number": 174,
+  "right": true
+ },
+ {
+  "number": 175,
+  "right": true
+ },
+ {
+  "number": 176,
+  "right": true
+ },
+ {
+  "number": 177,
+  "right": true
+ },
+ {
+  "number": 178,
+  "right": true
+ },
+ {
+  "number": 179,
+  "right": true
+ },
+ {
+  "number": 180,
+  "right": true
+ },
+ {
+  "number": 181,
+  "right": true
+ },
+ {
+  "number": 182,
+  "right": true
+ },
+ {
+  "number": 183,
+  "right": true
+ },
+ {
+  "number": 184,
+  "right": true
+ },
+ {
+  "number": 185,
+  "right": true
+ },
+ {
+  "number": 186,
+  "right": true
+ },
+ {
+  "number": 187,
+  "right": true
+ },
+ {
+  "number": 188,
+  "right": true
+ },
+ {
+  "number": 189,
+  "right": true
+ },
+ {
+  "number": 190,
+  "right": true
+ },
+ {
+  "number": 191,
+  "right": true
+ },
+ {
+  "number": 192,
+  "right": true
+ },
+ {
+  "number": 193,
+  "right": true
+ },
+ {
+  "number": 194,
+  "right": true
+ },
+ {
+  "number": 195,
+  "right": false,
+  "reason": "names Plan.resolve_dependencies, not classify_live_states"
+ },
+ {
+  "number": 196,
+  "right": true
+ },
+ {
+  "number": 197,
+  "right": true
+ },
+ {
+  "number": 198,
+  "right": true
+ },
+ {
+  "number": 199,
+  "right": true
+ },
+ {
+  "number": 200,
+  "right": true
+ },
+ {
+  "number": 201,
+  "right": true
+ },
+ {
+  "number": 202,
+  "right": true
+ },
+ {
+  "number": 203,
+  "right": true
+ },
+ {
+  "number": 204,
+  "right": true
+ },
+ {
+  "number": 205,
+  "right": true
+ },
+ {
+  "number": 206,
+  "right": true
+ },
+ {
+  "number": 207,
+  "right": true
+ },
+ {
+  "number": 208,
+  "right": true
+ },
+ {
+  "number": 209,
+  "right": true
+ },
+ {
+  "number": 210,
+  "right": false,
+  "reason": "names another function, not build_local_site"
+ },
+ {
+  "number": 211,
+  "right": true
+ },
+ {
+  "number": 212,
+  "right": true
+ },
+ {
+  "number": 213,
+  "right": true
+ },
+ {
+  "number": 214,
+  "right": true
+ },
+ {
+  "number": 215,
+  "right": false,
+  "reason": "names PersonalNotesBranch.fetch, not MirrorRefreshes.installed_commit"
+ },
+ {
+  "number": 216,
+  "right": true
+ },
+ {
+  "number": 217,
+  "right": true
+ },
+ {
+  "number": 218,
+  "right": true
+ },
+ {
+  "number": 219,
+  "right": true
+ },
+ {
+  "number": 220,
+  "right": true
+ },
+ {
+  "number": 221,
+  "right": true
+ },
+ {
+  "number": 222,
+  "right": true
+ },
+ {
+  "number": 223,
+  "right": true
+ },
+ {
+  "number": 224,
+  "right": true
+ },
+ {
+  "number": 225,
+  "right": true
+ },
+ {
+  "number": 226,
+  "right": true
+ },
+ {
+  "number": 227,
+  "right": true
+ },
+ {
+  "number": 228,
+  "right": true
+ },
+ {
+  "number": 229,
+  "right": true
+ },
+ {
+  "number": 230,
+  "right": true
+ },
+ {
+  "number": 231,
+  "right": true
+ },
+ {
+  "number": 232,
+  "right": true
+ },
+ {
+  "number": 233,
+  "right": true
+ },
+ {
+  "number": 234,
+  "right": true
+ },
+ {
+  "number": 235,
+  "right": true
+ },
+ {
+  "number": 236,
+  "right": true
+ },
+ {
+  "number": 237,
+  "right": true
+ },
+ {
+  "number": 238,
+  "right": true
+ },
+ {
+  "number": 239,
+  "right": true
+ }
+]

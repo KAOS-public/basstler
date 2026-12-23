@@ -1,0 +1,22 @@
+diff: 104/120 right, 86.7%
+diff-and-page: 116/120 right, 96.7%
+difference: 10.0 points
+  #527: +20
+  #528: +60
+  #529: +20
+  #534: +0
+  #538: +0
+  #545: +20
+  #548: +0
+  #549: +0
+  #551: +0
+  #552: +0
+  #553: +0
+  #554: +0
+  question 1: +0
+  question 2: +8
+  question 3: +0
+  question 4: +25
+  question 5: +17
+95% range: 1.7 to 21.7 points
+shuffled groups differ as much in 0.25% of draws
