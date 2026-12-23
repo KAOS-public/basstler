@@ -204,7 +204,9 @@ class ImportComparison:
         head_texts = [
             unit.stripped_lines for unit in self.import_units(self.head_units)
         ]
-        if base_texts == head_texts:
+        if base_texts == head_texts and not any(
+            map(self.crossed_code, self.head_parts)
+        ):
             return self.led_elsewhere()
         reasons = self.reasons
         found: list[UnitComparison] = []

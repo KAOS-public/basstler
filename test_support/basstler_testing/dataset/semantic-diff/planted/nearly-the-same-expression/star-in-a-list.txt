@@ -1,0 +1,17 @@
+=== about
+A list is spread out.
+=== touched
+head app.py: found = [*a, b]
+=== base app.py
+def work(a, b):
+    found = (
+        [a, b]
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = [*a, b]
+    return found
+=== probe
+import app
+print(app.work([1], 2))

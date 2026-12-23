@@ -1,0 +1,18 @@
+=== about
+An import moves below the line that reads it.
+=== touched
+head app.py: import math
+=== base app.py
+import math
+
+LIMIT = math.floor(2.5)
+=== head app.py
+LIMIT = math.floor(2.5)
+
+import math
+=== probe
+try:
+    import app
+    print(app.LIMIT)
+except NameError:
+    print("missing")

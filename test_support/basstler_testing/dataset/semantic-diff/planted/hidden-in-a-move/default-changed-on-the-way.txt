@@ -1,0 +1,26 @@
+=== about
+A function moves to another file and its default changes.
+=== touched
+head more.py: def wait(turns=4):
+=== base app.py
+def wait(turns=3):
+    total = 0
+    for turn in range(turns):
+        total += turn
+    return total
+=== base more.py
+LIMIT = 3
+=== head app.py
+from more import wait
+=== head more.py
+LIMIT = 3
+
+
+def wait(turns=4):
+    total = 0
+    for turn in range(turns):
+        total += turn
+    return total
+=== probe
+import app
+print(app.wait())

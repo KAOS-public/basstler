@@ -1,0 +1,17 @@
+=== about
+A list is made only when read.
+=== touched
+head app.py: found = type((a for _ in range(b)))
+=== base app.py
+def work(a, b):
+    found = (
+        type([a for _ in range(b)])
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = type((a for _ in range(b)))
+    return found
+=== probe
+import app
+print(app.work(1, 2))

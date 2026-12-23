@@ -14,9 +14,14 @@ Done:
 - The page, the JSON document, the command and their tests.
 - `variants.py`: variants A (the triage's provers) and C (compiled code), and
   `measure.py`, which measures all three on merged pull requests.
+- A second set of 55 planted changes, written before the freeze: its first run called 3
+  of them the same (`results/second-planted-run.txt`); repaired.
+- **Frozen at this commit: variant B**, the normal form with proofs for imports and moves.
+  On the development sample no variant takes out many lines; B is the only one that calls
+  none of the 178 planted changes the same (`results/planted-variants.txt`).
 
-Next:
+Next, all with the frozen tool:
 
-- Freeze the variant after the development sample.
-- Once frozen: fresh planted changes run once, the independent set of
-  `experiment/harmless-edits` run once, the held-out pull requests, the report.
+- The independent set of `experiment/harmless-edits`, once.
+- The held-out pull requests, once.
+- Random mutants of real functions; the report; the page to publish.

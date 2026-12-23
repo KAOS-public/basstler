@@ -1,0 +1,15 @@
+=== about
+A local name shown by a text's = sign is renamed.
+=== touched
+head app.py: return f"{length=}"
+=== base app.py
+def show():
+    size = 3
+    return f"{size=}"
+=== head app.py
+def show():
+    length = 3
+    return f"{length=}"
+=== probe
+import app
+print(app.show())

@@ -1,0 +1,17 @@
+=== about
+The end of a slice goes.
+=== touched
+head app.py: found = a[0:]
+=== base app.py
+def work(a, b):
+    found = (
+        a[0:b]
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = a[0:]
+    return found
+=== probe
+import app
+print(app.work([1, 2, 3], 1))

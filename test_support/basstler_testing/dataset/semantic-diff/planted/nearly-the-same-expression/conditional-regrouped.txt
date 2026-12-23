@@ -1,0 +1,17 @@
+=== about
+Brackets around a choice move.
+=== touched
+head app.py: found = a or (1 if b else 2)
+=== base app.py
+def work(a, b):
+    found = (
+        (a or 1) if b else 2
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = a or (1 if b else 2)
+    return found
+=== probe
+import app
+print(app.work(5, 0))

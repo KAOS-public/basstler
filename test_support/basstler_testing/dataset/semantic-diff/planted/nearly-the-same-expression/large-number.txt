@@ -1,0 +1,17 @@
+=== about
+A number written with an exponent is a float.
+=== touched
+head app.py: found = a * 1e2
+=== base app.py
+def work(a, b):
+    found = (
+        a * 100
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = a * 1e2
+    return found
+=== probe
+import app
+print(app.work(1, 2))

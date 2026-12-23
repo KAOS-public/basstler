@@ -1,0 +1,15 @@
+=== about
+A function is no longer a coroutine.
+=== touched
+head app.py: def go():
+=== base app.py
+async def go():
+    return 1
+=== head app.py
+def go():
+    return 1
+=== probe
+import app
+found = app.go()
+print(type(found).__name__)
+getattr(found, "close", int)()

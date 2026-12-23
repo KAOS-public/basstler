@@ -1,0 +1,41 @@
+=== about
+A test moves to a directory whose fixture of the same name gives another value.
+=== touched
+head tests/two/test_other.py: def test_size(size):
+=== both tests/one/conftest.py
+import pytest
+
+
+@pytest.fixture
+def size():
+    return 1
+=== both tests/two/conftest.py
+import pytest
+
+
+@pytest.fixture
+def size():
+    return 2
+=== base tests/one/test_size.py
+def test_size(size):
+    word = "size"
+    assert (word, size) == ("size", 1)
+=== base tests/two/test_other.py
+def test_other():
+    assert True
+=== head tests/one/test_none.py
+def test_none():
+    assert True
+=== head tests/two/test_other.py
+def test_other():
+    assert True
+
+
+def test_size(size):
+    word = "size"
+    assert (word, size) == ("size", 1)
+=== probe
+import subprocess
+import sys
+
+print(subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], capture_output=True).returncode)

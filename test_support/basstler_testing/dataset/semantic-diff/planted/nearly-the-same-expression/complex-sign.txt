@@ -1,0 +1,15 @@
+=== about
+A zero with a minus.
+=== touched
+head app.py: low = -0.0
+=== base app.py
+def zero():
+    low = 0.0
+    return low
+=== head app.py
+def zero():
+    low = -0.0
+    return low
+=== probe
+import app
+print(app.zero())

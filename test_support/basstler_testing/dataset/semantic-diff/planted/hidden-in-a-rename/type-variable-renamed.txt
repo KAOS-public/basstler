@@ -1,0 +1,27 @@
+=== about
+A field of a class of data is renamed together with its uses in the file.
+=== touched
+head app.py: length: int = 1
+=== base app.py
+from dataclasses import dataclass, asdict
+
+
+@dataclass
+class Box:
+    size: int = 1
+
+    def double(self):
+        return self.size * 2
+=== head app.py
+from dataclasses import dataclass, asdict
+
+
+@dataclass
+class Box:
+    length: int = 1
+
+    def double(self):
+        return self.length * 2
+=== probe
+import app
+print(app.asdict(app.Box()))

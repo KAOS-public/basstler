@@ -1,0 +1,19 @@
+=== about
+A loop's variable is renamed, and the line after the loop reads an older one.
+=== touched
+head app.py: for entry in items:
+=== base app.py
+def last(items):
+    item = None
+    for item in items:
+        pass
+    return item
+=== head app.py
+def last(items):
+    item = None
+    for entry in items:
+        pass
+    return item
+=== probe
+import app
+print(app.last([1, 2]))

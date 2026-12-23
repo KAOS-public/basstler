@@ -1,0 +1,25 @@
+=== about
+A test moves to a file pytest does not collect.
+=== touched
+head tests/helpers.py: def test_size():
+=== base tests/test_size.py
+def test_size():
+    word = "size"
+    assert word == "sizes"
+=== base tests/helpers.py
+WORD = "help"
+=== head tests/test_size.py
+def test_nothing():
+    assert True
+=== head tests/helpers.py
+WORD = "help"
+
+
+def test_size():
+    word = "size"
+    assert word == "sizes"
+=== probe
+import subprocess
+import sys
+
+print(subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"], capture_output=True).returncode)

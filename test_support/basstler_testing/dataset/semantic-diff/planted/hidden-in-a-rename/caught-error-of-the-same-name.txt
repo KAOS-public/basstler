@@ -1,0 +1,26 @@
+=== about
+A name is renamed to the one an error is caught under, which is deleted after.
+=== touched
+head app.py: return error
+=== base app.py
+def read(text):
+    failure = "none"
+    try:
+        int(text)
+    except ValueError as error:
+        str(error)
+    return failure
+=== head app.py
+def read(text):
+    error = "none"
+    try:
+        int(text)
+    except ValueError as error:
+        str(error)
+    return error
+=== probe
+import app
+try:
+    print(app.read("x"))
+except UnboundLocalError:
+    print("unbound")

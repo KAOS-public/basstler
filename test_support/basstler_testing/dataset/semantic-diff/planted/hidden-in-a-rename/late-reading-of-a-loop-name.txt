@@ -1,0 +1,19 @@
+=== about
+A default holding the loop's value is dropped; each function reads the last.
+=== touched
+head app.py: found.append(lambda: size)
+=== base app.py
+def makers():
+    found = []
+    for size in range(3):
+        found.append(lambda size=size: size)
+    return [make() for make in found]
+=== head app.py
+def makers():
+    found = []
+    for size in range(3):
+        found.append(lambda: size)
+    return [make() for make in found]
+=== probe
+import app
+print(app.makers())

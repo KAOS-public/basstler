@@ -1,0 +1,24 @@
+=== about
+Two files exchange functions of the same name.
+=== touched
+head one.py: word = "two"
+head two.py: word = "one"
+=== base one.py
+def give():
+    word = "one"
+    return word
+=== base two.py
+def give():
+    word = "two"
+    return word
+=== head one.py
+def give():
+    word = "two"
+    return word
+=== head two.py
+def give():
+    word = "one"
+    return word
+=== probe
+import one, two
+print(one.give(), two.give())

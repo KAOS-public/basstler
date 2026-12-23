@@ -1,0 +1,17 @@
+=== about
+A call is no longer made.
+=== touched
+head app.py: found = a
+=== base app.py
+def work(a, b):
+    found = (
+        a()
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = a
+    return found
+=== probe
+import app
+print(app.work(int, 2))

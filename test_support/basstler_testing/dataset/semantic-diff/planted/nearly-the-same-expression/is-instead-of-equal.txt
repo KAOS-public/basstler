@@ -1,0 +1,17 @@
+=== about
+Being equal becomes being the same.
+=== touched
+head app.py: found = a is b
+=== base app.py
+def work(a, b):
+    found = (
+        a == b
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = a is b
+    return found
+=== probe
+import app
+print(app.work([1], [1]))

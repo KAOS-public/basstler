@@ -1,0 +1,21 @@
+=== about
+A parameter collected into a dictionary is renamed.
+=== touched
+head app.py: return make(length=length)
+=== base app.py
+def make(**values):
+    return sorted(values)
+
+
+def box(size):
+    return make(size=size)
+=== head app.py
+def make(**values):
+    return sorted(values)
+
+
+def box(length):
+    return make(length=length)
+=== probe
+import app
+print(app.box(1))

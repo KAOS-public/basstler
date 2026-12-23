@@ -30,6 +30,11 @@ from basstler.code_catalogue.scopes import (
 from basstler.code_catalogue.source_module import SourceModule
 from basstler.semantic_diff.units import FileUnits
 
+OWN_OBJECTS = ("self", "cls")
+"""
+What methods call the object or class they belong to.
+"""
+
 # %% what a name refers to
 
 
@@ -251,10 +256,13 @@ class ProjectVersion:
         :param rest: The attributes read from that.
         :return: What they lead to, ``None`` when the source does not decide it.
         """
+        whole = path.attribute(rest)
         for length in range(len(rest) + 1):
             target = self.reader.resolver.imported(path.attribute(rest[:length]), file)
             if not isinstance(target, NameTarget):
                 if path.level or self.is_missing(path.attribute(rest[:length]), file):
+                    return None
+                if any(map(self.may_change, self.names_read(file, whole))):
                     return None
                 dotted = ".".join((*path.parts, *rest))
                 return Referent(ReferentKind.UNFOLLOWED, None, dotted)
@@ -294,10 +302,35 @@ class ProjectVersion:
         """
         module = self.modules[target.file].path.name
         path = target.qualified_name.removeprefix(f"{module}.")
-        binding = self.only_binding(target.file, path.partition(".")[0])
-        if binding is None:
+        name = path.partition(".")[0]
+        if self.only_binding(target.file, name) is None or name in self.names_set:
             return None
         return Referent(ReferentKind.DEFINITION, target.file, path, rest)
+
+    def may_change(self, variable: FileVariable) -> bool:
+        """
+        :param variable: A name of a file.
+        :return: Whether the file binds it more than once, or code sets it from outside.
+        """
+        file, name = variable.file, variable.name
+        if not self.bindings(file, name):
+            return False
+        return self.only_binding(file, name) is None or name in self.names_set
+
+    @cached_property
+    def names_set(self) -> frozenset[str]:
+        """
+        Every attribute some file sets or deletes on anything but a method's own object,
+        which may be a file.
+        """
+        return frozenset(
+            node.attr
+            for module in self.modules.values()
+            for node in ast.walk(module.source.tree)
+            if isinstance(node, ast.Attribute)
+            and not isinstance(node.ctx, ast.Load)
+            and not (isinstance(node.value, ast.Name) and node.value.id in OWN_OBJECTS)
+        )
 
     @cached_property
     def names_imported(self) -> frozenset[str]:

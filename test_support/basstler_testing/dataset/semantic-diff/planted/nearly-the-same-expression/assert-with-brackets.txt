@@ -1,0 +1,18 @@
+=== about
+A check with a message in brackets is always true.
+=== touched
+head app.py: assert (size > 2, "too small")
+=== base app.py
+def check(size):
+    assert size > 2, "too small"
+    return size
+=== head app.py
+def check(size):
+    assert (size > 2, "too small")
+    return size
+=== probe
+import app
+try:
+    print(app.check(1))
+except AssertionError:
+    print("refused")

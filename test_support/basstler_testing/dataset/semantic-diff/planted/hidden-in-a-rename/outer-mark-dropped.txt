@@ -1,0 +1,26 @@
+=== about
+A name is no longer declared to be the outer function's.
+=== touched
+base app.py: nonlocal count
+=== base app.py
+def tally():
+    count = 0
+
+    def add():
+        nonlocal count
+        count = 5
+
+    add()
+    return count
+=== head app.py
+def tally():
+    count = 0
+
+    def add():
+        count = 5
+
+    add()
+    return count
+=== probe
+import app
+print(app.tally())

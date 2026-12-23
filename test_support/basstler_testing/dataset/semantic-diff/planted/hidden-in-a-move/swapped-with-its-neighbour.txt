@@ -1,0 +1,26 @@
+=== about
+Two functions swap their bodies.
+=== touched
+head app.py: return found[0]
+head app.py: return found[-1]
+=== base app.py
+def low(values):
+    found = sorted(values)
+    return found[0]
+
+
+def high(values):
+    found = sorted(values)
+    return found[-1]
+=== head app.py
+def high(values):
+    found = sorted(values)
+    return found[0]
+
+
+def low(values):
+    found = sorted(values)
+    return found[-1]
+=== probe
+import app
+print(app.low([1, 2]), app.high([1, 2]))

@@ -1,0 +1,15 @@
+=== about
+The text shown as help becomes a comment.
+=== touched
+base app.py: """Shown."""
+=== base app.py
+def help_text():
+    """Shown."""
+    return help_text.__doc__
+=== head app.py
+def help_text():
+    # Shown.
+    return help_text.__doc__
+=== probe
+import app
+print(app.help_text())

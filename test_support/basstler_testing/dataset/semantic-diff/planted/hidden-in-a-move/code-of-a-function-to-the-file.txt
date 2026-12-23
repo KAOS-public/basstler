@@ -1,0 +1,20 @@
+=== about
+A line moves from a function to the file, so it runs once.
+=== touched
+head app.py: found = []
+=== base app.py
+def add(item):
+    found = []
+    found.append(item)
+    return len(found)
+=== head app.py
+found = []
+
+
+def add(item):
+    found.append(item)
+    return len(found)
+=== probe
+import app
+app.add(1)
+print(app.add(1))

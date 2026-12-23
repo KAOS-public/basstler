@@ -1,0 +1,17 @@
+=== about
+How a value is shown in a text.
+=== touched
+head app.py: found = f"{a!s}"
+=== base app.py
+def work(a, b):
+    found = (
+        f"{a!r}"
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = f"{a!s}"
+    return found
+=== probe
+import app
+print(app.work("x", 2))

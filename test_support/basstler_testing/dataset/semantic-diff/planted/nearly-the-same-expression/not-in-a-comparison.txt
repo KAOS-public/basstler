@@ -1,0 +1,17 @@
+=== about
+A not covers one part only.
+=== touched
+head app.py: found = not a and b
+=== base app.py
+def work(a, b):
+    found = (
+        not (a and b)
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = not a and b
+    return found
+=== probe
+import app
+print(app.work(0, 0))

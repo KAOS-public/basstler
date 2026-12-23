@@ -1,0 +1,28 @@
+=== about
+The name of an import is reused by a loop of the file.
+=== touched
+head app.py: for json in ("a", "b"):
+=== base app.py
+import json
+
+for name in ("a", "b"):
+    pass
+
+
+def show():
+    return json.dumps([])
+=== head app.py
+import json
+
+for json in ("a", "b"):
+    pass
+
+
+def show():
+    return json.dumps([])
+=== probe
+import app
+try:
+    print(app.show())
+except AttributeError:
+    print("missing")

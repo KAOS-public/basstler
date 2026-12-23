@@ -1,0 +1,13 @@
+=== about
+A generator returns its list.
+=== touched
+head app.py: return [1, 2]
+=== base app.py
+def numbers():
+    yield from [1, 2]
+=== head app.py
+def numbers():
+    return [1, 2]
+=== probe
+import app
+print(type(app.numbers()).__name__)

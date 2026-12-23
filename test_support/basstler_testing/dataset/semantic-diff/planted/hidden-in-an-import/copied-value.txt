@@ -1,0 +1,28 @@
+=== about
+A value read through its file is now copied when the file loads.
+=== touched
+head app.py: return LEVEL
+=== both state.py
+LEVEL = 1
+
+
+def raise_level():
+    global LEVEL
+    LEVEL += 1
+=== base app.py
+import state
+
+
+def level():
+    return state.LEVEL
+=== head app.py
+from state import LEVEL
+
+
+def level():
+    return LEVEL
+=== probe
+import app
+import state
+state.raise_level()
+print(app.level())

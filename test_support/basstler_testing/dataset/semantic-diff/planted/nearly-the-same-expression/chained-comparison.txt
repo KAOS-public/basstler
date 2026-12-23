@@ -1,0 +1,17 @@
+=== about
+Two comparisons become a chain.
+=== touched
+head app.py: found = a < b == True
+=== base app.py
+def work(a, b):
+    found = (
+        (a < b) == True
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = a < b == True
+    return found
+=== probe
+import app
+print(app.work(1, 2))

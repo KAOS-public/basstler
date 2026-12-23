@@ -1,0 +1,17 @@
+=== about
+Adding in place becomes adding to a new list.
+=== touched
+head app.py: items = items + [1]
+=== base app.py
+def add(items):
+    items += [1]
+    return items
+=== head app.py
+def add(items):
+    items = items + [1]
+    return items
+=== probe
+import app
+mine = []
+app.add(mine)
+print(mine)

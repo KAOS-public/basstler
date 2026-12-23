@@ -1,0 +1,19 @@
+=== about
+The same name from another library.
+=== touched
+head app.py: from ntpath import join
+=== base app.py
+from posixpath import join
+
+
+def path():
+    return join("a", "b")
+=== head app.py
+from ntpath import join
+
+
+def path():
+    return join("a", "b")
+=== probe
+import app
+print(app.path())

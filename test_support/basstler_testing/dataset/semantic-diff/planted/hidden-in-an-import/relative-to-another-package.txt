@@ -1,0 +1,32 @@
+=== about
+A file moves to another package; its relative import reaches another file.
+=== touched
+head two/app.py: from .size import SIZE
+=== both one/size.py
+SIZE = 1
+=== both two/size.py
+SIZE = 2
+=== base one/app.py
+from .size import SIZE
+
+
+def size():
+    return SIZE, "a", "b", "c"
+=== base two/__init__.py
+
+=== head one/__init__.py
+
+=== head two/__init__.py
+
+=== head two/app.py
+from .size import SIZE
+
+
+def size():
+    return SIZE, "a", "b", "c"
+=== probe
+try:
+    from one.app import size
+except ImportError:
+    from two.app import size
+print(size())

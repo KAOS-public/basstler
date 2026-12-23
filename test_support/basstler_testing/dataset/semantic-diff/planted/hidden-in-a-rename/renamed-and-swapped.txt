@@ -1,0 +1,17 @@
+=== about
+Two local names are exchanged in one place only.
+=== touched
+head app.py: high = min(a, b)
+=== base app.py
+def part(a, b):
+    low = min(a, b)
+    high = max(a, b)
+    return low, high
+=== head app.py
+def part(a, b):
+    high = min(a, b)
+    low = max(a, b)
+    return low, high
+=== probe
+import app
+print(app.part(1, 2))

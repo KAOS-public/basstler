@@ -1,0 +1,14 @@
+=== about
+A test's parameter is renamed; pytest gives it by name.
+=== touched
+head app.py: def give(length):
+=== base app.py
+def give(size):
+    return size + 1
+=== head app.py
+def give(length):
+    return length + 1
+=== probe
+import app
+import inspect
+print(list(inspect.signature(app.give).parameters))

@@ -1,0 +1,30 @@
+=== about
+An error is raised anew and loses where it came from.
+=== touched
+head app.py: raise Refused from None
+=== base app.py
+class Refused(Exception):
+    pass
+
+
+def go():
+    try:
+        int("x")
+    except ValueError as error:
+        raise Refused from error
+=== head app.py
+class Refused(Exception):
+    pass
+
+
+def go():
+    try:
+        int("x")
+    except ValueError as error:
+        raise Refused from None
+=== probe
+import app
+try:
+    app.go()
+except app.Refused as refused:
+    print(refused.__cause__)

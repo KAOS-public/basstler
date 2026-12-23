@@ -1,0 +1,27 @@
+=== about
+A function moves to a file where the constant it reads has another value.
+=== touched
+head more.py: return word, LIMIT
+=== base app.py
+LIMIT = 3
+
+
+def most():
+    word = "most"
+    return word, LIMIT
+=== base more.py
+LIMIT = 9
+=== head app.py
+from more import most
+
+LIMIT = 3
+=== head more.py
+LIMIT = 9
+
+
+def most():
+    word = "most"
+    return word, LIMIT
+=== probe
+import app
+print(app.most())

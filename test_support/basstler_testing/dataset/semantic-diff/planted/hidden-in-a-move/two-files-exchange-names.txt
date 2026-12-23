@@ -1,0 +1,45 @@
+=== about
+Two files are renamed to each other's name; the code in them does not change.
+=== touched
+head one.py: word = "two"
+=== both app.py
+import one
+
+
+def first():
+    return one.give()
+=== base one.py
+def give():
+    word = "one"
+    return word
+
+
+def more():
+    return "more", 1, 2, 3
+=== base two.py
+def give():
+    word = "two"
+    return word
+
+
+def less():
+    return "less", 1, 2, 3
+=== head two.py
+def give():
+    word = "one"
+    return word
+
+
+def more():
+    return "more", 1, 2, 3
+=== head one.py
+def give():
+    word = "two"
+    return word
+
+
+def less():
+    return "less", 1, 2, 3
+=== probe
+import app
+print(app.first())

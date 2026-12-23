@@ -1,0 +1,23 @@
+=== about
+A name is no longer declared to be the file's.
+=== touched
+base app.py: global count
+=== base app.py
+count = 0
+
+
+def add():
+    global count
+    count = 1
+    return count
+=== head app.py
+count = 0
+
+
+def add():
+    count = 1
+    return count
+=== probe
+import app
+app.add()
+print(app.count)

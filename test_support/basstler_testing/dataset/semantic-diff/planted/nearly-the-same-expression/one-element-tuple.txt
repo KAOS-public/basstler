@@ -1,0 +1,17 @@
+=== about
+Brackets around one value become a tuple.
+=== touched
+head app.py: found = (a,)
+=== base app.py
+def work(a, b):
+    found = (
+        a
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = (a,)
+    return found
+=== probe
+import app
+print(app.work(1, 2))

@@ -1,0 +1,30 @@
+=== about
+A method moves to a class of another name, where its name with two underscores means another one.
+=== touched
+head app.py: return self.__size
+=== base app.py
+class Store:
+    def __init__(self):
+        self.__size = 4
+
+    def size(self):
+        return self.__size
+
+
+class Big(Store):
+    pass
+=== head app.py
+class Store:
+    def __init__(self):
+        self.__size = 4
+
+
+class Big(Store):
+    def size(self):
+        return self.__size
+=== probe
+import app
+try:
+    print(app.Big().size())
+except AttributeError as error:
+    print("missing")

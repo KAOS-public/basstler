@@ -1,0 +1,17 @@
+The second set of planted changes: 55 changes of 4 kinds (hidden-in-a-move, hidden-in-a-rename,
+nearly-the-same-expression, hidden-in-an-import), written after the first set's holes were closed
+and before the tool was frozen. Its first run, at commit 10ec81135, called 3 of the 55 the same
+when the project does not say where its imports start and 2 when it does:
+
+MISS hidden-in-an-import/copied-value-set-from-outside (both)
+     app.py import  The added import changes nothing for the code that was there [] []
+     app.py import  The removed import was no longer used [] []
+     app.py function level Only how names are spelled changed; each still means the same thing [] []
+MISS hidden-in-an-import/moved-below-its-use (both)
+     (nothing was said of the file at all)
+MISS hidden-in-an-import/copied-value (only when the project does not say where imports start)
+     app.py import  The import may matter: LEVEL could not be followed to a definition [] [1]
+     app.py import  The removed import was no longer used [] []
+     app.py function level Only how names are spelled changed; each still means the same thing [] []
+
+One probe printed the same before and after (comprehension-condition) and was given other values.

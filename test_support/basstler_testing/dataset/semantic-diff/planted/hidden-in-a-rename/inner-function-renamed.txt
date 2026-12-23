@@ -1,0 +1,19 @@
+=== about
+An inner function is renamed; its name is shown.
+=== touched
+head app.py: def second():
+=== base app.py
+def make():
+    def first():
+        return 1
+
+    return first
+=== head app.py
+def make():
+    def second():
+        return 1
+
+    return second
+=== probe
+import app
+print(app.make().__name__)

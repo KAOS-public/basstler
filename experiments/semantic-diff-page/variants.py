@@ -143,6 +143,22 @@ class Variant(ABC):
         return {part: counts[part] for part in CodePart}
 
 
+# %% git's own diff
+
+
+@dataclass(frozen=True)
+class GitDiffVariant(Variant):
+    """
+    Proves nothing: what git shows, whitespace aside, is left.
+    """
+
+    def files_left(self) -> Iterator[LeftInFile]:
+        for change in self.python_files:
+            yield LeftInFile.between(
+                change.path, change.base_text or "", change.head_text or ""
+            )
+
+
 # %% A: what the review triage proves
 
 
@@ -255,17 +271,14 @@ class CompiledDefinitions:
 
 
 @dataclass(frozen=True)
-class CompiledCodeVariant(Variant):
+class CompiledCodeVariant(GitDiffVariant):
     """
     Takes out of git's diff every line in the body of a function that compiles to the
     same code at the same place, its comments aside.
     """
 
     def files_left(self) -> Iterator[LeftInFile]:
-        for change in self.python_files:
-            left = LeftInFile.between(
-                change.path, change.base_text or "", change.head_text or ""
-            )
+        for change, left in zip(self.python_files, super().files_left(), strict=True):
             if change.base_text is None or change.head_text is None:
                 yield left
                 continue

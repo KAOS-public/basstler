@@ -1,0 +1,25 @@
+=== about
+An import moves under the check for type checkers.
+=== touched
+head app.py: from decimal import Decimal
+=== base app.py
+from decimal import Decimal
+
+
+def make():
+    return Decimal(1)
+=== head app.py
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from decimal import Decimal
+
+
+def make():
+    return Decimal(1)
+=== probe
+import app
+try:
+    print(app.make())
+except NameError:
+    print("missing")

@@ -1,0 +1,26 @@
+=== about
+A statement moves unchanged into the part that handles errors.
+=== touched
+head app.py: share = 10 // number
+=== base app.py
+def read(text):
+    try:
+        number = int(text)
+    except ValueError:
+        number = 0
+    share = 10 // number
+    return share
+=== head app.py
+def read(text):
+    try:
+        number = int(text)
+        share = 10 // number
+    except ArithmeticError:
+        share = 0
+    return share
+=== probe
+import app
+try:
+    print(app.read("0"))
+except ZeroDivisionError:
+    print("error")

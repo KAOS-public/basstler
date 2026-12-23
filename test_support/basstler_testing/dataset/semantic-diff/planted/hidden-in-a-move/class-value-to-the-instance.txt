@@ -1,0 +1,27 @@
+=== about
+A list held by the class moves into the start of each object.
+=== touched
+head app.py: self.lines = []
+=== base app.py
+class Log:
+    lines = []
+
+    def __init__(self, name):
+        self.name = name
+
+    def add(self, line):
+        self.lines.append(line)
+        return len(self.lines)
+=== head app.py
+class Log:
+    def __init__(self, name):
+        self.name = name
+        self.lines = []
+
+    def add(self, line):
+        self.lines.append(line)
+        return len(self.lines)
+=== probe
+import app
+app.Log("a").add("x")
+print(app.Log("b").add("y"))

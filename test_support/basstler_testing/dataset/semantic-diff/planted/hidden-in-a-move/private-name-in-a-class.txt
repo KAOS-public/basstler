@@ -1,0 +1,24 @@
+=== about
+A function moves into a class, where a name with two underscores means another one.
+=== touched
+head app.py: box.__size = 4
+=== base app.py
+class Box:
+    pass
+
+
+def fill(box):
+    box.__size = 4
+    return sorted(vars(box))
+=== head app.py
+class Box:
+    @staticmethod
+    def fill(box):
+        box.__size = 4
+        return sorted(vars(box))
+
+
+fill = Box.fill
+=== probe
+import app
+print(app.fill(app.Box()))

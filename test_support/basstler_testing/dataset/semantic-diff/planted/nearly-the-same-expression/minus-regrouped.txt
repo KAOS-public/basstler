@@ -1,0 +1,17 @@
+=== about
+Brackets move over a minus.
+=== touched
+head app.py: found = a - b - 1
+=== base app.py
+def work(a, b):
+    found = (
+        a - (b - 1)
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = a - b - 1
+    return found
+=== probe
+import app
+print(app.work(5, 2))

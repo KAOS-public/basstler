@@ -1,0 +1,17 @@
+=== about
+Two dictionaries are merged the other way.
+=== touched
+head app.py: found = {**b, **a}
+=== base app.py
+def work(a, b):
+    found = (
+        {**a, **b}
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = {**b, **a}
+    return found
+=== probe
+import app
+print(app.work({1: 2}, {1: 3}))

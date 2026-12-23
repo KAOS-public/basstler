@@ -1,0 +1,17 @@
+=== about
+The format of a number in a text.
+=== touched
+head app.py: found = f"{a:<4}|{b}"
+=== base app.py
+def work(a, b):
+    found = (
+        f"{a:>4}|{b}"
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = f"{a:<4}|{b}"
+    return found
+=== probe
+import app
+print(app.work(1, 2))

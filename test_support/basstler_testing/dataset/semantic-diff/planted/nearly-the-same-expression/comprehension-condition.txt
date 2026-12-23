@@ -1,0 +1,17 @@
+=== about
+A condition moves to the outer loop.
+=== touched
+head app.py: found = [x * y for x in a if x for y in b]
+=== base app.py
+def work(a, b):
+    found = (
+        [x * y for x in a for y in b if y]
+    )
+    return found
+=== head app.py
+def work(a, b):
+    found = [x * y for x in a if x for y in b]
+    return found
+=== probe
+import app
+print(app.work([1, ""], [2]))

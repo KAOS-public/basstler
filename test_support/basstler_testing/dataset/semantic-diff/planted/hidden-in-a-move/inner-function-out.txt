@@ -1,0 +1,26 @@
+=== about
+A function defined in another one moves out and reads the file's value instead.
+=== touched
+head app.py: return size * rate
+=== base app.py
+rate = 2
+
+
+def price(rate):
+    def of(size):
+        return size * rate
+
+    return of(10)
+=== head app.py
+rate = 2
+
+
+def of(size):
+    return size * rate
+
+
+def price(rate):
+    return of(10)
+=== probe
+import app
+print(app.price(5))
