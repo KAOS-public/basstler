@@ -191,7 +191,8 @@ class EnvironmentAttempt:
 @dataclass(frozen=True, kw_only=True)
 class AbandonedEnvironmentRemoval(ChangingStep):
     """
-    Removes the package environments of projects that are gone.
+    Removes the package environments of projects that are gone; where a playbook leaves
+    it out, nothing else does.
     """
 
     @classproperty
