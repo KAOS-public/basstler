@@ -4,12 +4,15 @@ Every definition of one commit, read from its files without importing any of the
 
 from __future__ import annotations
 
+import codecs
 import gc
+import tokenize
 from collections.abc import Mapping
 from contextlib import ContextDecorator
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import cached_property
+from io import BytesIO
 from pathlib import PurePosixPath
 
 from basstler.code_catalogue.definitions import AnyDefinition, DefinitionRecord
@@ -31,6 +34,11 @@ from basstler.json_model import ValidatedJSONModel
 from basstler.locations import FileSuffix, WorkspaceLocation
 from basstler.text_file import UTF_8
 
+BYTE_ORDER_MARK_SUFFIX = "-sig"
+"""
+Ends the name Python gives the encoding of a file starting with a byte order mark.
+"""
+
 # %% files left out
 
 
@@ -41,12 +49,17 @@ class UnreadableFileReason(StrEnum):
 
     NOT_UTF_8 = "not UTF-8"
     """
-    Its bytes are not UTF-8 text.
+    Its bytes are not UTF-8 text, or it declares another encoding.
     """
 
     NOT_PYTHON = "not valid Python"
     """
     Its text does not parse.
+    """
+
+    TOO_DEEPLY_NESTED = "too deeply nested"
+    """
+    Python gives up parsing its text, which may be valid.
     """
 
     SYMBOLIC_LINK = "symbolic link"
@@ -150,6 +163,11 @@ class FileReading:
     What each path it imports by refers to.
     """
 
+    wildcard_answers: Mapping[str, bool]
+    """
+    Whether an ``import *`` in it may bind each name read above one.
+    """
+
     @classmethod
     def from_module(cls, module: SourceModule, resolver: ImportResolver) -> FileReading:
         """
@@ -159,7 +177,7 @@ class FileReading:
         """
         recording = RecordingImportResolver(resolver)
         definitions = DefinitionReader(module, recording).definitions()
-        return cls(module, definitions, recording.answers)
+        return cls(module, definitions, recording.answers, recording.wildcard_answers)
 
     def holds_under(self, resolver: ImportResolver) -> bool:
         """
@@ -170,6 +188,9 @@ class FileReading:
         return all(
             resolver.imported(path, self.module.file) == answer
             for path, answer in self.answers.items()
+        ) and all(
+            resolver.may_be_bound_by_wildcard(name, self.module.scopes) == answer
+            for name, answer in self.wildcard_answers.items()
         )
 
 
@@ -266,6 +287,7 @@ class CommitCatalogueReader:
                 path.suffix == FileSuffix.PYTHON
                 and content not in known
                 and self.is_text(content)
+                and self.declares_utf_8(content)
             ):
                 known[content] = ParsedSource(
                     content.decode(UTF_8).removeprefix("\ufeff")
@@ -279,6 +301,20 @@ class CommitCatalogueReader:
         :return: Whether it is UTF-8.
         """
         return content.decode(UTF_8, "replace").encode(UTF_8) == content
+
+    @staticmethod
+    def declares_utf_8(content: bytes) -> bool:
+        """
+        :param content: The content of a Python file that is UTF-8 text.
+        :return: Whether Python reads it as such, as no comment names another encoding.
+        """
+        try:
+            declared, _ = tokenize.detect_encoding(BytesIO(content).readline)
+        except SyntaxError:
+            return False
+        return codecs.lookup(declared.removesuffix(BYTE_ORDER_MARK_SUFFIX)) == (
+            codecs.lookup(UTF_8)
+        )
 
     @cached_property
     def unreadable_files(self) -> tuple[UnreadableFile, ...]:
@@ -300,7 +336,11 @@ class CommitCatalogueReader:
         if path in self.tree.symbolic_links:
             return UnreadableFileReason.SYMBOLIC_LINK
         if path in self.sources:
-            return UnreadableFileReason.NOT_PYTHON
+            return (
+                UnreadableFileReason.TOO_DEEPLY_NESTED
+                if self.sources[path].is_too_deeply_nested
+                else UnreadableFileReason.NOT_PYTHON
+            )
         return UnreadableFileReason.NOT_UTF_8
 
     @cached_property

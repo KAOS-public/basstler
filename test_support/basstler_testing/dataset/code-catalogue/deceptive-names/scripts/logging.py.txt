@@ -1,0 +1,7 @@
+"""
+A module beside a script, which running the script finds first.
+"""
+
+
+class Handler:
+    pass

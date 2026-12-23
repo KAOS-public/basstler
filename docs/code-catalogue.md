@@ -74,8 +74,8 @@ nothing and is listed in `unreadable_project_files`.
   as written.
 - The order of imports, and definitions a string or a call builds while running.
 - What Python finds beside a script it runs: an import is read from the import roots, so
-  a module of a script's own directory never stands before an installed one.
-- What an `import *` written below a definition of the same name puts in its place.
+  a module of a script's own directory never stands before an installed one. A module of
+  the standard library's name is the exception: the import is unknown.
 
 ## Records
 
@@ -436,8 +436,9 @@ Why a file's definitions are not in the catalogue.
 
 | Value | Meaning |
 |---|---|
-| `not UTF-8` | Its bytes are not UTF-8 text. |
+| `not UTF-8` | Its bytes are not UTF-8 text, or it declares another encoding. |
 | `not valid Python` | Its text does not parse. |
+| `too deeply nested` | Python gives up parsing its text, which may be valid. |
 | `symbolic link` | It is a symbolic link, whose target is not followed. |
 
 ### MatchRule
@@ -581,4 +582,6 @@ Why reading the source alone leaves a fact unknown.
 | `module not found` | The commit holds part of the package it is imported from, but not that module. |
 | `several modules` | Several files of the commit are imported by that module's name. |
 | `undeclared import root` | A file of the commit may be that module, but no project file declares the import root it would be imported from. |
-| `unreadable module` | The module it is imported from is not valid Python. |
+| `unreadable module` | The module it is imported from cannot be read. |
+| `standard module too` | The commit and the standard library each have a module of that name, and the import path decides which is imported. |
+| `private name` | The name starts with two underscores, and Python puts the name of the class before it where a class body reads or binds it. |

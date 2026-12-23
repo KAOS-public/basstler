@@ -1313,6 +1313,28 @@ class CodeCatalogueSample(PathEnumeration):
     string that is no expression.
     """
 
+    DECEPTIVE_NAMES = DIRECTORY / "deceptive-names"
+    """
+    Classes deriving from names that seem to refer to one definition and, once Python
+    runs the file, may refer to another.
+    """
+
+    ROOT_PACKAGE = DIRECTORY / "root-package"
+    """
+    A package whose directory is the root of the commit.
+    """
+
+    LIMITS = DIRECTORY / "limits"
+    """
+    Files with an expression nested deeper, or a number longer, than Python's own limits
+    allow, and one declaring another encoding than UTF-8.
+    """
+
+    GENERIC_ALIAS = DIRECTORY / "generic-alias.py.txt"
+    """
+    A type alias declaring type parameters.
+    """
+
 
 class CodeModificationSnippet(PathEnumeration):
     """

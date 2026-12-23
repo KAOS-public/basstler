@@ -1324,7 +1324,9 @@
     "module not found",
     "several modules",
     "undeclared import root",
-    "unreadable module"
+    "unreadable module",
+    "standard module too",
+    "private name"
    ],
    "title": "UnknownReason",
    "type": "string"
@@ -1399,6 +1401,7 @@
    "enum": [
     "not UTF-8",
     "not valid Python",
+    "too deeply nested",
     "symbolic link"
    ],
    "title": "UnreadableFileReason",

@@ -107,7 +107,19 @@ class UnknownReason(StrEnum):
 
     UNREADABLE_MODULE = "unreadable module"
     """
-    The module it is imported from is not valid Python.
+    The module it is imported from cannot be read.
+    """
+
+    STANDARD_MODULE_TOO = "standard module too"
+    """
+    The commit and the standard library each have a module of that name, and the import
+    path decides which is imported.
+    """
+
+    PRIVATE_NAME = "private name"
+    """
+    The name starts with two underscores, and Python puts the name of the class before
+    it where a class body reads or binds it.
     """
 
 

@@ -528,6 +528,6 @@ class ImportRoots:
         if declared:
             return declared[0]
         start = path.parent
-        while start in self.package_directories:
+        while start in self.package_directories and start.parts:
             start = start.parent
         return ModulePath(".".join(self.module_names(path.relative_to(start))), None)

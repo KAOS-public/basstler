@@ -1,0 +1,31 @@
+"""
+Names Python changes inside a class, and names every module has of its own.
+"""
+
+
+class __Hidden:
+    pass
+
+
+class OfHidden(__Hidden):
+    pass
+
+
+class Holder:
+    class __Held:
+        pass
+
+    class OfPrivate(__Hidden):
+        pass
+
+    def method(self):
+        class OfPrivateInMethod(__Hidden):
+            pass
+
+
+class OfHeld(Holder.__Held):
+    pass
+
+
+class OfModuleAttribute(__spec__):
+    pass

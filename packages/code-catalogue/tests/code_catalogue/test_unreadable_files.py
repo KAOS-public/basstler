@@ -4,6 +4,7 @@ Tests for the files of a commit the catalogue cannot read.
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path, PurePosixPath
 
 from basstler.code_catalogue.catalogue import (
@@ -75,4 +76,35 @@ def test_a_file_that_becomes_a_symbolic_link_is_undecided_not_empty(tmp_path: Pa
     }
     LineAccount(ComparisonDocument.from_comparison(comparison)).assert_adds_up_to(
         comparison.changed_lines
+    )
+
+
+# %% Python's own limits
+
+
+def test_code_past_pythons_limits_is_read_or_named_as_unreadable(tmp_path: Path):
+    """
+    A deep expression and a long number are read; an expression Python itself cannot
+    parse and a file of another encoding are named with the reason, never read wrongly.
+    """
+    recursion_limit = sys.getrecursionlimit()
+    digit_limit = sys.get_int_max_str_digits()
+    catalogue = SampleCommits.catalogue_of(tmp_path, CodeCatalogueSample.LIMITS)
+    assert {one.qualified_name for one in catalogue.definitions} == {
+        "deep",
+        "deep.add",
+        "deep.Below",
+        "long_number",
+        "long_number.NUMBER",
+        "long_number.Below",
+    }
+    assert catalogue.unreadable_files == (
+        UnreadableFile(PurePosixPath("latin.py"), UnreadableFileReason.NOT_UTF_8),
+        UnreadableFile(
+            PurePosixPath("too_deep.py"), UnreadableFileReason.TOO_DEEPLY_NESTED
+        ),
+    )
+    assert (sys.getrecursionlimit(), sys.get_int_max_str_digits()) == (
+        recursion_limit,
+        digit_limit,
     )

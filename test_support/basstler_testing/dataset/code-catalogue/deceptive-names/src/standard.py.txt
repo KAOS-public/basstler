@@ -1,0 +1,14 @@
+"""
+Classes deriving from modules the commit and the standard library may both have.
+"""
+
+import logging
+import queue
+
+
+class OfQueue(queue.Queue):
+    pass
+
+
+class OfLogging(logging.Handler):
+    pass

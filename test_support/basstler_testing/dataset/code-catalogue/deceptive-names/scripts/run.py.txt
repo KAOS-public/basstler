@@ -1,0 +1,14 @@
+"""
+A script beside a module of the name of one of the standard library.
+"""
+
+import json
+import logging
+
+
+class OfLogging(logging.Handler):
+    pass
+
+
+class OfJSON(json.JSONDecoder):
+    pass

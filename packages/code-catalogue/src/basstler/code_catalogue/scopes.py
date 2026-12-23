@@ -35,6 +35,19 @@ class QualifiedNamePart(StrEnum):
     Stands between a function's name and what is defined in it.
     """
 
+    PRIVATE_MARK = "__"
+    """
+    Starts a name Python puts the name of the class before, where a class body holds it.
+    """
+
+    @classmethod
+    def is_private(cls, name: str) -> bool:
+        """
+        :param name: A name.
+        :return: Whether Python changes it within a class.
+        """
+        return name.startswith(cls.PRIVATE_MARK) and not name.endswith(cls.PRIVATE_MARK)
+
 
 @dataclass(frozen=True)
 class LocalPath:
@@ -259,17 +272,25 @@ class Scope:
     run.
     """
 
+    names_above_wildcard: frozenset[str] = frozenset()
+    """
+    The names a module binds above an ``import *``, which may bind them again.
+    """
+
+    global_names: frozenset[str] = frozenset()
+    """
+    The names a class or function binds in the module, by ``global``.
+    """
+
     @classmethod
     def from_bindings(
         cls,
         kind: ScopeKind,
         bindings: Iterable[tuple[str, NameBinding]],
-        conditional_names: frozenset[str] = frozenset(),
     ) -> Scope:
         """
         :param kind: Whose names they are.
         :param bindings: Each name bound, with what it is bound to.
-        :param conditional_names: As :attr:`conditional_names`.
         :return: The scope of those names.
         """
         collected: dict[str, set[NameBinding]] = {}
@@ -279,7 +300,6 @@ class Scope:
             kind,
             {name: frozenset(bound) for name, bound in collected.items()},
             WILDCARD in collected,
-            conditional_names,
         )
 
 
@@ -401,8 +421,10 @@ class ReadingContext:
     def member_path(self, name: str) -> LocalPath:
         """
         :param name: The name of a definition in the body.
-        :return: Its path.
+        :return: Its path, that of a module's own when the body declares it ``global``.
         """
+        if self.scopes and name in self.scopes[0].global_names:
+            return LocalPath().member(name)
         if self.kind is ScopeKind.FUNCTION:
             return self.path.inside_function.member(name)
         return self.path.member(name)
@@ -482,20 +504,53 @@ class ScopeReader:
             if isinstance(node, ast.Global)
             for name in node.names
         )
-        return Scope.from_bindings(
+        scope = Scope.from_bindings(
             ScopeKind.MODULE,
             (
                 *self.bindings_in(self.source.tree.body, LocalPath(), is_module=True),
                 *rebound,
             ),
-            frozenset(
+        )
+        return replace(
+            scope,
+            conditional_names=frozenset(
                 name
                 for statement in self.source.tree.body
                 if not isinstance(statement, DefinitionNode)
                 for block in self.blocks_of(statement)
                 for name, _ in self.bindings_in(block, LocalPath(), is_module=True)
             ),
+            names_above_wildcard=(
+                self.names_above_wildcard(scope)
+                if scope.has_wildcard_import
+                else frozenset()
+            ),
         )
+
+    def names_above_wildcard(self, scope: Scope) -> frozenset[str]:
+        """
+        :param scope: The names the file's top level binds, an ``import *`` among them.
+        :return: Those bound above the last ``import *``.
+        """
+        statements = self.own_statements(self.source.tree.body)
+        wildcard = max(
+            SourcePosition.end_of(node)
+            for node in statements
+            for imported in self.names_imported_by(node)
+            if imported.bound_name == WILDCARD
+        )
+        imported_above = {
+            imported.bound_name
+            for node in statements
+            for imported in self.names_imported_by(node)
+            if SourcePosition.end_of(node) < wildcard
+        }
+        return frozenset(imported_above - {WILDCARD}) | {
+            name
+            for name, bindings in scope.bindings.items()
+            for binding in bindings
+            if isinstance(binding, DefinitionBinding) and binding.end < wildcard
+        }
 
     def class_scope(self, node: ast.ClassDef, path: LocalPath) -> Scope:
         """
@@ -503,7 +558,9 @@ class ScopeReader:
         :param path: Where it is.
         :return: The names its body binds.
         """
-        return Scope.from_bindings(ScopeKind.CLASS, self.bindings_in(node.body, path))
+        return self.scope_within(
+            ScopeKind.CLASS, node, self.bindings_in(node.body, path)
+        )
 
     def function_scope(self, node: FunctionNode, path: LocalPath) -> Scope:
         """
@@ -511,20 +568,87 @@ class ScopeReader:
         :param path: Where it is.
         :return: The names its parameters and its body bind.
         """
-        parameters = (
+        parameters = tuple(
             (parameter.arg, UnrecordedBinding())
             for parameter in ast.walk(node.args)
             if isinstance(parameter, ast.arg)
         )
-        return Scope.from_bindings(
+        scope = self.scope_within(
             ScopeKind.FUNCTION,
+            node,
             (*parameters, *self.bindings_in(node.body, path.inside_function)),
+        )
+        if ast.Nonlocal not in self.declarations:
+            return scope
+        bound_within = self.names_declared(
+            ast.Nonlocal, self.statements_in(node.body, enters_definitions=True)
+        )
+        return replace(
+            scope,
+            bindings={
+                name: (
+                    bindings | {UnrecordedBinding()}
+                    if name in bound_within
+                    else bindings
+                )
+                for name, bindings in scope.bindings.items()
+            },
+        )
+
+    def scope_within(
+        self,
+        kind: ScopeKind,
+        node: DefinitionNode,
+        bindings: Iterable[tuple[str, NameBinding]],
+    ) -> Scope:
+        """
+        :param kind: Whether *node* is a class or a function.
+        :param node: The class or function.
+        :param bindings: Each name its body binds, with what it is bound to.
+        :return: Its scope, without the names it binds in a scope around it.
+        """
+        if not self.declarations:
+            return Scope.from_bindings(kind, bindings)
+        own = self.own_statements(node.body)
+        global_names = self.names_declared(ast.Global, own)
+        elsewhere = global_names | self.names_declared(ast.Nonlocal, own)
+        return replace(
+            Scope.from_bindings(
+                kind, ((name, one) for name, one in bindings if name not in elsewhere)
+            ),
+            global_names=global_names,
+        )
+
+    @cached_property
+    def declarations(self) -> frozenset[type[ast.Global | ast.Nonlocal]]:
+        """
+        Which of ``global`` and ``nonlocal`` the file has.
+        """
+        return frozenset(
+            type(node)
+            for node in self.every_statement
+            if isinstance(node, (ast.Global, ast.Nonlocal))
         )
 
     @staticmethod
-    def type_parameter_scope(node: DefinitionNode, path: LocalPath) -> Scope:
+    def names_declared(
+        kind: type[ast.Global | ast.Nonlocal], statements: Iterable[ast.AST]
+    ) -> frozenset[str]:
         """
-        :param node: A function or class definition.
+        :param kind: ``global`` or ``nonlocal``.
+        :param statements: Statements.
+        :return: The names they declare so.
+        """
+        return frozenset(
+            name for node in statements if isinstance(node, kind) for name in node.names
+        )
+
+    @staticmethod
+    def type_parameter_scope(
+        node: DefinitionNode | ast.TypeAlias, path: LocalPath
+    ) -> Scope:
+        """
+        :param node: A function or class definition, or a type alias.
         :param path: Where it is.
         :return: The type parameters it declares.
         """

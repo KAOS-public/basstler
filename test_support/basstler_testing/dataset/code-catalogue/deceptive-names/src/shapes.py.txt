@@ -1,0 +1,7 @@
+"""
+Shapes another module imports by a wildcard.
+"""
+
+
+class Replaced:
+    pass

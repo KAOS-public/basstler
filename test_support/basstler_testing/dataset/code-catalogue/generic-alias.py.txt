@@ -1,0 +1,5 @@
+"""
+A type alias with type parameters.
+"""
+
+type Pair[First: int, *Rest] = tuple[First, *Rest]

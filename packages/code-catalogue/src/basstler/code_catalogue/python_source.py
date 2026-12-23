@@ -6,8 +6,10 @@ imports bind.
 from __future__ import annotations
 
 import ast
+import sys
 from collections.abc import Iterator
-from dataclasses import dataclass
+from contextlib import ContextDecorator
+from dataclasses import dataclass, field
 from functools import cached_property
 
 from basstler.json_model import ValidatedJSONModel
@@ -21,6 +23,56 @@ ANNOTATIONS_FEATURE = "annotations"
 """
 What a file imports from :data:`FUTURE_MODULE` to keep its annotations as text.
 """
+
+# %% Python's own limits
+
+
+@dataclass
+class LiftedLimits(ContextDecorator):
+    """
+    Lets Python follow code nested as deep, and write numbers as long, as a file it can
+    parse holds.
+    """
+
+    recursion_limit: int = 200_000
+    """
+    How many calls may wait for one another, some thirty for each level the parser
+    allows.
+    """
+
+    unlimited_digits: int = 0
+    """
+    What Python takes for no limit on the digits of a number it writes.
+    """
+
+    recursion_limit_before: int = field(init=False)
+    """
+    What Python limited waiting calls to before.
+    """
+
+    digit_limit_before: int = field(init=False)
+    """
+    What Python limited the digits of a number to before.
+    """
+
+    def __enter__(self) -> None:
+        """
+        Lift both limits.
+        """
+        self.recursion_limit_before = sys.getrecursionlimit()
+        self.digit_limit_before = sys.get_int_max_str_digits()
+        sys.setrecursionlimit(max(self.recursion_limit, self.recursion_limit_before))
+        sys.set_int_max_str_digits(self.unlimited_digits)
+
+    def __exit__(self, *failure: object) -> None:
+        """
+        Set both as before, whether or not the work failed.
+
+        :param failure: What the work raised, which is not handled.
+        """
+        sys.setrecursionlimit(self.recursion_limit_before)
+        sys.set_int_max_str_digits(self.digit_limit_before)
+
 
 # %% one import binding
 
@@ -155,6 +207,12 @@ class SourcePosition:
 # %% the file
 
 
+TOO_DEEP_FAILURES = (MemoryError, RecursionError)
+"""
+What parsing raises on code nested deeper than the parser follows.
+"""
+
+
 @dataclass(frozen=True)
 class ParsedSource:
     """
@@ -178,18 +236,32 @@ class ParsedSource:
         The file's syntax tree.
 
         :raises SyntaxError: If the file is not valid Python.
+        :raises MemoryError: If it is nested too deeply to parse, as
+            :class:`RecursionError`.
         """
         return ast.parse(self.text)
 
     @cached_property
     def parses(self) -> bool:
         """
-        Whether the text is valid Python.
+        Whether the text is valid Python that Python can parse.
         """
         try:
             return isinstance(self.tree, ast.Module)
+        except (SyntaxError, *TOO_DEEP_FAILURES):
+            return False
+
+    @cached_property
+    def is_too_deeply_nested(self) -> bool:
+        """
+        Whether Python gives up parsing the text, so it may be valid.
+        """
+        try:
+            return not isinstance(self.tree, ast.Module)
         except SyntaxError:
             return False
+        except TOO_DEEP_FAILURES:
+            return True
 
     @cached_property
     def keeps_annotations_as_text(self) -> bool:

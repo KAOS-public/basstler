@@ -1,0 +1,3 @@
+"""
+A package whose directory is the root of the commit.
+"""

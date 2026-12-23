@@ -39,9 +39,27 @@ BUILTINS = "builtins"
 The module defining the names every file may use without importing them.
 """
 
-BUILTIN_NAMES = frozenset(dir(builtins))
+MODULE_ATTRIBUTES = frozenset(
+    (
+        "__annotations__",
+        "__builtins__",
+        "__cached__",
+        "__doc__",
+        "__file__",
+        "__loader__",
+        "__name__",
+        "__package__",
+        "__path__",
+        "__spec__",
+    )
+)
 """
-The names it defines.
+The names Python binds in every module itself.
+"""
+
+BUILTIN_NAMES = frozenset(dir(builtins)) - MODULE_ATTRIBUTES
+"""
+The names it defines that a file sees.
 """
 
 TYPING_MODULES = ("typing", "typing_extensions")
@@ -193,6 +211,14 @@ class ImportResolver(ABC):
         :return: What it refers to.
         """
 
+    @abstractmethod
+    def may_be_bound_by_wildcard(self, name: str, module: ModuleScopes) -> bool:
+        """
+        :param name: A name.
+        :param module: A module.
+        :return: Whether an ``import *`` in the module may bind the name.
+        """
+
 
 class ImportPathOnly(ImportResolver):
     """
@@ -206,6 +232,9 @@ class ImportPathOnly(ImportResolver):
         followed: frozenset[FollowedImport] = frozenset(),
     ) -> Resolution:
         return NameTarget(str(path))
+
+    def may_be_bound_by_wildcard(self, name: str, module: ModuleScopes) -> bool:
+        return module.top_level.has_wildcard_import
 
 
 @dataclass(frozen=True)
@@ -225,6 +254,11 @@ class RecordingImportResolver(ImportResolver):
     What each path asked for refers to, for the one file asking.
     """
 
+    wildcard_answers: dict[str, bool] = field(default_factory=dict)
+    """
+    Whether an ``import *`` of that file may bind each name asked for.
+    """
+
     def imported(
         self,
         path: ImportPath,
@@ -234,6 +268,13 @@ class RecordingImportResolver(ImportResolver):
         if path not in self.answers:
             self.answers[path] = self.resolver.imported(path, importer)
         return self.answers[path]
+
+    def may_be_bound_by_wildcard(self, name: str, module: ModuleScopes) -> bool:
+        if name not in self.wildcard_answers:
+            self.wildcard_answers[name] = self.resolver.may_be_bound_by_wildcard(
+                name, module
+            )
+        return self.wildcard_answers[name]
 
 
 # %% names within a module
@@ -273,12 +314,16 @@ class ModuleResolver:
         """
         visible = (*scopes, self.module.top_level)
         name = path[0]
+        if self.is_changed_in_class(path, scopes):
+            return UnknownReason.PRIVATE_NAME
         for position, scope in enumerate(visible):
             bindings = scope.bindings.get(name)
             if bindings is None:
                 continue
             if len(bindings) > 1:
                 return self.bound_to_several(bindings, path[1:])
+            if scope is self.module.top_level and self.may_be_replaced(name):
+                return UnknownReason.WILDCARD_IMPORT
             binding = next(iter(bindings))
             is_early = (
                 reading is not None
@@ -301,7 +346,30 @@ class ModuleResolver:
             return UnknownReason.WILDCARD_IMPORT
         if name in BUILTIN_NAMES:
             return NameTarget(QualifiedNamePart.SEPARATOR.join((BUILTINS, *path)))
+        if name in MODULE_ATTRIBUTES:
+            return UnknownReason.VALUE_WITHOUT_RECORD
         return UnknownReason.NAME_NOT_BOUND
+
+    def may_be_replaced(self, name: str) -> bool:
+        """
+        :param name: A name the module binds.
+        :return: Whether an ``import *`` below may bind it again.
+        """
+        return (
+            name in self.module.top_level.names_above_wildcard
+            and self.imports.may_be_bound_by_wildcard(name, self.module)
+        )
+
+    @staticmethod
+    def is_changed_in_class(path: tuple[str, ...], scopes: tuple[Scope, ...]) -> bool:
+        """
+        :param path: A dotted name.
+        :param scopes: The scopes seen from where it is, without the module's top level.
+        :return: Whether a class around it may change one of its names.
+        """
+        return any(
+            scope.kind is not ScopeKind.TYPE_PARAMETERS for scope in scopes
+        ) and any(QualifiedNamePart.is_private(name) for name in path)
 
     @staticmethod
     def is_bound_outside(name: str, scopes: tuple[Scope, ...]) -> bool:
@@ -340,6 +408,8 @@ class ModuleResolver:
         bindings = self.module.top_level.bindings.get(path[0], frozenset())
         if len(bindings) > 1:
             return self.bound_to_several(bindings, path[1:])
+        if bindings and self.may_be_replaced(path[0]):
+            return UnknownReason.WILDCARD_IMPORT
         if bindings:
             return self.bound_to(next(iter(bindings)), path[1:], followed)
         if self.module.top_level.has_wildcard_import:
@@ -375,6 +445,8 @@ class ModuleResolver:
         class_scope = self.module.classes.get(binding.path)
         if class_scope is None:
             return UnknownReason.ATTRIBUTE_OF_VALUE
+        if QualifiedNamePart.is_private(attributes[0]):
+            return UnknownReason.PRIVATE_NAME
         members = class_scope.bindings.get(attributes[0], frozenset())
         if len(members) > 1:
             return self.bound_to_several(members, attributes[1:])
@@ -470,6 +542,8 @@ class CommitImportResolver(ImportResolver):
         followed |= {step}
         if path.level > len(importer.parents):
             return UnknownReason.MODULE_NOT_FOUND
+        if self.is_standard_module_too(path, importer):
+            return UnknownReason.STANDARD_MODULE_TOO
         module = self.module_at(path, importer, path.module_length)
         for length, name in enumerate(
             path.parts[path.module_length :], path.module_length
@@ -491,6 +565,22 @@ class CommitImportResolver(ImportResolver):
         if path.level:
             return UnknownReason.MODULE_NOT_FOUND
         return self.imported_from_outside(path)
+
+    def is_standard_module_too(self, path: ImportPath, importer: PurePosixPath) -> bool:
+        """
+        :param path: What an import names.
+        :param importer: The file importing it.
+        :return: Whether it starts at a module of the standard library's name that the
+            commit holds too, under an import root or beside a script.
+        """
+        package = path.parts[0] if path.parts else ""
+        if path.level or package not in sys.stdlib_module_names:
+            return False
+        is_script = self.files[importer].name in self.undeclared
+        return package in self.packages or (
+            is_script
+            and self.module_in(importer.parent / package, is_package=False) is not None
+        )
 
     def module_at(
         self, path: ImportPath, importer: PurePosixPath, length: int
@@ -533,6 +623,35 @@ class CommitImportResolver(ImportResolver):
             if candidate in self.files:
                 return self.files[candidate]
         return None
+
+    def may_be_bound_by_wildcard(
+        self,
+        name: str,
+        module: ModuleScopes,
+        seen: frozenset[PurePosixPath] = frozenset(),
+    ) -> bool:
+        """
+        :param seen: The files already looked at, so a cycle ends.
+        """
+        if module.file in seen:
+            return False
+        for binding in module.top_level.bindings.get(WILDCARD, ()):
+            if not isinstance(binding, ImportedBinding):
+                continue
+            path = binding.path
+            source = (
+                self.module_at(path, module.file, len(path.parts))
+                if path.level <= len(module.file.parents)
+                else None
+            )
+            if (
+                not isinstance(source, ModuleScopes)
+                or name in source.top_level.bindings
+                or self.holds_in(source, name)
+                or self.may_be_bound_by_wildcard(name, source, seen | {module.file})
+            ):
+                return True
+        return False
 
     def holds_in(self, package: ModuleScopes, name: str) -> bool:
         """
@@ -687,7 +806,9 @@ class PackageAttribute:
         """
         if self.bindings and not self.binds_only_submodule:
             return UnknownReason.SEVERAL_BINDINGS
-        if not self.bindings and self.may_be_bound_by_wildcard(self.package):
+        if not self.bindings and self.resolver.may_be_bound_by_wildcard(
+            self.name, self.package
+        ):
             return UnknownReason.WILDCARD_IMPORT
         return self.submodule
 
@@ -742,31 +863,3 @@ class PackageAttribute:
             and self.resolver.module_at(path, self.package.file, length)
             is self.submodule
         )
-
-    def may_be_bound_by_wildcard(
-        self, module: ModuleScopes, seen: frozenset[PurePosixPath] = frozenset()
-    ) -> bool:
-        """
-        :param module: The package, or a module an ``import *`` of it reads.
-        :param seen: The files already looked at, so a cycle ends.
-        :return: Whether an ``import *`` in the module may bind the name.
-        """
-        if module.file in seen:
-            return False
-        for binding in module.top_level.bindings.get(WILDCARD, ()):
-            if not isinstance(binding, ImportedBinding):
-                continue
-            path = binding.path
-            source = (
-                self.resolver.module_at(path, module.file, len(path.parts))
-                if path.level <= len(module.file.parents)
-                else None
-            )
-            if (
-                not isinstance(source, ModuleScopes)
-                or self.name in source.top_level.bindings
-                or self.resolver.holds_in(source, self.name)
-                or self.may_be_bound_by_wildcard(source, seen | {module.file})
-            ):
-                return True
-        return False

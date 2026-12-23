@@ -1,0 +1,38 @@
+"""
+Names a function around, or the whole file, holds and a function in it binds.
+"""
+
+
+def outer():
+    class Rebound:
+        pass
+
+    class Kept:
+        pass
+
+    def inner():
+        nonlocal Rebound
+        Rebound = int
+
+        class OfNonlocal(Rebound):
+            pass
+
+    inner()
+
+    class OfRebound(Rebound):
+        pass
+
+    class OfKept(Kept):
+        pass
+
+
+def define():
+    global Global, build
+
+    class Global:
+        class Held:
+            pass
+
+    def build():
+        class Local:
+            pass

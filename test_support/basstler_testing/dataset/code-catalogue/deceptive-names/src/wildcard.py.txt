@@ -1,0 +1,30 @@
+"""
+A wildcard import below two classes, one of which it replaces.
+"""
+
+
+class Replaced:
+    pass
+
+
+class Kept:
+    pass
+
+
+from shapes import *
+
+
+class OfReplaced(Replaced):
+    pass
+
+
+class OfKept(Kept):
+    pass
+
+
+class Below:
+    pass
+
+
+class OfBelow(Below):
+    pass

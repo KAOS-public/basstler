@@ -1,0 +1,7 @@
+"""
+A module of the name of one of the standard library.
+"""
+
+
+class Queue:
+    pass

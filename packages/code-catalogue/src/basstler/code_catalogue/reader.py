@@ -33,7 +33,12 @@ from basstler.code_catalogue.definitions import (
     ValueDefinition,
 )
 from basstler.code_catalogue.module_paths import ModulePath
-from basstler.code_catalogue.python_source import FUTURE_MODULE, LineSpan, ParsedSource
+from basstler.code_catalogue.python_source import (
+    FUTURE_MODULE,
+    LiftedLimits,
+    LineSpan,
+    ParsedSource,
+)
 from basstler.code_catalogue.references import (
     Annotation,
     AnyReference,
@@ -277,6 +282,7 @@ class DefinitionReader:
 
     # %%% every definition
 
+    @LiftedLimits()
     def definitions(self) -> tuple[AnyDefinition, ...]:
         """
         :return: The file's module, then every definition in it, at any depth, in the
@@ -398,7 +404,8 @@ class DefinitionReader:
         """
         :param node: An assignment at the file's top level.
         :param context: The top level.
-        :return: The record of each name it assigns.
+        :return: The record of each name it assigns, then of each type parameter an
+            alias declares.
         """
         documentation = self.module_documentation_below.get(node)
         last = documentation or node
@@ -418,6 +425,15 @@ class DefinitionReader:
                 else None,
                 documentation,
                 NormalisedCode.from_nodes((node,)).hash,
+            )
+        if isinstance(node, ast.TypeAlias):
+            path = context.member_path(node.name.id)
+            yield from self.type_parameters(
+                node,
+                path,
+                context.with_scope(
+                    self.module.scope_reader.type_parameter_scope(node, path)
+                ),
             )
 
     def value_definition(
@@ -465,10 +481,13 @@ class DefinitionReader:
         )
 
     def type_parameters(
-        self, node: DefinitionNode, path: LocalPath, context: ReadingContext
+        self,
+        node: DefinitionNode | ast.TypeAlias,
+        path: LocalPath,
+        context: ReadingContext,
     ) -> Iterator[ValueDefinition]:
         """
-        :param node: A function or class definition.
+        :param node: A function or class definition, or a type alias.
         :param path: Where it is.
         :param context: The place its annotations are read, seeing its type parameters.
         :return: The record of each type parameter it declares.
