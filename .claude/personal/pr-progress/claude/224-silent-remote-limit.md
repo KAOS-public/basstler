@@ -5,4 +5,5 @@
 - the judge's points of the first round; main 1fe7a39d merged in; suites green at 8f8c8e34
 
 **Next**
-- the judge's second report; no push before it; Windows tests after that
+- judged fit at 8f8c8e34, lands with the next batch: no push
+- in the next pull request here: `silence_limit` for `network_timeout`; tests for the descriptor at 100 or above, the write end not inherited, the read end closed, `leave_refused_entries` in `remove_abandoned`, a runner with only a total limit, `recorded_site` with the total limit
