@@ -28,6 +28,7 @@ from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
 from basstler.git.remote_traffic import RemoteTraffic
+from basstler.git.unfinished_packs import UnfinishedPacks
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
@@ -449,6 +450,7 @@ class GitCommandRunner:
                 output=output,
                 error_output=error_output,
             )
+        unfinished_packs = UnfinishedPacks.in_directory(self._pack_directory())
         with RemoteTraffic.watched() as traffic:
             process = self._start(
                 *arguments,
@@ -470,12 +472,22 @@ class GitCommandRunner:
                 )
             self._kill_process_tree(process=process)
             process.communicate()
+            if traffic.has_begun_a_pack:
+                unfinished_packs.delete_the_only_one_begun_since()
         return GitCommandResult(
             arguments=arguments,
             exit_status=TimedOutStatus.TIMED_OUT,
             output="",
             error_output=f"no answer within {self.network_timeout.total_seconds():g} s",
         )
+
+    def _pack_directory(self) -> Path:
+        """
+        :return: Where the checkout's repository keeps its packs, the working directory
+            itself outside a repository.
+        """
+        pack_directory = self.attempt("rev-parse", GitOption.GIT_PATH, "objects/pack")
+        return self.working_directory / pack_directory.output
 
     def _start(
         self,

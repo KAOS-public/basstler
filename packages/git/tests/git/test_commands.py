@@ -359,3 +359,28 @@ def test_a_remote_that_falls_silent_is_stopped(
 
     assert result.timed_out
     assert result.error_output == "no answer within 2 s"
+
+
+@pytest.mark.parametrize("transport", SlowTransport)
+def test_a_stopped_fetch_leaves_no_unfinished_pack_of_its_own(
+    transport: SlowTransport, slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    A pack another fetch is still writing stays.
+    """
+    # Git otherwise unpacks so few objects one by one, without a pack.
+    impatient_reader.run("config", "fetch.unpackLimit", "1")
+    packs = impatient_reader.working_directory / ".git" / "objects" / "pack"
+    pack_of_another_fetch = packs / "tmp_pack_other1"
+    pack_of_another_fetch.touch()
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=100_000
+    )
+
+    with transport.serve(upload_pack=upload_pack, reader=impatient_reader) as address:
+        result = impatient_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+
+    assert result.timed_out
+    assert list(packs.glob("tmp_pack_*")) == [pack_of_another_fetch]

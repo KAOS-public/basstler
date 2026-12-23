@@ -192,6 +192,11 @@ class GitOption(StrEnum):
     Prints the value of the configuration key named.
     """
 
+    GIT_PATH = "--git-path"
+    """
+    Prints where the clone keeps the file or directory of its git directory named.
+    """
+
     GIT_DIRECTORY = "--git-dir"
     """
     Prints the repository's git directory.

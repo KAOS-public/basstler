@@ -15,6 +15,12 @@ from typing import Self
 
 from basstler.git.environment import GitVariable
 from basstler.git.locations import RemoteTrafficFile
+from basstler.text_file import TextFile
+
+PACK_WRITING_SUBCOMMAND = "index-pack"
+"""
+The git subcommand a fetch starts to write the pack it receives.
+"""
 
 
 @dataclass(kw_only=True)
@@ -26,6 +32,11 @@ class RemoteTraffic:
     trace: Path
     """
     The file git notes the traffic in, emptied each time it is looked at.
+    """
+
+    started_commands: Path
+    """
+    The file git notes each command it starts in.
     """
 
     last_seen: float = field(default_factory=time.monotonic)
@@ -42,17 +53,27 @@ class RemoteTraffic:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as directory:
             trace = Path(directory) / RemoteTrafficFile.TRACE
             trace.touch()
-            yield cls(trace=trace)
+            started_commands = Path(directory) / RemoteTrafficFile.COMMANDS
+            started_commands.touch()
+            yield cls(trace=trace, started_commands=started_commands)
 
     @property
     def environment(self) -> dict[GitVariable, str]:
         """
-        :return: The variables that make git note its traffic.
+        :return: The variables that make git note its traffic and its commands.
         """
-        return dict.fromkeys(
-            (GitVariable.TRACE_PACKETS, GitVariable.TRACE_PACKFILE),
-            self.trace.as_posix(),
-        )
+        return {
+            GitVariable.TRACE: self.started_commands.as_posix(),
+            GitVariable.TRACE_PACKETS: self.trace.as_posix(),
+            GitVariable.TRACE_PACKFILE: self.trace.as_posix(),
+        }
+
+    @property
+    def has_begun_a_pack(self) -> bool:
+        """
+        :return: Whether the command began to write a pack it receives.
+        """
+        return PACK_WRITING_SUBCOMMAND in TextFile(path=self.started_commands).read()
 
     def has_been_silent_for(self, *, limit: timedelta) -> bool:
         """

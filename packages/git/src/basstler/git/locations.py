@@ -36,3 +36,8 @@ class RemoteTrafficFile(PathEnumeration):
     """
     What git notes of the traffic.
     """
+
+    COMMANDS = Path("commands")
+    """
+    The git commands the running one started.
+    """
