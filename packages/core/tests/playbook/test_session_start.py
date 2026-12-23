@@ -42,6 +42,7 @@ from basstler_testing.session_start_steps import (
     RepeatableWaitingStep,
     SilentStep,
     SlowCheck,
+    PrintingStep,
     SlowUpdate,
     WaitingCheck,
     WaitingStep,
@@ -601,10 +602,12 @@ def test_the_command_continues_the_run_whose_rows_it_reads(tmp_path: Path):
     """
     TextFile(path=tmp_path / ProjectLocation.PLAYBOOK).write(
         text=TextFile(
-            path=PlaybookSnippet.SESSION_START_SLOW_UPDATE / ProjectLocation.PLAYBOOK
+            path=PlaybookSnippet.SESSION_START_MISBEHAVING / ProjectLocation.PLAYBOOK
         ).read()
     )
-    update = SummaryRow(summary_label=SlowUpdate.summary_label, line="updated before")
+    earlier = SummaryRow(
+        summary_label=PrintingStep.summary_label, line="changed before"
+    )
 
     result = subprocess.run(
         (
@@ -612,8 +615,10 @@ def test_the_command_continues_the_run_whose_rows_it_reads(tmp_path: Path):
             "-m",
             basstler.playbook.session_start.__name__,
             "--continues-earlier-run",
+            "--deadline-seconds",
+            str(DEADLINE_SECONDS),
         ),
-        input=f"{update.rendered}\n",
+        input=f"{earlier.rendered}\n",
         capture_output=True,
         encoding="utf-8",
         env={
@@ -626,7 +631,7 @@ def test_the_command_continues_the_run_whose_rows_it_reads(tmp_path: Path):
     )
 
     assert result.returncode == 0, result.stderr
-    assert SummaryRow.from_rendered(text=result.stdout)[0] == update
+    assert SummaryRow.from_rendered(text=result.stdout)[0] == earlier
 
 
 def test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check(
