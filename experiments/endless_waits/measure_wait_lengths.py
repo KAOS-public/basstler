@@ -6,8 +6,7 @@ Run from the repository's root::
 
     .venv/bin/python experiments/endless_waits/measure_wait_lengths.py CLONE [WORD...]
 
-``CLONE`` is a full clone of basstler with its ``claude/personal-notes`` branch; an
-item whose name holds one of the words is left out of the file by name.
+``CLONE`` is a full clone; an item whose name holds a ``WORD`` is not named.
 """
 
 from __future__ import annotations
