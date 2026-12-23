@@ -124,3 +124,13 @@ After the freeze, for the older layout only, as the sample allows:
   pull requests are therefore measured in the order of the seeded draw and not by number, and
   only the reader's ten (the first of that draw that have tests and code) with both ways. What
   is measured when the time is up is a random part of the sample; the report says how many.
+
+While checking the claims:
+
+- The held-out runs were to stop at 13:20 UTC and went on to 13:33, for one more pull request. The
+  measures 1 to 4 were already refuted, refuted, short of 70% and met before it was added.
+- 11 held-out pull requests were measured. They gave 6 Fixed claims and 19 Not held breaks, so with the
+  bug group's 12 Fixed claims all 18 and all 19 were checked, not 30 of each.
+- The breaks were judged by language models that read the code, in place of a person. Every one judged
+  "noticed" was then put in place and the named test run; one judgement was turned round by that.
+- 30 breaks of the bug group and all those only the usual way makes were judged as well.
