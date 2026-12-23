@@ -227,6 +227,11 @@ class GitOption(StrEnum):
     Gives the commit message as the next argument.
     """
 
+    MERGE_BASE = "--merge-base"
+    """
+    Merges as if the commit given were the two sides' common ancestor.
+    """
+
     NAME_ONLY = "--name-only"
     """
     Lists only paths, without their modes, objects or stages.

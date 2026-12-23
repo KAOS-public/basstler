@@ -1,0 +1,2743 @@
+{
+ "read_at": "2026-12-23",
+ "main": "40e16e1b51b3999b18833afefd567c3d70b202c1",
+ "pull_requests": [
+  {
+   "number": 632,
+   "title": "Leave uncommitted changes alone where git stashes them for a merge",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T10:29:57Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/632",
+   "head": {
+    "ref": "claude/fast-forward-without-autostash",
+    "sha": "5eeb6616b26303ab6b3ff85730a7de39244a9ed8",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "40e16e1b51b3999b18833afefd567c3d70b202c1",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 631,
+   "title": "Install again at the next hook what a pull registers in a clone",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T10:19:46Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/631",
+   "head": {
+    "ref": "claude/224-registrations-at-hooks",
+    "sha": "4f138a6a023314b0edebcfed9b7034b2530a9fb9",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 630,
+   "title": "Judge an opened compressed file by its own arguments, and a held key once",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T10:12:11Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/630",
+   "head": {
+    "ref": "claude/enter-key-and-compressed-files",
+    "sha": "058a5261eabde864e19be6a76ae35e3e0157b9a6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 629,
+   "title": "Find a branch's pull request and page when the repository is spelled in another case",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T10:04:56Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/629",
+   "head": {
+    "ref": "claude/letter-case-of-texts",
+    "sha": "0c454fe4118b1e52f63224a5be14adc8b3f3ed55",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 628,
+   "title": "Stop a git command only when its remote falls silent",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T10:00:37Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/628",
+   "head": {
+    "ref": "claude/224-silent-remote-limit",
+    "sha": "d87cdc1dfd681946e298bc413c43717e5bf0ddb5",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 627,
+   "title": "Leave credentials out of long texts faster",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:55:03Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/627",
+   "head": {
+    "ref": "claude/redaction-read-faster",
+    "sha": "dde6194e2a6e3cf7972adf7f3329fa6ad5750ac2",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 626,
+   "title": "Treat a repository's name in any letter case as one repository",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:53:55Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/626",
+   "head": {
+    "ref": "claude/letter-case-of-names",
+    "sha": "0652b9d63eaeffc1e3ebb4d53897e6c0b1d7e367",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 625,
+   "title": "Test what the shared test helpers promised without a test",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:53:27Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/625",
+   "head": {
+    "ref": "claude/test-support-follow-up",
+    "sha": "d705ef54c96af9168c5e480410e981937bad140e",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 624,
+   "title": "Run only the locked versions on a draft pull request",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:49:42Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/624",
+   "head": {
+    "ref": "claude/drafts-run-locked-versions",
+    "sha": "ced2fb6a24052d2b73cf7eb9aa4d7de3f817248c",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 623,
+   "title": "Read the package boundary check's imports with Python's own parser",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:42:18Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/623",
+   "head": {
+    "ref": "claude/read-imports-with-ast",
+    "sha": "f03780aa2fa48affa78d7963afebfd1449f2d269",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 621,
+   "title": "Say when an excerpt was cut, and show the rate limit as not checked",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:32:30Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/621",
+   "head": {
+    "ref": "claude/review-reads-say-what-is-missing",
+    "sha": "e93f05d5f893895feabbcb0be41964e2d3f13948",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 620,
+   "title": "Load the pull request's progress in a session-start step",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:32:15Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/620",
+   "head": {
+    "ref": "claude/224-progress-section-step",
+    "sha": "b3215edff8f1b3ed29c0c842d324fd1ba658d6bd",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-clone-default-branch",
+    "sha": "4646438e8589c1ad78cb245d83d1579e8d059d9b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 619,
+   "title": "Read a clone's default branch in Python as the hooks do",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:32:13Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/619",
+   "head": {
+    "ref": "claude/224-clone-default-branch",
+    "sha": "4646438e8589c1ad78cb245d83d1579e8d059d9b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-notes-section-steps",
+    "sha": "9f56dfd628128cae998144dedefc393888c78a7b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 618,
+   "title": "Load the session rules and the personal notes in session-start steps",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:32:11Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/618",
+   "head": {
+    "ref": "claude/224-notes-section-steps",
+    "sha": "9f56dfd628128cae998144dedefc393888c78a7b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-notes-kept-whole",
+    "sha": "d94db53274c3b65fa92c2de2876fb64778dfe014",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 617,
+   "title": "Keep saved notes from being replaced by a CLAUDE.local.md without them",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:32:09Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/617",
+   "head": {
+    "ref": "claude/224-notes-kept-whole",
+    "sha": "d94db53274c3b65fa92c2de2876fb64778dfe014",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-cited-names-step",
+    "sha": "f7408d4b58bce7a155940363d26ede7fb5c90001",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 616,
+   "title": "Check the names the notes cite in a session-start step",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:32:08Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/616",
+   "head": {
+    "ref": "claude/224-cited-names-step",
+    "sha": "f7408d4b58bce7a155940363d26ede7fb5c90001",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-local-instructions-sections",
+    "sha": "354cdc06c422e768e9669df31327ed0caf4c5f7d",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 615,
+   "title": "Let a session-start step write a section of CLAUDE.local.md",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:32:06Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/615",
+   "head": {
+    "ref": "claude/224-local-instructions-sections",
+    "sha": "354cdc06c422e768e9669df31327ed0caf4c5f7d",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-merged-items-one-fetch",
+    "sha": "9e9362e98f7fab23e6bb47d7d0bc26217a998eca",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 613,
+   "title": "Tell an item's branch from longer names, and a bad path from a lost connection",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:18:36Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/613",
+   "head": {
+    "ref": "claude/batch-one-leftovers",
+    "sha": "e6d2fc0e005f56f03febfa30a0d62d694cef658f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 612,
+   "title": "Keep a copy of unsaved edits before a session start replaces them",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:16:04Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/612",
+   "head": {
+    "ref": "claude/unsaved-edits-copied",
+    "sha": "a2ea65f9c7bd0a0cbe0a363ea42af2ecfec574be",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 611,
+   "title": "Report the cases four code rules name and their checks missed",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T09:14:05Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/611",
+   "head": {
+    "ref": "claude/rule-checkers-missed-cases",
+    "sha": "b8fd721fa432c14a78c5575d735227f52c229776",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 610,
+   "title": "Say when the notes branch could not be read instead of that it doesn't exist",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:58:03Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/610",
+   "head": {
+    "ref": "claude/unread-notes-branch-message",
+    "sha": "e0981540ce1dbfa9dcb028d4a097a0eae7d5d34b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "f5622eafe2d728d18bdaadb458cf2bca61564c58",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 608,
+   "title": "Run the Windows tests as eight shards",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:55:58Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/608",
+   "head": {
+    "ref": "claude/eight-windows-shards",
+    "sha": "76a43e7af2a20d99833fb14a26f229645512a4f6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "f5622eafe2d728d18bdaadb458cf2bca61564c58",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 605,
+   "title": "Record merged plan items from the notes the session start fetched",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:43:24Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/605",
+   "head": {
+    "ref": "claude/224-merged-items-one-fetch",
+    "sha": "9e9362e98f7fab23e6bb47d7d0bc26217a998eca",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-notes-one-fetch",
+    "sha": "97349dea8f65ac0a84d8da54cdc6c511d0def24a",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 604,
+   "title": "Find and fetch a session's notes in one process, asking no remote twice",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:43:22Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/604",
+   "head": {
+    "ref": "claude/224-notes-one-fetch",
+    "sha": "97349dea8f65ac0a84d8da54cdc6c511d0def24a",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-notes-pointer",
+    "sha": "1b13c14326d1e81212ed74c1c011a3440a0570e1",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 603,
+   "title": "Follow the pointer to the notes' repository in Python",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:43:21Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/603",
+   "head": {
+    "ref": "claude/224-notes-pointer",
+    "sha": "1b13c14326d1e81212ed74c1c011a3440a0570e1",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-hook-fetch-limit",
+    "sha": "9153ef55eb1bc9ef15b066d7655fc0d3d13dff01",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 602,
+   "title": "Stop session start's own notes fetches after 10 seconds",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:43:20Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/602",
+   "head": {
+    "ref": "claude/224-hook-fetch-limit",
+    "sha": "9153ef55eb1bc9ef15b066d7655fc0d3d13dff01",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-stack-notes-read",
+    "sha": "5cb6da2d43c0023c53353a707f94a357cec15292",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 601,
+   "title": "Read the stack settings from the notes the session start fetched",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:43:18Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/601",
+   "head": {
+    "ref": "claude/224-stack-notes-read",
+    "sha": "5cb6da2d43c0023c53353a707f94a357cec15292",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-notes-fetch-callers",
+    "sha": "7d58bb3049f2d82a848086720b6139e907184729",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 600,
+   "title": "Fetch and read the notes in Python in setup and the plan commands",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:43:17Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/600",
+   "head": {
+    "ref": "claude/224-notes-fetch-callers",
+    "sha": "7d58bb3049f2d82a848086720b6139e907184729",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-setup-check-call",
+    "sha": "0104349f62993622b18f6181e9eec5c4bde0dd19",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 599,
+   "title": "Edit a plan's items however they are written, and refuse a new plan without any",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:41:29Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/599",
+   "head": {
+    "ref": "claude/plan-items-edge-cases",
+    "sha": "c3788d39aef58c69418a7725b179027c85788c56",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 598,
+   "title": "Merge what another session saved into notes and progress",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:37:18Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/598",
+   "head": {
+    "ref": "claude/notes-saves-merge",
+    "sha": "08d24eaa1774cba5d7778b172d0ea2a4ac61baed",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 595,
+   "title": "Install the test environments while the first suite runs",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:30:08Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/595",
+   "head": {
+    "ref": "claude/install-suites-ahead",
+    "sha": "5db84f8b55d27b3f58a45646babef3e8b57ad2c5",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 585,
+   "title": "Keep files' blank lines, executable bits and names when reading and writing commits",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:18:13Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/585",
+   "head": {
+    "ref": "claude/files-through-git-unchanged",
+    "sha": "534ccc65956331c111e504b90c053a9833176fb6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 584,
+   "title": "Look for missing dependencies in a session-start step",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:16:07Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/584",
+   "head": {
+    "ref": "claude/224-dependencies-step",
+    "sha": "5935c9c953b290b6e4ecec6a188aa1cdd9a5af3a",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-release-and-environment-steps",
+    "sha": "36aa8092e16c5f45769a930cd58ca259b8bb363e",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 583,
+   "title": "Remove abandoned environments in a session-start step",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:16:06Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/583",
+   "head": {
+    "ref": "claude/224-release-and-environment-steps",
+    "sha": "36aa8092e16c5f45769a930cd58ca259b8bb363e",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-release-step",
+    "sha": "011547e50f54d4258850f136346f8c78707dc4e4",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 582,
+   "title": "Compare the plugin's release with the package's in a session-start step",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:16:05Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/582",
+   "head": {
+    "ref": "claude/224-release-step",
+    "sha": "011547e50f54d4258850f136346f8c78707dc4e4",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 580,
+   "title": "Import only the steps a turn's end runs",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:08:17Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/580",
+   "head": {
+    "ref": "claude/224-turn-end-imports",
+    "sha": "8959ba32d4b7437285e7aeda52b70392d9e428fd",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-register-hook-steps",
+    "sha": "e92b3f37f657073806e5439df8d0abf0cf831389",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 579,
+   "title": "Register each turn-end step on its own",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:08:16Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/579",
+   "head": {
+    "ref": "claude/224-register-hook-steps",
+    "sha": "e92b3f37f657073806e5439df8d0abf0cf831389",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/224-registrations-at-hooks",
+    "sha": "4f138a6a023314b0edebcfed9b7034b2530a9fb9",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 573,
+   "title": "Leave a stack's branch alone while another worktree has it checked out",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:02:05Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/573",
+   "head": {
+    "ref": "claude/restack-leaves-worktree-branches",
+    "sha": "f8169988cfe095cab995dea272232a27e818b001",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "47fd3dade4924d6e9c3833fd480cd69026947b50",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 570,
+   "title": "Fix a session start test that joined a thread before it had started",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-23T08:00:36Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/570",
+   "head": {
+    "ref": "claude/join-started-threads-only",
+    "sha": "7567c79150caa5783ff9e9734d444e9d81b4e550",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "f5622eafe2d728d18bdaadb458cf2bca61564c58",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 559,
+   "title": "Make check-setup.sh a call of basstler setup check",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-22T23:29:09Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/559",
+   "head": {
+    "ref": "claude/224-setup-check-call",
+    "sha": "0104349f62993622b18f6181e9eec5c4bde0dd19",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "30a3c5dada5dbb01c1ec653d36956c5e8a8eb5a0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 543,
+   "title": "Leave paths given to PATH or PYTHONPATH as native text",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-22T12:03:33Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/543",
+   "head": {
+    "ref": "claude/path-list-variables-keep-native-text",
+    "sha": "17c87f9739d96e2a44e3b6fce2e8a0ae3618b426",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "ddc3c9f39ad92299445848587565d4ec6e7e63fe",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 500,
+   "title": "Add the decision kind and its catalogue",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-20T13:58:00Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/500",
+   "head": {
+    "ref": "claude/481-decision-kind",
+    "sha": "627a78005d73ba29948c61484d6e17e7f812ea9e",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "ddc3c9f39ad92299445848587565d4ec6e7e63fe",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 496,
+   "title": "A distinct error when a repository's visibility cannot be read",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-20T11:05:22Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/496",
+   "head": {
+    "ref": "claude/unreadable-visibility-error",
+    "sha": "0ad26719a4392c46cccd16b6f2ef51eb487caef4",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "8e762b27d94ca3071e8d66e787b3257977225380",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 495,
+   "title": "Split proven mechanical changes out of a pull request, and leave one sample per rename",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T13:10:56Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/495",
+   "head": {
+    "ref": "review-triage/11-split-and-samples",
+    "sha": "7ef895b57622a54f0ab04c3875fe4f47c7b4ac26",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/08-plan-replay",
+    "sha": "6e3ac6fc38e0acaa9ae3996aa54ffce4ad1ed02f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 494,
+   "title": "Review triage: a Python module that does not parse needs review",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T13:10:55Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/494",
+   "head": {
+    "ref": "review-triage/10-unparsable-modules",
+    "sha": "c3c2a0fb8a1320ec674738268933750f046e3b01",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/07-rule-fix-triage",
+    "sha": "d35ec94f56f7d1a347eef33fabc89c9836fcacbf",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 493,
+   "title": "Review triage: prove binding renames in Markdown code blocks",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T13:10:53Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/493",
+   "head": {
+    "ref": "review-triage/09-markdown-renames",
+    "sha": "cf26c72c64862c6b07f9730de931c2b645302aa5",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/04-binding-renames",
+    "sha": "83ac9c9c65b6cbd9660230641a2d1b01728fb1a6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 492,
+   "title": "Review triage: prove a file mechanical by replaying the code modification plan its commit recorded",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T13:10:51Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/492",
+   "head": {
+    "ref": "review-triage/08-plan-replay",
+    "sha": "6e3ac6fc38e0acaa9ae3996aa54ffce4ad1ed02f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/06-speed-and-progress",
+    "sha": "86529254b316ba846d15fbe3b02b83250d95f4ed",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 491,
+   "title": "Review triage: prove a rule fix mechanical by recomputing it on the base",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T13:10:49Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/491",
+   "head": {
+    "ref": "review-triage/07-rule-fix-triage",
+    "sha": "d35ec94f56f7d1a347eef33fabc89c9836fcacbf",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/06-speed-and-progress",
+    "sha": "86529254b316ba846d15fbe3b02b83250d95f4ed",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 490,
+   "title": "Make review triage faster, show its progress and keep mark-viewed quiet",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T13:10:46Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/490",
+   "head": {
+    "ref": "review-triage/06-speed-and-progress",
+    "sha": "86529254b316ba846d15fbe3b02b83250d95f4ed",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/04-binding-renames",
+    "sha": "83ac9c9c65b6cbd9660230641a2d1b01728fb1a6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 489,
+   "title": "Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T13:10:45Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/489",
+   "head": {
+    "ref": "review-triage/05-script-pull-request-url",
+    "sha": "513a93c0b94735cd805016535deb295c7933e2db",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/04-binding-renames",
+    "sha": "83ac9c9c65b6cbd9660230641a2d1b01728fb1a6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 488,
+   "title": "Review triage: prove a rename of a module-level binding or class attribute mechanical",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T13:10:43Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/488",
+   "head": {
+    "ref": "review-triage/04-binding-renames",
+    "sha": "83ac9c9c65b6cbd9660230641a2d1b01728fb1a6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/03-keyword-arguments",
+    "sha": "54068ff71166b3dd8dc2b95c23dfb412dc038929",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 487,
+   "title": "Review triage: prove keyword-argument changes mechanical",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T13:10:41Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/487",
+   "head": {
+    "ref": "review-triage/03-keyword-arguments",
+    "sha": "54068ff71166b3dd8dc2b95c23dfb412dc038929",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/02-moves",
+    "sha": "9bafd5ad79c9cb4f4ed13515457375138f3ac19e",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 486,
+   "title": "Review triage: prove module, definition and file moves mechanical",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T13:10:39Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/486",
+   "head": {
+    "ref": "review-triage/02-moves",
+    "sha": "fb37dbe7e221470a99bf7dbc09db27282cb33727",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "40e16e1b51b3999b18833afefd567c3d70b202c1",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 480,
+   "title": "Let a person's model scale be their own table of model and effort",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T10:11:31Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/480",
+   "head": {
+    "ref": "claude/model-scale-table-479",
+    "sha": "2bd758019ec96fa9b7b0c322a165702583e7f020",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "ddc3c9f39ad92299445848587565d4ec6e7e63fe",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 477,
+   "title": "Rename experiment mode to autonomous and keep the mode per repository",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-19T01:02:17Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/477",
+   "head": {
+    "ref": "claude/orchestration-autonomous-mode-449",
+    "sha": "5158d972778ca72a1f542dfe981cdbb212648320",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "ddc3c9f39ad92299445848587565d4ec6e7e63fe",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 473,
+   "title": "Add basstler hooks check, failing where the hooks are not live",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T18:34:53Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/473",
+   "head": {
+    "ref": "claude/hooks-live-check",
+    "sha": "b4dba5c9711d505f318ef7b850f6ac3de1ae54a6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/hook-stamp",
+    "sha": "398ddeabadfef910ea61dfca6d221cbcfba7f94d",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 472,
+   "title": "Stamp at each session's start which hooks are live in it",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T18:32:20Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/472",
+   "head": {
+    "ref": "claude/hook-stamp",
+    "sha": "398ddeabadfef910ea61dfca6d221cbcfba7f94d",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/turn-end-failure-keeps-turn",
+    "sha": "b41a224cfbbc90d475a37dbcd9cc4560f730ce2f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 471,
+   "title": "Let a turn-end step keep the turn going once when it breaks",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T18:16:01Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/471",
+   "head": {
+    "ref": "claude/turn-end-failure-keeps-turn",
+    "sha": "b41a224cfbbc90d475a37dbcd9cc4560f730ce2f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/prompt-record-steps",
+    "sha": "2075e18c4dd72b47ec0af6b76442fd8fb67ac40f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 470,
+   "title": "Record each prompt the user submits through playbook steps",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T18:12:18Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/470",
+   "head": {
+    "ref": "claude/prompt-record-steps",
+    "sha": "2075e18c4dd72b47ec0af6b76442fd8fb67ac40f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/tool-result-hook",
+    "sha": "8860254b29b17d650af3e5dc91114298e1719500",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 469,
+   "title": "Run the playbook's record steps after a tool call",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T18:10:22Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/469",
+   "head": {
+    "ref": "claude/tool-result-hook",
+    "sha": "8860254b29b17d650af3e5dc91114298e1719500",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/tool-result-record-steps",
+    "sha": "e025d9377ef170c82a0a29d33efa247da29aa0a3",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 468,
+   "title": "Add record steps that write down what a tool call did",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T18:09:42Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/468",
+   "head": {
+    "ref": "claude/tool-result-record-steps",
+    "sha": "e025d9377ef170c82a0a29d33efa247da29aa0a3",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/hook-step-shared-pieces",
+    "sha": "6882812fc0141b8b2cc4b5f7b0c44711529c5e9c",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 467,
+   "title": "Share what a hook step kind needs before adding a second one",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T18:08:54Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/467",
+   "head": {
+    "ref": "claude/hook-step-shared-pieces",
+    "sha": "6882812fc0141b8b2cc4b5f7b0c44711529c5e9c",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/tool-call-hook",
+    "sha": "583279cbaafaa21a05a7ce482f42b8fa0dcb79e0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 466,
+   "title": "Run the playbook's tool-call steps before a tool call",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T18:03:55Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/466",
+   "head": {
+    "ref": "claude/tool-call-hook",
+    "sha": "583279cbaafaa21a05a7ce482f42b8fa0dcb79e0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/tool-call-steps-check",
+    "sha": "ce6c91aac7596929f99774d92196ae2dd459d256",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 465,
+   "title": "Let playbook steps refuse a tool call",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T18:02:22Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/465",
+   "head": {
+    "ref": "claude/tool-call-steps-check",
+    "sha": "ce6c91aac7596929f99774d92196ae2dd459d256",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/refusing-tool-call-step",
+    "sha": "5c826fa9947050b57103e82e234537cfd2cbbb06",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 464,
+   "title": "Give the hooks deciding a tool call one answer to print",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T18:01:03Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/464",
+   "head": {
+    "ref": "claude/refusing-tool-call-step",
+    "sha": "5c826fa9947050b57103e82e234537cfd2cbbb06",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "1a411500306096d37d462205abf5f1d5b40aa97b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 462,
+   "title": "Plan items: session start lists every plan's claims",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T16:08:27Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/462",
+   "head": {
+    "ref": "claude/plan-item-claims-8",
+    "sha": "a537fdc36f16b0242ab66b556f4af325b4fc5be4",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/plan-item-claims-7",
+    "sha": "95f2034dc9053f982be3e3e2952feef875da94a6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 461,
+   "title": "Plan items: sort a plan's claims into yours, others', stale and not checked",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T16:08:26Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/461",
+   "head": {
+    "ref": "claude/plan-item-claims-7",
+    "sha": "95f2034dc9053f982be3e3e2952feef875da94a6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/plan-item-claims-6",
+    "sha": "6f37e939805460d082b8aa85f9d17ae512241ed2",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 460,
+   "title": "Plan items: the plan page shows who holds each item",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T16:08:24Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/460",
+   "head": {
+    "ref": "claude/plan-item-claims-6",
+    "sha": "6f37e939805460d082b8aa85f9d17ae512241ed2",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/plan-item-claims-5",
+    "sha": "729096b4859b0af8c39017f041bc324b4e608e4b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 459,
+   "title": "Plan items: a save may take a stale claim, recording the claim it took",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T15:49:57Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/459",
+   "head": {
+    "ref": "claude/plan-item-claims-5",
+    "sha": "729096b4859b0af8c39017f041bc324b4e608e4b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/plan-item-claims-4",
+    "sha": "285f52e397270285645d89f1be3e1fc2c44a30f5",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 458,
+   "title": "Plan items: tell whether a claim's holder still shows signs of life",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T15:49:55Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/458",
+   "head": {
+    "ref": "claude/plan-item-claims-4",
+    "sha": "285f52e397270285645d89f1be3e1fc2c44a30f5",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/plan-item-claims-3",
+    "sha": "46bac7d0a106cb82ad5bc99be8c2ccfe90e4d0aa",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 457,
+   "title": "Plan items: save-plan refuses changes to another holder's claim",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T15:42:53Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/457",
+   "head": {
+    "ref": "claude/plan-item-claims-3",
+    "sha": "46bac7d0a106cb82ad5bc99be8c2ccfe90e4d0aa",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/plan-item-claims-2",
+    "sha": "50d238bb2000bc651162874301a8a69b12249ac8",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 456,
+   "title": "Plan items: release a claim when its item is not started or done",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T15:42:52Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/456",
+   "head": {
+    "ref": "claude/plan-item-claims-2",
+    "sha": "50d238bb2000bc651162874301a8a69b12249ac8",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/plan-item-claims-1",
+    "sha": "258372c213f1cc459e42233f58b489fd6f530a87",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 455,
+   "title": "Plan items: a claim field, read and validated with the manifest",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T15:35:35Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/455",
+   "head": {
+    "ref": "claude/plan-item-claims-1",
+    "sha": "258372c213f1cc459e42233f58b489fd6f530a87",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "1a411500306096d37d462205abf5f1d5b40aa97b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 454,
+   "title": "Print the create-session call that starts an item under an orchestrator",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-18T14:30:15Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/454",
+   "head": {
+    "ref": "claude/orchestration-item-session-449",
+    "sha": "b34d898a8e86f40359e491bab0ce37772cb79db4",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "cce2503a90b74c23d2a0404fd7886c48eeb14b75",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 409,
+   "title": "Add basstler info: what one plan item is about and how it fits its plan",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-05T12:38:51Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/409",
+   "head": {
+    "ref": "claude/plan-item-info",
+    "sha": "fcf57a00fed89d601e0baac3e7101a233bcda354",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "7e285b05bd3ef3fc8487b02cf7a2e6860f676aac",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 396,
+   "title": "Experiment: flows as code on the mandate flow",
+   "state": "open",
+   "draft": false,
+   "created_at": "2026-12-04T21:59:15Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/396",
+   "head": {
+    "ref": "experiment/flows-as-code",
+    "sha": "832a67629a031e3b0c0ba1f3680f660c64192fe8",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "1d9a9728803bc8a467f7c4db5b61aad164e5664c",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 383,
+   "title": "Read a commit's CI from its workflow runs when check runs are refused",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-04T07:30:39Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/383",
+   "head": {
+    "ref": "ci-from-workflow-runs",
+    "sha": "4ce362aafa5f52108a9ec69eb3b09825e1084801",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "4e13d311f4268cab0192996232c3bd99eefa728a",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 382,
+   "title": "Port the goal-paths experiment onto main",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-04T07:28:45Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/382",
+   "head": {
+    "ref": "port-to-main",
+    "sha": "74c7da04b3f67e1090b87befa5dff0db2a6a799f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "4e13d311f4268cab0192996232c3bd99eefa728a",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 381,
+   "title": "Goal features integration: milestones, waits, lanes, description and page filters",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-03T23:11:12Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/381",
+   "head": {
+    "ref": "goal-features-integration",
+    "sha": "f0a5551b8eee7a0b63e9835104c38f3c8b71e07d",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "experiment/goal-paths",
+    "sha": "8a5765da1bc04779657b4af56ff708871e42ccdb",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 380,
+   "title": "Filter a goal page's milestones and count them by state",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-03T23:11:10Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/380",
+   "head": {
+    "ref": "goal-page-filters",
+    "sha": "dd76b8143e894bc585a682cb05f140aa18ad3799",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "goal-lanes",
+    "sha": "8cae69d00ec48fb081ebaeabed316db7fc7b482b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 379,
+   "title": "Let a goal carry a description, links and a note on each milestone",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-03T23:11:09Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/379",
+   "head": {
+    "ref": "goal-description",
+    "sha": "8ff049b785f8dbe22cd1b0a137cbb6bfb504da55",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "goal-milestones",
+    "sha": "3a477fef2358ac58f012aa5bc6a8a8b19ae6d818",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 378,
+   "title": "Share a goal's milestones out into lanes, each with its owner",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-03T23:11:07Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/378",
+   "head": {
+    "ref": "goal-lanes",
+    "sha": "8cae69d00ec48fb081ebaeabed316db7fc7b482b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "goal-milestones",
+    "sha": "3a477fef2358ac58f012aa5bc6a8a8b19ae6d818",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 377,
+   "title": "Let a goal make a milestone wait for another beyond its plans",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-03T23:11:05Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/377",
+   "head": {
+    "ref": "goal-waits",
+    "sha": "d04b4729ed312d7dae19b8474ee8564629975804",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "goal-milestones",
+    "sha": "3a477fef2358ac58f012aa5bc6a8a8b19ae6d818",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 376,
+   "title": "Group a goal's path into milestones",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-03T23:11:04Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/376",
+   "head": {
+    "ref": "goal-milestones",
+    "sha": "3a477fef2358ac58f012aa5bc6a8a8b19ae6d818",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "experiment/goal-paths",
+    "sha": "8a5765da1bc04779657b4af56ff708871e42ccdb",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 374,
+   "title": "Work on GitHub issues through /work-on",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-03T21:58:17Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/374",
+   "head": {
+    "ref": "claude/awesome-faraday-fgukrz-issue-work",
+    "sha": "009d3aea60e8d18a559a3d7e3ffa46dd4d13bc74",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/awesome-faraday-fgukrz-work-on",
+    "sha": "9cbeb8edf812c233aa6b29610b0128dbb4dcfca7",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 372,
+   "title": "Add /work-on, routed to the kickoff or resolve skill by recorded state",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-03T21:19:03Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/372",
+   "head": {
+    "ref": "claude/awesome-faraday-fgukrz-work-on",
+    "sha": "9cbeb8edf812c233aa6b29610b0128dbb4dcfca7",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/awesome-faraday-fgukrz-kickoff-split",
+    "sha": "46fb4735e55becf6735da5c9570d532e971aa986",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 371,
+   "title": "Split kickoff into pull-request-kickoff and plan-item-kickoff; check a worktree's imports",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-12-03T20:55:36Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/371",
+   "head": {
+    "ref": "claude/awesome-faraday-fgukrz-kickoff-split",
+    "sha": "46fb4735e55becf6735da5c9570d532e971aa986",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "1f33f29fc4b22e1fd75d193a2a096cc4fba536e1",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 370,
+   "title": "Refuse an issue whose body follows none of the repository's forms",
+   "state": "open",
+   "draft": false,
+   "created_at": "2026-12-03T20:43:21Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/370",
+   "head": {
+    "ref": "issue-form-hook",
+    "sha": "8dc2a4d8e6e8c9673be016719666eaa0b5bb929d",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "da661590767e6c6f5c1d494fc9e844342f4cdddc",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 350,
+   "title": "Show the links of a session's plans and pull requests at every turn's end",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-30T10:15:59Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/350",
+   "head": {
+    "ref": "claude/session-links",
+    "sha": "250913ce6ad8819cae2979abde4d3d6674130fb5",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "2c09387946e0261079c9f2cc1ac1f59a3664b182",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 349,
+   "title": "Keep a private repository's plans in a comment on each plan's tracking issue",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-30T09:38:54Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/349",
+   "head": {
+    "ref": "claude/private-plans-issue",
+    "sha": "f23284fffce894bf9b5990bec6ba486e8456bf1a",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "2c09387946e0261079c9f2cc1ac1f59a3664b182",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 347,
+   "title": "Propose a structural plan change as a template naming each edit",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-29T21:17:00Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/347",
+   "head": {
+    "ref": "claude/proposal-template",
+    "sha": "06c5d3493911e1f4adca9d7c82dde30d796e8163",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "2c09387946e0261079c9f2cc1ac1f59a3664b182",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 328,
+   "title": "Split a pull request after every push, adding commits rather than rewriting",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-27T19:21:47Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/328",
+   "head": {
+    "ref": "claude/laughing-edison-8yjbqp",
+    "sha": "10d47e44b6a531c21312befe72f3396795f7bf26",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "claude/practical-hawking-nf0g3o",
+    "sha": "41f5b195f9ad89d568a04c542019b6e586d46353",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 326,
+   "title": "Push the triage's viewed checkpoints with the GitHub credential or over SSH",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-27T10:16:11Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/326",
+   "head": {
+    "ref": "claude/sleepy-goldberg-lcfjhi",
+    "sha": "62b338dfd29f01ef262a5b14e1d68edcb9243c5c",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/04-binding-renames",
+    "sha": "83ac9c9c65b6cbd9660230641a2d1b01728fb1a6",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 324,
+   "title": "Read a signature through a decorator returning a forwarding wrapper",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-27T09:05:01Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/324",
+   "head": {
+    "ref": "ccr-123fbb7a-bz5oar",
+    "sha": "3accf180a26485589cc95d1448012b7e1e12189f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-identity-decorated-signatures",
+    "sha": "09a7c45c27773dc8c543a9444e10dc45c9c1f2b0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 323,
+   "title": "Count docstrings gained or lost as mechanical where a rule says so",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-25T19:30:18Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/323",
+   "head": {
+    "ref": "review-triage-added-docstrings",
+    "sha": "1b0712eeeba7e618a14de4d2b439900432fbede3",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-rejection-reasons",
+    "sha": "f65350a5450fbd40b53492df570a5d61355ec49e",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 322,
+   "title": "Read a signature through a decorator the commit defines as an identity",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-25T19:30:07Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/322",
+   "head": {
+    "ref": "review-triage-identity-decorated-signatures",
+    "sha": "09a7c45c27773dc8c543a9444e10dc45c9c1f2b0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-identity-decorator-imports",
+    "sha": "cf05bf3e366648e3a531a95edd4b80c0b28fd455",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 320,
+   "title": "Judge python examples in docstrings as code",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-25T17:58:53Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/320",
+   "head": {
+    "ref": "review-triage-docstring-examples",
+    "sha": "37d83a71316f125568312dcad4a6705214f8d734",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-rejection-reasons",
+    "sha": "f65350a5450fbd40b53492df570a5d61355ec49e",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 319,
+   "title": "Prove keyword arguments pytest.raises passes on to its callable",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-25T17:53:01Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/319",
+   "head": {
+    "ref": "review-triage-raises-forwarding",
+    "sha": "2841a9c33349af213f0bce1ff52562850cd7ff59",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-identity-decorator-imports",
+    "sha": "cf05bf3e366648e3a531a95edd4b80c0b28fd455",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 318,
+   "title": "Name the reason for every file that needs review",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-25T16:32:49Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/318",
+   "head": {
+    "ref": "review-triage-rejection-reasons",
+    "sha": "f65350a5450fbd40b53492df570a5d61355ec49e",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-identity-decorator-imports",
+    "sha": "cf05bf3e366648e3a531a95edd4b80c0b28fd455",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 317,
+   "title": "Prove an import added only for an identity decorator",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-25T16:32:34Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/317",
+   "head": {
+    "ref": "review-triage-identity-decorator-imports",
+    "sha": "cf05bf3e366648e3a531a95edd4b80c0b28fd455",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-reexported-imports",
+    "sha": "a12ff21f1d7c768f7a63e55a5b4ec4cca12e6a33",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 315,
+   "title": "Add agentic loops, and mark every pull request a session pushed viewed",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-25T10:31:51Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/315",
+   "head": {
+    "ref": "ccr-a129c995-gp0fm8",
+    "sha": "c720755af57982f1eb66704f359f0e44dc433e47",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "6a978fb642a0e8071817f832d584da22b241ee6f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 313,
+   "title": "Answer the receivers basstler cannot infer with the classes Pyrefly reveals",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-24T02:43:16Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/313",
+   "head": {
+    "ref": "review-triage-pyrefly-receivers",
+    "sha": "40e101778ca5c0da4fe18810b0200c3c4e275b2b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-pyrefly-receivers-base",
+    "sha": "7641fad98bfa82e34715d5edc7ceafff5e769e73",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 312,
+   "title": "Keep the files seen viewed on the personal-notes branch",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-24T02:36:38Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/312",
+   "head": {
+    "ref": "review-triage-viewed-checkpoints-in-notes",
+    "sha": "9abb1c671e3a7d02548743509d2fd3ad1ee01f26",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-viewed-state-start",
+    "sha": "68105e9901e1511fad15bfea98dbbc2e04f807c0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 311,
+   "title": "Prove an import respelled to the module a re-export reads from",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-24T02:36:34Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/311",
+   "head": {
+    "ref": "review-triage-reexported-imports",
+    "sha": "a12ff21f1d7c768f7a63e55a5b4ec4cca12e6a33",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-renamed-pass-reasons",
+    "sha": "49b5e83bebbe52a8465844f9c3373c113e19a49a",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 309,
+   "title": "Mark viewed for every reviewer, on their own schedule",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T22:10:45Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/309",
+   "head": {
+    "ref": "review-triage-reviewer-workflow",
+    "sha": "aa77c9aee48cc93741ce57d41c69266f3ef6bbf7",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-viewed-state-start",
+    "sha": "68105e9901e1511fad15bfea98dbbc2e04f807c0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 308,
+   "title": "Review triage: give a reassigned parameter its annotated class before the reassignment",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T21:43:54Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/308",
+   "head": {
+    "ref": "review-triage-parameter-receivers",
+    "sha": "0db6996c8b552acbf3eb6810d473a9662bcea115",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-reason-lines",
+    "sha": "d29f74865e7dc98e15e398be9b1f40614218683f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 307,
+   "title": "Review triage: report the reasons of the judgment that renamed a file's members",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T21:43:48Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/307",
+   "head": {
+    "ref": "review-triage-renamed-pass-reasons",
+    "sha": "49b5e83bebbe52a8465844f9c3373c113e19a49a",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-property-methods",
+    "sha": "140e2345bfc9434b7b1efb8535d574e604e816d9",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 306,
+   "title": "Review triage: prove a property read turned into a method call mechanical",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T21:43:39Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/306",
+   "head": {
+    "ref": "review-triage-property-methods",
+    "sha": "140e2345bfc9434b7b1efb8535d574e604e816d9",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-reason-lines",
+    "sha": "d29f74865e7dc98e15e398be9b1f40614218683f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 305,
+   "title": "Review triage: keep reason line numbers right in files whose module documentation is left out",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T21:43:28Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/305",
+   "head": {
+    "ref": "review-triage-reason-lines",
+    "sha": "d29f74865e7dc98e15e398be9b1f40614218683f",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-reproducing-definitions",
+    "sha": "a330b31c5728fa542fb6d2d756f436c46e63332d",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 304,
+   "title": "Review triage: prove a definition moved under a new name mechanical by which head definition reproduces it",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T17:09:46Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/304",
+   "head": {
+    "ref": "review-triage-reproducing-definitions",
+    "sha": "a330b31c5728fa542fb6d2d756f436c46e63332d",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-member-moves",
+    "sha": "1ad759e8eec4730a07c041029a6fa345114be2bc",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 303,
+   "title": "Review triage: triage each file from where the viewer last viewed it",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T12:36:39Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/303",
+   "head": {
+    "ref": "review-triage-viewed-state-start",
+    "sha": "68105e9901e1511fad15bfea98dbbc2e04f807c0",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-member-moves",
+    "sha": "1ad759e8eec4730a07c041029a6fa345114be2bc",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 302,
+   "title": "Review triage: prove a class attribute moved into a like class mechanical where it is read",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T12:26:21Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/302",
+   "head": {
+    "ref": "review-triage-member-moves",
+    "sha": "1ad759e8eec4730a07c041029a6fa345114be2bc",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-namespace-packages",
+    "sha": "eee5dc9998e7e9ca8437e401ef41b009a91da986",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 301,
+   "title": "Review triage: resolve a namespace package's modules by their project's src directory",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T12:11:55Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/301",
+   "head": {
+    "ref": "review-triage-namespace-packages",
+    "sha": "eee5dc9998e7e9ca8437e401ef41b009a91da986",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage-integration",
+    "sha": "4208bfc06efee5f31201c6408c6bd3103a487339",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 300,
+   "title": "Install basstler from a clone of its workspace in review-triage.sh",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T12:11:42Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/300",
+   "head": {
+    "ref": "review-triage-script-workspace-install",
+    "sha": "01d872e52c524105b60e059bff2c089d969a1a4e",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/05-script-pull-request-url",
+    "sha": "513a93c0b94735cd805016535deb295c7933e2db",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 299,
+   "title": "Review triage: one branch with every open triage pull request, on main",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-23T12:10:31Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/299",
+   "head": {
+    "ref": "review-triage-integration",
+    "sha": "4208bfc06efee5f31201c6408c6bd3103a487339",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "01cfd4b9cb9718cfc14cddf66bf2e64a2d637d1b",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 245,
+   "title": "Rename a symbol and relocate an import with reversible code modification actions",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-17T09:20:00Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/245",
+   "head": {
+    "ref": "feature/rename-symbol-action",
+    "sha": "932c111c52c7f435b346a7ef472e48d4586738aa",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "849d233d8ba790b68824f675ab2fac18b58fb833",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 238,
+   "title": "Experiments package: compare receiver inference with mypy, pyright and Pyrefly",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-16T12:56:17Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/238",
+   "head": {
+    "ref": "review-triage-inference-experiments",
+    "sha": "da970d1df0a46b101ad7151e4aa6f0e612d97c86",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "review-triage/11-split-and-samples",
+    "sha": "7ef895b57622a54f0ab04c3875fe4f47c7b4ac26",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 235,
+   "title": "Experiment: goal paths, an ordered path of plan items to an outcome",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-16T00:20:04Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/235",
+   "head": {
+    "ref": "experiment/goal-paths",
+    "sha": "8a5765da1bc04779657b4af56ff708871e42ccdb",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "5f7a0a9440013fb400b68a3d97475d3aef6c4a0a",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  },
+  {
+   "number": 212,
+   "title": "Theme and colour options for the plan site, chosen on the page and set as site defaults",
+   "state": "open",
+   "draft": true,
+   "created_at": "2026-11-13T13:55:31Z",
+   "merged_at": null,
+   "html_url": "https://github.com/KAOS-public/basstler/pull/212",
+   "head": {
+    "ref": "claude/plan-site-ui-themes-8hqtdk",
+    "sha": "dbaae91c241dac65cb10330093cba089e53d963c",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   },
+   "base": {
+    "ref": "main",
+    "sha": "d576e5a9080c67b19b1e827943795697e3581532",
+    "repo": {
+     "full_name": "KAOS-public/basstler"
+    }
+   }
+  }
+ ]
+}

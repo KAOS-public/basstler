@@ -100,3 +100,11 @@ pile and on endless waits, and the count of past merges above. No own change was
 conflict, name or test result of a stacked pull request was looked at.
 
 ## Notes added later
+
+**23 December 2026, 10:45 UTC: step 1 has been run, and it changes how step 2 can be settled.** Of the 70
+own changes, 5 apply to `main` without a conflict (#579, #602, #603, #615, #619). A can therefore no
+longer succeed. All 5 are in the half kept for testing; the half meant for settling has none. So the rules of
+step 2 are settled on the replayed past pull requests with an even number instead, and tested once on
+the replayed ones with an odd number and on today's 5. While step 2 was being programmed, its answer for
+these 5 was printed once (one of them, #619, is said to use a removed name); no proof has been run on
+any of them, and the rules are not changed because of them.
