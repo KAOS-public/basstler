@@ -15,8 +15,9 @@ import subprocess
 import sys
 import sysconfig
 import tempfile
-from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, replace
 from functools import cached_property, reduce
 from enum import Enum, IntEnum, StrEnum
 from pathlib import Path, PurePosixPath
@@ -337,6 +338,23 @@ class PytestSuite:
 
 
 @dataclass(frozen=True, kw_only=True)
+class SuiteInstallation:
+    """
+    How installing an environment suites run in ended.
+    """
+
+    succeeded: bool
+    """
+    Whether everything the suites need is installed.
+    """
+
+    output: str
+    """
+    What the installing programs printed, in ASCII.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class SuiteRun:
     """
     A run of every suite of a workspace, each in its distribution's own environment.
@@ -416,10 +434,10 @@ class SuiteRun:
             / distribution
         )
 
-    def sync_call(self, *, suite: PytestSuite) -> ProgramCall:
+    def sync_call(self, *, distribution: Distribution) -> ProgramCall:
         """
-        :return: The call installing the suite's distribution and its tests'
-            requirements into its environment.
+        :return: The call installing *distribution* and its tests' requirements into
+            its suites' environment.
         """
         python = (
             () if self.python_version is None else (UvWord.PYTHON, self.python_version)
@@ -430,14 +448,15 @@ class SuiteRun:
                 UvWord.SYNC,
                 *self.resolution.value,
                 UvWord.PACKAGE,
-                suite.distribution,
+                distribution,
                 *python,
             ),
         )
 
-    def browser_call(self, *, suite: PytestSuite) -> ProgramCall:
+    def browser_call(self, *, distribution: Distribution) -> ProgramCall:
         """
-        :return: The call installing the browser into the suite's environment.
+        :return: The call installing the browser into the environment of
+            *distribution*'s suites.
         """
         system_dependencies = (
             (PlaywrightWord.SYSTEM_DEPENDENCIES,)
@@ -445,9 +464,7 @@ class SuiteRun:
             else ()
         )
         return ProgramCall(
-            program=str(
-                self.environment_of(distribution=suite.distribution).interpreter
-            ),
+            program=str(self.environment_of(distribution=distribution).interpreter),
             arguments=(
                 PythonWord.MODULE,
                 PlaywrightWord.MODULE,
@@ -477,14 +494,12 @@ class SuiteRun:
             ),
         )
 
-    def passes(self, *, suite: PytestSuite) -> bool:
+    def environment_variables_of(self, *, distribution: Distribution) -> dict[str, str]:
         """
-        Install the suite's environment and run its tests, showing their output.
-
-        :return: Whether the environment installed and no test failed.
+        :return: The variables *distribution*'s suites are installed and run with.
         """
-        environment = self.environment_of(distribution=suite.distribution)
-        variables = {
+        environment = self.environment_of(distribution=distribution)
+        return {
             **os.environ,
             UvVariable.PROJECT_ENVIRONMENT: str(environment.directory),
             PythonVariable.IMPORT_PATH: str(
@@ -497,17 +512,90 @@ class SuiteRun:
                 )
             ),
         }
-        if subprocess.run(self.sync_call(suite=suite).words, env=variables).returncode:
-            return False
+
+    def install(self, *, distribution: Distribution) -> SuiteInstallation:
+        """
+        Install the environment of *distribution*'s suites, and the browser if their
+        tests need it.
+        """
+        variables = self.environment_variables_of(distribution=distribution)
+        sync = self.run_installer(
+            call=self.sync_call(distribution=distribution), variables=variables
+        )
         if (
-            environment.has_playwright
-            and subprocess.run(
-                self.browser_call(suite=suite).words, env=variables
-            ).returncode
+            not sync.succeeded
+            or not self.environment_of(distribution=distribution).has_playwright
         ):
+            return sync
+        browser = self.run_installer(
+            call=self.browser_call(distribution=distribution), variables=variables
+        )
+        return replace(browser, output=f"{sync.output}{browser.output}")
+
+    @staticmethod
+    def run_installer(
+        *, call: ProgramCall, variables: Mapping[str, str]
+    ) -> SuiteInstallation:
+        """
+        Run one installing program, keeping what it prints from the output of the tests
+        running meanwhile.
+        """
+        installer = subprocess.run(
+            call.words,
+            env=variables,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            encoding="utf-8",
+            errors="backslashreplace",
+        )
+        # A Windows console's encoding lacks the characters progress bars are drawn with.
+        output = installer.stdout.encode("ascii", errors="replace")
+        return SuiteInstallation(
+            succeeded=installer.returncode == 0, output=output.decode("ascii")
+        )
+
+    def failed_suites(self, *, suites: Sequence[PytestSuite]) -> FailedSuites:
+        """
+        Run *suites* one after another, showing their output, while the environments of
+        the later ones are installed.
+
+        :return: Those that failed, or whose environment did not install.
+        """
+        with ThreadPoolExecutor(max_workers=1) as installer:
+            installations = {
+                distribution: installer.submit(self.install, distribution=distribution)
+                for distribution in dict.fromkeys(
+                    suite.distribution for suite in suites
+                )
+            }
+            return FailedSuites(
+                suite_directories=tuple(
+                    self.suite_directory(suite=suite)
+                    for suite in suites
+                    if not self.passes(
+                        suite=suite,
+                        installation=installations[suite.distribution].result(),
+                    )
+                )
+            )
+
+    def passes(self, *, suite: PytestSuite, installation: SuiteInstallation) -> bool:
+        """
+        Run the suite's tests, showing their output below its environment's.
+
+        :param installation: How installing the suite's environment ended.
+        :return: Whether the environment installed and no test failed.
+        """
+        logger.info(installation.output)
+        if not installation.succeeded:
             return False
         return PytestExitStatus.passes(
-            status=self.pytest_status(suite=suite, variables=variables)
+            status=self.pytest_status(
+                suite=suite,
+                variables=self.environment_variables_of(
+                    distribution=suite.distribution
+                ),
+            )
         )
 
     def pytest_status(self, *, suite: PytestSuite, variables: Mapping[str, str]) -> int:
@@ -1012,13 +1100,7 @@ def run_suites(
         logger.info(report)
         append_to_summary(report)
         suites = selection.chosen_suites
-    failed = FailedSuites(
-        suite_directories=tuple(
-            run.suite_directory(suite=suite)
-            for suite in suites
-            if not run.passes(suite=suite)
-        )
-    )
+    failed = run.failed_suites(suites=suites)
     if not failed.suite_directories:
         return
     report = f"Tests failed for: {failed.message}"

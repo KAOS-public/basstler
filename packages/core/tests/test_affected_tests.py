@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 import py_compile
 import subprocess
+import threading
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -22,6 +23,7 @@ from basstler.affected_tests import (
     PythonWord,
     Resolution,
     SuiteEnvironment,
+    SuiteInstallation,
     SuiteRun,
     AnnotationTitle,
     ChoiceRule,
@@ -236,7 +238,7 @@ def test_a_suites_environment_installs_its_distribution_as_the_run_resolves_it(
     """
     suite = PytestSuite(tests=Path("tests"), distribution=Distribution.HUB)
 
-    assert suite_run.sync_call(suite=suite).words == (
+    assert suite_run.sync_call(distribution=suite.distribution).words == (
         UvWord.PROGRAM,
         UvWord.SYNC,
         *Resolution.LOWEST_DIRECT.value,
@@ -359,6 +361,13 @@ def stub_calls(
     return calls
 
 
+def failure_of(run: SuiteRun, suite: PytestSuite) -> FailedSuites:
+    """
+    :return: What *run* answers when *suite* alone failed.
+    """
+    return FailedSuites(suite_directories=(run.suite_directory(suite=suite),))
+
+
 @pytest.mark.usefixtures("fake_installed_playwright")
 def test_a_failed_install_fails_its_suite_before_its_tests_start(
     suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
@@ -366,10 +375,13 @@ def test_a_failed_install_fails_its_suite_before_its_tests_start(
     """
     Tests that never ran must never read as passed.
     """
-    sync = suite_run.sync_call(suite=hub_suite).words
+    sync = suite_run.sync_call(distribution=hub_suite.distribution).words
     calls = stub_calls(monkeypatch, sync)
 
-    assert (suite_run.passes(suite=hub_suite), calls.made) == (False, [sync])
+    assert suite_run.failed_suites(suites=[hub_suite]) == failure_of(
+        suite_run, hub_suite
+    )
+    assert calls.made == [sync]
 
 
 @pytest.mark.usefixtures("fake_installed_playwright")
@@ -379,13 +391,16 @@ def test_a_failed_browser_install_fails_its_suite(
     """
     The page tests cannot run without their browser.
     """
-    browser = suite_run.browser_call(suite=hub_suite).words
+    browser = suite_run.browser_call(distribution=hub_suite.distribution).words
     calls = stub_calls(monkeypatch, browser)
 
-    assert (suite_run.passes(suite=hub_suite), calls.made) == (
-        False,
-        [suite_run.sync_call(suite=hub_suite).words, browser],
+    assert suite_run.failed_suites(suites=[hub_suite]) == failure_of(
+        suite_run, hub_suite
     )
+    assert calls.made == [
+        suite_run.sync_call(distribution=hub_suite.distribution).words,
+        browser,
+    ]
 
 
 @pytest.mark.usefixtures("fake_installed_playwright")
@@ -488,6 +503,102 @@ def test_a_failed_suite_leaves_every_other_suite_to_run(
     assert [words for words in calls.made if PytestWord.MODULE in words] == [
         command_run.pytest_call(suite=suite).words for suite in command_run.suites
     ]
+
+
+# %% environments installed ahead
+
+
+@dataclass(kw_only=True)
+class CallsHoldingFirstSuite:
+    """
+    Stands in for :func:`subprocess.run`: the first suite's tests go on until every
+    environment is installed, or give up and fail.
+    """
+
+    installing: set[tuple[str, ...]]
+    """
+    The words of the installs still to be made.
+    """
+
+    all_installed: threading.Event = field(default_factory=threading.Event)
+    """
+    Set once :attr:`installing` is empty.
+    """
+
+    def __call__(
+        self, words: Sequence[str], **_: object
+    ) -> subprocess.CompletedProcess[str]:
+        """
+        Answer an install at once, and a suite's tests once everything is installed.
+        """
+        if tuple(words) in self.installing:
+            self.installing.remove(tuple(words))
+            if not self.installing:
+                self.all_installed.set()
+        elif PytestWord.MODULE in words and not self.all_installed.wait(timeout=10):
+            return subprocess.CompletedProcess(words, PytestExitStatus.TESTS_FAILED)
+        return subprocess.CompletedProcess(words, PytestExitStatus.ALL_PASSED, "")
+
+
+def test_every_environment_is_installed_while_the_first_suite_runs(
+    suite_run: SuiteRun, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A shard then waits for the install of the first suite's environment alone.
+    """
+    installs = {
+        suite_run.sync_call(distribution=suite.distribution).words
+        for suite in suite_run.suites
+    }
+    monkeypatch.setattr(SuiteEnvironment, "has_playwright", property(lambda _: False))
+    monkeypatch.setattr(
+        subprocess, "run", CallsHoldingFirstSuite(installing=set(installs))
+    )
+
+    assert suite_run.failed_suites(suites=suite_run.suites) == FailedSuites(
+        suite_directories=()
+    )
+
+
+def test_an_environment_two_suites_share_is_installed_once(
+    suite_run: SuiteRun, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Installing into an environment whose tests are running could change them.
+    """
+    sharing = [
+        suite
+        for suite in suite_run.suites
+        if suite.distribution is Distribution.META_PACKAGE
+    ]
+    calls = stub_calls(monkeypatch, failing=())
+    monkeypatch.setattr(SuiteEnvironment, "has_playwright", property(lambda _: False))
+
+    suite_run.failed_suites(suites=sharing)
+
+    assert len(sharing) == 2
+    assert [words for words in calls.made if PytestWord.MODULE not in words] == [
+        suite_run.sync_call(distribution=Distribution.META_PACKAGE).words
+    ]
+
+
+def test_what_an_install_prints_is_shown_in_ascii(
+    suite_run: SuiteRun, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    A Windows console may encode none of a progress bar's characters.
+    """
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda words, **_: subprocess.CompletedProcess(words, 0, stdout="■ 100%"),
+    )
+
+    installation = suite_run.run_installer(
+        call=suite_run.sync_call(distribution=Distribution.HUB), variables={}
+    )
+
+    assert installation == SuiteInstallation(succeeded=True, output="? 100%")
 
 
 # %% a run recording what each suite reads
