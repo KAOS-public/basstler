@@ -117,6 +117,23 @@ def test_a_missing_branch_of_a_reachable_remote_has_no_tip_to_read(fork_checkout
     assert branch_on_fork(fork_checkout, "notes/someone").read_tip() is None
 
 
+@pytest.mark.parametrize("published", ["someone/topic", "a/longer/way/to/topic"])
+def test_a_branch_whose_name_ends_in_the_missing_one_s_is_another(
+    fork_checkout, published
+):
+    """
+    The remote has only the longer name, so the shorter one is a missing branch.
+    """
+    branch_on_fork(fork_checkout, published).write(
+        files={"a/file.txt": "content"}, message="Write a file"
+    )
+    missing = branch_on_fork(fork_checkout, "topic")
+
+    assert not missing.exists()
+    assert missing.fetch() is None
+    assert missing.read_tip() is None
+
+
 def test_the_tip_of_a_branch_is_read(fork_checkout):
     """
     A branch that is there reads as a fetch of it does.
