@@ -162,6 +162,11 @@ class GitOption(StrEnum):
     Prints each entry in the format given as its value.
     """
 
+    FULL_COMMIT_NAMES = "-l"
+    """
+    Names each commit of a blame in full.
+    """
+
     FULL_REFERENCE_NAME = "--symbolic-full-name"
     """
     Prints a reference's full name instead of its object.
@@ -185,6 +190,11 @@ class GitOption(StrEnum):
     HEADS = "--heads"
     """
     Lists only branches.
+    """
+
+    IGNORE_WHITESPACE = "-w"
+    """
+    Credits a line to the commit that last changed more than its whitespace.
     """
 
     IS_ANCESTOR = "--is-ancestor"

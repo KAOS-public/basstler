@@ -211,6 +211,12 @@ class DatasetLocation(PathEnumeration):
     argument names, then succeeding, recording each run in the directory its first names.
     """
 
+    DEPENDENCY_USE = DIRECTORY / "dependency-use"
+    """
+    The files of a small project before and after each of a few changes to it, one
+    directory a state.
+    """
+
     ENDLESS_WAITS_PLANS = DIRECTORY / "endless-waits"
     """
     A plan whose items wait on one end of every kind, and one holding a circle.
