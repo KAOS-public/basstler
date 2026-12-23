@@ -33,8 +33,10 @@ def private_plan() -> Plan:
     """
     The one plan the private repository's notes hold.
     """
-    [source] = PlanSource.every_plan_in(DatasetLocation.SITE_PRIVATE_PLANS.value)
-    return Plan.from_mapping(source.manifest)
+    [source] = PlanSource.every_plan_in(
+        plans_directory=DatasetLocation.SITE_PRIVATE_PLANS.value
+    )
+    return Plan.from_mapping(data=source.manifest)
 
 
 @pytest.fixture
@@ -69,7 +71,7 @@ def build(scope: PublicationScope, remotes: Path, output: Path) -> SiteSummary:
     """
     listed = (SiteRepository.NOTES.value, SiteRepository.PRIVATE.value)
     return HubSite(
-        address=SiteAddress(SiteSampleText.SITE_URL),
+        address=SiteAddress(site_url=SiteSampleText.SITE_URL),
         pull_request_source=RecordedPullRequestSource(),
         hub=PlanHub(
             registry=str(SiteRepository.NOTES.value),
@@ -77,7 +79,7 @@ def build(scope: PublicationScope, remotes: Path, output: Path) -> SiteSummary:
         ),
         publication_scope=scope,
         remote_root=str(remotes),
-    ).build(output)
+    ).build(output=output)
 
 
 def files_holding(text: str, site: Path) -> list[Path]:
@@ -94,7 +96,7 @@ def files_holding(text: str, site: Path) -> list[Path]:
 
 
 PUBLIC_ONLY = PublicRepositoriesOnly(
-    visibility_client(
+    github=visibility_client(
         public=[SiteRepository.NOTES.value], private=[SiteRepository.PRIVATE.value]
     )
 )
@@ -104,7 +106,7 @@ other private.
 """
 
 VISIBILITY_UNKNOWN = PublicRepositoriesOnly(
-    visibility_client(public=[SiteRepository.NOTES.value])
+    github=visibility_client(public=[SiteRepository.NOTES.value])
 )
 """
 The public build's scope, over GitHub refusing to describe the private repository.
@@ -118,6 +120,9 @@ The public build's scope, over GitHub refusing to describe the private repositor
 def test_the_public_build_writes_a_private_plan_into_no_file(
     scope: PublicationScope, private_plan: Plan, remotes: Path, tmp_path: Path
 ):
+    """
+    The public build writes a private plan into no file.
+    """
     site = tmp_path / "site"
     build(scope, remotes, site)
     assert files_holding(private_plan.title, site) == []
@@ -128,22 +133,31 @@ def test_the_public_build_writes_a_private_plan_into_no_file(
 def test_the_public_build_shows_a_private_repository_as_left_out(
     scope: PublicationScope, remotes: Path, tmp_path: Path
 ):
+    """
+    The public build shows a private repository as left out.
+    """
     summary = build(scope, remotes, tmp_path / "site")
     private = SiteRepository.PRIVATE.value
     assert summary.repositories[1] == RepositorySummary.left_out(
-        str(private), scope.exclusion_of(private)
+        name=str(private), reason=scope.exclusion_of(repository=private)
     )
 
 
 def test_the_public_build_counts_only_the_public_repository(
     remotes: Path, tmp_path: Path
 ):
+    """
+    The public build counts only the public repository.
+    """
     summary = build(PUBLIC_ONLY, remotes, tmp_path / "site")
     public, _ = summary.repositories
     assert summary.total == public.total
 
 
 def test_the_public_build_publishes_a_public_repository(remotes: Path, tmp_path: Path):
+    """
+    The public build publishes a public repository.
+    """
     summary = build(PUBLIC_ONLY, remotes, tmp_path / "site")
     assert summary.repositories[0].left_out_reason is None
 
@@ -154,6 +168,9 @@ def test_the_public_build_publishes_a_public_repository(remotes: Path, tmp_path:
 def test_the_local_build_publishes_a_private_plan(
     private_plan: Plan, remotes: Path, tmp_path: Path
 ):
+    """
+    The local build publishes a private plan.
+    """
     site = tmp_path / "site"
     build(EveryRepository(), remotes, site)
     private_page = Path(str(SiteRepository.PRIVATE.value), private_plan.id)

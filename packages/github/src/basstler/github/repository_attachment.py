@@ -30,7 +30,7 @@ class SessionProxyAnswer(StrEnum):
 # %% the instruction
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RepositoryAttachment(HasRepository):
     """
     How a cloud session gets :attr:`repository` attached, and what it then runs.

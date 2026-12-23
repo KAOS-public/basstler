@@ -19,7 +19,7 @@ from basstler.github.client import HasEntityTag, HttpMethod, ResponseHeader
 # %% what the server answers and records
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CannedResponse(HasEntityTag):
     """
     One response the stand-in answers a request line with.
@@ -40,15 +40,21 @@ class CannedResponse(HasEntityTag):
     Whether the response carries a ``Link`` header naming a next page.
     """
 
+    withheld_length: int = 0
+    """
+    How many bytes of the body the response announces and never sends, as when the
+    connection drops on the way.
+    """
+
     @classmethod
     def bad_gateway(cls) -> CannedResponse:
         """
         :return: A server error with an empty body.
         """
-        return cls(None, HTTPStatus.BAD_GATEWAY)
+        return cls(body=None, status=HTTPStatus.BAD_GATEWAY)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RequestLine:
     """
     The method and target a stand-in response is keyed by.
@@ -65,35 +71,37 @@ class RequestLine:
     """
 
     @classmethod
-    def get(cls, target: str) -> RequestLine:
+    def get(cls, *, target: str) -> RequestLine:
         """
         :param target: The path and query.
         :return: The request line of a read.
         """
-        return cls(HttpMethod.GET, target)
+        return cls(method=HttpMethod.GET, target=target)
 
     @classmethod
-    def post(cls, target: str) -> RequestLine:
+    def post(cls, *, target: str) -> RequestLine:
         """
         :param target: The path and query.
         :return: The request line of a creation.
         """
-        return cls(HttpMethod.POST, target)
+        return cls(method=HttpMethod.POST, target=target)
 
-    def page(self, number: int) -> RequestLine:
+    def page(self, *, number: int) -> RequestLine:
         """
         :param number: The page of a listing, counting from one.
         :return: The request line asking for that page, as the client spells it.
         """
         separator = "&" if "?" in self.target else "?"
-        return RequestLine(self.method, f"{self.target}{separator}page={number}")
+        return RequestLine(
+            method=self.method, target=f"{self.target}{separator}page={number}"
+        )
 
     def __str__(self) -> str:
         """:return: The key the stand-in looks responses up by."""
         return f"{self.method} {self.target}"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ReceivedRequest(HasEntityTag):
     """
     One request the stand-in received.
@@ -120,7 +128,7 @@ class ReceivedRequest(HasEntityTag):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RecordingApiServer:
     """
     Answers each ``<method> <path and query>`` from :attr:`responses`, with 404 for any
@@ -154,7 +162,12 @@ class RecordingApiServer:
         :return: This stand-in, answering on a free local port until the block ends.
         """
         server = make_server(
-            "127.0.0.1", 0, self._answer, handler_class=QuietRequestHandler
+            "127.0.0.1",
+            0,
+            lambda environment, start_response: self._answer(
+                environment=environment, start_response=start_response
+            ),
+            handler_class=QuietRequestHandler,
         )
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -164,7 +177,7 @@ class RecordingApiServer:
         server.server_close()
 
     def _answer(
-        self, environment: dict[str, Any], start_response: StartResponse
+        self, *, environment: dict[str, Any], start_response: StartResponse
     ) -> list[bytes]:
         """
         Record one request and answer it; the server calls this for each request.
@@ -180,10 +193,10 @@ class RecordingApiServer:
         method = environment["REQUEST_METHOD"]
         self.requests.append(
             ReceivedRequest(
-                method,
-                target,
-                environment.get("HTTP_AUTHORIZATION"),
-                json.loads(raw_body) if raw_body else None,
+                method=method,
+                target=target,
+                authorization=environment.get("HTTP_AUTHORIZATION"),
+                body=json.loads(raw_body) if raw_body else None,
                 entity_tag=environment.get("HTTP_IF_NONE_MATCH"),
             )
         )
@@ -194,11 +207,13 @@ class RecordingApiServer:
             if queue
             else self.responses.get(
                 request_line,
-                CannedResponse({"message": "Not Found"}, HTTPStatus.NOT_FOUND),
+                CannedResponse(
+                    body={"message": "Not Found"}, status=HTTPStatus.NOT_FOUND
+                ),
             )
         )
         payload = b"" if response.body is None else json.dumps(response.body).encode()
-        headers = [("Content-Length", str(len(payload)))]
+        headers = [("Content-Length", str(len(payload) + response.withheld_length))]
         if response.next_page_link:
             headers.append(
                 (ResponseHeader.LINK.value, '<https://example.invalid/2>; rel="next"')

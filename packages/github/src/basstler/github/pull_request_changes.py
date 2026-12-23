@@ -11,6 +11,7 @@ from typing import Annotated
 from pydantic import Field
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.commit_range import CommitRange, FileVersions
 from basstler.github.client import GitHubReader
 from basstler.github.repository import Repository
@@ -77,7 +78,7 @@ class RestPullRequest(ValidatedJSONModel):
 # %% the pull request with its changes
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestChanges:
     """
     A pull request and the files it changes.
@@ -99,7 +100,7 @@ class PullRequestChanges:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class PullRequestChangesReader:
     """
     Reads pull requests of GitHub and their changes in one checkout.
@@ -115,7 +116,7 @@ class PullRequestChangesReader:
     Where the pull request is read from.
     """
 
-    def read(self, repository: Repository, number: int) -> PullRequestChanges:
+    def read(self, *, repository: Repository, number: int) -> PullRequestChanges:
         """
         :param repository: The repository the pull request is opened on.
         :param number: The pull request's number.
@@ -123,19 +124,25 @@ class PullRequestChangesReader:
             checkout lacks either end.
         """
         pull_request = RestPullRequest.from_json(
-            self.github.get(repository.pull_request_path(number))
+            data=self.github.get(path=repository.pull_request_path(number=number))
         )
         if None in (
-            self.git.commit_or_none(f"{pull_request.base.commit}^{{commit}}"),
-            self.git.commit_or_none(f"{pull_request.head.commit}^{{commit}}"),
+            self.git.commit_or_none(reference=f"{pull_request.base.commit}^{{commit}}"),
+            self.git.commit_or_none(reference=f"{pull_request.head.commit}^{{commit}}"),
         ):
             self.git.fetch(
-                repository.clone_url,
                 pull_request.head_reference,
                 pull_request.base.branch,
+                remote=repository.clone_url,
             )
         merge_base = self.git.merge_base(
-            pull_request.base.commit, pull_request.head.commit
+            first=pull_request.base.commit, second=pull_request.head.commit
         )
-        commits = CommitRange(self.git, merge_base, pull_request.head.commit)
-        return PullRequestChanges(pull_request, commits, commits.file_versions())
+        commits = CommitRange(
+            git=self.git,
+            base_commit=GitCommit(object_hash=merge_base),
+            head_commit=GitCommit(object_hash=pull_request.head.commit),
+        )
+        return PullRequestChanges(
+            pull_request=pull_request, commits=commits, files=commits.file_versions()
+        )

@@ -15,7 +15,7 @@ from basstler.github.repository import PullRequestReference, Repository
 # %% the notes a comment may reach
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CommentsOutsideTheirNotesError(CommandFailure, DataclassException, ValueError):
     """
     Raised when a pull request's comments would be saved in another repository's notes.
@@ -30,7 +30,6 @@ class CommentsOutsideTheirNotesError(CommandFailure, DataclassException, ValueEr
     """
     The pull request the comments were written on.
     """
-
     notes_owner: Repository
     """
     The repository whose notes were asked to keep them.
@@ -50,7 +49,7 @@ class CommentsOutsideTheirNotesError(CommandFailure, DataclassException, ValueEr
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PrivateCommentsInPublicNotesError(CommandFailure, DataclassException, ValueError):
     """
     Raised when a repository that may be private keeps its notes in one that may be
@@ -66,7 +65,6 @@ class PrivateCommentsInPublicNotesError(CommandFailure, DataclassException, Valu
     """
     The repository the comments were written in.
     """
-
     notes_repository: Repository
     """
     The repository its personal-notes branch lives in.
@@ -86,7 +84,7 @@ class PrivateCommentsInPublicNotesError(CommandFailure, DataclassException, Valu
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnreadableVisibilityError(PrivateCommentsInPublicNotesError):
     """
     Raised when the comments are refused because a repository's visibility could not be
@@ -112,7 +110,7 @@ class UnreadableVisibilityError(PrivateCommentsInPublicNotesError):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CheckoutRepositoryUnknownError(CommandFailure, DataclassException, LookupError):
     """
     Raised when the clone's remotes name no GitHub repository whose comments to keep.

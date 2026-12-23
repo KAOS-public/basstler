@@ -40,10 +40,12 @@ class RecordingPullRequestSource(PullRequestSource):
             return None
         if not self.recording.is_file():
             raise GitHubUnreachableError(
-                HttpMethod.GET, f"repos/{reference.repository}/pulls", "no recording"
+                method=HttpMethod.GET,
+                path=f"repos/{reference.repository}/pulls",
+                reason="no recording",
             )
         recorded = PullRequestRecord.parse_by_repository(
-            json.loads(self.recording.read_text())
+            raw_pull_request_data=json.loads(self.recording.read_text())
         )
         return recorded.get(str(reference.repository), {}).get(str(reference.number))
 

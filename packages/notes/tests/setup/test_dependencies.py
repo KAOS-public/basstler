@@ -8,6 +8,7 @@ restated: what these tests hold is the reading, not the list.
 
 from __future__ import annotations
 
+import sys
 from importlib.metadata import distributions
 
 import pytest
@@ -22,6 +23,7 @@ from basstler.setup.dependencies import (
     PyprojectKey,
     RequirementSource,
     UnreadableDependencyDeclarationError,
+    WorkspaceDeclaration,
 )
 
 from basstler_testing.constants.paths import DatasetLocation
@@ -41,7 +43,7 @@ def test_a_declaration_naming_no_dependencies_is_read_as_needing_none(tmp_path):
         f'[{PyprojectKey.PROJECT}]\n{PyprojectKey.NAME} = "nothing"\n', encoding="utf-8"
     )
 
-    assert DependencyDeclaration(declaration).dependencies() == ()
+    assert DependencyDeclaration(path=declaration).dependencies() == ()
 
 
 @pytest.mark.parametrize(
@@ -61,7 +63,7 @@ def test_the_distribution_name_is_the_specifier_without_its_constraints(
     A specifier carries version bounds, extras and markers; only its name identifies the
     distribution to look up.
     """
-    assert Dependency(specifier).distribution_name == distribution_name
+    assert Dependency(specifier=specifier).distribution_name == distribution_name
 
 
 # %% what is missing
@@ -71,7 +73,7 @@ def test_a_dependency_this_environment_has_is_not_reported_missing():
     """
     The common case the session start turns on: nothing missing means no installer runs.
     """
-    installed = Dependency("pytest")
+    installed = Dependency(specifier="pytest")
 
     assert not installed.is_missing
 
@@ -80,7 +82,7 @@ def test_a_distribution_nothing_has_installed_is_reported_missing():
     """
     A name no distribution can answer to, so the check cannot pass by accident.
     """
-    absent = Dependency("basstler-no-such-distribution>=1")
+    absent = Dependency(specifier="basstler-no-such-distribution>=1")
 
     assert absent.is_missing
 
@@ -94,7 +96,7 @@ def test_a_dependency_spelled_differently_from_its_installed_distribution_is_pre
     """
     monkeypatch.syspath_prepend(DatasetLocation.INSTALLED_DISTRIBUTIONS)
     (installed,) = distributions(path=[str(DatasetLocation.INSTALLED_DISTRIBUTIONS)])
-    respelled = Dependency(f"{installed.name.upper().replace('_', '-')}>=1")
+    respelled = Dependency(specifier=f"{installed.name.upper().replace('_', '-')}>=1")
 
     assert not respelled.is_missing
 
@@ -104,12 +106,14 @@ def test_the_requirements_are_the_package_itself_then_its_dependencies():
     An environment runs a package only with the package installed in it, so the package
     is the first thing it requires.
     """
-    declared = ProjectDeclaration.read(DatasetLocation.PARTLY_INSTALLED_PROJECT.value)
+    declared = ProjectDeclaration.read(
+        path=DatasetLocation.PARTLY_INSTALLED_PROJECT.value
+    )
 
     assert [
         requirement.specifier
         for requirement in DependencyDeclaration(
-            DatasetLocation.PARTLY_INSTALLED_PROJECT.value
+            path=DatasetLocation.PARTLY_INSTALLED_PROJECT.value
         ).requirements()
     ] == [declared.name, *declared.dependencies]
 
@@ -119,9 +123,11 @@ def test_a_project_nothing_has_installed_is_reported_missing():
     The package itself counts as missing where its distribution is not installed, even
     with every dependency present.
     """
-    declaration = DependencyDeclaration(DatasetLocation.UNINSTALLED_PROJECT.value)
+    declaration = DependencyDeclaration(path=DatasetLocation.UNINSTALLED_PROJECT.value)
 
-    assert declaration.missing() == (Dependency(declaration.project().specifier),)
+    assert declaration.missing() == (
+        Dependency(specifier=declaration.project().specifier),
+    )
 
 
 def test_missing_requirements_are_a_subset_of_what_is_declared():
@@ -129,9 +135,11 @@ def test_missing_requirements_are_a_subset_of_what_is_declared():
     What the caller installs is drawn from the declaration and nothing else.
     """
     missing = DependencyDeclaration(
-        DatasetLocation.PARTLY_INSTALLED_PROJECT.value
+        path=DatasetLocation.PARTLY_INSTALLED_PROJECT.value
     ).missing()
-    declared = ProjectDeclaration.read(DatasetLocation.PARTLY_INSTALLED_PROJECT.value)
+    declared = ProjectDeclaration.read(
+        path=DatasetLocation.PARTLY_INSTALLED_PROJECT.value
+    )
 
     assert {dependency.specifier for dependency in missing} <= {
         declared.name,
@@ -145,7 +153,7 @@ def test_an_absent_declaration_raises_rather_than_declaring_nothing(tmp_path):
     caller that nothing is missing.
     """
     absent = DependencyDeclaration(
-        tmp_path / PackageLocation.META_PACKAGE_METADATA.value.name
+        path=tmp_path / PackageLocation.META_PACKAGE_METADATA.value.name
     )
 
     with pytest.raises(UnreadableDependencyDeclarationError):
@@ -161,9 +169,34 @@ def test_a_declaration_that_is_not_toml_raises_naming_itself(tmp_path):
     malformed.write_text("this is not toml\n", encoding="utf-8")
 
     with pytest.raises(MalformedDependencyDeclarationError) as raised:
-        DependencyDeclaration(malformed).missing()
+        DependencyDeclaration(path=malformed).missing()
 
     assert raised.value.declaration == malformed
+
+
+# %% a checkout's entry points
+
+
+@pytest.mark.parametrize(
+    ("workspace", "missing"),
+    [
+        ("as-installed", ()),
+        ("added", (Dependency(specifier="basstler"),)),
+        ("moved", (Dependency(specifier="basstler"),)),
+        ("removed", (Dependency(specifier="basstler"),)),
+    ],
+)
+def test_a_distribution_installed_with_other_entry_points_than_declared_is_missing(
+    workspace: str, missing: tuple[Dependency, ...], monkeypatch
+):
+    """
+    What is registered comes from the installed metadata, so a registration a pull
+    brings takes effect only once its distribution is installed again.
+    """
+    registrations = DatasetLocation.ENTRY_POINT_REGISTRATIONS.value
+    monkeypatch.setattr(sys, "path", [str(registrations / "installed")])
+
+    assert WorkspaceDeclaration(root=registrations / workspace).missing() == missing
 
 
 # %% an installed copy, which carries no pyproject.toml
@@ -174,9 +207,9 @@ def test_a_distribution_nothing_installed_is_missing_itself():
     With nothing installed there are no dependencies to read, and the package itself is
     what is missing.
     """
-    absent = InstalledDistribution("a-distribution-nothing-installed")
+    absent = InstalledDistribution(name="a-distribution-nothing-installed")
 
-    assert absent.missing() == (Dependency(absent.name),)
+    assert absent.missing() == (Dependency(specifier=absent.name),)
 
 
 # %% the command line the shell calls
@@ -205,7 +238,7 @@ def test_the_command_line_prints_one_specifier_per_missing_requirement():
     assert result.returncode == 0, result.stderr
     assert result.stdout.split() == [
         dependency.specifier
-        for dependency in RequirementSource.for_this_package().missing()
+        for dependency in RequirementSource.from_this_package().missing()
     ]
 
 

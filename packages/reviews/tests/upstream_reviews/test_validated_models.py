@@ -27,7 +27,7 @@ def test_a_deleted_account_reads_as_the_unknown_author():
     """
     GitHub reports a deleted account as null, which reads as the unknown author.
     """
-    assert Author.from_json(None) == Author(Author.unknown_login)
+    assert Author.from_json(data=None) == Author(Author.unknown_login)
 
 
 def test_an_object_missing_a_field_is_rejected():
@@ -35,7 +35,7 @@ def test_an_object_missing_a_field_is_rejected():
     An object without the fields a model reads is refused as it is read.
     """
     with pytest.raises(ValidationError):
-        PageInfo.from_json({})
+        PageInfo.from_json(data={})
 
 
 def test_a_connection_reads_the_same_entries_as_the_listed_ones():
@@ -43,7 +43,7 @@ def test_a_connection_reads_the_same_entries_as_the_listed_ones():
     Entries read out of a connection's nodes equal the same entries given as a list.
     """
     thread = RecordedResponse.PULL_REQUEST_PAGE_ONE.recorded(
-        UPSTREAM
+        upstream=UPSTREAM
     ).pull_request.review_threads.threads[0]
 
     listed = ReviewThread(
@@ -66,14 +66,17 @@ def test_a_value_is_read_by_its_github_name_in_any_case(member: ReviewState):
     """
     GitHub's spelling of a value names its member whatever its letter case.
     """
-    assert ReviewState.from_github_name(member.name.lower()) is member
+    assert ReviewState.from_github_name(spelling=member.name.lower()) is member
 
 
 def test_a_member_reads_as_itself():
     """
     A value already read stays the member it is.
     """
-    assert ReviewState.from_github_name(ReviewState.APPROVED) is ReviewState.APPROVED
+    assert (
+        ReviewState.from_github_name(spelling=ReviewState.APPROVED)
+        is ReviewState.APPROVED
+    )
 
 
 # %% the keys a model reads
@@ -93,7 +96,7 @@ def test_a_model_is_a_frozen_dataclass_without_a_decorator():
     """
     Subclassing the base makes a class a frozen dataclass that validates its fields.
     """
-    page = PageInfo.from_json({"hasNextPage": False, "endCursor": None})
+    page = PageInfo.from_json(data={"hasNextPage": False, "endCursor": None})
 
     with pytest.raises(dataclasses.FrozenInstanceError):
         page.has_next_page = True

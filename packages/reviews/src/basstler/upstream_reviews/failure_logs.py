@@ -61,7 +61,7 @@ class LogFormatting(Enum):
     """
 
     @classmethod
-    def remove_from(cls, line: str) -> str:
+    def remove_from(cls, *, line: str) -> str:
         """
         :param line: One line of a job log.
         :return: The line's text alone.
@@ -88,7 +88,7 @@ class LogMarker(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FailedJob:
     """
     The Actions job behind a check that did not pass.
@@ -121,11 +121,11 @@ class FailedJob:
             "/actions/runs/",
             digits,
             "/job/",
-            digits.captured_as(cls.identifier_group),
+            digits.captured_as(group=cls.identifier_group),
         ).compiled()
 
     @classmethod
-    def behind(cls, result: CheckResult) -> FailedJob | None:
+    def behind(cls, *, result: CheckResult) -> FailedJob | None:
         """
         Find the job a check's output link points at.
 
@@ -138,7 +138,7 @@ class FailedJob:
         match = cls.link_pattern.search(result.target_url)
         if match is None:
             return None
-        return cls(int(match.group(cls.identifier_group)))
+        return cls(identifier=int(match.group(cls.identifier_group)))
 
 
 class FailureLogSource(StrEnum):
@@ -167,7 +167,7 @@ class FailureLogSource(StrEnum):
         return f"_Read from {self}._"
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FailureLog:
     """
     The part of what a failed job left behind that says what went wrong.
@@ -196,32 +196,28 @@ class FailureLog:
         return 40
 
     @classmethod
-    def excerpt(cls, check_name: str, log: str) -> FailureLog:
+    def excerpt(cls, *, check_name: str, log: str) -> FailureLog:
         """
-        Cut one whole job log down to the lines worth reading.
-
-        pytest's own summary is preferred where the job ran that far, the runner's error
-        annotations where it did not, and the log's last lines where neither marker
-        appears at all. A runner's timestamps and a test runner's colour both come off,
-        since neither survives being quoted under the check that produced it.
+        Cut one whole job log down to pytest's summary, else the runner's error annotations,
+        else its last lines, without timestamps or colour.
 
         :param check_name: The check the job reported for.
         :param log: The job log, exactly as the runner recorded it.
         :return: The excerpt.
         """
-        lines = [LogFormatting.remove_from(line) for line in log.splitlines()]
-        summary = cls._from_marker(lines, LogMarker.PYTEST_SUMMARY)
+        lines = [LogFormatting.remove_from(line=line) for line in log.splitlines()]
+        summary = cls._from_marker(lines=lines, marker=LogMarker.PYTEST_SUMMARY)
         if summary:
-            ended = cls._until_marker(summary, LogMarker.ERROR_ANNOTATION)
-            return cls(check_name, ended[: cls.line_limit])
+            ended = cls._until_marker(lines=summary, marker=LogMarker.ERROR_ANNOTATION)
+            return cls(check_name=check_name, lines=ended[: cls.line_limit])
         annotations = [line for line in lines if LogMarker.ERROR_ANNOTATION in line]
         if annotations:
-            return cls(check_name, annotations[: cls.line_limit])
-        return cls(check_name, lines[-cls.line_limit :])
+            return cls(check_name=check_name, lines=annotations[: cls.line_limit])
+        return cls(check_name=check_name, lines=lines[-cls.line_limit :])
 
     @classmethod
     def from_annotations(
-        cls, check_name: str, annotations: list[CheckRunAnnotation] | None
+        cls, *, check_name: str, annotations: list[CheckRunAnnotation] | None
     ) -> FailureLog:
         """
         :param check_name: The check the job reported for.
@@ -230,15 +226,21 @@ class FailureLog:
         :return: The excerpt they make, or an empty one read from nothing.
         """
         if annotations is None:
-            return cls(check_name, [], FailureLogSource.NOTHING_READABLE)
+            return cls(
+                check_name=check_name,
+                lines=[],
+                source=FailureLogSource.NOTHING_READABLE,
+            )
         return cls(
-            check_name,
-            [annotation.quoted_line for annotation in annotations][: cls.line_limit],
-            FailureLogSource.CHECK_ANNOTATIONS,
+            check_name=check_name,
+            lines=[annotation.quoted_line for annotation in annotations][
+                : cls.line_limit
+            ],
+            source=FailureLogSource.CHECK_ANNOTATIONS,
         )
 
     @staticmethod
-    def _from_marker(lines: list[str], marker: LogMarker) -> list[str]:
+    def _from_marker(*, lines: list[str], marker: LogMarker) -> list[str]:
         """
         :param lines: The log's lines.
         :param marker: What opens the part worth keeping.
@@ -250,7 +252,7 @@ class FailureLog:
         return []
 
     @staticmethod
-    def _until_marker(lines: list[str], marker: LogMarker) -> list[str]:
+    def _until_marker(*, lines: list[str], marker: LogMarker) -> list[str]:
         """
         Stop where the failure has been stated, before the steps that run afterwards.
 
@@ -264,7 +266,7 @@ class FailureLog:
         return lines
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FailureLogReader:
     """
     Reads what the job behind every check a pull request did not pass left behind.
@@ -280,13 +282,13 @@ class FailureLogReader:
     The repository whose jobs are read.
     """
 
-    def read(self, checks: CheckStatus | None) -> list[FailureLog]:
+    def read(self, *, checks: CheckStatus | None) -> list[FailureLog]:
         """
         Excerpt what each failed check's job left behind: its log where this credential
         may read it, else its check run's annotations.
 
-        A check still running has no failure to describe, and one whose link names no
-        job has nothing to read, so both are left out rather than reported empty.
+        A check still running, skipped or neutral, or whose link names no job, has
+        nothing to describe and is left out rather than reported empty.
 
         :param checks: The head commit's checks, where it reported any.
         :return: One excerpt per failed check with a job behind it.
@@ -294,27 +296,29 @@ class FailureLogReader:
         if checks is None:
             return []
         excerpts = []
-        for result in checks.unsuccessful:
+        for result in checks.holding_back:
             if result.outcome is CheckOutcome.PENDING:
                 continue
-            job = FailedJob.behind(result)
+            job = FailedJob.behind(result=result)
             if job is None:
                 continue
-            excerpts.append(self.excerpt(result.name, job))
+            excerpts.append(self.excerpt(check_name=result.name, job=job))
         return excerpts
 
-    def excerpt(self, check_name: str, job: FailedJob) -> FailureLog:
+    def excerpt(self, *, check_name: str, job: FailedJob) -> FailureLog:
         """
         :param check_name: The check the job reported for.
         :param job: The job.
         :return: The excerpt of its log, else of its check run's annotations.
         """
-        log = self.failed_jobs.read_job_log(self.upstream_repository, job.identifier)
+        log = self.failed_jobs.read_job_log(
+            repository=self.upstream_repository, job_identifier=job.identifier
+        )
         if log is not None:
-            return FailureLog.excerpt(check_name, log)
+            return FailureLog.excerpt(check_name=check_name, log=log)
         return FailureLog.from_annotations(
-            check_name,
-            self.failed_jobs.read_check_annotations(
-                self.upstream_repository, job.identifier
+            check_name=check_name,
+            annotations=self.failed_jobs.read_check_annotations(
+                repository=self.upstream_repository, job_identifier=job.identifier
             ),
         )

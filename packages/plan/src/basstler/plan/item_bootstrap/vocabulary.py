@@ -106,7 +106,7 @@ class ManifestLinePattern(Enum):
     True
     """
 
-    def matches(self, line: str) -> bool:
+    def matches(self, *, line: str) -> bool:
         """
         :param line: One manifest line.
         :return: Whether this pattern matches at the line's start.
@@ -291,4 +291,4 @@ class BlockScalarStyle(StrEnum):
         """
         if self is BlockScalarStyle.LITERAL:
             return Prose.paragraph_break
-        return RegularExpression.literal("\n").one_or_more().compiled()
+        return RegularExpression.literal(text="\n").one_or_more().compiled()

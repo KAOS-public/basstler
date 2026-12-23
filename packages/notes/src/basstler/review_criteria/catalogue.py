@@ -5,7 +5,6 @@ keep.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated
@@ -19,11 +18,8 @@ from basstler.review_comments.notes import PrivateCommentGuard
 from basstler.review_criteria.evidence import CommentLink, CommentUrl
 from basstler.review_criteria.exceptions import (
     DuplicateEntryNameError,
+    InconsistentRefinementError,
     NotesBranchNotFetchedError,
-    RefinementCycleError,
-    RepeatedRetirementError,
-    RetirementWithoutParentError,
-    UnknownParentError,
 )
 from basstler.review_criteria.locations import ReviewCriterionLocation
 from basstler.shell_configuration import FetchedBranchReference
@@ -91,7 +87,7 @@ class Criterion(CatalogueEntry):
 # %% a catalogue
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Catalogue[EntryType: CatalogueEntry]:
     """
     Confirmed entries whose refinements each name another of them.
@@ -104,47 +100,24 @@ class Catalogue[EntryType: CatalogueEntry]:
 
     def __post_init__(self) -> None:
         """
-        :raises InconsistentCatalogueError: If two entries share a name, or an entry
-            refines none of the others, retires without refining, retires an entry
-            already retired, or leads back to itself.
+        :raises DuplicateEntryNameError: If two entries share a name.
+        :raises InconsistentRefinementError: If what an entry refines contradicts the
+            catalogue.
         """
         parents: dict[str, str | None] = {}
         for entry in self.entries:
             if entry.name in parents:
-                raise DuplicateEntryNameError(entry.name)
+                raise DuplicateEntryNameError(entry=entry)
             parents[entry.name] = entry.parent_name
         retired: set[str | None] = set()
         for entry in self.entries:
-            self._ensure_refinement_holds(entry, parents)
-            if not entry.retires_parent:
-                continue
-            if entry.parent_name in retired:
-                raise RepeatedRetirementError(entry.name, entry.parent_name)
-            retired.add(entry.parent_name)
-
-    @staticmethod
-    def _ensure_refinement_holds(
-        entry: CatalogueEntry, parents: Mapping[str, str | None]
-    ) -> None:
-        """
-        :param entry: An entry of the catalogue.
-        :param parents: The name each entry refines, by the entry's name.
-        :raises InconsistentCatalogueError: If what *entry* refines is not an entry of
-            the catalogue, is missing while it retires, or leads back to *entry*.
-        """
-        if entry.parent_name is None:
+            error = InconsistentRefinementError.found_in(
+                entry=entry, parents=parents, retired=retired
+            )
+            if error is not None:
+                raise error
             if entry.retires_parent:
-                raise RetirementWithoutParentError(entry.name)
-            return
-        if entry.parent_name not in parents:
-            raise UnknownParentError(entry.name, entry.parent_name)
-        seen: set[str] = set()
-        ancestor: str | None = entry.parent_name
-        while ancestor is not None and ancestor not in seen:
-            if ancestor == entry.name:
-                raise RefinementCycleError(entry.name)
-            seen.add(ancestor)
-            ancestor = parents.get(ancestor)
+                retired.add(entry.parent_name)
 
     def effective_entries(self) -> tuple[EntryType, ...]:
         """
@@ -153,7 +126,7 @@ class Catalogue[EntryType: CatalogueEntry]:
         retired = {entry.parent_name for entry in self.entries if entry.retires_parent}
         return tuple(entry for entry in self.entries if entry.name not in retired)
 
-    def ensure_evidence_may_be_kept(self, guard: PrivateCommentGuard) -> None:
+    def ensure_evidence_may_be_kept(self, *, guard: PrivateCommentGuard) -> None:
         """
         :param guard: Which repositories' comments the notes keeping the catalogue may
             keep.
@@ -163,10 +136,10 @@ class Catalogue[EntryType: CatalogueEntry]:
         for repository in dict.fromkeys(
             link.repository for entry in self.entries for link in entry.evidence
         ):
-            guard.ensure_may_keep(repository)
+            guard.ensure_may_keep(repository=repository)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CriterionCatalogue(Catalogue[Criterion]):
     """
     The review criteria a repository's notes keep.
@@ -174,7 +147,7 @@ class CriterionCatalogue(Catalogue[Criterion]):
 
     @classmethod
     def read_from(
-        cls, branch: PersonalNotesBranch, guard: PrivateCommentGuard
+        cls, *, branch: PersonalNotesBranch, guard: PrivateCommentGuard
     ) -> CriterionCatalogue:
         """
         :param branch: The personal-notes branch keeping the criteria, as last fetched.
@@ -186,15 +159,23 @@ class CriterionCatalogue(Catalogue[Criterion]):
         :raises PrivateCommentsInPublicNotesError: See
             :meth:`ensure_evidence_may_be_kept`.
         """
-        if branch.git.commit_or_none(FetchedBranchReference.PERSONAL_NOTES) is None:
-            raise NotesBranchNotFetchedError(FetchedBranchReference.PERSONAL_NOTES)
+        if (
+            branch.git.commit_or_none(reference=FetchedBranchReference.PERSONAL_NOTES)
+            is None
+        ):
+            raise NotesBranchNotFetchedError(
+                reference=FetchedBranchReference.PERSONAL_NOTES
+            )
         text = branch.git.file_at(
-            FetchedBranchReference.PERSONAL_NOTES, ReviewCriterionLocation.CRITERIA
+            commit=FetchedBranchReference.PERSONAL_NOTES,
+            path=ReviewCriterionLocation.CRITERIA,
         )
         if text is None:
-            return cls(())
+            return cls(entries=())
         catalogue = cls(
-            tuple(Criterion.from_json(entry) for entry in yaml.safe_load(text) or ())
+            entries=tuple(
+                Criterion.from_json(data=entry) for entry in yaml.safe_load(text) or ()
+            )
         )
-        catalogue.ensure_evidence_may_be_kept(guard)
+        catalogue.ensure_evidence_may_be_kept(guard=guard)
         return catalogue

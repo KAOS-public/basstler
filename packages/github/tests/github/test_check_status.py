@@ -38,4 +38,6 @@ def test_a_check_holds_the_pull_request_back_unless_it_passed_or_was_set_aside(
     """
     check = CheckResult(name="a check", outcome=outcome, target_url="")
 
-    assert CheckStatus.over([check]).holding_back == ([check] if holds_back else [])
+    assert CheckStatus.over(results=[check]).holding_back == (
+        [check] if holds_back else []
+    )

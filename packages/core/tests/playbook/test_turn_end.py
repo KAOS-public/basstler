@@ -11,7 +11,8 @@ import pytest
 
 import basstler.playbook.turn_end
 from basstler.playbook.playbook import Playbook
-from basstler.playbook.plugin import HookEvent, PackageModuleCommand
+from basstler.playbook.hook_event import HookEvent
+from basstler.playbook.plugin import PackageModuleCommand
 from basstler.playbook.turn_end import (
     ContinuedTurn,
     EndingTurn,
@@ -48,9 +49,12 @@ def test_the_steps_changing_the_work_run_before_those_acting_on_it(
     """
     runs: list[str] = []
     playbook = Playbook(
-        (PushedWorkStep("mark viewed", runs), ChangingStep("review", runs))
+        components=(
+            PushedWorkStep(label="mark viewed", runs=runs),
+            ChangingStep(label="review", runs=runs),
+        )
     )
-    TurnEnd(playbook).run(tmp_path, turn)
+    TurnEnd(playbook=playbook).run(project_root=tmp_path, turn=turn)
     assert runs == ["review", "mark viewed"]
 
 
@@ -63,9 +67,15 @@ def test_a_step_keeping_the_turn_going_leaves_the_later_steps_for_its_next_end(
     """
     runs: list[str] = []
     playbook = Playbook(
-        (ChangingStep("review", runs, KEPT_GOING), PushedWorkStep("mark viewed", runs))
+        components=(
+            ChangingStep(label="review", runs=runs, answer=KEPT_GOING),
+            PushedWorkStep(label="mark viewed", runs=runs),
+        )
     )
-    assert (TurnEnd(playbook).run(tmp_path, turn), runs) == (KEPT_GOING, ["review"])
+    assert (TurnEnd(playbook=playbook).run(project_root=tmp_path, turn=turn), runs) == (
+        KEPT_GOING,
+        ["review"],
+    )
 
 
 def test_a_step_holding_the_later_steps_ends_the_turn_without_them(
@@ -76,20 +86,25 @@ def test_a_step_holding_the_later_steps_ends_the_turn_without_them(
     """
     runs: list[str] = []
     playbook = Playbook(
-        (
-            ChangingStep("review", runs, LaterStepsHeld()),
-            PushedWorkStep("mark viewed", runs),
+        components=(
+            ChangingStep(label="review", runs=runs, answer=LaterStepsHeld()),
+            PushedWorkStep(label="mark viewed", runs=runs),
         )
     )
-    assert (TurnEnd(playbook).run(tmp_path, turn), runs) == (None, ["review"])
+    assert (TurnEnd(playbook=playbook).run(project_root=tmp_path, turn=turn), runs) == (
+        None,
+        ["review"],
+    )
 
 
 def test_a_turn_every_step_lets_end_ends(tmp_path: Path, turn: EndingTurn):
     """
     With no step keeping it going, the turn ends.
     """
-    playbook = Playbook((ChangingStep("review"), PushedWorkStep("mark viewed")))
-    assert TurnEnd(playbook).run(tmp_path, turn) is None
+    playbook = Playbook(
+        components=(ChangingStep(label="review"), PushedWorkStep(label="mark viewed"))
+    )
+    assert TurnEnd(playbook=playbook).run(project_root=tmp_path, turn=turn) is None
 
 
 # %% what Claude Code sends and is told
@@ -126,5 +141,5 @@ def test_the_plugin_runs_the_turn_end_when_a_turn_ends():
     The plugin registers the turn's end as its hook on the Stop event.
     """
     assert PackageModuleCommand(
-        basstler.playbook.turn_end
+        module=basstler.playbook.turn_end
     ).command_line in registered_hook_commands(HookEvent.STOP)

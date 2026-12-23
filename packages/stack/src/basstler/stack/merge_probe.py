@@ -14,11 +14,13 @@ from pathlib import Path
 
 from basstler.exit_codes import StackExitCode
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
-from basstler.stack.checkout import GitArgument, MergeTreeStatus
+from basstler.git.command_options import GitOption
+from basstler.git.commands import GitMergeTreeExitCode
+from basstler.stack.checkout import GitArgument
 from basstler.stack.report import MergeVerdict
 from basstler.standard_streams import StandardStreamHandler
 
-logger = StandardStreamHandler.logger_for(__name__)
+logger = StandardStreamHandler.logger_for(module_name=__name__)
 """
 This module's logger, which is also what its command prints through.
 """
@@ -43,26 +45,10 @@ class ProbedReference(StrEnum):
     """
 
 
-class MergeTreeOption(StrEnum):
-    """
-    The ``git merge-tree`` flags a probe passes beside :attr:`GitArgument.WRITE_TREE`.
-    """
-
-    NAME_ONLY = "--name-only"
-    """
-    Lists each conflicting path once, without its stages.
-    """
-
-    NO_MESSAGES = "--no-messages"
-    """
-    Leaves out the informational messages after the paths.
-    """
-
-
 # %% the verdict
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergeProbeResult:
     """
     What merging one fetched branch into another gives.
@@ -123,7 +109,7 @@ class MergeProbeResult:
 # %% the probe
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MergeProbe:
     """
     A merge of one branch of a remote into another, run without touching any branch or
@@ -150,7 +136,7 @@ class MergeProbe:
     The branch merged, such as a pull request's head.
     """
 
-    def run(self, working_directory: Path) -> MergeProbeResult:
+    def run(self, *, working_directory: Path) -> MergeProbeResult:
         """
         Fetch both branches and merge them.
 
@@ -159,33 +145,33 @@ class MergeProbe:
         :raises GitCommandFailed: If either branch cannot be fetched, or git cannot
             merge them for a reason other than a conflict.
         """
-        git = GitCommandRunner(working_directory)
+        git = GitCommandRunner(working_directory=working_directory)
         for location, branch, reference in (
             (self.base_location, self.base, ProbedReference.BASE),
             (self.head_location, self.head, ProbedReference.HEAD),
         ):
             git.run(
                 GitArgument.FETCH,
-                GitArgument.QUIET,
-                GitArgument.NO_WRITE_FETCH_HEAD,
+                GitOption.QUIET,
+                GitOption.NO_WRITE_FETCH_HEAD,
                 location,
                 f"+refs/heads/{branch}:{reference}",
             )
         merge = git.attempt(
             GitArgument.MERGE_TREE,
-            GitArgument.WRITE_TREE,
-            MergeTreeOption.NAME_ONLY,
-            MergeTreeOption.NO_MESSAGES,
+            GitOption.WRITE_TREE,
+            GitOption.NAME_ONLY,
+            GitOption.NO_MESSAGES,
             ProbedReference.BASE,
             ProbedReference.HEAD,
         )
-        if merge.exit_status not in set(MergeTreeStatus):
+        if merge.exit_status not in set(GitMergeTreeExitCode):
             raise GitCommandFailed(
                 status=merge.exit_status,
                 detail=merge.error_output,
                 arguments=merge.arguments,
             )
-        clean = merge.exit_status == MergeTreeStatus.CLEAN
+        clean = merge.exit_status == GitMergeTreeExitCode.SUCCESS
         return MergeProbeResult(
             base_location=self.base_location,
             base_commit=git.run(GitArgument.REVISION_PARSE, ProbedReference.BASE),

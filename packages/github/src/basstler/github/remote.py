@@ -12,7 +12,7 @@ from basstler.github.repository import Repository
 # %% the remote
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class GitHubRemote(Remote):
     """
     A :class:`Remote` that knows the GitHub repository it points at.
@@ -25,9 +25,9 @@ class GitHubRemote(Remote):
             remote given as a local path.
         """
         url = self.url
-        if not Repository.names_a_repository(url):
+        if not Repository.names_a_repository(url=url):
             return None
-        return Repository.from_remote_url(url)
+        return Repository.from_remote_url(url=url)
 
     @property
     def description(self) -> str:

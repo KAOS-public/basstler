@@ -5,17 +5,23 @@ nothing touches the network.
 
 from __future__ import annotations
 
+import pytest
+
 import shutil
 import subprocess
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 
 from basstler.git.commands import GitCommandRunner
 from basstler.locations import ProjectLocation
 
-from .constants.paths import DatasetLocation
-from .constants.stack import RemoteName
-from .scratch_repository import initialize_bare_repository
+from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.constants.stack import RemoteName
+from basstler_testing.scratch_repository import (
+    ScratchClone,
+    initialize_bare_repository,
+)
 from basstler.text_file import TextFile
 
 # %% the branch every stack targets
@@ -29,19 +35,30 @@ The branch every stack in these tests ultimately targets.
 # %% a real fork checkout to execute against
 
 
-@dataclass
-class ForkCheckout:
+class GitFileNamingRemotes(StrEnum):
+    """
+    The files of a clone's git directory that hold its remotes' addresses.
+    """
+
+    CONFIGURATION = "config"
+    """
+    The clone's configuration, naming each remote.
+    """
+
+    FETCHED_HEADS = "FETCH_HEAD"
+    """
+    What the last fetch brought, and from where.
+    """
+
+
+@dataclass(kw_only=True)
+class ForkCheckout(ScratchClone):
     """
     A work clone plus the bare repositories standing in for its fork and its upstream.
 
     Bare repositories live at paths ending ``<owner>/<name>.git`` and are addressed as
     ``file://`` URLs, because a remote is matched by the repository its URL names and a
     plain local path deliberately names none.
-    """
-
-    project_root: Path
-    """
-    The clone the executor runs in.
     """
 
     fork_path: Path
@@ -55,7 +72,7 @@ class ForkCheckout:
     """
 
     @classmethod
-    def create(cls, parent_directory: Path) -> ForkCheckout:
+    def create(cls, *, parent_directory: Path) -> ForkCheckout:
         """
         Build a checkout with both remotes wired up and ``main`` published to each.
 
@@ -65,10 +82,12 @@ class ForkCheckout:
         project_root = parent_directory / "project"
         project_root.mkdir(parents=True)
         checkout = cls(
-            project_root,
-            cls._bare_repository(parent_directory / "a-fork-owner" / "a-fork.git"),
-            cls._bare_repository(
-                parent_directory / "an-upstream-owner" / "a-project.git"
+            project_root=project_root,
+            fork_path=cls._bare_repository(
+                path=parent_directory / "a-fork-owner" / "a-fork.git"
+            ),
+            upstream_path=cls._bare_repository(
+                path=parent_directory / "an-upstream-owner" / "a-project.git"
             ),
         )
         checkout.run_git("init", "--quiet")
@@ -81,12 +100,41 @@ class ForkCheckout:
         checkout.run_git(
             "remote", "add", RemoteName.UPSTREAM, checkout.upstream_path.as_uri()
         )
-        checkout.commit("a-file", "the first line\n")
+        checkout.commit(name="a-file", content="the first line\n")
         checkout.run_git("push", "--quiet", RemoteName.ORIGIN, UPSTREAM_BASE)
         checkout.run_git("push", "--quiet", RemoteName.UPSTREAM, UPSTREAM_BASE)
         checkout.run_git("fetch", "--quiet", RemoteName.ORIGIN)
         checkout.run_git("fetch", "--quiet", RemoteName.UPSTREAM)
         return checkout
+
+    def copy_into(self, *, parent_directory: Path) -> ForkCheckout:
+        """
+        Copy the checkout with its two bare repositories, which the copy's remotes then
+        point at.
+
+        :param parent_directory: Where to put the copies, laid out as :meth:`create`
+            lays them out.
+        :return: The copy, whose clone git finds unchanged.
+        """
+        source_directory = self.project_root.parent
+        shutil.copytree(source_directory, parent_directory, dirs_exist_ok=True)
+        copy = ForkCheckout(
+            project_root=parent_directory
+            / self.project_root.relative_to(source_directory),
+            fork_path=parent_directory / self.fork_path.relative_to(source_directory),
+            upstream_path=parent_directory
+            / self.upstream_path.relative_to(source_directory),
+        )
+        for name in GitFileNamingRemotes:
+            file = TextFile(path=copy.project_root / ".git" / name)
+            file.write(
+                text=file.read().replace(
+                    source_directory.as_uri(), parent_directory.as_uri()
+                )
+            )
+        # The index records when and where each file was written, which copying changed.
+        copy.run_git("update-index", "--refresh")
+        return copy
 
     def name_the_upstream(self) -> None:
         """
@@ -98,7 +146,7 @@ class ForkCheckout:
         shutil.copy(DatasetLocation.SCRATCH_FORK_STACK_CONFIGURATION, destination)
 
     @staticmethod
-    def _bare_repository(path: Path) -> Path:
+    def _bare_repository(*, path: Path) -> Path:
         """
         :param path: Where to create the bare repository, parents included.
         :return: The same path.
@@ -119,10 +167,11 @@ class ForkCheckout:
             capture_output=True,
             encoding="utf-8",
         )
-        assert result.returncode == 0, result.stderr
+        if result.returncode != 0:
+            pytest.fail(result.stderr)
         return result.stdout.strip()
 
-    def commit(self, name: str, content: str) -> str:
+    def commit(self, *, name: str, content: str) -> str:
         """
         Write a file and commit it on the checked-out branch.
 
@@ -130,12 +179,12 @@ class ForkCheckout:
         :param content: What to write into it.
         :return: The new commit's hash.
         """
-        TextFile(self.project_root / name).write(content)
+        TextFile(path=self.project_root / name).write(text=content)
         self.run_git("add", name)
         self.run_git("commit", "--quiet", "-m", f"write {name}")
         return self.run_git("rev-parse", "HEAD")
 
-    def branch_from(self, name: str, start_point: str) -> str:
+    def branch_from(self, *, name: str, start_point: str) -> str:
         """
         Create a branch with a commit of its own, and publish it to the fork.
 
@@ -148,13 +197,15 @@ class ForkCheckout:
         :return: The branch's published commit hash.
         """
         self.run_git("checkout", "--quiet", "-B", name, start_point)
-        commit = self.commit(self.own_file(name), f"the work on {name}\n")
+        commit = self.commit(
+            name=self.own_file(branch=name), content=f"the work on {name}\n"
+        )
         self.run_git("push", "--quiet", RemoteName.ORIGIN, f"{name}:{name}")
         self.run_git("fetch", "--quiet", RemoteName.ORIGIN)
         return commit
 
     @staticmethod
-    def own_file(branch: str) -> str:
+    def own_file(*, branch: str) -> str:
         """
         :param branch: The branch whose own file is wanted.
         :return: The file :meth:`branch_from` writes to give that branch a commit of its
@@ -163,7 +214,7 @@ class ForkCheckout:
         """
         return f"{branch.replace('/', '-')}-file"
 
-    def commit_on(self, branch: str, name: str, content: str) -> str:
+    def commit_on(self, *, branch: str, name: str, content: str) -> str:
         """
         Add a commit to a branch and publish it to the fork.
 
@@ -173,23 +224,12 @@ class ForkCheckout:
         :return: The branch's new published commit hash.
         """
         self.run_git("checkout", "--quiet", branch)
-        commit = self.commit(name, content)
+        commit = self.commit(name=name, content=content)
         self.run_git("push", "--quiet", RemoteName.ORIGIN, f"{branch}:{branch}")
         self.run_git("fetch", "--quiet", RemoteName.ORIGIN)
         return commit
 
-    def lock_reference(self, reference: str) -> None:
-        """
-        Hold the lock git takes on a reference while it updates it, as another git
-        process doing so at the same moment does, so updating it fails.
-
-        :param reference: The full reference, such as ``refs/heads/main``.
-        """
-        lock = self.project_root / ".git" / f"{reference}.lock"
-        lock.parent.mkdir(parents=True, exist_ok=True)
-        TextFile(lock).write("")
-
-    def published_commit(self, remote: str, branch: str) -> str:
+    def published_commit(self, *, remote: str, branch: str) -> str:
         """
         :param remote: The remote to read from.
         :param branch: The branch to read.
@@ -197,7 +237,7 @@ class ForkCheckout:
         """
         return self.run_git("rev-parse", f"{remote}/{branch}")
 
-    def published_file(self, remote: str, branch: str, name: str) -> str:
+    def published_file(self, *, remote: str, branch: str, name: str) -> str:
         """
         :param remote: The remote to read from.
         :param branch: The branch to read.
@@ -206,7 +246,7 @@ class ForkCheckout:
         """
         return self.run_git("show", f"{remote}/{branch}:{name}") + "\n"
 
-    def commit_on_the_fork(self, branch: str) -> str:
+    def commit_on_the_fork(self, *, branch: str) -> str:
         """
         Read a branch from the fork itself rather than from this clone's view of it.
 

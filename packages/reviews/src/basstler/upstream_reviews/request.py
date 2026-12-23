@@ -16,7 +16,7 @@ from basstler.upstream_reviews.report import UpstreamPullRequestReport
 # %% the request
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class UpstreamReadRequest:
     """
     One read of an upstream pull request: what to read, and how much of it.
@@ -49,7 +49,7 @@ class UpstreamReadRequest:
 
     @classmethod
     def from_arguments(
-        cls, arguments: argparse.Namespace, upstream: Repository
+        cls, *, arguments: argparse.Namespace, upstream: Repository
     ) -> UpstreamReadRequest:
         """
         :param arguments: A command line naming the pull request or branch, the fork
@@ -58,15 +58,16 @@ class UpstreamReadRequest:
         :return: The request they describe.
         """
         return cls(
-            upstream,
-            arguments.fork_owner,
-            arguments.pull_request,
-            arguments.branch,
-            arguments.failure_logs,
+            upstream=upstream,
+            fork_owner=arguments.fork_owner,
+            pull_request=arguments.pull_request,
+            branch=arguments.branch,
+            failure_logs=arguments.failure_logs,
         )
 
     def report(
         self,
+        *,
         reader: PullRequestSource,
         failed_jobs: JobOutputReader,
         include_resolved: bool,
@@ -81,14 +82,18 @@ class UpstreamReadRequest:
         :raises UpstreamPullRequestNotFound: If the branch has no upstream pull request.
         """
         number = self.pull_request or reader.resolve_pull_request_number(
-            self.branch or ""
+            branch=self.branch or ""
         )
-        snapshot = reader.read_current_state(number)
+        snapshot = reader.read_current_state(pull_request_number=number)
         failure_logs = (
-            FailureLogReader(failed_jobs, self.upstream).read(snapshot.checks)
+            FailureLogReader(
+                failed_jobs=failed_jobs, upstream_repository=self.upstream
+            ).read(checks=snapshot.checks)
             if self.failure_logs
             else []
         )
         return UpstreamPullRequestReport(
-            snapshot, include_resolved=include_resolved, failure_logs=failure_logs
+            snapshot=snapshot,
+            include_resolved=include_resolved,
+            failure_logs=failure_logs,
         ).render()

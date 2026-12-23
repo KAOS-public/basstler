@@ -35,7 +35,9 @@ def repository(tmp_path: Path) -> Path:
     """
     :return: A git repository whose one commit holds an overlong module docstring.
     """
-    NewRepositoryFile(ProseSnippet.OVERLONG_MODULE_DOCSTRING).commit_into(tmp_path)
+    NewRepositoryFile(source=ProseSnippet.OVERLONG_MODULE_DOCSTRING).commit_into(
+        directory=tmp_path
+    )
     return tmp_path
 
 
@@ -50,12 +52,13 @@ def test_only_code_the_staged_change_touches_is_reported(repository):
         source.write(
             f"\n{ProseSnippet.OVERLONG_ATTRIBUTE_DOCSTRING.read_text(encoding='utf-8')}"
         )
-    GitCommandRunner(repository).run("add", "module.py")
+    GitCommandRunner(working_directory=repository).run("add", "module.py")
     checker_suite = CheckerSuite(
-        (ProseLengthChecker(),), StagedLines(GitCommandRunner(repository))
+        checkers=(ProseLengthChecker(),),
+        staged=StagedLines(git=GitCommandRunner(working_directory=repository)),
     )
 
-    violations = checker_suite.violations([path])
+    violations = checker_suite.violations(paths=[path])
 
     assert [violation.first_line > committed_lines for violation in violations] == [
         True
@@ -66,12 +69,13 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):
     """
     Moving the module keeps its committed overlong docstring out of the check.
     """
-    GitCommandRunner(repository).run("mv", "module.py", "moved.py")
+    GitCommandRunner(working_directory=repository).run("mv", "module.py", "moved.py")
     checker_suite = CheckerSuite(
-        (ProseLengthChecker(),), StagedLines(GitCommandRunner(repository))
+        checkers=(ProseLengthChecker(),),
+        staged=StagedLines(git=GitCommandRunner(working_directory=repository)),
     )
 
-    violations = checker_suite.violations([repository / "moved.py"])
+    violations = checker_suite.violations(paths=[repository / "moved.py"])
 
     assert violations == []
 
@@ -79,17 +83,19 @@ def test_code_a_staged_move_carries_over_unchanged_is_not_reported(repository):
 # %% the kind of file each checker reads
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EveryFileReportingChecker(CodeRuleChecker):
     """
     Reports the first line of every file it is given.
     """
 
-    def violations(self, path: Path) -> Iterator[CodeRuleViolation]:
-        yield CodeRuleViolation(path, 1, 1, "given")
+    def violations(self, *, path: Path) -> Iterator[CodeRuleViolation]:
+        yield CodeRuleViolation(
+            path=path, first_line=1, last_line=1, description="given"
+        )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class EveryMetadataReportingChecker(EveryFileReportingChecker):
     """
     Reads distribution metadata, reporting the first line of every file it is given.
@@ -114,8 +120,8 @@ def test_each_file_is_given_only_to_the_checkers_reading_its_kind():
     given = {
         checker: [
             violation.path
-            for violation in CheckerSuite((checker,)).violations(
-                [python_source, metadata]
+            for violation in CheckerSuite(checkers=(checker,)).violations(
+                paths=[python_source, metadata]
             )
         ]
         for checker in (python_checker, metadata_checker)
