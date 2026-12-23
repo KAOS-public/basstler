@@ -22,7 +22,7 @@ item is *separable* when its tests pass with that item alone on main, so it can 
 
 A reader who had not built them merged the five candidates onto main `9217be82a`, one at a time.
 
-- `review-timestamps-datetime`: leave. As written it refuses 34 of 294 saved review records, breaks a test that main has
+- `review-timestamps-datetime`: leave. As written it refuses review records saved before it, breaks a test that main has
   gained since, and still fails on a review not submitted, whose repair is a separate small change now.
 - `has-remote-root`: leave. It removes two of three copies of one default, and tests nothing.
 - `has-repository-meaning`: leave. Three public renames and a new rule, which two classes it does not change already break.
