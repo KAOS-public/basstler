@@ -950,6 +950,14 @@ class RecordedRankedWorkAnswer(PathEnumeration):
     The last page: #12, whose one review thread is resolved.
     """
 
+    OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE = (
+        DIRECTORY / "open-pull-request-threads-beyond-one-page.json"
+    )
+    """
+    Two pull requests with more review threads than one answer holds: every thread read
+    of #13 is resolved, the one read of #14 is not.
+    """
+
     OPEN_PULL_REQUEST_THREADS_REFUSED = (
         DIRECTORY / "open-pull-request-threads-refused.json"
     )
