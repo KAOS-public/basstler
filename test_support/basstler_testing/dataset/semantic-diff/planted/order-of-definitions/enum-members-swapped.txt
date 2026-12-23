@@ -1,0 +1,22 @@
+=== about
+Two members of an enum trade places, and with them its order.
+=== touched
+head app.py: RED = auto()
+head app.py: BLUE = auto()
+=== base app.py
+from enum import Enum, auto
+
+
+class Color(Enum):
+    RED = auto()
+    BLUE = auto()
+=== head app.py
+from enum import Enum, auto
+
+
+class Color(Enum):
+    BLUE = auto()
+    RED = auto()
+=== probe
+import app
+print(app.Color.RED.value)

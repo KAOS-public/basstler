@@ -1,0 +1,28 @@
+=== about
+Two imports of every name trade places, and the last one wins.
+=== touched
+head app.py: from slow import *
+head app.py: from fast import *
+=== both fast.py
+def run():
+    return "fast"
+=== both slow.py
+def run():
+    return "slow"
+=== base app.py
+from fast import *
+from slow import *
+
+
+def go():
+    return run()
+=== head app.py
+from slow import *
+from fast import *
+
+
+def go():
+    return run()
+=== probe
+import app
+print(app.go())

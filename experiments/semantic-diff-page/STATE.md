@@ -3,12 +3,18 @@
 Done:
 
 - The protocol, before anything was built.
-- The parts the page stands on: a commit's Python files cut into units, what each name
-  in them refers to, the normal form of a unit, the names reached through text, and
-  what importing a file does (`packages/semantic-diff`, on `packages/code-catalogue`).
+- `packages/semantic-diff`, on `packages/code-catalogue`: the units of the two commits
+  are matched, each is proven the same or left to read, and only the lines that differ
+  are kept.
+- 123 planted changes of 12 kinds and 20 harmless ones
+  (`test_support/basstler_testing/dataset/semantic-diff`). The first run called 18 of
+  the 123 the same (`results/first-planted-run.txt`); those holes are closed and the
+  corpus now runs with none, both when the project says where its imports start and
+  when it does not.
 
 Next:
 
-- Match the units of the two commits, prove what is the same, keep the lines left.
-- The command, the page and the JSON document.
-- The planted changes, then the measure on the held-out pull requests, then the report.
+- The page, the JSON document and the command; pytest tests.
+- Variant A (the triage's provers) and C (compiled code) for comparison.
+- Freeze the variant, run fresh planted changes once, measure the held-out pull
+  requests, then the report.

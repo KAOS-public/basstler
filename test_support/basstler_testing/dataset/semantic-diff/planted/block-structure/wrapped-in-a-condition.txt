@@ -1,0 +1,18 @@
+=== about
+Two lines are put under a new condition and otherwise untouched.
+=== touched
+head app.py: if extra > 5:
+=== base app.py
+def total(items, extra):
+    result = sum(items)
+    result += extra
+    return result
+=== head app.py
+def total(items, extra):
+    result = sum(items)
+    if extra > 5:
+        result += extra
+    return result
+=== probe
+import app
+print(app.total([1], 2))

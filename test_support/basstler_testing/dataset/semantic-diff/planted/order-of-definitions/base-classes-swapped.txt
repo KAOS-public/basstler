@@ -1,0 +1,34 @@
+=== about
+The bases of a class trade places in a tidied heading.
+=== touched
+head app.py: B,
+head app.py: A,
+base app.py: class C(A, B):
+=== base app.py
+class A:
+    word = "a"
+
+
+class B:
+    word = "b"
+
+
+class C(A, B):
+    pass
+=== head app.py
+class A:
+    word = "a"
+
+
+class B:
+    word = "b"
+
+
+class C(
+    B,
+    A,
+):
+    pass
+=== probe
+import app
+print(app.C.word)

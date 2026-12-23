@@ -1,0 +1,37 @@
+=== about
+A test patches the module attribute; the file now holds its own reference.
+=== touched
+head app.py: return now()
+head app.py: from clock import now
+base app.py: import clock
+=== both clock.py
+def now():
+    return "real"
+=== both test_app.py
+from unittest import mock
+
+import app
+
+
+def test_stamp():
+    with mock.patch("clock.now", return_value="patched"):
+        app.stamp()
+=== base app.py
+import clock
+
+
+def stamp():
+    return clock.now()
+=== head app.py
+from clock import now
+
+
+def stamp():
+    return now()
+=== probe
+from unittest import mock
+
+import app
+
+with mock.patch("clock.now", return_value="patched"):
+    print(app.stamp())

@@ -1,0 +1,15 @@
+=== about
+A space at the end of a line within a text goes away.
+=== touched
+head app.py: return "a \n" + """b
+=== base app.py
+def block():
+    return "a \n" + """b  
+c"""
+=== head app.py
+def block():
+    return "a \n" + """b
+c"""
+=== probe
+import app
+print(repr(app.block()))

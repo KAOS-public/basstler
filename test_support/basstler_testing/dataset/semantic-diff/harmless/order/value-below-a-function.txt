@@ -1,0 +1,17 @@
+=== about
+A value moves below a function that reads it when called.
+=== base app.py
+LIMIT = 3
+
+
+def limit():
+    return LIMIT
+=== head app.py
+def limit():
+    return LIMIT
+
+
+LIMIT = 3
+=== probe
+import app
+print(app.limit())

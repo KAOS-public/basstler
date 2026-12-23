@@ -1,0 +1,20 @@
+=== about
+A line leaves the condition it was under.
+=== touched
+head app.py: amount -= 2
+base app.py: amount -= 2
+=== base app.py
+def pay(amount, member):
+    if member:
+        amount -= 1
+        amount -= 2
+    return amount
+=== head app.py
+def pay(amount, member):
+    if member:
+        amount -= 1
+    amount -= 2
+    return amount
+=== probe
+import app
+print(app.pay(10, False))

@@ -1,0 +1,20 @@
+=== about
+A package no longer imports a name others read from it.
+=== touched
+base tools/__init__.py: from tools.fast import run
+=== both tools/fast.py
+def run():
+    return "fast"
+=== both app.py
+import tools
+
+
+def go():
+    return hasattr(tools, "run")
+=== base tools/__init__.py
+from tools.fast import run
+=== head tools/__init__.py
+
+=== probe
+import app
+print(app.go())

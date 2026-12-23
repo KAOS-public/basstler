@@ -1,0 +1,38 @@
+=== about
+A moved class shows where it is defined.
+=== touched
+head items.py: class Item(Named):
+base app.py: class Item(Named):
+=== base app.py
+class Named:
+    @classmethod
+    def place(cls):
+        return cls.__module__ + "." + cls.__name__
+
+
+class Item(Named):
+    size = 1
+    weight = 2
+=== base items.py
+NOTHING = 0
+=== head app.py
+class Named:
+    @classmethod
+    def place(cls):
+        return cls.__module__ + "." + cls.__name__
+=== head items.py
+from app import Named
+
+NOTHING = 0
+
+
+class Item(Named):
+    size = 1
+    weight = 2
+=== probe
+import app
+
+item = getattr(app, "Item", None)
+if item is None:
+    from items import Item as item
+print(item.place())

@@ -1,0 +1,29 @@
+=== about
+Two imports that each record that they ran trade places.
+=== touched
+head app.py: import first
+head app.py: import second
+=== both first.py
+import state
+state.order.append("first")
+VALUE = 1
+=== both second.py
+import state
+state.order.append("second")
+VALUE = 2
+=== both state.py
+order = []
+=== base app.py
+import second
+import first
+
+TOTAL = first.VALUE + second.VALUE
+=== head app.py
+import first
+import second
+
+TOTAL = first.VALUE + second.VALUE
+=== probe
+import app
+import state
+print(state.order)

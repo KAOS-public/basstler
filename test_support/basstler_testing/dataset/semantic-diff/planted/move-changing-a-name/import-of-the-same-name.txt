@@ -1,0 +1,34 @@
+=== about
+The new file imports another definition under the same name.
+=== touched
+head views.py: text = clean(text)
+base app.py: text = clean(text)
+=== base app.py
+from textwrap import dedent as clean
+
+
+def show(text):
+    text = clean(text)
+    return text + "."
+=== base views.py
+from html import escape as clean
+
+
+def other(text):
+    return clean(text)
+=== head app.py
+from views import show
+=== head views.py
+from html import escape as clean
+
+
+def other(text):
+    return clean(text)
+
+
+def show(text):
+    text = clean(text)
+    return text + "."
+=== probe
+import app
+print(app.show("<b>"))

@@ -1,0 +1,29 @@
+=== about
+An import moves below the line that decides what it reads.
+=== touched
+head app.py: import reader
+base app.py: import reader
+=== both settings.py
+MODE = "slow"
+=== both reader.py
+import settings
+
+MODE = settings.MODE
+=== base app.py
+import reader
+import settings
+
+settings.MODE = "fast"
+
+RESULT = reader.MODE
+=== head app.py
+import settings
+
+settings.MODE = "fast"
+
+import reader
+
+RESULT = reader.MODE
+=== probe
+import app
+print(app.RESULT)

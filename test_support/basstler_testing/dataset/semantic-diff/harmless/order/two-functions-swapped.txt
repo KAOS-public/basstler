@@ -1,0 +1,19 @@
+=== about
+Two plain functions trade places.
+=== base app.py
+def one():
+    return 1
+
+
+def two():
+    return 2
+=== head app.py
+def two():
+    return 2
+
+
+def one():
+    return 1
+=== probe
+import app
+print(app.one(), app.two())

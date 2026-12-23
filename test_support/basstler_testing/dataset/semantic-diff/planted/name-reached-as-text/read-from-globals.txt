@@ -1,0 +1,30 @@
+=== about
+The file finds its own functions in the table of its names.
+=== touched
+base app.py: def do_start():
+head more.py: def do_start():
+=== base app.py
+def do_start():
+    word = "started"
+    return word
+
+
+def run(name):
+    found = globals().get("do_" + name)
+    return found() if found else "missing"
+=== base more.py
+NOTHING = 0
+=== head app.py
+def run(name):
+    found = globals().get("do_" + name)
+    return found() if found else "missing"
+=== head more.py
+NOTHING = 0
+
+
+def do_start():
+    word = "started"
+    return word
+=== probe
+import app
+print(app.run("start"))

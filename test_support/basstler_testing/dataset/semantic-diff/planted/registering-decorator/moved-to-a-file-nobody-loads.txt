@@ -1,0 +1,37 @@
+=== about
+A registered function moves to a file nothing imports.
+=== touched
+base app.py: @register
+head more.py: @register
+=== both registry.py
+known = []
+
+
+def register(function):
+    known.append(function.__name__)
+    return function
+=== base app.py
+from registry import known, register
+
+
+@register
+def first():
+    value = 1
+    return value
+=== base more.py
+NOTHING = 0
+=== head app.py
+from registry import known
+=== head more.py
+from registry import register
+
+NOTHING = 0
+
+
+@register
+def first():
+    value = 1
+    return value
+=== probe
+import app
+print(app.known)

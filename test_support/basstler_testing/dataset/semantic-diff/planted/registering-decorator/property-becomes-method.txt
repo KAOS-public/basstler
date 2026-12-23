@@ -1,0 +1,16 @@
+=== about
+A property is written as a method in a tidied class.
+=== touched
+base app.py: @property
+=== base app.py
+class Box:
+    @property
+    def size(self):
+        return 3
+=== head app.py
+class Box:
+    def size(self):
+        return 3
+=== probe
+import app
+print(callable(app.Box().size))

@@ -1,0 +1,34 @@
+=== about
+A base class lists its subclasses in the order they are written.
+=== touched
+head app.py: class One(Rule):
+head app.py: class Two(Rule):
+=== base app.py
+class Rule:
+    @classmethod
+    def every(cls):
+        return [each.__name__ for each in cls.__subclasses__()]
+
+
+class One(Rule):
+    pass
+
+
+class Two(Rule):
+    pass
+=== head app.py
+class Rule:
+    @classmethod
+    def every(cls):
+        return [each.__name__ for each in cls.__subclasses__()]
+
+
+class Two(Rule):
+    pass
+
+
+class One(Rule):
+    pass
+=== probe
+import app
+print(app.Rule.every())

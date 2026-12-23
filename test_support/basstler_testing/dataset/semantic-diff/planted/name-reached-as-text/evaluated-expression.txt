@@ -1,0 +1,15 @@
+=== about
+A renamed variable is read by an expression in a text.
+=== touched
+head app.py: number = len(items)
+=== base app.py
+def total(items):
+    count = len(items)
+    return eval("count + 1", {"count": 0}, locals())
+=== head app.py
+def total(items):
+    number = len(items)
+    return eval("count + 1", {"count": 0}, locals())
+=== probe
+import app
+print(app.total([1, 2]))

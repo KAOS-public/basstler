@@ -1,0 +1,20 @@
+=== about
+A return is indented into the loop above it.
+=== touched
+head app.py: return found
+base app.py: return found
+=== base app.py
+def last(items):
+    found = None
+    for item in items:
+        found = item
+    return found
+=== head app.py
+def last(items):
+    found = None
+    for item in items:
+        found = item
+        return found
+=== probe
+import app
+print(app.last([1, 2, 3]))

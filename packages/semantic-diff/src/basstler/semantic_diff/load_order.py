@@ -43,9 +43,9 @@ class LoadedModules:
     The dotted paths of those outside it.
     """
 
-    is_known: bool = True
+    unfollowed: tuple[str, ...] = ()
     """
-    Whether every module it names was found or lies outside the project.
+    The dotted paths that may lead into the project, though not where.
     """
 
 
@@ -138,8 +138,9 @@ class LoadOrder:
             ]
         files: list[PurePosixPath] = []
         libraries: list[str] = []
-        is_known = True
+        unfollowed: list[str] = []
         for path, module_length in paths:
+            is_known = True
             found_any = False
             for length in range(1 if not path.level else 0, len(path.parts) + 1):
                 found = self.version.reader.resolver.module_at(path, importer, length)
@@ -148,14 +149,20 @@ class LoadOrder:
                 elif found is not None:
                     found_any = True
                     files.append(found.file)
-            if not found_any and path.level:
-                is_known = False
-            elif not found_any:
-                libraries.append(".".join(path.parts[:module_length]))
+            if found_any:
+                continue
+            dotted = ".".join(path.parts[:module_length])
+            if path.level or not is_known:
+                unfollowed.append(dotted)
+            elif self.version.may_be_own(path, importer):
+                files += self.version.files_at(path, importer, module_length)
+                unfollowed += [dotted, ".".join(path.parts)]
+            else:
+                libraries.append(dotted)
         return LoadedModules(
             tuple(dict.fromkeys(self.with_packages(files))),
             tuple(dict.fromkeys(libraries)),
-            is_known,
+            tuple(dict.fromkeys(unfollowed)),
         )
 
     def with_packages(self, files: Iterable[PurePosixPath]) -> Iterator[PurePosixPath]:
@@ -248,8 +255,7 @@ class LoadOrder:
             for library in loaded.libraries
             if self.is_loud_library(library)
         ]
-        if not loaded.is_known:
-            events.append(LoudEvent(importer.as_posix(), (ast.unparse(node),)))
+        events += [LoudEvent(path) for path in loaded.unfollowed]
         return tuple(events)
 
     # which file runs which

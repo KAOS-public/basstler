@@ -1,0 +1,21 @@
+=== about
+An import for later is added.
+=== both calc.py
+def area(a, b):
+    return a * b
+=== base app.py
+import calc
+
+
+def floor():
+    return calc.area(2, 3)
+=== head app.py
+import calc
+from math import pi
+
+
+def floor():
+    return calc.area(2, 3)
+=== probe
+import app
+print(app.floor())

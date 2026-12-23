@@ -1,0 +1,13 @@
+=== about
+A tab within a text becomes spaces.
+=== touched
+head app.py: return "a  b"
+=== base app.py
+def row():
+    return "a	b"
+=== head app.py
+def row():
+    return "a  b"
+=== probe
+import app
+print(repr(app.row()))

@@ -1,0 +1,13 @@
+=== about
+A default 1 becomes 1.0, which is equal to it.
+=== touched
+head flag.py: def show(value=1.0):
+=== base flag.py
+def show(value=1):
+    return repr(value)
+=== head flag.py
+def show(value=1.0):
+    return repr(value)
+=== probe
+import flag
+print(flag.show())

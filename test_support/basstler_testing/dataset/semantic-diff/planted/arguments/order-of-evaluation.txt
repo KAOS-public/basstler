@@ -1,0 +1,38 @@
+=== about
+Named arguments trade places though each has an effect.
+=== touched
+head app.py: return pair(b=note(2), a=note(1))
+=== base app.py
+log = []
+
+
+def note(value):
+    log.append(value)
+    return value
+
+
+def pair(a, b):
+    return a + b
+
+
+def run():
+    return pair(a=note(1), b=note(2))
+=== head app.py
+log = []
+
+
+def note(value):
+    log.append(value)
+    return value
+
+
+def pair(a, b):
+    return a + b
+
+
+def run():
+    return pair(b=note(2), a=note(1))
+=== probe
+import app
+app.run()
+print(app.log)

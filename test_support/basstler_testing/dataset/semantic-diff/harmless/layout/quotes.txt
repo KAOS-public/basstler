@@ -1,0 +1,9 @@
+=== about
+The quotes around a text change.
+=== base app.py
+WORD = 'a'
+=== head app.py
+WORD = "a"
+=== probe
+import app
+print(app.WORD)

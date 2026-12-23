@@ -1,0 +1,30 @@
+=== about
+An attribute is renamed in one method and not in the other.
+=== touched
+head cart.py: self.goods = []
+head cart.py: self.goods.append(item)
+=== base cart.py
+class Cart:
+    def __init__(self):
+        self.items = []
+
+    def add(self, item):
+        self.items.append(item)
+
+    def size(self):
+        return len(self.items) if hasattr(self, "items") else -1
+=== head cart.py
+class Cart:
+    def __init__(self):
+        self.goods = []
+
+    def add(self, item):
+        self.goods.append(item)
+
+    def size(self):
+        return len(self.items) if hasattr(self, "items") else -1
+=== probe
+import cart
+c = cart.Cart()
+c.add(1)
+print(c.size())

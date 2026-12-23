@@ -1,0 +1,24 @@
+=== about
+A package gives another definition under the same name.
+=== touched
+head tools/__init__.py: from tools.slow import run
+base tools/__init__.py: from tools.fast import run
+=== both tools/fast.py
+def run():
+    return "fast"
+=== both tools/slow.py
+def run():
+    return "slow"
+=== both app.py
+import tools
+
+
+def go():
+    return tools.run()
+=== base tools/__init__.py
+from tools.fast import run
+=== head tools/__init__.py
+from tools.slow import run
+=== probe
+import app
+print(app.go())

@@ -1,0 +1,12 @@
+=== about
+A long text is cut in two.
+=== base app.py
+WORD = "one two three"
+=== head app.py
+WORD = (
+    "one two "
+    "three"
+)
+=== probe
+import app
+print(app.WORD)

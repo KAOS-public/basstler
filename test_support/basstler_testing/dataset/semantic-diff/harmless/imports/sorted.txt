@@ -1,0 +1,22 @@
+=== about
+Two imports without effects trade places.
+=== both calc.py
+def area(a, b):
+    return a * b
+=== base app.py
+import json
+import calc
+
+
+def floor():
+    return json.dumps(calc.area(2, 3))
+=== head app.py
+import calc
+import json
+
+
+def floor():
+    return json.dumps(calc.area(2, 3))
+=== probe
+import app
+print(app.floor())

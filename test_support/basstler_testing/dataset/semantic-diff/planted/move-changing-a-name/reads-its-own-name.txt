@@ -1,0 +1,23 @@
+=== about
+The moved function builds a text from the name of its file.
+=== touched
+head names.py: return prefix + __name__
+base app.py: return prefix + __name__
+=== base app.py
+def channel():
+    prefix = "log."
+    return prefix + __name__
+=== base names.py
+NOTHING = 0
+=== head app.py
+from names import channel
+=== head names.py
+NOTHING = 0
+
+
+def channel():
+    prefix = "log."
+    return prefix + __name__
+=== probe
+import app
+print(app.channel())

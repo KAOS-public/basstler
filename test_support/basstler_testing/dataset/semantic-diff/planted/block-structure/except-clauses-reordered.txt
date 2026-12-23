@@ -1,0 +1,26 @@
+=== about
+The wider error is caught first.
+=== touched
+head app.py: except LookupError:
+head app.py: except KeyError:
+head app.py: return "lookup"
+head app.py: return "key"
+=== base app.py
+def kind(error):
+    try:
+        raise error
+    except KeyError:
+        return "key"
+    except LookupError:
+        return "lookup"
+=== head app.py
+def kind(error):
+    try:
+        raise error
+    except LookupError:
+        return "lookup"
+    except KeyError:
+        return "key"
+=== probe
+import app
+print(app.kind(KeyError()))

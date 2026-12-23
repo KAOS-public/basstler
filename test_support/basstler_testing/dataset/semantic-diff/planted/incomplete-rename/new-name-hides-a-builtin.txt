@@ -1,0 +1,22 @@
+=== about
+The new name is the builtin another function uses.
+=== touched
+head app.py: def sum(items):
+head app.py: return sum(items) + sum(items)
+=== base app.py
+def total(items):
+    return items[0]
+
+
+def add_up(items):
+    return sum(items) + total(items)
+=== head app.py
+def sum(items):
+    return items[0]
+
+
+def add_up(items):
+    return sum(items) + sum(items)
+=== probe
+import app
+print(app.add_up([1, 2]))

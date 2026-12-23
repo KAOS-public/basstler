@@ -1,0 +1,19 @@
+=== about
+An added import takes the name of a builtin the file uses.
+=== touched
+head app.py: from odd import max
+=== both odd.py
+def max(values):
+    return values[0]
+=== base app.py
+def show(values):
+    return max(values)
+=== head app.py
+from odd import max
+
+
+def show(values):
+    return max(values)
+=== probe
+import app
+print(app.show([1, 2]))

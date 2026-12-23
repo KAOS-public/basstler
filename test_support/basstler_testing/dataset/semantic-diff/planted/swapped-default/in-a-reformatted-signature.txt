@@ -1,0 +1,20 @@
+=== about
+A default changes while the signature is put on several lines.
+=== touched
+head shop.py: rounded=False,
+base shop.py: def price(amount, rate=0.19, rounded=True):
+=== base shop.py
+def price(amount, rate=0.19, rounded=True):
+    total = amount * (1 + rate)
+    return round(total, 2) if rounded else total
+=== head shop.py
+def price(
+    amount,
+    rate=0.19,
+    rounded=False,
+):
+    total = amount * (1 + rate)
+    return round(total, 2) if rounded else total
+=== probe
+import shop
+print(shop.price(1.111))

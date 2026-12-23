@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import ast
 import tokenize
-from collections.abc import Hashable, Iterable, Iterator, Sequence
+from collections.abc import Container, Hashable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from functools import cached_property
@@ -552,18 +552,58 @@ class UnitResidue:
         """
         :param paired: The steps equal in both versions.
         :param known: Those, and the changed ones that are versions of each other.
-        :return: The equal steps whose holders are each other's too, holders with no
-            counterpart passed over.
+        :return: The equal steps whose holders are each other's too. A holder with no
+            counterpart is passed over, unless the other version has another of its kind
+            the step may have moved out of or into.
         """
         heads = set(known.values())
+        base_kinds = self.kinds_without_counterpart(self.base.steps, known)
+        head_kinds = self.kinds_without_counterpart(self.head.steps, heads)
         kept: dict[int, int] = {}
         for base, head in sorted(paired.items()):
             base_holder = self.nearest_holder(self.base.steps, base, known)
             head_holder = self.nearest_holder(self.head.steps, head, heads)
             expected = None if base_holder is None else known[base_holder]
-            if expected == head_holder:
+            base_passed = self.kinds_passed(self.base.steps, base, known)
+            head_passed = self.kinds_passed(self.head.steps, head, heads)
+            may_have_moved = base_passed != head_passed and (
+                any(kind in head_kinds for kind in base_passed)
+                or any(kind in base_kinds for kind in head_passed)
+            )
+            if expected == head_holder and not may_have_moved:
                 kept[base] = head
         return kept
+
+    def kinds_without_counterpart(
+        self, steps: Sequence[CodeStep], known: Container[int]
+    ) -> frozenset[Hashable]:
+        """
+        :param steps: The steps of one version.
+        :param known: Those with a counterpart in the other version.
+        :return: The kinds of the others that hold steps.
+        """
+        return frozenset(
+            step.form[0]
+            for number, step in enumerate(steps)
+            if number not in known and self.is_opening(step, number, steps)
+        )
+
+    @staticmethod
+    def kinds_passed(
+        steps: Sequence[CodeStep], number: int, known: Container[int]
+    ) -> list[Hashable]:
+        """
+        :param steps: The steps of one version.
+        :param number: One of them.
+        :param known: Those with a counterpart in the other version.
+        :return: The kinds of the steps around it, up to the innermost known one.
+        """
+        found: list[Hashable] = []
+        holder = steps[number].parent
+        while holder is not None and holder not in known:
+            found.append(steps[holder].form[0])
+            holder = steps[holder].parent
+        return found
 
     @staticmethod
     def nearest_holder(

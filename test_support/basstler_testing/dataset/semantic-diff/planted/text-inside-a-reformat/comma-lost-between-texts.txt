@@ -1,0 +1,17 @@
+=== about
+A lost comma joins two texts of a list.
+=== touched
+head app.py: "bob"
+head app.py: "cid",
+base app.py: NAMES = ["ann", "bob", "cid"]
+=== base app.py
+NAMES = ["ann", "bob", "cid"]
+=== head app.py
+NAMES = [
+    "ann",
+    "bob"
+    "cid",
+]
+=== probe
+import app
+print(app.NAMES)

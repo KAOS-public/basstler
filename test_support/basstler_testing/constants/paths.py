@@ -147,6 +147,16 @@ class DatasetLocation(PathEnumeration):
     A workflow that runs the package's own entry point.
     """
 
+    PLANTED_CHANGES = DIRECTORY / "semantic-diff" / "planted"
+    """
+    Small projects before and after one change that alters what they do.
+    """
+
+    HARMLESS_CHANGES = DIRECTORY / "semantic-diff" / "harmless"
+    """
+    Small projects before and after one change that alters nothing they do.
+    """
+
     NON_ASCII_TEXT = DIRECTORY / "git-commands" / "non-ascii-text.txt"
     """
     Text whose UTF-8 encoding the Windows locale encoding cannot decode.

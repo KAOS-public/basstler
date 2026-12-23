@@ -1,0 +1,21 @@
+=== about
+The parameters of a function trade places, the calls stay.
+=== touched
+head app.py: def ratio(bottom, top):
+=== base app.py
+def ratio(top, bottom):
+    return top / bottom
+
+
+def half(a, b):
+    return ratio(a, b)
+=== head app.py
+def ratio(bottom, top):
+    return top / bottom
+
+
+def half(a, b):
+    return ratio(a, b)
+=== probe
+import app
+print(app.half(1, 2))

@@ -1,0 +1,30 @@
+=== about
+Another file lists the functions of this one in the order they are written.
+=== touched
+head steps.py: def do_wash():
+head steps.py: def do_dry():
+=== both app.py
+import inspect
+
+import steps
+
+
+def names():
+    return [name for name in steps.__dict__ if inspect.isfunction(getattr(steps, name))]
+=== base steps.py
+def do_wash():
+    return 1
+
+
+def do_dry():
+    return 2
+=== head steps.py
+def do_dry():
+    return 2
+
+
+def do_wash():
+    return 1
+=== probe
+import app
+print(app.names())

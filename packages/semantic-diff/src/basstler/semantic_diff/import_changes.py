@@ -24,7 +24,7 @@ from basstler.semantic_diff.project_version import (
     ReferentKind,
 )
 from basstler.semantic_diff.residue import LinesLeft
-from basstler.semantic_diff.units import SourceUnit, UnitKind
+from basstler.semantic_diff.units import SourceUnit, UnitKey, UnitKind
 from basstler.semantic_diff.verdicts import (
     Proof,
     ReadingReason,
@@ -374,6 +374,15 @@ class ImportComparison:
             reason = self.why_removing_matters(part)
             if reason:
                 found[part] = reason
+        for part in self.head_parts:
+            if part not in found and self.crossed_code(part):
+                found[part] = "is on the other side of code that runs"
+        stars = [part for part in self.head_parts if part.bound_name == EVERY_NAME]
+        if [part.written for part in stars] != [
+            part.written for part in self.base_parts if part.bound_name == EVERY_NAME
+        ]:
+            for part in stars:
+                found.setdefault(part, "may hide what another import brings")
         shared = {part.bound_name: part for part in self.head_parts}
         before = [
             shared[part.bound_name]
@@ -385,6 +394,39 @@ class ImportComparison:
             for part in after:
                 found.setdefault(part, "is loaded in another order, which may matter")
         return found
+
+    def crossed_code(self, part: ImportedPart) -> bool:
+        """
+        :param part: A name the head imports.
+        :return: Whether the base imports it as well, with other code before it.
+        """
+        before = next(
+            (other for other in self.base_parts if other.written == part.written), None
+        )
+        if before is None:
+            return False
+        shared = self.code_keys(self.base_units) & self.code_keys(self.head_units)
+        return shared & self.code_keys(self.base_units, before.unit) != (
+            shared & self.code_keys(self.head_units, part.unit)
+        )
+
+    @staticmethod
+    def code_keys(
+        units: Iterable[SourceUnit], end: SourceUnit | None = None
+    ) -> frozenset[UnitKey]:
+        """
+        :param units: The units at the top level of a file.
+        :param end: The unit to stop at, ``None`` for all.
+        :return: What tells apart those before it that are neither imports, comments nor
+            documentation.
+        """
+        plain = (UnitKind.IMPORT, UnitKind.COMMENT, UnitKind.DESCRIPTION)
+        return frozenset(
+            unit.key
+            for unit in units
+            if unit.key.kind not in plain
+            and (end is None or unit.lines.first < end.lines.first)
+        )
 
     def loads(self, parts: Iterable[ImportedPart]) -> tuple[LoudEvent, ...]:
         """
@@ -480,9 +522,11 @@ class ImportComparison:
         """
         if not self.means_the_same(part):
             return "means something else than before"
-        if not any(
-            other.bound_name == part.bound_name and other.is_dotted == part.is_dotted
-            for other in self.base_parts
+        old = [
+            other for other in self.base_parts if other.bound_name == part.bound_name
+        ]
+        if any(other.is_dotted for other in (*old, part)) and not any(
+            other.is_dotted == part.is_dotted for other in old
         ):
             return "was not imported before"
         if self.pair.head.reach.any_reached([part.bound_name]):
@@ -497,12 +541,10 @@ class ImportComparison:
             for event in old_order.events_of_statement(other.statement, self.base_file)
         }
         runs_now = {event.source for event in self.loads(self.head_parts)}
-        old = next(
-            other for other in self.base_parts if other.bound_name == part.bound_name
-        )
         lost = {
             self.moved_source(event)
-            for event in old_order.events_of_statement(old.statement, self.base_file)
+            for other in old[:1]
+            for event in old_order.events_of_statement(other.statement, self.base_file)
         } - runs_now
         new = {
             event.source
@@ -527,11 +569,7 @@ class ImportComparison:
         :param unit: An import statement of the head.
         :return: Whether anything but imports, comments and documentation comes before.
         """
-        plain = (UnitKind.IMPORT, UnitKind.COMMENT, UnitKind.DESCRIPTION)
-        return any(
-            other.lines.first < unit.lines.first and other.key.kind not in plain
-            for other in self.head_units
-        )
+        return bool(self.code_keys(self.head_units, unit))
 
     def why_adding_matters(self, part: ImportedPart) -> str:
         """
@@ -706,7 +744,7 @@ class StandardLibraryName:
         module, _, name = self.path.rpartition(".")
         if self.is_module(self.path):
             return True
-        return self.is_module(module) and name in vars(importlib.import_module(module))
+        return self.is_module(module) and name in dir(importlib.import_module(module))
 
     @staticmethod
     def is_module(path: str) -> bool:

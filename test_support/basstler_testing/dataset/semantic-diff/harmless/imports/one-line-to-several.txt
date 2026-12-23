@@ -1,0 +1,27 @@
+=== about
+An import is put on several lines and gets one name more.
+=== both calc.py
+def area(a, b):
+    return a * b
+
+
+def side(a):
+    return a
+=== base app.py
+from calc import area
+
+
+def floor():
+    return area(2, 3)
+=== head app.py
+from calc import (
+    area,
+    side,
+)
+
+
+def floor():
+    return area(2, 3)
+=== probe
+import app
+print(app.floor())

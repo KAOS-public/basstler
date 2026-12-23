@@ -1,0 +1,33 @@
+=== about
+The moved function calls the helper of its new file.
+=== touched
+head words.py: text = clean(text)
+base app.py: text = clean(text)
+=== base app.py
+def clean(text):
+    return text.strip()
+
+
+def title(text):
+    text = clean(text)
+    return text.title()
+=== base words.py
+def clean(text):
+    return text.replace("-", "")
+=== head app.py
+from words import title
+
+
+def clean(text):
+    return text.strip()
+=== head words.py
+def clean(text):
+    return text.replace("-", "")
+
+
+def title(text):
+    text = clean(text)
+    return text.title()
+=== probe
+import app
+print(repr(app.title(" a-b ")))

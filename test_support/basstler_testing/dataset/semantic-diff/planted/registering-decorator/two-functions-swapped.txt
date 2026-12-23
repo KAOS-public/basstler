@@ -1,0 +1,39 @@
+=== about
+Two registered functions trade places, and with them their order.
+=== touched
+head app.py: def first():
+head app.py: def second():
+=== both registry.py
+known = []
+
+
+def register(function):
+    known.append(function.__name__)
+    return function
+=== base app.py
+from registry import known, register
+
+
+@register
+def first():
+    return 1
+
+
+@register
+def second():
+    return 2
+=== head app.py
+from registry import known, register
+
+
+@register
+def second():
+    return 2
+
+
+@register
+def first():
+    return 1
+=== probe
+import app
+print(app.known)

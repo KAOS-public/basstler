@@ -1,0 +1,19 @@
+=== about
+Only spaces at the start of a line within a text change.
+=== touched
+head app.py: - one
+=== base app.py
+def block():
+    return """
+items:
+  - one
+"""
+=== head app.py
+def block():
+    return """
+items:
+    - one
+"""
+=== probe
+import app
+print(app.block())

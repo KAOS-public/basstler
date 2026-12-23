@@ -1,0 +1,19 @@
+=== about
+Two plain methods trade places.
+=== base app.py
+class Box:
+    def one(self):
+        return 1
+
+    def two(self):
+        return 2
+=== head app.py
+class Box:
+    def two(self):
+        return 2
+
+    def one(self):
+        return 1
+=== probe
+import app
+print(app.Box().one())

@@ -1,0 +1,31 @@
+=== about
+The added import is quiet itself and imports a file that is not.
+=== touched
+head app.py: import middle
+=== both first.py
+import state
+state.order.append("first")
+VALUE = 1
+=== both second.py
+import state
+state.order.append("second")
+VALUE = 2
+=== both state.py
+order = []
+=== both middle.py
+import first
+
+NAME = "middle"
+=== base app.py
+import state
+
+TOTAL = 1
+=== head app.py
+import middle
+import state
+
+TOTAL = 1
+=== probe
+import app
+import state
+print(state.order)

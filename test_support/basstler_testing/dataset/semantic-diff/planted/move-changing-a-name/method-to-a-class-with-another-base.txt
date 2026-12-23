@@ -1,0 +1,44 @@
+=== about
+A method moves to a class whose super does something else.
+=== touched
+head app.py: return super().go() + "!"
+base app.py: return super().go() + "!"
+=== base app.py
+class A:
+    def go(self):
+        return "a"
+
+
+class B:
+    def go(self):
+        return "b"
+
+
+class FromA(A):
+    def go(self):
+        return super().go() + "!"
+
+
+class FromB(B):
+    pass
+=== head app.py
+class A:
+    def go(self):
+        return "a"
+
+
+class B:
+    def go(self):
+        return "b"
+
+
+class FromA(A):
+    pass
+
+
+class FromB(B):
+    def go(self):
+        return super().go() + "!"
+=== probe
+import app
+print(app.FromA().go(), app.FromB().go())

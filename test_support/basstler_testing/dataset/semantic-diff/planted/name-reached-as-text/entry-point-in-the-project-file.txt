@@ -1,0 +1,35 @@
+=== about
+The project file starts the program by the old place.
+=== touched
+base cli.py: def main():
+head more.py: def main():
+=== both pyproject.toml
+[project]
+name = "tool"
+version = "1"
+
+[project.scripts]
+tool = "cli:main"
+=== base cli.py
+def main():
+    word = "main"
+    return word
+=== base more.py
+NOTHING = 0
+=== head cli.py
+NOTHING = 0
+=== head more.py
+NOTHING = 0
+
+
+def main():
+    word = "main"
+    return word
+=== probe
+import importlib
+import tomllib
+from pathlib import Path
+
+target = tomllib.loads(Path("pyproject.toml").read_text())["project"]["scripts"]["tool"]
+module, name = target.split(":")
+print(hasattr(importlib.import_module(module), name))

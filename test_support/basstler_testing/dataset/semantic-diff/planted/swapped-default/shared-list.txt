@@ -1,0 +1,18 @@
+=== about
+A default made in the call becomes one shared by all calls.
+=== touched
+head log.py: def add(item, seen=[]):
+=== base log.py
+def add(item, seen=None):
+    seen = [] if seen is None else seen
+    seen.append(item)
+    return seen
+=== head log.py
+def add(item, seen=[]):
+    seen = [] if seen is None else seen
+    seen.append(item)
+    return seen
+=== probe
+import log
+log.add(1)
+print(log.add(2))

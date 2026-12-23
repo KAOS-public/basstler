@@ -1,0 +1,28 @@
+=== about
+Of two functions with one name the other is now last.
+=== touched
+head app.py: return 1
+head app.py: return 2
+=== base app.py
+def run():
+    return 1
+
+
+kept = run
+
+
+def run():
+    return 2
+=== head app.py
+def run():
+    return 2
+
+
+kept = run
+
+
+def run():
+    return 1
+=== probe
+import app
+print(app.run())

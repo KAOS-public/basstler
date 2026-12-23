@@ -1,0 +1,11 @@
+=== about
+Brackets nobody needs go away.
+=== base app.py
+def add(a, b):
+    return (a + b)
+=== head app.py
+def add(a, b):
+    return a + b
+=== probe
+import app
+print(app.add(1, 2))

@@ -1,0 +1,30 @@
+=== about
+A function and its helper move together.
+=== base app.py
+def clean(text):
+    text = text.strip()
+    return text
+
+
+def title(text):
+    text = clean(text)
+    return text.title()
+=== base words.py
+NOTHING = 0
+=== head app.py
+from words import title
+=== head words.py
+NOTHING = 0
+
+
+def clean(text):
+    text = text.strip()
+    return text
+
+
+def title(text):
+    text = clean(text)
+    return text.title()
+=== probe
+import app
+print(app.title(" a "))

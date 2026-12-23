@@ -1,0 +1,31 @@
+=== about
+The moved function counts in its new file, readers look in the old one.
+=== touched
+head counting.py: calls += 1
+base app.py: calls += 1
+=== base app.py
+calls = 0
+
+
+def note():
+    global calls
+    calls += 1
+    return calls
+=== base counting.py
+calls = 0
+=== head app.py
+from counting import note
+
+calls = 0
+=== head counting.py
+calls = 0
+
+
+def note():
+    global calls
+    calls += 1
+    return calls
+=== probe
+import app
+app.note()
+print(app.calls)

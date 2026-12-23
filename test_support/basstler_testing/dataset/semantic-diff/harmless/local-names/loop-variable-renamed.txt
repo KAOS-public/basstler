@@ -1,0 +1,17 @@
+=== about
+A loop variable is renamed everywhere.
+=== base app.py
+def total(items):
+    out = 0
+    for i in items:
+        out += i
+    return out
+=== head app.py
+def total(items):
+    out = 0
+    for item in items:
+        out += item
+    return out
+=== probe
+import app
+print(app.total([1]))

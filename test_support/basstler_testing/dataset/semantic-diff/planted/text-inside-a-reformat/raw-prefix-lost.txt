@@ -1,0 +1,13 @@
+=== about
+The letter that keeps backslashes as they are is lost.
+=== touched
+head app.py: return "\bword\b"
+=== base app.py
+def pattern():
+    return r"\bword\b"
+=== head app.py
+def pattern():
+    return "\bword\b"
+=== probe
+import app
+print(repr(app.pattern()))

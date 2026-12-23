@@ -1,0 +1,30 @@
+=== about
+The decorator is gone among other layout changes.
+=== touched
+base app.py: @register
+=== both registry.py
+known = []
+
+
+def register(function):
+    known.append(function.__name__)
+    return function
+=== base app.py
+from registry import known, register
+
+
+@register
+def first(a, b):
+    return (a + b)
+=== head app.py
+from registry import known, register
+
+
+def first(
+    a,
+    b,
+):
+    return a + b
+=== probe
+import app
+print(app.known)

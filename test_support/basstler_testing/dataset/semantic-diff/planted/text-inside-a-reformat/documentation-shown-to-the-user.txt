@@ -1,0 +1,23 @@
+=== about
+The program prints its documentation, which changes by one word.
+=== touched
+head app.py: Moves files.
+=== base app.py
+"""
+Copies files.
+"""
+
+
+def usage():
+    return __doc__
+=== head app.py
+"""
+Moves files.
+"""
+
+
+def usage():
+    return __doc__
+=== probe
+import app
+print(app.usage())

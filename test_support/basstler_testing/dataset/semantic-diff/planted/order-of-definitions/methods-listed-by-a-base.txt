@@ -1,0 +1,34 @@
+=== about
+A base class lists the methods of its subclasses in the order they are written.
+=== touched
+head app.py: def do_wash(self):
+head app.py: def do_dry(self):
+=== base app.py
+class Base:
+    @classmethod
+    def steps(cls):
+        return [name for name in cls.__dict__ if name.startswith("do_")]
+
+
+class Job(Base):
+    def do_wash(self):
+        return 1
+
+    def do_dry(self):
+        return 2
+=== head app.py
+class Base:
+    @classmethod
+    def steps(cls):
+        return [name for name in cls.__dict__ if name.startswith("do_")]
+
+
+class Job(Base):
+    def do_dry(self):
+        return 2
+
+    def do_wash(self):
+        return 1
+=== probe
+import app
+print(app.Job.steps())

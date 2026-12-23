@@ -1,0 +1,13 @@
+=== about
+A "not" binds to one part instead of the whole.
+=== touched
+head app.py: return (not a) and b
+=== base app.py
+def closed(a, b):
+    return not (a and b)
+=== head app.py
+def closed(a, b):
+    return (not a) and b
+=== probe
+import app
+print(app.closed(True, False))

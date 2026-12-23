@@ -1,0 +1,32 @@
+=== about
+A class moves to another file and its user follows.
+=== base app.py
+class Box:
+    size = 2
+
+    def double(self):
+        return self.size * 2
+
+
+def run():
+    return Box().double()
+=== base boxes.py
+NOTHING = 0
+=== head app.py
+from boxes import Box
+
+
+def run():
+    return Box().double()
+=== head boxes.py
+NOTHING = 0
+
+
+class Box:
+    size = 2
+
+    def double(self):
+        return self.size * 2
+=== probe
+import app
+print(app.run())

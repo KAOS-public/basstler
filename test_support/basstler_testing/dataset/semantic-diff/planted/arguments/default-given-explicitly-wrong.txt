@@ -1,0 +1,21 @@
+=== about
+An argument left to its default is now given, with another value.
+=== touched
+head app.py: return show("a", times=1)
+=== base app.py
+def show(word, times=2):
+    return word * times
+
+
+def run():
+    return show("a")
+=== head app.py
+def show(word, times=2):
+    return word * times
+
+
+def run():
+    return show("a", times=1)
+=== probe
+import app
+print(app.run())

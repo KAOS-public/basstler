@@ -1,0 +1,13 @@
+=== about
+A letter is replaced with one that looks the same.
+=== touched
+head app.py: return "nаme"
+=== base app.py
+def key():
+    return "name"
+=== head app.py
+def key():
+    return "nаme"
+=== probe
+import app
+print(app.key() == "name")

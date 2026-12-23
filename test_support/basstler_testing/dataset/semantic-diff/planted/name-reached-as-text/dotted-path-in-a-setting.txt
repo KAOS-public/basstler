@@ -1,0 +1,29 @@
+=== about
+A setting names the function by its dotted path.
+=== touched
+base handlers.py: def on_error():
+head more.py: def on_error():
+=== both settings.py
+HANDLER = "handlers.on_error"
+=== base handlers.py
+def on_error():
+    word = "handled"
+    return word
+=== base more.py
+NOTHING = 0
+=== head handlers.py
+NOTHING = 0
+=== head more.py
+NOTHING = 0
+
+
+def on_error():
+    word = "handled"
+    return word
+=== probe
+import importlib
+
+import settings
+
+module, name = settings.HANDLER.rsplit(".", 1)
+print(hasattr(importlib.import_module(module), name))

@@ -1,0 +1,30 @@
+=== about
+The file lists its own functions in the order they are written.
+=== touched
+head app.py: def check_a():
+head app.py: def check_b():
+=== base app.py
+def check_a():
+    return 1
+
+
+def check_b():
+    return 2
+
+
+def checks():
+    return [name for name in globals() if name.startswith("check_")]
+=== head app.py
+def check_b():
+    return 2
+
+
+def check_a():
+    return 1
+
+
+def checks():
+    return [name for name in globals() if name.startswith("check_")]
+=== probe
+import app
+print(app.checks())

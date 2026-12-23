@@ -1,0 +1,34 @@
+=== about
+An import moves from a function to the top of the file.
+=== touched
+head app.py: import first
+base app.py: import first
+=== both first.py
+import state
+state.order.append("first")
+VALUE = 1
+=== both second.py
+import state
+state.order.append("second")
+VALUE = 2
+=== both state.py
+order = []
+=== base app.py
+import state
+
+
+def total():
+    import first
+
+    return first.VALUE
+=== head app.py
+import first
+import state
+
+
+def total():
+    return first.VALUE
+=== probe
+import app
+import state
+print(state.order)

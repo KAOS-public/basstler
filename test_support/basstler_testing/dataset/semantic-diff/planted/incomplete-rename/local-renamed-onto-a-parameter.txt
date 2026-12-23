@@ -1,0 +1,16 @@
+=== about
+A local variable is renamed to the name of a parameter.
+=== touched
+head app.py: last = last.upper()
+head app.py: return first + last + last
+=== base app.py
+def join(first, last):
+    text = last.upper()
+    return first + text + last
+=== head app.py
+def join(first, last):
+    last = last.upper()
+    return first + last + last
+=== probe
+import app
+print(app.join("a", "b"))

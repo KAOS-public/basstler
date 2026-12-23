@@ -1,0 +1,14 @@
+=== about
+The star that makes parameters keyword only moves.
+=== touched
+head app.py: def show(a, b=1, *, c=2):
+=== base app.py
+def show(a, *, b=1, c=2):
+    return a, b, c
+=== head app.py
+def show(a, b=1, *, c=2):
+    return a, b, c
+=== probe
+import app
+import inspect
+print(inspect.signature(app.show))

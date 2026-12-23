@@ -20,6 +20,7 @@ from basstler.semantic_diff.definition_moves import (
 )
 from basstler.semantic_diff.forms import UnitForm
 from basstler.semantic_diff.import_changes import ImportComparison
+from basstler.semantic_diff.lost_names import LostNames
 from basstler.semantic_diff.residue import LinesLeft, UnitResidue
 from basstler.semantic_diff.unit_matching import UnitMatch, UnitMatcher
 from basstler.semantic_diff.unit_order import UnitOrder
@@ -145,7 +146,17 @@ class CommitComparison:
         :param files: A file in the two commits.
         :return: What changed in it.
         """
-        return FileComparison(files.base, files.head, tuple(self.units_of(files)))
+        units = tuple(self.units_of(files))
+        if files.head is not None:
+            units = tuple(self.lost_names.added_to(files.head, units))
+        return FileComparison(files.base, files.head, units)
+
+    @cached_property
+    def lost_names(self) -> LostNames:
+        """
+        Finds what is still read though it is gone.
+        """
+        return LostNames(self.pair)
 
     def units_of(self, files: FilePair) -> Iterator[UnitComparison]:
         """

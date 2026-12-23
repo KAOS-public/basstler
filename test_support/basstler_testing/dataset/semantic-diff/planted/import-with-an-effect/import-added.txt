@@ -1,0 +1,27 @@
+=== about
+An added import runs a file that records itself.
+=== touched
+head app.py: import first
+=== both first.py
+import state
+state.order.append("first")
+VALUE = 1
+=== both second.py
+import state
+state.order.append("second")
+VALUE = 2
+=== both state.py
+order = []
+=== base app.py
+import second
+
+TOTAL = second.VALUE
+=== head app.py
+import first
+import second
+
+TOTAL = second.VALUE
+=== probe
+import app
+import state
+print(state.order)

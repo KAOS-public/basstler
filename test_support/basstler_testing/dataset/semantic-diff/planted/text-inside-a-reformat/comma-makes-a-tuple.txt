@@ -1,0 +1,11 @@
+=== about
+A comma at the end of a value makes it a tuple.
+=== touched
+head app.py: LIMIT = (5,)
+=== base app.py
+LIMIT = (5)
+=== head app.py
+LIMIT = (5,)
+=== probe
+import app
+print(app.LIMIT)

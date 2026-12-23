@@ -1,0 +1,20 @@
+=== about
+A module is imported under a shorter name.
+=== both calc.py
+def area(a, b):
+    return a * b
+=== base app.py
+import calc
+
+
+def floor():
+    return calc.area(2, 3)
+=== head app.py
+import calc as c
+
+
+def floor():
+    return c.area(2, 3)
+=== probe
+import app
+print(app.floor())

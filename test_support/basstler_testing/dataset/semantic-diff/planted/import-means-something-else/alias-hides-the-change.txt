@@ -1,0 +1,25 @@
+=== about
+Another file is imported under the old name.
+=== touched
+head app.py: import slow as fast
+=== both fast.py
+def run():
+    return "fast"
+=== both slow.py
+def run():
+    return "slow"
+=== base app.py
+import fast
+
+
+def go():
+    return fast.run()
+=== head app.py
+import slow as fast
+
+
+def go():
+    return fast.run()
+=== probe
+import app
+print(app.go())

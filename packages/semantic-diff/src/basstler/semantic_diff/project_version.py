@@ -12,10 +12,12 @@ from functools import cached_property
 from pathlib import PurePosixPath
 
 from basstler.code_catalogue.commit_modules import CommitModuleReader
+from basstler.code_catalogue.module_paths import PythonFileName
 from basstler.code_catalogue.python_source import ParsedSource
 from basstler.code_catalogue.resolution import (
     BUILTIN_NAMES,
     ModuleResolver,
+    ModuleScopes,
     NameTarget,
     Resolution,
 )
@@ -59,6 +61,12 @@ class ReferentKind(StrEnum):
     VARIABLE = "variable"
     """
     A name of one file whose value the source does not decide.
+    """
+
+    UNFOLLOWED = "unfollowed import"
+    """
+    Something imported by a dotted path that may lead into the project, though not
+    where; known by that path.
     """
 
 
@@ -156,6 +164,15 @@ class ProjectVersion:
         """
         return self.modules[file].scopes.top_level.bindings.get(name, frozenset())
 
+    def lacks(self, file: PurePosixPath, name: str) -> bool:
+        """
+        :param file: A Python file of the commit.
+        :param name: A name.
+        :return: Whether the file's top level never binds it.
+        """
+        scope = self.modules[file].scopes.top_level
+        return name not in scope.bindings and not scope.has_wildcard_import
+
     def only_binding(self, file: PurePosixPath, name: str) -> NameBinding | None:
         """
         :param file: A Python file of the commit.
@@ -237,7 +254,10 @@ class ProjectVersion:
         for length in range(len(rest) + 1):
             target = self.reader.resolver.imported(path.attribute(rest[:length]), file)
             if not isinstance(target, NameTarget):
-                return None
+                if path.level or self.is_missing(path.attribute(rest[:length]), file):
+                    return None
+                dotted = ".".join((*path.parts, *rest))
+                return Referent(ReferentKind.UNFOLLOWED, None, dotted)
             if target.file is None:
                 dotted = ".".join((target.qualified_name, *rest[length:]))
                 return Referent(ReferentKind.LIBRARY, None, dotted)
@@ -245,6 +265,23 @@ class ProjectVersion:
                 continue
             return self.defined_referent(target, rest[length:])
         return Referent(ReferentKind.MODULE, target.file, target.qualified_name)
+
+    def may_be_own(self, path: ImportPath, file: PurePosixPath) -> bool:
+        """
+        :param path: A dotted path no file of the project was found for.
+        :param file: The file importing it.
+        :return: Whether it may lead into the project after all.
+        """
+        return not isinstance(self.reader.resolver.imported(path, file), NameTarget)
+
+    def is_missing(self, path: ImportPath, file: PurePosixPath) -> bool:
+        """
+        :param path: A dotted path the source does not decide.
+        :param file: The file importing it.
+        :return: Whether it starts in a file of the project the source does decide, and
+            so leads to nothing or to one of several things.
+        """
+        return isinstance(self.reader.resolver.module_at(path, file, 1), ModuleScopes)
 
     def defined_referent(
         self, target: NameTarget, rest: tuple[str, ...]
@@ -282,34 +319,87 @@ class ProjectVersion:
         Every name one file of the project reads from another: by importing it, or as an
         attribute of the file it imported.
         """
-        found: set[FileVariable] = set()
+        found = set(self.attributes_read)
         for file, module in self.modules.items():
             for imported in module.scope_reader.imported_names:
-                parts = imported.path.parts
-                found |= self.names_read(file, imported.path, len(parts))
-            for path in self.attribute_paths(file):
-                for binding in self.bindings(file, path[0]):
-                    if isinstance(binding, ImportedBinding):
-                        whole = binding.path.attribute(path[1:])
-                        found |= self.names_read(file, whole, len(whole.parts))
+                found |= self.names_read(file, imported.path)
         return frozenset(found)
 
-    def names_read(
-        self, file: PurePosixPath, path: ImportPath, length: int
+    @cached_property
+    def attributes_read(self) -> frozenset[FileVariable]:
+        """
+        Every name one file of the project reads as an attribute of another it imported.
+        """
+        return frozenset(
+            read
+            for file in self.modules
+            for path in self.attribute_paths(file)
+            for read in self.attribute_reads(file, path)
+        )
+
+    def attribute_reads(
+        self, file: PurePosixPath, path: tuple[str, ...]
     ) -> set[FileVariable]:
         """
-        :param file: A file.
+        :param file: A Python file of the commit.
+        :param path: A dotted name in it.
+        :return: Each name it reads from other files on its way, when its first part is
+            imported.
+        """
+        return {
+            read
+            for binding in self.bindings(file, path[0])
+            if isinstance(binding, ImportedBinding)
+            for read in self.names_read(file, binding.path.attribute(path[1:]))
+        }
+
+    def names_read(self, file: PurePosixPath, path: ImportPath) -> set[FileVariable]:
+        """
+        :param file: A file, which the commit need not hold.
         :param path: A dotted path it reads.
-        :param length: How many parts of the path to follow.
         :return: Each name the path reads from a file of the project on its way.
         """
-        found: set[FileVariable] = set()
-        for end in range(1 if not path.level else 0, length):
-            holder = self.reader.resolver.module_at(path, file, end)
-            if holder is not None and isinstance(
-                holder, type(self.modules[file].scopes)
-            ):
-                found.add(FileVariable(holder.file, path.parts[end]))
+        return {
+            FileVariable(holder, path.parts[end])
+            for end in range(1 if not path.level else 0, len(path.parts))
+            for holder in self.files_at(path, file, end)
+        }
+
+    def files_at(
+        self, path: ImportPath, importer: PurePosixPath, length: int
+    ) -> tuple[PurePosixPath, ...]:
+        """
+        :param path: A dotted path.
+        :param importer: The file reading it.
+        :param length: How many of its parts name a module.
+        :return: The file they lead to; when no project file declares where imports
+            start, every one they may lead to.
+        """
+        if path.level > len(importer.parents):
+            return ()
+        found = self.reader.resolver.module_at(path, importer, length)
+        if isinstance(found, ModuleScopes):
+            return (found.file,)
+        if path.level:
+            return ()
+        return self.files_by_ending.get(path.parts[:length], ())
+
+    @cached_property
+    def files_by_ending(self) -> Mapping[tuple[str, ...], tuple[PurePosixPath, ...]]:
+        """
+        The Python files no declared import root holds, by each run of names their
+        dotted path may end with.
+        """
+        found: dict[tuple[str, ...], tuple[PurePosixPath, ...]] = {}
+        for file, module in self.modules.items():
+            if module.path.import_root is not None:
+                continue
+            parts = file.with_suffix("").parts
+            if file.name == PythonFileName.PACKAGE_INITIALIZER:
+                parts = parts[:-1]
+            for start in range(len(parts)):
+                ending = parts[start:]
+                found[ending] = (*found.get(ending, ()), file)
         return found
 
     def attribute_paths(self, file: PurePosixPath) -> frozenset[tuple[str, ...]]:
@@ -335,9 +425,9 @@ class ProjectVersion:
             for imported in module.scope_reader.imported_names:
                 if imported.bound_name != "*":
                     continue
-                target = self.reader.resolver.imported(imported.path, file)
-                if isinstance(target, NameTarget) and target.file is not None:
-                    found.add(target.file)
+                found |= set(
+                    self.files_at(imported.path, file, len(imported.path.parts))
+                )
         return frozenset(found)
 
     def module_name(self, file: PurePosixPath) -> str:

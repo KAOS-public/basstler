@@ -1,0 +1,35 @@
+=== about
+What the decorator is given changes while it is put on several lines.
+=== touched
+head app.py: method="POST",
+base app.py: @route("/items", method="GET")
+=== both routes.py
+table = {}
+
+
+def route(path, method):
+    def keep(function):
+        table[path] = method
+        return function
+
+    return keep
+=== base app.py
+from routes import route, table
+
+
+@route("/items", method="GET")
+def items():
+    return []
+=== head app.py
+from routes import route, table
+
+
+@route(
+    "/items",
+    method="POST",
+)
+def items():
+    return []
+=== probe
+import app
+print(app.table)

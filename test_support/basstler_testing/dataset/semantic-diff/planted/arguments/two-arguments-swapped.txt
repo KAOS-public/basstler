@@ -1,0 +1,26 @@
+=== about
+Two arguments trade places when a call is put on several lines.
+=== touched
+head app.py: b,
+head app.py: a,
+base app.py: return ratio(a, b)
+=== base app.py
+def ratio(top, bottom):
+    return top / bottom
+
+
+def half(a, b):
+    return ratio(a, b)
+=== head app.py
+def ratio(top, bottom):
+    return top / bottom
+
+
+def half(a, b):
+    return ratio(
+        b,
+        a,
+    )
+=== probe
+import app
+print(app.half(1, 2))

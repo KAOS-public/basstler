@@ -1,0 +1,16 @@
+=== about
+The import that keeps annotations as text is added.
+=== touched
+head app.py: from __future__ import annotations
+=== base app.py
+def size(value: int) -> int:
+    return value
+=== head app.py
+from __future__ import annotations
+
+
+def size(value: int) -> int:
+    return value
+=== probe
+import app
+print(app.size.__annotations__)

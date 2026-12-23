@@ -1,0 +1,17 @@
+=== about
+A text is cut in two and the space between the parts is lost.
+=== touched
+head app.py: "for it"
+base app.py: return "please wait for it"
+=== base app.py
+def ask():
+    return "please wait for it"
+=== head app.py
+def ask():
+    return (
+        "please wait"
+        "for it"
+    )
+=== probe
+import app
+print(app.ask())

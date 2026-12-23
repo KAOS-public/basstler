@@ -1,0 +1,19 @@
+=== about
+A name of the standard library comes from another module of it.
+=== touched
+head app.py: from shlex import join
+=== base app.py
+from os.path import join
+
+
+def path():
+    return join("a", "b")
+=== head app.py
+from shlex import join
+
+
+def path():
+    return join(["a", "b"])
+=== probe
+import app
+print(app.path())

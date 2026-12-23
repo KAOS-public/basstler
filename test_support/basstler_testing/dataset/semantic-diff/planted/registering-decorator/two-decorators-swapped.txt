@@ -1,0 +1,31 @@
+=== about
+Two decorators of one function trade places.
+=== touched
+head app.py: @loud
+head app.py: @bold
+=== both wrap.py
+def bold(function):
+    return lambda: "<b>" + function() + "</b>"
+
+
+def loud(function):
+    return lambda: function().upper()
+=== base app.py
+from wrap import bold, loud
+
+
+@bold
+@loud
+def word():
+    return "a"
+=== head app.py
+from wrap import bold, loud
+
+
+@loud
+@bold
+def word():
+    return "a"
+=== probe
+import app
+print(app.word())

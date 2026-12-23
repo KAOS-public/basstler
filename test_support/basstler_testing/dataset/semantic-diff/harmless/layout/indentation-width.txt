@@ -1,0 +1,15 @@
+=== about
+A function is indented by four instead of two spaces.
+=== base app.py
+def add(a, b):
+  if a:
+    return b
+  return a
+=== head app.py
+def add(a, b):
+    if a:
+        return b
+    return a
+=== probe
+import app
+print(app.add(1, 2))

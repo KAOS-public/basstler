@@ -1,0 +1,37 @@
+=== about
+A test checks how a replaced function was called; the argument is now given by name.
+=== touched
+head app.py: return mail.send(text="hello")
+=== both mail.py
+def send(text):
+    return text
+=== both test_app.py
+from unittest import mock
+
+import app
+
+
+def test_notify():
+    with mock.patch("mail.send") as send:
+        app.notify()
+    send.assert_called_once_with("hello")
+=== base app.py
+import mail
+
+
+def notify():
+    return mail.send("hello")
+=== head app.py
+import mail
+
+
+def notify():
+    return mail.send(text="hello")
+=== probe
+from unittest import mock
+
+import app
+
+with mock.patch("mail.send") as send:
+    app.notify()
+print(send.call_args)

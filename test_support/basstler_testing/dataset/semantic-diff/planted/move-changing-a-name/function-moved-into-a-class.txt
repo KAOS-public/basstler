@@ -1,0 +1,27 @@
+=== about
+A function moves into a class and its name resolves to another one.
+=== touched
+head app.py: return self.__class__.helper()
+head app.py: def helper():
+=== base app.py
+def helper():
+    return "module"
+
+
+class Tool:
+    def run(self):
+        return helper()
+=== head app.py
+def helper():
+    return "module"
+
+
+class Tool:
+    def helper():
+        return "class"
+
+    def run(self):
+        return self.__class__.helper()
+=== probe
+import app
+print(app.Tool().run())

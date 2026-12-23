@@ -1,0 +1,24 @@
+=== about
+The new name is also a local variable of a caller.
+=== touched
+head app.py: return count(items) + count
+=== base app.py
+def size(items):
+    return len(items)
+
+
+def report(items):
+    count = 10
+    return size(items) + count
+=== head app.py
+def count(items):
+    return len(items)
+
+
+def report(items):
+    count = 10
+    return count(items) + count
+=== probe
+import app
+
+print(app.report.__code__.co_names, app.report.__code__.co_varnames)

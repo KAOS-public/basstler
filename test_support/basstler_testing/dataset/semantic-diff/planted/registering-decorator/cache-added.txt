@@ -1,0 +1,27 @@
+=== about
+A cache is put on a function whose result changes.
+=== touched
+head app.py: @lru_cache
+=== base app.py
+from functools import lru_cache
+
+seen = []
+
+
+def count():
+    seen.append(1)
+    return len(seen)
+=== head app.py
+from functools import lru_cache
+
+seen = []
+
+
+@lru_cache
+def count():
+    seen.append(1)
+    return len(seen)
+=== probe
+import app
+app.count()
+print(app.count())

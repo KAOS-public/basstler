@@ -1,0 +1,26 @@
+=== about
+An else belongs to the outer condition after its indentation changes.
+=== touched
+head app.py: else:
+head app.py: return 2
+base app.py: else:
+base app.py: return 2
+=== base app.py
+def pick(a, b):
+    if a:
+        if b:
+            return 1
+        else:
+            return 2
+    return 3
+=== head app.py
+def pick(a, b):
+    if a:
+        if b:
+            return 1
+    else:
+        return 2
+    return 3
+=== probe
+import app
+print(app.pick(True, False), app.pick(False, False))

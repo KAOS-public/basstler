@@ -1,0 +1,26 @@
+=== about
+A read moves out of the block that keeps the file open.
+=== touched
+head app.py: closed = file.closed
+base app.py: closed = file.closed
+=== base app.py
+from pathlib import Path
+
+
+def text():
+    with Path(__file__).open() as file:
+        line = file.readline()
+        closed = file.closed
+    return closed
+=== head app.py
+from pathlib import Path
+
+
+def text():
+    with Path(__file__).open() as file:
+        line = file.readline()
+    closed = file.closed
+    return closed
+=== probe
+import app
+print(app.text())

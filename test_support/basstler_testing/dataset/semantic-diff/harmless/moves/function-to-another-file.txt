@@ -1,0 +1,28 @@
+=== about
+A function moves to another file and its caller follows.
+=== base app.py
+def area(a, b):
+    size = a * b
+    return size
+
+
+def floor():
+    return area(2, 3)
+=== base calc.py
+NOTHING = 0
+=== head app.py
+from calc import area
+
+
+def floor():
+    return area(2, 3)
+=== head calc.py
+NOTHING = 0
+
+
+def area(a, b):
+    size = a * b
+    return size
+=== probe
+import app
+print(app.floor())

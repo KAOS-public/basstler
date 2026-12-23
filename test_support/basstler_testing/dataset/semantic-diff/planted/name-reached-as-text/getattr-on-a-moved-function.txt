@@ -1,0 +1,37 @@
+=== about
+Code finds the function by its name in the old file.
+=== touched
+base actions.py: def start():
+head more.py: def start():
+=== base app.py
+import actions
+
+
+def run(name):
+    found = getattr(actions, name, None)
+    return found() if found else "missing"
+=== base actions.py
+def start():
+    word = "started"
+    return word
+=== base more.py
+NOTHING = 0
+=== head app.py
+import actions
+
+
+def run(name):
+    found = getattr(actions, name, None)
+    return found() if found else "missing"
+=== head actions.py
+NOTHING = 0
+=== head more.py
+NOTHING = 0
+
+
+def start():
+    word = "started"
+    return word
+=== probe
+import app
+print(app.run("start"))

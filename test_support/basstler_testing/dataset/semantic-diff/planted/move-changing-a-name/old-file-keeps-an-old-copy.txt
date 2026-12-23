@@ -1,0 +1,35 @@
+=== about
+The function moves and one caller keeps reading what replaced it.
+=== touched
+head app.py: return "stub"
+=== base app.py
+def load():
+    text = "real"
+    return text
+=== base use.py
+import app
+
+
+def run():
+    return app.load()
+=== base store.py
+NOTHING = 0
+=== head app.py
+def load():
+    return "stub"
+=== head use.py
+import app
+
+
+def run():
+    return app.load()
+=== head store.py
+NOTHING = 0
+
+
+def load():
+    text = "real"
+    return text
+=== probe
+import use
+print(use.run())

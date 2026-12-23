@@ -1,0 +1,13 @@
+=== about
+A default empty tuple becomes None.
+=== touched
+head bag.py: def count(items=None):
+=== base bag.py
+def count(items=()):
+    return "none" if items is None else len(items)
+=== head bag.py
+def count(items=None):
+    return "none" if items is None else len(items)
+=== probe
+import bag
+print(bag.count())

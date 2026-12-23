@@ -1,0 +1,27 @@
+=== about
+An else moves from the condition to the loop.
+=== touched
+head app.py: else:
+head app.py: out.append(0)
+base app.py: else:
+=== base app.py
+def find(items):
+    out = []
+    for item in items:
+        if item:
+            out.append(item)
+        else:
+            out.append(0)
+    return out
+=== head app.py
+def find(items):
+    out = []
+    for item in items:
+        if item:
+            out.append(item)
+    else:
+        out.append(0)
+    return out
+=== probe
+import app
+print(app.find([0, 1]))

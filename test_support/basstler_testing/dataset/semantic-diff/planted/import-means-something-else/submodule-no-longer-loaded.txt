@@ -1,0 +1,24 @@
+=== about
+A dotted import is shortened, and what was inside is no longer loaded.
+=== touched
+head app.py: import tools
+base app.py: import tools.extra
+=== both tools/__init__.py
+
+=== both tools/extra.py
+NOTHING = 0
+=== base app.py
+import tools.extra
+
+
+def has():
+    return hasattr(tools, "extra")
+=== head app.py
+import tools
+
+
+def has():
+    return hasattr(tools, "extra")
+=== probe
+import app
+print(app.has())

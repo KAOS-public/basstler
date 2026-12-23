@@ -1,0 +1,16 @@
+=== about
+The new name is the one a comprehension loops with.
+=== touched
+head app.py: item = 3
+head app.py: return [item * item for item in items]
+=== base app.py
+def scale(items):
+    factor = 3
+    return [item * factor for item in items]
+=== head app.py
+def scale(items):
+    item = 3
+    return [item * item for item in items]
+=== probe
+import app
+print(app.scale([1, 2]))

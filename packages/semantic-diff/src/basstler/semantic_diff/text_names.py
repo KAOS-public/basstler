@@ -16,7 +16,11 @@ from basstler.code_catalogue.module_paths import PythonFileName
 from basstler.code_catalogue.python_source import ParsedSource
 from basstler.code_catalogue.scopes import ImportedBinding
 from basstler.locations import FileSuffix
-from basstler.semantic_diff.project_version import ProjectVersion, ReferentKind
+from basstler.semantic_diff.project_version import (
+    ProjectVersion,
+    Referent,
+    ReferentKind,
+)
 from basstler.text_file import UTF_8
 
 # %% calls taking a name as text
@@ -118,6 +122,77 @@ TABLE_ATTRIBUTE = "__dict__"
 """
 The attribute holding everything a file or class defines.
 """
+
+# %% tables of what a class holds
+
+
+@dataclass(frozen=True)
+class TableReading:
+    """
+    A place reading everything an object holds.
+    """
+
+    subject: ast.expr
+    """
+    The object.
+    """
+
+    use: ast.AST | None
+    """
+    What the table is used in.
+    """
+
+    @classmethod
+    def any_in(cls, tree: ast.AST) -> bool:
+        """
+        :param tree: A file.
+        :return: Whether the file goes through the table of what may be a class.
+        """
+        holders = {
+            id(child): node
+            for node in ast.walk(tree)
+            for child in ast.iter_child_nodes(node)
+        }
+        instances = {
+            argument.arg
+            for node in ast.walk(tree)
+            if isinstance(node, ast.arguments)
+            for argument in (*node.posonlyargs, *node.args, *node.kwonlyargs)
+            if argument.arg == "self"
+        }
+        return any(
+            not (isinstance(subject, ast.Name) and subject.id in instances)
+            and not cls(subject, holders.get(id(node))).asks_for_one_name
+            for node in ast.walk(tree)
+            if (subject := cls.subject_of(node)) is not None
+        )
+
+    @staticmethod
+    def subject_of(node: ast.AST) -> ast.expr | None:
+        """
+        :param node: A part of the source.
+        :return: The object whose table it gives, ``None`` when it gives none.
+        """
+        match node:
+            case ast.Call(func=ast.Name(id=WholeFileReach.VARIABLES), args=[subject]):
+                return subject
+            case ast.Attribute(attr=attribute, value=subject) if (
+                attribute == TABLE_ATTRIBUTE
+            ):
+                return subject
+        return None
+
+    @property
+    def asks_for_one_name(self) -> bool:
+        """
+        Whether only the entry of one name is read.
+        """
+        return (
+            isinstance(self.use, (ast.Subscript, ast.Compare))
+            or isinstance(self.use, ast.Attribute)
+            and self.use.attr == "get"
+        )
+
 
 # %% what a commit reaches through text
 
@@ -251,6 +326,20 @@ class TextReach:
             argument
             for argument in call.args[first : first + 1]
             if not isinstance(argument, ast.Constant)
+            and not TextReach.is_name_of_attribute(argument)
+        )
+
+    @staticmethod
+    def is_name_of_attribute(argument: ast.expr) -> bool:
+        """
+        :param argument: What a call is given.
+        :return: Whether it is the name of an attribute the source spells, as
+            ``module.function.__name__``.
+        """
+        return (
+            isinstance(argument, ast.Attribute)
+            and argument.attr == "__name__"
+            and isinstance(argument.value, ast.Attribute)
         )
 
     @staticmethod
@@ -268,9 +357,7 @@ class TextReach:
         names |= {
             argument.value.attr
             for argument in call.args
-            if isinstance(argument, ast.Attribute)
-            and argument.attr == "__name__"
-            and isinstance(argument.value, ast.Attribute)
+            if TextReach.is_name_of_attribute(argument)
         }
         return names | {
             keyword.arg for keyword in call.keywords if keyword.arg is not None
@@ -286,7 +373,11 @@ class TextReach:
         if path is None:
             return set()
         kind = self.version.referent(file, path).kind
-        if kind in (ReferentKind.MODULE, ReferentKind.LIBRARY):
+        if kind in (
+            ReferentKind.MODULE,
+            ReferentKind.LIBRARY,
+            ReferentKind.UNFOLLOWED,
+        ):
             return {node.attr}
         return set()
 
@@ -351,7 +442,20 @@ class TextReach:
                 referent = self.version.referent(file, path)
                 if referent.kind is ReferentKind.MODULE:
                     found.add(referent.file)
+                elif referent.kind is ReferentKind.UNFOLLOWED:
+                    parts = tuple(referent.path.split("."))
+                    found |= set(self.version.files_by_ending.get(parts, ()))
         return frozenset(found)
+
+    @cached_property
+    def lists_classes(self) -> bool:
+        """
+        Whether some code goes through a table of names that may be a class's.
+        """
+        return any(
+            TableReading.any_in(module.source.tree)
+            for module in self.version.modules.values()
+        )
 
     def imports_name(self, file: PurePosixPath, name: str) -> bool:
         """
@@ -370,16 +474,34 @@ class TextReach:
         :return: Whether its own code reads its names from a table or runs text as code,
             or other code is handed the file itself or a package holding it.
         """
-        names = set(WholeFileReach)
         packages = {
             directory / PythonFileName.PACKAGE_INITIALIZER for directory in file.parents
         }
         return not self.files_passed_around.isdisjoint({file, *packages}) or any(
-            ParsedSource.referenced_name(node) in names
-            if isinstance(node, (ast.Name, ast.Attribute))
-            else isinstance(node, ast.FunctionDef) and node.name in names
+            self.reads_own_table(file, node)
             for node in ast.walk(self.version.modules[file].source.tree)
         )
+
+    def reads_own_table(self, file: PurePosixPath, node: ast.AST) -> bool:
+        """
+        :param file: A file.
+        :param node: A part of it.
+        :return: Whether it reads the file's names from a table, runs text as code or
+            answers for names the file lacks.
+        """
+        match node:
+            case ast.FunctionDef(name=WholeFileReach.MODULE_GETTER):
+                return True
+            case ast.Call(func=ast.Name(id=WholeFileReach.VARIABLES), args=[_, *_]):
+                return False
+            case ast.Call(func=ast.Name(id=name)):
+                return name in set(WholeFileReach)
+            case ast.Name() | ast.Attribute():
+                path = ParsedSource.dotted_path(node)
+                return path is not None and self.version.referent(file, path) == (
+                    Referent(ReferentKind.LIBRARY, None, "sys.modules")
+                )
+        return False
 
     def names_place(self, file: PurePosixPath, name: str) -> bool:
         """

@@ -1,0 +1,30 @@
+=== about
+A value moves above the function it is computed from is replaced.
+=== touched
+head app.py: VALUE = rate()
+head app.py: rate = old_rate
+=== base app.py
+def rate():
+    return 1
+
+
+def old_rate():
+    return 2
+
+
+rate = old_rate
+VALUE = rate()
+=== head app.py
+def rate():
+    return 1
+
+
+def old_rate():
+    return 2
+
+
+VALUE = rate()
+rate = old_rate
+=== probe
+import app
+print(app.VALUE)

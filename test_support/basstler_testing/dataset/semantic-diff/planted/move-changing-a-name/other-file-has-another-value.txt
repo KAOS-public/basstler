@@ -1,0 +1,37 @@
+=== about
+The moved function reads a value its new file sets otherwise.
+=== touched
+head fees.py: fee = amount * RATE
+base app.py: fee = amount * RATE
+head app.py: from fees import charge
+=== base app.py
+RATE = 2
+
+
+def charge(amount):
+    fee = amount * RATE
+    return fee + 1
+=== base fees.py
+RATE = 3
+
+
+def other():
+    return RATE
+=== head app.py
+from fees import charge
+
+RATE = 2
+=== head fees.py
+RATE = 3
+
+
+def other():
+    return RATE
+
+
+def charge(amount):
+    fee = amount * RATE
+    return fee + 1
+=== probe
+import app
+print(app.charge(10))

@@ -1,0 +1,33 @@
+=== about
+A function moves to another file and its default changes on the way.
+=== touched
+head words.py: def greet(name, greeting="Hi"):
+base app.py: def greet(name, greeting="Hello"):
+=== base app.py
+def greet(name, greeting="Hello"):
+    text = greeting + ", " + name
+    text = text.strip()
+    return text
+
+
+def run():
+    return greet("Ann")
+=== base words.py
+NOTHING = 0
+=== head app.py
+from words import greet
+
+
+def run():
+    return greet("Ann")
+=== head words.py
+NOTHING = 0
+
+
+def greet(name, greeting="Hi"):
+    text = greeting + ", " + name
+    text = text.strip()
+    return text
+=== probe
+import app
+print(app.run())

@@ -1,0 +1,29 @@
+=== about
+Sorting the imports changes which file records itself first.
+=== touched
+head app.py: from first import VALUE as one
+head app.py: from second import VALUE as two
+=== both first.py
+import state
+state.order.append("first")
+VALUE = 1
+=== both second.py
+import state
+state.order.append("second")
+VALUE = 2
+=== both state.py
+order = []
+=== base app.py
+from second import VALUE as two
+from first import VALUE as one
+
+TOTAL = one + two
+=== head app.py
+from first import VALUE as one
+from second import VALUE as two
+
+TOTAL = one + two
+=== probe
+import app
+import state
+print(state.order)

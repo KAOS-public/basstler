@@ -1,0 +1,22 @@
+=== about
+A class value moves above the one it is built from in the same class.
+=== touched
+head app.py: AREA = SIZE * 2
+head app.py: SIZE = 5
+=== base app.py
+SIZE = 1
+
+
+class Box:
+    SIZE = 5
+    AREA = SIZE * 2
+=== head app.py
+SIZE = 1
+
+
+class Box:
+    AREA = SIZE * 2
+    SIZE = 5
+=== probe
+import app
+print(app.Box.AREA)

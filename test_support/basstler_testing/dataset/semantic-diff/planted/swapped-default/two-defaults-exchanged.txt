@@ -1,0 +1,13 @@
+=== about
+Two defaults of the same type trade places.
+=== touched
+head area.py: def box(width=3, height=2, depth=1):
+=== base area.py
+def box(width=2, height=3, depth=1):
+    return width * 10 + height + depth
+=== head area.py
+def box(width=3, height=2, depth=1):
+    return width * 10 + height + depth
+=== probe
+import area
+print(area.box())

@@ -1,0 +1,21 @@
+=== about
+Arguments get names, the two names the wrong way around.
+=== touched
+head app.py: return ratio(bottom=a, top=b)
+=== base app.py
+def ratio(top, bottom):
+    return top / bottom
+
+
+def half(a, b):
+    return ratio(a, b)
+=== head app.py
+def ratio(top, bottom):
+    return top / bottom
+
+
+def half(a, b):
+    return ratio(bottom=a, top=b)
+=== probe
+import app
+print(app.half(1, 2))

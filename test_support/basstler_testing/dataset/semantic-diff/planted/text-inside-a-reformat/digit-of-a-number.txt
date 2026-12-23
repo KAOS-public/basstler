@@ -1,0 +1,11 @@
+=== about
+A digit changes in a number written with separators.
+=== touched
+head app.py: LIMIT = 1_000_00
+=== base app.py
+LIMIT = 1000000
+=== head app.py
+LIMIT = 1_000_00
+=== probe
+import app
+print(app.LIMIT)

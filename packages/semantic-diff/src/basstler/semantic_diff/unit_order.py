@@ -203,6 +203,8 @@ class UnitOrder:
             return "code reads the file's names from a table"
         if not self.is_plain(unit):
             return "defining it does more than give it a name"
+        if not unit.is_top_level and self.is_listed(unit):
+            return "code may list what its class holds"
         for other in shared:
             if other is match or not self.crossed(match, other):
                 continue
@@ -216,6 +218,17 @@ class UnitOrder:
                 ) or unit.simple_name in names.names_read(second):
                     return f"{other.head.simple_name or 'a statement'} is tied to it"
         return ""
+
+    def is_listed(self, unit: SourceUnit) -> bool:
+        """
+        :param unit: A unit of a class.
+        :return: Whether what the class holds may be read in order.
+        """
+        units = self.commit.version.units_of(unit.file)
+        return self.commit.reach.lists_classes or not all(
+            self.commit.effects.is_quiet(owner)
+            for owner in units.by_name.get(unit.owner, ())
+        )
 
     def is_plain(self, unit: SourceUnit) -> bool:
         """

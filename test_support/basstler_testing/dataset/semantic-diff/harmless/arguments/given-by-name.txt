@@ -1,0 +1,19 @@
+=== about
+An argument is given by its name.
+=== base app.py
+def scale(value, factor):
+    return value * factor
+
+
+def run():
+    return scale(2, 3)
+=== head app.py
+def scale(value, factor):
+    return value * factor
+
+
+def run():
+    return scale(2, factor=3)
+=== probe
+import app
+print(app.run())

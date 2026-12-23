@@ -1,0 +1,34 @@
+=== about
+Importing a definition runs the package it is in.
+=== touched
+head app.py: from tools.helper import helper
+=== both first.py
+import state
+state.order.append("first")
+VALUE = 1
+=== both second.py
+import state
+state.order.append("second")
+VALUE = 2
+=== both state.py
+order = []
+=== both tools/__init__.py
+import state
+
+state.order.append("tools")
+=== both tools/helper.py
+def helper():
+    return 1
+=== base app.py
+import state
+
+TOTAL = 1
+=== head app.py
+import state
+from tools.helper import helper
+
+TOTAL = 1
+=== probe
+import app
+import state
+print(state.order)

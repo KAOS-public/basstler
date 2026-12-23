@@ -1,0 +1,33 @@
+=== about
+A name joins the list.
+=== touched
+head words.py: __all__ = ["hello", "bye"]
+=== both app.py
+from words import *
+
+
+def names():
+    return sorted(name for name in globals() if name in ("hello", "bye", "os"))
+=== base words.py
+__all__ = ["hello"]
+
+
+def hello():
+    return "hello"
+
+
+def bye():
+    return "bye"
+=== head words.py
+__all__ = ["hello", "bye"]
+
+
+def hello():
+    return "hello"
+
+
+def bye():
+    return "bye"
+=== probe
+import app
+print(app.names())

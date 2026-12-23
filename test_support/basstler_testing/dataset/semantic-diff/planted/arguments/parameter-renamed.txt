@@ -1,0 +1,15 @@
+=== about
+A parameter is renamed though a caller gives it by name.
+=== touched
+head app.py: def greet(person):
+base app.py: def greet(name):
+=== base app.py
+def greet(name):
+    return "hi " + name
+=== head app.py
+def greet(person):
+    return "hi " + person
+=== probe
+import app
+import inspect
+print(inspect.signature(app.greet))

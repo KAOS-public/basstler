@@ -1,0 +1,15 @@
+=== about
+A function fills a text from the table of its variables, one of which is renamed.
+=== touched
+head app.py: length = len(value)
+=== base app.py
+def show(value):
+    size = len(value)
+    return "size={size}".format_map({"size": "?", **locals()})
+=== head app.py
+def show(value):
+    length = len(value)
+    return "size={size}".format_map({"size": "?", **locals()})
+=== probe
+import app
+print(app.show("abc"))

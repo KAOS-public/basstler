@@ -1,0 +1,35 @@
+=== about
+A test sets the attribute with setattr; the file no longer reads it there.
+=== touched
+head app.py: return highest()
+head app.py: from limits import most as highest
+=== both limits.py
+def most():
+    return 9
+=== both test_app.py
+import limits
+
+import app
+
+
+def test_most(monkeypatch):
+    monkeypatch.setattr(limits, "most", lambda: 1)
+    assert app.most() == 1
+=== base app.py
+import limits
+
+
+def most():
+    return limits.most()
+=== head app.py
+from limits import most as highest
+
+
+def most():
+    return highest()
+=== probe
+import app
+import limits
+
+setattr(limits, "most", lambda: 1)
+print(app.most())

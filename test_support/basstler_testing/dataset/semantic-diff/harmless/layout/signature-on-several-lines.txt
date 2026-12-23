@@ -1,0 +1,14 @@
+=== about
+A signature is put on several lines.
+=== base app.py
+def add(a, b=1):
+    return a + b
+=== head app.py
+def add(
+    a,
+    b=1,
+):
+    return a + b
+=== probe
+import app
+print(app.add(1))

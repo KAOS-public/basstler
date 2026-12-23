@@ -1,0 +1,34 @@
+=== about
+A class decorator collects the methods in the order they are written.
+=== touched
+head app.py: def do_wash(self):
+head app.py: def do_dry(self):
+=== base app.py
+def steps(cls):
+    cls.steps = [name for name in vars(cls) if name.startswith("do_")]
+    return cls
+
+
+@steps
+class Job:
+    def do_wash(self):
+        return 1
+
+    def do_dry(self):
+        return 2
+=== head app.py
+def steps(cls):
+    cls.steps = [name for name in vars(cls) if name.startswith("do_")]
+    return cls
+
+
+@steps
+class Job:
+    def do_dry(self):
+        return 2
+
+    def do_wash(self):
+        return 1
+=== probe
+import app
+print(app.Job.steps)

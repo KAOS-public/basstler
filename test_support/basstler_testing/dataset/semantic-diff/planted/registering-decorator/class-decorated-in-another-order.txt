@@ -1,0 +1,39 @@
+=== about
+Two registered classes trade places.
+=== touched
+head app.py: class A:
+head app.py: class B:
+=== both registry.py
+known = []
+
+
+def register(function):
+    known.append(function.__name__)
+    return function
+=== base app.py
+from registry import known, register
+
+
+@register
+class A:
+    x = 1
+
+
+@register
+class B:
+    x = 2
+=== head app.py
+from registry import known, register
+
+
+@register
+class B:
+    x = 2
+
+
+@register
+class A:
+    x = 1
+=== probe
+import app
+print(app.known)

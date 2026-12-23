@@ -1,0 +1,13 @@
+=== about
+Brackets around a sum are dropped in a tidied expression.
+=== touched
+head app.py: return a + b * c
+=== base app.py
+def cost(a, b, c):
+    return (a + b) * c
+=== head app.py
+def cost(a, b, c):
+    return a + b * c
+=== probe
+import app
+print(app.cost(1, 2, 3))

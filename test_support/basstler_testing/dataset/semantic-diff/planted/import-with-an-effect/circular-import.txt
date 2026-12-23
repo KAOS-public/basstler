@@ -1,0 +1,37 @@
+=== about
+An added import leads back to the file it is in.
+=== touched
+head app.py: from other import double
+=== both other.py
+from app import LIMIT
+
+
+def double():
+    return 2 * LIMIT
+=== base app.py
+LIMIT = 3
+
+
+def limit():
+    return LIMIT
+=== head app.py
+from other import double
+
+LIMIT = 3
+
+
+def limit():
+    return LIMIT
+=== probe
+def loaded():
+    import app
+
+    return app.limit()
+
+
+import importlib.util
+import subprocess
+import sys
+
+done = subprocess.run([sys.executable, "-c", "import app"], capture_output=True, text=True)
+print(done.returncode)

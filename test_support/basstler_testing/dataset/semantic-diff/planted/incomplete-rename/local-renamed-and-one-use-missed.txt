@@ -1,0 +1,24 @@
+=== about
+One use of a renamed variable now reads the module value of the old name.
+=== touched
+head app.py: fee = rate + 1
+head app.py: share = amount / 2
+=== base app.py
+rate = 5
+
+
+def cost(amount):
+    rate = amount / 2
+    fee = rate + 1
+    return rate + fee
+=== head app.py
+rate = 5
+
+
+def cost(amount):
+    share = amount / 2
+    fee = rate + 1
+    return share + fee
+=== probe
+import app
+print(app.cost(20))

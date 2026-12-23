@@ -1,0 +1,26 @@
+=== about
+The default of one field changes while the fields are documented anew.
+=== touched
+head model.py: 5
+base model.py: times: int = 3
+=== base model.py
+from dataclasses import dataclass
+
+
+@dataclass
+class Retry:
+    times: int = 3
+    pause: float = 1.0
+=== head model.py
+from dataclasses import dataclass
+
+
+@dataclass
+class Retry:
+    times: int = (
+        5
+    )
+    pause: float = 1.0
+=== probe
+import model
+print(model.Retry())

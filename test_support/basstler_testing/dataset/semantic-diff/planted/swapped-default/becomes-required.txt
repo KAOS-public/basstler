@@ -1,0 +1,14 @@
+=== about
+A default is taken away among untouched parameters.
+=== touched
+head say.py: def say(word, *, loud, times=1):
+=== base say.py
+def say(word, *, loud=False, times=1):
+    return word * times
+=== head say.py
+def say(word, *, loud, times=1):
+    return word * times
+=== probe
+import say
+import inspect
+print(inspect.signature(say.say))

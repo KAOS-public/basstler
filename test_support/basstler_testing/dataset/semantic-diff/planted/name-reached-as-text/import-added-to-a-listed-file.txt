@@ -1,0 +1,32 @@
+=== about
+A file lists what it holds, and an import adds to it.
+=== touched
+head checks.py: from math import pi
+=== base app.py
+import checks
+
+
+def names():
+    return sorted(name for name in vars(checks) if not name.startswith("_"))
+=== base checks.py
+def one():
+    return 1
+=== head app.py
+import checks
+
+
+def names():
+    return sorted(name for name in vars(checks) if not name.startswith("_"))
+=== head checks.py
+from math import pi
+
+
+def one():
+    return 1
+
+
+def _two():
+    return pi
+=== probe
+import app
+print(app.names())

@@ -1,0 +1,28 @@
+=== about
+The moved function finds a directory next to its file.
+=== touched
+head tools/paths.py: here = Path(__file__)
+base app.py: here = Path(__file__)
+=== base app.py
+from pathlib import Path
+
+
+def data_directory():
+    here = Path(__file__)
+    return here.parent.name
+=== base tools/paths.py
+NOTHING = 0
+=== head app.py
+from tools.paths import data_directory
+=== head tools/paths.py
+from pathlib import Path
+
+NOTHING = 0
+
+
+def data_directory():
+    here = Path(__file__)
+    return here.parent.name
+=== probe
+import app
+print(app.data_directory() == "tools")

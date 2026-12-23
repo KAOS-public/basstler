@@ -1,0 +1,34 @@
+=== about
+The one use left is in a file the change does not touch.
+=== touched
+head wall.py: from calc import area
+=== both wall.py
+from calc import area
+
+
+def wall():
+    return area(2, 5)
+=== base calc.py
+def area(a, b):
+    return a * b
+=== base app.py
+from calc import area
+
+
+def floor():
+    return area(2, 3)
+=== head calc.py
+def surface(a, b):
+    return a * b
+=== head app.py
+from calc import surface
+
+
+def floor():
+    return surface(2, 3)
+=== probe
+import subprocess
+import sys
+
+done = subprocess.run([sys.executable, "-c", "import wall"], capture_output=True, text=True)
+print(done.returncode)

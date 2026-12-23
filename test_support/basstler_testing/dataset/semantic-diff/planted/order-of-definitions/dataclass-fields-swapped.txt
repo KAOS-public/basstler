@@ -1,0 +1,24 @@
+=== about
+Two fields trade places, and with them the arguments.
+=== touched
+head app.py: x: int
+head app.py: y: int
+=== base app.py
+from dataclasses import dataclass
+
+
+@dataclass
+class Point:
+    x: int
+    y: int
+=== head app.py
+from dataclasses import dataclass
+
+
+@dataclass
+class Point:
+    y: int
+    x: int
+=== probe
+import app
+print(app.Point(1, 2).x)

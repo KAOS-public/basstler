@@ -284,6 +284,12 @@ class FormReader:
             return ("attribute", self.written(node.value, documentation), node.attr)
         if self.units.places.places[id(node)] is NamePlace.CLASS:
             outside = self.version.referent(self.file, (node.id,))
+            is_only_in_class = isinstance(node.ctx, ast.Store) or (
+                outside.kind is ReferentKind.VARIABLE
+                and self.version.lacks(self.file, node.id)
+            )
+            if is_only_in_class:
+                return ("class name", node.id)
             return ("class name", node.id, self.successors.followed(outside))
         return ("name", node.id)
 

@@ -1,0 +1,21 @@
+=== about
+The star that passes on every value is lost.
+=== touched
+head app.py: return count(values)
+=== base app.py
+def count(*items):
+    return len(items)
+
+
+def run(values):
+    return count(*values)
+=== head app.py
+def count(*items):
+    return len(items)
+
+
+def run(values):
+    return count(values)
+=== probe
+import app
+print(app.run([1, 2]))

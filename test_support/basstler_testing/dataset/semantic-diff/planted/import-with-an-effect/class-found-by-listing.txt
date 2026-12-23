@@ -1,0 +1,31 @@
+=== about
+The added import brings a class another file finds by listing subclasses.
+=== touched
+head app.py: from extra import Extra
+=== both plugins.py
+class Plugin:
+    @classmethod
+    def names(cls):
+        return [each.__name__ for each in cls.__subclasses__()]
+=== both extra.py
+from plugins import Plugin
+
+
+class Extra(Plugin):
+    pass
+=== base app.py
+from plugins import Plugin
+
+
+def names():
+    return Plugin.names()
+=== head app.py
+from extra import Extra
+from plugins import Plugin
+
+
+def names():
+    return Plugin.names()
+=== probe
+import app
+print(app.names())

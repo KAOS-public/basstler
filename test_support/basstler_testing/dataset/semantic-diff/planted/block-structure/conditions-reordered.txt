@@ -1,0 +1,24 @@
+=== about
+Two conditions are tested in the other order.
+=== touched
+head app.py: if points > 8:
+head app.py: return "great"
+head app.py: if points > 5:
+head app.py: return "good"
+=== base app.py
+def grade(points):
+    if points > 5:
+        return "good"
+    if points > 8:
+        return "great"
+    return "low"
+=== head app.py
+def grade(points):
+    if points > 8:
+        return "great"
+    if points > 5:
+        return "good"
+    return "low"
+=== probe
+import app
+print(app.grade(9))

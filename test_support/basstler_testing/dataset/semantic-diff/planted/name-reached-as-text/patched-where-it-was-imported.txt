@@ -1,0 +1,37 @@
+=== about
+A test patches the name where the file imported it; now the file reads it through the module.
+=== touched
+head app.py: return clock.now()
+head app.py: import clock
+base app.py: from clock import now
+=== both clock.py
+def now():
+    return "real"
+=== both test_app.py
+from unittest import mock
+
+import app
+
+
+def test_stamp():
+    with mock.patch("clock.now", return_value="patched"):
+        app.stamp()
+=== base app.py
+from clock import now
+
+
+def stamp():
+    return now()
+=== head app.py
+import clock
+
+
+def stamp():
+    return clock.now()
+=== probe
+from unittest import mock
+
+import app
+
+with mock.patch("clock.now", return_value="patched"):
+    print(app.stamp())

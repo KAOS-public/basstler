@@ -1,0 +1,17 @@
+=== about
+One word of a message changes while the call is put on several lines.
+=== touched
+head app.py: "for writing"
+base app.py: return "cannot open {} for reading".format(name)
+=== base app.py
+def fail(name):
+    return "cannot open {} for reading".format(name)
+=== head app.py
+def fail(name):
+    return (
+        "cannot open {} "
+        "for writing"
+    ).format(name)
+=== probe
+import app
+print(app.fail("a"))

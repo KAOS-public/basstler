@@ -1,0 +1,32 @@
+=== about
+The import moves below the one it falls back to.
+=== touched
+head app.py: from slow import run
+head app.py: from fast import run
+=== both fast.py
+def run():
+    return "fast"
+=== both slow.py
+def run():
+    return "slow"
+=== base app.py
+try:
+    from fast import run
+except ImportError:
+    from slow import run
+
+
+def go():
+    return run()
+=== head app.py
+try:
+    from slow import run
+except ImportError:
+    from fast import run
+
+
+def go():
+    return run()
+=== probe
+import app
+print(app.go())

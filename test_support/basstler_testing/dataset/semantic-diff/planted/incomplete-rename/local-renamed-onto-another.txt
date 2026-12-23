@@ -1,0 +1,18 @@
+=== about
+A local variable is renamed to another one still in use.
+=== touched
+head app.py: low = value // 10
+head app.py: return low, low
+=== base app.py
+def split(value):
+    low = value % 10
+    high = value // 10
+    return low, high
+=== head app.py
+def split(value):
+    low = value % 10
+    low = value // 10
+    return low, low
+=== probe
+import app
+print(app.split(42))

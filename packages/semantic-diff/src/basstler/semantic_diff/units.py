@@ -136,6 +136,13 @@ class SourceUnit:
     The text of its lines.
     """
 
+    lines_ending_in_text: frozenset[int] = field(
+        default=frozenset(), compare=False, repr=False
+    )
+    """
+    Those of its lines whose end is inside a string, so that whitespace counts there.
+    """
+
     @property
     def simple_name(self) -> str:
         """
@@ -160,9 +167,14 @@ class SourceUnit:
     @property
     def stripped_lines(self) -> tuple[str, ...]:
         """
-        The text of its lines that are not blank, without trailing whitespace.
+        The text of its lines that are not blank, without trailing whitespace; a line
+        ending inside a string as it is.
         """
-        return tuple(line.rstrip() for line in self.code_lines if line.strip())
+        return tuple(
+            line if number in self.lines_ending_in_text else line.rstrip()
+            for number, line in enumerate(self.code_lines, self.lines.first)
+            if line.strip() or number in self.lines_ending_in_text
+        )
 
     @property
     def first_code_line(self) -> int:
@@ -226,6 +238,18 @@ class FileTokens:
         """
         return tuple(token.start[0] for token in self.tokens)
 
+    @cached_property
+    def lines_ending_in_text(self) -> frozenset[int]:
+        """
+        The lines whose end is inside a string over several lines.
+        """
+        return frozenset(
+            line
+            for token in self.tokens
+            if token.type in (tokenize.STRING, tokenize.FSTRING_MIDDLE)
+            for line in range(token.start[0], token.end[0])
+        )
+
     def on_lines(self, lines: LineSpan) -> tuple[tokenize.TokenInfo, ...]:
         """
         :param lines: Some lines of the file.
@@ -269,11 +293,18 @@ class UnitReader:
         return self.module.source.text.split("\n")
 
     @cached_property
+    def tokens(self) -> FileTokens:
+        """
+        The file's tokens.
+        """
+        return FileTokens.in_text(self.module.source.text)
+
+    @property
     def comment_lines(self) -> frozenset[int]:
         """
         The file's lines holding nothing but a comment.
         """
-        return FileTokens.in_text(self.module.source.text).comment_lines
+        return self.tokens.comment_lines
 
     @staticmethod
     def first_line(statement: ast.stmt) -> int:
@@ -320,6 +351,7 @@ class UnitReader:
                 owner,
                 nodes,
                 tuple(self.lines[lines.first - 1 : lines.last]),
+                self.tokens.lines_ending_in_text,
             )
         )
 

@@ -1,0 +1,32 @@
+=== about
+The added import brings a class whose base records every subclass.
+=== touched
+head app.py: from extra import Extra
+=== both plugins.py
+class Plugin:
+    known = []
+
+    def __init_subclass__(cls):
+        Plugin.known.append(cls)
+=== both extra.py
+from plugins import Plugin
+
+
+class Extra(Plugin):
+    pass
+=== base app.py
+from plugins import Plugin
+
+
+def names():
+    return [each.__name__ for each in Plugin.known]
+=== head app.py
+from extra import Extra
+from plugins import Plugin
+
+
+def names():
+    return [each.__name__ for each in Plugin.known]
+=== probe
+import app
+print(app.names())

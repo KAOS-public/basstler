@@ -1,0 +1,31 @@
+=== about
+The new name of a method is one its base class already calls.
+=== touched
+head shape.py: def label(self):
+=== base shape.py
+class Shape:
+    def label(self):
+        return "shape"
+
+    def show(self):
+        return self.label()
+
+
+class Square(Shape):
+    def title(self):
+        return "square"
+=== head shape.py
+class Shape:
+    def label(self):
+        return "shape"
+
+    def show(self):
+        return self.label()
+
+
+class Square(Shape):
+    def label(self):
+        return "square"
+=== probe
+import shape
+print(shape.Square().show())

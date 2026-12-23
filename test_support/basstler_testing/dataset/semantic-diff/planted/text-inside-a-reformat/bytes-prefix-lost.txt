@@ -1,0 +1,13 @@
+=== about
+The letter that makes bytes is lost.
+=== touched
+head app.py: return "abc"
+=== base app.py
+def data():
+    return b"abc"
+=== head app.py
+def data():
+    return "abc"
+=== probe
+import app
+print(repr(app.data()))
