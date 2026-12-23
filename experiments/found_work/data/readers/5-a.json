@@ -1,0 +1,50 @@
+{
+ "33": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Clearing the last blocker was impossible and saved a blank one; the fix is tiny, documented and tested."
+ },
+ "34": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Blocked items were offered as ready to start; one shared rule now decides it for the page, button and recommender."
+ },
+ "35": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "One dropped connection aborted a whole site build; retrying only reads on the existing policy is safe, though timeouts may wait longer than stated."
+ },
+ "36": {
+  "merge": false,
+  "real": true,
+  "worth": 2,
+  "why": "If the whole plan is missing, every previously read item counts as landed, so a lost update passes as saved, contrary to the description."
+ },
+ "37": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "A renamed plugin directory broke every later hook command; the recovery runs only when the path is gone and otherwise changes nothing."
+ },
+ "38": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Reports quoting only an exit code are useless; the excerpt now shows the command's output, tested on a real log."
+ },
+ "39": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "A missing final newline silently saved generated sections into the personal notes; ending the last line is a minimal, tested fix."
+ },
+ "40": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Stops silent overwriting of nested notes and broken YAML; the unmentioned docstring-formatter fix and CI step are unrelated but harmless."
+ }
+}

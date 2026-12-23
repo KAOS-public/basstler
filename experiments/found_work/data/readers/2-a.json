@@ -1,0 +1,50 @@
+{
+ "9": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Removes repeated hook-failure noise in folders above repositories, keeps the skill exit status, and is tested both ways; the description names a nonexistent EntryPointFlag."
+ },
+ "10": {
+  "merge": false,
+  "real": true,
+  "worth": 2,
+  "why": "Several interlocking, hard-to-verify patterns mostly cover rare password forms; I would take the URL-parameter redaction alone, described plainly and without a timing test."
+ },
+ "11": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "One outside contribution could stop every stack command; the one-line fix skips branches the fork lacks and is tested against real git."
+ },
+ "12": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Schema-valid plans crashed on their second save; reusing the item's identifier fixes that, and the remaining gap is stated openly."
+ },
+ "13": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Fixes the save and branch-lookup crash for items without an id, covers empty ids at the source, and tests both end to end."
+ },
+ "14": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Web-edited descriptions do carry CRLF and got duplicate sections; the match may now span blank lines, but that looks harmless."
+ },
+ "15": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "New items were recorded as depending on nothing until a second hand edit; the option is small, optional and tested for add, replace and keep."
+ },
+ "16": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Removes a doubled \"git\" so the failed command can be copied and run; trivial, correct and tested."
+ }
+}

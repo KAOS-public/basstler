@@ -1,0 +1,50 @@
+{
+ "1": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "One unparsable file stopped the whole triage; the fix is conservative and tested, though parsing in a thread to avoid try-except is awkward."
+ },
+ "2": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Checking one plan silently hid another plan's updates; per-plan stamps with fallback to the clone's stamp fix it, with good tests."
+ },
+ "3": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Change requests written in a review's body were missing from the saved record; old records still read, and the shared reader avoids duplication."
+ },
+ "4": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "An untested commit was reported clean; saying not checked is correct, even if repositories without CI will now never read clean."
+ },
+ "5": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Replaces an endless wait or traceback after the branch is pushed with a bounded request, a distinct status and clear recovery steps."
+ },
+ "6": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "An import bound to a different class was marked mechanical and could skip review; counting path names errs towards review."
+ },
+ "7": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Long addresses made plan pages slide sideways on phones; three small stylesheet rules fix it, with browser tests for nine places."
+ },
+ "8": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Refuses a repository URL where it is given instead of failing obscurely later; small and tested, though SSH addresses still pass."
+ }
+}

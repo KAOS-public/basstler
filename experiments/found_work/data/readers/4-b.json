@@ -1,0 +1,50 @@
+{
+ "25": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Superseded cancelled runs falsely mark pull requests failing and hold back approved branches; the rule is conservative, well tested and checked on live data."
+ },
+ "26": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Maintenance does nothing in single-branch clones; explicit fetch refspecs and an explicit lease fix the cause without weakening push protection."
+ },
+ "27": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Shallow cloud checkouts crash the probe and the item brief; whole history is fetched only when the branches share no commit."
+ },
+ "28": {
+  "merge": false,
+  "real": true,
+  "worth": 0,
+  "why": "Nothing outside the tests builds or posts PlanChangePost, so announcements stay free text until a command or skill uses it."
+ },
+ "29": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Same-named contributor branches could hide the fork's own branch or misdirect conflict comments; looking up only fork branches fixes this, with good tests."
+ },
+ "30": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Release labels inside a batch were ignored, so breaking changes could ship as patches; matching merge commits is simple and was checked against past releases."
+ },
+ "31": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "The report could say checks failed yet name none beyond the first 100; paging follows the existing reviews pattern, and fixture changes are disclosed."
+ },
+ "32": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "A missing branch was reported as a conflict, sending users after nothing; the small fix names the missing reference and keeps real conflicts."
+ }
+}

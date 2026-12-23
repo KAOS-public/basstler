@@ -1,0 +1,50 @@
+{
+ "9": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Removes spurious hook-failed noise outside a work tree while skill calls still fail closed; small and tested, though the description names a nonexistent EntryPointFlag."
+ },
+ "10": {
+  "merge": false,
+  "real": true,
+  "worth": 1,
+  "why": "About 300 lines of intricate, hard-to-verify regular expressions for mostly unusual address forms; I would take only the credential URL parameters."
+ },
+ "11": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "One-word fix stops an outside contributor's open pull request from breaking every stack command, with a test against real git."
+ },
+ "12": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Schema-allowed items without an id no longer crash later saves; minimal, reuses PlanItem.identifier and honestly states what remains unfixed."
+ },
+ "13": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Fixes the save and branch-lookup crash for items without an id, handles empty ids too, and tests real edits and merges."
+ },
+ "14": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Descriptions saved in GitHub's web editor use CRLF, so sections were duplicated; a one-token fix with a regression test."
+ },
+ "15": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Recording an item with its dependencies in one save avoids a hand edit and a plan wrongly showing it ready to start."
+ },
+ "16": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Trivially correct removal of a doubled 'git' in an error message, making the command copyable, with a test."
+ }
+}

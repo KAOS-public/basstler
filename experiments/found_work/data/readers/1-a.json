@@ -1,0 +1,50 @@
+{
+ "1": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "One unparsable Python file stopped triage of the whole pull request; it now falls back to review, with tests for both directions."
+ },
+ "2": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Checking one plan silently hid the other plans' updates; per-plan stamps with the clone stamp as fallback fix it cleanly."
+ },
+ "3": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Change requests written in a review's body or a plain comment were silently missing from the saved record; old records still read."
+ },
+ "4": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "An untested head commit was reported as clean, a wrong result sessions act on; small fix with a meaningful test."
+ },
+ "5": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Prevents an endless hang or bare traceback after the branch is pushed, and reuses the shared client with a clear recovery message."
+ },
+ "6": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "A changed import binding another class was marked mechanical and could skip review; the fix only errs towards more review."
+ },
+ "7": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Long addresses made plan pages slide sideways on phones; three small CSS rules fix it, with nine browser test cases."
+ },
+ "8": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Repository addresses were accepted and misparsed, failing only later; the stricter two-part check refuses them where they are given."
+ }
+}

@@ -102,6 +102,18 @@ class Card:
     Whether it is on main already.
     """
 
+    repair: str | None = None
+    """
+    The later commit that belongs to it, if a fault was found in it after it was kept.
+    """
+
+    @property
+    def commits(self) -> tuple[str, ...]:
+        """
+        Every commit it consists of.
+        """
+        return (self.commit, self.repair) if self.repair else (self.commit,)
+
     def render(self, *, git: GitCommandRunner) -> str:
         """
         :return: The card's HTML.
@@ -112,7 +124,7 @@ class Card:
         added, removed = self.count_lines(git=git)
         lines = "".join(
             f'<span class="{LineClass.from_line(line)}">{escape(line) or " "}</span>'
-            for line in git.run("show", "--format=", self.commit).splitlines()
+            for line in git.run("show", "--format=", *self.commits).strip().splitlines()
         )
         buttons = "".join(
             f'<button data-answer="{answer}" aria-pressed="false">{answer}</button>'
@@ -125,7 +137,7 @@ class Card:
 <p><span class="label">Today:</span> {escape(self.goes_wrong)}</p>
 <p><span class="label">See it:</span> {escape(self.see_it)}</p>
 <p><span class="label">How often:</span> {escape(self.how_often)}</p>
-{remark}<p class="facts">+{added} -{removed} lines, tests included; commit {self.commit}</p>
+{remark}<p class="facts">+{added} -{removed} lines, tests included; commit {" and ".join(self.commits)}</p>
 <details><summary>The pull request's text</summary><p class="text">{escape(description)}</p></details>
 <details><summary>The change</summary><pre class="change">{lines}</pre></details>
 <div class="choices">{buttons}</div>
@@ -138,8 +150,9 @@ class Card:
         counts = [
             line.split("\t")[:2]
             for line in git.run(
-                "show", "--format=", "--numstat", self.commit
+                "show", "--format=", "--numstat", *self.commits
             ).splitlines()
+            if line
         ]
         return sum(int(row[0]) for row in counts), sum(int(row[1]) for row in counts)
 

@@ -1,0 +1,50 @@
+{
+ "17": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "JSON leaves U+2028, U+2029 and U+0085 unescaped, so splitlines cuts entries and breaks the turn-end hook; minimal, correct, tested fix."
+ },
+ "18": {
+  "merge": false,
+  "real": true,
+  "worth": 2,
+  "why": "The description says done dependents are not reported, but the save report shows no done check or test; only the site card filters them."
+ },
+ "19": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Ignoring .claude/ blocked every save, or silently lost Python-made ones; forcing the add in a notes-only scratch worktree is safe and tested throughout."
+ },
+ "20": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Notes wrapped after a standalone dash lost their space; the lookbehind is a small, precise fix with both dash cases tested."
+ },
+ "21": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Unread threads counted as resolved could give a wrong merge recommendation; unknown is the honest answer, though paging would serve long reviews better."
+ },
+ "22": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Save rules made moving a branched, depended-on item impossible; one atomic commit reuses save validation, rewrites references, and refusals are well tested."
+ },
+ "23": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "A remote ending in .git/ is valid for git but resolved to a nonexistent repository; swapping the two strips fixes it, with a test."
+ },
+ "24": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Saving without a notes section could wipe everyone's notes; the refusal prevents that, explains recovery, and still allows repeated first saves."
+ }
+}

@@ -1,6 +1,8 @@
 """
-Puts the rival's commits through the check the loop's findings went through, and writes
-what came out into ``data/rival_checks.json``.
+Runs the tests of the loop's or the rival's commits on every open pull request that
+changes the same files, and writes what came out into ``data/<origin>_checks.json``.
+
+It needs a clone with its full history.
 """
 
 from __future__ import annotations
@@ -8,6 +10,8 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+
+from cyclopts import App
 
 from basstler.git.commands import GitCommandRunner
 from basstler.text_file import TextFile
@@ -18,7 +22,12 @@ from accept import (
     RecordedFinding,
     TransplantedTests,
 )
-from draw_list import DATA
+from draw_list import DATA, Origin
+
+app = App(help="Check whether commits are already in work.")
+"""
+The command of this script.
+"""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -59,22 +68,26 @@ def failing_tests(*, tests: TransplantedTests, main: str) -> tuple[str, ...]:
     )
 
 
-def check() -> None:
+@app.default
+def check(origin: Origin, *, main: str = "origin/main") -> None:
     """
     Run each commit's tests on main, and those that fail there on the open pull requests
     changing its sources. A commit already in the file is not checked again.
+
+    :param origin: Whose commits to check.
+    :param main: The reference of today's main.
     """
     git = GitCommandRunner(working_directory=Path.cwd())
-    main = git.commit_at(reference="origin/main")
-    commits = json.loads(TextFile(path=DATA / "rival_commits.json").read())
-    file = DATA / "rival_checks.json"
-    checks = json.loads(TextFile(path=file).read())
+    main = git.commit_at(reference=main)
+    commits = json.loads(TextFile(path=DATA / f"{origin}_commits.json").read())
+    file = DATA / f"{origin}_checks.json"
+    checks = json.loads(TextFile(path=file).read()) if file.exists() else {}
     for number, commit in commits.items():
         if number in checks:
             continue
         parent = git.commit_at(reference=f"{commit}^")
         tests = TransplantedTests(git=git, commit=git.commit_at(reference=commit))
-        # its test files also hold the tests of the rival's earlier commits
+        # its test files also hold the tests of the commits before it
         failing = tuple(
             sorted(
                 set(failing_tests(tests=tests, main=main))
@@ -84,9 +97,9 @@ def check() -> None:
         sources = tuple(
             path
             for path in git.run("diff", "--name-only", parent, commit).splitlines()
-            if path not in tests.paths and path.endswith((".py", ".sh"))
+            if "tests" not in Path(path).parts and not path.endswith(".md")
         )
-        reason = "no test fails on main"
+        reason = "on main already"
         if failing:
             asked = AnySourceInWork(git=git, main=main, tests=tests, sources=sources)
             reason = asked.reason(
@@ -109,4 +122,4 @@ def check() -> None:
 
 
 if __name__ == "__main__":
-    check()
+    app()

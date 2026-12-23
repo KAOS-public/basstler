@@ -1,0 +1,50 @@
+{
+ "17": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "One-line correct fix: JSON leaves U+2028/2029/0085 unescaped, splitlines cut there and the turn-end hook failed; the fixture really contains the characters."
+ },
+ "18": {
+  "merge": false,
+  "real": true,
+  "worth": 2,
+  "why": "Description says done dependents are not reported, but the save report shows no such filter (only the site card does) and no test covers it."
+ },
+ "19": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Notes silently never reached the branch where .claude is ignored; forcing the add in a scratch worktree is safe, and every writer is tested."
+ },
+ "20": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Small, correct lookbehind keeps the space after a wrapped dash while hyphenated words still close up; both dash cases are tested."
+ },
+ "21": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Prevents a wrong 'merge it' beyond 100 threads by leaving the count unknown; rare, and the conservative trade-off is stated openly."
+ },
+ "22": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Moving a branched item was impossible by the documented steps; one atomic, validated, well-tested commit solves it and fixes an indentation bug in saves."
+ },
+ "23": {
+  "merge": true,
+  "real": true,
+  "worth": 1,
+  "why": "Obviously correct reordering: a remote ending in '.git/' resolved to a nonexistent repository; tested, though such addresses are rare."
+ },
+ "24": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Stops a save from overwriting everyone's notes with nothing, while still allowing first notes and repeated saves; the refusal explains how to recover."
+ }
+}

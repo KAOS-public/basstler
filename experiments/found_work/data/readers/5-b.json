@@ -1,0 +1,50 @@
+{
+ "33": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "An empty blockers file saved a blank blocker and reported success; the small filter fixes that, is documented, and has a test that failed before."
+ },
+ "34": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Items waiting on a recorded blocker were offered as ready to start; one shared rule now serves page and recommender, with tests."
+ },
+ "35": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "One dropped connection ended a whole site build; retrying only reads on the existing policy is small, bounded and tested, though offline reads fail more slowly."
+ },
+ "36": {
+  "merge": false,
+  "real": true,
+  "worth": 2,
+  "why": "When the plan is missing, every item read counts as landed, so a lost edit passes as saved, contrary to the description; the test hides this."
+ },
+ "37": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "A renamed plugin directory broke every later hook command, including progress saves; the recovery runs only when the path is gone and is tested."
+ },
+ "38": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Reports quoted only an exit code for failed non-pytest steps; they now show the command's output, tested on a recorded log and checked against 525 logs."
+ },
+ "39": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "A missing final line break let generated sections be saved into the personal notes permanently; ending the line first is a minimal, tested fix."
+ },
+ "40": {
+  "merge": false,
+  "real": true,
+  "worth": 3,
+  "why": "The manifest fix prevents silent text loss, but unrelated, undescribed changes to the docstring formatter and CI workflow must be split out or explained first."
+ }
+}

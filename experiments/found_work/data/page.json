@@ -39,7 +39,7 @@
   },
   "11": {
    "goes_wrong": "The stack check reports a conflict for a branch that is simply not there, so you look for a conflict that does not exist.",
-   "see_it": "Run `basstler stack check` in a checkout that has not fetched the branches.",
+   "see_it": "Run basstler stack check in a checkout that has not fetched the branches.",
    "how_often": "0 of 122 open pull requests lack their branch on GitHub; in a checkout that has not fetched them, every one is reported wrongly.",
    "remark": "Already on main since #664; your answer still helps to judge the search."
   },
@@ -51,7 +51,7 @@
   },
   "13": {
    "goes_wrong": "In a cloud session, asking whether an older pull request conflicts ends in an error instead of an answer, and the item brief crashes with it.",
-   "see_it": "In a clone of the latest 50 commits, run `basstler.sh stack merge-probe` for an old pull request.",
+   "see_it": "In a clone of the latest 50 commits, run basstler.sh stack merge-probe for an old pull request.",
    "how_often": "13 of 122 open pull requests, and all 13 do conflict.",
    "remark": ""
   },
@@ -59,7 +59,7 @@
    "goes_wrong": "A plan item that already has a branch cannot be moved to another plan: both orders of saving the two plans are refused.",
    "see_it": "Try to move an item that has a branch, and on which another plan's item depends, as the plan schema describes.",
    "how_often": "63 items were moved by hand between plans in 21 saves; 8 of them had a branch. None with a branch since both refusals exist.",
-   "remark": "The largest change here: a new command, `release:minor`."
+   "remark": "The largest change here: a new command, release:minor."
   },
   "15": {
    "goes_wrong": "The brief of a plan item says \"clean\" for a pull request that nothing has tested.",
@@ -75,9 +75,9 @@
   },
   "17": {
    "goes_wrong": "The command that records a new plan item cannot say what the item depends on, so it is saved as depending on nothing until somebody edits the plan by hand.",
-   "see_it": "Run `plan.item_bootstrap record` for an item that waits on another one; there is no option for it.",
+   "see_it": "Run plan.item_bootstrap record for an item that waits on another one; there is no option for it.",
    "how_often": "176 of 310 items added to an existing plan had a dependency; 17 more got theirs in a later save.",
-   "remark": "A new option, `release:minor`."
+   "remark": "A new option, release:minor."
   },
   "18": {
    "goes_wrong": "Starting a plan item right after the one it depends on was merged ends in \"does not carry the edit\", although everything was saved; the review that should follow is never queued.",
@@ -93,9 +93,9 @@
   },
   "20": {
    "goes_wrong": "Saving a pull request's review comments leaves out what a reviewer wrote in the review itself and every plain comment, without a word.",
-   "see_it": "Run `basstler.sh review_comments save` on a pull request with a change request that has a text; only comments on lines of code are printed.",
+   "see_it": "Run basstler.sh review_comments save on a pull request with a change request that has a text; only comments on lines of code are printed.",
    "how_often": "Of 235 plain comments since 20 November, 225 are missing from the notes that hold their pull request; 7 of 20 review texts likewise.",
-   "remark": "A missing capability, `release:minor`."
+   "remark": "A missing capability, release:minor."
   },
   "22": {
    "goes_wrong": "A pull request whose checks all pass is shown as failing when an earlier run on the same commit was cancelled and replaced; an approved branch is then held back.",
@@ -105,7 +105,7 @@
   },
   "23": {
    "goes_wrong": "Once the last thing that blocks a plan item is settled, no command can record that; an empty list is saved as a blocker without a text.",
-   "see_it": "Run `plan.item_bootstrap update --blockers` with an empty file and look at the plan page.",
+   "see_it": "Run plan.item_bootstrap update --blockers with an empty file and look at the plan page.",
    "how_often": "15 items went from blocked to not blocked in 10 saves, none of which the command could have written; a blank blocker was saved twice.",
    "remark": ""
   }

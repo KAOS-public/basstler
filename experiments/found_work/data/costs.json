@@ -227,8 +227,15 @@
   "origin": "loop",
   "round": 12,
   "role": "finding and building",
-  "tokens": 173899,
-  "minutes": 7.1
+  "tokens": 344197,
+  "minutes": 26.8
+ },
+ {
+  "origin": "loop",
+  "round": 12,
+  "role": "judging",
+  "tokens": 82108,
+  "minutes": 0.1
  },
  {
   "origin": "rival",

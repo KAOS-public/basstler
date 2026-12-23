@@ -1,0 +1,50 @@
+{
+ "25": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Passing pull requests read as failing and held back approved branches; the replacement rule is conservative, tested on both readers and checked against 439 real heads."
+ },
+ "26": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Single-branch clones could not restack at all; explicit refspecs and an explicit lease fix fetch and push together, with merge and rebase tests."
+ },
+ "27": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Cloud sessions got a traceback instead of a verdict; the full history is fetched only when the branches share no commit, so other probes stay cheap."
+ },
+ "28": {
+  "merge": false,
+  "real": false,
+  "worth": 0,
+  "why": "Nothing builds or posts a PlanChangePost outside the tests, so announcements stay free text; it needs a command or skill step that uses it."
+ },
+ "29": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "Same-named contributor branches could hide the fork's own; lookup is now fork-only, though scoped_to still keys kept branches by name, a rare leftover."
+ },
+ "30": {
+  "merge": true,
+  "real": true,
+  "worth": 3,
+  "why": "Features or breaking changes landed in a batch would be published as patches; matching merge commits finds them, and past releases were replayed correctly."
+ },
+ "31": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "A report saying checks failed without naming one is useless; it reuses the existing paging, and the fixture changes are necessary and disclosed."
+ },
+ "32": {
+  "merge": true,
+  "real": true,
+  "worth": 2,
+  "why": "A missing branch was reported as a conflict, sending users after nothing; the small fix names the missing reference and is tested for branch and parent."
+ }
+}
