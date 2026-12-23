@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the tests prove</title>
+<style>
+:root { --ground:#f6f7f5; --card:#fff; --ink:#1c2321; --quiet:#5b6663; --line:#dbe0dd;
+  --good:#1d6b45; --good-ground:#e3f1e9; --bad:#a3341c; --bad-ground:#fbe9e4;
+  --warn:#7d5600; --warn-ground:#faf0d7; --code:#eef1ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; } }
+:root[data-theme=dark] { --ground:#141917; --card:#1c2320; --ink:#e6ebe8;
+  --quiet:#9aa7a2; --line:#323c38; --good:#7fd0a5; --good-ground:#1b3529; --bad:#f2a18d;
+  --bad-ground:#40211a; --warn:#e8c26a; --warn-ground:#3a2f14; --code:#262f2b; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ground); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+main { max-width:56rem; margin:0 auto; padding:1.5rem 1rem 4rem; }
+h1 { font-size:1.6rem; line-height:1.25; margin:0 0 .25rem; text-wrap:balance; }
+h2 { font-size:1.2rem; margin:2.25rem 0 .25rem; }
+h3 { font-size:1rem; margin:1.25rem 0 .5rem; overflow-wrap:anywhere; }
+p { margin:.25rem 0 .75rem; max-width:44rem; }
+.quiet { color:var(--quiet); }
+.small { font-size:.875rem; }
+code,pre { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.8125rem; }
+code { overflow-wrap:anywhere; }
+pre { background:var(--code); padding:.6rem .75rem; margin:.4rem 0; border-radius:6px;
+  overflow-x:auto; max-height:22rem; }
+.answer { list-style:none; margin:1rem 0; padding:0; }
+.answer li { padding:.45rem 0; border-top:1px solid var(--line); display:flex; gap:.75rem; }
+.answer b { flex:0 0 3rem; text-align:right; font-variant-numeric:tabular-nums; }
+.item { background:var(--card); border:1px solid var(--line); border-radius:8px;
+  padding:.7rem .85rem; margin:.6rem 0; }
+.item p { margin:.25rem 0; }
+.word { font-weight:600; font-size:.8125rem; padding:.1rem .45rem; border-radius:4px;
+  background:var(--code); white-space:nowrap; }
+.good { color:var(--good); background:var(--good-ground); }
+.bad { color:var(--bad); background:var(--bad-ground); }
+.warn { color:var(--warn); background:var(--warn-ground); }
+.removed { color:var(--bad); } .added { color:var(--good); }
+summary { cursor:pointer; padding:.3rem 0; }
+summary:focus-visible { outline:2px solid var(--good); outline-offset:2px; }
+ul.plain { margin:.25rem 0; padding-left:1.1rem; }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script>
+const claims = {
+ "title": "Pull request #506",
+ "base": "11038acdf86bc0c9e15e17a84b339ab8658d32de",
+ "head": "1ebde3173e1f1809f84e8a4a242852323e3a657d",
+ "way": "chosen and usual",
+ "tests": [
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_read_that_raises_is_raised_not_turned_into_a_pass",
+   "kind": "New",
+   "reason": "Cannot run on the base: `read` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified",
+   "kind": "New",
+   "reason": "Cannot run on the base: `read` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 2,
+   "all_cases": 2,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time",
+   "kind": "New",
+   "reason": "Cannot run on the base: `read` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/hub/src/basstler/plan_site/dispatch_check.py::DispatchCheck.read"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_every_repository_is_read_at_the_same_time_and_each_pull_request_once",
+   "kind": "New",
+   "reason": "Cannot run on the base: it stops before its check.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::MergedItemsInEveryPlan.apply",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.pull_request",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_failure_of",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_repository",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_what_was_read_of_the_repositories_cannot_change",
+   "kind": "New",
+   "reason": "Cannot run on the base: `basstler.plan.merged_items.every_plan.RepositoryAnswers` does not exist there.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_a_failed_read_ends_with_its_own_status_and_changes_nothing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_is_open_stays_as_it_was",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_changes_nothing_when_a_pull_request_cannot_be_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::MergedItemsInEveryPlan.apply",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_repository",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::MergedItemsInEveryPlan.apply",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.pull_request",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_failure_of",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_repository",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_leaves_the_branch_index_alone_when_nothing_landed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::MergedItemsInEveryPlan.apply",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.pull_request",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_failure_of",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_repository",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_item_it_dropped",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::MergedItemsInEveryPlan.apply",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.pull_request",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_failure_of",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_repository",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::MergedItemsInEveryPlan.apply",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.pull_request",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_failure_of",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_repository",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_regenerates_the_branch_index",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::MergedItemsInEveryPlan.apply",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.pull_request",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_failure_of",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_repository",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_whose_items_all_merged_is_removed",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::MergedItemsInEveryPlan.apply",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.pull_request",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_failure_of",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_repository",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_one_repository_timing_out_leaves_every_plan_as_it_was",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "added",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 3,
+   "all_cases": 3,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::MergedItemsInEveryPlan.apply",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read",
+    "packages/plan/src/basstler/plan/merged_items/every_plan.py::PrefetchedPullRequests.read_repository",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_only_items_not_yet_done_are_looked_up",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_recording_reports_a_repository_it_cannot_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_merged_items.py::test_recording_writes_the_items_recorded_done",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_save_staging.py::test_a_save_drops_an_item_whose_pull_request_merged",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_save_staging.py::test_a_save_from_a_checkout_of_another_repository_writes_nothing",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_save_staging.py::test_a_save_goes_ahead_when_github_cannot_be_read",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_save_staging.py::test_a_save_of_a_plan_whose_items_all_merged_removes_it",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_save_staging.py::test_a_save_reports_the_items_left_depending_on_a_deferred_item",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_save_staging.py::test_a_save_rewrites_the_branch_index",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  },
+  {
+   "test": "packages/plan/tests/plan/test_save_staging.py::test_a_save_writes_the_plan_without_its_landed_items",
+   "kind": "Kept",
+   "reason": "Passes on both, and runs changed lines.",
+   "change": "unchanged",
+   "assertion": "",
+   "failing_value": "",
+   "cases": 1,
+   "all_cases": 1,
+   "functions": [
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.items",
+    "packages/plan/src/basstler/plan/merged_items/plan_items.py::MergedItems.pending_references"
+   ],
+   "details": []
+  }
+ ],
+ "functions": [
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "function": "DispatchCheck.read",
+   "is_new": true,
+   "first_line": 499,
+   "tests": [
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_read_that_raises_is_raised_not_turned_into_a_pass",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_a_repository_timing_out_beside_one_that_answers_is_not_verified",
+    "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 521,
+     "function": "DispatchCheck.read",
+     "kind": "None is assigned instead",
+     "original": "[\n                executor.submit(\n                    DispatchReading.read,\n                    client,\n                    client,\n                    repository,\n                    notes_branch_name,\n                )\n                for repository in [notes_repository, *other_repositories]\n            ]",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time",
+     "tests": 48,
+     "seconds": 3.16,
+     "diff": "@@ -519,14 +519,5 @@\n         \"\"\"\n         with ThreadPoolExecutor() as executor:\n-            readings = [\n-                executor.submit(\n-                    DispatchReading.read,\n-                    client,\n-                    client,\n-                    repository,\n-                    notes_branch_name,\n-                )\n-                for repository in [notes_repository, *other_repositories]\n-            ]\n+            readings = None\n             visibilities = [\n                 executor.submit(RepositoryVisibility.read_from, client, repository)\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 531,
+     "function": "DispatchCheck.read",
+     "kind": "None is assigned instead",
+     "original": "[\n                executor.submit(RepositoryVisibility.read_from, client, repository)\n                for repository in [notes_repository, *other_repositories]\n            ]",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time",
+     "tests": 48,
+     "seconds": 3.27,
+     "diff": "@@ -529,8 +529,5 @@\n                 for repository in [notes_repository, *other_repositories]\n             ]\n-            visibilities = [\n-                executor.submit(RepositoryVisibility.read_from, client, repository)\n-                for repository in [notes_repository, *other_repositories]\n-            ]\n+            visibilities = None\n             own_reading, *other_readings = [reading.result() for reading in readings]\n             own_visibility, *other_visibilities = [\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 535,
+     "function": "DispatchCheck.read",
+     "kind": "None is assigned instead",
+     "original": "[reading.result() for reading in readings]",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time",
+     "tests": 48,
+     "seconds": 2.01,
+     "diff": "@@ -533,5 +533,5 @@\n                 for repository in [notes_repository, *other_repositories]\n             ]\n-            own_reading, *other_readings = [reading.result() for reading in readings]\n+            own_reading, *other_readings = None\n             own_visibility, *other_visibilities = [\n                 visibility.result() for visibility in visibilities\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 536,
+     "function": "DispatchCheck.read",
+     "kind": "None is assigned instead",
+     "original": "[\n                visibility.result() for visibility in visibilities\n            ]",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time",
+     "tests": 48,
+     "seconds": 2.42,
+     "diff": "@@ -534,7 +534,5 @@\n             ]\n             own_reading, *other_readings = [reading.result() for reading in readings]\n-            own_visibility, *other_visibilities = [\n-                visibility.result() for visibility in visibilities\n-            ]\n+            own_visibility, *other_visibilities = None\n         return cls(\n             own_reading,\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 539,
+     "function": "DispatchCheck.read",
+     "kind": "None is returned instead",
+     "original": "cls(\n            own_reading,\n            other_readings,\n            site,\n            own_visibility,\n            [\n                repository\n                for repository, visibility in zip(\n                    other_repositories, other_visibilities, strict=True\n                )\n                if visibility is RepositoryVisibility.PRIVATE\n            ],\n            installed_local_site,\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/hub/tests/plan_site/test_dispatch_check.py::test_every_repository_is_read_at_the_same_time",
+     "tests": 48,
+     "seconds": 2.01,
+     "diff": "@@ -537,18 +537,5 @@\n                 visibility.result() for visibility in visibilities\n             ]\n-        return cls(\n-            own_reading,\n-            other_readings,\n-            site,\n-            own_visibility,\n-            [\n-                repository\n-                for repository, visibility in zip(\n-                    other_repositories, other_visibilities, strict=True\n-                )\n-                if visibility is RepositoryVisibility.PRIVATE\n-            ],\n-            installed_local_site,\n-        )\n+        return None\n \n     @property\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 549,
+     "function": "DispatchCheck.read",
+     "kind": "the filter is dropped",
+     "original": "visibility is RepositoryVisibility.PRIVATE",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 48,
+     "seconds": 2.96,
+     "diff": "@@ -547,5 +547,5 @@\n                     other_repositories, other_visibilities, strict=True\n                 )\n-                if visibility is RepositoryVisibility.PRIVATE\n+                if True\n             ],\n             installed_local_site,\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 549,
+     "function": "DispatchCheck.read",
+     "kind": "the comparison is turned round",
+     "original": "visibility is RepositoryVisibility.PRIVATE",
+     "replacement": "(visibility is not RepositoryVisibility.PRIVATE)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not held",
+     "noticed_by": "",
+     "tests": 48,
+     "seconds": 2.93,
+     "diff": "@@ -547,5 +547,5 @@\n                     other_repositories, other_visibilities, strict=True\n                 )\n-                if visibility is RepositoryVisibility.PRIVATE\n+                if (visibility is not RepositoryVisibility.PRIVATE)\n             ],\n             installed_local_site,\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+   "function": "report_dispatch",
+   "is_new": false,
+   "first_line": 635,
+   "tests": [],
+   "lines_not_run": [
+    661
+   ],
+   "breaks": [
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 661,
+     "function": "report_dispatch",
+     "kind": "this part of the change is undone",
+     "original": "    check = DispatchCheck.read(\n        client,\n        notes_repository,\n        location.branch,\n        other_repositories,\n",
+     "replacement": "    check = DispatchCheck(\n        DispatchReading.read(client, client, notes_repository, location.branch),\n        [\n            DispatchReading.read(client, client, repository, location.branch)\n            for repository in other_repositories\n        ],\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -659,9 +659,10 @@\n         if repository != notes_repository\n     ]\n-    check = DispatchCheck.read(\n-        client,\n-        notes_repository,\n-        location.branch,\n-        other_repositories,\n+    check = DispatchCheck(\n+        DispatchReading.read(client, client, notes_repository, location.branch),\n+        [\n+            DispatchReading.read(client, client, repository, location.branch)\n+            for repository in other_repositories\n+        ],\n         SiteRepository.recorded_on(notes_branch),\n         Desktop.of_this_computer().service_kind.installed_for_current_user(),\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 661,
+     "function": "report_dispatch",
+     "kind": "None is assigned instead",
+     "original": "DispatchCheck.read(\n        client,\n        notes_repository,\n        location.branch,\n        other_repositories,\n        SiteRepository.recorded_on(notes_branch),\n        Desktop.of_this_computer().service_kind.installed_for_current_user(),\n    )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -659,12 +659,5 @@\n         if repository != notes_repository\n     ]\n-    check = DispatchCheck.read(\n-        client,\n-        notes_repository,\n-        location.branch,\n-        other_repositories,\n-        SiteRepository.recorded_on(notes_branch),\n-        Desktop.of_this_computer().service_kind.installed_for_current_user(),\n-    )\n+    check = None\n     for row in check.rows():\n         logger.info(row.fields)\n"
+    },
+    {
+     "path": "packages/hub/src/basstler/plan_site/dispatch_check.py",
+     "line": 667,
+     "function": "report_dispatch",
+     "kind": "this part of the change is undone",
+     "original": "",
+     "replacement": "        RepositoryVisibility.read_from(client, notes_repository),\n        [\n            repository\n            for repository in other_repositories\n            if RepositoryVisibility.read_from(client, repository)\n            is RepositoryVisibility.PRIVATE\n        ],\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -665,4 +665,11 @@\n         other_repositories,\n         SiteRepository.recorded_on(notes_branch),\n+        RepositoryVisibility.read_from(client, notes_repository),\n+        [\n+            repository\n+            for repository in other_repositories\n+            if RepositoryVisibility.read_from(client, repository)\n+            is RepositoryVisibility.PRIVATE\n+        ],\n         Desktop.of_this_computer().service_kind.installed_for_current_user(),\n     )\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "function": "MergedItemsInEveryPlan.apply",
+   "is_new": false,
+   "first_line": 207,
+   "tests": [
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_changes_nothing_when_a_pull_request_cannot_be_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_leaves_the_branch_index_alone_when_nothing_landed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_item_it_dropped",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_regenerates_the_branch_index",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_whose_items_all_merged_is_removed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_repository_is_read_at_the_same_time_and_each_pull_request_once",
+    "packages/plan/tests/plan/test_merged_items.py::test_one_repository_timing_out_leaves_every_plan_as_it_was"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 211,
+     "function": "MergedItemsInEveryPlan.apply",
+     "kind": "this part of the change is undone",
+     "original": "        manifests = {\n            manifest_path: PlanManifest.from_file(manifest_path)\n            for manifest_path in sorted(plans_root.glob(f\"*/{PlanDocument.MANIFEST}\"))\n        }\n        pull_requests = PrefetchedPullRequests.read(\n            self.pull_request_source, list(manifests.values())\n        )\n        for manifest_path, manifest in manifests.items():\n",
+     "replacement": "        for manifest_path in sorted(plans_root.glob(f\"*/{PlanDocument.MANIFEST}\")):\n            manifest = PlanManifest.from_file(manifest_path)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+     "tests": 24,
+     "seconds": 0.83,
+     "diff": "@@ -209,12 +209,6 @@\n         plans_root = root / ProjectLocation.PLANS\n         recorded_manifests = {}\n-        manifests = {\n-            manifest_path: PlanManifest.from_file(manifest_path)\n-            for manifest_path in sorted(plans_root.glob(f\"*/{PlanDocument.MANIFEST}\"))\n-        }\n-        pull_requests = PrefetchedPullRequests.read(\n-            self.pull_request_source, list(manifests.values())\n-        )\n-        for manifest_path, manifest in manifests.items():\n+        for manifest_path in sorted(plans_root.glob(f\"*/{PlanDocument.MANIFEST}\")):\n+            manifest = PlanManifest.from_file(manifest_path)\n             summary.unreadable_repositories.update(\n                 repository\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 211,
+     "function": "MergedItemsInEveryPlan.apply",
+     "kind": "None is assigned instead",
+     "original": "{\n            manifest_path: PlanManifest.from_file(manifest_path)\n            for manifest_path in sorted(plans_root.glob(f\"*/{PlanDocument.MANIFEST}\"))\n        }",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+     "tests": 24,
+     "seconds": 0.77,
+     "diff": "@@ -209,8 +209,5 @@\n         plans_root = root / ProjectLocation.PLANS\n         recorded_manifests = {}\n-        manifests = {\n-            manifest_path: PlanManifest.from_file(manifest_path)\n-            for manifest_path in sorted(plans_root.glob(f\"*/{PlanDocument.MANIFEST}\"))\n-        }\n+        manifests = None\n         pull_requests = PrefetchedPullRequests.read(\n             self.pull_request_source, list(manifests.values())\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 215,
+     "function": "MergedItemsInEveryPlan.apply",
+     "kind": "None is assigned instead",
+     "original": "PrefetchedPullRequests.read(\n            self.pull_request_source, list(manifests.values())\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+     "tests": 24,
+     "seconds": 0.76,
+     "diff": "@@ -213,7 +213,5 @@\n             for manifest_path in sorted(plans_root.glob(f\"*/{PlanDocument.MANIFEST}\"))\n         }\n-        pull_requests = PrefetchedPullRequests.read(\n-            self.pull_request_source, list(manifests.values())\n-        )\n+        pull_requests = None\n         for manifest_path, manifest in manifests.items():\n             summary.unreadable_repositories.update(\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 219,
+     "function": "MergedItemsInEveryPlan.apply",
+     "kind": "the call is removed",
+     "original": "summary.unreadable_repositories.update(\n                repository\n                for repository in manifest.repositories\n                if pull_requests.read_failure_of(repository) is not None\n            )",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+     "tests": 24,
+     "seconds": 1.48,
+     "diff": "@@ -217,9 +217,5 @@\n         )\n         for manifest_path, manifest in manifests.items():\n-            summary.unreadable_repositories.update(\n-                repository\n-                for repository in manifest.repositories\n-                if pull_requests.read_failure_of(repository) is not None\n-            )\n+            pass\n             merged_items = MergedItems(manifest, pull_requests)\n             if merged_items.items:\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 222,
+     "function": "MergedItemsInEveryPlan.apply",
+     "kind": "the filter is dropped",
+     "original": "pull_requests.read_failure_of(repository) is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_item_it_dropped",
+     "tests": 24,
+     "seconds": 1.68,
+     "diff": "@@ -220,5 +220,5 @@\n                 repository\n                 for repository in manifest.repositories\n-                if pull_requests.read_failure_of(repository) is not None\n+                if True\n             )\n             merged_items = MergedItems(manifest, pull_requests)\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 222,
+     "function": "MergedItemsInEveryPlan.apply",
+     "kind": "this part of the change is undone",
+     "original": "                if pull_requests.read_failure_of(repository) is not None\n",
+     "replacement": "                if self.pull_request_source.read_failure_of(repository) is not None\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_repository_is_read_at_the_same_time_and_each_pull_request_once",
+     "tests": 24,
+     "seconds": 10.95,
+     "diff": "@@ -220,5 +220,5 @@\n                 repository\n                 for repository in manifest.repositories\n-                if pull_requests.read_failure_of(repository) is not None\n+                if self.pull_request_source.read_failure_of(repository) is not None\n             )\n             merged_items = MergedItems(manifest, pull_requests)\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 222,
+     "function": "MergedItemsInEveryPlan.apply",
+     "kind": "the comparison is turned round",
+     "original": "pull_requests.read_failure_of(repository) is not None",
+     "replacement": "(pull_requests.read_failure_of(repository) is None)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_item_it_dropped",
+     "tests": 24,
+     "seconds": 0.85,
+     "diff": "@@ -220,5 +220,5 @@\n                 repository\n                 for repository in manifest.repositories\n-                if pull_requests.read_failure_of(repository) is not None\n+                if (pull_requests.read_failure_of(repository) is None)\n             )\n             merged_items = MergedItems(manifest, pull_requests)\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 224,
+     "function": "MergedItemsInEveryPlan.apply",
+     "kind": "this part of the change is undone",
+     "original": "            merged_items = MergedItems(manifest, pull_requests)\n",
+     "replacement": "            merged_items = MergedItems(manifest, self.pull_request_source)\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_repository_is_read_at_the_same_time_and_each_pull_request_once",
+     "tests": 24,
+     "seconds": 1.75,
+     "diff": "@@ -222,5 +222,5 @@\n                 if pull_requests.read_failure_of(repository) is not None\n             )\n-            merged_items = MergedItems(manifest, pull_requests)\n+            merged_items = MergedItems(manifest, self.pull_request_source)\n             if merged_items.items:\n                 recorded_manifests[manifest_path] = merged_items.recorded_manifest\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 224,
+     "function": "MergedItemsInEveryPlan.apply",
+     "kind": "None is assigned instead",
+     "original": "MergedItems(manifest, pull_requests)",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+     "tests": 24,
+     "seconds": 0.66,
+     "diff": "@@ -222,5 +222,5 @@\n                 if pull_requests.read_failure_of(repository) is not None\n             )\n-            merged_items = MergedItems(manifest, pull_requests)\n+            merged_items = None\n             if merged_items.items:\n                 recorded_manifests[manifest_path] = merged_items.recorded_manifest\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "function": "PrefetchedPullRequests",
+   "is_new": true,
+   "first_line": 117,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 117,
+     "function": "PrefetchedPullRequests",
+     "kind": "a named argument is dropped",
+     "original": "dataclass(frozen=True)",
+     "replacement": "dataclass()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_what_was_read_of_the_repositories_cannot_change",
+     "tests": 27,
+     "seconds": 2.53,
+     "diff": "@@ -115,5 +115,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass()\n class PrefetchedPullRequests(PullRequestSource):\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 117,
+     "function": "PrefetchedPullRequests",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_what_was_read_of_the_repositories_cannot_change",
+     "tests": 27,
+     "seconds": 1.0,
+     "diff": "@@ -115,5 +115,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass(frozen=False)\n class PrefetchedPullRequests(PullRequestSource):\n     \"\"\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "function": "PrefetchedPullRequests.issue_url",
+   "is_new": true,
+   "first_line": 186,
+   "tests": [],
+   "lines_not_run": [
+    187
+   ],
+   "breaks": [
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 187,
+     "function": "PrefetchedPullRequests.issue_url",
+     "kind": "None is returned instead",
+     "original": "self.source.issue_url(repository, number)",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Not run",
+     "noticed_by": "",
+     "tests": 0,
+     "seconds": 0.0,
+     "diff": "@@ -185,5 +185,5 @@\n \n     def issue_url(self, repository: Repository, number: int) -> str | None:\n-        return self.source.issue_url(repository, number)\n+        return None\n \n \n"
+    }
+   ]
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "function": "PrefetchedPullRequests.pull_request",
+   "is_new": true,
+   "first_line": 180,
+   "tests": [
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_leaves_the_branch_index_alone_when_nothing_landed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_item_it_dropped",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_regenerates_the_branch_index",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_whose_items_all_merged_is_removed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_repository_is_read_at_the_same_time_and_each_pull_request_once"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 181,
+     "function": "PrefetchedPullRequests.pull_request",
+     "kind": "None is returned instead",
+     "original": "self.answers[reference.repository].records[reference]",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+     "tests": 24,
+     "seconds": 0.7,
+     "diff": "@@ -179,5 +179,5 @@\n \n     def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:\n-        return self.answers[reference.repository].records[reference]\n+        return None\n \n     def read_failure_of(self, repository: Repository) -> GitHubRequestFailed | None:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "function": "PrefetchedPullRequests.read",
+   "is_new": true,
+   "first_line": 133,
+   "tests": [
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_changes_nothing_when_a_pull_request_cannot_be_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_leaves_the_branch_index_alone_when_nothing_landed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_item_it_dropped",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_regenerates_the_branch_index",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_whose_items_all_merged_is_removed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_repository_is_read_at_the_same_time_and_each_pull_request_once",
+    "packages/plan/tests/plan/test_merged_items.py::test_one_repository_timing_out_leaves_every_plan_as_it_was"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 144,
+     "function": "PrefetchedPullRequests.read",
+     "kind": "None is assigned instead",
+     "original": "{}",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+     "tests": 24,
+     "seconds": 0.85,
+     "diff": "@@ -142,5 +142,5 @@\n             raised, the first in the order the plans list the repositories.\n         \"\"\"\n-        references: dict[Repository, dict[PullRequestReference, None]] = {}\n+        references: dict[Repository, dict[PullRequestReference, None]] = None\n         for manifest in manifests:\n             for repository in manifest.repositories:\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 147,
+     "function": "PrefetchedPullRequests.read",
+     "kind": "the call is removed",
+     "original": "references.setdefault(repository, {})",
+     "replacement": "pass",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+     "tests": 24,
+     "seconds": 2.39,
+     "diff": "@@ -145,5 +145,5 @@\n         for manifest in manifests:\n             for repository in manifest.repositories:\n-                references.setdefault(repository, {})\n+                pass\n             for reference in MergedItems(manifest, source).pending_references.values():\n                 references[reference.repository][reference] = None\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 151,
+     "function": "PrefetchedPullRequests.read",
+     "kind": "None is assigned instead",
+     "original": "{\n                repository: executor.submit(\n                    cls.read_repository, source, repository, pending\n                )\n                for repository, pending in references.items()\n            }",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+     "tests": 24,
+     "seconds": 0.75,
+     "diff": "@@ -149,10 +149,5 @@\n                 references[reference.repository][reference] = None\n         with ThreadPoolExecutor() as executor:\n-            reads = {\n-                repository: executor.submit(\n-                    cls.read_repository, source, repository, pending\n-                )\n-                for repository, pending in references.items()\n-            }\n+            reads = None\n             return cls(\n                 source,\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 157,
+     "function": "PrefetchedPullRequests.read",
+     "kind": "None is returned instead",
+     "original": "cls(\n                source,\n                {repository: read.result() for repository, read in reads.items()},\n            )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+     "tests": 24,
+     "seconds": 0.86,
+     "diff": "@@ -155,8 +155,5 @@\n                 for repository, pending in references.items()\n             }\n-            return cls(\n-                source,\n-                {repository: read.result() for repository, read in reads.items()},\n-            )\n+            return None\n \n     @staticmethod\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "function": "PrefetchedPullRequests.read_failure_of",
+   "is_new": true,
+   "first_line": 183,
+   "tests": [
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_leaves_the_branch_index_alone_when_nothing_landed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_item_it_dropped",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_regenerates_the_branch_index",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_whose_items_all_merged_is_removed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_repository_is_read_at_the_same_time_and_each_pull_request_once"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 184,
+     "function": "PrefetchedPullRequests.read_failure_of",
+     "kind": "None is returned instead",
+     "original": "self.answers[repository].failure",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+     "tests": 24,
+     "seconds": 0.91,
+     "diff": "@@ -182,5 +182,5 @@\n \n     def read_failure_of(self, repository: Repository) -> GitHubRequestFailed | None:\n-        return self.answers[repository].failure\n+        return None\n \n     def issue_url(self, repository: Repository, number: int) -> str | None:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "function": "PrefetchedPullRequests.read_repository",
+   "is_new": true,
+   "first_line": 162,
+   "tests": [
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_changes_nothing_when_a_pull_request_cannot_be_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_leaves_the_branch_index_alone_when_nothing_landed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_item_it_dropped",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_regenerates_the_branch_index",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_whose_items_all_merged_is_removed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_repository_is_read_at_the_same_time_and_each_pull_request_once",
+    "packages/plan/tests/plan/test_merged_items.py::test_one_repository_timing_out_leaves_every_plan_as_it_was"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 174,
+     "function": "PrefetchedPullRequests.read_repository",
+     "kind": "None is assigned instead",
+     "original": "source.read_failure_of(repository)",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+     "tests": 24,
+     "seconds": 0.94,
+     "diff": "@@ -172,5 +172,5 @@\n         :return: What *source* says of the repository and of those pull requests.\n         \"\"\"\n-        failure = source.read_failure_of(repository)\n+        failure = None\n         return RepositoryAnswers(\n             failure,\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 175,
+     "function": "PrefetchedPullRequests.read_repository",
+     "kind": "None is returned instead",
+     "original": "RepositoryAnswers(\n            failure,\n            {reference: source.pull_request(reference) for reference in references},\n        )",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+     "tests": 24,
+     "seconds": 0.86,
+     "diff": "@@ -173,8 +173,5 @@\n         \"\"\"\n         failure = source.read_failure_of(repository)\n-        return RepositoryAnswers(\n-            failure,\n-            {reference: source.pull_request(reference) for reference in references},\n-        )\n+        return None\n \n     def pull_request(self, reference: PullRequestReference) -> PullRequestRecord | None:\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+   "function": "RepositoryAnswers",
+   "is_new": true,
+   "first_line": 100,
+   "tests": [],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 100,
+     "function": "RepositoryAnswers",
+     "kind": "a named argument is dropped",
+     "original": "dataclass(frozen=True)",
+     "replacement": "dataclass()",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_what_was_read_of_the_repositories_cannot_change",
+     "tests": 27,
+     "seconds": 2.45,
+     "diff": "@@ -98,5 +98,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass()\n class RepositoryAnswers:\n     \"\"\"\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/every_plan.py",
+     "line": 100,
+     "function": "RepositoryAnswers",
+     "kind": "a flag is flipped",
+     "original": "True",
+     "replacement": "False",
+     "ways": [
+      "chosen",
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_what_was_read_of_the_repositories_cannot_change",
+     "tests": 27,
+     "seconds": 1.02,
+     "diff": "@@ -98,5 +98,5 @@\n \n \n-@dataclass(frozen=True)\n+@dataclass(frozen=False)\n class RepositoryAnswers:\n     \"\"\"\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+   "function": "MergedItems.items",
+   "is_new": false,
+   "first_line": 58,
+   "tests": [
+    "packages/plan/tests/plan/test_merged_items.py::test_a_failed_read_ends_with_its_own_status_and_changes_nothing",
+    "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_is_open_stays_as_it_was",
+    "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_leaves_the_branch_index_alone_when_nothing_landed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_item_it_dropped",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_regenerates_the_branch_index",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_whose_items_all_merged_is_removed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_repository_is_read_at_the_same_time_and_each_pull_request_once",
+    "packages/plan/tests/plan/test_merged_items.py::test_only_items_not_yet_done_are_looked_up",
+    "packages/plan/tests/plan/test_merged_items.py::test_recording_reports_a_repository_it_cannot_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_recording_writes_the_items_recorded_done",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_drops_an_item_whose_pull_request_merged",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_from_a_checkout_of_another_repository_writes_nothing",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_goes_ahead_when_github_cannot_be_read",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_of_a_plan_whose_items_all_merged_removes_it",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_reports_the_items_left_depending_on_a_deferred_item",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_rewrites_the_branch_index",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_writes_the_plan_without_its_landed_items"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 64,
+     "function": "MergedItems.items",
+     "kind": "None is assigned instead",
+     "original": "self.pending_references",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+     "tests": 31,
+     "seconds": 0.71,
+     "diff": "@@ -62,5 +62,5 @@\n         :raises CommandFailure: If a pull request could not be read.\n         \"\"\"\n-        references = self.pending_references\n+        references = None\n         merged = []\n         for item in self.manifest.items:\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 67,
+     "function": "MergedItems.items",
+     "kind": "the condition always holds",
+     "original": "item.identifier not in references",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+     "tests": 31,
+     "seconds": 1.57,
+     "diff": "@@ -65,5 +65,5 @@\n         merged = []\n         for item in self.manifest.items:\n-            if item.identifier not in references:\n+            if True:\n                 continue\n             record = self.pull_request_source.pull_request(references[item.identifier])\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 67,
+     "function": "MergedItems.items",
+     "kind": "the condition never holds",
+     "original": "item.identifier not in references",
+     "replacement": "False",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+     "tests": 31,
+     "seconds": 1.46,
+     "diff": "@@ -65,5 +65,5 @@\n         merged = []\n         for item in self.manifest.items:\n-            if item.identifier not in references:\n+            if False:\n                 continue\n             record = self.pull_request_source.pull_request(references[item.identifier])\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 67,
+     "function": "MergedItems.items",
+     "kind": "this part of the change is undone",
+     "original": "            if item.identifier not in references:\n",
+     "replacement": "            if item.status is ItemStatus.DONE or item.pull_request_number is None:\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 31,
+     "seconds": 2.66,
+     "diff": "@@ -65,5 +65,5 @@\n         merged = []\n         for item in self.manifest.items:\n-            if item.identifier not in references:\n+            if item.status is ItemStatus.DONE or item.pull_request_number is None:\n                 continue\n             record = self.pull_request_source.pull_request(references[item.identifier])\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 67,
+     "function": "MergedItems.items",
+     "kind": "the comparison is turned round",
+     "original": "item.identifier not in references",
+     "replacement": "(item.identifier in references)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+     "tests": 31,
+     "seconds": 0.84,
+     "diff": "@@ -65,5 +65,5 @@\n         merged = []\n         for item in self.manifest.items:\n-            if item.identifier not in references:\n+            if (item.identifier in references):\n                 continue\n             record = self.pull_request_source.pull_request(references[item.identifier])\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 69,
+     "function": "MergedItems.items",
+     "kind": "this part of the change is undone",
+     "original": "            record = self.pull_request_source.pull_request(references[item.identifier])\n",
+     "replacement": "            record = self.pull_request_source.pull_request(\n                PullRequestReference(\n                    self.manifest.repository_of(item), item.pull_request_number\n                )\n            )\n",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Old code passes",
+     "noticed_by": "",
+     "tests": 31,
+     "seconds": 2.79,
+     "diff": "@@ -67,5 +67,9 @@\n             if item.identifier not in references:\n                 continue\n-            record = self.pull_request_source.pull_request(references[item.identifier])\n+            record = self.pull_request_source.pull_request(\n+                PullRequestReference(\n+                    self.manifest.repository_of(item), item.pull_request_number\n+                )\n+            )\n             if record is not None and record.was_merged:\n                 merged.append(item)\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 69,
+     "function": "MergedItems.items",
+     "kind": "None is assigned instead",
+     "original": "self.pull_request_source.pull_request(references[item.identifier])",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+     "tests": 31,
+     "seconds": 0.78,
+     "diff": "@@ -67,5 +67,5 @@\n             if item.identifier not in references:\n                 continue\n-            record = self.pull_request_source.pull_request(references[item.identifier])\n+            record = None\n             if record is not None and record.was_merged:\n                 merged.append(item)\n"
+    }
+   ]
+  },
+  {
+   "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+   "function": "MergedItems.pending_references",
+   "is_new": true,
+   "first_line": 43,
+   "tests": [
+    "packages/plan/tests/plan/test_merged_items.py::test_a_failed_read_ends_with_its_own_status_and_changes_nothing",
+    "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_is_open_stays_as_it_was",
+    "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_changes_nothing_when_a_pull_request_cannot_be_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_drops_its_merged_items_as_a_save_would",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_leaves_the_branch_index_alone_when_nothing_landed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_item_it_dropped",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_names_each_repository_it_cannot_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_regenerates_the_branch_index",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_plan_whose_items_all_merged_is_removed",
+    "packages/plan/tests/plan/test_merged_items.py::test_every_repository_is_read_at_the_same_time_and_each_pull_request_once",
+    "packages/plan/tests/plan/test_merged_items.py::test_one_repository_timing_out_leaves_every_plan_as_it_was",
+    "packages/plan/tests/plan/test_merged_items.py::test_only_items_not_yet_done_are_looked_up",
+    "packages/plan/tests/plan/test_merged_items.py::test_recording_reports_a_repository_it_cannot_read",
+    "packages/plan/tests/plan/test_merged_items.py::test_recording_writes_the_items_recorded_done",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_drops_an_item_whose_pull_request_merged",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_from_a_checkout_of_another_repository_writes_nothing",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_goes_ahead_when_github_cannot_be_read",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_of_a_plan_whose_items_all_merged_removes_it",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_reports_the_items_left_depending_on_a_deferred_item",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_rewrites_the_branch_index",
+    "packages/plan/tests/plan/test_save_staging.py::test_a_save_writes_the_plan_without_its_landed_items"
+   ],
+   "lines_not_run": [],
+   "breaks": [
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 49,
+     "function": "MergedItems.pending_references",
+     "kind": "None is returned instead",
+     "original": "{\n            item.identifier: PullRequestReference(\n                self.manifest.repository_of(item), item.pull_request_number\n            )\n            for item in self.manifest.items\n            if item.status is not ItemStatus.DONE\n            and item.pull_request_number is not None\n        }",
+     "replacement": "None",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+     "tests": 31,
+     "seconds": 0.73,
+     "diff": "@@ -47,12 +47,5 @@\n             identifier, in manifest order.\n         \"\"\"\n-        return {\n-            item.identifier: PullRequestReference(\n-                self.manifest.repository_of(item), item.pull_request_number\n-            )\n-            for item in self.manifest.items\n-            if item.status is not ItemStatus.DONE\n-            and item.pull_request_number is not None\n-        }\n+        return None\n \n     @cached_property\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 54,
+     "function": "MergedItems.pending_references",
+     "kind": "the filter is dropped",
+     "original": "item.status is not ItemStatus.DONE\n            and item.pull_request_number is not None",
+     "replacement": "True",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_only_items_not_yet_done_are_looked_up",
+     "tests": 31,
+     "seconds": 1.53,
+     "diff": "@@ -52,6 +52,5 @@\n             )\n             for item in self.manifest.items\n-            if item.status is not ItemStatus.DONE\n-            and item.pull_request_number is not None\n+            if True\n         }\n \n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 54,
+     "function": "MergedItems.pending_references",
+     "kind": "one part of the condition is dropped",
+     "original": "item.status is not ItemStatus.DONE\n            and item.pull_request_number is not None",
+     "replacement": "((item.pull_request_number is not None))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_only_items_not_yet_done_are_looked_up",
+     "tests": 31,
+     "seconds": 1.63,
+     "diff": "@@ -52,6 +52,5 @@\n             )\n             for item in self.manifest.items\n-            if item.status is not ItemStatus.DONE\n-            and item.pull_request_number is not None\n+            if ((item.pull_request_number is not None))\n         }\n \n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 54,
+     "function": "MergedItems.pending_references",
+     "kind": "one part of the condition is dropped",
+     "original": "item.status is not ItemStatus.DONE\n            and item.pull_request_number is not None",
+     "replacement": "((item.status is not ItemStatus.DONE))",
+     "ways": [
+      "chosen"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_only_items_not_yet_done_are_looked_up",
+     "tests": 31,
+     "seconds": 0.66,
+     "diff": "@@ -52,6 +52,5 @@\n             )\n             for item in self.manifest.items\n-            if item.status is not ItemStatus.DONE\n-            and item.pull_request_number is not None\n+            if ((item.status is not ItemStatus.DONE))\n         }\n \n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 54,
+     "function": "MergedItems.pending_references",
+     "kind": "`and` and `or` are swapped",
+     "original": "item.status is not ItemStatus.DONE\n            and item.pull_request_number is not None",
+     "replacement": "((item.status is not ItemStatus.DONE) or (item.pull_request_number is not None))",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_only_items_not_yet_done_are_looked_up",
+     "tests": 31,
+     "seconds": 0.8,
+     "diff": "@@ -52,6 +52,5 @@\n             )\n             for item in self.manifest.items\n-            if item.status is not ItemStatus.DONE\n-            and item.pull_request_number is not None\n+            if ((item.status is not ItemStatus.DONE) or (item.pull_request_number is not None))\n         }\n \n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 54,
+     "function": "MergedItems.pending_references",
+     "kind": "the comparison is turned round",
+     "original": "item.status is not ItemStatus.DONE",
+     "replacement": "(item.status is ItemStatus.DONE)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+     "tests": 31,
+     "seconds": 0.81,
+     "diff": "@@ -52,5 +52,5 @@\n             )\n             for item in self.manifest.items\n-            if item.status is not ItemStatus.DONE\n+            if (item.status is ItemStatus.DONE)\n             and item.pull_request_number is not None\n         }\n"
+    },
+    {
+     "path": "packages/plan/src/basstler/plan/merged_items/plan_items.py",
+     "line": 55,
+     "function": "MergedItems.pending_references",
+     "kind": "the comparison is turned round",
+     "original": "item.pull_request_number is not None",
+     "replacement": "(item.pull_request_number is None)",
+     "ways": [
+      "usual"
+     ],
+     "verdict": "Held",
+     "noticed_by": "packages/plan/tests/plan/test_merged_items.py::test_an_item_whose_pull_request_merged_is_recorded_done",
+     "tests": 31,
+     "seconds": 0.8,
+     "diff": "@@ -53,5 +53,5 @@\n             for item in self.manifest.items\n             if item.status is not ItemStatus.DONE\n-            and item.pull_request_number is not None\n+            and (item.pull_request_number is None)\n         }\n \n"
+    }
+   ]
+  }
+ ],
+ "test_files_left_out": [
+  "packages/basstler/tests/hooks/test_basstler_entry_point.py"
+ ],
+ "unbroken_files": [],
+ "seconds": {
+  "copies and environments": 14.0,
+  "tests at the head": 143.2,
+  "tests on the base": 24.5,
+  "breaks": 16.8,
+  "breaks only the further ways make": 8.4,
+  "all": 206.7
+ }
+};
+
+// Builds one element; texts are always set as text, never as markup.
+function element(name, options = {}, ...children) {
+  const made = document.createElement(name);
+  if (options.class) made.className = options.class;
+  if (options.text !== undefined) made.textContent = options.text;
+  made.append(...children.filter(Boolean));
+  return made;
+}
+const shortName = (test) => test.split("::").slice(1).join("::");
+const fileName = (test) => test.split("::")[0];
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
+const TONES = { "Fixed": "good", "Weakened": "bad", "Failing": "bad", "Crashed before": "good",
+  "Unsettled": "warn", "Not held": "bad", "Not run": "warn", "Old code passes": "warn", "Held": "good" };
+const word = (text) => element("span", { class: `word ${TONES[text] || ""}`, text });
+
+function diff(text) {
+  const block = element("pre");
+  for (const line of text.split("\n")) {
+    const tone = line.startsWith("-") ? "removed" : line.startsWith("+") ? "added" : "";
+    block.append(element("span", { class: tone, text: line + "\n" }));
+  }
+  return block;
+}
+
+function testItem(claim) {
+  const cases = claim.all_cases > 1
+    ? ` ${claim.cases} of its ${claim.all_cases} cases.` : "";
+  return element("div", { class: "item" },
+    element("p", {}, word(claim.kind), " ", element("code", { text: shortName(claim.test) })),
+    element("p", { class: "small", text: claim.reason + cases }),
+    claim.assertion && element("pre", { text: claim.assertion }),
+    claim.failing_value && element("p", { class: "small quiet", text: "On the base it said:" }),
+    claim.failing_value && element("pre", { text: claim.failing_value }),
+    ...claim.details.map((detail) => element("pre", { text: detail })),
+    element("p", { class: "small quiet" }, `${claim.change} · `,
+      element("code", { text: fileName(claim.test) })));
+}
+
+function breakItem(one) {
+  return element("div", { class: "item" },
+    element("p", {}, word(one.verdict), " ", `line ${one.line}: ${one.kind}`),
+    diff(one.diff),
+    element("p", { class: "small quiet", text:
+      one.verdict === "Not held" ? `${count(one.tests, "test that could notice still passes",
+        "tests that could notice all still pass")}.`
+      : one.verdict === "Not run" ? "No test that ran reaches this line."
+      : one.verdict === "Held" ? `Noticed by ${one.noticed_by}` : "" }));
+}
+
+function folded(title, ...children) {
+  return element("details", {}, element("summary", { text: title }), ...children);
+}
+
+const page = document.getElementById("page");
+const tests = (kind) => claims.tests.filter((one) => one.kind === kind);
+const breaks = claims.functions.flatMap((one) => one.breaks);
+const broken = (verdict) => breaks.filter((one) => one.verdict === verdict);
+const tried = broken("Held").length + broken("Not held").length + broken("Unsettled").length;
+
+page.append(
+  element("h1", { text: `${claims.title}: what the tests prove` }),
+  element("p", { class: "quiet small", text: `Base ${claims.base.slice(0, 9)}, head ${claims.head.slice(0, 9)}. `
+    + `Every line below comes from running tests, ${Math.round(claims.seconds.all / 6) / 10} minutes in all.` }));
+
+const answer = element("ul", { class: "answer" });
+for (const [number, text] of [
+  [tests("Fixed").length, "tests fail on the base on their own assertion and pass now: something was fixed or changed"],
+  [tests("Crashed before").length, "tests met an error in the base's code and pass now"],
+  [tests("New").length, "tests cannot run on the base, as what they need is new: they prove no fix"],
+  [tests("Kept").length, "tests run changed lines and pass before and after"],
+  [tests("Weakened").length, "tests check less than before, or now expect something else"],
+  [broken("Not held").length, `of ${tried} deliberate breaks of the changed lines went unnoticed`],
+  [broken("Old code passes").length, "edits could be undone without a test noticing: right for a rewrite, a gap for a fix"],
+  [broken("Not run").length, "more breaks are on lines no test runs"],
+]) answer.append(element("li", {}, element("b", { text: number }), element("span", { text })));
+page.append(answer);
+
+const SECTIONS = [
+  ["Failing", "Failing", "These fail on the head where this ran."],
+  ["Weakened", "Weakened tests", "Read these first: a green result says less than it did."],
+  ["Fixed", "Fixed", "Run on the base's code, each of these fails on its own assertion; on the head it passes. Both were run twice."],
+  ["Crashed before", "Crashed before", "On the base the tested code raised an error before the test could check anything."],
+];
+for (const [kind, title, text] of SECTIONS) {
+  const found = tests(kind);
+  if (!found.length) continue;
+  page.append(element("h2", { text: `${title} (${found.length})` }),
+    element("p", { class: "quiet", text }), ...found.slice(0, 12).map(testItem));
+  if (found.length > 12) page.append(folded(`${found.length - 12} more`, ...found.slice(12).map(testItem)));
+}
+
+page.append(element("h2", { text: `Not held (${broken("Not held").length})` }),
+  element("p", { class: "quiet", text: "Each of these is a changed line broken on purpose, after which every test that runs it, and the other tests in the same files, still passed. Some breaks change nothing that matters; the rest are gaps." }));
+for (const claim of claims.functions) {
+  const missed = claim.breaks.filter((one) => one.verdict === "Not held");
+  if (!missed.length) continue;
+  page.append(element("h3", {}, element("code", { text: `${claim.path.split("/").pop()} ${claim.function}` })),
+    ...missed.map(breakItem));
+}
+
+const undone = broken("Old code passes");
+if (undone.length) page.append(element("h2", { text: `Old code passes too (${undone.length})` }),
+  element("p", { class: "quiet", text: "Each of these edits was undone, and every test that runs the line still passed. That is right for a rewrite meant to change nothing. For an edit that is part of a fix, it means no test holds that edit." }),
+  folded(count(undone.length, "edit", "edits"), ...undone.map(breakItem)));
+
+page.append(element("h2", { text: `Each changed function (${claims.functions.length})` }));
+for (const claim of claims.functions) {
+  const by = (verdict) => claim.breaks.filter((one) => one.verdict === verdict);
+  const tryable = by("Held").length + by("Not held").length + by("Unsettled").length;
+  const state = !claim.tests.length ? "Not run" : by("Not held").length ? "Not held" : tryable ? "Held" : "Kept";
+  page.append(element("div", { class: "item" },
+    element("p", {}, claim.tests.length && !tryable ? null : word(state), " ",
+      element("code", { text: claim.function || "code outside functions" })),
+    element("p", { class: "small", text: [
+      claim.is_new ? "New." : "Edited.",
+      claim.tests.length ? `${count(claim.tests.length, "test runs", "tests run")} its changed lines.` : "No test that ran reaches its changed lines, other than by loading the file.",
+      tryable ? `${by("Held").length} of ${count(tryable, "break", "breaks")} noticed.` : "",
+      by("Old code passes").length ? `${count(by("Old code passes").length, "edit", "edits")} could be undone unnoticed.` : "",
+      by("Unsettled").length ? `${by("Unsettled").length} not settled in time.` : "",
+      by("Not tried").length ? `${by("Not tried").length} not tried in time.` : "",
+      claim.lines_not_run.length ? `Lines no test runs: ${claim.lines_not_run.join(", ")}.` : "",
+    ].filter(Boolean).join(" ") }),
+    element("p", { class: "small quiet" }, element("code", { text: claim.path })),
+    claim.breaks.length ? folded("Every break", ...claim.breaks.map(breakItem)) : null));
+}
+
+page.append(element("h2", { text: "The other tests" }));
+for (const [kind, text] of [["New", "cannot run on the base, as what they need is new"],
+    ["Kept", "pass on both and run changed lines"], ["Not touched", "were edited, pass on both and run no changed line of Python"],
+    ["Unsettled", "did not end the same way twice"]]) {
+  const found = tests(kind);
+  if (found.length) page.append(folded(`${kind}: ${found.length} ${text}`, ...found.map(testItem)));
+}
+
+const notes = element("ul", { class: "plain small quiet" });
+for (const text of [
+  claims.unbroken_files.length && `Not broken, as they are not Python: ${claims.unbroken_files.join(", ")}.`,
+  claims.test_files_left_out.length && `${claims.test_files_left_out.length} test files import the changed code only from far away and were not run, as the time was up. One of them may notice a break shown as not held.`,
+  "Nobody wrote these claims and no language model decided one.",
+]) if (text) notes.append(element("li", { text }));
+page.append(element("h2", { text: "What this does not say" }), notes);
+</script>
+</body>
+</html>

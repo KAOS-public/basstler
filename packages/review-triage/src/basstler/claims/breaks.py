@@ -126,6 +126,11 @@ class BrokenNode:
     What that does.
     """
 
+    telling_line: int | None = None
+    """
+    The one line whose running can show the break, ``None`` when it is the piece's own.
+    """
+
 
 class BreakRule(ABC):
     """
@@ -148,12 +153,24 @@ class ForceCondition(BreakRule):
     def breaks(self, *, node: ast.AST) -> Iterator[BrokenNode]:
         if not isinstance(node, ast.If | ast.IfExp | ast.While):
             return
+        # Only a run that takes a branch can miss it.
+        held, not_held = (
+            (None, None)
+            if isinstance(node, ast.IfExp)
+            else (node.body[0].lineno, node.orelse[0].lineno if node.orelse else None)
+        )
         if not isinstance(node, ast.While):
             yield BrokenNode(
-                node=node.test, replacement="True", kind=BreakKind.CONDITION_TRUE
+                node=node.test,
+                replacement="True",
+                kind=BreakKind.CONDITION_TRUE,
+                telling_line=not_held,
             )
         yield BrokenNode(
-            node=node.test, replacement="False", kind=BreakKind.CONDITION_FALSE
+            node=node.test,
+            replacement="False",
+            kind=BreakKind.CONDITION_FALSE,
+            telling_line=held,
         )
 
 
@@ -580,6 +597,13 @@ class BreakableFile:
         body = statement.body if isinstance(statement, ast.If | ast.While) else []
         if body and not isinstance(node, ast.expr):
             last = body[0].lineno
+        lines = (
+            range(node.lineno, last + 1)
+            if isinstance(statement, FunctionNode | ast.ClassDef)
+            else range(min(statement.lineno, node.lineno), last + 1)
+        )
+        if broken.telling_line is not None:
+            lines = range(broken.telling_line, broken.telling_line + 1)
         content = self.code.head.text.encode("utf-8")
         found = CodeBreak(
             path=self.code.path,
@@ -589,9 +613,7 @@ class BreakableFile:
             end=end,
             replacement=broken.replacement,
             original=content[start:end].decode("utf-8"),
-            lines=range(min(statement.lineno, node.lineno), last + 1)
-            if not isinstance(statement, FunctionNode | ast.ClassDef)
-            else range(node.lineno, last + 1),
+            lines=lines,
         )
         return found if self.is_a_break(found=found) else None
 
@@ -710,5 +732,14 @@ class BreakChoice(Enum):
         :return: The breaks of one file, each once.
         """
         file = BreakableFile(code=code)
-        undoings = file.undoings() if self is BreakChoice.CHOSEN else ()
-        return tuple(dict.fromkeys((*undoings, *file.breaks_by(rules=self.rules))))
+        breaks = file.breaks_by(rules=self.rules)
+        if self is BreakChoice.USUAL:
+            return tuple(dict.fromkeys(breaks))
+        # Tests name a constant rather than repeat its number.
+        telling = (
+            one
+            for one in breaks
+            if one.kind is not BreakKind.NUMBER_CHANGED
+            or one.function in code.head.functions
+        )
+        return tuple(dict.fromkeys((*file.undoings(), *telling)))

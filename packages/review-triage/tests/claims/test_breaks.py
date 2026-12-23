@@ -153,3 +153,49 @@ def test_edits_are_undone_after_every_other_break(code: ChangedCode) -> None:
     ]
     undone = kinds.count(BreakKind.UNDONE)
     assert kinds[-undone:] == [BreakKind.UNDONE] * undone
+
+
+@pytest.fixture
+def branching_code() -> ChangedCode:
+    """
+    A new file with a branch and a constant.
+    """
+    return ChangedCode(
+        path=PurePosixPath("src/shipping.py"),
+        base=None,
+        head=CodeText(
+            text=TextFile(path=DatasetLocation.CLAIMS / "shipping.py").read()
+        ),
+    )
+
+
+def test_a_condition_never_holding_shows_only_where_its_branch_runs(
+    branching_code: ChangedCode,
+) -> None:
+    """
+    A branch no test takes is not run, rather than broken unnoticed.
+    """
+    found = next(
+        one
+        for one in BreakChoice.CHOSEN.breaks_of(code=branching_code)
+        if one.kind is BreakKind.CONDITION_FALSE
+    )
+    lines = branching_code.head.text.splitlines()
+    assert [lines[number - 1].strip() for number in found.lines] == ["return 0"]
+
+
+@pytest.mark.parametrize(
+    ("way", "numbers"),
+    [(BreakChoice.CHOSEN, {"0"}), (BreakChoice.USUAL, {"0", "50"})],
+)
+def test_only_the_usual_way_changes_the_number_of_a_constant(
+    branching_code: ChangedCode, way: BreakChoice, numbers: set[str]
+) -> None:
+    """
+    Tests name a constant rather than repeat its number, so they cannot notice.
+    """
+    assert {
+        one.original
+        for one in way.breaks_of(code=branching_code)
+        if one.kind is BreakKind.NUMBER_CHANGED
+    } == numbers

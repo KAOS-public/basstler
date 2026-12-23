@@ -105,5 +105,9 @@ request was run:
 - An edit undone without any test noticing is no longer counted as Not held but listed apart
   as "Old code passes". #504, a rewrite, had 34 of them: git options, now named instead of spelled. This
   can only lower what the tool finds; no such edit counts for or against measure 3.
+- A condition forced to one value is tried only on tests that take the branch it cuts off.
+  When none does, the break is Not run: no run can tell it from the right code.
+- The chosen way does not raise the number of a constant outside functions: tests name the
+  constant, as they should. The usual way still does.
 - The base environment of old pull requests was tried for #244 and #310 with one unrelated
   test file, before the freeze, to see that it starts. Nothing had to be changed for it.
