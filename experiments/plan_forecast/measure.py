@@ -23,9 +23,12 @@ from cases import (
     HonestyCheck,
     LandedCount,
     NamedDate,
+    RandomWalk,
     ReadingOrder,
     ReadingWalk,
+    StockLanding,
 )
+from recommender_order import RecommenderOrder
 
 from basstler.git.commands import GitCommandRunner
 from basstler.github.repository import Repository
@@ -42,7 +45,10 @@ from basstler.recommender.forecast.pull_request_history import (
     PullRequestHistory,
     PullRequestLifetime,
 )
-from basstler.recommender.forecast.review_order import ReviewOrder
+from basstler.recommender.forecast.review_order import (
+    PLAYED_DAY_COUNT,
+    ReviewOrder,
+)
 from basstler.recommender.forecast.track_record import DoneByStatement, Forecaster
 from basstler.text_file import TextFile
 
@@ -146,6 +152,15 @@ class WhatHappened:
             ),
             default=None,
         )
+
+    def has_landed(self, *, step: WorkStep, by: date) -> bool:
+        """
+        :param step: A step known on some day.
+        :param by: A day.
+        :return: Whether it had landed by the end of it.
+        """
+        landed_on = self.landed_on(step=step)
+        return landed_on is not None and landed_on <= by
 
     def merged_between(
         self, *, first_day: date, day_count: int
@@ -316,6 +331,10 @@ class ForecastBacktest:
                     name=name,
                     done_by=statement.done_by,
                     came_true=statement.came_true_in(history=self.happened.history),
+                    had_landed=all(
+                        self.happened.has_landed(step=step, by=statement.done_by)
+                        for step in statement.steps
+                    ),
                 )
 
     def honesty_checks(self, *, forecaster: Forecaster) -> Iterator[HonestyCheck]:
@@ -394,6 +413,29 @@ class ReadingRun:
         :return: Its lines.
         """
         return self.work.steps[position].pull_request.changed_line_count
+
+    def rank_per_line(self, position: int, *, waiting: int) -> tuple[float, ...]:
+        """
+        :param position: An open pull request's step.
+        :param waiting: How many steps count as waiting on it.
+        :return: Its rank by those for each line, the smaller one first of two alike.
+        """
+        lines = self.line_count(position)
+        return (-waiting / max(lines, 1), lines)
+
+    def rank_waited_on(self, position: int) -> tuple[float, ...]:
+        """
+        :param position: An open pull request's step.
+        :return: Its rank by size, one nothing unread waits on after all others.
+        """
+        return (self.unread_waiting_count(position) == 0, self.line_count(position))
+
+    def directly_waiting_count(self, position: int) -> int:
+        """
+        :param position: A step.
+        :return: How many steps wait on it themselves.
+        """
+        return sum(position in needed for needed in self.work.waits_on)
 
     def unread_waiting_count(self, position: int) -> int:
         """
@@ -481,6 +523,39 @@ class ReadingBacktest:
             for rank, gain in enumerate(gains)
         }
 
+    @cached_property
+    def recommender_ranks(self) -> dict[ReadingOrder, dict[int, tuple[int, ...]]]:
+        """
+        :meth:`ranks_of_recommender`, without and with stacks counted.
+        """
+        return {
+            ReadingOrder.RECOMMENDER: self.ranks_of_recommender(counts_stacks=False),
+            ReadingOrder.RECOMMENDER_WITH_STACKS: self.ranks_of_recommender(
+                counts_stacks=True
+            ),
+        }
+
+    def ranks_of_recommender(
+        self, *, counts_stacks: bool
+    ) -> dict[int, tuple[int, ...]]:
+        """
+        :param counts_stacks: Whether stacked pull requests count as waiting.
+        :return: Where each open pull request stands in the recommender's order, one it
+            does not list after all it does, the smallest first.
+        """
+        work = self.future.work
+        numbers = RecommenderOrder(
+            history=self.happened.history, day=work.day, counts_stacks=counts_stacks
+        ).ranked_numbers
+        ranks = {number: rank for rank, number in enumerate(numbers)}
+        return {
+            position: (
+                ranks.get(number, len(numbers)),
+                work.steps[position].pull_request.changed_line_count,
+            )
+            for number, position in work.positions_by_pull_request.items()
+        }
+
     def walks(self) -> Iterator[ReadingWalk]:
         """
         :return: A row for each order and way to end.
@@ -489,6 +564,61 @@ class ReadingBacktest:
             for order in ReadingOrder:
                 yield self._walk(order=order, skips_too_large=skips_too_large)
 
+    def new_run(self, *, skips_too_large: bool) -> ReadingRun:
+        """
+        :param skips_too_large: Whether one too large for the budget is skipped.
+        :return: A run that has read nothing, with the day's budget.
+        """
+        run = ReadingRun(
+            work=self.future.work, line_budget=0, skips_too_large=skips_too_large
+        )
+        run.line_budget = sum(map(run.line_count, self.really_merged_positions))
+        return run
+
+    def random_walks(self, *, draw_count: int = 100) -> Iterator[RandomWalk]:
+        """
+        :param draw_count: How many random orders to read.
+        :return: What they free on average, for each way to end.
+        """
+        random = numpy.random.default_rng(0)
+        for skips_too_large in (False, True):
+            runs = []
+            for _ in range(draw_count):
+                luck = random.random(len(self.future.work.steps))
+                run = self.new_run(skips_too_large=skips_too_large)
+                run.read_by(rank=lambda position, luck=luck: (luck[position],))
+                runs.append(run)
+            yield RandomWalk(
+                made_on=self.future.work.day,
+                skips_too_large=skips_too_large,
+                draw_count=draw_count,
+                read_line_count=sum(run.read_line_count for run in runs) / draw_count,
+                freed_count=sum(len(run.freed_steps) for run in runs) / draw_count,
+            )
+
+    def stock_landing(self) -> StockLanding:
+        """
+        :return: How much of the day's known work landed within the budget's days.
+        """
+        work = self.future.work
+        last_day = work.day + timedelta(days=READING_DAY_COUNT - 1)
+        landed = [
+            self.happened.has_landed(step=step, by=last_day) for step in work.steps
+        ]
+        opened = [step.is_opened for step in work.steps]
+        return StockLanding(
+            made_on=work.day,
+            open_count=sum(opened),
+            landed_open_count=sum(
+                ended and is_open for ended, is_open in zip(landed, opened, strict=True)
+            ),
+            unopened_count=len(opened) - sum(opened),
+            landed_unopened_count=sum(
+                ended and not is_open
+                for ended, is_open in zip(landed, opened, strict=True)
+            ),
+        )
+
     def _walk(self, *, order: ReadingOrder, skips_too_large: bool) -> ReadingWalk:
         """
         :param order: The order to read in.
@@ -496,18 +626,26 @@ class ReadingBacktest:
         :return: What it freed.
         """
         work = self.future.work
-        run = ReadingRun(work=work, line_budget=0, skips_too_large=skips_too_large)
-        run.line_budget = sum(map(run.line_count, self.really_merged_positions))
+        run = self.new_run(skips_too_large=skips_too_large)
         ranks: dict[ReadingOrder, Callable[[int], tuple[float, ...]]] = {
             ReadingOrder.OLDEST_FIRST: lambda position: (
                 work.steps[position].pull_request.created_at.timestamp(),
             ),
             ReadingOrder.SMALLEST_FIRST: lambda position: (run.line_count(position),),
             ReadingOrder.REVIEW_NEXT: lambda position: (self.review_ranks[position],),
-            ReadingOrder.MOST_WAITING_PER_LINE: lambda position: (
-                -run.unread_waiting_count(position) / max(run.line_count(position), 1),
-                run.line_count(position),
+            ReadingOrder.MOST_WAITING_PER_LINE: lambda position: run.rank_per_line(
+                position, waiting=run.unread_waiting_count(position)
             ),
+            ReadingOrder.MOST_DIRECTLY_WAITING_PER_LINE: lambda position: (
+                run.rank_per_line(
+                    position, waiting=run.directly_waiting_count(position)
+                )
+            ),
+            ReadingOrder.SMALLEST_WAITED_ON: run.rank_waited_on,
+            **{
+                known_order: ranks.__getitem__
+                for known_order, ranks in self.recommender_ranks.items()
+            },
         }
         if order is ReadingOrder.REALLY_MERGED:
             run.read_all(self.really_merged_positions)
@@ -524,6 +662,7 @@ class ReadingBacktest:
                 for position in run.read_positions
             ),
             freed_count=len(run.freed_steps),
+            freed_names=tuple(step.name for step in run.freed_steps),
             freed_and_landed_count=sum(
                 self.happened.landed_on(step=step) is not None
                 for step in run.freed_steps
@@ -569,18 +708,27 @@ def measure() -> None:
     forecaster = RememberingForecaster(history=happened.history)
     NamedDate.save(cases=backtest.named_dates(forecaster=forecaster))
     HonestyCheck.save(cases=backtest.honesty_checks(forecaster=forecaster))
-    ReadingWalk.save(
-        cases=[
-            walk
-            for day in days_until(LAST_KNOWN_DAY - timedelta(days=READING_DAY_COUNT))
-            for walk in ReadingBacktest(
-                happened=happened,
-                future=PlayedFuture.play(
-                    history=happened.history, day=day, day_count=28
-                ),
-            ).walks()
-        ]
-    )
+    measure_reading(happened=happened)
+
+
+def measure_reading(*, happened: WhatHappened) -> None:
+    """
+    Write the rows on reading orders and on whether known work landed.
+
+    :param happened: What happened.
+    """
+    backtests = [
+        ReadingBacktest(
+            happened=happened,
+            future=PlayedFuture.play(
+                history=happened.history, day=day, day_count=PLAYED_DAY_COUNT
+            ),
+        )
+        for day in days_until(LAST_KNOWN_DAY - timedelta(days=READING_DAY_COUNT))
+    ]
+    ReadingWalk.save(cases=[walk for each in backtests for walk in each.walks()])
+    RandomWalk.save(cases=[walk for each in backtests for walk in each.random_walks()])
+    StockLanding.save(cases=[each.stock_landing() for each in backtests])
 
 
 if __name__ == "__main__":

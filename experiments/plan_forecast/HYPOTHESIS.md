@@ -162,3 +162,18 @@ recommended, simplest meaning 4, then 3, then 2; if none is, nothing is recommen
 four, only to answer whether the recommender should count stacked pull requests as waiting
 work: the existing recommender, where a pull request merging into another open one's branch
 waits on it too. It takes no part in choosing the winner.
+
+**2026-12-23, after the comparison with the existing recommender was run.** No order clearly
+wins. Orders 2, 3 and 4 freed more steps than the recommender on 9, 10 and 10 of the 17 days
+and fewer on none, in both halves, but 35, 41 and 36 different steps against its 35, where a
+clear winner needed 44. By the rule above order 4, the smallest that anything waits on, is
+recommended. Two things found afterwards speak for caution: on the 21 days to 22 November,
+which the rule did not count, order 4 freed fewer steps than the recommender on 7 days and
+more on none; and at most 4 of the steps any order freed have landed. Counting stacked pull
+requests in the recommender freed the same number of steps on each of the 17 days.
+
+*Corrections.* The first report blamed the wrong dates on most merges coming from work opened
+later. That was as true on the development dates. What changed is that open pull requests
+stopped merging. The kept data holds 453 pull requests, not 450, of which 87 were open when
+it was read, not 84.
+`measure.py` was run again with the new orders; every number of the first run stayed the same.

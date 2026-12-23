@@ -8,6 +8,9 @@ from __future__ import annotations
 import logging
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import date
+from functools import cached_property
+from itertools import combinations
 from statistics import mean, median
 
 from cases import (
@@ -15,9 +18,11 @@ from cases import (
     HonestyCheck,
     LandedCount,
     NamedDate,
+    RandomWalk,
     ReadingOrder,
     ReadingWalk,
     RecordedCase,
+    StockLanding,
 )
 
 from basstler.standard_streams import StandardStreamHandler
@@ -25,6 +30,27 @@ from basstler.standard_streams import StandardStreamHandler
 logger = logging.getLogger(__name__)
 """
 What the numbers are printed through.
+"""
+
+
+COMPARED_ORDERS = (
+    ReadingOrder.RECOMMENDER,
+    ReadingOrder.MOST_WAITING_PER_LINE,
+    ReadingOrder.MOST_DIRECTLY_WAITING_PER_LINE,
+    ReadingOrder.SMALLEST_WAITED_ON,
+    ReadingOrder.RECOMMENDER_WITH_STACKS,
+    ReadingOrder.REVIEW_NEXT,
+    ReadingOrder.SMALLEST_FIRST,
+    ReadingOrder.REALLY_MERGED,
+    ReadingOrder.OLDEST_FIRST,
+)
+"""
+The orders compared by day: the four named in advance, then others for reference.
+"""
+
+LAST_DAY_OF_FIRST_HALF = date(2026, 11, 30)
+"""
+The last of the test dates that make up the first half of a comparison.
 """
 
 
@@ -46,7 +72,15 @@ class Judgement:
         logger.info("\n%s DATES", "TEST" if self.takes_test_cases else "\nDEVELOPMENT")
         self._report_counts()
         self._report_dates()
+        self._report_stock()
         self._report_walks()
+        DayComparison(
+            walks=[
+                walk
+                for walk in self._chosen(ReadingWalk.load())
+                if walk.skips_too_large
+            ]
+        ).report()
 
     def _chosen(self, cases: Iterable[RecordedCase]) -> list:
         """
@@ -140,6 +174,37 @@ class Judgement:
                     for cases in (of_scope, printed, withheld)
                 ),
             )
+            logger.info(
+                "  they are of %d different ones; of those that came true %d had "
+                "landed, the others were taken out of the plans",
+                len({case.name for case in of_scope}),
+                sum(case.came_true and case.had_landed for case in of_scope),
+            )
+
+    def _report_stock(self) -> None:
+        """
+        Print how much of the work known on each day landed in the 14 days after it.
+        """
+        stocks = self._chosen(StockLanding.load())
+        for name, landed, known in (
+            (
+                "open pull requests",
+                sum(stock.landed_open_count for stock in stocks),
+                sum(stock.open_count for stock in stocks),
+            ),
+            (
+                "steps without one",
+                sum(stock.landed_unopened_count for stock in stocks),
+                sum(stock.unopened_count for stock in stocks),
+            ),
+        ):
+            logger.info(
+                "%s that landed within 14 days: %d of %d (%.0f%%)",
+                name,
+                landed,
+                known,
+                100 * landed / known,
+            )
 
     def _report_walks(self) -> None:
         """
@@ -161,17 +226,116 @@ class Judgement:
                 freed = sum(walk.freed_count for walk in chosen)
                 landed = sum(walk.freed_and_landed_count for walk in chosen)
                 logger.info(
-                    "  %-22s %2d dates, %6d lines read, %4d pull requests; freed %3d = "
-                    "%.2f per 1,000 lines; of them landed later %3d = %.2f",
+                    "  %-22s %2d dates, %6d lines read, %4d pull requests; freed %3d "
+                    "(%d different) = %.2f per 1,000 lines; of them landed later %3d = %.2f",
                     order,
                     len(chosen),
                     lines,
                     sum(len(walk.read_numbers) for walk in chosen),
                     freed,
-                    1000 * freed / lines,
+                    len({name for walk in chosen for name in walk.freed_names}),
+                    rate_per_thousand_lines(chosen),
                     landed,
                     1000 * landed / lines,
                 )
+            draws = [
+                walk
+                for walk in self._chosen(RandomWalk.load())
+                if walk.skips_too_large is skips_too_large
+            ]
+            lines = sum(walk.read_line_count for walk in draws)
+            freed = sum(walk.freed_count for walk in draws)
+            logger.info(
+                "  random, mean of 100 draws a date: %.0f lines read; freed %.0f = %.2f "
+                "per 1,000 lines",
+                lines,
+                freed,
+                rate_per_thousand_lines(draws),
+            )
+
+
+@dataclass(frozen=True, kw_only=True)
+class DayComparison:
+    """
+    Reading orders compared day by day, a pull request too large for the budget skipped.
+    """
+
+    walks: list[ReadingWalk]
+    """
+    The walk of each order on each day compared.
+    """
+
+    @cached_property
+    def freed_counts(self) -> dict[ReadingOrder, dict[date, int]]:
+        """
+        How many steps each order freed on each day.
+        """
+        return {
+            order: {
+                walk.made_on: walk.freed_count
+                for walk in self.walks
+                if walk.order is order
+            }
+            for order in COMPARED_ORDERS
+        }
+
+    def report(self) -> None:
+        """
+        Print what each order freed, and on how many days each freed more, as many and
+        fewer than another.
+        """
+        for order, counts in self.freed_counts.items():
+            chosen = [walk for walk in self.walks if walk.order is order]
+            logger.info(
+                "  %s: %d different steps freed by reading %d different pull requests "
+                "over %d days",
+                order,
+                len({name for walk in chosen for name in walk.freed_names}),
+                len({number for walk in chosen for number in walk.read_numbers}),
+                len(counts),
+            )
+        logger.info("days on which one frees more/as many/fewer than another:")
+        for order, other in combinations(COMPARED_ORDERS, 2):
+            logger.info(
+                "  %s against %s: %s (to 30 November %s, after it %s)",
+                order,
+                other,
+                self.days_won(order=order, other=other),
+                *(
+                    DayComparison(
+                        walks=[
+                            walk
+                            for walk in self.walks
+                            if (walk.made_on <= LAST_DAY_OF_FIRST_HALF) is is_first
+                        ]
+                    ).days_won(order=order, other=other)
+                    for is_first in (True, False)
+                ),
+            )
+
+    def days_won(self, *, order: ReadingOrder, other: ReadingOrder) -> str:
+        """
+        :param order: One order.
+        :param other: Another.
+        :return: On how many days the one freed more/as many/fewer steps.
+        """
+        differences = [
+            count - self.freed_counts[other][day]
+            for day, count in self.freed_counts[order].items()
+        ]
+        more = sum(difference > 0 for difference in differences)
+        fewer = sum(difference < 0 for difference in differences)
+        return f"{more}/{len(differences) - more - fewer}/{fewer}"
+
+
+def rate_per_thousand_lines(walks: Iterable[ReadingWalk | RandomWalk]) -> float:
+    """
+    :param walks: What was read on some days.
+    :return: The steps freed for each 1,000 lines read.
+    """
+    walks = list(walks)
+    lines = sum(walk.read_line_count for walk in walks)
+    return 1000 * sum(walk.freed_count for walk in walks) / lines
 
 
 def share_text(outcomes: list[bool]) -> str:
@@ -189,3 +353,7 @@ if __name__ == "__main__":
     logger.setLevel(logging.INFO)
     for takes_test_cases in (False, True):
         Judgement(takes_test_cases=takes_test_cases).report()
+    logger.info("\n\nALL DATES, only the reading orders")
+    DayComparison(
+        walks=[walk for walk in ReadingWalk.load() if walk.skips_too_large]
+    ).report()

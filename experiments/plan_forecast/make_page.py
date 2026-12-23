@@ -1,11 +1,12 @@
 """
 Writes ``forecast.html``: the backtest's outcome, today's plans played through, and the
-pull requests to review first. Run with ``python experiments/plan_forecast/make_page.py``.
+pull requests to review first. Run after ``measure.py`` with ``python experiments/plan_forecast/make_page.py``.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, replace
 from functools import cached_property
@@ -16,15 +17,18 @@ from cases import (
     FIRST_TEST_DAY,
     LAST_KNOWN_DAY,
     LandedCount,
+    RandomWalk,
     ReadingOrder,
     ReadingWalk,
+    StockLanding,
 )
+from judge import DayComparison, rate_per_thousand_lines
 from measure import NOTES_COMMIT, ReadingRun, WhatHappened
+from recommender_order import RecommenderOrder
 
 from basstler.recommender.forecast.completion import CompletionForecast
 from basstler.recommender.forecast.pace import ONE_DAY
 from basstler.recommender.forecast.played_future import PlayedFuture
-from basstler.recommender.forecast.review_order import ReviewOrder
 from basstler.recommender.forecast.track_record import Forecaster
 from basstler.text_file import TextFile
 
@@ -97,15 +101,72 @@ class ReviewRow:
     How many steps wait on it.
     """
 
-    days_saved: float
+    recommender_place: int | None
     """
-    How much earlier those land, added together.
+    Its place in the existing recommender's order, ``None`` when that does not list it.
     """
 
-    plain_rank: int
+
+@dataclass(frozen=True, kw_only=True)
+class OrderRow:
     """
-    Its place when ranked by waiting steps per line alone.
+    What one reading order set free on the test dates.
     """
+
+    name: str
+    """
+    The order.
+    """
+
+    freed_per_thousand_lines: float
+    """
+    The steps set free for each 1,000 lines read.
+    """
+
+    different_step_count: int | None
+    """
+    How many different steps it set free, ``None`` for random orders.
+    """
+
+    against_recommender: str | None
+    """
+    On how many days it set free more, as many and fewer steps than the existing
+    recommender, ``None`` when not compared.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class OpenShare:
+    """
+    How many of the pull requests open on some days merged in the 14 days after.
+    """
+
+    merged_count: int
+    """
+    How many merged.
+    """
+
+    open_count: int
+    """
+    How many were open.
+    """
+
+    @classmethod
+    def of_dates(cls, *, are_test_dates: bool) -> OpenShare:
+        """
+        :param are_test_dates: Whether of the test dates, instead of those the model was
+            chosen on.
+        :return: The sums over those dates.
+        """
+        stocks = [
+            stock
+            for stock in StockLanding.load()
+            if stock.is_test_case is are_test_dates
+        ]
+        return cls(
+            merged_count=sum(stock.landed_open_count for stock in stocks),
+            open_count=sum(stock.open_count for stock in stocks),
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -165,44 +226,81 @@ class ForecastPage:
 
     def review_rows(self) -> Iterator[ReviewRow]:
         """
-        :return: The pull requests to review first, the best first.
+        :return: The smallest pull requests that anything waits on, each picked as if
+            those before it had merged.
         """
         work = self.future.work
-        plain = ReadingRun(work=work, line_budget=10**9, skips_too_large=False)
-        plain.read_by(
-            rank=lambda position: (
-                -plain.unread_waiting_count(position)
-                / max(plain.line_count(position), 1),
-                plain.line_count(position),
-            )
-        )
-        future = PlayedFuture.play(
-            history=self.forecaster.history, day=work.day, day_count=28
-        )
-        for gain in ReviewOrder(future=future).pick(
-            count=self.shown_pull_request_count
-        ):
-            pull_request = gain.step.pull_request
-            position = work.positions_by_pull_request[pull_request.number]
+        run = ReadingRun(work=work, line_budget=sys.maxsize, skips_too_large=False)
+        waiting_counts: dict[int, int] = {}
+
+        def rank(position: int) -> tuple[float, ...]:
+            """
+            :param position: An open pull request's step.
+            :return: Its rank, once how much waits on it is noted.
+            """
+            waiting_counts[position] = run.unread_waiting_count(position)
+            return run.rank_waited_on(position)
+
+        run.read_by(rank=rank)
+        numbers = RecommenderOrder(
+            history=self.forecaster.history, day=work.day, counts_stacks=False
+        ).ranked_numbers
+        places = {number: place for place, number in enumerate(numbers, start=1)}
+        for position in run.read_positions[: self.shown_pull_request_count]:
+            pull_request = work.steps[position].pull_request
             yield ReviewRow(
                 number=pull_request.number,
                 title=pull_request.title,
                 lines=pull_request.changed_line_count,
-                waiting=len(gain.waiting_steps),
-                days_saved=gain.days_saved,
-                plain_rank=plain.read_positions.index(position) + 1,
+                waiting=waiting_counts[position],
+                recommender_place=places.get(pull_request.number),
             )
+
+    @staticmethod
+    def order_rows() -> Iterator[OrderRow]:
+        """
+        :return: Every order shown, on the test dates, one too large being skipped.
+        """
+        walks = [
+            walk
+            for walk in ReadingWalk.load()
+            if walk.is_test_case and walk.skips_too_large
+        ]
+        comparison = DayComparison(walks=walks)
+        for order in ReadingOrder:
+            if order is ReadingOrder.RECOMMENDER_WITH_STACKS:
+                continue
+            chosen = [walk for walk in walks if walk.order is order]
+            yield OrderRow(
+                name=order,
+                freed_per_thousand_lines=rate_per_thousand_lines(chosen),
+                different_step_count=len(
+                    {name for walk in chosen for name in walk.freed_names}
+                ),
+                against_recommender=comparison.days_won(
+                    order=order, other=ReadingOrder.RECOMMENDER
+                )
+                if order is not ReadingOrder.RECOMMENDER
+                else None,
+            )
+        yield OrderRow(
+            name="random",
+            freed_per_thousand_lines=rate_per_thousand_lines(
+                [
+                    walk
+                    for walk in RandomWalk.load()
+                    if walk.is_test_case and walk.skips_too_large
+                ]
+            ),
+            different_step_count=None,
+            against_recommender=None,
+        )
 
     def write(self) -> None:
         """
         Write the page beside its template.
         """
         record = self.forecaster.track_record_on(day=self.future.work.day)
-        walks = [
-            walk
-            for walk in ReadingWalk.load()
-            if walk.is_test_case and not walk.skips_too_large
-        ]
         data = {
             "notes_commit": NOTES_COMMIT,
             "first_test_day": FIRST_TEST_DAY.isoformat(),
@@ -218,14 +316,9 @@ class ForecastPage:
             ],
             "plans": [asdict(row) for row in self.plan_rows()],
             "reviews": [asdict(row) for row in self.review_rows()],
-            "orders": [
-                {
-                    "name": order,
-                    "freed": sum(w.freed_count for w in walks if w.order is order),
-                    "lines": sum(w.read_line_count for w in walks if w.order is order),
-                }
-                for order in ReadingOrder
-            ],
+            "orders": [asdict(row) for row in self.order_rows()],
+            "open_before": asdict(OpenShare.of_dates(are_test_dates=False)),
+            "open_after": asdict(OpenShare.of_dates(are_test_dates=True)),
         }
         template = TextFile(path=EXPERIMENT_DIRECTORY / "page_template.html").read()
         TextFile(path=EXPERIMENT_DIRECTORY / "forecast.html").write(

@@ -9,19 +9,79 @@ merges of the repository within 14 days: 21 cases; 9-of-10 'at least' true in 19
 items landed per plan within 14 days: 215 cases; 9-of-10 'at least' true in 207 of 215 (96%); median error forecast 1.00, guess 2.00 (mean 1.13, 3.16); landed 242, forecast 262, guess 693; guess never above the open steps: median 2.00, mean 2.14
 the command prints a date on 0 of 21 days
 9-of-10 dates of a plan: true in 8 of 8 (100%); printed: none of 0; withheld: 8 of 8 (100%)
+  they are of 5 different ones; of those that came true 7 had landed, the others were taken out of the plans
 9-of-10 dates of a step: true in 111 of 153 (73%); printed: none of 0; withheld: 111 of 153 (73%)
+  they are of 55 different ones; of those that came true 98 had landed, the others were taken out of the plans
+open pull requests that landed within 14 days: 100 of 217 (46%)
+steps without one that landed within 14 days: 161 of 2249 (7%)
 reading, one too large for the budget ends it:
-  really merged          21 dates, 248601 lines read,  100 pull requests; freed 101 = 0.41 per 1,000 lines; of them landed later  41 = 0.16
-  oldest first           21 dates, 210607 lines read,   93 pull requests; freed  84 = 0.40 per 1,000 lines; of them landed later  31 = 0.15
-  smallest first         21 dates, 213667 lines read,  118 pull requests; freed  83 = 0.39 per 1,000 lines; of them landed later  21 = 0.10
-  review-next            21 dates, 234671 lines read,   97 pull requests; freed 160 = 0.68 per 1,000 lines; of them landed later  33 = 0.14
-  most waiting per line  21 dates, 234948 lines read,   90 pull requests; freed 163 = 0.69 per 1,000 lines; of them landed later  46 = 0.20
+  really merged          21 dates, 248601 lines read,  100 pull requests; freed 101 (28 different) = 0.41 per 1,000 lines; of them landed later  41 = 0.16
+  oldest first           21 dates, 210607 lines read,   93 pull requests; freed  84 (30 different) = 0.40 per 1,000 lines; of them landed later  31 = 0.15
+  smallest first         21 dates, 213667 lines read,  118 pull requests; freed  83 (28 different) = 0.39 per 1,000 lines; of them landed later  21 = 0.10
+  review-next            21 dates, 234671 lines read,   97 pull requests; freed 160 (47 different) = 0.68 per 1,000 lines; of them landed later  33 = 0.14
+  most waiting per line  21 dates, 234948 lines read,   90 pull requests; freed 163 (46 different) = 0.69 per 1,000 lines; of them landed later  46 = 0.20
+  most directly waiting per line 21 dates, 233901 lines read,   92 pull requests; freed 159 (42 different) = 0.68 per 1,000 lines; of them landed later  46 = 0.20
+  smallest waited on     21 dates, 229840 lines read,   97 pull requests; freed 125 (48 different) = 0.54 per 1,000 lines; of them landed later  24 = 0.10
+  existing recommender   21 dates, 208945 lines read,   71 pull requests; freed 144 (39 different) = 0.69 per 1,000 lines; of them landed later  46 = 0.22
+  existing recommender, stacks counted 21 dates, 213555 lines read,   72 pull requests; freed 145 (39 different) = 0.68 per 1,000 lines; of them landed later  46 = 0.22
+  random, mean of 100 draws a date: 212684 lines read; freed 74 = 0.35 per 1,000 lines
 reading, one too large for the budget is skipped:
-  really merged          21 dates, 248601 lines read,  100 pull requests; freed 101 = 0.41 per 1,000 lines; of them landed later  41 = 0.16
-  oldest first           21 dates, 225939 lines read,  112 pull requests; freed  93 = 0.41 per 1,000 lines; of them landed later  31 = 0.14
-  smallest first         21 dates, 213667 lines read,  118 pull requests; freed  83 = 0.39 per 1,000 lines; of them landed later  21 = 0.10
-  review-next            21 dates, 243756 lines read,  115 pull requests; freed 160 = 0.66 per 1,000 lines; of them landed later  33 = 0.14
-  most waiting per line  21 dates, 242540 lines read,  105 pull requests; freed 166 = 0.68 per 1,000 lines; of them landed later  46 = 0.19
+  really merged          21 dates, 248601 lines read,  100 pull requests; freed 101 (28 different) = 0.41 per 1,000 lines; of them landed later  41 = 0.16
+  oldest first           21 dates, 225939 lines read,  112 pull requests; freed  93 (35 different) = 0.41 per 1,000 lines; of them landed later  31 = 0.14
+  smallest first         21 dates, 213667 lines read,  118 pull requests; freed  83 (28 different) = 0.39 per 1,000 lines; of them landed later  21 = 0.10
+  review-next            21 dates, 243756 lines read,  115 pull requests; freed 160 (47 different) = 0.66 per 1,000 lines; of them landed later  33 = 0.14
+  most waiting per line  21 dates, 242540 lines read,  105 pull requests; freed 166 (46 different) = 0.68 per 1,000 lines; of them landed later  46 = 0.19
+  most directly waiting per line 21 dates, 241516 lines read,  108 pull requests; freed 159 (42 different) = 0.66 per 1,000 lines; of them landed later  46 = 0.19
+  smallest waited on     21 dates, 240777 lines read,  116 pull requests; freed 125 (48 different) = 0.52 per 1,000 lines; of them landed later  24 = 0.10
+  existing recommender   21 dates, 245084 lines read,  106 pull requests; freed 152 (45 different) = 0.62 per 1,000 lines; of them landed later  46 = 0.19
+  existing recommender, stacks counted 21 dates, 243365 lines read,  105 pull requests; freed 157 (46 different) = 0.65 per 1,000 lines; of them landed later  46 = 0.19
+  random, mean of 100 draws a date: 233480 lines read; freed 81 = 0.35 per 1,000 lines
+  existing recommender: 45 different steps freed by reading 41 different pull requests over 21 days
+  most waiting per line: 46 different steps freed by reading 40 different pull requests over 21 days
+  most directly waiting per line: 42 different steps freed by reading 39 different pull requests over 21 days
+  smallest waited on: 48 different steps freed by reading 46 different pull requests over 21 days
+  existing recommender, stacks counted: 46 different steps freed by reading 40 different pull requests over 21 days
+  review-next: 47 different steps freed by reading 42 different pull requests over 21 days
+  smallest first: 28 different steps freed by reading 43 different pull requests over 21 days
+  really merged: 28 different steps freed by reading 35 different pull requests over 21 days
+  oldest first: 35 different steps freed by reading 38 different pull requests over 21 days
+days on which one frees more/as many/fewer than another:
+  existing recommender against most waiting per line: 0/16/5 (to 30 November 0/16/5, after it 0/0/0)
+  existing recommender against most directly waiting per line: 1/17/3 (to 30 November 1/17/3, after it 0/0/0)
+  existing recommender against smallest waited on: 7/14/0 (to 30 November 7/14/0, after it 0/0/0)
+  existing recommender against existing recommender, stacks counted: 0/16/5 (to 30 November 0/16/5, after it 0/0/0)
+  existing recommender against review-next: 2/16/3 (to 30 November 2/16/3, after it 0/0/0)
+  existing recommender against smallest first: 10/11/0 (to 30 November 10/11/0, after it 0/0/0)
+  existing recommender against really merged: 10/11/0 (to 30 November 10/11/0, after it 0/0/0)
+  existing recommender against oldest first: 12/9/0 (to 30 November 12/9/0, after it 0/0/0)
+  most waiting per line against most directly waiting per line: 3/18/0 (to 30 November 3/18/0, after it 0/0/0)
+  most waiting per line against smallest waited on: 7/14/0 (to 30 November 7/14/0, after it 0/0/0)
+  most waiting per line against existing recommender, stacks counted: 4/17/0 (to 30 November 4/17/0, after it 0/0/0)
+  most waiting per line against review-next: 4/16/1 (to 30 November 4/16/1, after it 0/0/0)
+  most waiting per line against smallest first: 10/11/0 (to 30 November 10/11/0, after it 0/0/0)
+  most waiting per line against really merged: 13/8/0 (to 30 November 13/8/0, after it 0/0/0)
+  most waiting per line against oldest first: 12/9/0 (to 30 November 12/9/0, after it 0/0/0)
+  most directly waiting per line against smallest waited on: 7/14/0 (to 30 November 7/14/0, after it 0/0/0)
+  most directly waiting per line against existing recommender, stacks counted: 3/16/2 (to 30 November 3/16/2, after it 0/0/0)
+  most directly waiting per line against review-next: 3/16/2 (to 30 November 3/16/2, after it 0/0/0)
+  most directly waiting per line against smallest first: 10/11/0 (to 30 November 10/11/0, after it 0/0/0)
+  most directly waiting per line against really merged: 13/8/0 (to 30 November 13/8/0, after it 0/0/0)
+  most directly waiting per line against oldest first: 12/9/0 (to 30 November 12/9/0, after it 0/0/0)
+  smallest waited on against existing recommender, stacks counted: 0/14/7 (to 30 November 0/14/7, after it 0/0/0)
+  smallest waited on against review-next: 0/14/7 (to 30 November 0/14/7, after it 0/0/0)
+  smallest waited on against smallest first: 9/12/0 (to 30 November 9/12/0, after it 0/0/0)
+  smallest waited on against really merged: 7/11/3 (to 30 November 7/11/3, after it 0/0/0)
+  smallest waited on against oldest first: 9/9/3 (to 30 November 9/9/3, after it 0/0/0)
+  existing recommender, stacks counted against review-next: 4/14/3 (to 30 November 4/14/3, after it 0/0/0)
+  existing recommender, stacks counted against smallest first: 10/11/0 (to 30 November 10/11/0, after it 0/0/0)
+  existing recommender, stacks counted against really merged: 13/8/0 (to 30 November 13/8/0, after it 0/0/0)
+  existing recommender, stacks counted against oldest first: 12/9/0 (to 30 November 12/9/0, after it 0/0/0)
+  review-next against smallest first: 10/11/0 (to 30 November 10/11/0, after it 0/0/0)
+  review-next against really merged: 12/9/0 (to 30 November 12/9/0, after it 0/0/0)
+  review-next against oldest first: 12/9/0 (to 30 November 12/9/0, after it 0/0/0)
+  smallest first against really merged: 5/7/9 (to 30 November 5/7/9, after it 0/0/0)
+  smallest first against oldest first: 5/12/4 (to 30 November 5/12/4, after it 0/0/0)
+  really merged against oldest first: 5/9/7 (to 30 November 5/9/7, after it 0/0/0)
 
 TEST DATES
 of 578 merges within 7 days, 81 were of pull requests already open
@@ -32,16 +92,125 @@ merges of the repository within 14 days: 17 cases; 9-of-10 'at least' true in 11
 items landed per plan within 14 days: 228 cases; 9-of-10 'at least' true in 197 of 228 (86%); median error forecast 1.00, guess 1.00 (mean 1.12, 2.16); landed 145, forecast 222, guess 425; guess never above the open steps: median 1.00, mean 1.86
 the command prints a date on 13 of 30 days
 9-of-10 dates of a plan: true in none of 0; printed: none of 0; withheld: none of 0
+  they are of 0 different ones; of those that came true 0 had landed, the others were taken out of the plans
 9-of-10 dates of a step: true in 38 of 112 (34%); printed: 28 of 89 (31%); withheld: 10 of 23 (43%)
+  they are of 31 different ones; of those that came true 29 had landed, the others were taken out of the plans
+open pull requests that landed within 14 days: 69 of 874 (8%)
+steps without one that landed within 14 days: 89 of 3765 (2%)
 reading, one too large for the budget ends it:
-  really merged          17 dates, 123784 lines read,   69 pull requests; freed  44 = 0.36 per 1,000 lines; of them landed later   4 = 0.03
-  oldest first           17 dates,  88343 lines read,   21 pull requests; freed  28 = 0.32 per 1,000 lines; of them landed later   0 = 0.00
-  smallest first         17 dates, 112273 lines read,  129 pull requests; freed  67 = 0.60 per 1,000 lines; of them landed later   1 = 0.01
-  review-next            17 dates,  91974 lines read,   34 pull requests; freed  74 = 0.80 per 1,000 lines; of them landed later   0 = 0.00
-  most waiting per line  17 dates,  87093 lines read,   39 pull requests; freed  81 = 0.93 per 1,000 lines; of them landed later   1 = 0.01
+  really merged          17 dates, 123784 lines read,   69 pull requests; freed  44 (28 different) = 0.36 per 1,000 lines; of them landed later   4 = 0.03
+  oldest first           17 dates,  88343 lines read,   21 pull requests; freed  28 (7 different) = 0.32 per 1,000 lines; of them landed later   0 = 0.00
+  smallest first         17 dates, 112273 lines read,  129 pull requests; freed  67 (24 different) = 0.60 per 1,000 lines; of them landed later   1 = 0.01
+  review-next            17 dates,  91974 lines read,   34 pull requests; freed  74 (18 different) = 0.80 per 1,000 lines; of them landed later   0 = 0.00
+  most waiting per line  17 dates,  87093 lines read,   39 pull requests; freed  81 (28 different) = 0.93 per 1,000 lines; of them landed later   1 = 0.01
+  most directly waiting per line 17 dates, 111255 lines read,   70 pull requests; freed 119 (40 different) = 1.07 per 1,000 lines; of them landed later   3 = 0.03
+  smallest waited on     17 dates, 105038 lines read,   75 pull requests; freed 109 (36 different) = 1.04 per 1,000 lines; of them landed later   3 = 0.03
+  existing recommender   17 dates,  97375 lines read,   38 pull requests; freed  63 (29 different) = 0.65 per 1,000 lines; of them landed later   4 = 0.04
+  existing recommender, stacks counted 17 dates,  97375 lines read,   38 pull requests; freed  63 (29 different) = 0.65 per 1,000 lines; of them landed later   4 = 0.04
+  random, mean of 100 draws a date: 85962 lines read; freed 34 = 0.40 per 1,000 lines
 reading, one too large for the budget is skipped:
-  really merged          17 dates, 123784 lines read,   69 pull requests; freed  44 = 0.36 per 1,000 lines; of them landed later   4 = 0.03
-  oldest first           17 dates, 115845 lines read,   85 pull requests; freed  47 = 0.41 per 1,000 lines; of them landed later   0 = 0.00
-  smallest first         17 dates, 112273 lines read,  129 pull requests; freed  67 = 0.60 per 1,000 lines; of them landed later   1 = 0.01
-  review-next            17 dates, 121598 lines read,   96 pull requests; freed 100 = 0.82 per 1,000 lines; of them landed later   0 = 0.00
-  most waiting per line  17 dates, 118281 lines read,  100 pull requests; freed 112 = 0.95 per 1,000 lines; of them landed later   1 = 0.01
+  really merged          17 dates, 123784 lines read,   69 pull requests; freed  44 (28 different) = 0.36 per 1,000 lines; of them landed later   4 = 0.03
+  oldest first           17 dates, 115845 lines read,   85 pull requests; freed  47 (11 different) = 0.41 per 1,000 lines; of them landed later   0 = 0.00
+  smallest first         17 dates, 112273 lines read,  129 pull requests; freed  67 (24 different) = 0.60 per 1,000 lines; of them landed later   1 = 0.01
+  review-next            17 dates, 121598 lines read,   96 pull requests; freed 100 (25 different) = 0.82 per 1,000 lines; of them landed later   0 = 0.00
+  most waiting per line  17 dates, 118281 lines read,  100 pull requests; freed 112 (35 different) = 0.95 per 1,000 lines; of them landed later   1 = 0.01
+  most directly waiting per line 17 dates, 118279 lines read,  107 pull requests; freed 122 (41 different) = 1.03 per 1,000 lines; of them landed later   3 = 0.03
+  smallest waited on     17 dates, 115455 lines read,  119 pull requests; freed 109 (36 different) = 0.94 per 1,000 lines; of them landed later   3 = 0.03
+  existing recommender   17 dates, 120573 lines read,   87 pull requests; freed  84 (35 different) = 0.70 per 1,000 lines; of them landed later   4 = 0.03
+  existing recommender, stacks counted 17 dates, 120573 lines read,   87 pull requests; freed  84 (35 different) = 0.70 per 1,000 lines; of them landed later   4 = 0.03
+  random, mean of 100 draws a date: 119959 lines read; freed 54 = 0.45 per 1,000 lines
+  existing recommender: 35 different steps freed by reading 29 different pull requests over 17 days
+  most waiting per line: 35 different steps freed by reading 26 different pull requests over 17 days
+  most directly waiting per line: 41 different steps freed by reading 27 different pull requests over 17 days
+  smallest waited on: 36 different steps freed by reading 30 different pull requests over 17 days
+  existing recommender, stacks counted: 35 different steps freed by reading 29 different pull requests over 17 days
+  review-next: 25 different steps freed by reading 23 different pull requests over 17 days
+  smallest first: 24 different steps freed by reading 33 different pull requests over 17 days
+  really merged: 28 different steps freed by reading 29 different pull requests over 17 days
+  oldest first: 11 different steps freed by reading 18 different pull requests over 17 days
+days on which one frees more/as many/fewer than another:
+  existing recommender against most waiting per line: 0/8/9 (to 30 November 0/3/5, after it 0/5/4)
+  existing recommender against most directly waiting per line: 0/7/10 (to 30 November 0/3/5, after it 0/4/5)
+  existing recommender against smallest waited on: 0/7/10 (to 30 November 0/3/5, after it 0/4/5)
+  existing recommender against existing recommender, stacks counted: 0/17/0 (to 30 November 0/8/0, after it 0/9/0)
+  existing recommender against review-next: 1/8/8 (to 30 November 1/4/3, after it 0/4/5)
+  existing recommender against smallest first: 9/5/3 (to 30 November 4/1/3, after it 5/4/0)
+  existing recommender against really merged: 11/6/0 (to 30 November 7/1/0, after it 4/5/0)
+  existing recommender against oldest first: 9/8/0 (to 30 November 4/4/0, after it 5/4/0)
+  most waiting per line against most directly waiting per line: 0/13/4 (to 30 November 0/8/0, after it 0/5/4)
+  most waiting per line against smallest waited on: 4/11/2 (to 30 November 2/6/0, after it 2/5/2)
+  most waiting per line against existing recommender, stacks counted: 9/8/0 (to 30 November 5/3/0, after it 4/5/0)
+  most waiting per line against review-next: 5/11/1 (to 30 November 5/3/0, after it 0/8/1)
+  most waiting per line against smallest first: 13/4/0 (to 30 November 7/1/0, after it 6/3/0)
+  most waiting per line against really merged: 12/5/0 (to 30 November 7/1/0, after it 5/4/0)
+  most waiting per line against oldest first: 13/4/0 (to 30 November 7/1/0, after it 6/3/0)
+  most directly waiting per line against smallest waited on: 6/10/1 (to 30 November 2/6/0, after it 4/4/1)
+  most directly waiting per line against existing recommender, stacks counted: 10/7/0 (to 30 November 5/3/0, after it 5/4/0)
+  most directly waiting per line against review-next: 9/8/0 (to 30 November 5/3/0, after it 4/5/0)
+  most directly waiting per line against smallest first: 13/4/0 (to 30 November 7/1/0, after it 6/3/0)
+  most directly waiting per line against really merged: 12/5/0 (to 30 November 7/1/0, after it 5/4/0)
+  most directly waiting per line against oldest first: 13/4/0 (to 30 November 7/1/0, after it 6/3/0)
+  smallest waited on against existing recommender, stacks counted: 10/7/0 (to 30 November 5/3/0, after it 5/4/0)
+  smallest waited on against review-next: 7/8/2 (to 30 November 5/3/0, after it 2/5/2)
+  smallest waited on against smallest first: 13/4/0 (to 30 November 7/1/0, after it 6/3/0)
+  smallest waited on against really merged: 13/4/0 (to 30 November 7/1/0, after it 6/3/0)
+  smallest waited on against oldest first: 13/4/0 (to 30 November 7/1/0, after it 6/3/0)
+  existing recommender, stacks counted against review-next: 1/8/8 (to 30 November 1/4/3, after it 0/4/5)
+  existing recommender, stacks counted against smallest first: 9/5/3 (to 30 November 4/1/3, after it 5/4/0)
+  existing recommender, stacks counted against really merged: 11/6/0 (to 30 November 7/1/0, after it 4/5/0)
+  existing recommender, stacks counted against oldest first: 9/8/0 (to 30 November 4/4/0, after it 5/4/0)
+  review-next against smallest first: 13/4/0 (to 30 November 7/1/0, after it 6/3/0)
+  review-next against really merged: 12/5/0 (to 30 November 7/1/0, after it 5/4/0)
+  review-next against oldest first: 13/4/0 (to 30 November 7/1/0, after it 6/3/0)
+  smallest first against really merged: 8/8/1 (to 30 November 5/3/0, after it 3/5/1)
+  smallest first against oldest first: 9/6/2 (to 30 November 6/2/0, after it 3/4/2)
+  really merged against oldest first: 4/7/6 (to 30 November 1/3/4, after it 3/4/2)
+
+
+ALL DATES, only the reading orders
+  existing recommender: 72 different steps freed by reading 65 different pull requests over 38 days
+  most waiting per line: 71 different steps freed by reading 59 different pull requests over 38 days
+  most directly waiting per line: 76 different steps freed by reading 62 different pull requests over 38 days
+  smallest waited on: 81 different steps freed by reading 74 different pull requests over 38 days
+  existing recommender, stacks counted: 73 different steps freed by reading 64 different pull requests over 38 days
+  review-next: 63 different steps freed by reading 57 different pull requests over 38 days
+  smallest first: 50 different steps freed by reading 74 different pull requests over 38 days
+  really merged: 56 different steps freed by reading 63 different pull requests over 38 days
+  oldest first: 40 different steps freed by reading 51 different pull requests over 38 days
+days on which one frees more/as many/fewer than another:
+  existing recommender against most waiting per line: 0/24/14 (to 30 November 0/19/10, after it 0/5/4)
+  existing recommender against most directly waiting per line: 1/24/13 (to 30 November 1/20/8, after it 0/4/5)
+  existing recommender against smallest waited on: 7/21/10 (to 30 November 7/17/5, after it 0/4/5)
+  existing recommender against existing recommender, stacks counted: 0/33/5 (to 30 November 0/24/5, after it 0/9/0)
+  existing recommender against review-next: 3/24/11 (to 30 November 3/20/6, after it 0/4/5)
+  existing recommender against smallest first: 19/16/3 (to 30 November 14/12/3, after it 5/4/0)
+  existing recommender against really merged: 21/17/0 (to 30 November 17/12/0, after it 4/5/0)
+  existing recommender against oldest first: 21/17/0 (to 30 November 16/13/0, after it 5/4/0)
+  most waiting per line against most directly waiting per line: 3/31/4 (to 30 November 3/26/0, after it 0/5/4)
+  most waiting per line against smallest waited on: 11/25/2 (to 30 November 9/20/0, after it 2/5/2)
+  most waiting per line against existing recommender, stacks counted: 13/25/0 (to 30 November 9/20/0, after it 4/5/0)
+  most waiting per line against review-next: 9/27/2 (to 30 November 9/19/1, after it 0/8/1)
+  most waiting per line against smallest first: 23/15/0 (to 30 November 17/12/0, after it 6/3/0)
+  most waiting per line against really merged: 25/13/0 (to 30 November 20/9/0, after it 5/4/0)
+  most waiting per line against oldest first: 25/13/0 (to 30 November 19/10/0, after it 6/3/0)
+  most directly waiting per line against smallest waited on: 13/24/1 (to 30 November 9/20/0, after it 4/4/1)
+  most directly waiting per line against existing recommender, stacks counted: 13/23/2 (to 30 November 8/19/2, after it 5/4/0)
+  most directly waiting per line against review-next: 12/24/2 (to 30 November 8/19/2, after it 4/5/0)
+  most directly waiting per line against smallest first: 23/15/0 (to 30 November 17/12/0, after it 6/3/0)
+  most directly waiting per line against really merged: 25/13/0 (to 30 November 20/9/0, after it 5/4/0)
+  most directly waiting per line against oldest first: 25/13/0 (to 30 November 19/10/0, after it 6/3/0)
+  smallest waited on against existing recommender, stacks counted: 10/21/7 (to 30 November 5/17/7, after it 5/4/0)
+  smallest waited on against review-next: 7/22/9 (to 30 November 5/17/7, after it 2/5/2)
+  smallest waited on against smallest first: 22/16/0 (to 30 November 16/13/0, after it 6/3/0)
+  smallest waited on against really merged: 20/15/3 (to 30 November 14/12/3, after it 6/3/0)
+  smallest waited on against oldest first: 22/13/3 (to 30 November 16/10/3, after it 6/3/0)
+  existing recommender, stacks counted against review-next: 5/22/11 (to 30 November 5/18/6, after it 0/4/5)
+  existing recommender, stacks counted against smallest first: 19/16/3 (to 30 November 14/12/3, after it 5/4/0)
+  existing recommender, stacks counted against really merged: 24/14/0 (to 30 November 20/9/0, after it 4/5/0)
+  existing recommender, stacks counted against oldest first: 21/17/0 (to 30 November 16/13/0, after it 5/4/0)
+  review-next against smallest first: 23/15/0 (to 30 November 17/12/0, after it 6/3/0)
+  review-next against really merged: 24/14/0 (to 30 November 19/10/0, after it 5/4/0)
+  review-next against oldest first: 25/13/0 (to 30 November 19/10/0, after it 6/3/0)
+  smallest first against really merged: 13/15/10 (to 30 November 10/10/9, after it 3/5/1)
+  smallest first against oldest first: 14/18/6 (to 30 November 11/14/4, after it 3/4/2)
+  really merged against oldest first: 9/16/13 (to 30 November 6/12/11, after it 3/4/2)

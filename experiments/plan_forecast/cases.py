@@ -172,7 +172,12 @@ class NamedDate(RecordedCase):
 
     came_true: bool
     """
-    Whether the work was done by the end of it.
+    Whether the work was done or taken out of the plans by the end of it.
+    """
+
+    had_landed: bool
+    """
+    Whether all of it had landed by then.
     """
 
 
@@ -230,6 +235,26 @@ class ReadingOrder(StrEnum):
     The most steps waiting on it for each line first, without playing anything.
     """
 
+    MOST_DIRECTLY_WAITING_PER_LINE = "most directly waiting per line"
+    """
+    The same, counting only the steps that wait on it themselves.
+    """
+
+    SMALLEST_WAITED_ON = "smallest waited on"
+    """
+    The fewest lines first among those anything waits on, then the fewest of the rest.
+    """
+
+    RECOMMENDER = "existing recommender"
+    """
+    As the recommender ranked them on that day, then those it does not list.
+    """
+
+    RECOMMENDER_WITH_STACKS = "existing recommender, stacks counted"
+    """
+    The same, with the pull requests stacked on one counted as waiting on it.
+    """
+
 
 class ReadingWalk(RecordedCase):
     """
@@ -267,7 +292,67 @@ class ReadingWalk(RecordedCase):
     How many steps wait on nothing any more.
     """
 
+    freed_names: tuple[str, ...]
+    """
+    Their names.
+    """
+
     freed_and_landed_count: int
     """
     How many of those really landed later.
+    """
+
+
+class RandomWalk(RecordedCase):
+    """
+    What reading in random orders freed on average: what chance alone does.
+    """
+
+    skips_too_large: bool
+    """
+    As :attr:`ReadingWalk.skips_too_large`.
+    """
+
+    draw_count: int
+    """
+    How many random orders were read.
+    """
+
+    read_line_count: float
+    """
+    The lines read, averaged over the draws.
+    """
+
+    freed_count: float
+    """
+    The steps that wait on nothing any more, averaged over the draws.
+    """
+
+
+# %% whether known work lands at all
+
+
+class StockLanding(RecordedCase):
+    """
+    How much of the work known on one day landed in the 14 days after it.
+    """
+
+    open_count: int
+    """
+    How many pull requests were open.
+    """
+
+    landed_open_count: int
+    """
+    How many of them merged.
+    """
+
+    unopened_count: int
+    """
+    How many plan steps had no open pull request.
+    """
+
+    landed_unopened_count: int
+    """
+    How many of them landed.
     """

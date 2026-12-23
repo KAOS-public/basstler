@@ -1,0 +1,20 @@
+open at the first moment of 2026-11-05: 0
+open at the first moment of 2026-11-25: 40
+open at the first moment of 2026-12-23: 85
+opened since 2026-11-08, merged within a day: 163 of 299 (55%)
+of those still open after a week, merged within the next: 5 of 66 (8%)
+open: 87; listed by the recommender: 50; stacked on another open one: 58, of which no plan item names 22
+that stand elsewhere once stacks count: 45; the most places up 36, down 6
+first 10 as it is: (305, 494, 496, 383, 486, 487, 488, 489, 300, 301)
+first 10 with stacks: (494, 305, 496, 383, 486, 487, 488, 490, 492, 489)
+#494: 4 waiting, 37 with stacks; place 2, then 1
+#490: 21 waiting, 49 with stacks; place 14, then 8
+#492: 12 waiting, 45 with stacks; place 22, then 9
+#491: 11 waiting, 39 with stacks; place 23, then 11
+#493: 4 waiting, 37 with stacks; place 27, then 12
+#495: 3 waiting, 36 with stacks; place 30, then 13
+#299: 0 waiting, 33 with stacks; place 50, then 14
+#382: 19 waiting, 20 with stacks; place 15, then 20
+#235: 0 waiting, 7 with stacks; place 40, then 28
+#376: 3 waiting, 5 with stacks; place 29, then 30
+#378: 0 waiting, 1 with stacks; place 42, then 35
