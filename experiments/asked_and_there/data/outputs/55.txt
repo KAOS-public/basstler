@@ -1,0 +1,20 @@
+$ sphinx-build -W docs <directory>
+
+real	0m3.199s
+user	0m3.009s
+sys	0m0.119s
+SETUP.html
+_downloads
+_sources
+_static
+genindex.html
+index.html
+objects.inv
+plan-handover.html
+recommender.html
+review-triage
+review-triage.html
+search.html
+searchindex.js
+skills.html
+stack

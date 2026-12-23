@@ -1,0 +1,29 @@
+$ basstler plan-site serve --port 18766   # scratch-owner/closed is private
+The plan site is served at http://127.0.0.1:18766/
+127.0.0.1 - - [23/Dec/2026 12:16:14] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 12:16:14] "GET /scratch-owner/closed/private-plan/ HTTP/1.1" 200 -
+$ curl http://127.0.0.1:18766/scratch-owner/closed/private-plan/ | grep title
+<title>A private plan
+$ basstler plan-site install-service --port 18767 2>&1 | tail -6; find ~/.config/systemd ~/.local/share/applications -type f 2>/dev/null; grep -rn 'plan-site\|install-service' basstler/plugin/skills/setup-personal-notes/SKILL.md basstler/docs/SETUP.md | cut -c1-240 | head -5
+basstler.plan_site.exceptions.UserServiceInstallError: the plan site's user service was not installed: Failed to connect to bus: No medium found
+Suggestion: The service needs systemd, or on Windows the Task Scheduler; without it, run `basstler plan-site serve` yourself.
+~/.config/systemd/user/basstler-plan-site.service
+basstler/plugin/skills/setup-personal-notes/SKILL.md:79:`plan-site-dispatch.yml`, notes branch), then `mcp__github__get_job_logs` on the
+basstler/plugin/skills/setup-personal-notes/SKILL.md:274:[`plan-site-publication.md`](./plan-site-publication.md).
+basstler/plugin/skills/setup-personal-notes/SKILL.md:283:`basstler/plan-site-merge`, with a pull request opened for it and a step to
+basstler/docs/SETUP.md:138:"$BASSTLER_PYTHON" -m basstler plan-site serve
+basstler/docs/SETUP.md:147:`~/.cache/basstler/plan-site`, so after a restart a page is answered from that build at
+$ echo '# systemctl is a stand-in here'; basstler plan-site install-service --port 18767 2>&1 | tail -6; find ~/.config/systemd ~/.local/share/applications -type f 2>/dev/null; cat ~/.local/share/applications/*asstler*
+# systemctl is a stand-in here
+Installed the service; the plan site is served at http://127.0.0.1:18767/. Open it from your apps as 'Basstler plans', or with: ~/environments/project-3392978767/bin/python -m basstler.plan_site.local_commands open
+~/.config/systemd/user/basstler-plan-site.service
+~/.local/share/applications/basstler-plans.desktop
+[Desktop Entry]
+Type=Application
+Name=Basstler plans
+Comment=The basstler plan site served on this computer, private repositories included
+Exec=xdg-open http://127.0.0.1:18767/
+Icon=x-office-calendar
+Terminal=false
+Categories=Development;
+[exit 0]

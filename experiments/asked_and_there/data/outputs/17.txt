@@ -46,7 +46,7 @@ feat-b
 18-  Actions usage:   no workflow is near a daily ceiling
 19-  main tests:      no open issue reports them failing
 20-  setup:           1 check(s) need setup or could not be verified - run /setup-personal-notes:
-21:    plan_site: scratch-owner/project stores no PLAN_SITE_TOKEN secret, so its dispatch runs gh with an empty GH_TOKEN; it has no dispatch run on 'claude/personal-notes' - store the token with: gh secret set PLAN_SITE_TOKEN --repo scratch-owner/project - for what is left, run: /tmp/claude-0/s/5080
+21:    plan_site: scratch-owner/project stores no PLAN_SITE_TOKEN secret, so its dispatch runs gh with an empty GH_TOKEN; it has no dispatch run on 'claude/personal-notes' - store the token with: gh secret set PLAN_SITE_TOKEN --repo scratch-owner/project - for what is left, run: ...
 22:  plan state SHA:  c05701eacba9b8ee600238c6c49133b5be039d3c (run plan-updates-since.sh <plan-id> to recheck from here later)
 [exit 0]
 $ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh big --manifest ../w/over.yaml --roadmap ../w/roadmap.md

@@ -1,0 +1,13 @@
+$ $BASSTLER_PLUGIN_ROOT/hooks/session-start.sh </dev/null 2>/dev/null | grep "default branch"; git fetch -q --all; echo "clone $(git rev-parse --short main) fork $(git rev-parse --short origin/main) upstream $(git rev-parse --short upstream/main)"
+  default branch:  'main' fast-forwarded 1 commit(s) to scratch-upstream/project
+clone cec4224 fork cec4224 upstream cec4224
+[exit 0]
+$ echo '# main now holds a commit of my own, and the original moved'; $BASSTLER_PLUGIN_ROOT/hooks/session-start.sh </dev/null 2>/dev/null | grep "default branch"; git fetch -q --all; echo "clone $(git rev-parse --short main) fork $(git rev-parse --short origin/main) upstream $(git rev-parse --short
+# main now holds a commit of my own, and the original moved
+  default branch:  'main' has commits scratch-upstream/project does not - left as it is, nothing force-pushed
+clone a86ae74 fork cab5940 upstream b7036e7
+a86ae74 my own commit
+cab5940 via-session2
+origin/main	pushed	b7036e7901fed39b862431d3e878f24cbac8c41c
+a86ae74 my own commit
+[exit 0]

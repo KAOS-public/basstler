@@ -188,3 +188,71 @@
   verdict: works
   try: "plugin/hooks/basstler.sh plan.item_brief --plan <plan> --item <item>"
   saw: "775 bytes with scope, readiness, checks, threads and upstream state; 1025 bytes with 60 open threads. What it could not read is named."
+37:
+  verdict: in part
+  try: "grep -nE 'git .*(worktree add|cat-file|show) .*PERSONAL_NOTES_REFERENCE' plugin/hooks/*.sh"
+  saw: "The Python modules exist and the package's own commands use them; eight hook scripts still fetch, read, commit and push the notes branch in bash."
+  missing: "Inside: the hooks still read and write the notes with bash of their own; only the package's commands use the Python modules. The item called itself the first of several steps."
+  cause: left over
+38:
+  verdict: works
+  try: "plugin/hooks/save-plan.sh <plan> --manifest plan.yaml --roadmap roadmap.md   # from two sessions at once"
+  saw: "One push was rejected, merged and tried again, and both changes are in the plan; changing the same item from an old copy is refused."
+39:
+  verdict: works
+  try: "pip install basstler && basstler --version"
+  saw: "7.0.20, the newest release, with all its distributions at 7.0.20."
+40:
+  verdict: not there
+  try: "plugin/hooks/basstler.sh upstream_reviews.mirror refresh --fork <fork> --upstream <upstream> --pull-request <number>"
+  saw: "With the Action installed and no run started, it ends after about a second in `TypeError: time.sleep() takes no keyword arguments`; no reason and no link."
+  missing: "When the Action on my fork cannot start, I get a crash instead of the reason and the link."
+  cause: nothing keeps it
+41:
+  verdict: works
+  try: "plugin/hooks/session-start.sh   # in a clone whose notes are in another repository"
+  saw: "The printed address names the notes repository, and the built site has a page there."
+46:
+  verdict: works
+  try: "https://github.com/KAOS-public/basstler/pull/7"
+  saw: "It lists each carried branch with its pull request; all 19 issues named Retired branch hold a full commit."
+47:
+  verdict: works
+  try: "uv sync --frozen --package basstler-notes --no-dev"
+  saw: "Without basstler-stack in the environment, every module of basstler-notes imports."
+48:
+  verdict: works
+  try: "plugin/hooks/session-start.sh"
+  saw: "The clone's main and the fork's moved to the original's; a main holding a commit of mine was left as it was, and said so."
+50:
+  verdict: works
+  try: "basstler plan-site serve; basstler plan-site open; basstler plan-site install-service"
+  saw: "The page shows the plan of a private repository. The service and the launcher are written; starting the service was answered by a stand-in for systemd."
+51:
+  verdict: works
+  try: "/plan-create <plan>   # in a clone that is not set up"
+  saw: "The skill's text says to run the setup, never to ask whether to. Read, since a skill needs a session."
+53:
+  verdict: works
+  try: "plugin/hooks/basstler.sh maintenance run-report --stacked-on <branch>"
+  saw: "A parent branch without a pull request was fetched; one missing from the fork is named, and its child is handed back instead of being moved on a guess."
+54:
+  verdict: works
+  try: "plugin/hooks/session-start.sh   # when the notes repository cannot be reached"
+  saw: "It says the notes are not loaded and which repository to attach how; a save says the same and saves nothing."
+55:
+  verdict: works
+  try: "sphinx-build -W docs <directory>"
+  saw: "It builds without a warning in 3 seconds and holds the five pages."
+56:
+  verdict: cannot be tried here
+  try: "the pull requests of the CRAM fork"
+  saw: "This session has no access to that repository, and the rules of the experiment forbid attaching it."
+58:
+  verdict: works
+  try: "plugin/hooks/basstler.sh maintenance fast-forward; plugin/hooks/session-start.sh"
+  saw: "Each brought the fork's main to the original's newest commit. With a commit of mine on the clone's main, the pass still moved the fork; the session start left it."
+59:
+  verdict: works
+  try: "python -m basstler.setup.gate --skill plan-create   # without BASSTLER_PLUGIN_ROOT"
+  saw: "It stops: BASSTLER_PLUGIN_ROOT is not set, with how to set it."

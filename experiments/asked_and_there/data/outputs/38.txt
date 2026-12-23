@@ -1,19 +1,33 @@
 # two sessions read the same plan; both save at the same moment
-$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/mine-project.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read'
-$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/mine-second.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read'
-line 12 of plan.yaml writes items in brackets or braces, or not as a list, which cannot be edited in place
-Suggestion: Write each item as '- id: <the id>' with every other field on a line of its own, save the plan and run the command again.
-Nothing was saved - fix what is named above and save again.
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh shared --manifest ../w/s1.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read'
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh shared --manifest ../w/s2.yaml --roadmap ../w/roadmap.md 2>&1 | grep -v 'cannot be read'
+To https://github.com/scratch-owner/project
+   6061b02..a9e1d55  HEAD -> claude/personal-notes
+Saved plan 'shared' (plan.yaml, roadmap.md, and the branch index) back to 'claude/personal-notes' on 'origin'.
+Started the plan site build in scratch-owner/stack-board.
+The plan's page on the plan site: https://scratch-owner.github.io/stack-board/scratch-owner/project/shared/
 [exit 0]
-line 11 of plan.yaml writes items in brackets or braces, or not as a list, which cannot be edited in place
-Suggestion: Write each item as '- id: <the id>' with every other field on a line of its own, save the plan and run the command again.
-Nothing was saved - fix what is named above and save again.
+To https://github.com/scratch-owner/project
+ ! [rejected]        HEAD -> claude/personal-notes (fetch first)
+error: failed to push some refs to 'https://github.com/scratch-owner/project'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+'claude/personal-notes' moved during the save; merging onto it again (attempt 2 of 5).
+To https://github.com/scratch-owner/project
+   a9e1d55..9d693bc  HEAD -> claude/personal-notes
+Saved plan 'shared' (plan.yaml, roadmap.md, and the branch index) back to 'claude/personal-notes' on 'origin'.
+Started the plan site build in scratch-owner/stack-board.
+The plan's page on the plan site: https://scratch-owner.github.io/stack-board/scratch-owner/project/shared/
 [exit 0]
-$ git fetch -q; git show origin/claude/personal-notes:.claude/personal/plans/demo/plan.yaml | grep -o 'title: Add the [^,]*'; echo '# the second session, which read before, changes the same item'; $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh demo --manifest ../w/mine-clash.yaml --roadmap ../w/roadmap.md
-title: Add the a feature
-title: Add the b feature
-# the second session, which read before, changes the same item
-line 11 of plan.yaml writes items in brackets or braces, or not as a list, which cannot be edited in place
-Suggestion: Write each item as '- id: <the id>' with every other field on a line of its own, save the plan and run the command again.
+$ git fetch -q; git show origin/claude/personal-notes:.claude/personal/plans/shared/plan.yaml | grep 'title: Item'; echo '# the second session, which read before both, changes the same item'; $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh shared --manifest ../w/s3.yaml --roadmap ../w/roadmap.md --read-at
+    title: Item one by the first session
+    title: Item two by the second session
+    title: Item three
+# the second session, which read before both, changes the same item
+plan 'shared' changed since it was read, in parts this save also changes: the item 'item-one'
+Suggestion: Read the plan again, apply the edit to what is there now, and save that.
 Nothing was saved - fix what is named above and save again.
 [exit 0]

@@ -1,0 +1,15 @@
+$ unset BASSTLER_PLUGIN_ROOT CLAUDE_PLUGIN_ROOT; echo '# neither BASSTLER_PLUGIN_ROOT nor CLAUDE_PLUGIN_ROOT is set'; py -m basstler.setup.gate --skill plan-create 2>&1 | tail -4; py -m basstler.plan_site.publication --site-repository a/b 2>&1 | tail -4; ../../main/basstler/plugin/hooks/session-star
+# neither BASSTLER_PLUGIN_ROOT nor CLAUDE_PLUGIN_ROOT is set
+  File "basstler/packages/core/src/basstler/plugin_root.py", line 41, in locate
+    raise PluginRootUnsetError()
+basstler.exceptions.PluginRootUnsetError: BASSTLER_PLUGIN_ROOT is not set, so the plugin cannot be found
+Suggestion: source hooks/resolve-personal-notes-config.sh from the plugin's root first, or export BASSTLER_PLUGIN_ROOT as that root
+    4. Under Permissions, open Repository permissions and set Contents, Issues, Pull requests, Commit statuses and Checks to Read-only.
+    5. Click Generate token and copy the token now; GitHub shows it once.
+    6. Open https://github.com/a/b/settings/secrets/actions/new, set the name to PLAN_SITE_READ_TOKEN, paste the token as the secret, then click Add secret.
+    7. Or, instead of the token, make each of them public: open https://github.com/scratch-owner/closed/settings, https://github.com/scratch-owner/secret/settings, and under Danger Zone click Change visibility.
+scratch-owner/secret cannot be read: GET /repos/scratch-owner/secret failed with 404 using the token in GH_TOKEN: {"message": "Not Found"} - its pull requests are left out
+session-start.sh summary:
+  personal notes:  loaded from 'claude/personal-notes' (.claude/personal/notes.md) on 'origin'
+  cited names:     every module and skill the notes name is shipped
+[exit 0]

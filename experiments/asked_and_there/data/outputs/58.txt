@@ -1,0 +1,10 @@
+$ echo '# the original has a new commit; the stack pass brings it'; b maintenance fast-forward; git fetch -q --all; echo "clone $(git rev-parse --short main) fork $(git rev-parse --short origin/main) upstream $(git rev-parse --short upstream/main)"
+# the original has a new commit; the stack pass brings it
+origin/main	pushed	00bfa1530426cf4c22dea82a2b30ffe390464471
+clone cec4224 fork 00bfa15 upstream 00bfa15
+[exit 0]
+$ echo '# and once more, by a session start'; $BASSTLER_PLUGIN_ROOT/hooks/session-start.sh </dev/null 2>/dev/null | grep "default branch"; git fetch -q --all; echo "clone $(git rev-parse --short main) fork $(git rev-parse --short origin/main) upstream $(git rev-parse --short upstream/main)"
+# and once more, by a session start
+  default branch:  'main' fast-forwarded 2 commit(s) to scratch-upstream/project
+clone cab5940 fork cab5940 upstream cab5940
+[exit 0]

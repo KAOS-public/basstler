@@ -1,0 +1,37 @@
+$ echo '# #8 builds on plain-parent, which has no pull request and was never fetched here'; b maintenance run-report --stacked-on on-plain | head -20; echo exit ${PIPESTATUS[0]}; git branch -r | grep plain
+# #8 builds on plain-parent, which has no pull request and was never fetched here
+basstler.maintenance: branch-needs-attention (10)
+**Maintenance pass:** branch-needs-attention
+1 left for somebody
+
+### Reported to their owners
+
+- [#8](https://github.com/scratch-owner/project/pull/8) On a parent without a pull request - `on-plain`: its base 'plain-parent' is in neither the upstream base nor any other open branch - addressed the description names no session - [comment](https://github.com/scratch-owner/project/pull/8#issuecom
+
+### The fork's base
+
+`origin/main`: already-current at `b7036e7901fed39b862431d3e878f24cbac8c41c`
+
+Full report: `scratch/project/.git/basstler/maintenance-report.json`
+exit 10
+  origin/on-plain
+  origin/plain-parent
+[exit 0]
+$ echo '# now plain-parent is gone from the remote'; b maintenance run-report --stacked-on on-plain 2>&1 | tail -14; echo exit ${PIPESTATUS[0]}
+# now plain-parent is gone from the remote
+### Reported to their owners
+
+- [#8](https://github.com/scratch-owner/project/pull/8) On a parent without a pull request - `on-plain`: its base 'plain-parent' is in neither the upstream base nor any other open branch - addressed the description names no session - [comment](https://github.com/scratch-owner/project/pull/8#issuecom
+
+### The fork's base
+
+`origin/main`: already-current at `b7036e7901fed39b862431d3e878f24cbac8c41c`
+
+### Not on the fork, so not refreshed
+
+`plain-parent`
+
+Full report: `scratch/project/.git/basstler/maintenance-report.json`
+basstler.maintenance: branch-needs-attention (10)
+exit 10
+[exit 0]

@@ -1,0 +1,6 @@
+$ uv sync --frozen --package basstler-notes --no-dev; python -c "import basstler.personal_notes, basstler.setup"; ls basstler-stack
+modules that do not import: []
+stack installed: False
+╭─ Parameters ─────────────────────────────────────────────────────────────────╮
+│ *  --skill STR  The name of the skill about to start. [required]             │
+╰──────────────────────────────────────────────────────────────────────────────╯

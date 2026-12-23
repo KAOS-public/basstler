@@ -1,0 +1,8 @@
+$ echo '# the session cannot reach the repository holding the notes'; $BASSTLER_PLUGIN_ROOT/hooks/session-start.sh </dev/null 2>/dev/null | head -4 | cut -c1-900; $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh shared --manifest ../w/s1.yaml --roadmap ../w/roadmap.md 2>&1 | tail -3
+# the session cannot reach the repository holding the notes
+session-start.sh summary:
+  personal notes:  not loaded - this session cannot reach the notes repository yet
+    This session cannot reach the personal-notes repository scratch-owner/project yet (GET repos/scratch-owner/project failed with 404 using the token in GH_TOKEN: {"message": "Not Found"}). Attach scratch-owner/project to this session: call mcp__claude-code-remote__add_repo with owner scratch-owner
+This session cannot reach the personal-notes repository scratch-owner/project yet (GET repos/scratch-owner/project failed with 404 using the token in GH_TOKEN: {"message": "Not Found"}). Attach scratch-owner/project to this session: call mcp__claude-code-remote__add_repo with owner scratch-owner, re
+Nothing was saved.
+[exit 0]

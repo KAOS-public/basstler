@@ -1,0 +1,29 @@
+$ echo '# the clone is scratch-owner/code, its notes are in scratch-owner/project'; $BASSTLER_PLUGIN_ROOT/hooks/session-start.sh </dev/null 2>/dev/null | cut -c1-260 | grep 'notes:\|plan site'; $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh shared --manifest ../w/s1.yaml --roadmap ../w/roadmap.md 2>&1 | t
+# the clone is scratch-owner/code, its notes are in scratch-owner/project
+  personal notes:  loaded from 'claude/personal-notes' (.claude/personal/notes.md) on 'https://github.com/scratch-owner/project'
+  plan site:       https://scratch-owner.github.io/stack-board/ - this session: https://scratch-owner.github.io/stack-board/scratch-owner/project/
+  setup:           2 check(s) need setup or could not be verified - run /setup-personal-notes:
+Suggestion: Save the plan from a checkout of scratch-owner/project.
+Nothing was saved - fix what is named above and save again.
+published 3 repositories · 3 plans · 0 / 8 items done to ../w/s5
+demo
+given
+index.html
+shared
+[exit 0]
+$ $BASSTLER_PLUGIN_ROOT/hooks/save-plan.sh elsewhere-plan --manifest ../w/code.yaml --roadmap ../w/roadmap.md 2>&1 | tail -4; py -m basstler.plan_site --registry scratch-owner/project --output ../w/s5 2>/dev/null | tail -1; ls ../w/s5/scratch-owner/*
+   9d693bc..cf83491  HEAD -> claude/personal-notes
+Saved plan 'elsewhere-plan' (plan.yaml, roadmap.md, and the branch index) back to 'claude/personal-notes' on 'https://github.com/scratch-owner/project'.
+Started the plan site build in scratch-owner/stack-board.
+The plan's page on the plan site: https://scratch-owner.github.io/stack-board/scratch-owner/project/elsewhere-plan/
+published 3 repositories · 4 plans · 0 / 11 items done to ../w/s5
+../w/s5/scratch-owner/project:
+demo
+elsewhere-plan
+given
+index.html
+shared
+
+../w/s5/scratch-owner/solo:
+index.html
+[exit 0]

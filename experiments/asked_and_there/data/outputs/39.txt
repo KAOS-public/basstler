@@ -1,0 +1,23 @@
+$ uv venv; uv pip install basstler; basstler --version; uv pip list | grep basstler
+7.0.20
+basstler               7.0.20
+basstler-core          7.0.20
+basstler-git           7.0.20
+basstler-github        7.0.20
+basstler-hub           7.0.20
+basstler-notes         7.0.20
+basstler-orchestration 7.0.20
+basstler-plan          7.0.20
+basstler-recommender   7.0.20
+basstler-review-triage 7.0.20
+basstler-reviews       7.0.20
+basstler-rules         7.0.20
+basstler-stack         7.0.20
+# newest release tag:
+v7.0.20
+Usage: basstler COMMAND
+
+Workflow tooling for stacked pull requests and plans.
+
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ code-rules           Check code against the repository's rules, fix it, and  │
