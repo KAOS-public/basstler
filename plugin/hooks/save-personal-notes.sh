@@ -62,6 +62,9 @@ trap cleanup EXIT
 if grep -q '^<!-- BEGIN-PERSONAL-NOTES -->$' "${CLAUDE_LOCAL_MD}"; then
   awk '/^<!-- BEGIN-PERSONAL-NOTES -->$/{flag=1; next} /^<!-- END-PERSONAL-NOTES -->$/{flag=0} flag' \
     "${CLAUDE_LOCAL_MD}" > "${CONTENT_FILE}"
+elif personal_notes_exist; then
+  echo "CLAUDE.local.md has no personal notes section, but '${NOTES_PATH}' on '${NOTES_BRANCH}' holds notes, which saving would replace. Run session-start.sh to load them, edit them between their markers, then re-run this script." >&2
+  exit 1
 else
   # No notes section yet: keep what a person wrote, without the sections and
   # headers session-start.sh generated, or the blank lines left after them.

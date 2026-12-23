@@ -43,6 +43,26 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     assert git.file_at(commit=commit, path="notes.txt") == text
 
 
+def test_a_whole_file_keeps_the_whitespace_it_opens_and_ends_with(
+    tmp_path: Path,
+) -> None:
+    """
+    Only the whole file is one that can be written back as it was.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    text = "    an indented line\n\n"
+    commit = git.commit_files(
+        parent=None, files={"notes.txt": text.removesuffix("\n")}, message="Add notes"
+    )
+
+    assert git.read_whole_file_at(commit=commit, path="notes.txt") == text
+    assert git.read_file_at(commit=commit, path="notes.txt") == text.strip()
+    assert git.read_whole_file_at(commit=commit, path="missing.txt") is None
+
+
 # %% a file that cannot be read
 
 

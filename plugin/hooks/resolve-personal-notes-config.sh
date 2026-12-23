@@ -186,6 +186,11 @@ LOCAL_SETTINGS_JSON="${PROJECT_ROOT}/${LOCAL_SETTINGS_RELATIVE_PATH}"
 # last time from one Claude Code (or a human) has since added rules to.
 PERSONAL_SETTINGS_SYNC_STAMP="$(repository_state_file personal-settings-sync-hash)" || true
 
+# personal_notes_exist: returns 0 if the fetched notes branch holds the notes file.
+personal_notes_exist() {
+  git cat-file -e "${PERSONAL_NOTES_REFERENCE}:${NOTES_PATH}" 2>/dev/null
+}
+
 # personal_settings_are_locally_modified: returns 0 if this clone's local settings
 # exist and differ from what was last synced or saved (so overwriting them would
 # lose an edit - typically permission rules Claude Code itself appended after an

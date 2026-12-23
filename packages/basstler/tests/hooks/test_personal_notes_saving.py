@@ -85,6 +85,35 @@ def test_first_notes_are_saved_without_the_sections_the_session_start_generated(
     assert saved_notes == first_notes
 
 
+def test_saved_notes_are_never_replaced_by_local_instructions_without_them(
+    notes_saving_repository: ScratchRepository, tmp_path: Path
+):
+    """
+    A session start that could not load the notes leaves no section for them, which is
+    not an edit that removed them.
+    """
+    saved_notes = "- Open every pull request as a draft.\n"
+    notes_saving_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content=saved_notes
+    )
+    TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    ).write(text="- Another rule.\n")
+
+    saving = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+
+    assert saving.returncode == 1
+    checkout = notes_saving_repository.clone_notes_branch(
+        destination=tmp_path / "notes"
+    )
+    assert (
+        TextFile(path=checkout / ProjectLocation.PERSONAL_NOTES_DOCUMENT).read()
+        == saved_notes
+    )
+
+
 # %% a notes remote whose URL holds a credential
 
 

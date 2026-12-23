@@ -199,6 +199,10 @@ class GitCommandResult:
     """
     Git's stripped stderr, without any credential in it.
     """
+    printed_output: str = ""
+    """
+    Git's stdout with the whitespace it opens and ends with.
+    """
 
     @property
     def succeeded(self) -> bool:
@@ -439,6 +443,7 @@ class GitCommandRunner:
             arguments=arguments,
             exit_status=process.returncode,
             output=output.strip(),
+            printed_output=output,
             error_output=CredentialRedaction.from_environment().redacted(
                 text=error_output.strip()
             ),
@@ -582,9 +587,17 @@ class GitCommandRunner:
 
         :raises GitCommandFailed: If git cannot read the commit or the file it holds.
         """
+        text = self.read_whole_file_at(commit=commit, path=path)
+        return None if text is None else text.strip()
+
+    def read_whole_file_at(self, *, commit: str, path: str | PurePath) -> str | None:
+        """
+        :meth:`read_file_at`, with the whitespace the file opens and ends with.
+        """
         if not self.paths_at(path, commit=commit):
             return None
-        return self.run("show", f"{commit}:{PurePosixPath(path)}")
+        shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
+        return shown.raise_if_failed().printed_output
 
     def paths_at(
         self, *paths: str | PurePath, commit: str
