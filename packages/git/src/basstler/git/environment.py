@@ -32,7 +32,22 @@ class GitVariable(EnvironmentVariable):
     Followed by an entry's index, names the variable holding that entry's value.
     """
 
+    TRACE = "GIT_TRACE"
+    """
+    The file git logs each of its own runs to.
+    """
+
     COMMITTER_DATE = "GIT_COMMITTER_DATE"
     """
     The date git records as a new commit's committer date, in place of the clock's.
+    """
+
+    TRACE_PACKETS = "GIT_TRACE_PACKET"
+    """
+    The file git notes each packet it exchanges with a remote in, a pack's own aside.
+    """
+
+    TRACE_PACKFILE = "GIT_TRACE_PACKFILE"
+    """
+    The file git copies the pack it receives from a remote to.
     """

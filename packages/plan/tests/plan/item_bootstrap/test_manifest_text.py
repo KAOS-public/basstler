@@ -1,0 +1,98 @@
+"""
+Tests for setting an item's fields where the item nests keys of the same names.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+import yaml
+
+from basstler.plan.item_bootstrap.manifest_text import ManifestText
+from basstler.plan.item_bootstrap.vocabulary import BlockScalarStyle
+from basstler.plan.model import ManifestKey, PlanItem, PlanManifest
+from basstler.text_file import TextFile
+
+from basstler_testing.constants.paths import DatasetLocation
+
+# %% fields an item lacks, but what it depends on outside its plan has
+
+
+@pytest.fixture
+def manifest_text() -> str:
+    """:return: A plan whose one item has no notes and no branch of its own."""
+    return TextFile(path=DatasetLocation.PLAN_WITH_EXTERNAL_DEPENDENCIES).read()
+
+
+def only_item(*, manifest_text: str) -> PlanItem:
+    """:return: The one item the manifest reads as."""
+    (item,) = PlanManifest(content=yaml.safe_load(manifest_text)).items
+    return item
+
+
+@pytest.mark.parametrize(
+    ("manifest_key", "value"),
+    [(ManifestKey.NOTES, "Our own note.\n"), (ManifestKey.BRANCH, "receiver/work")],
+    ids=["notes", "branch"],
+)
+def test_setting_a_field_keeps_the_one_an_external_dependency_has(
+    manifest_text: str, manifest_key: ManifestKey, value: Any
+):
+    """
+    Setting a field the item lacks adds it, and leaves its external dependency's alone.
+    """
+    item = only_item(manifest_text=manifest_text)
+
+    patched = ManifestText.from_text(manifest_text=manifest_text).set_item_fields(
+        plan_identifier="received-plan",
+        item_identifier=item.identifier,
+        values_by_key={manifest_key: value},
+    )
+
+    assert only_item(manifest_text=patched).content == {
+        **item.content,
+        manifest_key.key: value,
+    }
+
+
+def test_an_item_without_notes_is_not_given_the_style_of_an_external_dependency_s(
+    manifest_text: str,
+):
+    """
+    An external dependency's notes are written ``|``; the item's own would be ``>``.
+    """
+    assert (
+        ManifestText.from_text(manifest_text=manifest_text).block_scalar_style(
+            plan_identifier="received-plan",
+            item_identifier=only_item(manifest_text=manifest_text).identifier,
+            manifest_key=ManifestKey.NOTES,
+        )
+        is BlockScalarStyle.FOLDED
+    )
+
+
+# %% prose that reads like a field
+
+
+def test_setting_a_field_keeps_prose_that_reads_like_it(manifest_text: str):
+    """
+    A line of the item's notes opening with a key's name is prose, not the field.
+    """
+    identifier = only_item(manifest_text=manifest_text).identifier
+    noted = ManifestText.from_text(manifest_text=manifest_text).set_item_fields(
+        plan_identifier="received-plan",
+        item_identifier=identifier,
+        values_by_key={ManifestKey.NOTES: "First.\n\nsession: ask the sender."},
+    )
+
+    patched = ManifestText.from_text(manifest_text=noted).set_item_fields(
+        plan_identifier="received-plan",
+        item_identifier=identifier,
+        values_by_key={ManifestKey.SESSION: "https://claude.ai/code/session"},
+    )
+
+    assert (
+        only_item(manifest_text=patched).content[ManifestKey.NOTES.key]
+        == only_item(manifest_text=noted).content[ManifestKey.NOTES.key]
+    )

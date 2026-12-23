@@ -231,6 +231,26 @@ def test_one_load_asks_for_the_notes_once(
     assert len(fetches_among(git_calls)) == 1
 
 
+def test_finding_where_a_branch_is_current_asks_for_the_notes_once(
+    checkout_naming_its_remote_in_the_notes: Path, git_calls: list[tuple[str, ...]]
+):
+    """
+    Whether the project names an upstream and which base it has come from one reading of
+    the settings.
+    """
+    configuration = Configuration.load(path=checkout_naming_its_remote_in_the_notes)
+    git_calls.clear()
+
+    location = Configuration.location_of(
+        branch=configuration.upstream_base,
+        fork_location=configuration.fork_remote,
+        path=checkout_naming_its_remote_in_the_notes,
+    )
+
+    assert location == configuration.upstream_location
+    assert len(fetches_among(git_calls)) == 1
+
+
 def test_notes_fetched_just_before_are_read_without_asking_a_remote(
     checkout_naming_its_remote_in_the_notes: Path, git_calls: list[tuple[str, ...]]
 ):

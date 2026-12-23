@@ -8,8 +8,15 @@
 # file's own location on disk (${BASH_SOURCE[0]}, which - inside a sourced file -
 # is that file's own path, not the sourcing script's), so every script and
 # document path below is absolute, whichever project the plugin serves.
-HOOKS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PLUGIN_ROOT="$(cd "${HOOKS_DIR}/.." && pwd)"
+#
+# Every hook, skill and module sources this file, several at each session start, and Git
+# Bash starts a process slowly, so what runs on sourcing uses the shell's own expansions
+# rather than dirname, basename and cut, and asks git once where one answer serves twice.
+# A Windows path separates its parts with either slash; a bare file name has none.
+HOOKS_DIR="${BASH_SOURCE[0]%"${BASH_SOURCE[0]##*[/\\]}"}"
+HOOKS_DIR="$(cd "${HOOKS_DIR:-.}" && pwd)"
+PLUGIN_ROOT="${HOOKS_DIR%/*}"
+PLUGIN_ROOT="${PLUGIN_ROOT:-/}"
 # Exported so a module of the package run from here finds the plugin's scripts
 # too (see basstler.plugin_root.PluginRoot).
 export BASSTLER_PLUGIN_ROOT="${PLUGIN_ROOT}"
@@ -29,13 +36,19 @@ PROJECT_ROOT="$(cd "${PROJECT_ROOT}" && pwd)"
 # than reporting plausible rows about nothing. The status is
 # basstler.exit_codes.ShellConfigurationExitCode.NOT_IN_REPOSITORY. A hook, which sets
 # OUTSIDE_REPOSITORY_IS_NO_OP (see basstler.sh), has nothing to do there and exits 0 silently.
-if [ "$(git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree 2>/dev/null)" != true ]; then
+#
+# Git's answer is whether PROJECT_ROOT is inside a work tree, then the repository's
+# common git directory, shared by its worktrees.
+REPOSITORY_ANSWER="$(git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree \
+  --path-format=absolute --git-common-dir 2>/dev/null)" || true
+if [ "${REPOSITORY_ANSWER%%$'\n'*}" != true ]; then
   if [ "${OUTSIDE_REPOSITORY_IS_NO_OP:-false}" = true ]; then
     exit 0
   fi
   echo "basstler: ${PROJECT_ROOT} is not inside a git work tree, so nothing was checked - run this from the project's checkout" >&2
   exit 78
 fi
+REPOSITORY_COMMON_DIRECTORY="${REPOSITORY_ANSWER#*$'\n'}"
 CLAUDE_LOCAL_MD="${PROJECT_ROOT}/CLAUDE.local.md"
 # Whether Claude Code runs this in a cloud session (basstler.locations.ClaudeCodeVariable.REMOTE),
 # which setup-review-triage's skill reads; unset elsewhere, so it is "false" there.
@@ -62,16 +75,11 @@ NOTES_PATH="${NOTES_PATH:-${CLAUDE_PERSONAL_NOTES_PATH:-.claude/personal/notes.m
 # fork something else) - the URL form works without depending on that
 # session-specific remote name/alias existing at all.
 
-# repository_state_file: prints the path of the file named $1 in the directory under
-# the repository's common git directory that holds the per-clone scratch state
+# REPOSITORY_STATE_DIRECTORY: the directory under the repository's common git directory
+# that holds the per-clone scratch state
 # (basstler.locations.RepositoryStateLocation.DIRECTORY). Git never tracks that
 # directory, so nothing written there reaches a host project's working tree.
-repository_state_file() {
-  local common_directory
-  common_directory="$(git -C "${PROJECT_ROOT}" rev-parse --path-format=absolute --git-common-dir)" \
-    || return 1
-  printf '%s\n' "${common_directory}/basstler/$1"
-}
+REPOSITORY_STATE_DIRECTORY="${REPOSITORY_COMMON_DIRECTORY}/basstler"
 
 # NOTES_REPOSITORY_POINTER_PATH / NOTES_REPOSITORY_POINTER_KEY: the pointer origin's
 # notes branch holds when the notes live in a separate repository, naming it in git's
@@ -82,7 +90,7 @@ NOTES_REPOSITORY_POINTER_KEY="notes.repository"
 NOTES_REPOSITORY_POINTER_REFERENCE="refs/basstler/notes-repository-pointer"
 # NOTES_REPOSITORY_RECORD: the repository the pointer named when session start last
 # followed it (basstler.locations.RepositoryStateLocation.NOTES_REPOSITORY_RECORD).
-NOTES_REPOSITORY_RECORD="$(repository_state_file notes-repository)" || true
+NOTES_REPOSITORY_RECORD="${REPOSITORY_STATE_DIRECTORY}/notes-repository"
 
 # resolve_notes_remote: sets NOTES_REMOTE, the remote name or URL every read and write
 # of the notes branch goes to - git config > environment variable > the repository
@@ -105,28 +113,76 @@ resolve_notes_remote() {
 }
 resolve_notes_remote
 
-# NETWORK_LIMIT_SECONDS: how long one fetch of the notes may take, empty for no limit -
-# a script a person runs may have to wait for an answer to a prompt.
+# NETWORK_LIMIT_SECONDS: how long a remote may send nothing while the notes are fetched
+# from it, empty for no limit - a script a person runs may wait for an answer to a prompt.
 NETWORK_LIMIT_SECONDS=""
+# SILENT_NOTES_REMOTE: the remote a fetch was stopped for, which is not asked again.
+SILENT_NOTES_REMOTE=""
 
-# limit_notes_fetches <seconds>: gives every later fetch of the notes that limit, where
-# the machine has a "timeout" that runs a command (macOS has none, and Windows' own
-# waits for a key).
-limit_notes_fetches() {
-  if timeout 5 true < /dev/null > /dev/null 2>&1; then
-    NETWORK_LIMIT_SECONDS="$1"
-  fi
+# stop_silent_fetch <process> <directory>: stops the git process once its remote has sent
+# nothing for NETWORK_LIMIT_SECONDS, leaving a file "stopped" in the directory, where git
+# notes what it receives. As basstler.git.remote_traffic.RemoteTraffic does.
+stop_silent_fetch() {
+  local last_received="${SECONDS}"
+  while kill -0 "$1"; do
+    if [ -s "$2/received" ]; then
+      : > "$2/received"
+      last_received="${SECONDS}"
+    # SECONDS counts whole seconds, so a silence of one more is at least the limit.
+    elif [ $((SECONDS - last_received)) -gt "${NETWORK_LIMIT_SECONDS}" ]; then
+      : > "$2/stopped"
+      kill "$1"
+      return
+    fi
+    sleep 0.2
+  done
 }
 
-# fetch_quietly <remote> <refspec>: fetches within NETWORK_LIMIT_SECONDS, leaving
-# FETCH_HEAD to whoever else fetches.
+# remove_unfinished_pack <directory>: deletes the pack a stopped fetch left half written.
+# Git does not name it, so one is deleted only where the fetch had begun a pack and it is
+# the only one begun since: another fetch may still be writing any other.
+remove_unfinished_pack() {
+  local begun
+  grep -q "index-pack" "$1/commands" || return 0
+  begun="$(unfinished_packs | comm -13 "$1/unfinished-before" -)"
+  case "${begun}" in
+    "" | *$'\n'*) ;;
+    *) rm -f "${begun}" ;;
+  esac
+}
+
+# unfinished_packs: prints the sorted paths of the packs git has begun and not finished.
+unfinished_packs() {
+  find "${REPOSITORY_COMMON_DIRECTORY}/objects/pack" -name "tmp_pack_*" | sort
+}
+
+# fetch_quietly <remote> <refspec>: fetches, leaving FETCH_HEAD to whoever else fetches,
+# and gives up on a remote that is silent for NETWORK_LIMIT_SECONDS.
 fetch_quietly() {
-  if [ -n "${NETWORK_LIMIT_SECONDS}" ]; then
-    timeout "${NETWORK_LIMIT_SECONDS}" git fetch --quiet --no-write-fetch-head "$@" 2>/dev/null
-  else
-    git fetch --quiet --no-write-fetch-head "$@" 2>/dev/null
+  if [ -z "${NETWORK_LIMIT_SECONDS}" ]; then
+    git fetch --quiet --no-write-fetch-head "$@"
+    return
   fi
-}
+  [ "$1" != "${SILENT_NOTES_REMOTE}" ] || return 1
+  local watched fetching watching fetched=0
+  watched="$(mktemp -d)"
+  unfinished_packs > "${watched}/unfinished-before"
+  GIT_TRACE="${watched}/commands" GIT_TRACE_PACKET="${watched}/received" \
+    GIT_TRACE_PACKFILE="${watched}/received" \
+    git fetch --quiet --no-write-fetch-head "$@" &
+  fetching=$!
+  stop_silent_fetch "${fetching}" "${watched}" > /dev/null &
+  watching=$!
+  wait "${fetching}" || fetched=$?
+  kill "${watching}" || true
+  wait "${watching}" || true
+  if [ "${fetched}" != 0 ] && [ -e "${watched}/stopped" ]; then
+    SILENT_NOTES_REMOTE="$1"
+    remove_unfinished_pack "${watched}"
+  fi
+  rm -rf "${watched}"
+  return "${fetched}"
+} 2>/dev/null
 
 # follow_notes_repository_pointer: reads the pointer on origin's notes branch, records
 # the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
@@ -184,7 +240,7 @@ LOCAL_SETTINGS_JSON="${PROJECT_ROOT}/${LOCAL_SETTINGS_RELATIVE_PATH}"
 # out of - LOCAL_SETTINGS_JSON, which is what makes "has this been edited since?"
 # answerable at all: without it, a session start cannot tell a file it wrote itself
 # last time from one Claude Code (or a human) has since added rules to.
-PERSONAL_SETTINGS_SYNC_STAMP="$(repository_state_file personal-settings-sync-hash)" || true
+PERSONAL_SETTINGS_SYNC_STAMP="${REPOSITORY_STATE_DIRECTORY}/personal-settings-sync-hash"
 
 # personal_settings_are_locally_modified: returns 0 if this clone's local settings
 # exist and differ from what was last synced or saved (so overwriting them would
@@ -235,8 +291,9 @@ CONFIGURED_NOTES_SOURCE="refs/basstler/personal-notes-source/configured"
 UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
 
 # fetch_personal_notes_branch_from: fetches NOTES_BRANCH from the remote $1 into
-# PERSONAL_NOTES_REFERENCE, then keeps the commit in that remote's own ref $2. The notes are read even where that ref cannot be
-# written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
+# PERSONAL_NOTES_REFERENCE, then keeps the commit in that remote's own ref $2. The notes
+# are read even where that ref cannot be written; it then differs from
+# PERSONAL_NOTES_REFERENCE and does not count.
 fetch_personal_notes_branch_from() {
   fetch_quietly "$1" \
     "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" || return 1
@@ -285,6 +342,50 @@ fetch_personal_notes_branch() {
   fi
 
   return 1
+}
+
+# saved_notes_text <path>: prints the file at <path> on the fetched notes branch with its
+# last line ended, so a marker written after it stands on a line of its own.
+saved_notes_text() {
+  git cat-file blob "${PERSONAL_NOTES_REFERENCE}:$1" | awk 1
+}
+
+# local_section <name>: prints what stands between CLAUDE.local.md's markers of the
+# section, such as PERSONAL-NOTES, and nothing where it has none.
+local_section() {
+  awk -v begin="<!-- BEGIN-$1 -->" -v end="<!-- END-$1 -->" \
+    '$0 == begin { inside = 1; next } $0 == end { inside = 0 } inside' "${CLAUDE_LOCAL_MD}"
+}
+
+# UNREAD_SECTIONS: the directory of this worktree's refs to the text each section of
+# CLAUDE.local.md held when a session start could not fetch the notes branch.
+UNREAD_SECTIONS="refs/worktree/basstler/unread-sections"
+
+# mark_sections_unread: keeps the text of the sections an earlier session start wrote,
+# of the earliest where several could not fetch since, for holds_unread_text.
+mark_sections_unread() {
+  local section reference
+  for section in PERSONAL-NOTES PR-PROGRESS; do
+    reference="${UNREAD_SECTIONS}/${section}"
+    if grep -qx "<!-- BEGIN-${section} -->" "${CLAUDE_LOCAL_MD}" 2>/dev/null \
+        && ! git rev-parse --verify --quiet "${reference}" > /dev/null; then
+      git update-ref "${reference}" "$(local_section "${section}" | git hash-object -w --stdin)"
+    fi
+  done
+}
+
+# mark_sections_read <name>...: this session has what the notes branch holds of them.
+mark_sections_read() {
+  printf "delete ${UNREAD_SECTIONS}/%s\n" "$@" | git update-ref --stdin
+}
+
+# holds_unread_text <name> <path>: whether the file at <path> on the fetched notes branch,
+# which the section is saved to, has changed since a session start last read it.
+holds_unread_text() {
+  local text_read
+  text_read="$(git rev-parse --verify --quiet "${UNREAD_SECTIONS}/$1")" || return 1
+  git cat-file -e "${PERSONAL_NOTES_REFERENCE}:$2" 2>/dev/null || return 1
+  [ "$(saved_notes_text "$2" | git hash-object --stdin)" != "${text_read}" ]
 }
 
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
@@ -817,21 +918,17 @@ BASSTLER_INSTALL_LOCKS_DIRECTORY="${BASSTLER_HOME}/install-locks"
 # basstler_project_directory: prints the main working tree of PROJECT_ROOT's
 # repository, so every worktree of a project names the same one.
 basstler_project_directory() {
-  local common_directory
-  common_directory="$(git -C "${PROJECT_ROOT}" rev-parse --path-format=absolute \
-    --git-common-dir)"
-  if [ "$(basename "${common_directory}")" = .git ]; then
-    dirname "${common_directory}"
-  else
-    printf '%s\n' "${common_directory}"
-  fi
+  local project="${REPOSITORY_COMMON_DIRECTORY%/.git}"
+  printf '%s\n' "${project:-/}"
 }
 
 # basstler_environment_name: prints the name of the environment of the project
 # directory $1 - its last component, then a checksum of the whole path, so two
 # projects of one name keep apart.
 basstler_environment_name() {
-  printf '%s-%s\n' "$(basename "$1")" "$(printf '%s' "$1" | cksum | cut -d ' ' -f 1)"
+  local checksum name="${1##*/}"
+  checksum="$(printf '%s' "$1" | cksum)"
+  printf '%s-%s\n' "${name:-/}" "${checksum%% *}"
 }
 
 # BASSTLER_ENVIRONMENT_DIRECTORY: the package's virtual environment of the
@@ -848,9 +945,13 @@ BASSTLER_PROJECT_FILE="${BASSTLER_ENVIRONMENT_DIRECTORY}/${BASSTLER_PROJECT_FILE
 # basstler_install_lock_of: prints the install lock of the environment $1 - a
 # directory held while it is created or installed into, holding the holder's
 # process id, so a caller that finds the package missing waits for an install
-# already running - typically a session start's - rather than racing it.
+# already running - typically a session start's - rather than racing it. The path may be
+# a person's own spelling: ending in slashes, or with Windows' separators in Git Bash.
 basstler_install_lock_of() {
-  printf '%s/%s\n' "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" "$(basename "$1")"
+  local environment="$1"
+  case "${OSTYPE}" in msys* | cygwin*) environment="${environment//\\//}" ;; esac
+  while [ "${environment%/}" != "${environment}" ]; do environment="${environment%/}"; done
+  printf '%s/%s\n' "${BASSTLER_INSTALL_LOCKS_DIRECTORY}" "${environment##*/}"
 }
 
 # basstler_install_marker_of: prints the file holding the process id of whoever
@@ -1412,7 +1513,7 @@ install_basstler_into_environment() {
 # around: a session that wants to know what changed since it last looked
 # diffs from this stamp instead of rereading whole files - see
 # ./plan-updates-since.sh, which is also what advances it.
-PLAN_STATE_SYNC_STAMP="$(repository_state_file plan-state-sync-sha)" || true
+PLAN_STATE_SYNC_STAMP="${REPOSITORY_STATE_DIRECTORY}/plan-state-sync-sha"
 
 # record_plan_state_sync_stamp: stamps PERSONAL_NOTES_REFERENCE as the notes-branch commit
 # this clone has now read plan state at. Caller must have already fetched

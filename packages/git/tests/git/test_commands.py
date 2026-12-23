@@ -4,6 +4,9 @@ Tests for running git in a checkout.
 
 from __future__ import annotations
 
+import random
+import sys
+import time
 from datetime import timedelta
 from pathlib import Path, PurePosixPath
 
@@ -11,6 +14,7 @@ import pytest
 
 from basstler.git.commands import (
     GitCommandFailed,
+    GitCommandResult,
     GitCommandRunner,
     GitCommandTimedOut,
 )
@@ -22,6 +26,7 @@ from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
+from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
 
 # %% non-ASCII file contents
 
@@ -124,6 +129,65 @@ def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     )
 
 
+# %% the worktree a branch is checked out in
+
+
+@pytest.fixture
+def checkout(tmp_path: Path) -> GitCommandRunner:
+    """
+    :return: Git in a repository with one commit, on its ``main``.
+    """
+    git = GitCommandRunner(working_directory=tmp_path / "checkout")
+    git.working_directory.mkdir()
+    git.run("init", "--quiet", "--initial-branch=main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    commit = git.commit_files(parent=None, files={}, message="Start")
+    git.run("reset", "--quiet", "--hard", commit)
+    return git
+
+
+def test_the_worktree_holding_a_branch_is_found_from_any_other(
+    checkout: GitCommandRunner, tmp_path: Path
+) -> None:
+    """
+    A branch no worktree has checked out, and one that is not there, are held by none.
+    """
+    checkout.run("branch", "idle")
+    other = tmp_path / "a wörktree"
+    checkout.run("worktree", "add", "--quiet", "-b", "topic", other.as_posix())
+    in_other = GitCommandRunner(working_directory=other)
+
+    assert (
+        in_other.worktree_holding(branch="main") == checkout.working_directory.resolve()
+    )
+    assert checkout.worktree_holding(branch="topic") == other.resolve()
+    assert checkout.worktree_holding(branch="idle") is None
+    assert checkout.worktree_holding(branch="missing") is None
+
+
+@pytest.mark.parametrize("locked", [False, True])
+@pytest.mark.parametrize("replaced", [False, True])
+def test_a_directory_that_is_no_worktree_anymore_holds_no_branch(
+    checkout: GitCommandRunner, locked: bool, replaced: bool
+) -> None:
+    """
+    Git still lists a worktree whose link to the repository is gone.
+
+    Commands run there work on the checkout around it, or on the repository put in its
+    place.
+    """
+    inside = checkout.working_directory / "inside"
+    checkout.run("worktree", "add", "--quiet", "-b", "topic", inside.as_posix())
+    if locked:
+        checkout.run("worktree", "lock", inside.as_posix())
+    (inside / ".git").unlink()
+    if replaced:
+        GitCommandRunner(working_directory=inside).run("init", "--quiet")
+
+    assert checkout.worktree_holding(branch="topic") is None
+
+
 # %% a network command that gets no answer in time
 
 
@@ -210,3 +274,88 @@ def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
         ).network_timeout
         == NETWORK_TIMEOUT
     )
+
+
+# %% a slow remote
+
+
+@pytest.fixture
+def slow_repository(tmp_path: Path) -> Path:
+    """
+    :return: A repository whose one commit takes a slow remote longer to send than the
+        limit of :func:`impatient_reader`.
+    """
+    repository = tmp_path / "remote"
+    repository.mkdir()
+    git = GitCommandRunner(working_directory=repository)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    incompressible = random.Random(0).randbytes(500_000).hex()
+    commit = git.commit_files(
+        parent=None, files={"notes.txt": incompressible}, message="Add notes"
+    )
+    git.run("update-ref", "refs/heads/notes", commit)
+    return repository
+
+
+@pytest.fixture
+def impatient_reader(tmp_path: Path) -> GitCommandRunner:
+    """
+    :return: An empty clone whose runner waits two seconds for a remote.
+    """
+    clone = tmp_path / "clone"
+    clone.mkdir()
+    git = GitCommandRunner(
+        working_directory=clone, network_timeout=timedelta(seconds=2)
+    )
+    git.run("init", "--quiet")
+    return git
+
+
+@pytest.mark.parametrize("transport", SlowTransport)
+def test_a_remote_that_keeps_sending_is_waited_for_beyond_the_timeout(
+    transport: SlowTransport, slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    The fetch takes longer than the timeout, and its output is git's own.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with transport.serve(upload_pack=upload_pack, reader=impatient_reader) as address:
+        started = time.monotonic()
+        result = impatient_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+        elapsed = timedelta(seconds=time.monotonic() - started)
+
+    assert result == GitCommandResult(
+        arguments=result.arguments, exit_status=0, output="", error_output=""
+    )
+    assert elapsed > impatient_reader.network_timeout
+
+
+@pytest.mark.parametrize("transport", SlowTransport)
+@pytest.mark.parametrize("bytes_before_silence", [0, 100_000])
+def test_a_remote_that_falls_silent_is_stopped(
+    transport: SlowTransport,
+    bytes_before_silence: int,
+    slow_repository: Path,
+    impatient_reader: GitCommandRunner,
+) -> None:
+    """
+    Whether it never answered or stopped in the middle of its answer.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=bytes_before_silence
+    )
+
+    with transport.serve(upload_pack=upload_pack, reader=impatient_reader) as address:
+        result = impatient_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+
+    assert result.timed_out
+    assert result.error_output == "no answer within 2 s"
