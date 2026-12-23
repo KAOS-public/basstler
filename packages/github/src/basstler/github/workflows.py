@@ -214,9 +214,10 @@ class Concurrency(ValidatedJSONModel):
     The group expression, as written.
     """
 
-    cancel_in_progress: Annotated[bool, Field(alias="cancel-in-progress")] = False
+    cancel_in_progress: Annotated[bool | str, Field(alias="cancel-in-progress")] = False
     """
-    Whether a new run in the group cancels the one in progress.
+    Whether a new run in the group cancels the one in progress, or the expression GitHub
+    decides it by.
     """
 
     @classmethod

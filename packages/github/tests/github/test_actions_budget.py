@@ -184,6 +184,17 @@ def test_a_workflow_keeping_to_the_budget_has_no_violations(
     assert budget.violations_of(workflow=dataset_workflow(file_name)) == ()
 
 
+def test_a_workflow_cancelling_under_a_condition_has_no_violations(
+    budget: ActionsBudget,
+):
+    """
+    GitHub takes an expression where it takes a plain true.
+    """
+    workflow = dataset_workflow("conditional-cancellation.yml")
+
+    assert budget.violations_of(workflow=workflow) == ()
+
+
 # %% workflows that break it
 
 
