@@ -41,9 +41,7 @@ def interval(successes: int, trials: int) -> str:
     z = 1.96
     share, scale = successes / trials, 1 + z * z / trials
     middle = share + z * z / (2 * trials)
-    spread = z * math.sqrt(
-        share * (1 - share) / trials + z * z / (4 * trials * trials)
-    )
+    spread = z * math.sqrt(share * (1 - share) / trials + z * z / (4 * trials * trials))
     low, high = (middle - spread) / scale, (middle + spread) / scale
     return f"{100 * max(low, 0):.0f}-{100 * min(high, 1):.0f}%"
 

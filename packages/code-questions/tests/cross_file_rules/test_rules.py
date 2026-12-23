@@ -31,6 +31,7 @@ def test_a_field_classes_document_alike_is_reported_with_every_class(
             "garden.plants.Tomato.bed",
             "garden.plants.Bean.bed",
             "garden.work.Watering.bed",
+            "garden.work.Hoeing.bed",
         ]
     ]
 

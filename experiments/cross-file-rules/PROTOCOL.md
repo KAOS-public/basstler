@@ -84,3 +84,14 @@ A sample with fewer than 30 hits is judged by the same 60%, and the report says 
   `positional-call` the 40 hits seen (seed 1) are left out of its sample.
 - The throwaway commits the test suites make are not signed while the suites are timed and compared: signing
   them goes through a slow program of this machine. Before and after are run the same way.
+- Which `positional-call` hits had been seen was read from the record of the work, not only from the seed-1
+  draw: 51 of 184 are left out (`hits/seen-while-tuning.txt`), not 40.
+- Two rules were narrowed while tuning, before they were frozen: `repeated-field` needs the same documentation
+  too, or an existing `Has...` mixin; `positional-call` reports only calls whose positions could mislead, not
+  every one with two positional arguments. `unused-method` covers functions and methods, not classes.
+- The readers were started from the command line as separate processes without tools, project files or
+  memory. Each got one rule's text, one line saying what the project is, and the code of the hits.
+- The field fixer crashed on litestar, on a class standing within an `if`. It was corrected after the freeze, with
+  a test; its changes to basstler are the same bytes as before. No rule changed.
+- The suite of `packages/basstler` takes over an hour on this machine, so it ran after each fixer and only its
+  failing tests, if any, were run before.

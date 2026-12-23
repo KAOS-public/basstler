@@ -4,6 +4,7 @@ Work.
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 
 from garden.beds import Bed
@@ -20,6 +21,20 @@ class Watering:
     """
     The bed it grows in.
     """
+
+
+if sys.version_info >= (3, 12):
+
+    @dataclass(frozen=True)
+    class Hoeing:
+        """
+        Work defined only for some versions of Python.
+        """
+
+        bed: Bed
+        """
+        The bed it grows in.
+        """
 
 
 def plan(width: float, length: float) -> float:

@@ -47,10 +47,11 @@ def test_a_fixer_writes_exactly_the_expected_files(
     assert written == SampleCommits.snippets_in(expected)
 
 
-def test_a_field_that_would_change_place_is_left_where_a_call_goes_by_position(
+def test_a_class_whose_change_could_do_harm_is_left_with_the_reason(
     garden: RepositoryCode,
 ):
     refusals = FieldMixinFixer().plan(garden).refusals
     assert [(one.place.name, one.reason) for one in refusals] == [
-        ("garden.plants.Bean.bed", MixinRefusal.POSITIONAL_CONSTRUCTION)
+        ("garden.plants.Bean.bed", MixinRefusal.POSITIONAL_CONSTRUCTION),
+        ("garden.work.Hoeing.bed", MixinRefusal.NOT_AT_TOP_LEVEL),
     ]

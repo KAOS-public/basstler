@@ -1,0 +1,4 @@
+{"file": "litestar/cli/_utils.py", "line": 513, "name": "litestar.cli._utils.create_ssl_files", "left_because": null}
+{"file": "litestar/dto/_backend.py", "line": 184, "name": "litestar.dto._backend.DTOBackend._create_transfer_model_name", "left_because": null}
+{"file": "litestar/exceptions/responses/_debug_response.py", "line": 101, "name": "litestar.exceptions.responses._debug_response.create_frame_html", "left_because": null}
+{"file": "litestar/middleware/csrf.py", "line": 128, "name": "litestar.middleware.csrf.CSRFMiddleware.__call__", "left_because": null}

@@ -87,7 +87,7 @@ class MixinRefusal(StrEnum):
     Moving a field changes which instance comes first.
     """
 
-    NOT_AT_TOP_LEVEL = "it is defined within a function or another class"
+    NOT_AT_TOP_LEVEL = "it is defined within another statement"
     """
     The mixin's name may mean something else there.
     """
@@ -240,6 +240,20 @@ class FieldExtraction:
 
     # %%% what a class allows
 
+    def statement(self, definition: ClassDefinition) -> ast.ClassDef | None:
+        """
+        :param definition: A class.
+        :return: Its statement, ``None`` when that stands within another one.
+        """
+        for node in self.code.reader.sources[definition.file].tree.body:
+            if (
+                isinstance(node, ast.ClassDef)
+                and node.name == definition.name
+                and node.lineno in definition.lines.numbers
+            ):
+                return node
+        return None
+
     def refusal(self, one: FieldDeclaration) -> MixinRefusal | None:
         """
         :param one: A class declaring the field.
@@ -247,7 +261,7 @@ class FieldExtraction:
         """
         if isinstance(self.place, MixinRefusal):
             return self.place
-        if one.owner.owner != one.owner.module:
+        if self.statement(one.owner) is None:
             return MixinRefusal.NOT_AT_TOP_LEVEL
         if self.repeated.mixin and one.meaning != self.repeated.mixin.meaning:
             return MixinRefusal.OTHER_DOCUMENTATION
@@ -458,13 +472,7 @@ class MixinWriter:
         """
         file = one.owner.file
         source = self.source(file)
-        node = next(
-            node
-            for node in self.extraction.code.reader.sources[file].tree.body
-            if isinstance(node, ast.ClassDef)
-            and node.name == one.owner.name
-            and node.lineno in one.owner.lines.numbers
-        )
+        node = self.extraction.statement(one.owner)
         arguments = [*node.bases, *(keyword.value for keyword in node.keywords)]
         name_start = source.offset(node.lineno, node.col_offset) + len("class ")
         header_end = source.content.index(b":\n", name_start)

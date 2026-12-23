@@ -70,7 +70,9 @@ def code_at(checkout: Path, commit: str) -> RepositoryCode:
     """
     git = GitCommandRunner(checkout)
     git.run("fetch", "--quiet", "--depth=1", "origin", commit)
-    return RepositoryCode.at_revision(checkout, git.run("rev-parse", "FETCH_HEAD").strip())
+    return RepositoryCode.at_revision(
+        checkout, git.run("rev-parse", "FETCH_HEAD").strip()
+    )
 
 
 @cache
