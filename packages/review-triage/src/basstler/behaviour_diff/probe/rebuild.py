@@ -207,7 +207,9 @@ def instance(owner: type, fields: dict[str, Any]) -> Any:
     """
     :param owner: The class of the value.
     :param fields: The value's fields as JSON data.
-    :return: An instance with those fields, made without running the class's own code.
+    :return: An instance with those fields, made without running the class's own code. A
+        dataclass of the other commit may have more or fewer fields: one unknown here is
+        left out, and one unknown there gets its default.
     """
     values = {name: rebuild(item) for name, item in fields.items()}
     if issubclass(owner, BaseException):
@@ -222,7 +224,11 @@ def instance(owner: type, fields: dict[str, Any]) -> Any:
     else:
         made = object.__new__(owner)
     if dataclasses.is_dataclass(owner):
-        values = {**defaults_of(owner, set(values)), **values}
+        declared = {each.name for each in dataclasses.fields(owner)}
+        values = {
+            **defaults_of(owner, set(values)),
+            **{name: item for name, item in values.items() if name in declared},
+        }
     for name, item in values.items():
         object.__setattr__(made, name, item)
     return made

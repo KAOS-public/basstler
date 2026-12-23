@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from basstler.behaviour_diff.command_line import behaviour_diff_app
 from basstler.class_property import classproperty
 from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
@@ -55,14 +56,15 @@ class SetupReviewTriageSkill(Skill):
 
 class ReviewTriageContribution(PackageContribution):
     """
-    The ``basstler review-triage`` commands, their setup skill and the turn-end step
-    that marks files viewed.
+    The ``basstler review-triage`` commands, their setup skill, the turn-end step that
+    marks files viewed and the ``basstler behaviour-diff`` command.
     """
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
             CommandGroup(app=review_triage_app),
+            CommandGroup(app=behaviour_diff_app),
             SetupReviewTriageSkill(),
             MarkViewedStep(),
         )

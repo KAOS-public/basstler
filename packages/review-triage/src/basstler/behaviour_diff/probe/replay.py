@@ -125,6 +125,7 @@ class ArgumentBinding:
                 by_name[name] = value
             else:
                 positional.append(value)
+        self.signature.bind(*positional, **by_name)
         return positional, by_name
 
     @property

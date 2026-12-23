@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<meta name="claude:search" content="What the functions a code change touches do differently: for each, the input, the result before and the result after, taken from real calls. Read it beside the diff.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161a);--ink:light-dark(#16181d,#eceef1);--soft:light-dark(#5a606b,#a5abb6);--line:light-dark(#d9dce1,#343840);--was:light-dark(#fdeaea,#3b1f22);--was-ink:light-dark(#8f1d1d,#ffb3b0);--now:light-dark(#e4f4ff,#14304a);--now-ink:light-dark(#0b4a78,#a9d8ff);--head:light-dark(#16181d,#0b0c0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--head);color:#fff;padding:28px max(4vw,16px)}
+header h1{margin:0 0 12px;font-size:clamp(28px,5vw,42px);line-height:1.08;font-weight:800;text-wrap:balance}
+header p{margin:4px 0;max-width:70ch;color:#d5d9e0}
+.tally{display:flex;flex-wrap:wrap;gap:6px 28px;margin:16px 0 4px;padding:0;list-style:none}
+.tally b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+main{padding:8px max(4vw,16px) 56px;max-width:1240px;margin:auto}
+h2{font-size:24px;line-height:1.2;margin:36px 0 4px}
+article{border-top:1px solid var(--line);padding:18px 0}
+h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.file{color:var(--soft);font-size:14px;margin:0 0 8px;overflow-wrap:anywhere}
+code,pre,.value{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.45}
+.call{margin:14px 0 22px}
+.call>p{margin:0 0 6px;font-size:14px;color:var(--soft)}
+.given{margin:0 0 6px;padding:0;list-style:none}
+.given li{padding:1px 0;overflow-wrap:anywhere}
+.given b{font-weight:600}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px;margin:0 0 8px}
+.part{grid-column:1/-1;font-size:14px;font-weight:600;margin-top:4px;overflow-wrap:anywhere}
+.side{border-radius:6px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:22em;overflow:auto}
+.side i{display:block;font:600 13px/1.3 "Libre Franklin",system-ui,sans-serif}
+.was{background:var(--was);color:var(--was-ink)}.now{background:var(--now);color:var(--now-ink)}
+details{margin:6px 0}summary{cursor:pointer;color:var(--soft);font-size:14px;padding:6px 0}
+pre{overflow-x:auto;margin:4px 0;padding:10px;border:1px solid var(--line);border-radius:6px}
+pre .added{color:var(--now-ink);background:var(--now)}pre .removed{color:var(--was-ink);background:var(--was)}
+ul.names{padding-left:20px}ul.names li{overflow-wrap:anywhere}
+@media(max-width:600px){.sides{grid-template-columns:minmax(0,1fr)}.now+.part{margin-top:14px}}
+</style>
+</head>
+<body>
+{% macro code_change(section) %}
+<details><summary>The change of its code</summary>
+<pre>{% for line in section.text_difference %}<span{% if line[0] == "+" %} class="added"{% elif line[0] == "-" %} class="removed"{% endif %}>{{ line }}</span>
+{% endfor %}</pre></details>
+{% endmacro %}
+{% macro counts(section) %}
+<details><summary>Where the calls come from</summary>
+<ul class="names">
+{% for source in section.sources %}
+<li>{% if source.source == "A" %}The same tests on both commits{% elif source.source == "B" %}Recorded calls made again outside the tests{% else %}Made-up inputs near the recorded ones{% endif %}: {{ source.counts["same"] }} the same, {{ source.counts["different"] }} different{% if source.counts["other input"] %}, {{ source.counts["other input"] }} given something else after the change{% endif %}{% if source.counts["not repeated"] %}, {{ source.counts["not repeated"] }} made only once{% endif %}; {{ source.running_the_change }} ran a changed line{% if source.hidden_as_noise %}; in {{ source.hidden_as_noise }} something was left out that differs in every run{% endif %}.
+{% for reason, count in source.obstacles.items() %}<br>{{ count }} not made: {{ reason }}.{% endfor %}</li>
+{% endfor %}
+</ul></details>
+{% endmacro %}
+{% set different = groups[0][1] %}
+<header>
+<h1>{% if different %}{{ different | length }} of {{ report.findings | length }} changed functions {{ "does" if different | length == 1 else "do" }} something else{% elif report.findings %}No difference seen in {{ report.findings | length }} changed function{{ "" if report.findings | length == 1 else "s" }}{% else %}No function changed that exists on both sides{% endif %}</h1>
+<p>{{ title }}. Each changed function was called with the same inputs before and after the change. This page shows what came out differently, and only that.</p>
+<ul class="tally">
+{% for verdict, sections in groups %}{% if sections %}<li><b>{{ sections | length }}</b>{{ verdict.value }}</li>{% endif %}{% endfor %}
+</ul>
+</header>
+<main>
+{% if different %}
+<h2>Does something else</h2>
+{% for section in different %}
+<article>
+<h3>{{ section.qualified_name }}</h3>
+<p class="file">{{ section.file }}{% if section.same_calls %} · also the same on {{ section.same_calls }} other recorded call{{ "" if section.same_calls == 1 else "s" }}{% endif %}</p>
+{% for call in section.examples %}
+<div class="call">
+<p>{% if call.source == "A" %}In the test {{ call.test.rpartition("::")[2] }}{% elif call.source == "B" %}A call recorded in a test, made again by itself{% else %}A made-up input, near a recorded one: no caller was seen giving it{% endif %}{% if call.alike > 1 %} ({{ call.alike }} calls differ in just this way){% endif %}</p>
+<ul class="given value">
+{% for argument in call.arguments %}<li><b>{{ argument.name }}</b> = {{ argument.text }}</li>
+{% endfor %}
+</ul>
+<div class="sides">
+{% for difference in call.differences %}
+<div class="part">{{ difference.part }}</div>
+<div class="side was value"><i>Before</i>{{ difference.before }}</div>
+<div class="side now value"><i>After</i>{{ difference.after }}</div>
+{% endfor %}
+</div>
+</div>
+{% endfor %}
+{% if section.ways > section.examples | length %}<p>{{ section.ways - section.examples | length }} more ways in which calls differ are left out here.</p>{% endif %}
+{{ code_change(section) }}
+{{ counts(section) }}
+</article>
+{% endfor %}
+{% endif %}
+{% for verdict, sections in groups[1:] %}
+{% if sections %}
+<h2>{{ verdict.value | capitalize }}</h2>
+{% for section in sections %}
+<article>
+<h3>{{ section.qualified_name }}</h3>
+<p class="file">{{ section.file }}</p>
+{% if section.same_calls %}
+<p>Same on {{ section.same_calls }} recorded call{{ "" if section.same_calls == 1 else "s" }}{% if section.same_calls_running_the_change == 0 %}, but none of them ran a changed line{% elif section.same_calls_running_the_change < section.same_calls %}; {{ section.same_calls_running_the_change }} of them ran a changed line{% endif %}.</p>
+{% else %}
+<p>{{ section.reason }}</p>
+{% endif %}
+{{ code_change(section) }}
+{{ counts(section) }}
+</article>
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% if report.unchanged %}
+<h2>Only the text or the place changed</h2>
+<p>These functions were not run, as their code is the same.</p>
+<ul class="names">{% for function in report.unchanged %}<li><code>{{ function.name }}</code></li>{% endfor %}</ul>
+{% endif %}
+<h2>How to read this</h2>
+<p>A difference is shown when the two commits disagree and two runs of the same commit agree. Folder names of a run and memory addresses are left out. “Same” means the same on the calls that were made, not on every possible one. A value a function keeps outside its arguments is not seen.</p>
+<p>{{ report.tests | length }} tests were run on both commits. {% for step, seconds in report.seconds.items() %}{{ step | capitalize }}: {{ seconds | round | int }} s. {% endfor %}</p>
+</main>
+</body>
+</html>

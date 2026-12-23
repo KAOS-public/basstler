@@ -258,6 +258,23 @@ class ProbedCheckout:
             f"import {PROBE_PACKAGE}.recorder as r; r.RECORDER.start()\n"
         )
 
+    def take_tests(self, other: ProbedCheckout, *, commit: str) -> None:
+        """
+        Replace the copy's tests, and what helps them, by those of another copy.
+
+        :param other: The other copy.
+        :param commit: The commit it holds.
+        """
+        git = GitCommandRunner(working_directory=self.directory)
+        patterns = ("packages/*/tests", "test_support")
+        git.run("rm", GitOption.QUIET, "-r", "--ignore-unmatch", "--", *patterns)
+        held = (
+            path.relative_to(other.directory).as_posix()
+            for pattern in patterns
+            for path in other.directory.glob(pattern)
+        )
+        git.run("checkout", GitOption.QUIET, commit, "--", *held)
+
     @property
     def home(self) -> Path:
         """

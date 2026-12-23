@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
+from enum import StrEnum
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -30,7 +31,6 @@ from basstler.behaviour_diff.runs import ProbedCheckout, RecordedCall, Recording
 from basstler.behaviour_diff.test_files import ImportGraph, NearbyTests
 from basstler.directory_tree import DirectoryTree
 from basstler.git.command_options import GitOption
-from basstler.git.commands import GitCommandRunner
 from basstler.git.commit_range import CommitRange
 
 # %% the result
@@ -183,10 +183,30 @@ class TestChoice:
 # %% the copies of the two commits
 
 
+class Side(StrEnum):
+    """
+    The commits compared.
+    """
+
+    BASE = "base"
+    HEAD = "head"
+
+
 @dataclass(frozen=True, kw_only=True)
 class CommitCopies:
     """
-    Two copies of each commit, so that every run has a repetition elsewhere.
+    Two copies of each commit, one with the tests of either commit, as a test of one commit
+    may not fit the code of the other.
+    """
+
+    base: ProbedCheckout
+    """
+    The base.
+    """
+
+    base_with_head_tests: ProbedCheckout
+    """
+    The base with the tests of the head.
     """
 
     head: ProbedCheckout
@@ -194,19 +214,9 @@ class CommitCopies:
     The head.
     """
 
-    head_repetition: ProbedCheckout
+    head_with_base_tests: ProbedCheckout
     """
-    The head again.
-    """
-
-    base: ProbedCheckout
-    """
-    The base, holding the tests of the head.
-    """
-
-    base_repetition: ProbedCheckout
-    """
-    The base with its own tests.
+    The head with the tests of the base.
     """
 
     @classmethod
@@ -235,40 +245,80 @@ class CommitCopies:
             )
 
         with ThreadPoolExecutor(max_workers=2) as pool:
-            copies = cls(
-                **dict(
-                    zip(
-                        ("head", "head_repetition", "base", "base_repetition"),
-                        pool.map(make_one, ("head1", "head2", "base1", "base2")),
-                        strict=True,
-                    )
-                ),
-            )
-        copies.take_tests_of_the_head(change)
-        return copies
-
-    def take_tests_of_the_head(self, change: CommitRange) -> None:
-        """
-        Replace the tests of :attr:`base` by those of the head.
-        """
-        git = GitCommandRunner(working_directory=self.base.directory)
-        patterns = ("packages/*/tests", "test_support")
-        git.run(
-            "rm", GitOption.QUIET, "-r", "--ignore-unmatch", "--", *patterns
+            made = list(pool.map(make_one, ("base1", "base2", "head1", "head2")))
+        copies = cls(
+            base=made[0],
+            base_with_head_tests=made[1],
+            head=made[2],
+            head_with_base_tests=made[3],
         )
-        held = [
-            path.relative_to(self.head.directory).as_posix()
-            for pattern in patterns
-            for path in self.head.directory.glob(pattern)
-        ]
-        git.run("checkout", GitOption.QUIET, change.head_commit, "--", *held)
+        made[1].take_tests(made[2], commit=change.head_commit)
+        made[3].take_tests(made[0], commit=change.base_commit)
+        return copies
 
     @property
     def all(self) -> tuple[ProbedCheckout, ...]:
         """
         The four copies.
         """
-        return self.head, self.head_repetition, self.base, self.base_repetition
+        return (
+            self.base,
+            self.base_with_head_tests,
+            self.head,
+            self.head_with_base_tests,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class TestRuns:
+    """
+    The chosen tests run on every copy, twice each.
+    """
+
+    __test__ = False
+
+    base: RepeatedRuns
+    """
+    The tests of the base on the base.
+    """
+
+    base_with_head_tests: RepeatedRuns
+    """
+    The tests of the head on the base.
+    """
+
+    head: RepeatedRuns
+    """
+    The tests of the head on the head.
+    """
+
+    head_with_base_tests: RepeatedRuns
+    """
+    The tests of the base on the head.
+    """
+
+    def finding(self, function: ComparedFunction) -> SourceFinding:
+        """
+        :return: What the calls of a function show. A test counts once: with the head's
+            version of it on both commits, else with the base's version on both, else with
+            each commit's own.
+        """
+        calls: dict[str, list[ComparedCall]] = {}
+        for base, head in (
+            (self.base_with_head_tests, self.head),
+            (self.base, self.head_with_base_tests),
+            (self.base, self.head),
+        ):
+            by_test: dict[str, list[ComparedCall]] = defaultdict(list)
+            for call in SideComparison(
+                function=function, base=base, head=head
+            ).compared_calls():
+                by_test[call.test].append(call)
+            calls = {**by_test, **calls}
+        return SourceFinding(
+            source=CallSource.BOTH_RUNS,
+            calls=tuple(itertools.chain.from_iterable(calls.values())),
+        )
 
 
 # %% finding tests
@@ -302,9 +352,14 @@ class TestSearch:
     How long the search may take.
     """
 
-    enough_calls: int = 10
+    enough_calls: int = 5
     """
     How many calls of a function end its search, when one of them runs a changed line.
+    """
+
+    rounds: int = 4
+    """
+    How many times further files are run for a function that is called too rarely.
     """
 
     files_at_first: int = 3
@@ -324,7 +379,7 @@ class TestSearch:
         joined = Recording(directories=(), places=())
         tried: dict[PurePosixPath, None] = {}
         end = time.monotonic() + self.seconds
-        for round_number in itertools.count(1):
+        for round_number in range(1, self.rounds + 1):
             files: dict[PurePosixPath, None] = {}
             for function in self.functions:
                 if not self.is_seen_enough(function, joined):
@@ -380,9 +435,9 @@ class Replays:
     The functions.
     """
 
-    recorded: Sequence[Recording]
+    recorded: Mapping[Side, Sequence[Recording]]
     """
-    What tests recorded on the base.
+    What tests recorded on each side, the side searched first for inputs coming first.
     """
 
     inputs_for_each_function: int = 40
@@ -391,17 +446,18 @@ class Replays:
     """
 
     @cached_property
-    def recorded_calls(self) -> dict[str, list[CleanedCall]]:
+    def recorded_calls(self) -> dict[str, list[tuple[Side, CleanedCall]]]:
         """
-        One recorded call for each different input of each function.
+        One recorded call for each different input of each function, with its side.
         """
-        calls: dict[str, list[CleanedCall]] = {}
+        calls: dict[str, list[tuple[Side, CleanedCall]]] = {}
         for function in self.functions:
-            different: dict[str, CleanedCall] = {}
-            for recording in self.recorded:
-                for call in recording.by_function.get(function.name, ()):
-                    cleaned = RepeatedRuns.cleaned_call(call, recording)
-                    different.setdefault(cleaned.input_text, cleaned)
+            different: dict[str, tuple[Side, CleanedCall]] = {}
+            for side, recordings in self.recorded.items():
+                for recording in recordings:
+                    for call in recording.by_function.get(function.name, ()):
+                        cleaned = RepeatedRuns.cleaned_call(call, recording)
+                        different.setdefault(cleaned.input_text, (side, cleaned))
             calls[function.name] = list(different.values())[
                 : self.inputs_for_each_function
             ]
@@ -414,7 +470,7 @@ class Replays:
         by_suite: dict[str, list[ComparedFunction]] = defaultdict(list)
         for function in self.functions:
             calls = self.recorded_calls[function.name]
-            suite = calls[0].call.test.partition("/tests/")[0] if calls else ""
+            suite = calls[0][1].call.test.partition("/tests/")[0] if calls else ""
             by_suite[suite].append(function)
         findings: dict[str, tuple[SourceFinding, SourceFinding]] = {}
         for number, (suite, functions) in enumerate(by_suite.items()):
@@ -434,7 +490,8 @@ class Replays:
         """
         recorded = {
             each.name: [
-                call.original_arguments for call in self.recorded_calls[each.name]
+                call.original_arguments
+                for _, call in self.recorded_calls[each.name]
             ]
             for each in functions
         }
@@ -469,20 +526,23 @@ class Replays:
     ) -> SourceFinding:
         """
         :return: What replaying the recorded calls of a function shows, leaving out those
-            that do something else on the base than they did in the test: their result
-            depends on more than what they are given.
+            that do something else than they did in the test on the same code: their
+            result depends on more than what they are given.
         """
         finding = replay.finding(function, CallSource.REPLAY)
         alone = {
-            call.call.test: call
-            for call in RepeatedRuns.cleaned(replay.base.run, function.name)
+            side: {
+                call.call.test: call
+                for call in reversed(RepeatedRuns.cleaned(runs.run, function.name))
+            }
+            for side, runs in ((Side.BASE, replay.base), (Side.HEAD, replay.head))
         }
         kept = []
         obstacles = Counter(finding.obstacles)
         for call in finding.calls:
             number = int(call.test.rpartition("#")[2])
-            in_test = self.recorded_calls[function.name][number]
-            differences = CallPair(in_test, alone[call.test]).outcome_differences
+            side, in_test = self.recorded_calls[function.name][number]
+            differences = CallPair(in_test, alone[side][call.test]).outcome_differences
             if any(each.path[0] != OutcomePart.EFFECTS for each in differences):
                 obstacles["does something else outside its test"] += 1
             else:
@@ -533,9 +593,9 @@ class ReplayedInputs:
                     lambda copy: copy.replay(name, inputs=inputs, suite=suite),
                     (
                         copies.base,
-                        copies.base_repetition,
+                        copies.base_with_head_tests,
                         copies.head,
-                        copies.head_repetition,
+                        copies.head_with_base_tests,
                     ),
                 )
             )
@@ -626,9 +686,9 @@ class BehaviourDiff:
             watch.end_step("making four copies")
             tests = self.chosen_tests(copies, compared)
             watch.end_step("finding tests")
-            base, head = self.repeated_runs(copies, tests)
+            runs = self.test_runs(copies, tests)
             watch.end_step("running the tests on both commits")
-            findings = self.findings(copies, compared, base, head)
+            findings = self.findings(copies, compared, runs)
             watch.end_step("comparing and replaying")
             self.remove(copies)
         return BehaviourReport(
@@ -654,59 +714,56 @@ class BehaviourDiff:
         )
         return tuple(TestChoice(recording=search.recording()).tests(compared))
 
-    def repeated_runs(
-        self, copies: CommitCopies, tests: Sequence[str]
-    ) -> tuple[RepeatedRuns, RepeatedRuns]:
+    def test_runs(self, copies: CommitCopies, tests: Sequence[str]) -> TestRuns:
         """
-        :return: The runs of the tests on the base, and those on the head.
+        :return: The chosen tests run on every copy.
         """
         files = tuple(
             dict.fromkeys(PurePosixPath(test.partition("::")[0]) for test in tests)
         )
         at_once = min(4, self.processes)
-        with ThreadPoolExecutor(max_workers=at_once) as pool:
-            head, head_repetition, base, base_repetition = pool.map(
-                lambda copy: copy.run_tests(
-                    "tests",
+
+        def run_twice(copy: ProbedCheckout) -> RepeatedRuns:
+            first, second = (
+                copy.run_tests(
+                    name,
                     files=files,
                     tests=list(tests),
                     processes=max(1, self.processes // at_once),
-                    seconds=self.run_seconds * at_once / 4,
-                ),
-                copies.all,
+                    seconds=self.run_seconds * at_once / 8,
+                )
+                for name in ("tests", "tests-again")
             )
-        return (
-            RepeatedRuns(run=base, repetition=base_repetition),
-            RepeatedRuns(run=head, repetition=head_repetition),
+            return RepeatedRuns(run=first, repetition=second)
+
+        with ThreadPoolExecutor(max_workers=at_once) as pool:
+            runs = list(pool.map(run_twice, copies.all))
+        return TestRuns(
+            base=runs[0],
+            base_with_head_tests=runs[1],
+            head=runs[2],
+            head_with_base_tests=runs[3],
         )
 
     @staticmethod
     def findings(
-        copies: CommitCopies,
-        compared: Sequence[ComparedFunction],
-        base: RepeatedRuns,
-        head: RepeatedRuns,
+        copies: CommitCopies, compared: Sequence[ComparedFunction], runs: TestRuns
     ) -> tuple[FunctionFinding, ...]:
         """
         :return: What each way of getting calls shows of each function.
         """
         replays = Replays(
-            copies=copies, functions=compared, recorded=(base.run, base.repetition)
+            copies=copies,
+            functions=compared,
+            recorded={
+                Side.BASE: (runs.base.run, runs.base_with_head_tests.run),
+                Side.HEAD: (runs.head.run,),
+            },
         ).findings()
         return tuple(
             FunctionFinding(
                 function=function,
-                sources=(
-                    SourceFinding(
-                        source=CallSource.BOTH_RUNS,
-                        calls=tuple(
-                            SideComparison(
-                                function=function, base=base, head=head
-                            ).compared_calls()
-                        ),
-                    ),
-                    *replays[function.name],
-                ),
+                sources=(runs.finding(function), *replays[function.name]),
             )
             for function in compared
         )

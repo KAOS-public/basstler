@@ -1,0 +1,234 @@
+"""
+Values written as JSON data, as short text a person reads.
+"""
+
+from __future__ import annotations
+
+import difflib
+import json
+from dataclasses import dataclass
+from typing import Any
+
+from basstler.behaviour_diff.call_comparison import OutcomePart
+from basstler.behaviour_diff.probe.snapshot import (
+    BASE_VALUE_FIELD,
+    NodeKey,
+    NodeKind,
+)
+from basstler.behaviour_diff.value_difference import ABSENT, ValueDifference
+
+# %% one value
+
+
+BRACKETS = {
+    NodeKind.LIST: ("[", "]"),
+    NodeKind.TUPLE: ("(", ")"),
+    NodeKind.SET: ("{", "}"),
+    NodeKind.FROZEN_SET: ("frozenset(", ")"),
+}
+"""
+What stands around the items of each container.
+"""
+
+
+@dataclass(frozen=True, kw_only=True)
+class ValueText:
+    """
+    Writes values much as Python does, leaving out what is deep inside.
+    """
+
+    longest: int = 300
+    """
+    How many characters are written at most.
+    """
+
+    greatest_depth: int = 2
+    """
+    How deeply nested parts are written.
+    """
+
+    def of(self, node: Any) -> str:
+        """
+        :param node: A value as JSON data.
+        :return: Its text.
+        """
+        text = self.part(node, 0)
+        if len(text) <= self.longest:
+            return text
+        return f"{text[: self.longest]}… ({len(text) - self.longest} more characters)"
+
+    def part(self, node: Any, depth: int) -> str:
+        """
+        :return: The text of a part nested in *depth* others.
+        """
+        if isinstance(node, str):
+            return json.dumps(node, ensure_ascii=False)
+        if not isinstance(node, dict):
+            return repr(node)
+        if node == ABSENT:
+            return "nothing"
+        kind = node[NodeKey.KIND]
+        name = node.get(NodeKey.TYPE, "").rpartition(":")[2]
+        if kind == NodeKind.ENUM_MEMBER:
+            return f"{name}.{node[NodeKey.TEXT]}"
+        if kind == NodeKind.NAMED:
+            return name or node[NodeKey.TYPE].rstrip(":")
+        if kind == NodeKind.TEXT_FORM:
+            return self.text_form(name, node[NodeKey.TEXT])
+        if kind == NodeKind.BYTES:
+            return f"b{self.part(node[NodeKey.TEXT], depth)}"
+        if kind == NodeKind.LONG_TEXT:
+            return self.part(node[NodeKey.TEXT], depth)
+        if NodeKey.FIELDS in node:
+            return self.instance(name, node[NodeKey.FIELDS], depth)
+        if NodeKey.ITEMS in node:
+            return self.container(kind, node[NodeKey.ITEMS], depth)
+        return f"{name}(…)" if name else "…"
+
+    @staticmethod
+    def text_form(name: str, text: str) -> str:
+        """
+        :return: A value made from one text, a path as the path alone.
+        """
+        if name.endswith("Path"):
+            return text
+        return f"re.compile({text.partition(':')[2]!r})" if name == "Pattern" else text
+
+    def instance(self, name: str, fields: dict[str, Any], depth: int) -> str:
+        """
+        :return: An instance of the class *name*.
+        """
+        if set(fields) == {BASE_VALUE_FIELD}:
+            return self.part(fields[BASE_VALUE_FIELD], depth)
+        if fields and depth >= self.greatest_depth:
+            return f"{name}(…)"
+        written = ", ".join(
+            f"{field}={self.part(item, depth + 1)}" for field, item in fields.items()
+        )
+        return f"{name}({written})"
+
+    def container(self, kind: str, items: list[Any], depth: int) -> str:
+        """
+        :return: A container and its items.
+        """
+        if kind == NodeKind.DICTIONARY:
+            opening, closing = "{", "}"
+            texts = [
+                f"{self.part(key, depth + 1)}: {self.part(item, depth + 1)}"
+                for key, item in items
+            ]
+        else:
+            opening, closing = BRACKETS[NodeKind(kind)]
+            texts = [self.part(item, depth + 1) for item in items]
+        if texts and depth >= self.greatest_depth:
+            return f"{opening}{len(texts)} items{closing}"
+        return f"{opening}{', '.join(texts)}{closing}"
+
+
+# %% one difference
+
+
+@dataclass(frozen=True, kw_only=True)
+class DifferenceText:
+    """
+    One difference as a reader sees it.
+    """
+
+    part: str
+    """
+    Which part of what the call did differs.
+    """
+
+    before: str
+    """
+    The part before the change.
+    """
+
+    after: str
+    """
+    The part after the change.
+    """
+
+    @classmethod
+    def of(cls, difference: ValueDifference) -> DifferenceText:
+        """
+        :param difference: A difference.
+        :return: Its text; of a text of several lines only the lines that differ.
+        """
+        part, *inner = difference.path
+        within = "".join(
+            step if step.startswith("[") else f".{step}" for step in inner
+        ).lstrip(".")
+        name = f"{part} {within}" if within else part
+        before, after = difference.before, difference.after
+        if cls.has_lines(before) and cls.has_lines(after):
+            return cls(part=f"{name}, lines", **cls.differing_lines(before, after))
+        texts = ValueText()
+        return cls(part=name, before=texts.of(before), after=texts.of(after))
+
+    @staticmethod
+    def has_lines(node: Any) -> bool:
+        """
+        :return: Whether a value is a text of several lines.
+        """
+        return isinstance(node, str) and "\n" in node.strip("\n")
+
+    @staticmethod
+    def differing_lines(before: str, after: str) -> dict[str, str]:
+        """
+        :return: The lines only one side has, by side.
+        """
+        removed, added = [], []
+        for line in difflib.ndiff(before.splitlines(), after.splitlines()):
+            if line.startswith("- "):
+                removed.append(line[2:])
+            elif line.startswith("+ "):
+                added.append(line[2:])
+        texts = ValueText(longest=1200)
+        shown = {"before": "\n".join(removed), "after": "\n".join(added)}
+        return {
+            side: text[: texts.longest] or "nothing" for side, text in shown.items()
+        }
+
+
+@dataclass(frozen=True, kw_only=True)
+class DifferenceTexts:
+    """
+    All differences of one call as a reader sees them.
+    """
+
+    differences: tuple[ValueDifference, ...]
+    """
+    The differences.
+    """
+
+    most: int = 8
+    """
+    How many are written.
+    """
+
+    def texts(self) -> tuple[DifferenceText, ...]:
+        """
+        :return: The differences, one that returns on one side and raises on the other
+            being one difference instead of two.
+        """
+        by_part = {each.path: each for each in self.differences}
+        ending = by_part.get((OutcomePart.ENDING,))
+        shown = [each for each in self.differences if each is not ending]
+        texts: list[DifferenceText] = []
+        if ending is not None:
+            value = by_part.get((OutcomePart.VALUE,))
+            shown = [each for each in shown if each is not value]
+            before, after = (
+                (value.before, value.after) if value is not None else (ABSENT, ABSENT)
+            )
+            written = ValueText()
+            texts.append(
+                DifferenceText(
+                    part="what comes back",
+                    before=f"{ending.before} {written.of(before)}",
+                    after=f"{ending.after} {written.of(after)}",
+                )
+            )
+        texts.extend(map(DifferenceText.of, shown))
+        return tuple(texts[: self.most])
