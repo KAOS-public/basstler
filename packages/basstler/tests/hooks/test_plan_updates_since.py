@@ -486,6 +486,37 @@ def test_prints_tracking_issue_comments_via_the_gh_backend(
     assert "since=" in logged_call
 
 
+def test_prints_tracking_issue_comments_where_git_shows_signatures(
+    scratch_repo: ScratchRepository,
+    stub_bin: ExecutableStubDirectory,
+    signed_commits_shown: None,
+):
+    """
+    The baseline's date is read without what git says about its signature.
+    """
+    stub_bin.install(executable_name=GitHubExecutable.COMMAND_LINE)
+    baseline = write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_WITH_TRACKING_ISSUE, PLAN_ROADMAP, "v1"
+    )
+    comment = PostedIssueComment(
+        author_login="octocat", created_at="2026-08-01T00:00:00Z", body="Looks good"
+    )
+
+    result = run_plan_updates_since(
+        scratch_repo,
+        PLAN_ID,
+        PlanUpdatesSinceOption.SINCE,
+        baseline,
+        env={
+            SearchPathVariable.EXECUTABLE_SEARCH_PATH: stub_bin.ahead_of_inherited_path(),
+            "STUB_GH_ISSUE_COMMENTS_JSON": json.dumps([comment.to_json()]),
+        },
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert comment.formatted() in result.stdout
+
+
 @NEEDS_STUB_AHEAD_OF_GIT_TOOLS
 def test_prints_tracking_issue_comments_via_the_curl_fallback(
     scratch_repo: ScratchRepository, stub_bin: ExecutableStubDirectory, tmp_path: Path
