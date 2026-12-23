@@ -113,6 +113,29 @@ resolve_notes_remote() {
 }
 resolve_notes_remote
 
+# NETWORK_LIMIT_SECONDS: how long a web server may send nothing while the notes are
+# fetched from it, empty for no limit.
+NETWORK_LIMIT_SECONDS=""
+# SILENT_NOTES_REMOTE: the remote that reached that limit, which is not asked again.
+SILENT_NOTES_REMOTE=""
+
+# fetch_quietly <remote> <refspec>: fetches, leaving FETCH_HEAD to whoever else fetches.
+# Under a limit git itself gives up, so nothing it started stays and no file is kept.
+fetch_quietly() {
+  if [ -z "${NETWORK_LIMIT_SECONDS}" ]; then
+    git fetch --quiet --no-write-fetch-head "$@" 2>/dev/null
+    return
+  fi
+  [ "$1" != "${SILENT_NOTES_REMOTE}" ] || return 1
+  local errors
+  errors="$(git -c http.lowSpeedLimit=1 -c "http.lowSpeedTime=${NETWORK_LIMIT_SECONDS}" \
+    fetch --quiet --no-write-fetch-head "$@" 2>&1)" && return
+  case "${errors}" in
+    *"Operation too slow"*) SILENT_NOTES_REMOTE="$1" ;;
+  esac
+  return 1
+}
+
 # follow_notes_repository_pointer: reads the pointer on origin's notes branch, records
 # the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
@@ -128,8 +151,8 @@ follow_notes_repository_pointer() {
     NOTES_REPOSITORY_POINTER_STATE="overridden"
     return 0
   fi
-  if ! git fetch --quiet --no-write-fetch-head origin \
-      "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}" 2>/dev/null; then
+  if ! fetch_quietly origin \
+      "+refs/heads/${NOTES_BRANCH}:${NOTES_REPOSITORY_POINTER_REFERENCE}"; then
     NOTES_REPOSITORY_POINTER_STATE="not-read"
     return 0
   fi
@@ -220,12 +243,12 @@ CONFIGURED_NOTES_SOURCE="refs/basstler/personal-notes-source/configured"
 UPSTREAM_NOTES_SOURCES="refs/basstler/personal-notes-source/upstream"
 
 # fetch_personal_notes_branch_from: fetches NOTES_BRANCH from the remote $1 into
-# PERSONAL_NOTES_REFERENCE, leaving FETCH_HEAD to whoever else fetches, then keeps the
-# commit in that remote's own ref $2. The notes are read even where that ref cannot be
-# written; it then differs from PERSONAL_NOTES_REFERENCE and does not count.
+# PERSONAL_NOTES_REFERENCE, then keeps the commit in that remote's own ref $2. The notes
+# are read even where that ref cannot be written; it then differs from
+# PERSONAL_NOTES_REFERENCE and does not count.
 fetch_personal_notes_branch_from() {
-  git fetch --quiet --no-write-fetch-head "$1" \
-    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || return 1
+  fetch_quietly "$1" \
+    "+refs/heads/${NOTES_BRANCH}:${PERSONAL_NOTES_REFERENCE}" || return 1
   git update-ref "$2" "${PERSONAL_NOTES_REFERENCE}" 2>/dev/null || true
 }
 
