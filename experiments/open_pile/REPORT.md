@@ -4,8 +4,8 @@
 
 ## The problem
 
-116 pull requests were open this morning, 114 of them drafts, with 148,542 changed lines (GitHub counts 148,851). 45 are older
-than two weeks and hold 96,303 of those lines. Since 8 November, 56 % merged within a day (175 of 311);
+116 pull requests were open this morning, 114 of them drafts, with 148,542 changed lines
+(GitHub counts 148,851). 45 are older than two weeks and hold 96,303 of those lines. Since 8 November, 56 % merged within a day (175 of 311);
 of those still open after a week, 8 % merged in the week after (5 of 66).
 
 ## The idea
