@@ -6,10 +6,9 @@ below is not edited afterwards; anything learned later is a dated note at the en
 ## Problem
 
 An orchestrator is a Claude Code session that starts other sessions and checks on them.
-It keeps in its memory which of them run, which wait for a place (about 28 cloud
-sessions may run at once), which stopped, which are done but still open, and which of
-the user's answers it has acted on. That memory is summarised when it grows long. Facts
-get lost or go stale: a finished session is left open, a session whose start was refused
+It keeps in its memory which of them run, which wait for a place, which stopped, which
+are done but still open, and which of the user's answers it has acted on. That memory is
+summarised when it grows long. Facts get lost or go stale: a finished session is left open, a session whose start was refused
 waits for a message nobody sends, an answer is acted on twice or never.
 
 ## Idea
@@ -70,3 +69,13 @@ has confirmed as handled. A second command, `handled`, is that confirmation.
 - 2026-12-23: H2 is counted over the 23 sessions whose state can be told. The other 7
   have the right answer "not checked", which no label of the list can express; counting
   them as wrong labels would only raise the number.
+- 2026-12-23, after somebody else judged the first version: the claims above are
+  unchanged, but one figure about an account's limits was taken out of "Problem", where
+  it did not belong. The judge's own cases refuted H1 for the first version; `REPORT.md`
+  names them.
+- 2026-12-23, after the repair: five right answers of four situations changed from "runs"
+  to "not checked" (`session_01rat`, `session_01lamps`, `session_01tide`,
+  `session_01quay`, `session_01bell`). The list calls a session running while it waits
+  for an answer, so nobody can tell until its events are read. The answers written down
+  first are kept in `first_answer_key.json`, and H2 and H4 are still counted against
+  them.
