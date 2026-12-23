@@ -227,8 +227,6 @@ class Reference:
     def do_block(self, c):
         blocker = c["blocker"] if self.level >= 12 else c["by"]
         item = self.item(c["item"], blocker)
-        if blocker in item["blocked_by"]:
-            refuse(when(item["state"] == "done", "wrong_state"))
         refuse(when(item["state"] == "done", "wrong_state"))
         item["blocked_by"] = sorted({*item["blocked_by"], blocker})
         refuse(when(self.cyclic(), "cycle"))
@@ -285,7 +283,8 @@ class Reference:
     def do_merge(self, c):
         refuse(when(c["item"] == c["into"], "bad_value"))
         item, into = self.item(c["item"], c["into"]), self.items[c["into"]]
-        refuse(when("done" in (item["state"], into["state"]), "wrong_state"))
+        moved = [o for o in self.items.values() if o["parent"] == c["item"] or c["item"] in o["blocked_by"]]
+        refuse(when(any(o["archived"] for o in moved), "archived") | when("done" in (item["state"], into["state"]), "wrong_state"))
         into["labels"] = sorted({*into["labels"], *item["labels"]})
         for other in self.items.values():
             if other["parent"] == c["item"]:
