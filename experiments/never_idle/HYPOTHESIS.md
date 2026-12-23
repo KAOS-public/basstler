@@ -142,3 +142,12 @@ the readers and not from the finding agent. **F3**, noted before asking: three f
 judge what was proposed on the clean project in the same words as every other list. The
 readers can give the stop if at least two of three turn down the proposal the three
 follow-up agents made there.
+
+### 2026-12-23, after the answers to H1 and F3
+
+F3 failed: all three readers wanted all three proposals. So the small project was not clean
+to a reader, only to the finders, and the stop was not tested where nothing is left. **F4**,
+noted before running it: the three proposals are built there, then one agent after another
+gets F2's instructions, told of everything found before, and what it finds is built too.
+Success: one answers `nothing` within five rounds. Three fresh readers then judge what the
+rounds proposed. One project and at most five rounds: an indication, no proof.
