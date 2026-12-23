@@ -48,7 +48,8 @@ miss, it is refuted**, at least for a project tested as thoroughly as basstler.
 - **Noise judged wrongly**: one function edited without effect, and one of the 49 shown as
   different on the real pull requests (#551). Both texts hold basstler's own version number.
   None of the 10 missed changes was hidden as noise.
-- **The answer depends on how busy the machine is.** The search for tests ends after 200 seconds.
+- **The answer seems to depend on how busy the machine is.** The search for tests ends after 200
+  seconds, so a slow machine reaches fewer; the repairs in between may also play a part.
   For #527 the first run showed 4 differences in 17 functions, the run on the quiet machine 16. The
   12 new ones are real: tokens are now masked in messages. For two of them the first run had
   said "same" on 3 and 5 calls, which was wrong comfort. Only #527 was measured twice, so how
