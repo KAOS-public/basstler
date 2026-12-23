@@ -114,9 +114,8 @@ resolve_notes_remote() {
 }
 resolve_notes_remote
 
-# follow_notes_repository_pointer: reads the pointer on origin's notes branch, or on that
-# of remote $1, records
-# the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
+# follow_notes_repository_pointer: reads the pointer on the notes branch of remote $1,
+# origin where none is given, records the repository it names in NOTES_REPOSITORY_RECORD, and resolves NOTES_REMOTE again.
 # Sets NOTES_REPOSITORY_POINTER_STATE - overridden (a setting names the remote, so the
 # pointer is not read), not-read (origin's notes branch could not be fetched, the record
 # kept), none, followed, names-origin or unreadable (the last two refused) - and
@@ -345,7 +344,7 @@ fetch_notes_to_save() {
   if [ "${NOTES_REMOTE}" != origin ] && ! saves_go_only_to_the_named_repository \
       && fetched_notes_name_another_repository; then
     echo "Nothing was saved: the notes on '${SHOWN_NOTES_REMOTE}' moved to the repository their pointer names," >&2
-    echo "and the ${NOTES_REMOTE_SOURCE} names '${NOTES_REMOTE}', a remote this clone lacks. Remove that setting, then save again." >&2
+    echo "and the ${NOTES_REMOTE_SOURCE} names '$(remote_without_credentials "${NOTES_REMOTE}")', a remote this clone lacks. Remove that setting, then save again." >&2
     return 1
   fi
 }
@@ -411,7 +410,8 @@ replace_local_instructions_section() {
 }
 
 # read_notes_reference <path>: prints the ref whose blob is the text of the notes branch's
-# <path> this worktree last read from or saved to SHOWN_NOTES_REMOTE. Hashed, since not every path is a ref name.
+# <path> this worktree last read from or saved to SHOWN_NOTES_REMOTE. Hashed, since not
+# every path is a ref name.
 read_notes_reference() {
   printf 'refs/worktree/basstler/read-notes/%s\n' \
     "$(printf '%s' "${SHOWN_NOTES_REMOTE}:${NOTES_BRANCH}:$1" | git hash-object --stdin)"
