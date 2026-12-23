@@ -1,0 +1,27 @@
+{
+  "data": {
+    "repository": {
+      "pullRequests": {
+        "pageInfo": {"hasNextPage": false, "endCursor": null},
+        "nodes": [
+          {
+            "number": 13,
+            "reviews": {"totalCount": 1},
+            "reviewThreads": {
+              "pageInfo": {"hasNextPage": true},
+              "nodes": [{"id": "resolved-thread", "isResolved": true}]
+            }
+          },
+          {
+            "number": 14,
+            "reviews": {"totalCount": 1},
+            "reviewThreads": {
+              "pageInfo": {"hasNextPage": true},
+              "nodes": [{"id": "unresolved-thread", "isResolved": false}]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

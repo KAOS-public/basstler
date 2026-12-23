@@ -248,6 +248,33 @@ class PullRequestRefusedError(BootstrapError):
 
 
 @dataclass(kw_only=True)
+class PullRequestUnconfirmedError(BootstrapError):
+    """
+    Raised when the remote does not answer the creation of the pull request, so it may
+    or may not exist.
+    """
+
+    @classproperty
+    def exit_code(cls) -> PlanItemBootstrapExitCode:
+        """:return: The status this kind of error ends a command with."""
+        return PlanItemBootstrapExitCode.PULL_REQUEST_UNCONFIRMED
+
+    detail: str
+    """
+    What stopped the answer.
+    """
+
+    def error_message(self) -> str:
+        return f"it is not known whether the pull request was created: {self.detail}"
+
+    def suggest_correction(self) -> str:
+        return (
+            "The branch is published. Look on GitHub for a pull request from it, create "
+            "one if there is none, and re-run with --pull-request-number."
+        )
+
+
+@dataclass(kw_only=True)
 class PlanSaveRefusedError(BootstrapError):
     """
     Raised when the plan save rejects the edited documents, so nothing was published.
