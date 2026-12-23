@@ -33,7 +33,6 @@ from basstler.github.repository_details import RepositoryDetailsRead
 from basstler.github.tooling_labels import GitHubLabel
 from basstler.locations import ClaudeCodeVariable, PluginLocation, PluginFile
 from basstler.setup.locations import SetupPluginLocation, SetupPluginSkillLocation
-from basstler.personal_notes.git_identity import GitIdentity
 from basstler.plugin_root import PluginRoot
 from basstler.setup.exceptions import ForeignNotesRemoteError, HookScriptFailedError
 from basstler.setup.report import (
@@ -83,6 +82,23 @@ class SetupOption(StrEnum):
     CREATE_LABELS = "--create-labels"
     """
     Create the labels the repository lacks, rather than only report them.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class GitIdentity:
+    """
+    The name and email every clone's commits are authored with.
+    """
+
+    name: str
+    """
+    The value of ``user.name``.
+    """
+
+    email: EmailAddress
+    """
+    The address ``user.email`` is set to.
     """
 
 
