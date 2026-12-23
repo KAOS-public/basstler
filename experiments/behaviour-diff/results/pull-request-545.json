@@ -1,0 +1,2289 @@
+{
+ "title": "Behaviour diff of #545",
+ "base": "65de75417f08f566df2a24e22403b1db67cb446d",
+ "head": "23de9b6ba627fb347c388377b5b830d1433b369d",
+ "seconds": {
+  "making four copies": 24.5,
+  "finding tests": 99.9,
+  "running the tests on both commits": 80.5,
+  "comparing and replaying": 23.4
+ },
+ "tests": [
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_blank_line_of_the_index_names_no_branch",
+  "packages/hub/tests/plan_site/test_session_page.py::test_the_page_is_in_the_default_playbook",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_malformed_line_of_the_index_is_named[branch-2 plan-b]",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_malformed_line_of_the_index_is_named[branch-2\\tplan-b\\textra]",
+  "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_without_its_registry_says_so",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_listed_twice_is_its_first_plan_s",
+  "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_that_is_no_yaml_is_named_by_its_path",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_round_trips",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_the_index_names_the_plan_of_each_of_its_branches",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_plan_saved_from_its_own_repository_is_accepted",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_repository_page_without_a_plan",
+  "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_fails_when_the_hub_names_no_site",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_an_item_address",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_item_summary_holds_the_one_item_and_the_plan_header",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_no_item_is_worked_on_is_refused",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_a_plan_page_address",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_item_selected_both_by_id_and_by_branch_is_a_usage_error",
+  "packages/hub/tests/plan_site/test_build_site.py::test_from_directory_leaves_an_item_without_a_difficulty_without_one",
+  "packages/hub/tests/plan_site/test_recommender_command.py::test_one_plans_undeclared_focus_fails_its_check_and_is_named",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_refuses_a_new_item_without_a_difficulty",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_an_item_the_plan_does_not_track_is_refused",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_accepts_items_the_saved_plan_already_holds",
+  "packages/plan/tests/plan/test_manifest_tools.py::test_validation_refuses_a_reference_to_a_plan_the_directory_lacks",
+  "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_is_read_off_the_registry_notes_branch",
+  "packages/hub/tests/plan_site/test_hub.py::test_a_registry_without_a_hub_file_reads_as_none",
+  "packages/hub/tests/plan_site/test_publication.py::test_a_notes_branch_recording_no_site_names_none",
+  "packages/hub/tests/plan_site/test_publication.py::test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[index]",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[manifest]",
+  "packages/hub/tests/plan_site/test_session_page.py::test_names_the_site_alone_where_the_notes_remote_names_no_repository",
+  "packages/hub/tests/plan_site/test_session_page.py::test_a_site_without_an_address_yet_has_no_page",
+  "packages/hub/tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation",
+  "packages/hub/tests/plan_site/test_recommender_command.py::test_an_undeclared_focus_fails_the_focus_check",
+  "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file",
+  "packages/hub/tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site",
+  "packages/hub/tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_the_plan_under_the_notes_repository_the_site_lists",
+  "packages/hub/tests/plan_site/test_session_page.py::test_a_manifest_that_is_no_yaml_is_named_by_its_path",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[manifest]",
+  "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[index]",
+  "packages/hub/tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[an-untracked-branch-None-None]",
+  "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started",
+  "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configured_one",
+  "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out",
+  "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan"
+ ],
+ "lines_run": {
+  "packages/plan/src/basstler/plan/manifest_tools.py::BranchIndex.plan_identifiers_by_branch": {
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_blank_line_of_the_index_names_no_branch": [
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    292,
+    293,
+    294
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_malformed_line_of_the_index_is_named[branch-2 plan-b]": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    289,
+    290,
+    292,
+    293
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_malformed_line_of_the_index_is_named[branch-2\\tplan-b\\textra]": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    289,
+    290,
+    292,
+    293
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_listed_twice_is_its_first_plan_s": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    292,
+    293,
+    294
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_the_index_names_the_plan_of_each_of_its_branches": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    292,
+    293,
+    294
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    292,
+    293,
+    294
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[manifest]": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    292,
+    293,
+    294
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_plan_under_the_notes_repository_the_site_lists": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    292,
+    293,
+    294
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_a_manifest_that_is_no_yaml_is_named_by_its_path": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    292,
+    293,
+    294
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[manifest]": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    292,
+    293,
+    294
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[index]": [
+    283,
+    284,
+    294
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[an-untracked-branch-None-None]": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    292,
+    293,
+    294
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configured_one": [
+    283,
+    284,
+    285,
+    287,
+    288,
+    292,
+    293,
+    294
+   ]
+  },
+  "packages/plan/src/basstler/plan/model.py::PlanManifest.from_file": {
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_plan_saved_from_its_own_repository_is_accepted": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_item_summary_holds_the_one_item_and_the_plan_header": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_no_item_is_worked_on_is_refused": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_item_selected_both_by_id_and_by_branch_is_a_usage_error": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_refuses_a_new_item_without_a_difficulty": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_an_item_the_plan_does_not_track_is_refused": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_accepts_items_the_saved_plan_already_holds": [
+    1151
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_validation_refuses_a_reference_to_a_plan_the_directory_lacks": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_from_directory_leaves_an_item_without_a_difficulty_without_one": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_one_plans_undeclared_focus_fails_its_check_and_is_named": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_an_undeclared_focus_fails_the_focus_check": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out": [
+    1151
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan": [
+    1151
+   ]
+  },
+  "packages/plan/src/basstler/plan/model.py::PlanManifest.from_yaml": {
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_plan_saved_from_its_own_repository_is_accepted": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_item_summary_holds_the_one_item_and_the_plan_header": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_no_item_is_worked_on_is_refused": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_item_selected_both_by_id_and_by_branch_is_a_usage_error": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_refuses_a_new_item_without_a_difficulty": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_an_item_the_plan_does_not_track_is_refused": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_a_save_accepts_items_the_saved_plan_already_holds": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/plan/tests/plan/test_manifest_tools.py::test_validation_refuses_a_reference_to_a_plan_the_directory_lacks": [
+    1160,
+    1161,
+    1162
+   ],
+   "": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_from_directory_leaves_an_item_without_a_difficulty_without_one": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_one_plans_undeclared_focus_fails_its_check_and_is_named": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_an_undeclared_focus_fails_the_focus_check": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_plan_under_the_notes_repository_the_site_lists": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_a_manifest_that_is_no_yaml_is_named_by_its_path": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[manifest]": [
+    1160,
+    1161,
+    1162,
+    1164
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configured_one": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out": [
+    1160,
+    1161,
+    1162
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan": [
+    1160,
+    1161,
+    1162
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components": {
+   "": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_the_page_is_in_the_default_playbook": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_the_hub_adds_the_recommender_commands_to_the_default_playbook": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_leaves_out_a_plan_whose_manifest_fails_validation": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_digest_leaves_out_its_own_file": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_links_each_plan_to_its_page_on_the_site": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_looks_up_every_referenced_pull_request_in_its_own_repository": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_build_publishes_a_plan_whose_item_is_on_a_repository_it_cannot_read": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_a_plan_card_counts_every_item_with_a_pull_request_as_started": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_hub_names_every_plan_and_repository_it_left_out": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ],
+   "packages/hub/tests/plan_site/test_build_site.py::test_the_repository_card_counts_every_plan": [
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    49,
+    50,
+    51,
+    53,
+    55,
+    56
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_yaml": {
+   "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_without_its_registry_says_so": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_that_is_no_yaml_is_named_by_its_path": [
+    251,
+    252
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_round_trips": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_repository_page_without_a_plan": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_fails_when_the_hub_names_no_site": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_an_item_address": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_a_plan_page_address": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_is_read_off_the_registry_notes_branch": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_a_registry_without_a_hub_file_reads_as_none": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_a_notes_branch_recording_no_site_names_none": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_a_site_without_an_address_yet_has_no_page": [
+    251,
+    252,
+    254
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_an_undeclared_focus_fails_the_focus_check": [
+    251,
+    252,
+    254
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_mapping": {
+   "packages/hub/tests/plan_site/test_hub.py::test_a_hub_file_without_its_registry_says_so": [
+    233,
+    234,
+    235
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_round_trips": [
+    233,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_the_repository_page_without_a_plan": [
+    233,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_fails_when_the_hub_names_no_site": [
+    233,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_an_item_address": [
+    233,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_page_url_command_prints_a_plan_page_address": [
+    233,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "packages/hub/tests/plan_site/test_hub.py::test_the_hub_file_is_read_off_the_registry_notes_branch": [
+    233,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "packages/hub/tests/plan_site/test_publication.py::test_without_a_dispatch_workflow_the_hub_s_site_is_the_recorded_one": [
+    233,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_a_site_without_an_address_yet_has_no_page": [
+    233,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "packages/hub/tests/plan_site/test_recommender_command.py::test_an_undeclared_focus_fails_the_focus_check": [
+    233,
+    237,
+    238,
+    239,
+    240,
+    241
+   ]
+  },
+  "packages/hub/src/basstler/plan_site/session_page.py::SessionNotes.page_url": {
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[index]": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_clone_configures_not_git_s_rewrite_of_it": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    99
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_that_cannot_be_read_give_no_wider_page[manifest]": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    100,
+    101,
+    102,
+    105,
+    106
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_names_the_site_alone_where_the_notes_remote_names_no_repository": [
+    87,
+    88,
+    89,
+    90,
+    91
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_plan_under_the_notes_repository_the_site_lists": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    100,
+    101,
+    102,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_a_manifest_that_is_no_yaml_is_named_by_its_path": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    100,
+    101,
+    102,
+    105,
+    106
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[manifest]": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    100,
+    101,
+    102,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_notes_without_a_file_give_the_page_the_others_name[index]": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    99
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_a_tracked_branch_to_its_plan_on_the_site[an-untracked-branch-None-None]": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    99
+   ],
+   "packages/hub/tests/plan_site/test_session_page.py::test_links_the_repository_the_notes_were_fetched_from_instead_of_the_configured_one": [
+    87,
+    88,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96,
+    98,
+    100,
+    101,
+    102,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/hub/src/basstler/plan_site/contribution.py::HubContribution.playbook_components",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "HubContribution"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result, an item",
+       "before": "nothing",
+       "after": "\u2026"
+      }
+     ],
+     "alike": 26
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 26,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 26,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the function cannot be found: ValueNotRebuilt(obstacle=<RebuildObstacle.LOCAL_CLASS: 'its class or function is defined inside a function'>, type_name=\"<class 'basstler.class_property.classproperty'>\")": 1
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -7,4 +7,5 @@",
+    "             SiteWorkflowUpdate(),",
+    "             MergeWorkflowCleanup(),",
+    "+            SessionPageReport(),",
+    "             SiteAccessCheck(),",
+    "             PreToolUseHook("
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_mapping",
+   "verdict": "does something else",
+   "same_calls": 7,
+   "same_calls_running_the_change": 7,
+   "examples": [
+    {
+     "source": "B",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanHub"
+      },
+      {
+       "name": "data",
+       "text": "{\"site_url\": \"https://an-owner.github.io/\"}"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "KeyError(args=(\"registry\"), __suppress_context__=False)",
+       "after": "MissingHubFileKeyError(args=(\".claude/personal/plans/_hub.yaml has no 'registry'\\nSuggestion: add 'registry' to it on the notes branch\"), print_stack_trace=True, hub_path=SiteProjectLocation.PLAN_HUB, key=\"registry\", __suppress_context__=False)"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 2,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 2,
+     "running_the_change": 2,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 7,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 7,
+     "running_the_change": 8,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 57,
+      "different": 3,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 57,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,8 @@",
+    "     @classmethod",
+    "     def from_mapping(cls, *, data: dict[str, Any]) -> PlanHub:",
+    "+        if HubFileKey.REGISTRY not in data:",
+    "+            raise MissingHubFileKeyError(",
+    "+                hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY",
+    "+            )",
+    "         return cls(",
+    "             registry=data[HubFileKey.REGISTRY],"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/hub.py::PlanHub.from_yaml",
+   "verdict": "does something else",
+   "same_calls": 8,
+   "same_calls_running_the_change": 8,
+   "examples": [
+    {
+     "source": "B",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanHub"
+      },
+      {
+       "name": "text",
+       "text": "\"site_url: https://an-owner.github.io/\\n\""
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "KeyError(args=(\"registry\"), __suppress_context__=False)",
+       "after": "MissingHubFileKeyError(args=(\".claude/personal/plans/_hub.yaml has no 'registry'\\nSuggestion: add 'registry' to it on the notes branch\"), print_stack_trace=True, hub_path=SiteProjectLocation.PLAN_HUB, key=\"registry\", __suppress_context__=False)"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "B",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanHub"
+      },
+      {
+       "name": "text",
+       "text": "\"repositories: [\""
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[1].name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result args[1].buffer",
+       "before": "\"repositories: [\\u0000\"",
+       "after": "None"
+      },
+      {
+       "part": "result args[1].pointer",
+       "before": "15",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\"repositories: [\\u0000\"",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "15",
+       "after": "None"
+      },
+      {
+       "part": "result context_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result context_mark.buffer",
+       "before": "\"repositories: [\\u0000\"",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanHub"
+      },
+      {
+       "name": "text",
+       "text": "\" The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: https:/\u2026 (114 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\" The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: https://an-owner.github.io/a-board/\\nregistry: \u2026 (80 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "239",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\" The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: https://an-owner.github.io/a-board/\\nregistry: \u2026 (80 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "239",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanHub"
+      },
+      {
+       "name": "text",
+       "text": "\" The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: null\\nr\u2026 (79 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\" The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: null\\nregistry: owner/registry\\nnotes_branch: c\u2026 (45 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "239",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\" The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: null\\nregistry: owner/registry\\nnotes_branch: c\u2026 (45 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "239",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanHub"
+      },
+      {
+       "name": "text",
+       "text": "\" The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: https:/\u2026 (103 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\" The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: https://owner.github.io/site/\\nregistry: owner/\u2026 (69 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "239",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\" The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: https://owner.github.io/site/\\nregistry: owner/\u2026 (69 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "239",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanHub"
+      },
+      {
+       "name": "text",
+       "text": "\"# The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: https:\u2026 (116 more characters)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[1].name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result args[1].buffer",
+       "before": "\"# The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: https://an-owner.github.io/a-board/\\nregistry:\u2026 (82 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[1].pointer",
+       "before": "240",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\"# The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: https://an-owner.github.io/a-board/\\nregistry:\u2026 (82 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "367",
+       "after": "None"
+      },
+      {
+       "part": "result context_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\".claude/personal/plans/_hub.yaml\""
+      },
+      {
+       "part": "result context_mark.buffer",
+       "before": "\"# The plan hub. Generated by basstler.plan_site.hub: every listed repository's notes\\n# carry a copy, and the registry's copy is the one whose list is complete. The\\n# site is built from every listed repository's plans by basstler.plan_site.\\nsite_url: https://an-owner.github.io/a-board/\\nregistry:\u2026 (82 more characters)",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 22,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 3,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 3,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 8,
+      "different": 2,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 8,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 27,
+      "different": 33,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 27,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,4 +1,6 @@",
+    "     @classmethod",
+    "     def from_yaml(cls, *, text: str | None) -> PlanHub | None:",
+    "-        data = yaml.safe_load(text) if text else None",
+    "+        data = yaml.safe_load(",
+    "+            NamedTextStream(text=text or \"\", path=SiteProjectLocation.PLAN_HUB)",
+    "+        )",
+    "         return cls.from_mapping(data=data) if data else None"
+   ]
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/manifest_tools.py::BranchIndex.plan_identifiers_by_branch",
+   "verdict": "does something else",
+   "same_calls": 9,
+   "same_calls_running_the_change": 9,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/plan/tests/plan/test_manifest_tools.py::test_a_branch_listed_twice_is_its_first_plan_s",
+     "arguments": [
+      {
+       "name": "text",
+       "text": "\"branch-1\\tplan-a\\nbranch-1\\tplan-b\\n\""
+      }
+     ],
+     "differences": [
+      {
+       "part": "result branch-1",
+       "before": "\"plan-b\"",
+       "after": "\"plan-a\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "text",
+       "text": "\"BRANCH-1\\tPLAN-A\\nBRANCH-1\\tPLAN-B\\n\""
+      }
+     ],
+     "differences": [
+      {
+       "part": "result BRANCH-1",
+       "before": "\"PLAN-B\"",
+       "after": "\"PLAN-A\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 2,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 9,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 5,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 6,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 6,
+     "running_the_change": 6,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 41,
+      "different": 4,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 41,
+     "running_the_change": 42,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -11,4 +11,4 @@",
+    "                 )",
+    "             branch, plan_identifier = fields",
+    "-            identifiers[branch] = plan_identifier",
+    "+            identifiers.setdefault(branch, plan_identifier)",
+    "         return identifiers"
+   ]
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/model.py::PlanManifest.from_file",
+   "verdict": "does something else",
+   "same_calls": 36,
+   "same_calls_running_the_change": 36,
+   "examples": [
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "path",
+       "text": "DatasetLocation.CONSOLE_PROGRAM_EXITING"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/local-site/console_program_exiting.py\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\"\\\"\\\"\\\"\\nA console program that writes to its standard output and error, which fails without a\\nconsole, then exits with the code its first argument names.\\n\\\"\\\"\\\"\\n\\nfrom __future__ import annotations\\n\\nimport sys\\n\\nsys.stdout.write(\\\"written to standard output\\\\n\\\")\\nsys.stderr.write(\\\"written t\u2026 (59 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "2",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/local-site/console_program_exiting.py\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\"\\\"\\\"\\\"\\nA console program that writes to its standard output and error, which fails without a\\nconsole, then exits with the code its first argument names.\\n\\\"\\\"\\\"\\n\\nfrom __future__ import annotations\\n\\nimport sys\\n\\nsys.stdout.write(\\\"written to standard output\\\\n\\\")\\nsys.stderr.write(\\\"written t\u2026 (59 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "2",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "path",
+       "text": "DatasetLocation.SCHEDULED_TASK_READY"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/local-site/scheduled-task-ready.csv\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\"\\\"WORKSTATION\\\",\\\"\\\\basstler-plan-site\\\",\\\"N/A\\\",\\\"Ready\\\",\\\"Interactive only\\\",\\\"12/8/2026 5:05:17 PM\\\",\\\"1\\\",\\\"N/A\\\",\\\"conhost.exe --headless C:\\\\basstler\\\\python.exe -m basstler.plan_site.local_commands serve --port 8765 --stale-after-minutes 5\\\",\\\"N/A\\\",\\\"The basstler plan site, served on this \u2026 (226 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "13",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/local-site/scheduled-task-ready.csv\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\"\\\"WORKSTATION\\\",\\\"\\\\basstler-plan-site\\\",\\\"N/A\\\",\\\"Ready\\\",\\\"Interactive only\\\",\\\"12/8/2026 5:05:17 PM\\\",\\\"1\\\",\\\"N/A\\\",\\\"conhost.exe --headless C:\\\\basstler\\\\python.exe -m basstler.plan_site.local_commands serve --port 8765 --stale-after-minutes 5\\\",\\\"N/A\\\",\\\"The basstler plan site, served on this \u2026 (226 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "13",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "path",
+       "text": "DatasetLocation.NOTES_ACCESS_REACHED_STUB"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/stubs/notes_access_has_access.py\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\"\\\"\\\"\\\"\\nStands in for :mod:`basstler.personal_notes.access`, printing nothing: the session\\nreaches the notes repository.\\n\\\"\\\"\\\"\\n\\nfrom __future__ import annotations\\n\\u0000\"",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "2",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/stubs/notes_access_has_access.py\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\"\\\"\\\"\\\"\\nStands in for :mod:`basstler.personal_notes.access`, printing nothing: the session\\nreaches the notes repository.\\n\\\"\\\"\\\"\\n\\nfrom __future__ import annotations\\n\\u0000\"",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "2",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "path",
+       "text": "DatasetLocation.FAILING_CHECK_SETUP_STUB"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/stubs/check_setup_fails.sh\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\"#!/bin/bash\\nset -uo pipefail\\n\\n# Test stub standing in for check-setup.sh when it fails before printing a\\n# report, so the setup's handling of that failure can be tested.\\n#   STUB_CHECK_SETUP_ERROR  - what it prints to standard error\\n#   STUB_CHECK_SETUP_STATUS - the status it exits with\\n\\npr\u2026 (92 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "289",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/stubs/check_setup_fails.sh\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\"#!/bin/bash\\nset -uo pipefail\\n\\n# Test stub standing in for check-setup.sh when it fails before printing a\\n# report, so the setup's handling of that failure can be tested.\\n#   STUB_CHECK_SETUP_ERROR  - what it prints to standard error\\n#   STUB_CHECK_SETUP_STATUS - the status it exits with\\n\\npr\u2026 (92 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "289",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "path",
+       "text": "DatasetLocation.DESCRIPTION_WITH_PROMOTION_PROSE"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/description-with-promotion-prose.md\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\"What this branch does.\\n\\n## Promoted upstream\\n\\nThe branch goes upstream once its parent lands:\\n\\n```\\ngit push upstream a-branch\\n```\\n\\u0000\"",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "46",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/description-with-promotion-prose.md\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\"What this branch does.\\n\\n## Promoted upstream\\n\\nThe branch goes upstream once its parent lands:\\n\\n```\\ngit push upstream a-branch\\n```\\n\\u0000\"",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "46",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "path",
+       "text": "DatasetLocation.BUILD_START_HAS_ACCESS_STUB"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/stubs/build_start_has_access.py\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\"\\\"\\\"\\\"\\nStands in for :mod:`basstler.plan_site.build_start`, printing nothing: the session can\\nstart the build.\\n\\\"\\\"\\\"\\n\\nfrom __future__ import annotations\\n\\u0000\"",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "2",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"<checkout>/test_support/basstler_testing/dataset/stubs/build_start_has_access.py\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\"\\\"\\\"\\\"\\nStands in for :mod:`basstler.plan_site.build_start`, printing nothing: the session can\\nstart the build.\\n\\\"\\\"\\\"\\n\\nfrom __future__ import annotations\\n\\u0000\"",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "2",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 9,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 36,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 33,
+     "running_the_change": 36,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 29,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 29,
+     "running_the_change": 29,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "does something else outside its test": 4
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 51,
+      "different": 9,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 51,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,3 +1,3 @@",
+    "     @classmethod",
+    "     def from_file(cls, *, path: Path) -> PlanManifest:",
+    "-        return cls.from_yaml(text=TextFile(path=path).read())",
+    "+        return cls.from_yaml(text=TextFile(path=path).read(), path=path)"
+   ]
+  },
+  {
+   "name": "packages/plan/src/basstler/plan/model.py::PlanManifest.from_yaml",
+   "verdict": "does something else",
+   "same_calls": 39,
+   "same_calls_running_the_change": 39,
+   "examples": [
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "text",
+       "text": "\" schema_version: 1\\nid: first-plan\\ntitle: First Plan\\ndescription: A plan whose items have pull requests in two repositories.\\ndefault_repository: owner/repo\\ntracking_issue: 5\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n \u2026 (520 more characters)"
+      },
+      {
+       "name": "path",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\" schema_version: 1\\nid: first-plan\\ntitle: First Plan\\ndescription: A plan whose items have pull requests in two repositories.\\ndefault_repository: owner/repo\\ntracking_issue: 5\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave: wave-1\\nitems:\\n- id: merged-item\u2026 (486 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "19",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\" schema_version: 1\\nid: first-plan\\ntitle: First Plan\\ndescription: A plan whose items have pull requests in two repositories.\\ndefault_repository: owner/repo\\ntracking_issue: 5\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave: wave-1\\nitems:\\n- id: merged-item\u2026 (486 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "19",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "text",
+       "text": "\" default_repository: owner/repo\\ndescription: A plan.\\nfocus:\\n- hobby\\nid: test-plan\\nitems:\\n- branch: a\\n  difficulty: routine\\n  id: a\\n  kind: feature\\n  status: not started\\n  title: Item A\\n  track: track-1\\nschema_version: 1\\ntitle: Test Plan\\ntracks:\u2026 (89 more characters)"
+      },
+      {
+       "name": "path",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\" default_repository: owner/repo\\ndescription: A plan.\\nfocus:\\n- hobby\\nid: test-plan\\nitems:\\n- branch: a\\n  difficulty: routine\\n  id: a\\n  kind: feature\\n  status: not started\\n  title: Item A\\n  track: track-1\\nschema_version: 1\\ntitle: Test Plan\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave\u2026 (55 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "32",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\" default_repository: owner/repo\\ndescription: A plan.\\nfocus:\\n- hobby\\nid: test-plan\\nitems:\\n- branch: a\\n  difficulty: routine\\n  id: a\\n  kind: feature\\n  status: not started\\n  title: Item A\\n  track: track-1\\nschema_version: 1\\ntitle: Test Plan\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave\u2026 (55 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "32",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "text",
+       "text": "\"schema_version: 1\\nid: limits-plan\\ntitle: Limits Plan\\ndescription: A plan with one landed item and two that build on it.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wav\u2026 (770 more characters)"
+      },
+      {
+       "name": "path",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[1].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result args[1].buffer",
+       "before": "\"schema_version: 1\\nid: limits-plan\\ntitle: Limits Plan\\ndescription: A plan with one landed item and two that build on it.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave: wave-1\\nitems:\\n  - id: landed\\n    t\u2026 (736 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[1].pointer",
+       "before": "980",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\"schema_version: 1\\nid: limits-plan\\ntitle: Limits Plan\\ndescription: A plan with one landed item and two that build on it.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave: wave-1\\nitems:\\n  - id: landed\\n    t\u2026 (736 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "981",
+       "after": "None"
+      },
+      {
+       "part": "result context_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result context_mark.buffer",
+       "before": "\"schema_version: 1\\nid: limits-plan\\ntitle: Limits Plan\\ndescription: A plan with one landed item and two that build on it.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave: wave-1\\nitems:\\n  - id: landed\\n    t\u2026 (736 more characters)",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "text",
+       "text": "\"schema_version: 1\\nid: test-plan\\ntitle: Test Plan\\ndescription: A plan.\\ndefault_repository: owner/repo\\nwaves:\\n  - id: wave-1\\n    name: Wave 1\\ntracks:\\n  - id: track-1\\n    name: Track 1\\n    wave: wave-1\\nitems:\\n  - id: a\\n    title: Item A\\n    branch\u2026 (468 more characters)"
+      },
+      {
+       "name": "path",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\"schema_version: 1\\nid: test-plan\\ntitle: Test Plan\\ndescription: A plan.\\ndefault_repository: owner/repo\\nwaves:\\n  - id: wave-1\\n    name: Wave 1\\ntracks:\\n  - id: track-1\\n    name: Track 1\\n    wave: wave-1\\nitems:\\n  - id: a\\n    title: Item A\\n    branch: item-a-branch\\n    track: track-1\\n   \u2026 (434 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "358",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\"schema_version: 1\\nid: test-plan\\ntitle: Test Plan\\ndescription: A plan.\\ndefault_repository: owner/repo\\nwaves:\\n  - id: wave-1\\n    name: Wave 1\\ntracks:\\n  - id: track-1\\n    name: Track 1\\n    wave: wave-1\\nitems:\\n  - id: a\\n    title: Item A\\n    branch: item-a-branch\\n    track: track-1\\n   \u2026 (434 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "358",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "text",
+       "text": "\" schema_version: 1\\nid: limits-plan\\ntitle: Limits Plan\\ndescription: A plan with one landed item and two that build on it.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wa\u2026 (770 more characters)"
+      },
+      {
+       "name": "path",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\" schema_version: 1\\nid: limits-plan\\ntitle: Limits Plan\\ndescription: A plan with one landed item and two that build on it.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave: wave-1\\nitems:\\n  - id: landed\\n    \u2026 (736 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "19",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\" schema_version: 1\\nid: limits-plan\\ntitle: Limits Plan\\ndescription: A plan with one landed item and two that build on it.\\ndefault_repository: owner/repo\\ntracking_issue: 7\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave: wave-1\\nitems:\\n  - id: landed\\n    \u2026 (736 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "19",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "PlanManifest"
+      },
+      {
+       "name": "text",
+       "text": "\" schema_version: 1\\nid: second-plan\\ntitle: Second Plan\\ndescription: A plan with no pull requests of its own, whose one item depends on an item of the first plan.\\ndefault_repository: owner/repo\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n\u2026 (220 more characters)"
+      },
+      {
+       "name": "path",
+       "text": "None"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result args[3].name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result args[3].buffer",
+       "before": "\" schema_version: 1\\nid: second-plan\\ntitle: Second Plan\\ndescription: A plan with no pull requests of its own, whose one item depends on an item of the first plan.\\ndefault_repository: owner/repo\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave: wave-1\\nitems:\\\u2026 (186 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result args[3].pointer",
+       "before": "19",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.name",
+       "before": "\"<unicode string>\"",
+       "after": "\"plan.yaml\""
+      },
+      {
+       "part": "result problem_mark.buffer",
+       "before": "\" schema_version: 1\\nid: second-plan\\ntitle: Second Plan\\ndescription: A plan with no pull requests of its own, whose one item depends on an item of the first plan.\\ndefault_repository: owner/repo\\nwaves:\\n- id: wave-1\\n  name: Wave 1\\ntracks:\\n- id: track-1\\n  name: Track 1\\n  wave: wave-1\\nitems:\\\u2026 (186 more characters)",
+       "after": "None"
+      },
+      {
+       "part": "result problem_mark.pointer",
+       "before": "19",
+       "after": "None"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 18,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 39,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 35,
+     "running_the_change": 39,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 11,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 11,
+     "running_the_change": 11,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "the input cannot be given: TypeError: got an unexpected keyword argument 'path'": 29
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 42,
+      "different": 18,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 42,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,3 +1,8 @@",
+    "     @classmethod",
+    "-    def from_yaml(cls, *, text: str) -> PlanManifest:",
+    "-        return cls(content=yaml.safe_load(text) or {})",
+    "+    def from_yaml(cls, *, text: str, path: PurePath | None = None) -> PlanManifest:",
+    "+        return cls(",
+    "+            content=yaml.safe_load(",
+    "+                NamedTextStream(text=text, path=path or PurePath(PlanDocument.MANIFEST))",
+    "+            )",
+    "+            or {}",
+    "+        )"
+   ]
+  },
+  {
+   "name": "packages/hub/src/basstler/plan_site/session_page.py::SessionNotes.page_url",
+   "verdict": "same on every call",
+   "same_calls": 7,
+   "same_calls_running_the_change": 3,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 7,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 7,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: subprocess.Popen": 10
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -13,10 +13,12 @@",
+    "         if plan_identifier is None:",
+    "             return site.page_url(repository=repository)",
+    "-        manifest = self.read_fetched_file(",
+    "-            path=PlanDocument.MANIFEST.path_within_notes_branch(",
+    "+        manifest_path = PurePosixPath(",
+    "+            PlanDocument.MANIFEST.path_within_notes_branch(",
+    "                 plan_identifier=plan_identifier",
+    "             )",
+    "         )",
+    "-        items = PlanManifest.from_yaml(text=manifest or \"\").items",
+    "+        items = PlanManifest.from_yaml(",
+    "+            text=self.read_fetched_file(path=manifest_path) or \"\", path=manifest_path",
+    "+        ).items",
+    "         return site.page_url(",
+    "             repository=repository,"
+   ]
+  }
+ ],
+ "total_seconds": 273.4,
+ "load_before": [
+  7.50244140625,
+  7.8271484375,
+  8.82958984375
+ ],
+ "load_after": [
+  7.0078125,
+  7.91943359375,
+  8.66650390625
+ ],
+ "processes": 2
+}

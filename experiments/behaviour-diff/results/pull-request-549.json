@@ -1,0 +1,432 @@
+{
+ "title": "Behaviour diff of #549",
+ "base": "f4977c98f333560f25605c117bbe0212b7e64123",
+ "head": "d243c9b7595552da21db810eac115882984b6d20",
+ "seconds": {
+  "making four copies": 11.6,
+  "finding tests": 51.9,
+  "running the tests on both commits": 20.2,
+  "comparing and replaying": 12.8
+ },
+ "tests": [
+  "packages/rules/tests/code_rules/test_checker.py::test_each_file_is_given_only_to_the_checkers_reading_its_kind",
+  "packages/rules/tests/code_rules/test_downstream_requirements.py::test_no_distribution_of_the_repository_requires_a_downstream_distribution",
+  "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[file no checker reads]",
+  "packages/rules/tests/code_rules/test_command_line.py::test_checking_prints_nothing_when_clean_lines_were_looked_at[True]",
+  "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[nothing staged]",
+  "packages/rules/tests/code_rules/test_command_line.py::test_checking_prints_nothing_when_clean_lines_were_looked_at[False]",
+  "packages/rules/tests/code_rules/test_command_line.py::test_checking_passes_when_nothing_breaks_a_rule",
+  "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[file with nothing staged]",
+  "packages/rules/tests/code_rules/test_checker.py::test_only_code_the_staged_change_touches_is_reported",
+  "packages/rules/tests/code_rules/test_checker.py::test_code_a_staged_move_carries_over_unchanged_is_not_reported",
+  "packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files",
+  "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule"
+ ],
+ "lines_run": {
+  "packages/rules/src/basstler/code_rules/checker.py::CheckerSuite.violations": {
+   "packages/rules/tests/code_rules/test_checker.py::test_each_file_is_given_only_to_the_checkers_reading_its_kind": [
+    273,
+    274,
+    275,
+    276,
+    277,
+    280,
+    281,
+    282,
+    283,
+    284,
+    286,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_downstream_requirements.py::test_no_distribution_of_the_repository_requires_a_downstream_distribution": [
+    273,
+    274,
+    275,
+    276,
+    277,
+    280,
+    281,
+    282,
+    283,
+    286,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[file no checker reads]": [
+    273,
+    274,
+    275,
+    277,
+    278,
+    280,
+    282,
+    286,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_prints_nothing_when_clean_lines_were_looked_at[True]": [
+    273,
+    274,
+    275,
+    276,
+    277,
+    280,
+    281,
+    282,
+    283,
+    286,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[nothing staged]": [
+    273,
+    274,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_prints_nothing_when_clean_lines_were_looked_at[False]": [
+    273,
+    274,
+    275,
+    277,
+    278,
+    280,
+    281,
+    282,
+    283,
+    286,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_passes_when_nothing_breaks_a_rule": [
+    273,
+    274,
+    275,
+    276,
+    277,
+    280,
+    281,
+    282,
+    283,
+    286,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[file with nothing staged]": [
+    273,
+    274,
+    275,
+    277,
+    278,
+    280,
+    281,
+    282,
+    283,
+    286,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_checker.py::test_only_code_the_staged_change_touches_is_reported": [
+    273,
+    274,
+    275,
+    277,
+    278,
+    280,
+    281,
+    282,
+    283,
+    284,
+    286,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_checker.py::test_code_a_staged_move_carries_over_unchanged_is_not_reported": [
+    273,
+    274,
+    275,
+    277,
+    278,
+    280,
+    281,
+    282,
+    283,
+    284,
+    286,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files": [
+    273,
+    274,
+    275,
+    277,
+    278,
+    280,
+    281,
+    282,
+    283,
+    284,
+    286,
+    287
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule": [
+    273,
+    274,
+    275,
+    276,
+    277,
+    280,
+    281,
+    282,
+    283,
+    284,
+    286,
+    287
+   ]
+  },
+  "packages/rules/src/basstler/code_rules/command_line.py::check": {
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[file no checker reads]": [
+    84,
+    85,
+    86,
+    87,
+    89,
+    90,
+    91,
+    92,
+    93,
+    95,
+    97
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_prints_nothing_when_clean_lines_were_looked_at[True]": [
+    84,
+    85,
+    86,
+    87,
+    89,
+    90,
+    92,
+    93,
+    95,
+    97
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[nothing staged]": [
+    84,
+    85,
+    86,
+    87,
+    89,
+    90,
+    91,
+    92,
+    93,
+    95,
+    97
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_prints_nothing_when_clean_lines_were_looked_at[False]": [
+    84,
+    85,
+    86,
+    87,
+    89,
+    90,
+    92,
+    93,
+    95,
+    97
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_passes_when_nothing_breaks_a_rule": [
+    84,
+    85,
+    86,
+    87,
+    89,
+    90,
+    92,
+    93,
+    95,
+    97
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_says_when_no_line_was_looked_at[file with nothing staged]": [
+    84,
+    85,
+    86,
+    87,
+    89,
+    90,
+    91,
+    92,
+    93,
+    95,
+    97
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_without_paths_checks_the_staged_files": [
+    84,
+    85,
+    86,
+    87,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96
+   ],
+   "packages/rules/tests/code_rules/test_command_line.py::test_checking_fails_when_code_breaks_a_rule": [
+    84,
+    85,
+    86,
+    87,
+    89,
+    90,
+    92,
+    93,
+    94,
+    95,
+    96
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/rules/src/basstler/code_rules/checker.py::CheckerSuite.violations",
+   "verdict": "same on every call",
+   "same_calls": 8,
+   "same_calls_running_the_change": 8,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 8,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 8,
+     "running_the_change": 8,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 6,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 6,
+     "running_the_change": 5,
+     "hidden_as_noise": 2,
+     "obstacles": {
+      "refused: subprocess.Popen": 6,
+      "does something else outside its test": 2
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 56,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 51,
+     "running_the_change": 44,
+     "hidden_as_noise": 18,
+     "obstacles": {
+      "refused: subprocess.Popen": 4
+     }
+    }
+   ],
+   "text_difference": [
+    "@@ -9,6 +9,5 @@",
+    "             found = [",
+    "                 violation",
+    "-                for checker in self.checkers",
+    "-                if path.match(checker.checked_file)",
+    "+                for checker in self.checkers_reading(path=path)",
+    "                 for violation in checker.violations(path=path)",
+    "                 if changed is None or violation.touches(lines=changed)"
+   ]
+  },
+  {
+   "name": "packages/rules/src/basstler/code_rules/command_line.py::check",
+   "verdict": "same on every call",
+   "same_calls": 3,
+   "same_calls_running_the_change": 3,
+   "examples": [],
+   "ways": 0,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 3,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 3,
+     "running_the_change": 3,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "refused: os.putenv": 7
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,5 +1,5 @@",
+    " @code_rules_app.command(name=CodeRulesCommand.CHECK)",
+    " def check(",
+    "-    paths: list[Path] | None = None, *, all_lines: bool = False",
+    "+    paths: list[ExistingPath] | None = None, *, all_lines: bool = False",
+    " ) -> CodeRulesExitCode:",
+    "     staged = StagedLines(git=GitCommandRunner(working_directory=Path.cwd()))",
+    "@@ -8,5 +8,8 @@",
+    "         staged=None if all_lines else staged,",
+    "     )",
+    "-    violations = checker_suite.violations(paths=paths or staged.files)",
+    "+    checked_paths = paths or staged.files",
+    "+    if not checker_suite.has_lines_to_check(paths=checked_paths):",
+    "+        logger.info(NO_LINE_CHECKED_MESSAGE)",
+    "+    violations = checker_suite.violations(paths=checked_paths)",
+    "     for violation in violations:",
+    "         logger.error(violation.render())"
+   ]
+  }
+ ],
+ "total_seconds": 105.8,
+ "load_before": [
+  7.64599609375,
+  8.77294921875,
+  8.74072265625
+ ],
+ "load_after": [
+  7.31640625,
+  8.42919921875,
+  8.62744140625
+ ],
+ "processes": 2
+}
