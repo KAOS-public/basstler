@@ -287,6 +287,32 @@ def test_no_changes_since_the_baseline_prints_a_clear_message(
     assert PlanUpdatesSinceMessage.NO_CHANGES in result.stdout
 
 
+@pytest.mark.parametrize(
+    ("setting", "value"), [("diff.external", "true"), ("color.ui", "always")]
+)
+def test_a_change_is_printed_plainly_however_git_shows_a_diff(
+    scratch_repo: ScratchRepository, setting: str, value: str
+):
+    """
+    A person's settings for the diffs they read neither hide a plan's change nor colour
+    it.
+    """
+    sha_before = write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_NOT_STARTED, PLAN_ROADMAP, "v1"
+    )
+    write_plan_commit(
+        scratch_repo, PLAN_ID, PLAN_MANIFEST_IN_PROGRESS, PLAN_ROADMAP, "v2"
+    )
+    scratch_repo.run_git("config", setting, value)
+
+    result = run_plan_updates_since(
+        scratch_repo, PLAN_ID, PlanUpdatesSinceOption.SINCE, sha_before
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "+    status: in_progress" in result.stdout.splitlines()
+
+
 # %% the recheck stamp
 
 
