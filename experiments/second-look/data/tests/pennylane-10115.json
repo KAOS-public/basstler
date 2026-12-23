@@ -1,0 +1,31 @@
+{
+ "case": "pennylane-10115",
+ "files": [
+  "tests/core/operator/test_operator2.py",
+  "tests/core/test_measurements.py",
+  "tests/ftqc/test_cond_measure.py",
+  "tests/ftqc/test_decomposition.py",
+  "tests/ftqc/test_mbqc_gates.py",
+  "tests/ftqc/test_parametric_mid_measure.py",
+  "tests/ftqc/test_pauli_tracker.py",
+  "tests/ops/functions/test_equal.py",
+  "tests/ops/test_mid_measure.py",
+  "tests/templates/subroutines/arithmetic/test_temporary_and.py"
+ ],
+ "before": {
+  "passed": 4710,
+  "not passed": 13
+ },
+ "S": {
+  "passed": 4714,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 4710,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}

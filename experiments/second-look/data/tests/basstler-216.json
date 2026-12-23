@@ -1,0 +1,30 @@
+{
+ "case": "basstler-216",
+ "files": [
+  "tests/hooks/test_check_setup.py",
+  "tests/maintenance/test_report.py",
+  "tests/setup/test_gate.py",
+  "tests/setup/test_personal_notes.py",
+  "tests/setup/test_report.py",
+  "tests/skills/test_setup_prerequisite_documents.py"
+ ],
+ "before": {
+  "passed": 149,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 157,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 149,
+  "broken": [],
+  "gone": [
+   "tests/skills/test_setup_prerequisite_documents.py::test_every_gated_skill_runs_its_gate",
+   "tests/skills/test_setup_prerequisite_documents.py::test_every_skill_a_document_gates_is_a_gated_skill"
+  ],
+  "new and failing": []
+ }
+}

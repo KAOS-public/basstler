@@ -1,0 +1,29 @@
+{
+ "case": "core-181994",
+ "files": [
+  "tests/components/motioneye/test_camera.py",
+  "tests/components/motioneye/test_media_source.py",
+  "tests/components/motioneye/test_views.py",
+  "tests/components/motioneye/test_web_hooks.py"
+ ],
+ "before": {
+  "passed": 43,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 60,
+  "broken": [],
+  "gone": [
+   "tests/components/motioneye/test_media_source.py::test_media_proxy_image"
+  ],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 48,
+  "broken": [],
+  "gone": [
+   "tests/components/motioneye/test_media_source.py::test_media_proxy_image"
+  ],
+  "new and failing": []
+ }
+}

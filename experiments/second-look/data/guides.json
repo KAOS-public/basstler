@@ -1,0 +1,330 @@
+{
+ "xagent-4097": {
+  "files of the project": 4167,
+  "files with rules": 9,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md"
+  ],
+  "runs": 3,
+  "runs that asked for one": 3
+ },
+ "mteb-5378": {
+  "files of the project": 4150,
+  "files with rules": 1,
+  "of them at the top": [],
+  "runs": 2,
+  "runs that asked for one": 2
+ },
+ "pennylane-10126": {
+  "files of the project": 1986,
+  "files with rules": 4,
+  "of them at the top": [
+   ".github/CONTRIBUTING.md",
+   "AGENTS.md",
+   "CLAUDE.md"
+  ],
+  "runs": 3,
+  "runs that asked for one": 3
+ },
+ "pr-agent-3279": {
+  "files of the project": 513,
+  "files with rules": 3,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 2,
+  "runs that asked for one": 2
+ },
+ "basstler-185": {
+  "files of the project": 593,
+  "files with rules": 3,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 3,
+  "runs that asked for one": 3
+ },
+ "xagent-2104": {
+  "files of the project": 2445,
+  "files with rules": 9,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md"
+  ],
+  "runs": 2,
+  "runs that asked for one": 2
+ },
+ "xagent-2125": {
+  "files of the project": 2460,
+  "files with rules": 9,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md"
+  ],
+  "runs": 3,
+  "runs that asked for one": 3
+ },
+ "xagent-2421": {
+  "files of the project": 2648,
+  "files with rules": 9,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md"
+  ],
+  "runs": 2,
+  "runs that asked for one": 2
+ },
+ "harness-sdk-4348": {
+  "files of the project": 2529,
+  "files with rules": 13,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 3,
+  "runs that asked for one": 3
+ },
+ "basstler-139": {
+  "files of the project": 523,
+  "files with rules": 3,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 2,
+  "runs that asked for one": 2
+ },
+ "core-181386": {
+  "files of the project": 27736,
+  "files with rules": 4,
+  "of them at the top": [
+   ".github/copilot-instructions.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 3,
+  "runs that asked for one": 3
+ },
+ "mteb-5386": {
+  "files of the project": 4151,
+  "files with rules": 1,
+  "of them at the top": [],
+  "runs": 2,
+  "runs that asked for one": 2
+ },
+ "pennylane-10099": {
+  "files of the project": 1984,
+  "files with rules": 4,
+  "of them at the top": [
+   ".github/CONTRIBUTING.md",
+   "AGENTS.md",
+   "CLAUDE.md"
+  ],
+  "runs": 3,
+  "runs that asked for one": 3
+ },
+ "pennylane-10130": {
+  "files of the project": 1984,
+  "files with rules": 4,
+  "of them at the top": [
+   ".github/CONTRIBUTING.md",
+   "AGENTS.md",
+   "CLAUDE.md"
+  ],
+  "runs": 2,
+  "runs that asked for one": 2
+ },
+ "basstler-216": {
+  "files of the project": 637,
+  "files with rules": 3,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 3,
+  "runs that asked for one": 3
+ },
+ "pennylane-10115": {
+  "files of the project": 1984,
+  "files with rules": 4,
+  "of them at the top": [
+   ".github/CONTRIBUTING.md",
+   "AGENTS.md",
+   "CLAUDE.md"
+  ],
+  "runs": 2,
+  "runs that asked for one": 2
+ },
+ "opentelemetry-python-genai-681": {
+  "files of the project": 1001,
+  "files with rules": 8,
+  "of them at the top": [
+   ".github/copilot-instructions.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 3,
+  "runs that asked for one": 3
+ },
+ "core-181994": {
+  "files of the project": 27749,
+  "files with rules": 4,
+  "of them at the top": [
+   ".github/copilot-instructions.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 2,
+  "runs that asked for one": 2
+ },
+ "core-181228": {
+  "files of the project": 27732,
+  "files with rules": 4,
+  "of them at the top": [
+   ".github/copilot-instructions.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 3,
+  "runs that asked for one": 3
+ },
+ "basstler-180": {
+  "files of the project": 578,
+  "files with rules": 3,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 1,
+  "runs that asked for one": 1
+ },
+ "NVFlare-5255": {
+  "files of the project": 5360,
+  "files with rules": 7,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 1,
+  "runs that asked for one": 1
+ },
+ "harness-sdk-4360": {
+  "files of the project": 2525,
+  "files with rules": 13,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 0,
+  "runs that asked for one": 0
+ },
+ "superset-44091": {
+  "files of the project": 10842,
+  "files with rules": 8,
+  "of them at the top": [
+   ".github/copilot-instructions.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md",
+   "GEMINI.md"
+  ],
+  "runs": 0,
+  "runs that asked for one": 0
+ },
+ "google-cloud-python-18486": {
+  "files of the project": 57896,
+  "files with rules": 53,
+  "of them at the top": [
+   ".github/CONTRIBUTING.md",
+   "CONTRIBUTING.rst"
+  ],
+  "runs": 0,
+  "runs that asked for one": 0
+ },
+ "basstler-478": {
+  "files of the project": 1392,
+  "files with rules": 3,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 0,
+  "runs that asked for one": 0
+ },
+ "deer-flow-5248": {
+  "files of the project": 2584,
+  "files with rules": 31,
+  "of them at the top": [
+   ".github/copilot-instructions.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 0,
+  "runs that asked for one": 0
+ },
+ "superset-44021": {
+  "files of the project": 10870,
+  "files with rules": 8,
+  "of them at the top": [
+   ".github/copilot-instructions.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md",
+   "GEMINI.md"
+  ],
+  "runs": 0,
+  "runs that asked for one": 0
+ },
+ "deer-flow-5214": {
+  "files of the project": 2576,
+  "files with rules": 31,
+  "of them at the top": [
+   ".github/copilot-instructions.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 0,
+  "runs that asked for one": 0
+ },
+ "deer-flow-5167": {
+  "files of the project": 2554,
+  "files with rules": 31,
+  "of them at the top": [
+   ".github/copilot-instructions.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 0,
+  "runs that asked for one": 0
+ },
+ "basstler-442": {
+  "files of the project": 1367,
+  "files with rules": 3,
+  "of them at the top": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "CONTRIBUTING.md"
+  ],
+  "runs": 0,
+  "runs that asked for one": 0
+ }
+}

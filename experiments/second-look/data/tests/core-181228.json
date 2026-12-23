@@ -1,0 +1,36 @@
+{
+ "case": "core-181228",
+ "files": [
+  "tests/components/xbox/test_api.py",
+  "tests/components/xbox/test_init.py"
+ ],
+ "before": {
+  "passed": 36,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 42,
+  "broken": [],
+  "gone": [
+   "tests/components/xbox/test_init.py::test_reload_on_token_change_after_auth_failure"
+  ],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 36,
+  "broken": [],
+  "gone": [
+   "tests/components/xbox/test_init.py::test_no_reload_on_entry_options_change",
+   "tests/components/xbox/test_init.py::test_no_reload_on_entry_title_change",
+   "tests/components/xbox/test_init.py::test_no_reload_on_token_change_after_transient_failure",
+   "tests/components/xbox/test_init.py::test_no_reload_on_token_refresh",
+   "tests/components/xbox/test_init.py::test_reload_on_auth_implementation_change",
+   "tests/components/xbox/test_init.py::test_reload_on_subentry_added",
+   "tests/components/xbox/test_init.py::test_reload_on_subentry_data_change",
+   "tests/components/xbox/test_init.py::test_reload_on_subentry_removed",
+   "tests/components/xbox/test_init.py::test_reload_on_subentry_rename",
+   "tests/components/xbox/test_init.py::test_reload_on_token_change_after_auth_failure"
+  ],
+  "new and failing": []
+ }
+}

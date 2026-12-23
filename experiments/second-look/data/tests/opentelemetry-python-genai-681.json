@@ -1,0 +1,23 @@
+{
+ "case": "opentelemetry-python-genai-681",
+ "files": [
+  "instrumentation/opentelemetry-instrumentation-genai-bedrock/tests/test_patch.py",
+  "instrumentation/opentelemetry-instrumentation-genai-openai/tests/test_chat_token_usage.py"
+ ],
+ "before": {
+  "passed": 0,
+  "not passed": 0
+ },
+ "S": {
+  "passed": 0,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ },
+ "R": {
+  "passed": 0,
+  "broken": [],
+  "gone": [],
+  "new and failing": []
+ }
+}
