@@ -18,6 +18,20 @@ decides whether it does what the item asks. Merge the fit ones into one *integra
 item is *separable* when its tests pass with that item alone on main, so it can still land by itself. The loop is the command
 `python -m basstler.plan.plan_run`; its state is `run.json` beside this file.
 
+## After an independent reading, 14:50 UTC: land none of them now
+
+A reader who had not built them merged the five candidates onto main `9217be82a`, one at a time.
+
+- `review-timestamps-datetime`: leave. As written it refuses 34 of 294 saved review records, breaks a test that main has
+  gained since, and still fails on a review not submitted, whose repair is a separate small change now.
+- `has-remote-root`: leave. It removes two of three copies of one default, and tests nothing.
+- `has-repository-meaning`: leave. Three public renames and a new rule, which two classes it does not change already break.
+- `review-author-account`: good, but 35 open pull requests still import the class it removes, not one as said below. Git
+  shows no conflict; each would fail on import. Wait until they are landed or closed.
+- `workflow-template-values`: safe, a matter of taste, no hurry.
+
+The recommendation below is the builder's, from before that reading.
+
 ## Recommendation
 
 Land four, decide on one, send three back, throw two away:
