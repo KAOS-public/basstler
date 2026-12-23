@@ -233,6 +233,7 @@ fetch_personal_notes_branch_from() {
 # fails (remote unreachable, or the branch just isn't there), falls back once
 # to the current branch's own upstream remote (current_branch_upstream_remote
 # above) - if it has one, and it differs from NOTES_REMOTE - before giving up.
+# Never to origin: notes kept elsewhere may be private, and a save goes where they were read.
 # This covers the common case of a clone whose checked-out branch already
 # tracks a contributor's own fork under some other remote name/URL, without
 # requiring NOTES_REMOTE to be configured explicitly for it.
@@ -260,7 +261,8 @@ fetch_personal_notes_branch() {
 
   local upstream_remote
   upstream_remote="$(current_branch_upstream_remote)"
-  if [ -n "${upstream_remote}" ] && [ "${upstream_remote}" != "${NOTES_REMOTE}" ]; then
+  if [ -n "${upstream_remote}" ] && [ "${upstream_remote}" != "${NOTES_REMOTE}" ] \
+      && [ "${upstream_remote}" != origin ]; then
     ATTEMPTED_NOTES_REMOTES="${ATTEMPTED_NOTES_REMOTES}, $(remote_without_credentials "${upstream_remote}")"
     if fetch_personal_notes_branch_from "${upstream_remote}" \
         "${UPSTREAM_NOTES_SOURCES}/${upstream_remote}"; then

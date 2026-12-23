@@ -206,7 +206,8 @@ no script can perform for you.
 
 If the resolved remote doesn't have the notes branch, the hook tries one more: the remote your
 currently checked-out branch already tracks. That covers the common case of a fork added under some
-name other than `origin`, with no configuration at all.
+name other than `origin`, with no configuration at all. It never tries `origin` itself: notes kept
+elsewhere may be private, and a save would put them in the project's own repository.
 
 Reads use the fallback; `create-personal-notes-branch.sh` never creates there. `save-personal-notes.sh`
 writes back to whichever remote actually served the notes, and the header always names it.

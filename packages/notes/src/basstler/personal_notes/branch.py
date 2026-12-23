@@ -103,7 +103,8 @@ class PersonalNotesBranch:
     def candidate_remotes(self) -> list[str]:
         """
         :return: The configured remote, then the current branch's upstream remote when
-            that is a different one.
+            that is a different one and not the project's own, which would publish notes
+            kept elsewhere.
         """
         remotes = [self.location.remote]
         upstream = self.git.attempt(
@@ -113,7 +114,10 @@ class PersonalNotesBranch:
             "@{upstream}",
         )
         upstream_remote = upstream.output.split("/", 1)[0] if upstream.succeeded else ""
-        if upstream_remote and upstream_remote not in remotes:
+        if upstream_remote and upstream_remote not in (
+            *remotes,
+            PersonalNotesSetting.REMOTE.default,
+        ):
             remotes.append(upstream_remote)
         return remotes
 
