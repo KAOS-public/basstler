@@ -383,7 +383,8 @@ class UnitKey:
 
     line: int = 0
     """
-    The line it starts at, none for a module.
+    The line it starts at, none for an imported module; for a module started as the
+    program, the line that asks whether it is.
     """
 
     column: int = 0

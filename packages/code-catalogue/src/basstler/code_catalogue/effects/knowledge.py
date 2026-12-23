@@ -435,12 +435,12 @@ class CommitKnowledge(ABC):
     @cached_property
     def modules_by_file(self) -> dict[PurePosixPath, UnitKey]:
         """
-        The top level of each file.
+        The top level of each file, as an import runs it.
         """
         return {
             unit.key.place.file: unit.key
             for unit in self.units.values()
-            if isinstance(unit.node, ast.Module)
+            if isinstance(unit.node, ast.Module) and not unit.is_program
         }
 
     @cached_property
@@ -475,7 +475,8 @@ class CommitKnowledge(ABC):
         :param unit: A unit.
         :return: Its variables that other units bind.
         """
-        return self.bound_elsewhere.get(unit.key, frozenset())
+        key = self.modules_by_file[unit.key.place.file] if unit.is_program else unit.key
+        return self.bound_elsewhere.get(key, frozenset())
 
     def owner_of(self, unit: CodeUnit, name: str) -> UnitKey | None:
         """

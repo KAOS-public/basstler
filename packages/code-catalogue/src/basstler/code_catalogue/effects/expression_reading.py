@@ -25,7 +25,11 @@ from basstler.code_catalogue.effects.class_table import (
     LinearBase,
     UndecidedBase,
 )
-from basstler.code_catalogue.effects.code_units import CodeUnit, DecoratorMeaning
+from basstler.code_catalogue.effects.code_units import (
+    CodeUnit,
+    DecoratorMeaning,
+    ProgramCheck,
+)
 from basstler.code_catalogue.effects.knowledge import (
     AttributeTopic,
     ModuleValueTopic,
@@ -1515,6 +1519,10 @@ class ExpressionReading(CallReading, ABC):
         if isinstance(test, (ast.Name, ast.Attribute)):
             is_checking = self.outside_path(test) == "typing.TYPE_CHECKING"
             return False if is_checking else None
+        is_top_level = isinstance(self.unit.node, ast.Module) and not self.class_bodies
+        is_rebound = "__name__" in self.unit.local_names
+        if is_top_level and not is_rebound and ProgramCheck.is_one(test):
+            return ProgramCheck.answer(test, self.unit.is_program)
         return None
 
     @staticmethod

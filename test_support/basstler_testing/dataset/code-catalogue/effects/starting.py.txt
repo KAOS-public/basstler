@@ -1,0 +1,18 @@
+"""
+A module that does more as the program Python starts than when it is imported.
+"""
+
+from pathlib import Path
+
+
+def leaves_a_mark():
+    """
+    calls: pathlib.Path, pathlib.Path.touch
+    changes: files
+    raises: builtins.OSError or a subclass?
+    """
+    Path("mark").touch()
+
+
+if __name__ == "__main__":
+    leaves_a_mark()

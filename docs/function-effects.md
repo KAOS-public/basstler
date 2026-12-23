@@ -29,6 +29,9 @@ line, the call it comes through, and how certain it is.
 The parts of the outside world are `files`, `environment`, `streams`, `network`,
 `processes`, `clock`, `randomness` and `interpreter`.
 
+A file with `if __name__ == "__main__":` is told of twice: at line 0 what importing it does,
+and at the line of that `if` what starting it as a program does.
+
 ## How certain a fact is
 
 - *Proved*: it happens in every run of the function in which no step raises before it.

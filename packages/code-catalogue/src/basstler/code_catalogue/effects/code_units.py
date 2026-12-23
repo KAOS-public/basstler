@@ -114,6 +114,55 @@ class PropertyPart(StrEnum):
     """
 
 
+# %% modules started as the program
+
+
+class ProgramCheck:
+    """
+    Tells what a comparison of ``__name__`` with ``"__main__"`` gives.
+    """
+
+    @staticmethod
+    def is_one(test: ast.AST) -> bool:
+        """
+        :param test: Some code.
+        :return: Whether it asks if its module is the program Python started.
+        """
+        if not isinstance(test, ast.Compare) or len(test.ops) != 1:
+            return False
+        compared = {
+            side.id
+            if isinstance(side, ast.Name)
+            else side.value
+            if isinstance(side, ast.Constant)
+            else None
+            for side in (test.left, *test.comparators)
+        }
+        return compared == {"__name__", "__main__"} and isinstance(
+            test.ops[0], (ast.Eq, ast.NotEq)
+        )
+
+    @staticmethod
+    def answer(test: ast.Compare, is_program: bool) -> bool:
+        """
+        :param test: Such a comparison.
+        :param is_program: Whether the module is the program.
+        :return: What it gives.
+        """
+        return isinstance(test.ops[0], ast.Eq) is is_program
+
+    @classmethod
+    def first_line(cls, module: ast.Module) -> int | None:
+        """
+        :param module: The syntax of a file.
+        :return: The line of the first one its top level runs, ``None`` without one.
+        """
+        return min(
+            (node.lineno for node in OwnCode.nodes(module.body) if cls.is_one(node)),
+            default=None,
+        )
+
+
 # %% units
 
 
@@ -177,6 +226,11 @@ class CodeUnit:
     replacement: OpenReason | None = None
     """
     Why something else may be in its place, ``None`` when nothing can.
+    """
+
+    is_program: bool = False
+    """
+    Whether it is a module's top level as the program Python starts, not as an import.
     """
 
     @property
@@ -398,16 +452,18 @@ class CodeCollector:
         Find every unit and class.
         """
         body = self.module.source.tree.body
-        key = UnitKey(self.place(LocalPath()))
-        self.units.append(
-            CodeUnit(
-                key,
-                self.reader,
-                self.module.source.tree,
-                ReadingContext(),
-                ReadingContext(),
-            )
+        imported = CodeUnit(
+            UnitKey(self.place(LocalPath())),
+            self.reader,
+            self.module.source.tree,
+            ReadingContext(),
+            ReadingContext(),
         )
+        self.units.append(imported)
+        started_at = ProgramCheck.first_line(self.module.source.tree)
+        if started_at is not None:
+            key = replace(imported.key, line=started_at)
+            self.units.append(replace(imported, key=key, is_program=True))
         self.collect_in(body, ReadingContext(), None, None)
 
     def place(self, path: LocalPath) -> DefinitionPlace:
