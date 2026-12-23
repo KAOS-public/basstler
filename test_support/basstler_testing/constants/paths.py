@@ -909,6 +909,14 @@ class RecordedCommitChecks(PathEnumeration):
     Three finished check runs, ending in success, skipped and neutral.
     """
 
+    CHECK_RUNS_CANCELLED_THEN_PASSED = (
+        DIRECTORY / "check-runs-cancelled-then-passed.json"
+    )
+    """
+    Two runs of one workflow on the same commit, three check runs each: the earlier was
+    cancelled, which failed its ``Tests passed``, and every check of the later passed.
+    """
+
     NO_CHECK_RUNS = DIRECTORY / "check-runs-none.json"
     """
     A listing with no check runs in it.

@@ -1,0 +1,11 @@
+{
+  "total_count": 6,
+  "check_runs": [
+    {"id": 158589091086, "name": "Tests passed", "status": "completed", "conclusion": "success", "started_at": "2026-12-23T12:40:14Z", "check_suite": {"id": 138685818723}, "details_url": "https://github.com/owner/notes/actions/runs/51329398519/job/158589091086"},
+    {"id": 158572989254, "name": "ruff", "status": "completed", "conclusion": "success", "started_at": "2026-12-23T12:15:18Z", "check_suite": {"id": 138685818723}, "details_url": "https://github.com/owner/notes/actions/runs/51329398519/job/158572989254"},
+    {"id": 158572988793, "name": "Actions usage", "status": "completed", "conclusion": "success", "started_at": "2026-12-23T12:17:45Z", "check_suite": {"id": 138685818723}, "details_url": "https://github.com/owner/notes/actions/runs/51329398519/job/158572988793"},
+    {"id": 158572438290, "name": "Tests passed", "status": "completed", "conclusion": "failure", "started_at": "2026-12-23T12:14:15Z", "check_suite": {"id": 138685808914}, "details_url": "https://github.com/owner/notes/actions/runs/51329395066/job/158572438290"},
+    {"id": 158572422358, "name": "ruff", "status": "completed", "conclusion": "cancelled", "started_at": "2026-12-23T12:13:28Z", "check_suite": {"id": 138685808914}, "details_url": "https://github.com/owner/notes/actions/runs/51329395066/job/158572422358"},
+    {"id": 158572422030, "name": "Actions usage", "status": "completed", "conclusion": "cancelled", "started_at": "2026-12-23T12:13:27Z", "check_suite": {"id": 138685808914}, "details_url": "https://github.com/owner/notes/actions/runs/51329395066/job/158572422030"}
+  ]
+}

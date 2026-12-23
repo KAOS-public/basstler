@@ -32,7 +32,7 @@ from basstler.github.pull_request_record import (
 )
 from basstler.github.repository import HasRepository, Repository
 from basstler.github.rest_models import (
-    RestCheckRunPage,
+    CommitCheckRuns,
     RestCombinedStatusPage,
 )
 from basstler.github.states import CombinedCheckState, RestPullRequestState
@@ -382,9 +382,8 @@ class GitHubRepository(
         )
 
     def check_state(self, *, commit: str) -> CombinedCheckState:
-        runs = [
-            run
-            for page in self.client.get_pages(
+        runs = CommitCheckRuns.from_pages(
+            pages=self.client.get_pages(
                 path=self._listing(
                     path=self._commit_report(
                         commit=commit, report=CommitReport.CHECK_RUNS
@@ -392,8 +391,7 @@ class GitHubRepository(
                     filters={},
                 )
             )
-            for run in RestCheckRunPage.from_json(data=page).check_runs
-        ]
+        ).current
         statuses = [
             status
             for page in self.client.get_pages(

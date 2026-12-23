@@ -24,7 +24,7 @@ from basstler.github.pull_request_models import (
 from basstler.github.query_documents import GraphQLDocument, QueryVariable
 from basstler.github.repository import HasRepository, PullRequestReference, Repository
 from basstler.github.rest_models import (
-    RestCheckRunPage,
+    CommitCheckRuns,
     RestCombinedStatusPage,
     RestPullRequestSummary,
     RestReview,
@@ -389,13 +389,12 @@ class RestPullRequestReader(PullRequestSource):
         Read the check runs and the commit statuses, which REST reports apart.
 
         :param sha: The head commit.
-        :return: The checks, or ``None`` when nothing has reported.
+        :return: The checks, without those of a cancelled run a later one replaced, or
+            ``None`` when nothing has reported.
         """
-        runs = [
-            run
-            for page in self.client.get_pages(path=self.route.check_runs(sha=sha))
-            for run in RestCheckRunPage.from_json(data=page).check_runs
-        ]
+        runs = CommitCheckRuns.from_pages(
+            pages=self.client.get_pages(path=self.route.check_runs(sha=sha))
+        ).current
         statuses = [
             status
             for page in self.client.get_pages(path=self.route.commit_status(sha=sha))

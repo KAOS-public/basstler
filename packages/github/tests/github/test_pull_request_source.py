@@ -192,6 +192,39 @@ def test_github_source_reads_the_checks_of_an_open_pull_request():
     )
 
 
+def test_github_source_passes_checks_whose_cancelled_run_a_later_run_replaced():
+    """
+    A workflow run cancelled for a later run on the same commit fails nothing once every
+    check of the later run passed.
+    """
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(OPEN_PULL_REQUEST.repository),
+            pages={
+                listing_path(OPEN_PULL_REQUEST.repository): [
+                    [api_pull_request_at_head(RestPullRequestState.OPEN)]
+                ],
+                commit_report_path(CommitReport.CHECK_RUNS): [
+                    json.loads(
+                        TextFile(
+                            path=RecordedCommitChecks.CHECK_RUNS_CANCELLED_THEN_PASSED.value
+                        ).read()
+                    )
+                ],
+                commit_report_path(CommitReport.STATUS): [
+                    json.loads(
+                        TextFile(path=RecordedCommitChecks.NO_STATUSES.value).read()
+                    )
+                ],
+            },
+        )
+    )
+    assert (
+        source.pull_request(reference=OPEN_PULL_REQUEST).check_state
+        is CombinedCheckState.SUCCESS
+    )
+
+
 def test_github_source_leaves_the_checks_of_a_closed_pull_request_unread():
     """
     Github source leaves the checks of a closed pull request unread.
