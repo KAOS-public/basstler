@@ -29,7 +29,7 @@ from basstler.plan.merge import PlanVersion
 import basstler.github
 from basstler.plan.model import ItemStatus, ManifestKey, PlanDocument, PlanManifest
 from basstler.plan_site import build_start
-from basstler.plan_site.hub import HubFileKey, PlanHub, SiteAddress
+from basstler.plan_site.hub import PlanHub, SiteAddress
 from basstler.recommender.locations import RecommenderProjectLocation
 from basstler.text_file import TextFile
 
@@ -711,9 +711,7 @@ def test_a_save_reports_a_failed_page_lookup_as_a_failure_not_as_no_site(
     """
     save_plan_repository.update_notes_branch_file(
         relative_path=SiteProjectLocation.PLAN_HUB,
-        content=yaml.safe_dump(
-            {HubFileKey.SITE_URL.value: SiteSampleText.SITE_URL.value}
-        ),
+        content=f"site_url: {SiteSampleText.SITE_URL}\n",
     )
 
     result = save_from_files(

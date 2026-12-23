@@ -17,7 +17,7 @@ from basstler.github.run_listing import RunListing
 from basstler.upstream_reviews.action.branch import ActionBranch, ActionFile
 from basstler.upstream_reviews.action.exchange import (
     ActionRequest,
-    ActionRequestKey,
+    HasRequestIdentifier,
 )
 from basstler.upstream_reviews.action.open_pull_requests import (
     OpenPullRequestsAnswer,
@@ -71,7 +71,9 @@ class ActionRead:
         """
         return RemoteBranch(
             repository=self.branch.repository,
-            name=ActionBranch.name_request_branch(identifier=self.request.identifier),
+            name=ActionBranch.name_request_branch(
+                identifier=self.request.request_identifier
+            ),
         )
 
     def send(self) -> str:
@@ -86,10 +88,10 @@ class ActionRead:
             raise ActionNotInstalled(remote=self.branch.repository.location)
         return self.request_branch.create(
             parent=installed,
-            files={ActionFile.REQUEST: self.request.to_sent_json()},
+            files={ActionFile.REQUEST: self.request},
             message=ActionBranch.request_commit_message(
                 subject=f"Request {self.request.kind}",
-                identifier=self.request.identifier,
+                identifier=self.request.request_identifier,
             ),
         )
 
@@ -115,7 +117,7 @@ class ActionRead:
                 self.check_run(commit=commit, elapsed=int(elapsed))
             if elapsed >= timeout:
                 raise ActionResultMissing(
-                    request_identifier=self.request.identifier,
+                    request_identifier=self.request.request_identifier,
                     fork=self.branch.repository.github_repository,
                     waited=int(timeout),
                 )
@@ -131,7 +133,8 @@ class ActionRead:
         if text is None:
             return None
         data = json.loads(text)
-        if data[ActionRequestKey.REQUEST_IDENTIFIER] != self.request.identifier:
+        answered = HasRequestIdentifier.from_json(data=data)
+        if answered.request_identifier != self.request.request_identifier:
             return None
         return OpenPullRequestsAnswer.from_json(data=data)
 

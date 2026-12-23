@@ -30,7 +30,7 @@ from basstler.github.actions_budget import (
     BudgetDefinition,
     WorkflowLimits,
 )
-from basstler.github.workflows import Trigger, TriggerEvent, Workflow, WorkflowKey
+from basstler.github.workflows import Trigger, TriggerEvent, Workflow
 
 from basstler_testing.constants.paths import DatasetLocation
 
@@ -97,7 +97,7 @@ def test_a_trigger_reads_the_path_filters_it_names():
     paths = ["plugin/hooks/**", "pyproject.toml"]
 
     trigger = Trigger.from_workflow(
-        event=TriggerEvent.PULL_REQUEST, filters={WorkflowKey.PATHS: paths}
+        event=TriggerEvent.PULL_REQUEST, filters={"paths": paths}
     )
 
     assert trigger.paths == frozenset(paths)
@@ -182,6 +182,17 @@ def test_a_workflow_keeping_to_the_budget_has_no_violations(
     lets a fork run.
     """
     assert budget.violations_of(workflow=dataset_workflow(file_name)) == ()
+
+
+def test_a_workflow_cancelling_under_a_condition_has_no_violations(
+    budget: ActionsBudget,
+):
+    """
+    GitHub takes an expression where it takes a plain true.
+    """
+    workflow = dataset_workflow("conditional-cancellation.yml")
+
+    assert budget.violations_of(workflow=workflow) == ()
 
 
 # %% workflows that break it

@@ -843,8 +843,10 @@ class PlanSitePublication(HasRemoteRoot):
         )
         if hub is None:
             hub = PlanHub(registry=registry.full_name)
-        hub.register(repository=notes_repository.full_name)
-        hub.site_url = self.dispatch_workflow.site.site_url
+        hub = replace(
+            hub.register(repository=notes_repository.full_name),
+            site_url=self.dispatch_workflow.site.site_url,
+        )
         text = hub.to_text().rstrip("\n")
         for repository in dict.fromkeys([registry, notes_repository]):
             branch = self.notes_branch_of(repository=repository)

@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+from pydantic import ValidationError
 
 from basstler.github.repository_access import GitHubRepository
 from basstler.upstream_reviews.action.open_pull_requests import (
@@ -15,10 +17,6 @@ from basstler.upstream_reviews.action.open_pull_requests import (
 )
 from basstler.upstream_reviews.action.__main__ import ActionCommand, main
 from basstler.upstream_reviews.action.branch import ActionFile, ActionInstallation
-from basstler.upstream_reviews.action.exchange import (
-    ActionRequest,
-    ActionRequestKind,
-)
 from basstler.upstream_reviews.action.read import ActionRead
 
 from basstler_testing.github.pull_request_samples import (
@@ -35,6 +33,7 @@ from .test_action import (
     Fork,
     sent_long_ago,
 )
+from basstler.text_file import TextFile
 
 # %% the request and its answer
 
@@ -42,7 +41,7 @@ from .test_action import (
 def a_request() -> OpenPullRequestsRequest:
     """:return: A request for the upstream's pull requests from the board's fork."""
     return OpenPullRequestsRequest(
-        identifier=REQUEST_IDENTIFIER,
+        request_identifier=REQUEST_IDENTIFIER,
         upstream=UPSTREAM,
         fork=PullRequestHeadRepository.FORK.value,
     )
@@ -64,14 +63,21 @@ def an_upstream() -> ListedRepository:
     )
 
 
-def test_a_sent_request_names_its_kind_and_reads_back_as_itself():
+def test_a_sent_request_reads_back_as_itself():
     """
-    A sent request names its kind and reads back as itself.
+    A sent request reads back as itself.
     """
-    sent = a_request().to_sent_json()
+    assert OpenPullRequestsRequest.from_json(data=a_request().to_json()) == a_request()
 
-    assert ActionRequest.kind_of(data=sent) is ActionRequestKind.OPEN_PULL_REQUESTS
-    assert OpenPullRequestsRequest.from_json(data=sent) == a_request()
+
+def test_a_request_of_another_kind_is_not_read_as_this_one():
+    """
+    A request naming another read is refused.
+    """
+    with pytest.raises(ValidationError):
+        OpenPullRequestsRequest.from_json(
+            data={**a_request().to_json(), "kind": "another-read"}
+        )
 
 
 def test_the_answer_holds_only_the_pull_requests_opened_from_the_fork():
@@ -120,7 +126,7 @@ def test_the_run_commits_its_answer_onto_the_request_s_branch(
     read = ActionRead(branch=fork.branch, request=a_request())
     read.send()
     request_file = tmp_path / ActionFile.REQUEST
-    request_file.write_text(json.dumps(a_request().to_sent_json()), encoding="utf-8")
+    TextFile(path=request_file).write(text=json.dumps(a_request().to_json()))
 
     status = main(
         [
@@ -154,7 +160,7 @@ def test_the_run_deletes_abandoned_requests_after_answering(
     read = ActionRead(branch=fork.branch, request=a_request())
     read.send()
     request_file = tmp_path / ActionFile.REQUEST
-    request_file.write_text(json.dumps(a_request().to_sent_json()), encoding="utf-8")
+    TextFile(path=request_file).write(text=json.dumps(a_request().to_json()))
 
     main(
         [
