@@ -1,0 +1,277 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 18,
+  "duration_ms": 205619,
+  "total_cost_usd": 0.48265689999999994,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 63892,
+   "cache_read_input_tokens": 588269,
+   "output_tokens": 16821,
+   "output_tokens_details": {
+    "thinking_tokens": 7162
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 63892,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1779,
+     "cache_read_input_tokens": 67127,
+     "cache_creation_input_tokens": 3701,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3701
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[{\"file\":\"doc/releases/changelog-dev.md\",\"line\":426,\"finding\":\"No changelog entry, although AGENTS.md requires one. Add a bullet under Improvements for the PPM decomposition of SemiAdder (the Pauli-measurement rule, len(y_wires)+1 work wires, needs a compiler). Add one under Bug fixes for the dynamically allocated wires that _semi_adder and _controlled_semi_adder never deallocated. End each with [(#10099)](https://github.com/PennyLaneAI/pennylane/pull/10099).\"},{\"file\":\"tests/templates/subroutines/arithmetic/test_semi_adder.py\",\"line\":431,\"finding\":\"The two behavioural tests of the new rule are unverified. All 6 cases fail here with CompileError because Catalyst is not installed. They also execute pauli_measure on lightning.qubit, while the pauli_measure docstring says such circuits are not executable on any backend. Ask: run them in a Catalyst environment before merge and show the output. If lightning cannot run PPMs, replace them with a simulation that can. My own throwaway statevector emulation of _ppm_ladder (random inputs and outcomes, global phase included, 9 size pairs) matched |x>|y+x> with clean work wires, but it is not part of the PR and does not exercise Catalyst.\"},{\"file\":\"tests/templates/subroutines/arithmetic/test_semi_adder.py\",\"line\":396,\"finding\":\"_semi_adder_ppm_resources is never tested. _test_decomposition_rule silently skips the rule because its condition is false without a compiler. The nested measurement inside cond also raises ConditionalTransformError when the ladder is queued without a compiler. Ask: add a test comparing the declared gate types and counts with what the ladder emits (patch or compile as needed), for y=1, y>1, x shorter than y and x longer than y.\"},{\"file\":\"tests/templates/subroutines/arithmetic/test_semi_adder.py\",\"line\":399,\"finding\":\"Only the False branch of the applicability condition is tested, and nothing tests graph selection. Ask: with compiler.active patched to True and a PauliRot/PauliMeasure gate set, assert the solver picks _semi_adder_ppm, and that it falls back to _semi_adder without a compiler. I checked both by hand and they behave this way.\"},{\"file\":\"tests/templates/subroutines/arithmetic/test_semi_adder.py\",\"line\":429,\"finding\":\"Correctness coverage is thin: no case has x wider than y (truncation) or y=4, and each case samples only two random outcome branches. Add (3,2) and a 4-bit case, and repeat or postselect enough to hit both values of the right-block readout.\"},{\"file\":\"pennylane/templates/subroutines/arithmetic/semi_adder.py\",\"line\":321,\"finding\":\"The allocation fix in _semi_adder and _controlled_semi_adder (line 647) changes existing behaviour, but no test asserts that these two rules now deallocate. Only the PPM rule has such a test (test line 414). Parametrize that test over all three rules.\"},{\"file\":\"pennylane/templates/subroutines/arithmetic/semi_adder.py\",\"line\":194,\"finding\":\"The public SemiAdder docstring still says the addition uses len(y_wires) - 1 work wires. The new rule needs len(y_wires) + 1. Document the measurement-based decomposition, when it applies (under qjit with a PPM-capable gate set) and its work-wire count.\"},{\"file\":\"pennylane/templates/subroutines/arithmetic/semi_adder.py\",\"line\":495,\"finding\":\"The rule's docstring cites only arXiv:1709.06648 for the ladder. It gives the gadget's projector identity but no source for the three-measurement construction or the merged right-block gadget. Add the reference or a short derivation so a reviewer can check the corrections and phases.\"},{\"file\":\"pennylane/templates/subroutines/arithmetic/semi_adder.py\",\"line\":529,\"finding\":\"An extra |0> wire is spent only to keep the first block uniform, and x padding reuses it. For len(y_wires)=1 the rule takes 2 work wires and a full gadget to perform one CNOT. Either special-case the first block and y=1, or state why the extra wire is worth it.\"},{\"file\":\"pennylane/templates/subroutines/arithmetic/semi_adder.py\",\"line\":451,\"finding\":\"Nit: y_wires=None and x_wires=None defaults (lines 451, 456, 463) are never usable, since len(None) raises. Drop the defaults. The len(...) > 0 checks at line 460 are also untested extra validation (AGENTS.md asks to keep it minimal).\"},{\"file\":\"pennylane/templates/subroutines/arithmetic/semi_adder.py\",\"line\":1,\"finding\":\"Process: AGENTS.md requires AI-assisted work to be disclosed in commits and in the PR description, and the commit message has no disclosure. Add it, assuming AI was used. The message is also a list of review-round notes; rewrite it to describe the new rule and the allocation fix.\"}]}",
+  "structured_output": {
+   "findings": [
+    {
+     "file": "doc/releases/changelog-dev.md",
+     "line": 426,
+     "finding": "No changelog entry, although AGENTS.md requires one. Add a bullet under Improvements for the PPM decomposition of SemiAdder (the Pauli-measurement rule, len(y_wires)+1 work wires, needs a compiler). Add one under Bug fixes for the dynamically allocated wires that _semi_adder and _controlled_semi_adder never deallocated. End each with [(#10099)](https://github.com/PennyLaneAI/pennylane/pull/10099)."
+    },
+    {
+     "file": "tests/templates/subroutines/arithmetic/test_semi_adder.py",
+     "line": 431,
+     "finding": "The two behavioural tests of the new rule are unverified. All 6 cases fail here with CompileError because Catalyst is not installed. They also execute pauli_measure on lightning.qubit, while the pauli_measure docstring says such circuits are not executable on any backend. Ask: run them in a Catalyst environment before merge and show the output. If lightning cannot run PPMs, replace them with a simulation that can. My own throwaway statevector emulation of _ppm_ladder (random inputs and outcomes, global phase included, 9 size pairs) matched |x>|y+x> with clean work wires, but it is not part of the PR and does not exercise Catalyst."
+    },
+    {
+     "file": "tests/templates/subroutines/arithmetic/test_semi_adder.py",
+     "line": 396,
+     "finding": "_semi_adder_ppm_resources is never tested. _test_decomposition_rule silently skips the rule because its condition is false without a compiler. The nested measurement inside cond also raises ConditionalTransformError when the ladder is queued without a compiler. Ask: add a test comparing the declared gate types and counts with what the ladder emits (patch or compile as needed), for y=1, y>1, x shorter than y and x longer than y."
+    },
+    {
+     "file": "tests/templates/subroutines/arithmetic/test_semi_adder.py",
+     "line": 399,
+     "finding": "Only the False branch of the applicability condition is tested, and nothing tests graph selection. Ask: with compiler.active patched to True and a PauliRot/PauliMeasure gate set, assert the solver picks _semi_adder_ppm, and that it falls back to _semi_adder without a compiler. I checked both by hand and they behave this way."
+    },
+    {
+     "file": "tests/templates/subroutines/arithmetic/test_semi_adder.py",
+     "line": 429,
+     "finding": "Correctness coverage is thin: no case has x wider than y (truncation) or y=4, and each case samples only two random outcome branches. Add (3,2) and a 4-bit case, and repeat or postselect enough to hit both values of the right-block readout."
+    },
+    {
+     "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+     "line": 321,
+     "finding": "The allocation fix in _semi_adder and _controlled_semi_adder (line 647) changes existing behaviour, but no test asserts that these two rules now deallocate. Only the PPM rule has such a test (test line 414). Parametrize that test over all three rules."
+    },
+    {
+     "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+     "line": 194,
+     "finding": "The public SemiAdder docstring still says the addition uses len(y_wires) - 1 work wires. The new rule needs len(y_wires) + 1. Document the measurement-based decomposition, when it applies (under qjit with a PPM-capable gate set) and its work-wire count."
+    },
+    {
+     "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+     "line": 495,
+     "finding": "The rule's docstring cites only arXiv:1709.06648 for the ladder. It gives the gadget's projector identity but no source for the three-measurement construction or the merged right-block gadget. Add the reference or a short derivation so a reviewer can check the corrections and phases."
+    },
+    {
+     "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+     "line": 529,
+     "finding": "An extra |0> wire is spent only to keep the first block uniform, and x padding reuses it. For len(y_wires)=1 the rule takes 2 work wires and a full gadget to perform one CNOT. Either special-case the first block and y=1, or state why the extra wire is worth it."
+    },
+    {
+     "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+     "line": 451,
+     "finding": "Nit: y_wires=None and x_wires=None defaults (lines 451, 456, 463) are never usable, since len(None) raises. Drop the defaults. The len(...) > 0 checks at line 460 are also untested extra validation (AGENTS.md asks to keep it minimal)."
+    },
+    {
+     "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+     "line": 1,
+     "finding": "Process: AGENTS.md requires AI-assisted work to be disclosed in commits and in the PR description, and the commit message has no disclosure. Add it, assuming AI was used. The message is also a list of review-round notes; rewrite it to describe the new rule and the allocation fix."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && git log --oneline -3 && ls && ls AGENTS.md CLAUDE.md .github 2>/dev/null"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat AGENTS.md CLAUDE.md .github/PULL_REQUEST_TEMPLATE.md; head -60 .github/CHANGELOG.md; ls doc/releases; cat pennylane/templates/subroutines/arithmetic/semi_adder.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "head -90 doc/releases/changelog-dev.md; cat pennylane/allocation.py | sed -n '/^class DynamicRegister/,+60p;/^def allocate/,+200p'; cat pennylane/ops/mid_measure/pauli_measure.py; sed -n '/def register_resources/,/^def register_condition/p' pennylane/decomposition/decomposition_rule.py | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "timeout 600 python -m pytest tests/templates/subroutines/arithmetic/test_semi_adder.py -q -p no:cacheprovider 2>&1 | tail -30; git status --short; pip list 2>/dev/null | grep -iE \"catalyst|lightning|jax|black|pylint\"",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -nE \"PauliMeasure|pauli_measure|compiler.active|adjoint|ctrl|def _add_special|make_adjoint|flip_zero|def _get_decompositions\" pennylane/decomposition/decomposition_graph.py | head -60; grep -rnE \"compiler.active\\(\\)|pauli_measure\\(\" pennylane --include=*.py | grep -v '>>>' | head -30; grep -n \"exact\" pennylane/ops/functions/assert_valid.py | head; sed -n '/def _test_decomposition_rule/,/^def _check_matrix/p' pennylane/ops/functions/assert_valid.py; grep -n \"^## \\|changelog\\|CHANGELOG\\|doc/releases\" AGENTS.md .github/CONTRIBUTING.md | head -20; grep -n \"Contributors\\|^<h3>\" doc/releases/changelog-dev.md; sed -n '/^<h3>Contributors/,$p' doc/releases/changelog-dev.md; sed -n 290,330p pennylane/templates/subroutines/arithmetic/semi_adder.py; grep -n \"details::\\|work_wires\\|Decomposition\" pennylane/templates/subroutines/arithmetic/semi_adder.py | head -30; grep -n \"def active\\b\" -A20 pennylane/compiler/*.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "mkdir -p /tmp/sim && cat > /tmp/sim/s.py <<'EOF'\nimport numpy as np, pennylane as qp, itertools\nfrom pennylane.templates.subroutines.arithmetic.semi_adder import _ppm_ladder\nP={'X':np.array([[0,1],[1,0]]),'Y':np.array([[0,-1j],[1j,0]]),'Z':np.diag([1,-1])}\ndef app(psi,M,ws,n):\n    k=len(ws); t=np.moveaxis(psi.reshape([2]*n),ws,range(k)).reshape(2**k,-1)\n    t=(M@t).reshape([2]*n); return np.moveaxis(t,range(k),ws).reshape(-1)\ndef kron(w):\n    M=np.eye(1)\n    for c in w: M=np.kron(M,P[c])\n    return M\ndef run(tape,psi,n,rng):\n    res={}\n    def ev(mv): return mv.processing_fn(*[res[m.meas_uid] for m in mv.measurements])\n    def do(op,psi):\n        nm=type(op).__name__\n        if nm=='PauliMeasure':\n            M=kron(op.pauli_word); ws=list(op.wires)\n            p0=(psi+app(psi,M,ws,n))/2; pr=np.vdot(p0,p0).real\n            o=0 if rng.random()<pr else 1\n            v=p0 if o==0 else psi-p0\n            res[op.meas_uid]=o; return v/np.linalg.norm(v)\n        if nm.startswith('Conditional'):\n            return do(op.base,psi) if ev(op.meas_val) else psi\n        if nm=='PauliRot':\n            th=op.data[0]; w=op.hyperparameters.get('pauli_word') if hasattr(op,'hyperparameters') and 'pauli_word' in op.hyperparameters else op.pauli_word\n            M=kron(w); U=np.cos(th/2)*np.eye(len(M))-1j*np.sin(th/2)*M\n            return app(psi,U,list(op.wires),n)\n        if nm=='GlobalPhase': return psi*np.exp(-1j*op.data[0])\n        return app(psi,qp.matrix(op),list(op.wires),n)\n    for op in tape.operations: psi=do(op,psi)\n    return psi\nrng=np.random.default_rng(0)\nfor nx,ny in [(1,1),(2,1),(1,3),(2,2),(3,2),(2,3),(3,3),(4,4)]:\n    x=list(range(nx)); y=list(range(nx,nx+ny)); w=list(range(nx+ny,nx+2*ny+1)); n=nx+2*ny+1\n    with qp.queuing.AnnotatedQueue() as q: _ppm_ladder(x,y,w)\n    tape=qp.tape.QuantumScript.from_queue(q)\n    bad=0\n    for trial in range(30):\n        a=rng.normal(size=2**(nx+ny))+1j*rng.normal(size=2**(nx+ny)); a/=np.linalg.norm(a)\n        psi=np.zeros(2**n,complex); exp=psi.copy()\n        for i,(xv,yv) in enumerate(itertools.product(range(2**nx),range(2**ny))):\n            psi[((xv<<ny)|yv)<<(ny+1)]=a[i]\n            exp[((xv<<ny)|((xv+yv)%2**ny))<<(ny+1)]+=a[i]\n        out=run(tape,psi,n,rng)\n        bad+=not np.allclose(out,exp)\n    # resources\n    from collections import Counter\n    print(nx,ny,'bad',bad, Counter(type(getattr(o,'base',o)).__name__ for o in tape.operations))\nEOF\ncd /work/repository && python /tmp/sim/s.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'EOF'\nimport re\ns=open('/tmp/sim/s.py').read()\nhead=s[:s.index('def run(')]\nhead+='''\nimport pennylane.templates.subroutines.arithmetic.semi_adder as sa\nfrom collections import Counter\nS={}\ndef meas(word,wires):\n    ws=list(wires); p=S['psi']; p0=(p+app(p,kron(word),ws,S['n']))/2; pr=np.vdot(p0,p0).real\n    o=0 if S['rng'].random()<pr else 1\n    v=p0 if o==0 else p-p0; S['psi']=v/np.linalg.norm(v); S['c'][word]+=1; return o\ndef gate(name,M,ws): S['c'][name]+=1; S['psi']=app(S['psi'],M,ws,S['n'])\ndef rot(th,w,wires): gate('rot'+w,np.cos(th/2)*np.eye(2**len(w))-1j*np.sin(th/2)*kron(w),list(wires))\ndef gp(phi): S['c']['GP']+=1; S['psi']=S['psi']*np.exp(-1j*phi)\nsa.pauli_measure=meas; sa.PauliRot=rot; sa.GlobalPhase=gp\nsa.X=lambda w:gate('X',P['X'],[w]); sa.Z=lambda w:gate('Z',P['Z'],[w])\ndef cond(c,t,f=None):\n    def g(*a):\n        if c: t(*a)\n        elif f: f(*a)\n    return g\nsa.cond=cond\nrng=np.random.default_rng(0)\nfor nx,ny in [(1,1),(2,1),(1,3),(2,2),(3,2),(2,3),(3,3),(4,4),(5,3)]:\n    x=list(range(nx)); y=list(range(nx,nx+ny)); w=list(range(nx+ny,nx+2*ny+1)); n=nx+2*ny+1\n    bad=0; mx=Counter()\n    for trial in range(60):\n        a=rng.normal(size=2**(nx+ny))+1j*rng.normal(size=2**(nx+ny)); a/=np.linalg.norm(a)\n        psi=np.zeros(2**n,complex); exp=psi.copy()\n        for i,(xv,yv) in enumerate(itertools.product(range(2**nx),range(2**ny))):\n            psi[((xv<<ny)|yv)<<(ny+1)]=a[i]\n            exp[((xv<<ny)|((xv+yv)%2**ny))<<(ny+1)]+=a[i]\n        S.update(psi=psi,n=n,rng=rng,c=Counter())\n        sa._ppm_ladder(x,y,w)\n        bad+=not np.allclose(S['psi'],exp)\n        mx|=S['c']\n    res=sa._semi_adder_ppm_resources(y_wires=y)\n    print(nx,ny,'bad',bad,'max',dict(mx))\n    print('   declared',{ (getattr(k,'pauli_word',None) or getattr(k,'__name__',None) or str(k)):v for k,v in res.items()})\n'''\nopen('/tmp/sim/s2.py','w').write(head)\nEOF\ntimeout 300 python /tmp/sim/s2.py\ncat > /tmp/sim/g.py <<'EOF'\nimport pennylane as qp\nfrom unittest.mock import patch\nfrom pennylane.typing import Wire\nqp.decomposition.enable_graph()\nfor op in [qp.adjoint(qp.SemiAdder([0,1,2],[3,4,5],[6,7])), qp.ctrl(qp.SemiAdder([0,1,2],[3,4,5],[6,7]),[9])]:\n    with patch(\"pennylane.compiler.active\", return_value=True):\n        g=qp.decomposition.DecompositionGraph([op], gate_set={\"PauliRot\",\"PauliMeasure\",\"CNOT\",\"X\",\"Z\",\"H\",\"T\",\"GlobalPhase\",\"PauliX\",\"PauliZ\",\"Hadamard\",\"Toffoli\",\"TemporaryAND\",\"Adjoint(TemporaryAND)\",\"CZ\",\"S\"}, num_work_wires=10)\n        try:\n            s=g.solve()\n            def walk(o,d=0):\n                r=s.decomposition(o); print(\"  \"*d, o if d==0 else type(o).__name__, r.name)\n            walk(op)\n        except Exception as e: print(type(e).__name__, e)\nEOF\ntimeout 300 python /tmp/sim/g.py 2>&1 | tail -20\nsed -n 40,75p AGENTS.md; sed -n 75,400p AGENTS.md | head -60; sed -n '/def make_adjoint_decomp/,+60p' pennylane/decomposition/symbolic_decomposition.py; sed -n 540,625p pennylane/decomposition/decomposition_graph.py\npython -m black --check -l 100 pennylane/templates/subroutines/arithmetic/semi_adder.py tests/templates/subroutines/arithmetic/test_semi_adder.py; python -m pylint pennylane/templates/subroutines/arithmetic/semi_adder.py tests/templates/subroutines/arithmetic/test_semi_adder.py 2>&1 | tail; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/    res=sa._semi_adder_ppm_resources(y_wires=y)/    saved=sa.PauliRot,sa.X,sa.Z,sa.GlobalPhase; sa.PauliRot,sa.X,sa.Z,sa.GlobalPhase=qp.PauliRot,qp.X,qp.Z,qp.GlobalPhase\\n    res=sa._semi_adder_ppm_resources(y_wires=y)\\n    sa.PauliRot,sa.X,sa.Z,sa.GlobalPhase=saved/' /tmp/sim/s2.py && timeout 300 python /tmp/sim/s2.py\nsed -i 's/, num_work_wires=10)$/)/; s/g.solve()/g.solve(num_work_wires=10)/' /tmp/sim/g.py; timeout 300 python /tmp/sim/g.py 2>&1 | tail -20\ngrep -n \"def _decomp_contains_mcm\" -A20 pennylane/decomposition/decomposition_graph.py\ngrep -rn \"semi_adder\\|SemiAdder\" pennylane --include=*.py | grep -v \"^pennylane/templates/subroutines/arithmetic/semi_adder.py\" | grep -E \"decomps|_semi_adder|list_decomps\" | head\ngrep -n \"SemiAdder\\|semi_adder\" doc/releases/changelog-dev.md",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 185,300p pennylane/templates/subroutines/arithmetic/semi_adder.py; sed -n 440,475p pennylane/ops/op_math/controlled_ops.py; sed -n 420,452p pennylane/ops/op_math/controlled_ops.py; grep -n \"def _decomp_contains_mcm\\|_decomp_contains_mcm\" -r pennylane/decomposition; grep -rn -A14 \"def _decomp_contains_mcm\" pennylane/decomposition; grep -n \"catalyst\" conftest.py tests/conftest.py pyproject.toml | head; grep -n \"deallocate\\|allocate\" tests/templates/subroutines/arithmetic/test_semi_adder.py | head -20; grep -n \"semi_adder\\|SemiAdder\" doc/releases/changelog-dev.md | head; sed -n 455,462p doc/releases/changelog-dev.md\npython -m isort --check --settings-path pyproject.toml pennylane/templates/subroutines/arithmetic/semi_adder.py tests/templates/subroutines/arithmetic/test_semi_adder.py\ncat > /tmp/sim/h.py <<'EOF'\nimport pennylane as qp\nfrom unittest.mock import patch\nqp.decomposition.enable_graph()\nop=qp.SemiAdder([0,1,2],[3,4,5],[])\nfor nw in [2,4,None]:\n    with patch(\"pennylane.compiler.active\", return_value=True):\n        try:\n            g=qp.decomposition.DecompositionGraph([op], gate_set={\"PauliRot\",\"PauliMeasure\",\"PauliX\",\"PauliZ\",\"GlobalPhase\"})\n            s=g.solve(num_work_wires=nw); print(nw, s.decomposition(op).name)\n        except Exception as e: print(nw, type(e).__name__, e)\nEOF\ntimeout 300 python /tmp/sim/h.py 2>&1 | tail; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -i 's/for nw in \\[2,4,None\\]:/for nw in [3,4,5,6,8,10]:/' /tmp/sim/h.py && timeout 300 python /tmp/sim/h.py 2>&1 | tail; sed -n '/def solve(/,+110p' pennylane/decomposition/decomposition_graph.py | grep -n \"work_wire\" "
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/sim/i.py <<'EOF'\nimport qp_dummy\nEOF\ncat > /tmp/sim/i.py <<'EOF'\nimport pennylane as qp\nfrom unittest.mock import patch\nqp.decomposition.enable_graph()\nG={\"PauliRot\",\"PauliMeasure\",\"PauliX\",\"PauliZ\",\"GlobalPhase\"}\nfor work, gs in [([],G),([6,7,8,9],G),([6,7],G),([],{\"CNOT\",\"TemporaryAND\",\"Adjoint(TemporaryAND)\"})]:\n    op=qp.SemiAdder([0,1,2],[3,4,5],work)\n    for nw in [10,None]:\n        with patch(\"pennylane.compiler.active\", return_value=True):\n            try:\n                g=qp.decomposition.DecompositionGraph([op], gate_set=gs)\n                s=g.solve(num_work_wires=nw); print(work,len(gs),nw, s.decomposition(op).name)\n            except Exception as e: print(work,len(gs),nw, type(e).__name__, str(e)[:90])\nEOF\ncd /work/repository && timeout 300 python /tmp/sim/i.py 2>&1 | grep -v Warn",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "mkdir /tmp/base && cd /work/repository && git archive HEAD~1 pennylane | tar -x -C /tmp/base && cp /tmp/sim/i.py /tmp/base/i.py && cd /tmp/base && timeout 300 python i.py 2>&1 | grep -v Warn; python -c \"import pennylane,sys;print(pennylane.__file__)\"",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/sim/j.py <<'EOF'\nimport pennylane as qp, sys\nfrom unittest.mock import patch\nfrom pennylane.templates.subroutines.arithmetic.semi_adder import _semi_adder, _semi_adder_ppm\nqp.decomposition.enable_graph()\nop=qp.SemiAdder([0,1,2],[3,4,5],[6,7])\nS={\"CNOT\",\"TemporaryAND\",\"Adjoint(TemporaryAND)\"}; G={\"PauliRot\",\"PauliMeasure\",\"PauliX\",\"PauliZ\",\"GlobalPhase\"}\nfor label,gs,kw in [(\"std\",S,{}),(\"ppm\",G,{}),(\"ppm fixed=_semi_adder\",G,{\"fixed_decomps\":{qp.SemiAdder:_semi_adder}}),(\"ppm fixed=_ppm\",G,{\"fixed_decomps\":{qp.SemiAdder:_semi_adder_ppm}})]:\n  for active in (True,False):\n    for nw in [2,10,None]:\n        with patch(\"pennylane.compiler.active\", return_value=active):\n            try:\n                s=qp.decomposition.DecompositionGraph([op], gate_set=gs,**kw).solve(num_work_wires=nw); r=s.decomposition(op).name\n            except Exception as e: r=type(e).__name__+\" \"+str(e)[:60]\n            print(label,\"active\" if active else \"inactive\",nw,r)\nEOF\ncd /work/repository && timeout 300 python /tmp/sim/j.py 2>&1 | grep -v Warn",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -n -A30 \"    def decomposition(\" pennylane/decomposition/decomposition_graph.py | head -45; sed -i 's/r=s.decomposition(op).name/r=s.decomposition(op, num_work_wires=nw).name/' /tmp/sim/j.py; timeout 300 python /tmp/sim/j.py 2>&1 | grep -v Warn | grep -i ppm",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -nE \"^def _semi_adder|^def _ppm|^def _ctrl_ladders|^def _ladders|with allocate|cond\\(readout|work_wires \\(Optional|addition uses|zero = work_wires|if num_y_wires == 1|return len\\(x_wires\\)|^class TestSemiAdderPPM|def test_ppm|def test_condition|^add_decomps\\(SemiAdder|Only the four|arXiv:1709.06648 <https://arxiv.org/abs/1709.06648>\\`_ written|_semi_adder_ppm_resources, work\" pennylane/templates/subroutines/arithmetic/semi_adder.py tests/templates/subroutines/arithmetic/test_semi_adder.py; grep -n \"Improvements\" doc/releases/changelog-dev.md; git status --short"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": [
+     {
+      "file": "doc/releases/changelog-dev.md",
+      "line": 426,
+      "finding": "No changelog entry, although AGENTS.md requires one. Add a bullet under Improvements for the PPM decomposition of SemiAdder (the Pauli-measurement rule, len(y_wires)+1 work wires, needs a compiler). Add one under Bug fixes for the dynamically allocated wires that _semi_adder and _controlled_semi_adder never deallocated. End each with [(#10099)](https://github.com/PennyLaneAI/pennylane/pull/10099)."
+     },
+     {
+      "file": "tests/templates/subroutines/arithmetic/test_semi_adder.py",
+      "line": 431,
+      "finding": "The two behavioural tests of the new rule are unverified. All 6 cases fail here with CompileError because Catalyst is not installed. They also execute pauli_measure on lightning.qubit, while the pauli_measure docstring says such circuits are not executable on any backend. Ask: run them in a Catalyst environment before merge and show the output. If lightning cannot run PPMs, replace them with a simulation that can. My own throwaway statevector emulation of _ppm_ladder (random inputs and outcomes, global phase included, 9 size pairs) matched |x>|y+x> with clean work wires, but it is not part of the PR and does not exercise Catalyst."
+     },
+     {
+      "file": "tests/templates/subroutines/arithmetic/test_semi_adder.py",
+      "line": 396,
+      "finding": "_semi_adder_ppm_resources is never tested. _test_decomposition_rule silently skips the rule because its condition is false without a compiler. The nested measurement inside cond also raises ConditionalTransformError when the ladder is queued without a compiler. Ask: add a test comparing the declared gate types and counts with what the ladder emits (patch or compile as needed), for y=1, y>1, x shorter than y and x longer than y."
+     },
+     {
+      "file": "tests/templates/subroutines/arithmetic/test_semi_adder.py",
+      "line": 399,
+      "finding": "Only the False branch of the applicability condition is tested, and nothing tests graph selection. Ask: with compiler.active patched to True and a PauliRot/PauliMeasure gate set, assert the solver picks _semi_adder_ppm, and that it falls back to _semi_adder without a compiler. I checked both by hand and they behave this way."
+     },
+     {
+      "file": "tests/templates/subroutines/arithmetic/test_semi_adder.py",
+      "line": 429,
+      "finding": "Correctness coverage is thin: no case has x wider than y (truncation) or y=4, and each case samples only two random outcome branches. Add (3,2) and a 4-bit case, and repeat or postselect enough to hit both values of the right-block readout."
+     },
+     {
+      "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+      "line": 321,
+      "finding": "The allocation fix in _semi_adder and _controlled_semi_adder (line 647) changes existing behaviour, but no test asserts that these two rules now deallocate. Only the PPM rule has such a test (test line 414). Parametrize that test over all three rules."
+     },
+     {
+      "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+      "line": 194,
+      "finding": "The public SemiAdder docstring still says the addition uses len(y_wires) - 1 work wires. The new rule needs len(y_wires) + 1. Document the measurement-based decomposition, when it applies (under qjit with a PPM-capable gate set) and its work-wire count."
+     },
+     {
+      "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+      "line": 495,
+      "finding": "The rule's docstring cites only arXiv:1709.06648 for the ladder. It gives the gadget's projector identity but no source for the three-measurement construction or the merged right-block gadget. Add the reference or a short derivation so a reviewer can check the corrections and phases."
+     },
+     {
+      "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+      "line": 529,
+      "finding": "An extra |0> wire is spent only to keep the first block uniform, and x padding reuses it. For len(y_wires)=1 the rule takes 2 work wires and a full gadget to perform one CNOT. Either special-case the first block and y=1, or state why the extra wire is worth it."
+     },
+     {
+      "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+      "line": 451,
+      "finding": "Nit: y_wires=None and x_wires=None defaults (lines 451, 456, 463) are never usable, since len(None) raises. Drop the defaults. The len(...) > 0 checks at line 460 are also untested extra validation (AGENTS.md asks to keep it minimal)."
+     },
+     {
+      "file": "pennylane/templates/subroutines/arithmetic/semi_adder.py",
+      "line": 1,
+      "finding": "Process: AGENTS.md requires AI-assisted work to be disclosed in commits and in the PR description, and the commit message has no disclosure. Add it, assuming AI was used. The message is also a list of review-round notes; rewrite it to describe the new rule and the allocation fix."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 206.3,
+ "case": "pennylane-10099",
+ "arm": "B",
+ "edits": ""
+}
