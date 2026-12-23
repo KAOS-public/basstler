@@ -291,7 +291,8 @@ the narrative that doesn't belong in structured data.
 - Know which Python dependencies are absent →
   [`packages/notes/src/basstler/setup/dependencies.py`](../../packages/notes/src/basstler/setup/dependencies.py), which prints the
   requirement specifiers the distributions' `packages/<part>/pyproject.toml` files declare - an
-  installed copy's metadata, outside a checkout - and the interpreter does not have. Those
+  installed copy's metadata, outside a checkout - and the interpreter does not have, or has with
+  other entry points than its `pyproject.toml` declares now. Those
   declarations are the one place a tooling dependency is written down, so no
   script names a distribution of its own: `check-setup.sh` reports what is missing and
   `session-start.sh` installs it, both through the `missing_dependencies` helper in
