@@ -25,6 +25,17 @@ def test_every_kind_of_text_in_the_locale_encoding_is_reported():
     )
 
 
+def test_text_in_another_encoding_than_utf_8_is_reported():
+    """
+    An encoding named, the locale's named or given as :data:`None`, and output decoded
+    because of another argument than ``text`` are each reported.
+    """
+    snippet = MarkedSnippet(path=LocaleEncodingSnippet.OTHER_ENCODINGS)
+    assert (
+        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
+    )
+
+
 def test_a_subprocess_imported_under_another_name_is_resolved():
     """
     A call is a :mod:`subprocess` call by what it imports, not by how it is spelled.

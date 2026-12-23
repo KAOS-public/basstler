@@ -1571,6 +1571,12 @@ class LocaleEncodingSnippet(PathEnumeration):
     Text read and written with the encoding passed by position.
     """
 
+    OTHER_ENCODINGS = DIRECTORY / "other-encodings.py"
+    """
+    Text read and written in another encoding than UTF-8, marked as violations, and in
+    UTF-8 under its other names.
+    """
+
     OTHER_CALLS = DIRECTORY / "other-calls.py"
     """
     A function and a method that are not :func:`open`, given a file name and a binary
