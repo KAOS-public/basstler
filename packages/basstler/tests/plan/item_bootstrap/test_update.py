@@ -13,6 +13,7 @@ from basstler.plan.item_bootstrap.documents import PlanDocuments
 from basstler.plan.item_bootstrap.exceptions import (
     PlanNotWrittenError,
     UnknownItemError,
+    UnknownPlanError,
 )
 from basstler.plan.model import (
     ItemStatus,
@@ -29,6 +30,7 @@ from basstler_testing.plan.concurrent_edits import (
     blocked,
     deferred,
     read_version,
+    without_item,
 )
 from .bootstrap_scenario import (
     EXISTING_ITEM,
@@ -431,6 +433,76 @@ def test_finishing_an_item_saves_the_plan_without_it(
     )
 
     assert EXISTING_ITEM not in published_items(bootstrap_repository)
+
+
+def test_finishing_the_last_item_removes_the_plan(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    Finishing a plan's last item succeeds, and the plan is gone from the notes branch.
+    """
+    for item_identifier in (SECOND_ITEM, EXISTING_ITEM):
+        update_request(
+            item_identifier=item_identifier,
+            values_by_key={ManifestKey.STATUS: ItemStatus.DONE.value},
+        ).update(project_root=bootstrap_repository.project_root)
+
+    with pytest.raises(UnknownPlanError):
+        PlanDocuments.load(
+            plan_identifier=PLAN_IDENTIFIER,
+            project_root=bootstrap_repository.project_root,
+        )
+
+
+def test_a_save_whose_plan_is_missing_from_the_notes_branch_is_refused(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A plan that still has an item to do and is not on the notes branch was not saved.
+    """
+    documents = PlanDocuments(
+        plan_identifier="a-plan-never-saved",
+        manifest_text=without_item(read_version(), SECOND_ITEM).manifest_text,
+        roadmap_text=PLAN_ROADMAP,
+        read_at=bootstrap_repository.git.commit_at(reference="HEAD"),
+    )
+
+    with pytest.raises(PlanNotWrittenError) as refusal:
+        documents.confirm_written(
+            written={
+                PlanDocument.MANIFEST: PLAN_MANIFEST,
+                PlanDocument.ROADMAP: PLAN_ROADMAP,
+            },
+            project_root=bootstrap_repository.project_root,
+        )
+
+    assert refusal.value.documents == (PlanDocument.MANIFEST,)
+
+
+def test_an_edit_of_a_plan_missing_from_the_notes_branch_is_refused(
+    bootstrap_repository: ScratchRepository,
+):
+    """
+    A plan that vanished with an item the session edited and did not finish was not
+    saved.
+    """
+    documents = PlanDocuments(
+        plan_identifier="a-plan-never-saved",
+        manifest_text=PLAN_MANIFEST,
+        roadmap_text=PLAN_ROADMAP,
+        read_at=bootstrap_repository.git.commit_at(reference="HEAD"),
+    )
+
+    with pytest.raises(PlanNotWrittenError):
+        documents.confirm_written(
+            written={
+                PlanDocument.MANIFEST: deferred(
+                    read_version(), EXISTING_ITEM
+                ).manifest_text,
+                PlanDocument.ROADMAP: PLAN_ROADMAP,
+            },
+            project_root=bootstrap_repository.project_root,
+        )
 
 
 # %% an item sharing its id with a wave and a track
