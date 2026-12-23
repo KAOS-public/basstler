@@ -1,0 +1,264 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 16,
+  "duration_ms": 447124,
+  "total_cost_usd": 0.33832219999999996,
+  "usage": {
+   "input_tokens": 20,
+   "cache_creation_input_tokens": 53570,
+   "cache_read_input_tokens": 372322,
+   "output_tokens": 8677,
+   "output_tokens_details": {
+    "thinking_tokens": 2397
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 53570,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 1887,
+     "cache_read_input_tokens": 59595,
+     "cache_creation_input_tokens": 911,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 911
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "{\"findings\":[{\"file\":\"src/xagent/web/models/agent.py\",\"line\":38,\"finding\":\"Blocker, failing test: `xinference_widget_bindings.encrypted_secret` is missing from `ENCRYPTED_COLUMNS` in `web/services/encryption_key_rotation.py`. `test_catalog_matches_live_columns_and_encryption_naming_conventions` passes on HEAD~1 and fails with this commit. Offline key rotation would leave this secret under the old key, startup key validation would not check it, and the binding would then silently return 403. Add the column to the catalog, decide whether it is required ciphertext, and add rotation coverage. The same file has two other failures (`test_master_cli_rejects_equivalent_public_destination_before_database`), which also fail on an exported copy of HEAD~1.\"},{\"file\":\"src/xagent/web/models/agent.py\",\"line\":28,\"finding\":\"Blocker: the new table has no Alembic revision. The web app only gets it through `create_all` after the upgrade. `validate_worker_schema` compares Alembic heads only, so a worker accepts a database without the table. `_requires_ticket` and `_resolve_mcp_task_headers` would then raise on it, for example if workers roll out before the web app. Add an idempotent migration with the FK and cascade, plus a migration test.\"},{\"file\":\"src/xagent/web/xinference_integration.py\",\"line\":216,\"finding\":\"There is no way to remove a binding: no DELETE route or other path. Once an Agent is bound, `_requires_ticket` rejects widget-key and unsigned visitors permanently. Only deleting the Agent undoes it, including after a mistaken binding or a leaked secret (the secret can be replaced, but the binding cannot be revoked). Add an admin, owner-scoped DELETE with tests.\"},{\"file\":\"src/xagent/web/xinference_integration.py\",\"line\":260,\"finding\":\"The connector is checked only at bind time. The URL is copied and `connector_id` is discarded. If the connector is later deleted or deactivated, the user loses ownership, or the admin loses the admin role, the binding stays live. Headers would still go to any MCP config of that task with the same URL. If the connector URL is edited, headers silently stop. Store `connector_id` and re-check it, with its current URL, ownership and active state, in `_bound_widget`; or document the snapshot behaviour and provide revocation.\"},{\"file\":\"src/xagent/web/xinference_integration.py\",\"line\":199,\"finding\":\"The 422 response echoes the shared secret. I reproduced it: a PUT with `shared_secret` but no `connector_id` returns `detail[0].input.shared_secret` in plain text. `SecretStr` does not protect raw input in validation errors, and proxies or clients may log that body. The log line itself is safe. Strip `input` for this route, or validate the body so that errors never include it, and add a test.\"},{\"file\":\"src/xagent/web/xinference_integration.py\",\"line\":149,\"finding\":\"`decrypt_value` returns its input on failure, and the `secret == encrypted` check then returns None with no log. A wrong or rotated key looks like an invalid grant (403) or missing MCP headers. Use `decrypt_value_strict`, catch `EncryptionDecodeError`, log the agent ID (never the value), and still fail closed.\"},{\"file\":\"src/xagent/web/xinference_integration.py\",\"line\":184,\"finding\":\"Precedence between the two binding sources is inconsistent. Ticket exchange always uses the environment binding for its Agent. Header resolution falls through to a leftover database row when the environment URL differs or the environment headers are empty. This happens if an operator adds environment settings for an already bound Agent; the 409 only guards the other order. Headers could then be signed with the stale database secret. Return early when the task's Agent is the deployment-managed one.\"},{\"file\":\"src/xagent/web/xinference_integration.py\",\"line\":247,\"finding\":\"Only the path suffix of the URL is validated. `ftp://a/v1/assistant/mcp` passes the path check, as does a URL with a query string. Require an http(s) scheme and a host, and decide whether query and fragment are allowed. Add tests for the 422 cases.\"},{\"file\":\"src/xagent/web/xinference_integration.py\",\"line\":163,\"finding\":\"`_requires_ticket` opens a second session on every widget auth check while the request already holds one, which adds pool pressure. It also returns True for rows that `_bound_widget` rejects (owner mismatch or undecryptable secret), leaving the widget unusable with no recovery route. Failing closed is reasonable, but make it deliberate: comment it, test it, and pair it with the DELETE route.\"},{\"file\":\"example.env\",\"line\":57,\"finding\":\"The new API-managed setup is documented nowhere; `example.env` still describes only the environment and file settings. Document the capabilities and binding endpoints, the required admin role and connector, the secret format, precedence against the environment settings, the need for ENCRYPTION_KEY, and how to revoke.\"},{\"file\":\"tests/web/api/test_xinference_widget.py\",\"line\":36,\"finding\":\"The single new test calls the handlers directly, so routing, auth dependencies and request validation are never exercised over HTTP. It also has no cases for the 409 legacy conflict, the URL or secret 422s, an inactive or non-owned connector, an owner mismatch, an undecryptable secret, or Agent deletion cascading to the binding. Add HTTP-level and negative tests.\"}]}",
+  "structured_output": {
+   "findings": [
+    {
+     "file": "src/xagent/web/models/agent.py",
+     "line": 38,
+     "finding": "Blocker, failing test: `xinference_widget_bindings.encrypted_secret` is missing from `ENCRYPTED_COLUMNS` in `web/services/encryption_key_rotation.py`. `test_catalog_matches_live_columns_and_encryption_naming_conventions` passes on HEAD~1 and fails with this commit. Offline key rotation would leave this secret under the old key, startup key validation would not check it, and the binding would then silently return 403. Add the column to the catalog, decide whether it is required ciphertext, and add rotation coverage. The same file has two other failures (`test_master_cli_rejects_equivalent_public_destination_before_database`), which also fail on an exported copy of HEAD~1."
+    },
+    {
+     "file": "src/xagent/web/models/agent.py",
+     "line": 28,
+     "finding": "Blocker: the new table has no Alembic revision. The web app only gets it through `create_all` after the upgrade. `validate_worker_schema` compares Alembic heads only, so a worker accepts a database without the table. `_requires_ticket` and `_resolve_mcp_task_headers` would then raise on it, for example if workers roll out before the web app. Add an idempotent migration with the FK and cascade, plus a migration test."
+    },
+    {
+     "file": "src/xagent/web/xinference_integration.py",
+     "line": 216,
+     "finding": "There is no way to remove a binding: no DELETE route or other path. Once an Agent is bound, `_requires_ticket` rejects widget-key and unsigned visitors permanently. Only deleting the Agent undoes it, including after a mistaken binding or a leaked secret (the secret can be replaced, but the binding cannot be revoked). Add an admin, owner-scoped DELETE with tests."
+    },
+    {
+     "file": "src/xagent/web/xinference_integration.py",
+     "line": 260,
+     "finding": "The connector is checked only at bind time. The URL is copied and `connector_id` is discarded. If the connector is later deleted or deactivated, the user loses ownership, or the admin loses the admin role, the binding stays live. Headers would still go to any MCP config of that task with the same URL. If the connector URL is edited, headers silently stop. Store `connector_id` and re-check it, with its current URL, ownership and active state, in `_bound_widget`; or document the snapshot behaviour and provide revocation."
+    },
+    {
+     "file": "src/xagent/web/xinference_integration.py",
+     "line": 199,
+     "finding": "The 422 response echoes the shared secret. I reproduced it: a PUT with `shared_secret` but no `connector_id` returns `detail[0].input.shared_secret` in plain text. `SecretStr` does not protect raw input in validation errors, and proxies or clients may log that body. The log line itself is safe. Strip `input` for this route, or validate the body so that errors never include it, and add a test."
+    },
+    {
+     "file": "src/xagent/web/xinference_integration.py",
+     "line": 149,
+     "finding": "`decrypt_value` returns its input on failure, and the `secret == encrypted` check then returns None with no log. A wrong or rotated key looks like an invalid grant (403) or missing MCP headers. Use `decrypt_value_strict`, catch `EncryptionDecodeError`, log the agent ID (never the value), and still fail closed."
+    },
+    {
+     "file": "src/xagent/web/xinference_integration.py",
+     "line": 184,
+     "finding": "Precedence between the two binding sources is inconsistent. Ticket exchange always uses the environment binding for its Agent. Header resolution falls through to a leftover database row when the environment URL differs or the environment headers are empty. This happens if an operator adds environment settings for an already bound Agent; the 409 only guards the other order. Headers could then be signed with the stale database secret. Return early when the task's Agent is the deployment-managed one."
+    },
+    {
+     "file": "src/xagent/web/xinference_integration.py",
+     "line": 247,
+     "finding": "Only the path suffix of the URL is validated. `ftp://a/v1/assistant/mcp` passes the path check, as does a URL with a query string. Require an http(s) scheme and a host, and decide whether query and fragment are allowed. Add tests for the 422 cases."
+    },
+    {
+     "file": "src/xagent/web/xinference_integration.py",
+     "line": 163,
+     "finding": "`_requires_ticket` opens a second session on every widget auth check while the request already holds one, which adds pool pressure. It also returns True for rows that `_bound_widget` rejects (owner mismatch or undecryptable secret), leaving the widget unusable with no recovery route. Failing closed is reasonable, but make it deliberate: comment it, test it, and pair it with the DELETE route."
+    },
+    {
+     "file": "example.env",
+     "line": 57,
+     "finding": "The new API-managed setup is documented nowhere; `example.env` still describes only the environment and file settings. Document the capabilities and binding endpoints, the required admin role and connector, the secret format, precedence against the environment settings, the need for ENCRYPTION_KEY, and how to revoke."
+    },
+    {
+     "file": "tests/web/api/test_xinference_widget.py",
+     "line": 36,
+     "finding": "The single new test calls the handlers directly, so routing, auth dependencies and request validation are never exercised over HTTP. It also has no cases for the 409 legacy conflict, the URL or secret 422s, an inactive or non-owned connector, an owner mismatch, an undecryptable secret, or Agent deletion cascading to the binding. Add HTTP-level and negative tests."
+    }
+   ]
+  },
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD --stat && ls; cat AGENTS.md CLAUDE.md 2>/dev/null | head -150"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat src/xagent/web/xinference_integration.py; cat CLAUDE.md | head -80; ls CONTRIBUTING* docs .github; ls src/xagent/migrations src/xagent/web/migrations* 2>/dev/null | head; find . -path '*versions/*.py' | head -5; cat err.txt err2.txt | head -20; git status --short"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat src/xagent/core/utils/encryption.py; cat src/xagent/web/models/__init__.py; grep -rn \"register_widget_ticket_requirement\\|requires_widget_ticket\\|_ticket_requirement\\|get_optional_session_local\\|register_mcp_task_headers_provider\\|_task_headers_provider\\|xinference\" src --include=*.py | grep -v \"^src/xagent/web/xinference_integration.py\" | grep -iv \"providers/\\|model/\" | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 190,230p src/xagent/web/models/database.py; grep -n \"create_all\\|def init_db\\|def _init\\|upgrade\\|try_upgrade\" src/xagent/web/models/database.py | head -30; grep -rn \"xinference\" src/xagent/migrations/versions | head; sed -n 60,130p src/xagent/web/api/public_chat_access.py; grep -rn \"is_widget_ticket_required\\|requires_widget_ticket\\|_widget_ticket_requirements\\|widget_ticket_required\" src/xagent/web | head; sed -n 95,200p src/xagent/web/services/mcp_runtime.py; sed -n 90,140p src/xagent/web/worker.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n '/def is_admin_user/,+15p;/def get_current_user\\b/,+60p' src/xagent/web/auth_dependencies.py; grep -n \"def issue_widget_ticket_for_guest\" -A60 src/xagent/web/api/widget.py; grep -rn \"ondelete\\|foreign_keys=ON\\|PRAGMA foreign\" src/xagent/web/models/database.py | head; grep -rn \"delete(agent)\\|db.delete(.*agent\" src/xagent/web | head; grep -rn \"xinference\" docs/deployment.md example.env frontend/src/lib 2>/dev/null | grep -i widget | head; python -m pytest tests/web/api/test_xinference_widget.py -q 2>&1 | tail -5; python -m pytest tests/migrations -q -k \"model or drift or metadata or schema\" 2>&1 | tail -15; ls tests tests/migrations 2>/dev/null | head -40",
+    "timeout": 400000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 285,343p src/xagent/web/models/database.py; grep -n \"def try_upgrade_db\" -A60 src/xagent/db/*.py 2>/dev/null | head -90; grep -rn \"def validate_worker_schema\" -A30 src/xagent/web | head -40; python -m pytest tests/web/api/test_xinference_widget.py -q -p no:cacheprovider 2>&1 | grep -E \"passed|failed|Error\" | tail -5; grep -rln \"create_all\\|compare_metadata\" tests/alembic tests/migration | head; git status --short",
+    "timeout": 300000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/p.py <<'E'\nfrom sqlalchemy import create_engine, inspect\nfrom alembic import command\nfrom alembic.config import Config\nimport tempfile,os\nfrom xagent.web.models.database import Base, _initialize_database_schema\nimport xagent.web.models\nd=tempfile.mkdtemp(); e=create_engine(f\"sqlite:///{d}/a.db\")\n# existing (stamped) database without the new table\nt=Base.metadata.tables[\"xinference_widget_bindings\"]\nBase.metadata.remove(t)\n_initialize_database_schema(e)\nBase.metadata._add_table(t.name, t.schema, t)\n_initialize_database_schema(e)\nprint(\"table after upgrade:\", inspect(e).has_table(t.name))\nE\npython -B /tmp/p.py 2>&1 | tail -15\ngrep -rn \"PRAGMA foreign_keys\" src/xagent | head -5\ngrep -n \"widget_requires_signed_visitor\" -B3 -A8 src/xagent/web/api/widget.py | head -60\ngrep -n \"urlsplit\\|def validate.*url\\|mcp_url\\|url\" src/xagent/web/api/mcp.py | head -20\ngrep -rn \"rotate\\|encrypted_value\\|Column.*encrypt\\|UserOAuth\\b\" src/xagent/web/services/encryption_key_rotation.py | head -30; grep -n \"def validate_stored_encryption_keys\" -A40 src/xagent/web/services/encryption_key_rotation.py",
+    "timeout": 300000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 1,150p src/xagent/web/services/encryption_key_rotation.py; cat src/xagent/db/sqlite.py | head -60; sed -n 630,665p src/xagent/web/services/agent_store.py; grep -n \"class Agent(\" -A20 src/xagent/web/models/agent.py; ls tests/web/services | grep -i encrypt; grep -rn \"xinference\\|XINFERENCE\" docs/*.md README.md example.env | grep -i \"widget\\|assistant\"; sed -n 55,70p example.env"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > /tmp/q.py <<'E'\nimport os\nfrom urllib.parse import urlsplit\nfrom xagent.core.utils.encryption import *\nfor u in [\"http://evil.example/v1/assistant/mcp?x=1\",\"ftp://a/v1/assistant/mcp\"]:\n    print(urlsplit(u).path)\nprint(repr(encrypt_value(\"s\"*43))[:20])\nE\npython -B /tmp/q.py; python -B -m pytest -p no:cacheprovider tests/web/api/test_xinference_widget.py -q 2>&1 | grep -E \"[0-9]+ (passed|failed)|^FAILED|^E \" | head; python -B -m pytest -p no:cacheprovider -q $(ls tests/web/services/*encrypt*rotation* tests/web/*encrypt* 2>/dev/null) 2>&1 | tail -5; grep -rln \"ENCRYPTED_COLUMNS\" tests; grep -n \"mcp_servers\\|url\" src/xagent/web/services/mcp_runtime.py | grep -i \"url\" | head -20; grep -n \"resolve_mcp_task_headers\" -B5 -A8 src/xagent/web/tools/config.py | head -60",
+    "timeout": 300000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -B -m pytest -p no:cacheprovider -q tests/web/test_encryption_key_rotation.py 2>&1 | grep -E \"^E |passed|failed|^FAILED\" | head -30\nd=$(mktemp -d); git archive HEAD~1 | tar x -C $d; cd $d && PYTHONPATH=$d/src python -B -m pytest -p no:cacheprovider -q tests/web/test_encryption_key_rotation.py 2>&1 | tail -5; PYTHONPATH=$d/src python -c \"import xagent,sys;print(xagent.__file__)\"\ncd /work/repository; grep -n \"resolve_mcp_task_headers\\|provider\" src/xagent/web/services/mcp_runtime.py | head; sed -n 6284,6300p src/xagent/web/tools/config.py; git status --short",
+    "timeout": 300000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; d=$(mktemp -d); git archive HEAD~1 | tar x -C $d\nfor r in /work/repository $d; do cd $r; echo == $r; PYTHONPATH=$r/src python -B -c \"import xagent;print(list(xagent.__path__))\"; PYTHONPATH=$r/src python -B -m pytest -p no:cacheprovider tests/web/test_encryption_key_rotation.py -rf --junitxml=/tmp/r.xml >/dev/null 2>&1; python - <<'E'\nimport xml.etree.ElementTree as T\ns=T.parse('/tmp/r.xml').getroot().find('testsuite'); print(s.get('tests'),s.get('failures'),s.get('errors'))\nfor c in s.iter('testcase'):\n    if c.find('failure') is not None: print(c.get('name')[:80])\nE\ndone; cd /work/repository; git status --short",
+    "timeout": 500000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -n \"url = Column\\|url: Mapped\\|^    url\\b\" -A2 src/xagent/web/models/mcp.py; grep -n \"RequestValidationError\" -A12 src/xagent/web/app.py | head -50\ncat > /tmp/v.py <<'E'\nfrom fastapi.testclient import TestClient\nfrom xagent.web.app import app\nfrom xagent.web import xinference_integration as x\nfrom xagent.web.models.database import get_db\napp.dependency_overrides[x._require_admin]=lambda: None\napp.dependency_overrides[get_db]=lambda: None\nr=TestClient(app).put(\"/api/integrations/xinference/agents/1/binding\",json={\"shared_secret\":\"SENTINEL\"*6})\nprint(r.status_code,r.text)\nE\nPYTHONPATH=src python -B /tmp/v.py 2>&1 | tail -3; git status --short\ngrep -n \"def validate_worker_schema\" src/xagent/web/worker.py; grep -n \"_add_line\\|def _xinference\\|binding\" docs/deployment.md | head",
+    "timeout": 200000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; grep -n \"class XinferenceWidgetBinding\\|encrypted_secret: Mapped\\|mcp_url: Mapped\" src/xagent/web/models/agent.py; grep -n \"def _bound_widget\\|secret = decrypt_value\\|def _requires_ticket\\|db.get(XinferenceWidgetBinding\\|def _resolve_mcp\\|integration = _bound_widget(db, agent_id)\\|class BindingRequest\\|def bind_widget\\|path = urlsplit\\|binding.mcp_url\\|def integration_capabilities\\|\\.scalar()\\|binding.encrypted\" src/xagent/web/xinference_integration.py; grep -n \"def test_admin\" tests/web/api/test_xinference_widget.py; grep -n \"XAGENT_XINFERENCE_WIDGET_AGENT_ID\" example.env; git status --short"
+   }
+  },
+  {
+   "tool": "StructuredOutput",
+   "input": {
+    "findings": [
+     {
+      "file": "src/xagent/web/models/agent.py",
+      "line": 38,
+      "finding": "Blocker, failing test: `xinference_widget_bindings.encrypted_secret` is missing from `ENCRYPTED_COLUMNS` in `web/services/encryption_key_rotation.py`. `test_catalog_matches_live_columns_and_encryption_naming_conventions` passes on HEAD~1 and fails with this commit. Offline key rotation would leave this secret under the old key, startup key validation would not check it, and the binding would then silently return 403. Add the column to the catalog, decide whether it is required ciphertext, and add rotation coverage. The same file has two other failures (`test_master_cli_rejects_equivalent_public_destination_before_database`), which also fail on an exported copy of HEAD~1."
+     },
+     {
+      "file": "src/xagent/web/models/agent.py",
+      "line": 28,
+      "finding": "Blocker: the new table has no Alembic revision. The web app only gets it through `create_all` after the upgrade. `validate_worker_schema` compares Alembic heads only, so a worker accepts a database without the table. `_requires_ticket` and `_resolve_mcp_task_headers` would then raise on it, for example if workers roll out before the web app. Add an idempotent migration with the FK and cascade, plus a migration test."
+     },
+     {
+      "file": "src/xagent/web/xinference_integration.py",
+      "line": 216,
+      "finding": "There is no way to remove a binding: no DELETE route or other path. Once an Agent is bound, `_requires_ticket` rejects widget-key and unsigned visitors permanently. Only deleting the Agent undoes it, including after a mistaken binding or a leaked secret (the secret can be replaced, but the binding cannot be revoked). Add an admin, owner-scoped DELETE with tests."
+     },
+     {
+      "file": "src/xagent/web/xinference_integration.py",
+      "line": 260,
+      "finding": "The connector is checked only at bind time. The URL is copied and `connector_id` is discarded. If the connector is later deleted or deactivated, the user loses ownership, or the admin loses the admin role, the binding stays live. Headers would still go to any MCP config of that task with the same URL. If the connector URL is edited, headers silently stop. Store `connector_id` and re-check it, with its current URL, ownership and active state, in `_bound_widget`; or document the snapshot behaviour and provide revocation."
+     },
+     {
+      "file": "src/xagent/web/xinference_integration.py",
+      "line": 199,
+      "finding": "The 422 response echoes the shared secret. I reproduced it: a PUT with `shared_secret` but no `connector_id` returns `detail[0].input.shared_secret` in plain text. `SecretStr` does not protect raw input in validation errors, and proxies or clients may log that body. The log line itself is safe. Strip `input` for this route, or validate the body so that errors never include it, and add a test."
+     },
+     {
+      "file": "src/xagent/web/xinference_integration.py",
+      "line": 149,
+      "finding": "`decrypt_value` returns its input on failure, and the `secret == encrypted` check then returns None with no log. A wrong or rotated key looks like an invalid grant (403) or missing MCP headers. Use `decrypt_value_strict`, catch `EncryptionDecodeError`, log the agent ID (never the value), and still fail closed."
+     },
+     {
+      "file": "src/xagent/web/xinference_integration.py",
+      "line": 184,
+      "finding": "Precedence between the two binding sources is inconsistent. Ticket exchange always uses the environment binding for its Agent. Header resolution falls through to a leftover database row when the environment URL differs or the environment headers are empty. This happens if an operator adds environment settings for an already bound Agent; the 409 only guards the other order. Headers could then be signed with the stale database secret. Return early when the task's Agent is the deployment-managed one."
+     },
+     {
+      "file": "src/xagent/web/xinference_integration.py",
+      "line": 247,
+      "finding": "Only the path suffix of the URL is validated. `ftp://a/v1/assistant/mcp` passes the path check, as does a URL with a query string. Require an http(s) scheme and a host, and decide whether query and fragment are allowed. Add tests for the 422 cases."
+     },
+     {
+      "file": "src/xagent/web/xinference_integration.py",
+      "line": 163,
+      "finding": "`_requires_ticket` opens a second session on every widget auth check while the request already holds one, which adds pool pressure. It also returns True for rows that `_bound_widget` rejects (owner mismatch or undecryptable secret), leaving the widget unusable with no recovery route. Failing closed is reasonable, but make it deliberate: comment it, test it, and pair it with the DELETE route."
+     },
+     {
+      "file": "example.env",
+      "line": 57,
+      "finding": "The new API-managed setup is documented nowhere; `example.env` still describes only the environment and file settings. Document the capabilities and binding endpoints, the required admin role and connector, the secret format, precedence against the environment settings, the need for ENCRYPTION_KEY, and how to revoke."
+     },
+     {
+      "file": "tests/web/api/test_xinference_widget.py",
+      "line": 36,
+      "finding": "The single new test calls the handlers directly, so routing, auth dependencies and request validation are never exercised over HTTP. It also has no cases for the 409 legacy conflict, the URL or secret 422s, an inactive or non-owned connector, an owner mismatch, an undecryptable secret, or Agent deletion cascading to the binding. Add HTTP-level and negative tests."
+     }
+    ]
+   }
+  }
+ ],
+ "seconds": 447.9,
+ "case": "xagent-4097",
+ "arm": "B",
+ "edits": ""
+}
