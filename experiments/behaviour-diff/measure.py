@@ -280,18 +280,25 @@ def measure_harmless(*, results: Path, processes: int = 2) -> None:
 
 
 @app.command(name="planted")
-def measure_planted(*, results: Path, processes: int = 2, search: bool = False) -> None:
+def measure_planted(
+    *,
+    results: Path,
+    processes: int = 2,
+    search: bool = False,
+    for_each_function: int = 3,
+) -> None:
     """
     Plant behaviour changes in the changed functions of each pull request, one at a time,
     and compare the head with each.
 
     :param search: Whether tests are searched for again for each change, as the command
         does, instead of taking those found for the pull request.
+    :param for_each_function: How many changes are planted in one function at most.
     """
     kept, git = Results(results), here()
     for pull_request, document in kept.pull_requests(git):
         lines_run = document["lines_run"]
-        planted = PlantedSample().choose(
+        planted = PlantedSample(for_each_function=for_each_function).choose(
             change
             for name, by_test in lines_run.items()
             for change in ChangePlanter(
