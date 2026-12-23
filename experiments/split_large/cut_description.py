@@ -123,6 +123,16 @@ class Part(ValidatedJSONModel, config=ConfigDict(extra="forbid")):
     What can go on once it lands, empty when only the next part can.
     """
 
+    lets_more_go_unread: bool = False
+    """
+    Whether the tool the change is about tells its user of more files not to read them.
+    """
+
+    failing_check: str = ""
+    """
+    What it fails and why, empty when it passes every check.
+    """
+
     places: tuple[str, ...] = ()
     """
     The files, file patterns and definitions it holds, a definition as

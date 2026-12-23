@@ -19,8 +19,12 @@ This is pull request 635, already open on its own. It copies from krrood the enu
 whose members are fixed dataclass values, because no release ships it yet, and gives a few
 file suffixes and one piece of a search pattern a name."""
 frees = "Pull request 635 itself: it can land today, whatever happens to the rest"
-judgement = "none"
-look_at = ["That the copy says where it comes from"]
+judgement = "look"
+look_at = [
+    "DataclassInstanceEnumeration is made by a metaclass and writes its own __new__, __eq__ and __hash__: when are two members equal?",
+    "Until part 27 only tests use it",
+    "That the copy says where it comes from",
+]
 
 [[below]]
 name = "review-commit"
@@ -79,7 +83,9 @@ reason = """
 one of them may be given. The report's first line says which start was used, so nobody
 mistakes a partial triage for the whole one."""
 judgement = "none"
-look_at = ["The wording of the options"]
+look_at = [
+    "The wording of the options. The help of --from-merge-base already speaks of your last review, which is true only from part 5 on",
+]
 places = [
     "packages/review-triage/src/basstler/review_triage/command_line.py",
     "packages/review-triage/src/basstler/review_triage/triage.py::TriageOutcome",
@@ -107,10 +113,12 @@ name = "last-review"
 title = "Start the triage at your own last review by default"
 reason = """
 This changes what the command shows when no option is given: only what is new since your
-last submitted review. What was already reviewed is no longer shown."""
+last submitted review. Every submitted review counts, also a plain comment. The same
+default holds for `mark-viewed`, and so for the hook that runs it at the end of a turn."""
 frees = "The command shows only what is new to you"
 judgement = "decide"
 look_at = [
+    "The decision: does a comment count as having reviewed everything before it? Here it does. After one comment review at the newest commit, 0 of 6 files were listed",
     "RestReview.submitted_at is required too, but GitHub documents that a pending review comes without it. Your own unfinished review would then stop the command, which now reads all reviews by default",
     "LastReviewStart passes over pending reviews and other people's",
     "A credential without an account, such as an Actions token, gets the whole change",
@@ -198,6 +206,7 @@ reviewed commit is merged with the new merge base, and what is the same afterwar
 from the merge."""
 frees = "Merging main into a reviewed pull request no longer brings its files back"
 judgement = "decide"
+lets_more_go_unread = true
 look_at = [
     "BaseBranchMergeDetection.separate: a file it wrongly gives to the merge is one nobody reads",
     "A conflicted file counts as the merge's when the pull request's own edited lines are the same as at the review",
@@ -259,6 +268,7 @@ A moved module or class is a rename of a dotted path, such as `package.old.Name`
 longest renamed path an identifier starts with, follows import lines written in
 documentation, and reads a relative import as the module it reaches."""
 judgement = "look"
+lets_more_go_unread = true
 look_at = [
     "RenameMap.renamed_identifier: the longest renamed path wins, then the single words",
     "PythonSource.imported_module: a relative import higher than the known directories stays as written",
@@ -270,6 +280,7 @@ places = [
     "packages/review-triage/src/basstler/review_triage/python_source.py::PythonSource.imported_module",
     "packages/review-triage/src/basstler/review_triage/comparison.py::PythonComparison.changes",
     "packages/review-triage/tests/review_triage/test_renames.py",
+    "packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_a_rename_declared_by_argument_is_applied",
     "packages/review-triage/tests/review_triage/test_comparison.py::# %% relative imports",
     "packages/review-triage/tests/review_triage/test_comparison.py::test_a_relative_import_following_its_file_s_move_is_mechanical",
     "packages/review-triage/tests/review_triage/test_comparison.py::test_a_relative_import_reaching_another_module_needs_review",
@@ -287,9 +298,10 @@ whitespace may carry meaning. An added `__init__.py` holding only whitespace is 
 too."""
 frees = "A planned judgment for generated files, which needs the context of part 6"
 judgement = "look"
+lets_more_go_unread = true
+failing_check = "line 271 of test_comparison.py reads a file without TextFile, against the repository's own rules. It does so in pull request 486 too"
 look_at = [
     "RenamedTextComparison takes every file no other judgment takes",
-    "Line 271 of test_comparison.py breaks one of the repository's own rules (it reads a file without TextFile). It does so in pull request 486 too, and is left as it is",
 ]
 places = [
     "packages/review-triage/src/basstler/review_triage/comparison.py::EmptyPackageAddition",
@@ -458,6 +470,7 @@ reason = """
 Moving a file changes the import lines of every file that uses it. A moved module is now
 found as a rename of its dotted path, and those files need no review."""
 judgement = "look"
+lets_more_go_unread = true
 look_at = [
     "ModuleMoveDetection.decisions: a move counts only when the old path is gone everywhere and the new one is new",
     "CommitModules.module_path: how a file's path becomes the path it is imported by",
@@ -489,6 +502,7 @@ Documentation and configuration name files by path, not by module. A moved file 
 a rename of its path, applied only where the path stands whole, and left out of the
 report's table because the move itself shows it."""
 judgement = "look"
+lets_more_go_unread = true
 look_at = [
     "FileMoveDetection: a bare file name counts only when no other file has that name",
     "RenameMap.whole_word_pattern: a path never matches as the end of a longer path",
@@ -541,6 +555,7 @@ A class moved from one module to another is found as a rename of its dotted path
 that only import it from its new place are mechanical. The two modules themselves still need
 review until the next part."""
 judgement = "look"
+lets_more_go_unread = true
 look_at = [
     "DefinitionMoveDetection.decisions: the name must leave one module and arrive in exactly one other",
 ]
@@ -602,10 +617,12 @@ name = "moved-definitions-judged"
 title = "Judge the two modules a definition moved between"
 reason = """
 A module that only lost or received a class is mechanical when everything else in it is
-unchanged and the class arrived unchanged. This is the largest proof of the pull request
-and the easiest to get wrong, so it stands alone."""
+unchanged and the class arrived unchanged. This proof is easy to get wrong, so it stands
+alone."""
 judgement = "decide"
+lets_more_go_unread = true
 look_at = [
+    "The decision: a function counts as unchanged when its text is, even if a name it uses means something else in the new module. This is a fault of pull request 486, see the report",
     "DefinitionMoveComparison.changes: what is taken out of both versions before the rest is compared",
     "imports_only_moved_names: which new import lines are allowed",
     "rest_changes: a new module may hold nothing but imports, its documentation and what moved in",
@@ -636,6 +653,7 @@ section moves away, its header may go with it, and when it moves in, a header ma
 Neither is a change worth reading. A moved constant with its documentation is tested here
 too."""
 judgement = "look"
+lets_more_go_unread = true
 look_at = ["Only a header right above a moved definition may differ"]
 places = [
     "packages/review-triage/src/basstler/review_triage/python_source.py::CommentMarker",
@@ -672,9 +690,11 @@ title = "Follow a class replaced by a new subclass that only took members from i
 reason = """
 Splitting a class moves some members down into a new subclass, and callers then name the
 subclass. Such a caller is mechanical when the subclass holds nothing but members moved
-down unchanged."""
-judgement = "look"
+down unchanged. This is the largest proof of the pull request."""
+judgement = "decide"
+lets_more_go_unread = true
 look_at = [
+    "The decision: is the subclass as good as the class everywhere? Changing isinstance(value, Branch) to isinstance(value, NamedBranch) counts as mechanical, although a plain Branch then gets another answer. This is a fault of pull request 486, see the report",
     "SubclassSubstitutionDetection: what makes a new subclass count as one",
     "FileTriager.judged_changes: the substitution is tried only after the plain judgment fails",
 ]
@@ -929,6 +949,5 @@ places = [
     "packages/review-triage/tests/review_triage/conftest.py::flaky_listing_of",
     "packages/review-triage/tests/review_triage/conftest.py::FileListingWriter.markings",
     "packages/review-triage/tests/review_triage/samples.py::DefinitionMoveSameModulePathSample",
-    "packages/review-triage/tests/review_triage/test_pull_request_triage.py::test_a_rename_declared_by_argument_is_applied",
     "packages/review-triage/tests/review_triage/test_script.py",
 ]

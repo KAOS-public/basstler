@@ -21,7 +21,7 @@ h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.15; margin: 0 0 1.5re
 .strip a.decide { background: var(--decide); }
 .strip a.none { background: var(--none); }
 .strip a.waiting { opacity: .35; }
-.strip b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); }
+.strip b { font-size: clamp(.8rem, 3vw, 1.05rem); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); }
 .decide-text { color: var(--decide); font-weight: 650; }
 h2 { margin: 3rem 0 .5rem; font-size: 1.5rem; }
 section > p { max-width: 42rem; }
@@ -48,12 +48,13 @@ footer { max-width: 60rem; margin: 3rem auto; padding: 0 1.25rem; color: var(--s
 <ul class="steps">
 <li>Start at <a href="#part-1">part 1</a>.</li>
 <li class="decide-text">Decide in {% for part in deciding %}{% if not loop.first %}{% if loop.last %} and {% else %}, {% endif %}{% endif %}<a href="#part-{{ part.number }}">{{ part.number }}</a>{% endfor %}.</li>
+<li>Ask throughout: what may go unread?</li>
 <li>Skip the grey ones.</li>
-<li>Stop after <a href="#part-{{ used[-1].number }}">{{ used[-1].number }}</a>: nothing uses the rest yet.</li>
+<li>Stop after <a href="#part-{{ used[-1].number }}">{{ used[-1].number }}</a>.</li>
 </ul>
 <nav class="strip" aria-label="The parts by size">
 {% for part in parts %}
-<a class="{{ part.measured.judgement }}{% if not part.is_used %} waiting{% endif %}" href="#part-{{ part.number }}" style="--share: {{ '%.2f' | format(part.measured.read_lines / largest) }}" title="{{ part.number }}. {{ part.described.title }}">{% if part.number == 1 or part in deciding or part.number == used[-1].number %}<b>{{ part.number }}</b>{% endif %}</a>
+<a class="{{ part.measured.judgement }}{% if not part.is_used %} waiting{% endif %}" href="#part-{{ part.number }}" style="--share: {{ '%.2f' | format(part.measured.read_lines / largest) }}" title="{{ part.number }}. {{ part.described.title }}">{% if part.number == 1 or part in deciding %}<b>{{ part.number }}</b>{% endif %}</a>
 {% endfor %}
 </nav>
 </header>
@@ -63,8 +64,14 @@ footer { max-width: 60rem; margin: 3rem auto; padding: 0 1.25rem; color: var(--s
 <div class="number">{{ part.number }}</div>
 <div>
 <h3>{{ part.described.title }}</h3>
-<div class="facts"><span class="mark">{% if part.measured.judgement == Judgement.DECIDE %}A decision to agree with{% elif part.measured.judgement == Judgement.LOOK %}A look is enough{% else %}No judgement needed{% endif %}</span> &middot; about {{ part.measured.minutes }} min &middot; {{ part.measured.code }} lines of code, {{ part.measured.tests }} of tests{% if part.measured.data %}, {{ part.measured.data }} of test data{% endif %}</div>
+<div class="facts"><span class="mark">{% if part.measured.judgement == Judgement.DECIDE %}A decision to agree with{% elif part.measured.judgement == Judgement.LOOK %}A look is enough{% else %}No judgement needed{% endif %}</span> &middot; at least {{ part.measured.minutes }} min &middot; {{ part.measured.code }} lines of code, {{ part.measured.tests }} of tests{% if part.measured.data %}, {{ part.measured.data }} of test data{% endif %}</div>
 <p>{{ part.described.reason | replace("`", "") }}</p>
+{% if part.described.lets_more_go_unread %}
+<p class="mark">Lets more go unread.</p>
+{% endif %}
+{% if part.described.failing_check %}
+<p><strong>Fails one check:</strong> {{ part.described.failing_check | replace("`", "") }}.</p>
+{% endif %}
 {% if part.described.look_at %}
 <ul>
 {% for hint in part.described.look_at %}
@@ -80,13 +87,15 @@ footer { max-width: 60rem; margin: 3rem auto; padding: 0 1.25rem; color: var(--s
 {% endmacro %}
 <section>
 <h2>Parts 1 to {{ used[-1].number }}: what the change does today</h2>
-<p>About {{ used | map(attribute="measured.minutes") | sum }} minutes in all, {{ deciding | map(attribute="measured.minutes") | sum }} of them for the {{ deciding | length }} decisions. Every part stands on the ones before it and passes its checks without the ones after it, so you may stop after any of them and merge what you have read.</p>
+<p>The change is about a tool that tells you which files of a pull request you need not read. So one question runs through all of it: <strong>what may safely go unread?</strong> {{ used | selectattr("described.lets_more_go_unread") | list | length }} parts let more go unread, and each says so.</p>
+<p>At least {{ used | map(attribute="measured.minutes") | sum }} minutes in all, {{ deciding | map(attribute="measured.minutes") | sum }} of them for the {{ deciding | length }} decisions. That is one reading, without checking anything.</p>
+<p>Every part stands on the ones before it, so you may stop after any of them and merge what you have read. Each passes its checks without the ones after it{% for part in used if part.described.failing_check %}{{ ", except" if loop.first else " and" }} <a href="#part-{{ part.number }}">part {{ part.number }}</a>{% endfor %}.</p>
 {% for part in used %}{{ article(part) }}{% endfor %}
 </section>
 {% if waiting %}
 <section>
 <h2>Parts {{ waiting[0].number }} to {{ waiting[-1].number }}: written for later pull requests</h2>
-<p>About {{ waiting | map(attribute="measured.minutes") | sum }} minutes. Nothing the change does today uses these. They can wait until the pull request that needs them.</p>
+<p>At least {{ waiting | map(attribute="measured.minutes") | sum }} minutes. Nothing the change does today uses these. They can wait until the pull request that needs them.</p>
 {% for part in waiting %}{{ article(part) }}{% endfor %}
 </section>
 {% endif %}

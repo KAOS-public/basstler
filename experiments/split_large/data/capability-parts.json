@@ -8,7 +8,7 @@
   {
    "name": "core-pieces",
    "title": "Add the core pieces review triage builds on",
-   "judgement": "none",
+   "judgement": "look",
    "code": 284,
    "tests": 76,
    "data": 0,
@@ -73,9 +73,9 @@
    "title": "Follow a renamed dotted path in code, imports and prose",
    "judgement": "look",
    "code": 272,
-   "tests": 97,
+   "tests": 118,
    "data": 10,
-   "added": 342
+   "added": 362
   },
   {
    "name": "other-files",
@@ -118,9 +118,9 @@
    "title": "Find moved files, so text that names their path is mechanical",
    "judgement": "look",
    "code": 115,
-   "tests": 129,
+   "tests": 134,
    "data": 0,
-   "added": 240
+   "added": 243
   },
   {
    "name": "definition-moves",
@@ -161,7 +161,7 @@
   {
    "name": "subclass",
    "title": "Follow a class replaced by a new subclass that only took members from it",
-   "judgement": "look",
+   "judgement": "decide",
    "code": 270,
    "tests": 194,
    "data": 297,
@@ -271,9 +271,9 @@
    "title": "Code and test helpers nothing uses",
    "judgement": "none",
    "code": 71,
-   "tests": 108,
+   "tests": 82,
    "data": 0,
-   "added": 173
+   "added": 150
   }
  ]
 }

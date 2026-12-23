@@ -99,3 +99,4 @@ pieces, cuts a pull request in two (proven mechanical, everything else), not int
 - H4b can be read in two ways, because imports are placed by the code that uses them and no rule names them. The report gives both numbers.
 - H4c was measured a second time, on the row rebuilt without a repair after 622 had landed. That measurement was not planned here.
 - 23 December 2026: the four readers of H5 have answered. The readers of the part found 4 and 3 of the 4 faults, those of the whole 4 and 4, so H5 is refuted as written here.
+- 23 December 2026: after a judge's reading, part 18 counts as a decision and one test moved from the last part to part 8. H8 is now 16 % instead of 10 %, and H6 is 40 words instead of 37. The checks were run again on the new row.
