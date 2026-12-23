@@ -378,6 +378,7 @@ class BehaviourPage(TemplatePage):
             "head": self.report.head,
             "seconds": self.report.seconds,
             "tests": list(self.report.tests),
+            "lines_run": self.report.lines_run,
             "unchanged": [each.name for each in self.report.unchanged],
             "functions": [asdict(section) for section in self.sections],
         }

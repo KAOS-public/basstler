@@ -112,6 +112,12 @@ class BehaviourReport:
     The tests run on both commits.
     """
 
+    lines_run: dict[str, tuple[int, ...]] = field(default_factory=dict)
+    """
+    The lines of each function's file in the head that its recorded calls ran, by the
+    function's name.
+    """
+
 
 # %% choosing among the tests that call a function
 
@@ -156,7 +162,7 @@ class TestChoice:
         """
         by_test: dict[str, list[RecordedCall]] = defaultdict(list)
         for call in self.recording.by_function.get(function.name, ()):
-            if self.recording.outcomes.get(call.test) == "passed":
+            if call.test:
                 by_test[call.test].append(call)
         seconds = self.recording.test_seconds
         ordered = sorted(by_test, key=lambda test: (seconds[test], test))
@@ -665,6 +671,16 @@ class BehaviourDiff:
     How long the runs of the chosen tests may take.
     """
 
+    known_functions: tuple[ComparedFunction, ...] = ()
+    """
+    The functions to compare where they are known, whatever their text says.
+    """
+
+    known_tests: tuple[str, ...] = ()
+    """
+    The tests to run on both commits where they are known, which saves the search.
+    """
+
     runs_unchanged: bool = False
     """
     Whether functions whose code is the same are run too, to see what noise is left.
@@ -675,20 +691,25 @@ class BehaviourDiff:
         :return: What the change makes the functions do differently.
         """
         functions = FunctionComparison(files=self.change.file_versions()).functions()
-        compared = tuple(
+        compared = self.known_functions or tuple(
             each for each in functions if each.is_changed or self.runs_unchanged
         )
         watch = StepWatch()
         tests: tuple[str, ...] = ()
         findings: tuple[FunctionFinding, ...] = ()
+        lines_run: dict[str, tuple[int, ...]] = {}
         if compared:
             copies = CommitCopies.make(self.change, compared, self.work)
             watch.end_step("making four copies")
-            tests = self.chosen_tests(copies, compared)
+            tests = self.known_tests or self.chosen_tests(copies, compared)
             watch.end_step("finding tests")
             runs = self.test_runs(copies, tests)
             watch.end_step("running the tests on both commits")
             findings = self.findings(copies, compared, runs)
+            lines_run = {
+                name: tuple(sorted({line for call in calls for line in call.lines}))
+                for name, calls in runs.head.run.by_function.items()
+            }
             watch.end_step("comparing and replaying")
             self.remove(copies)
         return BehaviourReport(
@@ -698,6 +719,7 @@ class BehaviourDiff:
             unchanged=tuple(each for each in functions if not each.is_changed),
             seconds=watch.seconds,
             tests=tests,
+            lines_run=lines_run,
         )
 
     def chosen_tests(

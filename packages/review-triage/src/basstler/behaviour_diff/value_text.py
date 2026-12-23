@@ -164,7 +164,13 @@ class DifferenceText:
         if cls.has_lines(before) and cls.has_lines(after):
             return cls(part=f"{name}, lines", **cls.differing_lines(before, after))
         texts = ValueText()
-        return cls(part=name, before=texts.of(before), after=texts.of(after))
+        before_text, after_text = (
+            "no such field"
+            if difference.is_field_of_one_side and side == ABSENT
+            else texts.of(side)
+            for side in (before, after)
+        )
+        return cls(part=name, before=before_text, after=after_text)
 
     @staticmethod
     def has_lines(node: Any) -> bool:

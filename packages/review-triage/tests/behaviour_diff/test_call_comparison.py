@@ -1,0 +1,207 @@
+"""
+Telling what a change makes a function do from what differs in every run.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from basstler.behaviour_diff.behaviour import FunctionFinding
+from basstler.behaviour_diff.behaviour_page import FunctionVerdict, SectionBuilder
+from basstler.behaviour_diff.call_comparison import (
+    CallSource,
+    CallVerdict,
+    ComparedCall,
+    OutcomePart,
+    RepeatedRuns,
+    SideComparison,
+    SourceFinding,
+)
+from basstler.behaviour_diff.functions import ComparedFunction
+from basstler.behaviour_diff.probe.snapshot import NodeKey, NodeKind, Snapshotter
+from basstler.behaviour_diff.value_difference import (
+    ABSENT,
+    RunText,
+    RunTextRemover,
+    ValueComparison,
+)
+from basstler.behaviour_diff.value_text import DifferenceText, ValueText
+
+from .conftest import Replay
+
+# %% the calls of both sides
+
+
+def compared_calls(
+    replay_sample: Replay, function: ComparedFunction, *inputs
+) -> list[ComparedCall]:
+    """
+    :return: The calls of a function with *inputs* on both sides, each run twice.
+    """
+    name = function.head.qualified_name
+    base, head = (
+        RepeatedRuns(
+            run=replay_sample(side, name, *inputs)[0],
+            repetition=replay_sample(side, name, *inputs)[0],
+        )
+        for side in ("before", "after")
+    )
+    return list(
+        SideComparison(function=function, base=base, head=head).compared_calls()
+    )
+
+
+BASKET = {
+    NodeKey.KIND: NodeKind.OBJECT,
+    NodeKey.TYPE: "sample:Basket",
+    NodeKey.FIELDS: {
+        "colour": {
+            NodeKey.KIND: NodeKind.ENUM_MEMBER,
+            NodeKey.TYPE: "sample:Colour",
+            NodeKey.TEXT: "RED",
+        },
+        "fruits": {NodeKey.KIND: NodeKind.LIST, NodeKey.ITEMS: ["apple", "pear"]},
+    },
+}
+"""
+A basket of two fruits.
+"""
+
+
+def test_only_the_inputs_the_change_matters_for_show_a_difference(
+    replay_sample: Replay, sample_functions
+):
+    limits = (1, 2, 3)
+    calls = compared_calls(
+        replay_sample,
+        sample_functions["Basket.heavier_than"],
+        *({"self": BASKET, "limit": limit} for limit in limits),
+    )
+
+    assert [(call.arguments["limit"], call.verdict) for call in calls] == [
+        (1, CallVerdict.SAME),
+        (2, CallVerdict.DIFFERENT),
+        (3, CallVerdict.SAME),
+    ]
+
+
+def test_a_time_is_no_difference_but_a_changed_name_beside_it_is(
+    replay_sample: Replay, sample_functions
+):
+    (call,) = compared_calls(
+        replay_sample, sample_functions["stamped"], {"name": "ada"}
+    )
+
+    assert (
+        [(each.path, each.before, each.after) for each in call.differences],
+        [each.path for each in call.hidden_differences],
+    ) == (
+        [((OutcomePart.VALUE, "name"), "ada", "ada".upper())],
+        [(OutcomePart.VALUE, "moment")],
+    )
+
+
+# %% the functions compared
+
+
+def test_a_reformatted_function_is_listed_but_not_changed(sample_functions):
+    assert {name: each.is_changed for name, each in sample_functions.items()} == {
+        "Basket.heavier_than": True,
+        "stamped": True,
+        "reformatted": False,
+    }
+
+
+def test_a_call_runs_the_change_when_a_changed_line_ran(
+    replay_sample: Replay, sample_functions
+):
+    (call,) = compared_calls(
+        replay_sample,
+        sample_functions["Basket.heavier_than"],
+        {"self": BASKET, "limit": 5},
+    )
+
+    assert call.runs_the_change
+
+
+# %% differences of values
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "expected"),
+    [
+        ([1, 2, 3], [1, 5, 3], [(("[1]",), 2, 5)]),
+        ([1, 2, 3], [1, 3], [(("[1]",), 2, ABSENT)]),
+        ({"a": 1}, {"a": 1, "b": 2}, [(("b",), ABSENT, 2)]),
+        (1, True, [((), 1, True)]),
+        ("same", "same", []),
+    ],
+)
+def test_only_the_parts_that_differ_are_named(before, after, expected):
+    differences = ValueComparison(
+        before=Snapshotter().snapshot(before), after=Snapshotter().snapshot(after)
+    ).differences()
+
+    assert [(each.path, each.before, each.after) for each in differences] == expected
+
+
+def test_what_belongs_to_a_run_is_replaced_in_text():
+    remover = RunTextRemover(places=(("/work/run1", RunText.TEMPORARY_FOLDER),))
+
+    assert [
+        remover.text(text)
+        for text in (
+            "/work/run1/0/popen-gw1/test_x0/file",
+            "<function f at 0x7f00aa11bb22>",
+            "/elsewhere/file",
+        )
+    ] == [
+        f"{RunText.TEMPORARY_FOLDER}/test_x0/file",
+        f"<function f at {RunText.ADDRESS}>",
+        "/elsewhere/file",
+    ]
+
+
+def test_of_a_long_text_only_the_differing_lines_are_shown():
+    (difference,) = ValueComparison(
+        before="a\nb\nc", after="a\nB\nc", path=(OutcomePart.VALUE,)
+    ).differences()
+
+    text = DifferenceText.of(difference)
+
+    assert (text.before, text.after) == ("b", "B")
+
+
+def test_a_value_is_written_much_as_python_writes_it():
+    assert ValueText().of(BASKET) == 'Basket(colour=Colour.RED, fruits=["apple", "pear"])'
+
+
+# %% the verdict on a function
+
+
+@pytest.mark.parametrize(
+    ("verdicts", "expected"),
+    [
+        ([CallVerdict.SAME] * 3, FunctionVerdict.SAME),
+        ([CallVerdict.SAME] * 2, FunctionVerdict.FEW_CALLS),
+        ([CallVerdict.SAME] * 3 + [CallVerdict.DIFFERENT], FunctionVerdict.DIFFERENT),
+        ([CallVerdict.OTHER_INPUT] * 5, FunctionVerdict.NOT_COMPARED),
+    ],
+)
+def test_a_function_is_the_same_only_on_enough_calls(
+    sample_functions, verdicts, expected
+):
+    finding = FunctionFinding(
+        function=sample_functions["stamped"],
+        sources=(
+            SourceFinding(
+                source=CallSource.BOTH_RUNS,
+                calls=tuple(
+                    ComparedCall(test="", arguments={}, verdict=verdict)
+                    for verdict in verdicts
+                ),
+            ),
+        ),
+    )
+
+    assert SectionBuilder(finding=finding).section().verdict is expected

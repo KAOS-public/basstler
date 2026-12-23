@@ -1,0 +1,181 @@
+"""
+What is recorded of a call made with arguments given as data.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from basstler.behaviour_diff.probe.recorder import EffectKind, OutcomeKind
+from basstler.behaviour_diff.probe.snapshot import NodeKey, NodeKind, Snapshotter
+from basstler.behaviour_diff.probe.rebuild import RebuildObstacle, rebuild
+
+from .conftest import Replay
+
+
+def items_of(node):
+    """
+    :return: The items of a container written as JSON data.
+    """
+    return node[NodeKey.ITEMS]
+
+
+# %% how a call ends
+
+
+def test_what_a_call_returns_is_recorded_with_its_arguments(replay_sample: Replay):
+    recording, _ = replay_sample("before", "halves", {"number": 9})
+
+    (call,) = recording.calls
+
+    assert (call.arguments, call.ending, call.value) == (
+        {"number": 9},
+        OutcomeKind.RETURNED,
+        9 // 2,
+    )
+
+
+def test_what_a_call_raises_is_recorded(replay_sample: Replay):
+    recording, _ = replay_sample("before", "halves", {"number": 0})
+
+    (call,) = recording.calls
+
+    assert (call.ending, call.value) == (
+        OutcomeKind.RAISED,
+        Snapshotter().snapshot(ValueError(0)),
+    )
+
+
+def test_what_a_generator_yields_is_recorded(replay_sample: Replay):
+    recording, _ = replay_sample("before", "count_up", {"limit": 3})
+
+    (call,) = recording.calls
+
+    assert call.yielded == list(range(3))
+
+
+def test_an_argument_a_call_changes_is_recorded_as_it_is_afterwards(
+    replay_sample: Replay,
+):
+    fruits = Snapshotter().snapshot(["apple"])
+    recording, _ = replay_sample(
+        "before", "add_fruit", {"fruits": fruits, "fruit": "pear"}
+    )
+
+    (call,) = recording.calls
+
+    assert (items_of(call.arguments["fruits"]), items_of(call.changed["fruits"])) == (
+        ["apple"],
+        ["apple", "pear"],
+    )
+
+
+def test_what_a_call_prints_is_recorded(replay_sample: Replay):
+    recording, _ = replay_sample("before", "announce", {"name": "Ada"})
+
+    (call,) = recording.calls
+
+    assert call.effects == [[EffectKind.PRINTED, "hello Ada\n"]]
+
+
+# %% calls that would change the machine
+
+
+@pytest.mark.parametrize(
+    ("function", "argument"), [("write_note", "path"), ("run_program", "word")]
+)
+def test_a_call_that_would_change_the_machine_is_refused(
+    replay_sample: Replay, tmp_path: Path, function: str, argument: str
+):
+    target = tmp_path / "note.txt"
+    _, answers = replay_sample("before", function, {argument: target.as_posix()})
+
+    ((_, reason),) = answers
+
+    assert (bool(reason), target.exists()) == (True, False)
+
+
+# %% values as data
+
+
+class Mapped(dict):
+    """
+    A class extending a built-in one.
+    """
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        [1, "two", None, True, 2.5],
+        {"a": (1, 2), 3: frozenset({4})},
+        Path("a/b"),
+        b"\x00\xff",
+        range(3),
+    ],
+)
+def test_a_value_is_made_again_from_its_data(value):
+    assert rebuild(Snapshotter().snapshot(value)) == value
+
+
+def test_an_instance_is_made_again_with_its_fields(replay_sample: Replay):
+    basket = {
+        NodeKey.KIND: NodeKind.OBJECT,
+        NodeKey.TYPE: "sample:Basket",
+        NodeKey.FIELDS: {
+            "colour": {
+                NodeKey.KIND: NodeKind.ENUM_MEMBER,
+                NodeKey.TYPE: "sample:Colour",
+                NodeKey.TEXT: "RED",
+            },
+            "fruits": Snapshotter().snapshot(["apple"]),
+        },
+    }
+    recording, _ = replay_sample(
+        "before", "Basket.heavier_than", {"self": basket, "limit": 0}
+    )
+
+    (call,) = recording.calls
+
+    assert (call.arguments["self"], call.value, call.changed) == (basket, True, {})
+
+
+def test_an_instance_missing_a_field_without_a_default_is_not_made(
+    replay_sample: Replay,
+):
+    basket = {
+        NodeKey.KIND: NodeKind.OBJECT,
+        NodeKey.TYPE: "sample:Basket",
+        NodeKey.FIELDS: {},
+    }
+    recording, answers = replay_sample(
+        "before", "Basket.heavier_than", {"self": basket, "limit": 0}
+    )
+
+    ((_, reason),) = answers
+
+    assert (recording.calls, reason.startswith(RebuildObstacle.MISSING_FIELD)) == (
+        (),
+        True,
+    )
+
+
+def test_an_object_holding_itself_is_written_once():
+    items: list[object] = [1]
+    items.append(items)
+
+    first, second = items_of(Snapshotter().snapshot(items))
+
+    assert (first, second[NodeKey.KIND]) == (1, NodeKind.SEEN)
+
+
+# %% made-up inputs
+
+
+def test_made_up_inputs_differ_from_the_recorded_one(replay_sample: Replay):
+    recorded = {"number": 9}
+    _, made_up = replay_sample("before", "halves", recorded, makes_inputs=True)
+
+    assert {each["number"] for each in made_up} == {10, 8, 0, -9}

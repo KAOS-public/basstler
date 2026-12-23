@@ -665,6 +665,11 @@ class DatasetLocation(PathEnumeration):
     session reaches the notes repository.
     """
 
+    BEHAVIOUR_DIFF = DIRECTORY / "behaviour-diff"
+    """
+    A module before and after a change, whose functions the behaviour diff compares.
+    """
+
     REVIEW_TRIAGE = DIRECTORY / "review-triage"
     """
     The file versions, descriptions and pull request the review triage is tested on.
