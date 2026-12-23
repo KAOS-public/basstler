@@ -162,6 +162,10 @@ areas or its declared reads, or when it reads through git. A change to `uv.lock`
 label `full-tests` (it applies from the next push). A changed file no suite has in its own
 areas or its declared reads runs no suite (`--unread-file runs-no-suite`); a suite reading
 such a file has to declare it. The run's summary names each suite run or skipped, and why.
+A draft runs only the versions in `uv.lock`, on the newest Python; the lowest versions run
+once it is marked ready, or on the draft too when it changes `uv.lock` or a
+`pyproject.toml` or has the label `full-tests`. A draft's result is named
+`Draft tests passed`, never `Tests passed`.
 Windows chooses the same way once the pull request is ready for review, and runs nothing
 when only Markdown outside `packages` and `test_support` changed. A push to `main` always
 runs every suite, on both.
