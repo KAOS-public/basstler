@@ -97,11 +97,11 @@ fi
 
 # PERSONAL_NOTES_REFERENCE is shared across worktrees (unlike HEAD/index), so
 # this scratch worktree sees the fetch above.
-git worktree add --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}" --quiet
+add_notes_worktree --detach "${SCRATCH_DIR}" "${PERSONAL_NOTES_REFERENCE}"
 
 mkdir -p "${SCRATCH_DIR}/$(dirname "${NOTES_PATH}")"
 cp "${CONTENT_FILE}" "${SCRATCH_DIR}/${NOTES_PATH}"
-git -C "${SCRATCH_DIR}" add "${NOTES_PATH}"
+git -C "${SCRATCH_DIR}" add --force "${NOTES_PATH}"
 
 if git -C "${SCRATCH_DIR}" diff --cached --quiet -- "${NOTES_PATH}"; then
   record_read_notes "${NOTES_PATH}" < "${CONTENT_FILE}"

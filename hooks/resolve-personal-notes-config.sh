@@ -288,10 +288,17 @@ saved_notes_text() {
 }
 
 # commit_personal_notes <worktree> <message>: commits what is staged in a notes
-# branch worktree. The project's commit hooks do not run: the notes branch carries
-# none of the files they check.
+# branch worktree. Stage with `git add --force`, since a person may ignore .claude.
+# The project's commit hooks do not run: the notes branch carries none of the files
+# they check.
 commit_personal_notes() {
   git -C "$1" -c core.hooksPath=/dev/null commit --quiet -m "$2"
+}
+
+# add_notes_worktree <argument...>: adds a worktree to edit the notes branch in, with those
+# arguments of git worktree add. The project's hooks do not run, as in commit_personal_notes.
+add_notes_worktree() {
+  git -c core.hooksPath=/dev/null worktree add --quiet "$@"
 }
 
 # push_notes_branch <worktree> <remote> <refspec>: pushes, showing what git says without
