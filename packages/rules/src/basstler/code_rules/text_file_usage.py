@@ -24,7 +24,9 @@ from basstler.code_rules.fixes import (
     BehaviourEffect,
     CodeFix,
     FixableChecker,
+    UnfixablePlace,
 )
+from basstler.code_rules.known_expressions import KnownPaths
 from basstler.code_rules.locale_encoding import TextFunction, TextKeyword
 from basstler.text_file import UTF_8, TextFile
 
@@ -146,5 +148,21 @@ class TextFileChecker(FixableChecker[Specification]):
     def specifications_of_module(
         self, *, module: PositionedModule
     ) -> Iterator[Specification]:
+        paths = KnownPaths(module=module)
         for occurrence in TextFileCall.found_in(module=module):
-            yield Specification(location=occurrence.location, node=occurrence.node)
+            if paths.include(expression=occurrence.node.func.value):
+                yield Specification(location=occurrence.location, node=occurrence.node)
+
+    @override
+    def unfixable_places(self, *, module: PositionedModule) -> Iterator[UnfixablePlace]:
+        """
+        :meth:`FixableChecker.unfixable_places`: calls of a method of what may be no
+        path.
+        """
+        paths = KnownPaths(module=module)
+        for occurrence in TextFileCall.found_in(module=module):
+            if not paths.include(expression=occurrence.node.func.value):
+                yield UnfixablePlace(
+                    location=occurrence.location,
+                    reason="it may be the method of another object than a path",
+                )
