@@ -349,6 +349,15 @@ fi
 
 if [ "${WROTE_ANYTHING}" = "1" ]; then
   mv "${OUTPUT_FILE}" "${CLAUDE_LOCAL_MD}"
+  # What this session read, which a save compares with what another session saved since.
+  if local_instructions_have_section PERSONAL-NOTES; then
+    local_instructions_section PERSONAL-NOTES | record_read_notes "${NOTES_PATH}" || true
+  else
+    git update-ref -d "$(read_notes_reference "${NOTES_PATH}")" || true
+  fi
+  if [ -n "${PROGRESS_PATH}" ]; then
+    local_instructions_section PR-PROGRESS | record_read_notes "${PROGRESS_PATH}" || true
+  fi
 else
   rm -f "${OUTPUT_FILE}"
 fi
