@@ -5,11 +5,13 @@ another listed repository's notes.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 import yaml
 
+from basstler.github.repository import Repository
 from basstler.plan.model import ManifestKey, PlanDocument
 from basstler.plan.structure import Plan
 from basstler.plan_site.__main__ import HubSite, SiteFile
@@ -43,24 +45,49 @@ The plan :attr:`NotesRepository.THIS`'s notes hold, depending on :data:`DEPENDEN
 """
 
 
+RESPELLED_MANIFEST = minimal_plan(
+    items=[
+        manifest_item(
+            "waiting",
+            depends_on=[
+                replace(
+                    DEPENDENCY,
+                    notes_repository=Repository.parse(
+                        text=NotesRepository.OTHER.upper()
+                    ),
+                ).text
+            ],
+        )
+    ]
+)
+"""
+:data:`DEPENDENT_MANIFEST`, naming the other repository in another letter case.
+"""
+
+
 @pytest.fixture
-def remotes(tmp_path: Path) -> Path:
+def remotes(tmp_path: Path, request: pytest.FixtureRequest) -> Path:
     """
-    A directory standing in for GitHub, holding both repositories' notes.
+    A directory standing in for GitHub, holding both repositories' notes, the dependent
+    plan's manifest being the one the test names.
     """
+    manifest = request.param
     remotes = tmp_path / "remotes"
     publish_fixture_plans(remotes)
     publish_notes(
         remotes,
         NotesRepository.THIS.repository,
         {
-            Path(DEPENDENT_MANIFEST[ManifestKey.IDENTIFIER.key])
-            / PlanDocument.MANIFEST: yaml.safe_dump(DEPENDENT_MANIFEST)
+            Path(manifest[ManifestKey.IDENTIFIER.key])
+            / PlanDocument.MANIFEST: yaml.safe_dump(manifest)
         },
     )
     return remotes
 
 
+@pytest.mark.parametrize(
+    "remotes", [DEPENDENT_MANIFEST, RESPELLED_MANIFEST], indirect=True
+)
 def test_a_plan_page_links_a_dependency_in_another_listed_repository(
     remotes: Path, pull_request_source: RecordedPullRequestSource, tmp_path: Path
 ):
