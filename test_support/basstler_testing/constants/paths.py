@@ -813,6 +813,13 @@ class DatasetLocation(PathEnumeration):
     Shipped defaults and a project's own stack settings, for layering one over the other.
     """
 
+    SIGNING_WITH_UPKEEP_GIT_SETTINGS = (
+        DIRECTORY / "git-settings" / "signing-with-upkeep.gitconfig"
+    )
+    """
+    A user's git settings that sign every commit and maintain every repository.
+    """
+
     SCRATCH_FORK_STACK_CONFIGURATION = STACK_CONFIGURATION / "scratch-fork.toml"
     """
     The stack settings a scratch fork checkout commits, naming the upstream its tests
@@ -1601,6 +1608,12 @@ class LocaleEncodingSnippet(PathEnumeration):
     under other names, marked as violations.
     """
 
+    COMPRESSED_FILES = DIRECTORY / "compressed-files.py"
+    """
+    Compressed files opened for text and for bytes, those in the locale encoding marked
+    as violations.
+    """
+
 
 class PosixPathTextSnippet(PathEnumeration):
     """
@@ -1940,9 +1953,43 @@ class ShardSuite(PathEnumeration):
     A suite of several tests in one group, all of which one shard holds.
     """
 
+    ONE_GROUP_BY_KEYWORD = (
+        DIRECTORY / "one_group_by_keyword" / "one_group_by_keyword.py"
+    )
+    """
+    The same suite, whose mark names the group by keyword.
+    """
+
     NO_TESTS = DIRECTORY / "no_tests" / "no_tests.py"
     """
     A suite holding no test at all.
+    """
+
+
+class SuiteInstallProgram(PathEnumeration):
+    """
+    Programs standing in for those that install a suite's environment.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "suite-installs"
+    """
+    The directory holding every one of them.
+    """
+
+    JOURNALING = DIRECTORY / "journaling_install.py"
+    """
+    Names itself on both standard streams and writes when it starts and ends into a
+    journal; called with the journal's path, its name and how many seconds it takes.
+    """
+
+    DRAWING_PROGRESS_BAR = DIRECTORY / "progress_bar_install.py"
+    """
+    Prints a character outside ASCII.
+    """
+
+    FAILING = DIRECTORY / "failing_install.py"
+    """
+    Prints why it failed and exits with an error.
     """
 
 

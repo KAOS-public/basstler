@@ -145,11 +145,8 @@ class SessionPageReport(SessionStartStep):
                 line=SessionPageLine.NOT_REGISTERED.format(branch_name=location.branch)
             )
         site = hub.site_url or UNPUBLISHED_SITE_ADDRESS
-        position = (
-            notes.page_url(site=SiteAddress(site_url=hub.site_url))
-            if hub.site_url
-            else ""
-        )
+        address = hub.site_address
+        position = "" if address is None else notes.page_url(site=address)
         return StepReport(
             line=SessionPageLine.REGISTERED.format(site=site, position=position)
         )
