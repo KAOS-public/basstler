@@ -167,8 +167,9 @@ class Results:
         The planted changes, each with what the existing tests do.
         """
         tests = self.documents("tests-of-planted/*.json")
+        nearby = self.documents("nearby-tests-of-planted/*.json")
         return [
-            {**each, "tests": tests.get(name)}
+            {**each, "name": name, "tests": tests.get(name), "nearby": nearby.get(name)}
             for name, each in self.documents("planted/*.json").items()
         ]
 
@@ -205,7 +206,9 @@ class Results:
             return each["verdict"] == "does something else"
 
         def is_caught(each: dict[str, Any]) -> bool:
-            return bool(each["tests"]["caught"])
+            return each["tests"]["caught"] or bool(
+                each["nearby"] and each["nearby"]["caught"]
+            )
 
         yield f"2. planted changes shown: {Share.of(planted, is_shown)}"
         for letter, name in SOURCES.items():
@@ -213,23 +216,27 @@ class Results:
                 planted, lambda each, way=letter: shows_difference(each["section"], way)
             )
             yield f"   {letter} ({name}) alone: {share}"
+        rest = [each for each in planted if each["kind"] != "returned value replaced"]
+        yield f"   without the returned values replaced by None: {Share.of(rest, is_shown)}"
         for kind in sorted({each["kind"] for each in planted}):
             ones = [each for each in planted if each["kind"] == kind]
             yield f"   {kind}: {Share.of(ones, is_shown)}"
         tested = [each for each in planted if each["tests"] is not None]
-        yield f"   caught by existing tests: {Share.of(tested, is_caught)}"
+        known = Share.of(tested, lambda each: each["tests"]["caught"])
+        yield f"   caught by the tests found calling the function: {known}"
+        yield f"   caught by them or the test files near it: {Share.of(tested, is_caught)}"
+        checked = Counter(
+            each["nearby"] is not None for each in tested if not each["tests"]["caught"]
+        )
+        yield f"   of those not caught, held against files near them: {checked[True]}, not: {checked[False]}"
         both = Counter((is_shown(each), is_caught(each)) for each in tested)
         yield (
             f"   shown and caught {both[True, True]}, only shown {both[True, False]}, "
             f"only caught {both[False, True]}, neither {both[False, False]}"
         )
-        cut = [
-            each
-            for each in tested
-            if not is_caught(each)
-            and each["tests"]["tests_run"] < each["tests"]["tests_known"]
-        ]
-        yield f"   not caught, with some calling tests left unrun: {len(cut)}"
+        for each in planted:
+            if not is_shown(each):
+                yield f"      missed: {each['name']} {each['kind']} in {each['function']}"
         hidden = Share.of(
             [each for each in planted if not is_shown(each) and each["section"]],
             lambda each: any(

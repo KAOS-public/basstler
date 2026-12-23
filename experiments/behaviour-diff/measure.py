@@ -8,6 +8,7 @@ Usage:
     python experiments/behaviour-diff/measure.py planted --results <directory>
     python experiments/behaviour-diff/measure.py reach 560 --results <directory>
     python experiments/behaviour-diff/measure.py tests --results <directory>
+    python experiments/behaviour-diff/measure.py nearby-tests --results <directory>
 """
 
 from __future__ import annotations
@@ -48,6 +49,7 @@ from basstler.behaviour_diff.functions import (  # noqa: E402
 )
 from basstler.behaviour_diff.probe.settings import RecordingLimits  # noqa: E402
 from basstler.behaviour_diff.runs import ProbedCheckout, Recording  # noqa: E402
+from basstler.behaviour_diff.test_files import ImportGraph, NearbyTests  # noqa: E402
 from basstler.git.command_options import GitOption  # noqa: E402
 from basstler.git.commands import GitCommandRunner  # noqa: E402
 from basstler.git.commit_range import CommitRange  # noqa: E402
@@ -597,6 +599,78 @@ def tests_of_planted(
         "tests_known": len(tests),
         "tests_run": len(run.outcomes),
     }
+
+
+@app.command(name="nearby-tests")
+def measure_nearby_tests(
+    *, results: Path, processes: int = 2, seconds: float = 90, file_count: int = 12
+) -> None:
+    """
+    Hold each planted change the tests known to call its function did not catch against
+    whole test files near it, so that the tests are not judged by the tool's own search.
+
+    :param seconds: How long the files of one change may run.
+    :param file_count: How many files run, those naming the function first.
+    """
+    kept, git = Results(results), here()
+    for pull_request, _ in kept.pull_requests(git):
+        for path in sorted(
+            (results / "tests-of-planted").glob(f"{pull_request.number}-*")
+        ):
+            name = f"nearby-tests-of-planted/{path.stem}"
+            known = kept.read(f"tests-of-planted/{path.stem}")
+            if known["caught"] or kept.read(name) is not None:
+                continue
+            planted = kept.read(f"planted/{path.stem}")
+            function = pull_request.function_in_head(planted["function"])
+            checkout = ProbedCheckout.added_to(
+                git, commit=pull_request.merge, name="near", work=new_directory()
+            )
+            files = NearbyTests(
+                graph=ImportGraph(checkout=checkout.directory)
+            ).files_for(ComparedFunction(base=function, head=function))[:file_count]
+            edited = checkout.directory / function.path
+            unchanged = edited.read_text(encoding="utf-8")
+            edited.write_text(
+                git.file_at(commit=planted["commit"], path=function.path.as_posix()),
+                encoding="utf-8",
+            )
+            run = checkout.run_tests(
+                "changed",
+                files=files,
+                processes=processes,
+                seconds=seconds,
+                limits=RecordingLimits(),
+            )
+            failed = [test for test, end in run.outcomes.items() if end == "failed"]
+            edited.write_text(unchanged, encoding="utf-8")
+            again = checkout.run_tests(
+                "unchanged",
+                files=dict.fromkeys(
+                    PurePosixPath(test.partition("::")[0]) for test in failed
+                ),
+                tests=failed,
+                processes=processes,
+                seconds=seconds,
+                limits=RecordingLimits(),
+            )
+            passed = [test for test, end in again.outcomes.items() if end == "passed"]
+            kept.write(
+                name,
+                {
+                    "caught": bool(set(failed) & set(passed)),
+                    "caught_by": sorted(set(failed) & set(passed)),
+                    "files": [file.as_posix() for file in files],
+                    "tests_run": len(run.outcomes),
+                },
+            )
+            print(name, bool(set(failed) & set(passed)), len(run.outcomes), flush=True)
+            git.run(
+                "worktree",
+                "remove",
+                GitOption.FORCE,
+                checkout.directory.as_posix(),
+            )
 
 
 if __name__ == "__main__":

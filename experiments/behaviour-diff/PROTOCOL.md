@@ -118,3 +118,6 @@ changes that were hidden as noise.
 - 2026-12-23: a planted change is compared with ten tests calling its function, as many as
   the command chooses, not twenty. One change (#536, shown) had been measured with twenty;
   that result is put aside and the change is measured again.
+- 2026-12-23: the tests known to call a function can be as few as one, which flatters the
+  tool. A planted change they do not catch is therefore also held against the twelve test
+  files nearest to its function, run whole for at most 90 seconds.
