@@ -97,6 +97,11 @@ class Card:
     What the owner has to know before merging, or nothing.
     """
 
+    is_landed: bool
+    """
+    Whether it is on main already.
+    """
+
     def render(self, *, git: GitCommandRunner) -> str:
         """
         :return: The card's HTML.
@@ -141,7 +146,7 @@ class Card:
 
 def draw() -> None:
     """
-    Write the page, the changes with the highest worth first.
+    Write the page: the changes still open first, and among them the highest worth.
     """
     git = GitCommandRunner(working_directory=Path.cwd())
     data = RawData(directory=DATA)
@@ -153,14 +158,20 @@ def draw() -> None:
     page = data.parse("page.json")
     commits = data.parse("known_commits.json") | data.parse("loop_commits.json")
     cards = [
-        Card(commit=commits[number], worth=worths.get(number, 0), **words)
+        Card(
+            commit=commits[number],
+            worth=worths.get(number, 0),
+            is_landed=number in page["landed"],
+            **words,
+        )
         for number, words in page["cards"].items()
     ]
-    cards.sort(key=lambda card: -card.worth)
+    cards.sort(key=lambda card: (card.is_landed, -card.worth))
     html = TextFile(path=HERE / "found_template.html").read()
     parts = {
         "COUNT": str(len(cards)),
         "INTRODUCTION": page["introduction"],
+        "OPEN": str(sum(not card.is_landed for card in cards)),
         "CARDS": "\n".join(card.render(git=git) for card in cards),
     }
     for name, part in parts.items():

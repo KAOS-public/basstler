@@ -1,35 +1,35 @@
 {
- "introduction": "Each card is one commit that applies to today's main alone; its test fails without the change and passes with it. Read the line \"Today\", open the change if you want to, and press one button. The first cards are the ones two readers called the most useful. Your answers stay in this browser until you copy them at the end.",
+ "introduction": "The first <!--OPEN--> cards wait for your decision, the most useful first as two readers saw it; the rest are on main already. Each is one commit that applies to today's main alone, and its test fails without it and passes with it. Read \"Today\", open the change if you want to, press one button. Your answers stay in this browser until you copy them at the end.",
  "cards": {
   "03": {
    "goes_wrong": "A plan with an item that leaves its id out, which is allowed, can be saved once; every later save ends in a traceback.",
    "see_it": "Save a plan with an item that has a branch and no id, then change its roadmap and save again.",
    "how_often": "Never seen: 0 of 463 plan items leave their id out today.",
-   "remark": ""
+   "remark": "Already on main since #664; your answer still helps to judge the search."
   },
   "05": {
    "goes_wrong": "A pull request description that was edited on GitHub's website gets a second promotion section instead of an updated one.",
    "see_it": "Edit the description of a pull request that has a promotion section on github.com, then run the maintenance pass.",
    "how_often": "Never seen: 0 of 533 pull requests hold two such sections.",
-   "remark": ""
+   "remark": "Already on main since #664; your answer still helps to judge the search."
   },
   "07": {
    "goes_wrong": "After plan A is checked for updates, checking plan B says \"No changes.\" although B changed.",
    "see_it": "Run plan-updates-since.sh for one plan and then for a second plan that changed.",
    "how_often": "On 53 of the 55 days on which any plan changed, more than one did; how often somebody checks two plans in a row is recorded nowhere.",
-   "remark": ""
+   "remark": "Already on main since #664; your answer still helps to judge the search."
   },
   "08": {
    "goes_wrong": "Opening a plan item can wait for ever when GitHub does not answer, or end in a traceback after the branch was already pushed.",
    "see_it": "Lose the connection between the push and the creation of the pull request; the new test does that.",
    "how_often": "Not known: a hang or a traceback is recorded nowhere, and no branch left behind by one was found.",
-   "remark": ""
+   "remark": "Already on main since #664; your answer still helps to judge the search."
   },
   "09": {
    "goes_wrong": "A pull request with more than 100 review threads can be called ready to merge although some open threads were never read.",
    "see_it": "Any pull request with over 100 threads whose open ones come after the first 100.",
    "how_often": "Once: 1 of 533 pull requests (#215) has more than 100 threads.",
-   "remark": ""
+   "remark": "Already on main since #664; your answer still helps to judge the search."
   },
   "10": {
    "goes_wrong": "The report on an upstream pull request leaves out failed checks beyond the first 100.",
@@ -41,13 +41,13 @@
    "goes_wrong": "The stack check reports a conflict for a branch that is simply not there, so you look for a conflict that does not exist.",
    "see_it": "Run `basstler stack check` in a checkout that has not fetched the branches.",
    "how_often": "0 of 122 open pull requests lack their branch on GitHub; in a checkout that has not fetched them, every one is reported wrongly.",
-   "remark": ""
+   "remark": "Already on main since #664; your answer still helps to judge the search."
   },
   "12": {
    "goes_wrong": "A new feature or a breaking change that lands in a batch is released as a mere patch, because the release never looks at the labels inside the batch.",
    "see_it": "Land a pull request labelled release:minor inside a landing batch and look at the next version.",
    "how_often": "About to happen: 4 batches brought in 45 pull requests on the day it was found, and 56 of 118 open pull requests carry a release label.",
-   "remark": ""
+   "remark": "Already on main since #664. The review before landing found a fault in it: a repository without a release yet could not release. That is repaired there."
   },
   "13": {
    "goes_wrong": "In a cloud session, asking whether an older pull request conflicts ends in an error instead of an answer, and the item brief crashes with it.",
@@ -109,5 +109,14 @@
    "how_often": "15 items went from blocked to not blocked in 10 saves, none of which the command could have written; a blank blocker was saved twice.",
    "remark": ""
   }
- }
+ },
+ "landed": [
+  "03",
+  "05",
+  "07",
+  "08",
+  "09",
+  "11",
+  "12"
+ ]
 }

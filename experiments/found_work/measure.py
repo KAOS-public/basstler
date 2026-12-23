@@ -14,6 +14,7 @@ from statistics import mean
 from typing import Any
 
 from basstler.text_file import TextFile
+from accept import FindingState
 from draw_list import DATA, Origin
 
 KNOWN_BUGS = 11
@@ -208,7 +209,9 @@ def print_rounds(data: RawData) -> None:
     print(
         "wasted:",
         share_of(
-            number not in read or not read[number].is_real for number in data.rounds
+            found["state"] == FindingState.REFUSED
+            or (number in read and not read[number].is_real)
+            for number, found in data.rounds.items()
         ),
     )
     middle = len(data.rounds) // 2
@@ -227,6 +230,22 @@ def print_rounds(data: RawData) -> None:
             f"{mean(change.lines for change in changes):.0f}, both would merge",
             share_of(change.is_merged_by_both for change in changes),
         )
+
+
+def print_rival_checks(data: RawData) -> None:
+    """
+    Print how many of the rival's compared commits were already in work or on record.
+    """
+    compared = {change.name: change for change in data.changes_from(Origin.RIVAL)}
+    checks = data.parse("rival_checks.json")
+    print("rival, already in work:", share_of(bool(checks[name]) for name in compared))
+    print(
+        "rival, wasted:",
+        share_of(
+            bool(checks[name]) or not change.is_real
+            for name, change in compared.items()
+        ),
+    )
 
 
 def print_costs(data: RawData) -> None:
@@ -252,4 +271,5 @@ if __name__ == "__main__":
     raw_data = RawData(directory=DATA)
     print_readers(raw_data)
     print_rounds(raw_data)
+    print_rival_checks(raw_data)
     print_costs(raw_data)
