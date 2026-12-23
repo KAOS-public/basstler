@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePath
 
 from basstler.git.commands import GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.personal_notes.branch import PersonalNotesBranch, PersonalNotesLocation
 from basstler.shared_read import SharedRead
 from basstler.shell_configuration import FetchedBranchReference
@@ -31,18 +32,21 @@ class FetchedNotes:
     The remote it came from, ``None`` where no remote has it.
     """
 
+    commit: GitCommit | None
+    """
+    The commit the branch was at, ``None`` where no remote has it.
+    """
+
     def text_of(self, *, path: PurePath) -> str | None:
         """
         :param path: A file's path from the branch's root.
         :return: Its text without the final newline, ``None`` where there is no branch
             or no such file on it.
-        :raises GitCommandFailed: If git cannot read the branch or the file.
+        :raises GitCommandFailed: If git cannot read the commit or the file.
         """
-        if self.serving_remote is None:
+        if self.commit is None:
             return None
-        return self.branch.git.read_file_at(
-            commit=FetchedBranchReference.PERSONAL_NOTES, path=path
-        )
+        return self.branch.git.read_file_at(commit=self.commit.object_hash, path=path)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -77,8 +81,21 @@ class NotesFetch(SharedRead[FetchedNotes]):
             ),
             git=git,
         )
-        if self.is_already_made and git.commit_or_none(
+        fetched_before = git.commit_or_none(
             reference=FetchedBranchReference.PERSONAL_NOTES
-        ):
-            return FetchedNotes(branch=branch, serving_remote=branch.serving_remote())
-        return FetchedNotes(branch=branch, serving_remote=branch.fetch_unless_absent())
+        )
+        if self.is_already_made and fetched_before is not None:
+            return FetchedNotes(
+                branch=branch,
+                serving_remote=branch.serving_remote(),
+                commit=GitCommit(object_hash=fetched_before),
+            )
+        serving_remote = branch.fetch_unless_absent()
+        if serving_remote is None:
+            return FetchedNotes(branch=branch, serving_remote=None, commit=None)
+        fetched = git.commit_at(reference=FetchedBranchReference.PERSONAL_NOTES)
+        return FetchedNotes(
+            branch=branch,
+            serving_remote=serving_remote,
+            commit=GitCommit(object_hash=fetched),
+        )
