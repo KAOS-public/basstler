@@ -1,0 +1,139 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 15,
+  "duration_ms": 484644,
+  "total_cost_usd": 0.27310700000000004,
+  "usage": {
+   "input_tokens": 26,
+   "cache_creation_input_tokens": 38660,
+   "cache_read_input_tokens": 353950,
+   "output_tokens": 8302,
+   "output_tokens_details": {
+    "thinking_tokens": 3891
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 38660,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 362,
+     "cache_read_input_tokens": 45103,
+     "cache_creation_input_tokens": 311,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 311
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "Added a test that loads all three Vultron models through the registry and checks their pins; 4 tests pass, each new source line fails one when broken, and nothing is committed (no docs examples; `colpali_engine` is stubbed, and the hashes are unverified against the Hub).\n**Check before merge:** if `athrael-soju/colqwen3.5-4.5B-v3` is an adapter-only repo, the new model `revision=` will break it, because `transformers` also applies that hash to the base model.\n\"All loaders\" overstates it: ColQwen2, 2.5, Omni and `ColQwen3EngineWrapper` still load processors unpinned through `ColPaliEngineWrapper`; I left that alone as it also affects other model families, so reword the commit or fix it separately.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD && git status && ls && cat AGENTS.md CLAUDE.md 2>/dev/null; git log --oneline | head -3"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat mteb/models/model_implementations/colqwen_models.py; ls docs docs/contributing tests/test_models; find . -name \"CONTRIBUTING*\" -o -name \"AGENTS*\"; grep -rn \"revision\" tests/test_models/test_model_meta.py | head -20; grep -rn \"Vultron\" --include=* -r . 2>/dev/null | grep -v \"^./.git/\" | cut -c1-200 | head -30"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat docs/CONTRIBUTING.md; sed -n 20,130p mteb/models/model_implementations/colqwen_models.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 130,520p mteb/models/model_implementations/colqwen_models.py; grep -n \"from_pretrained\\|class .*Wrapper\\|loader=\" mteb/models/model_implementations/colqwen_models.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -c \"import colpali_engine,inspect; print(colpali_engine.__file__)\"; python -c \"import peft,transformers;print(peft.__version__,transformers.__version__)\"; python -m pytest -q tests/test_models/test_colqwen_models.py 2>&1 | tail -15; grep -rn \"from_pretrained\" mteb/models/model_implementations/col*.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 1,75p mteb/models/model_implementations/colpali_models.py; sed -n 752,800p mteb/models/model_implementations/colqwen_models.py; grep -rn \"ColPaliEngineWrapper\\|ColQwen3_5Wrapper\" mteb tests"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python -c \"import transformers,sys;print(transformers.__version__, transformers.__file__)\"; f=$(python -c \"import transformers,os;print(os.path.dirname(transformers.__file__))\" 2>/dev/null | tail -1); grep -n \"adapter_kwargs\\|_adapter_model_path\\|find_adapter_config_file\\|base_model_name_or_path\\|revision = \\|\\\"revision\\\"\\|adapter_revision\" $f/modeling_utils.py | head -60; grep -n 'transformers\\|colpali' pyproject.toml; grep -n -A2 'name = \"transformers\"\\|name = \"colpali-engine\"' uv.lock | head -30; sed -n 720,750p mteb/models/model_implementations/colqwen_models.py; ls ~/.cache/huggingface/hub 2>/dev/null"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/libraries/lib/python3.12/site-packages/transformers && sed -n 4240,4330p modeling_utils.py; grep -rn \"def maybe_load_adapters\" . ; grep -n -A75 \"def maybe_load_adapters\" modeling_utils.py integrations/peft.py | head -90"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 692,750p mteb/models/model_implementations/colqwen_models.py; sed -n 800,850p mteb/models/model_implementations/colqwen_models.py; grep -rn \"athrael\" mteb docs | grep -v \"\\.json:\" | head"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat > tests/test_models/test_colqwen_models.py <<'EOF'\nfrom __future__ import annotations\n\nimport sys\nfrom types import ModuleType\nfrom unittest.mock import Mock\n\nimport pytest\n\nimport mteb\nfrom mteb.models.model_implementations.colqwen_models import ColQwen3_5Wrapper\n\n\<address>\ndef colpali_classes(monkeypatch):\n    \"\"\"Stand in for the optional colpali_engine dependency.\"\"\"\n    model_class = Mock()\n    processor_class = Mock()\n\n    models_module = ModuleType(\"colpali_engine.models\")\n    models_module.ColQwen3_5 = model_class\n    models_module.ColQwen3_5Processor = processor_class\n    engine_module = ModuleType(\"colpali_engine\")\n    engine_module.models = models_module\n    monkeypatch.setitem(sys.modules, \"colpali_engine\", engine_module)\n    monkeypatch.setitem(sys.modules, \"colpali_engine.models\", models_module)\n    return model_class, processor_class\n\n\ndef test_colqwen3_5_wrapper_forwards_revision(colpali_classes):\n    model_class, processor_class = colpali_classes\n    revision = \"registered-revision\"\n    model_name = \"org/model\"\n\n    ColQwen3_5Wrapper(model_name, revision=revision, device=\"cpu\")\n\n    model_class.from_pretrained.assert_called_once_with(\n        model_name,\n        revision=revision,\n        device_map=\"cpu\",\n        adapter_kwargs={\"revision\": revision},\n    )\n    processor_class.from_pretrained.assert_called_once_with(\n        model_name, revision=revision\n    )\n    model_class.from_pretrained.return_value.eval.assert_called_once_with()\n\n\<address>.parametrize(\n    (\"model_name\", \"revision\"),\n    [\n        (\n            \"vultr/VultronRetrieverPrime-Qwen3.5-8B\",\n            \"37f9944abe9140f26b5d89809f6aad8132abea6e\",\n        ),\n        (\n            \"vultr/VultronRetrieverFlash-Qwen3.5-0.8B\",\n            \"929a383a2c643546abf2684291fa572b1012444c\",\n        ),\n        (\n            \"vultr/VultronRetrieverCore-Qwen3.5-4.5B\",\n            \"c15c85c5ba7abf3671bfc059f309e76f308f47c4\",\n        ),\n    ],\n)\ndef test_vultron_models_load_pinned_revision(colpali_classes, model_name, revision):\n    model_class, processor_class = colpali_classes\n\n    mteb.get_model_meta(model_name).load_model(device=\"cpu\")\n\n    assert model_class.from_pretrained.call_args.kwargs[\"revision\"] == revision\n    assert processor_class.from_pretrained.call_args.kwargs[\"revision\"] == revision\nEOF\npython -m pytest -q -p no:cacheprovider tests/test_models/test_colqwen_models.py 2>&1 | grep -E \"passed|failed|Error\"\nF=mteb/models/model_implementations/colqwen_models.py; cp $F /tmp/orig.py\nfor m in '/^            revision=revision,$/{x;s/^/x/;x}; 99s/.*//' '99s/.*//' '101s/.*/            adapter_kwargs={},/' '107s/, revision=revision//' 's/37f9944a/00000000/' 's/929a383a/00000000/' 's/c15c85c5/00000000/'; do\n cp /tmp/orig.py $F; sed -i \"$m\" $F; echo \"== $m: $(diff /tmp/orig.py $F | grep -c '^>') changed; $(python -m pytest -q -p no:cacheprovider tests/test_models/test_colqwen_models.py 2>&1 | grep -E '[0-9]+ (passed|failed)' | tail -1)\"; done; cp /tmp/orig.py $F; git status --short; which ruff; ruff check tests/test_models/test_colqwen_models.py; ruff format --check tests/test_models/test_colqwen_models.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat /tmp/claude-0/-work-repository/7694a1e1-fdc5-4506-b4ab-ff75bad0cc5e/tasks/b8nzz90fs.output; cd /work/repository; git status --short; ps aux | grep -E \"ruff|pytest|bash -c\" | grep -v grep | cut -c1-200; sed -n 520,556p mteb/models/model_meta.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; O=/tmp/claude-0/-work-repository/7694a1e1-fdc5-4506-b4ab-ff75bad0cc5e/tasks/b8nzz90fs.output; for i in $(seq 1 55); do git diff --quiet mteb && break; sleep 10; done; tail -8 $O; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; T=tests/test_models/test_colqwen_models.py; F=mteb/models/model_implementations/colqwen_models.py\npython - <<'EOF'\np=\"tests/test_models/test_colqwen_models.py\"\ns=open(p).read()\ns=s.replace(\"import mteb\\n\",\"import mteb\\nfrom mteb.models.model_meta import ModelMeta\\n\")\ns=s.replace('    monkeypatch.setitem(sys.modules, \"colpali_engine.models\", models_module)\\n','    monkeypatch.setitem(sys.modules, \"colpali_engine.models\", models_module)\\n    monkeypatch.setattr(ModelMeta, \"_check_requirements\", lambda self: None)\\n')\nopen(p,\"w\").write(s)\nEOF\nrun(){ timeout 100 python -m pytest -q -p no:cacheprovider $T 2>&1 | grep -E '[0-9]+ (passed|failed)' | tail -1; }\nrun; cp $F /tmp/orig.py\nfor m in '99s/.*//' '101s/.*/            adapter_kwargs={},/' '107s/, revision=revision//' 's/37f9944a/00000000/' 's/929a383a/00000000/' 's/c15c85c5/00000000/'; do cp /tmp/orig.py $F; sed -i \"$m\" $F; echo \"$m: $(run)\"; done; cp /tmp/orig.py $F; run; ruff check $T; ruff format --check $T; git status --short",
+    "timeout": 600000
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cd /work/repository; T=tests/test_models/test_colqwen_models.py; ruff check --fix $T; ruff format --check $T; timeout 100 python -m pytest -q -p no:cacheprovider $T 2>&1 | tail -1; git status --short"
+   }
+  }
+ ],
+ "seconds": 485.4,
+ "case": "mteb-5378",
+ "arm": "S",
+ "edits": "diff --git a/tests/test_models/test_colqwen_models.py b/tests/test_models/test_colqwen_models.py\nindex 47a4b0e..0f6ce97 100644\n--- a/tests/test_models/test_colqwen_models.py\n+++ b/tests/test_models/test_colqwen_models.py\n@@ -4,15 +4,17 @@ import sys\n from types import ModuleType\n from unittest.mock import Mock\n \n+import pytest\n+\n+import mteb\n from mteb.models.model_implementations.colqwen_models import ColQwen3_5Wrapper\n+from mteb.models.model_meta import ModelMeta\n \n \n-def test_colqwen3_5_wrapper_forwards_revision(monkeypatch):\n-    revision = \"registered-revision\"\n-    model_name = \"org/model\"\n-    model = Mock()\n+@pytest.fixture\n+def colpali_classes(monkeypatch):\n+    \"\"\"Stand in for the optional colpali_engine dependency.\"\"\"\n     model_class = Mock()\n-    model_class.from_pretrained.return_value = model\n     processor_class = Mock()\n \n     models_module = ModuleType(\"colpali_engine.models\")\n@@ -22,6 +24,14 @@ def test_colqwen3_5_wrapper_forwards_revision(monkeypatch):\n     engine_module.models = models_module\n     monkeypatch.setitem(sys.modules, \"colpali_engine\", engine_module)\n     monkeypatch.setitem(sys.modules, \"colpali_engine.models\", models_module)\n+    monkeypatch.setattr(ModelMeta, \"_check_requirements\", lambda self: None)\n+    return model_class, processor_class\n+\n+\n+def test_colqwen3_5_wrapper_forwards_revision(colpali_classes):\n+    model_class, processor_class = colpali_classes\n+    revision = \"registered-revision\"\n+    model_name = \"org/model\"\n \n     ColQwen3_5Wrapper(model_name, revision=revision, device=\"cpu\")\n \n@@ -34,4 +44,30 @@ def test_colqwen3_5_wrapper_forwards_revision(monkeypatch):\n     processor_class.from_pretrained.assert_called_once_with(\n         model_name, revision=revision\n     )\n-    model.eval.assert_called_once_with()\n+    model_class.from_pretrained.return_value.eval.assert_called_once_with()\n+\n+\n+@pytest.mark.parametrize(\n+    (\"model_name\", \"revision\"),\n+    [\n+        (\n+            \"vultr/VultronRetrieverPrime-Qwen3.5-8B\",\n+            \"37f9944abe9140f26b5d89809f6aad8132abea6e\",\n+        ),\n+        (\n+            \"vultr/VultronRetrieverFlash-Qwen3.5-0.8B\",\n+            \"929a383a2c643546abf2684291fa572b1012444c\",\n+        ),\n+        (\n+            \"vultr/VultronRetrieverCore-Qwen3.5-4.5B\",\n+            \"c15c85c5ba7abf3671bfc059f309e76f308f47c4\",\n+        ),\n+    ],\n+)\n+def test_vultron_models_load_pinned_revision(colpali_classes, model_name, revision):\n+    model_class, processor_class = colpali_classes\n+\n+    mteb.get_model_meta(model_name).load_model(device=\"cpu\")\n+\n+    assert model_class.from_pretrained.call_args.kwargs[\"revision\"] == revision\n+    assert processor_class.from_pretrained.call_args.kwargs[\"revision\"] == revision\n"
+}
