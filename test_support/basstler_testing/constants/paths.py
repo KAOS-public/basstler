@@ -157,6 +157,13 @@ class DatasetLocation(PathEnumeration):
     Small projects before and after one change that alters nothing they do.
     """
 
+    CHAIN_OF_CHANGES = (
+        DIRECTORY / "semantic-diff" / "reading-order" / "helper-under-its-user.txt"
+    )
+    """
+    A small project before and after a change to a function, its helper and its tests.
+    """
+
     NON_ASCII_TEXT = DIRECTORY / "git-commands" / "non-ascii-text.txt"
     """
     Text whose UTF-8 encoding the Windows locale encoding cannot decode.

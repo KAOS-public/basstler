@@ -93,4 +93,22 @@ different hash seeds are compared byte for byte.
 
 ## Deviations
 
-None yet.
+Added on 2026-12-23 at 08:55 UTC, before any held-out pull request was opened by the tool
+or looked at. The success numbers above stay as they are.
+
+- **A second, independent set of planted changes.** The branch `experiment/harmless-edits`
+  (commit `072d34c25f27a4a90a5352e49c166b4930c71fcc`), by another author, holds 130
+  harmful and 129 harmless edits in `experiments/harmless_edits/data/planted_edits.json`.
+  That folder is not opened until the tool is frozen in a commit. The frozen tool is then
+  run on all of them once: harmful edits called the same (of 130), harmless ones proven
+  (of 129), and the kinds missed. Reported beside the planted changes above, not in their
+  place. What that first run finds stays the result, whatever is repaired afterwards.
+- **A cut by size.** Besides the medians, the saving is reported for pull requests under
+  and over 1,500 changed Python lines as git counts them (source and tests together), and
+  over all lines pooled, to see whether the page pays off on large pull requests only.
+- **A known expectation.** The same branch reports, not yet judged, that on 50 random pull
+  requests under 1,500 Python lines even a perfect prover would take out about 7% of the
+  changed lines in the median. Success number 2 may therefore well be refuted; neither the
+  tool nor the measure is changed for it.
+- **Two questions kept apart.** Only how many lines the proofs remove is measured. Whether
+  the order and the grouping of the page help a reader is not, and the report says so.

@@ -31,4 +31,4 @@ def wall():
 === probe
 import app
 
-print(app.floor(), hasattr(app.calc, "area"))
+print(app.floor(), app.wall())

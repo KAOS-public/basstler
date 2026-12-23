@@ -1,0 +1,93 @@
+=== about
+A command gains an option, a helper of its changes, and another function changes only inside.
+=== base shop/__init__.py
+=== head shop/__init__.py
+=== base shop/prices.py
+"""
+Prices.
+"""
+
+import os
+
+
+def rounded(price):
+    return int(price)
+
+
+def total(prices):
+    return rounded(sum(prices))
+
+
+def is_free(price):
+    # nothing to pay
+    first = price == 0
+    return first
+=== head shop/prices.py
+"""
+Prices.
+"""
+
+
+def rounded(price):
+    return round(price)
+
+
+def total(prices, tax=0):
+    return rounded(sum(prices) + tax)
+
+
+def is_free(price):
+    # nothing to pay
+    second = price == 0
+    return second
+
+
+def count(prices):
+    amount = len(prices)
+    return amount
+=== base shop/words.py
+def greeting(name):
+    text = "Hello " + name
+
+    first = 1
+
+    second = 2
+
+    return text + str(first + second)
+=== head shop/words.py
+def greeting(name):
+    text = "Hello " + name
+
+    first = 1
+
+    second = 3
+
+    return text + str(first + second)
+=== base tests/test_prices.py
+from shop.prices import total
+
+
+def test_total():
+    assert total([1]) == 1
+=== head tests/test_prices.py
+from shop.prices import total
+
+
+def test_total():
+    assert total([1]) == 1
+
+
+def test_total_with_tax():
+    assert total([1], 2) == 3
+
+
+def test_nothing():
+    assert True
+=== base notes.md
+One line.
+=== head notes.md
+Two
+lines.
+=== probe
+import shop.prices
+print(shop.prices.total([1.6]))

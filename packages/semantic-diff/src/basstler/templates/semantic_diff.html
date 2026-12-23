@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ document.title }}</title>
+<meta name="claude:search" content="A code change shown by function and class. Each changed Python definition is proven the same or left to read, and only the lines left to read are shown, before and after, in reading order. Also: semantic diff, code review page.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1117);--ink:light-dark(#14161c,#e8eaf0);--quiet:light-dark(#5b6170,#9aa1b2);--line:light-dark(#dfe2ea,#2a2f3c);--soft:light-dark(#f4f5f8,#171a23);--accent:light-dark(#1d2bd8,#93a0ff);--gone:light-dark(#fdecea,#3a1b1d);--gone-ink:light-dark(#a3231a,#ff9d93);--new:light-dark(#e7f5ea,#14301f);--new-ink:light-dark(#176b33,#7fd99b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header,main{max-width:1080px;margin:auto;padding:0 max(16px,3vw)}
+header{padding-top:clamp(24px,5vw,56px)}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:56px 0 4px}
+h3{font-size:18px;margin:0;overflow-wrap:anywhere}
+h4{font-size:15px;margin:0;font-weight:600;overflow-wrap:anywhere}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--accent)}
+code,.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.quiet{color:var(--quiet);font-size:14px;overflow-wrap:anywhere}
+.bars{margin:28px 0;display:grid;gap:22px}
+.bars dl{margin:0;display:grid;grid-template-columns:minmax(7.5em,auto) minmax(0,1fr);gap:4px 14px;align-items:center}
+.bars dt{font-size:14px;color:var(--quiet)}
+.bars dd{margin:0;display:flex;align-items:center;gap:10px}
+.bars i{display:block;height:26px;background:var(--line);flex:0 1 auto;border-radius:2px}
+.bars .left i{background:var(--accent)}
+.bars b{font-size:20px;flex:none}
+.bars h3{grid-column:1/-1}
+nav{background:var(--soft);padding:16px 20px;border-radius:8px;margin:24px 0}
+nav ol{list-style:none;margin:4px 0 14px;padding:0}
+nav li{padding:3px 0;display:flex;gap:10px;justify-content:space-between;overflow-wrap:anywhere}
+nav li a{text-decoration:none}nav li a:hover{text-decoration:underline}
+summary{cursor:pointer;padding:6px 0;font-weight:600}
+article{border:1px solid var(--line);border-radius:8px;margin:16px 0;overflow:hidden;scroll-margin-top:12px}
+article>div:first-child{padding:12px 16px;background:var(--soft)}
+article section{border-top:1px solid var(--line)}
+article section>div:first-child{padding:10px 16px}
+.why{color:var(--accent);font-size:14px;overflow-wrap:anywhere}.why::first-letter{text-transform:uppercase}
+.rows{overflow-x:auto;padding-bottom:8px;font-size:13px;line-height:1.5}
+.rows>div{width:max-content;min-width:100%}
+.row{display:grid;grid-template-columns:4.2em 4.2em 1.6em auto;white-space:pre}
+.row span{color:var(--quiet);text-align:right;padding-right:10px;user-select:none}
+.row .mark{text-align:center;padding:0}
+.same{color:var(--quiet)}
+.removed{background:var(--gone)}.removed .mark{color:var(--gone-ink)}
+.added{background:var(--new)}.added .mark{color:var(--new-ink)}
+.folded{color:var(--quiet);padding:2px 16px 2px 10em;font-family:system-ui,sans-serif;font-style:italic}
+details ul{margin:4px 0 16px;padding-left:20px;overflow-wrap:anywhere}
+footer{margin:64px 0 48px;padding-top:16px;border-top:1px solid var(--line)}
+.deep1{margin-left:20px}.deep2{margin-left:40px}.deep3{margin-left:60px}
+@media(max-width:600px){.deep1{margin-left:8px}.deep2{margin-left:16px}.deep3{margin-left:24px}.row{grid-template-columns:3em 3em 1.3em auto}.row span{padding-right:6px}.rows{font-size:13px}.folded{padding-left:7.5em}.bars dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>{{ document.title }}</h1>
+<p class="quiet">{% if document.url %}<a href="{{ document.url }}">{{ document.url }}</a><br>{% endif %}From <code>{{ document.base[:12] }}</code> to <code>{{ document.head[:12] }}</code></p>
+{% if introduction %}
+<p>{{ introduction }}</p>
+{% endif %}
+<p>Every function, class and value that changed is either proven the same or left to read. Below are only the lines left to read. No language model decided anything.</p>
+<div class="bars">
+{% for count in document.counts if count.git_lines or count.lines_left %}
+<dl>
+<h3>{{ "Source code" if count.part == "source" else "Tests" }}</h3>
+<dt>Changed in git</dt><dd><i style="width:{{ bars[count.git_lines] }}%"></i><b>{{ count.git_lines }}</b></dd>
+<dt>Left to read</dt><dd class="left"><i style="width:{{ bars[count.lines_left] }}%"></i><b>{{ count.lines_left }}</b></dd>
+</dl>
+{% endfor %}
+</div>
+<p class="quiet">Python lines before and after together, blank lines not counted. {{ document.proven | length }} changed {{ "piece is" if document.proven | length == 1 else "pieces are" }} proven the same.</p>
+</header>
+<main>
+<nav>
+<details open>
+<summary>What to read, from the top</summary>
+{% for section in document.sections %}
+<strong>{{ section.title }}</strong>
+<ol>
+{% for card in section.cards %}
+<li class="deep{{ [card.depth, 3] | min }}"><a href="#{{ anchors[card.identifier] }}">{% if card.name %}<code>{{ card.name }}</code>{% else %}{{ card.file }}{% endif %}</a><span class="quiet">{{ card.lines_left }}</span></li>
+{% endfor %}
+</ol>
+{% endfor %}
+{% if document.proven %}
+<strong><a href="#proven">Proven the same</a></strong><br>
+{% endif %}
+{% if document.other_files %}
+<strong><a href="#other-files">Files that are not Python</a></strong>
+{% endif %}
+</details>
+</nav>
+{% for section in document.sections %}
+<h2>{{ section.title }}</h2>
+<p class="quiet">{{ section.explanation }}</p>
+{% for card in section.cards %}
+<article id="{{ anchors[card.identifier] }}" class="deep{{ [card.depth, 3] | min }}">
+<div>
+<h3>{% if card.name %}<code>{{ card.name }}</code>{% else %}{{ card.file }}{% endif %}</h3>
+{% if card.name %}
+<div class="quiet">{{ card.file }}</div>
+{% endif %}
+{% if card.connection %}
+<div class="why">{{ card.connection }}</div>
+{% endif %}
+</div>
+{% for unit in card.units %}
+<section>
+<div>
+<h4>{{ unit.kind | capitalize }}{% if unit.name %} <code>{{ unit.name }}</code>{% endif %}</h4>
+<span class="quiet">{{ unit.verdict }}{% if unit.detail %}: {{ unit.detail }}{% endif %}</span>
+</div>
+<div class="rows code"><div>
+{% for row in unit.rows %}
+{% if row.kind == "folded" %}
+<div class="folded">{{ row.folded_lines }} {{ "line" if row.folded_lines == 1 else "lines" }} the same</div>
+{% else %}
+<div class="row {{ row.kind }}"><span>{{ row.base_line or "" }}</span><span>{{ row.head_line or "" }}</span><span class="mark">{{ marks[row.kind] }}</span><span style="all:unset">{{ row.text }}</span></div>
+{% endif %}
+{% endfor %}
+</div></div>
+</section>
+{% endfor %}
+</article>
+{% endfor %}
+{% endfor %}
+{% if document.moved_files %}
+<h2>Files that moved</h2>
+<ul>
+{% for file in document.moved_files %}
+<li><code>{{ file.base }}</code> is now <code>{{ file.head }}</code></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% if document.proven %}
+<h2 id="proven">Proven the same</h2>
+<p class="quiet">Their text changed; what they do did not. Open a line to see which.</p>
+{% for verdict, units in document.proven | groupby("verdict") %}
+<details>
+<summary>{{ verdict }} ({{ units | length }})</summary>
+<ul>
+{% for unit in units %}
+<li>{% if unit.name %}<code>{{ unit.name }}</code> in {% endif %}{{ unit.head_file or unit.base_file }}{% if unit.base_file and unit.head_file and unit.base_file != unit.head_file %}, from {{ unit.base_file }}{% endif %}</li>
+{% endfor %}
+</ul>
+</details>
+{% endfor %}
+{% endif %}
+{% if document.other_files %}
+<h2 id="other-files">Files that are not Python</h2>
+<p class="quiet">Nothing here looks into them; read them in git.</p>
+<ul>
+{% for file in document.other_files %}
+<li><code>{{ file.path }}</code> <span class="quiet">+{{ file.added }} −{{ file.removed }}</span></li>
+{% endfor %}
+</ul>
+{% endif %}
+<footer class="quiet">A line is taken out only when the tool can show it does the same as before. It reads the code and never runs it. What it cannot settle, such as a name built while the program runs, it leaves to read where it can see it; code outside the project is not looked at.</footer>
+</main>
+</body>
+</html>
