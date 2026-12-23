@@ -61,7 +61,7 @@ footer { margin: 3rem auto; color: var(--soft); font-size: .95rem; }
 <p>Files that began to conflict in an open pull request, by the change of main that caused it.</p>
 {% set largest = rewrite.conflicting_files %}
 <ol class="rows">
-{% for commit in cost.commits if loop.index <= 8 or commit.is_rewrite %}
+{% for commit in cost.costliest %}
 <li><span><strong{% if commit.is_rewrite %} class="main"{% endif %}><a href="{{ link }}{{ commit.pull_request_number }}">#{{ commit.pull_request_number }}</a></strong>{{ commit.title }}</span><div class="bar"><i class="{{ 'left' if commit.is_rewrite else 'anyway' }}" style="width: {{ (100 * commit.conflicting_files / largest) | round(1) }}%"></i></div><span class="count">{{ commit.conflicting_files }}</span></li>
 {% endfor %}
 </ol>

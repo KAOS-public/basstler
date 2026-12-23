@@ -191,6 +191,15 @@ class RewriteCost:
             )
         )
 
+    @property
+    def costliest(self) -> tuple[DefaultBranchCommit, ...]:
+        """
+        The commits that made most files conflict, and every other rewrite.
+        """
+        return self.commits[:8] + tuple(
+            commit for commit in self.commits[8:] if commit.is_rewrite
+        )
+
     @cached_property
     def conflicting(self) -> frozenset[int]:
         """
@@ -238,7 +247,7 @@ class RewriteCost:
                 found[f"{row['rival']}, {row['way']}"].add(int(row["number"]))
         for row in table(name="replays.tsv"):
             if not row["stopped_at"]:
-                found[f"rewrite repeated, {row['driver']}"].add(int(row["number"]))
+                found[f"{row['version']} replay, {row['driver']}"].add(int(row["number"]))
         return {
             way: frozenset(numbers - HANDLED_ELSEWHERE)
             for way, numbers in found.items()

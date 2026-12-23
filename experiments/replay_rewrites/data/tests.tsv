@@ -1,0 +1,10 @@
+result	commit	tests	outcome	failing
+455 mergiraf	c7fd37b70aa6	packages/plan/tests	8 errors in 0.87s	packages/plan/tests/plan/test_deferred_dependencies.py packages/plan/tests/plan/test_item_brief.py packages/plan/tests/plan/test_manifest_tools.py packages/plan/tests/plan/test_model.py packages/plan/tests/plan/test_named_items.py packages/plan/tests/plan/test_structure.py packages/plan/tests/plan/test_validation.py packages/plan/tests/plan/test_work_classification.py
+621 mergiraf	1efcd2bc7511	packages/github/tests	555 passed in 39.52s	
+621 mergiraf	1efcd2bc7511	packages/hub/tests	952 passed, 6 skipped in 219.95s (0:03:39)	
+621 mergiraf	1efcd2bc7511	packages/plan/tests	667 passed in 20.51s	
+621 mergiraf	1efcd2bc7511	packages/reviews/tests	249 passed in 18.61s	
+457 repaired replay, mergiraf	9e73d45da394	packages/plan/tests	7 failed, 716 passed in 39.59s	packages/plan/tests/plan/test_save_staging.py::test_a_save_changing_another_holders_claim_writes_nothing packages/plan/tests/plan/test_save_staging.py::test_a_save_claiming_an_item_not_started_keeps_the_claim packages/plan/tests/plan/test_save_staging.py::test_a_save_setting_a_claimed_item_back_to_not_started_keeps_the_claim packages/plan/tests/plan/test_save_staging.py::test_a_save_removing_a_claim_saves_the_item_unclaimed packages/plan/tests/plan/test_save_staging.py::test_a_save_removing_another_holders_claim_writes_nothing packages/plan/tests/plan/test_save_staging.py::test_a_save_claiming_a_done_item_writes_nothing packages/plan/tests/plan/test_save_staging.py::test_a_save_writes_the_claim_it_adds_in_the_saving_sessions_name
+457 repaired replay, mergiraf	9e73d45da394	packages/core/tests	568 passed in 17.16s	
+496 repaired replay, lines	c101720535d9	packages/notes/tests	391 passed, 2 skipped in 81.80s (0:01:21)	
+455 repaired replay, mergiraf	29a196481a38	packages/plan/tests	687 passed in 26.54s	

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What main's rewrites cost the open pull requests</title>
+<style>
+:root { --ink: #1b1f24; --soft: #57606a; --paper: #ffffff; --line: #d8dee4; --left: #b3410e; --spared: #2f6f9f; --anyway: #b9c0c8; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e6e9ed; --soft: #a0a9b4; --paper: #14181d; --line: #333b45; --left: #f0884d; --spared: #6cb0e0; --anyway: #59626d; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; }
+header, main, footer { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+header { padding-top: 3.5rem; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 1.5rem; max-width: 46rem; }
+h2 { margin: 3rem 0 .5rem; font-size: 1.4rem; }
+p { max-width: 42rem; margin: .5rem 0; }
+a { color: inherit; }
+.bar { display: flex; height: 1rem; gap: 2px; }
+.bar i { display: block; border-radius: 2px; }
+.left { background: var(--left); }
+.spared { background: var(--spared); }
+.anyway { background: var(--anyway); }
+.pair { display: grid; grid-template-columns: 9.5rem 1fr 3.5rem; gap: .5rem .75rem; align-items: center; margin: 1.5rem 0; font-size: 1.15rem; }
+.pair .bar { height: 2rem; }
+.pair b { text-align: right; }
+.rows { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.rows li { border-top: 1px solid var(--line); padding: .6rem 0; display: grid; grid-template-columns: minmax(0, 1fr) 16rem 6.5rem; gap: .25rem 1rem; align-items: center; }
+.rows span { overflow-wrap: anywhere; }
+.rows .count { text-align: right; color: var(--soft); white-space: nowrap; }
+.rows strong { color: var(--soft); font-weight: 650; margin-right: .35rem; }
+.rows .main { color: var(--left); }
+.key { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; color: var(--soft); font-size: .95rem; }
+.key i { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .4rem; }
+footer { margin: 3rem auto; color: var(--soft); font-size: .95rem; }
+@media (max-width: 40rem) {
+  .rows li { grid-template-columns: minmax(0, 1fr) auto; }
+  .rows li > span:first-child { grid-column: 1 / -1; }
+  .pair { grid-template-columns: 1fr 3rem; }
+  .pair span { grid-column: 1 / -1; margin-bottom: -.4rem; }
+}
+</style>
+</head>
+<body>
+<header>
+<h1>One rewrite of main cost the open pull requests 303 conflicting files. Repeating it on them leaves 72.</h1>
+<div class="pair" role="img" aria-label="303 files when merged, 72 when the rewrite is repeated">
+<span>Merging it</span><div class="bar"><i class="left" style="width: 100%"></i></div><b>303</b>
+<span>Repeating it</span><div class="bar"><i class="left" style="width: 23.8%"></i></div><b>72</b>
+</div>
+<p>The rewrite is <a href="https://github.com/KAOS-public/basstler/pull/523">#523</a>, which made every method take its arguments by name. It touched 31 of the 82 pull requests that conflict with main. Most of them conflict with other work too, so this saves files, not whole pull requests.</p>
+</header>
+<main>
+<h2>Which changes of main made files conflict</h2>
+<p>Files that began to conflict in an open pull request, by the change of main that caused it.</p>
+<ol class="rows">
+<li><span><strong class="main"><a href="https://github.com/KAOS-public/basstler/pull/523">#523</a></strong>Make basstler comply with krrood check</span><div class="bar"><i class="left" style="width: 100.0%"></i></div><span class="count">699</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/485">#485</a></strong>Fix directory removal, bash by name, file URLs and path text with code-rules fix</span><div class="bar"><i class="anyway" style="width: 30.6%"></i></div><span class="count">214</span></li>
+<li><span><strong class="main"><a href="https://github.com/KAOS-public/basstler/pull/297">#297</a></strong>Give each distribution its own locations, environment and exceptions</span><div class="bar"><i class="left" style="width: 23.0%"></i></div><span class="count">161</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/310">#310</a></strong>Keep a module name a file of the head still has from counting as renamed</span><div class="bar"><i class="anyway" style="width: 16.6%"></i></div><span class="count">116</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/504">#504</a></strong>Read merge commits, edited lines and commit trees through the git package</span><div class="bar"><i class="anyway" style="width: 13.3%"></i></div><span class="count">93</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/260">#260</a></strong>Allow a directory change and status report around the entry point, and build every regular expression from named parts</span><div class="bar"><i class="anyway" style="width: 11.4%"></i></div><span class="count">80</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/478">#478</a></strong>Check the staged files when the rules check is given no paths</span><div class="bar"><i class="anyway" style="width: 10.7%"></i></div><span class="count">75</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/407">#407</a></strong>Mirror each contributed branch&#39;s upstream review onto its fork pull request</span><div class="bar"><i class="anyway" style="width: 9.0%"></i></div><span class="count">63</span></li>
+<li><span><strong class="main"><a href="https://github.com/KAOS-public/basstler/pull/223">#223</a></strong>Move each distribution into packages/&lt;name&gt; as a uv workspace with lockstep versions</span><div class="bar"><i class="left" style="width: 8.6%"></i></div><span class="count">60</span></li>
+<li><span><strong class="main"><a href="https://github.com/KAOS-public/basstler/pull/220">#220</a></strong>Make the suite pass on Windows: located bash, UTF-8 text, removable clones</span><div class="bar"><i class="left" style="width: 0.3%"></i></div><span class="count">2</span></li>
+<li><span><strong class="main"><a href="https://github.com/KAOS-public/basstler/pull/222">#222</a></strong>Declare reversible fixes on code rules and apply them with code-rules fix</span><div class="bar"><i class="left" style="width: 0.3%"></i></div><span class="count">2</span></li>
+<li><span><strong class="main"><a href="https://github.com/KAOS-public/basstler/pull/287">#287</a></strong>Run each distribution&#39;s tests with only its own requirements</span><div class="bar"><i class="left" style="width: 0.0%"></i></div><span class="count">0</span></li>
+</ol>
+<p class="key"><span><i class="left"></i>changed 100 files or more</span><span><i class="anyway"></i>an ordinary change</span></p>
+
+<h2>Each pull request, before and after</h2>
+<p>The files that conflict once #523 is merged, and what repeating it does to them.</p>
+<p class="key"><span><i class="spared"></i>gone when it is repeated</span><span><i class="left"></i>still left from it</span><span><i class="anyway"></i>conflicted before it</span></p>
+<ol class="rows">
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/491">#491</a></strong>Review triage: prove a rule fix mechanical by recomputing it on the base</span><div class="bar"><i class="spared" style="width: 23.3%"></i><i class="left" style="width: 8.3%"></i><i class="anyway" style="width: 15.0%"></i></div><span class="count">28 &rarr; 14</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/494">#494</a></strong>Review triage: a Python module that does not parse needs review</span><div class="bar"><i class="spared" style="width: 23.3%"></i><i class="left" style="width: 6.7%"></i><i class="anyway" style="width: 16.7%"></i></div><span class="count">28 &rarr; 14</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/305">#305</a></strong>Review triage: keep reason line numbers right in files whose module documentation is left out</span><div class="bar"><i class="spared" style="width: 20.0%"></i><i class="left" style="width: 8.3%"></i><i class="anyway" style="width: 68.3%"></i></div><span class="count">58 &rarr; 46</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/306">#306</a></strong>Review triage: prove a property read turned into a method call mechanical</span><div class="bar"><i class="spared" style="width: 20.0%"></i><i class="left" style="width: 8.3%"></i><i class="anyway" style="width: 68.3%"></i></div><span class="count">58 &rarr; 46</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/309">#309</a></strong>Mark viewed for every reviewer, on their own schedule</span><div class="bar"><i class="spared" style="width: 20.0%"></i><i class="left" style="width: 10.0%"></i><i class="anyway" style="width: 68.3%"></i></div><span class="count">59 &rarr; 47</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/313">#313</a></strong>Answer the receivers basstler cannot infer with the classes Pyrefly reveals</span><div class="bar"><i class="spared" style="width: 20.0%"></i><i class="left" style="width: 10.0%"></i><i class="anyway" style="width: 70.0%"></i></div><span class="count">60 &rarr; 48</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/320">#320</a></strong>Judge python examples in docstrings as code</span><div class="bar"><i class="spared" style="width: 20.0%"></i><i class="left" style="width: 8.3%"></i><i class="anyway" style="width: 68.3%"></i></div><span class="count">58 &rarr; 46</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/323">#323</a></strong>Count docstrings gained or lost as mechanical where a rule says so</span><div class="bar"><i class="spared" style="width: 20.0%"></i><i class="left" style="width: 8.3%"></i><i class="anyway" style="width: 68.3%"></i></div><span class="count">58 &rarr; 46</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/324">#324</a></strong>Read a signature through a decorator returning a forwarding wrapper</span><div class="bar"><i class="spared" style="width: 20.0%"></i><i class="left" style="width: 8.3%"></i><i class="anyway" style="width: 68.3%"></i></div><span class="count">58 &rarr; 46</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/490">#490</a></strong>Make review triage faster, show its progress and keep mark-viewed quiet</span><div class="bar"><i class="spared" style="width: 20.0%"></i><i class="left" style="width: 5.0%"></i><i class="anyway" style="width: 11.7%"></i></div><span class="count">22 &rarr; 10</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/303">#303</a></strong>Review triage: triage each file from where the viewer last viewed it</span><div class="bar"><i class="spared" style="width: 18.3%"></i><i class="left" style="width: 10.0%"></i><i class="anyway" style="width: 68.3%"></i></div><span class="count">58 &rarr; 47</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/488">#488</a></strong>Review triage: prove a rename of a module-level binding or class attribute mechanical</span><div class="bar"><i class="spared" style="width: 18.3%"></i><i class="left" style="width: 1.7%"></i><i class="anyway" style="width: 11.7%"></i></div><span class="count">19 &rarr; 8</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/489">#489</a></strong>Test review-triage.sh taking a pull request URL and marking files viewed from a fresh clone</span><div class="bar"><i class="spared" style="width: 18.3%"></i><i class="left" style="width: 1.7%"></i><i class="anyway" style="width: 11.7%"></i></div><span class="count">19 &rarr; 8</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/493">#493</a></strong>Review triage: prove binding renames in Markdown code blocks</span><div class="bar"><i class="spared" style="width: 18.3%"></i><i class="left" style="width: 1.7%"></i><i class="anyway" style="width: 11.7%"></i></div><span class="count">19 &rarr; 8</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/472">#472</a></strong>Stamp at each session&#39;s start which hooks are live in it</span><div class="bar"><i class="spared" style="width: 10.0%"></i><i class="left" style="width: 5.0%"></i></div><span class="count">9 &rarr; 3</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/370">#370</a></strong>Refuse an issue whose body follows none of the repository&#39;s forms</span><div class="bar"><i class="spared" style="width: 8.3%"></i><i class="anyway" style="width: 5.0%"></i></div><span class="count">8 &rarr; 3</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/458">#458</a></strong>Plan items: tell whether a claim&#39;s holder still shows signs of life</span><div class="bar"><i class="spared" style="width: 8.3%"></i></div><span class="count">5 &rarr; 0</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/464">#464</a></strong>Give the hooks deciding a tool call one answer to print</span><div class="bar"><i class="spared" style="width: 8.3%"></i></div><span class="count">5 &rarr; 0</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/465">#465</a></strong>Let playbook steps refuse a tool call</span><div class="bar"><i class="spared" style="width: 8.3%"></i></div><span class="count">5 &rarr; 0</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/468">#468</a></strong>Add record steps that write down what a tool call did</span><div class="bar"><i class="spared" style="width: 8.3%"></i><i class="left" style="width: 3.3%"></i></div><span class="count">7 &rarr; 2</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/469">#469</a></strong>Run the playbook&#39;s record steps after a tool call</span><div class="bar"><i class="spared" style="width: 8.3%"></i><i class="left" style="width: 3.3%"></i></div><span class="count">7 &rarr; 2</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/470">#470</a></strong>Record each prompt the user submits through playbook steps</span><div class="bar"><i class="spared" style="width: 8.3%"></i><i class="left" style="width: 3.3%"></i></div><span class="count">7 &rarr; 2</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/471">#471</a></strong>Let a turn-end step keep the turn going once when it breaks</span><div class="bar"><i class="spared" style="width: 8.3%"></i><i class="left" style="width: 5.0%"></i></div><span class="count">8 &rarr; 3</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/457">#457</a></strong>Plan items: save-plan refuses changes to another holder&#39;s claim</span><div class="bar"><i class="spared" style="width: 6.7%"></i></div><span class="count">4 &rarr; 0</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/459">#459</a></strong>Plan items: a save may take a stale claim, recording the claim it took</span><div class="bar"><i class="spared" style="width: 6.7%"></i><i class="left" style="width: 1.7%"></i></div><span class="count">5 &rarr; 1</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/383">#383</a></strong>Read a commit&#39;s CI from its workflow runs when check runs are refused</span><div class="bar"><i class="spared" style="width: 5.0%"></i><i class="anyway" style="width: 3.3%"></i></div><span class="count">5 &rarr; 2</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/496">#496</a></strong>A distinct error when a repository&#39;s visibility cannot be read</span><div class="bar"><i class="spared" style="width: 5.0%"></i></div><span class="count">3 &rarr; 0</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/315">#315</a></strong>Add agentic loops, and mark every pull request a session pushed viewed</span><div class="bar"><i class="spared" style="width: 1.7%"></i><i class="anyway" style="width: 15.0%"></i></div><span class="count">10 &rarr; 9</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/350">#350</a></strong>Show the links of a session&#39;s plans and pull requests at every turn&#39;s end</span><div class="bar"><i class="spared" style="width: 1.7%"></i><i class="anyway" style="width: 5.0%"></i></div><span class="count">4 &rarr; 3</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/409">#409</a></strong>Add basstler info: what one plan item is about and how it fits its plan</span><div class="bar"><i class="spared" style="width: 1.7%"></i><i class="anyway" style="width: 28.3%"></i></div><span class="count">18 &rarr; 17</span></li>
+<li><span><strong><a href="https://github.com/KAOS-public/basstler/pull/347">#347</a></strong>Propose a structural plan change as a template naming each edit</span><div class="bar"><i class="left" style="width: 1.7%"></i></div><span class="count">1 &rarr; 1</span></li>
+</ol>
+</main>
+<footer>Main and the open pull requests as they were on 23 December 2026. Pull requests opened on one another share files, so they are counted more than once.</footer>
+</body>
+</html>
