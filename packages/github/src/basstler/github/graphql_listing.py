@@ -123,11 +123,16 @@ class GraphQLListing[Page]:
             if attempted.refusals:
                 return ListingAttempt(pages=tuple(pages), refusals=attempted.refusals)
             pages.append(self.read_page(attempted.result))
-            cursors = self.next_cursors(page=pages[-1])
+            cursors = self.next_cursors(page=pages[-1], cursors=cursors)
         return ListingAttempt(pages=tuple(pages))
 
-    def next_cursors(self, *, page: Page) -> dict[str, str | None] | None:
+    def next_cursors(
+        self, *, page: Page, cursors: Mapping[str, str | None]
+    ) -> dict[str, str | None] | None:
         """
+        :param page: The page last read.
+        :param cursors: The cursors it was asked for by, kept for a connection already
+            read to its end, whose empty page has no cursor of its own.
         :return: The cursors asking for the page after *page*, ``None`` when no
             connection has one.
         """
@@ -137,5 +142,6 @@ class GraphQLListing[Page]:
         if not any(position.has_next_page for position in positions.values()):
             return None
         return {
-            variable: position.end_cursor for variable, position in positions.items()
+            variable: position.end_cursor or cursors[variable]
+            for variable, position in positions.items()
         }
