@@ -99,23 +99,6 @@ def test_a_compressed_file_is_text_only_where_its_mode_says_so():
     )
 
 
-def test_a_function_that_may_take_no_encoding_is_reported_without_a_fix():
-    """
-    Another object's method named as a path's fails once given an encoding, and so does
-    a file opened for bytes in a mode the code computes.
-    """
-    snippet = MarkedSnippet(path=LocaleEncodingSnippet.UNCERTAIN_FUNCTIONS)
-    source_file = EditablePythonSourceFile(path=snippet.path)
-
-    assert (
-        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
-    )
-    fixed = SourceFixer(checkers=(LocaleEncodingChecker(),)).fix_module(
-        source_file=source_file
-    )
-    assert fixed.result.code == source_file.read()
-
-
 # %% calls that are not of open
 
 
@@ -134,6 +117,23 @@ def test_the_fix_leaves_a_call_that_is_not_of_open_as_it_is():
     Another object's own ``open`` takes no encoding, so given one it would fail.
     """
     source_file = EditablePythonSourceFile(path=LocaleEncodingSnippet.OTHER_CALLS)
+    fixed = SourceFixer(checkers=(LocaleEncodingChecker(),)).fix_module(
+        source_file=source_file
+    )
+    assert fixed.result.code == source_file.read()
+
+
+def test_a_function_that_may_take_no_encoding_is_reported_without_a_fix():
+    """
+    Another object's method named as a path's fails once given an encoding, and so does
+    a file opened for bytes in a mode the code computes.
+    """
+    snippet = MarkedSnippet(path=LocaleEncodingSnippet.UNCERTAIN_FUNCTIONS)
+    source_file = EditablePythonSourceFile(path=snippet.path)
+
+    assert (
+        snippet.reported_lines(checker=LocaleEncodingChecker()) == snippet.marked_lines
+    )
     fixed = SourceFixer(checkers=(LocaleEncodingChecker(),)).fix_module(
         source_file=source_file
     )

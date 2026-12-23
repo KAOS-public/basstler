@@ -1427,6 +1427,34 @@ class TextFileSnippet(PathEnumeration):
     """
 
 
+class ProgramToFix(PathEnumeration):
+    """
+    Programs that break rules and print what each place that may be fixed gives, which
+    is to stay the same once they are fixed.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "programs-to-fix"
+    """
+    The directory holding them.
+    """
+
+    TEXT_FILES = DIRECTORY / "text-files.py"
+    """
+    Text and bytes read and written through functions and methods named alike.
+    """
+
+    FILE_URLS = DIRECTORY / "file-urls.py"
+    """
+    Paths, hosts and texts put after ``file://``.
+    """
+
+    UNPROVED_NAMES = DIRECTORY / "unproved-names.py"
+    """
+    Functions and methods named as those of files and paths, of what the program does
+    not prove to be one.
+    """
+
+
 class RelocationTree(PathEnumeration):
     """
     Source trees the module relocation tests move modules in.
@@ -1467,34 +1495,6 @@ class RuleFixExample(PathEnumeration):
     """
     A directory for each fixable checker, named after its class, holding one directory
     per example with a :class:`RuleFixExampleFile` of each kind.
-    """
-
-
-class ProgramToFix(PathEnumeration):
-    """
-    Programs that break rules and print what each place that may be fixed gives, which
-    is to stay the same once they are fixed.
-    """
-
-    DIRECTORY = DatasetLocation.DIRECTORY / "programs-to-fix"
-    """
-    The directory holding them.
-    """
-
-    TEXT_FILES = DIRECTORY / "text-files.py"
-    """
-    Text and bytes read and written through functions and methods named alike.
-    """
-
-    FILE_URLS = DIRECTORY / "file-urls.py"
-    """
-    Paths, hosts and texts put after ``file://``.
-    """
-
-    UNPROVED_NAMES = DIRECTORY / "unproved-names.py"
-    """
-    Functions and methods named as those of files and paths, of what the program does
-    not prove to be one.
     """
 
 
