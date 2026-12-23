@@ -1,0 +1,5 @@
+[project]
+name = "notes-app"
+
+[project.optional-dependencies]
+rules = ["basstler"]

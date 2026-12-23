@@ -1,0 +1,12 @@
+# Kept by hand.
+schema_version: 1
+id: bracketed-plan
+title: Bracketed Plan
+description: Its items stand in one list in brackets.
+default_repository: owner/repo
+waves: [{id: wave-1, name: Wave 1}]
+tracks: [{id: track-1, name: Track 1, wave: wave-1}]
+items: [
+  {id: first, title: First, track: track-1, depends_on: [], status: done},
+  {id: second, title: Second, track: track-1, depends_on: [first], status: not_started},
+]

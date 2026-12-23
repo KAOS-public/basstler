@@ -1,0 +1,9 @@
+id: waiting-plan
+default_repository: owner/repo
+items : # in order
+  # The groundwork.
+  - id: first
+    status: done
+  # Waits for it.
+  - id: second
+    status: not_started # not agreed on yet
