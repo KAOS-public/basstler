@@ -695,18 +695,13 @@ class BehaviourDiff:
     The tests to run on both commits where they are known, which saves the search.
     """
 
-    runs_unchanged: bool = False
-    """
-    Whether functions whose code is the same are run too, to see what noise is left.
-    """
-
     def report(self) -> BehaviourReport:
         """
         :return: What the change makes the functions do differently.
         """
         functions = FunctionComparison(files=self.change.file_versions()).functions()
         compared = self.known_functions or tuple(
-            each for each in functions if each.is_changed or self.runs_unchanged
+            each for each in functions if each.is_changed
         )
         watch = StepWatch()
         tests: tuple[str, ...] = ()

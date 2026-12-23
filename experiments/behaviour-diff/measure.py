@@ -42,6 +42,7 @@ from basstler.behaviour_diff.behaviour_page import BehaviourPage  # noqa: E402
 from basstler.behaviour_diff.functions import (  # noqa: E402
     ComparedFunction,
     FileFunctions,
+    FunctionComparison,
     FunctionVersion,
 )
 from basstler.behaviour_diff.probe.settings import RecordingLimits  # noqa: E402
@@ -221,7 +222,13 @@ def measure_pull_requests(
                 change=pull_request.change,
                 work=new_directory(),
                 processes=processes,
-                runs_unchanged=True,
+                known_functions=tuple(
+                    each
+                    for each in FunctionComparison(
+                        files=pull_request.change.file_versions()
+                    ).functions()
+                    if not each.is_changed
+                ),
             )
             _, document = compare(comparison, title)
             kept.write(natural, document)
