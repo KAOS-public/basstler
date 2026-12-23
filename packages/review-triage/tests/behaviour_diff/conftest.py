@@ -67,17 +67,27 @@ def replay_sample(tmp_path: Path) -> Replay:
     runs = iter(range(100))
 
     def replay(
-        side: str, function: str, *inputs: dict[str, Any], makes_inputs: bool = False
+        side: str,
+        function: str,
+        *inputs: dict[str, Any],
+        makes_inputs: bool = False,
+        recorded: str = "",
     ) -> tuple[Recording, list[Any]]:
         """
         Call the function once for each input.
+
+        :param recorded: The function whose calls are recorded, the called one when empty.
         """
         directory = tmp_path / f"run{next(runs)}"
         directory.mkdir()
         source = DatasetLocation.BEHAVIOUR_DIFF.value / side
         name = f"{SAMPLE.as_posix()}::{function}"
+        watched = recorded or function
         ProbeSettings(
-            root=source.as_posix(), functions={f"{SAMPLE.name}::{function}": name}
+            root=source.as_posix(),
+            functions={
+                f"{SAMPLE.name}::{watched}": f"{SAMPLE.as_posix()}::{watched}"
+            },
         ).write(directory)
         TextFile(path=directory / ProbeFile.REPLAY).write(
             text=json.dumps(

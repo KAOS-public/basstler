@@ -134,6 +134,30 @@ def test_a_call_made_on_importing_is_none_of_the_replayed(
     assert [call.arguments for call in finding.calls] == [{"number": 3}]
 
 
+def test_a_call_another_replayed_function_makes_is_none_of_the_replayed(
+    replay_sample: Replay, sample_functions
+):
+    """
+    A replayed function may call another compared one, with inputs no recorded call of that
+    one had.
+    """
+    base, head = (
+        RepeatedRuns(
+            run=replay_sample(side, "quadrupled", {"number": 3}, recorded="doubled")[0],
+            repetition=replay_sample(
+                side, "quadrupled", {"number": 3}, recorded="doubled"
+            )[0],
+        )
+        for side in ("before", "after")
+    )
+
+    finding = ReplayedInputs(base=base, head=head, refusals={}).finding(
+        sample_functions["doubled"], CallSource.REPLAY
+    )
+
+    assert finding.calls == ()
+
+
 # %% the functions compared
 
 

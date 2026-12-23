@@ -38,8 +38,7 @@ def halves(number: int) -> int:
 
 
 def count_up(limit: int) -> Iterator[int]:
-    for number in range(limit):
-        yield number
+    yield from range(limit)
 
 
 def add_fruit(fruits: list[str], fruit: str) -> None:
@@ -71,6 +70,10 @@ def reformatted(first: int, second: int) -> int:
 
 def doubled(number: int) -> int:
     return number + number
+
+
+def quadrupled(number: int) -> int:
+    return doubled(doubled(number))
 
 
 EIGHT = doubled(4)

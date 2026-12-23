@@ -96,3 +96,10 @@ changes that were hidden as noise.
   took that call for a replayed one. The repair leaves such calls out; it changes nothing
   where the tool did not crash. #521, #522 and #524 to #532 were measured before the repair,
   #533 and later ones after it.
+- 2026-12-23: the repaired tool crashed on #545. When a function called by itself calls
+  another compared one, the tool took that inner call for one of the other function's own.
+  With a number no recorded call has, that ended the run; otherwise the call could be held
+  against the wrong recorded input. The second repair leaves such inner calls out. #533 to
+  #544 were measured before it, #545 and later ones after it. As it can change earlier
+  results a little, the earlier pull requests with two or more changed functions are
+  measured a second time with the last tool; the report gives both, the first one counts.
