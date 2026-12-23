@@ -1,0 +1,896 @@
+{
+ "title": "Behaviour diff of #525",
+ "base": "1ebde3173e1f1809f84e8a4a242852323e3a657d",
+ "head": "3bd828f66d1bb9abaaa635cd3ba794660efd18c6",
+ "seconds": {
+  "making four copies": 38.3,
+  "finding tests": 45.8,
+  "running the tests on both commits": 18.0,
+  "comparing and replaying": 5.1
+ },
+ "tests": [
+  "packages/core/tests/playbook/test_session_start.py::test_every_row_s_line_starts_in_the_same_column",
+  "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line",
+  "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks",
+  "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential",
+  "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time",
+  "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+  "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+  "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked",
+  "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check"
+ ],
+ "lines_run": {
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.rendered": {
+   "packages/core/tests/playbook/test_session_start.py::test_every_row_s_line_starts_in_the_same_column": [
+    181,
+    182
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    181,
+    182
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    181,
+    182
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__": {
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    92,
+    93,
+    94
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    92,
+    93,
+    94
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked": [
+    92,
+    93
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    92,
+    93
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::StepRun.row": {
+   "packages/core/tests/playbook/test_session_start.py::test_what_a_step_lists_stands_below_its_row_s_line": [
+    206,
+    208,
+    209,
+    211,
+    212
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_local_steps_run_and_report_before_the_checks": [
+    206,
+    208,
+    209,
+    211,
+    212
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_checks_run_at_the_same_time": [
+    206,
+    208,
+    209,
+    211,
+    212
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    206,
+    208,
+    209,
+    210
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    206,
+    208,
+    209,
+    210
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    206,
+    208,
+    209,
+    210,
+    211,
+    212
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there": [
+    206,
+    207
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked": [
+    206,
+    207,
+    208,
+    209,
+    211,
+    212
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    206,
+    207,
+    208,
+    209,
+    211,
+    212
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure": {
+   "packages/core/tests/playbook/test_session_start.py::test_a_failure_s_row_shows_no_credential": [
+    157,
+    158,
+    159,
+    160,
+    162
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_listed_text_of_more_than_one_line_is_reported_not_checked": [
+    157,
+    158,
+    159,
+    160,
+    162
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_reporting_more_than_one_line_is_reported_not_checked": [
+    157,
+    158,
+    159,
+    160,
+    162
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on": [
+    157,
+    158,
+    159,
+    160,
+    162
+   ]
+  },
+  "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness": {
+   "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there": [
+    171,
+    172,
+    173
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_a_check_not_answering_by_the_deadline_is_reported_not_checked": [
+    171,
+    172,
+    173
+   ],
+   "packages/core/tests/playbook/test_session_start.py::test_the_command_prints_only_the_rows_and_does_not_wait_for_a_late_check": [
+    171,
+    172,
+    173
+   ]
+  }
+ },
+ "unchanged": [],
+ "functions": [
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::StepReport.__post_init__",
+   "verdict": "does something else",
+   "same_calls": 15,
+   "same_calls_running_the_change": 15,
+   "examples": [
+    {
+     "source": "B",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "StepReport(line=\"one of them:\", details=(\"two\\nlines\"))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what comes back",
+       "before": "returned None",
+       "after": "raised ReportLineNotPrintable(args=(\"the step reported 'two\\\\nlines', which holds an unprintable character\\nSuggestion: Report one line of text, without line breaks or control characters.\"), print_stack_trace=True, line=\"two\\nlines\", __suppress_context__=False)"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "StepReport(line=\"two of them:\", details=(\"one\", \"another\\n\"))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what comes back",
+       "before": "returned None",
+       "after": "raised ReportLineNotPrintable(args=(\"the step reported 'another\\\\n', which holds an unprintable character\\nSuggestion: Report one line of text, without line breaks or control characters.\"), print_stack_trace=True, line=\"another\\n\", __suppress_context__=False)"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "StepReport(line=\"two of them:\", details=(\"one\\n\", \"another\"))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "what comes back",
+       "before": "returned None",
+       "after": "raised ReportLineNotPrintable(args=(\"the step reported 'one\\\\n', which holds an unprintable character\\nSuggestion: Report one line of text, without line breaks or control characters.\"), print_stack_trace=True, line=\"one\\n\", __suppress_context__=False)"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 3,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 12,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 6,
+     "running_the_change": 12,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 15,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 15,
+     "running_the_change": 16,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 58,
+      "different": 2,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 58,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,3 +1,4 @@",
+    "     def __post_init__(self) -> None:",
+    "-        if not self.line.isprintable():",
+    "-            raise ReportLineNotPrintable(self.line)",
+    "+        for line in (self.line, *self.details):",
+    "+            if not line.isprintable():",
+    "+                raise ReportLineNotPrintable(line)"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::StepRun.row",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "StepRun(step=Check(line=\"answered\", runs=[1 items]), answer=Future(_condition=Condition(\u2026), _state=\"FINISHED\", _result=StepReport(\u2026), _exception=None, _waiters=[], _done_callbacks=[]))"
+      },
+      {
+       "name": "deadline_seconds",
+       "text": "0.5"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result details",
+       "before": "no such field",
+       "after": "()"
+      }
+     ],
+     "alike": 14
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 14,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 9,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {
+      "it holds a value whose content cannot be read: _thread:RLock": 12,
+      "it holds a value whose content cannot be read: _thread:lock": 5,
+      "the input cannot be given: AttributeError: ListingCheck": 2
+     }
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 0,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -5,3 +5,4 @@",
+    "         if error is not None:",
+    "             return SummaryRow.from_failure(self.step.summary_label, error)",
+    "-        return SummaryRow(self.step.summary_label, self.answer.result().line)",
+    "+        report = self.answer.result()",
+    "+        return SummaryRow(self.step.summary_label, report.line, report.details)"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_failure",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/core/tests/playbook/test_session_start.py::test_a_step_that_raises_is_reported_not_checked_and_the_others_go_on",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "SummaryRow"
+      },
+      {
+       "name": "summary_label",
+       "text": "\"local files\""
+      },
+      {
+       "name": "error",
+       "text": "LookupError(args=(\"no notes branch\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result details",
+       "before": "no such field",
+       "after": "()"
+      }
+     ],
+     "alike": 4
+    },
+    {
+     "source": "B",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "SummaryRow"
+      },
+      {
+       "name": "summary_label",
+       "text": "\"check\""
+      },
+      {
+       "name": "error",
+       "text": "LookupError(args=(\"nothing at https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result line",
+       "before": "\"not checked - nothing at https://user:a-token-of-no-known-shape@github.com/owner/project\"",
+       "after": "\"not checked - nothing at https://***@github.com/owner/project\""
+      },
+      {
+       "part": "result details",
+       "before": "no such field",
+       "after": "()"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "SummaryRow"
+      },
+      {
+       "name": "summary_label",
+       "text": "\"check\""
+      },
+      {
+       "name": "error",
+       "text": "LookupError(args=(\"othing at https://user:a-token-of-no-known-shape@github.com/owner/project\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result line",
+       "before": "\"not checked - othing at https://user:a-token-of-no-known-shape@github.com/owner/project\"",
+       "after": "\"not checked - othing at https://***@github.com/owner/project\""
+      },
+      {
+       "part": "result details",
+       "before": "no such field",
+       "after": "()"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "SummaryRow"
+      },
+      {
+       "name": "summary_label",
+       "text": "\"check\""
+      },
+      {
+       "name": "error",
+       "text": "LookupError(args=(\"NOTHING AT HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/OWNER/PROJECT\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result line",
+       "before": "\"not checked - NOTHING AT HTTPS://USER:A-TOKEN-OF-NO-KNOWN-SHAPE@GITHUB.COM/OWNER/PROJECT\"",
+       "after": "\"not checked - NOTHING AT HTTPS://***@GITHUB.COM/OWNER/PROJECT\""
+      },
+      {
+       "part": "result details",
+       "before": "no such field",
+       "after": "()"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "SummaryRow"
+      },
+      {
+       "name": "summary_label",
+       "text": "\"check\""
+      },
+      {
+       "name": "error",
+       "text": "LookupError(args=(\"nothing at https://user:a-token-of-no-known-shape@github.com/owner/projectx\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result line",
+       "before": "\"not checked - nothing at https://user:a-token-of-no-known-shape@github.com/owner/projectx\"",
+       "after": "\"not checked - nothing at https://***@github.com/owner/projectx\""
+      },
+      {
+       "part": "result details",
+       "before": "no such field",
+       "after": "()"
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "SummaryRow"
+      },
+      {
+       "name": "summary_label",
+       "text": "\"check\""
+      },
+      {
+       "name": "error",
+       "text": "LookupError(args=(\"nothing at https://user:a-token-of-no-known-shape@github.com/owner/projec\"), __suppress_context__=False)"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result line",
+       "before": "\"not checked - nothing at https://user:a-token-of-no-known-shape@github.com/owner/projec\"",
+       "after": "\"not checked - nothing at https://***@github.com/owner/projec\""
+      },
+      {
+       "part": "result details",
+       "before": "no such field",
+       "after": "()"
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 6,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 4,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 4,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 60,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,7 +1,8 @@",
+    "     @classmethod",
+    "     def from_failure(cls, summary_label: str, error: BaseException) -> SummaryRow:",
+    "-        reason = \" \".join(str(error).split()) or type(error).__name__",
+    "+        message = CredentialRedaction.from_environment().redacted(str(error))",
+    "+        reason = \" \".join(message.split()) or type(error).__name__",
+    "         printable_reason = \"\".join(",
+    "             character for character in reason if character.isprintable()",
+    "         )",
+    "-        return cls(summary_label, f\"not checked - {printable_reason}\")",
+    "+        return cls(summary_label, f\"{NOT_CHECKED_PREFIX}{printable_reason}\")"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SummaryRow.from_lateness",
+   "verdict": "does something else",
+   "same_calls": 0,
+   "same_calls_running_the_change": 0,
+   "examples": [
+    {
+     "source": "A",
+     "test": "packages/core/tests/playbook/test_session_start.py::test_a_local_step_not_answering_by_the_deadline_ends_the_run_there",
+     "arguments": [
+      {
+       "name": "cls",
+       "text": "SummaryRow"
+      },
+      {
+       "name": "summary_label",
+       "text": "\"check\""
+      },
+      {
+       "name": "deadline_seconds",
+       "text": "0.5"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result details",
+       "before": "no such field",
+       "after": "()"
+      }
+     ],
+     "alike": 10
+    }
+   ],
+   "ways": 1,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 0,
+      "different": 10,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 0,
+      "different": 4,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 4,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 0,
+      "different": 29,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 0,
+     "running_the_change": 29,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -3,4 +3,4 @@",
+    "         return cls(",
+    "             summary_label,",
+    "-            f\"not checked - no answer within {deadline_seconds:g} s\",",
+    "+            f\"{NOT_CHECKED_PREFIX}no answer within {deadline_seconds:g} s\",",
+    "         )"
+   ]
+  },
+  {
+   "name": "packages/core/src/basstler/playbook/session_start.py::SummaryRow.rendered",
+   "verdict": "does something else",
+   "same_calls": 13,
+   "same_calls_running_the_change": 13,
+   "examples": [
+    {
+     "source": "B",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "SummaryRow(summary_label=\"check\", line=\"two of them:\", details=(\"one\", \"another\"))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"  check:           two of them:\"",
+       "after": "\"  check:           two of them:\\n    one\\n    another\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "SummaryRow(summary_label=\"check\", line=\"two of them:\", details=(\"one\", \"anotherx\"))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"  check:           two of them:\"",
+       "after": "\"  check:           two of them:\\n    one\\n    anotherx\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "SummaryRow(summary_label=\"checkx\", line=\"two of them:\", details=(\"one\", \"another\"))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"  checkx:          two of them:\"",
+       "after": "\"  checkx:          two of them:\\n    one\\n    another\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "SummaryRow(summary_label=\"\", line=\"two of them:\", details=(\"one\", \"another\"))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"  :                two of them:\"",
+       "after": "\"  :                two of them:\\n    one\\n    another\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "SummaryRow(summary_label=\"check\", line=\"two of them:\", details=(\"ONE\", \"another\"))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"  check:           two of them:\"",
+       "after": "\"  check:           two of them:\\n    ONE\\n    another\""
+      }
+     ],
+     "alike": 1
+    },
+    {
+     "source": "C",
+     "test": "",
+     "arguments": [
+      {
+       "name": "self",
+       "text": "SummaryRow(summary_label=\"check\", line=\"two of them:\", details=(\"one\\n\", \"another\"))"
+      }
+     ],
+     "differences": [
+      {
+       "part": "result",
+       "before": "\"  check:           two of them:\"",
+       "after": "\"  check:           two of them:\\n    one\\n\\n    another\""
+      }
+     ],
+     "alike": 1
+    }
+   ],
+   "ways": 11,
+   "sources": [
+    {
+     "source": "A",
+     "counts": {
+      "same": 10,
+      "different": 0,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 6,
+     "running_the_change": 10,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "B",
+     "counts": {
+      "same": 13,
+      "different": 1,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 13,
+     "running_the_change": 14,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    },
+    {
+     "source": "C",
+     "counts": {
+      "same": 50,
+      "different": 10,
+      "other input": 0,
+      "not repeated": 0
+     },
+     "same_inputs": 50,
+     "running_the_change": 60,
+     "hidden_as_noise": 0,
+     "obstacles": {}
+    }
+   ],
+   "text_difference": [
+    "@@ -1,3 +1,4 @@",
+    "     @property",
+    "     def rendered(self) -> str:",
+    "-        return f\"  {self.summary_label + ':':<{SUMMARY_LABEL_WIDTH}} {self.line}\"",
+    "+        row = f\"  {self.summary_label + ':':<{SUMMARY_LABEL_WIDTH}} {self.line}\"",
+    "+        return \"\\n\".join((row, *(f\"    {detail}\" for detail in self.details)))"
+   ]
+  }
+ ],
+ "total_seconds": 153.6,
+ "load_before": [
+  12.65087890625,
+  13.4619140625,
+  12.20361328125
+ ],
+ "load_after": [
+  9.330078125,
+  12.154296875,
+  11.93798828125
+ ],
+ "processes": 2
+}
