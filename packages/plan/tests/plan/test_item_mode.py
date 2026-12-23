@@ -233,6 +233,24 @@ def test_the_personal_settings_are_read_from_the_project_asked_about(
     }
 
 
+def test_no_personal_setting_is_read_from_notes_the_fetch_did_not_bring(
+    notes_repository: ScratchRepository,
+):
+    """
+    A setting an earlier fetch left in the clone may no longer be the one on the remote.
+    """
+    notes_repository.update_notes_branch_file(
+        relative_path=PlanProjectLocation.PERSONAL_PLAN_ITEM_MODES,
+        content=f'{PlanItemSkill.KICKOFF.setting_key} = "{ExecutionMode.PLAN}"\n',
+    )
+    personal_settings(notes_repository.project_root)
+    notes_repository.resolve_notes_remote_to(
+        remote=notes_repository.project_root / "gone.git"
+    )
+
+    assert personal_settings(notes_repository.project_root) == {}
+
+
 # %% refusals
 
 
