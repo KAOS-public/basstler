@@ -34,11 +34,14 @@ class PartialPlacement:
     """
 
     @property
-    def is_small(self) -> bool:
+    def stands(self) -> bool:
         """
-        Whether at most :data:`LARGEST_SHARE` of the changed lines is left out.
+        Whether at most :data:`LARGEST_SHARE` of the changed lines is left out and no
+        changed file misses anything then, those left out as the commit has them.
         """
-        return self.share_of(paths=self.left_out) <= LARGEST_SHARE
+        return self.share_of(
+            paths=self.left_out
+        ) <= LARGEST_SHARE and not self._paths_missing_something(left_out=self.left_out)
 
     @cached_property
     def commit(self) -> GitCommit:

@@ -105,7 +105,7 @@ class UnstackAnswer(JSONSerializable):
             return Standing.NOT_PROVEN
         if self.needed.stands_alone:
             return Standing.PROVEN if self.proof else Standing.UNTESTED
-        if self.partial.is_small:
+        if self.partial.stands:
             return Standing.IN_PART
         if self.needed.collides:
             return Standing.COLLIDES

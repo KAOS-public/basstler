@@ -165,3 +165,9 @@ No result of the odd half has been read, except step 1 and step 2 on `main` as s
   they and #238 above them leave the count of C there. The recorded search is not run again.
 - `data/two_hours_later.json` is the finished command's answer at 12:32 UTC, after two batches of eleven pull requests
   had merged. It was not planned here; it shows how fast an answer goes stale.
+
+**23 December 2026, 13:00 UTC: "stands but for a small part" fails its proof both times it was tried.** #600: its
+tests take a fixture that only the left-out `conftest.py` brings into their suite; step 2 knows that a fixture exists,
+not which suite sees it. #619: the file left out uses, as `main` has it, something #619 moves away. The second was a
+mistake of the program, which took "left out" for "in order"; it is corrected and tested. The first stays. The note
+before this one was written at 12:33, not 12:35, and it means eleven pull requests in two batches together.

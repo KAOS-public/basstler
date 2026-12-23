@@ -81,6 +81,23 @@ def test_a_small_part_in_the_way_is_named_and_left_out(opened_stack: OpenedStack
     assert left.paths == {PurePosixPath("src/library/window.py")}
 
 
+def test_a_file_left_out_that_loses_what_it_uses_keeps_the_change_from_standing(
+    opened_stack: OpenedStack,
+):
+    """
+    The lamp in the way uses, as the default branch has it, the shelf that is renamed.
+    """
+    opened_stack.write(branch=SampleBranch.LAMP_ON_THE_SHELF)
+    change = opened_stack.open(
+        SampleBranch.DIMMED_LAMP, SampleBranch.RENAMING_THE_SHELF
+    )
+
+    answer = opened_stack.search.answer(change=change)
+
+    assert answer.partial.left_out == {PurePosixPath("src/library/lamp.py")}
+    assert answer.standing is not Standing.IN_PART
+
+
 def test_a_large_part_in_the_way_is_not_left_out(opened_stack: OpenedStack):
     """
     A change of nothing but the file in the way needs the one below.

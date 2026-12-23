@@ -52,6 +52,16 @@ class SampleBranch(StrEnum):
     The same change of the lamp, small beside the window it adds.
     """
 
+    LAMP_ON_THE_SHELF = "lamp-on-the-shelf"
+    """
+    Has the lamp use the shelf.
+    """
+
+    RENAMING_THE_SHELF = "renaming-the-shelf"
+    """
+    Renames the shelf, brightens the lamp without it and adds a window.
+    """
+
     READING_THE_CATALOGUE = "reading-the-catalogue"
     """
     Adds a desk using the catalogue, in a file of its own.
