@@ -1,0 +1,114 @@
+{
+ "answer": {
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 11,
+  "duration_ms": 125521,
+  "total_cost_usd": 0.20325079999999998,
+  "usage": {
+   "input_tokens": 18,
+   "cache_creation_input_tokens": 31043,
+   "cache_read_input_tokens": 185228,
+   "output_tokens": 6052,
+   "output_tokens_details": {
+    "thinking_tokens": 2930
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 31043,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 254,
+     "cache_read_input_tokens": 35858,
+     "cache_creation_input_tokens": 1939,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 1939
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "result": "I fixed one problem: my `revision=` change would have broken any adapter-only ColQwen3.5 repo, because `transformers` 5.27 also applies that commit to the base model.\nThe loader now withholds it from the model for adapter repos (keeping it for full checkpoints and the processor); both cases are tested and pass, ruff is clean, nothing committed.\nOffline, I couldn't check the new Vultron SHAs or repo layouts, or load a real model (`colpali_engine` isn't installed).\nLeft alone: the shared `ColPaliEngineWrapper` still loads processors without `revision`; that predates this PR and is worth a follow-up.",
+  "structured_output": null,
+  "permission_denials": []
+ },
+ "errors": "",
+ "steps": [
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "git show HEAD && git log --oneline | head -3 && ls && cat AGENTS.md CLAUDE.md 2>/dev/null | head -80"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat mteb/models/model_implementations/colqwen_models.py; ls docs docs/contributing; ls tests/test_models"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "grep -rn -i \"vultr\" --include=* -I . 2>/dev/null | grep -v \"^./.git/\" | head -30; python -c \"import colpali_engine; print(colpali_engine.__file__)\"; python -m pytest -q tests/test_models/test_colqwen_models.py 2>&1 | tail -5; cat docs/contributing/adding_a_model.md"
+   }
+  },
+  {
+   "tool": "Read",
+   "input": {
+    "file_path": "/work/repository/mteb/models/model_implementations/colqwen_models.py",
+    "limit": 320
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "cat mteb/models/model_implementations/colpali_models.py | sed -n 1,110p; grep -n \"from_pretrained\\|class \\|adapter_kwargs\" mteb/models/model_implementations/colqwen_models.py; grep -n \"revision\" mteb/models/model_implementations/colqwen_models.py | head -60"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nimport transformers,inspect,re\nprint(transformers.__version__, transformers.__file__)\nfrom transformers import PreTrainedModel\nsrc=inspect.getsource(PreTrainedModel.from_pretrained).split(\"\\n\")\nfor i,l in enumerate(src):\n    if re.search(r\"revision|adapter|base_model_name\", l): print(i,l)\nE\npip list 2>/dev/null | grep -i -E \"peft|colpali|transformers\"; grep -n \"colpali\" -A3 pyproject.toml | head -30\nsed -n 325,365p mteb/models/model_implementations/colqwen_models.py; sed -n 750,780p mteb/models/model_implementations/colqwen_models.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nimport inspect\nfrom transformers import PreTrainedModel\nfrom transformers.utils import peft_utils\nimport transformers.modeling_utils as m\nsrc=inspect.getsource(PreTrainedModel.from_pretrained).split(\"\\n\")\nprint(\"\\n\".join(src[255:385]))\nfor n in (\"maybe_load_adapters\",):\n    print(inspect.getsource(getattr(m,n)))\nfrom transformers.utils import hub\nprint(inspect.getsource(m.resolve_revision))\nE\ngrep -n -A8 \"transformers\" uv.lock | grep -m10 'name = \"transformers\"' -A2; grep -n \"ColQwen3_5Wrapper\\|loader=Col\\|name=\\\"\" mteb/models/model_implementations/colqwen_models.py"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nimport inspect\nfrom transformers import PreTrainedModel\nimport transformers.modeling_utils as m\nsrc=inspect.getsource(PreTrainedModel.from_pretrained).split(\"\\n\")\nprint(\"\\n\".join(src[344:378]))\nprint(inspect.getsource(m.maybe_load_adapters))\nE\ngrep -A2 -m3 '^name = \"transformers\"' uv.lock; grep -n -A2 '^name = \"colpali-engine\"' uv.lock; grep -n \"loader=\\|    name=\\\"\" mteb/models/model_implementations/col{qwen,pali}_models.py | head -50"
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "sed -n 695,750p mteb/models/model_implementations/colqwen_models.py; sed -n 830,930p mteb/models/model_implementations/colqwen_models.py; ls ~/.cache/huggingface/hub 2>/dev/null | head; python -c \"from transformers.utils.peft_utils import find_adapter_config_file as f; import inspect; print(inspect.signature(f))\""
+   }
+  },
+  {
+   "tool": "Bash",
+   "input": {
+    "command": "python - <<'E'\nfrom pathlib import Path\np=Path(\"mteb/models/model_implementations/colqwen_models.py\")\ns=p.read_text()\ns=s.replace('''        from colpali_engine.models import ColQwen3_5, ColQwen3_5Processor\n\n        self.device''','''        from colpali_engine.models import ColQwen3_5, ColQwen3_5Processor\n        from transformers.utils.peft_utils import find_adapter_config_file\n\n        self.device''')\ns=s.replace('''        self.model = ColQwen3_5.from_pretrained(\n            model_name,\n            revision=revision,\n''','''        # For adapter repos, `revision` must not reach the base model, as the commit\n        # only exists in the adapter repo. Full checkpoints need it to pin the weights.\n        is_adapter = find_adapter_config_file(\n            model_name, revision=revision, token=kwargs.get(\"token\")\n        )\n        model_revision = {} if is_adapter else {\"revision\": revision}\n\n        self.model = ColQwen3_5.from_pretrained(\n            model_name,\n            **model_revision,\n''')\np.write_text(s)\n\np=Path(\"tests/test_models/test_colqwen_models.py\")\ns=p.read_text()\ns=s.replace('''from unittest.mock import Mock\n\nfrom''','''from unittest.mock import Mock\n\nimport pytest\n\nfrom''')\ns=s.replace('''def test_colqwen3_5_wrapper_forwards_revision(monkeypatch):''','''@pytest.mark.parametrize(\n    (\"adapter_config\", \"model_revision\"),\n    [\n        (None, {\"revision\": \"registered-revision\"}),\n        (\"adapter_config.json\", {}),\n    ],\n    ids=[\"full_checkpoint\", \"adapter\"],\n)\ndef test_colqwen3_5_wrapper_forwards_revision(\n    monkeypatch, adapter_config, model_revision\n):''')\ns=s.replace('''\n    ColQwen3_5Wrapper(model_name''','''    find_adapter = Mock(return_value=adapter_config)\n    monkeypatch.setattr(\n        \"transformers.utils.peft_utils.find_adapter_config_file\", find_adapter\n    )\n\n    ColQwen3_5Wrapper(model_name''')\ns=s.replace('''        revision=revision,\n        device_map''','''        **model_revision,\n        device_map''')\ns=s.replace('''    model.eval.assert_called_once_with()''','''    model.eval.assert_called_once_with()\n    find_adapter.assert_called_once_with(model_name, revision=revision, token=None)''')\np.write_text(s)\nE\npython -m pytest -q tests/test_models/test_colqwen_models.py 2>&1 | grep -E \"passed|failed|Error\"; git diff --stat; which ruff && ruff check mteb/models/model_implementations/colqwen_models.py tests/test_models/test_colqwen_models.py && ruff format --check mteb tests/test_models"
+   }
+  }
+ ],
+ "seconds": 126.4,
+ "case": "mteb-5378",
+ "arm": "R",
+ "edits": "diff --git a/mteb/models/model_implementations/colqwen_models.py b/mteb/models/model_implementations/colqwen_models.py\nindex 3d5f690..544ea6d 100644\n--- a/mteb/models/model_implementations/colqwen_models.py\n+++ b/mteb/models/model_implementations/colqwen_models.py\n@@ -91,12 +91,20 @@ class ColQwen3_5Wrapper(AbsEncoder):  # noqa: N801\n         **kwargs: Any,\n     ):\n         from colpali_engine.models import ColQwen3_5, ColQwen3_5Processor\n+        from transformers.utils.peft_utils import find_adapter_config_file\n \n         self.device = device or (\"cuda\" if torch.cuda.is_available() else \"cpu\")\n \n+        # For adapter repos, `revision` must not reach the base model, as the commit\n+        # only exists in the adapter repo. Full checkpoints need it to pin the weights.\n+        is_adapter = find_adapter_config_file(\n+            model_name, revision=revision, token=kwargs.get(\"token\")\n+        )\n+        model_revision = {} if is_adapter else {\"revision\": revision}\n+\n         self.model = ColQwen3_5.from_pretrained(\n             model_name,\n-            revision=revision,\n+            **model_revision,\n             device_map=self.device,\n             adapter_kwargs={\"revision\": revision},\n             **kwargs,\ndiff --git a/tests/test_models/test_colqwen_models.py b/tests/test_models/test_colqwen_models.py\nindex 47a4b0e..5415449 100644\n--- a/tests/test_models/test_colqwen_models.py\n+++ b/tests/test_models/test_colqwen_models.py\n@@ -4,10 +4,22 @@ import sys\n from types import ModuleType\n from unittest.mock import Mock\n \n+import pytest\n+\n from mteb.models.model_implementations.colqwen_models import ColQwen3_5Wrapper\n \n \n-def test_colqwen3_5_wrapper_forwards_revision(monkeypatch):\n+@pytest.mark.parametrize(\n+    (\"adapter_config\", \"model_revision\"),\n+    [\n+        (None, {\"revision\": \"registered-revision\"}),\n+        (\"adapter_config.json\", {}),\n+    ],\n+    ids=[\"full_checkpoint\", \"adapter\"],\n+)\n+def test_colqwen3_5_wrapper_forwards_revision(\n+    monkeypatch, adapter_config, model_revision\n+):\n     revision = \"registered-revision\"\n     model_name = \"org/model\"\n     model = Mock()\n@@ -22,12 +34,16 @@ def test_colqwen3_5_wrapper_forwards_revision(monkeypatch):\n     engine_module.models = models_module\n     monkeypatch.setitem(sys.modules, \"colpali_engine\", engine_module)\n     monkeypatch.setitem(sys.modules, \"colpali_engine.models\", models_module)\n+    find_adapter = Mock(return_value=adapter_config)\n+    monkeypatch.setattr(\n+        \"transformers.utils.peft_utils.find_adapter_config_file\", find_adapter\n+    )\n \n     ColQwen3_5Wrapper(model_name, revision=revision, device=\"cpu\")\n \n     model_class.from_pretrained.assert_called_once_with(\n         model_name,\n-        revision=revision,\n+        **model_revision,\n         device_map=\"cpu\",\n         adapter_kwargs={\"revision\": revision},\n     )\n@@ -35,3 +51,4 @@ def test_colqwen3_5_wrapper_forwards_revision(monkeypatch):\n         model_name, revision=revision\n     )\n     model.eval.assert_called_once_with()\n+    find_adapter.assert_called_once_with(model_name, revision=revision, token=None)\n"
+}
