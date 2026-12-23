@@ -601,6 +601,14 @@ def tests_of_planted(
     }
 
 
+def cannot_load(run: Recording) -> bool:
+    """
+    :return: Whether a test file of a run could not be loaded, so none of its tests ran.
+    """
+    output = (run.directories[0] / "output.txt").read_text(encoding="utf-8")
+    return "ERROR collecting" in output
+
+
 @app.command(name="nearby-tests")
 def measure_nearby_tests(
     *,
@@ -663,16 +671,28 @@ def measure_nearby_tests(
                 limits=RecordingLimits(),
             )
             passed = [test for test, end in again.outcomes.items() if end == "passed"]
+            breaks_loading = cannot_load(run) and not cannot_load(
+                checkout.run_tests(
+                    "loading",
+                    files=files,
+                    processes=processes,
+                    seconds=seconds,
+                    limits=RecordingLimits(),
+                    options=("--collect-only",),
+                )
+            )
+            caught = breaks_loading or bool(set(failed) & set(passed))
             kept.write(
                 name,
                 {
-                    "caught": bool(set(failed) & set(passed)),
+                    "caught": caught,
+                    "breaks_loading": breaks_loading,
                     "caught_by": sorted(set(failed) & set(passed)),
                     "files": [file.as_posix() for file in files],
                     "tests_run": len(run.outcomes),
                 },
             )
-            print(name, bool(set(failed) & set(passed)), len(run.outcomes), flush=True)
+            print(name, caught, len(run.outcomes), flush=True)
             git.run(
                 "worktree",
                 "remove",
