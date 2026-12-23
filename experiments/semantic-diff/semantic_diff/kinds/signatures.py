@@ -35,7 +35,12 @@ from semantic_diff.source_file import (
     code_of,
 )
 
-ANNOTATION_READERS = ("get_type_hints", "signature", "__annotations__", "singledispatch")
+ANNOTATION_READERS = (
+    "get_type_hints",
+    "signature",
+    "__annotations__",
+    "singledispatch",
+)
 """
 The words that show a repository reading annotations while it runs.
 """
@@ -339,9 +344,7 @@ class AddParameter(ActionInPlaces):
         :param after: The parameter the new one goes after.
         :return: The edit adding it, ``None`` when it has no place there.
         """
-        if self.name in signature.by_name or (
-            after and after not in signature.by_name
-        ):
+        if self.name in signature.by_name or (after and after not in signature.by_name):
             return None
         written = signature.written
         index = signature.index_by_name[after] + 1 if after else 0
@@ -386,11 +389,10 @@ class AddParameter(ActionInPlaces):
             )
             if self.kind is not ParameterKind.KEYWORD_ONLY and not is_last:
                 return Judgement(
-                    Effect.CHANGES, "arguments passed by place land on another parameter"
+                    Effect.CHANGES,
+                    "arguments passed by place land on another parameter",
                 )
-            used = {
-                one.id for one in ast.walk(node) if isinstance(one, ast.Name)
-            }
+            used = {one.id for one in ast.walk(node) if isinstance(one, ast.Name)}
             if (
                 self.name in used
                 or node.decorator_list
@@ -463,8 +465,10 @@ class RemoveParameter(ActionInPlaces):
                 )
                 edit = CharacterEdit(span, "")
             elif is_last_keyword:
-                start = written.pieces[index - 2].end if index > 1 else (
-                    written.inside.start
+                start = (
+                    written.pieces[index - 2].end
+                    if index > 1
+                    else (written.inside.start)
                 )
                 edit = CharacterEdit(
                     CharacterSpan(start, written.pieces[index].end), ""
@@ -584,8 +588,12 @@ class ChangeDefault(SignatureEdit):
 
     def judge(self, transition: Transition) -> Judgement:
         if not self.before:
-            return Judgement(Effect.CHANGES, "calls that failed before are accepted now")
-        return Judgement(Effect.CHANGES, "a call that does not pass it does something else")
+            return Judgement(
+                Effect.CHANGES, "calls that failed before are accepted now"
+            )
+        return Judgement(
+            Effect.CHANGES, "a call that does not pass it does something else"
+        )
 
 
 class ChangeAnnotation(SignatureEdit):
@@ -602,7 +610,11 @@ class ChangeAnnotation(SignatureEdit):
         changed = []
         for pair in SignaturePair.found(recognition):
             parts = [
-                (one.name, one.node.annotation, pair.after.by_name[one.name].node.annotation)
+                (
+                    one.name,
+                    one.node.annotation,
+                    pair.after.by_name[one.name].node.annotation,
+                )
                 for one in pair.before.parameters
                 if one.name in pair.after.by_name
             ]
@@ -674,11 +686,14 @@ class ChangeAnnotation(SignatureEdit):
             source = transition.head.files.get(place.file)
             if source is None or not self.are_unread(source):
                 return Judgement(
-                    Effect.UNKNOWN, "Python evaluates the type when it reads the function"
+                    Effect.UNKNOWN,
+                    "Python evaluates the type when it reads the function",
                 )
         if any(map(transition.repository.mentions_after, ANNOTATION_READERS)):
             return Judgement(Effect.UNKNOWN, "the repository reads types while it runs")
-        return Judgement(Effect.KEEPS, "no library reads the types while the program runs")
+        return Judgement(
+            Effect.KEEPS, "no library reads the types while the program runs"
+        )
 
     @staticmethod
     def are_unread(source: SourceFile) -> bool:
@@ -797,7 +812,8 @@ class AddDecorator(DecoratorAction):
             start = source.line_starts[line - 1]
             edits.setdefault(place.definition.file, []).append(
                 CharacterEdit(
-                    CharacterSpan(start, start), f"{' ' * node.col_offset}@{self.text}\n"
+                    CharacterSpan(start, start),
+                    f"{' ' * node.col_offset}@{self.text}\n",
                 )
             )
         return code.edited(edits)
@@ -910,7 +926,9 @@ class ChangeBases(ActionInPlaces):
             signs = source.signs_in(start, source.span_of(node.body[0]).start)
             first = signs[1].span.end
             if node.type_params:
-                first = source.text.index("]", source.span_of(node.type_params[-1]).end) + 1
+                first = (
+                    source.text.index("]", source.span_of(node.type_params[-1]).end) + 1
+                )
             last = [sign for sign in signs if sign.text == ":"][-1].span.start
             text = f"({self.after})" if self.after else ""
             edits.setdefault(place.file, []).append(

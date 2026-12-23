@@ -41,7 +41,8 @@ def elements_of(node: ElementHolder) -> list[ast.expr | ast.keyword]:
 @dataclass(frozen=True)
 class CommaList:
     """
-    The pieces of such a list, found by the commas outside of the syntax tree nodes in it.
+    The pieces of such a list, found by the commas outside of the syntax tree nodes in
+    it.
     """
 
     source: SourceFile
@@ -178,5 +179,3 @@ class CommaList:
         else:
             span = CharacterSpan(self.pieces[index - 1].end, self.pieces[index].end)
         return CharacterEdit(span, "")
-
-

@@ -1,0 +1,15 @@
+"""
+One room.
+"""
+
+
+class Room:
+    """
+    A room with a temperature.
+    """
+
+    def __init__(self, temperature):
+        self.temperature = temperature
+
+    def is_hot(self):
+        return self.temperature > 30

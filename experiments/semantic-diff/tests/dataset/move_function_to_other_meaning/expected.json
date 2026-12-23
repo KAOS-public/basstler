@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Move `is_hot` from metric.py to imperial.py",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

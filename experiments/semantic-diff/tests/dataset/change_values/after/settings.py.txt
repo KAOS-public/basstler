@@ -1,0 +1,8 @@
+RETRIES = 5
+TIMEOUT = 10
+CACHE = None
+
+
+class Settings:
+    size = 4
+    colour = "red"

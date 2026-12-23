@@ -1,0 +1,12 @@
+import functools
+
+
+class Heater:
+    def warm(self, room, degrees: float, log=None):
+        room.temperature += degrees
+
+
+class Cooler(Heater):
+    @functools.cache
+    def cool(self, room):
+        room.temperature -= 1

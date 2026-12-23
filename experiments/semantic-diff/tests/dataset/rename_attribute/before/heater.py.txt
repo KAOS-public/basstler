@@ -1,0 +1,6 @@
+class Room:
+    def __init__(self, temperature):
+        self.temp = temperature
+
+    def warm(self):
+        self.temp += 1

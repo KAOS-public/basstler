@@ -5,7 +5,6 @@ Every place a file writes a name, and what part the name plays there.
 from __future__ import annotations
 
 import ast
-import re
 import tokenize
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -13,6 +12,11 @@ from enum import StrEnum
 from functools import cached_property
 
 from basstler.code_catalogue.python_source import ParsedSource
+from basstler.regular_expression import (
+    CharacterClass,
+    RegularExpression,
+    Separator,
+)
 
 from semantic_diff.definitions import AddressedDefinitions
 from semantic_diff.source_file import (
@@ -21,9 +25,18 @@ from semantic_diff.source_file import (
     SourceFile,
 )
 
-WORD = re.compile(r"[^\W\d]\w*")
+WORD = CharacterClass.WORD_CHARACTER.one_or_more().compiled()
 """
-A word that could be a name.
+A word, which is a name unless it starts with a digit.
+"""
+
+DEFINING_WORD = RegularExpression.sequence(
+    RegularExpression.sequence("async", Separator.WHITESPACE.one_or_more()).optional(),
+    RegularExpression.either("def", "class"),
+    Separator.WHITESPACE.one_or_more(),
+).compiled()
+"""
+What stands before the name of a function or class where it is defined.
 """
 
 
@@ -161,10 +174,14 @@ class NameOccurrences:
             )
         elif isinstance(node, ast.keyword) and node.arg is not None:
             start = source.span_of(node).start
-            yield node.arg, NameRole.KEYWORD, CharacterSpan(start, start + len(node.arg))
+            yield (
+                node.arg,
+                NameRole.KEYWORD,
+                CharacterSpan(start, start + len(node.arg)),
+            )
         elif isinstance(node, DEFINITION_NODES):
             start = source.span_of(node).start
-            keyword = re.compile(r"(async\s+def|def|class)\s+").match(source.text, start)
+            keyword = DEFINING_WORD.match(source.text, start)
             if keyword:
                 yield (
                     node.name,
@@ -218,6 +235,8 @@ class NameOccurrences:
             start = self.source.line_starts[token.start[0] - 1] + token.start[1]
             address = self.address_at(token.start[0])
             for word in WORD.finditer(token.string):
+                if not word.group().isidentifier():
+                    continue
                 yield NameOccurrence(
                     word.group(),
                     role,

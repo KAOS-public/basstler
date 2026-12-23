@@ -1,0 +1,19 @@
+{
+  "actions": [
+    {
+      "sentence": "Replace `float(room.temperature)` with `room.read()` in 2 places of warm, cool",
+      "effect": "changes behaviour"
+    },
+    {
+      "sentence": "Take `int(…)` away from around `room.height` in cool",
+      "effect": "changes behaviour"
+    },
+    {
+      "sentence": "Remove `20` from a list in warm",
+      "effect": "changes behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

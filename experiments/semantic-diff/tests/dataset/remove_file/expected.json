@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Remove file old_heater.py",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

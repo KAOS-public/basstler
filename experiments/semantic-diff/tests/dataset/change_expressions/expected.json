@@ -1,0 +1,31 @@
+{
+  "actions": [
+    {
+      "sentence": "Pass argument 2 of `log` by its name `level` in 1 call of warm",
+      "effect": "unknown"
+    },
+    {
+      "sentence": "Change `\"too hot\"` to `\"much too hot\"` in warm",
+      "effect": "changes behaviour"
+    },
+    {
+      "sentence": "Use `room.degrees` instead of `room.temperature` in cool",
+      "effect": "unknown"
+    },
+    {
+      "sentence": "Put `float(…)` around `read(room, \"warm\")` in warm",
+      "effect": "changes behaviour"
+    },
+    {
+      "sentence": "Change `room.temperature > limit` to `room.temperature >= limit` in warm",
+      "effect": "changes behaviour"
+    },
+    {
+      "sentence": "Add `\"cellar\"` to a list in warm",
+      "effect": "changes behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

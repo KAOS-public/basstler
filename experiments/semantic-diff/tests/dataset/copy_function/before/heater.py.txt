@@ -1,0 +1,6 @@
+def warm(room, degrees):
+    before = room.temperature
+    room.temperature += degrees
+    room.log("warm", before, room.temperature)
+    room.save()
+    return room.temperature

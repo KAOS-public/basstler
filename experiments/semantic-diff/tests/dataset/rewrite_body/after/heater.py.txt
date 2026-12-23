@@ -1,0 +1,4 @@
+def average(rooms):
+    if not rooms:
+        raise ValueError("no rooms")
+    return statistics.fmean(room.temperature for room in rooms)

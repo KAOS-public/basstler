@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import ast
 import io
-import re
 import tokenize
 import warnings
 from bisect import bisect_left
@@ -18,6 +17,12 @@ from hashlib import blake2b
 from pathlib import PurePosixPath
 
 from basstler.code_catalogue.python_source import ParsedSource
+from basstler.regular_expression import (
+    CharacterClass,
+    CharacterSet,
+    RegularExpression,
+    Separator,
+)
 
 DefinitionNode = ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef
 """
@@ -34,10 +39,32 @@ DEFINITION_NODES = (*FUNCTION_NODES, ast.ClassDef)
 The nodes defining a function or a class.
 """
 
-LINE_BREAK = re.compile(r"\r\n|\r|\n")
+LINE_BREAK = RegularExpression.either("\r\n", "\r", "\n").compiled()
 """
 What Python ends a line with; unlike :meth:`str.splitlines` it keeps form feeds in
 their line.
+"""
+
+CODE_TOKEN = RegularExpression.either(
+    CharacterClass.WORD_CHARACTER.one_or_more(),
+    CharacterSet.any_except(CharacterClass.WORD_CHARACTER, Separator.WHITESPACE),
+).compiled()
+"""
+A word, or a sign that is neither a word nor white space.
+"""
+
+LAYOUT_TOKENS = frozenset(
+    {
+        tokenize.COMMENT,
+        tokenize.NL,
+        tokenize.NEWLINE,
+        tokenize.INDENT,
+        tokenize.DEDENT,
+        tokenize.ENDMARKER,
+    }
+)
+"""
+The kinds of token that are no code: comments, and what only lays code out.
 """
 
 BLANK = " \t\f"
@@ -112,12 +139,13 @@ def code_of(node: ast.AST) -> str:
         elif isinstance(value, list):
             parts.append(str(len(value)))
             parts += [
-                code_of(one) if isinstance(one, ast.AST) else repr(one)
-                for one in value
+                code_of(one) if isinstance(one, ast.AST) else repr(one) for one in value
             ]
         else:
             parts.append(repr(value))
-    return blake2b("\0".join(parts).encode("utf-8", "surrogatepass"), digest_size=16).hexdigest()
+    return blake2b(
+        "\0".join(parts).encode("utf-8", "surrogatepass"), digest_size=16
+    ).hexdigest()
 
 
 def code_tokens(text: str) -> list[str]:
@@ -125,7 +153,7 @@ def code_tokens(text: str) -> list[str]:
     :param text: Some code.
     :return: Its words and signs, without white space.
     """
-    return re.findall(r"\w+|[^\w\s]", text)
+    return CODE_TOKEN.findall(text)
 
 
 @dataclass(frozen=True)
@@ -206,7 +234,9 @@ class SourceFile:
         before = text.encode("utf-8")[:byte_column].decode("utf-8")
         return self.line_starts[line - 1] + len(before)
 
-    def span_of(self, node: ast.expr | ast.stmt | ast.arg | ast.keyword) -> CharacterSpan:
+    def span_of(
+        self, node: ast.expr | ast.stmt | ast.arg | ast.keyword
+    ) -> CharacterSpan:
         """
         :param node: A node of the file that has a place.
         :return: The characters it is written with, without decorators.
@@ -272,14 +302,6 @@ class SourceFile:
         """
         The tokens that are code, with their places.
         """
-        layout = {
-            tokenize.COMMENT,
-            tokenize.NL,
-            tokenize.NEWLINE,
-            tokenize.INDENT,
-            tokenize.DEDENT,
-            tokenize.ENDMARKER,
-        }
         return tuple(
             WrittenToken(
                 token.string,
@@ -289,7 +311,7 @@ class SourceFile:
                 ),
             )
             for token in self.tokens
-            if token.type not in layout
+            if token.type not in LAYOUT_TOKENS
         )
 
     def signs_in(self, start: int, end: int) -> tuple[WrittenToken, ...]:
@@ -365,7 +387,9 @@ class SourceFile:
                 if isinstance(value, list) and value and isinstance(value[0], ast.stmt):
                     yield value
                     pending.extend(value)
-                elif isinstance(value, list) and value and isinstance(
-                    value[0], ast.ExceptHandler | ast.match_case
+                elif (
+                    isinstance(value, list)
+                    and value
+                    and isinstance(value[0], ast.ExceptHandler | ast.match_case)
                 ):
                     pending.extend(value)

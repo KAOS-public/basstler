@@ -181,9 +181,7 @@ class BlockAction(ActionInPlaces):
         """
 
     def judge(self, transition: Transition) -> Judgement:
-        statement = ast.parse(
-            f"{self.opening}\n    pass\n{self.closing}"
-        ).body[0]
+        statement = ast.parse(f"{self.opening}\n    pass\n{self.closing}").body[0]
         if isinstance(statement, CONDITIONAL_NODES):
             return Judgement(Effect.CHANGES, "it decides whether the statements run")
         return Judgement(Effect.UNKNOWN, "what the block does around them is not read")

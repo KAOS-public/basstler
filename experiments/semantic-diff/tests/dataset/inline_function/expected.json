@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Inline `average_temperature`: 3 statements of it replace its call in report",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

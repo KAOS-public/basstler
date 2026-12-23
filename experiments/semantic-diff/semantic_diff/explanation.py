@@ -21,6 +21,7 @@ from semantic_diff.action import (
 )
 from semantic_diff.code_base import CodeBase
 from semantic_diff.distance import Distance, FileDifference
+from semantic_diff.kinds import kinds_in_order, recorded_action
 from semantic_diff.layout import Layout, layout_towards
 from semantic_diff.matching import DefinitionPair
 
@@ -75,7 +76,7 @@ class Step:
         :return: The step.
         """
         return cls(
-            Action.from_record(record),
+            recorded_action(record),
             Layout.from_json({"lines": record["layout"]}),
             Judgement.from_json(record["judgement"]) if record["judgement"] else None,
         )
@@ -255,7 +256,7 @@ class ExplanationSearch:
         reached = Reached(Recognition(self.base, self.head))
         for _ in range(self.most_rounds):
             before = reached
-            for kind in Action.kinds():
+            for kind in kinds_in_order():
                 reached = self.with_kind(reached, kind)
             if len(reached.steps) == len(before.steps):
                 break

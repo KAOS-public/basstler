@@ -1,0 +1,2 @@
+def coldest(rooms):
+    return min(rooms, key=lambda room: room.temperature)

@@ -1,0 +1,10 @@
+def warm(room, lock):
+    with lock:
+        room.temperature += 1
+        room.log("one degree")
+        room.save()
+
+
+def cool(room, lock):
+    room.temperature -= 1
+    room.log("one degree less")

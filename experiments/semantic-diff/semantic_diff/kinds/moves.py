@@ -57,8 +57,8 @@ class HeadPlaces:
     @cached_property
     def block_by_statement(self) -> dict[int, tuple[AlignedBlock, int]]:
         """
-        The block of each statement of the head in a matched definition, with its index in
-        it, by the identity of its node.
+        The block of each statement of the head in a matched definition, with its index
+        in it, by the identity of its node.
         """
         return {
             id(statement): (block, index)
@@ -66,7 +66,9 @@ class HeadPlaces:
             for index, statement in enumerate(block.after)
         }
 
-    def place_of(self, file: BlockPlace | DefinitionPlace, node: ast.stmt) -> BlockPlace | None:
+    def place_of(
+        self, file: BlockPlace | DefinitionPlace, node: ast.stmt
+    ) -> BlockPlace | None:
         """
         :param file: A place in the head's file holding the statement.
         :param node: A statement of the head.
@@ -75,9 +77,11 @@ class HeadPlaces:
         """
         if file.file not in self.recognition.state.files:
             is_top_level = node in self.recognition.head.files[file.file].tree.body
-            return BlockPlace(file.file, MODULE_ADDRESS, ("body",), 0) if (
-                is_top_level
-            ) else None
+            return (
+                BlockPlace(file.file, MODULE_ADDRESS, ("body",), 0)
+                if (is_top_level)
+                else None
+            )
         found = self.block_by_statement.get(id(node))
         return found[0].insertion_place(found[1]) if found else None
 
@@ -106,6 +110,9 @@ class MoveDefinition(Action):
 
     @classproperty
     def family(cls) -> Family:
+        """
+        Code goes elsewhere or is called otherwise.
+        """
         return Family.REORGANISING
 
     @classmethod
@@ -159,9 +166,9 @@ class MoveDefinition(Action):
         if insertion is None:
             return None
         edits = {self.source.file: removal}
-        edits[self.target.file] = edits.get(self.target.file, []) + insertion[
-            self.target.file
-        ]
+        edits[self.target.file] = (
+            edits.get(self.target.file, []) + insertion[self.target.file]
+        )
         return code.edited(edits)
 
     @property
@@ -252,22 +259,28 @@ class MovedNames:
             if name == node.name:
                 continue
             is_builtin = name in dir(builtins)
-            bound_old, bound_new = name in old_scope.bindings, name in new_scope.bindings
+            bound_old, bound_new = (
+                name in old_scope.bindings,
+                name in new_scope.bindings,
+            )
             if not bound_old and not bound_new and is_builtin:
                 continue
             sources = old_imports.sources_of(name), new_imports.sources_of(name)
             if len(sources[0]) != 1 or sources[0] != sources[1]:
                 return f"{quoted(name)} may mean something else in the new file"
             if any(
-                len(scope.bindings.get(name, ())) != 1 for scope in (old_scope, new_scope)
+                len(scope.bindings.get(name, ())) != 1
+                for scope in (old_scope, new_scope)
             ):
                 return f"{quoted(name)} is bound more than once"
         if self.transition.repository.mentions_after(f"{source.stem}.{node.name}"):
             return "its old place is still mentioned"
         table = after.definitions(source)
-        if table is not None and node.name not in NameScope.opened_by(
-            table.source.tree
-        ).bindings and self.transition.repository.mentions_after(source.stem):
+        if (
+            table is not None
+            and node.name not in NameScope.opened_by(table.source.tree).bindings
+            and self.transition.repository.mentions_after(source.stem)
+        ):
             return "somebody may still look for it in its old file"
         return self.early_names(node)
 
@@ -326,16 +339,12 @@ class MovedNames:
         :return: The names it writes; those it binds itself too, which only makes the
             check stricter.
         """
-        bound = {
-            one.arg for one in ast.walk(node) if isinstance(one, ast.arg)
-        } | {
+        bound = {one.arg for one in ast.walk(node) if isinstance(one, ast.arg)} | {
             one.id
             for one in ast.walk(node)
             if isinstance(one, ast.Name) and isinstance(one.ctx, ast.Store)
         }
-        return {
-            one.id for one in ast.walk(node) if isinstance(one, ast.Name)
-        } - bound
+        return {one.id for one in ast.walk(node) if isinstance(one, ast.Name)} - bound
 
 
 class RemoveDefinitions(Action):
@@ -359,6 +368,9 @@ class RemoveDefinitions(Action):
 
     @classproperty
     def is_removal(cls) -> bool:
+        """
+        It only takes something out.
+        """
         return True
 
     @classproperty
@@ -460,6 +472,9 @@ class MoveStatements(Action):
 
     @classproperty
     def family(cls) -> Family:
+        """
+        Code goes elsewhere or is called otherwise.
+        """
         return Family.REORGANISING
 
     @classproperty
@@ -518,9 +533,7 @@ class MoveStatements(Action):
         ):
             return None
         moved = block[self.source.index : self.source.index + self.count]
-        text = code.lines_of(
-            self.source.file, moved, indentation - block[0].col_offset
-        )
+        text = code.lines_of(self.source.file, moved, indentation - block[0].col_offset)
         removal = code.removal_edits(self.source.file, block, moved)
         insertion = code.insertion_edit(self.target, text)
         if removal is None or insertion is None:
@@ -536,7 +549,9 @@ class MoveStatements(Action):
         start = quoted(self.beginning)
         if source == target:
             return f"Move {statements} within {source.label}, starting {start}"
-        return f"Move {statements} from {source.label} to {target.label}, starting {start}"
+        return (
+            f"Move {statements} from {source.label} to {target.label}, starting {start}"
+        )
 
     def judge(self, transition: Transition) -> Judgement:
         return Judgement(Effect.UNKNOWN, "the statements run at another moment")
@@ -563,6 +578,9 @@ class RemoveStatement(ActionInPlaces):
 
     @classproperty
     def fewest_places(cls) -> int:
+        """
+        Two, as one place alone only repeats the lines.
+        """
         return 2
 
     @classmethod
@@ -677,27 +695,52 @@ class StatementRun:
     How many they are.
     """
 
+    ends_in_value: bool = False
+    """
+    Whether the function returns the value the last statement assigns.
+    """
+
     @staticmethod
     def found(
         block: AlignedBlock,
         statements: list[ast.stmt],
-        unpaired: tuple[int, ...],
-        wanted: list[ast.stmt],
+        differing: tuple[int, ...],
+        body: FunctionBody,
+        fewest_tokens: int,
     ) -> StatementRun | None:
         """
         :param block: A block of both versions.
         :param statements: The block's statements in one of them.
-        :param unpaired: The indexes of those the other version does not have.
-        :param wanted: The statements to look for.
-        :return: Where the block holds them one after the other, all unpaired.
+        :param differing: The indexes of those the other version does not hold.
+        :param body: The function to look for.
+        :param fewest_tokens: The fewest words and signs its statements must have.
+        :return: Where the block holds its statements one after the other, all differing;
+            its ``return`` may be left out, or stand there as an assignment.
         """
-        codes = [code_of(one) for one in wanted]
-        for index in unpaired:
-            run = range(index, index + len(codes))
-            if set(run) <= set(unpaired) and codes == [
-                code_of(statements[one]) for one in run
-            ]:
-                return StatementRun(block, index, len(codes))
+        returned = body.returned
+        forms = [(body.statements, None), (body.before_return, None)]
+        if returned is not None and returned.value is not None:
+            forms.insert(1, (body.before_return, code_of(returned.value)))
+        for wanted, value in forms:
+            codes = [code_of(one) for one in wanted]
+            text = "\n".join(
+                ast.unparse(one) for one in (body.statements if value else wanted)
+            )
+            if len(code_tokens(text)) < fewest_tokens:
+                continue
+            count = len(codes) + bool(value)
+            for index in differing:
+                run = range(index, index + count)
+                if not set(run) <= set(differing):
+                    continue
+                if codes != [code_of(statements[one]) for one in run[: len(codes)]]:
+                    continue
+                last = statements[run[-1]]
+                if value and not (
+                    isinstance(last, ast.Assign) and code_of(last.value) == value
+                ):
+                    continue
+                return StatementRun(block, index, count, bool(value))
         return None
 
 
@@ -708,6 +751,9 @@ class FunctionBoundary(Action):
 
     @classproperty
     def family(cls) -> Family:
+        """
+        Code goes elsewhere or is called otherwise.
+        """
         return Family.REORGANISING
 
     @classproperty
@@ -744,6 +790,11 @@ class ExtractFunction(FunctionBoundary):
     count: int
     """
     How many they are.
+    """
+
+    ends_in_value: bool
+    """
+    Whether the function returns the value the last of them assigns.
     """
 
     target: BlockPlace
@@ -787,53 +838,46 @@ class ExtractFunction(FunctionBoundary):
             body = FunctionBody(definition.node)
             if target is None:
                 continue
-            for wanted, returned in (
-                (body.statements, None),
-                (body.before_return, body.returned),
-            ):
-                text = "\n".join(ast.unparse(one) for one in wanted)
-                if len(code_tokens(text)) < cls.fewest_tokens:
+            if not body.statements:
+                continue
+            for block in recognition.aligned.blocks:
+                calls = [
+                    block.after[index]
+                    for index in block.differing_after
+                    if FunctionBody.calls(block.after[index], definition.name)
+                ]
+                if not calls:
                     continue
-                for block in recognition.aligned.blocks:
-                    run = StatementRun.found(
-                        block, block.before, block.only_before, wanted
-                    )
-                    calls = [
-                        block.after[index]
-                        for index in block.only_after
-                        if FunctionBody.calls(block.after[index], definition.name)
-                    ]
-                    if run is None or not calls:
-                        continue
-                    source = block.before_place
-                    header = ast.unparse(
-                        ast.FunctionDef(
-                            **{
-                                **vars(definition.node),
-                                "body": [ast.Pass()],
-                                "decorator_list": [],
-                            }
-                        )
-                        if isinstance(definition.node, ast.FunctionDef)
-                        else ast.AsyncFunctionDef(
-                            **{
-                                **vars(definition.node),
-                                "body": [ast.Pass()],
-                                "decorator_list": [],
-                            }
-                        )
-                    )
-                    yield cls(
-                        BlockPlace(source.file, source.address, source.steps, run.index),
-                        run.count,
-                        target,
-                        header.split("\n")[0].removesuffix(":"),
-                        tuple(
-                            ast.unparse(one) for one in definition.node.decorator_list
-                        ),
-                        ast.unparse(calls[0]),
-                        ast.unparse(returned) if returned else "",
-                    )
+                run = StatementRun.found(
+                    block,
+                    block.before,
+                    block.differing_before,
+                    body,
+                    cls.fewest_tokens,
+                )
+                if run is None:
+                    continue
+                source = block.before_place
+                adds_return = body.returned and run.count == len(body.before_return)
+                yield cls(
+                    BlockPlace(source.file, source.address, source.steps, run.index),
+                    run.count,
+                    run.ends_in_value,
+                    target,
+                    cls.header_of(definition.node),
+                    tuple(ast.unparse(one) for one in definition.node.decorator_list),
+                    ast.unparse(calls[0]),
+                    ast.unparse(body.returned) if adds_return else "",
+                )
+
+    @staticmethod
+    def header_of(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
+        """
+        :param node: A function.
+        :return: Its line from ``def`` up to its colon, on one line.
+        """
+        bare = type(node)(**{**vars(node), "body": [ast.Pass()], "decorator_list": []})
+        return ast.unparse(bare).split("\n")[0].removesuffix(":")
 
     @property
     def function(self) -> str:
@@ -854,11 +898,16 @@ class ExtractFunction(FunctionBoundary):
             return None
         moved = block[self.source.index : self.source.index + self.count]
         margin = " " * outer
-        body = code.lines_of(
-            self.source.file, moved, outer + 4 - block[0].col_offset
-        )
+        source = code.files[self.source.file]
+        kept = moved[:-1] if self.ends_in_value else moved
         text = "".join(f"{margin}@{one}\n" for one in self.decorators)
-        text += f"{margin}{self.header}:\n{body}"
+        text += f"{margin}{self.header}:\n"
+        if kept:
+            text += code.lines_of(
+                self.source.file, kept, outer + 4 - block[0].col_offset
+            )
+        if self.ends_in_value:
+            text += f"{margin}    return {source.written(moved[-1].value)}\n"
         if self.returned:
             text += f"{margin}    {self.returned}\n"
         insertion = code.definition_insertion(self.target, text)
@@ -904,6 +953,11 @@ class InlineFunction(FunctionBoundary):
     How many of its statements are kept, from the first after its documentation.
     """
 
+    ends_in_value: bool
+    """
+    Whether the last of them, a ``return``, becomes the value the call was assigned to.
+    """
+
     target: BlockPlace
     """
     The place before the statement calling it.
@@ -920,25 +974,32 @@ class InlineFunction(FunctionBoundary):
             if place in matcher.after_by_before or not definition.is_function:
                 continue
             body = FunctionBody(definition.node)
-            for wanted in (body.statements, body.before_return):
-                text = "\n".join(ast.unparse(one) for one in wanted)
-                if len(code_tokens(text)) < cls.fewest_tokens:
+            if not body.statements:
+                continue
+            for block in recognition.aligned.blocks:
+                calls = [
+                    index
+                    for index in block.differing_before
+                    if FunctionBody.calls(block.before[index], definition.name)
+                ]
+                if not calls:
                     continue
-                for block in recognition.aligned.blocks:
-                    run = StatementRun.found(block, block.after, block.only_after, wanted)
-                    calls = [
-                        index
-                        for index in block.only_before
-                        if FunctionBody.calls(block.before[index], definition.name)
-                    ]
-                    if run is None or not calls:
-                        continue
-                    target = block.before_place
-                    yield cls(
-                        place,
-                        run.count,
-                        BlockPlace(target.file, target.address, target.steps, calls[0]),
-                    )
+                run = StatementRun.found(
+                    block,
+                    block.after,
+                    block.differing_after,
+                    body,
+                    cls.fewest_tokens,
+                )
+                if run is None:
+                    continue
+                target = block.before_place
+                yield cls(
+                    place,
+                    run.count,
+                    run.ends_in_value,
+                    BlockPlace(target.file, target.address, target.steps, calls[0]),
+                )
 
     @property
     def function(self) -> str:
@@ -950,11 +1011,20 @@ class InlineFunction(FunctionBoundary):
         if definition is None or not block or self.target.index >= len(block):
             return None
         statements = FunctionBody(definition.node).statements[: self.count]
-        text = code.lines_of(
-            self.source.file,
-            statements,
-            block[0].col_offset - statements[0].col_offset,
-        )
+        kept = statements[:-1] if self.ends_in_value else statements
+        shift = block[0].col_offset - statements[0].col_offset
+        text = code.lines_of(self.source.file, kept, shift) if kept else ""
+        if self.ends_in_value:
+            calling = block[self.target.index]
+            last = statements[-1]
+            if not (isinstance(calling, ast.Assign) and isinstance(last, ast.Return)):
+                return None
+            targets = "".join(
+                f"{code.files[self.target.file].written(one)} = "
+                for one in calling.targets
+            )
+            value = code.files[self.source.file].written(last.value)
+            text += f"{' ' * block[0].col_offset}{targets}{value}\n"
         taken_out = code.removal_edits(
             self.source.file, definition.block, [definition.node]
         )

@@ -1,0 +1,15 @@
+{
+  "actions": [
+    {
+      "sentence": "Move `Room` from rooms.py to room.py",
+      "effect": "unknown"
+    },
+    {
+      "sentence": "Import `Room` from `room` instead of `rooms` in house.py",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

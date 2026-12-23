@@ -1,0 +1,5 @@
+from heater import warm
+
+
+def heat(rooms):
+    return [warm(room, 2) for room in rooms]

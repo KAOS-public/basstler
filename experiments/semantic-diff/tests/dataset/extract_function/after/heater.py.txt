@@ -1,0 +1,13 @@
+def average_temperature(rooms):
+    total = 0
+    for room in rooms:
+        total += room.temperature
+    average = total / len(rooms)
+    return average
+
+
+def report(rooms, output):
+    average = average_temperature(rooms)
+    output.write(f"average {average}")
+    output.write(f"rooms {len(rooms)}")
+    output.flush()

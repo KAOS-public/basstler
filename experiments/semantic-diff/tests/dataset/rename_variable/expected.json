@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Rename variable `x` of average to `total` in 3 places",
+      "effect": "keeps behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

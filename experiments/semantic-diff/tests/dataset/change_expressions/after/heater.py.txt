@@ -1,0 +1,14 @@
+def warm(room, log):
+    limit = room.limit or 30
+    if room.temperature >= limit:
+        log("much too hot")
+        return room.temperature
+    names = ["kitchen", "hall", "cellar"]
+    log(names, level=2)
+    room.temperature += float(read(room, "warm"))
+    return room.temperature
+
+
+def cool(room, log):
+    log("too cold")
+    return room.degrees

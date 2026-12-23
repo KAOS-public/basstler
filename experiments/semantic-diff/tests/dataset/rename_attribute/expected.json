@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Rename attribute `temp` of Room to `temperature` in 2 places",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

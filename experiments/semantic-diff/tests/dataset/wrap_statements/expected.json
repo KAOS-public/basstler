@@ -1,0 +1,15 @@
+{
+  "actions": [
+    {
+      "sentence": "Take 2 statements of cool out of `if room.is_open: …`",
+      "effect": "changes behaviour"
+    },
+    {
+      "sentence": "Put 3 statements of warm into `with lock: …`",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

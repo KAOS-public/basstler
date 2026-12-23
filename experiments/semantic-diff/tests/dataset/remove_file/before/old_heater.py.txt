@@ -1,0 +1,3 @@
+def warm(room):
+    room.degrees += 1
+    room.save_old()

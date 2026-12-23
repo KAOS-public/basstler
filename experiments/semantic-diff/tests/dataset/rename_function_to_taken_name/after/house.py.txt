@@ -1,0 +1,5 @@
+from heater import *
+
+
+def warm_up(house):
+    return [heat(room) for room in house]

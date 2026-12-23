@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Add `cool`, a copy of `warm` with `-=` for `+=`, `\"cool\"` for `\"warm\"`",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

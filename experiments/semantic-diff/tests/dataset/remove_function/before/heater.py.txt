@@ -1,0 +1,7 @@
+def warm(room, degrees):
+    room.temperature += degrees
+
+
+def unused(room):
+    room.temperature = 0
+    room.save()

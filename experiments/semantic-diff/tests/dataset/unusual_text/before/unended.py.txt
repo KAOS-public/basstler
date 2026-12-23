@@ -1,0 +1,2 @@
+LIMIT = 30
+"""a line without an end"""

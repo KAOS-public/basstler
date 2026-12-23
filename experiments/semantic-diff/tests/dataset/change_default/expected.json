@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Change the default of `degrees` of `warm` from `1` to `2`",
+      "effect": "changes behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

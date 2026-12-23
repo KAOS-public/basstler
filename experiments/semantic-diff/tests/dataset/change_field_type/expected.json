@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Change `limit: int = 0` to `limit: float | None = None` in Settings",
+      "effect": "changes behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

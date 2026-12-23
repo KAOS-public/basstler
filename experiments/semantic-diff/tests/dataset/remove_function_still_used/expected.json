@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Remove `reset` from heater.py",
+      "effect": "changes behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

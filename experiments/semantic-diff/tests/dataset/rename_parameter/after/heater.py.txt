@@ -1,0 +1,7 @@
+def warm(room, degrees):
+    room.temperature += degrees
+    return room.temperature + degrees
+
+
+def heat(room):
+    return warm(room, degrees=3)

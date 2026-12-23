@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Extract 2 statements of report into new `def average_temperature(rooms)`, called as `average = average_temperature(rooms)`",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

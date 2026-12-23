@@ -79,7 +79,11 @@ class WrittenDifference:
         """
         for comparison in recognition.aligned.comparisons:
             for difference in comparison.nodes:
-                yield cls(recognition, difference, recognition.head.files[comparison.head_file])
+                yield cls(
+                    recognition,
+                    difference,
+                    recognition.head.files[comparison.head_file],
+                )
 
     @property
     def file(self) -> SourceFile:
@@ -95,8 +99,9 @@ class WrittenDifference:
         """
         before = self.file.span_of(self.difference.before)
         after = self.head_file.span_of(self.difference.after)
-        first, second = self.bracketed(self.file, before), self.bracketed(
-            self.head_file, after
+        first, second = (
+            self.bracketed(self.file, before),
+            self.bracketed(self.head_file, after),
         )
         return (
             first[max(0, len(first) - len(second))],
@@ -119,9 +124,7 @@ class WrittenDifference:
             after = text[end:].lstrip()
             if not (before.endswith("(") and after.startswith(")")):
                 return found
-            found.append(
-                CharacterSpan(len(before) - 1, len(text) - len(after) + 1)
-            )
+            found.append(CharacterSpan(len(before) - 1, len(text) - len(after) + 1))
 
     @property
     def before(self) -> str:
@@ -217,6 +220,9 @@ class ChangeLiteral(Replacement):
 
     @classmethod
     def is_one(cls, before: ast.expr, after: ast.expr) -> bool:
+        """
+        :return: Whether both are plain values.
+        """
         return isinstance(before, ast.Constant) and isinstance(after, ast.Constant)
 
     @property
@@ -235,6 +241,9 @@ class UseOtherName(Replacement):
 
     @classmethod
     def is_one(cls, before: ast.expr, after: ast.expr) -> bool:
+        """
+        :return: Whether both are names, dotted or not.
+        """
         return is_dotted_name(before) and is_dotted_name(after)
 
     @property
@@ -244,6 +253,9 @@ class UseOtherName(Replacement):
         )
 
     def judge(self, transition: Transition) -> Judgement:
+        """
+        :return: Always unknown, as another name may stand for the same thing.
+        """
         return Judgement(Effect.UNKNOWN, "whether both mean the same is not checked")
 
 
@@ -258,6 +270,9 @@ class ChangeCalculation(Replacement):
 
     @classmethod
     def is_one(cls, before: ast.expr, after: ast.expr) -> bool:
+        """
+        :return: Whether both are of the same sort and have an operand in common.
+        """
         match before, after:
             case ast.Compare(), ast.Compare():
                 pass
@@ -295,11 +310,16 @@ class ReplaceExpression(Replacement):
 
     @classproperty
     def fewest_places(cls) -> int:
+        """
+        Two, as one place alone only repeats the lines.
+        """
         return 2
 
     @property
     def sentence(self) -> str:
-        return f"Replace {quoted(self.before)} with {quoted(self.after)} in {self.where}"
+        return (
+            f"Replace {quoted(self.before)} with {quoted(self.after)} in {self.where}"
+        )
 
 
 # %% wrapping

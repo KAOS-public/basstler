@@ -1,0 +1,5 @@
+from room import Room
+
+
+def build():
+    return Room(20)

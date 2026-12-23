@@ -1,0 +1,2 @@
+print "hello"
+LIMIT = 2

@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Remove parameter `by_hand` from `warm`",
+      "effect": "changes behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

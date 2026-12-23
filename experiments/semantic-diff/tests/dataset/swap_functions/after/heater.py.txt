@@ -1,0 +1,10 @@
+def cool(room, degrees):
+    room.temperature -= degrees
+    room.log(-degrees)
+    return room.temperature
+
+
+def warm(room, degrees):
+    room.temperature += degrees
+    room.log(degrees)
+    return room.temperature

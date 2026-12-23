@@ -1,0 +1,14 @@
+class Room:
+    """
+    A room with a temperature.
+    """
+
+    def __init__(self, temperature):
+        self.temperature = temperature
+
+    def is_hot(self):
+        return self.temperature > 30
+
+
+def coldest(rooms):
+    return min(rooms, key=lambda room: room.temperature)

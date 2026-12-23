@@ -1,0 +1,2 @@
+def warm(room, by_hand, degrees):
+    room.temperature += degrees

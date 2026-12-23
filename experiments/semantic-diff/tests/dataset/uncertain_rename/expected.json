@@ -1,0 +1,13 @@
+{
+  "actions": [],
+  "lines_left": 11,
+  "new_definitions": [
+    "New function ventilate, 7 lines to read"
+  ],
+  "possible_matches": [
+    [
+      "heater.py:warm",
+      "heater.py:ventilate"
+    ]
+  ]
+}

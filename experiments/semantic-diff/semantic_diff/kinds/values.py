@@ -121,7 +121,9 @@ class ChangeValue(ValueAction):
                         cls.text_of(
                             recognition.state.files[block.before_place.file], old
                         ),
-                        cls.text_of(recognition.head.files[block.after_place.file], new),
+                        cls.text_of(
+                            recognition.head.files[block.after_place.file], new
+                        ),
                     )
 
     def apply(self, code: CodeBase) -> CodeBase | None:
@@ -207,7 +209,9 @@ class AddValue(ValueAction):
             and not NameScope.opened_by(table.source.tree).imports_everything
             and not transition.repository.mentions_before(name)
         ):
-            return Judgement(Effect.KEEPS, "nothing in the repository used the name before")
+            return Judgement(
+                Effect.KEEPS, "nothing in the repository used the name before"
+            )
         return Judgement(
             Effect.UNKNOWN, "computing it may do something, or the name was used before"
         )

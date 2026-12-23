@@ -1,0 +1,7 @@
+import json
+import os
+from rooms import Room
+
+
+def read(text):
+    return Room(json.loads(text))

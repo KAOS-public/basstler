@@ -43,6 +43,9 @@ class ReformatStatements(Action):
 
     @classproperty
     def family(cls) -> Family:
+        """
+        Code goes elsewhere or is called otherwise.
+        """
         return Family.REORGANISING
 
     @classmethod
@@ -91,6 +94,9 @@ class MoveFile(Action):
 
     @classproperty
     def family(cls) -> Family:
+        """
+        Code goes elsewhere or is called otherwise.
+        """
         return Family.REORGANISING
 
     @classmethod
@@ -147,7 +153,8 @@ class MoveFile(Action):
 
     def judge(self, transition: Transition) -> Judgement:
         return Judgement(
-            Effect.UNKNOWN, "whoever imports or finds the file by its path has to follow"
+            Effect.UNKNOWN,
+            "whoever imports or finds the file by its path has to follow",
         )
 
 
@@ -163,10 +170,13 @@ class RemoveFile(Action):
 
     @classproperty
     def order(cls) -> int:
-        return 95
+        return 89
 
     @classproperty
     def is_removal(cls) -> bool:
+        """
+        It only takes something out.
+        """
         return True
 
     @classmethod

@@ -1,0 +1,8 @@
+def warm(room):
+    room.log(float(room.temperature), room.name)
+    room.limits = [10, 20, 30]
+
+
+def cool(room):
+    room.print(float(room.temperature))
+    return int(room.height)

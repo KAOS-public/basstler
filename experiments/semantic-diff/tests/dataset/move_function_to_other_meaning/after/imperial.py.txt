@@ -1,0 +1,5 @@
+LIMIT = 86
+
+
+def is_hot(room):
+    return room.temperature > LIMIT and not room.is_cooled

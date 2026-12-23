@@ -1,0 +1,6 @@
+from heater import reset
+
+
+def leave(rooms):
+    for room in rooms:
+        reset(room)

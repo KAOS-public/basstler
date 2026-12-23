@@ -111,7 +111,8 @@ class CopyDefinition(Action):
                 if (
                     substitutions := cls.substitutions_between(
                         cls.signs(
-                            recognition.state.files[one.file], matcher.before_places[one]
+                            recognition.state.files[one.file],
+                            matcher.before_places[one],
                         ),
                         signs,
                     )
@@ -179,7 +180,8 @@ class CopyDefinition(Action):
     def sentence(self) -> str:
         old_name = self.source.address.rpartition(".")[2]
         new_name = next(
-            (one.after for one in self.substitutions if one.before == old_name), old_name
+            (one.after for one in self.substitutions if one.before == old_name),
+            old_name,
         )
         others = ", ".join(
             f"{quoted(one.after)} for {quoted(one.before)}"

@@ -1,0 +1,5 @@
+def average(rooms):
+    total = 0
+    for room in rooms:
+        total += room.temperature
+    return total / len(rooms)

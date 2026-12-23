@@ -1,0 +1,6 @@
+def warm(room, siren):
+    room.temperature += 1
+    siren.ring(room)
+    room.save()
+    room.log("warmer", room.name, room.temperature, room.floor)
+    return siren.state

@@ -1,0 +1,6 @@
+limit = 30
+
+
+def is_hot(room):
+    limit = room.temperature
+    return limit > limit

@@ -1,6 +1,6 @@
 """
-The statements of matched definitions side by side, down to the smallest expressions that
-differ.
+The statements of matched definitions side by side, down to the smallest expressions
+that differ.
 """
 
 from __future__ import annotations
@@ -166,6 +166,35 @@ class AlignedBlock:
         paired = {second for _, second in self.pairs}
         return tuple(one for one in range(len(self.after)) if one not in paired)
 
+    @cached_property
+    def changed_pairs(self) -> tuple[tuple[int, int], ...]:
+        """
+        Those of :attr:`pairs` whose two statements differ.
+        """
+        return tuple(
+            (first, second)
+            for first, second in self.pairs
+            if code_of(self.before[first]) != code_of(self.after[second])
+        )
+
+    @cached_property
+    def differing_before(self) -> tuple[int, ...]:
+        """
+        The indexes of the state's statements the head's block does not hold as they
+        are.
+        """
+        changed = {first for first, _ in self.changed_pairs}
+        return tuple(sorted({*self.only_before, *changed}))
+
+    @cached_property
+    def differing_after(self) -> tuple[int, ...]:
+        """
+        The indexes of the head's statements the state's block does not hold as they
+        are.
+        """
+        changed = {second for _, second in self.changed_pairs}
+        return tuple(sorted({*self.only_after, *changed}))
+
     def insertion_index(self, index: int) -> int:
         """
         :param index: The index of a statement of the head.
@@ -217,8 +246,8 @@ class StatementPairing:
 
     lowest_similarity: float = 0.5
     """
-    The share of words two different statements must have in common to be taken
-    for each other.
+    The share of words two different statements must have in common to be taken for each
+    other.
     """
 
     largest_gap: int = 3600
@@ -245,7 +274,9 @@ class StatementPairing:
                     range(first, last), range(other_first, other_last), strict=True
                 )
             elif tag == "replace":
-                found += self.gap_pairs(range(first, last), range(other_first, other_last))
+                found += self.gap_pairs(
+                    range(first, last), range(other_first, other_last)
+                )
         return tuple(sorted(found))
 
     def gap_pairs(self, before: range, after: range) -> list[tuple[int, int]]:
@@ -287,7 +318,8 @@ class StatementPairing:
         ):
             return 0.0
         if isinstance(before, ast.Expr) and (
-            ParsedSource.is_documentation(before) != ParsedSource.is_documentation(after)
+            ParsedSource.is_documentation(before)
+            != ParsedSource.is_documentation(after)
         ):
             return 0.0
         matcher = SequenceMatcher(
@@ -369,6 +401,9 @@ class ExpressionComparison:
         """
         if code_of(before) == code_of(after):
             return
+        if self.is_inside(before, after) or self.is_inside(after, before):
+            self.add_node(before, after)
+            return
         if not self.has_same_shape(before, after):
             if type(before) is type(after) and isinstance(
                 before, ast.Call | ast.List | ast.Tuple | ast.Set | ast.Dict
@@ -381,6 +416,21 @@ class ExpressionComparison:
             self.children(before), self.children(after), strict=True
         ):
             self.compare(first, second)
+
+    @staticmethod
+    def is_inside(node: ast.AST, other: ast.AST) -> bool:
+        """
+        :param node: An expression, or anything else.
+        :param other: Another node.
+        :return: Whether the other is an expression holding the same code as the first.
+        """
+        if not (isinstance(node, ast.expr) and isinstance(other, ast.expr)):
+            return False
+        code = code_of(node)
+        return any(
+            isinstance(one, type(node)) and code_of(one) == code
+            for one in ast.walk(other)
+        )
 
     def add_node(self, before: ast.AST, after: ast.AST) -> None:
         """
@@ -418,7 +468,9 @@ class ExpressionComparison:
         if type(before) is not type(after):
             return False
         for name in before._fields:
-            first, second = (dict(ast.iter_fields(one)).get(name) for one in (before, after))
+            first, second = (
+                dict(ast.iter_fields(one)).get(name) for one in (before, after)
+            )
             if isinstance(first, list) and isinstance(second, list):
                 if len(first) != len(second) and not (
                     isinstance(before, ast.stmt) and name in {"body", "orelse"}
@@ -443,13 +495,14 @@ class ExpressionComparison:
 
     def compare_elements(self, before: ast.expr, after: ast.expr) -> None:
         """
-        Add two nodes with different lists of elements, or the two as a whole when what
-        they are applied to differs in kind.
+        Add two nodes with different lists of elements, and the two as a whole when they
+        also call different things.
 
         :param before: A call or literal of the state.
         :param after: One of the same type of the head.
         """
-        if isinstance(before, ast.Call):
+        if isinstance(before, ast.Call) and code_of(before.func) != code_of(after.func):
+            self.add_node(before, after)
             self.compare(before.func, after.func)
         self.elements.append(ElementDifference(self.holder, before, after))
 
@@ -460,8 +513,8 @@ class ExpressionComparison:
 @dataclass(frozen=True)
 class AlignedCode:
     """
-    The statements of every matched definition and module of the state beside those of the
-    head.
+    The statements of every matched definition and module of the state beside those of
+    the head.
     """
 
     state: CodeBase
@@ -509,8 +562,8 @@ class AlignedCode:
     @cached_property
     def blocks(self) -> tuple[AlignedBlock, ...]:
         """
-        Every block of statements of a matched definition whose two versions differ, with
-        the blocks inside matched statements.
+        Every block of statements of a matched definition whose two versions differ,
+        with the blocks inside matched statements.
         """
         found: list[AlignedBlock] = []
         for pair in self.definition_pairs:
@@ -642,8 +695,8 @@ class AlignedCode:
         comparison: ExpressionComparison, before: ast.stmt, after: ast.stmt
     ) -> None:
         """
-        Compare the parts of two statements of one kind that have different parts, such as
-        an assignment that gained an annotation.
+        Compare the parts of two statements of one kind that have different parts, such
+        as an assignment that gained an annotation.
 
         :param comparison: Where to add what differs.
         :param before: The statement of the state.

@@ -1,0 +1,5 @@
+import heater
+
+
+def heat(room):
+    return getattr(heater, "warm")(room, 2)

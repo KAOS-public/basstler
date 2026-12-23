@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Rename method `handle_data` of TitleReader to `read_data` in 1 place",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

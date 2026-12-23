@@ -1,0 +1,19 @@
+{
+  "actions": [
+    {
+      "sentence": "Remove decorator `@functools.cache` from `Heater.warm`",
+      "effect": "unknown"
+    },
+    {
+      "sentence": "Add decorator `@functools.cache` to `Cooler.cool`",
+      "effect": "unknown"
+    },
+    {
+      "sentence": "Give `Cooler` the bases `Heater`",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 2,
+  "new_definitions": [],
+  "possible_matches": []
+}

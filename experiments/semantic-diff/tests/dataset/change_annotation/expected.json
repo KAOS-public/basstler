@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Change the type of `degrees` of `warm` from `int` to `float`",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

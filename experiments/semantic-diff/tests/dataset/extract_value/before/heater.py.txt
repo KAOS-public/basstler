@@ -1,0 +1,5 @@
+def report(rooms, output):
+    total = sum(room.temperature for room in rooms if room.is_heated)
+    average = total / len(rooms)
+    output.write(f"average {average}")
+    output.write(f"rooms {len(rooms)}")

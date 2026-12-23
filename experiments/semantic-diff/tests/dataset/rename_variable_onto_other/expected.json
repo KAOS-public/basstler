@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Rename variable `x` of is_hot to `limit` in 2 places",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

@@ -1,0 +1,6 @@
+import rooms
+import setup_paths
+
+
+def read(text):
+    return rooms.read(text, setup_paths)

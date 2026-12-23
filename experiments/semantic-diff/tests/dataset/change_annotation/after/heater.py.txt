@@ -1,0 +1,2 @@
+def warm(room, degrees: float):
+    room.temperature += degrees

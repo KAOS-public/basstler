@@ -1,0 +1,10 @@
+def warm(room):
+    room.temperature += 1
+    room.log.flush()
+    return room
+
+
+def cool(room):
+    room.temperature -= 1
+    room.log.flush()
+    return room

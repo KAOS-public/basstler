@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Move 1 statement within warm, starting `room.log('warmer', room.name, room.tempe`",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

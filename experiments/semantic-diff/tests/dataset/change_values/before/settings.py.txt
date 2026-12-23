@@ -1,0 +1,7 @@
+RETRIES = 3
+TIMEOUT = 10
+VERBOSE = False
+
+
+class Settings:
+    size = 4

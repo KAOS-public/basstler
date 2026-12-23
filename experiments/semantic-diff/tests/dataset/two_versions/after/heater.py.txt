@@ -1,0 +1,8 @@
+class Heater:
+    def warm(self, room):
+        room.temperature += 1
+        room.save("warm")
+
+    def cool(self, room):
+        room.temperature -= 1
+        room.save("cool")

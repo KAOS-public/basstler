@@ -1,0 +1,8 @@
+def warm(room):
+    room.log(room.read(), room.name)
+    room.limits = [10, 30]
+
+
+def cool(room):
+    room.print(room.read())
+    return room.height

@@ -1,0 +1,19 @@
+{
+  "actions": [
+    {
+      "sentence": "Import `Room` from `house.rooms` instead of `rooms` in heater.py",
+      "effect": "unknown"
+    },
+    {
+      "sentence": "Add `import sys` to heater.py",
+      "effect": "keeps behaviour"
+    },
+    {
+      "sentence": "Remove `import os` from heater.py",
+      "effect": "keeps behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

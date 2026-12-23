@@ -311,6 +311,9 @@ class ImportAction(Action):
 
     @classproperty
     def family(cls) -> Family:
+        """
+        Code goes elsewhere or is called otherwise.
+        """
         return Family.REORGANISING
 
     @staticmethod
@@ -412,9 +415,7 @@ class ChangeImportSource(ActionInPlaces, ImportAction):
         edits = []
         for old, new in self.places:
             edits.append((old.file, editor.removal(old, self.names)))
-            edits.append(
-                (new.block.file, editor.addition(new, self.after, self.names))
-            )
+            edits.append((new.block.file, editor.addition(new, self.after, self.names)))
         return self.edited(code, edits)
 
     @property
@@ -545,7 +546,9 @@ class RemoveImport(ActionInPlaces, ImportAction):
 
     def judge(self, transition: Transition) -> Judgement:
         if not self.is_plain_library(self.module, self.names):
-            return Judgement(Effect.UNKNOWN, "loading the module may have done something")
+            return Judgement(
+                Effect.UNKNOWN, "loading the module may have done something"
+            )
         bound = self.bound_names(self.names)
         for place in self.places:
             table = transition.head.occurrences(place.file)

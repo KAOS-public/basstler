@@ -239,34 +239,12 @@ class Action(ValidatedJSONModel, ABC):
         """
         return ()
 
-    @classmethod
-    def kinds(cls) -> tuple[type[Action], ...]:
-        """
-        :return: Every kind of action, in the order they are looked for.
-        """
-        pending, found = [cls], []
-        while pending:
-            kind = pending.pop()
-            pending.extend(kind.__subclasses__())
-            if not kind.__abstractmethods__:
-                found.append(kind)
-        return tuple(sorted(found, key=lambda kind: (kind.order, kind.__name__)))
-
     @property
     def record(self) -> dict[str, Any]:
         """
-        The action as JSON, read back by :meth:`from_record`.
+        The action as JSON, read back by :func:`semantic_diff.kinds.recorded_action`.
         """
         return {"kind": type(self).__name__, "parameters": self.to_json()}
-
-    @classmethod
-    def from_record(cls, record: dict[str, Any]) -> Action:
-        """
-        :param record: What :attr:`record` gave.
-        :return: The action.
-        """
-        kinds = {kind.__name__: kind for kind in cls.kinds()}
-        return kinds[record["kind"]].from_json(record["parameters"])
 
 
 class ActionInPlaces(Action):
@@ -283,6 +261,9 @@ class ActionInPlaces(Action):
 
     @property
     def parts(self) -> tuple[Action, ...]:
+        """
+        One action for each of :attr:`places`, none when it needs several.
+        """
         if len(self.places) == 1 or self.fewest_places > 1:
             return ()
         return tuple(replace(self, places=(place,)) for place in self.places)

@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Put the imports of heater.py in another order",
+      "effect": "unknown"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

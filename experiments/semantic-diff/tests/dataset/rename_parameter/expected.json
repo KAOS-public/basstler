@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Rename parameter `x` of warm to `degrees` in 4 places",
+      "effect": "keeps behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

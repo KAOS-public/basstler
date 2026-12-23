@@ -5,7 +5,6 @@ Writing statements the way the head does where their code is the same already.
 from __future__ import annotations
 
 import ast
-import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 from difflib import SequenceMatcher
@@ -200,7 +199,7 @@ class LayoutFinder:
         text = "".join(source.line(number) for number in range(first, last + 1))
         indentation = len(text) - len(text.lstrip(" \t"))
         comments = tuple(
-            re.sub(r"\s+", " ", source.comment_lines[number])
+            " ".join(source.comment_lines[number].split())
             for number in range(first, last + 1)
             if COMMENT_SIGN in source.line(number) and number in source.comment_lines
         )
@@ -217,8 +216,10 @@ class LayoutFinder:
         """
         parts = [type(statement).__name__]
         for name, value in ast.iter_fields(statement):
-            if isinstance(value, list) and value and isinstance(
-                value[0], ast.stmt | ast.ExceptHandler | ast.match_case
+            if (
+                isinstance(value, list)
+                and value
+                and isinstance(value[0], ast.stmt | ast.ExceptHandler | ast.match_case)
             ):
                 continue
             values = value if isinstance(value, list) else [value]

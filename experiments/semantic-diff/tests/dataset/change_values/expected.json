@@ -1,0 +1,23 @@
+{
+  "actions": [
+    {
+      "sentence": "Add value `CACHE = None` to settings.py",
+      "effect": "keeps behaviour"
+    },
+    {
+      "sentence": "Add field `colour = \"red\"` to Settings",
+      "effect": "unknown"
+    },
+    {
+      "sentence": "Remove value `VERBOSE = False` from settings.py",
+      "effect": "unknown"
+    },
+    {
+      "sentence": "Change `3` to `5` in settings.py",
+      "effect": "changes behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

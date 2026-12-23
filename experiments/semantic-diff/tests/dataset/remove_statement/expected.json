@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Remove `room.log.flush()` in 2 places of warm, cool",
+      "effect": "changes behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}

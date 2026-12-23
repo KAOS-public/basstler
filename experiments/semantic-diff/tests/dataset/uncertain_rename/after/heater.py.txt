@@ -1,0 +1,7 @@
+def ventilate(room, minutes):
+    before = room.humidity
+    room.temperature -= minutes / 10
+    room.log("open", before, minutes)
+    room.window.open()
+    room.save()
+    return room.humidity

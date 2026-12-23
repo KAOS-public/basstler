@@ -84,9 +84,7 @@ class Definition:
         Whether a class body directly holds it.
         """
         return (
-            self.is_function
-            and self.owner is not None
-            and not self.owner.is_function
+            self.is_function and self.owner is not None and not self.owner.is_function
         )
 
     @property
@@ -94,9 +92,7 @@ class Definition:
         """
         Its place among :attr:`block`.
         """
-        return next(
-            number for number, one in enumerate(self.block) if one is self.node
-        )
+        return next(number for number, one in enumerate(self.block) if one is self.node)
 
 
 @dataclass(frozen=True)

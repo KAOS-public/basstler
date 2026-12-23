@@ -182,7 +182,9 @@ class CodeBase:
             CodeBase({key: one for key, one in self.files.items() if key != path})
         )
 
-    def edited(self, edits: dict[PurePosixPath, list[CharacterEdit]]) -> CodeBase | None:
+    def edited(
+        self, edits: dict[PurePosixPath, list[CharacterEdit]]
+    ) -> CodeBase | None:
         """
         :param edits: What to replace in each file.
         :return: The code with all of it replaced, ``None`` when a file no longer parses.
@@ -336,7 +338,9 @@ class CodeBase:
         edits = self.definition_insertion(place, text)
         return None if edits is None else self.edited(edits)
 
-    def lines_of(self, path: PurePosixPath, statements: list[ast.stmt], shift: int) -> str:
+    def lines_of(
+        self, path: PurePosixPath, statements: list[ast.stmt], shift: int
+    ) -> str:
         """
         :param path: A file.
         :param statements: Consecutive statements of a block of it.

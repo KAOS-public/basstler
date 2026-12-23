@@ -281,9 +281,7 @@ class DefinitionMatcher:
                 same_name = [
                     one for one in others if self.after_places[one].name == name
                 ]
-                rivals = [
-                    one for one in places if self.before_places[one].name == name
-                ]
+                rivals = [one for one in places if self.before_places[one].name == name]
                 if len(same_name) == 1 and len(rivals) == 1:
                     yield DefinitionPair(place, same_name[0], MatchGround.SAME_CODE)
                 elif len(places) == 1 and len(others) == 1:

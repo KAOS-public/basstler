@@ -216,6 +216,9 @@ class Rename(Action):
 
     @classproperty
     def family(cls) -> Family:
+        """
+        Code goes elsewhere or is called otherwise.
+        """
         return Family.REORGANISING
 
     @classproperty
@@ -380,9 +383,7 @@ class RenameDefinition(Rename):
             "it or looks it up as text",
         )
 
-    def doubt(
-        self, nodes: list[DefinitionNode], transition: Transition
-    ) -> str | None:
+    def doubt(self, nodes: list[DefinitionNode], transition: Transition) -> str | None:
         """
         :param nodes: The definitions renamed.
         :param transition: The code around the rename.
@@ -499,11 +500,7 @@ class RenameParameter(Rename):
             taken in order, when there are as many.
         """
         first, second = (
-            [
-                one
-                for one in ast.walk(arguments)
-                if isinstance(one, ast.arg)
-            ]
+            [one for one in ast.walk(arguments) if isinstance(one, ast.arg)]
             for arguments in (before, after)
         )
         names = {one.arg for one in first}, {one.arg for one in second}
@@ -759,10 +756,9 @@ class RenameMember(Rename):
         """
         if type(before) is not type(after) or before.value is None:
             return False
-        return (
-            ast.dump(before.value) == ast.dump(after.value)
-            and len(ast.unparse(before.value)) > len("None ")
-        )
+        return ast.dump(before.value) == ast.dump(after.value) and len(
+            ast.unparse(before.value)
+        ) > len("None ")
 
     def judge(self, transition: Transition) -> Judgement:
         repository = transition.repository

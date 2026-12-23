@@ -29,6 +29,10 @@ class Distance:
     """
 
     def __add__(self, other: Distance) -> Distance:
+        """
+        :param other: What is left elsewhere.
+        :return: Both together.
+        """
         return Distance(self.lines + other.lines, self.tokens + other.tokens)
 
 
@@ -129,7 +133,5 @@ class FileDifference:
                 if len(before_tokens) * len(after_tokens) < 4_000_000
                 else 0
             )
-            total += Distance(
-                lines, len(before_tokens) + len(after_tokens) - 2 * kept
-            )
+            total += Distance(lines, len(before_tokens) + len(after_tokens) - 2 * kept)
         return total

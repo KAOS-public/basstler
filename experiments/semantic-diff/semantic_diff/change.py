@@ -112,5 +112,3 @@ class PythonChange:
             },
             **{path: one.text.encode(UTF_8) for path, one in code.files.items()},
         }
-
-

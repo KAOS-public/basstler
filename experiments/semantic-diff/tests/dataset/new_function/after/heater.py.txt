@@ -1,0 +1,7 @@
+def warm(room, degrees):
+    room.temperature += degrees
+
+
+def sound_alarm(house, siren):
+    for floor in house:
+        siren.play(floor)

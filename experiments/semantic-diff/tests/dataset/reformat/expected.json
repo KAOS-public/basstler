@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "sentence": "Lay out 1 statement differently in heater.py, same code",
+      "effect": "keeps behaviour"
+    }
+  ],
+  "lines_left": 0,
+  "new_definitions": [],
+  "possible_matches": []
+}
