@@ -102,6 +102,11 @@ class GitOption(StrEnum):
     Deletes the named reference.
     """
 
+    DESTINATION_PREFIX = "--dst-prefix"
+    """
+    Puts its value before every path a diff names on the new side.
+    """
+
     DETACH = "--detach"
     """
     Checks out a commit without a branch.
@@ -125,6 +130,12 @@ class GitOption(StrEnum):
     EXTENDED_REGULAR_EXPRESSION = "--extended-regexp"
     """
     Reads the pattern as a POSIX extended regular expression.
+    """
+
+    FAST_FORWARD = "--ff"
+    """
+    Merges by fast-forward where that is possible and with a merge commit elsewhere,
+    whatever the configuration says about either.
     """
 
     FAST_FORWARD_ONLY = "--ff-only"
@@ -247,9 +258,19 @@ class GitOption(StrEnum):
     Leaves colour codes out of the output.
     """
 
+    NO_COLUMNS = "--no-column"
+    """
+    Lists one name per line.
+    """
+
     NO_CONTEXT = "--unified=0"
     """
     Shows each hunk without any unchanged line around it.
+    """
+
+    NO_JOINED_HUNKS = "--inter-hunk-context=0"
+    """
+    Shows no lines between two hunks to join them.
     """
 
     NO_EDIT = "--no-edit"
@@ -260,6 +281,11 @@ class GitOption(StrEnum):
     NO_EXTERNAL_DIFF = "--no-ext-diff"
     """
     Ignores any external diff program the configuration names.
+    """
+
+    NO_LOG = "--no-log"
+    """
+    Leaves the subjects of the commits merged out of the merge commit's message.
     """
 
     NO_MERGES = "--no-merges"
@@ -277,14 +303,31 @@ class GitOption(StrEnum):
     Leaves out peeled tags and pseudo-references.
     """
 
+    NO_SHOW_SIGNATURE = "--no-show-signature"
+    """
+    Leaves out what checking a commit's signature said, whatever the configuration says
+    about showing it.
+    """
+
     NO_SUBMODULES = "--recurse-submodules=no"
     """
     Leaves submodules unfetched.
     """
 
+    NO_TEXT_CONVERSION = "--no-textconv"
+    """
+    Shows a file as it is, not the text a person has git show for it.
+    """
+
     NO_TAGS = "--no-tags"
     """
     Fetches no tags beside the references named.
+    """
+
+    NO_UPDATE_REFERENCES = "--no-update-refs"
+    """
+    Moves no other branch pointing into the rebased commits, whatever the configuration
+    says.
     """
 
     NO_WRITE_FETCH_HEAD = "--no-write-fetch-head"
@@ -352,6 +395,12 @@ class GitOption(StrEnum):
     POINTS_AT = "--points-at"
     """
     Lists only the references at the commit given as its value.
+    """
+
+    NO_AUTOSTASH = "--no-autostash"
+    """
+    Refuses a merge or rebase uncommitted changes are in the way of, whatever the
+    configuration says about stashing them.
     """
 
     NO_OVERWRITE_IGNORED = "--no-overwrite-ignore"
@@ -424,6 +473,11 @@ class GitOption(StrEnum):
     Prints the checked-out branch's name.
     """
 
+    SOURCE_PREFIX = "--src-prefix"
+    """
+    Puts its value before every path a diff names on the old side.
+    """
+
     STAGED = "--cached"
     """
     Compares the index instead of the working tree.
@@ -462,11 +516,6 @@ class GitOption(StrEnum):
     UNMERGED_ONLY = "--diff-filter=U"
     """
     Lists only the files a merge left unmerged.
-    """
-
-    UPDATE_REFERENCES = "--update-refs"
-    """
-    Moves every branch pointing into the rebased commits along with them.
     """
 
     VERIFY = "--verify"

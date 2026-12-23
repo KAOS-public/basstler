@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from basstler.github.account import GitHubAccount
+from basstler.github.client import GitHubRestClient
 from basstler.github.comparison import ComparisonStatus
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import GitHubRequestFailed
@@ -24,7 +25,9 @@ from basstler.github.pull_request_source import GitHubPullRequestSource
 from basstler.github.pull_request_state import (
     ForkLineage,
     PullRequestRecord,
+    LiveState,
 )
+from basstler.github.query_documents import GraphQLDocument
 from basstler.github.repository import PullRequestReference, Repository
 from basstler.github.repository_access import (
     CommitReport,
@@ -53,6 +56,8 @@ from basstler_testing.github.pull_request_samples import (
     UPSTREAM_REPOSITORY,
 )
 from basstler_testing.github.recorded_client import RecordedGitHubClient
+
+from .api_stand_in import CannedResponse, RecordingApiServer, RequestLine
 
 # %% reading pull requests
 
@@ -421,6 +426,40 @@ def test_github_source_counts_the_reviews_and_unresolved_threads_of_each_open_pu
     assert record.review_count == review_count
 
 
+@pytest.mark.parametrize(
+    ("number", "unresolved_count"),
+    [(13, None), (14, 1)],
+    ids=["every thread read is resolved", "a thread read is unresolved"],
+)
+def test_github_source_never_counts_zero_unresolved_threads_while_more_follow(
+    number: int, unresolved_count: int | None
+):
+    """
+    A thread that was not read may be unresolved, so a count of zero would be a guess.
+    """
+    reference = PullRequestReference(
+        repository=OPEN_PULL_REQUEST.repository, number=number
+    )
+    source = a_source_reading_review_threads(
+        reference, [RecordedRankedWorkAnswer.OPEN_PULL_REQUEST_THREADS_BEYOND_ONE_PAGE]
+    )
+
+    record = source.pull_request(reference=reference)
+
+    assert record.unresolved_review_thread_count == unresolved_count
+
+
+def test_the_listing_of_review_threads_asks_whether_more_follow():
+    """
+    Without the answer to it, a hundred resolved threads would look like all of them.
+    """
+    _, _, asked_of_threads = GraphQLDocument.OPEN_PULL_REQUEST_THREADS.read().partition(
+        "reviewThreads"
+    )
+
+    assert "hasNextPage" in asked_of_threads
+
+
 def test_github_source_leaves_review_threads_unread_when_their_listing_is_refused(
     caplog: pytest.LogCaptureFixture,
 ):
@@ -555,6 +594,27 @@ def test_github_source_reads_an_issue_url():
     )
 
 
+@pytest.mark.parametrize(
+    "status",
+    [HTTPStatus.NOT_FOUND, HTTPStatus.GONE, HTTPStatus.MOVED_PERMANENTLY],
+    ids=["never opened", "deleted", "transferred"],
+)
+def test_github_source_answers_no_url_for_an_issue_its_repository_does_not_have(
+    status: HTTPStatus,
+):
+    """
+    A repository that can be read answers each of these for a number it has no issue at.
+    """
+    source = GitHubPullRequestSource(
+        client=RecordedGitHubClient(
+            responses=details_of(UPSTREAM_REPOSITORY), refusal=status
+        )
+    )
+    assert (
+        source.issue_url(repository=UPSTREAM_REPOSITORY, number=TRACKING_ISSUE) is None
+    )
+
+
 def test_github_source_reraises_a_refusal_other_than_not_found():
     """
     A refused issue read is raised with the status GitHub refused it with.
@@ -614,6 +674,33 @@ def test_github_source_reports_a_repository_it_cannot_read(
     source = GitHubPullRequestSource(client=RecordedGitHubClient())
     failure = source.read_failure_of(repository=UPSTREAM_REPOSITORY)
     assert failure.error_message() in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("status", [HTTPStatus.FORBIDDEN, HTTPStatus.TOO_MANY_REQUESTS])
+def test_a_repository_met_by_the_rate_limit_is_not_checked_rather_than_unreadable(
+    status: HTTPStatus,
+):
+    """
+    The limit says nothing about whether the repository can be read.
+    """
+    details = RequestLine.get(target=f"/{ELSEWHERE_PULL_REQUEST.repository.api_path}")
+    server = RecordingApiServer(
+        responses={str(details): CannedResponse.rate_limited(status=status, headers={})}
+    )
+
+    with server.serving():
+        live_pull_requests = GitHubPullRequestSource(
+            client=GitHubRestClient(token="token", api_root=server.root)
+        ).live_pull_requests_of(references=[ELSEWHERE_PULL_REQUEST])
+
+    assert (
+        LiveState.classify(
+            pull_request_number=ELSEWHERE_PULL_REQUEST.number,
+            repository=str(ELSEWHERE_PULL_REQUEST.repository),
+            live_pull_requests=live_pull_requests,
+        )
+        is LiveState.NOT_CHECKED
+    )
 
 
 def test_github_source_answers_no_issue_url_on_a_repository_it_cannot_read():

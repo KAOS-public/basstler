@@ -5,6 +5,7 @@ read builds.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from enum import StrEnum
@@ -77,8 +78,16 @@ class PullRequestEndForm(WireForm[PullRequestEnd], ObjectReader):
     def read_keys(self) -> frozenset[str]:
         return frozenset({"ref", "sha", "repo", "full_name"})
 
+    @staticmethod
+    def names_repository(*, value: dict[str, Any]) -> bool:
+        """
+        :param value: A pull request's end, as REST names it.
+        :return: Whether its repository still exists.
+        """
+        return value["repo"] is not None
+
     def read(self, *, value: Any, read: HasRepository | None) -> PullRequestEnd:
-        if value["repo"] is None:
+        if not self.names_repository(value=value):
             raise RepositoryUnknown(owned_text=value["ref"])
         return PullRequestEnd(
             repository=Repository.parse(text=value["repo"]["full_name"]),
@@ -153,6 +162,21 @@ class RestPullRequestSummary(RestResponse, PullRequestAtHead, PullRequestPage):
     """
     The branch it merges into.
     """
+
+    @classmethod
+    def from_listing(
+        cls, *, entries: Iterable[dict[str, Any]]
+    ) -> list[RestPullRequestSummary]:
+        """
+        :param entries: The entries of a listing of pull requests.
+        :return: The pull requests listed, leaving out each whose head's repository was
+            deleted.
+        """
+        return [
+            cls.from_json(data=entry)
+            for entry in entries
+            if PullRequestEndForm.names_repository(value=entry["head"])
+        ]
 
     @property
     def merged(self) -> bool:

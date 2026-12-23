@@ -124,7 +124,13 @@ document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") {
     planPageCloseModelPickers();
   }
-  if ((event.key === "Enter" || event.key === " ") && event.target.matches(".model-picker-list li")) {
+  if ((event.key !== "Enter" && event.key !== " ") || !event.target.closest(".model-picker")) {
+    return;
+  }
+  if (event.repeat) {
+    // A held key would open the list again right after its choice was picked.
+    event.preventDefault();
+  } else if (event.target.matches(".model-picker-list li")) {
     event.preventDefault();
     event.target.click();
   }

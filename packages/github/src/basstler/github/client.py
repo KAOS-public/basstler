@@ -18,11 +18,12 @@ import urllib.request
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+from email.message import Message
 from enum import StrEnum
 from functools import cached_property
 from http import HTTPStatus
-from http.client import HTTPException, HTTPResponse
+from http.client import BadStatusLine, HTTPResponse, IncompleteRead
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -210,6 +211,12 @@ class PageParameter(StrEnum):
     """
 
 
+EPOCH_SECONDS_DIGITS = 10
+"""
+How many digits a time in seconds since the epoch has, until the year 2286.
+"""
+
+
 class ResponseHeader(StrEnum):
     """
     The response headers the client reads.
@@ -224,6 +231,46 @@ class ResponseHeader(StrEnum):
     """
     The tag of the answered version of the resource.
     """
+
+    RETRY_AFTER = "Retry-After"
+    """
+    How many seconds to wait before calling again.
+    """
+
+    REMAINING_CALLS = "X-RateLimit-Remaining"
+    """
+    How many calls the rate limit still allows.
+    """
+
+    LIMIT_RENEWAL = "X-RateLimit-Reset"
+    """
+    When the rate limit starts anew, in seconds since the epoch.
+    """
+
+    @classmethod
+    def retry_time(cls, *, headers: Message) -> datetime | None:
+        """
+        :param headers: The headers of an answer.
+        :return: When they say to call again, ``None`` when they do not.
+        """
+        waiting_seconds = cls.seconds_in(text=headers.get(cls.RETRY_AFTER, ""))
+        if waiting_seconds is not None:
+            return datetime.now(UTC) + timedelta(seconds=waiting_seconds)
+        renewal = cls.seconds_in(text=headers.get(cls.LIMIT_RENEWAL, ""))
+        if headers.get(cls.REMAINING_CALLS) == "0" and renewal is not None:
+            return datetime.fromtimestamp(renewal, UTC)
+        return None
+
+    @staticmethod
+    def seconds_in(*, text: str) -> int | None:
+        """
+        :param text: The value of a header that counts seconds.
+        :return: The seconds, ``None`` where it holds no number of them that gives a
+            time.
+        """
+        if not text.isdecimal() or len(text) > EPOCH_SECONDS_DIGITS:
+            return None
+        return int(text)
 
 
 class RequestHeader(StrEnum):
@@ -624,7 +671,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
         return self.response_store.answer(path=path, response=response)
 
     @staticmethod
-    def _is_timeout(*, error: OSError | HTTPException) -> bool:
+    def _is_timeout(*, error: OSError | BadStatusLine | IncompleteRead) -> bool:
         """
         :param error: What stopped a request.
         :return: Whether the request waited longer than allowed, whether for the
@@ -674,7 +721,8 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                 raw_body = response.read()
                 links = response.headers.get(ResponseHeader.LINK) or ""
                 entity_tag = response.headers.get(ResponseHeader.ENTITY_TAG)
-        except (OSError, HTTPException) as error:
+                retry_time = ResponseHeader.retry_time(headers=response.headers)
+        except (OSError, BadStatusLine, IncompleteRead) as error:
             failure_type = (
                 GitHubRequestTimedOut
                 if self._is_timeout(error=error)
@@ -695,6 +743,7 @@ class GitHubHttpClient(GitHubFullClient, ABC):
                     method=method,
                     path=path,
                     credential_origin=self.credential_origin,
+                    retry_time=retry_time,
                 ),
             )
         return GitHubResponse(

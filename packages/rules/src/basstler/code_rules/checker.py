@@ -203,11 +203,18 @@ class StagedLines:
             are in, with moves detected so a moved file keeps its committed lines.
         """
         diff = self.git.run(
+            GitOption.CONFIGURATION,
+            "core.quotePath=false",
             "diff",
             GitOption.STAGED,
             GitOption.FIND_RENAMES,
             GitOption.NO_CONTEXT,
+            GitOption.NO_JOINED_HUNKS,
             GitOption.NO_COLOR,
+            GitOption.NO_EXTERNAL_DIFF,
+            GitOption.NO_TEXT_CONVERSION,
+            GitOption.SOURCE_PREFIX.join_value(value="a/"),
+            GitOption.DESTINATION_PREFIX.join_value(value="b/"),
             GitOption.RELATIVE,
         )
         lines_by_file: dict[Path, set[int]] = {}

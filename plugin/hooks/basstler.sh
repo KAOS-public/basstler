@@ -17,6 +17,9 @@ set -euo pipefail
 OUTSIDE_REPOSITORY_IS_NO_OP=false
 if [ "${1:-}" = "--hook" ]; then
   OUTSIDE_REPOSITORY_IS_NO_OP=true
+  # The session waits for a hook, so its git network commands get a total time limit
+  # (basstler.git.environment.GitBasstlerVariable.SESSION_WAITS).
+  export BASSTLER_SESSION_WAITS=true
   shift
 fi
 
@@ -28,8 +31,8 @@ if [ "$#" -lt 1 ]; then
   exit 2
 fi
 
-ready_basstler_python
-
 MODULE="$1"
 shift
+ready_basstler_python "${MODULE}"
+
 exec "${BASSTLER_PYTHON}" -m "basstler.${MODULE}" "$@"

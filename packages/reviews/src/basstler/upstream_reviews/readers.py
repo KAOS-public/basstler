@@ -11,6 +11,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from basstler.class_property import classproperty
+from basstler.github.account import GitHubAccount
 from basstler.github.client import GitHubReader, GitHubRestClient
 from basstler.github.graphql_listing import GraphQLListing
 from basstler.github.pull_request_models import (
@@ -100,10 +101,13 @@ class PullRequestSource(ABC):
         :param branch: The fork branch name.
         :return: The upstream pull request's number, ``None`` when the fork has none.
         """
+        fork_owner = GitHubAccount(login=self.fork_owner)
         candidates = [
             pull_request
             for pull_request in self.pull_requests_from_branch(branch=branch)
-            if pull_request.head_owner.login == self.fork_owner
+            if fork_owner.is_same_account(
+                other=GitHubAccount(login=pull_request.head_owner.login)
+            )
         ]
         open_candidates = [
             pull_request

@@ -17,6 +17,7 @@ from typing import Any
 from basstler.github.account import GitHubAccount
 from basstler.github.constants import MergeableState
 from basstler.github.exceptions import (
+    GitHubRateLimitReached,
     GitHubRequestFailed,
     MalformedPullRequestDataError,
     MissingMergeTimestampError,
@@ -54,6 +55,7 @@ class LiveState(StrEnum):
     CLOSED_UNMERGED = "closed_unmerged"
     NOT_FOUND = "not_found"
     REPOSITORY_UNREADABLE = "repository_unreadable"
+    NOT_CHECKED = "not_checked"
 
     @property
     def display_label(self) -> str:
@@ -75,6 +77,8 @@ class LiveState(StrEnum):
                 return "Not found on GitHub"
             case LiveState.REPOSITORY_UNREADABLE:
                 return "Repository unreadable"
+            case LiveState.NOT_CHECKED:
+                return "Not checked"
 
     @classmethod
     def classify(
@@ -97,7 +101,12 @@ class LiveState(StrEnum):
         """
         if pull_request_number is None:
             return LiveState.NO_PULL_REQUEST
-        if Repository.parse(text=repository) in live_pull_requests.read_failures:
+        read_failure = live_pull_requests.read_failures.get(
+            Repository.parse(text=repository)
+        )
+        if isinstance(read_failure, GitHubRateLimitReached):
+            return LiveState.NOT_CHECKED
+        if read_failure is not None:
             return LiveState.REPOSITORY_UNREADABLE
         repository_pull_requests = live_pull_requests.pull_requests_by_repository.get(
             repository, {}
@@ -207,8 +216,8 @@ class PullRequestRecord:
 
     unresolved_review_thread_count: int | None = None
     """
-    How many of the pull request's review threads are not resolved, ``None`` while they
-    were not read.
+    How many of the pull request's review threads are known not to be resolved, ``None``
+    while it is unknown whether any is.
     """
 
     requested_reviewers: list[GitHubAccount] | None = None
@@ -464,8 +473,8 @@ class ForkLineage:
 @dataclass(kw_only=True)
 class LivePullRequests:
     """
-    The live state of a plan's pull requests, and the refusal of each repository holding
-    them that the token is not granted.
+    The live state of a plan's pull requests, and why each repository holding them that
+    was not read was not.
     """
 
     pull_requests_by_repository: PullRequestsByRepository = field(default_factory=dict)
@@ -475,8 +484,8 @@ class LivePullRequests:
 
     read_failures: dict[Repository, GitHubRequestFailed] = field(default_factory=dict)
     """
-    The refusal of the token's access to each repository whose pull requests could not
-    be read.
+    The refusal of the token's access, or of any call by the rate limit, for each
+    repository whose pull requests were not read.
     """
 
     fork_lineages: dict[str, ForkLineage] = field(default_factory=dict)

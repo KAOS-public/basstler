@@ -449,7 +449,9 @@ class Release:
         :return: The highest version whose tag the checked-out commit contains, or
             ``None`` before the first release.
         """
-        tags = self.git.run("tag", GitOption.MERGED, "HEAD", GitOption.LIST)
+        tags = self.git.run(
+            "tag", GitOption.NO_COLUMNS, GitOption.MERGED, "HEAD", GitOption.LIST
+        )
         return max(self.released(tags=tags), default=None)
 
     def is_released(self) -> bool:
@@ -459,7 +461,13 @@ class Release:
         """
         return bool(
             self.released(
-                tags=self.git.run("tag", GitOption.CONTAINS, "HEAD", GitOption.LIST)
+                tags=self.git.run(
+                    "tag",
+                    GitOption.NO_COLUMNS,
+                    GitOption.CONTAINS,
+                    "HEAD",
+                    GitOption.LIST,
+                )
             )
         )
 
