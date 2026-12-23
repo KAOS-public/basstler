@@ -1701,6 +1701,12 @@ class HomeVariableSnippet(PathEnumeration):
     Two calls setting ``HOME`` through ``setenv``, marked as violations.
     """
 
+    SETS_HOME_IN_ENVIRONMENT = DIRECTORY / "sets-home-in-environment.py"
+    """
+    ``HOME`` set in the environment and by the enumeration naming it, marked as
+    violations, and settings of that name which are no variables.
+    """
+
     OTHER_VARIABLES = DIRECTORY / "other-variables.py"
     """
     Calls setting other variables, and one naming its variable only at runtime.

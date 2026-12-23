@@ -6,6 +6,7 @@ Finds tests that move the home directory by setting ``HOME``, which
 from __future__ import annotations
 
 import ast
+import os
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,38 +17,87 @@ from libcst import matchers
 from basstler.class_property import classproperty
 from basstler.code_modification.patterns import CodePattern
 from basstler.code_modification.positions import PositionedModule
+from basstler.code_modification.references import ReferenceTo
 from basstler.code_rules.checker import CodeRuleViolation
 from basstler.code_rules.syntax_tree_checker import SyntaxTreeChecker
 from basstler.environment import OperatingSystemVariable
 
-# %% the pattern
+# %% the patterns
+
+
+class HomeVariableName(CodePattern):
+    """
+    The literal name ``HOME``, or the member of
+    :class:`~basstler.environment.OperatingSystemVariable` that is it.
+
+        >>> source = "'HOME'; 'HOMEBREW'; OperatingSystemVariable.HOME; OtherVariable.HOME"
+        >>> HomeVariableName.sources_in(source=source)
+        ["'HOME'", 'OperatingSystemVariable.HOME']
+    """
+
+    @classproperty
+    def matcher(cls) -> matchers.OneOf:
+        variable = OperatingSystemVariable.HOME
+        return matchers.OneOf(
+            matchers.SimpleString(
+                value=matchers.MatchIfTrue(
+                    lambda text: ast.literal_eval(text) == variable
+                )
+            ),
+            matchers.Attribute(
+                value=matchers.Name(OperatingSystemVariable.__name__),
+                attr=matchers.Name(variable.name),
+            ),
+        )
 
 
 class HomeVariableSetting(CodePattern):
     """
-    A call of a method named ``setenv``, as :meth:`pytest.MonkeyPatch.setenv` is, whose
-    first argument is the literal name ``HOME``.
+    Code setting ``HOME`` in this process: a call of a method named ``setenv``, as
+    :meth:`pytest.MonkeyPatch.setenv` is, or of one named ``setitem`` on
+    :data:`os.environ`, or an assignment to its item.
 
         >>> source = "patch.setenv('HOME', home); patch.setenv('PATH', path)"
         >>> HomeVariableSetting.sources_in(source=source)
         ["patch.setenv('HOME', home)"]
+        >>> source = "import os; settings['HOME'] = home; os.environ['HOME'] = home"
+        >>> HomeVariableSetting.sources_in(source=source)
+        ["os.environ['HOME'] = home"]
     """
 
     @classproperty
-    def matcher(cls) -> matchers.Call:
-        variable = OperatingSystemVariable.HOME
-        return matchers.Call(
-            func=matchers.Attribute(attr=matchers.Name("setenv")),
-            args=[
-                matchers.Arg(
-                    value=matchers.SimpleString(
-                        value=matchers.MatchIfTrue(
-                            lambda text: ast.literal_eval(text) == variable
+    def matcher(cls) -> matchers.OneOf:
+        environment = ReferenceTo(qualified_name=f"{os.__name__}.environ").matcher
+        variable = HomeVariableName.matcher
+        return matchers.OneOf(
+            matchers.Call(
+                func=matchers.Attribute(attr=matchers.Name("setenv")),
+                args=[matchers.Arg(value=variable), matchers.ZeroOrMore()],
+            ),
+            matchers.Call(
+                func=matchers.Attribute(attr=matchers.Name("setitem")),
+                args=[
+                    matchers.Arg(value=environment),
+                    matchers.Arg(value=variable),
+                    matchers.ZeroOrMore(),
+                ],
+            ),
+            matchers.Assign(
+                targets=[
+                    matchers.ZeroOrMore(),
+                    matchers.AssignTarget(
+                        target=matchers.Subscript(
+                            value=environment,
+                            slice=[
+                                matchers.SubscriptElement(
+                                    slice=matchers.Index(value=variable)
+                                )
+                            ],
                         )
-                    )
-                ),
-                matchers.ZeroOrMore(),
-            ],
+                    ),
+                    matchers.ZeroOrMore(),
+                ]
+            ),
         )
 
 
