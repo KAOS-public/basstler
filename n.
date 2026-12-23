@@ -1,4 +1,0 @@
-n.h9:34:0 | ExceptionRaised builtins.IndexError or a subclass | unknown [] [<OpenReason.DEPENDS_ON_VALUE: 'depends on a value'>]
-n.i6:26:0 | ExceptionRaised builtins.LookupError or a subclass | unknown [] [<OpenReason.DEPENDS_ON_VALUE: 'depends on a value'>]
-n.looks:22:0 | ExceptionRaised builtins.LookupError or a subclass | unknown [] [<OpenReason.DEPENDS_ON_VALUE: 'depends on a value'>]
-n.rest:30:0 | ExceptionRaised builtins.IndexError or a subclass | unknown [] [<OpenReason.DEPENDS_ON_VALUE: 'depends on a value'>]
