@@ -179,6 +179,11 @@ class CheckoutChange(ChangingStep):
     Set once the preparation is over.
     """
 
+    begun_file: str = "begun.txt"
+    """
+    The file it writes when the change begins, relative to the project's root.
+    """
+
     changed_file: str = "changed.txt"
     """
     The file it writes, relative to the project's root.
@@ -202,6 +207,7 @@ class CheckoutChange(ChangingStep):
         :param project_root: The checkout to write to.
         :return: The step's row, once the file is written.
         """
+        TextFile(path=project_root / self.begun_file).write(text="")
         time.sleep(self.changing_seconds)
         TextFile(path=project_root / self.changed_file).write(text=self.line)
         return StepReport(line=self.line)

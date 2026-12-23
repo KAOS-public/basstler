@@ -1564,6 +1564,12 @@ class PlaybookSnippet(PathEnumeration):
     installed package.
     """
 
+    SESSION_START_SLOW_CHANGE = DIRECTORY / "session-start-slow-change"
+    """
+    A project whose playbook module declares one step, whose change of the checkout takes
+    a while.
+    """
+
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
     """
     A project whose playbook module declares a step that takes a while to write what its
