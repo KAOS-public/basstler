@@ -59,3 +59,4 @@ Written after round 1, before the blind count. In the program shifts the require
 - As planned for a place with two honest readings, it is left out of the main number.
 - So that those tests can still find other mistakes, the final programs of all runs, in every program, arm and round, are judged once more by one rule: when a command writes nothing to standard output, its message on standard error counts as its answer (`rescore.py`). The blind count uses these verdicts. The first verdicts stay in each run's `record/`.
 - The requirements stay as they are in round 2, so that both rounds are the same.
+- Seen when rescoring round 1, before the blind count: the program notes has the same gap. There A and P write messages to standard error and N to standard output, so 17 tests that A and P had failed now pass. The rule above was written before this was seen and is not changed for it.
