@@ -137,38 +137,6 @@ recommended_models_line_unset() {
   printf "'%s' items without one: %s - run /plan-recommend-models %s" "${plan_id}" "${item_identifiers}" "${plan_id}"
 }
 
-# %% the hub line
-
-# hub_line_not_registered: the notes branch has no hub file.
-hub_line_not_registered() {
-  local notes_branch="$1"
-  printf "none on '%s' - /setup-personal-notes registers this repository on your plan site" \
-    "${notes_branch}"
-}
-
-# merge_workflow_removal_line_failed: the check for a plan site merge workflow an earlier
-# release installed could not run, so one may still fail on every pull request.
-merge_workflow_removal_line_failed() {
-  local error="$1"
-  local command="$2"
-  printf "could not check for a merge workflow to remove (%s) - run: %s" "${error}" "${command}"
-}
-
-# site_workflow_refresh_line_failed: the check that the plan site's workflow is current
-# could not run, so its builds may fail.
-site_workflow_refresh_line_failed() {
-  local error="$1"
-  local command="$2"
-  printf "could not check that the site workflow is current (%s) - run: %s" "${error}" "${command}"
-}
-
-# hub_line_registered: the plan site, and where this session's work sits on it.
-hub_line_registered() {
-  local site_url="$1"
-  local position="$2"
-  printf '%s - this session: %s' "${site_url:-not published yet}" "${position}"
-}
-
 # %% the git identity line
 
 # git_identity_line_not_recorded: the notes branch carries no identity at all,
@@ -207,23 +175,11 @@ git_identity_line_written() {
 
 # %% the setup line
 
-# setup_line_not_checked: check-setup.sh is not in this plugin, so there is
-# no verdict to report rather than a passing one.
+# setup_line_not_checked: no step of the session start gave the setup verdict. $1 is the
+# command that gives it.
 setup_line_not_checked() {
-  local check_setup_script="$1"
-  printf 'not checked - %s is missing' "${check_setup_script}"
-}
-
-# setup_line_ok: every check passed.
-setup_line_ok() {
-  printf 'ok'
-}
-
-# setup_line_needs_setup: the heading above the indented needs-setup and
-# unverified rows, which check-setup.sh itself words.
-setup_line_needs_setup() {
-  local needs_setup_count="$1"
-  printf '%s check(s) need setup or could not be verified - run /setup-personal-notes:' "${needs_setup_count}"
+  local command="$1"
+  printf 'not checked - run: %s' "${command}"
 }
 
 # %% the cited names line

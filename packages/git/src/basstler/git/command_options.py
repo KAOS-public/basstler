@@ -137,6 +137,16 @@ class GitOption(StrEnum):
     Pairs a deleted and an added file as one renamed file.
     """
 
+    FILE = "--file"
+    """
+    Reads the configuration from the file named, not from the clone's own.
+    """
+
+    NO_RENAMES = "--no-renames"
+    """
+    Lists a renamed file as one deleted and one added.
+    """
+
     FIRST_PARENT = "--first-parent"
     """
     Follows only the first parent of each merge.
@@ -170,6 +180,11 @@ class GitOption(StrEnum):
     FULL_REFERENCE_NAME = "--symbolic-full-name"
     """
     Prints a reference's full name instead of its object.
+    """
+
+    FULL_TREE = "--full-tree"
+    """
+    Lists a commit from its root, wherever git runs.
     """
 
     GET = "--get"
@@ -332,6 +347,11 @@ class GitOption(StrEnum):
     """
     Answers in the exit status only whether the object exists; ``cat-file`` spells it as
     :attr:`PATTERN` does.
+    """
+
+    POINTS_AT = "--points-at"
+    """
+    Lists only the references at the commit given as its value.
     """
 
     PORCELAIN = "--porcelain"

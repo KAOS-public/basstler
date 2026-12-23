@@ -45,6 +45,26 @@ class FetchedBranchReference(StrEnum):
         return f"{self}:{PurePosixPath(path)}"
 
 
+class NotesSourceReference(StrEnum):
+    """
+    Where a fetch of the notes branch keeps, beside
+    :attr:`FetchedBranchReference.PERSONAL_NOTES`, the commit a remote served: the
+    remote whose reference is at the same commit is the one the notes came from.
+    """
+
+    CONFIGURED_REMOTE = "refs/basstler/personal-notes-source/configured"
+    """
+    What the configured remote last served; the shell configuration's
+    ``CONFIGURED_NOTES_SOURCE``.
+    """
+
+    UPSTREAM_REMOTES = "refs/basstler/personal-notes-source/upstream"
+    """
+    The directory of one reference per upstream remote fallen back to, by its name; the
+    shell configuration's ``UPSTREAM_NOTES_SOURCES``.
+    """
+
+
 class ShellConfigurationFunction(StrEnum):
     """
     The functions of the shell configuration, named once here for every caller.
@@ -103,6 +123,11 @@ class ShellConfigurationFunction(StrEnum):
     """
     Sets the command installing the package into its environment, from the checkout or
     the plugin's release.
+    """
+
+    PRINT_BASSTLER_INSTALL_COMMAND = "print_basstler_install_command"
+    """
+    Prints on one line the command :attr:`BASSTLER_INSTALL_COMMAND` sets.
     """
 
     BASSTLER_BRANCH_OR_TAG = "basstler_branch_or_tag"
@@ -179,6 +204,49 @@ def git_value(project_root: Path, *arguments: str) -> str | None:
 # %% the settings whose values the printed steps depend on
 
 
+class PersonalNotesSettingSource(StrEnum):
+    """
+    What a personal-notes setting's value was read from, in the order they are asked.
+    """
+
+    GIT_CONFIGURATION = "git config"
+    """
+    The setting's git config key.
+    """
+
+    ENVIRONMENT_VARIABLE = "environment variable"
+    """
+    The setting's environment variable.
+    """
+
+    RECORDED_POINTER = "pointer"
+    """
+    The pointer origin's notes branch holds, as session start recorded it.
+    """
+
+    DEFAULT = "built-in default"
+    """
+    Nothing: no source names a value.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ResolvedPersonalNotesSetting:
+    """
+    The value a personal-notes setting has in one clone, and where it comes from.
+    """
+
+    value: str
+    """
+    The value in force.
+    """
+
+    source: PersonalNotesSettingSource
+    """
+    What named it.
+    """
+
+
 @dataclass(frozen=True)
 class PersonalNotesSettingSpecification:
     """
@@ -219,13 +287,36 @@ class PersonalNotesSettingSpecification:
         :param environment: The environment to read the variable from.
         :return: The value in force.
         """
+        return self.resolve_with_source(
+            project_root=project_root, environment=environment
+        ).value
+
+    def resolve_with_source(
+        self, *, project_root: Path, environment: Mapping[str, str]
+    ) -> ResolvedPersonalNotesSetting:
+        """
+        :param project_root: The clone whose git config to read.
+        :param environment: The environment to read the variable from.
+        :return: The value in force, and what named it.
+        """
         configured = git_value(project_root, "config", "--get", self.git_config_key)
         if configured is not None:
-            return configured
+            return ResolvedPersonalNotesSetting(
+                value=configured, source=PersonalNotesSettingSource.GIT_CONFIGURATION
+            )
         variable = environment.get(self.environment_variable)
         if variable:
-            return variable
-        return self.recorded_pointer_value(project_root=project_root) or self.default
+            return ResolvedPersonalNotesSetting(
+                value=variable, source=PersonalNotesSettingSource.ENVIRONMENT_VARIABLE
+            )
+        pointed_to = self.recorded_pointer_value(project_root=project_root)
+        if pointed_to is not None:
+            return ResolvedPersonalNotesSetting(
+                value=pointed_to, source=PersonalNotesSettingSource.RECORDED_POINTER
+            )
+        return ResolvedPersonalNotesSetting(
+            value=self.default, source=PersonalNotesSettingSource.DEFAULT
+        )
 
     def recorded_pointer_value(self, *, project_root: Path) -> str | None:
         """

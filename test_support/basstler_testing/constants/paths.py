@@ -254,6 +254,12 @@ class DatasetLocation(PathEnumeration):
     the push it runs for.
     """
 
+    SECOND_SAVE_HOOK = DIRECTORY / "second-save-pre-push.sh"
+    """
+    A pre-push hook that runs the saving script again while the first save pushes, as
+    another session of the same clone does.
+    """
+
     REJECTING_PRE_COMMIT_HOOK = DIRECTORY / "rejecting-pre-commit.sh"
     """
     A pre-commit hook that rejects every commit, as a project's checks do on a branch
@@ -439,6 +445,25 @@ class DatasetLocation(PathEnumeration):
     workflow.
     """
 
+    MERGE_WORKFLOW_REMOVAL_CLOSED = DIRECTORY / "merge-workflow-removal-closed.json"
+    """
+    The REST response for the pull request proposing to remove the plan site's merge
+    workflow, closed without merging.
+    """
+
+    MERGE_WORKFLOW_REMOVAL_MERGED = DIRECTORY / "merge-workflow-removal-merged.json"
+    """
+    The REST response for the pull request that removed the plan site's merge workflow.
+    """
+
+    MERGE_WORKFLOW_INSTALLATION_CLOSED = (
+        DIRECTORY / "merge-workflow-installation-closed.json"
+    )
+    """
+    The REST response for the pull request an earlier release installed the plan site's
+    merge workflow with, closed without merging.
+    """
+
     FORMER_MERGE_WORKFLOW = DIRECTORY / "plan-site-merge-workflow-former.yml"
     """
     The plan site's merge workflow as an earlier release wrote it, starting the build
@@ -578,6 +603,12 @@ class DatasetLocation(PathEnumeration):
     them on Windows.
     """
 
+    BUILD_START_FAILS_STUB = STUBS / "build_start_fails.py"
+    """
+    A module standing in for :mod:`basstler.plan_site.build_start`, failing before it can
+    tell whether the session can start the build.
+    """
+
     BUILD_START_HAS_ACCESS_STUB = STUBS / "build_start_has_access.py"
     """
     A module standing in for :mod:`basstler.plan_site.build_start`, saying nothing: the
@@ -595,32 +626,20 @@ class DatasetLocation(PathEnumeration):
     before handing it on.
     """
 
-    MERGE_WORKFLOW_REMOVAL_STUB = STUBS / "merge_workflow_removal_from_environment.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.merge_workflow_removal`'s command,
-    printing what the environment says.
-    """
-
-    SITE_WORKFLOW_REFRESH_STUB = STUBS / "site_workflow_refresh_from_environment.py"
-    """
-    A module standing in for :mod:`basstler.plan_site.site_workflow_refresh`'s command,
-    printing what the environment says.
-    """
-
     SITE_WORKFLOW_REFRESH_OUTPUT = DIRECTORY / "site-workflow-refresh-output.txt"
     """
     What the real command prints once it wrote the current site workflow.
+    """
+
+    SETUP_CHECK_FAILING_STUB = STUBS / "check_setup_failing.sh"
+    """
+    Stands in for a check-setup.sh that stops before its first row.
     """
 
     SETUP_CHECK_READING_THE_UPDATE_STUB = STUBS / "check_setup_reads_the_update.sh"
     """
     A script standing in for the setup check, which needs setup until the file of
     :class:`basstler_testing.session_start_steps.SlowUpdate` is written.
-    """
-
-    MERGE_WORKFLOW_REMOVAL_OUTPUT = DIRECTORY / "merge-workflow-removal-output.txt"
-    """
-    What the real command prints once it proposed removing the merge workflow.
     """
 
     PULL_REQUEST_SOURCE_RECORDING = STUBS / "pull_request_source_from_recording.py"
@@ -638,6 +657,12 @@ class DatasetLocation(PathEnumeration):
     """
     A module standing in for :mod:`basstler.personal_notes.access`, printing its name as
     the missing access.
+    """
+
+    NOTES_ACCESS_FAILS_STUB = STUBS / "notes_access_fails.py"
+    """
+    A module standing in for :mod:`basstler.personal_notes.access`, failing before it can
+    tell whether the session reaches the notes repository.
     """
 
     NOTES_ACCESS_REACHED_STUB = STUBS / "notes_access_has_access.py"
@@ -682,6 +707,12 @@ class DatasetLocation(PathEnumeration):
     """
     Entries of an item's ``sources`` that are no CSL item of a web page, each under what
     is wrong with it.
+    """
+
+    PLAN_WITH_EXTERNAL_DEPENDENCIES = DIRECTORY / "plan-with-external-dependencies.yaml"
+    """
+    A plan whose one item has neither notes nor a branch, but depends on work outside
+    its plan that has both.
     """
 
     PLAN_CITING_SOURCES = DIRECTORY / "item-sources" / "plan-citing-sources.yaml"
@@ -984,7 +1015,7 @@ class PersonalNotesPath(PathEnumeration):
     relative to the project root, that the package itself does not name.
     """
 
-    LOCAL_INSTRUCTIONS = Path("CLAUDE.local.md")
+    LOCAL_INSTRUCTIONS = ProjectLocation.LOCAL_INSTRUCTIONS
     """
     The clone's private instructions, which the session start writes and save-plan.sh
     reads a plan out of.
@@ -1463,13 +1494,30 @@ class PlaybookSnippet(PathEnumeration):
 
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
     """
-    A project whose playbook module declares one step, which takes a while to write what
-    :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads.
+    A project whose playbook module declares a step that takes a while to write what
+    :attr:`DatasetLocation.SETUP_CHECK_READING_THE_UPDATE_STUB` reads, and the setup
+    verdict.
+    """
+
+    SETUP_VERDICT = DIRECTORY / "setup-verdict"
+    """
+    A project whose playbook module declares only the setup verdict and its checks.
     """
 
     LOCAL_SERVICE_UPDATE = DIRECTORY / "local-service-update"
     """
     A project whose playbook module declares only the local site's service's move.
+    """
+
+    SITE_REPOSITORY_STEPS = DIRECTORY / "site-repository-steps"
+    """
+    A project whose playbook module declares only the session start's steps about the
+    plan site: its page and the repository it is built in.
+    """
+
+    SITE_ACCESS_ALONE = DIRECTORY / "site-access-alone"
+    """
+    A project whose playbook module declares only the check of the plan site's access.
     """
 
     SESSION_START_UPDATES = DIRECTORY / "session-start-updates"

@@ -13,7 +13,8 @@ from typing import Any
 from basstler.credential_redaction import CredentialRedaction
 from basstler.class_property import classproperty
 from basstler.git.branch import Branch
-from basstler.git.commands import GitCommandResult, ProposedPush
+from basstler.git.commands import CommitLease, GitCommandResult, ProposedPush
+from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.json_model import JSONSerializable
 from basstler.standard_streams import StandardStreamHandler
@@ -65,7 +66,7 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             the remote cannot be read.
         """
         return self.repository.git.attempt(
-            "ls-remote", GitOption.HEADS, self.repository.location, self.name
+            "ls-remote", GitOption.HEADS, self.repository.location, self.reference
         )
 
     def fetch(self) -> str | None:
@@ -274,15 +275,20 @@ class RemoteBranch[RemoteType: Remote](Branch[RemoteType]):
             parent=parent, files=texts, message=message, removed_paths=removed_paths
         )
 
-    def delete(self) -> GitCommandResult:
+    def delete(self, *, tip: GitCommit | None = None) -> GitCommandResult:
         """
         Delete the branch from the remote.
 
+        :param tip: The only tip to delete it at, ``None`` for whatever it is at.
         :return: The push deleting it, failed when the remote refused it.
         """
         return self.repository.git.push(
             proposed=ProposedPush(
-                remote=self.repository.location, refspec=f":{self.reference}"
+                remote=self.repository.location,
+                refspec=f":{self.reference}",
+                lease=None
+                if tip is None
+                else CommitLease(reference=self.reference, commit=tip),
             )
         )
 

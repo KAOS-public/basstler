@@ -148,6 +148,11 @@ class GitHook(StrEnum):
     Runs before every commit, and aborts it when it fails.
     """
 
+    PRE_PUSH = "pre-push"
+    """
+    Runs before every push, and aborts it when it fails.
+    """
+
 
 class SetupPrerequisiteFile(StrEnum):
     """
@@ -248,15 +253,33 @@ def initialize_bare_repository(path: Path) -> Path:
 
 
 @dataclass(kw_only=True)
-class ScratchRepository:
+class ScratchClone:
     """
-    A scratch project root, a bare repository standing in for its notes remote, and the
-    git operations the hook tests perform on the pair.
+    A clone a test works in.
     """
 
     project_root: Path
     """
-    The working clone the hook scripts under test are run against.
+    The clone's own directory.
+    """
+
+    def lock_reference(self, *, reference: str) -> None:
+        """
+        Hold the lock git takes on a reference while it updates it, as another git
+        process doing so at the same moment does, so updating it fails.
+
+        :param reference: The full reference, such as ``refs/heads/main``.
+        """
+        lock = self.project_root / ".git" / f"{reference}.lock"
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        TextFile(path=lock).write(text="")
+
+
+@dataclass(kw_only=True)
+class ScratchRepository(ScratchClone):
+    """
+    A scratch project root, a bare repository standing in for its notes remote, and the
+    git operations the hook tests perform on the pair.
     """
 
     notes_remote_path: Path
@@ -426,14 +449,23 @@ class ScratchRepository:
         Give the project a pre-commit hook that rejects every commit, as the project's own
         checks do on the notes branch, which carries none of the files they check.
         """
+        self.install_git_hook(
+            hook=GitHook.PRE_COMMIT, script=DatasetLocation.REJECTING_PRE_COMMIT_HOOK
+        )
+
+    def install_git_hook(self, *, hook: GitHook, script: Path) -> None:
+        """
+        Give the project a git hook.
+
+        :param hook: The hook git runs the script as.
+        :param script: The script to copy.
+        """
         hooks = (
             self.project_root
             / self.run_git("rev-parse", "--git-path", "hooks").stdout.strip()
         )
         hooks.mkdir(parents=True, exist_ok=True)
-        shutil.copy(
-            DatasetLocation.REJECTING_PRE_COMMIT_HOOK, hooks / GitHook.PRE_COMMIT
-        )
+        shutil.copy(script, hooks / hook)
 
     def install_stack_configuration(self, *, content: str) -> Path:
         """
@@ -650,6 +682,21 @@ class ScratchRepository:
         return self.hook_runner(
             script_path=self.plugin_root / PluginLocation.HOOKS.value.name / script_name
         ).run(*arguments, **{**self.layout_variables, **environment_overrides})
+
+    def run_save_twice_at_once(self, *, script_name: str) -> None:
+        """
+        Run a saving script whose push waits for a second run of the same script, as when
+        two sessions of one clone save at the same moment.
+
+        :param script_name: File name within the scratch layout's hooks directory.
+        """
+        self.install_git_hook(
+            hook=GitHook.PRE_PUSH, script=DatasetLocation.SECOND_SAVE_HOOK
+        )
+        script = self.plugin_root / PluginLocation.HOOKS.value.name / script_name
+        self.run_hook_script(
+            script_name=script_name, SECOND_SAVE_SCRIPT=script.as_posix()
+        )
 
     def write(self, *, relative_path: str | os.PathLike[str], content: str) -> Path:
         """
@@ -885,4 +932,15 @@ class ScratchRepository:
             "config",
             PersonalNotesSetting.REMOTE.git_config_key,
             str(self.notes_remote_path if remote is None else remote),
+        )
+
+    def track_notes_on_fork(self) -> None:
+        """
+        Make the current branch's upstream a second remote, ``fork``, that has the notes
+        branch too.
+        """
+        self.run_git("remote", "add", "fork", str(self.notes_remote_path))
+        self.run_git("push", "--quiet", "fork", ScratchBranch.WORK)
+        self.run_git(
+            "branch", "--quiet", "--set-upstream-to", f"fork/{ScratchBranch.WORK}"
         )

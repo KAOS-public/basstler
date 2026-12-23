@@ -61,7 +61,9 @@ are the hook scripts here, which also work one at a time:
 "${BASSTLER_PLUGIN_ROOT}/hooks/session-start.sh" && cat CLAUDE.local.md   # verify
 ```
 
-`check-setup.sh` prints one row per check and exits non-zero if anything still needs doing.
+`check-setup.sh` prints one row per check and exits non-zero if anything still needs doing. It
+answers before the `basstler` package is installed; once it is, `basstler setup check` prints the
+same findings, and says `not checked` where a file cannot be read.
 
 Every session start also gives the `basstler` package an environment of the project's own,
 under `~/.local/share/basstler/environments` (`$BASSTLER_HOME/environments` when set), with every
@@ -74,7 +76,7 @@ whether the plugin and the package are one release, and its `environments:` line
 environments of projects that are gone, which it removes.
 
 Every session start prints its own summary, so none of the three things below has to be
-remembered. Its `setup:` line runs `check-setup.sh` and names any check that still needs setup;
+remembered. Its `setup:` line names any check that still needs setup or could not be verified;
 its `plan:` line distinguishes *no plans are tracked here* from *plans exist and no item tracks
 this branch* — the second being the cue to add the item before starting work, not after; its
 `git identity:` line names whose commits this clone will author. All three lines appear only

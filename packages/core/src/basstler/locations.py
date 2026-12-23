@@ -579,6 +579,12 @@ class ProjectLocation(ProjectFile):
     The module declaring the project's own playbook, where it has one.
     """
 
+    LOCAL_INSTRUCTIONS = Path("CLAUDE.local.md")
+    """
+    The clone's private instructions, which the session start writes and save-plan.sh
+    reads a plan out of.
+    """
+
     PLAN_BRANCH_INDEX = PLANS / "_generated" / "branch-index.tsv"
     """
     The generated index naming the plan each item branch belongs to.

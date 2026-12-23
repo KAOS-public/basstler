@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 
 from basstler.git.commands import GitCommandFailed, GitCommandRunner
+from basstler.git.commit import GitCommit
 from basstler.git.remote import Remote
 from basstler.git.remote_branch import RemoteBranch
 from basstler.json_model import JSONSerializable, ValidatedJSONModel
@@ -116,6 +117,23 @@ def test_a_missing_branch_of_a_reachable_remote_has_no_tip_to_read(fork_checkout
     assert branch_on_fork(fork_checkout, "notes/someone").read_tip() is None
 
 
+@pytest.mark.parametrize("published", ["someone/topic", "a/longer/way/to/topic"])
+def test_a_branch_whose_name_ends_in_the_missing_one_s_is_another(
+    fork_checkout, published
+):
+    """
+    The remote has only the longer name, so the shorter one is a missing branch.
+    """
+    branch_on_fork(fork_checkout, published).write(
+        files={"a/file.txt": "content"}, message="Write a file"
+    )
+    missing = branch_on_fork(fork_checkout, "topic")
+
+    assert not missing.exists()
+    assert missing.fetch() is None
+    assert missing.read_tip() is None
+
+
 def test_the_tip_of_a_branch_is_read(fork_checkout):
     """
     A branch that is there reads as a fetch of it does.
@@ -176,6 +194,22 @@ def test_writing_creates_the_named_branch_with_the_given_file(fork_checkout):
 
     assert branch.exists()
     assert file_on_remote(fork_checkout, "notes/someone", "a/file.txt") == "content"
+
+
+def test_a_branch_is_deleted_only_at_the_tip_it_was_read_at(fork_checkout):
+    """
+    A branch that moved since it was read is another writer's.
+    """
+    branch = branch_on_fork(fork_checkout, "notes/someone")
+    branch.write(files={"a/file.txt": "content"}, message="Write a file")
+    read = GitCommit(object_hash=branch.fetch())
+    branch.write(files={"a/file.txt": "changed"}, message="Change the file")
+    moved = GitCommit(object_hash=branch.fetch())
+
+    assert not branch.delete(tip=read).succeeded
+    assert branch.read_tip() == moved.object_hash
+    assert branch.delete(tip=moved).succeeded
+    assert branch.read_tip() is None
 
 
 def test_a_json_object_is_written_as_its_json_text(fork_checkout):
@@ -309,6 +343,18 @@ def test_a_commit_s_paths_under_a_directory_leave_out_the_rest(fork_checkout):
 
     assert branch.repository.git.paths_at(Path("plans"), commit=branch.fetch()) == (
         PurePosixPath("plans/a/plan.yaml"),
+    )
+
+
+def test_a_commit_s_paths_name_a_file_beyond_ascii_as_it_is_named(fork_checkout):
+    """
+    A path git would quote in a listing for people is given unquoted.
+    """
+    branch = branch_on_fork(fork_checkout, "notes/someone")
+    branch.write(files={"docs/größe.md": "text"}, message="First")
+
+    assert branch.repository.git.paths_at(commit=branch.fetch()) == (
+        PurePosixPath("docs/größe.md"),
     )
 
 

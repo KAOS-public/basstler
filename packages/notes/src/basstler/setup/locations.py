@@ -44,6 +44,11 @@ class SetupPluginSkillLocation(PluginFile):
     The conventions a new personal-notes file can be seeded with.
     """
 
+    PLAN_SCHEMA = PluginSkillLocation.SKILLS / "plan-create" / "plan-schema.md"
+    """
+    The reference of a plan's schema, which the planning skills follow.
+    """
+
 
 class SetupUserDataLocation(PathEnumeration):
     """
@@ -72,6 +77,12 @@ class BasstlerHomeFile(PathEnumeration):
     """
     The home directory, relative to the user's data directory, where no variable names
     it.
+    """
+
+    INSTALL_LOCKS = Path("install-locks")
+    """
+    The directory holding one lock for each environment being created or installed into,
+    under the environment's own name.
     """
 
     SESSION_PLUGIN = Path("session-plugin.json")

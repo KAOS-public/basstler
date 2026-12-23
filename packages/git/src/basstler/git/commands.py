@@ -100,6 +100,27 @@ class RemoteSubcommand(StrEnum):
     """
 
 
+class AddressSeparator(StrEnum):
+    """
+    What only a remote's URL or path holds, never the plain name of one.
+    """
+
+    HOST_OR_DRIVE = ":"
+    """
+    Ends a URL's scheme, an SSH address's host or a Windows drive.
+    """
+
+    DIRECTORY = "/"
+    """
+    Separates the parts of a path.
+    """
+
+    WINDOWS_DIRECTORY = "\\"
+    """
+    :attr:`DIRECTORY` as Windows writes it.
+    """
+
+
 class TimedOutStatus(IntEnum):
     """
     The status a command that was stopped is given, since git never exited.
@@ -237,6 +258,45 @@ class MergeCommit(GitCommit):
 
 
 @dataclass(frozen=True, kw_only=True)
+class PushLease:
+    """
+    The right to overwrite published history, as long as the remote is where this
+    checkout last saw it.
+    """
+
+    @property
+    def option(self) -> str:
+        """
+        :return: The option of ``git push`` granting it.
+        """
+        return GitOption.FORCE_WITH_LEASE
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommitLease(PushLease):
+    """
+    The right to overwrite or delete one reference, as long as it is at one commit.
+    """
+
+    reference: str
+    """
+    The full name of the reference on the remote, such as ``refs/heads/main``.
+    """
+
+    commit: GitCommit
+    """
+    The only commit the push may replace.
+    """
+
+    @property
+    def option(self) -> str:
+        """
+        :attr:`PushLease.option`, limited to :attr:`reference` at :attr:`commit`.
+        """
+        return f"{super().option}={self.reference}:{self.commit.object_hash}"
+
+
+@dataclass(frozen=True, kw_only=True)
 class ProposedPush:
     """
     One publication, and whether it is authorised to overwrite what is published.
@@ -253,11 +313,17 @@ class ProposedPush:
     """
     What to publish, as ``<source>:<destination>``.
     """
-    with_lease: bool = False
+    lease: PushLease | None = None
     """
-    Whether published history may be overwritten, and then only if the remote is where
-    this checkout last saw it.
+    What published history may be overwritten, ``None`` for a push that rewrites none.
     """
+
+    @property
+    def lease_options(self) -> tuple[str, ...]:
+        """
+        :return: The options naming what the push may overwrite.
+        """
+        return () if self.lease is None else (self.lease.option,)
 
     @classmethod
     def publishing(
@@ -280,11 +346,13 @@ class ProposedPush:
             authorised to make.
         :return: The push.
         """
+        rewrites_history = (
+            strategy is IntegrationStrategy.REBASE or replaces_superseded_merges
+        )
         return cls(
             remote=remote,
             refspec=f"{branch}:{branch}",
-            with_lease=strategy is IntegrationStrategy.REBASE
-            or replaces_superseded_merges,
+            lease=PushLease() if rewrites_history else None,
         )
 
 
@@ -454,6 +522,16 @@ class GitCommandRunner:
         read = self.attempt("config", GitOption.GET, f"remote.{remote}.url")
         return read.output if read.succeeded else None
 
+    def is_unknown_remote_name(self, *, remote: str) -> bool:
+        """
+        :param remote: A remote's name, URL or path.
+        :return: Whether it is a name, and of no remote the clone configures.
+        """
+        return (
+            not any(separator in remote for separator in AddressSeparator)
+            and self.configured_remote_url(remote=remote) is None
+        )
+
     def commit_or_none(self, *, reference: str) -> str | None:
         """:param reference: A ref that may not exist.
         :return: The commit it names, or ``None`` if it does not exist."""
@@ -499,6 +577,16 @@ class GitCommandRunner:
         shown = self.attempt("show", f"{commit}:{PurePosixPath(path)}")
         return shown.output if shown.succeeded else None
 
+    def read_file_at(self, *, commit: str, path: str | PurePath) -> str | None:
+        """
+        :meth:`file_at`, except that a commit or a file git cannot read is an error.
+
+        :raises GitCommandFailed: If git cannot read the commit or the file it holds.
+        """
+        if not self.paths_at(path, commit=commit):
+            return None
+        return self.run("show", f"{commit}:{PurePosixPath(path)}")
+
     def paths_at(
         self, *paths: str | PurePath, commit: str
     ) -> tuple[PurePosixPath, ...]:
@@ -511,13 +599,19 @@ class GitCommandRunner:
         """
         listed = self.run(
             "ls-tree",
+            GitOption.FULL_TREE,
             GitOption.RECURSIVE,
             GitOption.NAME_ONLY,
+            GitOption.NUL_TERMINATED,
             commit,
             GitOption.END_OF_OPTIONS,
             *(PurePath(path).as_posix() for path in paths),
         )
-        return tuple(PurePosixPath(path) for path in listed.splitlines())
+        return tuple(
+            PurePosixPath(path)
+            for path in listed.split(GitOutputMarker.PATH_TERMINATOR)
+            if path
+        )
 
     def commit_files(
         self,
@@ -725,9 +819,12 @@ class GitCommandRunner:
         :param proposed: What to publish, and whether a rewrite is authorised.
         :return: The finished push, whose failure the caller reports rather than forces.
         """
-        lease = [GitOption.FORCE_WITH_LEASE] if proposed.with_lease else []
         return self.attempt(
-            "push", GitOption.QUIET, *lease, proposed.remote, proposed.refspec
+            "push",
+            GitOption.QUIET,
+            *proposed.lease_options,
+            proposed.remote,
+            proposed.refspec,
         )
 
     def contains(self, *, candidate: str, descendant: str) -> bool:

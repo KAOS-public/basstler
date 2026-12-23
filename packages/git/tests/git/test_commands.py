@@ -5,17 +5,22 @@ Tests for running git in a checkout.
 from __future__ import annotations
 
 from datetime import timedelta
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
-from basstler.git.commands import GitCommandRunner, GitCommandTimedOut
+from basstler.git.commands import (
+    GitCommandFailed,
+    GitCommandRunner,
+    GitCommandTimedOut,
+)
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
 
 from basstler_testing.constants.paths import DatasetLocation
+from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
 
 # %% non-ASCII file contents
@@ -36,6 +41,56 @@ def test_file_round_trips_non_ascii_text(tmp_path: Path) -> None:
     )
 
     assert git.file_at(commit=commit, path="notes.txt") == text
+
+
+# %% a file that cannot be read
+
+
+def test_a_file_the_commit_lacks_is_told_from_one_that_cannot_be_read(
+    tmp_path: Path,
+) -> None:
+    """
+    Only the first is no file; a lost object and an unknown commit are errors.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    notes = PurePosixPath("notes.txt")
+    commit = git.commit_files(
+        parent=None, files={notes.as_posix(): "a note"}, message="Add notes"
+    )
+
+    assert git.read_file_at(commit=commit, path=notes) == "a note"
+    assert git.read_file_at(commit=commit, path="missing.txt") is None
+
+    lose_file(git=git, commit=commit, path=notes)
+
+    with pytest.raises(GitCommandFailed):
+        git.read_file_at(commit=commit, path=notes)
+    with pytest.raises(GitCommandFailed):
+        git.read_file_at(commit="no-such-commit", path=notes)
+
+
+def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> None:
+    """
+    A path is from the commit's root, wherever git runs.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    commit = git.commit_files(
+        parent=None,
+        files={"notes.txt": "a note", "subdirectory/other.txt": "another"},
+        message="Add notes",
+    )
+    subdirectory = tmp_path / "subdirectory"
+    subdirectory.mkdir()
+    from_subdirectory = GitCommandRunner(working_directory=subdirectory)
+
+    assert from_subdirectory.read_file_at(commit=commit, path="notes.txt") == "a note"
+    assert from_subdirectory.paths_at(commit=commit) == git.paths_at(commit=commit)
 
 
 # %% merging two commits

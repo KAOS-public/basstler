@@ -33,13 +33,14 @@ from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
 from basstler.plan_site.exceptions import (
+    MissingHubFileKeyError,
     PlansCheckoutFailedError,
     RegistryUnreadableError,
 )
 from basstler.plan_site.workflows import PlanSiteSecret
 from basstler.shell_configuration import PersonalNotesSetting
 from basstler.standard_streams import StandardStreamHandler
-from basstler.text_file import TextFile
+from basstler.text_file import NamedTextStream, TextFile
 from basstler.git.command_options import GitOption
 
 logger = StandardStreamHandler.logger_for(module_name=__name__)
@@ -157,6 +158,30 @@ class SiteAddress:
             f"#{Item.anchor_of(identifier=item_identifier)}"
         )
 
+    def page_url(
+        self,
+        *,
+        repository: Repository | str,
+        plan_identifier: str | None = None,
+        item_identifier: str | None = None,
+    ) -> str:
+        """
+        :param repository: The repository whose notes hold the plan.
+        :param plan_identifier: The plan's directory name, ``None`` for no plan.
+        :param item_identifier: The plan's item, ``None`` for no item; it names no page
+            without its plan, so it is left out then.
+        :return: The address of the narrowest page those name.
+        """
+        if plan_identifier is None:
+            return self.repository_url(repository=repository)
+        if item_identifier is None:
+            return self.plan_url(repository=repository, plan_identifier=plan_identifier)
+        return self.item_url(
+            repository=repository,
+            plan_identifier=plan_identifier,
+            item_identifier=item_identifier,
+        )
+
 
 @dataclass(kw_only=True)
 class PlanHub:
@@ -203,7 +228,12 @@ class PlanHub:
         """
         :param data: The parsed hub file.
         :return: The hub it describes.
+        :raises MissingHubFileKeyError: If the file names no registry.
         """
+        if HubFileKey.REGISTRY not in data:
+            raise MissingHubFileKeyError(
+                hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY
+            )
         return cls(
             registry=data[HubFileKey.REGISTRY],
             repositories=list(data.get(HubFileKey.REPOSITORIES) or []),
@@ -218,7 +248,9 @@ class PlanHub:
         :param text: The hub file's content, which may be absent.
         :return: The hub, or ``None`` when there is no file or it is empty.
         """
-        data = yaml.safe_load(text) if text else None
+        data = yaml.safe_load(
+            NamedTextStream(text=text or "", path=SiteProjectLocation.PLAN_HUB)
+        )
         return cls.from_mapping(data=data) if data else None
 
     @classmethod
@@ -281,21 +313,48 @@ class PlanHub:
         :return: *notes_repository*, then every other repository the registry's hub
             file lists.
         """
-        # Only the registry's copy lists every repository; this one names the registry.
         own_copy = cls.from_yaml(
             text=notes_branch.read_latest(path=SiteProjectLocation.PLAN_HUB)
         )
         if own_copy is None:
             return [notes_repository]
-        hub = (
-            cls.from_registry(
-                registry=Repository.parse(text=own_copy.registry),
+        return [
+            notes_repository,
+            *own_copy.other_published_repositories(
+                notes_repository=notes_repository,
+                notes_branch_name=notes_branch.name,
                 remote_root=remote_root,
-            )
-            or own_copy
+            ),
+        ]
+
+    def other_published_repositories(
+        self,
+        *,
+        notes_repository: Repository,
+        notes_branch_name: str,
+        remote_root: str = GitHubAddress.WEB,
+    ) -> list[Repository]:
+        """
+        :param notes_repository: The repository whose notes hold this copy.
+        :param notes_branch_name: The branch they are on.
+        :param remote_root: Where the registry is fetched from, as
+            :meth:`Repository.clone_url_under` takes it.
+        :return: Every repository but *notes_repository* the registry's hub file lists.
+        :raises RegistryUnreadableError: If the registry is another repository whose
+            notes branch cannot be fetched.
+        """
+        registry = Repository.parse(text=self.registry)
+        is_the_registry_s_copy = (
+            registry == notes_repository
+            and notes_branch_name == PersonalNotesSetting.BRANCH.default
         )
-        listed = [Repository.parse(text=name) for name in hub.repositories]
-        return list(dict.fromkeys([notes_repository, *listed]))
+        hub = (
+            self
+            if is_the_registry_s_copy
+            else self.from_registry(registry=registry, remote_root=remote_root) or self
+        )
+        listed = dict.fromkeys(Repository.parse(text=name) for name in hub.repositories)
+        return [repository for repository in listed if repository != notes_repository]
 
     def register(self, *, repository: str) -> bool:
         """
@@ -545,23 +604,13 @@ def print_page_url(arguments: argparse.Namespace) -> int:
     if hub is None or not hub.site_url:
         logger.error(f"{arguments.hub} names no plan site.")
         return 1
-    site = SiteAddress(site_url=hub.site_url)
-    if arguments.plan is None:
-        logger.info(site.repository_url(repository=arguments.repository))
-    elif arguments.item is None:
-        logger.info(
-            site.plan_url(
-                repository=arguments.repository, plan_identifier=arguments.plan
-            )
+    logger.info(
+        SiteAddress(site_url=hub.site_url).page_url(
+            repository=arguments.repository,
+            plan_identifier=arguments.plan,
+            item_identifier=arguments.item,
         )
-    else:
-        logger.info(
-            site.item_url(
-                repository=arguments.repository,
-                plan_identifier=arguments.plan,
-                item_identifier=arguments.item,
-            )
-        )
+    )
     return 0
 
 
