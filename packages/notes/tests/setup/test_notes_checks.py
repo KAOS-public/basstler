@@ -4,6 +4,7 @@ Tests for :mod:`basstler.setup.notes_checks`: what the notes branch holds.
 
 from __future__ import annotations
 
+import tomllib
 from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
@@ -19,10 +20,10 @@ from basstler.git.commands import (
     GitCommandTimedOut,
     RemoteSubcommand,
 )
+from basstler.github.repository import MalformedRepositoryError
 from basstler.github.stack_configuration import StackSetting
 from basstler.locations import ProjectLocation
 from basstler.network_timeout import NETWORK_TIMEOUT
-from basstler.setup.exceptions import UnusableStackConfigurationError
 from basstler.setup.notes_checks import (
     NotesBranchCheck,
     NotesFileCheck,
@@ -454,24 +455,35 @@ def test_no_upstream_is_context(notes_repository: ScratchRepository):
 
 
 BROKEN_STACK_CONFIGURATIONS = [
-    pytest.param(f"{UPSTREAM_CONFIGURATION}[broken\n".encode(), id="no TOML"),
+    pytest.param(
+        f"{UPSTREAM_CONFIGURATION}[broken\n".encode(),
+        tomllib.TOMLDecodeError,
+        id="no TOML",
+    ),
     pytest.param(
         f'{StackSetting.UPSTREAM_REPOSITORY} = "project"\n'.encode(),
+        MalformedRepositoryError,
         id="no repository",
     ),
     pytest.param(
-        f"# caf\u00e9\n{UPSTREAM_CONFIGURATION}".encode("latin-1"), id="no UTF-8"
+        f"# caf\u00e9\n{UPSTREAM_CONFIGURATION}".encode("latin-1"),
+        UnicodeDecodeError,
+        id="no UTF-8",
     ),
-    pytest.param(UPSTREAM_CONFIGURATION.encode("utf-8-sig"), id="byte order mark"),
+    pytest.param(
+        UPSTREAM_CONFIGURATION.encode("utf-8-sig"),
+        tomllib.TOMLDecodeError,
+        id="byte order mark",
+    ),
 ]
 """
-What a ``stack.toml`` can hold that nothing reading it can use.
+What a ``stack.toml`` can hold that nothing reading it can use, and the error it gives.
 """
 
 
-@pytest.mark.parametrize("content", BROKEN_STACK_CONFIGURATIONS)
-def test_a_project_configuration_nothing_can_use_is_named(
-    content: bytes, notes_repository: ScratchRepository
+@pytest.mark.parametrize(("content", "error"), BROKEN_STACK_CONFIGURATIONS)
+def test_a_project_configuration_nothing_can_use_gives_no_answer(
+    content: bytes, error: type[ValueError], notes_repository: ScratchRepository
 ):
     """
     The line naming the upstream is there, but may not be taken for an answer.
@@ -480,27 +492,23 @@ def test_a_project_configuration_nothing_can_use_is_named(
     notes_repository.write(relative_path=path, content="")
     (notes_repository.project_root / path).write_bytes(content)
 
-    with pytest.raises(UnusableStackConfigurationError) as raised:
+    with pytest.raises(error):
         StackUpstreamCheck().result(clone=clone_of(notes_repository))
 
-    assert raised.value.path == path.value
 
-
-def test_a_notes_configuration_nothing_can_use_is_named(
+def test_a_notes_configuration_nothing_can_use_gives_no_answer(
     notes_repository: ScratchRepository,
 ):
     """
-    By its path on the notes branch.
+    As one in the project.
     """
     path = ProjectLocation.PERSONAL_STACK_CONFIGURATION
     notes_repository.update_notes_branch_file(
         relative_path=path, content=f"{UPSTREAM_CONFIGURATION}[broken\n"
     )
 
-    with pytest.raises(UnusableStackConfigurationError) as raised:
+    with pytest.raises(tomllib.TOMLDecodeError):
         StackUpstreamCheck().result(clone=clone_of(notes_repository))
-
-    assert raised.value.path == path.value
 
 
 # %% the Action reading the upstream
