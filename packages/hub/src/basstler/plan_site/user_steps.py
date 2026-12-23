@@ -12,7 +12,7 @@ from enum import StrEnum
 
 from basstler.markdown_code_block import CodeBlockLanguage
 from basstler.class_property import classproperty
-from basstler.environment import GitHubCredentialVariable
+
 from basstler.locations import ClaudeCodeVariable
 from basstler.personal_notes.contribution import SetupPersonalNotesSkill
 from basstler.github.client import (
@@ -38,10 +38,8 @@ from basstler.plan_site import local_commands, token_storage
 from basstler.plan_site.desktop_launcher import SiteLauncher
 from basstler.plan_site.site_repository import SiteRepository
 from basstler.plan_site.workflows import (
-    GitHubCommandLineOption,
     PlanSiteSecret,
-    PlanSiteTemplate,
-    SiteWorkflow,
+    StoreTokenCommandValues,
 )
 from basstler.standard_streams import StandardStreamHandler
 
@@ -303,14 +301,10 @@ class UserSteps:
         """
         if not self.in_cloud_session:
             return f"{sys.executable} -m {token_storage.__name__}"
-        return PlanSiteTemplate.STORE_TOKEN_COMMAND.render(
-            token_secret=PlanSiteSecret.TOKEN,
-            token_variable=GitHubCredentialVariable.GH_TOKEN,
-            site_workflow_name=SiteWorkflow.location.name,
-            repository_option=GitHubCommandLineOption.REPOSITORY,
-            site_repository=self.site.repository.full_name,
-            repositories=" ".join(self.registered),
-        )
+        return StoreTokenCommandValues(
+            site_repository_name=self.site.repository.full_name,
+            registered_repository_names=" ".join(self.registered),
+        ).render()
 
 
 class LocalSiteRecommendation:

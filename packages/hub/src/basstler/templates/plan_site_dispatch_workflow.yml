@@ -3,7 +3,7 @@
 {% block header %}
 name: Plan site dispatch
 
-# Every push to the notes branch starts the plan site's build in {{ site_repository }}.
+# Every push to the notes branch starts the plan site's build in {{ site_repository_name }}.
 on:
   push:
     branches: [{{ notes_branch }}]
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   {{ job }}:
     name: Start the plan site build
-    if: {% block condition %}github.repository == '{{ notes_repository }}'{% endblock %}
+    if: {% block condition %}github.repository == '{{ notes_repository_name }}'{% endblock %}
 
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -30,7 +30,7 @@ jobs:
           {{ token_variable }}: {{ '${{' }} secrets.{{ token_secret }} {{ '}}' }}
         run: |
           if [ -z "${{ token_variable }}" ]; then
-            echo "::error title={{ token_secret }} is not stored::{{ notes_repository }} stores no {{ token_secret }} secret, so this run started no build in {{ site_repository }}. Run /setup-personal-notes, or create the token at {{ token_form_url }} and store it at {{ secrets_page }}"
+            echo "::error title={{ token_secret }} is not stored::{{ notes_repository_name }} stores no {{ token_secret }} secret, so this run started no build in {{ site_repository_name }}. Run /setup-personal-notes, or create the token at {{ token_form_url }} and store it at {{ new_actions_secret_url }}"
             exit 1
           fi
-          gh workflow run {{ site_workflow_name }} {{ repository_option }} {{ site_repository }}
+          gh workflow run {{ site_workflow_name }} {{ repository_option }} {{ site_repository_name }}
