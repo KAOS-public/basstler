@@ -4,6 +4,9 @@ Tests for running git in a checkout.
 
 from __future__ import annotations
 
+import random
+import sys
+import time
 from datetime import timedelta
 from pathlib import Path, PurePosixPath
 
@@ -11,6 +14,7 @@ import pytest
 
 from basstler.git.commands import (
     GitCommandFailed,
+    GitCommandResult,
     GitCommandRunner,
     GitCommandTimedOut,
 )
@@ -22,6 +26,7 @@ from basstler.text_file import TextFile
 from basstler_testing.constants.paths import DatasetLocation
 from basstler_testing.lost_git_object import lose_file
 from basstler_testing.silent_server import silent_server
+from basstler_testing.slow_remote import SlowTransport, SlowUploadPack
 
 # %% non-ASCII file contents
 
@@ -210,3 +215,88 @@ def test_a_runner_built_with_the_network_timeout_has_it(tmp_path: Path) -> None:
         ).network_timeout
         == NETWORK_TIMEOUT
     )
+
+
+# %% a slow remote
+
+
+@pytest.fixture
+def slow_repository(tmp_path: Path) -> Path:
+    """
+    :return: A repository whose one commit takes a slow remote longer to send than the
+        limit of :func:`impatient_reader`.
+    """
+    repository = tmp_path / "remote"
+    repository.mkdir()
+    git = GitCommandRunner(working_directory=repository)
+    git.run("init", "--quiet")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    incompressible = random.Random(0).randbytes(500_000).hex()
+    commit = git.commit_files(
+        parent=None, files={"notes.txt": incompressible}, message="Add notes"
+    )
+    git.run("update-ref", "refs/heads/notes", commit)
+    return repository
+
+
+@pytest.fixture
+def impatient_reader(tmp_path: Path) -> GitCommandRunner:
+    """
+    :return: An empty clone whose runner waits two seconds for a remote.
+    """
+    clone = tmp_path / "clone"
+    clone.mkdir()
+    git = GitCommandRunner(
+        working_directory=clone, network_timeout=timedelta(seconds=2)
+    )
+    git.run("init", "--quiet")
+    return git
+
+
+@pytest.mark.parametrize("transport", SlowTransport)
+def test_a_remote_that_keeps_sending_is_waited_for_beyond_the_timeout(
+    transport: SlowTransport, slow_repository: Path, impatient_reader: GitCommandRunner
+) -> None:
+    """
+    The fetch takes longer than the timeout, and its output is git's own.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=sys.maxsize
+    )
+
+    with transport.serve(upload_pack=upload_pack, reader=impatient_reader) as address:
+        started = time.monotonic()
+        result = impatient_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+        elapsed = timedelta(seconds=time.monotonic() - started)
+
+    assert result == GitCommandResult(
+        arguments=result.arguments, exit_status=0, output="", error_output=""
+    )
+    assert elapsed > impatient_reader.network_timeout
+
+
+@pytest.mark.parametrize("transport", SlowTransport)
+@pytest.mark.parametrize("bytes_before_silence", [0, 100_000])
+def test_a_remote_that_falls_silent_is_stopped(
+    transport: SlowTransport,
+    bytes_before_silence: int,
+    slow_repository: Path,
+    impatient_reader: GitCommandRunner,
+) -> None:
+    """
+    Whether it never answered or stopped in the middle of its answer.
+    """
+    upload_pack = SlowUploadPack(
+        repository=slow_repository, bytes_before_silence=bytes_before_silence
+    )
+
+    with transport.serve(upload_pack=upload_pack, reader=impatient_reader) as address:
+        result = impatient_reader.fetch_branch(
+            location=address, branch="notes", tracking_remote="slow"
+        )
+
+    assert result.timed_out
+    assert result.error_output == "no answer within 2 s"

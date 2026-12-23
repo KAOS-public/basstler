@@ -36,3 +36,13 @@ class GitVariable(EnvironmentVariable):
     """
     The date git records as a new commit's committer date, in place of the clock's.
     """
+
+    TRACE_PACKETS = "GIT_TRACE_PACKET"
+    """
+    The file git notes each packet it exchanges with a remote in, a pack's own aside.
+    """
+
+    TRACE_PACKFILE = "GIT_TRACE_PACKFILE"
+    """
+    The file git copies the pack it receives from a remote to.
+    """

@@ -27,6 +27,7 @@ from basstler.exit_codes import CommandFailure, ExitCode, StackExitCode
 from basstler.git.command_options import GitOption
 from basstler.git.commit import GitCommit
 from basstler.git.locations import CommitScratchFile
+from basstler.git.remote_traffic import RemoteTraffic
 from basstler.locations import RepositoryStateFile
 from basstler.network_timeout import NETWORK_TIMEOUT
 from basstler.text_file import TextFile
@@ -200,6 +201,31 @@ class GitCommandResult:
     Git's stripped stderr, without any credential in it.
     """
 
+    @classmethod
+    def of_exited_process(
+        cls,
+        *,
+        arguments: tuple[str, ...],
+        exit_status: int,
+        output: str,
+        error_output: str,
+    ) -> Self:
+        """
+        :param arguments: The git subcommand and its arguments, as invoked.
+        :param exit_status: The status git exited with.
+        :param output: What it wrote to stdout.
+        :param error_output: What it wrote to stderr.
+        :return: The finished command.
+        """
+        return cls(
+            arguments=arguments,
+            exit_status=exit_status,
+            output=output.strip(),
+            error_output=CredentialRedaction.from_environment().redacted(
+                text=error_output.strip()
+            ),
+        )
+
     @property
     def succeeded(self) -> bool:
         """:return: Whether git exited zero."""
@@ -368,15 +394,20 @@ class GitCommandRunner:
 
     network_timeout: timedelta | None = None
     """
-    How long a command that talks to a remote may run before it is stopped, ``None``
-    for no limit.
+    How long a remote may stay silent before the command talking to it is stopped,
+    ``None`` for no limit.
+    """
+
+    silence_check_interval: timedelta = timedelta(seconds=0.2)
+    """
+    How often a command under :attr:`network_timeout` is checked for a silent remote.
     """
 
     @classmethod
     def build_with_network_timeout(cls, *, working_directory: Path) -> Self:
         """
         :param working_directory: The checkout every command runs in.
-        :return: A runner that stops a network command at
+        :return: A runner that stops a network command whose remote stays silent for
             :data:`basstler.network_timeout.NETWORK_TIMEOUT`.
         """
         return cls(working_directory=working_directory, network_timeout=NETWORK_TIMEOUT)
@@ -407,41 +438,65 @@ class GitCommandRunner:
             own.
         :return: The finished command.
         """
+        variables = environment or {}
         talks_to_remote = self._subcommand(arguments=arguments) in set(RemoteSubcommand)
-        timeout = (
-            self.network_timeout
-            if talks_to_remote and self.network_timeout is not None
-            else None
+        if not talks_to_remote or self.network_timeout is None:
+            process = self._start(*arguments, environment=variables)
+            output, error_output = process.communicate()
+            return GitCommandResult.of_exited_process(
+                arguments=arguments,
+                exit_status=process.returncode,
+                output=output,
+                error_output=error_output,
+            )
+        with RemoteTraffic.watched() as traffic:
+            process = self._start(
+                *arguments,
+                environment={**variables, **traffic.environment},
+                has_own_session=True,
+            )
+            while not traffic.has_been_silent_for(limit=self.network_timeout):
+                try:
+                    output, error_output = process.communicate(
+                        timeout=self.silence_check_interval.total_seconds()
+                    )
+                except subprocess.TimeoutExpired:
+                    continue
+                return GitCommandResult.of_exited_process(
+                    arguments=arguments,
+                    exit_status=process.returncode,
+                    output=output,
+                    error_output=error_output,
+                )
+            self._kill_process_tree(process=process)
+            process.communicate()
+        return GitCommandResult(
+            arguments=arguments,
+            exit_status=TimedOutStatus.TIMED_OUT,
+            output="",
+            error_output=f"no answer within {self.network_timeout.total_seconds():g} s",
         )
-        process = subprocess.Popen(
+
+    def _start(
+        self,
+        *arguments: str,
+        environment: Mapping[str, str],
+        has_own_session: bool = False,
+    ) -> subprocess.Popen[str]:
+        """
+        :param arguments: The git subcommand and its arguments.
+        :param environment: Variables to set on top of the process's own.
+        :param has_own_session: Whether it can be stopped with every process it starts.
+        :return: The running command, whose output is collected.
+        """
+        return subprocess.Popen(
             ["git", *arguments],
             cwd=self.working_directory,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             encoding="utf-8",
-            env={**os.environ, **(environment or {})},
-            start_new_session=timeout is not None,
-        )
-        try:
-            output, error_output = process.communicate(
-                timeout=None if timeout is None else timeout.total_seconds()
-            )
-        except subprocess.TimeoutExpired:
-            self._kill_process_tree(process=process)
-            process.communicate()
-            return GitCommandResult(
-                arguments=arguments,
-                exit_status=TimedOutStatus.TIMED_OUT,
-                output="",
-                error_output=f"no answer within {timeout.total_seconds():g} s",
-            )
-        return GitCommandResult(
-            arguments=arguments,
-            exit_status=process.returncode,
-            output=output.strip(),
-            error_output=CredentialRedaction.from_environment().redacted(
-                text=error_output.strip()
-            ),
+            env={**os.environ, **environment},
+            start_new_session=has_own_session,
         )
 
     @staticmethod
