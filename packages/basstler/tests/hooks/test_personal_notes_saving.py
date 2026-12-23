@@ -85,6 +85,73 @@ def test_first_notes_are_saved_without_the_sections_the_session_start_generated(
     assert saved_notes == first_notes
 
 
+# %% notes on the branch the session never read
+
+
+@pytest.mark.parametrize("written", ["", "- Written before the notes were read.\n"])
+def test_notes_the_session_never_read_are_not_replaced(
+    notes_saving_repository: ScratchRepository, written: str
+):
+    """
+    Local instructions without a notes section, as a session start that could not reach
+    the notes leaves them, never replace the notes the branch holds.
+    """
+    session_start = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.SESSION_START_SCRIPT.name
+    )
+    assert session_start.returncode == 0, session_start.stderr
+    local_instructions = TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    )
+    local_instructions.write(text=written + local_instructions.read())
+    unread_notes = "- Notes of many sessions.\n"
+    notes_saving_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content=unread_notes
+    )
+
+    saving = notes_saving_repository.run_hook_script(
+        script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+    )
+
+    assert saving.returncode != 0
+    assert (
+        notes_saving_repository.published_file(
+            path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
+        )
+        == unread_notes
+    )
+
+
+def test_first_notes_are_saved_again_in_the_same_session(
+    notes_saving_repository: ScratchRepository,
+):
+    """
+    The notes a save put on the branch are the session's own, which it may replace
+    before the next session start writes their section; the empty file a new notes
+    branch starts with holds none.
+    """
+    notes_saving_repository.update_notes_branch_file(
+        relative_path=ProjectLocation.PERSONAL_NOTES_DOCUMENT, content=""
+    )
+    local_instructions = TextFile(
+        path=notes_saving_repository.project_root / PersonalNotesPath.LOCAL_INSTRUCTIONS
+    )
+    latest_notes = "- Open every pull request as a draft, on a branch.\n"
+    for notes in ("- Open every pull request as a draft.\n", latest_notes):
+        local_instructions.write(text=notes)
+        saving = notes_saving_repository.run_hook_script(
+            script_name=PluginLocation.PERSONAL_NOTES_SAVING_SCRIPT.name
+        )
+        assert saving.returncode == 0, saving.stderr
+
+    assert (
+        notes_saving_repository.published_file(
+            path=ProjectLocation.PERSONAL_NOTES_DOCUMENT
+        )
+        == latest_notes
+    )
+
+
 # %% a notes remote whose URL holds a credential
 
 
