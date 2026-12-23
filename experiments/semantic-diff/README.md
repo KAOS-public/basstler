@@ -181,8 +181,9 @@ python -m pytest $E/tests
 ```
 
 `CLONES` holds one git clone for each project, named `owner__repo`, with the history since
-December 2024. `summarise.py` and `count_checks.py` need no clones. To repeat the actions
-exactly, check out the frozen commit. `data/sample.json` names both commits of every pull
+December 2024. `summarise.py` and `count_checks.py` need no clones. Run again at the
+end with these commands, every data file came out the same, apart from the seconds.
+`data/sample.json` names both commits of every pull
 request, and `draw_sample.py` draws the sample again.
 
 The code samples of the tests end in `.py.txt`, because some are broken Python on purpose.
