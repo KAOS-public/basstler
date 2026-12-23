@@ -31,6 +31,7 @@ from .samples import FileSample
     ("sample", "kinds"),
     [
         (FileSample.IMPORTS_REORDERED, {MechanicalChange.IMPORTS}),
+        (FileSample.UNUSED_IMPORT_REMOVED, {MechanicalChange.IMPORTS}),
         (
             FileSample.IDENTIFIER_RENAMED,
             {MechanicalChange.IMPORTS, MechanicalChange.RENAME},
@@ -158,6 +159,34 @@ def test_an_import_moved_past_code_binding_other_names_is_mechanical():
     change = FileSample.IMPORT_MOVED_PAST_UNRELATED_CODE.change()
     assert FileTriager(renames=RenameMap()).triage(change=change) == MechanicalFile(
         change=change, kinds=frozenset({MechanicalChange.FORMATTING})
+    )
+
+
+# %% imports and the code that reads their names
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        FileSample.USED_IMPORT_REMOVED,
+        FileSample.EXPORTED_IMPORT_REMOVED,
+        FileSample.REEXPORT_REMOVED,
+        FileSample.IMPORT_HIDING_BUILTIN_ADDED,
+        FileSample.IMPORT_MOVED_BELOW_USE,
+        FileSample.IMPORT_MOVED_BELOW_CALL,
+        FileSample.IMPORT_MOVED_INTO_CONDITION,
+    ],
+)
+def test_an_import_change_the_code_reading_its_name_sees_needs_review(
+    sample: FileSample,
+):
+    """
+    A change of imports needs review when a place in the file that reads a name finds
+    other imports of it than before.
+    """
+    change = sample.change()
+    assert FileTriager(renames=RenameMap()).triage(change=change) == FileNeedingReview(
+        change=change
     )
 
 

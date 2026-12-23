@@ -43,8 +43,9 @@ class MechanicalChange(ChangeKind):
 
     IMPORTS = "imports"
     """
-    Imports were added, removed or reordered, each name both versions may import still
-    bound to the same thing.
+    Imports were added, removed or reordered, and every place in the file that reads a
+    name still finds the same imports of it. What an imported module does when it is
+    loaded, and who else reads the name from this file, is not looked at.
     """
 
     RENAME = "rename"

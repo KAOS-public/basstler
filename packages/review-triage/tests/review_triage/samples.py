@@ -30,11 +30,17 @@ class FileSample(StrEnum):
     DOCSTRING_REWORDED = "docstring-reworded"
     DOCUMENTATION_REFLOWED = "documentation-reflowed"
     DOCUMENTATION_RENAMED = "documentation-renamed"
+    EXPORTED_IMPORT_REMOVED = "exported-import-removed"
     IDENTIFIER_RENAMED = "identifier-renamed"
     IMPORTS_REORDERED = "imports-reordered"
+    IMPORT_HIDING_BUILTIN_ADDED = "import-hiding-builtin-added"
+    IMPORT_MOVED_BELOW_CALL = "import-moved-below-call"
+    IMPORT_MOVED_BELOW_USE = "import-moved-below-use"
+    IMPORT_MOVED_INTO_CONDITION = "import-moved-into-condition"
     IMPORT_MOVED_PAST_ASSIGNMENT = "import-moved-past-assignment"
     IMPORT_MOVED_PAST_UNRELATED_CODE = "import-moved-past-unrelated-code"
     IMPORT_SOURCE_CHANGED = "import-source-changed"
+    REEXPORT_REMOVED = "reexport-removed"
     SAME_NAME_IMPORTS_SWAPPED = "same-name-imports-swapped"
     STAR_AND_NAMED_IMPORT_SWAPPED = "star-and-named-import-swapped"
     STAR_IMPORTS_SWAPPED = "star-imports-swapped"
@@ -45,6 +51,8 @@ class FileSample(StrEnum):
     STRING_LITERAL_RENAMED = "string-literal-renamed"
     SUBMODULE_IMPORTS_REORDERED = "submodule-imports-reordered"
     SUBMODULE_IMPORT_ALIASED = "submodule-import-aliased"
+    UNUSED_IMPORT_REMOVED = "unused-import-removed"
+    USED_IMPORT_REMOVED = "used-import-removed"
 
     @property
     def directory(self) -> Path:
