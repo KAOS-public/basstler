@@ -5,7 +5,7 @@ The tree of calls a test makes, put together from what each of its processes rec
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
@@ -119,6 +119,13 @@ class CallStep:
     """
 
     @property
+    def is_function(self) -> bool:
+        """
+        Whether code of one of the repository's functions ran.
+        """
+        return self.kind in (StepKind.FUNCTION, StepKind.CALLBACK)
+
+    @property
     def identity(self) -> tuple[StepKind, str]:
         """
         What tells it from the other steps of its caller.
@@ -138,9 +145,7 @@ class CallStep:
         """
         Every function called at or below the step.
         """
-        return frozenset(
-            step.name for step in self.walk() if step.kind is StepKind.FUNCTION
-        )
+        return frozenset(step.name for step in self.walk() if step.is_function)
 
     def renamed(self, *, paths: Mapping[str, str]) -> CallStep:
         """
@@ -201,8 +206,8 @@ class StepBuilder:
 
     def built(self) -> CallStep:
         """
-        :return: The step with what it called, without modules whose loading ran
-            nothing of the repository.
+        :return: The step with what it called, without the loading of modules and the
+            test's preparation where they ran nothing of the repository.
         """
         children = tuple(child.built() for child in self.children.values())
         return CallStep(
@@ -213,7 +218,8 @@ class StepBuilder:
             children=tuple(
                 child
                 for child in children
-                if child.children or child.kind is not StepKind.LOADING
+                if child.children
+                or child.kind not in (StepKind.LOADING, StepKind.PREPARATION)
             ),
         )
 

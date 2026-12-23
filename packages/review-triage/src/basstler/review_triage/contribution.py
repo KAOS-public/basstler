@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from basstler.class_property import classproperty
+from basstler.flows_from_tests.command_line import flows_app
 from basstler.playbook.command_group import CommandGroup
 from basstler.playbook.component import PlaybookComponent
 from basstler.playbook.contribution import PackageContribution
@@ -55,14 +56,15 @@ class SetupReviewTriageSkill(Skill):
 
 class ReviewTriageContribution(PackageContribution):
     """
-    The ``basstler review-triage`` commands, their setup skill and the turn-end step
-    that marks files viewed.
+    The ``basstler review-triage`` and ``basstler flows`` commands, the triage's setup
+    skill and the turn-end step that marks files viewed.
     """
 
     @classproperty
     def playbook_components(cls) -> tuple[PlaybookComponent, ...]:
         return (
             CommandGroup(app=review_triage_app),
+            CommandGroup(app=flows_app),
             SetupReviewTriageSkill(),
             MarkViewedStep(),
         )

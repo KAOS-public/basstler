@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style>
+:root{color-scheme:light dark;--ground:light-dark(#fff,#151413);--ink:light-dark(#191817,#ece9e4);--soft:light-dark(#66615a,#a8a29a);--rule:light-dark(#d9d4cc,#3b3835);--panel:light-dark(#f4f1ec,#201e1c);--added:light-dark(#1a6b3a,#7fd49b);--removed:light-dark(#b3261e,#ff9c92);--edited:light-dark(#8a5300,#f2bd66);--moved:light-dark(#2b4fa8,#9db8ff);--added-field:light-dark(#e2f3e7,#173322);--removed-field:light-dark(#fbe6e3,#3f1d1a);--edited-field:light-dark(#fbeed3,#3a2a10);--moved-field:light-dark(#e5ebfb,#1c2747)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header,main{max-width:1080px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+header{padding-top:clamp(24px,5vw,56px)}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(20px,3vw,26px);line-height:1.2;letter-spacing:-.01em;margin:0 0 4px;text-wrap:balance}
+p{margin:0 0 10px;max-width:70ch}
+code{font:.86em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.soft,.where{color:var(--soft)}.where{font-size:14px;display:block}
+section{border-top:2px solid var(--ink);margin-top:44px;padding-top:16px}
+ul{list-style:none;margin:0;padding:0}
+.tree{margin-top:14px}
+.tree ul{margin-left:7px;border-left:1px solid var(--rule);padding-left:clamp(9px,2vw,22px)}
+.row{display:block;padding:5px 0 5px 1.27em;position:relative}
+summary{cursor:pointer;list-style:none;border-radius:4px}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:2px solid var(--moved);outline-offset:2px}
+summary.row::before,.code>summary::before{content:"+";position:absolute;left:0;color:var(--soft);font-weight:700}
+details[open]>summary.row::before,.code[open]>summary::before{content:"\2212"}
+.changed>.row>b,.changed>details>.row>b{font-weight:650}
+.row>b{font-weight:400}
+.mark{font-size:13px;font-weight:600;padding:1px 7px;border-radius:9px;white-space:nowrap}
+.added{color:var(--added);background:var(--added-field)}.removed{color:var(--removed);background:var(--removed-field)}
+.edited{color:var(--edited);background:var(--edited-field)}.moved{color:var(--moved);background:var(--moved-field)}
+.fold{color:var(--soft)}
+.code{margin:2px 0 8px 1.27em}
+.code>summary{position:relative;font-size:14px;padding:4px 0 4px 1.27em;color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+pre{overflow-x:auto;background:var(--panel);margin:4px 0 8px;padding:10px 0;border-radius:6px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:26em}
+pre span{display:block;padding:0 12px;width:max-content;min-width:100%}
+pre .plus{background:var(--added-field)}pre .minus{background:var(--removed-field)}
+.reach{font-size:14px;margin:0 0 6px}.reach li{padding:2px 0 2px 1em;text-indent:-1em}
+.list>li{padding:6px 0;border-bottom:1px solid var(--rule)}
+footer{height:64px}
+</style>
+</head>
+<body>
+{% macro mark(value) -%}
+<span class="mark {{ {'added': 'added', 'removed': 'removed', 'changed inside': 'edited', 'called in another order': 'moved', 'edited': 'edited'}[value] }}">{{ value }}</span>
+{%- endmacro %}
+{% macro reach(heading, seen) %}
+{% if seen %}
+<p class="reach">{{ heading }}</p>
+<ul class="reach">{% for each in seen %}<li>{{ each.title }}{% if each.code_name %} <code class="soft">{{ each.code_name }}</code>{% endif %} <span class="soft">({{ each.tests }} test{{ '' if each.tests == 1 else 's' }})</span></li>
+{% endfor %}</ul>
+{% endif %}
+{% endmacro %}
+{% macro change_details(change, label) %}
+<details class="code"><summary>{{ label }}</summary>
+<p class="where"><code>{{ change.path }}:{{ change.line }}</code></p>
+<pre>{% for line in change.difference %}<span{% if line.startswith('+') %} class="plus"{% elif line.startswith('-') %} class="minus"{% endif %}>{{ line }}</span>{% endfor %}</pre>
+{{ reach('Seen called by:', change.callers) }}
+{{ reach('Seen reached from these programs and commands:', change.entries) }}
+</details>
+{% endmacro %}
+{% macro words(line) %}
+{% if line.is_fold %}
+<span class="fold">{{ line.title }}{% if line.hidden_changes %}, {{ line.hidden_changes }} changed one{{ '' if line.hidden_changes == 1 else 's' }} drawn elsewhere{% else %}, unchanged{% endif %}</span>
+{% else %}
+<b>{{ line.title }}</b> {% for each in line.marks %}{{ mark(each.value) }} {% endfor %}
+{% if line.code_name %}
+<span class="where"><code>{{ line.code_name }}</code> in {{ line.path.split('/')[-1] }}{% if line.count > 1 %}, {{ line.count }} times{% endif %}{% if line.is_indirect %}, run indirectly{% endif %}{% if line.hidden_changes %}, {{ line.hidden_changes }} changed step{{ '' if line.hidden_changes == 1 else 's' }} inside drawn elsewhere{% endif %}</span>
+{% elif line.hidden_changes %}
+<span class="where">{{ line.hidden_changes }} changed step{{ '' if line.hidden_changes == 1 else 's' }} inside drawn elsewhere</span>
+{% endif %}
+{% endif %}
+{% endmacro %}
+{% macro tree(lines) %}
+<ul>
+{% for line in lines %}
+<li{% if line.marks %} class="changed"{% endif %}>
+{% if line.lines %}
+<details{% if line.is_open %} open{% endif %}><summary class="row">{{ words(line) }}</summary>
+{% if line.change %}{{ change_details(line.change, 'Show its code change and what else reaches it') }}{% endif %}
+{{ tree(line.lines) }}
+</details>
+{% else %}
+<div class="row">{{ words(line) }}</div>
+{% if line.change %}{{ change_details(line.change, 'Show its code change and what else reaches it') }}{% endif %}
+{% endif %}
+</li>
+{% endfor %}
+</ul>
+{% endmacro %}
+{% macro listed(changes) %}
+<ul class="list">
+{% for change in changes %}
+<li><b>{{ change.title }}</b> {{ mark(change.kind.value) }}<span class="where"><code>{{ change.code_name }}</code> in {{ change.path }}</span>
+{{ change_details(change, 'Show its code change') }}</li>
+{% endfor %}
+</ul>
+{% endmacro %}
+<header>
+<h1>{{ title }}</h1>
+<p>{{ document.changed_count }} function{{ '' if document.changed_count == 1 else 's' }} changed. {% if document.flows %}{{ document.drawn_count }} of them {{ 'is' if document.drawn_count == 1 else 'are' }} drawn below, in {{ document.flows | length }} run{{ '' if document.flows | length == 1 else 's' }} of the program that existing tests make.{% endif %}{% if document.not_drawn %} {{ document.not_drawn | length }} run in other tests only.{% endif %}{% if document.not_run %} {{ document.not_run | length }} did not run in any of the {{ document.tests_run }} tests tried.{% endif %}</p>
+{% if document.flows %}
+<p class="soft">Read each run from the top. Every line is a step that really ran, in the order the steps were first taken, with what it calls below it. Marks compare the same test before (<code>{{ document.base[:8] }}</code>) and after (<code>{{ document.head[:8] }}</code>) the change. &ldquo;Run indirectly&rdquo; means that a library, an operator or a handed-over function takes the step, so the calling code does not name it.</p>
+{% endif %}
+</header>
+<main>
+{% for flow in document.flows %}
+<section>
+<h2>{{ flow.test_title }}</h2>
+<p class="where">Starts with {{ flow.start }}. Run by the test <code>{{ flow.test }}</code></p>
+{% if not flow.ran_at_base %}
+<p class="where">The test does not exist before the change, so only changed functions are marked, not every new call.</p>
+{% elif not flow.ran_at_head %}
+<p class="where">The test is gone after the change; this is the run before it.</p>
+{% endif %}
+<div class="tree">
+{{ tree(flow.lines) }}
+</div>
+</section>
+{% endfor %}
+{% if document.not_drawn %}
+<section><h2>Changed and run by tests, but not drawn above</h2>
+{{ listed(document.not_drawn) }}
+</section>
+{% endif %}
+{% if document.not_run %}
+<section><h2>Changed, and run by none of the {{ document.tests_run }} tests tried</h2>
+<p class="soft">Nothing here is known about when these run. Read them in the diff.</p>
+{{ listed(document.not_run) }}
+</section>
+{% endif %}
+{% if document.other_files %}
+<section><h2>Other files changed outside the tests</h2>
+<ul class="list">{% for path in document.other_files %}<li><code>{{ path }}</code></li>
+{% endfor %}</ul>
+</section>
+{% endif %}
+</main>
+<footer></footer>
+</body>
+</html>

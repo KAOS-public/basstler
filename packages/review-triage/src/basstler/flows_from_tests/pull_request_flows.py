@@ -96,8 +96,8 @@ class Observation:
     @cached_property
     def candidates(self) -> tuple[CandidateTest, ...]:
         """
-        Every test that passed and ran a changed function, a removed one at the base
-        and any other at the head.
+        Every test that passed and ran a changed function, a removed one at the base and
+        any other at the head.
         """
         remaining = frozenset(self.change.functions) - self.removed_names
         head = self.candidates_of(observed=self.observed, names=remaining)
@@ -175,7 +175,9 @@ class ComparedFlow:
         :return: Those the flow draws.
         """
         ran = {
-            step.step.name for step in self.comparison.walk() if step.step.name in changed
+            step.step.name
+            for step in self.comparison.walk()
+            if step.step.name in changed
         }
         return frozenset(ran)
 
@@ -220,24 +222,32 @@ class PullRequestFlows(HasGitCommandRunner):
         :return: What the tests ran, and the flows of the chosen ones.
         """
         with ExitStack() as copies:
-            recordings = Path(tempfile.mkdtemp(prefix="basstler-flows-"))
-            copies.callback(DirectoryTree(root=recordings).remove)
-            base, head = (
-                RecordedCopy(
-                    root=self.checked_out(commit=commit, copies=copies),
-                    recordings=recordings,
-                )
-                for commit in (self.base, self.head)
-            )
-            if not self.change.functions:
-                return self.observation(base=base, head=head), ()
-            with ThreadPoolExecutor() as pool:
-                list(pool.map(RecordedCopy.install, (base, head)))
+            base, head = self.copies(removal=copies)
             observation = self.observation(base=base, head=head)
             chosen = self.choice.chosen(candidates=observation.candidates)
             return observation, self.flows(
                 tests=tuple(each.identifier for each in chosen), base=base, head=head
             )
+
+    def copies(self, *, removal: ExitStack) -> tuple[RecordedCopy, RecordedCopy]:
+        """
+        :param removal: What removes the copies again.
+        :return: A copy of the base and one of the head, both ready to run tests unless
+            there is nothing to run them for.
+        """
+        recordings = Path(tempfile.mkdtemp(prefix="basstler-flows-"))
+        removal.callback(DirectoryTree(root=recordings).remove)
+        base, head = (
+            RecordedCopy(
+                root=self.checked_out(commit=commit, copies=removal),
+                recordings=recordings,
+            )
+            for commit in (self.base, self.head)
+        )
+        if self.change.functions:
+            with ThreadPoolExecutor() as pool:
+                list(pool.map(RecordedCopy.install, (base, head)))
+        return base, head
 
     def checked_out(self, *, commit: GitCommit, copies: ExitStack) -> Path:
         """
@@ -245,9 +255,7 @@ class PullRequestFlows(HasGitCommandRunner):
         :return: The root of a new copy of *commit*.
         """
         worktree = copies.enter_context(ScratchWorktree.added_to(git=self.git))
-        worktree.run(
-            "checkout", GitOption.QUIET, GitOption.DETACH, commit.object_hash
-        )
+        worktree.run("checkout", GitOption.QUIET, GitOption.DETACH, commit.object_hash)
         return worktree.working_directory
 
     def observation(self, *, base: RecordedCopy, head: RecordedCopy) -> Observation:
@@ -293,15 +301,18 @@ class PullRequestFlows(HasGitCommandRunner):
 
     @staticmethod
     def survey(
-        *, copy: RecordedCopy, paths: set[PurePosixPath]
+        *, copy: RecordedCopy, paths: set[PurePosixPath], whole: bool = False
     ) -> tuple[RecordedTest, ...]:
         """
         :param paths: The files holding the functions looked for.
+        :param whole: Whether every test that can run them runs, not a sample.
         :return: What each surveyed test runs, in name order; none without a path.
         """
         if not paths:
             return ()
-        plan = SurveyPlan(workspace=copy.workspace, changed_paths=tuple(sorted(paths)))
+        plan = SurveyPlan(
+            workspace=copy.workspace, changed_paths=tuple(sorted(paths)), whole=whole
+        )
         tests = copy.run(
             batches=plan.batches(),
             sampled_files=plan.sampled_files,

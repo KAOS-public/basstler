@@ -79,9 +79,9 @@ class ObservedCalls:
             pairs = {
                 (child.name, step.name)
                 for step in test.tree.walk()
-                if step.kind is StepKind.FUNCTION
+                if step.is_function
                 for child in step.children
-                if child.kind is StepKind.FUNCTION and child.name != step.name
+                if child.is_function and child.name != step.name
             }
             for called, caller in pairs:
                 callers.setdefault(called, Counter())[caller] += 1
@@ -109,7 +109,7 @@ class ObservedCalls:
         """
         if entry.kind is StepKind.PROGRAM:
             return EntryHeight.PROGRAM
-        if entry.kind is not StepKind.FUNCTION:
+        if not entry.is_function:
             return EntryHeight.INTERNAL
         function = self.catalog.function(recorded_name=entry.name)
         name = entry.name.rpartition("::")[2].rpartition(".")[2]
@@ -182,7 +182,9 @@ class CandidateTest:
         """
         :return: The highest entry through which it runs one of *remaining*.
         """
-        return min(self.heights[name] for name in self.newly_reached(remaining=remaining))
+        return min(
+            self.heights[name] for name in self.newly_reached(remaining=remaining)
+        )
 
 
 # %% the ways of choosing

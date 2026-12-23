@@ -24,6 +24,7 @@ from basstler.affected_tests import (
     PythonWord,
     UvWord,
 )
+from basstler.directory_tree import DirectoryTree
 from basstler.environment import OperatingSystemVariable, PythonVariable
 from basstler.flows_from_tests import call_recorder
 from basstler.flows_from_tests.call_recorder import (
@@ -333,7 +334,7 @@ class RecordedCopy:
             check=False,
         )
         tests = RecordingDirectory(directory=directory).tests()
-        shutil.rmtree(directory)
+        DirectoryTree(root=directory).remove()
         return tests
 
     def variables(self, *, recording: Path) -> dict[str, str]:

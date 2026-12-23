@@ -89,9 +89,7 @@ class TreeComparison:
     The changed functions, by the name a call tree gives them.
     """
 
-    def compared(
-        self, *, base: CallStep | None, head: CallStep | None
-    ) -> ComparedStep:
+    def compared(self, *, base: CallStep | None, head: CallStep | None) -> ComparedStep:
         """
         :param base: The test's tree on the base, ``None`` when it cannot run there.
         :param head: The test's tree on the head, ``None`` when it is gone.
@@ -107,7 +105,7 @@ class TreeComparison:
         :return: What happened to the function a step calls.
         """
         function = self.changed_functions.get(step.name)
-        if function is None or step.kind is not StepKind.FUNCTION:
+        if function is None or not step.is_function:
             return ()
         return (
             {
@@ -117,9 +115,7 @@ class TreeComparison:
             }[function.kind],
         )
 
-    def unpaired(
-        self, *, step: CallStep, mark: StepMark | None = None
-    ) -> ComparedStep:
+    def unpaired(self, *, step: CallStep, mark: StepMark | None = None) -> ComparedStep:
         """
         :param mark: What happened to the step itself, when that is known.
         :return: A step only one of the trees has.
@@ -133,9 +129,7 @@ class TreeComparison:
             children=tuple(self.unpaired(step=child) for child in step.children),
         )
 
-    def paired(
-        self, *, base: CallStep, head: CallStep, is_moved: bool
-    ) -> ComparedStep:
+    def paired(self, *, base: CallStep, head: CallStep, is_moved: bool) -> ComparedStep:
         """
         :param is_moved: Whether the caller takes the step at another place.
         :return: A step both trees have.

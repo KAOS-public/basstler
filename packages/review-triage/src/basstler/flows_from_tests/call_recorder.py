@@ -1,6 +1,6 @@
 """
-Records, inside every process a test starts, the calls of the repository's functions as a
-tree.
+Records, inside every process a test starts, the calls of the repository's functions as
+a tree.
 
 .. note:: Copied into the tested environment and started there before anything else, so it
     needs the standard library alone.
@@ -60,6 +60,11 @@ class StepKind(StrEnum):
     A function or method of the repository that ran.
     """
 
+    CALLBACK = "callback"
+    """
+    A function or loop written inside the named one, run by the code it was handed to.
+    """
+
     PROGRAM = "program"
     """
     A program that was started.
@@ -109,12 +114,17 @@ NESTED_CODE_MARK = ".<locals>"
 What follows the function's name in the qualified name of code within it.
 """
 
+UNNAMED_CODE_END = ">"
+"""
+What ends the name of code outside any function, such as a field's default written as a
+lambda, which belongs to whoever runs it.
+"""
+
 MONITORING_TOOL = 4
 """
 The identifier :mod:`sys.monitoring` knows the recorder by; coverage and debuggers use
 lower ones.
 """
-
 
 # %% the tree
 
@@ -347,7 +357,9 @@ class CallRecorder:
         Write what this process ran for each test.
         """
         content = {
-            "trees": {test: tree.to_json() for test, tree in self.trees.items() if test},
+            "trees": {
+                test: tree.to_json() for test, tree in self.trees.items() if test
+            },
         }
         path = self.directory / f"{uuid.uuid4().hex}{RecordingFile.CALLS_SUFFIX}"
         sys.setrecursionlimit(max(sys.getrecursionlimit(), 10_000))
@@ -377,10 +389,13 @@ class CallRecorder:
         if not code.co_flags & inspect.CO_NEWLOCALS:
             self.running[id(frame)] = self.loading_step(code, frame, caller, line)
             return None
-        if caller.name == name and NESTED_CODE_MARK in code.co_qualname:
+        is_nested = NESTED_CODE_MARK in code.co_qualname
+        is_unnamed = name.endswith(UNNAMED_CODE_END)
+        if is_unnamed or (is_nested and caller.name == name):
             self.running[id(frame)] = caller
             return None
-        self.running[id(frame)] = self.child(caller, StepKind.FUNCTION, name, line)
+        kind = StepKind.CALLBACK if is_nested else StepKind.FUNCTION
+        self.running[id(frame)] = self.child(caller, kind, name, line)
         return None
 
     def is_source(self, path: str) -> bool:
@@ -428,7 +443,7 @@ class CallRecorder:
         if code.co_name == ModuleName.CODE:
             if frame.f_globals.get("__name__") == ModuleName.MAIN:
                 return self.root_step
-        elif caller.kind is StepKind.FUNCTION:
+        elif caller.kind in (StepKind.FUNCTION, StepKind.CALLBACK):
             return caller
         if caller.kind is StepKind.LOADING:
             return caller
