@@ -8,7 +8,7 @@
     "packages/github/tests/github/test_finding_5.py"
   ],
   "expected_failure": "assert 2 == 1",
-  "state": "accepted",
-  "note": "fails on 14d07201b",
+  "state": "kept",
+  "note": "The judge: the web editor really does this; one word fixes both sections. The test does not check that the old link is gone.",
   "seen": "0 found in 533 pull request descriptions of this repository: 11 have such line ends, none of them a section basstler writes (it writes them on forks, not checked)"
 }

@@ -3,9 +3,12 @@
   "kind": "defect",
   "today": "Only the first 100 review threads are read. When the unresolved one comes later, the count says 0 and basstler recommends merging.",
   "place": "packages/github/src/basstler/github/queries/open_pull_request_threads.graphql::reviewThreads",
-  "test_commit": "",
-  "tests": [],
-  "expected_failure": "",
-  "state": "found",
-  "note": "no test yet"
+  "test_commit": "708dab8da0bef5ae9839155846724d73b958d105",
+  "tests": [
+    "packages/github/tests/github/test_pull_request_source.py::test_github_source_never_counts_zero_unresolved_threads_while_more_follow"
+  ],
+  "expected_failure": "assert 0 == None",
+  "seen": "1 of 533 pull requests has more than 100 review threads (#215, with 107)",
+  "state": "kept",
+  "note": "The judge: a wrong answer on a decision that matters, stopped where the false zero is made; errs on the safe side."
 }

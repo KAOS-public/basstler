@@ -3,9 +3,13 @@
   "kind": "defect",
   "today": "The request that creates the pull request has no time limit, and only a refusal by GitHub is reported in words; a connection that fails is a raw traceback after the branch was already pushed.",
   "place": "packages/plan/src/basstler/plan/item_bootstrap/opening.py::GitHubPullRequestOpener",
-  "test_commit": "",
-  "tests": [],
-  "expected_failure": "",
-  "state": "found",
-  "note": "no test yet"
+  "test_commit": "33af728f5237bf6f373803ebff9da90b3be3d7fd",
+  "tests": [
+    "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_a_lost_connection_while_creating_a_pull_request_ends_as_a_bootstrap_error",
+    "packages/basstler/tests/plan/item_bootstrap/test_open.py::test_creating_a_pull_request_waits_no_longer_than_the_network_timeout"
+  ],
+  "expected_failure": "Connection refused",
+  "seen": "0 found among the 74 branches without a pull request; a hang or a traceback is recorded nowhere, so that is not checked",
+  "state": "kept",
+  "note": "The judge: real, fixed at its cause by using the shared client; the unclear outcome gets its own answer."
 }

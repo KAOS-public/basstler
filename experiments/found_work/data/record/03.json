@@ -8,7 +8,7 @@
     "packages/plan/tests/plan/test_finding_3.py"
   ],
   "expected_failure": "KeyError: 'id'",
-  "state": "accepted",
-  "note": "fails on 14d07201b",
+  "state": "kept",
+  "note": "The judge: the crash is real and every later save fails; two direct reads replaced by the existing fallback.",
   "seen": "0 found: none of the 463 items in the 56 plans, nor any in 1566 earlier versions, leaves its id out"
 }

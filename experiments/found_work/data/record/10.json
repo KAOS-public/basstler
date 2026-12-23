@@ -3,9 +3,12 @@
   "kind": "defect",
   "today": "Only the first 100 checks of a commit are read. The report then says failure and \"100/100 passed\", naming no failed check.",
   "place": "packages/github/src/basstler/github/queries/review_threads_page.graphql::contexts",
-  "test_commit": "",
-  "tests": [],
-  "expected_failure": "",
-  "state": "found",
-  "note": "no test yet"
+  "test_commit": "6fe8c1d224465c3ff2ad467556585f9ca08e73ec",
+  "tests": [
+    "packages/reviews/tests/upstream_reviews/test_command_line.py::test_the_report_names_a_failed_check_of_a_later_page"
+  ],
+  "expected_failure": "(1/1 passed)",
+  "seen": "0 of 533 pull requests; the most checks on one is 30 (#517)",
+  "state": "kept",
+  "note": "The judge: a report that names no failed check defeats its purpose. Waits for the owner: it changes recorded answers of existing tests."
 }
