@@ -115,8 +115,7 @@ if [ -n "${NOTES_ACCESS}" ]; then
 fi
 
 if ! fetch_personal_notes_branch; then
-  echo "Branch '${NOTES_BRANCH}' doesn't exist yet (tried: ${ATTEMPTED_NOTES_REMOTES})." >&2
-  echo "Run ./create-personal-notes-branch.sh first, then re-run this script." >&2
+  report_no_notes_branch
   exit 1
 fi
 
