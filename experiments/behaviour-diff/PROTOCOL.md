@@ -115,3 +115,6 @@ changes that were hidden as noise.
   held against are those the tool's own search found calling the function, not every test of
   the repository. The second measurement of the earlier pull requests, #523, and planted
   changes with a search of their own are left out if no time remains.
+- 2026-12-23: a planted change is compared with ten tests calling its function, as many as
+  the command chooses, not twenty. One change (#536, shown) had been measured with twenty;
+  that result is put aside and the change is measured again.

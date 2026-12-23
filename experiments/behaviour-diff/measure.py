@@ -358,7 +358,7 @@ def calling_tests(
     :param change: The change.
     :param by_test: The lines of its function each test ran.
     :param tests: The tests run for the pull request, the quickest first.
-    :return: Twenty of the tests calling the function: as the command does, those running
+    :return: Ten of the tests calling the function: as the command does, those running
         the changed line first, then the others.
     """
 
@@ -367,7 +367,7 @@ def calling_tests(
         return not ran.runs(change.line)
 
     callers = [test for test in tests if test in by_test]
-    return tuple(sorted(callers, key=misses_the_line))[:20]
+    return tuple(sorted(callers, key=misses_the_line))[:10]
 
 
 def compare_planted(
