@@ -1,0 +1,394 @@
+1 1 create and show
+create "Paint the door"; create Sweep; show 1; show 2; list
+1 1 title blanks dropped
+create "  Paint the door  "; show 1; create "   "; create ""; create Next; list
+1 1 close and reopen
+create A; close 1; show 1; close 1; reopen 1; show 1; reopen 1; list
+1 1 unknown item and command
+create A; fly; show 2; close 2; reopen 0; close 1; create B; list
+2 2 start only from open
+create A; start 1; show 1; start 1; close 1; start 1; show 1; reopen 1; start 1; show 1
+2 2 list by state
+create A; create B; create C; create D; start 2; close 3; list open; list doing; list done; list closed; list
+2 2 first with state and bad first
+create A; create B; create C; start 1; list open #1; list #0; list #-1; list doing #0; list
+2 1 start of a missing item
+create A; start 7; start 1; list
+3 3 before and default
+create A; show 1; set_priority 1 1; set_priority 1 0; set_priority 1 6; set_priority 1 5; set_priority 1 5; show 1
+3 3 list sorted by priority then number
+create A; create B; create C; create D; set_priority 3 1; set_priority 1 5; set_priority 4 1; list
+3 1 bad value before unknown item
+create A; set_priority 9 6; set_priority 9 2; set_priority 1 9; show 1
+3 2 first after sorting
+create A; create B; create C; set_priority 3 1; set_priority 1 5; list #1; list #2; list open #2
+4 4 newest entry first
+create A; start 1; close 1; reopen 1; journal 1
+4 4 priority entries and same value
+create A; reopen 1; set_priority 1 3; journal 1; set_priority 1 1; set_priority 1 1; set_priority 1 9; journal 1
+4 1 journal errors in order
+create A; journal 2; journal 2 #0; start 1; journal 1
+4 2 first on the journal
+create A; start 1; close 1; set_priority 1 2; journal 1 #1; journal 1 #2; journal 1 #8; journal 1 #0
+5 5 labels sorted and lower case
+create A; show 1; add_label 1 Outside; add_label 1 "  Big "; add_label 1 metal; show 1
+5 5 label twice and remove absent
+create A; add_label 1 red; add_label 1 " RED "; remove_label 1 blue; show 1; remove_label 1 " Red"; show 1
+5 1 edited title follows the title rule
+create A; edit 1 "  New name "; edit 1 "   "; show 1; edit 2 ""; edit 2 B; list
+5 1 label errors in order
+create A; add_label 5 " "; add_label 5 red; remove_label 5 ""; remove_label 5 red; show 1
+5 4 title and label entries
+create A; edit 1 " A "; edit 1 B; add_label 1 Red; add_label 1 RED; add_label 1 blue; remove_label 1 green; remove_label 1 red; journal 1
+6 6 assign and clear
+create A; show 1; add_user ann; assign 1 ann; show 1; assign 1 null; show 1
+6 6 unknown user after unknown item
+create A; assign 1 ann; assign 2 ann; assign 2 null; add_user ann; assign 1 ann; show 1
+6 1 user name length and blanks
+create A; add_user "  "; add_user abcdefghijklm; add_user "  abcdefghijkl  "; add_user abcdefghijkl; add_user " abcdefghijkl"; assign 1 abcdefghijkl; show 1
+6 4 assignee entries
+create A; add_user ann; add_user bob; assign 1 null; assign 1 ann; assign 1 ann; assign 1 bob; assign 1 null; journal 1
+7 7 blockers sorted and twice
+create A; create B; create C; create D; block 1 4; block 1 2; block 1 3; block 1 2; show 1; unblock 1 3; unblock 1 3; show 1
+7 7 waiting item cannot be closed
+create A; create B; block 1 2; close 1; show 1; close 2; close 1; show 1
+7 7 start while waiting
+create A; create B; block 1 2; start 1; show 1; close 2; show 1; list
+7 7 no cycles
+create A; create B; create C; block 1 1; block 1 2; block 2 3; block 3 1; block 2 1; show 3; show 2; show 1
+7 7 done blocker reopened
+create A; create B; close 2; block 1 2; start 1; reopen 2; close 1; show 1
+7 1 block errors in order
+create A; create B; block 1 9; block 9 1; unblock 9 1; unblock 1 9; close 1; block 1 9; block 1 1; show 1
+7 1 wrong state before blocked
+create A; create B; block 1 2; reopen 1; close 2; close 1; reopen 2; close 1; start 1; show 1
+7 4 blocker entries
+create A; create B; create C; block 1 3; block 1 2; block 1 2; unblock 1 3; unblock 1 3; journal 1; journal 2
+8 8 open parts stop closing
+create A; create B 1; create C 1; close 1; close 2; close 1; start 3; close 1; close 3; close 1; list
+8 8 reopening goes all the way up
+create A; create B 1; create C 2; close 3; close 2; close 1; list; reopen 3; list
+8 8 set_parent reopens a done parent
+create A; create B 1; close 2; close 1; create C; set_parent 3 2; list; show 3
+8 8 done part leaves the parent done
+create A; create B; close 1; close 2; set_parent 2 1; show 1; reopen 2; show 1
+8 8 no cycles of parts
+create A; create B 1; create C 2; set_parent 1 1; set_parent 1 3; set_parent 1 2; show 1; set_parent 3 1; show 3
+8 1 create with parent errors in order
+create A; create " " 9; create B 9; create C 1; show 2; set_parent 9 1; set_parent 1 9; list
+8 3 set_parent answers before
+create A; create B; create C; set_parent 3 1; set_parent 3 2; set_parent 3 null; set_parent 3 null; show 3
+8 4 parent entries and reopened parents
+create A; create B 1; journal 2; close 2; close 1; reopen 2; set_parent 2 null; set_parent 2 null; journal 1; journal 2
+8 4 creating a part writes only to the parent
+create A; close 1; create B 1; journal 1; journal 2
+8 7 blocked before open parts
+create A; create B 1; create C; block 1 3; close 1; close 3; close 1; close 2; close 1; show 1
+9 9 text in any case
+create "Paint the DOOR"; create "Outdoor lamp"; create Sweep; {"do": "search", "text": "door"}; {"do": "search", "text": "OOR"}; {"do": "search", "text": "zzz"}; {"do": "search"}
+9 9 all conditions together
+add_user ann; create "Red door"; create "Blue door"; create "Old door"; assign 1 ann; assign 2 ann; add_label 1 out; add_label 3 out; start 1; {"do": "search", "text": "door", "label": "out", "state": "doing", "assignee": "ann"}; {"do": "search", "label": "out"}; {"do": "search", "assignee": "ann"}; {"do": "search", "label": "out", "assignee": "ann", "state": "done"}
+9 9 items without assignee
+add_user ann; create A; create B; create C; assign 2 ann; {"do": "search", "assignee": null}; {"do": "search", "assignee": "ann"}; assign 2 null; {"do": "search", "assignee": "ann"}; {"do": "search", "assignee": null, "text": "b"}
+9 1 search errors in order
+create A; {"do": "search", "state": "closed", "assignee": "ann"}; {"do": "search", "label": "", "assignee": "ann"}; {"do": "search", "first": 0, "assignee": "ann"}; {"do": "search", "assignee": "ann"}
+9 2 search first and bad state
+create A; create B; create C; close 1; {"do": "search", "state": "open", "first": 1}; {"do": "search", "first": 2}; {"do": "search", "first": 0}; {"do": "search", "state": "closed"}; {"do": "search", "state": "done"}
+9 3 search sorted by priority
+create "door a"; create "door b"; create "door c"; create lamp; set_priority 2 5; set_priority 3 1; {"do": "search", "text": "door"}; {"do": "search", "text": "door", "first": 1}
+9 5 label of a search
+create A; create B; add_label 1 outside; {"do": "search", "label": "  OutSide "}; {"do": "search", "label": " "}; {"do": "search", "label": "inside"}
+10 10 archive and unarchive
+create A; archive 1; close 1; unarchive 1; show 1; archive 1; show 1; unarchive 1; show 1
+10 10 archived item leaves lists and search
+create A; create B; close 1; archive 1; list; list done; {"do": "search", "text": "a"}; {"do": "search", "state": "done"}; unarchive 1; list; {"do": "search", "text": "a"}
+10 10 commands on an archived item
+create A; add_user ann; close 1; archive 1; reopen 1; start 1; close 1; edit 1 B; set_priority 1 2; add_label 1 x; remove_label 1 x; assign 1 ann; archive 1; show 1
+10 10 archived item named second
+create A; create B; close 1; archive 1; block 2 1; unblock 2 1; set_parent 2 1; create C 1; show 2; list
+10 1 archive errors in order
+create A; archive 9; unarchive 9; close 1; archive 1; set_priority 1 9; edit 1 " "; add_label 1 ""; show 1
+10 4 archive entries
+create A; close 1; archive 1; journal 1; edit 1 B; unarchive 1; journal 1
+10 6 unknown user before archived
+create A; close 1; archive 1; assign 1 ann; add_user ann; assign 1 ann; assign 1 null; show 1
+10 7 archived blocker counts as done
+create A; create B; block 1 2; close 2; archive 2; start 1; close 1; show 1
+10 8 archived parent stops reopening
+create A; create B 1; create C 2; close 3; close 2; close 1; archive 1; reopen 3; list; show 1; journal 3; unarchive 1; reopen 3; list
+10 8 archived part does not stop closing
+create A; create B 1; close 2; archive 2; close 1; show 1; unarchive 2; reopen 2; show 1
+11 11 load of a user
+add_user ann; create A; create B; create C; assign 1 ann; assign 2 ann; set_estimate 1 5; set_estimate 2 3; set_estimate 3 8; load ann; assign 2 null; load ann
+11 11 done items do not count
+add_user ann; create A; create B; create C; assign 1 ann; assign 2 ann; set_estimate 1 5; set_estimate 2 3; set_estimate 3 9; close 1; load ann; close 3; load ann; reopen 1; load ann
+11 1 estimate errors in order
+create A; set_estimate 9 -2; set_estimate 9 2; close 1; set_estimate 1 3; show 1
+11 3 share rounded down and of nothing
+add_user ann; add_user bob; load ann; create A; create B; assign 1 ann; assign 2 bob; load ann; set_estimate 1 2; set_estimate 2 1; load ann; load bob; close 1; close 2; load bob
+11 4 estimate entries
+create A; set_estimate 1 0; set_estimate 1 5; set_estimate 1 5; set_estimate 1 2; journal 1
+11 6 load of an unknown user
+create A; load ann; add_user ann; load ann
+11 8 a reopened parent counts again
+add_user ann; create A; create B 1; assign 1 ann; set_estimate 1 6; set_estimate 2 2; close 2; close 1; load ann; reopen 2; load ann
+11 10 archived items and estimates
+add_user ann; create A; create B; assign 1 ann; assign 2 ann; set_estimate 1 4; set_estimate 2 6; close 1; archive 1; set_estimate 1 2; load ann; unarchive 1; reopen 1; load ann
+12 12 protection needs a member
+add_user ann; create A; protect true; start 1; start 1 @bob; start 1 @ann; show 1; protect false; protect false @ann; close 1; show 1
+12 12 guests may only create
+add_user ann; add_user gus; set_role gus guest; protect true; create A @gus; close 1 @gus; add_label 1 x @gus; create B; create C @zoe; show 1; list
+12 12 every changing command is protected
+add_user ann; create A; create B; protect true; close 1; edit 1 X; block 1 2; set_parent 1 2; assign 1 ann; set_estimate 1 4; add_user bob; set_role ann guest; archive 1; show 1
+12 12 reading stays free
+add_user ann; add_user gus; set_role gus guest; create A; protect true; list; show 1; journal 1; {"do": "search", "text": "a"}; load ann; list @gus; protect false @gus; protect false @ann; list
+12 1 place of not allowed
+create A; protect true; fly; edit 1 " "; close 9; reopen 1; create ""; set_priority 1 9; list
+12 3 set_role answers before
+add_user ann; set_role ann guest; set_role ann guest; set_role ann member; set_role ann boss; set_role ann guest
+12 4 entries name the giver
+add_user ann; create A; start 1 @ann; close 1; reopen 1 @ann; journal 1
+12 6 role of an unknown user
+set_role ann guest; set_role ann boss; add_user ann; set_role ann guest
+12 7 blocker and by
+add_user ann; create A; create B; create C; block 1 2 @ann; block 1 3; block 2 1 @ann; unblock 1 2 @ann; show 1; journal 1
+12 8 reopened parent names the giver
+add_user ann; create A; create B 1; close 2; close 1; reopen 2 @ann; create C 2; journal 1; journal 2
+12 10 not allowed before archived
+add_user ann; create A; close 1; archive 1; protect true; edit 1 B; edit 1 B @ann; unarchive 1; unarchive 1 @ann; show 1; journal 1
+13 13 limit on starting
+add_user ann; create A; create B; create C; assign 1 ann; assign 2 ann; set_limit ann 1; start 1; start 2; start 3; close 1; start 2; list
+13 13 limit on assigning
+add_user ann; create A; create B; create C; start 1; start 2; set_limit ann 1; assign 1 ann; assign 2 ann; assign 3 ann; assign 1 ann; show 2; show 3
+13 13 limit below the present number
+add_user ann; create A; create B; create C; assign 1 ann; assign 2 ann; assign 3 ann; start 1; start 2; set_limit ann 0; start 3; set_limit ann null; start 3; list
+13 1 wrong state before too much work
+add_user ann; create A; assign 1 ann; set_limit ann 0; close 1; start 1; start 9; reopen 1; start 1; show 1
+13 3 set_limit answers before
+add_user ann; set_limit ann 2; set_limit ann 0; set_limit ann null; set_limit ann null
+13 4 refused work leaves no entry
+add_user ann; create A; assign 1 ann; set_limit ann 0; start 1; journal 1; set_priority 1 1; journal 1
+13 6 limit of an unknown user
+set_limit ann 2; set_limit ann -2; add_user ann; set_limit ann 2
+13 7 waiting item and limit
+add_user ann; create A; create B; assign 1 ann; block 1 2; set_limit ann 0; start 1; close 2; start 1; set_limit ann 1; start 1; show 1
+13 12 limits while protected
+add_user ann; add_user gus; set_role gus guest; protect true; set_limit ann 1; set_limit ann 1 @gus; set_limit ann 1 @ann; set_limit ann null @ann
+14 14 labels parts and waiting items
+create A; create B; create P 1; create W; add_label 1 red; add_label 2 blue; block 4 1; merge 1 2; show 1; show 2; show 3; show 4
+14 14 done items and the same item
+create A; create B; merge 1 1; close 1; merge 1 2; merge 2 1; reopen 1; merge 2 1; list
+14 14 cycle by waiting
+create A; create B; create C; block 2 3; block 3 1; merge 1 2; show 1; show 2; show 3; unblock 2 3; merge 1 2; show 3
+14 14 cycle by parts
+create A; create B 1; create C 2; merge 1 3; merge 1 2; show 1; show 3; merge 3 1; list
+14 1 merge errors in order
+create A; create B; merge 9 9; merge 9 1; merge 1 9; close 2; merge 1 9; merge 1 2; fly; show 1
+14 4 entries of a merge
+create A; create B; create P 1; create W; create X; add_label 1 red; block 1 5; block 4 1; merge 1 2; journal 1; journal 2; journal 3; journal 4; journal 5
+14 5 merged labels are sorted
+create A; create B; add_label 1 " Zinc"; add_label 1 blue; add_label 1 Ash; add_label 2 BLUE; add_label 2 metal; merge 1 2; show 2; show 1
+14 7 waiting goes on after a merge
+create A; create B; create W; block 3 1; merge 1 2; close 3; block 2 3; close 2; close 3; show 3
+14 8 parts go on after a merge
+create A; create B; create P 1; merge 1 2; close 2; close 3; close 2; reopen 3; list; show 2
+14 9 search after a merge
+create "door a"; create "door b"; add_label 1 out; merge 1 2; {"do": "search", "label": "out"}; {"do": "search", "label": "out", "state": "open"}; {"do": "search", "text": "door", "state": "done"}
+14 10 merge with an archived item
+create A; create B; create C; close 1; archive 1; merge 1 2; merge 2 1; merge 1 1; merge 3 2; list; show 1
+14 10 merge would change an archived part
+create A; create B; create P 1; close 3; archive 3; add_label 1 red; merge 1 2; show 1; show 2; show 3; unarchive 3; merge 1 2; show 3
+14 10 merge would change an archived waiting item
+create A; create B; create W; block 3 1; close 1; close 3; archive 3; reopen 1; merge 1 2; show 3; list
+14 11 hours of a merged item
+add_user ann; create A; create B; assign 1 ann; assign 2 ann; set_estimate 1 5; set_estimate 2 3; load ann; merge 1 2; load ann; show 2
+14 12 merge while protected
+add_user ann; add_user gus; set_role gus guest; create A; create B; create P 1; protect true; merge 1 2; merge 1 2 @gus; merge 1 1; merge 1 2 @ann; journal 1; journal 3
+14 13 merge frees a place
+add_user ann; create A; create B; create C; assign 1 ann; assign 3 ann; set_limit ann 1; start 1; start 3; merge 1 2; start 3; show 2; show 3
+15 15 all or nothing
+create A; create B; create C; close 2; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "close"}}; list; journal 1; {"do": "bulk", "items": [1, 3], "change": {"do": "close"}}; list
+15 15 changes that are not allowed
+create A; {"do": "bulk", "items": [1], "change": {"do": "show"}}; {"do": "bulk", "items": [1], "change": {"do": "journal"}}; {"do": "bulk", "items": [1], "change": {"do": "list"}}; {"do": "bulk", "items": [1], "change": {"do": "create", "title": "X"}}; {"do": "bulk", "items": [1], "change": {"do": "add_user", "user": "ann"}}; {"do": "bulk", "items": [1], "change": {"do": "protect", "on": true}}; list
+15 15 order of the items counts
+create A; create B 1; {"do": "bulk", "items": [1, 2], "change": {"do": "close"}}; list; {"do": "bulk", "items": [2, 1], "change": {"do": "close"}}; list
+15 1 missing item and bad value
+create A; create B; {"do": "bulk", "items": [1, 7], "change": {"do": "start"}}; show 1; {"do": "bulk", "items": [2, 1], "change": {"do": "edit", "title": " "}}; {"do": "bulk", "items": [2, 1], "change": {"do": "edit", "title": " Same "}}; list
+15 2 start many
+create A; create B; create C; start 2; {"do": "bulk", "items": [1, 2], "change": {"do": "start"}}; list doing; {"do": "bulk", "items": [3, 1], "change": {"do": "start"}}; list doing #2; list open
+15 3 no before in a bulk answer
+create A; create B; {"do": "bulk", "items": [1, 2], "change": {"do": "set_priority", "priority": 6}}; {"do": "bulk", "items": [1, 2], "change": {"do": "set_estimate", "hours": 4}}; {"do": "bulk", "items": [2], "change": {"do": "set_parent", "parent": 1}}; show 1; show 2
+15 4 entries of a bulk command
+create A; create B; create C; set_priority 1 2; {"do": "bulk", "items": [3, 1, 2], "change": {"do": "set_priority", "priority": 2}}; journal 1; journal 2; journal 3
+15 5 labels at once
+create A; create B; add_label 2 red; {"do": "bulk", "items": [2, 1], "change": {"do": "add_label", "label": " Red "}}; show 1; journal 2; {"do": "bulk", "items": [1, 2], "change": {"do": "remove_label", "label": "RED"}}; show 1; show 2; {"do": "bulk", "items": [1, 2], "change": {"do": "add_label", "label": " "}}; show 1
+15 6 assign at once
+create A; create B; {"do": "bulk", "items": [1, 2], "change": {"do": "assign", "user": "ann"}}; add_user ann; {"do": "bulk", "items": [1, 2], "change": {"do": "assign", "user": "ann"}}; {"do": "search", "assignee": "ann"}; {"do": "bulk", "items": [2], "change": {"do": "assign", "user": null}}; {"do": "search", "assignee": "ann"}
+15 7 blockers at once
+create A; create B; create C; {"do": "bulk", "items": [1, 2], "change": {"do": "block", "blocker": 3}}; show 1; show 2; {"do": "bulk", "items": [1, 3], "change": {"do": "block", "blocker": 2}}; show 1; {"do": "bulk", "items": [3, 1], "change": {"do": "close"}}; show 1; list
+15 7 waiting item in a bulk command
+create A; create B; create C; block 2 3; {"do": "bulk", "items": [1, 2], "change": {"do": "close"}}; list; {"do": "bulk", "items": [1, 2], "change": {"do": "unblock", "blocker": 3}}; {"do": "bulk", "items": [1, 2], "change": {"do": "close"}}; list
+15 8 parts at once
+create A; create B; create C; close 1; {"do": "bulk", "items": [2, 3], "change": {"do": "set_parent", "parent": 1}}; show 1; show 2; journal 1; {"do": "bulk", "items": [3, 1], "change": {"do": "set_parent", "parent": 2}}; show 3; show 1
+15 10 archive at once
+create A; create B; create C; close 1; close 2; {"do": "bulk", "items": [1, 3], "change": {"do": "archive"}}; list; {"do": "bulk", "items": [1, 2], "change": {"do": "archive"}}; list; {"do": "bulk", "items": [3, 1], "change": {"do": "edit", "title": "X"}}; show 3; {"do": "bulk", "items": [2, 1], "change": {"do": "unarchive"}}; list
+15 11 estimates at once
+add_user ann; create A; create B; create C; {"do": "bulk", "items": [1, 2], "change": {"do": "assign", "user": "ann"}}; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "set_estimate", "hours": 5}}; load ann; {"do": "bulk", "items": [1, 3], "change": {"do": "close"}}; load ann; {"do": "bulk", "items": [1, 2], "change": {"do": "set_estimate", "hours": -1}}; show 1
+15 12 bulk while protected
+add_user ann; add_user gus; set_role gus guest; create A; create B; protect true; {"do": "bulk", "items": [1, 2], "change": {"do": "start"}}; {"do": "bulk", "items": [1, 2], "change": {"do": "start"}, "by": "gus"}; list; {"do": "bulk", "items": [1, 2], "change": {"do": "start"}, "by": "ann"}; journal 1; journal 2
+15 13 limit in a bulk command
+add_user ann; create A; create B; create C; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "assign", "user": "ann"}}; set_limit ann 2; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "start"}}; list doing; {"do": "bulk", "items": [3, 1], "change": {"do": "start"}}; list doing; load ann
+15 14 merge many into one
+create A; create B; create C; create P 1; add_label 1 red; add_label 3 blue; {"do": "bulk", "items": [1, 2], "change": {"do": "merge", "into": 2}}; show 1; {"do": "bulk", "items": [3, 1], "change": {"do": "merge", "into": 2}}; show 2; show 4; list
+16 16 plan and look
+add_sprint may 40; create A; create B; create C; show 1; plan 1 may; plan 3 may; set_estimate 1 5; set_estimate 3 7; sprint may; plan 1 null; show 1; sprint may
+16 16 capacity when planning
+add_sprint may 10; create A; create B; set_estimate 1 6; set_estimate 2 5; plan 1 may; plan 2 may; show 2; set_estimate 2 4; plan 2 may; sprint may
+16 16 capacity when reopening
+add_sprint may 5; create A; create B; plan 1 may; plan 2 may; set_estimate 1 4; close 1; set_estimate 2 3; reopen 1; show 1; set_estimate 2 1; reopen 1; sprint may
+16 16 unknown sprint and name in use
+create A; sprint may; plan 1 may; plan 9 may; add_sprint may 5; add_sprint may 7; plan 1 may; show 1
+16 1 sprint name and capacity
+add_sprint " " 5; add_sprint abcdefghijklm 5; add_sprint "  abcdefghijkl " 5; add_sprint abcdefghijkl 5; sprint abcdefghijkl; add_sprint june -1; add_sprint abcdefghijkl -1; add_sprint june 0; sprint june
+16 2 first in a sprint
+add_sprint may 40; create A; create B; create C; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "plan", "sprint": "may"}}; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "set_estimate", "hours": 2}}; close 1; sprint may #1; sprint may #2; sprint may #0; sprint june #0
+16 3 progress rounded down and of nothing
+add_sprint may 40; sprint may; create A; create B; create C; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "plan", "sprint": "may"}}; sprint may; close 1; close 3; sprint may; close 2; sprint may
+16 3 sprint sorted by priority
+add_sprint may 40; create A; create B; create C; create D; {"do": "bulk", "items": [4, 3, 1], "change": {"do": "plan", "sprint": "may"}}; set_priority 3 1; set_priority 1 5; sprint may; list
+16 4 sprint entries
+add_sprint may 9; add_sprint june 9; create A; plan 1 null; plan 1 may; plan 1 may; plan 1 june; plan 1 null; plan 1 july; journal 1
+16 8 new part would overfill the sprint
+add_sprint may 5; create A; create B; set_estimate 1 4; plan 1 may; close 1; set_estimate 2 3; plan 2 may; create C 1; show 1; list; close 2; create C 1; show 3; show 1
+16 8 reopened part would overfill the sprint
+add_sprint may 5; create A; create P 1; create B; set_estimate 1 5; plan 1 may; close 2; close 1; set_estimate 3 1; plan 3 may; reopen 2; show 2; set_parent 3 1; show 3; sprint may
+16 10 archived items in a sprint
+add_sprint may 9; create A; create B; plan 1 may; plan 2 may; set_estimate 2 4; close 1; sprint may; archive 1; sprint may; plan 1 null; show 1; unarchive 1; sprint may
+16 11 done hours do not count in a sprint
+add_sprint may 5; create A; create B; set_estimate 1 5; set_estimate 2 5; plan 1 may; close 1; plan 2 may; sprint may; set_estimate 1 50; close 2; sprint may; plan 1 null; plan 1 may; sprint may
+16 12 sprints while protected
+add_user ann; create A; protect true; add_sprint may 5; add_sprint may 5 @ann; plan 1 may; plan 1 may @ann; plan 1 july; sprint may; journal 1
+16 14 merge in a sprint
+add_sprint may 10; create A; create B; create C; set_estimate 1 6; set_estimate 2 4; set_estimate 3 5; plan 1 may; plan 2 may; plan 3 may; merge 1 2; sprint may; plan 3 may; sprint may; show 2
+16 15 plan many
+add_sprint may 10; create A; create B; create C; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "set_estimate", "hours": 5}}; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "plan", "sprint": "may"}}; sprint may; {"do": "bulk", "items": [3, 1], "change": {"do": "plan", "sprint": "may"}}; sprint may; {"do": "bulk", "items": [1, 2], "change": {"do": "plan", "sprint": "june"}}; {"do": "bulk", "items": [1], "change": {"do": "sprint", "sprint": "may"}}; show 1
+17 17 open items move on
+add_sprint may 20; add_sprint june 20; create A; create B; create C; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "plan", "sprint": "may"}}; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "set_estimate", "hours": 4}}; start 1; close 2; close_sprint may june; sprint may; sprint june; show 2
+17 17 into nothing
+add_sprint may 20; create A; create B; plan 1 may; plan 2 may; close 1; close_sprint may null; show 1; show 2; sprint may
+17 17 closed sprint is unknown
+add_sprint may 20; add_sprint june 20; create A; close_sprint may null; plan 1 may; close_sprint may june; close_sprint june may; add_sprint may 5; sprint may; plan 1 june; show 1
+17 1 name of a closed sprint stays taken
+add_sprint may 5; close_sprint may july; close_sprint july july; close_sprint may null; add_sprint " may " 5; add_sprint may -1; close_sprint may may; sprint may
+17 3 closed sprint sorted with progress
+add_sprint may 5; create A; create B; create C; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "plan", "sprint": "may"}}; set_priority 3 1; close 1; close 3; sprint may; close_sprint may null; sprint may
+17 4 entries when a sprint closes
+add_sprint may 5; add_sprint june 5; create A; create B; plan 1 may; plan 2 may; close 2; close_sprint may june; close_sprint june null; journal 1; journal 2
+17 10 archived item keeps the closed sprint
+add_sprint may 5; add_sprint june 5; create A; create B; plan 1 may; plan 2 may; close 1; archive 1; close_sprint may june; show 1; sprint may; sprint june
+17 11 done hours do not move
+add_sprint may 20; add_sprint june 5; create A; create B; set_estimate 1 15; set_estimate 2 5; plan 1 may; plan 2 may; close 1; close_sprint may june; sprint june; sprint may
+17 12 closing a sprint while protected
+add_user ann; add_sprint may 5; create A; plan 1 may; protect true; close_sprint may null; close_sprint may may; show 1; close_sprint may null @ann; show 1; journal 1
+17 15 bulk with closed sprints
+add_sprint may 5; create A; create B; plan 1 may; {"do": "bulk", "items": [1], "change": {"do": "close_sprint", "sprint": "may", "into": null}}; sprint may; close_sprint may null; {"do": "bulk", "items": [2, 1], "change": {"do": "plan", "sprint": "may"}}; show 1; show 2
+17 16 target sprint too small
+add_sprint may 20; add_sprint june 5; create A; create B; create C; set_estimate 1 3; set_estimate 2 3; plan 1 may; plan 2 may; close_sprint may june; show 1; plan 3 may; set_estimate 2 2; close_sprint may june; sprint june
+18 18 list begins with five
+create A; create B; create C; create D; set_priority 2 5; set_priority 3 1; set_priority 4 5; list; list #1; list open #3; show 1
+18 18 sprint begins with five
+add_sprint may 9; create A; create B; create C; set_priority 2 1; set_priority 3 4; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "plan", "sprint": "may"}}; sprint may; sprint may #1
+18 18 waiting item may be started
+create A; create B; block 1 2; start 1; show 1; close 1; show 1; close 2; close 1; show 1
+18 18 bulk on waiting items
+create A; create B; create C; {"do": "bulk", "items": [1, 2], "change": {"do": "block", "blocker": 3}}; {"do": "bulk", "items": [1, 2], "change": {"do": "start"}}; list doing; {"do": "bulk", "items": [1, 2], "change": {"do": "close"}}; list; {"do": "bulk", "items": [3, 2, 1], "change": {"do": "close"}}; list
+18 18 merge and waiting items
+create A; create B; create C; create D; block 1 3; block 4 1; merge 1 2; start 4; close 4; show 4; show 1; close 2; close 4; show 4
+18 7 still no cycles and no blocker for done items
+create A; create B; create C; block 1 2; start 1; block 2 1; close 3; block 3 1; show 2; show 3
+18 13 limit for a waiting item
+add_user ann; create A; create B; create C; assign 1 ann; assign 2 ann; block 1 3; block 2 3; set_limit ann 1; start 1; start 2; show 2; list doing
+19 19 notices while watching
+add_user ann; create A; unwatch 1 ann; start 1; watch 1 ann; watch 1 ann; close 1; set_priority 1 1; unwatch 1 ann; unwatch 1 ann; reopen 1; inbox ann
+19 19 not for own commands
+add_user ann; add_user bob; create A; watch 1 ann; watch 1 bob; start 1 @ann; edit 1 B @bob; close 1; inbox ann; inbox bob
+19 19 several items by number
+add_user ann; create A; create B; create C; watch 3 ann; watch 1 ann; {"do": "bulk", "items": [3, 2, 1], "change": {"do": "start"}}; {"do": "bulk", "items": [3, 1], "change": {"do": "set_priority", "priority": 2}}; inbox ann
+19 19 guests may watch
+add_user ann; add_user gus; set_role gus guest; create A; protect true; watch 1 gus @gus; start 1 @gus; start 1 @ann; inbox gus; unwatch 1 gus @gus; close 1 @ann; inbox gus
+19 1 watch errors in order
+add_user ann; create A; watch 9 ann; unwatch 9 bob; watch 1 bob; unwatch 1 bob; inbox bob; inbox ann
+19 2 first in the inbox
+add_user ann; create A; create B; watch 1 ann; watch 2 ann; start 1; set_priority 2 5; close 1; inbox ann #1; inbox ann #2; inbox ann #0; inbox bob #0; inbox ann
+19 4 watching writes nothing and equal values give no notice
+add_user ann; create A; watch 1 ann; journal 1; set_priority 1 3; edit 1 " A"; start 1; start 1; unwatch 1 ann; journal 1; inbox ann
+19 5 label notices
+add_user ann; create A; watch 1 ann; add_label 1 Red; add_label 1 " red"; remove_label 1 blue; edit 1 B; remove_label 1 RED; inbox ann
+19 8 notices about reopened parents
+add_user ann; create A; create B 1; create C 2; {"do": "bulk", "items": [3, 2, 1], "change": {"do": "close"}}; watch 1 ann; watch 3 ann; reopen 3; inbox ann; close 3; close 2; close 1; create D 1; inbox ann
+19 10 watching an archived item
+add_user ann; create A; close 1; archive 1; watch 1 ann; unwatch 1 ann; watch 1 bob; unarchive 1; watch 1 ann; reopen 1; inbox ann
+19 12 watching while protected
+add_user ann; add_user gus; set_role gus guest; create A; protect true; watch 1 ann; watch 1 ann @zoe; watch 1 ann @ann; unwatch 1 ann; set_priority 1 1 @gus; create B @gus; edit 1 C @ann; inbox ann; inbox gus
+19 13 refused work gives no notice
+add_user ann; add_user bob; create A; assign 1 ann; watch 1 bob; set_limit ann 0; start 1; inbox bob; set_limit ann 1; start 1; inbox bob
+19 14 notices of a merge
+add_user ann; create A; create B; create P 1; create W; create X; {"do": "bulk", "items": [1, 2, 3, 4], "change": {"do": "watch", "user": "ann"}}; add_label 1 red; block 1 5; block 4 1; merge 1 2; inbox ann; inbox ann #5
+19 15 watch many
+add_user ann; create A; create B; {"do": "bulk", "items": [1, 9], "change": {"do": "watch", "user": "ann"}}; start 1; inbox ann; {"do": "bulk", "items": [2, 1], "change": {"do": "watch", "user": "ann"}}; {"do": "bulk", "items": [1, 2], "change": {"do": "close"}}; inbox ann; {"do": "bulk", "items": [1, 2], "change": {"do": "unwatch", "user": "ann"}}; {"do": "bulk", "items": [1, 2], "change": {"do": "reopen"}}; inbox ann; {"do": "bulk", "items": [1], "change": {"do": "inbox", "user": "ann"}}; inbox ann
+19 16 sprint notices
+add_user ann; add_sprint may 5; create A; watch 1 ann; plan 1 may; plan 1 may; set_estimate 1 6; inbox ann; set_estimate 1 5; plan 1 null; inbox ann
+19 17 notices when a sprint closes
+add_user ann; add_sprint may 5; add_sprint june 5; create A; create B; create C; {"do": "bulk", "items": [3, 2, 1], "change": {"do": "plan", "sprint": "may"}}; close 2; {"do": "bulk", "items": [3, 2, 1], "change": {"do": "watch", "user": "ann"}}; close_sprint may june; inbox ann; close_sprint june null @ann; inbox ann
+19 18 notices of a waiting item
+add_user ann; create A; create B; block 1 2; watch 1 ann; start 1; close 1; inbox ann; close 2; close 1; inbox ann
+20 20 items are assigned to nobody
+add_user ann; create A; create B; create C; assign 1 ann; assign 3 ann; start 1; close 3; remove_user ann; show 1; show 2; show 3; remove_user ann; list
+20 20 new user has nothing of the old
+add_user ann; create A; create B; assign 1 ann; set_role ann guest; set_limit ann 0; watch 2 ann; start 2; remove_user ann; add_user ann; inbox ann; load ann; edit 2 C; inbox ann; set_limit ann 1
+20 20 role is gone
+add_user ann; add_user bob; set_role bob guest; remove_user bob; add_user bob; create A; protect true; start 1 @bob; set_role bob member @ann; show 1
+20 20 archived item keeps the user
+add_user ann; create A; create B; assign 1 ann; assign 2 ann; close 1; archive 1; remove_user ann; show 1; journal 1; show 2
+20 1 name free again after removal
+remove_user ann; add_user ann; add_user " ann "; remove_user ann; add_user " ann "; add_user ann; load ann
+20 4 entries of a removal
+add_user ann; add_user bob; create A; create B; assign 1 ann; assign 2 bob; remove_user ann @bob; journal 1; journal 2
+20 6 removed user is unknown
+add_user ann; create A; remove_user ann; assign 1 ann; load ann; set_role ann guest; set_limit ann 1; watch 1 ann; unwatch 1 ann; inbox ann; {"do": "search", "assignee": "ann"}; show 1
+20 9 search for nobody after a removal
+add_user ann; create A; create B; create C; assign 1 ann; assign 3 ann; {"do": "search", "assignee": null}; {"do": "search", "assignee": "ann"}; remove_user ann; {"do": "search", "assignee": null}; {"do": "search", "assignee": "ann"}; list
+20 11 load after a removal
+add_user ann; add_user bob; create A; create B; assign 1 ann; assign 2 bob; set_estimate 1 5; set_estimate 2 10; load bob; remove_user ann; load bob; add_user ann; load ann
+20 12 removing while protected
+add_user ann; add_user bob; create A; assign 1 bob; protect true; remove_user bob; remove_user bob @bob; show 1; start 1 @bob; start 1 @ann; journal 1
+20 15 remove_user is not for bulk
+add_user ann; create A; assign 1 ann; {"do": "bulk", "items": [1], "change": {"do": "remove_user", "user": "ann"}}; show 1; remove_user ann; {"do": "bulk", "items": [1], "change": {"do": "assign", "user": "ann"}}; {"do": "bulk", "items": [1], "change": {"do": "watch", "user": "ann"}}; show 1
+20 18 waiting item and order after a removal
+add_user ann; create A; create B; create C; assign 1 ann; assign 3 ann; set_priority 3 5; block 3 2; start 3; remove_user ann; list; {"do": "search", "assignee": null, "first": 2}; close 3; show 3
+20 19 removal seen by others
+add_user ann; add_user bob; create A; create B; create C; {"do": "bulk", "items": [3, 2, 1], "change": {"do": "assign", "user": "ann"}}; {"do": "bulk", "items": [3, 1], "change": {"do": "watch", "user": "bob"}}; remove_user ann; inbox bob; assign 1 bob @bob; inbox bob
+21 21 rename on all items
+create A; create B; create C; add_label 1 outside; add_label 1 zinc; add_label 2 zinc; add_label 3 outside; close 3; rename_label outside garden; show 1; show 2; show 3
+21 21 new label already there
+create A; add_label 1 garden; add_label 1 outside; add_label 1 metal; rename_label outside garden; show 1; journal 1 #1
+21 21 archived items keep the label
+create A; create B; add_label 1 outside; add_label 2 outside; close 1; archive 1; rename_label outside garden; show 1; show 2; journal 1 #1
+21 1 rename with an empty name
+create A; add_label 1 red; rename_label red "  "; rename_label " " blue; rename_label "" ""; show 1
+21 4 entries of a rename
+add_user ann; create A; create B; add_label 1 red; add_label 2 blue; rename_label red pink @ann; rename_label red green; journal 1; journal 2
+21 5 case and blanks in a rename
+create A; add_label 1 Outside; rename_label " OUTSIDE " "  Garden "; show 1; rename_label garden GARDEN; show 1; journal 1
+21 9 search after a rename
+create A; create B; add_label 1 out; add_label 2 in; rename_label out in; {"do": "search", "label": "out"}; {"do": "search", "label": "in"}; {"do": "search", "label": "IN", "first": 1}
+21 12 renaming while protected
+add_user ann; add_user gus; set_role gus guest; create A; add_label 1 red; protect true; rename_label red blue; rename_label red "" @gus; rename_label red "" @ann; show 1; rename_label red blue @ann; journal 1
+21 15 rename_label is not for bulk
+create A; add_label 1 red; {"do": "bulk", "items": [1], "change": {"do": "rename_label", "label": "red", "name": "blue"}}; show 1; rename_label red blue; {"do": "bulk", "items": [1], "change": {"do": "remove_label", "label": "red"}}; show 1
+21 18 most urgent first after a rename
+create A; create B; create C; {"do": "bulk", "items": [1, 2, 3], "change": {"do": "add_label", "label": "red"}}; set_priority 3 4; set_priority 1 2; rename_label red blue; {"do": "search", "label": "blue"}; {"do": "search", "label": "blue", "first": 1}
+21 19 notices of a rename
+add_user ann; add_user bob; create A; create B; create C; {"do": "bulk", "items": [1, 2], "change": {"do": "add_label", "label": "red"}}; {"do": "bulk", "items": [3, 2, 1], "change": {"do": "watch", "user": "ann"}}; watch 2 bob; rename_label red blue; rename_label blue green @bob; inbox ann; inbox bob
+21 20 rename by a removed user
+add_user ann; add_user bob; create A; add_label 1 red; watch 1 bob; remove_user bob; protect true; rename_label red blue @bob; rename_label red blue @ann; show 1; add_user bob @ann; inbox bob

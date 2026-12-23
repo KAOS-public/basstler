@@ -297,7 +297,7 @@ class Reference:
         self.record("bank", "interest", -total)
         for name, amount in paid:
             self.record(name, "interest", amount)
-        return {"paid": total}
+        return {"paid": total, "left": None}
 
     def do_next_day(self, c):
         self.day += 1

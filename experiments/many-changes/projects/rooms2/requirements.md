@@ -57,7 +57,7 @@ All rules about when a booking is possible count here, also those added later, e
 Whenever any command, also one added later, creates, moves or ends a booking, its person gets one message, with the kind `booked`, `moved` or `cancelled` and the room and time that the booking has afterwards (for `cancelled`: had last). When one command affects several bookings, the messages are sent in the order of the booking numbers.
 
 ## 8. Series
-- `{"do": "book_series", "room": "blue", "start": 540, "end": 600, "person": "ann", "people": 2, "every": 7, "times": 3}` books the same time several times, `every` that many days, and answers with `series`, its number (1, 2, 3, ...), and `bookings`, the list of the booking numbers. `every` and `times` are whole numbers of at least 1, otherwise `bad_value`; `people` can be left out as in `book`.
+- `{"do": "book_series", "room": "blue", "start": 540, "end": 600, "person": "ann", "people": 2, "every": 7, "times": 3}` books the same time several times, `every` that many days, and answers with `series`, its number (1, 2, 3, ...), and `bookings`, the list of the booking numbers in the order of time. `every` and `times` are whole numbers of at least 1, otherwise `bad_value`; `people` can be left out as in `book`.
 - `{"do": "cancel_series", "series": 1}` cancels all bookings of the series that still exist and answers with `cancelled`, how many there were.
 
 The bookings are made in the order of time, and each must meet all rules, given the ones before. When one is refused, the whole command is refused with the error of the first one that is refused, and nothing is booked. A series that does not exist, or has no booking left, is refused with the new error `unknown_series`, directly after `unknown_booking`.
