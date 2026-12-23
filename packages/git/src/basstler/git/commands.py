@@ -350,6 +350,7 @@ class ProposedPush:
         branch: str,
         strategy: IntegrationStrategy,
         replaces_superseded_merges: bool = False,
+        published_commit: GitCommit | None = None,
     ) -> ProposedPush:
         """
         Build the push that publishes a restacked branch.
@@ -361,15 +362,23 @@ class ProposedPush:
         :param replaces_superseded_merges: Whether the integration replaced merges that
             only brought in an earlier state of the parent, the one rewrite a merge is
             authorised to make.
+        :param published_commit: The only commit a rewrite may replace, ``None`` for
+            the one a plain fetch of this checkout last saw.
         :return: The push.
         """
         rewrites_history = (
             strategy is IntegrationStrategy.REBASE or replaces_superseded_merges
         )
-        return cls(
-            remote=remote,
-            refspec=f"{branch}:{branch}",
-            lease=PushLease() if rewrites_history else None,
+        push = cls(remote=remote, refspec=f"{branch}:{branch}")
+        if not rewrites_history:
+            return push
+        if published_commit is None:
+            return replace(push, lease=PushLease())
+        return replace(
+            push,
+            lease=CommitLease(
+                reference=f"refs/heads/{branch}", commit=published_commit
+            ),
         )
 
 

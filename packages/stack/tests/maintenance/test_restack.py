@@ -448,6 +448,33 @@ def test_a_rebase_labelled_branch_is_rebased_rather_than_merged(
     assert merges == "0"
 
 
+def test_a_clone_following_only_the_base_publishes_a_rebased_branch(
+    fork_checkout: ForkCheckout,
+):
+    """
+    The rewrite is allowed by the commit the pass read, not by what a plain fetch of the
+    clone refreshes.
+    """
+    a_parent_and_child(fork_checkout)
+    parent_tip = fork_checkout.commit_on(
+        branch=StackBranch.PARENT,
+        name=fork_checkout.own_file(branch=StackBranch.PARENT),
+        content="the parent moved\n",
+    )
+    fork_checkout.follow_only_the_base()
+
+    outcomes = restack(
+        a_stack(fork_checkout, the_board(labels=[StackLabel.REBASE])),
+        fork_checkout.git,
+        RecordingPullRequests(),
+    )
+
+    child = next(outcome for outcome in outcomes if outcome.branch == StackBranch.CHILD)
+    assert child.outcome == RestackOutcome.PUSHED
+    published = fork_checkout.commit_on_the_fork(branch=StackBranch.CHILD)
+    assert fork_checkout.run_git("rev-parse", f"{published}~1") == parent_tip
+
+
 def test_only_the_rebase_strategy_authorises_rewriting_published_history():
     """
     Forcing is decided in exactly one place, so that is where it is pinned - a test that

@@ -91,6 +91,34 @@ def test_a_second_restack_replaces_the_merge_the_first_one_left(
     assert fork_checkout.git.contains(candidate=parent_tip, descendant="origin/a-child")
 
 
+def test_a_clone_following_only_the_base_replaces_its_merge_on_every_pass(
+    fork_checkout: ForkCheckout,
+):
+    """
+    Each pass overwrites the merge the last one published, though a plain fetch of the
+    clone never refreshes the branch.
+    """
+    a_parent_and_child(fork_checkout)
+    fork_checkout.follow_only_the_base()
+
+    for content in ("the parent moved\n", "moved again\n", "and again\n"):
+        fork_checkout.commit_on(
+            branch=StackBranch.PARENT,
+            name=fork_checkout.own_file(branch=StackBranch.PARENT),
+            content=content,
+        )
+        fork_checkout.git.fetch_tracked_branches(
+            StackBranch.PARENT, StackBranch.CHILD, remote=RemoteName.ORIGIN
+        )
+        child = restack_once(fork_checkout)[StackBranch.CHILD]
+
+        assert child.outcome == RestackOutcome.PUSHED
+        assert child.pushed_commit == fork_checkout.commit_on_the_fork(
+            branch=StackBranch.CHILD
+        )
+        assert merges_between(fork_checkout, StackBranch.PARENT, StackBranch.CHILD) == 1
+
+
 def test_a_child_replaces_its_merge_of_a_parent_whose_own_merge_was_replaced(
     fork_checkout: ForkCheckout,
 ):

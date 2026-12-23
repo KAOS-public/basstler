@@ -21,6 +21,7 @@ from basstler.git.commands import (
     IntegrationStrategy,
     ProposedPush,
 )
+from basstler.git.commit import GitCommit
 from basstler.github.constants import MaintenanceText, MergeableState
 from basstler.github.pull_request_record import (
     PullRequestField,
@@ -796,6 +797,9 @@ class PublishBranch(RestackStep):
                 strategy=restacking.strategy,
                 replaces_superseded_merges=not git.contains(
                     candidate=restacking.branch_reference, descendant="HEAD"
+                ),
+                published_commit=GitCommit(
+                    object_hash=git.commit_at(reference=restacking.branch_reference)
                 ),
             )
         )
