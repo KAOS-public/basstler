@@ -16,19 +16,21 @@ import argparse
 import json
 import sys
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any, Self
 
 import yaml
+from pydantic import Field
 
 from basstler.class_property import classproperty
 from basstler.git.commands import GitCommandRunner
 from basstler.git.remote_branch import RemoteBranch
 from basstler.github.login_lending import GitHubLoginLendingRunner
 from basstler.github.repository import GitHubAddress, HasRepository, Repository
+from basstler.json_model import RawValueReader, ValidatedJSONModel
 from basstler.locations import ProjectLocation
 from basstler.plan_site.locations import SiteProjectLocation
 from basstler.plan.structure import Item
@@ -62,32 +64,6 @@ class HubCommand(StrEnum):
     PAGE_URL = "page-url"
     """
     Print the address of a page on the site.
-    """
-
-
-class HubFileKey(StrEnum):
-    """
-    The keys a hub file is written with, each spelled once.
-    """
-
-    SITE_URL = "site_url"
-    """
-    The address the site is served from.
-    """
-
-    REGISTRY = "registry"
-    """
-    The repository whose copy of the file holds the complete list.
-    """
-
-    NOTES_BRANCH = "notes_branch"
-    """
-    The branch every listed repository keeps its notes on.
-    """
-
-    REPOSITORIES = "repositories"
-    """
-    Every repository the site publishes.
     """
 
 
@@ -183,21 +159,27 @@ class SiteAddress:
         )
 
 
-@dataclass(kw_only=True)
-class PlanHub:
+class UnsetAsNoRepositories(RawValueReader):
     """
-    The hub file's content.
-    """
-
-    registry: str | None
-    """
-    The ``owner/repo`` whose notes hold the complete list, ``None`` for a hub no
-    repository records.
+    Reads a list of repositories left without a value as an empty one.
     """
 
-    repositories: list[str] = field(default_factory=list)
+    def read(self, *, value: list[str] | None) -> list[str]:
+        return value or []
+
+
+class UnsetAsDefaultBranch(RawValueReader):
     """
-    Every ``owner/repo`` whose plans the site shows, in the order they are shown.
+    Reads a notes branch left without a value as the default one.
+    """
+
+    def read(self, *, value: str | None) -> str:
+        return value or PersonalNotesSetting.BRANCH.default
+
+
+class PlanHub(ValidatedJSONModel):
+    """
+    The hub file's content, its fields in the order the file is written in.
     """
 
     site_url: str | None = None
@@ -205,9 +187,24 @@ class PlanHub:
     The address the site is served from, or ``None`` before one was chosen.
     """
 
-    notes_branch: str = PersonalNotesSetting.BRANCH.default
+    registry: str | None = Field(kw_only=True)
+    """
+    The ``owner/repo`` whose notes hold the complete list, ``None`` for a hub no
+    repository records.
+    """
+
+    notes_branch: Annotated[str, UnsetAsDefaultBranch()] = (
+        PersonalNotesSetting.BRANCH.default
+    )
     """
     The branch each listed repository keeps its notes on.
+    """
+
+    repositories: Annotated[list[str], UnsetAsNoRepositories()] = Field(
+        default_factory=list
+    )
+    """
+    Every ``owner/repo`` whose plans the site shows, in the order they are shown.
     """
 
     @classproperty
@@ -224,23 +221,16 @@ class PlanHub:
         )
 
     @classmethod
-    def from_mapping(cls, *, data: dict[str, Any]) -> PlanHub:
+    def from_json(cls, *, data: dict[str, Any], read: object = None) -> Self:
         """
-        :param data: The parsed hub file.
-        :return: The hub it describes.
         :raises MissingHubFileKeyError: If the file names no registry.
         """
-        if HubFileKey.REGISTRY not in data:
-            raise MissingHubFileKeyError(
-                hub_path=SiteProjectLocation.PLAN_HUB, key=HubFileKey.REGISTRY
-            )
-        return cls(
-            registry=data[HubFileKey.REGISTRY],
-            repositories=list(data.get(HubFileKey.REPOSITORIES) or []),
-            site_url=data.get(HubFileKey.SITE_URL),
-            notes_branch=data.get(HubFileKey.NOTES_BRANCH)
-            or PersonalNotesSetting.BRANCH.default,
-        )
+        for key, field_info in cls.__pydantic_fields__.items():
+            if field_info.is_required() and key not in data:
+                raise MissingHubFileKeyError(
+                    hub_path=SiteProjectLocation.PLAN_HUB, key=key
+                )
+        return super().from_json(data=data, read=read)
 
     @classmethod
     def from_yaml(cls, *, text: str | None) -> PlanHub | None:
@@ -251,7 +241,7 @@ class PlanHub:
         data = yaml.safe_load(
             NamedTextStream(text=text or "", path=SiteProjectLocation.PLAN_HUB)
         )
-        return cls.from_mapping(data=data) if data else None
+        return cls.from_json(data=data) if data else None
 
     @classmethod
     def load(cls, *, path: Path) -> PlanHub | None:
@@ -289,13 +279,7 @@ class PlanHub:
         """
         :return: The hub file's content, header comment first.
         """
-        data = {
-            HubFileKey.SITE_URL.value: self.site_url,
-            HubFileKey.REGISTRY.value: self.registry,
-            HubFileKey.NOTES_BRANCH.value: self.notes_branch,
-            HubFileKey.REPOSITORIES.value: self.repositories,
-        }
-        return self.file_header + yaml.safe_dump(data, sort_keys=False)
+        return self.file_header + yaml.safe_dump(self.to_json(), sort_keys=False)
 
     @classmethod
     def published_repositories(
@@ -356,15 +340,14 @@ class PlanHub:
         listed = dict.fromkeys(Repository.parse(text=name) for name in hub.repositories)
         return [repository for repository in listed if repository != notes_repository]
 
-    def register(self, *, repository: str) -> bool:
+    def register(self, *, repository: str) -> PlanHub:
         """
         :param repository: The ``owner/repo`` to list.
-        :return: Whether it was not listed before.
+        :return: The hub listing it last, unchanged when it was listed before.
         """
         if repository in self.repositories:
-            return False
-        self.repositories.append(repository)
-        return True
+            return self
+        return replace(self, repositories=[*self.repositories, repository])
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -621,19 +604,13 @@ def register_repository(arguments: argparse.Namespace) -> int:
     :param arguments: The parsed ``register`` arguments.
     :return: The exit status.
     """
-    hub = PlanHub.load(path=arguments.hub)
-    created = hub is None
-    if created:
-        hub = PlanHub(
-            registry=arguments.registry or arguments.repository,
-            site_url=arguments.site_url,
-        )
-    changed = hub.register(repository=arguments.repository) or created
-    if arguments.site_url and hub.site_url != arguments.site_url:
-        hub.site_url = arguments.site_url
-        changed = True
+    recorded = PlanHub.load(path=arguments.hub)
+    hub = recorded or PlanHub(registry=arguments.registry or arguments.repository)
+    hub = hub.register(repository=arguments.repository)
+    if arguments.site_url:
+        hub = replace(hub, site_url=arguments.site_url)
     TextFile(path=arguments.output).write(text=hub.to_text())
-    logger.info(json.dumps({"changed": changed}))
+    logger.info(json.dumps({"changed": hub != recorded}))
     return 0
 
 

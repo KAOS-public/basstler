@@ -30,7 +30,7 @@ from basstler.github.actions_budget import (
     BudgetDefinition,
     WorkflowLimits,
 )
-from basstler.github.workflows import Trigger, TriggerEvent, Workflow, WorkflowKey
+from basstler.github.workflows import Trigger, TriggerEvent, Workflow
 
 from basstler_testing.constants.paths import DatasetLocation
 
@@ -97,7 +97,7 @@ def test_a_trigger_reads_the_path_filters_it_names():
     paths = ["plugin/hooks/**", "pyproject.toml"]
 
     trigger = Trigger.from_workflow(
-        event=TriggerEvent.PULL_REQUEST, filters={WorkflowKey.PATHS: paths}
+        event=TriggerEvent.PULL_REQUEST, filters={"paths": paths}
     )
 
     assert trigger.paths == frozenset(paths)

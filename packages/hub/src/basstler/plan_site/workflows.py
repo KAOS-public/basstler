@@ -8,11 +8,12 @@ from __future__ import annotations
 import getpass
 import sys
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import StrEnum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
 import yaml
+from pydantic import AliasPath, Field
 
 from basstler.class_property import classproperty
 from basstler.environment import GitHubCredentialVariable
@@ -20,7 +21,7 @@ from basstler.github.actions_secret import ActionsSecret
 from basstler.github.repository import Repository
 from basstler.github.basstler_project import BasstlerWorkflowInput
 from basstler.github.workflows import TriggerEvent
-from basstler.json_model import JSONModel
+from basstler.json_model import ValidatedJSONModel
 from basstler.locations import ActionsWorkflowFile, WorkflowLocation
 from basstler.plan_site.locations import SiteWorkflowLocation
 from basstler.plan_site.exceptions import PlanSiteTokenNotEnteredError
@@ -46,8 +47,8 @@ class PlanSiteSecret(ActionsSecret):
 
     READ_TOKEN = "PLAN_SITE_READ_TOKEN"
     """
-    The user's read-only token, stored on the site repository, that lets the build
-    read private repositories.
+    The user's read-only token, stored on the site repository, that lets the build read
+    private repositories.
     """
 
     @classproperty
@@ -104,8 +105,8 @@ class GitHubCommandLineOption(StrEnum):
 
 class BuildInput(StrEnum):
     """
-    The inputs of basstler's reusable build, :attr:`SiteWorkflowLocation.PLAN_SITE_BUILD`,
-    beside :class:`BasstlerWorkflowInput`.
+    The inputs of basstler's reusable build,
+    :attr:`SiteWorkflowLocation.PLAN_SITE_BUILD`, beside :class:`BasstlerWorkflowInput`.
     """
 
     REGISTRY = "registry"
@@ -128,8 +129,8 @@ class BuildSecret(StrEnum):
 
 class PlanSiteTemplate(StrEnum):
     """
-    The templates in :attr:`ShippedPath.TEMPLATES` the site's workflows and the
-    token's store command are rendered from.
+    The templates in :attr:`ShippedPath.TEMPLATES` the site's workflows and the token's
+    store command are rendered from.
     """
 
     SITE_WORKFLOW = "plan_site_workflow.yml"
@@ -160,153 +161,69 @@ class PlanSiteTemplate(StrEnum):
 # %% a written workflow, parsed
 
 
-class WorkflowKey(StrEnum):
-    """
-    Every key read out of a workflow file.
-    """
-
-    TRIGGERS = "on"
-    """
-    The events that start the workflow, by event.
-    """
-
-    BRANCHES = "branches"
-    """
-    The branches a push to starts the workflow, under :attr:`TriggerEvent.PUSH`.
-    """
-
-    JOBS = "jobs"
-    """
-    The workflow's jobs, by job.
-    """
-
-    CONDITION = "if"
-    """
-    The expression a job runs only when true.
-    """
-
-    CALLED_WORKFLOW = "uses"
-    """
-    The reusable workflow a job calls, as ``owner/name/path@branch-or-tag``.
-    """
-
-    INPUTS = "with"
-    """
-    The inputs a job passes to its called workflow, by input.
-    """
-
-    SECRETS = "secrets"
-    """
-    The secrets a job passes to its called workflow, by secret.
-    """
-
-    STEPS = "steps"
-    """
-    A job's steps, in order.
-    """
-
-    ENVIRONMENT = "env"
-    """
-    The environment variables a step sets, by variable.
-    """
-
-    COMMAND = "run"
-    """
-    The shell command a step runs.
-    """
-
-
-@dataclass(frozen=True, kw_only=True)
-class WorkflowStep(JSONModel):
+class WorkflowStep(ValidatedJSONModel):
     """
     One step of a job that runs a shell command.
     """
 
-    command: str
+    command: Annotated[str, Field(alias="run")]
     """
     The shell command.
     """
 
-    environment: dict[str, str] = field(default_factory=dict)
+    environment: dict[str, str] = Field(default_factory=dict, alias="env")
     """
     The environment variables it sets, by variable.
     """
 
-    @classmethod
-    def from_json(cls, *, data: dict[str, Any]) -> WorkflowStep:
-        """
-        :param data: One step.
-        :return: The parsed step.
-        """
-        return cls(
-            command=data[WorkflowKey.COMMAND],
-            environment=data.get(WorkflowKey.ENVIRONMENT, {}),
-        )
 
-
-@dataclass(frozen=True, kw_only=True)
-class WorkflowJob(JSONModel):
+class WorkflowJob(ValidatedJSONModel):
     """
     One job of a workflow: either it calls a reusable workflow or it runs steps.
     """
 
-    condition: str | None = None
+    condition: Annotated[str | None, Field(alias="if")] = None
     """
     The expression it runs only when true, ``None`` when it always runs.
     """
 
-    called_workflow: str | None = None
+    called_workflow: Annotated[str | None, Field(alias="uses")] = None
     """
     The reusable workflow it calls, as ``owner/name/path@branch-or-tag``.
     """
 
-    inputs: dict[str, str] = field(default_factory=dict)
+    inputs: dict[str, str] = Field(default_factory=dict, alias="with")
     """
     The inputs it passes to :attr:`called_workflow`, by input.
     """
 
-    steps: list[WorkflowStep] = field(default_factory=list)
+    steps: list[WorkflowStep] = Field(default_factory=list)
     """
     The steps it runs, in order.
     """
 
-    secrets: dict[str, str] = field(default_factory=dict)
+    secrets: dict[str, str] = Field(default_factory=dict)
     """
     The secrets it passes to :attr:`called_workflow`, by secret.
     """
 
-    @classmethod
-    def from_json(cls, *, data: dict[str, Any]) -> WorkflowJob:
-        """
-        :param data: One job.
-        :return: The parsed job.
-        """
-        return cls(
-            condition=data.get(WorkflowKey.CONDITION),
-            called_workflow=data.get(WorkflowKey.CALLED_WORKFLOW),
-            inputs=data.get(WorkflowKey.INPUTS, {}),
-            steps=[
-                WorkflowStep.from_json(data=step)
-                for step in data.get(WorkflowKey.STEPS, [])
-            ],
-            secrets=data.get(WorkflowKey.SECRETS, {}),
-        )
 
-
-@dataclass(frozen=True, kw_only=True)
-class WorkflowFile(JSONModel):
+class WorkflowFile(ValidatedJSONModel):
     """
     What a written workflow file says about when it runs and what its jobs do.
-    """
-
-    pushed_branches: list[str]
-    """
-    The branches a push to starts it, empty when no push does.
     """
 
     jobs: dict[str, WorkflowJob]
     """
     Its jobs, by job.
+    """
+
+    pushed_branches: list[str] = Field(
+        default_factory=list,
+        validation_alias=AliasPath("on", TriggerEvent.PUSH.value, "branches"),
+    )
+    """
+    The branches a push to starts it, empty when no push does.
     """
 
     @classmethod
@@ -316,21 +233,6 @@ class WorkflowFile(JSONModel):
         :return: The parsed workflow, every value read as text.
         """
         return cls.from_json(data=yaml.load(workflow_text, Loader=yaml.BaseLoader))
-
-    @classmethod
-    def from_json(cls, *, data: dict[str, Any]) -> WorkflowFile:
-        """
-        :param data: The whole workflow file.
-        :return: The parsed workflow.
-        """
-        push = data[WorkflowKey.TRIGGERS].get(TriggerEvent.PUSH, {})
-        return cls(
-            pushed_branches=push.get(WorkflowKey.BRANCHES, []),
-            jobs={
-                job: WorkflowJob.from_json(data=job_data)
-                for job, job_data in data[WorkflowKey.JOBS].items()
-            },
-        )
 
 
 # %% the workflows publishing writes
