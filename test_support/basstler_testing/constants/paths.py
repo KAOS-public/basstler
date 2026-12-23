@@ -1403,6 +1403,53 @@ class RuleFixExampleFile(StrEnum):
     """
 
 
+class CodeLearningExample(PathEnumeration):
+    """
+    The corrections rules are learned from in tests, each a directory holding a
+    :class:`RuleFixExampleFile` of each kind, and the files those rules are applied to.
+    """
+
+    DIRECTORY = DatasetLocation.DIRECTORY / "code-learning"
+    """
+    The directory holding them.
+    """
+
+    TWO_JOINED_PARTS = DIRECTORY / "two-joined-parts"
+    """
+    Two parts of a path joined as text, then as a path.
+    """
+
+    THREE_JOINED_PARTS = DIRECTORY / "three-joined-parts"
+    """
+    The same with three parts.
+    """
+
+    ADDED_KEYWORD = DIRECTORY / "added-keyword"
+    """
+    A call given one more keyword argument.
+    """
+
+    WRAPPED_VALUE = DIRECTORY / "wrapped-value"
+    """
+    A value inside a formatted string, then a method of it called there.
+    """
+
+    ELSEWHERE_BEFORE = DIRECTORY / "elsewhere-before.py"
+    """
+    Code of the shape the examples correct, in ways they do not show.
+    """
+
+    ELSEWHERE_AFTER = DIRECTORY / "elsewhere-after.py"
+    """
+    The same code with every place corrected that can be decided.
+    """
+
+    NAME_TAKEN = DIRECTORY / "name-taken.py"
+    """
+    Code of that shape in a module where a name the new code needs is another thing.
+    """
+
+
 class PlaybookSnippet(PathEnumeration):
     """
     Projects' playbook modules and a plugin built from a playbook.
