@@ -1,5 +1,8 @@
 # Report: can a program decide a pull request's release label?
 
+*An independent judge confirmed the result and corrected some statements below, above all that the
+labels contradict each other: read [JUDGE.md](JUDGE.md) with this report.*
+
 **Answer: no, not well enough.** It missed two of the success numbers fixed in advance in
 [PROTOCOL.md](PROTOCOL.md): 47 of 62 where 50 were needed, and 3 of 7 majors where all were
 needed. The hypothesis is refuted.
