@@ -157,6 +157,27 @@ def test_a_file_is_found_from_a_subdirectory_of_the_checkout(tmp_path: Path) -> 
 # %% merging two commits
 
 
+def test_the_paths_left_conflicted_are_named_as_they_are(tmp_path: Path) -> None:
+    """
+    A name git would quote in a listing for people is read without the quoting.
+    """
+    git = GitCommandRunner(working_directory=tmp_path)
+    git.run("init", "--quiet", "--initial-branch=main")
+    git.run("config", "user.name", "Test Author")
+    git.run("config", "user.email", "author@example.com")
+    names = ("a spaced name.txt", "plain.txt", "überblick.txt")
+    first, second = (
+        git.commit_files(parent=None, files=dict.fromkeys(names, text), message=text)
+        for text in ("first", "second")
+    )
+    git.run("reset", "--quiet", "--hard", first)
+
+    merge = git.attempt("merge", "--allow-unrelated-histories", second)
+
+    assert not merge.succeeded
+    assert git.unmerged_paths() == names
+
+
 def test_a_merge_commit_names_the_two_commits_it_merges(tmp_path: Path) -> None:
     """
     The merge commit records both merged commits, in order, as its parents.

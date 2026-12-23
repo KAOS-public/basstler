@@ -13,9 +13,13 @@ from enum import StrEnum
 from pathlib import Path
 
 from basstler.exit_codes import StackExitCode
-from basstler.git.commands import GitCommandFailed, GitCommandRunner
 from basstler.git.command_options import GitOption
-from basstler.git.commands import GitMergeTreeExitCode
+from basstler.git.commands import (
+    GitCommandFailed,
+    GitCommandRunner,
+    GitMergeTreeExitCode,
+    GitOutputMarker,
+)
 from basstler.stack.checkout import GitArgument
 from basstler.stack.report import MergeVerdict
 from basstler.standard_streams import StandardStreamHandler
@@ -162,6 +166,7 @@ class MergeProbe:
             GitOption.WRITE_TREE,
             GitOption.NAME_ONLY,
             GitOption.NO_MESSAGES,
+            GitOption.NUL_TERMINATED,
             ProbedReference.BASE,
             ProbedReference.HEAD,
         )
@@ -172,10 +177,11 @@ class MergeProbe:
                 arguments=merge.arguments,
             )
         clean = merge.exit_status == GitMergeTreeExitCode.SUCCESS
+        _, *conflicting = merge.output.split(GitOutputMarker.PATH_TERMINATOR)
         return MergeProbeResult(
             base_location=self.base_location,
             base_commit=git.run(GitArgument.REVISION_PARSE, ProbedReference.BASE),
             head_commit=git.run(GitArgument.REVISION_PARSE, ProbedReference.HEAD),
             verdict=MergeVerdict.CLEAN if clean else MergeVerdict.CONFLICTS,
-            conflicting_paths=tuple(sorted(set(merge.output.splitlines()[1:]))),
+            conflicting_paths=tuple(sorted({path for path in conflicting if path})),
         )

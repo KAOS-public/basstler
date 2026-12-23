@@ -832,8 +832,17 @@ class GitCommandRunner:
 
     def unmerged_paths(self) -> tuple[str, ...]:
         """:return: The paths the integration that just failed left conflicted."""
-        unmerged = self.attempt("diff", GitOption.NAME_ONLY, GitOption.UNMERGED_ONLY)
-        return tuple(path for path in unmerged.output.splitlines() if path)
+        unmerged = self.attempt(
+            "diff",
+            GitOption.NAME_ONLY,
+            GitOption.UNMERGED_ONLY,
+            GitOption.NUL_TERMINATED,
+        )
+        return tuple(
+            path
+            for path in unmerged.output.split(GitOutputMarker.PATH_TERMINATOR)
+            if path
+        )
 
     def push(self, *, proposed: ProposedPush) -> GitCommandResult:
         """
