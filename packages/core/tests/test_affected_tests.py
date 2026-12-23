@@ -540,6 +540,99 @@ def test_a_failed_suite_leaves_every_other_suite_to_run(
     ]
 
 
+# %% a suite of another checkout than the current directory
+
+
+@pytest.fixture
+def elsewhere(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """
+    The current directory, which is outside the workspace whose suites run.
+    """
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+@pytest.mark.usefixtures("elsewhere", "without_playwright")
+def test_a_suites_environment_is_installed_in_the_workspace_it_belongs_to(
+    suite_run: SuiteRun,
+    hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+):
+    """
+    ``uv`` installs the code of the checkout it is started in, so started elsewhere the
+    suite would pass or fail for another checkout's code.
+    """
+    printing_directory = ProgramCall(
+        program=sys.executable,
+        arguments=(str(SuiteInstallProgram.PRINTING_DIRECTORY.value),),
+    )
+    monkeypatch.setattr(SuiteRun, "sync_call", lambda *_, **__: printing_directory)
+    monkeypatch.setattr(
+        SuiteRun, "pytest_status", lambda *_, **__: PytestExitStatus.ALL_PASSED
+    )
+
+    suite_run.failed_suites(suites=[hub_suite])
+
+    assert str(suite_run.workspace.root) in capsys.readouterr().out.splitlines()
+
+
+@pytest.mark.usefixtures("elsewhere")
+def test_a_suite_runs_in_the_workspace_it_belongs_to(
+    suite_run: SuiteRun, hub_suite: PytestSuite, monkeypatch: pytest.MonkeyPatch
+):
+    """
+    Pytest is started in the suite's own checkout.
+    """
+    directories: list[Path] = []
+
+    def run(
+        words: Sequence[str], *, env: Mapping[str, str], cwd: Path | None = None
+    ) -> subprocess.CompletedProcess[str]:
+        """
+        Stand in for :func:`subprocess.run`: record the directory the call starts in.
+        """
+        directories.append(cwd or Path.cwd())
+        return subprocess.CompletedProcess(words, PytestExitStatus.ALL_PASSED)
+
+    monkeypatch.setattr(subprocess, "run", run)
+
+    suite_run.pytest_status(suite=hub_suite, variables={})
+
+    assert directories == [suite_run.workspace.root]
+
+
+@pytest.mark.usefixtures("elsewhere")
+def test_a_traced_suite_runs_in_the_workspace_it_belongs_to(
+    suite_run: SuiteRun,
+    hub_suite: PytestSuite,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+):
+    """
+    Recording what a suite reads changes nothing about where it runs.
+    """
+    root = PurePosixPath(suite_run.workspace.root.as_posix())
+    directories: list[Path] = []
+
+    def trace(_: ReadTracer, call, variables, directory) -> TracedRun:
+        """
+        Stand in for :meth:`ReadTracer.run`: record the directory the call starts in.
+        """
+        directories.append(directory)
+        return TracedRun(
+            exit_status=PytestExitStatus.ALL_PASSED,
+            reads=SuiteReads(root=root, start_directory=root),
+        )
+
+    monkeypatch.setattr(ReadTracer, "run", trace)
+    run = TracedSuiteRun(workspace=suite_run.workspace, record_directory=tmp_path)
+
+    run.pytest_status(suite=hub_suite, variables={})
+
+    assert directories == [suite_run.workspace.root]
+
+
 # %% environments installed ahead
 
 
