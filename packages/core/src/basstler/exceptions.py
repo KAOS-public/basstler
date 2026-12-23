@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from basstler.credential_redaction import CredentialRedaction
 from krrood.exceptions import DataclassException
@@ -303,3 +303,66 @@ class DuplicateKeyError(DataclassException, TypeError):
 
     def suggest_correction(self) -> str:
         return "Give one of the fields the key it should read instead as its alias."
+
+
+# %% enumerations of dataclass instances
+
+
+@dataclass(kw_only=True)
+class MixedInDataclassMissingError(DataclassException, TypeError):
+    """
+    Raised when an enumeration of dataclass instances mixes in no dataclass.
+    """
+
+    enumeration: type
+    """
+    The enumeration that was defined.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.enumeration.__name__} mixes in no dataclass whose instances its "
+            f"members could be."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            f"Mix a dataclass in before the enumeration base, as in "
+            f"class {self.enumeration.__name__}(MyDataclass, DataclassInstanceEnum)."
+        )
+
+
+@dataclass(kw_only=True)
+class MemberValueNotAnInstanceError(DataclassException, TypeError):
+    """
+    Raised when a member of an enumeration of dataclass instances is written as
+    something other than an instance of the dataclass the enumeration mixes in.
+    """
+
+    enumeration: type
+    """
+    The enumeration that was defined.
+    """
+
+    member_value: Any
+    """
+    The value written for the member.
+    """
+
+    dataclass_type: type
+    """
+    The dataclass the enumeration mixes in.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"A member of {self.enumeration.__name__} is written as "
+            f"{self.member_value!r}, not as an instance of "
+            f"{self.dataclass_type.__name__}."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            f"Write the member as {self.dataclass_type.__name__}(...), passing its "
+            f"fields by keyword."
+        )
