@@ -75,6 +75,7 @@
    "group": "too large",
    "evidence": [
     "24,321 lines in 542 files; one sitting is about 1,500.",
+    "Of its lines that main lacks, 100% are in #495, which is open.",
     "Its folders cut it into 21 parts: AGENTS.md, docs (82 lines), packages: core, git, github and 2 more (1,498 lines), packages: plan, review-triage/pyproject.toml, review-triage/src/basstler/review_triage/base_branch_merges.py and 3 more (1,437 lines), packages/review-triage/src/basstler/review_triage: commit_tree.py, comparison.py, definition_moves.py (1,076 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, exceptions.py and 1 more (1,289 lines), packages/review-triage/src/basstler/review_triage: keyword_arguments.py, locations.py, mark_file_as_viewed.graphql and 3 more (1,310 lines) and 15 more. Which part needs which is not known.",
     "Conflicts with main in 2807 of its 24,321 lines: directory_tree.py, package_map.py, commands.py and 34 more."
    ],
@@ -648,9 +649,9 @@
    "created_at": "2026-12-03T23:11:04Z",
    "head_commit": "3a477fef2358ac58f012aa5bc6a8a8b19ae6d818",
    "line_count": 1461,
-   "group": "already there",
+   "group": "waits",
    "evidence": [
-    "Every one of its commits is in #381."
+    "Opened on the branch of #235."
    ],
    "waits_for": [
     235
@@ -663,9 +664,10 @@
    "created_at": "2026-12-03T23:11:05Z",
    "head_commit": "d04b4729ed312d7dae19b8474ee8564629975804",
    "line_count": 303,
-   "group": "already there",
+   "group": "waits",
    "evidence": [
-    "Every one of its commits is in #381."
+    "Opened on the branch of #376.",
+    "2 have to land before it, #235 first."
    ],
    "waits_for": [
     376,
@@ -679,9 +681,10 @@
    "created_at": "2026-12-03T23:11:07Z",
    "head_commit": "8cae69d00ec48fb081ebaeabed316db7fc7b482b",
    "line_count": 454,
-   "group": "already there",
+   "group": "waits",
    "evidence": [
-    "Every one of its commits is in #381."
+    "Opened on the branch of #376.",
+    "2 have to land before it, #235 first."
    ],
    "waits_for": [
     376,
@@ -695,9 +698,10 @@
    "created_at": "2026-12-03T23:11:09Z",
    "head_commit": "8ff049b785f8dbe22cd1b0a137cbb6bfb504da55",
    "line_count": 233,
-   "group": "already there",
+   "group": "waits",
    "evidence": [
-    "Every one of its commits is in #381."
+    "Opened on the branch of #376.",
+    "2 have to land before it, #235 first."
    ],
    "waits_for": [
     376,
@@ -711,9 +715,10 @@
    "created_at": "2026-12-03T23:11:10Z",
    "head_commit": "dd76b8143e894bc585a682cb05f140aa18ad3799",
    "line_count": 228,
-   "group": "already there",
+   "group": "waits",
    "evidence": [
-    "Every one of its commits is in #381."
+    "Opened on the branch of #378.",
+    "3 have to land before it, #235 first."
    ],
    "waits_for": [
     378,
@@ -728,9 +733,9 @@
    "created_at": "2026-12-03T23:11:12Z",
    "head_commit": "f0a5551b8eee7a0b63e9835104c38f3c8b71e07d",
    "line_count": 2620,
-   "group": "waits",
+   "group": "never merges",
    "evidence": [
-    "Opened on the branch of #235."
+    "Its description says: \u201cNot for merging directly. The items land one by one after the goal-paths verdict (`goal-paths/verdict`).\u201d"
    ],
    "waits_for": [
     235
@@ -1184,6 +1189,7 @@
    "group": "too large",
    "evidence": [
     "8,565 lines in 171 files; one sitting is about 1,500.",
+    "Of its lines that main lacks, 64% are in #299, which is open.",
     "Its folders cut it into 8 parts: packages: core, git, github and 1 more (802 lines), packages/review-triage: pyproject.toml, src/basstler/review_triage/base_branch_merges.py, src/basstler/review_triage/command_line.py and 4 more (1,249 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, exceptions.py and 4 more (1,071 lines), packages/review-triage/src/basstler/review_triage: python_source.py, recorded_plans.py, rename_sources.py and 3 more (1,296 lines), packages/review-triage/src/basstler: review_triage/subclass_substitutions.py, review_triage/triage.py, review_triage/workspace_packages.py and 1 more (904 lines), packages/review-triage/tests/review_triage: conftest.py, samples.py, test_base_branch_merges.py and 6 more (1,490 lines) and 2 more. Which part needs which is not known."
    ],
    "waits_for": []

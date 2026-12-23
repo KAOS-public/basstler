@@ -133,3 +133,20 @@ stack position only for the even half.
 `random.Random(20261223).sample`. Every reader gets the group descriptions of the page, the order of the
 rules in words, the title, the description, and a clone to run git in, but not the command, its answer
 or this file.
+
+**23 December 2026, 10:20 UTC: tested, then two corrections.** The results in `REPORT.md` are those of
+the frozen rules (commit `867855997`) unless a line says "corrected". Two things were changed after the
+odd half had been seen, so nothing measured with them counts as a test:
+
+- "Not for merging directly" now counts as a description that refuses the merge. The frozen rules
+  missed it in #381 and therefore proposed closing #376 to #380 because #381 holds their commits, while
+  #381 says that those five land one by one.
+- A pull request that is too large now names another open one holding at least half of its lines. It
+  stays in its group.
+
+Some sentences on the page were reworded at the same time; no threshold and no order changed.
+
+**H2 and the second half of H5 are not measured.** Both need a reader started fresh. Starting one was
+refused by the permission system of this session, and it was not tried in another way. The question
+(`reader_prompt.md`), the drawing and the comparison (`ask_readers.py`) are ready; the part that starts a
+reader has never run.

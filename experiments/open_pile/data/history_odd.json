@@ -33,6 +33,7 @@
   "group": "too large",
   "evidence": [
    "5,658 lines in 86 files; one sitting is about 1,500.",
+   "Of its lines that main lacks, 98% are in #215, which is open.",
    "Its folders cut it into 5 parts: .github, docs, plugin and 6 more (1,053 lines), src/basstler/review_triage: __init__.py, command_line.py, command_names.py and 7 more (1,305 lines), src/basstler/review_triage: python_source.py, rename_sources.py, renames.py and 3 more (1,435 lines), src/basstler/templates, src/basstler/upstream_reviews, tests/constants and 3 more (440 lines), tests: review_triage, test_package_contract.py (1,425 lines). Which part needs which is not known.",
    "Conflicts with main in 47 of its 5,658 lines: tests.yml, user_steps.py, test_site_repository.py."
   ],

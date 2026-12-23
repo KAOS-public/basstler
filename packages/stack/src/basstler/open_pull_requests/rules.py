@@ -31,6 +31,31 @@ class SortingRule(ABC):
         """
 
 
+@dataclass(frozen=True, kw_only=True)
+class NamesMostAlike(SortingRule, ABC):
+    """
+    A rule whose finding names the open pull request that holds much of the same work.
+    """
+
+    telling_likeness: float = 0.5
+    """
+    The share of its lines another pull request has to hold to be named.
+    """
+
+    def most_alike(self, *, examined: ExaminedPullRequest) -> tuple[str, ...]:
+        """
+        :param examined: An open pull request.
+        :return: A sentence naming the other one, none when no other holds enough.
+        """
+        likeness = examined.most_alike
+        if likeness is None or likeness.share < self.telling_likeness:
+            return ()
+        return (
+            f"Of its lines that {examined.pile.default_branch.name} lacks, "
+            f"{likeness.share:.0%} are in #{likeness.other.number}, which is open.",
+        )
+
+
 # %% it is there already
 
 
@@ -150,7 +175,7 @@ class AbandonedBaseRule(SortingRule):
 
 
 @dataclass(frozen=True, kw_only=True)
-class OvertakenRule(SortingRule):
+class OvertakenRule(NamesMostAlike):
     """
     Much of what the pull request changes conflicts with what landed since.
     """
@@ -164,11 +189,6 @@ class OvertakenRule(SortingRule):
     """
     How many of its lines may conflict before it counts as overtaken, whatever share of
     a small change they are.
-    """
-
-    telling_likeness: float = 0.5
-    """
-    The share of its lines another pull request has to hold to be named.
     """
 
     def find(self, *, examined: ExaminedPullRequest) -> Finding | None:
@@ -191,12 +211,7 @@ class OvertakenRule(SortingRule):
             f"Dropping it loses {len(examined.lines_only_here):,} lines that "
             f"{branch.name} has nowhere, of the {len(change.new_lines):,} it brought."
         )
-        likeness = examined.most_alike
-        if likeness is not None and likeness.share >= self.telling_likeness:
-            evidence.append(
-                f"{likeness.share:.0%} of those are in #{likeness.other.number}, "
-                "which is open."
-            )
+        evidence += self.most_alike(examined=examined)
         return Finding(group=PileGroup.OVERTAKEN, evidence=tuple(evidence))
 
     @staticmethod
@@ -224,7 +239,7 @@ class OvertakenRule(SortingRule):
 
 
 @dataclass(frozen=True, kw_only=True)
-class TooLargeRule(SortingRule):
+class TooLargeRule(NamesMostAlike):
     """
     The pull request is too long to be read in one sitting.
     """
@@ -243,6 +258,7 @@ class TooLargeRule(SortingRule):
             evidence=(
                 f"{change.line_count:,} lines in {len(change.changed_files)} files; one "
                 f"sitting is about {self.longest_reading:,}.",
+                *self.most_alike(examined=examined),
                 self._parts(examined=examined),
                 *RemainingWork(examined=examined).conflicts,
             ),

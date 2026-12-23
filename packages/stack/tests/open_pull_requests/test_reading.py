@@ -46,8 +46,8 @@ def published(opened_pile: OpenedPile) -> OpenedPile:
     checkout = opened_pile.checkout
     checkout.run_git("push", "--quiet", RemoteName.ORIGIN, FORGOTTEN)
     for one in (
-        opened_pile.open(branch="child", base=FORGOTTEN),
-        opened_pile.open(branch="work"),
+        opened_pile.add_pull_request(branch="child", base=FORGOTTEN),
+        opened_pile.add_pull_request(branch="work"),
     ):
         reference = PullRequestReference(
             repository=STACK_REPOSITORY, number=one.number

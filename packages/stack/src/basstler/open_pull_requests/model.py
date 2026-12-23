@@ -46,6 +46,11 @@ class RefusalToMerge(StrEnum):
     As in "this one is not to be merged".
     """
 
+    NOT_FOR_MERGING = "not for merging"
+    """
+    As in "Not for merging directly".
+    """
+
     DO_NOT_MERGE = "do not merge"
     """
     The usual instruction.

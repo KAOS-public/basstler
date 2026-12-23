@@ -30,7 +30,7 @@ def test_a_clean_pull_request_with_passed_checks_is_ready(opened_pile):
     """
     opened_pile.write(branch="work", start=UPSTREAM_BASE, files=ADDED)
 
-    found = opened_pile.sorted(pull_request=opened_pile.open(branch="work"))
+    found = opened_pile.sorted(pull_request=opened_pile.add_pull_request(branch="work"))
 
     assert found.group is PileGroup.READY
 
@@ -42,7 +42,7 @@ def test_what_landed_under_other_commits_is_already_there(opened_pile):
     opened_pile.write(branch="work", start=UPSTREAM_BASE, files=ADDED)
     opened_pile.land(files=ADDED)
 
-    found = opened_pile.sorted(pull_request=opened_pile.open(branch="work"))
+    found = opened_pile.sorted(pull_request=opened_pile.add_pull_request(branch="work"))
 
     assert found.group is PileGroup.ALREADY_THERE
 
@@ -53,8 +53,8 @@ def test_the_later_of_two_equal_pull_requests_is_already_there(opened_pile):
     """
     opened_pile.write(branch="first", start=UPSTREAM_BASE, files=ADDED)
     opened_pile.write(branch="second", start=UPSTREAM_BASE, files=ADDED)
-    first = opened_pile.open(branch="first")
-    second = opened_pile.open(branch="second")
+    first = opened_pile.add_pull_request(branch="first")
+    second = opened_pile.add_pull_request(branch="second")
 
     assert opened_pile.sorted(pull_request=first).group is PileGroup.READY
     found = opened_pile.sorted(pull_request=second)
@@ -68,8 +68,8 @@ def test_an_experiment_holds_nothing_for_another(opened_pile):
     """
     opened_pile.write(branch="trial", start=UPSTREAM_BASE, files=ADDED)
     opened_pile.write(branch="work", start=UPSTREAM_BASE, files=ADDED)
-    trial = opened_pile.open(branch="trial", description="Never merged.")
-    work = opened_pile.open(branch="work")
+    trial = opened_pile.add_pull_request(branch="trial", description="Never merged.")
+    work = opened_pile.add_pull_request(branch="work")
 
     assert opened_pile.sorted(pull_request=work).group is PileGroup.READY
     assert opened_pile.sorted(pull_request=trial).group is PileGroup.NEVER_MERGES
@@ -84,7 +84,7 @@ def test_a_branch_without_a_change_is_not_already_there(opened_pile):
         "commit", "--quiet", "--allow-empty", "-m", "begin the work"
     )
 
-    found = opened_pile.sorted(pull_request=opened_pile.open(branch="work"))
+    found = opened_pile.sorted(pull_request=opened_pile.add_pull_request(branch="work"))
 
     assert found.group is PileGroup.SESSION_CAN_FINISH
 
@@ -95,8 +95,8 @@ def test_a_stacked_pull_request_waits(opened_pile):
     """
     opened_pile.write(branch="first", start=UPSTREAM_BASE, files=ADDED)
     opened_pile.write(branch="second", start="first", files={"more.txt": "more\n"})
-    first = opened_pile.open(branch="first")
-    second = opened_pile.open(branch="second", base="first")
+    first = opened_pile.add_pull_request(branch="first")
+    second = opened_pile.add_pull_request(branch="second", base="first")
 
     found = opened_pile.sorted(pull_request=second)
 
@@ -112,7 +112,7 @@ def test_a_pull_request_on_a_branch_nobody_opened_is_overtaken(opened_pile):
     opened_pile.write(branch="work", start="forgotten", files={"more.txt": "more\n"})
 
     found = opened_pile.sorted(
-        pull_request=opened_pile.open(branch="work", base="forgotten")
+        pull_request=opened_pile.add_pull_request(branch="work", base="forgotten")
     )
 
     assert found.group is PileGroup.OVERTAKEN
@@ -132,7 +132,7 @@ def test_a_change_conflicting_in_most_lines_is_overtaken(opened_pile):
     )
     opened_pile.land(files={"text.txt": "a line somebody else rewrote\n" * line_count})
 
-    found = opened_pile.sorted(pull_request=opened_pile.open(branch="work"))
+    found = opened_pile.sorted(pull_request=opened_pile.add_pull_request(branch="work"))
 
     assert found.group is PileGroup.OVERTAKEN
 
@@ -149,7 +149,7 @@ def test_a_conflict_of_a_few_lines_is_left_to_a_session(opened_pile):
     )
     opened_pile.land(files={"added.txt": "a line somebody else rewrote\n"})
 
-    found = opened_pile.sorted(pull_request=opened_pile.open(branch="work"))
+    found = opened_pile.sorted(pull_request=opened_pile.add_pull_request(branch="work"))
 
     assert found.group is PileGroup.SESSION_CAN_FINISH
 
@@ -170,7 +170,7 @@ def test_a_conflict_in_a_small_part_is_left_to_a_session(opened_pile):
     )
     opened_pile.land(files={"text.txt": "a line somebody else rewrote\n" * line_count})
 
-    found = opened_pile.sorted(pull_request=opened_pile.open(branch="work"))
+    found = opened_pile.sorted(pull_request=opened_pile.add_pull_request(branch="work"))
 
     assert found.group is PileGroup.SESSION_CAN_FINISH
 
@@ -190,11 +190,32 @@ def test_a_pull_request_longer_than_one_sitting_is_split(opened_pile):
         start=UPSTREAM_BASE,
         files={"short.txt": "one of many lines\n" * longest},
     )
-    work = opened_pile.open(branch="work")
-    shorter = opened_pile.open(branch="shorter")
+    work = opened_pile.add_pull_request(branch="work")
+    shorter = opened_pile.add_pull_request(branch="shorter")
 
     assert opened_pile.sorted(pull_request=work).group is PileGroup.TOO_LARGE
     assert opened_pile.sorted(pull_request=shorter).group is PileGroup.READY
+
+
+def test_a_long_pull_request_names_the_one_that_holds_its_lines(opened_pile):
+    """
+    A split somebody made already is not proposed again.
+    """
+    longest = TooLargeRule().longest_reading
+    text = "".join(f"line {number} of the long file\n" for number in range(longest + 1))
+    for branch in ("whole", "cut"):
+        opened_pile.write(
+            branch=branch,
+            start=UPSTREAM_BASE,
+            files={"long.txt": text, f"{branch}.txt": f"only in {branch}\n"},
+        )
+    whole = opened_pile.add_pull_request(branch="whole")
+    cut = opened_pile.add_pull_request(branch="cut")
+
+    found = opened_pile.sorted(pull_request=whole)
+
+    assert found.group is PileGroup.TOO_LARGE
+    assert any(f"#{cut.number}" in sentence for sentence in found.evidence)
 
 
 def test_unfinished_checks_are_told_apart(opened_pile):
@@ -216,7 +237,7 @@ def test_unfinished_checks_are_told_apart(opened_pile):
     ]
 
     found = opened_pile.sorted(
-        pull_request=opened_pile.open(branch="work", checks=checks)
+        pull_request=opened_pile.add_pull_request(branch="work", checks=checks)
     )
 
     assert found.group is PileGroup.SESSION_CAN_FINISH
@@ -232,7 +253,9 @@ def test_a_pull_request_without_checks_is_not_ready(opened_pile):
     """
     opened_pile.write(branch="work", start=UPSTREAM_BASE, files=ADDED)
 
-    found = opened_pile.sorted(pull_request=opened_pile.open(branch="work", checks=[]))
+    found = opened_pile.sorted(
+        pull_request=opened_pile.add_pull_request(branch="work", checks=[])
+    )
 
     assert found.group is PileGroup.SESSION_CAN_FINISH
 

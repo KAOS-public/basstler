@@ -65,6 +65,7 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li><a href="https://github.com/KAOS-public/basstler/pull/299">#299</a> Review triage: one branch with every open triage pull request, on main <span class="quiet">24,321 lines, opened 23 Nov</span>
 <ul>
 <li>24,321 lines in 542 files; one sitting is about 1,500.</li>
+<li>Of its lines that main lacks, 100% are in #495, which is open.</li>
 <li>Its folders cut it into 21 parts: AGENTS.md, docs (82 lines), packages: core, git, github and 2 more (1,498 lines), packages: plan, review-triage/pyproject.toml, review-triage/src/basstler/review_triage/base_branch_merges.py and 3 more (1,437 lines), packages/review-triage/src/basstler/review_triage: commit_tree.py, comparison.py, definition_moves.py (1,076 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, exceptions.py and 1 more (1,289 lines), packages/review-triage/src/basstler/review_triage: keyword_arguments.py, locations.py, mark_file_as_viewed.graphql and 3 more (1,310 lines) and 15 more. Which part needs which is not known.</li>
 <li>Conflicts with main in 2807 of its 24,321 lines: directory_tree.py, package_map.py, commands.py and 34 more.</li>
 </ul>
@@ -73,6 +74,7 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li><a href="https://github.com/KAOS-public/basstler/pull/486">#486</a> Review triage: prove module, definition and file moves mechanical <span class="quiet">8,565 lines, opened 19 Dec</span>
 <ul>
 <li>8,565 lines in 171 files; one sitting is about 1,500.</li>
+<li>Of its lines that main lacks, 64% are in #299, which is open.</li>
 <li>Its folders cut it into 8 parts: packages: core, git, github and 1 more (802 lines), packages/review-triage: pyproject.toml, src/basstler/review_triage/base_branch_merges.py, src/basstler/review_triage/command_line.py and 4 more (1,249 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, exceptions.py and 4 more (1,071 lines), packages/review-triage/src/basstler/review_triage: python_source.py, recorded_plans.py, rename_sources.py and 3 more (1,296 lines), packages/review-triage/src/basstler: review_triage/subclass_substitutions.py, review_triage/triage.py, review_triage/workspace_packages.py and 1 more (904 lines), packages/review-triage/tests/review_triage: conftest.py, samples.py, test_base_branch_merges.py and 6 more (1,490 lines) and 2 more. Which part needs which is not known.</li>
 </ul>
 <p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/238">#238</a>, <a href="https://github.com/KAOS-public/basstler/pull/300">#300</a>, <a href="https://github.com/KAOS-public/basstler/pull/326">#326</a>, <a href="https://github.com/KAOS-public/basstler/pull/487">#487</a>, <a href="https://github.com/KAOS-public/basstler/pull/488">#488</a>, <a href="https://github.com/KAOS-public/basstler/pull/489">#489</a>, <a href="https://github.com/KAOS-public/basstler/pull/490">#490</a>, <a href="https://github.com/KAOS-public/basstler/pull/491">#491</a>, <a href="https://github.com/KAOS-public/basstler/pull/492">#492</a>, <a href="https://github.com/KAOS-public/basstler/pull/493">#493</a>, <a href="https://github.com/KAOS-public/basstler/pull/494">#494</a>, <a href="https://github.com/KAOS-public/basstler/pull/495">#495</a></p>
@@ -109,17 +111,17 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 </details>
 <details style="--mover: var(--YOU)">
 <summary>
-<span class="count">3</span>
+<span class="count">4</span>
 <h2>Decide each experiment</h2>
 <span class="why">Their own description says they never merge. Carry the result over, or close them?</span>
-<span class="measure"><span class="bar" style="width: 11.6%"></span><span>31,738 lines. Settles 3 and lets 1 more go on.</span></span>
+<span class="measure"><span class="bar" style="width: 12.6%"></span><span>34,417 lines. Settles 4 and lets 1 more go on; 4 wait behind those.</span></span>
 </summary>
 <ul class="members">
 <li><a href="https://github.com/KAOS-public/basstler/pull/235">#235</a> Experiment: goal paths, an ordered path of plan items to an outcome <span class="quiet">9,202 lines, opened 16 Nov</span>
 <ul>
 <li>Its description says: “**Experiment sandbox, never merged.** Plan `goal-paths`, item `experiment`, tracking issue #231. Once the design is accepted this branch is split into one reviewable pull request per part.”</li>
 </ul>
-<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/381">#381</a></p>
+<p class="behind">Behind it: <a href="https://github.com/KAOS-public/basstler/pull/376">#376</a>, <a href="https://github.com/KAOS-public/basstler/pull/377">#377</a>, <a href="https://github.com/KAOS-public/basstler/pull/378">#378</a>, <a href="https://github.com/KAOS-public/basstler/pull/379">#379</a>, <a href="https://github.com/KAOS-public/basstler/pull/380">#380</a></p>
 </li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/396">#396</a> Experiment: flows as code on the mandate flow <span class="quiet">10,315 lines, opened 4 Dec</span>
 <ul>
@@ -129,6 +131,11 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li><a href="https://github.com/KAOS-public/basstler/pull/382">#382</a> Port the goal-paths experiment onto main <span class="quiet">9,601 lines, opened 4 Dec</span>
 <ul>
 <li>Its description says: “**Draft, not meant to merge itself.** The plan&#39;s later parts carve this tree into stacked pull requests; #235 stays open.”</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/381">#381</a> Goal features integration: milestones, waits, lanes, description and page filters <span class="quiet">2,620 lines, opened 3 Dec</span>
+<ul>
+<li>Its description says: “Not for merging directly. The items land one by one after the goal-paths verdict (`goal-paths/verdict`).”</li>
 </ul>
 </li>
 </ul>
@@ -383,41 +390,6 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <details style="--mover: var(--YOU)">
 <summary>
 <span class="count">5</span>
-<h2>Close them</h2>
-<span class="why">Everything they change is on the default branch or in the pull request named.</span>
-<span class="measure"><span class="bar" style="width: 1.0%"></span><span>2,679 lines. Settles 5.</span></span>
-</summary>
-<ul class="members">
-<li><a href="https://github.com/KAOS-public/basstler/pull/376">#376</a> Group a goal&#39;s path into milestones <span class="quiet">1,461 lines, opened 3 Dec</span>
-<ul>
-<li>Every one of its commits is in #381.</li>
-</ul>
-</li>
-<li><a href="https://github.com/KAOS-public/basstler/pull/378">#378</a> Share a goal&#39;s milestones out into lanes, each with its owner <span class="quiet">454 lines, opened 3 Dec</span>
-<ul>
-<li>Every one of its commits is in #381.</li>
-</ul>
-</li>
-<li><a href="https://github.com/KAOS-public/basstler/pull/377">#377</a> Let a goal make a milestone wait for another beyond its plans <span class="quiet">303 lines, opened 3 Dec</span>
-<ul>
-<li>Every one of its commits is in #381.</li>
-</ul>
-</li>
-<li><a href="https://github.com/KAOS-public/basstler/pull/379">#379</a> Let a goal carry a description, links and a note on each milestone <span class="quiet">233 lines, opened 3 Dec</span>
-<ul>
-<li>Every one of its commits is in #381.</li>
-</ul>
-</li>
-<li><a href="https://github.com/KAOS-public/basstler/pull/380">#380</a> Filter a goal page&#39;s milestones and count them by state <span class="quiet">228 lines, opened 3 Dec</span>
-<ul>
-<li>Every one of its commits is in #381.</li>
-</ul>
-</li>
-</ul>
-</details>
-<details style="--mover: var(--YOU)">
-<summary>
-<span class="count">5</span>
 <h2>Land them as one tested batch</h2>
 <span class="why">Each merges cleanly, its checks passed, and it can be read in one sitting.</span>
 <span class="measure"><span class="bar" style="width: 0.8%"></span><span>2,097 lines. Settles 5.</span></span>
@@ -457,7 +429,7 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 </details>
 <details style="--mover: var(--NOBODY)">
 <summary>
-<span class="count">61</span>
+<span class="count">65</span>
 <h2>Leave them</h2>
 <span class="why">Each builds on another one here and moves when that one does.</span>
 </summary>
@@ -491,11 +463,6 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li>4 have to land before it, #486 first.</li>
 </ul>
 </li>
-<li><a href="https://github.com/KAOS-public/basstler/pull/381">#381</a> Goal features integration: milestones, waits, lanes, description and page filters <span class="quiet">2,620 lines, opened 3 Dec</span>
-<ul>
-<li>Opened on the branch of #235.</li>
-</ul>
-</li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/374">#374</a> Work on GitHub issues through /work-on <span class="quiet">2,314 lines, opened 3 Dec</span>
 <ul>
 <li>Opened on the branch of #372.</li>
@@ -523,6 +490,11 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <ul>
 <li>Opened on the branch of #301.</li>
 <li>2 have to land before it, #299 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/376">#376</a> Group a goal&#39;s path into milestones <span class="quiet">1,461 lines, opened 3 Dec</span>
+<ul>
+<li>Opened on the branch of #235.</li>
 </ul>
 </li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/492">#492</a> Review triage: prove a file mechanical by replaying the code modification plan its commit recorded <span class="quiet">1,392 lines, opened 19 Dec</span>
@@ -640,6 +612,12 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li>7 have to land before it, #464 first.</li>
 </ul>
 </li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/378">#378</a> Share a goal&#39;s milestones out into lanes, each with its owner <span class="quiet">454 lines, opened 3 Dec</span>
+<ul>
+<li>Opened on the branch of #376.</li>
+<li>2 have to land before it, #235 first.</li>
+</ul>
+</li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/311">#311</a> Prove an import respelled to the module a re-export reads from <span class="quiet">438 lines, opened 24 Nov</span>
 <ul>
 <li>Opened on the branch of #307.</li>
@@ -703,6 +681,12 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <li>Opened on the branch of #559.</li>
 </ul>
 </li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/377">#377</a> Let a goal make a milestone wait for another beyond its plans <span class="quiet">303 lines, opened 3 Dec</span>
+<ul>
+<li>Opened on the branch of #376.</li>
+<li>2 have to land before it, #235 first.</li>
+</ul>
+</li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/470">#470</a> Record each prompt the user submits through playbook steps <span class="quiet">303 lines, opened 18 Dec</span>
 <ul>
 <li>Opened on the branch of #469.</li>
@@ -731,6 +715,18 @@ ul.members ul { margin: 3px 0 0; padding-left: 16px; font-size: 13px; color: var
 <ul>
 <li>Opened on the branch of #488.</li>
 <li>3 have to land before it, #486 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/379">#379</a> Let a goal carry a description, links and a note on each milestone <span class="quiet">233 lines, opened 3 Dec</span>
+<ul>
+<li>Opened on the branch of #376.</li>
+<li>2 have to land before it, #235 first.</li>
+</ul>
+</li>
+<li><a href="https://github.com/KAOS-public/basstler/pull/380">#380</a> Filter a goal page&#39;s milestones and count them by state <span class="quiet">228 lines, opened 3 Dec</span>
+<ul>
+<li>Opened on the branch of #378.</li>
+<li>3 have to land before it, #235 first.</li>
 </ul>
 </li>
 <li><a href="https://github.com/KAOS-public/basstler/pull/580">#580</a> Import only the steps a turn&#39;s end runs <span class="quiet">189 lines, opened 23 Dec</span>

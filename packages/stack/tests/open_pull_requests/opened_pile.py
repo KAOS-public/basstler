@@ -102,7 +102,7 @@ class OpenedPile:
         for other in others:
             self.checkout.run_git("merge", "--quiet", "--no-ff", "--no-edit", other)
 
-    def open(
+    def add_pull_request(
         self,
         *,
         branch: str,

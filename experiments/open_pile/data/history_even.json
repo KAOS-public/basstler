@@ -62,7 +62,7 @@
   "group": "ready",
   "evidence": [
    "Merges cleanly into main, and its checks passed.",
-   "29 landings on main came after the state they ran on."
+   "Landed on main after the state they ran on: 29."
   ],
   "simple_rule_is_right": true,
   "rules_are_right": true
@@ -130,7 +130,7 @@
   "group": "ready",
   "evidence": [
    "Merges cleanly into main, and its checks passed.",
-   "5 landings on main came after the state they ran on."
+   "Landed on main after the state they ran on: 5."
   ],
   "simple_rule_is_right": true,
   "rules_are_right": true
@@ -191,6 +191,7 @@
   "group": "too large",
   "evidence": [
    "5,540 lines in 126 files; one sitting is about 1,500.",
+   "Of its lines that main lacks, 96% are in #271, which is open.",
    "Its folders cut it into 5 parts: docs, packages/core, packages/git and 6 more (1,394 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, file_moves.py and 5 more (1,497 lines), packages/review-triage/src/basstler: review_triage/subclass_substitutions.py, review_triage/triage.py, templates (283 lines), packages/review-triage/tests/review_triage: conftest.py, samples.py, test_base_branch_merges.py and 8 more (1,422 lines), packages/review-triage/tests/review_triage/test_subclass_substitutions.py, packages/reviews, test_support (944 lines). Which part needs which is not known.",
    "Conflicts with main in 43 of its 5,540 lines: pull_request_changes.py, renames.py."
   ],
@@ -205,6 +206,7 @@
   "group": "too large",
   "evidence": [
    "5,540 lines in 126 files; one sitting is about 1,500.",
+   "Of its lines that main lacks, 96% are in #271, which is open.",
    "Its folders cut it into 5 parts: docs, packages/core, packages/git and 6 more (1,394 lines), packages/review-triage/src/basstler/review_triage: definitions.py, detection.py, file_moves.py and 5 more (1,497 lines), packages/review-triage/src/basstler: review_triage/subclass_substitutions.py, review_triage/triage.py, templates (283 lines), packages/review-triage/tests/review_triage: conftest.py, samples.py, test_base_branch_merges.py and 8 more (1,422 lines), packages/review-triage/tests/review_triage/test_subclass_substitutions.py, packages/reviews, test_support (944 lines). Which part needs which is not known.",
    "Conflicts with main in 37 of its 5,540 lines: renames.py."
   ],
@@ -450,6 +452,7 @@
   "group": "too large",
   "evidence": [
    "22,205 lines in 465 files; one sitting is about 1,500.",
+   "Of its lines that main lacks, 67% are in #266, which is open.",
    "It collects #214, #222, #226, #227, #228, #253, #265, whose branches are its parts.",
    "Conflicts with main in 880 of its 22,205 lines: bash_by_name.py, locale_encoding.py, tree_removal.py and 6 more."
   ],
@@ -464,7 +467,7 @@
   "group": "ready",
   "evidence": [
    "Merges cleanly into main, and its checks passed.",
-   "0 landings on main came after the state they ran on."
+   "Landed on main after the state they ran on: 0."
   ],
   "simple_rule_is_right": true,
   "rules_are_right": true
@@ -477,7 +480,7 @@
   "group": "ready",
   "evidence": [
    "Merges cleanly into main, and its checks passed.",
-   "61 landings on main came after the state they ran on."
+   "Landed on main after the state they ran on: 61."
   ],
   "simple_rule_is_right": false,
   "rules_are_right": true
@@ -490,7 +493,7 @@
   "group": "ready",
   "evidence": [
    "Merges cleanly into main, and its checks passed.",
-   "43 landings on main came after the state they ran on."
+   "Landed on main after the state they ran on: 43."
   ],
   "simple_rule_is_right": true,
   "rules_are_right": true
@@ -515,7 +518,7 @@
   "group": "ready",
   "evidence": [
    "Merges cleanly into main, and its checks passed.",
-   "43 landings on main came after the state they ran on."
+   "Landed on main after the state they ran on: 43."
   ],
   "simple_rule_is_right": true,
   "rules_are_right": true
