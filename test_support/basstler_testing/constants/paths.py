@@ -585,6 +585,20 @@ class DatasetLocation(PathEnumeration):
     identity path of a colleague who does not own the notes repository.
     """
 
+    GIT_IDENTITY_AFTER_AN_INSTALL_STUB = (
+        STUBS / "git_identity_of_a_colleague_after_an_install.py"
+    )
+    """
+    :attr:`GIT_IDENTITY_OF_A_COLLEAGUE_STUB`, failing until a file is there.
+    """
+
+    GIT_IDENTITY_FROM_ITS_SECOND_RUN_STUB = (
+        STUBS / "git_identity_of_a_colleague_from_its_second_run.py"
+    )
+    """
+    :attr:`GIT_IDENTITY_OF_A_COLLEAGUE_STUB`, failing the first time it runs.
+    """
+
     DEPENDENCIES_MISSING_WINDOWS_LINES_STUB = (
         STUBS / "dependencies_missing_windows_lines.py"
     )
@@ -1628,7 +1642,7 @@ class PlaybookSnippet(PathEnumeration):
 
     PACKAGE_STEPS = DIRECTORY / "package-steps"
     """
-    A project whose playbook module declares only the session start's step about the
+    A project whose playbook module declares only the session start's steps about the
     installed package.
     """
 
@@ -1636,6 +1650,18 @@ class PlaybookSnippet(PathEnumeration):
     """
     A project whose playbook module declares one step, whose change of the checkout takes
     a while.
+    """
+
+    PACKAGE_INSTALL_SEEN = DIRECTORY / "package-install-seen"
+    """
+    A project whose playbook module declares the removal of abandoned environments and a
+    check of whether the package was installed, but no look for what is missing.
+    """
+
+    PACKAGE_COMPLETED_MEANWHILE = DIRECTORY / "package-completed-meanwhile"
+    """
+    A project whose playbook module declares the steps about the installed package, and
+    lacks a module the first time it is read.
     """
 
     SESSION_START_SLOW_UPDATE = DIRECTORY / "session-start-slow-update"
@@ -1839,6 +1865,12 @@ class FileUriSnippet(PathEnumeration):
     relative, marked as violations.
     """
 
+    UNPROVED_PATHS = DIRECTORY / "unproved-paths.py"
+    """
+    File URLs built from paths that nothing in the file shows to be absolute: an
+    argument, a joined path and an attribute.
+    """
+
     OTHER_URLS = DIRECTORY / "other-urls.py"
     """
     A URL from :meth:`pathlib.PurePath.as_uri`, a web URL, a file URL with more text
@@ -1948,6 +1980,11 @@ class PackageBoundarySnippet(PathEnumeration):
     UNLISTED_IMPORT = LOWER_DISTRIBUTION / "src" / "basstler" / "low" / "upward.py"
     """
     The lower distribution importing the higher one.
+    """
+
+    IMPORT_FORMS = DIRECTORY / "import-forms" / "import_forms.py"
+    """
+    A file outside both distributions holding every form of import statement.
     """
 
 

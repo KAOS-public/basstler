@@ -275,6 +275,17 @@ def test_plan_from_mapping_defaults_missing_wave_description_to_none():
     assert plan.waves[0].description is None
 
 
+def test_plan_from_mapping_reads_how_many_items_landed_and_were_dropped():
+    """
+    The manifest keeps only a count of them, which the plan's progress is drawn from.
+    """
+    manifest = minimal_plan(landed_item_count=2)
+
+    plan = Plan.from_mapping(data=manifest)
+
+    assert plan.landed_item_count == manifest[ManifestKey.LANDED_ITEM_COUNT.key]
+
+
 def test_plan_from_mapping_ignores_an_unexpected_wave_key_instead_of_crashing():
     """
     Plan from mapping ignores an unexpected wave key instead of crashing.

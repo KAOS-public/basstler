@@ -238,6 +238,27 @@ def test_a_service_of_an_older_release_moves_to_this_one_keeping_its_settings(
 
 
 @NEEDS_SCRIPT_AS_EXECUTABLE
+def test_a_running_service_moves_to_this_release_while_it_holds_its_own_port(
+    systemctl_log: Path, user_configuration: Path, session_release: ReleaseVersion
+):
+    """
+    The port the running service holds is freed by its restart, so it is no reason to
+    refuse the move.
+    """
+    with socket.socket() as holder:
+        holder.bind((LocalSiteServer.loopback_address, 0))
+        holder.listen()
+        SystemdUserService.from_current_user(
+            command=ServeSettings(port=holder.getsockname()[1]).service_command(),
+            release=ReleaseVersion(major=4, minor=7, patch=0),
+        ).install()
+
+        update_service()
+
+    assert SystemdUserService.installed_for_current_user().release == session_release
+
+
+@NEEDS_SCRIPT_AS_EXECUTABLE
 def test_a_service_of_this_release_is_left_running(
     systemctl_log: Path, user_configuration: Path, session_release: ReleaseVersion
 ):

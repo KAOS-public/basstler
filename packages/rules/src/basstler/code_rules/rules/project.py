@@ -36,6 +36,7 @@ from basstler.playbook.contribution import (
     PackageContribution,
 )
 from basstler.playbook.commands import SkillsCommand
+from basstler.playbook.hook_step import HookStepGroup
 from basstler.playbook.skill import (
     MarkdownMarkup,
     ProcedureStep,
@@ -79,7 +80,9 @@ class PackageAndPluginRules(Section):
         "setup steps to the default playbook through one "
         f"{CodeReference(target=PackageContribution).path}, registered under the "
         f"`{ContributionEntryPointGroup.CONTRIBUTIONS}` entry point group of its "
-        "`pyproject.toml`. "
+        "`pyproject.toml`; a turn-end step is registered there on its own instead, "
+        f"under its {CodeReference(target=HookStepGroup).path}, so a turn's "
+        "end can import only the steps it runs. "
         f"`{(BasstlerRepositoryLocation.PLUGIN / PluginLocation.HOOK_REGISTRATIONS).as_posix()}` and "
         f"the frontmatter and title of every skill's `{SkillLocation.INSTRUCTIONS.as_posix()}` "
         f"are generated from the playbook: change a hook or a {CodeReference(target=Skill).path} "

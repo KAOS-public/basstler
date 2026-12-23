@@ -159,6 +159,13 @@ recommended_models_line_unset() {
 
 # %% the git identity line
 
+# git_identity_line_not_checked: the module that tells whose identity applies did not
+# run, so none was written.
+git_identity_line_not_checked() {
+  local module="$1"
+  printf 'not checked - %s did not run, so none was written' "${module}"
+}
+
 # git_identity_line_not_recorded: the notes branch carries no identity at all,
 # so there is nothing to write into this clone.
 git_identity_line_not_recorded() {
@@ -299,25 +306,10 @@ dependencies_line_release_not_named() {
     "${plugin_root}"
 }
 
-# %% the environments line
-
-# environments_line_none_removed: every other package environment still has
-# its project.
-environments_line_none_removed() {
-  printf 'none removed'
-}
-
-# environments_line_removed: the package environments of projects that are gone
-# were removed.
-environments_line_removed() {
-  local removed="$1"
-  printf 'removed %s - their projects are gone' "${removed}"
-}
-
 # %% the session-start steps line
 
-# session_start_steps_line_not_run: the runner of the session-start steps failed, so
-# none of their rows is in the summary. $1 is its error's last line, $2 the command.
+# session_start_steps_line_not_run: a run of the session-start steps failed, so the rows
+# it would have printed are missing. $1 is its error's last line, $2 the command.
 session_start_steps_line_not_run() {
   local error="$1"
   local command="$2"

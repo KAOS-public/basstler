@@ -125,14 +125,18 @@ class JobOutputReference:
     """
 
     @property
+    def expression(self) -> str:
+        """
+        The expression reading this output.
+        """
+        return f"needs.{self.job_name}.outputs.{self.output_name}"
+
+    @property
     def true_condition(self) -> str:
         """
         The condition that holds when this output is ``true``.
         """
-        return (
-            f"needs.{self.job_name}.outputs.{self.output_name} "
-            f"== {ExpressionLiteral.TRUE}"
-        )
+        return f"{self.expression} == {ExpressionLiteral.TRUE}"
 
 
 # %% workflow parts

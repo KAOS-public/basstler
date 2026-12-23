@@ -36,6 +36,8 @@ class RecordedResponse(StrEnum):
 
     PULL_REQUEST_PAGE_ONE = "pull_request_page_one"
     PULL_REQUEST_PAGE_TWO = "pull_request_page_two"
+    PULL_REQUEST_CHECKS_PAGE_ONE = "pull_request_checks_page_one"
+    PULL_REQUEST_CHECKS_PAGE_TWO = "pull_request_checks_page_two"
     PULL_REQUEST_WITHOUT_CHECKS = "pull_request_without_checks"
     PULL_REQUEST_WITH_DRAFTS = "pull_request_with_drafts"
     BRANCH_PULL_REQUESTS = "branch_pull_requests"
