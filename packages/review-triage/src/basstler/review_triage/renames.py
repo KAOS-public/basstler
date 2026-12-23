@@ -49,6 +49,11 @@ class Rename:
     The rename source that found it; renames that differ only in it are equal.
     """
 
+    is_file_path: bool = False
+    """
+    Whether both sides are file paths, which never occur inside code.
+    """
+
 
 @dataclass(frozen=True, kw_only=True)
 class RenameDecisions:
@@ -168,6 +173,13 @@ class RenameMap:
         return cls(renames=tuple(renames[old] for old in sorted(renames)))
 
     @cached_property
+    def identifier_renames(self) -> tuple[Rename, ...]:
+        """
+        The renames of identifiers and module paths, those of file paths left out.
+        """
+        return tuple(rename for rename in self.renames if not rename.is_file_path)
+
+    @cached_property
     def replacements(self) -> dict[str, str]:
         """
         The new identifier of each old one.
@@ -205,7 +217,17 @@ class RenameMap:
         :return: What matches its old side only where it stands whole; a file path
             never as the end of a longer path.
         """
-        return RegularExpression.whole_word(text=rename.old)
+        if not rename.is_file_path:
+            return RegularExpression.whole_word(text=rename.old)
+        return RegularExpression.sequence(
+            RegularExpression.negative_lookbehind(
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/.-")
+            ),
+            rename.old,
+            RegularExpression.negative_lookahead(
+                piece=CharacterSet.any_of(CharacterClass.WORD_CHARACTER, "/-")
+            ),
+        )
 
     @cached_property
     def renamed_modules(self) -> tuple[str, ...]:
@@ -217,7 +239,7 @@ class RenameMap:
                 (
                     rename.old
                     for rename in self.renames
-                    if DOTTED_NAME_SEPARATOR in rename.old
+                    if DOTTED_NAME_SEPARATOR in rename.old and not rename.is_file_path
                 ),
                 key=len,
                 reverse=True,
