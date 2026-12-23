@@ -206,6 +206,11 @@ class FileMode(IntEnum):
     A directory everyone can list and enter but no one can add to or delete from.
     """
 
+    READ_ONLY_FILE = 0o444
+    """
+    A file everyone can read but no one can write to.
+    """
+
 
 class InterpreterName(StrEnum):
     """
