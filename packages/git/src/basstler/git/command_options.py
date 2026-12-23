@@ -132,6 +132,11 @@ class GitOption(StrEnum):
     Pairs a deleted and an added file as one renamed file.
     """
 
+    NO_RENAMES = "--no-renames"
+    """
+    Lists a renamed file as one deleted and one added.
+    """
+
     FIRST_PARENT = "--first-parent"
     """
     Follows only the first parent of each merge.
