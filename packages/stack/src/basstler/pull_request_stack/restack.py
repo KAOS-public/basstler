@@ -58,7 +58,8 @@ class BranchRestackOutcome(StrEnum):
 
     CHECKED_OUT_ELSEWHERE = "checked-out-elsewhere"
     """
-    Another worktree has it checked out, so git does not move it; it is left alone.
+    It has to move, but git does not move a branch another worktree has checked out; it
+    is left as published.
     """
 
     PUSH_REFUSED = "push-refused"
@@ -238,6 +239,11 @@ class StackRestack:
     The commit the checkout's copy of each branch was at, ``None`` where it had none.
     """
 
+    checked_out_elsewhere: set[Branch[Repository]] = field(default_factory=set)
+    """
+    The branches another worktree has checked out, which git does not move.
+    """
+
     outcomes: dict[Branch[Repository], BranchRestack] = field(default_factory=dict)
     """
     The outcome of each branch concluded so far.
@@ -322,29 +328,27 @@ class StackRestack:
 
     def _set_local_branches_to_published(self) -> None:
         """
-        Put every branch's local copy where it is published, except a copy holding
-        commits the published branch lacks or checked out in another worktree: that
-        branch and those above it are concluded.
+        Put every branch's local copy where it is published, except one checked out in
+        another worktree and one holding commits the published branch lacks: that branch
+        and those above it are concluded.
         """
         git = self.remote.git
-        checked_out = git.checked_out_references()
         for pull_request in self.stack.pull_requests:
             head = pull_request.head.branch
             published = self.published[head]
             local = self.local_before[head]
-            holds_nothing_unpublished = local is None or git.contains(
+            if local is not None and not git.contains(
                 candidate=local.object_hash, descendant=published.object_hash
-            )
-            if holds_nothing_unpublished and head.reference not in checked_out:
+            ):
+                self.outcomes[head] = BranchRestack(
+                    pull_request=pull_request,
+                    outcome=BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED,
+                )
+                self._block_above(branch=head, blocking_branch=head)
+            elif git.worktrees_listed_with(branch=head.name):
+                self.checked_out_elsewhere.add(head)
+            else:
                 git.restore_branch(branch=head.name, commit=published.object_hash)
-                continue
-            self.outcomes[head] = BranchRestack(
-                pull_request=pull_request,
-                outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE
-                if holds_nothing_unpublished
-                else BranchRestackOutcome.LOCAL_COMMITS_UNPUBLISHED,
-            )
-            self._block_above(branch=head, blocking_branch=head)
 
     # %% rebasing
 
@@ -352,7 +356,7 @@ class StackRestack:
         """
         :param bottom: A pull request whose parent is the root or was rebased.
         :return: It and, while the top has a child published on top of its published
-            commit, that child.
+            commit, that child; a branch checked out elsewhere is a chain of its own.
         """
         git = self.remote.git
         chain = [bottom]
@@ -360,6 +364,9 @@ class StackRestack:
             child
             for child in self.stack.children_of(branch=chain[-1].head.branch)
             if child.head.branch not in self.outcomes
+            and self.checked_out_elsewhere.isdisjoint(
+                {chain[-1].head.branch, child.head.branch}
+            )
             and child.work_start is None
             and git.contains(
                 candidate=self.published[chain[-1].head.branch].object_hash,
@@ -397,7 +404,7 @@ class StackRestack:
             conflict = self._rebase(worktree=worktree, chain=chain)
             if conflict is None:
                 for pull_request in chain.pull_requests:
-                    self._conclude_rebased(pull_request=pull_request)
+                    self._conclude_rebased(worktree=worktree, pull_request=pull_request)
                 return
             index, conflicting = next(
                 (index, pull_request)
@@ -421,7 +428,8 @@ class StackRestack:
     ) -> RebaseConflict | None:
         """
         Rebase the chain's top with ``--update-refs``, then put back every other local
-        branch it moved; a conflicting rebase is aborted and moves nothing.
+        branch it moved; a conflicting rebase is aborted and moves nothing. Of a branch
+        checked out elsewhere only the published commit is rebased, not the branch.
 
         :param worktree: The worktree the rebase runs in.
         :param chain: The branches to rebase.
@@ -429,6 +437,7 @@ class StackRestack:
         :raises GitCommandFailed: If the rebase fails without a conflict.
         """
         before = self._branch_heads()
+        top = chain.pull_requests[-1].head
         rebase = worktree.attempt(
             "rebase",
             GitOption.UPDATE_REFERENCES,
@@ -436,7 +445,9 @@ class StackRestack:
             GitOption.ONTO,
             chain.onto.object_hash,
             chain.work_start.object_hash,
-            chain.pull_requests[-1].head.name,
+            self.published[top.branch].object_hash
+            if top.branch in self.checked_out_elsewhere
+            else top.name,
         )
         if rebase.succeeded:
             self._restore_branch_heads(before=before, kept=chain.pull_requests)
@@ -477,12 +488,27 @@ class StackRestack:
             if reference not in kept_references and before.get(reference) != commit:
                 self.remote.git.run("update-ref", reference, before[reference])
 
-    def _conclude_rebased(self, *, pull_request: StackedPullRequest) -> None:
+    def _conclude_rebased(
+        self, *, worktree: GitCommandRunner, pull_request: StackedPullRequest
+    ) -> None:
         """
+        :param worktree: The worktree the rebase ran in.
         :param pull_request: A pull request whose branch was rebased without conflict.
         """
         head = pull_request.head.branch
-        tip = GitCommit(object_hash=self.remote.git.commit_at(reference=head.reference))
+        is_held = head in self.checked_out_elsewhere
+        tip = GitCommit(
+            object_hash=worktree.commit_at(
+                reference="HEAD" if is_held else head.reference
+            )
+        )
+        if is_held and tip != self.published[head]:
+            self.outcomes[head] = BranchRestack(
+                pull_request=pull_request,
+                outcome=BranchRestackOutcome.CHECKED_OUT_ELSEWHERE,
+            )
+            self._block_above(branch=head, blocking_branch=head)
+            return
         self.rebased_tips[head] = tip
         self.outcomes[head] = BranchRestack(
             pull_request=pull_request,

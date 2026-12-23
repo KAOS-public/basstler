@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path, PurePosixPath
 
+import pytest
+
 from basstler.git.branch import Branch
 from basstler.git.remote import Remote
 from basstler.github.pull_request import PullRequestBase
@@ -412,6 +414,65 @@ def test_a_branch_another_worktree_has_checked_out_holds_those_above_it_back(
             StackBranch.ENGINE_DOCS: BranchRestackOutcome.BLOCKED_BY_BRANCH_BELOW,
         },
         published,
+    )
+
+
+@pytest.mark.parametrize(
+    "checked_out", [StackBranch.ENGINE, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS]
+)
+def test_a_current_stack_needs_no_attention_wherever_it_is_checked_out(
+    fork_checkout: ForkCheckout, tmp_path: Path, checked_out: StackBranch
+):
+    """
+    A branch that already holds what it builds on is not to be moved.
+    """
+    listed = a_chain(fork_checkout)
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", str(tmp_path / "elsewhere"), checked_out
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert (set(run.outcomes.values()), run.report.needs_attention) == (
+        {BranchRestackOutcome.ALREADY_CURRENT},
+        False,
+    )
+
+
+@pytest.mark.parametrize("moved", [StackBranch.ENGINE, StackBranch.ENGINE_UI])
+def test_a_current_branch_checked_out_elsewhere_does_not_hold_those_above_it_back(
+    fork_checkout: ForkCheckout, tmp_path: Path, moved: StackBranch
+):
+    """
+    Those above it are carried onto where it is published, also when the other
+    worktree's copy is behind that.
+    """
+    listed = a_chain(fork_checkout)
+    before = fork_checkout.git.commit_at(reference=StackBranch.ENGINE)
+    fork_checkout.commit_on(branch=moved, name="a-later-file", content="moved\n")
+    fork_checkout.run_git("checkout", "--quiet", "--detach")
+    fork_checkout.run_git("branch", "--force", StackBranch.ENGINE, before)
+    fork_checkout.run_git(
+        "worktree", "add", "--quiet", str(tmp_path / "engine"), StackBranch.ENGINE
+    )
+
+    run = restack(fork_checkout, listed, StackBranch.ENGINE)
+
+    assert (
+        run.outcomes[StackBranch.ENGINE],
+        run.outcomes[StackBranch.ENGINE_DOCS],
+        run.report.needs_attention,
+        holds(fork_checkout, StackBranch.ENGINE, StackBranch.ENGINE_UI),
+        holds(fork_checkout, StackBranch.ENGINE_UI, StackBranch.ENGINE_DOCS),
+        fork_checkout.git.commit_at(reference=StackBranch.ENGINE),
+    ) == (
+        BranchRestackOutcome.ALREADY_CURRENT,
+        BranchRestackOutcome.RESTACKED,
+        False,
+        True,
+        True,
+        before,
     )
 
 

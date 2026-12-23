@@ -61,14 +61,6 @@ class GitOption(StrEnum):
     Sets an index entry from a mode, an object and a path.
     """
 
-    CHECKED_OUT_REFERENCE_FORMAT = (
-        "--format=%(if)%(worktreepath)%(then)%(refname)%(end)"
-    )
-    """
-    Prints the full name of each branch a worktree has checked out, and an empty line
-    for every other reference.
-    """
-
     COMMIT_TIME_AND_REFERENCE_FORMAT = "--format=%(committerdate:unix) %(refname)"
     """
     Prints each reference's commit time, in Unix seconds, and its full name.

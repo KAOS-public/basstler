@@ -522,16 +522,6 @@ class GitCommandRunner:
         )
         return found.output if found.succeeded else None
 
-    def checked_out_references(self) -> frozenset[str]:
-        """
-        :return: The full reference of every branch one of the repository's worktrees,
-            this checkout included, has checked out.
-        """
-        listed = self.run(
-            "for-each-ref", GitOption.CHECKED_OUT_REFERENCE_FORMAT, "refs/heads"
-        )
-        return frozenset(line for line in listed.splitlines() if line)
-
     def restore_branch(self, *, branch: str, commit: str | None) -> None:
         """
         Put this checkout's own copy of a branch back where it was.
@@ -748,16 +738,30 @@ class GitCommandRunner:
         :return: The directory of the worktree, this checkout included, that has the
             branch checked out, ``None`` when none that is still there has.
         """
-        for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split("\n\n"):
-            location, *attributes = worktree.splitlines()
-            directory = Path(location.removeprefix("worktree "))
-            if f"branch refs/heads/{branch}" in attributes and self.is_worktree(
-                directory=directory
-            ):
-                return directory
-        return None
+        return next(
+            filter(self.is_worktree, self.worktrees_listed_with(branch=branch)), None
+        )
 
-    def is_worktree(self, *, directory: Path) -> bool:
+    def worktrees_listed_with(self, *, branch: str) -> tuple[Path, ...]:
+        """
+        :param branch: A branch name.
+        :return: The directory of every worktree, this checkout included, git takes to
+            have the branch checked out and so does not move it in another, also one
+            that is gone.
+        """
+        listed = (
+            worktree.splitlines()
+            for worktree in self.run("worktree", "list", GitOption.PORCELAIN).split(
+                "\n\n"
+            )
+        )
+        return tuple(
+            Path(location.removeprefix("worktree "))
+            for location, *attributes in listed
+            if f"branch refs/heads/{branch}" in attributes
+        )
+
+    def is_worktree(self, directory: Path) -> bool:
         """
         :param directory: A directory git lists as a worktree.
         :return: Whether git commands run in it work on it, rather than on a checkout
